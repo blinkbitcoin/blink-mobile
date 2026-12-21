@@ -1,23 +1,18 @@
-import * as React from 'react';
-import { TextInput } from 'react-native';
-
 import { gql } from '@apollo/client';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { Switch } from '@app/components/atomic/switch';
+import { Screen } from '@app/components/screen';
 import {
-  AccountDisableNotificationCategoryMutation,
-  AccountEnableNotificationCategoryMutation,
+  type AccountDisableNotificationCategoryMutation,
+  type AccountEnableNotificationCategoryMutation,
   NotificationChannel,
-  NotificationSettings,
+  type NotificationSettings,
   useAccountDisableNotificationCategoryMutation,
   useAccountEnableNotificationCategoryMutation,
   useNotificationSettingsQuery,
 } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { ListItem, makeStyles, Text } from '@rn-vui/themed';
-
-import { Screen } from '@app/components/screen';
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
-import { Switch } from '@app/components/atomic/switch';
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import {
@@ -25,6 +20,9 @@ import {
   useSplashSettings,
 } from '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/use-splash-settings';
 import { logIncomingTransactionSplashOptedOut } from '@app/utils/analytics';
+import { ListItem, makeStyles, Text } from '@rn-vui/themed';
+import * as React from 'react';
+import { TextInput } from 'react-native';
 import { SettingsGroup } from './group';
 
 gql`
@@ -206,29 +204,16 @@ export const NotificationSettingsScreen: React.FC = () => {
 
   const categoriesArray = Object.values(NotificationCategories);
 
-  const NotificationRow: React.FC<{ category: NotificationCategoryType }> = ({ category }) => (
-    <ListItem containerStyle={styles.listItemContainer}>
-      <GaloyIcon name={CategoryIcons[category]} size={24} />
-      <ListItem.Content>
-        <ListItem.Title>
-          <Text type="p2">
-            {LL.NotificationSettingsScreen.notificationCategories[category].title()}
-          </Text>
-        </ListItem.Title>
-      </ListItem.Content>
-      <Switch
-        value={pushNotificationCategoryEnabled(category)}
-        onValueChange={(value) => toggleCategory(category, value, NotificationChannel.Push)}
-      />
-    </ListItem>
-  );
-  NotificationRow.displayName = 'NotificationRow';
-
-  const pushNotificationSettings = categoriesArray.map((category) => {
-    const NotificationRowWithCategory: React.FC = () => <NotificationRow category={category} />;
-    NotificationRowWithCategory.displayName = `NotificationRow-${category}`;
-    return NotificationRowWithCategory;
-  });
+  // SettingsGroup takes zero-prop render functions; each one closes over its
+  // category and this render's settings.
+  const pushNotificationSettings: React.FC[] = categoriesArray.map((category) => () => (
+    <NotificationRow
+      category={category}
+      title={LL.NotificationSettingsScreen.notificationCategories[category].title()}
+      enabled={pushNotificationCategoryEnabled(category)}
+      onToggle={toggleCategory}
+    />
+  ));
 
   return (
     <Screen style={styles.container} preset="scroll">
@@ -241,6 +226,36 @@ export const NotificationSettingsScreen: React.FC = () => {
   );
 };
 
+type NotificationRowProps = {
+  category: NotificationCategoryType;
+  title: string;
+  enabled: boolean;
+  onToggle: (category: string, enabled: boolean, channel: NotificationChannel) => Promise<void>;
+};
+
+const NotificationRow: React.FC<NotificationRowProps> = ({
+  category,
+  title,
+  enabled,
+  onToggle,
+}) => {
+  const styles = useStyles();
+  return (
+    <ListItem containerStyle={styles.listItemContainer}>
+      <BlinkIcon name={CategoryIcons[category]} size={24} />
+      <ListItem.Content>
+        <ListItem.Title>
+          <Text type="p2">{title}</Text>
+        </ListItem.Title>
+      </ListItem.Content>
+      <Switch
+        value={enabled}
+        onValueChange={(value) => onToggle(category, value, NotificationChannel.Push)}
+      />
+    </ListItem>
+  );
+};
+
 export const SplashToggleRow: React.FC = () => {
   const { LL } = useI18nContext();
   const styles = useStyles();
@@ -248,7 +263,7 @@ export const SplashToggleRow: React.FC = () => {
 
   return (
     <ListItem containerStyle={styles.listItemContainer}>
-      <GaloyIcon name="receive" size={24} />
+      <BlinkIcon name="receive" size={24} />
       <ListItem.Content>
         <ListItem.Title>
           <Text type="p2">{LL.NotificationSettingsScreen.incomingTransactionSplash()}</Text>
@@ -291,7 +306,9 @@ export const SplashMinimumRow: React.FC = () => {
   /** Leaving the screen mid-edit (Android back) unmounts the field before its end-editing
    *  event reaches it: what was typed is saved here instead of lost. */
   const latest = React.useRef({ draft, minSats, setMinSats });
-  latest.current = { draft, minSats, setMinSats };
+  React.useLayoutEffect(() => {
+    latest.current = { draft, minSats, setMinSats };
+  }, [draft, minSats, setMinSats]);
   React.useEffect(
     () => () => {
       const started = focusedDraft.current;

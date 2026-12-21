@@ -1,10 +1,9 @@
-import React from 'react';
-import { Text } from 'react-native';
-import { fireEvent, render } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { KycAddressChoice } from '@app/screens/card-screen/kyc-address-choice';
-import { ShippingAddress } from '@app/screens/card-screen/types';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
+import { Text } from 'react-native';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -40,8 +39,8 @@ describe('KycAddressChoice', () => {
     loadLocale('en');
   });
 
-  it('offers the KYC address unticked, with the form open', () => {
-    const { getByRole, getByText, queryByText } = renderChoice({});
+  it('offers the KYC address unticked, with the form open', async () => {
+    const { getByRole, getByText, queryByText } = await renderChoice({});
 
     expect(
       getByRole('checkbox', { name: 'Use KYC address as shipping address' }).props
@@ -51,26 +50,26 @@ describe('KycAddressChoice', () => {
     expect(queryByText('KYC address')).toBeNull();
   });
 
-  it('shows the KYC address instead of the form once it is chosen', () => {
-    const { getByText, queryByText } = renderChoice({ isKycAddressUsed: true });
+  it('shows the KYC address instead of the form once it is chosen', async () => {
+    const { getByText, queryByText } = await renderChoice({ isKycAddressUsed: true });
 
     expect(getByText('KYC address')).toBeTruthy();
     expect(getByText('123 Main Street')).toBeTruthy();
     expect(queryByText('address form')).toBeNull();
   });
 
-  it('toggles the choice from the box', () => {
+  it('toggles the choice from the box', async () => {
     const onToggle = jest.fn();
-    const { getByRole } = renderChoice({ onToggle });
+    const { getByRole } = await renderChoice({ onToggle });
 
-    fireEvent.press(getByRole('checkbox', { name: 'Use KYC address as shipping address' }));
+    await fireEvent.press(getByRole('checkbox', { name: 'Use KYC address as shipping address' }));
 
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
 
   /** Until the API returns the KYC address (blink-wip#2279) there is nothing to offer. */
-  it('shows only the form while there is no KYC address', () => {
-    const { queryByRole, getByText } = renderChoice({
+  it('shows only the form while there is no KYC address', async () => {
+    const { queryByRole, getByText } = await renderChoice({
       kycAddress: null,
       isKycAddressUsed: true,
     });

@@ -1,7 +1,6 @@
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { join, relative } from 'path';
-
-import { circleDiameterThatContainsSquare } from '@app/components/atomic/galoy-icon/galoy-icon';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { circleDiameterThatContainsSquare } from '@app/components/atomic/blink-icon/blink-icon';
 import {
   HEADER_ICON_BUTTON_TOUCH_PADDING,
   HEADER_ICON_TOUCH_SIZE,
@@ -36,7 +35,8 @@ const sourceFiles = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return sourceFiles(path);
-    return /\.tsx?$/.test(name) && !/\.(spec|test)\.tsx?$/.test(name) ? [path] : [];
+    // Specs sit beside their modules here: they describe header items, they render none.
+    return /\.tsx?$/.test(name) && !/\.spec\.tsx?$/.test(name) ? [path] : [];
   });
 
 describe('header touch area', () => {

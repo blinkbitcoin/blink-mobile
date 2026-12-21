@@ -1,13 +1,12 @@
-import * as React from 'react';
-import { View } from 'react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { UsdMoneyAmount } from '@app/types/amounts';
-import { makeStyles, Text } from '@rn-vui/themed';
 import { fonts } from '@app/rne-theme/fonts';
+import type { UsdMoneyAmount } from '@app/types/amounts';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type * as React from 'react';
+import { View } from 'react-native';
 
 type Props = {
   usdWalletBalance: UsdMoneyAmount;

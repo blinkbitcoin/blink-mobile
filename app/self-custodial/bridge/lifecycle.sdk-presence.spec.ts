@@ -41,9 +41,12 @@ const WALLET_B = '/documents/breez-sdk-spark-mainnet/wallet-b';
 const loadLifecycle = () => {
   let mod: typeof import('@app/self-custodial/bridge/lifecycle') | undefined;
   jest.isolateModules(() => {
-    mod = require('@app/self-custodial/bridge/lifecycle');
+    mod = jest.requireActual<typeof import('@app/self-custodial/bridge/lifecycle')>(
+      '@app/self-custodial/bridge/lifecycle',
+    );
   });
-  return mod!;
+  if (!mod) throw new Error('the module did not load');
+  return mod;
 };
 
 const connectTo = (
@@ -60,7 +63,7 @@ const connectTo = (
 
 /** A connect that stays in flight until the returned release is called, whenever the
  *  connect itself starts. */
-const holdConnect = (sdk: FakeSdk) => {
+const holdConnect = async (sdk: FakeSdk) => {
   let release: () => void = () => {};
   const released = new Promise<void>((resolve) => {
     release = resolve;
@@ -92,12 +95,24 @@ describe('waitForSdkIdle', () => {
   it('waits out a connect in flight and its disconnect, not just the connect', async () => {
     const lifecycle = loadLifecycle();
     const sdk = makeSdk('a');
-    const finishConnect = holdConnect(sdk);
+    const finishConnect = await holdConnect(sdk);
     const connecting = connectTo(lifecycle, WALLET_A);
 
     const idle = lifecycle.waitForSdkIdle(WALLET_A, 1000);
     finishConnect();
     const connected = await connecting;
+    expect(await isSettled(idle)).toBe(false);
+
+    await lifecycle.disconnectSdk(connected);
+
+    await expect(idle).resolves.toBe(true);
+  });
+
+  it('waits with no deadline when none is given', async () => {
+    const lifecycle = loadLifecycle();
+    const connected = await connectTo(lifecycle, WALLET_A);
+
+    const idle = lifecycle.waitForSdkIdle(WALLET_A);
     expect(await isSettled(idle)).toBe(false);
 
     await lifecycle.disconnectSdk(connected);

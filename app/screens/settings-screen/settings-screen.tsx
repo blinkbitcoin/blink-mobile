@@ -1,64 +1,62 @@
-import { ScrollView } from 'react-native-gesture-handler';
-import React, { useEffect } from 'react';
-import { TouchableOpacity } from 'react-native';
-
 import { gql } from '@apollo/client';
-import { makeStyles, Text } from '@rn-vui/themed';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useEnhancedModePrompt } from '@app/components/enhanced-mode-prompt';
+import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
 import { RestrictedRegionBanner, useRestrictedRegion } from '@app/components/restricted-region';
-import { BackupStatus, useBackupState } from '@app/self-custodial/providers/backup-state';
-import { useAccountRegistry } from '@app/hooks/use-account-registry';
-import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { Screen } from '@app/components/screen';
-import { SettingsCard } from './settings-card';
-import { useI18nContext } from '@app/i18n/i18n-react';
 import { VersionComponent } from '@app/components/version';
+import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
+import { useUnacknowledgedNotificationCountQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useLevel } from '@app/graphql/level-context';
-import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { useUnacknowledgedNotificationCountQuery } from '@app/graphql/generated';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
+import { BackupStatus, useBackupState } from '@app/self-custodial/providers/backup-state';
 import { AccountType } from '@app/types/wallet';
-
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect } from 'react';
+import { TouchableOpacity } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 import { AccountBanner } from './account/banner';
-import { TwoFactorBanner } from './two-factor-banner';
 import { EmailSetting } from './account/settings/email';
 import { PhoneSetting } from './account/settings/phone';
 import { SettingsGroup } from './group';
-import { DefaultWallet } from './settings/account-default-wallet';
-import { AccountLevelSetting } from './settings/account-level';
 import { AccountModeSetting } from './self-custodial/account-mode';
-import { AccountLNAddress } from './settings/account-ln-address';
-import { PhoneLnAddress } from './settings/phone-ln-address';
-import { AccountPOS } from './settings/account-pos';
-import { AccountDonationButton } from './settings/account-donation-button';
 import { AccountBtcpay } from './settings/account-btcpay';
-import { AccountWoocommerce } from './settings/account-woocommerce';
+import { DefaultWallet } from './settings/account-default-wallet';
+import { AccountDonationButton } from './settings/account-donation-button';
+import { AccountLevelSetting } from './settings/account-level';
+import { AccountLNAddress } from './settings/account-ln-address';
+import { MoveToNonCustodialSetting } from './settings/account-move-to-noncustodial';
+import { AccountPOS } from './settings/account-pos';
+import { AccountStaticQR } from './settings/account-static-qr';
 import { TxLimits } from './settings/account-tx-limits';
-import { FeeRatesSetting } from './settings/fee-rates';
+import { AccountWoocommerce } from './settings/account-woocommerce';
 import { ApiAccessSetting } from './settings/advanced-api-access';
 import { ExportCsvSetting } from './settings/advanced-export-csv';
 import { ExportLogsSetting } from './settings/advanced-export-logs';
+import { BackupWalletSetting } from './settings/backup-wallet';
 import { JoinCommunitySetting } from './settings/community-join';
 import { NeedHelpSetting } from './settings/community-need-help';
+import { EmergencyBundleSetting } from './settings/emergency-bundle';
+import { FeeRatesSetting } from './settings/fee-rates';
+import { SwitchAccountSetting } from './settings/multi-account';
+import { PhoneLnAddress } from './settings/phone-ln-address';
 import { CurrencySetting } from './settings/preferences-currency';
 import { LanguageSetting } from './settings/preferences-language';
 import { ThemeSetting } from './settings/preferences-theme';
 import { NotificationSetting } from './settings/sp-notifications';
 import { OnDeviceSecuritySetting } from './settings/sp-security';
-import { TotpSetting } from './totp';
-import { AccountStaticQR } from './settings/account-static-qr';
-import { MoveToNonCustodialSetting } from './settings/account-move-to-noncustodial';
-import { SwitchAccountSetting } from './settings/multi-account';
 import { StableBalanceSetting } from './settings/stable-balance';
-import { EmergencyBundleSetting } from './settings/emergency-bundle';
 import { ViewBackupPhraseSetting } from './settings/view-backup-phrase';
-import { BackupWalletSetting } from './settings/backup-wallet';
+import { SettingsCard } from './settings-card';
+import { TotpSetting } from './totp';
+import { TwoFactorBanner } from './two-factor-banner';
 
 // All queries in settings have to be set here so that the server is not hit with
 // multiple requests for each query
@@ -173,7 +171,7 @@ export const SettingsScreen: React.FC = () => {
           style={styles.headerRight}
           onPress={() => navigation.navigate('notificationHistory')}
         >
-          <GaloyIcon name="bell" size={24} />
+          <BlinkIcon name="bell" size={24} />
           {count !== 0 && (
             <Text type="p4" style={styles.notificationCount} testID="notification-badge" />
           )}

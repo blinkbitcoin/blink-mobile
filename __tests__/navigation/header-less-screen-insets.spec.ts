@@ -1,5 +1,5 @@
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const APP_DIR = path.resolve(__dirname, '..', '..', 'app');
 const NAVIGATION_DIR = path.join(APP_DIR, 'navigation');
@@ -137,6 +137,9 @@ const HANDLES_ITS_OWN_INSETS = new Set([
   'TransactionDetailScreen',
   // Redirect-only, renders no UI of its own.
   'MigrationEntryScreen',
+  // An icon, not a screen: send-bitcoin-completed-screen's status icon returns one directly,
+  // which reads as a hand-off; it draws no chrome.
+  'BlinkIcon',
   // Full-bleed map; MapComponent offsets its own controls by insets.top. The
   // tab bar takes insets.bottom and Screen takes left/right.
   'MapScreen',

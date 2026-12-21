@@ -1,18 +1,12 @@
-import * as React from 'react';
-import { Alert, View } from 'react-native';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { recordAppError } from '@app/utils/error-reporting';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, useTheme } from '@rn-vui/themed';
-
-import { PinErrorKey } from './pin-verification';
-import { useForgottenPinEscape } from './use-forgotten-pin-escape';
-import { useUnlockScreen } from './unlock-screen';
-
+import * as React from 'react';
+import { Alert, View } from 'react-native';
 import AppLogoDarkMode from '../../assets/logo/app-logo-dark.svg';
 import AppLogoLightMode from '../../assets/logo/blink-logo-light.svg';
 import { Screen } from '../../components/screen';
@@ -22,6 +16,9 @@ import type { RootStackParamList } from '../../navigation/stack-param-lists';
 import BiometricWrapper from '../../utils/biometricAuthentication';
 import { AuthenticationScreenPurpose, PinScreenPurpose } from '../../utils/enum';
 import KeyStoreWrapper from '../../utils/storage/secureStorage';
+import { PinErrorKey } from './pin-verification';
+import { useUnlockScreen } from './unlock-screen';
+import { useForgottenPinEscape } from './use-forgotten-pin-escape';
 
 type Props = {
   route: RouteProp<RootStackParamList, 'authentication'>;
@@ -41,7 +38,7 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
   const { screenPurpose, isPinEnabled, isResume = false } = route.params;
   const { completeUnlock } = useUnlockScreen({ isResume });
   const { routeAfterLogout } = useLogoutAndRoute();
-  const { escape, confirmRemoveWallets } = useForgottenPinEscape();
+  const { escape: forgottenPinEscape, confirmRemoveWallets } = useForgottenPinEscape();
   const { LL } = useI18nContext();
 
   const handleAuthenticationSuccess = React.useCallback(async () => {
@@ -104,13 +101,13 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
     ]);
   };
 
-  let PinButtonContent;
-  let EscapeContent;
-  let AlternateContent;
+  let PinButtonContent: React.ReactNode;
+  let EscapeContent: React.ReactNode;
+  let AlternateContent: React.ReactNode;
 
   if (isPinEnabled) {
     PinButtonContent = (
-      <GaloySecondaryButton
+      <BlinkSecondaryButton
         title={LL.AuthenticationScreen.usePin()}
         onPress={() =>
           navigation.navigate('pin', {
@@ -127,17 +124,17 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
 
   /** Where a logout would keep the lock, it only comes back to this screen, so the way out
    *  offered there is removing the wallets the lock is kept for. */
-  if (escape === 'removeWallets') {
+  if (forgottenPinEscape === 'removeWallets') {
     EscapeContent = (
-      <GaloySecondaryButton
+      <BlinkSecondaryButton
         title={LL.AuthenticationScreen.forgotPin()}
         onPress={confirmRemoveWallets}
         containerStyle={styles.buttonContainer}
       />
     );
-  } else if (escape === 'logout') {
+  } else if (forgottenPinEscape === 'logout') {
     EscapeContent = (
-      <GaloySecondaryButton
+      <BlinkSecondaryButton
         title={LL.common.logout()}
         onPress={confirmLogout}
         containerStyle={styles.buttonContainer}
@@ -156,7 +153,7 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
     );
   } else if (screenPurpose === AuthenticationScreenPurpose.TurnOnAuthentication) {
     AlternateContent = (
-      <GaloySecondaryButton
+      <BlinkSecondaryButton
         title={LL.AuthenticationScreen.skip()}
         onPress={() => navigation.replace('Primary')}
         containerStyle={styles.buttonContainer}
@@ -182,7 +179,7 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
           </View>
         </View>
         <View style={styles.bottom}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={buttonTitle}
             onPress={attemptAuthentication}
             containerStyle={styles.buttonContainer}

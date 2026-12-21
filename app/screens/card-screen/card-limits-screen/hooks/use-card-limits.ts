@@ -1,11 +1,10 @@
-import { useCallback, useState } from 'react';
 import { gql } from '@apollo/client';
-
 import { useCardUpdateLimitsMutation } from '@app/graphql/generated';
 import { getErrorMessages } from '@app/graphql/utils';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { parseDollarsToCents } from '@app/utils/helper';
 import { toastShow } from '@app/utils/toast';
+import { useCallback, useState } from 'react';
 
 import type { LimitField } from './types';
 
@@ -45,12 +44,12 @@ export const useCardLimits = (cardId: string) => {
 
       setUpdatingField(field);
       try {
-        const { data, errors } = await cardUpdateLimitsMutation({
+        const { data, error } = await cardUpdateLimitsMutation({
           variables: { input: { cardId, [limitInputKey[field]]: minorUnits } },
         });
 
-        if (errors) {
-          toastShow({ message: getErrorMessages(errors), LL });
+        if (error) {
+          toastShow({ message: getErrorMessages(error), LL });
           return;
         }
 

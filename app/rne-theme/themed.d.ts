@@ -30,7 +30,8 @@ declare module '@rn-vui/themed' {
 
     // static* tokens never invert between light and dark mode.
     // Allowed only on screens that require no inversion (QR code, camera)
-    // or in sections that are not dark/light aware (earns) — eslint-enforced.
+    // or in sections that are not dark/light aware (earns) — oxlint-enforced
+    // (scripts/oxlint-color-tokens.mts).
     staticWhite: string;
     staticBlack: string;
     staticLightGrey: string;

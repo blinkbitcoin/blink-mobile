@@ -1,7 +1,6 @@
-import { useCallback } from 'react';
-
-import { GraphQlApplicationError } from '@app/graphql/generated';
+import type { GraphQlApplicationError } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { useCallback } from 'react';
 
 /**
  * Why a custodial Lightning send-all (blink-wip#2048 SA8) did not go out. The first four

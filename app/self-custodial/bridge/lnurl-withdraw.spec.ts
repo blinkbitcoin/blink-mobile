@@ -1,8 +1,7 @@
-import { PaymentStatus } from '@breeztech/breez-sdk-spark-react-native';
+import { createLnurlWithdraw } from '@app/self-custodial/bridge/lnurl-withdraw';
 
 import { PaymentResultStatus } from '@app/types/payment';
-
-import { createLnurlWithdraw } from '@app/self-custodial/bridge/lnurl-withdraw';
+import { PaymentStatus } from '@breeztech/breez-sdk-spark-react-native';
 
 const mockClassifySdkError = jest.fn();
 const mockGetSdkErrorReason = jest.fn();

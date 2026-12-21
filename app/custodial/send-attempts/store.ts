@@ -1,6 +1,6 @@
 import { withTimeout } from '@app/utils/with-timeout';
 
-import { CustodialSendAttempt, loadSendAttempts, saveSendAttempts } from './storage';
+import { type CustodialSendAttempt, loadSendAttempts, saveSendAttempts } from './storage';
 
 /** Where an account's attempts are kept between app launches. */
 export type SendAttemptStorage = {
@@ -74,7 +74,7 @@ const createSendAttemptStore = (
 
   /** Nothing is held before the read answers, since nothing is written before it does. */
   const restore = (stored: Map<string, CustodialSendAttempt>) => {
-    stored.forEach((attempt, destination) => held.set(destination, attempt));
+    for (const [destination, attempt] of stored) held.set(destination, attempt);
     storedRead = 'read';
   };
   const readBack = (): Promise<void> =>

@@ -1,11 +1,10 @@
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { forwardRef, useImperativeHandle } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { useCountUp } from 'use-count-up';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { testProps } from '@app/utils/testProps';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
-import { fonts } from '@app/rne-theme/fonts';
 
 type CircleProps = {
   heading: string;
@@ -92,7 +91,7 @@ export const Circle = forwardRef<CircleRef, CircleProps>(
             <View style={styles.helpBtn}>
               {helpBtnModal}
               <TouchableOpacity onPress={helpBtnModalEnable}>
-                <GaloyIcon name="question" size={23} color={colors.accent} />
+                <BlinkIcon name="question" size={23} color={colors.accent} />
               </TouchableOpacity>
             </View>
           )}
@@ -206,7 +205,7 @@ export const getcBackValue = (
     typeof circleMinValue !== 'undefined' &&
     typeof circleMaxValue !== 'undefined'
   ) {
-    let mappedValue;
+    let mappedValue: number;
     if (circleMinValue <= circleValue && circleValue <= circleMaxValue)
       mappedValue = easeOut(circleValue, circleMinValue, circleMaxValue) * circleValue;
     else if (circleMinValue > circleValue) mappedValue = circleMinValue;

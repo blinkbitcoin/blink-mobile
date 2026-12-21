@@ -1,4 +1,4 @@
-import nodeCrypto from 'crypto';
+import nodeCrypto from 'node:crypto';
 
 jest.mock('react-native-quick-crypto', () => {
   const crypto = jest.requireActual('crypto') as typeof import('crypto');
@@ -30,9 +30,6 @@ jest.mock('@bitcoinerlab/secp256k1', () => {
   };
 });
 
-import * as secp256k1 from '@bitcoinerlab/secp256k1';
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
-
 import {
   defaultAccountNumber,
   deriveBundleEncryptionKeyHex,
@@ -40,6 +37,8 @@ import {
   sha256,
   signChallenge,
 } from '@app/self-custodial/recovery-bundle/identity';
+import * as secp256k1 from '@bitcoinerlab/secp256k1';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 /**
  * Golden vectors computed with an independent pure-Python BIP32/BIP39

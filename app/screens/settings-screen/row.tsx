@@ -1,19 +1,21 @@
-import React, { useState } from 'react';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { labelledTestProps, testProps } from '@app/utils/testProps';
+import { makeStyles, Skeleton, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-
-import { testProps } from '@app/utils/testProps';
-import { makeStyles, Text, Skeleton, useTheme } from '@rn-vui/themed';
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
 
 type Props = {
   title: string;
   subtitle?: string;
   subtitleShorter?: boolean;
-  leftGaloyIcon?: IconNamesType | React.ReactElement;
+  leftBlinkIcon?: IconNamesType | React.ReactElement;
   rightIcon?: IconNamesType | null | React.ReactElement;
   extraComponentBesideTitle?: React.ReactElement;
   action: (() => void | Promise<void>) | null;
   rightIconAction?: () => void | Promise<void>;
+  /** The screen reader's name for the right icon, when it does something the row does not. */
+  rightIconLabel?: string;
   loading?: boolean;
   spinner?: boolean;
   expanded?: boolean;
@@ -23,10 +25,11 @@ export const SettingsRow: React.FC<Props> = ({
   title,
   subtitle,
   subtitleShorter,
-  leftGaloyIcon,
+  leftBlinkIcon,
   rightIcon = '',
   action,
   rightIconAction = action,
+  rightIconLabel,
   extraComponentBesideTitle = <></>,
   loading,
   spinner,
@@ -46,20 +49,23 @@ export const SettingsRow: React.FC<Props> = ({
       </View>
     );
 
+  // A right icon that only repeats the row's action is part of the row, not a second button;
+  // without an icon there is nothing to name.
+  const hasOwnRightAction = Boolean(rightIconAction) && rightIconAction !== action;
   const defaultIcon: IconNamesType = expanded ? 'caret-down' : 'caret-right';
-  const hasLeftIcon = Boolean(leftGaloyIcon);
+  const hasLeftIcon = Boolean(leftBlinkIcon);
   const LeftIcon =
     hasLeftIcon &&
-    leftGaloyIcon &&
-    (typeof leftGaloyIcon === 'string' ? (
-      <GaloyIcon name={leftGaloyIcon as IconNamesType} size={20} />
+    leftBlinkIcon &&
+    (typeof leftBlinkIcon === 'string' ? (
+      <BlinkIcon name={leftBlinkIcon as IconNamesType} size={20} />
     ) : (
-      leftGaloyIcon
+      leftBlinkIcon
     ));
   const RightIcon =
     rightIcon !== null &&
     (typeof rightIcon === 'string' ? (
-      <GaloyIcon
+      <BlinkIcon
         name={(rightIcon as IconNamesType) || defaultIcon}
         size={20}
         color={colors.accent}
@@ -73,7 +79,7 @@ export const SettingsRow: React.FC<Props> = ({
       onPressIn={action ? () => setHovering(true) : () => {}}
       onPressOut={action ? () => setHovering(false) : () => {}}
       onPress={action ? action : undefined}
-      {...testProps(title)}
+      {...labelledTestProps(title)}
     >
       <View style={[styles.container, styles.spacing]}>
         <View style={[styles.container, styles.spacing, styles.internalContainer]}>
@@ -94,7 +100,10 @@ export const SettingsRow: React.FC<Props> = ({
         </View>
         <Pressable
           onPress={rightIconAction ? rightIconAction : undefined}
-          {...testProps(title + '-right')}
+          {...testProps(`${title}-right`)}
+          {...(hasOwnRightAction && RightIcon
+            ? { accessibilityRole: 'button', accessibilityLabel: rightIconLabel }
+            : { accessible: false })}
         >
           <View style={styles.rightActionTouchArea}>{RightIcon}</View>
         </Pressable>

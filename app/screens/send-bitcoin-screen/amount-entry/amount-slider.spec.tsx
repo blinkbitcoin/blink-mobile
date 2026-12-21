@@ -1,10 +1,3 @@
-import { it } from '@jest/globals';
-import React from 'react';
-import { StyleSheet, type ViewStyle } from 'react-native';
-import { type PanGesture, State } from 'react-native-gesture-handler';
-import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import {
@@ -16,6 +9,11 @@ import {
   AmountSlider,
 } from '@app/screens/send-bitcoin-screen/amount-entry/amount-slider';
 import { haptics } from '@app/utils/haptics';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type React from 'react';
+import { StyleSheet, type ViewStyle } from 'react-native';
+import { State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
@@ -47,12 +45,12 @@ type Props = Partial<React.ComponentProps<typeof AmountSlider>>;
 
 const renderSlider = async (props: Props = {}) => {
   const onSlide = props.onSlide ?? jest.fn();
-  render(
+  await render(
     <ContextForScreen>
       <AmountSlider share={0} {...props} onSlide={onSlide} />
     </ContextForScreen>,
   );
-  fireEvent(screen.getByTestId(AMOUNT_SLIDER_TRACK_TEST_ID), 'layout', {
+  await fireEvent(screen.getByTestId(AMOUNT_SLIDER_TRACK_TEST_ID), 'layout', {
     nativeEvent: { layout: { width: TRACK_WIDTH, height: 4, x: 0, y: 0 } },
   });
   // Gesture handler applies config on the setImmediate it bound at import.
@@ -65,9 +63,9 @@ const renderSlider = async (props: Props = {}) => {
 };
 
 /** Drives the pan, then flushes the `runOnJS` hops, which go through a faked microtask. */
-const pan = (events: Parameters<typeof fireGestureHandler<PanGesture>>[1]) =>
-  act(async () => {
-    fireGestureHandler<PanGesture>(getByGestureTestId(AMOUNT_SLIDER_PAN_TEST_ID), events);
+const pan = async (events: Parameters<typeof fireGestureHandler>[1]) =>
+  await act(async () => {
+    fireGestureHandler(getByGestureTestId(AMOUNT_SLIDER_PAN_TEST_ID), events);
     jest.runAllTicks();
   });
 
@@ -82,8 +80,8 @@ const drag = (from: number, to: number) =>
   ]);
 
 /** A screen reader's swipe up (increment) or down (decrement) on the slider. */
-const swipe = (actionName: 'increment' | 'decrement') =>
-  fireEvent(screen.getByTestId(AMOUNT_SLIDER_TEST_ID), 'accessibilityAction', {
+const swipe = async (actionName: 'increment' | 'decrement') =>
+  await fireEvent(screen.getByTestId(AMOUNT_SLIDER_TEST_ID), 'accessibilityAction', {
     nativeEvent: { actionName },
   });
 
@@ -218,7 +216,8 @@ describe('AmountSlider', () => {
     it('rings the held thumb 20 out all round', async () => {
       await renderSlider();
 
-      const ring = screen.UNSAFE_root.findAll((node) => typeof node.type === 'string')
+      const ring = screen.container
+        .queryAll(() => true)
         .map((node) => StyleSheet.flatten(node.props.style) as ViewStyle | undefined)
         .find((style) => style?.position === 'absolute' && style.borderRadius === 29);
 
@@ -271,7 +270,7 @@ describe('AmountSlider', () => {
     ] as const)('steps %p by a tenth on %s to %i%%', async (share, action, percent) => {
       const onSlide = await renderSlider({ share });
 
-      swipe(action);
+      await swipe(action);
 
       expect(onSlide).toHaveBeenCalledTimes(1);
       expect(onSlide).toHaveBeenCalledWith(percent);
@@ -280,7 +279,7 @@ describe('AmountSlider', () => {
     it('ignores any other action', async () => {
       const onSlide = await renderSlider({ share: 0.5 });
 
-      fireEvent(screen.getByTestId(AMOUNT_SLIDER_TEST_ID), 'accessibilityAction', {
+      await fireEvent(screen.getByTestId(AMOUNT_SLIDER_TEST_ID), 'accessibilityAction', {
         nativeEvent: { actionName: 'activate' },
       });
 
@@ -291,7 +290,7 @@ describe('AmountSlider', () => {
       const onHoldChange = jest.fn();
       await renderSlider({ share: 0.5, onHoldChange });
 
-      swipe('increment');
+      await swipe('increment');
 
       expect(onHoldChange).not.toHaveBeenCalled();
       expect(haptics.grab).not.toHaveBeenCalled();
@@ -310,7 +309,7 @@ describe('AmountSlider', () => {
   describe('before the track is laid out', () => {
     it('reads any touch as 0%, with no travel to place it on', async () => {
       const onSlide = jest.fn();
-      render(
+      await render(
         <ContextForScreen>
           <AmountSlider share={0} onSlide={onSlide} />
         </ContextForScreen>,
@@ -334,8 +333,8 @@ describe('AmountSlider', () => {
     it('takes no screen reader step', async () => {
       const onSlide = await renderSlider({ share: 0.5, disabled: true });
 
-      swipe('increment');
-      swipe('decrement');
+      await swipe('increment');
+      await swipe('decrement');
 
       expect(onSlide).not.toHaveBeenCalled();
     });

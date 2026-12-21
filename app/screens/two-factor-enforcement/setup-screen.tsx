@@ -1,20 +1,19 @@
-import React, { useCallback, useEffect } from 'react';
-
-import { RouteProp, useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { CloseHeader } from '@app/components/close-header';
 import { IconHero } from '@app/components/icon-hero';
 import { StepLayout } from '@app/components/step-layout';
 import { useTwoFactorFlowExit } from '@app/custodial/hooks/use-two-factor-flow-exit';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useHardwareBackGuard } from '@app/screens/account-migration/hooks/use-hardware-back-guard';
 import { testProps } from '@app/utils/testProps';
+import { type RouteProp, useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect } from 'react';
 
 /**
  * The setup: the lock hero and the two ways forward, the same for every account and
@@ -80,13 +79,13 @@ export const TwoFactorSetupScreen: React.FC = () => {
       header={<CloseHeader onClose={leave} testID="two-factor-setup-close" />}
       footer={
         <>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.TwoFactorEnforcement.setAuthenticator()}
             onPress={handleSetAuthenticator}
             {...testProps('two-factor-setup-authenticator')}
           />
           {isCustodyExitOffered && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={LL.AccountMigration.moveToNonCustodial()}
               onPress={handleMove}
               {...testProps('two-factor-setup-move')}

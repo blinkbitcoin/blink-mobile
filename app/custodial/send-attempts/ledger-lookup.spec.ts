@@ -1,5 +1,4 @@
-import { it } from '@jest/globals';
-import { ApolloClient } from '@apollo/client';
+import type { ApolloClient } from '@apollo/client';
 import {
   LOOKUP_MAX_PAGES,
   LOOKUP_PAGE_SIZE,
@@ -13,6 +12,7 @@ import {
   TxDirection,
   TxStatus,
 } from '@app/graphql/generated';
+import { it } from '@jest/globals';
 
 const LOOK_BACK_FROM = 1_800_000_000;
 
@@ -75,7 +75,7 @@ const TO_ALICE = attemptFinding({
   username: 'Alice',
 });
 
-const clientAnswering = (query: jest.Mock) => ({ query }) as unknown as ApolloClient<object>;
+const clientAnswering = (query: jest.Mock) => ({ query }) as unknown as ApolloClient;
 
 const hashAnswer = (transactions: Tx[] | null) => ({
   data: {

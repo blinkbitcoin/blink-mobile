@@ -1,8 +1,7 @@
-import { it } from '@jest/globals';
-import { renderHook, act, waitFor } from '@testing-library/react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { usePaymentRequest } from '@app/self-custodial/hooks/use-payment-request';
+import { it } from '@jest/globals';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import {
@@ -37,10 +36,12 @@ jest.mock('@app/self-custodial/bridge', () => ({
   createReceiveOnchain: () => mockReceiveOnchain,
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: jest.fn(), log: jest.fn() }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: jest.fn(), log: jest.fn() }),
+  }),
+);
 
 jest.mock('@app/self-custodial/auto-convert', () => ({
   addPendingAutoConvert: (...args: unknown[]) => mockAddPendingAutoConvert(...args),
@@ -130,15 +131,15 @@ beforeEach(() => {
 
 describe('setMemo', () => {
   it('commits the edited note', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
 
-    act(() => {
+    await act(() => {
       result.current?.setMemoChangeText?.('dinner');
     });
-    act(() => {
+    await act(() => {
       result.current?.setMemo?.();
     });
 
@@ -148,15 +149,15 @@ describe('setMemo', () => {
   });
 
   it('commits an empty note when the field was cleared', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
 
-    act(() => {
+    await act(() => {
       result.current?.setMemoChangeText?.(null);
     });
-    act(() => {
+    await act(() => {
       result.current?.setMemo?.();
     });
 
@@ -168,12 +169,12 @@ describe('setMemo', () => {
 
 describe('switchReceivingWallet', () => {
   it('switches to Dollar mode for a USD wallet', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
 
-    act(() => {
+    await act(() => {
       result.current?.switchReceivingWallet?.('Lightning', WalletCurrency.Usd);
     });
 
@@ -181,12 +182,12 @@ describe('switchReceivingWallet', () => {
   });
 
   it('switches to Bitcoin mode for a BTC wallet', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
 
-    act(() => {
+    await act(() => {
       result.current?.switchReceivingWallet?.('Lightning', WalletCurrency.Btc);
     });
 
@@ -203,7 +204,7 @@ describe('on-chain URI accessor', () => {
       }),
     );
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await flushEffects();
 
     expect(result.current?.getOnchainFullUriFn?.({})).toBe('');
@@ -217,16 +218,16 @@ describe('on-chain URI accessor', () => {
   });
 
   it('builds an on-chain URI carrying the amount and note', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qtest...');
     });
 
-    act(() => {
+    await act(() => {
       result.current?.setAmount?.(btcAmount(1500));
       result.current?.setMemoChangeText?.('rent');
     });
-    act(() => {
+    await act(() => {
       result.current?.setMemo?.();
     });
 
@@ -256,7 +257,7 @@ describe('Dollar-mode settlement', () => {
       allTransactions: [],
     });
 
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
@@ -267,13 +268,13 @@ describe('Dollar-mode settlement', () => {
       lastReceivedPaymentId: 'payment-1',
       allTransactions: [],
     });
-    rerender({});
+    await rerender({});
     await waitFor(() => {
       expect(result.current?.state).toBe('Converting');
     });
 
     mockAutoConvertStatus.mockReturnValue('settled');
-    rerender({});
+    await rerender({});
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Paid');
@@ -288,7 +289,7 @@ describe('Dollar-mode settlement', () => {
       allTransactions: [],
     });
 
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
@@ -298,13 +299,13 @@ describe('Dollar-mode settlement', () => {
       lastReceivedPaymentId: 'payment-1',
       allTransactions: [],
     });
-    rerender({});
+    await rerender({});
     await waitFor(() => {
       expect(result.current?.state).toBe('Converting');
     });
 
     mockAutoConvertStatus.mockReturnValue('converting');
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(result.current?.state).toBe('Converting');
@@ -315,7 +316,7 @@ describe('invoice generation failures', () => {
   it('describes a non-Error rejection from the lightning adapter', async () => {
     mockReceiveLightning.mockRejectedValue('string blowup');
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Error');
@@ -331,13 +332,13 @@ describe('invoice generation failures', () => {
     ['rejects', () => mockReceiveLightning.mockRejectedValue(new Error('sdk down'))],
     ['returns no invoice', () => mockReceiveLightning.mockResolvedValue({})],
   ])('leaves the amount out of the breadcrumb when the adapter %s', async (_label, fail) => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
     fail();
 
-    act(() => {
+    await act(() => {
       result.current?.setAmount?.(btcAmount(1500));
     });
 

@@ -26,7 +26,7 @@ export const createExternalStore = <T>(initial: T): ExternalStore<T> => {
     set: (next) => {
       if (Object.is(next, value)) return;
       value = next;
-      listeners.forEach((listener) => listener());
+      for (const listener of listeners) listener();
     },
     subscribe: (listener) => {
       listeners.add(listener);

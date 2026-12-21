@@ -1,4 +1,3 @@
-import React from 'react';
 import TypesafeI18n, { I18nContext, useI18nContext } from '@app/i18n/i18n-react';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { render, screen } from '@testing-library/react-native';

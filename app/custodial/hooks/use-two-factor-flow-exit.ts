@@ -1,8 +1,7 @@
-import { useCallback, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
-
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
-import { TwoFactorFlowParams, TwoFactorTier } from '@app/types/two-factor-enforcement';
+import type { TwoFactorFlowParams, TwoFactorTier } from '@app/types/two-factor-enforcement';
+import { useNavigation } from '@react-navigation/native';
+import { useCallback, useState } from 'react';
 
 type TwoFactorFlowExit = {
   /** The tier when the screen opened. */

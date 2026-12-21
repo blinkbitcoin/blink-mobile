@@ -1,11 +1,11 @@
-import React, { useCallback, useRef, useState } from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-import ReactNativeModal from 'react-native-modal';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { ScrollView, type ScrollViewInstance, TouchableOpacity, View } from 'react-native';
+import Modal from 'react-native-modal';
 
 const ITEM_HEIGHT = 56;
 const MODAL_MAX_HEIGHT = 400;
@@ -52,7 +52,7 @@ const YearOptionItem: React.FC<YearOptionItemProps> = ({
       disabled={isDisabled}
       activeOpacity={isDisabled ? 1 : 0.7}
     >
-      <GaloyIcon
+      <BlinkIcon
         name="calendar"
         size={20}
         color={isDisabled ? colors.textDisabled : colors.textOnBackground}
@@ -73,7 +73,7 @@ const YearOptionItem: React.FC<YearOptionItemProps> = ({
           </Text>
         )}
       </View>
-      {isSelected && !isDisabled && <GaloyIcon name="check" size={20} color={colors.accent} />}
+      {isSelected && !isDisabled && <BlinkIcon name="check" size={20} color={colors.accent} />}
     </TouchableOpacity>
   );
 };
@@ -90,7 +90,7 @@ export const YearSelector: React.FC<YearSelectorProps> = ({
   } = useTheme();
 
   const [isModalVisible, setModalVisible] = useState(false);
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
 
   const openModal = useCallback(() => setModalVisible(true), []);
   const closeModal = useCallback(() => setModalVisible(false), []);
@@ -124,12 +124,12 @@ export const YearSelector: React.FC<YearSelectorProps> = ({
         accessibilityRole="button"
         accessibilityLabel={`${selectedYear}`}
       >
-        <GaloyIcon name="calendar" size={20} color={colors.textOnBackground} />
+        <BlinkIcon name="calendar" size={20} color={colors.textOnBackground} />
         <Text style={styles.yearText}>{selectedYear}</Text>
-        <GaloyIcon name="caret-down" size={20} color={colors.accent} />
+        <BlinkIcon name="caret-down" size={20} color={colors.accent} />
       </TouchableOpacity>
 
-      <ReactNativeModal
+      <Modal
         isVisible={isModalVisible}
         onBackdropPress={closeModal}
         onBackButtonPress={closeModal}
@@ -157,7 +157,7 @@ export const YearSelector: React.FC<YearSelectorProps> = ({
             })}
           </ScrollView>
         </View>
-      </ReactNativeModal>
+      </Modal>
     </>
   );
 };

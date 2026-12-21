@@ -1,6 +1,5 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { useLogoutAndRoute } from '@app/hooks/use-logout-and-route';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockLogout = jest.fn();
 const mockReturnToGate = jest.fn();
@@ -39,7 +38,7 @@ describe('useLogoutAndRoute', () => {
      */
     it('returns through the gate when the logout kept the lock', async () => {
       mockLogout.mockResolvedValue({ isAppLockKept: true });
-      const { result } = renderHook(() => useLogoutAndRoute());
+      const { result } = await renderHook(() => useLogoutAndRoute());
 
       await act(async () => {
         await result.current.logoutAndRoute();
@@ -52,7 +51,7 @@ describe('useLogoutAndRoute', () => {
 
     it('lands on the landing screen once the lock is gone', async () => {
       mockLogout.mockResolvedValue({ isAppLockKept: false });
-      const { result } = renderHook(() => useLogoutAndRoute());
+      const { result } = await renderHook(() => useLogoutAndRoute());
 
       await act(async () => {
         await result.current.logoutAndRoute();
@@ -66,7 +65,7 @@ describe('useLogoutAndRoute', () => {
      *  parked behind a lock that is no longer there. */
     it('drops the lock flag with the lock itself', async () => {
       mockLogout.mockResolvedValue({ isAppLockKept: false });
-      const { result } = renderHook(() => useLogoutAndRoute());
+      const { result } = await renderHook(() => useLogoutAndRoute());
 
       await act(async () => {
         await result.current.logoutAndRoute();
@@ -79,7 +78,7 @@ describe('useLogoutAndRoute', () => {
     });
 
     it("hands the caller's options to the logout untouched", async () => {
-      const { result } = renderHook(() => useLogoutAndRoute());
+      const { result } = await renderHook(() => useLogoutAndRoute());
 
       await act(async () => {
         await result.current.logoutAndRoute({ preserveStoredCredentials: true });
@@ -95,10 +94,10 @@ describe('useLogoutAndRoute', () => {
           resolveLogout = resolve;
         }),
       );
-      const { result } = renderHook(() => useLogoutAndRoute());
+      const { result } = await renderHook(() => useLogoutAndRoute());
 
       let routed: Promise<void> | undefined;
-      act(() => {
+      await act(() => {
         routed = result.current.logoutAndRoute();
       });
       expect(mockReturnToGate).not.toHaveBeenCalled();
@@ -116,10 +115,10 @@ describe('useLogoutAndRoute', () => {
   describe('routeAfterLogout', () => {
     /** For the caller that routes from inside a dialog's callback and has to carry the
      *  answer there rather than act on it when the logout returns. */
-    it('returns through the gate for a kept lock', () => {
-      const { result } = renderHook(() => useLogoutAndRoute());
+    it('returns through the gate for a kept lock', async () => {
+      const { result } = await renderHook(() => useLogoutAndRoute());
 
-      act(() => {
+      await act(() => {
         result.current.routeAfterLogout(true);
       });
 
@@ -127,10 +126,10 @@ describe('useLogoutAndRoute', () => {
       expect(mockReset).not.toHaveBeenCalled();
     });
 
-    it('lands on the landing screen for a lock that went', () => {
-      const { result } = renderHook(() => useLogoutAndRoute());
+    it('lands on the landing screen for a lock that went', async () => {
+      const { result } = await renderHook(() => useLogoutAndRoute());
 
-      act(() => {
+      await act(() => {
         result.current.routeAfterLogout(false);
       });
 
@@ -139,10 +138,10 @@ describe('useLogoutAndRoute', () => {
       expect(mockReturnToGate).not.toHaveBeenCalled();
     });
 
-    it('runs no logout of its own', () => {
-      const { result } = renderHook(() => useLogoutAndRoute());
+    it('runs no logout of its own', async () => {
+      const { result } = await renderHook(() => useLogoutAndRoute());
 
-      act(() => {
+      await act(() => {
         result.current.routeAfterLogout(true);
       });
 

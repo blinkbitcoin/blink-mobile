@@ -1,11 +1,10 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useLightningAddressGated } from '@app/self-custodial/hooks/use-lightning-address-gate';
 import {
   defaultPersistentState,
-  PersistentState,
+  type PersistentState,
 } from '@app/store/persistent-state/state-migrations';
 import { AccountMode } from '@app/types/account';
+import { renderHook } from '@testing-library/react-native';
 
 /**
  * Drives the real account-mode hook off a stubbed persistent state rather than mocking
@@ -37,36 +36,36 @@ describe('useLightningAddressGated', () => {
     mockPersistentState = { ...baseState };
   });
 
-  it('withholds the address in Incognito', () => {
+  it('withholds the address in Incognito', async () => {
     mockPersistentState = stateWithMode(AccountMode.Anon);
 
-    const { result } = renderHook(() => useLightningAddressGated());
+    const { result } = await renderHook(() => useLightningAddressGated());
 
     expect(result.current).toBe(true);
   });
 
-  it('leaves the address available in Enhanced', () => {
+  it('leaves the address available in Enhanced', async () => {
     mockPersistentState = stateWithMode(AccountMode.Enhanced);
 
-    const { result } = renderHook(() => useLightningAddressGated());
+    const { result } = await renderHook(() => useLightningAddressGated());
 
     expect(result.current).toBe(false);
   });
 
   /** An account that has not chosen a mode is not Incognito, so nothing is withheld:
    *  only the stored Incognito choice withdraws the address. */
-  it('leaves the address available before a mode has been chosen', () => {
+  it('leaves the address available before a mode has been chosen', async () => {
     mockPersistentState = { ...baseState, activeAccountId: 'self-custodial-1' };
 
-    const { result } = renderHook(() => useLightningAddressGated());
+    const { result } = await renderHook(() => useLightningAddressGated());
 
     expect(result.current).toBe(false);
   });
 
   /** A custodial session has no self-custodial mode to read, and its address is the
    *  server's username, which this gate has no business withdrawing. */
-  it('leaves the address available when no self-custodial account is active', () => {
-    const { result } = renderHook(() => useLightningAddressGated());
+  it('leaves the address available when no self-custodial account is active', async () => {
+    const { result } = await renderHook(() => useLightningAddressGated());
 
     expect(result.current).toBe(false);
   });

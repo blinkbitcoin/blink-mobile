@@ -1,10 +1,8 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import { render, fireEvent, act } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { light } from '@app/rne-theme/colors';
-
 import { CardPersonalInformationScreen } from '@app/screens/card-screen/onboarding/card-flow/personal-information-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 jest.mock('@react-native-community/blur', () => ({
@@ -17,6 +15,30 @@ jest.mock('react-native-linear-gradient', () => ({
 
 const mockNavigate = jest.fn();
 const mockDropdown = jest.fn();
+
+type PrimaryButtonProps = React.ComponentProps<
+  typeof import('@app/components/atomic/blink-primary-button').BlinkPrimaryButton
+>;
+
+/** Records the props the screen hands its primary button, and still renders the real one. */
+const mockPrimaryButton = jest.fn<void, [PrimaryButtonProps]>();
+jest.mock('@app/components/atomic/blink-primary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/blink-primary-button');
+  return {
+    ...actual,
+    BlinkPrimaryButton: (props: PrimaryButtonProps) => {
+      mockPrimaryButton(props);
+      return <actual.BlinkPrimaryButton {...props} />;
+    },
+  };
+});
+
+/** The props of the button as last rendered. */
+const primaryButton = (): PrimaryButtonProps => {
+  const { calls } = mockPrimaryButton.mock;
+  if (calls.length === 0) throw new Error('BlinkPrimaryButton was never rendered');
+  return calls[calls.length - 1][0];
+};
 
 jest.mock('@react-navigation/native', () => {
   const actualNav = jest.requireActual('@react-navigation/native');
@@ -59,7 +81,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -71,7 +93,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it('displays occupation label', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -83,7 +105,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it('displays annual salary label', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -95,7 +117,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it('displays account purpose label', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -107,7 +129,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it('displays expected monthly spending label', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -119,7 +141,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it('draws every field title in the secondary text color, as the design does', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -134,7 +156,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it("prompts each field with the design's placeholder", async () => {
-    render(
+    await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -151,7 +173,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it('button is disabled initially with no selections', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -161,14 +183,14 @@ describe('CardPersonalInformationScreen', () => {
 
     const button = getByText('Select');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it('button text is select when not all fields are selected', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -180,7 +202,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it('carries the answers to the terms step once every field is selected', async () => {
-    const { getByText, getByTestId } = render(
+    const { getByText, getByTestId } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -189,14 +211,14 @@ describe('CardPersonalInformationScreen', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByTestId('occupation-dropdown'));
-      fireEvent.press(getByTestId('annual-salary-dropdown'));
-      fireEvent.press(getByTestId('account-purpose-dropdown'));
-      fireEvent.press(getByTestId('expected-monthly-spending-dropdown'));
+      await fireEvent.press(getByTestId('occupation-dropdown'));
+      await fireEvent.press(getByTestId('annual-salary-dropdown'));
+      await fireEvent.press(getByTestId('account-purpose-dropdown'));
+      await fireEvent.press(getByTestId('expected-monthly-spending-dropdown'));
     });
 
     await act(async () => {
-      fireEvent.press(getByText('Continue'));
+      await fireEvent.press(getByText('Continue'));
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardOnboardingAcknowledgementScreen', {
@@ -205,5 +227,32 @@ describe('CardPersonalInformationScreen', () => {
       accountPurpose: 'account-purpose-dropdown-value',
       expectedMonthlyVolume: 'expected-monthly-spending-dropdown-value',
     });
+  });
+
+  it('ignores the submit handler while a field is still missing', async () => {
+    const { getByTestId } = await render(
+      <ContextForScreen>
+        <CardPersonalInformationScreen />
+      </ContextForScreen>,
+    );
+
+    await act(async () => {});
+
+    await act(async () => {
+      await fireEvent.press(getByTestId('occupation-dropdown'));
+      await fireEvent.press(getByTestId('annual-salary-dropdown'));
+      await fireEvent.press(getByTestId('account-purpose-dropdown'));
+    });
+
+    const button = primaryButton();
+    expect(button.disabled).toBe(true);
+    expect(button.title).toBe('Select');
+
+    // The button is disabled, so call its handler directly to reach the guard
+    await act(async () => {
+      (button.onPress as () => void)();
+    });
+
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

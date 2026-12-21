@@ -1,16 +1,15 @@
-import { type BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-import { PaymentType } from '@blinkbitcoin/blink-client';
-import { LnUrlPayServiceResponse } from 'lnurl-pay';
-
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import {
   type CreatePaymentDetailParams,
   isSendDestination,
   type ParseDestinationResult,
 } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
 import { toBtcMoneyAmount } from '@app/types/amounts';
-import { FeeTierOption } from '@app/types/fee-tiers';
+import type { FeeTierOption } from '@app/types/fee-tiers';
 import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
+import type { LnUrlPayServiceResponse } from 'lnurl-pay';
 
 import { createSelfCustodialLightningPaymentDetails } from './lightning';
 import { createSelfCustodialLnurlPaymentDetails } from './lnurl';

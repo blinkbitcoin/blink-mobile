@@ -1,10 +1,9 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import {
   useInvestmentFunding,
   useInvestmentSats,
 } from '@app/screens/card-screen/onboarding/investment-flow/use-investment-funding';
+import { renderHook } from '@testing-library/react-native';
 
 /** A round $100,000 per bitcoin: a satoshi is a tenth of a cent, which keeps the sums
  *  below readable. Wallet amounts are integers in their currency's minor unit. */
@@ -67,13 +66,13 @@ describe('useInvestmentFunding', () => {
    * the investment can go through. Adding the two together said yes to an investor the
    * send flow then turned away.
    */
-  it('measures the investment against the fullest wallet, not the two added up', () => {
+  it('measures the investment against the fullest wallet, not the two added up', async () => {
     offered(
       walletOf(WalletCurrency.Btc, 1_000_000), // $1,000
       walletOf(WalletCurrency.Usd, 250_000), // $2,500
     );
 
-    const { result } = renderHook(() => useInvestmentFunding(25000));
+    const { result } = await renderHook(() => useInvestmentFunding(25000));
 
     expect(result.current.balanceUsd).toBe(2500);
     expect(result.current.balanceCurrency).toBe(WalletCurrency.Usd);
@@ -83,13 +82,13 @@ describe('useInvestmentFunding', () => {
   });
 
   /** The shortfall names the wallet the balance came from, so it has to say which. */
-  it('names the bitcoin wallet when that is the fullest', () => {
+  it('names the bitcoin wallet when that is the fullest', async () => {
     offered(
       walletOf(WalletCurrency.Btc, 30_000_000), // $30,000
       walletOf(WalletCurrency.Usd, 250_000), // $2,500
     );
 
-    const { result } = renderHook(() => useInvestmentFunding(50000));
+    const { result } = await renderHook(() => useInvestmentFunding(50000));
 
     expect(result.current.balanceUsd).toBe(30000);
     expect(result.current.balanceCurrency).toBe(WalletCurrency.Btc);
@@ -102,10 +101,10 @@ describe('useInvestmentFunding', () => {
    * investment is money the payment cannot draw on; counting it sent the investor into
    * a send flow that offered the bitcoin wallet alone and refused the amount.
    */
-  it('counts only the wallets the send flow offers, not a gated dollar balance', () => {
+  it('counts only the wallets the send flow offers, not a gated dollar balance', async () => {
     offered(walletOf(WalletCurrency.Btc, 200_000)); // $200; $30,000 in dollars is gated
 
-    const { result } = renderHook(() => useInvestmentFunding(25000));
+    const { result } = await renderHook(() => useInvestmentFunding(25000));
 
     expect(result.current.hasEnoughBalance).toBe(false);
     expect(result.current.isSplitAcrossWallets).toBe(false);
@@ -116,40 +115,40 @@ describe('useInvestmentFunding', () => {
 
   /** Held between the two but not in either: the answer is to consolidate, not to
    *  deposit, and the screen offers a different way out for each. */
-  it('marks a balance that is only split across the two wallets', () => {
+  it('marks a balance that is only split across the two wallets', async () => {
     offered(
       walletOf(WalletCurrency.Btc, 3_000_000), // $3,000
       walletOf(WalletCurrency.Usd, 300_000), // $3,000
     );
 
-    const { result } = renderHook(() => useInvestmentFunding(5000));
+    const { result } = await renderHook(() => useInvestmentFunding(5000));
 
     expect(result.current.hasEnoughBalance).toBe(false);
     expect(result.current.isSplitAcrossWallets).toBe(true);
   });
 
-  it('is not split when neither wallet nor both together are enough', () => {
+  it('is not split when neither wallet nor both together are enough', async () => {
     offered(walletOf(WalletCurrency.Usd, 100_000));
 
-    const { result } = renderHook(() => useInvestmentFunding(5000));
+    const { result } = await renderHook(() => useInvestmentFunding(5000));
 
     expect(result.current.isSplitAcrossWallets).toBe(false);
   });
 
-  it('reports the investment covered once the wallets hold enough', () => {
+  it('reports the investment covered once the wallets hold enough', async () => {
     offered(walletOf(WalletCurrency.Usd, 2_500_000));
 
-    const { result } = renderHook(() => useInvestmentFunding(25000));
+    const { result } = await renderHook(() => useInvestmentFunding(25000));
 
     expect(result.current.hasEnoughBalance).toBe(true);
     expect(result.current.shortfallUsd).toBe(0);
   });
 
   /** One wallet only: nothing can be split, and the fullest is the whole. */
-  it('reads an account with one wallet as never split', () => {
+  it('reads an account with one wallet as never split', async () => {
     offered(walletOf(WalletCurrency.Btc, 3_000_000)); // $3,000
 
-    const { result } = renderHook(() => useInvestmentFunding(5000));
+    const { result } = await renderHook(() => useInvestmentFunding(5000));
 
     expect(result.current.balanceUsd).toBe(3000);
     expect(result.current.balanceCurrency).toBe(WalletCurrency.Btc);
@@ -158,21 +157,21 @@ describe('useInvestmentFunding', () => {
 
   /** Two wallets holding the same amount: the first one listed is the one named, which
    *  is as good as any, and this pins that it is stable rather than arbitrary. */
-  it('names the first of two equal wallets', () => {
+  it('names the first of two equal wallets', async () => {
     offered(
       walletOf(WalletCurrency.Usd, 250_000), // $2,500
       walletOf(WalletCurrency.Btc, 2_500_000), // $2,500
     );
 
-    const { result } = renderHook(() => useInvestmentFunding(25000));
+    const { result } = await renderHook(() => useInvestmentFunding(25000));
 
     expect(result.current.balanceUsd).toBe(2500);
     expect(result.current.balanceCurrency).toBe(WalletCurrency.Usd);
   });
 
   /** With nothing held the bitcoin wallet is named, as the one a deposit lands in. */
-  it('answers an empty account as nothing held, in the bitcoin wallet', () => {
-    const { result } = renderHook(() => useInvestmentFunding(25000));
+  it('answers an empty account as nothing held, in the bitcoin wallet', async () => {
+    const { result } = await renderHook(() => useInvestmentFunding(25000));
 
     expect(result.current.balanceUsd).toBe(0);
     expect(result.current.balanceCurrency).toBe(WalletCurrency.Btc);
@@ -182,10 +181,10 @@ describe('useInvestmentFunding', () => {
 
   /** Two empty wallets: the bitcoin one is named, by id as well, as the one a deposit
    *  lands in and the one the send flow should open on. */
-  it('names the empty bitcoin wallet by id when it is offered', () => {
+  it('names the empty bitcoin wallet by id when it is offered', async () => {
     offered(walletOf(WalletCurrency.Usd, 0), walletOf(WalletCurrency.Btc, 0));
 
-    const { result } = renderHook(() => useInvestmentFunding(25000));
+    const { result } = await renderHook(() => useInvestmentFunding(25000));
 
     expect(result.current.balanceCurrency).toBe(WalletCurrency.Btc);
     expect(result.current.balanceWalletId).toBe('wallet-BTC');
@@ -195,20 +194,20 @@ describe('useInvestmentFunding', () => {
    * Before the price answers the balance reads as zero, which would say the investment is
    * not covered when it may well be. The flag is what keeps a caller from acting on it.
    */
-  it('is loading until the price feed answers', () => {
+  it('is loading until the price feed answers', async () => {
     mockConvert.current = null;
     offered(walletOf(WalletCurrency.Usd, 2_500_000));
 
-    const { result } = renderHook(() => useInvestmentFunding(25000));
+    const { result } = await renderHook(() => useInvestmentFunding(25000));
 
     expect(result.current.isLoading).toBe(true);
     expect(result.current.balanceUsd).toBe(0);
   });
 
-  it("is loading until the send flow's wallets are ready", () => {
+  it("is loading until the send flow's wallets are ready", async () => {
     mockSendWallets.current = { wallets: undefined, btcWallet: undefined, loading: true };
 
-    const { result } = renderHook(() => useInvestmentFunding(25000));
+    const { result } = await renderHook(() => useInvestmentFunding(25000));
 
     expect(result.current.isLoading).toBe(true);
   });
@@ -221,7 +220,7 @@ describe('useInvestmentSats', () => {
 
   /** An invoice is written in satoshis, so the chosen dollars are converted once, at
    *  today's price, for the step that writes it. */
-  it("converts the chosen dollars to satoshis at today's price", () => {
+  it("converts the chosen dollars to satoshis at today's price", async () => {
     mockConvert.current = (moneyAmount) => ({
       amount:
         moneyAmount.currency === WalletCurrency.Usd
@@ -229,15 +228,15 @@ describe('useInvestmentSats', () => {
           : moneyAmount.amount,
     });
 
-    const { result } = renderHook(() => useInvestmentSats(25000));
+    const { result } = await renderHook(() => useInvestmentSats(25000));
 
     expect(result.current).toBe(25_000_000);
   });
 
-  it('is zero until the price feed answers', () => {
+  it('is zero until the price feed answers', async () => {
     mockConvert.current = null;
 
-    const { result } = renderHook(() => useInvestmentSats(25000));
+    const { result } = await renderHook(() => useInvestmentSats(25000));
 
     expect(result.current).toBe(0);
   });

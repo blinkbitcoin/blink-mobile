@@ -1,6 +1,5 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useInvestmentInvoice } from '@app/screens/card-screen/onboarding/investment-flow/use-investment-invoice';
+import { renderHook } from '@testing-library/react-native';
 
 const mockCreateInvoice = jest.fn();
 const mockReportError = jest.fn();
@@ -34,7 +33,7 @@ describe('useInvestmentInvoice', () => {
   });
 
   it("asks the recipient's wallet for an invoice of the agreed amount", async () => {
-    const { result } = renderHook(() => useInvestmentInvoice());
+    const { result } = await renderHook(() => useInvestmentInvoice());
 
     const minted = await result.current.requestInvoice(RECIPIENT_WALLET_ID, SATOSHIS);
 
@@ -52,7 +51,7 @@ describe('useInvestmentInvoice', () => {
   /** An invoice that outlives the attempt leaves a payable claim on the receiving
    *  account long after the investor walked away. */
   it('gives the invoice an expiry', async () => {
-    const { result } = renderHook(() => useInvestmentInvoice());
+    const { result } = await renderHook(() => useInvestmentInvoice());
 
     await result.current.requestInvoice(RECIPIENT_WALLET_ID, SATOSHIS);
 
@@ -64,7 +63,7 @@ describe('useInvestmentInvoice', () => {
    *  same way in the receiving account's books whatever language the payer's phone is
    *  set to, so it is never translated. */
   it("names the payment in English, whatever the app's locale", async () => {
-    const { result } = renderHook(() => useInvestmentInvoice());
+    const { result } = await renderHook(() => useInvestmentInvoice());
 
     await result.current.requestInvoice(RECIPIENT_WALLET_ID, SATOSHIS);
 
@@ -84,7 +83,7 @@ describe('useInvestmentInvoice', () => {
       },
     });
 
-    const { result } = renderHook(() => useInvestmentInvoice());
+    const { result } = await renderHook(() => useInvestmentInvoice());
 
     expect(await result.current.requestInvoice(RECIPIENT_WALLET_ID, SATOSHIS)).toBeNull();
     /** The reason is the one thing that tells a wrong wallet id apart from an outage. */
@@ -97,7 +96,7 @@ describe('useInvestmentInvoice', () => {
   it('answers with nothing when the mutation returns no data at all', async () => {
     mockCreateInvoice.mockResolvedValue({ data: null });
 
-    const { result } = renderHook(() => useInvestmentInvoice());
+    const { result } = await renderHook(() => useInvestmentInvoice());
 
     expect(await result.current.requestInvoice(RECIPIENT_WALLET_ID, SATOSHIS)).toBeNull();
     expect(mockReportError).not.toHaveBeenCalled();
@@ -110,7 +109,7 @@ describe('useInvestmentInvoice', () => {
   it('answers with nothing when the request never reaches the API', async () => {
     mockCreateInvoice.mockRejectedValue(new Error('network request failed'));
 
-    const { result } = renderHook(() => useInvestmentInvoice());
+    const { result } = await renderHook(() => useInvestmentInvoice());
 
     await expect(result.current.requestInvoice(RECIPIENT_WALLET_ID, SATOSHIS)).resolves.toBeNull();
     expect(mockReportError).toHaveBeenCalledWith(

@@ -2,7 +2,7 @@ import { DefaultAccountId } from '@app/types/wallet';
 
 import { withSelfCustodialDisplayCurrencyForAccount } from './self-custodial-display-currency';
 import { withSelfCustodialLanguageForAccount } from './self-custodial-language';
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 import { withThemePreferenceForAccount } from './theme-preference';
 
 /** null = value unknown at seeding time (cold cache/offline): skip it so the

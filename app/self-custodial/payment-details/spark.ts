@@ -1,18 +1,17 @@
-import { type BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
-import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
-import {
+import type {
+  BaseCreatePaymentDetailsParams,
   ConvertMoneyAmount,
+  IdempotencyKeyRef,
   PaymentDetail,
   PaymentDetailSendPaymentGetFee,
   PaymentDetailSetMemo,
   SetAmount,
   SetSendingWalletDescriptor,
-  BaseCreatePaymentDetailsParams,
-  IdempotencyKeyRef,
 } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
-import { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
 import { fetchUsdbBalance, resolveSendTokenIdentifier, toSdkSendAmount } from '../bridge';
 import { ScRail } from '../measurement';
@@ -20,9 +19,9 @@ import { ScRail } from '../measurement';
 import {
   createGetFee,
   createSendMutation,
+  type DollarQuotePolicy,
   requestedAsOf,
   sendAllFeePolicy,
-  type DollarQuotePolicy,
 } from './send-helpers';
 
 type CreateSparkParams<T extends WalletCurrency> = {

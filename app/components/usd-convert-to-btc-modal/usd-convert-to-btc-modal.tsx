@@ -1,8 +1,7 @@
-import * as React from 'react';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { useIntraLedgerConversion } from '@app/hooks/use-intra-ledger-conversion';
-import { UsdMoneyAmount } from '@app/types/amounts';
+import type { UsdMoneyAmount } from '@app/types/amounts';
+import type * as React from 'react';
 
 import { ConvertToBtcModalUI } from './convert-to-btc-modal-ui';
 

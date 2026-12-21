@@ -1,7 +1,6 @@
+import { useFocusEffect } from '@react-navigation/native';
 import { useCallback } from 'react';
 import { BackHandler } from 'react-native';
-
-import { useFocusEffect } from '@react-navigation/native';
 
 /** Intercepts the Android hardware back while the screen is focused: the migration
  *  has no return path from the commit point, so back either no-ops or redirects. */

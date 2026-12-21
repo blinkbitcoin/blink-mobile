@@ -1,19 +1,41 @@
-/* eslint-disable @typescript-eslint/no-var-requires, camelcase */
-import React from 'react';
-
-import { act, render, waitFor } from '@testing-library/react-native';
-import { InteractionManager, SectionList } from 'react-native';
+/* eslint-disable camelcase */
 
 import { markTxLastSeenId } from '@app/graphql/client-only-query';
-import { TransactionHistoryScreen } from '@app/screens/transaction-history';
+import { TransactionHistoryScreen } from '@app/screens/transaction-history/transaction-history-screen';
 import {
   defaultPersistentState,
   type PersistentState,
 } from '@app/store/persistent-state/state-migrations';
 import { getTxLastSeenIds } from '@app/store/persistent-state/tx-last-seen';
-import { ActiveWalletStatus, AccountType } from '@app/types/wallet';
+import { AccountType, ActiveWalletStatus } from '@app/types/wallet';
+import { act, render, waitFor } from '@testing-library/react-native';
+import React from 'react';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+
+type RenderedScreen = Awaited<ReturnType<typeof render>>;
+
+/** The SectionList's host: the ScrollView a VirtualizedList renders, which receives the
+ *  list's own props (onRefresh included). */
+const sectionLists = (view: RenderedScreen) =>
+  view.container.queryAll(
+    (node) => node.type === 'RCTScrollView' && typeof node.props.getItemCount === 'function',
+  );
+
+const getSectionList = (view: RenderedScreen) => {
+  const lists = sectionLists(view);
+  if (lists.length !== 1) throw new Error(`expected one SectionList, found ${lists.length}`);
+  return lists[0];
+};
+
+// Idle work runs straight away, as in the other transaction-history specs. A module
+// mock rather than jest.spyOn: an ES module's exports cannot be redefined.
+jest.mock('@app/utils/run-when-idle', () => ({
+  runWhenIdle: (task: () => void) => {
+    task();
+    return { cancel: () => {} };
+  },
+}));
 
 jest.mock('@rn-vui/themed', () => {
   const colors: Record<string, string> = {
@@ -89,7 +111,7 @@ let mockPersistentState: PersistentState;
 const mockPersistentStateListeners = new Set<() => void>();
 const mockUpdateState = jest.fn((updater: (prev: PersistentState) => PersistentState) => {
   mockPersistentState = updater(mockPersistentState);
-  mockPersistentStateListeners.forEach((rerender) => rerender());
+  for (const rerender of mockPersistentStateListeners) rerender();
 });
 jest.mock('@app/store/persistent-state', () => {
   const { useEffect, useReducer } = jest.requireActual<typeof import('react')>('react');
@@ -138,8 +160,8 @@ const selfCustodialQueryEmpty = {
 
 const mockCacheBatch = jest.fn();
 const mockUseApolloClient = jest.fn();
-jest.mock('@apollo/client', () => ({
-  ...jest.requireActual('@apollo/client'),
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
   useApolloClient: () => mockUseApolloClient(),
 }));
 
@@ -244,8 +266,6 @@ const setActiveWallet = (isSelfCustodial: boolean) => {
 };
 
 describe('TransactionHistoryScreen — self-custodial behavior', () => {
-  let interactionsSpy: jest.SpyInstance;
-
   beforeEach(() => {
     jest.clearAllMocks();
     mockTransitionState.hasTransitioned = true;
@@ -266,23 +286,13 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
       readQuery: jest.fn(),
       writeFragment: jest.fn(),
     });
-    interactionsSpy = jest.spyOn(InteractionManager, 'runAfterInteractions').mockImplementation(((
-      cb: unknown,
-    ) => {
-      if (typeof cb === 'function') cb();
-      return { cancel: () => {} };
-    }) as never);
-  });
-
-  afterEach(() => {
-    interactionsSpy.mockRestore();
   });
 
   it('custodial pull-to-refresh calls Apollo refetch and not self-custodial refresh', async () => {
     setActiveWallet(false);
 
-    const { UNSAFE_getByType } = render(<TransactionHistoryScreen route={route} />);
-    const list = UNSAFE_getByType(SectionList);
+    const view = await render(<TransactionHistoryScreen route={route} />);
+    const list = getSectionList(view);
 
     await act(async () => {
       await list.props.onRefresh?.();
@@ -299,8 +309,8 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
   it('self-custodial pull-to-refresh calls refreshWallets and not Apollo refetch', async () => {
     setActiveWallet(true);
 
-    const { UNSAFE_getByType } = render(<TransactionHistoryScreen route={route} />);
-    const list = UNSAFE_getByType(SectionList);
+    const view = await render(<TransactionHistoryScreen route={route} />);
+    const list = getSectionList(view);
 
     await act(async () => {
       await list.props.onRefresh?.();
@@ -314,7 +324,7 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
     await flushEffects();
   });
 
-  it('self-custodial mode batches the cache fragment writes through cache.batch', () => {
+  it('self-custodial mode batches the cache fragment writes through cache.batch', async () => {
     mockToTransactionFragments.mockReturnValue([
       {
         id: 'tx-1',
@@ -346,20 +356,20 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
     });
     mockUseTransactionListQuery.mockReturnValue(selfCustodialQueryEmpty);
 
-    render(<TransactionHistoryScreen route={route} />);
+    await render(<TransactionHistoryScreen route={route} />);
 
     expect(mockCacheBatch).toHaveBeenCalled();
   });
 
-  it('custodial mode never triggers cache.batch (no self-custodial fragment work)', () => {
+  it('custodial mode never triggers cache.batch (no self-custodial fragment work)', async () => {
     setActiveWallet(false);
 
-    render(<TransactionHistoryScreen route={route} />);
+    await render(<TransactionHistoryScreen route={route} />);
 
     expect(mockCacheBatch).not.toHaveBeenCalled();
   });
   ['ALL', 'BTC', 'USD'].forEach((currencyFilter) => {
-    it(`feeds the ordered allTransactions to the mapper for the ${currencyFilter} filter without reordering`, () => {
+    it(`feeds the ordered allTransactions to the mapper for the ${currencyFilter} filter without reordering`, async () => {
       const ordered = [
         { id: 'usd-new', amount: { currency: 'USD' }, timestamp: 400 },
         { id: 'btc-mid', amount: { currency: 'BTC' }, timestamp: 300 },
@@ -368,7 +378,7 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
       mockSelfCustodialState.allTransactions = ordered;
       setActiveWallet(true);
 
-      render(
+      await render(
         <TransactionHistoryScreen
           route={{ ...route, params: { ...route.params, currencyFilter } } as never}
         />,
@@ -378,7 +388,7 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
     });
   });
 
-  it('keeps the skeleton until the enter transition finishes, even with data ready', () => {
+  it('keeps the skeleton until the enter transition finishes, even with data ready', async () => {
     mockTransitionState.hasTransitioned = false;
     mockSelfCustodialState.allTransactions = [
       { id: 'tx-1', amount: { currency: 'BTC' }, timestamp: 1 },
@@ -393,19 +403,17 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
     ]);
     setActiveWallet(true);
 
-    const { queryByTestId, UNSAFE_queryByType } = render(
-      <TransactionHistoryScreen route={route} />,
-    );
+    const view = await render(<TransactionHistoryScreen route={route} />);
 
-    expect(queryByTestId('transaction-history-skeleton')).toBeTruthy();
-    expect(UNSAFE_queryByType(SectionList)).toBeNull();
+    expect(view.queryByTestId('transaction-history-skeleton')).toBeTruthy();
+    expect(sectionLists(view)).toHaveLength(0);
   });
 
   describe('seen state', () => {
     const btcNew = buildFragment('sc-btc-new', 'BTC', 5);
     const usdNew = buildFragment('sc-usd-new', 'USD', 3);
 
-    const renderWithSelfCustodialHistory = (currencyFilter?: string) => {
+    const renderWithSelfCustodialHistory = async (currencyFilter?: string) => {
       mockSelfCustodialState.allTransactions = [
         { id: btcNew.id, amount: { currency: 'BTC' }, timestamp: btcNew.createdAt },
         { id: usdNew.id, amount: { currency: 'USD' }, timestamp: usdNew.createdAt },
@@ -428,8 +436,8 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
       );
     };
 
-    it('records the newest transaction of each currency on device', () => {
-      renderWithSelfCustodialHistory();
+    it('records the newest transaction of each currency on device', async () => {
+      await renderWithSelfCustodialHistory();
 
       expect(getTxLastSeenIds(mockPersistentState)).toEqual({
         btcId: 'sc-btc-new',
@@ -438,8 +446,8 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
       expect(markTxLastSeenId).not.toHaveBeenCalled();
     });
 
-    it('records only the filtered currency', () => {
-      renderWithSelfCustodialHistory('BTC');
+    it('records only the filtered currency', async () => {
+      await renderWithSelfCustodialHistory('BTC');
 
       expect(getTxLastSeenIds(mockPersistentState)).toEqual({
         btcId: 'sc-btc-new',
@@ -447,8 +455,8 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
       });
     });
 
-    it('keys the device store by the active self-custodial account', () => {
-      renderWithSelfCustodialHistory();
+    it('keys the device store by the active self-custodial account', async () => {
+      await renderWithSelfCustodialHistory();
 
       expect(mockPersistentState.txLastSeenByAccountId).toEqual({
         [SELF_CUSTODIAL_ACCOUNT_ID]: { btcId: 'sc-btc-new', usdId: 'sc-usd-new' },
@@ -474,7 +482,9 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
       };
 
       it('does not highlight or mark seen a receive from before the record started', async () => {
-        const { getByTestId } = renderRestoredHistory(buildFragment('sc-btc-replayed', 'BTC', 9));
+        const { getByTestId } = await renderRestoredHistory(
+          buildFragment('sc-btc-replayed', 'BTC', 9),
+        );
         await flushEffects();
 
         expect(getByTestId('tx-sc-btc-replayed').props.children).toBe('no-highlight');
@@ -482,7 +492,9 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
       });
 
       it('highlights and marks seen a receive from after the record started', async () => {
-        const { getByTestId } = renderRestoredHistory(buildFragment('sc-btc-after', 'BTC', 11));
+        const { getByTestId } = await renderRestoredHistory(
+          buildFragment('sc-btc-after', 'BTC', 11),
+        );
         await flushEffects();
 
         expect(getByTestId('tx-sc-btc-after').props.children).toBe('highlight');
@@ -490,7 +502,7 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
       });
     });
 
-    it('keeps the custodial account on the Apollo cache', () => {
+    it('keeps the custodial account on the Apollo cache', async () => {
       setActiveWallet(false);
       mockUseTransactionListQuery.mockReturnValue({
         ...custodialQueryWithData,
@@ -508,7 +520,7 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
         },
       });
 
-      render(<TransactionHistoryScreen route={route} />);
+      await render(<TransactionHistoryScreen route={route} />);
 
       expect(markTxLastSeenId).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -521,7 +533,7 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
     });
   });
 
-  it('renders the list once the enter transition finishes', () => {
+  it('renders the list once the enter transition finishes', async () => {
     mockTransitionState.hasTransitioned = true;
     mockSelfCustodialState.allTransactions = [
       { id: 'tx-1', amount: { currency: 'BTC' }, timestamp: 1 },
@@ -536,9 +548,9 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
     ]);
     setActiveWallet(true);
 
-    const { queryByTestId, UNSAFE_getByType } = render(<TransactionHistoryScreen route={route} />);
+    const view = await render(<TransactionHistoryScreen route={route} />);
 
-    expect(queryByTestId('transaction-history-skeleton')).toBeNull();
-    expect(UNSAFE_getByType(SectionList)).toBeTruthy();
+    expect(view.queryByTestId('transaction-history-skeleton')).toBeNull();
+    expect(sectionLists(view)).toHaveLength(1);
   });
 });

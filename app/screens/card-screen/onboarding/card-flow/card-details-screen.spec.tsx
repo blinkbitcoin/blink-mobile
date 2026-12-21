@@ -1,8 +1,6 @@
-import React from 'react';
-import { render, fireEvent, act } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { CardDetailsScreen } from '@app/screens/card-screen/onboarding/card-flow/card-details-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 const mockNavigate = jest.fn();
@@ -18,7 +16,7 @@ jest.mock('@react-navigation/native', () => {
 });
 
 const renderScreen = async () => {
-  const screen = render(
+  const screen = await render(
     <ContextForScreen>
       <CardDetailsScreen />
     </ContextForScreen>,
@@ -83,7 +81,7 @@ describe('CardDetailsScreen', () => {
     const { getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Continue'));
+      await fireEvent.press(getByText('Continue'));
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardOnboardingSubscribeScreen');

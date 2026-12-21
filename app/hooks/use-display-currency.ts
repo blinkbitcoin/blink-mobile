@@ -1,21 +1,20 @@
-import { useCallback, useMemo } from 'react';
-
 import { gql } from '@apollo/client';
 import { APPROXIMATE_PREFIX } from '@app/config';
 import { WalletCurrency } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
-import { SATS_DISPLAY_CURRENCY } from '@app/types/price';
+import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
 import {
-  DisplayAmount,
+  type DisplayAmount,
   DisplayCurrency,
   lessThan,
-  MoneyAmount,
+  type MoneyAmount,
   toBtcMoneyAmount,
   toUsdMoneyAmount,
-  WalletAmount,
-  WalletOrDisplayCurrency,
+  type WalletAmount,
+  type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
+import { SATS_DISPLAY_CURRENCY } from '@app/types/price';
+import { useCallback, useMemo } from 'react';
 
 import { useCurrencyList } from './use-currency-list';
 import { usePriceConversion } from './use-price-conversion';

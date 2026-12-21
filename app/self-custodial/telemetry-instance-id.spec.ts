@@ -9,7 +9,10 @@ let uuidCounter = 0;
 jest.mock('react-native-quick-crypto', () => ({
   __esModule: true,
   default: {
-    randomUUID: () => `00000000-0000-4000-8000-${String((uuidCounter += 1)).padStart(12, '0')}`,
+    randomUUID: () => {
+      uuidCounter += 1;
+      return `00000000-0000-4000-8000-${String(uuidCounter).padStart(12, '0')}`;
+    },
   },
 }));
 

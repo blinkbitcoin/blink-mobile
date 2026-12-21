@@ -1,11 +1,14 @@
-import { useCallback, useMemo, useState } from 'react';
-
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { usePreferredAmountCurrency } from '@app/hooks/use-preferred-amount-currency';
-import { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
 import { PreferredAmountCurrency } from '@app/store/persistent-state/preferred-amount-currency';
-import { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import {
+  type ConvertMoneyAmount,
+  DisplayCurrency,
+  type MoneyAmount,
+  type WalletOrDisplayCurrency,
+} from '@app/types/amounts';
+import { useCallback, useMemo, useState } from 'react';
 
 import {
   moneyAmountToNumberPadReducerState,
@@ -14,10 +17,10 @@ import {
 import {
   formatNumberPadNumber,
   getDisabledKeys,
-  Key,
-  NumberPadReducerState,
-  numberPadReducer,
+  type Key,
   NumberPadReducerActionType,
+  type NumberPadReducerState,
+  numberPadReducer,
 } from './number-pad-reducer';
 
 type UseNumberPadArgs = {

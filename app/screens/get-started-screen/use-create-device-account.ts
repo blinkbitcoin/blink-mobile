@@ -1,12 +1,5 @@
-import { useState, useCallback } from 'react';
-import * as Keychain from 'react-native-keychain';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import analytics from '@react-native-firebase/analytics';
-
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
   logAttemptCreateDeviceAccount,
   logCreateDeviceAccountFailure,
@@ -14,6 +7,11 @@ import {
 } from '@app/utils/analytics';
 import { reportError } from '@app/utils/error-logging';
 import { generateSecureRandomUUID } from '@app/utils/uuid';
+import { getAnalytics, logLogin } from '@react-native-firebase/analytics';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useState } from 'react';
+import * as Keychain from 'react-native-keychain';
 
 const DEVICE_ACCOUNT_CREDENTIALS_KEY = 'device-account';
 
@@ -23,7 +21,7 @@ export const useCreateDeviceAccount = () => {
 
   const {
     appConfig: {
-      galoyInstance: { authUrl },
+      blinkInstance: { authUrl },
     },
   } = useAppConfig();
 
@@ -78,7 +76,7 @@ export const useCreateDeviceAccount = () => {
         }
 
         logCreatedDeviceAccount();
-        analytics().logLogin({ method: 'device' });
+        logLogin(getAnalytics(), { method: 'device' });
         await saveProfile(authToken);
         navigation.replace('Primary');
         onClose?.();
@@ -88,6 +86,7 @@ export const useCreateDeviceAccount = () => {
 
         reportError('create-device-account', err);
 
+        // biome-ignore lint/suspicious/noConsole: deliberate error report alongside reportError
         console.error('Device account creation error:', err);
         throw err;
       } finally {

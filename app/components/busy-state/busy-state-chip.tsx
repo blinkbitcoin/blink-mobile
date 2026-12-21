@@ -1,7 +1,6 @@
-import React from 'react';
-import { View } from 'react-native';
-
 import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 import { CHIP_GLYPH_SIZE, CHIP_SIZE } from './config';
 
@@ -11,7 +10,7 @@ export type BusyStateChipProps = {
 };
 
 /**
- * The round 52×52 `colors.grey5` surface a busy-state glyph sits on.
+ * The round 52×52 `colors.surfaceInteractive` surface a busy-state glyph sits on.
  *
  * Deliberately has no shadow and no `elevation`. Stacking is set by the parent
  * with `zIndex`, and on Android an `elevation` here would override it.
@@ -31,7 +30,7 @@ const useStyles = makeStyles(({ colors }) => ({
     width: CHIP_SIZE,
     height: CHIP_SIZE,
     borderRadius: CHIP_SIZE / 2,
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     alignItems: 'center',
     justifyContent: 'center',
   },

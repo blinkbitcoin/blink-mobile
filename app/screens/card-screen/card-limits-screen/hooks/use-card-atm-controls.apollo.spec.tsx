@@ -5,25 +5,21 @@
  * card off the screen until the server says what it holds, and keeps it off when that read
  * fails too.
  */
-import React from 'react';
-import {
-  ApolloClient,
-  ApolloLink,
-  ApolloProvider,
-  FetchResult,
-  NormalizedCacheObject,
-  Observable,
-} from '@apollo/client';
-import { act, renderHook, waitFor } from '@testing-library/react-native';
-import { GraphQLError } from 'graphql';
 
+import { ApolloClient, ApolloLink, type FetchResult, Observable } from '@apollo/client';
+import { ApolloProvider } from '@apollo/client/react';
 import { createCache } from '@app/graphql/cache';
 import {
-  CardSpendingControlsQuery,
+  type CardSpendingControlsQuery,
   SpendingCategory,
   SpendingPeriod,
 } from '@app/graphql/generated';
 import { useCardAtmControls } from '@app/screens/card-screen/card-limits-screen/hooks/use-card-atm-controls';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { GraphQLError } from 'graphql';
+import type React from 'react';
+
+import { networkFailure } from '../../../../../__tests__/helpers/apollo-errors';
 
 jest.mock('@app/graphql/is-authed-context', () => ({
   ...jest.requireActual('@app/graphql/is-authed-context'),
@@ -84,16 +80,16 @@ type Answer = { data: unknown } | { fails: true } | { refuses: string };
 
 /** A network the test answers by hand, one operation at a time: each request waits for
  *  `answer`, and answering an operation with none waiting fails the test where it happens. */
-const makeNetwork = () => {
-  const pending: Array<{ operationName: string; settle: (answer: Answer) => void }> = [];
+const makeNetwork = async () => {
+  const pending: { operationName: string; settle: (answer: Answer) => void }[] = [];
   const link = new ApolloLink(
     (operation) =>
       new Observable<FetchResult>((observer) => {
         pending.push({
-          operationName: operation.operationName,
+          operationName: operation.operationName ?? '',
           settle: (answer) => {
             if ('fails' in answer) {
-              observer.error(new Error('Network request failed'));
+              observer.error(networkFailure());
               return;
             }
             if ('refuses' in answer) {
@@ -120,7 +116,7 @@ const makeNetwork = () => {
   return { link, answer, isWaiting };
 };
 
-const renderControls = (client: ApolloClient<NormalizedCacheObject>) =>
+const renderControls = (client: ApolloClient) =>
   renderHook(() => useCardAtmControls('card-1'), {
     wrapper: ({ children }: { children: React.ReactNode }) => (
       <ApolloProvider client={client}>{children}</ApolloProvider>
@@ -129,14 +125,14 @@ const renderControls = (client: ApolloClient<NormalizedCacheObject>) =>
 
 /** Loads the controls with a daily ATM limit, then lifts it with an answer that is lost. */
 const liftWithLostAnswer = async () => {
-  const network = makeNetwork();
+  const network = await makeNetwork();
   const client = new ApolloClient({ link: network.link, cache: createCache() });
-  const { result } = renderControls(client);
+  const { result } = await renderControls(client);
   await network.answer('cardSpendingControls', { data: controlsWithDailyLimit(20000) });
   await waitFor(() => expect(result.current.hasAtmControls).toBe(true));
   expect(result.current.atmDailyLimitCents).toBe(20000);
 
-  act(() => {
+  await act(() => {
     result.current.handleUpdateAtmDailyLimit('');
   });
   await network.answer('cardSpendingLimitRemove', { fails: true });
@@ -148,13 +144,13 @@ describe('useCardAtmControls under a real client', () => {
    *  what tells it apart from a lost answer: it says the save did not land, so the
    *  controls stay as they are and nothing is read again. */
   it('keeps the controls on screen when the server refuses a save', async () => {
-    const network = makeNetwork();
+    const network = await makeNetwork();
     const client = new ApolloClient({ link: network.link, cache: createCache() });
-    const { result } = renderControls(client);
+    const { result } = await renderControls(client);
     await network.answer('cardSpendingControls', { data: controlsWithDailyLimit(20000) });
     await waitFor(() => expect(result.current.hasAtmControls).toBe(true));
 
-    act(() => {
+    await act(() => {
       result.current.handleUpdateAtmDailyLimit('');
     });
     await network.answer('cardSpendingLimitRemove', { refuses: 'Card not found' });
@@ -188,7 +184,7 @@ describe('useCardAtmControls under a real client', () => {
     expect(result.current.hasAtmControls).toBe(false);
     expect(result.current.atmDailyLimitCents).toBe(20000);
 
-    act(() => {
+    await act(() => {
       result.current.retryAtmControls();
     });
     await network.answer('cardSpendingControls', { data: controlsWithDailyLimit(null) });

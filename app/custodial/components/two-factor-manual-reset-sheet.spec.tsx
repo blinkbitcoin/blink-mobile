@@ -1,15 +1,21 @@
-import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-
 import { TwoFactorManualResetSheet } from '@app/custodial/components/two-factor-manual-reset-sheet';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { ModalMock } from '@mocks/react-native-modal-mock';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-jest.mock('react-native-modal', () => jest.requireActual('@mocks/react-native-modal-mock'));
+/** The modal's props as the sheet last handed them, for the swipe the stand-in does not draw. */
+const mockModalProps = jest.fn();
+jest.mock('react-native-modal', () => {
+  const { ModalMock } = jest.requireActual('@mocks/react-native-modal-mock');
+  const RecordingModal = (props: Record<string, unknown>) => {
+    mockModalProps(props);
+    return ModalMock(props);
+  };
+  return { __esModule: true, default: RecordingModal };
+});
 
 const mockOpenSupport = jest.fn();
 jest.mock('@app/hooks/use-contact-support', () => ({
@@ -22,7 +28,7 @@ const LL = i18nObject('en');
 const mockClose = jest.fn();
 
 const renderSheet = async (isVisible = true) => {
-  render(
+  await render(
     <ContextForScreen>
       <TwoFactorManualResetSheet isVisible={isVisible} onClose={mockClose} />
     </ContextForScreen>,
@@ -45,7 +51,7 @@ describe('TwoFactorManualResetSheet', () => {
   it('writes to support from the Support link', async () => {
     await renderSheet();
 
-    fireEvent.press(screen.getByText('Support'));
+    await fireEvent.press(screen.getByText('Support'));
 
     expect(mockOpenSupport).toHaveBeenCalledTimes(1);
     expect(mockClose).not.toHaveBeenCalled();
@@ -54,9 +60,9 @@ describe('TwoFactorManualResetSheet', () => {
   it('closes from Close, the backdrop and the Android back', async () => {
     await renderSheet();
 
-    fireEvent.press(screen.getByText(LL.common.close()));
-    fireEvent.press(screen.getByTestId('backdrop'));
-    fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByText(LL.common.close()));
+    await fireEvent.press(screen.getByTestId('backdrop'));
+    await fireEvent.press(screen.getByTestId('back-button'));
 
     expect(mockClose).toHaveBeenCalledTimes(3);
   });
@@ -64,7 +70,7 @@ describe('TwoFactorManualResetSheet', () => {
   it('closes on a swipe down', async () => {
     await renderSheet();
 
-    screen.UNSAFE_getByType(ModalMock).props.onSwipeComplete();
+    await act(() => mockModalProps.mock.lastCall?.[0].onSwipeComplete());
 
     expect(mockClose).toHaveBeenCalledTimes(1);
   });

@@ -1,5 +1,6 @@
-import { ApolloLink, FetchResult, NextLink, Observable, Operation } from '@apollo/client';
+import { ApolloLink } from '@apollo/client';
 import { getSendFaultMode, SendFaultMode } from '@app/config/send-fault-injection';
+import { Observable } from 'rxjs';
 
 /** The custodial payment mutations, by operation name. */
 const PAYMENT_MUTATIONS: ReadonlySet<string> = new Set([
@@ -29,21 +30,21 @@ export const SLOW_DROP_DELAY_MS = 90_000;
 /** What a phone that lost its connection sees: fetch's own failure. */
 const networkFailure = () => new TypeError('Network request failed');
 
-const failed = (): Observable<FetchResult> =>
+const failed = (): Observable<ApolloLink.Result> =>
   new Observable((observer) => {
     observer.error(networkFailure());
   });
 
 /** Lets the operation reach the backend, drops its answer, and fails `delayMs` later. */
 const answerDropped = (
-  operation: Operation,
-  forward: NextLink,
+  operation: ApolloLink.Operation,
+  forward: ApolloLink.ForwardFunction,
   delayMs: number,
-): Observable<FetchResult> =>
+): Observable<ApolloLink.Result> =>
   new Observable((observer) => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const subscription = forward(operation).subscribe({
-      error: (err) => observer.error(err),
+      error: (err: unknown) => observer.error(err),
       complete: () => {
         timer = setTimeout(() => observer.error(networkFailure()), delayMs);
       },
@@ -65,10 +66,11 @@ export const isSendFaultInjectionAvailable = (instanceId: string): boolean =>
 const createSendFaultInjectionLink = (): ApolloLink =>
   new ApolloLink((operation, forward) => {
     const mode = getSendFaultMode();
-    const isLookup = SEND_LOOKUPS.has(operation.operationName);
+    const name = operation.operationName ?? '';
+    const isLookup = SEND_LOOKUPS.has(name);
     const isLookupFailing = isLookup && mode === SendFaultMode.HistoryDown;
     if (isLookupFailing) return failed();
-    if (!PAYMENT_MUTATIONS.has(operation.operationName)) return forward(operation);
+    if (!PAYMENT_MUTATIONS.has(name)) return forward(operation);
 
     switch (mode) {
       case SendFaultMode.FailBeforeSend:

@@ -1,5 +1,5 @@
-import { Platform } from 'react-native';
-
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import {
   buildConfirmChallenges,
   getCloudProviderName,
@@ -8,8 +8,7 @@ import {
   MNEMONIC_WORD_COUNT,
   WORDS_PER_STEP,
 } from '@app/screens/self-custodial/onboarding/utils';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { i18nObject } from '@app/i18n/i18n-util';
+import { Platform } from 'react-native';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -36,7 +35,9 @@ describe('buildConfirmChallenges', () => {
     const challenges = buildConfirmChallenges(mnemonic, 3);
 
     expect(challenges).toHaveLength(3);
-    challenges.forEach(({ index, word }) => expect(word).toBe(mnemonic[index]));
+    for (const { index, word } of challenges) {
+      expect(word).toBe(mnemonic[index]);
+    }
     expect(isValidChallenges(challenges)).toBe(true);
   });
 });
@@ -51,7 +52,7 @@ describe('isValidChallenges', () => {
     ).toBe(true);
   });
 
-  const invalidChallengeCases: Array<[string, unknown]> = [
+  const invalidChallengeCases: [string, unknown][] = [
     ['a non-array', 'not-an-array'],
     ['an empty list', []],
     ['a missing entry', [undefined]],
@@ -86,7 +87,7 @@ describe('isValidStepTwoWords', () => {
     ).toBe(true);
   });
 
-  const invalidWordsCases: Array<[string, unknown]> = [
+  const invalidWordsCases: [string, unknown][] = [
     ['a non-array', 'not-an-array'],
     ['a truncated array', mnemonic.slice(0, 2)],
     ['a non-string member', [...mnemonic.slice(0, 11), 7]],

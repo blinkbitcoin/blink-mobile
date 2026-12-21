@@ -7,7 +7,7 @@ type RenderedScreen = {
 type RenderedNode = {
   type: string;
   props?: Record<string, unknown>;
-  children?: Array<RenderedNode | string | number> | null;
+  children?: (RenderedNode | string | number)[] | null;
 };
 
 /**

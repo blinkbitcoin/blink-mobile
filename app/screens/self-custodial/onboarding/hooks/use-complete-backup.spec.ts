@@ -1,10 +1,9 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useCompleteBackup } from '@app/screens/self-custodial/onboarding/hooks/use-complete-backup';
 import { ScEvent } from '@app/self-custodial/measurement';
 import { AccountMode } from '@app/types/account';
 import { AccountType } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
+import { renderHook } from '@testing-library/react-native';
 
 const mockNavigate = jest.fn();
 const mockReplace = jest.fn();
@@ -89,7 +88,7 @@ describe('useCompleteBackup', () => {
   });
 
   it('marks the provisioned account and continues to the balance summary during a migration', async () => {
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
     await result.current({ method: 'manual' });
 
@@ -108,7 +107,7 @@ describe('useCompleteBackup', () => {
   /** A migrating user was custodial, so their region is already known: the new account is
    *  always Enhanced and the user is never asked to pick a mode. */
   it('records Enhanced for the provisioned account instead of asking for a mode', async () => {
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
     await result.current({ method: 'manual' });
 
@@ -126,11 +125,11 @@ describe('useCompleteBackup', () => {
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('leaves the mode alone on a standalone backup', () => {
+  it('leaves the mode alone on a standalone backup', async () => {
     mockAccountType = AccountType.SelfCustodial;
     mockIsSelfCustodial = true;
 
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
     result.current({ method: 'manual' });
 
@@ -138,13 +137,13 @@ describe('useCompleteBackup', () => {
     expect(mockMeasureFor).not.toHaveBeenCalled();
   });
 
-  it('marks the active self-custodial account on a standalone backup (no migration)', () => {
+  it('marks the active self-custodial account on a standalone backup (no migration)', async () => {
     mockAccountType = AccountType.SelfCustodial;
     mockIsSelfCustodial = true;
 
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
-    result.current({ method: 'keychain', message: 'All set' });
+    await result.current({ method: 'keychain', message: 'All set' });
 
     expect(mockSetBackupCompleted).toHaveBeenCalledWith('keychain');
     expect(mockMarkBackupCompletedFor).not.toHaveBeenCalled();
@@ -154,12 +153,12 @@ describe('useCompleteBackup', () => {
     });
   });
 
-  it('sends a cloud backup straight to success, past the emergency bundle screen', () => {
+  it('sends a cloud backup straight to success, past the emergency bundle screen', async () => {
     mockAccountType = AccountType.SelfCustodial;
     mockIsSelfCustodial = true;
     mockCheckpoint = null;
 
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
     result.current({ method: 'cloud' });
 
@@ -173,13 +172,13 @@ describe('useCompleteBackup', () => {
     );
   });
 
-  it('surfaces a lost resume state instead of faking a standalone success', () => {
+  it('surfaces a lost resume state instead of faking a standalone success', async () => {
     /** App killed between saving a step checkpoint and provisioning: checkpoint set, no id. */
     mockMigrationAccountId = null;
 
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
-    result.current({ method: 'manual' });
+    await result.current({ method: 'manual' });
 
     expect(mockMarkBackupCompletedFor).not.toHaveBeenCalled();
     expect(mockSetBackupCompleted).not.toHaveBeenCalled();
@@ -195,7 +194,7 @@ describe('useCompleteBackup', () => {
   it('stops at the backup screen and toasts instead of advancing when the mark fails', async () => {
     mockMarkBackupCompletedFor.mockRejectedValueOnce(new Error('disk full'));
 
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
     await result.current({ method: 'manual' });
 
@@ -209,11 +208,11 @@ describe('useCompleteBackup', () => {
 
   /** The emergency bundle is not part of the backup flow: a manual backup keeps
    *  it on this device and hands it over from Settings only. */
-  it('records a first manual backup and goes straight to success', () => {
+  it('records a first manual backup and goes straight to success', async () => {
     mockAccountType = AccountType.SelfCustodial;
     mockIsSelfCustodial = true;
 
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
     result.current({ method: 'manual', message: 'All set' });
 
@@ -229,15 +228,15 @@ describe('useCompleteBackup', () => {
     );
   });
 
-  it('marks the active account as a re-backup and goes straight to success', () => {
+  it('marks the active account as a re-backup and goes straight to success', async () => {
     // An already-completed backup is never a migration, so it marks the active account.
     mockBackupStatus = 'completed';
     mockAccountType = AccountType.SelfCustodial;
     mockIsSelfCustodial = true;
 
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
-    result.current({ method: 'manual' });
+    await result.current({ method: 'manual' });
 
     expect(mockSetBackupCompleted).toHaveBeenCalledWith('manual');
     expect(mockMarkBackupCompletedFor).not.toHaveBeenCalled();
@@ -248,11 +247,11 @@ describe('useCompleteBackup', () => {
     });
   });
 
-  it('finishes a manual backup straight away for an account that has no recovery bundle', () => {
+  it('finishes a manual backup straight away for an account that has no recovery bundle', async () => {
     // Custodial and not migrating: there is no self-custodial bundle to hand over.
     mockCheckpoint = null;
 
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
     result.current({ method: 'manual' });
 
@@ -263,11 +262,11 @@ describe('useCompleteBackup', () => {
     });
   });
 
-  it('keeps a self-custodial account out of the migration branch while its wallet is still starting', () => {
+  it('keeps a self-custodial account out of the migration branch while its wallet is still starting', async () => {
     mockAccountType = AccountType.SelfCustodial;
     mockIsSelfCustodial = false;
 
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
     result.current({ method: 'manual' });
 

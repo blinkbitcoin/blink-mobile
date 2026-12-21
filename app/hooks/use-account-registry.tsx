@@ -1,29 +1,28 @@
-import React, {
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import {
+  listSelfCustodialAccounts,
+  type SelfCustodialAccountEntry,
+  StorageReadStatus,
+} from '@app/self-custodial/storage/account-index';
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import {
+  type AccountDescriptor,
+  AccountStatus,
+  AccountType,
+  DefaultAccountId,
+} from '@app/types/wallet';
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import {
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from 'react';
-
-import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import {
-  listSelfCustodialAccounts,
-  StorageReadStatus,
-  type SelfCustodialAccountEntry,
-} from '@app/self-custodial/storage/account-index';
-import { usePersistentStateContext } from '@app/store/persistent-state';
-import {
-  AccountStatus,
-  AccountType,
-  DefaultAccountId,
-  type AccountDescriptor,
-} from '@app/types/wallet';
-import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 
 export const createCustodialDescriptor = (label: string): AccountDescriptor => ({
   id: DefaultAccountId.Custodial,
@@ -107,11 +106,13 @@ export const AccountRegistryProvider = ({ children }: { children: ReactNode }) =
   }, []);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- re-flags hydrating post-commit; flagging in render would change when consumers gated on loading observe an account switch
     reloadSelfCustodialAccounts();
   }, [reloadSelfCustodialAccounts, persistentState.activeAccountId]);
 
   useEffect(() => {
     let mounted = true;
+    // oxlint-disable-next-line react/set-state-in-effect -- re-flags hydrating post-commit; flagging in render would change when consumers gated on loading observe an account switch
     setProfilesHydrating(true);
     KeyStoreWrapper.getSessionProfiles().then((profiles) => {
       if (mounted) {
@@ -122,7 +123,7 @@ export const AccountRegistryProvider = ({ children }: { children: ReactNode }) =
     return () => {
       mounted = false;
     };
-  }, [persistentState.galoyAuthToken, persistentState.activeAccountId]);
+  }, [persistentState.blinkAuthToken, persistentState.activeAccountId]);
 
   const accounts = useMemo(() => {
     const list: AccountDescriptor[] = [];

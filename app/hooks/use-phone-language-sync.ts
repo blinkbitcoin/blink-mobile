@@ -1,6 +1,3 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
-
 import {
   useLanguageLazyQuery,
   useLanguageQuery,
@@ -14,8 +11,10 @@ import {
 } from '@app/store/persistent-state/phone-language-sent';
 import { AccountType } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
-import { IsCurrent, languageWrites } from '@app/utils/language-writes';
+import { type IsCurrent, languageWrites } from '@app/utils/language-writes';
 import { detectDefaultLocale } from '@app/utils/locale-detector';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { useAccountRegistry } from './use-account-registry';
 import { useInFlightGuard } from './use-in-flight-guard';
@@ -72,7 +71,9 @@ export const usePhoneLanguageSync = (): void => {
   /** What a sync aims at as of the last render. Read again after each wait, since the
    *  member, the phone's language or what was sent can move meanwhile. */
   const latestRef = useRef({ userId, phoneLanguage, persistentState });
-  latestRef.current = { userId, phoneLanguage, persistentState };
+  useLayoutEffect(() => {
+    latestRef.current = { userId, phoneLanguage, persistentState };
+  }, [userId, phoneLanguage, persistentState]);
 
   const isCachedOnDefault = Boolean(
     cached && chosenCustodialLanguage(persistentState, cached) === 'DEFAULT',

@@ -1,24 +1,23 @@
-import React, { useCallback, useEffect, useLayoutEffect } from 'react';
-import { View } from 'react-native';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Divider, makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { SettingItemRow } from '@app/components/card-screen';
 import { headerBackControl } from '@app/components/header-back-control/header-back-control';
 import { IconHero } from '@app/components/icon-hero';
 import { StepLayout } from '@app/components/step-layout';
 import { useTwoFactorFlowExit } from '@app/custodial/hooks/use-two-factor-flow-exit';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { useHardwareBackGuard } from '@app/screens/account-migration/hooks/use-hardware-back-guard';
 import { TwoFactorMethod } from '@app/types/two-factor-enforcement';
 import { logTwoFactorSetupStarted } from '@app/utils/analytics';
 import { testProps } from '@app/utils/testProps';
-import { staticSurface } from '@app/rne-theme/surfaces';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Divider, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import React, { useCallback, useEffect, useLayoutEffect } from 'react';
+import { View } from 'react-native';
 
 type Benefit = {
   icon: IconNamesType;
@@ -83,7 +82,7 @@ export const AuthenticatorIntroScreen: React.FC = () => {
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.AuthenticatorOnboarding.getStarted()}
           onPress={handleGetStarted}
           {...testProps('authenticator-intro-get-started')}

@@ -19,10 +19,12 @@ jest.mock('react-native-fingerprint-scanner', () => ({
 const mockLog = jest.fn();
 const mockRecordError = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: (...args: string[]) => mockLog(...args),
-  recordError: (...args: Error[]) => mockRecordError(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: (...args: string[]) => mockLog(...args),
+    recordError: (...args: Error[]) => mockRecordError(...args),
+  })),
+);
 
 const namedError = (name: string, message = name): Error =>
   Object.assign(new Error(message), { name });
@@ -45,9 +47,11 @@ describe('isExpectedBiometricError', () => {
 });
 
 describe('BiometricWrapper', () => {
+  let consoleDebug: jest.SpyInstance;
+
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(console, 'debug').mockImplementation();
+    consoleDebug = jest.spyOn(console, 'debug').mockImplementation();
   });
 
   afterEach(() => {
@@ -55,6 +59,27 @@ describe('BiometricWrapper', () => {
   });
 
   describe('isSensorAvailable', () => {
+    it('returns true when the scanner reports a biometry type', async () => {
+      mockIsSensorAvailable.mockResolvedValue('Face ID');
+
+      await expect(BiometricWrapper.isSensorAvailable()).resolves.toBe(true);
+    });
+
+    it('returns false when the scanner reports no biometry type', async () => {
+      mockIsSensorAvailable.mockResolvedValue(null);
+
+      await expect(BiometricWrapper.isSensorAvailable()).resolves.toBe(false);
+    });
+
+    it('returns false without recording when the rejection is not an Error', async () => {
+      mockIsSensorAvailable.mockRejectedValue('unavailable');
+
+      await expect(BiometricWrapper.isSensorAvailable()).resolves.toBe(false);
+
+      expect(mockRecordError).not.toHaveBeenCalled();
+      expect(mockLog).not.toHaveBeenCalled();
+    });
+
     it('does not record expected states like no enrolled biometrics', async () => {
       mockIsSensorAvailable.mockRejectedValue(
         namedError('FingerprintScannerNotEnrolled', 'no enrolled fingers'),
@@ -147,6 +172,39 @@ describe('BiometricWrapper', () => {
   });
 
   describe('authenticate', () => {
+    it('releases the scanner, authenticates and calls handleSuccess', async () => {
+      mockAuthenticate.mockResolvedValue(undefined);
+      const handleSuccess = jest.fn();
+      const handleFailure = jest.fn();
+
+      await BiometricWrapper.authenticate('Unlock wallet', handleSuccess, handleFailure);
+
+      expect(mockAuthenticate).toHaveBeenCalledWith({
+        description: 'Unlock wallet',
+        fallbackEnabled: false,
+      });
+      expect(handleSuccess).toHaveBeenCalledTimes(1);
+      expect(handleFailure).not.toHaveBeenCalled();
+      // once before authenticating and once in finally
+      expect(mockRelease).toHaveBeenCalledTimes(2);
+    });
+
+    it('calls handleFailure without recording when the rejection is not an Error', async () => {
+      mockAuthenticate.mockRejectedValue('cancelled');
+      const handleFailure = jest.fn();
+
+      await BiometricWrapper.authenticate('auth', jest.fn(), handleFailure);
+
+      expect(handleFailure).toHaveBeenCalledTimes(1);
+      expect(mockRecordError).not.toHaveBeenCalled();
+      expect(mockLog).not.toHaveBeenCalled();
+      expect(consoleDebug).toHaveBeenCalledWith(
+        { err: 'cancelled' },
+        'error during biometric authentication',
+      );
+      expect(mockRelease).toHaveBeenCalledTimes(2);
+    });
+
     it('does not offer the OS fallback button, which could only ever fail', async () => {
       mockAuthenticate.mockResolvedValue(undefined);
 

@@ -1,5 +1,5 @@
 import { Dimensions } from 'react-native';
-import { Region } from 'react-native-maps';
+import type { Region } from 'react-native-maps';
 
 // Tiles are 256dp wide, so a viewport of W dp at zoom z spans
 // 360 * W / (256 * 2^z) degrees of longitude.

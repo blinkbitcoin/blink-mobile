@@ -1,20 +1,18 @@
-import { useCallback, useState } from 'react';
-import { Platform } from 'react-native';
-
-import { signIn } from 'react-native-credentials-manager';
-import * as Keychain from 'react-native-keychain';
-
 import { BLINK_DOMAIN } from '@app/config/appinfo';
 import {
   CredentialError,
-  CredentialSaveResult,
+  type CredentialSaveResult,
   isSetupKeyCredential,
   mapCredentialError,
   savePasswordCredential,
 } from '@app/utils/credential-manager';
+import { useCallback, useState } from 'react';
+import { Platform } from 'react-native';
+import { signIn } from 'react-native-credentials-manager';
+import * as Keychain from 'react-native-keychain';
 
-export { CredentialError };
 export type { CredentialSaveResult };
+export { CredentialError };
 
 export type CredentialReadResult =
   | { success: true; walletIdentifier: string; mnemonic: string }
@@ -33,6 +31,13 @@ export type UseCredentialBackupReturn = {
 export const isCredentialBackupAvailable = (existingAccountCount: number): boolean =>
   Platform.OS !== 'ios' || existingAccountCount <= 1;
 
+/**
+ * The wallet credential lives in the iCloud Keychain so a new device can restore it. iOS
+ * matches `kSecAttrSynchronizable` exactly, and react-native-keychain sends `false` when
+ * `cloudSync` is absent, so the read has to ask for the same synchronizable item the save
+ * wrote: without it the read never finds the credential.
+ */
+const ICLOUD_KEYCHAIN = { cloudSync: true } as const;
 const saveIOS = async (
   walletIdentifier: string,
   mnemonic: string,
@@ -40,7 +45,7 @@ const saveIOS = async (
   try {
     const result = await Keychain.setInternetCredentials(BLINK_DOMAIN, walletIdentifier, mnemonic, {
       accessible: Keychain.ACCESSIBLE.AFTER_FIRST_UNLOCK,
-      cloudSync: true,
+      ...ICLOUD_KEYCHAIN,
     });
     if (result === false) return { success: false, error: CredentialError.Unknown };
     return { success: true };
@@ -69,7 +74,7 @@ const readAndroid = async (): Promise<CredentialReadResult> => {
 
 const readIOS = async (): Promise<CredentialReadResult> => {
   try {
-    const credentials = await Keychain.getInternetCredentials(BLINK_DOMAIN);
+    const credentials = await Keychain.getInternetCredentials(BLINK_DOMAIN, ICLOUD_KEYCHAIN);
     if (!credentials) return { success: false, error: CredentialError.NoProvider };
     return {
       success: true,

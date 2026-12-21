@@ -1,9 +1,7 @@
-import React from 'react';
-
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
 import { useI18nContext } from '@app/i18n/i18n-react';
 
-import { AmountInvalidReason, AmountStatus } from './payment-details';
+import { AmountInvalidReason, type AmountStatus } from './payment-details';
 
 export type SendBitcoinDetailsExtraInfoProps = {
   errorMessage?: string;
@@ -36,7 +34,7 @@ export const SendBitcoinDetailsExtraInfo = ({
   if (!message) return null;
 
   return (
-    <GaloyErrorBox
+    <BlinkErrorBox
       errorMessage={message}
       filled={false}
       centered

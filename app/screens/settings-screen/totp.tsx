@@ -1,15 +1,15 @@
-import React, { useCallback, useState } from 'react';
-
 import { TwoFactorManualResetSheet } from '@app/custodial/components/two-factor-manual-reset-sheet';
 import { TwoFactorTurnOffModal } from '@app/custodial/components/two-factor-turn-off-modal';
 import { useTwoFactorTurnOff } from '@app/custodial/hooks/use-two-factor-turn-off';
 import { useSettingsScreenQuery } from '@app/graphql/generated';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { AccountType } from '@app/types/wallet';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
+import { useCallback, useState } from 'react';
 
 import { SettingsRow } from './row';
 
@@ -89,7 +89,7 @@ export const TotpSetting: React.FC = () => {
       <SettingsRow
         loading={isRowLoading}
         title={title}
-        leftGaloyIcon="lock-closed"
+        leftBlinkIcon="lock-closed"
         action={rowAction}
         rightIcon={rightIcon}
       />

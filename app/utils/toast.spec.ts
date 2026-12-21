@@ -1,6 +1,5 @@
-import Toast from 'react-native-toast-message';
-
 import { toastShow } from '@app/utils/toast';
+import Toast from 'react-native-toast-message';
 
 const mockLogToastShown = jest.fn();
 jest.mock('@app/utils/analytics', () => ({

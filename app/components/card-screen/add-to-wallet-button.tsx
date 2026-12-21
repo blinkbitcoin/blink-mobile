@@ -1,11 +1,10 @@
-import React from 'react';
-import { Pressable } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { isIos } from '@app/utils/helper';
 import { fonts } from '@app/rne-theme/fonts';
+import { isIos } from '@app/utils/helper';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Pressable } from 'react-native';
 
 type AddToWalletButtonProps = {
   onPress: () => void;
@@ -35,7 +34,7 @@ export const AddToWalletButton: React.FC<AddToWalletButtonProps> = ({
       accessibilityRole="button"
     >
       <Text style={styles.buttonText}>{LL.CardFlow.AddToMobileWallet.addTo()}</Text>
-      <GaloyIcon
+      <BlinkIcon
         name={isIos ? 'apple-pay' : 'google-pay'}
         width={isIos ? 55 : 62}
         height={isIos ? 22 : 24}

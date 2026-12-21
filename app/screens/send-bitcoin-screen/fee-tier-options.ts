@@ -1,4 +1,4 @@
-import { type TranslationFunctions } from '@app/i18n/i18n-types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { type FeeTierInfo, type FeeTierOption, FeeTierOption as Tier } from '@app/types/fee-tiers';
 import { formatDuration } from '@app/utils/date';
 

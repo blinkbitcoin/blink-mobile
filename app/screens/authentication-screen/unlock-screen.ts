@@ -1,23 +1,21 @@
-import { useCallback, useRef } from 'react';
-import { BackHandler } from 'react-native';
-
-import { RouteProp, useFocusEffect, useNavigation } from '@react-navigation/native';
-import {
-  NativeStackNavigationOptions,
-  NativeStackNavigationProp,
-} from '@react-navigation/native-stack';
-
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useIsMounted } from '@app/hooks/use-is-mounted';
 import { useAuthenticationContext } from '@app/navigation/navigation-container-wrapper';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { UnlockRouteName } from '@app/navigation/unlock-routes';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { UnlockRouteName } from '@app/navigation/unlock-routes';
 import {
   readStoredWalletPresence,
   StoredWalletPresence,
 } from '@app/self-custodial/storage/account-index';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { reportError } from '@app/utils/error-logging';
+import { type RouteProp, useFocusEffect, useNavigation } from '@react-navigation/native';
+import type {
+  NativeStackNavigationOptions,
+  NativeStackNavigationProp,
+} from '@react-navigation/native-stack';
+import { useCallback, useLayoutEffect, useRef } from 'react';
+import { BackHandler } from 'react-native';
 
 type UseUnlockScreenParams = {
   isResume: boolean;
@@ -75,7 +73,9 @@ export const useUnlockScreen = ({ isResume }: UseUnlockScreenParams) => {
    *  the biometric prompt is handed a success handler from the screen's first render. */
   const hasSessionOrChosenAccount = isAuthed || Boolean(persistentState.activeAccountId);
   const hasSessionOrChosenAccountRef = useRef(hasSessionOrChosenAccount);
-  hasSessionOrChosenAccountRef.current = hasSessionOrChosenAccount;
+  useLayoutEffect(() => {
+    hasSessionOrChosenAccountRef.current = hasSessionOrChosenAccount;
+  }, [hasSessionOrChosenAccount]);
 
   /** One unlock, one way out. The screen is gone once it has left, and whatever asks it
    *  to leave again, an effect that ran once more on a late change among them, would be

@@ -1,4 +1,4 @@
-import { createContext, ReactNode, createElement, useContext, useState } from 'react';
+import { createContext, createElement, type ReactNode, useContext, useState } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { SafeAreaFrameContext, SafeAreaInsetsContext } from 'react-native-safe-area-context';
 

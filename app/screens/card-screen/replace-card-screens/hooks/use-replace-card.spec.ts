@@ -1,9 +1,8 @@
-import { it } from '@jest/globals';
-import { renderHook, act } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { useReplaceCard } from '@app/screens/card-screen/replace-card-screens/hooks/use-replace-card';
 import { Issue } from '@app/screens/card-screen/replace-card-screens/steps/types';
+import { it } from '@jest/globals';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockMutate = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
@@ -12,7 +11,9 @@ jest.mock('@app/graphql/generated', () => ({
 }));
 
 jest.mock('@app/graphql/utils', () => ({
-  getErrorMessages: (errors: { message: string }[]) => errors.map((e) => e.message).join(', '),
+  getErrorMessages: (
+    input: readonly { message: string }[] | { errors: readonly { message: string }[] },
+  ) => ('errors' in input ? input.errors : input).map((e) => e.message).join(', '),
 }));
 
 jest.mock('@app/utils/toast', () => ({
@@ -34,6 +35,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
 }));
 
 import { toastShow } from '@app/utils/toast';
+import { graphQLErrors } from '../../../../../__tests__/helpers/apollo-errors';
 
 const ADDRESS = {
   firstName: 'Satoshi',
@@ -62,10 +64,10 @@ describe('useReplaceCard', () => {
   it('requests the replacement with its reason, address and the courier', async () => {
     mockMutate.mockResolvedValue({
       data: { cardReplace: { id: 'replacement-1' } },
-      errors: undefined,
+      error: undefined,
     });
 
-    const { result } = renderHook(() => useReplaceCard());
+    const { result } = await renderHook(() => useReplaceCard());
 
     let isRequested = false;
     await act(async () => {
@@ -92,10 +94,10 @@ describe('useReplaceCard', () => {
   ])('sends a %s card as the %s reason', async (issue, reason) => {
     mockMutate.mockResolvedValue({
       data: { cardReplace: { id: 'replacement-1' } },
-      errors: undefined,
+      error: undefined,
     });
 
-    const { result } = renderHook(() => useReplaceCard());
+    const { result } = await renderHook(() => useReplaceCard());
 
     await act(async () => {
       await result.current.replaceCard({ ...REQUEST, issue });
@@ -109,10 +111,10 @@ describe('useReplaceCard', () => {
   it('shows toast on GraphQL errors', async () => {
     mockMutate.mockResolvedValue({
       data: null,
-      errors: [{ message: 'Some error' }],
+      error: graphQLErrors('Some error'),
     });
 
-    const { result } = renderHook(() => useReplaceCard());
+    const { result } = await renderHook(() => useReplaceCard());
 
     let isRequested = true;
     await act(async () => {
@@ -126,10 +128,10 @@ describe('useReplaceCard', () => {
   it('shows toast when cardReplace is null', async () => {
     mockMutate.mockResolvedValue({
       data: { cardReplace: null },
-      errors: undefined,
+      error: undefined,
     });
 
-    const { result } = renderHook(() => useReplaceCard());
+    const { result } = await renderHook(() => useReplaceCard());
 
     let isRequested = true;
     await act(async () => {
@@ -147,7 +149,7 @@ describe('useReplaceCard', () => {
   it('shows toast on network error', async () => {
     mockMutate.mockRejectedValue(new Error('Network error'));
 
-    const { result } = renderHook(() => useReplaceCard());
+    const { result } = await renderHook(() => useReplaceCard());
 
     let isRequested = true;
     await act(async () => {
@@ -156,5 +158,19 @@ describe('useReplaceCard', () => {
 
     expect(isRequested).toBe(false);
     expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Network error' }));
+  });
+
+  it('fails without a toast when the mutation rejects with a non-Error value', async () => {
+    mockMutate.mockRejectedValue('boom');
+
+    const { result } = await renderHook(() => useReplaceCard());
+
+    let replaced: boolean | undefined;
+    await act(async () => {
+      replaced = await result.current.replaceCard(REQUEST);
+    });
+
+    expect(replaced).toBe(false);
+    expect(toastShow).not.toHaveBeenCalled();
   });
 });

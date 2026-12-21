@@ -1,8 +1,8 @@
 import {
-  ErrorReportClass,
   classifyError,
-  isConnectivityError,
+  ErrorReportClass,
   errorKind,
+  isConnectivityError,
   recordAppError,
   toError,
 } from '@app/utils/error-reporting';
@@ -15,28 +15,32 @@ const mockDeleteUnsentReports = jest.fn(() => Promise.resolve());
 const mockCheckForUnsentReports = jest.fn(() => Promise.resolve(false));
 let mockCollectionEnabled = true;
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: (...args: string[]) => mockLog(...args),
-  recordError: (...args: Error[]) => mockRecordError(...args),
-  crash: () => mockCrash(),
-  get isCrashlyticsCollectionEnabled() {
-    return mockCollectionEnabled;
-  },
-  setCrashlyticsCollectionEnabled: (enabled: boolean) => mockSetCollection(enabled),
-  checkForUnsentReports: () => mockCheckForUnsentReports(),
-  deleteUnsentReports: () => mockDeleteUnsentReports(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: (...args: string[]) => mockLog(...args),
+    recordError: (...args: Error[]) => mockRecordError(...args),
+    crash: () => mockCrash(),
+    get isCrashlyticsCollectionEnabled() {
+      return mockCollectionEnabled;
+    },
+    setCrashlyticsCollectionEnabled: (enabled: boolean) => mockSetCollection(enabled),
+    checkForUnsentReports: () => mockCheckForUnsentReports(),
+    deleteUnsentReports: () => mockDeleteUnsentReports(),
+  })),
+);
 
 const loadFreshErrorReportingModule = () => {
   let mod: typeof import('@app/utils/error-reporting') | undefined;
   jest.isolateModules(() => {
+    // oxlint-disable-next-line typescript/no-require-imports -- a fresh module instance (reset module-level state) needs require inside isolateModules
     mod = require('@app/utils/error-reporting');
   });
-  return mod!;
+  if (!mod) throw new Error('@app/utils/error-reporting failed to load');
+  return mod;
 };
 
 describe('isConnectivityError', () => {
-  const CONNECTIVITY_MESSAGES: ReadonlyArray<{ label: string; message: string }> = [
+  const CONNECTIVITY_MESSAGES: readonly { label: string; message: string }[] = [
     {
       label: 'gRPC Unavailable',
       message:

@@ -1,13 +1,11 @@
-import React from 'react';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import React from 'react';
 
-import { ApiKeyItem } from './use-api-keys';
+import type { ApiKeyItem } from './use-api-keys';
 
 type Props = {
   apiKey: ApiKeyItem | null;
@@ -26,8 +24,8 @@ export const RevokeApiKeyModal: React.FC<Props> = ({ apiKey, revoking, onClose, 
   const { LL } = useI18nContext();
 
   // keeps the name on screen while the modal fades out after apiKey is cleared
-  const shownKeyRef = React.useRef(apiKey);
-  if (apiKey) shownKeyRef.current = apiKey;
+  const [shownKey, setShownKey] = React.useState(apiKey);
+  if (apiKey && apiKey !== shownKey) setShownKey(apiKey);
 
   return (
     <CustomModal
@@ -36,11 +34,11 @@ export const RevokeApiKeyModal: React.FC<Props> = ({ apiKey, revoking, onClose, 
       dismissable={!revoking}
       showCloseIconButton={true}
       closeIconButtonAccessibilityLabel={LL.common.close()}
-      image={<GaloyIcon name="info" size={52} color={colors.accent} />}
+      image={<BlinkIcon name="info" size={52} color={colors.accent} />}
       title={LL.ApiScreen.revokeTitle()}
       body={
         <Text style={styles.body}>
-          {LL.ApiScreen.revokeBody({ name: shownKeyRef.current?.name ?? '' })}
+          {LL.ApiScreen.revokeBody({ name: (apiKey ?? shownKey)?.name ?? '' })}
         </Text>
       }
       primaryButtonTitle={LL.ApiScreen.revokeGoBack()}

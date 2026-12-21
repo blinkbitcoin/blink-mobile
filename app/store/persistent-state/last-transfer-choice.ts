@@ -1,7 +1,7 @@
 import type { WalletCurrency } from '@app/graphql/generated';
 
 import { resolveAccountKey } from './account-key';
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 /** The currency a Transfer amount was last typed in: a balance's, or the display currency.
  *  Kept as a currency rather than a field, since flipping the direction moves a balance's

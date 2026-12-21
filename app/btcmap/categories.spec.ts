@@ -1,11 +1,11 @@
 import {
   CATEGORY_ICONS,
-  PLACE_CATEGORIES,
-  PlaceCategory,
   categoryOf,
+  PLACE_CATEGORIES,
+  type PlaceCategory,
   placesInCategories,
 } from '@app/btcmap/categories';
-import { BtcMapPlace } from '@app/btcmap/types';
+import type { BtcMapPlace } from '@app/btcmap/types';
 
 const place = (id: number, icon: string): BtcMapPlace => ({
   id,

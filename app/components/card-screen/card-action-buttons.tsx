@@ -1,11 +1,11 @@
-import React from 'react';
-import { View } from 'react-native';
-import { makeStyles, useTheme } from '@rn-vui/themed';
+import type { IconNamesType } from '@app/components/atomic/blink-icon/blink-icon';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button/blink-icon-button';
+import { useI18nContext } from '@app/i18n/i18n-react';
 
 import { radius } from '@app/rne-theme/radius';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button/galoy-icon-button';
-import { IconNamesType } from '@app/components/atomic/galoy-icon/galoy-icon';
-import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 type CardActionButtonsProps = {
   isFrozen: boolean;
@@ -75,7 +75,7 @@ export const CardActionButtons: React.FC<CardActionButtonsProps> = ({
 
         return (
           <View key={action.icon} style={styles.actionButton}>
-            <GaloyIconButton
+            <BlinkIconButton
               name={action.icon}
               size={51}
               iconSize={action.iconSize}

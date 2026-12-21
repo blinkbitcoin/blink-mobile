@@ -1,13 +1,11 @@
-import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { MigrationTransferringFundsScreen } from '@app/screens/account-migration/to-non-custodial/migration-transferring-funds-screen';
 import { MigrationCompletion, MigrationSupportReason } from '@app/types/migration';
 import { reportError } from '@app/utils/error-logging';
-
-import { ContextForScreen } from '../../../../__tests__/screens/helper';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import type React from 'react';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
 loadLocale('en');
 
@@ -95,14 +93,14 @@ jest.mock('@app/components/status-screen-layout', () => ({
   },
 }));
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ContextForScreen>
       <MigrationTransferringFundsScreen />
     </ContextForScreen>,
   );
 
-const rerenderScreen = (rerender: (ui: React.ReactElement) => void) =>
+const rerenderScreen = (rerender: (ui: React.ReactElement) => Promise<void>) =>
   rerender(
     <ContextForScreen>
       <MigrationTransferringFundsScreen />
@@ -132,7 +130,7 @@ describe('MigrationTransferringFundsScreen', () => {
   it('goes back to the commit screen when the commit is refused for a deposit', async () => {
     mockIsDepositPending = true;
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockPopTo).toHaveBeenCalledTimes(1);
@@ -143,21 +141,21 @@ describe('MigrationTransferringFundsScreen', () => {
   });
 
   it('stays while nothing refused the commit', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockPopTo).not.toHaveBeenCalled();
   });
 
   it('swallows the hardware back while the funds move', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockUseHardwareBackGuard).toHaveBeenCalledWith(undefined);
   });
 
   it('renders the transferring funds message in the status layout', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(
@@ -169,7 +167,7 @@ describe('MigrationTransferringFundsScreen', () => {
   /** The transfer needs both sides: the custodial account the server bills and the
    *  provisioned wallet it pays into. */
   it('drives the transfer with both accounts', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockUseMigrationTransfer).toHaveBeenCalledWith({
@@ -183,7 +181,7 @@ describe('MigrationTransferringFundsScreen', () => {
 
   it('tells the transfer the deposits were checked when Approve opened the screen', async () => {
     mockRouteParams = { isDepositChecked: true };
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockUseMigrationTransfer).toHaveBeenCalledWith(
@@ -195,7 +193,7 @@ describe('MigrationTransferringFundsScreen', () => {
    *  declines to commit rather than guessing one. */
   it('passes no custodial account when the session has gone', async () => {
     mockOwnerId = null;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockUseMigrationTransfer).toHaveBeenCalledWith(
@@ -206,7 +204,7 @@ describe('MigrationTransferringFundsScreen', () => {
   it('waits without transferring while the checkpoint is still loading', async () => {
     mockMigrationLoading = true;
     mockMigrationAccountId = null;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockUseMigrationTransfer).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
@@ -217,7 +215,7 @@ describe('MigrationTransferringFundsScreen', () => {
    *  (which swallows back) is gone and a back press on success cannot land on it. */
   it('swaps the session and resets to success once the funds land', async () => {
     mockIsTransferred = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockCompleteMigration).toHaveBeenCalledTimes(1);
@@ -232,7 +230,7 @@ describe('MigrationTransferringFundsScreen', () => {
   it('tells the completion whether the receive was actually seen', async () => {
     mockIsTransferred = true;
     mockIsReceiveProven = false;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockCompleteMigration).toHaveBeenCalledWith({ isReceiveProven: false });
@@ -240,9 +238,9 @@ describe('MigrationTransferringFundsScreen', () => {
 
   it('swaps the session once, however often it re-renders', async () => {
     mockIsTransferred = true;
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
     await flushEffects();
-    rerenderScreen(rerender);
+    await rerenderScreen(rerender);
     await flushEffects();
 
     expect(mockCompleteMigration).toHaveBeenCalledTimes(1);
@@ -257,9 +255,9 @@ describe('MigrationTransferringFundsScreen', () => {
       return MigrationCompletion.Completed;
     });
 
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
     await flushEffects();
-    rerenderScreen(rerender);
+    await rerenderScreen(rerender);
     await flushEffects();
 
     expect(mockReset).toHaveBeenCalledWith({
@@ -275,7 +273,7 @@ describe('MigrationTransferringFundsScreen', () => {
 
   it('routes to contact support when the checkpoint has no provisioned account', async () => {
     mockMigrationAccountId = null;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -293,7 +291,7 @@ describe('MigrationTransferringFundsScreen', () => {
    *  applies rather than one this screen guessed. */
   it('routes to support with the reason the transfer reported', async () => {
     mockFailureReason = MigrationSupportReason.TransferFailed;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -306,7 +304,7 @@ describe('MigrationTransferringFundsScreen', () => {
   it('routes to support without an id when the owner query has not resolved', async () => {
     mockOwnerId = null;
     mockFailureReason = MigrationSupportReason.TransferFailed;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -319,7 +317,7 @@ describe('MigrationTransferringFundsScreen', () => {
   it('routes to support when the swap does not happen', async () => {
     mockIsTransferred = true;
     mockCompleteMigration.mockResolvedValue(MigrationCompletion.AccountMissing);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -334,7 +332,7 @@ describe('MigrationTransferringFundsScreen', () => {
   it('routes to support as a completion failure when the swap throws', async () => {
     mockIsTransferred = true;
     mockCompleteMigration.mockRejectedValue(new Error('keystore locked'));
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(jest.mocked(reportError)).toHaveBeenCalledWith(
@@ -352,7 +350,7 @@ describe('MigrationTransferringFundsScreen', () => {
    *  than the one-way handover to support a real failure gets. */
   it('asks the user to fix the clock and offers a retry when it is out of sync', async () => {
     mockIsClockOutOfSync = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(
@@ -369,10 +367,10 @@ describe('MigrationTransferringFundsScreen', () => {
 
   it('retries the transfer when the clock-fix button is pressed', async () => {
     mockIsClockOutOfSync = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-clock-out-of-sync-retry'));
+    await fireEvent.press(screen.getByTestId('migration-clock-out-of-sync-retry'));
 
     expect(mockRetry).toHaveBeenCalledTimes(1);
   });
@@ -381,7 +379,7 @@ describe('MigrationTransferringFundsScreen', () => {
    *  retry instead of handing a transient blip to support. */
   it('shows a connection message and a retry when the commit is lost to the network', async () => {
     mockHasConnectionIssue = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText('Connection issue.\nVerify your internet connection')).toBeTruthy();
@@ -394,10 +392,10 @@ describe('MigrationTransferringFundsScreen', () => {
 
   it('retries the transfer when the connection-issue button is pressed', async () => {
     mockHasConnectionIssue = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-connection-issue-retry'));
+    await fireEvent.press(screen.getByTestId('migration-connection-issue-retry'));
 
     expect(mockRetry).toHaveBeenCalledTimes(1);
   });
@@ -406,7 +404,7 @@ describe('MigrationTransferringFundsScreen', () => {
    *  waiting — the completion still fires by itself — but says so and offers support. */
   it('explains the wait and offers support once the receive is delayed', async () => {
     mockIsReceiveDelayed = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(
@@ -425,10 +423,10 @@ describe('MigrationTransferringFundsScreen', () => {
    *  and the commit-screen Back would pop this screen off the stack along with the gate. */
   it('navigates to support with the delayed-receive reason and its own origin', async () => {
     mockIsReceiveDelayed = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-receive-delayed-contact-support'));
+    await fireEvent.press(screen.getByTestId('migration-receive-delayed-contact-support'));
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
       reason: MigrationSupportReason.ReceiveDelayed,
@@ -440,10 +438,10 @@ describe('MigrationTransferringFundsScreen', () => {
   it('leaves the custodial id out of the delayed-receive ticket when there is none', async () => {
     mockIsReceiveDelayed = true;
     mockOwnerId = null;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-receive-delayed-contact-support'));
+    await fireEvent.press(screen.getByTestId('migration-receive-delayed-contact-support'));
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
       reason: MigrationSupportReason.ReceiveDelayed,
@@ -457,7 +455,7 @@ describe('MigrationTransferringFundsScreen', () => {
   it('lets a recoverable issue take over from the delayed notice', async () => {
     mockIsReceiveDelayed = true;
     mockHasConnectionIssue = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText('Connection issue.\nVerify your internet connection')).toBeTruthy();
@@ -468,7 +466,7 @@ describe('MigrationTransferringFundsScreen', () => {
   it('still swaps and resets to success when the receive lands after the notice', async () => {
     mockIsReceiveDelayed = true;
     mockIsTransferred = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockCompleteMigration).toHaveBeenCalledTimes(1);
@@ -486,7 +484,7 @@ describe('MigrationTransferringFundsScreen', () => {
     mockCompleteMigration.mockResolvedValue(
       'newly-added-outcome' as unknown as MigrationCompletion,
     );
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(reportError).toHaveBeenCalledWith(
@@ -506,7 +504,7 @@ describe('MigrationTransferringFundsScreen', () => {
     /** Nothing was discarded and the funds are safe, so the screen offers another attempt
      *  instead of handing a transient blip to support. */
     it('offers a retry rather than routing anywhere', async () => {
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByText(CLOSE_UNAVAILABLE_MESSAGE)).toBeTruthy();
@@ -518,7 +516,7 @@ describe('MigrationTransferringFundsScreen', () => {
     /** The commonest cause is the server still draining the transfer, where the connection
      *  is fine and the copy would send the user to check a healthy network. */
     it('names the close instead of blaming the connection', async () => {
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.queryByText('Connection issue.\nVerify your internet connection')).toBeNull();
@@ -527,11 +525,11 @@ describe('MigrationTransferringFundsScreen', () => {
 
     /** The transfer already landed, so the press must retry the close, not the transfer. */
     it('retries the completion, not the transfer, when the button is pressed', async () => {
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       mockCompleteMigration.mockResolvedValue(MigrationCompletion.Completed);
-      fireEvent.press(screen.getByTestId('migration-close-unavailable-retry'));
+      await fireEvent.press(screen.getByTestId('migration-close-unavailable-retry'));
       await flushEffects();
 
       expect(mockCompleteMigration).toHaveBeenCalledTimes(2);
@@ -542,14 +540,14 @@ describe('MigrationTransferringFundsScreen', () => {
      *  something other than what it said. */
     it('names the close, not the clock, when both are unsettled', async () => {
       mockIsClockOutOfSync = true;
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByText(CLOSE_UNAVAILABLE_MESSAGE)).toBeTruthy();
       expect(screen.queryByTestId('migration-clock-out-of-sync-retry')).toBeNull();
 
       mockCompleteMigration.mockResolvedValue(MigrationCompletion.Completed);
-      fireEvent.press(screen.getByTestId('migration-close-unavailable-retry'));
+      await fireEvent.press(screen.getByTestId('migration-close-unavailable-retry'));
       await flushEffects();
 
       expect(mockCompleteMigration).toHaveBeenCalledTimes(2);
@@ -557,11 +555,11 @@ describe('MigrationTransferringFundsScreen', () => {
     });
 
     it('resets to success once a retried close settles', async () => {
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       mockCompleteMigration.mockResolvedValue(MigrationCompletion.Completed);
-      fireEvent.press(screen.getByTestId('migration-close-unavailable-retry'));
+      await fireEvent.press(screen.getByTestId('migration-close-unavailable-retry'));
       await flushEffects();
 
       expect(mockReset).toHaveBeenCalledWith({
@@ -571,9 +569,9 @@ describe('MigrationTransferringFundsScreen', () => {
     });
 
     it('does not fire a second completion while the first is still unsettled', async () => {
-      const { rerender } = renderScreen();
+      const { rerender } = await renderScreen();
       await flushEffects();
-      rerenderScreen(rerender);
+      await rerenderScreen(rerender);
       await flushEffects();
 
       expect(mockCompleteMigration).toHaveBeenCalledTimes(1);
@@ -590,7 +588,7 @@ describe('MigrationTransferringFundsScreen', () => {
      *  a couple of seconds after its animation, from wherever it is mounted, and would take
      *  the handover with it. */
     it('puts home under the handover instead of the auto-navigating success screen', async () => {
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockReset).toHaveBeenCalledWith({
@@ -612,7 +610,7 @@ describe('MigrationTransferringFundsScreen', () => {
     /** The session is discarded by the time support opens, so the live account query can no
      *  longer name the custodial account the ticket is about. */
     it('names the custodial account the ticket is about', async () => {
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockReset).toHaveBeenCalledWith(
@@ -627,7 +625,7 @@ describe('MigrationTransferringFundsScreen', () => {
     });
 
     it('never lands on the success screen, whose timer would clear the handover', async () => {
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockReset).not.toHaveBeenCalledWith(
@@ -639,7 +637,7 @@ describe('MigrationTransferringFundsScreen', () => {
 
     it('hands over without an id when the custodial owner is unknown', async () => {
       mockOwnerId = null;
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockReset).toHaveBeenCalledWith(
@@ -655,14 +653,14 @@ describe('MigrationTransferringFundsScreen', () => {
 
     /** The refusal is the server's settled answer, not a defect worth a crash report. */
     it('does not report the refusal', async () => {
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(jest.mocked(reportError)).not.toHaveBeenCalled();
     });
 
     it('offers no retry, because no retry ever clears the refusal', async () => {
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.queryByTestId('migration-connection-issue-retry')).toBeNull();

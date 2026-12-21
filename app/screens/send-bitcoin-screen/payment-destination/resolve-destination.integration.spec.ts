@@ -1,14 +1,13 @@
+import { Network } from '@app/graphql/generated';
+import { parseDestination } from '@app/screens/send-bitcoin-screen/payment-destination';
+import { InvalidDestinationReason } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
+import { resolveDestination } from '@app/screens/send-bitcoin-screen/payment-destination/resolve-destination';
+import { saveIssuedOnchainAddress } from '@app/self-custodial/storage/onchain-address';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
 import { it } from '@jest/globals';
 import { getParams } from 'js-lnurl';
 import { requestPayServiceParams } from 'lnurl-pay';
-import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
-
-import { Network } from '@app/graphql/generated';
-import { parseDestination } from '@app/screens/send-bitcoin-screen/payment-destination';
-import { resolveDestination } from '@app/screens/send-bitcoin-screen/payment-destination/resolve-destination';
-import { InvalidDestinationReason } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
-import { saveIssuedOnchainAddress } from '@app/self-custodial/storage/onchain-address';
-import { PaymentType } from '@blinkbitcoin/blink-client';
 
 // Real parser + LNURL resolution; only the network boundaries are mocked.
 jest.mock('js-lnurl', () => ({

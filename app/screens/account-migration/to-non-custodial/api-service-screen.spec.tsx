@@ -1,13 +1,10 @@
-import React from 'react';
-import { Linking } from 'react-native';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { MigrationApiServiceScreen } from '@app/screens/account-migration/to-non-custodial/api-service-screen';
-import { ContextForScreen } from '../../../../__tests__/screens/helper';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -19,7 +16,7 @@ jest.mock('@app/config/feature-flags-context', () => ({
 
 const mockOnContinue = jest.fn();
 
-const renderScreen = (onClose?: () => void) =>
+const renderScreen = async (onClose?: () => void) =>
   render(
     <ContextForScreen>
       <MigrationApiServiceScreen onContinue={mockOnContinue} onClose={onClose} />
@@ -34,7 +31,7 @@ describe('MigrationApiServiceScreen', () => {
   });
 
   it('renders the key hero, title, body and both actions', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('icon-key-outline')).toBeTruthy();
@@ -45,7 +42,7 @@ describe('MigrationApiServiceScreen', () => {
   });
 
   it('offers continuing the migration first and Contact us below it', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const [firstAction, secondAction] = screen.getAllByRole('button');
@@ -55,35 +52,35 @@ describe('MigrationApiServiceScreen', () => {
   });
 
   it('opens the support email when Contact us is pressed', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AccountMigration.apiServiceContactCta()));
+    await fireEvent.press(screen.getByText(LL.AccountMigration.apiServiceContactCta()));
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('mailto:support@blink.sv'));
   });
 
   it('acknowledges the warning when the migration is continued', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AccountMigration.apiServiceContinueCta()));
+    await fireEvent.press(screen.getByText(LL.AccountMigration.apiServiceContinueCta()));
 
     expect(mockOnContinue).toHaveBeenCalled();
   });
 
   it('exits through the close button when a close action is provided', async () => {
     const onClose = jest.fn();
-    renderScreen(onClose);
+    await renderScreen(onClose);
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-api-close'));
+    await fireEvent.press(screen.getByTestId('migration-api-close'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('hides the close button without a close action', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.queryByTestId('migration-api-close')).toBeNull();

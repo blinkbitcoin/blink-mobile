@@ -1,9 +1,8 @@
+import type { ErrorLike } from '@apollo/client';
 import { createContext, useContext } from 'react';
 
-import { NetworkError } from '@apollo/client/errors';
-
 type NetworkErrorState = {
-  networkError: NetworkError | undefined;
+  networkError: ErrorLike | undefined;
   token: string | undefined;
   clearNetworkError: () => void;
 };

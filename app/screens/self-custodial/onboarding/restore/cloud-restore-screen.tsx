@@ -1,17 +1,16 @@
-import React, { useEffect, useLayoutEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { PasswordInput } from '@app/components/password-input';
 import { useScreenSecurity } from '@app/hooks/use-screen-security';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { PhraseStep, RootStackParamList } from '@app/navigation/stack-param-lists';
+import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
 import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useLayoutEffect } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 import { OnboardingScreenLayout } from '../layouts';
 
@@ -73,7 +72,7 @@ export const CloudRestoreScreen: React.FC = () => {
       <OnboardingScreenLayout
         footer={
           <>
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={LL.RestoreScreen.restore()}
               onPress={() =>
                 navigation.navigate('selfCustodialRestorePhrase', {
@@ -82,7 +81,7 @@ export const CloudRestoreScreen: React.FC = () => {
               }
               {...testProps('try-manual-button')}
             />
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={LL.common.tryAgain()}
               onPress={loadCloudBackups}
               {...testProps('retry-download-button')}
@@ -122,7 +121,7 @@ export const CloudRestoreScreen: React.FC = () => {
         scrollable
         keyboardShouldPersistTaps="handled"
         footer={
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.RestoreScreen.restore()}
             disabled={password.length === 0}
             onPress={handleDecrypt}

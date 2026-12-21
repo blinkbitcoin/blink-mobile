@@ -1,23 +1,22 @@
-import React, { FC, PropsWithChildren } from 'react';
-
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps } from '@app/utils/testProps';
 import { TouchableHighlight } from '@app/utils/touchable-wrapper';
 
-import { Button, ButtonProps, makeStyles } from '@rn-vui/themed';
-import { fonts } from '@app/rne-theme/fonts';
+import { Button, type ButtonProps, makeStyles } from '@rn-vui/themed';
+import type { FC, PropsWithChildren } from 'react';
 
 export const TelegramLoginButton: FC<PropsWithChildren<ButtonProps>> = (props) => {
   const styles = useStyles();
 
   const icon = (
-    <GaloyIcon name="telegram" size={26} color={styles.titleStyle.color} style={styles.iconStyle} />
+    <BlinkIcon name="telegram" size={26} color={styles.titleStyle.color} style={styles.iconStyle} />
   );
 
   return (
     <Button
-      {...(typeof props.title === 'string' ? testProps(props.title) : {})}
+      {...(typeof props.title === 'string' ? labelledTestProps(props.title) : {})}
       activeOpacity={0.85}
       TouchableComponent={TouchableHighlight}
       icon={icon}

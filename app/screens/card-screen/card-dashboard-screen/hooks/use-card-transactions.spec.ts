@@ -1,5 +1,5 @@
-import { renderHook, act } from '@testing-library/react-hooks';
 import { useCardTransactions } from '@app/screens/card-screen/card-dashboard-screen/hooks/use-card-transactions';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockUseIsAuthed = jest.fn();
 jest.mock('@app/graphql/is-authed-context', () => ({
@@ -58,7 +58,7 @@ describe('useCardTransactions', () => {
     mockFetchMore.mockResolvedValue({ data: {} });
   });
 
-  it('returns empty transactions when no data', () => {
+  it('returns empty transactions when no data', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: undefined,
       loading: true,
@@ -66,13 +66,13 @@ describe('useCardTransactions', () => {
       refetch: mockRefetch,
     });
 
-    const { result } = renderHook(() => useCardTransactions('card-1'));
+    const { result } = await renderHook(() => useCardTransactions('card-1'));
 
     expect(result.current.transactions).toEqual([]);
     expect(result.current.loading).toBe(true);
   });
 
-  it('returns grouped transactions from edges', () => {
+  it('returns grouped transactions from edges', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: {
         cardTransactionsPaginated: {
@@ -90,7 +90,7 @@ describe('useCardTransactions', () => {
       refetch: mockRefetch,
     });
 
-    const { result } = renderHook(() => useCardTransactions('card-1'));
+    const { result } = await renderHook(() => useCardTransactions('card-1'));
 
     expect(result.current.transactions.length).toBeGreaterThan(0);
     const allTxs = result.current.transactions.flatMap((g) => g.transactions);
@@ -99,7 +99,7 @@ describe('useCardTransactions', () => {
     expect(merchantNames).toEqual(['Coffee Shop', 'Grocery']);
   });
 
-  it('deduplicates edges with same id', () => {
+  it('deduplicates edges with same id', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: {
         cardTransactionsPaginated: {
@@ -117,13 +117,13 @@ describe('useCardTransactions', () => {
       refetch: mockRefetch,
     });
 
-    const { result } = renderHook(() => useCardTransactions('card-1'));
+    const { result } = await renderHook(() => useCardTransactions('card-1'));
 
     const allTxs = result.current.transactions.flatMap((g) => g.transactions);
     expect(allTxs).toHaveLength(1);
   });
 
-  it('skips query when not authenticated', () => {
+  it('skips query when not authenticated', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: undefined,
@@ -132,14 +132,14 @@ describe('useCardTransactions', () => {
       refetch: mockRefetch,
     });
 
-    renderHook(() => useCardTransactions('card-1'));
+    await renderHook(() => useCardTransactions('card-1'));
 
     expect(mockUseCardTransactionsPaginatedQuery).toHaveBeenCalledWith(
       expect.objectContaining({ skip: true }),
     );
   });
 
-  it('skips query when cardId is undefined', () => {
+  it('skips query when cardId is undefined', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: undefined,
       loading: false,
@@ -147,14 +147,14 @@ describe('useCardTransactions', () => {
       refetch: mockRefetch,
     });
 
-    renderHook(() => useCardTransactions(undefined));
+    await renderHook(() => useCardTransactions(undefined));
 
     expect(mockUseCardTransactionsPaginatedQuery).toHaveBeenCalledWith(
       expect.objectContaining({ skip: true }),
     );
   });
 
-  it('uses cache-and-network fetch policy', () => {
+  it('uses cache-and-network fetch policy', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: undefined,
       loading: true,
@@ -162,7 +162,7 @@ describe('useCardTransactions', () => {
       refetch: mockRefetch,
     });
 
-    renderHook(() => useCardTransactions('card-1'));
+    await renderHook(() => useCardTransactions('card-1'));
 
     expect(mockUseCardTransactionsPaginatedQuery).toHaveBeenCalledWith(
       expect.objectContaining({ fetchPolicy: 'cache-and-network' }),
@@ -187,7 +187,7 @@ describe('useCardTransactions', () => {
       refetch: mockRefetch,
     });
 
-    const { result } = renderHook(() => useCardTransactions('card-1'));
+    const { result } = await renderHook(() => useCardTransactions('card-1'));
 
     await act(async () => {
       result.current.handleLoadMore();
@@ -198,7 +198,7 @@ describe('useCardTransactions', () => {
     });
   });
 
-  it('handleLoadMore does not call fetchMore when no more pages', () => {
+  it('handleLoadMore does not call fetchMore when no more pages', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: {
         cardTransactionsPaginated: {
@@ -216,14 +216,14 @@ describe('useCardTransactions', () => {
       refetch: mockRefetch,
     });
 
-    const { result } = renderHook(() => useCardTransactions('card-1'));
+    const { result } = await renderHook(() => useCardTransactions('card-1'));
 
     result.current.handleLoadMore();
 
     expect(mockFetchMore).not.toHaveBeenCalled();
   });
 
-  it('uses default page size of 20', () => {
+  it('uses default page size of 20', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: undefined,
       loading: true,
@@ -231,7 +231,7 @@ describe('useCardTransactions', () => {
       refetch: mockRefetch,
     });
 
-    renderHook(() => useCardTransactions('card-1'));
+    await renderHook(() => useCardTransactions('card-1'));
 
     expect(mockUseCardTransactionsPaginatedQuery).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -240,7 +240,7 @@ describe('useCardTransactions', () => {
     );
   });
 
-  it('accepts custom page size', () => {
+  it('accepts custom page size', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: undefined,
       loading: true,
@@ -248,7 +248,7 @@ describe('useCardTransactions', () => {
       refetch: mockRefetch,
     });
 
-    renderHook(() => useCardTransactions('card-1', 5));
+    await renderHook(() => useCardTransactions('card-1', 5));
 
     expect(mockUseCardTransactionsPaginatedQuery).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -257,7 +257,7 @@ describe('useCardTransactions', () => {
     );
   });
 
-  it('returns refetch function', () => {
+  it('returns refetch function', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: undefined,
       loading: false,
@@ -265,7 +265,7 @@ describe('useCardTransactions', () => {
       refetch: mockRefetch,
     });
 
-    const { result } = renderHook(() => useCardTransactions('card-1'));
+    const { result } = await renderHook(() => useCardTransactions('card-1'));
 
     expect(result.current.refetch).toBe(mockRefetch);
   });

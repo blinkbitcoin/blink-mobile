@@ -1,14 +1,14 @@
 import { seedMigratedAccountSettings } from '@app/store/persistent-state/migrated-account-settings';
 import { getSelfCustodialDisplayCurrency } from '@app/store/persistent-state/self-custodial-display-currency';
 import { getSelfCustodialLanguage } from '@app/store/persistent-state/self-custodial-language';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 import { getThemePreference } from '@app/store/persistent-state/theme-preference';
 import { DefaultAccountId } from '@app/types/wallet';
 
 const baseState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 const migratedId = 'sc-migrated-1';

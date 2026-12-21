@@ -1,24 +1,35 @@
-import * as React from 'react';
-import { ActivityIndicator, SectionList, StyleSheet, Text, View } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-
 import { gql } from '@apollo/client';
 import {
   MemoizedTransactionItem,
   TRANSACTION_LIST_WINDOW_SIZE,
 } from '@app/components/transaction-item';
-import { UserContact, useTransactionListForContactQuery } from '@app/graphql/generated';
+import {
+  type TransactionFragment,
+  type UserContact,
+  useTransactionListForContactQuery,
+} from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { groupTransactionsByDate } from '@app/graphql/transactions';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useContactTransactions } from '@app/hooks/use-contact-transactions';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { groupTitleGap } from '@app/rne-theme/tokens';
-import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { groupTitleGap } from '@app/rne-theme/tokens';
+import type { SectionTransactions } from '@app/screens/transaction-history/index.types';
+import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
 import { AccountType } from '@app/types/wallet';
 import { makeStyles, useTheme } from '@rn-vui/themed';
-import { fonts } from '@app/rne-theme/fonts';
+import * as React from 'react';
+import {
+  ActivityIndicator,
+  SectionList,
+  type SectionListRenderItemInfo,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { toastShow } from '../../../utils/toast';
 
@@ -69,11 +80,7 @@ const renderItem = ({
   item,
   index,
   section,
-}: {
-  item: { id: string };
-  index: number;
-  section: { data: readonly { id: string }[] };
-}) => {
+}: SectionListRenderItemInfo<TransactionFragment, SectionTransactions>) => {
   const isFirst = index === 0;
   const isLast = index === section.data.length - 1;
 

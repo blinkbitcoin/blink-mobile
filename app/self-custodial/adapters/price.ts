@@ -1,4 +1,4 @@
-import { RateFreshness, type FiatRate, type PriceSource } from '@app/types/price';
+import { type FiatRate, type PriceSource, RateFreshness } from '@app/types/price';
 
 import { toPriceRates } from '../price/rate-mapping';
 

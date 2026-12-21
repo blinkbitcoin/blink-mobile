@@ -1,6 +1,5 @@
-import { it } from '@jest/globals';
-
 import { hasConversionLeftUnpaid } from '@app/self-custodial/payment-details/unpaid-conversion';
+import { it } from '@jest/globals';
 
 /* eslint-disable camelcase */
 jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({

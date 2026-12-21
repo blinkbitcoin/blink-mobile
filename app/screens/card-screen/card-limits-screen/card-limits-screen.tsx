@@ -1,26 +1,24 @@
-import React, { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-import { useNavigation } from '@react-navigation/native';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { Screen } from '@app/components/screen';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { InputField, SwitchRow } from '@app/components/card-screen';
-import { SettingsGroup } from '@app/screens/settings-screen/group';
-import { useI18nContext } from '@app/i18n/i18n-react';
+import { Screen } from '@app/components/screen';
 import { SpendingPeriod, WalletCurrency } from '@app/graphql/generated';
-import { useDisplayCurrency } from '@app/hooks/use-display-currency';
-import { parseDollarsToCents, toMajorUnit } from '@app/utils/helper';
-import { staticSurface } from '@app/rne-theme/surfaces';
-
 import { useCardData } from '@app/hooks';
-
-import { LimitField, useCardAtmControls, useCardLimits } from './hooks';
-import { createCurrencyFormatters } from '../utils';
-import { groupTitleGap } from '@app/rne-theme/tokens';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { groupTitleGap } from '@app/rne-theme/tokens';
+import { SettingsGroup } from '@app/screens/settings-screen/group';
+import { parseDollarsToCents, toMajorUnit } from '@app/utils/helper';
+import { useNavigation } from '@react-navigation/native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { createCurrencyFormatters } from '../utils';
+import { LimitField, useCardAtmControls, useCardLimits } from './hooks';
 
 const toAtmLimitValue = (cents: number | null) =>
   cents === null ? '' : toMajorUnit(cents).toString();
@@ -175,8 +173,8 @@ export const CardLimitsScreen: React.FC = () => {
           )}
           {hasAtmControlsFailed && (
             <View style={styles.atmControlsFailure}>
-              <GaloyErrorBox errorMessage={LL.CardFlow.CardLimits.atmControlsLoadError()} />
-              <GaloyPrimaryButton title={LL.common.tryAgain()} onPress={retryAtmControls} />
+              <BlinkErrorBox errorMessage={LL.CardFlow.CardLimits.atmControlsLoadError()} />
+              <BlinkPrimaryButton title={LL.common.tryAgain()} onPress={retryAtmControls} />
             </View>
           )}
           {hasAtmControls && (

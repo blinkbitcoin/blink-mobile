@@ -1,11 +1,9 @@
-import React from 'react';
-import { Text } from 'react-native';
-
 import {
   headerLeftNoGlass,
   headerRightNoGlass,
   noHeaderRight,
 } from '@app/components/header-no-glass';
+import { Text } from 'react-native';
 
 /* The no-glass contract: every helper must emit BOTH the plain render (Android
  * falls back to headerLeft/headerRight) and the `unstable_header*Items` custom

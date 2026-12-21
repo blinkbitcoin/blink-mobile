@@ -1,11 +1,7 @@
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 
-import { MoneyAmount } from './amounts';
-import { NormalizedTransaction } from './transaction';
-import { WalletDescriptor } from './wallets';
-
-export type { WalletCurrency };
-export type { WalletDescriptor };
+import type { MoneyAmount } from './amounts';
+import type { NormalizedTransaction } from './transaction';
 
 export const AccountType = {
   Custodial: 'custodial',
@@ -45,10 +41,6 @@ declare const walletIdBrand: unique symbol;
 export type WalletId = string & { readonly [walletIdBrand]: true };
 
 export const toWalletId = (id: string): WalletId => id as WalletId;
-
-export type WalletIdFactory = {
-  createWalletId(providerKey: string, currency: WalletCurrency): WalletId;
-};
 
 export type WalletState = {
   id: WalletId;

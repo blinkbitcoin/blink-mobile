@@ -1,5 +1,3 @@
-import { it } from '@jest/globals';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { AccountLevel } from '@app/graphql/level-context';
 import { i18nObject } from '@app/i18n/i18n-util';
@@ -8,9 +6,10 @@ import { amountEntryErrorLine } from '@app/screens/send-bitcoin-screen/amount-en
 import { SdkFeeError } from '@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tiers';
 import {
   AmountInvalidReason,
-  AmountStatus,
+  type AmountStatus,
   LimitType,
 } from '@app/screens/send-bitcoin-screen/payment-details';
+import { it } from '@jest/globals';
 
 loadLocale('en');
 const LL = i18nObject('en');

@@ -1,11 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { haptics } from '@app/utils/haptics';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import {
-  AccessibilityActionEvent,
-  LayoutChangeEvent,
-  View,
+  type AccessibilityActionEvent,
+  type LayoutChangeEvent,
   useWindowDimensions,
+  View,
 } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   runOnJS,
@@ -13,11 +18,6 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { makeStyles, Text } from '@rn-vui/themed';
-
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { fonts } from '@app/rne-theme/fonts';
-import { haptics } from '@app/utils/haptics';
 
 export const AMOUNT_SLIDER_TEST_ID = 'send-amount-slider';
 export const AMOUNT_SLIDER_BADGE_TEST_ID = 'send-amount-slider-badge';
@@ -136,10 +136,12 @@ export const AmountSlider: React.FC<AmountSliderProps> = ({
   // A typed amount glides the thumb into place; while held, the finger has it.
   useEffect(() => {
     if (isHeld) return;
-    position.value = withTiming(clamp(share, 1) * travel, {
-      duration: MOVE_MS,
-      easing: Easing.out(Easing.cubic),
-    });
+    position.set(
+      withTiming(clamp(share, 1) * travel, {
+        duration: MOVE_MS,
+        easing: Easing.out(Easing.cubic),
+      }),
+    );
   }, [share, travel, isHeld, position]);
 
   const onTrackLayout = (event: LayoutChangeEvent) => setTrackWidth(event.nativeEvent.layout.width);
@@ -170,46 +172,45 @@ export const AmountSlider: React.FC<AmountSliderProps> = ({
     if (nativeEvent.actionName === 'decrement') onSlide(steppedPercent(sharePercent, -1));
   };
 
-  const pan = Gesture.Pan()
-    .withTestId(AMOUNT_SLIDER_PAN_TEST_ID)
-    .enabled(!disabled)
-    .minDistance(0)
-    .onBegin((event) => {
+  const pan = usePanGesture({
+    testID: AMOUNT_SLIDER_PAN_TEST_ID,
+    enabled: !disabled,
+    minDistance: 0,
+    onBegin: (event) => {
       const next = clamp(event.x - TOUCH_PADDING_HORIZONTAL - THUMB_INSET, travel);
       const percent = percentAt(next, travel);
-      position.value = percent === 100 ? travel : next;
-      pressed.value = withTiming(1, { duration: PRESS_MS });
-      lastPercent.value = percent;
+      position.set(percent === 100 ? travel : next);
+      pressed.set(withTiming(1, { duration: PRESS_MS }));
+      lastPercent.set(percent);
       runOnJS(hold)(percent);
-    })
-    .onUpdate((event) => {
+    },
+    onUpdate: (event) => {
       const next = clamp(event.x - TOUCH_PADDING_HORIZONTAL - THUMB_INSET, travel);
       const percent = percentAt(next, travel);
-      position.value = percent === 100 ? travel : next;
-      if (percent !== lastPercent.value) {
-        lastPercent.value = percent;
+      position.set(percent === 100 ? travel : next);
+      if (percent !== lastPercent.get()) {
+        lastPercent.set(percent);
         runOnJS(slide)(percent);
       }
-    })
-    .onFinalize(() => {
+    },
+    onFinalize: () => {
       // Settles on the percent the amount was set to, so the thumb shows what is sent.
-      position.value = withTiming((lastPercent.value / 100) * travel, {
-        duration: PRESS_MS,
-      });
-      pressed.value = withTiming(0, { duration: PRESS_MS });
+      position.set(withTiming((lastPercent.get() / 100) * travel, { duration: PRESS_MS }));
+      pressed.set(withTiming(0, { duration: PRESS_MS }));
       runOnJS(release)();
-    });
+    },
+  });
 
   const accentFillStyle = accentColor && { backgroundColor: accentColor };
-  const fillStyle = useAnimatedStyle(() => ({ width: position.value + THUMB_INSET }), [position]);
+  const fillStyle = useAnimatedStyle(() => ({ width: position.get() + THUMB_INSET }), [position]);
   const thumbStyle = useAnimatedStyle(
-    () => ({ transform: [{ translateX: position.value + THUMB_INSET - HALO_SIZE / 2 }] }),
+    () => ({ transform: [{ translateX: position.get() + THUMB_INSET - HALO_SIZE / 2 }] }),
     [position],
   );
-  const haloStyle = useAnimatedStyle(() => ({ opacity: pressed.value * HALO_OPACITY }), [pressed]);
+  const haloStyle = useAnimatedStyle(() => ({ opacity: pressed.get() * HALO_OPACITY }), [pressed]);
   const badgeStyle = useAnimatedStyle(
     () => ({
-      transform: [{ translateX: position.value + THUMB_INSET - BADGE_SLOT_WIDTH / 2 }],
+      transform: [{ translateX: position.get() + THUMB_INSET - BADGE_SLOT_WIDTH / 2 }],
     }),
     [position],
   );
@@ -314,14 +315,14 @@ const useStyles = makeStyles(({ colors }) => ({
     width: THUMB_SIZE,
     height: THUMB_SIZE,
     borderRadius: THUMB_SIZE / 2,
-    // eslint-disable-next-line no-restricted-properties -- Figma's thumb is white in both modes
+    // oxlint-disable-next-line color-tokens/no-static -- Figma's thumb is white in both modes
     backgroundColor: colors.staticWhite,
     boxShadow: [
       {
         offsetX: 0,
         offsetY: 0,
         blurRadius: THUMB_SHADOW_BLUR,
-        // eslint-disable-next-line no-restricted-properties -- a shadow is black in both modes
+        // oxlint-disable-next-line color-tokens/no-static -- a shadow is black in both modes
         color: `${colors.staticBlack}${THUMB_SHADOW_ALPHA}`,
       },
     ],

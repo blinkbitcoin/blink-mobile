@@ -1,21 +1,23 @@
-import { getParams } from 'js-lnurl';
-import { requestPayServiceParams, LnUrlPayServiceResponse } from 'lnurl-pay';
-
-import { AccountDefaultWalletLazyQueryHookResult, WalletCurrency } from '@app/graphql/generated';
+import type {
+  AccountDefaultWalletLazyQueryHookResult,
+  WalletCurrency,
+} from '@app/graphql/generated';
 import { toBtcMoneyAmount } from '@app/types/amounts';
-import { fetchLnurlPayJson } from '@app/utils/lnurl-fetch';
 import { BareLnurlDecodeStatus, decodeBareLnurl, isHttpsUrl, lud17Url } from '@app/utils/lnurl';
-import { LnurlPaymentDestination, PaymentType } from '@blinkbitcoin/blink-client';
+import { fetchLnurlPayJson } from '@app/utils/lnurl-fetch';
+import { type LnurlPaymentDestination, PaymentType } from '@blinkbitcoin/blink-client';
+import { getParams } from 'js-lnurl';
+import { type LnUrlPayServiceResponse, requestPayServiceParams } from 'lnurl-pay';
 
 import { createLnurlPaymentDetails } from '../payment-details';
 import {
-  CreatePaymentDetailParams,
+  type CreatePaymentDetailParams,
   DestinationDirection,
   InvalidDestinationReason,
-  ParseDestinationResult,
-  PaymentDestination,
-  ReceiveDestination,
-  ResolvedLnurlPaymentDestination,
+  type ParseDestinationResult,
+  type PaymentDestination,
+  type ReceiveDestination,
+  type ResolvedLnurlPaymentDestination,
 } from './index.types';
 import { resolveIntraledgerDestination } from './intraledger';
 
@@ -56,7 +58,7 @@ export const resolveLnurlDestination = async ({
   accountDefaultWalletQuery,
   myWalletIds,
 }: ResolveLnurlDestinationParams): Promise<ParseDestinationResult> => {
-  // TODO: Move all logic to galoy client or out of galoy client, currently lnurl pay is handled by galoy client
+  // TODO: Move all logic to blink client or out of blink client, currently lnurl pay is handled by blink client
   // but lnurl withdraw is handled here
 
   if (parsedLnurlDestination.valid) {
@@ -152,7 +154,7 @@ export const resolveLnurlDestination = async ({
         myWalletIds,
         accountDefaultWalletQuery,
       });
-      if (maybeIntraledgerDestination && maybeIntraledgerDestination.valid) {
+      if (maybeIntraledgerDestination?.valid) {
         return maybeIntraledgerDestination;
       }
 
@@ -189,7 +191,7 @@ type tryGetIntraLedgerDestinationFromLnurlParams = {
   myWalletIds: string[];
 };
 
-// TODO: move to galoy-client
+// TODO: move to blink-client
 const tryGetIntraLedgerDestinationFromLnurl = ({
   lnurlPayParams,
   lnurlDomains,

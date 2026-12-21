@@ -1,3 +1,5 @@
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
+import { CardTransactionUiStatus } from '@app/components/card-screen/types';
 import {
   CardDeclineReason,
   CardPaymentMethod,
@@ -5,8 +7,6 @@ import {
   CardType,
   TransactionStatus,
 } from '@app/graphql/generated';
-import { IconNamesType } from '@app/components/atomic/galoy-icon';
-import { CardTransactionUiStatus } from '@app/components/card-screen/types';
 import { parseCardValidThru } from '@app/utils/date';
 
 export const isCardFrozen = (status: CardStatus): boolean => status === CardStatus.Locked;

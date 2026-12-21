@@ -1,8 +1,6 @@
-import React from 'react';
-import { render, fireEvent, act } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { CardVerifyIdentityScreen } from '@app/screens/card-screen/onboarding/card-flow/card-verify-identity-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 const mockStartKyc = jest.fn();
@@ -40,7 +38,7 @@ jest.mock('@react-navigation/native', () => {
 });
 
 const renderScreen = async () => {
-  const screen = render(
+  const screen = await render(
     <ContextForScreen>
       <CardVerifyIdentityScreen />
     </ContextForScreen>,
@@ -93,7 +91,7 @@ describe('CardVerifyIdentityScreen', () => {
     const { getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Continue'));
+      await fireEvent.press(getByText('Continue'));
     });
 
     expect(mockStartKyc).toHaveBeenCalledTimes(1);
@@ -104,7 +102,7 @@ describe('CardVerifyIdentityScreen', () => {
     const { getByTestId, queryByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByTestId('Continue'));
+      await fireEvent.press(getByTestId('Continue'));
     });
 
     expect(queryByText('Continue')).toBeNull();
@@ -147,7 +145,7 @@ describe('CardVerifyIdentityScreen', () => {
     const { getByTestId, queryByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByTestId('Continue'));
+      await fireEvent.press(getByTestId('Continue'));
     });
 
     expect(queryByText('Continue')).toBeNull();
@@ -174,7 +172,7 @@ describe('CardVerifyIdentityScreen', () => {
       const { getByText } = await renderScreen();
 
       await act(async () => {
-        fireEvent.press(getByText('Try Again'));
+        await fireEvent.press(getByText('Try Again'));
       });
 
       expect(mockReadKycStatus).toHaveBeenCalledTimes(2);

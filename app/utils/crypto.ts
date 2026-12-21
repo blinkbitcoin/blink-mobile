@@ -1,4 +1,4 @@
-import Crypto, { Buffer as CryptoBuffer } from 'react-native-quick-crypto';
+import Crypto, { Buffer as CryptoBuffer, constants } from 'react-native-quick-crypto';
 
 type EncryptOptions = {
   ivLength?: number;
@@ -46,7 +46,7 @@ export const encryptRsaOaep = (publicKeyPem: string, hexData: string): string =>
   const encrypted = Crypto.publicEncrypt(
     {
       key: publicKeyPem,
-      padding: Crypto.constants.RSA_PKCS1_OAEP_PADDING,
+      padding: constants.RSA_PKCS1_OAEP_PADDING,
       oaepHash: 'sha1',
     },
     Buffer.from(dataBase64, 'utf-8'),

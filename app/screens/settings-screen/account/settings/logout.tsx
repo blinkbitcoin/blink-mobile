@@ -1,9 +1,7 @@
-import React from 'react';
-import { Alert } from 'react-native';
-
 import useLogout from '@app/hooks/use-logout';
 import { useLogoutAndRoute } from '@app/hooks/use-logout-and-route';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { Alert } from 'react-native';
 
 import { SettingsButton } from '../../button';
 import { useLoginMethods } from '../login-methods-hook';
@@ -27,6 +25,7 @@ export const LogOut = () => {
       }
       // phone verified
       if (phone) return LL.AccountScreen.logoutAlertContentPhone({ phoneNumber: phone });
+      // biome-ignore lint/suspicious/noConsole: intentional diagnostic for an account with no verified contact
       console.error('Phone and email both not verified - Impossible to reach');
     };
 

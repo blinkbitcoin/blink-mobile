@@ -26,10 +26,10 @@ describe('Earn reward copy at one sat and at many', () => {
       const { EarnScreen } = i18nObject(locale as 'pt' | 'el');
 
       for (const [key, [one, many]] of Object.entries(keys)) {
-        it(`${key} agrees with a single sat and with a plural amount`, () => {
+        it(`${key} agrees with a single sat and with a plural amount`, async () => {
           const render = EarnScreen[key as keyof typeof keys];
-          expect(render({ formattedNumber: 1 })).toBe(one);
-          expect(render({ formattedNumber: 21 })).toBe(many);
+          expect(await render({ formattedNumber: 1 })).toBe(one);
+          expect(await render({ formattedNumber: 21 })).toBe(many);
         });
       }
     });

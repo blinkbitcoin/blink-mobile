@@ -1,16 +1,15 @@
-import fetch from 'cross-fetch';
-import { useEffect, useState } from 'react';
-import { useApolloClient } from '@apollo/client';
-
+import { useApolloClient } from '@apollo/client/react';
 import { HomeAuthedDocument, useLnInvoiceCreateMutation } from '@app/graphql/generated';
 import { useLnUpdateHashPaid } from '@app/graphql/ln-update-context';
 import { usePayments } from '@app/hooks/use-payments';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { isHttpsUrl } from '@app/utils/lnurl';
 import { useTranslateSdkError } from '@app/self-custodial/hooks';
 import { PaymentResultStatus } from '@app/types/payment';
 import { AccountType } from '@app/types/wallet';
 import { satsToMsats } from '@app/utils/amounts';
+import { isHttpsUrl } from '@app/utils/lnurl';
+import fetch from 'cross-fetch';
+import { useEffect, useState } from 'react';
 
 type WithdrawalInvoice = {
   paymentRequest: string;
@@ -80,6 +79,7 @@ const useSelfCustodialRedemption = ({
     const controller = new AbortController();
     let cancelled = false;
 
+    // oxlint-disable-next-line react/set-state-in-effect -- the outcome must be reset after the previous withdrawal attempt is cancelled (effect cleanup); resetting during render lets a late result from the aborted attempt survive
     setPending(false);
     setErrorMessage('');
     setLnServiceErrorReason('');
@@ -185,12 +185,14 @@ const useCustodialRedemption = ({
           lnInvoiceCreate: { invoice, errors },
         } = data;
         if (errors && errors.length !== 0) {
+          // biome-ignore lint/suspicious/noConsole: intentional error report when the invoice mutation returns errors
           console.error(errors, 'error with lnInvoiceCreate');
           setErrorMessage(LL.RedeemBitcoinScreen.error());
           return;
         }
         if (invoice) setWithdrawalInvoice(invoice);
       } catch (err) {
+        // biome-ignore lint/suspicious/noConsole: intentional error report when creating the withdrawal invoice throws
         console.error(err, 'error with AddInvoice');
         setErrorMessage(`${err}`);
       }
@@ -219,11 +221,13 @@ const useCustodialRedemption = ({
       if (result.ok) {
         const lnurlResponse = await result.json();
         if (lnurlResponse?.status?.toLowerCase() !== 'ok') {
+          // biome-ignore lint/suspicious/noConsole: intentional error report when the LNURL service rejects the withdrawal
           console.error(lnurlResponse, 'error with redeeming');
           setErrorMessage(LL.RedeemBitcoinScreen.redeemingError());
           if (lnurlResponse?.reason) setLnServiceErrorReason(lnurlResponse.reason);
         }
       } else {
+        // biome-ignore lint/suspicious/noConsole: intentional error report when the LNURL callback request fails
         console.error(result.text(), 'error with submitting withdrawalRequest');
         setErrorMessage(LL.RedeemBitcoinScreen.submissionError());
       }

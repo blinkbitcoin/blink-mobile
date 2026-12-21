@@ -1,12 +1,8 @@
-import { renderHook } from '@testing-library/react-hooks';
-import { encode, sign } from 'bolt11';
-import { Network as SparkNetwork, PaymentStatus } from '@breeztech/breez-sdk-spark-react-native';
-
 import { Network, PaymentSendResult, WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { isSendDestination } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
 import { resolveDestination } from '@app/screens/send-bitcoin-screen/payment-destination/resolve-destination';
-import { type ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import { scopeLostAttemptsTo } from '@app/self-custodial/payment-details/lost-attempts';
 import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
 import {
@@ -14,6 +10,9 @@ import {
   type MoneyAmount,
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
+import { PaymentStatus, Network as SparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
+import { renderHook } from '@testing-library/react-native';
+import { encode, sign } from 'bolt11';
 
 jest.mock('@app/self-custodial/config', () => ({
   ...jest.requireActual('@app/self-custodial/config'),
@@ -63,10 +62,12 @@ jest.mock('@app/i18n/i18n-react', () => ({
 }));
 
 const mockRecordError = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 const mockPrepareSendPayment = jest.fn();
 const mockSendPayment = jest.fn();
@@ -128,8 +129,10 @@ const paymentDetailFor = async (invoice: string, currency: WalletCurrency) => {
   });
 };
 
-const shownOnScreen = (moneyAmount: MoneyAmount<WalletOrDisplayCurrency>): string => {
-  const { result } = renderHook(() => useDisplayCurrency());
+const shownOnScreen = async (
+  moneyAmount: MoneyAmount<WalletOrDisplayCurrency>,
+): Promise<string> => {
+  const { result } = await renderHook(() => useDisplayCurrency());
   return result.current.formatMoneyAmount({ moneyAmount });
 };
 
@@ -198,7 +201,8 @@ const keepsNothing = {
 describe('paying a fixed-amount BOLT11 invoice from a self-custodial wallet', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    scopeLostAttemptsTo(`wallet-${(connectedWallets += 1)}`, keepsNothing);
+    connectedWallets += 1;
+    scopeLostAttemptsTo(`wallet-${connectedWallets}`, keepsNothing);
     mockPrepareSendPayment.mockResolvedValue(lightningQuote);
     /** The SDK's payment only feeds the settlement telemetry; every dispatched send
      *  reports SUCCESS whatever its status. */
@@ -221,7 +225,7 @@ describe('paying a fixed-amount BOLT11 invoice from a self-custodial wallet', ()
       it('shows on screen exactly the sats the SDK debits', async () => {
         const detail = await paymentDetailFor(fixedInvoice(millisatoshis), WalletCurrency.Btc);
 
-        expect(shownOnScreen(detail.settlementAmount)).toBe(shown);
+        expect(await shownOnScreen(detail.settlementAmount)).toBe(shown);
       });
 
       it('asks the SDK to quote the invoice itself, with no amount of its own', async () => {

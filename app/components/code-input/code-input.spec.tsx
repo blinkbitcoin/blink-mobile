@@ -1,80 +1,144 @@
-import React from 'react';
-import { Platform } from 'react-native';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-
 import { CodeInput } from '@app/components/code-input';
+import theme from '@app/rne-theme/theme';
+import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import type React from 'react';
+import { Platform, Text as ReactNativeText, View } from 'react-native';
 
 import { expectFocusFill, renderedBox } from '../../../__tests__/helpers/field-fill';
-import { flushEffects } from '../../../__tests__/helpers/flush-effects';
-import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-const mockSend = jest.fn();
-const mockSetErrorMessage = jest.fn();
+jest.mock('@app/components/screen', () => ({
+  Screen: ({ children }: React.PropsWithChildren) => <View>{children}</View>,
+}));
 
-const renderInput = async (loading: boolean, errorMessage = '') => {
-  render(
-    <ContextForScreen>
-      <CodeInput
-        send={mockSend}
-        header="Enter the code"
-        loading={loading}
-        errorMessage={errorMessage}
-        setErrorMessage={mockSetErrorMessage}
-      />
-    </ContextForScreen>,
-  );
-  await flushEffects();
+jest.mock('@app/components/atomic/blink-error-box', () => ({
+  BlinkErrorBox: ({ errorMessage }: { errorMessage: string }) => (
+    <ReactNativeText testID="error-box">{errorMessage}</ReactNativeText>
+  ),
+}));
+
+// Host ActivityIndicator elements currently on screen.
+const spinners = () => screen.container.queryAll((node) => node.type === 'ActivityIndicator');
+
+// The spinner takes its color from the navigation theme, not the rn-vui one.
+const navigationTheme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, primary: '#0a0b0c' },
 };
 
-const field = () => screen.getByTestId('code-input');
+const Wrapper = ({ children }: React.PropsWithChildren) => (
+  <ThemeProvider theme={theme}>
+    <NavigationContainer theme={navigationTheme}>{children}</NavigationContainer>
+  </ThemeProvider>
+);
+
+const renderCodeInput = async (props: Partial<React.ComponentProps<typeof CodeInput>> = {}) => {
+  const send = jest.fn();
+  const setErrorMessage = jest.fn();
+  const utils = await render(
+    <CodeInput
+      send={send}
+      header="Enter the code"
+      loading={false}
+      errorMessage={undefined}
+      setErrorMessage={setErrorMessage}
+      {...props}
+    />,
+    { wrapper: Wrapper },
+  );
+  return { ...utils, send, setErrorMessage };
+};
 
 describe('CodeInput', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
+  it('renders the header and an empty input with a six-zero placeholder', async () => {
+    const { getByText, getByTestId } = await renderCodeInput();
+
+    expect(getByText('Enter the code')).toBeTruthy();
+    const input = getByTestId('code-input');
+    expect(input.props.placeholder).toBe('000000');
+    expect(input.props.value).toBe('');
+    expect(input.props.keyboardType).toBe('numeric');
+    expect(input.props.textContentType).toBe('oneTimeCode');
   });
 
-  it('sends the code once it has six digits', async () => {
-    await renderInput(false);
+  it('clears the error and keeps a partial, trimmed code without sending it', async () => {
+    const { getByTestId, send, setErrorMessage } = await renderCodeInput();
 
-    fireEvent.changeText(field(), '12345');
-    expect(mockSend).not.toHaveBeenCalled();
-    fireEvent.changeText(field(), '123456');
+    await fireEvent.changeText(getByTestId('code-input'), ' 123 ');
 
-    expect(mockSend).toHaveBeenCalledWith('123456');
-    expect(field().props.value).toBe('123456');
+    expect(setErrorMessage).toHaveBeenCalledWith('');
+    expect(getByTestId('code-input').props.value).toBe('123');
+    expect(send).not.toHaveBeenCalled();
   });
 
-  it('takes nothing past six digits', async () => {
-    await renderInput(false);
+  it('sends the code once six digits are entered', async () => {
+    const { getByTestId, send } = await renderCodeInput();
 
-    fireEvent.changeText(field(), '1234567');
+    await fireEvent.changeText(getByTestId('code-input'), '123456 ');
 
-    expect(mockSend).not.toHaveBeenCalled();
-    expect(field().props.value).toBe('');
+    expect(send).toHaveBeenCalledWith('123456');
+    expect(getByTestId('code-input').props.value).toBe('123456');
+  });
+
+  it('ignores input longer than six characters', async () => {
+    const { getByTestId, send, setErrorMessage } = await renderCodeInput();
+
+    await fireEvent.changeText(getByTestId('code-input'), '12');
+    setErrorMessage.mockClear();
+    await fireEvent.changeText(getByTestId('code-input'), '1234567');
+
+    expect(setErrorMessage).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+    expect(getByTestId('code-input').props.value).toBe('12');
   });
 
   /** Another code would show in the field, though the one checked is the first. */
   it('takes nothing typed while a code is checked', async () => {
-    await renderInput(true);
+    const { getByTestId, send, setErrorMessage } = await renderCodeInput({ loading: true });
 
-    fireEvent.changeText(field(), '654321');
+    await fireEvent.changeText(getByTestId('code-input'), '654321');
 
-    expect(mockSend).not.toHaveBeenCalled();
-    expect(mockSetErrorMessage).not.toHaveBeenCalled();
-    expect(field().props.value).toBe('');
+    expect(send).not.toHaveBeenCalled();
+    expect(setErrorMessage).not.toHaveBeenCalled();
+    expect(getByTestId('code-input').props.value).toBe('');
   });
 
-  it('shows the error it is given, and clears it once typing again', async () => {
-    await renderInput(false, 'That code is wrong');
-    expect(screen.getByText('That code is wrong')).toBeTruthy();
+  it('shows the error message when there is one', async () => {
+    const { getByTestId } = await renderCodeInput({ errorMessage: 'Wrong code' });
 
-    fireEvent.changeText(field(), '1');
+    expect(getByTestId('error-box')).toHaveTextContent('Wrong code');
+  });
 
-    expect(mockSetErrorMessage).toHaveBeenCalledWith('');
+  it('shows no error box for an empty error message', async () => {
+    const { queryByTestId } = await renderCodeInput({ errorMessage: '' });
+
+    expect(queryByTestId('error-box')).toBeNull();
+  });
+
+  it('shows a spinner only while loading', async () => {
+    const { rerender } = await renderCodeInput();
+    expect(spinners()).toHaveLength(0);
+
+    await rerender(
+      <CodeInput
+        send={jest.fn()}
+        header="Enter the code"
+        loading
+        errorMessage={undefined}
+        setErrorMessage={jest.fn()}
+      />,
+    );
+
+    expect(spinners()).toHaveLength(1);
+    const [spinner] = spinners();
+    expect(spinner?.props.size).toBe('large');
+    expect(spinner?.props.color).toBe('#0a0b0c');
   });
 
   describe('cursor', () => {
     const originalOS = Platform.OS;
+    const field = () => screen.getByTestId('code-input');
 
     afterEach(() => {
       Platform.OS = originalOS;
@@ -83,7 +147,7 @@ describe('CodeInput', () => {
     /** Single-line, Android draws the cursor at the right end once the digits are deleted. */
     it('lays the field out multiline on Android, the return key submitting', async () => {
       Platform.OS = 'android';
-      await renderInput(false);
+      await renderCodeInput();
 
       expect(field().props.multiline).toBe(true);
       expect(field().props.submitBehavior).toBe('blurAndSubmit');
@@ -91,7 +155,7 @@ describe('CodeInput', () => {
 
     it('keeps the field single-line on iOS', async () => {
       Platform.OS = 'ios';
-      await renderInput(false);
+      await renderCodeInput();
 
       expect(field().props.multiline).toBe(false);
       expect(field().props.submitBehavior).toBeUndefined();
@@ -99,9 +163,10 @@ describe('CodeInput', () => {
   });
 
   it('fills the field, darker while it has focus, and starts focused', async () => {
-    await renderInput(false);
+    await renderCodeInput();
+    const field = () => screen.getByTestId('code-input');
 
-    expectFocusFill({
+    await expectFocusFill({
       startsFocused: true,
       surfaces: () => [renderedBox(field())],
       focus: () => fireEvent(field(), 'focus'),

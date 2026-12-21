@@ -1,11 +1,10 @@
-import { it } from '@jest/globals';
-
 import {
   clampLockedUntil,
   lockoutMsForFailures,
   remainingLockoutMs,
 } from '@app/screens/authentication-screen/pin-lockout';
 import { MAX_PIN_ATTEMPTS } from '@app/screens/authentication-screen/pin-verification';
+import { it } from '@jest/globals';
 
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;

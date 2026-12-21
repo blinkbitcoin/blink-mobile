@@ -1,12 +1,11 @@
-import { useCallback, useState } from 'react';
-
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { subtractMoneyAmounts } from '@app/types/amounts';
 import { toastShow } from '@app/utils/toast';
+import { useCallback, useState } from 'react';
 
-import { PaymentDetail } from '../payment-details/index.types';
-import { RequoteReason } from '../send-all-error';
+import type { PaymentDetail } from '../payment-details/index.types';
+import type { RequoteReason } from '../send-all-error';
 import useFee from '../use-fee';
 
 /**
@@ -15,8 +14,8 @@ import useFee from '../use-fee';
  * When the fee comes out of the amount, the recipient gets the amount less the fee, so
  * that is the amount review leads with, and nothing is sent until the fee is quoted. The
  * custodial on-chain send-all sets `isFeeIncluded`, since its mutation pays the fee out of
- * the balance, and so do the self-custodial Bitcoin wallet's send-alls: on-chain, Spark, a
- * Lightning invoice with no amount, and LNURL or a Lightning address.
+ * the balance, and so does every send-all from the self-custodial Bitcoin wallet:
+ * on-chain, Spark, a Lightning invoice with no amount, and LNURL or a Lightning address.
  *
  * Such a send is quoted again at the slide, and one whose quote moved since review is
  * never sent (blink-wip#2048 E4): `requote` fetches a new one, and a toast asks the

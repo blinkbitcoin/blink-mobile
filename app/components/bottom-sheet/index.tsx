@@ -1,13 +1,14 @@
+import { makeStyles } from '@rn-vui/themed';
 import React from 'react';
 import {
   BackHandler,
   Modal,
   Platform,
   Pressable,
-  StyleProp,
-  View,
-  ViewStyle,
+  type StyleProp,
   useWindowDimensions,
+  View,
+  type ViewStyle,
 } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
@@ -21,8 +22,6 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-
-import { makeStyles } from '@rn-vui/themed';
 
 // Dragged this much further down than the snap point it started from, the sheet
 // is being dismissed rather than resized.
@@ -223,6 +222,8 @@ export const BottomSheet: React.FC<Props> = ({
   if (renderedVisible !== isVisible) {
     setRenderedVisible(isVisible);
     if (isInline && !isVisible) setLeaving(true);
+    // Reopening always starts low again, however it was left last time.
+    if (isVisible) setExpanded(false);
   }
   // Only leaving from being open is an exit. Mounting hidden — which every
   // modal caller does — is not something to animate out of, or to report.
@@ -240,12 +241,18 @@ export const BottomSheet: React.FC<Props> = ({
   // spring cancelled the exit before it could report, and the sheet came back
   // open under a user who had just dragged it away.
   const onCloseRef = React.useRef(onClose);
-  onCloseRef.current = onClose;
+  // Synced after each commit rather than during render (a ref written in render is
+  // lost to a render React throws away); every reader runs later, from an event.
+  React.useLayoutEffect(() => {
+    onCloseRef.current = onClose;
+  });
   const reportClose = React.useCallback(() => onCloseRef.current(), []);
 
   // Read through a ref for the same reason as `onClose`.
   const onHiddenRef = React.useRef(onHidden);
-  onHiddenRef.current = onHidden;
+  React.useLayoutEffect(() => {
+    onHiddenRef.current = onHidden;
+  });
   const reportHidden = React.useCallback(() => onHiddenRef.current?.(), []);
   // iOS reports through the Modal's `onDismiss` once its window has gone. Android's
   // window goes with the commit that takes `visible` away, so it is reported after it.
@@ -272,32 +279,29 @@ export const BottomSheet: React.FC<Props> = ({
     : 0;
 
   React.useEffect(() => {
-    restOffset.value = restingOffset;
+    restOffset.set(restingOffset);
   }, [restingOffset, restOffset]);
-
-  // Reopening always starts low again, however it was left last time.
-  React.useEffect(() => {
-    if (isVisible) setExpanded(false);
-  }, [isVisible]);
 
   // The one exit, however it was asked for — a caller taking `isVisible` away,
   // the back button, a drag past the dismiss distance. It slides out first and
   // reports afterwards, so nothing disappears from the layout mid-animation.
   const leave = React.useCallback(() => {
-    isDismissing.value = true;
+    isDismissing.set(true);
     // Only the inline return reads it; a modal's window hides itself.
     if (isInline) setLeaving(true);
-    offset.value = withTiming(sheetHeight, { duration: CLOSE_DURATION_MS }, (finished) => {
-      if (!finished) return;
-      // Inline the caller has to take the sheet out of its own layout, so it
-      // is told when there is nothing left on screen to take out. A modal
-      // caller is the one that set `isVisible` false and its window hides
-      // itself, so it is not told a second time.
-      if (isInline) {
-        runOnJS(setLeaving)(false);
-        runOnJS(reportClose)();
-      }
-    });
+    offset.set(
+      withTiming(sheetHeight, { duration: CLOSE_DURATION_MS }, (finished) => {
+        if (!finished) return;
+        // Inline the caller has to take the sheet out of its own layout, so it
+        // is told when there is nothing left on screen to take out. A modal
+        // caller is the one that set `isVisible` false and its window hides
+        // itself, so it is not told a second time.
+        if (isInline) {
+          runOnJS(setLeaving)(false);
+          runOnJS(reportClose)();
+        }
+      }),
+    );
   }, [isDismissing, isInline, offset, reportClose, sheetHeight]);
 
   React.useEffect(() => {
@@ -312,18 +316,18 @@ export const BottomSheet: React.FC<Props> = ({
     // slide-out before its completion can clear these, so they are cleared here
     // or the sheet would stay held on screen through the next real close.
     if (!hadBeenVisible) {
-      isDismissing.value = false;
+      isDismissing.set(false);
       setLeaving(false);
     }
     // On its way out, nothing that changed has anything to say about where the
     // sheet should rest. A sheet shown again just now isn't on its way out: the
     // flag cleared above still reads true until the UI thread has taken it.
-    if (hadBeenVisible && isDismissing.value) return;
+    if (hadBeenVisible && isDismissing.get()) return;
     // Follow the measurement only while resting low. A header can grow after
     // the sheet has arrived — details landing on it — and a sheet the user has
     // already pulled up must not drop back down under them when that happens.
     if (!restsOnHeader || (headerBottom && !isExpanded)) {
-      offset.value = withSpring(restingOffset, SPRING);
+      offset.set(withSpring(restingOffset, SPRING));
     }
   }, [
     isVisible,
@@ -356,18 +360,18 @@ export const BottomSheet: React.FC<Props> = ({
   React.useEffect(() => {
     if (!isInline || !(isVisible || isLeaving)) return undefined;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (!isDismissing.value) leave();
+      if (!isDismissing.get()) leave();
       return true;
     });
     return () => subscription.remove();
   }, [isDismissing, isInline, isLeaving, isVisible, leave]);
 
-  const escape = React.useCallback(() => {
+  const onEscape = React.useCallback(() => {
     if (!isInline) {
       onCloseRef.current();
       return;
     }
-    if (!isDismissing.value) leave();
+    if (!isDismissing.get()) leave();
   }, [isDismissing, isInline, leave]);
 
   const pan = React.useMemo(
@@ -383,54 +387,61 @@ export const BottomSheet: React.FC<Props> = ({
         // instead of the scroll view swallowing it. The cast is a types-only
         // gap: gesture-handler declares a ref to a component *type* here, and
         // reads the instance the animated ref actually holds.
+        // NOTE: gesture-handler resolves this ref through `handlerTag`, which
+        // React Native's own ScrollView does not have, so the relation has never
+        // applied (see place-sheet.tsx before this sheet was shared).
         .simultaneousWithExternalGesture(
+          // oxlint-disable-next-line react/refs -- the ref object is handed over, not read: gesture-handler resolves it when the gesture attaches, after render
           scrollRef as unknown as React.RefObject<React.ComponentType>,
         )
         .onBegin(() => {
-          dragStart.value = offset.value;
-          scrolledTravel.value = 0;
-          scrollTookDrag.value = false;
+          dragStart.set(offset.get());
+          scrolledTravel.set(0);
+          scrollTookDrag.set(false);
         })
         .onUpdate((event) => {
           // Fully open with the list scrolled down, a downward drag is the list
           // being scrolled back up, not the sheet being pulled shut.
-          if (dragStart.value === 0 && scrollOffset.value > 0 && event.translationY > 0) {
+          if (dragStart.get() === 0 && scrollOffset.value > 0 && event.translationY > 0) {
             // `translationY` keeps counting from where the finger went down,
             // list or no list. Remembering how much of it the list took is what
             // lets the sheet pick the drag up from where the finger was when
             // the list ran out, rather than jumping the whole accumulated
             // travel in the one frame the guard stops firing.
-            scrolledTravel.value = event.translationY;
-            scrollTookDrag.value = true;
+            scrolledTravel.set(event.translationY);
+            scrollTookDrag.set(true);
             return;
           }
           const next = Math.max(
-            expandable ? 0 : restOffset.value,
-            dragStart.value + event.translationY - scrolledTravel.value,
+            expandable ? 0 : restOffset.get(),
+            dragStart.get() + event.translationY - scrolledTravel.get(),
           );
           // The sheet has taken the drag over from the list only once it moves.
-          if (next !== offset.value) scrollTookDrag.value = false;
-          offset.value = next;
+          if (next !== offset.get()) scrollTookDrag.set(false);
+          offset.set(next);
         })
+        // oxlint-disable-next-line react/refs -- a gesture worklet, run on a drag's release and never during render; it reaches the onClose ref only through reportClose
         .onEnd((event) => {
           // A gesture the scroll view ate does not get to decide the sheet's
           // fate: a flick back to the top of a long list releases at an
           // ordinary 1,500-4,000 px/s, which projects far past the dismiss
           // distance while the sheet itself has not moved at all.
-          const projected = scrollTookDrag.value
-            ? offset.value
-            : offset.value + event.velocityY * VELOCITY_PROJECTION;
+          const projected = scrollTookDrag.get()
+            ? offset.get()
+            : offset.get() + event.velocityY * VELOCITY_PROJECTION;
 
-          if (projected > restOffset.value + DISMISS_DISTANCE) {
-            isDismissing.value = true;
-            offset.value = withTiming(sheetHeight, { duration: CLOSE_DURATION_MS }, (finished) => {
-              if (finished) runOnJS(reportClose)();
-            });
+          if (projected > restOffset.get() + DISMISS_DISTANCE) {
+            isDismissing.set(true);
+            offset.set(
+              withTiming(sheetHeight, { duration: CLOSE_DURATION_MS }, (finished) => {
+                if (finished) runOnJS(reportClose)();
+              }),
+            );
             return;
           }
 
-          const toFull = expandable && projected < restOffset.value / 2;
-          offset.value = withSpring(toFull ? 0 : restOffset.value, SPRING);
+          const toFull = expandable && projected < restOffset.get() / 2;
+          offset.set(withSpring(toFull ? 0 : restOffset.get(), SPRING));
           runOnJS(setExpanded)(toFull);
         }),
     [
@@ -487,7 +498,7 @@ export const BottomSheet: React.FC<Props> = ({
         // way the scrim and Android back do. An inline sheet leaves the screen around it
         // readable, as it does to touch.
         accessibilityViewIsModal={!isInline}
-        onAccessibilityEscape={escape}
+        onAccessibilityEscape={onEscape}
       >
         <View style={styles.handle} />
 

@@ -1,4 +1,4 @@
-import { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 
 export const formatTimeToMempool = (
   timeDiff: number,

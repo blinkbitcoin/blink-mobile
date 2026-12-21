@@ -14,12 +14,16 @@ export const useOutgoingBadgeVisibility = ({
   onHide?: () => void;
 }) => {
   const [visible, setVisible] = useState(false);
+  const isActive = Boolean(isOutgoing && amountText);
+
+  /** Inputs that no longer describe an outgoing badge hide it at once. The effect below
+   *  has already cleared its timers by then, so nothing else would. */
+  if (!isActive && visible) {
+    setVisible(false);
+  }
 
   useEffect(() => {
-    if (!isOutgoing || !amountText) {
-      setVisible(false);
-      return;
-    }
+    if (!isActive) return;
 
     let hideTimeout: ReturnType<typeof setTimeout> | undefined;
     let isAwaitingHide = false;
@@ -51,7 +55,7 @@ export const useOutgoingBadgeVisibility = ({
         onHide?.();
       }
     };
-  }, [txId, isOutgoing, amountText, ttlMs, onHide]);
+  }, [txId, isActive, isOutgoing, amountText, ttlMs, onHide]);
 
   return visible;
 };

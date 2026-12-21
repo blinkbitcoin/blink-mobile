@@ -32,12 +32,14 @@ export const useBadgeSlotContent = ({
 }): BadgeSlotContent => {
   const [unseenHeld, setUnseenHeld] = useState(showUnseenBadge);
   const [holdExpired, setHoldExpired] = useState(false);
+  const [holdWindow, setHoldWindow] = useState({ unseenKey, holdMs });
+
+  // While the badge shows, it holds the slot; the hold is released only by the
+  // timer below once the badge has hidden and its drop-out has finished.
+  if (showUnseenBadge && !unseenHeld) setUnseenHeld(true);
 
   useEffect(() => {
-    if (showUnseenBadge) {
-      setUnseenHeld(true);
-      return;
-    }
+    if (showUnseenBadge) return;
 
     const timeout = setTimeout(() => {
       setUnseenHeld(false);
@@ -50,9 +52,10 @@ export const useBadgeSlotContent = ({
    *  then the hold may have already handed the slot over, and re-arming it here would
    *  take the slot back for one `durationOut` — long enough to unmount the pending row
    *  and replay its entry animation. */
-  useEffect(() => {
+  if (holdWindow.unseenKey !== unseenKey || holdWindow.holdMs !== holdMs) {
+    setHoldWindow({ unseenKey, holdMs });
     setHoldExpired(false);
-  }, [unseenKey, holdMs]);
+  }
 
   useEffect(() => {
     if (!showUnseenBadge) return;

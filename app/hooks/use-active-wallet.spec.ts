@@ -1,8 +1,7 @@
-import { renderHook } from '@testing-library/react-native';
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
 
 import { AccountType, ActiveWalletStatus } from '@app/types/wallet';
-
-import { useActiveWallet } from '@app/hooks/use-active-wallet';
+import { renderHook } from '@testing-library/react-native';
 
 const mockActiveAccount = jest.fn();
 const mockAccounts = jest.fn();
@@ -56,13 +55,13 @@ describe('useActiveWallet', () => {
     mockAccounts.mockReturnValue([]);
   });
 
-  it('returns custodial state when active account is custodial', () => {
+  it('returns custodial state when active account is custodial', async () => {
     mockActiveAccount.mockReturnValue({
       id: 'custodial-default',
       type: AccountType.Custodial,
     });
 
-    const { result } = renderHook(() => useActiveWallet());
+    const { result } = await renderHook(() => useActiveWallet());
 
     expect(result.current.status).toBe(ActiveWalletStatus.Ready);
     expect(result.current.accountType).toBe(AccountType.Custodial);
@@ -71,14 +70,14 @@ describe('useActiveWallet', () => {
     expect(result.current.needsBackendAuth).toBe(true);
   });
 
-  it('returns self-custodial state when active account is self-custodial', () => {
+  it('returns self-custodial state when active account is self-custodial', async () => {
     mockActiveAccount.mockReturnValue({
       id: 'self-custodial-default',
       type: AccountType.SelfCustodial,
     });
     mockSelfCustodialState.mockReturnValue(selfCustodialReady);
 
-    const { result } = renderHook(() => useActiveWallet());
+    const { result } = await renderHook(() => useActiveWallet());
 
     expect(result.current.status).toBe(ActiveWalletStatus.Ready);
     expect(result.current.accountType).toBe(AccountType.SelfCustodial);
@@ -87,22 +86,22 @@ describe('useActiveWallet', () => {
     expect(result.current.needsBackendAuth).toBe(false);
   });
 
-  it('isSelfCustodial is false when self-custodial but unavailable', () => {
+  it('isSelfCustodial is false when self-custodial but unavailable', async () => {
     mockActiveAccount.mockReturnValue({
       id: 'self-custodial-default',
       type: AccountType.SelfCustodial,
     });
     mockSelfCustodialState.mockReturnValue(selfCustodialUnavailable);
 
-    const { result } = renderHook(() => useActiveWallet());
+    const { result } = await renderHook(() => useActiveWallet());
 
     expect(result.current.isSelfCustodial).toBe(false);
   });
 
-  it('returns unavailable custodial placeholder when no active account', () => {
+  it('returns unavailable custodial placeholder when no active account', async () => {
     mockActiveAccount.mockReturnValue(undefined);
 
-    const { result } = renderHook(() => useActiveWallet());
+    const { result } = await renderHook(() => useActiveWallet());
 
     expect(result.current.status).toBe(ActiveWalletStatus.Unavailable);
     expect(result.current.accountType).toBe(AccountType.Custodial);
@@ -110,7 +109,7 @@ describe('useActiveWallet', () => {
     expect(result.current.needsBackendAuth).toBe(true);
   });
 
-  it('treats Degraded self-custodial as isReady=true so payments stay available', () => {
+  it('treats Degraded self-custodial as isReady=true so payments stay available', async () => {
     mockActiveAccount.mockReturnValue({
       id: 'self-custodial-default',
       type: AccountType.SelfCustodial,
@@ -121,14 +120,14 @@ describe('useActiveWallet', () => {
       accountType: AccountType.SelfCustodial,
     });
 
-    const { result } = renderHook(() => useActiveWallet());
+    const { result } = await renderHook(() => useActiveWallet());
 
     expect(result.current.status).toBe(ActiveWalletStatus.Degraded);
     expect(result.current.isReady).toBe(true);
     expect(result.current.isSelfCustodial).toBe(true);
   });
 
-  it('treats Degraded custodial as isReady=true', () => {
+  it('treats Degraded custodial as isReady=true', async () => {
     mockActiveAccount.mockReturnValue({
       id: 'custodial-default',
       type: AccountType.Custodial,
@@ -139,7 +138,7 @@ describe('useActiveWallet', () => {
       accountType: AccountType.Custodial,
     });
 
-    const { result } = renderHook(() => useActiveWallet());
+    const { result } = await renderHook(() => useActiveWallet());
 
     expect(result.current.status).toBe(ActiveWalletStatus.Degraded);
     expect(result.current.isReady).toBe(true);
@@ -153,7 +152,7 @@ describe('useActiveWallet', () => {
   ];
 
   for (const status of nonReadyStatuses) {
-    it(`flips isReady=false for non-Ready, non-Degraded status '${status}'`, () => {
+    it(`flips isReady=false for non-Ready, non-Degraded status '${status}'`, async () => {
       mockActiveAccount.mockReturnValue({
         id: 'self-custodial-default',
         type: AccountType.SelfCustodial,
@@ -164,7 +163,7 @@ describe('useActiveWallet', () => {
         accountType: AccountType.SelfCustodial,
       });
 
-      const { result } = renderHook(() => useActiveWallet());
+      const { result } = await renderHook(() => useActiveWallet());
 
       expect(result.current.status).toBe(status);
       expect(result.current.isReady).toBe(false);

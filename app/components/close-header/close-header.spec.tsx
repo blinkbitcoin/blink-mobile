@@ -1,10 +1,12 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import { render, fireEvent, act } from '@testing-library/react-native';
-
 import { CloseHeader } from '@app/components/close-header';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
+
+loadLocale('en');
 
 const mockNavigate = jest.fn();
 
@@ -17,7 +19,7 @@ jest.mock('@react-navigation/native', () => {
 });
 
 const renderHeader = async (props: React.ComponentProps<typeof CloseHeader>) => {
-  const utils = render(
+  const utils = await render(
     <ContextForScreen>
       <CloseHeader {...props} />
     </ContextForScreen>,
@@ -39,12 +41,19 @@ describe('CloseHeader', () => {
     expect(getByTestId('flow-close')).toBeTruthy();
   });
 
+  /** The control is an icon, so screen readers need its name. */
+  it('is labelled for screen readers', async () => {
+    const { getByLabelText } = await renderHeader({ testID: 'flow-close' });
+
+    expect(getByLabelText('Close')).toBeTruthy();
+  });
+
   /** The default is what every screen in a flow relies on, so it is the load-bearing path. */
   it('leaves the flow for the home tabs when given no handler', async () => {
     const { getByTestId } = await renderHeader({ testID: 'flow-close' });
 
     await act(async () => {
-      fireEvent.press(getByTestId('flow-close'));
+      await fireEvent.press(getByTestId('flow-close'));
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('Primary');
@@ -66,7 +75,7 @@ describe('CloseHeader', () => {
     const { getByTestId } = await renderHeader({ testID: 'flow-close', onClose });
 
     await act(async () => {
-      fireEvent.press(getByTestId('flow-close'));
+      await fireEvent.press(getByTestId('flow-close'));
     });
 
     expect(onClose).toHaveBeenCalledTimes(1);

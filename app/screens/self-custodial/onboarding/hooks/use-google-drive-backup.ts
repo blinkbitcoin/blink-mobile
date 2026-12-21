@@ -1,31 +1,28 @@
-import { useCallback, useState } from 'react';
-import { Platform } from 'react-native';
-
 import {
-  GoogleSignin,
-  statusCodes,
-  type SignInResponse,
-} from '@react-native-google-signin/google-signin';
-
-import { recordAppError } from '@app/utils/error-reporting';
-
-import {
-  CloudBackupDownloadResult,
-  CloudBackupErrorMessageResolver,
+  type CloudBackupDownloadResult,
+  type CloudBackupErrorMessageResolver,
   CloudBackupErrorReason,
-  CloudBackupListResult,
-  CloudBackupSession,
-  CloudBackupSessionResult,
-  CloudBackupUploadResult,
+  type CloudBackupListResult,
+  type CloudBackupSession,
+  type CloudBackupSessionResult,
+  type CloudBackupUploadResult,
 } from '@app/types/cloud-backup';
+import { recordAppError } from '@app/utils/error-reporting';
 import {
+  DriveError,
+  downloadAppDataFile,
   findAppDataFile,
   listAppDataFiles,
   uploadAppDataFile,
-  downloadAppDataFile,
-  DriveError,
 } from '@app/utils/google-drive-client';
 import { callDrive, configureGoogleSignIn, DRIVE_SCOPE } from '@app/utils/google-drive-session';
+import {
+  GoogleSignin,
+  type SignInResponse,
+  statusCodes,
+} from '@react-native-google-signin/google-signin';
+import { useCallback, useState } from 'react';
+import { Platform } from 'react-native';
 
 /**
  * Google's granular consent lets the user finish sign-in with the Drive scope unchecked,

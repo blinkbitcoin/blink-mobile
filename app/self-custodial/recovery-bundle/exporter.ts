@@ -14,9 +14,10 @@ import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 import packageJson from '../../../package.json';
 
-import { deriveIdentityKeyPair, signChallenge, type IdentityKeyPair } from './identity';
+import { deriveIdentityKeyPair, type IdentityKeyPair, signChallenge } from './identity';
 import { grpcWebUnaryCall } from './protocol/grpc-web';
 import {
+  type DecodedTreeNode,
   decodeGetChallengeResponse,
   decodeQueryNodesResponse,
   decodeVerifyChallengeResponse,
@@ -26,9 +27,8 @@ import {
   encodeVerifyChallengeRequest,
   SparkProtoNetwork,
   TREE_NODE_STATUS_AVAILABLE,
-  type DecodedTreeNode,
 } from './protocol/messages';
-import { RECOVERY_BUNDLE_SCHEMA, USDB_NOT_COVERED_STATUS, type RecoveryBundle } from './types';
+import { RECOVERY_BUNDLE_SCHEMA, type RecoveryBundle, USDB_NOT_COVERED_STATUS } from './types';
 
 /**
  * Operator id 0 is the pool coordinator in the Spark SDK's default config.
@@ -37,7 +37,7 @@ import { RECOVERY_BUNDLE_SCHEMA, USDB_NOT_COVERED_STATUS, type RecoveryBundle } 
  * regtest share this URL, same as the spark-unilateral-exit reference
  * exporter, whose --coordinator override exists only for LOCAL stacks.
  */
-export const SPARK_COORDINATOR_URL = 'https://0.spark.lightspark.com';
+const SPARK_COORDINATOR_URL = 'https://0.spark.lightspark.com';
 const OPERATOR_SET = 'breez-sdk';
 
 /**
@@ -100,7 +100,7 @@ export class RecoveryBundleExportError extends Error {
 const protoNetworkFor = (network: Network): SparkProtoNetwork =>
   network === Network.Mainnet ? SparkProtoNetwork.Mainnet : SparkProtoNetwork.Regtest;
 
-export const bundleNetworkLabelFor = (network: Network): string =>
+const bundleNetworkLabelFor = (network: Network): string =>
   network === Network.Mainnet ? 'MAINNET' : 'REGTEST';
 
 /** Remaining time before `deadline`; throws BudgetExceeded when spent. */

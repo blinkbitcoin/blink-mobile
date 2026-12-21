@@ -1,36 +1,35 @@
-import { LnUrlPayServiceResponse, LNURLPaySuccessAction } from 'lnurl-pay';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import {
-  BtcMoneyAmount,
-  MoneyAmount,
+  type BtcMoneyAmount,
+  type MoneyAmount,
   toBtcMoneyAmount,
   toWalletAmount,
-  WalletAmount,
-  WalletOrDisplayCurrency,
+  type WalletAmount,
+  type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 import type { SendAttemptTarget } from '@app/types/send-attempt';
 import { PaymentType } from '@blinkbitcoin/blink-client';
+import type { LNURLPaySuccessAction, LnUrlPayServiceResponse } from 'lnurl-pay';
 
-import {
+import type {
+  BaseCreatePaymentDetailsParams,
   ConvertMoneyAmount,
-  SetSuccessAction,
-  SetInvoice,
   GetFee,
   PaymentDetail,
-  SendPaymentMutation,
-  SetAmount,
-  SetSendingWalletDescriptor,
-  BaseCreatePaymentDetailsParams,
-  PaymentDetailSetMemo,
   PaymentDetailSendPaymentGetFee,
   PaymentDetailSetAmount,
+  PaymentDetailSetMemo,
+  SendPaymentMutation,
+  SetAmount,
+  SetInvoice,
+  SetSendingWalletDescriptor,
+  SetSuccessAction,
 } from './index.types';
 import {
   createInvoiceSendAllGetFee,
   createLnurlSendAllGetFee,
   createSendAllMutation,
-  SendAllQuoteRef,
+  type SendAllQuoteRef,
 } from './send-all';
 
 /** A send to an invoice is found by the invoice's payment hash. */

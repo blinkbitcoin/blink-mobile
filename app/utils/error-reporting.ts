@@ -1,4 +1,12 @@
-import crashlytics from '@react-native-firebase/crashlytics';
+import {
+  checkForUnsentReports,
+  crash,
+  deleteUnsentReports,
+  getCrashlytics,
+  log,
+  recordError,
+  setCrashlyticsCollectionEnabled,
+} from '@react-native-firebase/crashlytics';
 
 import { withTimeout } from './with-timeout';
 
@@ -103,14 +111,14 @@ export const setCrashReportingOpen = (open: boolean): void => {
 
 /**
  * Shuts the gate at once, then turns collection off. RNFB's switch reaches the native SDK
- * in this process (patches/@react-native-firebase+crashlytics), so a fatal from here on is
- * held on the device rather than sent. A throw comes back as a rejection, so a shutdown
- * can never throw out of its caller.
+ * in this process (patches/@react-native-firebase__crashlytics@26.4.2.patch), so a fatal
+ * from here on is held on the device rather than sent. A throw comes back as a rejection,
+ * so a shutdown can never throw out of its caller.
  */
 export const closeCrashReporting = (): Promise<unknown> => {
   setCrashReportingOpen(false);
   return new Promise((resolve) => {
-    resolve(crashlytics().setCrashlyticsCollectionEnabled(false));
+    resolve(setCrashlyticsCollectionEnabled(getCrashlytics(), false));
   });
 };
 
@@ -126,7 +134,7 @@ let heldAtLaunch: Promise<boolean> | undefined;
  * that startup obeys.
  */
 const wereReportsHeldAtLaunch = (): Promise<boolean> => {
-  heldAtLaunch ??= crashlytics().checkForUnsentReports();
+  heldAtLaunch ??= checkForUnsentReports(getCrashlytics());
   return heldAtLaunch;
 };
 
@@ -141,7 +149,7 @@ const wereReportsHeldAtLaunch = (): Promise<boolean> => {
  * is the proof they are gone. No answer in time counts as held.
  */
 export const releaseHeldCrashReports = async (): Promise<boolean> => {
-  const reporter = crashlytics();
+  const reporter = getCrashlytics();
   if (reporter.isCrashlyticsCollectionEnabled) return true;
   const held = await withTimeout(
     wereReportsHeldAtLaunch(),
@@ -150,28 +158,28 @@ export const releaseHeldCrashReports = async (): Promise<boolean> => {
   ).catch(() => true);
   /** Harmless when unsure: with collection kept off, a startup that has yet to look
    *  finds the decision already made. */
-  if (held) await reporter.deleteUnsentReports();
+  if (held) await deleteUnsentReports(reporter);
   return !held;
 };
 
 /** Collection on; the gate stays shut until the caller, still current, reopens it. */
 export const enableCrashCollection = (): Promise<unknown> =>
-  crashlytics().setCrashlyticsCollectionEnabled(true);
+  setCrashlyticsCollectionEnabled(getCrashlytics(), true);
 
 const isCrashReportingOpen = (): boolean =>
-  crashReportingOpen ?? crashlytics().isCrashlyticsCollectionEnabled !== false;
+  crashReportingOpen ?? getCrashlytics().isCrashlyticsCollectionEnabled !== false;
 
 /** The developer screen's crash test. Crashlytics itself drops it while collection is
  *  off, so it never crashes an Incognito session. */
 export const crashForTesting = (): void => {
   logBreadcrumb('Testing crash');
-  crashlytics().crash();
+  crash(getCrashlytics());
 };
 
 /** A Crashlytics breadcrumb, dropped while crash reporting is closed. */
 export const logBreadcrumb = (message: string): void => {
   if (!isCrashReportingOpen()) return;
-  crashlytics().log(message);
+  log(getCrashlytics(), message);
 };
 
 const recordedDedupKeys = new Set<string>();
@@ -179,12 +187,12 @@ const recordedDedupKeys = new Set<string>();
 export const recordAppError = (error: Error, options?: RecordAppErrorOptions): void => {
   if (!isCrashReportingOpen()) return;
   const errorClass = classifyError(error, options);
-  crashlytics().log(`[${errorClass}] ${error.message}`);
+  log(getCrashlytics(), `[${errorClass}] ${error.message}`);
   if (errorClass !== ErrorReportClass.Defect) return;
   if (options?.dedupKey) {
     if (recordedDedupKeys.has(options.dedupKey)) return;
     recordedDedupKeys.add(options.dedupKey);
   }
-  if (options?.jsErrorName) crashlytics().recordError(error, options.jsErrorName);
-  else crashlytics().recordError(error);
+  if (options?.jsErrorName) recordError(getCrashlytics(), error, options.jsErrorName);
+  else recordError(getCrashlytics(), error);
 };

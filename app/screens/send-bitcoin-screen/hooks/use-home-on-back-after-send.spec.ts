@@ -1,9 +1,7 @@
-import { useEffect } from 'react';
-
-import { act, renderHook } from '@testing-library/react-native';
-import { useNavigation } from '@react-navigation/native';
-
 import { useHomeOnBackWhileSending } from '@app/screens/send-bitcoin-screen/hooks/use-home-on-back-after-send';
+import { useNavigation } from '@react-navigation/native';
+import { act, renderHook } from '@testing-library/react-native';
+import { useEffect } from 'react';
 
 type BeforeRemove = (event: {
   data: { action: { type: string } };
@@ -30,7 +28,7 @@ const BACKWARD_ACTIONS = ['GO_BACK', 'POP'];
 
 const remove = (type: string) => {
   const preventDefault = jest.fn();
-  mockListeners.forEach((listener) => listener({ data: { action: { type } }, preventDefault }));
+  for (const listener of mockListeners) listener({ data: { action: { type } }, preventDefault });
   return preventDefault;
 };
 
@@ -40,16 +38,16 @@ describe('useHomeOnBackWhileSending', () => {
     mockListeners.length = 0;
   });
 
-  it('leaves back and the swipe alone while no send is in flight', () => {
-    renderHook(() => useHomeOnBackWhileSending(false));
+  it('leaves back and the swipe alone while no send is in flight', async () => {
+    await renderHook(() => useHomeOnBackWhileSending(false));
 
     expect(remove('GO_BACK')).not.toHaveBeenCalled();
     expect(mockSetOptions).not.toHaveBeenCalled();
   });
 
   BACKWARD_ACTIONS.forEach((type) => {
-    it(`sends ${type} Home while a send is in flight, never to a screen that builds it again`, () => {
-      renderHook(() => useHomeOnBackWhileSending(true));
+    it(`sends ${type} Home while a send is in flight, never to a screen that builds it again`, async () => {
+      await renderHook(() => useHomeOnBackWhileSending(true));
 
       expect(remove(type)).toHaveBeenCalled();
       expect(mockDispatch).toHaveBeenCalledWith(
@@ -65,8 +63,8 @@ describe('useHomeOnBackWhileSending', () => {
     });
   });
 
-  it("lets the reset to the completed screen and the sheet's exits through", () => {
-    renderHook(() => useHomeOnBackWhileSending(true));
+  it("lets the reset to the completed screen and the sheet's exits through", async () => {
+    await renderHook(() => useHomeOnBackWhileSending(true));
 
     for (const type of ['RESET', 'POP_TO', 'POP_TO_TOP']) {
       expect(remove(type)).not.toHaveBeenCalled();
@@ -74,28 +72,28 @@ describe('useHomeOnBackWhileSending', () => {
     expect(mockDispatch).not.toHaveBeenCalled();
   });
 
-  it('takes over back as soon as a send goes out', () => {
-    const { rerender } = renderHook(
+  it('takes over back as soon as a send goes out', async () => {
+    const { rerender } = await renderHook(
       ({ isSendInFlight }: { isSendInFlight: boolean }) =>
         useHomeOnBackWhileSending(isSendInFlight),
       { initialProps: { isSendInFlight: false } },
     );
     expect(remove('GO_BACK')).not.toHaveBeenCalled();
 
-    rerender({ isSendInFlight: true });
+    await rerender({ isSendInFlight: true });
 
     expect(remove('GO_BACK')).toHaveBeenCalled();
   });
 
-  it('gives back and the swipe back once the send has an outcome', () => {
-    const { rerender } = renderHook(
+  it('gives back and the swipe back once the send has an outcome', async () => {
+    const { rerender } = await renderHook(
       ({ isSendInFlight }: { isSendInFlight: boolean }) =>
         useHomeOnBackWhileSending(isSendInFlight),
       { initialProps: { isSendInFlight: true } },
     );
     expect(mockSetOptions).toHaveBeenLastCalledWith({ gestureEnabled: false });
 
-    rerender({ isSendInFlight: false });
+    await rerender({ isSendInFlight: false });
 
     expect(remove('GO_BACK')).not.toHaveBeenCalled();
     expect(mockDispatch).not.toHaveBeenCalled();
@@ -111,12 +109,12 @@ describe('useHomeOnBackWhileSending', () => {
       }, [isSettled, navigation]);
       useHomeOnBackWhileSending(!isSettled);
     };
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ isSettled }: { isSettled: boolean }) => useReviewHolds(isSettled),
       { initialProps: { isSettled: false } },
     );
 
-    rerender({ isSettled: true });
+    await rerender({ isSettled: true });
     await act(async () => {
       await new Promise((resolve) => {
         setTimeout(resolve, 20);

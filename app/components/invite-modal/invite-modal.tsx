@@ -1,24 +1,23 @@
-import * as React from 'react';
-import { Alert, Platform, Share, TouchableOpacity, View, useWindowDimensions } from 'react-native';
-import Modal from 'react-native-modal';
-import QRCode from 'react-native-qrcode-svg';
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-
 import { gql } from '@apollo/client';
 import Logo from '@app/assets/logo/blink-logo-icon.png';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { getInviteLink } from '@app/config/appinfo';
 import { useInviteQuery } from '@app/graphql/generated';
 import { useClipboard } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { PeopleStackParamList } from '@app/navigation/stack-param-lists';
+import type { PeopleStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { reportError } from '@app/utils/error-logging';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, useTheme, Text } from '@rn-vui/themed';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { Alert, Platform, Share, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import Modal from 'react-native-modal';
+import QRCode from 'react-native-qrcode-svg';
 
-import { GaloyIconButton } from '../atomic/galoy-icon-button';
-import { GaloyToast } from '../galoy-toast';
+import { BlinkIconButton } from '../atomic/blink-icon-button';
+import { BlinkToast } from '../blink-toast';
 import { PressableCard } from '../pressable-card';
 
 type Props = {
@@ -107,7 +106,12 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
               {LL.Circles.inviteFriendToBlink()}
             </Text>
             <View style={styles.cross}>
-              <GaloyIconButton name="close" size="medium" onPress={acknowledgeModal} />
+              <BlinkIconButton
+                accessibilityLabel={LL.common.close()}
+                name="close"
+                size="medium"
+                onPress={acknowledgeModal}
+              />
             </View>
           </View>
           <PressableCard onPress={handleCopyToClipboard}>
@@ -132,7 +136,7 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
             <View style={styles.copyContainer}>
               <TouchableOpacity onPress={handleCopyToClipboard}>
                 <Text color={colors.textMuted}>
-                  <GaloyIcon name="copy-paste" size={16} color={colors.textMuted} />
+                  <BlinkIcon name="copy-paste" size={16} color={colors.textMuted} />
                   <Text> </Text>
                   {LL.PeopleScreen.copy()}
                 </Text>
@@ -141,7 +145,7 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
             <View style={styles.shareContainer}>
               <TouchableOpacity onPress={share}>
                 <Text color={colors.textMuted}>
-                  <GaloyIcon name="share" size={16} color={colors.textMuted} />
+                  <BlinkIcon name="share" size={16} color={colors.textMuted} />
                   <Text> </Text>
                   {LL.Circles.share()}
                 </Text>
@@ -166,7 +170,7 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
           </View>
         </View>
       </View>
-      <GaloyToast inModal />
+      <BlinkToast inModal />
     </Modal>
   );
 };

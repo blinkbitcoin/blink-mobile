@@ -1,6 +1,5 @@
-import fs from 'fs';
-import path from 'path';
-
+import fs from 'node:fs';
+import path from 'node:path';
 import en from '@app/i18n/en';
 
 const TRANSLATIONS_DIR = path.resolve(
@@ -13,8 +12,8 @@ const TRANSLATIONS_DIR = path.resolve(
   'translations',
 );
 
-// "Galoy" is still a legitimate internal identifier (screen names, config keys).
-// It must never surface in a value a user can read.
+// The app's former name. Only a few stored names still carry it
+// (app/utils/storage/stored-names.ts); it must never surface in a value a user can read.
 const LEGACY_BRAND = /galoy/i;
 
 type AnyTranslation = Record<string, unknown>;

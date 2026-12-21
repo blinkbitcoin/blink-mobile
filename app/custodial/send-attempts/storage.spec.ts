@@ -1,10 +1,10 @@
-import { it } from '@jest/globals';
 import {
-  CustodialSendAttempt,
+  type CustodialSendAttempt,
   loadSendAttempts,
-  saveSendAttempts,
   SEND_ATTEMPTS_TTL_MS,
+  saveSendAttempts,
 } from '@app/custodial/send-attempts/storage';
+import { it } from '@jest/globals';
 
 const mockReportError = jest.fn();
 

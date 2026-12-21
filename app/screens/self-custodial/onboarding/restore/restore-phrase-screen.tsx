@@ -1,31 +1,33 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
 import {
   HEADER_ICON_TOUCH_SIZE,
   headerRightNoGlass,
   noHeaderRight,
 } from '@app/components/header-no-glass';
-import { RichText } from '@app/components/rich-text';
-import { WarningCard } from '@app/components/warning-card';
-import { ScreenSecurityGate } from '@app/components/screen-security-gate';
-import { SuggestionBar } from '@app/components/suggestion-bar';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { isPhraseStep, PhraseStep, RootStackParamList } from '@app/navigation/stack-param-lists';
-import { reportError } from '@app/utils/error-logging';
-import { testProps } from '@app/utils/testProps';
-
 import {
   MnemonicWordInput,
   type MnemonicWordInputHandle,
 } from '@app/components/mnemonic-word-input';
+import { RichText } from '@app/components/rich-text';
+import { ScreenSecurityGate } from '@app/components/screen-security-gate';
+import { SuggestionBar } from '@app/components/suggestion-bar';
+import { WarningCard } from '@app/components/warning-card';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import {
+  isPhraseStep,
+  PhraseStep,
+  type RootStackParamList,
+} from '@app/navigation/stack-param-lists';
+import { reportError } from '@app/utils/error-logging';
+import { testProps } from '@app/utils/testProps';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { OnboardingScreenLayout } from '../layouts';
 import { isValidStepTwoWords } from '../utils';
 
@@ -79,7 +81,7 @@ const RestorePhraseContent: React.FC<RestorePhraseContentProps> = ({ step, resto
   const showInvalidPhrase =
     !hasInvalidWord && (Boolean(validationError) || (!isStep1 && allValid && !isValid));
 
-  const inputRefs = useRef<Array<MnemonicWordInputHandle | null>>([]);
+  const inputRefs = useRef<(MnemonicWordInputHandle | null)[]>([]);
 
   useEffect(() => {
     if (focusRequest === null) return;
@@ -101,7 +103,7 @@ const RestorePhraseContent: React.FC<RestorePhraseContentProps> = ({ step, resto
     }
     navigation.setOptions(
       headerRightNoGlass(() => (
-        <GaloyTertiaryButton
+        <BlinkTertiaryButton
           clear
           title={pasteLabel}
           onPress={handlePasteFromClipboard}
@@ -135,7 +137,7 @@ const RestorePhraseContent: React.FC<RestorePhraseContentProps> = ({ step, resto
     return (
       <OnboardingScreenLayout
         footer={
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.common.tryAgain()}
             onPress={handleRestore}
             {...testProps('restore-retry-button')}
@@ -171,7 +173,7 @@ const RestorePhraseContent: React.FC<RestorePhraseContentProps> = ({ step, resto
       footer={
         <>
           <SuggestionBar suggestions={suggestions} onSelect={selectSuggestion} />
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={buttonTitle}
             disabled={buttonDisabled}
             onPress={isStep1 ? handleContinue : handleRestore}
@@ -219,7 +221,7 @@ const RestorePhraseContent: React.FC<RestorePhraseContentProps> = ({ step, resto
       <View style={styles.errorContainer}>
         {(hasInvalidWord || showInvalidPhrase) && (
           <>
-            <GaloyIcon name="warning" size={14} color={colors.error} />
+            <BlinkIcon name="warning" size={14} color={colors.error} />
             {hasInvalidWord ? (
               <Text style={styles.errorText} {...testProps('restore-error')}>
                 {LL.RestoreScreen.invalidWord()}

@@ -1,10 +1,9 @@
-import React, { useCallback, useEffect } from 'react';
-
-import { CommonActions, RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-
 import { SUCCESS_SHORT_HOLD_MS, SuccessScreen } from '@app/components/success-screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { isBackwardAction, RootStackParamList } from '@app/navigation/stack-param-lists';
+import { isBackwardAction, type RootStackParamList } from '@app/navigation/stack-param-lists';
+import { CommonActions, type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type React from 'react';
+import { useCallback, useEffect } from 'react';
 
 type SuccessRouteProp = RouteProp<RootStackParamList, 'selfCustodialBackupSuccess'>;
 

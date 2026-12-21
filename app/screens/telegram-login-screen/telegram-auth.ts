@@ -1,18 +1,16 @@
+import { gql } from '@apollo/client';
+import { BLINK_DEEP_LINK_PREFIX, TELEGRAM_CALLBACK_PATH } from '@app/config';
+import { useUserLoginUpgradeTelegramMutation } from '@app/graphql/generated';
+import { AccountLevel, useLevel } from '@app/graphql/level-context';
+import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { formatPublicKey } from '@app/utils/format-public-key';
+import { getAnalytics, logLogin } from '@react-native-firebase/analytics';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import axios from 'axios';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking } from 'react-native';
-import axios from 'axios';
-
-import analytics from '@react-native-firebase/analytics';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { BLINK_DEEP_LINK_PREFIX, TELEGRAM_CALLBACK_PATH } from '@app/config';
-import { formatPublicKey } from '@app/utils/format-public-key';
-import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
-import { gql } from '@apollo/client';
-import { AccountLevel, useLevel } from '@app/graphql/level-context';
-import { useUserLoginUpgradeTelegramMutation } from '@app/graphql/generated';
 
 export const ErrorType = {
   FetchParamsError: 'FetchParamsError',
@@ -62,7 +60,7 @@ export const useTelegramLogin = (phone: string, onboarding: boolean = false) => 
 
   const {
     appConfig: {
-      galoyInstance: { authUrl },
+      blinkInstance: { authUrl },
     },
   } = useAppConfig();
 
@@ -93,7 +91,7 @@ export const useTelegramLogin = (phone: string, onboarding: boolean = false) => 
         publicKey: encodeURIComponent(formatPublicKey(data.public_key)),
         nonce: data.nonce,
       };
-    } catch (err) {
+    } catch {
       throw new Error(ErrorType.FetchParamsError);
     }
   }, [authUrl, phone]);
@@ -104,7 +102,7 @@ export const useTelegramLogin = (phone: string, onboarding: boolean = false) => 
         const url = `${authUrl}/auth/telegram-passport/login`;
         const { data } = await axios.post(url, { phone, nonce });
         return data;
-      } catch (err) {
+      } catch {
         throw new Error(ErrorType.FetchLoginError);
       }
     },
@@ -167,7 +165,7 @@ export const useTelegramLogin = (phone: string, onboarding: boolean = false) => 
 
         setHasLoggedInTrue();
         clearPolling();
-        analytics().logLogin({ method: 'telegram' });
+        logLogin(getAnalytics(), { method: 'telegram' });
 
         if (result.totpRequired) {
           navigation.navigate('totpLoginValidate', { authToken: result.authToken });

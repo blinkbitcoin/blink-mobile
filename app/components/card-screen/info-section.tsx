@@ -1,12 +1,11 @@
-import React from 'react';
-import { View } from 'react-native';
-import { makeStyles, Text } from '@rn-vui/themed';
-
-import { InfoRow } from './info-row';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { groupTitleGap } from '@app/rne-theme/tokens';
-import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
+import { InfoRow } from './info-row';
 
 export const INFO_SECTION_OUTLINE_TEST_ID = 'info-section-outline';
 

@@ -3,7 +3,16 @@ const mockConfig: Record<string, string | undefined> = {
   SPARK_TOKEN_IDENTIFIER: 'test-token-id',
   BREEZ_API_KEY: 'test-api-key',
 };
-jest.mock('react-native-config', () => mockConfig);
+/** Read through a proxy: the module under test imports the config while this file's
+ *  imports load, before `mockConfig` is initialised, so the factory must not touch it. */
+jest.mock(
+  'react-native-config',
+  () =>
+    new Proxy(
+      {},
+      { get: (_target, key) => (key === '__esModule' ? undefined : mockConfig[String(key)]) },
+    ),
+);
 
 jest.mock('react-native-fs', () => ({
   DocumentDirectoryPath: '/test/documents',
@@ -44,7 +53,9 @@ jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   StableBalanceActiveLabel: {
     Set: jest.fn().mockImplementation((args: unknown) => ({ tag: 'Set', inner: args })),
   },
-  MaxFee: { create: (p: Record<string, unknown>) => p },
+  MaxFee: {
+    create: (record: Record<string, unknown>) => ({ proportionalPpm: undefined, ...record }),
+  },
   MaxOnchainFee: {
     NetworkRecommended: jest
       .fn()
@@ -95,10 +106,12 @@ jest.mock('@app/self-custodial/storage/account-index', () => ({
 }));
 
 const mockRecordError = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 const mockMarkStorageForRemoval = jest.fn();
 jest.mock('@app/self-custodial/storage/storage-removal', () => ({
@@ -110,16 +123,13 @@ jest.mock('@app/self-custodial/logging', () => ({
   createSdkLogListener: jest.fn().mockReturnValue({ log: jest.fn() }),
 }));
 
-import { it } from '@jest/globals';
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
-
 import {
   addSdkEventListener,
   disconnectSdk,
   initSdk,
+  RestoreConnectTimeoutError,
   readmitSdkStorage,
   removeSdkEventListener,
-  RestoreConnectTimeoutError,
   SdkStorageRetiredError,
   selfCustodialCreateWallet,
   selfCustodialRestoreWallet,
@@ -127,6 +137,9 @@ import {
 import { RESTORE_CONNECT_TIMEOUT_MS } from '@app/self-custodial/bridge/lifecycle';
 import { sparkTokenIdentifier } from '@app/self-custodial/config';
 import { addSelfCustodialAccountId } from '@app/self-custodial/storage/account-index';
+import { AccountMode } from '@app/types/account';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
+import { it } from '@jest/globals';
 
 const mockedAddAccountId = jest.mocked(addSelfCustodialAccountId);
 
@@ -752,7 +765,8 @@ describe('selfCustodialRestoreWallet', () => {
     /** Retiring is the process's, so a directory a test gave up on is let back in for
      *  the tests after it. */
     afterEach(() => {
-      mockMarkStorageForRemoval.mock.calls.forEach(([storageDir]) => readmitSdkStorage(storageDir));
+      for (const [storageDir] of mockMarkStorageForRemoval.mock.calls)
+        readmitSdkStorage(storageDir);
       jest.useRealTimers();
     });
 
@@ -855,5 +869,106 @@ describe('selfCustodialRestoreWallet', () => {
       expect(mockDeleteMnemonic).not.toHaveBeenCalled();
       expect(mockedAddAccountId).toHaveBeenCalledTimes(1);
     });
+  });
+});
+
+describe('selfCustodialCreateWallet — entropy source', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockSetMnemonic.mockResolvedValue(true);
+    mockSetMnemonicNetwork.mockResolvedValue(true);
+  });
+
+  it('asks bip39 for 128 bits of entropy drawn from quick-crypto randomBytes', async () => {
+    let entropy: unknown;
+    mockGenerateMnemonic.mockImplementationOnce((_bits: number, rng: (size: number) => Buffer) => {
+      entropy = rng(16);
+      return 'alpha beta gamma';
+    });
+
+    await selfCustodialCreateWallet('test-account', Network.Regtest);
+
+    expect(mockGenerateMnemonic).toHaveBeenCalledWith(128, expect.any(Function));
+    expect(Buffer.isBuffer(entropy)).toBe(true);
+    expect(entropy as Buffer).toHaveLength(16);
+    expect(mockSetMnemonic).toHaveBeenCalledWith('alpha beta gamma');
+  });
+});
+
+describe('selfCustodialRestoreWallet — server mode recovery', () => {
+  const originalFetch = global.fetch;
+  const mockFetch = jest.fn();
+
+  const makeSigningSdk = () => ({
+    ...makeSdk(),
+    getInfo: jest.fn().mockResolvedValue({ identityPubkey: 'pubkey-1' }),
+    signMessage: jest.fn().mockResolvedValue({ signature: 'sig' }),
+  });
+
+  const restore = () =>
+    selfCustodialRestoreWallet({
+      accountId: 'test-account',
+      mnemonic: 'alpha beta gamma',
+      network: Network.Regtest,
+      leewaySatPerVbyte: 1,
+      lnurlServer: TEST_LNURL_SERVER,
+    });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockSetMnemonic.mockResolvedValue(true);
+    mockSetMnemonicNetwork.mockResolvedValue(true);
+    mockValidateMnemonic.mockReturnValue(true);
+    mockDisconnect.mockResolvedValue(undefined);
+    mockConnect.mockResolvedValue(makeSigningSdk());
+    global.fetch = mockFetch as unknown as typeof fetch;
+  });
+
+  afterAll(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('returns the mode the server holds as known', async () => {
+    mockFetch.mockResolvedValue({
+      status: 200,
+      ok: true,
+      json: async () => ({ mode: AccountMode.Anon }),
+    });
+
+    await expect(restore()).resolves.toEqual({
+      serverMode: AccountMode.Anon,
+      isServerModeKnown: true,
+    });
+    expect(mockFetch).toHaveBeenCalledWith(
+      `${TEST_LNURL_SERVER.serverUrl}/lnurlpay/pubkey-1/recover`,
+      expect.objectContaining({ method: 'POST' }),
+    );
+    expect(mockDisconnect).toHaveBeenCalledTimes(1);
+    expect(mockDeleteMnemonic).not.toHaveBeenCalled();
+  });
+
+  it('returns a known null mode when the server has never heard of the wallet', async () => {
+    mockFetch.mockResolvedValue({ status: 404, ok: false });
+
+    await expect(restore()).resolves.toEqual({
+      serverMode: null,
+      isServerModeKnown: true,
+    });
+  });
+
+  it('reports the failure and returns an unknown mode when the server refuses', async () => {
+    mockFetch.mockResolvedValue({ status: 500, ok: false });
+
+    await expect(restore()).resolves.toEqual({
+      serverMode: null,
+      isServerModeKnown: false,
+    });
+    expect(mockRecordError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining('LNURL server refused recover with 500'),
+      }),
+    );
+    expect(mockDisconnect).toHaveBeenCalledTimes(1);
+    expect(mockDeleteMnemonic).not.toHaveBeenCalled();
   });
 });

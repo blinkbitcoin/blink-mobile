@@ -1,10 +1,9 @@
-import * as React from 'react';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { WindDownReason } from '@app/types/wind-down';
 import { formatDayAndMonth } from '@app/utils/date';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
 
 import CustomModal from '../custom-modal/custom-modal';
 
@@ -46,7 +45,7 @@ export const MigrateNowModal: React.FC<MigrateNowModalProps> = ({
     <CustomModal
       isVisible={isVisible}
       toggleModal={toggleModal}
-      image={<GaloyIcon name="warning" size={80} color={colors.warning} />}
+      image={<BlinkIcon name="warning" size={80} color={colors.warning} />}
       title={LL.AccountMigration.migrateNowModal.title()}
       body={
         <Text style={styles.body}>

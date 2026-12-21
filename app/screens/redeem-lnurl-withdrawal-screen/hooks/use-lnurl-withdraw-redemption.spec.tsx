@@ -1,8 +1,7 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { useLnurlWithdrawRedemption } from '@app/screens/redeem-lnurl-withdrawal-screen/hooks/use-lnurl-withdraw-redemption';
 import { PaymentResultStatus } from '@app/types/payment';
 import { AccountType } from '@app/types/wallet';
+import { act, renderHook } from '@testing-library/react-native';
 
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 
@@ -69,8 +68,8 @@ jest.mock('@app/graphql/ln-update-context', () => ({
   useLnUpdateHashPaid: () => mockUseLnUpdateHashPaid(),
 }));
 
-jest.mock('@apollo/client', () => {
-  const actual = jest.requireActual('@apollo/client');
+jest.mock('@apollo/client/react', () => {
+  const actual = jest.requireActual('@apollo/client/react');
   return {
     ...actual,
     useApolloClient: () => ({ refetchQueries: mockApolloRefetch }),
@@ -106,7 +105,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
     );
   });
 
-  it('surfaces a wallet-not-connected error after the bounded wait when the SDK never connects (C1)', () => {
+  it('surfaces a wallet-not-connected error after the bounded wait when the SDK never connects (C1)', async () => {
     jest.useFakeTimers();
     try {
       mockUsePayments.mockReturnValue({
@@ -114,11 +113,11 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
         lnurlWithdraw: undefined,
       });
 
-      const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+      const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
       expect(result.current.errorMessage).toBe('');
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(10_000);
       });
 
@@ -133,7 +132,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
   it('sets paid=true when the self-custodial adapter resolves with Success', async () => {
     mockLnurlWithdraw.mockResolvedValue({ status: PaymentResultStatus.Success });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -144,7 +143,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
   it('forwards sats limits as msats (sats * 1000) plus passes through callback / k1 / description / amount and an AbortSignal', async () => {
     mockLnurlWithdraw.mockResolvedValue({ status: PaymentResultStatus.Success });
 
-    renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -165,7 +164,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
       errors: [{ message: 'sc_insufficient_funds' }],
     });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -180,7 +179,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
       errors: [{ message: 'unknown_code' }],
     });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -196,34 +195,34 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
         }),
     );
 
-    const { unmount } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { unmount } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
     expect(observedSignal?.aborted).toBe(false);
-    unmount();
+    await unmount();
     expect(observedSignal?.aborted).toBe(true);
   });
 
   it('ignores the self-custodial Failed branch when the hook unmounts before the adapter resolves (cancellation guard)', async () => {
     let resolveAdapter: (value: {
       status: typeof PaymentResultStatus.Failed;
-      errors: Array<{ message: string }>;
+      errors: { message: string }[];
     }) => void = () => {};
     mockLnurlWithdraw.mockImplementationOnce(
       () =>
         new Promise<{
           status: typeof PaymentResultStatus.Failed;
-          errors: Array<{ message: string }>;
+          errors: { message: string }[];
         }>((resolve) => {
           resolveAdapter = resolve;
         }),
     );
 
-    const { unmount } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { unmount } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
     await flushEffects();
 
-    unmount();
+    await unmount();
 
     await act(async () => {
       resolveAdapter({
@@ -240,7 +239,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
   it('sets pending=true (no error) when the self-custodial adapter resolves Pending (C2)', async () => {
     mockLnurlWithdraw.mockResolvedValue({ status: PaymentResultStatus.Pending });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -255,7 +254,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
       errors: [{ message: 'sc_invalid_input', reason: 'Voucher already claimed' }],
     });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -265,7 +264,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
   it('ignores a stale first resolution after amountSats changes mid-flight (stale resolution)', async () => {
     let resolveFirst: (value: {
       status: typeof PaymentResultStatus.Failed;
-      errors: Array<{ message: string }>;
+      errors: { message: string }[];
     }) => void = () => {};
     mockLnurlWithdraw
       .mockImplementationOnce(
@@ -276,13 +275,13 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
       )
       .mockResolvedValueOnce({ status: PaymentResultStatus.Success });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: typeof defaultParams) => useLnurlWithdrawRedemption(props),
       { initialProps: defaultParams },
     );
     await flushEffects();
 
-    rerender({ ...defaultParams, amountSats: 3000 });
+    await rerender({ ...defaultParams, amountSats: 3000 });
     await flushEffects();
 
     await act(async () => {
@@ -296,6 +295,64 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
     expect(result.current.errorMessage).toBe('');
     expect(mockLnurlWithdraw).toHaveBeenCalledTimes(2);
     expect(mockLnurlWithdraw.mock.calls[1][0].amountSats).toBe(3000);
+  });
+});
+
+describe('useLnurlWithdrawRedemption — self-custodial failures', () => {
+  const mockLnurlWithdraw = jest.fn();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockUsePayments.mockReturnValue({
+      accountType: AccountType.SelfCustodial,
+      lnurlWithdraw: mockLnurlWithdraw,
+    });
+    mockTranslateSdkError.mockReturnValue(undefined);
+  });
+
+  it('falls back to the redeeming error when the adapter rejects', async () => {
+    mockLnurlWithdraw.mockRejectedValue(new Error('bridge crashed'));
+
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+
+    await flushEffects();
+
+    expect(result.current.errorMessage).toBe('fallback-redeeming-error');
+    expect(result.current.paid).toBe(false);
+    expect(result.current.pending).toBe(false);
+  });
+
+  it('ignores a rejection that lands after the hook unmounted', async () => {
+    let rejectAdapter: (err: Error) => void = () => undefined;
+    mockLnurlWithdraw.mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          rejectAdapter = reject;
+        }),
+    );
+
+    const { unmount } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    await flushEffects();
+    await unmount();
+
+    await act(async () => {
+      rejectAdapter(new Error('aborted'));
+      await flushEffects();
+    });
+
+    expect(mockRedeemingError).not.toHaveBeenCalled();
+  });
+
+  it('translates an undefined code and leaves the reason empty when the failure carries no errors', async () => {
+    mockLnurlWithdraw.mockResolvedValue({ status: PaymentResultStatus.Failed });
+
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+
+    await flushEffects();
+
+    expect(mockTranslateSdkError).toHaveBeenCalledWith(undefined);
+    expect(result.current.errorMessage).toBe('fallback-redeeming-error');
+    expect(result.current.lnServiceErrorReason).toBe('');
   });
 });
 
@@ -320,7 +377,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
   });
 
   it('does not attempt the custodial mutation when walletId is missing', async () => {
-    renderHook(() => useLnurlWithdrawRedemption({ ...defaultParams, walletId: undefined }));
+    await renderHook(() => useLnurlWithdrawRedemption({ ...defaultParams, walletId: undefined }));
 
     await flushEffects();
 
@@ -328,7 +385,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
   });
 
   it('dispatches the custodial lnInvoiceCreate mutation with walletId, amountSats and the description as memo', async () => {
-    renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -357,7 +414,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
       json: async () => ({ status: 'OK' }),
     });
 
-    renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
     await flushEffects();
@@ -377,7 +434,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
       data: { lnInvoiceCreate: { invoice, errors: [] } },
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useLnurlWithdrawRedemption({
         ...defaultParams,
         callback: 'http://example.com/lnurl/withdraw',
@@ -400,7 +457,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ status: 'OK' }) });
     mockUseLnUpdateHashPaid.mockReturnValue('hash-A');
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
     await flushEffects();
@@ -414,7 +471,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
       data: { lnInvoiceCreate: { invoice: null, errors: [{ message: 'boom' }] } },
     });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -432,7 +489,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
       json: async () => ({ status: 'ERROR', reason: 'voucher already used' }),
     });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
     await flushEffects();
@@ -451,7 +508,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
       text: async () => '500',
     });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
     await flushEffects();
@@ -464,7 +521,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
       data: { lnInvoiceCreate: { invoice: null, errors: [{ message: 'boom' }] } },
     });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: typeof defaultParams) => useLnurlWithdrawRedemption(props),
       { initialProps: defaultParams },
     );
@@ -478,7 +535,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ status: 'OK' }) });
     mockUseLnUpdateHashPaid.mockReturnValue('hash-B');
 
-    rerender({ ...defaultParams, amountSats: 3000 });
+    await rerender({ ...defaultParams, amountSats: 3000 });
     await flushEffects();
     await flushEffects();
 
@@ -494,13 +551,84 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ status: 'OK' }) });
     mockUseLnUpdateHashPaid.mockReturnValue('different-hash');
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
     await flushEffects();
 
     expect(result.current.paid).toBe(false);
     expect(result.current.errorMessage).toBe('');
+    expect(result.current.lnServiceErrorReason).toBe('');
+  });
+
+  it('reports the missing data when the mutation resolves without any', async () => {
+    mockLnInvoiceCreate.mockResolvedValueOnce({ data: undefined });
+
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+
+    await flushEffects();
+
+    expect(result.current.errorMessage).toBe('Error: No data returned from lnInvoiceCreate');
+    expect(consoleErrorSpy).toHaveBeenCalledWith(expect.any(Error), 'error with AddInvoice');
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('shows the stringified error when the mutation rejects', async () => {
+    mockLnInvoiceCreate.mockRejectedValueOnce(new Error('network down'));
+
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+
+    await flushEffects();
+
+    expect(result.current.errorMessage).toBe('Error: network down');
+    expect(result.current.paid).toBe(false);
+  });
+
+  it('treats a null errors list as success and submits the invoice', async () => {
+    const invoice = { paymentRequest: 'lnbc-bolt11-string', paymentHash: 'hash-A' };
+    mockLnInvoiceCreate.mockResolvedValueOnce({
+      data: { lnInvoiceCreate: { invoice, errors: null } },
+    });
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ status: 'ok' }) });
+
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+
+    await flushEffects();
+    await flushEffects();
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      'https://example.com/lnurl/withdraw?k1=random_k1_value&pr=lnbc-bolt11-string',
+    );
+    expect(result.current.errorMessage).toBe('');
+  });
+
+  it('does not submit anything when the mutation returns neither invoice nor errors', async () => {
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+
+    await flushEffects();
+    await flushEffects();
+
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(result.current.errorMessage).toBe('');
+  });
+
+  it.each([
+    ['an empty body', null],
+    ['a body without status', {}],
+    ['an error status without a reason', { status: 'ERROR' }],
+  ])('sets the redeeming error without a reason when the callback answers %s', async (_, body) => {
+    const invoice = { paymentRequest: 'lnbc-bolt11-string', paymentHash: 'hash-A' };
+    mockLnInvoiceCreate.mockResolvedValueOnce({
+      data: { lnInvoiceCreate: { invoice, errors: [] } },
+    });
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => body });
+
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+
+    await flushEffects();
+    await flushEffects();
+
+    expect(result.current.errorMessage).toBe('fallback-redeeming-error');
     expect(result.current.lnServiceErrorReason).toBe('');
   });
 });

@@ -1,9 +1,9 @@
 /* eslint-disable camelcase */
 import {
   logAddPhoneAttempt,
+  logAttemptCreateDeviceAccount,
   logAuthenticatorAppSelected,
   logAuthenticatorEducationCompleted,
-  logAttemptCreateDeviceAccount,
   logConversionAttempt,
   logConversionResult,
   logCreateDeviceAccountFailure,
@@ -12,6 +12,8 @@ import {
   logEnterForeground,
   logGeneratePaymentRequest,
   logGetStartedAction,
+  logIncomingTransactionSplashOptedOut,
+  logLoginMethodCodeFailed,
   logLogout,
   logParseDestinationResult,
   logPaymentAttempt,
@@ -20,11 +22,9 @@ import {
   logSetupKeyBackupOptionSelected,
   logStartCaptcha,
   logToastShown,
-  logTwoFactorNonCustodialChosen,
   logTwoFactorDisableAttempted,
   logTwoFactorDisableBlocked,
-  logIncomingTransactionSplashOptedOut,
-  logLoginMethodCodeFailed,
+  logTwoFactorNonCustodialChosen,
   logTwoFactorPromptDismissed,
   logTwoFactorPromptShown,
   logTwoFactorSetupCompleted,
@@ -36,9 +36,11 @@ import {
 
 const mockLogEvent = jest.fn();
 
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  logEvent: (...args: unknown[]) => mockLogEvent(...args),
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logEvent: (...args: unknown[]) => mockLogEvent(...args),
+  })),
+);
 
 let mockIsCustodial = true;
 let mockIsCustodialApplied = true;
@@ -80,7 +82,7 @@ describe('analytics helpers', () => {
   });
 
   describe('device-account events', () => {
-    const cases: ReadonlyArray<readonly [() => void, string]> = [
+    const cases: readonly (readonly [() => void, string])[] = [
       [logCreatedDeviceAccount, 'created_device_account'],
       [logAttemptCreateDeviceAccount, 'attempt_create_device_account'],
       [logCreateDeviceAccountFailure, 'create_device_account_failure'],
@@ -127,7 +129,7 @@ describe('analytics helpers', () => {
   });
 
   describe('trivial no-payload wrappers', () => {
-    const cases: ReadonlyArray<readonly [() => void, string]> = [
+    const cases: readonly (readonly [() => void, string])[] = [
       [logStartCaptcha, 'start_captcha'],
       [logUpgradeLoginAttempt, 'upgrade_login_attempt'],
       [logAddPhoneAttempt, 'add_phone_attempt'],

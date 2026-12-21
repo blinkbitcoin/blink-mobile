@@ -1,9 +1,9 @@
-import { renderHook, act } from '@testing-library/react-native';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockLogout = jest.fn();
 const mockSaveToken = jest.fn();
 
-let mockGaloyAuthToken: string;
+let mockBlinkAuthToken: string;
 
 jest.mock('@app/hooks/use-logout', () => ({
   __esModule: true,
@@ -16,14 +16,14 @@ jest.mock('@app/hooks/use-app-config', () => ({
 
 jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
-    persistentState: { galoyAuthToken: mockGaloyAuthToken },
+    persistentState: { blinkAuthToken: mockBlinkAuthToken },
   }),
 }));
 
 import { useDiscardCustodialSession } from '@app/screens/account-migration/hooks/use-discard-custodial-session';
 
 const discard = async (isSessionAlive = true): Promise<void> => {
-  const { result } = renderHook(() => useDiscardCustodialSession());
+  const { result } = await renderHook(() => useDiscardCustodialSession());
   await act(async () => {
     await result.current.discardCustodialSession({ isSessionAlive });
   });
@@ -34,7 +34,7 @@ describe('useDiscardCustodialSession', () => {
     jest.clearAllMocks();
     mockLogout.mockResolvedValue(undefined);
     mockSaveToken.mockResolvedValue(undefined);
-    mockGaloyAuthToken = 'custodial-token';
+    mockBlinkAuthToken = 'custodial-token';
   });
 
   it('logs the session out server-side without resetting the device state', async () => {
@@ -67,7 +67,7 @@ describe('useDiscardCustodialSession', () => {
   });
 
   it('only clears the token when there is no active custodial session', async () => {
-    mockGaloyAuthToken = '';
+    mockBlinkAuthToken = '';
     await discard();
 
     expect(mockLogout).not.toHaveBeenCalled();

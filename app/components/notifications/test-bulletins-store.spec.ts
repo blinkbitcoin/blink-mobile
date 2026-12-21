@@ -1,6 +1,6 @@
 import {
-  testBulletinsStore,
   type TestBulletin,
+  testBulletinsStore,
 } from '@app/components/notifications/test-bulletins-store';
 
 const makeTestBulletin = (

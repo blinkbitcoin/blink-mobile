@@ -1,18 +1,17 @@
-import { useCallback, useEffect, useRef } from 'react';
-
-import DeviceInfo from 'react-native-device-info';
-
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { AccountType, ActiveWalletStatus } from '@app/types/wallet';
 import {
   errorKind,
   logBreadcrumb,
-  recordAppError,
   type RecordAppErrorOptions,
+  recordAppError,
   toError,
 } from '@app/utils/error-reporting';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
-
+import { useCallback, useEffect, useRef } from 'react';
+import { getReadableVersion } from 'react-native-device-info';
+import { isCloudSeedBackupCompleted, useBackupState } from '../providers/backup-state';
+import { useSelfCustodialWallet } from '../providers/wallet';
 import {
   RecoveryBundleExportError,
   RecoveryBundleExportErrorReason,
@@ -24,8 +23,6 @@ import {
   syncExistingBundleToCloud,
 } from '../recovery-bundle/refresh';
 import { readRecoveryBundleState } from '../recovery-bundle/storage';
-import { isCloudSeedBackupCompleted, useBackupState } from '../providers/backup-state';
-import { useSelfCustodialWallet } from '../providers/wallet';
 
 import { useSparkNetwork } from './use-spark-network';
 
@@ -151,7 +148,7 @@ export const useRecoveryBundleRefresh = (): void => {
         accountId: currentAccountId,
         network,
         mnemonic,
-        appVersion: DeviceInfo.getReadableVersion(),
+        appVersion: getReadableVersion(),
         // Names the payment this run has to cover, so a later payment is not
         // handed the in-flight run that fetched before it settled.
         coverageKey,

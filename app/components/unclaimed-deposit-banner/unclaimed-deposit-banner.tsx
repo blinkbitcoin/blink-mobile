@@ -1,18 +1,17 @@
-import React, { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 import { DepositStatus, type PendingDeposit } from '@app/types/payment';
 import { testProps } from '@app/utils/testProps';
-import { fonts } from '@app/rne-theme/fonts';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useMemo } from 'react';
+import { Pressable, View } from 'react-native';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 
 type Props = {
   deposits: readonly PendingDeposit[];
@@ -57,14 +56,14 @@ export const UnclaimedDepositBanner: React.FC<Props> = ({ deposits }) => {
       {...testProps('unclaimed-deposit-banner')}
     >
       <View style={styles.content}>
-        <GaloyIcon name="receive" size={20} />
+        <BlinkIcon name="receive" size={20} />
         <View style={styles.textContainer}>
           <Text style={styles.title}>{LL.UnclaimedDeposit.title({ count })}</Text>
           <Text style={styles.description}>
             {LL.UnclaimedDeposit.description({ sats: totalSats })}
           </Text>
         </View>
-        <GaloyIcon name="caret-right" size={20} color={colors.accent} />
+        <BlinkIcon name="caret-right" size={20} color={colors.accent} />
       </View>
     </Pressable>
   );

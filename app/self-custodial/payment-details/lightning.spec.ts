@@ -1,12 +1,18 @@
-import { it } from '@jest/globals';
 import { WalletCurrency } from '@app/graphql/generated';
-import { PaymentType } from '@blinkbitcoin/blink-client';
-
+import type { PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import { createSelfCustodialLightningPaymentDetails } from '@app/self-custodial/payment-details/lightning';
 import {
   createPriceConverters,
   satsOnlyPriceOfCurrencyInCurrency,
 } from '@app/utils/price-conversion';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import { it } from '@jest/globals';
+
+/** The amount setter of a rail that always has one: fails the test where it is missing. */
+const setAmountOf = <T extends WalletCurrency>(detail: PaymentDetail<T>) => {
+  if (!detail.setAmount) throw new Error('expected setAmount');
+  return detail.setAmount;
+};
 
 // Spy on createGetFee / createSendMutation but delegate to the REAL
 // implementations so the LIGHTNING_FEE_SATS bug (and any future regression in
@@ -417,8 +423,9 @@ describe('createSelfCustodialLightningPaymentDetails send-all', () => {
   });
 
   it('sends all of an invoice with no amount, the fee taken out', () => {
-    const sendAll = createSelfCustodialLightningPaymentDetails(createParams({ hasAmount: false }))
-      .setAmount!(balance, true);
+    const sendAll = setAmountOf(
+      createSelfCustodialLightningPaymentDetails(createParams({ hasAmount: false })),
+    )(balance, true);
 
     expect(sendAll.canSendMax).toBe(true);
     expect(sendAll.isSendingMax).toBe(true);
@@ -428,8 +435,12 @@ describe('createSelfCustodialLightningPaymentDetails send-all', () => {
   });
 
   it('puts the fee back on top once an amount is typed', () => {
-    const typed = createSelfCustodialLightningPaymentDetails(createParams({ hasAmount: false }))
-      .setAmount!(balance, true).setAmount!(balance);
+    const typed = setAmountOf(
+      setAmountOf(createSelfCustodialLightningPaymentDetails(createParams({ hasAmount: false })))(
+        balance,
+        true,
+      ),
+    )(balance);
 
     expect(typed.isSendingMax).toBe(false);
     expect(typed.isFeeIncluded).toBe(false);
@@ -438,8 +449,9 @@ describe('createSelfCustodialLightningPaymentDetails send-all', () => {
   });
 
   it('drops the send-all on a wallet switch', () => {
-    const switched = createSelfCustodialLightningPaymentDetails(createParams({ hasAmount: false }))
-      .setAmount!(balance, true).setSendingWalletDescriptor({
+    const switched = setAmountOf(
+      createSelfCustodialLightningPaymentDetails(createParams({ hasAmount: false })),
+    )(balance, true).setSendingWalletDescriptor({
       id: 'w-other',
       currency: WalletCurrency.Btc,
     });
@@ -507,7 +519,7 @@ describe('createSelfCustodialLightningPaymentDetails send-all', () => {
   });
 
   it('keeps the ruled margin for a bitcoin send-all', () => {
-    createSelfCustodialLightningPaymentDetails(createParams({ hasAmount: false })).setAmount!(
+    createSelfCustodialLightningPaymentDetails(createParams({ hasAmount: false })).setAmount?.(
       balance,
       true,
     );

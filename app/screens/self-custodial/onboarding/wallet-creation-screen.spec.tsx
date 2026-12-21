@@ -1,8 +1,7 @@
-import React from 'react';
-import { render, waitFor, fireEvent } from '@testing-library/react-native';
-
 import { WalletCreationScreen } from '@app/screens/self-custodial/onboarding/wallet-creation-screen';
 import { AccountMode } from '@app/types/account';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import React from 'react';
 
 const mockCreate = jest.fn();
 let mockStatus = 'idle';
@@ -39,8 +38,8 @@ jest.mock('@rn-vui/themed', () => ({
     React.createElement('Text', props, children),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ title, onPress, ...props }: { title: string; onPress: () => void }) =>
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ title, onPress, ...props }: { title: string; onPress: () => void }) =>
     React.createElement('Pressable', { onPress, ...props }, React.createElement('Text', {}, title)),
 }));
 
@@ -60,30 +59,30 @@ describe('WalletCreationScreen', () => {
     mockRouteParams = { mode: AccountMode.Enhanced };
   });
 
-  it('creates on mount with the chosen mode from the route', () => {
-    render(<WalletCreationScreen />);
+  it('creates on mount with the chosen mode from the route', async () => {
+    await render(<WalletCreationScreen />);
 
     expect(mockCreate).toHaveBeenCalledTimes(1);
     expect(mockCreate).toHaveBeenCalledWith(AccountMode.Enhanced);
   });
 
-  it('creates with no mode when the route carries none', () => {
+  it('creates with no mode when the route carries none', async () => {
     mockRouteParams = undefined;
-    render(<WalletCreationScreen />);
+    await render(<WalletCreationScreen />);
 
     expect(mockCreate).toHaveBeenCalledWith(undefined);
   });
 
-  it('shows loading state when creating', () => {
+  it('shows loading state when creating', async () => {
     mockStatus = 'creating';
-    const { getByTestId } = render(<WalletCreationScreen />);
+    const { getByTestId } = await render(<WalletCreationScreen />);
 
     expect(getByTestId('creating-text')).toBeTruthy();
   });
 
-  it('shows error state with retry button on error', () => {
+  it('shows error state with retry button on error', async () => {
     mockStatus = 'error';
-    const { getByTestId, getByText } = render(<WalletCreationScreen />);
+    const { getByTestId, getByText } = await render(<WalletCreationScreen />);
 
     expect(getByTestId('error-title')).toBeTruthy();
     expect(getByText('Try again')).toBeTruthy();
@@ -94,13 +93,37 @@ describe('WalletCreationScreen', () => {
   it('carries the chosen mode through a retry press', async () => {
     mockStatus = 'error';
     mockRouteParams = { mode: AccountMode.Anon };
-    const { getByText } = render(<WalletCreationScreen />);
+    const { getByText } = await render(<WalletCreationScreen />);
 
-    fireEvent.press(getByText('Try again'));
+    await fireEvent.press(getByText('Try again'));
 
     await waitFor(() => {
       expect(mockCreate).toHaveBeenCalledTimes(2);
     });
     expect(mockCreate).toHaveBeenNthCalledWith(2, AccountMode.Anon);
+  });
+
+  it('does not create again when the route mode changes after mount', async () => {
+    const { rerender } = await render(<WalletCreationScreen />);
+
+    mockRouteParams = { mode: AccountMode.Anon };
+    rerender(<WalletCreationScreen />);
+
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+    expect(mockCreate).toHaveBeenCalledWith(AccountMode.Enhanced);
+  });
+
+  it('shows the creating message while idle and the error copy on failure', async () => {
+    const { getByTestId, unmount } = await render(<WalletCreationScreen />);
+
+    expect(getByTestId('creating-text').props.children).toBe('Creating your wallet...');
+    unmount();
+
+    mockStatus = 'error';
+    const errorView = await render(<WalletCreationScreen />);
+
+    expect(errorView.getByTestId('error-title').props.children).toBe('Wallet creation failed');
+    expect(errorView.getByText('Something went wrong. Please try again.')).toBeTruthy();
+    expect(errorView.queryByTestId('creating-text')).toBeNull();
   });
 });

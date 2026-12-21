@@ -1,25 +1,20 @@
-import React, { PropsWithChildren } from 'react';
-import { renderHook, act } from '@testing-library/react-native';
-
-import {
-  InMemoryCache,
-  LazyQueryHookOptions,
-  LazyQueryResultTuple,
-  useLazyQuery,
-} from '@apollo/client';
-import { MockedProvider } from '@apollo/client/testing';
+import { InMemoryCache } from '@apollo/client';
+import { useLazyQuery } from '@apollo/client/react';
+import { MockedProvider } from '@apollo/client/testing/react';
 import {
   CardSecretsEncryptedDocument,
-  CardSecretsEncryptedQuery,
-  CardSecretsEncryptedQueryVariables,
+  type CardSecretsEncryptedQuery,
+  type CardSecretsEncryptedQueryVariables,
 } from '@app/graphql/generated';
 import { useCardSecrets } from '@app/screens/card-screen/hooks/use-card-secrets';
+import { act, renderHook } from '@testing-library/react-native';
+import React, { type PropsWithChildren } from 'react';
 
-type SecretsQueryOptions = LazyQueryHookOptions<
+type SecretsQueryOptions = useLazyQuery.Options<
   CardSecretsEncryptedQuery,
   CardSecretsEncryptedQueryVariables
 >;
-type SecretsLazyQueryTuple = LazyQueryResultTuple<
+type SecretsLazyQueryTuple = useLazyQuery.ResultTuple<
   CardSecretsEncryptedQuery,
   CardSecretsEncryptedQueryVariables
 >;
@@ -37,8 +32,12 @@ jest.mock('@app/graphql/generated', () => ({
 }));
 
 const mockFetchPublicKey = jest.fn();
+const mockUseCardEncryption = jest.fn();
 jest.mock('@app/screens/card-screen/hooks/use-card-encryption', () => ({
-  useCardEncryption: () => ({ fetchPublicKey: mockFetchPublicKey, loading: false }),
+  useCardEncryption: (options: unknown) => {
+    mockUseCardEncryption(options);
+    return { fetchPublicKey: mockFetchPublicKey, loading: false };
+  },
 }));
 
 const mockRecordAppError = jest.fn();
@@ -64,8 +63,8 @@ describe('useCardSecrets', () => {
     mockUseSecretsLazyQuery.mockImplementation(() => [mockFetchEncryptedSecrets]);
   });
 
-  it('returns initial state with no secrets', () => {
-    const { result } = renderHook(() => useCardSecrets());
+  it('returns initial state with no secrets', async () => {
+    const { result } = await renderHook(() => useCardSecrets());
 
     expect(result.current.secrets).toBeUndefined();
     expect(result.current.hasFailed).toBe(false);
@@ -89,7 +88,7 @@ describe('useCardSecrets', () => {
       },
     });
 
-    const { result } = renderHook(() => useCardSecrets());
+    const { result } = await renderHook(() => useCardSecrets());
 
     let fetchResult: { pan: string; cvc: string; expiry: string | null } | undefined;
     await act(async () => {
@@ -118,7 +117,7 @@ describe('useCardSecrets', () => {
       },
     });
 
-    const { result } = renderHook(() => useCardSecrets());
+    const { result } = await renderHook(() => useCardSecrets());
     await act(async () => {
       await result.current.fetchSecrets('card-123');
     });
@@ -131,7 +130,7 @@ describe('useCardSecrets', () => {
       data: { cardEncryptionPublicKey: null },
     });
 
-    const { result } = renderHook(() => useCardSecrets());
+    const { result } = await renderHook(() => useCardSecrets());
 
     let fetchResult: { pan: string; cvc: string } | undefined;
     await act(async () => {
@@ -156,7 +155,7 @@ describe('useCardSecrets', () => {
       data: { cardSecretsEncrypted: null },
     });
 
-    const { result } = renderHook(() => useCardSecrets());
+    const { result } = await renderHook(() => useCardSecrets());
 
     let fetchResult: { pan: string; cvc: string } | undefined;
     await act(async () => {
@@ -174,7 +173,7 @@ describe('useCardSecrets', () => {
   it('reports a failed fetch and fails', async () => {
     mockFetchPublicKey.mockRejectedValue(new Error('Network error'));
 
-    const { result } = renderHook(() => useCardSecrets());
+    const { result } = await renderHook(() => useCardSecrets());
 
     let fetchResult: { pan: string; cvc: string } | undefined;
     await act(async () => {
@@ -189,7 +188,7 @@ describe('useCardSecrets', () => {
   it('fails for a throw that is not an Error', async () => {
     mockFetchPublicKey.mockRejectedValue('string error');
 
-    const { result } = renderHook(() => useCardSecrets());
+    const { result } = await renderHook(() => useCardSecrets());
 
     await act(async () => {
       await result.current.fetchSecrets('card-123');
@@ -200,7 +199,7 @@ describe('useCardSecrets', () => {
 
   it('clears the previous failure when asked again', async () => {
     mockFetchPublicKey.mockRejectedValueOnce(new Error('Network error'));
-    const { result } = renderHook(() => useCardSecrets());
+    const { result } = await renderHook(() => useCardSecrets());
     await act(async () => {
       await result.current.fetchSecrets('card-123');
     });
@@ -232,13 +231,15 @@ describe('useCardSecrets', () => {
 
   it('asks the server for the public key every time', async () => {
     mockFetchPublicKey.mockResolvedValue({ data: { cardEncryptionPublicKey: null } });
-    const { result } = renderHook(() => useCardSecrets());
+    const { result } = await renderHook(() => useCardSecrets());
 
     await act(async () => {
       await result.current.fetchSecrets('card-123');
     });
 
-    expect(mockFetchPublicKey).toHaveBeenCalledWith({ fetchPolicy: 'network-only' });
+    // Apollo Client 4 takes the fetch policy on the lazy hook rather than on each call.
+    expect(mockUseCardEncryption).toHaveBeenCalledWith({ fetchPolicy: 'network-only' });
+    expect(mockFetchPublicKey).toHaveBeenCalledTimes(1);
   });
 
   it('passes cardId and sessionId to encrypted secrets query', async () => {
@@ -256,7 +257,7 @@ describe('useCardSecrets', () => {
       },
     });
 
-    const { result } = renderHook(() => useCardSecrets());
+    const { result } = await renderHook(() => useCardSecrets());
 
     await act(async () => {
       await result.current.fetchSecrets('card-456');
@@ -310,7 +311,7 @@ describe('useCardSecrets', () => {
       },
     });
 
-    const { result } = renderHook(() => useCardSecrets(), { wrapper });
+    const { result } = await renderHook(() => useCardSecrets(), { wrapper });
     await act(async () => {
       await result.current.fetchSecrets('card-123');
     });
@@ -372,9 +373,9 @@ describe('useCardSecrets attempts', () => {
 
     it('keeps waiting until the bound', async () => {
       mockFetchPublicKey.mockReturnValue(new Promise(() => {}));
-      const { result } = renderHook(() => useCardSecrets());
+      const { result } = await renderHook(() => useCardSecrets());
 
-      act(() => {
+      await act(() => {
         result.current.fetchSecrets('card-123');
       });
       await act(async () => {
@@ -387,9 +388,9 @@ describe('useCardSecrets attempts', () => {
 
     it('fails at the bound, so the screen offers its retry', async () => {
       mockFetchPublicKey.mockReturnValue(new Promise(() => {}));
-      const { result } = renderHook(() => useCardSecrets());
+      const { result } = await renderHook(() => useCardSecrets());
 
-      act(() => {
+      await act(() => {
         result.current.fetchSecrets('card-123');
       });
       await act(async () => {
@@ -406,8 +407,8 @@ describe('useCardSecrets attempts', () => {
     it('asks for no secrets with a key that arrives after the bound', async () => {
       const publicKey = deferredPublicKey();
       mockFetchPublicKey.mockReturnValue(publicKey.promise);
-      const { result } = renderHook(() => useCardSecrets());
-      act(() => {
+      const { result } = await renderHook(() => useCardSecrets());
+      await act(() => {
         result.current.fetchSecrets('card-123');
       });
       await act(async () => {
@@ -431,8 +432,8 @@ describe('useCardSecrets attempts', () => {
           answerSecrets = resolve;
         }),
       );
-      const { result } = renderHook(() => useCardSecrets());
-      act(() => {
+      const { result } = await renderHook(() => useCardSecrets());
+      await act(() => {
         result.current.fetchSecrets('card-123');
       });
       await act(async () => {
@@ -450,12 +451,12 @@ describe('useCardSecrets attempts', () => {
     it('reports and asks nothing for an attempt still out when the screen goes', async () => {
       const publicKey = deferredPublicKey();
       mockFetchPublicKey.mockReturnValue(publicKey.promise);
-      const { result, unmount } = renderHook(() => useCardSecrets());
-      act(() => {
+      const { result, unmount } = await renderHook(() => useCardSecrets());
+      await act(() => {
         result.current.fetchSecrets('card-123');
       });
 
-      unmount();
+      await unmount();
       await act(async () => {
         publicKey.resolve(publicKeyAnswer);
         await jest.advanceTimersByTimeAsync(30_000);
@@ -468,14 +469,14 @@ describe('useCardSecrets attempts', () => {
 
   it('takes the failure, and with it the retry, away as soon as it asks again', async () => {
     mockFetchPublicKey.mockRejectedValueOnce(new Error('Network error'));
-    const { result } = renderHook(() => useCardSecrets());
+    const { result } = await renderHook(() => useCardSecrets());
     await act(async () => {
       await result.current.fetchSecrets('card-123');
     });
     expect(result.current.hasFailed).toBe(true);
 
     mockFetchPublicKey.mockReturnValue(deferredPublicKey().promise);
-    act(() => {
+    await act(() => {
       result.current.fetchSecrets('card-123');
     });
 
@@ -486,7 +487,7 @@ describe('useCardSecrets attempts', () => {
     const older = deferredPublicKey();
     mockFetchPublicKey.mockReturnValueOnce(older.promise);
     mockFetchPublicKey.mockResolvedValueOnce(publicKeyAnswer);
-    const { result } = renderHook(() => useCardSecrets());
+    const { result } = await renderHook(() => useCardSecrets());
 
     await act(async () => {
       result.current.fetchSecrets('card-123');
@@ -509,7 +510,7 @@ describe('useCardSecrets attempts', () => {
     const older = deferredPublicKey();
     mockFetchPublicKey.mockReturnValueOnce(older.promise);
     mockFetchPublicKey.mockResolvedValueOnce(publicKeyAnswer);
-    const { result } = renderHook(() => useCardSecrets());
+    const { result } = await renderHook(() => useCardSecrets());
     await act(async () => {
       result.current.fetchSecrets('card-123');
       await result.current.fetchSecrets('card-123');
@@ -527,7 +528,7 @@ describe('useCardSecrets attempts', () => {
   it('drops the answer of an attempt replaced while it decrypts', async () => {
     mockFetchPublicKey.mockResolvedValueOnce(publicKeyAnswer);
     mockFetchPublicKey.mockReturnValueOnce(deferredPublicKey().promise);
-    const { result } = renderHook(() => useCardSecrets());
+    const { result } = await renderHook(() => useCardSecrets());
     mockDecryptAesGcm.mockImplementationOnce(() => {
       result.current.fetchSecrets('card-123');
       return '4242424242424242';
@@ -546,7 +547,7 @@ describe('useCardSecrets attempts', () => {
     const older = deferredPublicKey();
     mockFetchPublicKey.mockReturnValueOnce(older.promise);
     mockFetchPublicKey.mockRejectedValueOnce(new Error('Network error'));
-    const { result } = renderHook(() => useCardSecrets());
+    const { result } = await renderHook(() => useCardSecrets());
 
     await act(async () => {
       result.current.fetchSecrets('card-123');
@@ -564,7 +565,7 @@ describe('useCardSecrets attempts', () => {
   /** What lets the screen's fetch effect run once: nothing it depends on changes with
    *  a re-render, the locale included, since the hook no longer reads it. Run on the real
    *  lazy query, whose execute function Apollo keeps for the life of the component. */
-  it('keeps the same fetchSecrets across renders', () => {
+  it('keeps the same fetchSecrets across renders', async () => {
     mockUseSecretsLazyQuery.mockImplementation((options: SecretsQueryOptions) =>
       useLazyQuery<CardSecretsEncryptedQuery, CardSecretsEncryptedQueryVariables>(
         CardSecretsEncryptedDocument,
@@ -573,10 +574,10 @@ describe('useCardSecrets attempts', () => {
     );
     const wrapper = ({ children }: PropsWithChildren) =>
       React.createElement(MockedProvider, { mocks: [] }, children);
-    const { result, rerender } = renderHook(() => useCardSecrets(), { wrapper });
+    const { result, rerender } = await renderHook(() => useCardSecrets(), { wrapper });
     const { fetchSecrets } = result.current;
 
-    rerender({});
+    await rerender({});
 
     expect(result.current.fetchSecrets).toBe(fetchSecrets);
   });

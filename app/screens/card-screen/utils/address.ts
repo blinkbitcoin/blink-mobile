@@ -1,8 +1,8 @@
-import { ShippingAddress as GqlShippingAddress } from '@app/graphql/generated';
+import type { ShippingAddress as GqlShippingAddress } from '@app/graphql/generated';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
 import { getCountryLabel } from '@app/utils/address-metadata';
-import { ShippingAddress } from '@app/screens/card-screen/types';
 
-import { buildAddressSchema, FieldRule } from './address-schema';
+import { buildAddressSchema, type FieldRule } from './address-schema';
 
 // Multilingual PO Box patterns:
 // English: P.O. Box, PO Box, POB, Post Office Box

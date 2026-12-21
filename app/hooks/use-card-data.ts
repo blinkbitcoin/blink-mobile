@@ -1,7 +1,6 @@
 import { gql } from '@apollo/client';
-
-import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { ApplicationStatus, CardType, useCardQuery } from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
 
 gql`
   query card {

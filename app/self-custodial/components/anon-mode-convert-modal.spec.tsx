@@ -1,10 +1,9 @@
-import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
-
-import { ThemeProvider } from '@rn-vui/themed';
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
 
 jest.mock('react-native-modal', () => {
   const ReactNs = jest.requireActual<typeof import('react')>('react');
@@ -26,8 +25,8 @@ const wrap = (ui: React.ReactElement) => (
 );
 
 describe('AnonModeConvertModal', () => {
-  it('renders the title, body and Transfer action', () => {
-    const { getByText } = render(
+  it('renders the title, body and Transfer action', async () => {
+    const { getByText } = await render(
       wrap(
         <AnonModeConvertModal isVisible={true} toggleModal={jest.fn()} onTransfer={jest.fn()} />,
       ),
@@ -38,21 +37,21 @@ describe('AnonModeConvertModal', () => {
     expect(getByText(LL.common.transfer())).toBeTruthy();
   });
 
-  it('runs the conversion callback from the Transfer button', () => {
+  it('runs the conversion callback from the Transfer button', async () => {
     const onTransfer = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(
         <AnonModeConvertModal isVisible={true} toggleModal={jest.fn()} onTransfer={onTransfer} />,
       ),
     );
 
-    fireEvent.press(getByText(LL.common.transfer()));
+    await fireEvent.press(getByText(LL.common.transfer()));
 
     expect(onTransfer).toHaveBeenCalledTimes(1);
   });
 
-  it('renders nothing while hidden', () => {
-    const { queryByText } = render(
+  it('renders nothing while hidden', async () => {
+    const { queryByText } = await render(
       wrap(
         <AnonModeConvertModal isVisible={false} toggleModal={jest.fn()} onTransfer={jest.fn()} />,
       ),

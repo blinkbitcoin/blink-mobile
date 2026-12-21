@@ -1,13 +1,11 @@
-import React from 'react';
-import { Alert } from 'react-native';
-import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-
 import { Network } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { ScanningQRCodeScreen } from '@app/screens/send-bitcoin-screen/scanning-qrcode-screen';
 import { saveIssuedOnchainAddress } from '@app/self-custodial/storage/onchain-address';
+import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -107,7 +105,7 @@ const PREVIOUS_ADDRESS = 'bc1pccz8l9zpa47k6vz9gphftsrumpw80rjt3nhnefat4symjhrsnm
 const EXTERNAL_ADDRESS = 'bc1plycg5qvjtrp3qjf5f7zl382j9x6nrjz9sdhenvyxq8c3808qxmusegupjc';
 
 const renderScreen = async () => {
-  const screen = render(
+  const screen = await render(
     <ContextForScreen>
       <ScanningQRCodeScreen />
     </ContextForScreen>,
@@ -171,7 +169,7 @@ describe("ScanningQRCodeScreen: the wallet's own on-chain address", () => {
 
     const screen = await renderScreen();
     await act(async () => {
-      fireEvent.press(screen.getByTestId('open-gallery'));
+      await fireEvent.press(screen.getByTestId('open-gallery'));
     });
 
     await expectSelfPaymentAlert();

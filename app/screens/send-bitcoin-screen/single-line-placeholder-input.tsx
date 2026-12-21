@@ -1,7 +1,13 @@
-import React, { forwardRef, Ref, useCallback } from 'react';
-import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
-
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { forwardRef, type Ref, useCallback } from 'react';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  type TextInputInstance,
+  type TextInputProps,
+  View,
+} from 'react-native';
 
 /**
  * A TextInput whose placeholder stays on one line and ends in "…" when it doesn't fit.
@@ -12,7 +18,7 @@ import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 type Props = TextInputProps & {
   /** The native field, e.g. to move screen reader focus to it. RNE's `Input` keeps `ref`
    *  for itself, so a screen reaches the field through this prop instead. */
-  fieldRef?: Ref<TextInput>;
+  fieldRef?: Ref<TextInputInstance>;
 };
 
 const assignRef = <T,>(ref: Ref<T> | undefined, node: T | null) => {
@@ -20,12 +26,12 @@ const assignRef = <T,>(ref: Ref<T> | undefined, node: T | null) => {
   else if (ref) ref.current = node;
 };
 
-export const SingleLinePlaceholderInput = forwardRef<TextInput, Props>(
+export const SingleLinePlaceholderInput = forwardRef<TextInputInstance, Props>(
   ({ placeholder, placeholderTextColor, style, value, fieldRef, ...props }, ref) => {
     const { fontFamily, fontSize, fontWeight, letterSpacing, marginLeft } =
       StyleSheet.flatten(style) ?? {};
     const setRefs = useCallback(
-      (node: TextInput | null) => {
+      (node: TextInputInstance | null) => {
         assignRef(ref, node);
         assignRef(fieldRef, node);
       },

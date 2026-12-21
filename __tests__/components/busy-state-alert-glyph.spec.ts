@@ -1,9 +1,9 @@
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 /**
  * `busy-state-error` tints the alert glyph with `colors.error` through
- * `GaloyIcon`'s `color`, which only reaches fills that come out of the SVG
+ * `BlinkIcon`'s `color`, which only reaches fills that come out of the SVG
  * transform as `currentColor`. Jest stubs every `.svg`, so this runs the asset
  * through the app's own transformer (its defaults plus `.svgrrc`) and reads the
  * generated component instead.

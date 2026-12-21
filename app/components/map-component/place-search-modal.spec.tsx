@@ -1,11 +1,10 @@
-import React from 'react';
-import { Modal } from 'react-native';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
-
-import { BtcMapNamedPlace, PlaceCategory } from '@app/btcmap';
+import type { BtcMapNamedPlace, PlaceCategory } from '@app/btcmap';
 import { useBtcMapPlaceSearch } from '@app/btcmap/use-place-search';
 import { PlaceSearchModal } from '@app/components/map-component/place-search-modal';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import type React from 'react';
+import { TextInput } from 'react-native';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -53,7 +52,7 @@ const setSearch = (overrides: Partial<ReturnType<typeof useBtcMapPlaceSearch>> =
     ...overrides,
   });
 
-const renderModal = (props: Partial<React.ComponentProps<typeof PlaceSearchModal>> = {}) =>
+const renderModal = async (props: Partial<React.ComponentProps<typeof PlaceSearchModal>> = {}) =>
   render(
     <ContextForScreen>
       <PlaceSearchModal
@@ -69,6 +68,13 @@ const renderModal = (props: Partial<React.ComponentProps<typeof PlaceSearchModal
     </ContextForScreen>,
   );
 
+/** The RN jest preset renders Modal as a host element carrying all of its props. */
+const hostModal = (view: Awaited<ReturnType<typeof renderModal>>) => {
+  const modals = view.container.queryAll((node) => node.type === 'Modal');
+  expect(modals).toHaveLength(1);
+  return modals[0];
+};
+
 beforeEach(() => {
   jest.clearAllMocks();
   loadLocale('en');
@@ -77,7 +83,7 @@ beforeEach(() => {
 
 describe('PlaceSearchModal', () => {
   it('lists what is nearby before anything is typed, nearest first', async () => {
-    const { getByText, getAllByText } = renderModal();
+    const { getByText, getAllByText } = await renderModal();
 
     await waitFor(() => expect(getByText('Satoshi Burgers')).toBeTruthy());
     expect(getByText('200 meters away')).toBeTruthy();
@@ -92,7 +98,7 @@ describe('PlaceSearchModal', () => {
   it('measures from the phone, not from the middle of the map', async () => {
     // Someone who has panned across town is still standing where they are
     // standing, and "away" has to mean away from them.
-    const { getByText } = renderModal({
+    const { getByText } = await renderModal({
       center: { latitude: 51.6, longitude: -0.12 },
     });
 
@@ -101,7 +107,7 @@ describe('PlaceSearchModal', () => {
   });
 
   it('falls back to the address when the phone will not say where it is', async () => {
-    const { getByText, queryByText } = renderModal({ userLocation: undefined });
+    const { getByText, queryByText } = await renderModal({ userLocation: undefined });
 
     await waitFor(() => expect(getByText('Satoshi Burgers')).toBeTruthy());
     expect(getByText('1 Bishopsgate, London')).toBeTruthy();
@@ -110,34 +116,34 @@ describe('PlaceSearchModal', () => {
   });
 
   it('says nothing rather than something wrong when there is no address either', async () => {
-    const { getByText, queryByText } = renderModal({ userLocation: undefined });
+    const { getByText, queryByText } = await renderModal({ userLocation: undefined });
 
     await waitFor(() => expect(getByText('Arts and Crafts')).toBeTruthy());
     expect(queryByText('0.6 km away')).toBeNull();
   });
 
   it('narrows the list as the name is typed', async () => {
-    const { getByTestId, getByText, queryByText } = renderModal();
+    const { getByTestId, getByText, queryByText } = await renderModal();
 
     await waitFor(() => expect(getByText('Arts and Crafts')).toBeTruthy());
-    fireEvent.changeText(getByTestId('place-search-input'), 'sato');
+    await fireEvent.changeText(getByTestId('place-search-input'), 'sato');
 
     expect(getByText('Satoshi Burgers')).toBeTruthy();
     expect(queryByText('Arts and Crafts')).toBeNull();
   });
 
   it('says so when nothing matches', async () => {
-    const { getByTestId, getByText } = renderModal();
+    const { getByTestId, getByText } = await renderModal();
 
     await waitFor(() => expect(getByText('Satoshi Burgers')).toBeTruthy());
-    fireEvent.changeText(getByTestId('place-search-input'), 'Foooo');
+    await fireEvent.changeText(getByTestId('place-search-input'), 'Foooo');
 
     expect(getByText('Nothing to show')).toBeTruthy();
   });
 
   it('does not claim there is nothing here while it is still looking', async () => {
     setSearch({ places: [], isLoading: true });
-    const { queryByText } = renderModal();
+    const { queryByText } = await renderModal();
 
     await waitFor(() => expect(mockedSearch).toHaveBeenCalled());
     expect(queryByText('Nothing to show')).toBeNull();
@@ -145,10 +151,10 @@ describe('PlaceSearchModal', () => {
 
   it('offers a retry when the area could not be searched', async () => {
     setSearch({ places: [], hasError: true });
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     await waitFor(() => expect(getByText("Couldn't search this area")).toBeTruthy());
-    fireEvent.press(getByText('Try Again'));
+    await fireEvent.press(getByText('Try Again'));
 
     expect(mockRetry).toHaveBeenCalled();
   });
@@ -156,7 +162,7 @@ describe('PlaceSearchModal', () => {
   it("shows only what the map's own filter is showing", async () => {
     // The list sits over a filtered map; contradicting it would be worse than
     // showing less.
-    const { getByText, queryByText } = renderModal({
+    const { getByText, queryByText } = await renderModal({
       categories: new Set<PlaceCategory>(['shops']),
     });
 
@@ -166,10 +172,10 @@ describe('PlaceSearchModal', () => {
 
   it('hands the picked place back to the map', async () => {
     const onSelect = jest.fn();
-    const { getByTestId } = renderModal({ onSelect });
+    const { getByTestId } = await renderModal({ onSelect });
 
     await waitFor(() => expect(getByTestId('search-result-1')).toBeTruthy());
-    fireEvent.press(getByTestId('search-result-1'));
+    await fireEvent.press(getByTestId('search-result-1'));
 
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
   });
@@ -178,21 +184,21 @@ describe('PlaceSearchModal', () => {
     // One control for the one thing left to undo — the typed query while there
     // is one, the search itself once there is not.
     const onClose = jest.fn();
-    const { getByTestId, getByText } = renderModal({ onClose });
+    const { getByTestId, getByText } = await renderModal({ onClose });
 
     await waitFor(() => expect(getByTestId('place-search-input')).toBeTruthy());
-    fireEvent.changeText(getByTestId('place-search-input'), 'sato');
+    await fireEvent.changeText(getByTestId('place-search-input'), 'sato');
 
-    fireEvent.press(getByTestId('clear-place-search'));
+    await fireEvent.press(getByTestId('clear-place-search'));
     expect(onClose).not.toHaveBeenCalled();
     expect(getByText('Arts and Crafts')).toBeTruthy();
 
-    fireEvent.press(getByTestId('clear-place-search'));
+    await fireEvent.press(getByTestId('clear-place-search'));
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('asks for nothing while it is closed', () => {
-    renderModal({ isVisible: false });
+  it('asks for nothing while it is closed', async () => {
+    await renderModal({ isVisible: false });
 
     expect(mockedSearch).toHaveBeenCalledWith(expect.objectContaining({ enabled: false }));
   });
@@ -201,11 +207,38 @@ describe('PlaceSearchModal', () => {
     // The map opens the place sheet off this signal; if it stops reaching the
     // native modal, a search pick on iOS flies the map but never opens a sheet.
     const onDismiss = jest.fn();
-    const view = renderModal({ onDismiss });
+    const view = await renderModal({ onDismiss });
 
-    await waitFor(() => expect(view.UNSAFE_getByType(Modal)).toBeTruthy());
-    view.UNSAFE_getByType(Modal).props.onDismiss?.();
+    await waitFor(() => expect(hostModal(view)).toBeTruthy());
+    hostModal(view).props.onDismiss?.();
 
     expect(onDismiss).toHaveBeenCalled();
+  });
+
+  it('focuses the field once the modal is on screen, not before', async () => {
+    // autoFocus is unreliable inside a Modal on Android, so the keyboard is
+    // brought up off the modal's own onShow instead.
+    const view = await renderModal();
+
+    await waitFor(() => expect(hostModal(view)).toBeTruthy());
+    expect(view.container.queryAll((node) => node.type === 'TextInput')).toHaveLength(1);
+    /** The RN jest preset's TextInput mock keeps its instance methods, focus included, on
+     *  its prototype, so this is the focus the field's ref calls. */
+    const input = TextInput.prototype as unknown as { focus: jest.Mock };
+    expect(input.focus).not.toHaveBeenCalled();
+
+    hostModal(view).props.onShow?.();
+
+    expect(input.focus).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes from the system back gesture', async () => {
+    const onClose = jest.fn();
+    const view = await renderModal({ onClose });
+
+    await waitFor(() => expect(hostModal(view)).toBeTruthy());
+    hostModal(view).props.onRequestClose?.();
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,5 +1,3 @@
-import { useCallback } from 'react';
-
 import {
   RealtimePriceDocument,
   useAccountUpdateDisplayCurrencyMutation,
@@ -12,12 +10,13 @@ import {
   withSelfCustodialDisplayCurrency,
 } from '@app/store/persistent-state/self-custodial-display-currency';
 import { AccountType } from '@app/types/wallet';
+import { useCallback } from 'react';
 
 import { useAccountRegistry } from './use-account-registry';
 
 /** Held until a preference is known: the account's own, or the one the device's region
  *  implies once {@link useDisplayCurrencyFromRegion} has been able to read it. */
-export const DEFAULT_DISPLAY_CURRENCY = 'USD';
+const DEFAULT_DISPLAY_CURRENCY = 'USD';
 
 type EffectiveDisplayCurrencyReturn = {
   displayCurrency: string;

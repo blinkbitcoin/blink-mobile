@@ -1,9 +1,8 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { useSendDustWarning } from '@app/self-custodial/hooks/use-send-dust-warning';
-import { toUsdMoneyAmount, type MoneyAmount } from '@app/types/amounts';
+import { type MoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { ConvertAmountAdjustment } from '@app/types/payment';
+import { renderHook } from '@testing-library/react-native';
 
 const mockConvertMoneyAmount = jest.fn();
 const mockUseNonCustodialConversionLimits = jest.fn();
@@ -66,22 +65,22 @@ describe('useSendDustWarning', () => {
   });
 
   describe('hidden (no dust gate)', () => {
-    it('is hidden for a BTC source wallet even when the SDK reports IncreasedToAvoidDust', () => {
-      const { result } = renderHook(() =>
+    it('is hidden for a BTC source wallet even when the SDK reports IncreasedToAvoidDust', async () => {
+      const { result } = await renderHook(() =>
         useSendDustWarning({ ...baseParams, fromCurrency: WalletCurrency.Btc }),
       );
       expect(result.current.status).toBe('hidden');
     });
 
-    it('is hidden when there is no amountAdjustment', () => {
-      const { result } = renderHook(() =>
+    it('is hidden when there is no amountAdjustment', async () => {
+      const { result } = await renderHook(() =>
         useSendDustWarning({ ...baseParams, amountAdjustment: undefined }),
       );
       expect(result.current.status).toBe('hidden');
     });
 
-    it('is hidden for the benign FlooredToMin adjustment', () => {
-      const { result } = renderHook(() =>
+    it('is hidden for the benign FlooredToMin adjustment', async () => {
+      const { result } = await renderHook(() =>
         useSendDustWarning({
           ...baseParams,
           amountAdjustment: ConvertAmountAdjustment.FlooredToMin,
@@ -90,8 +89,8 @@ describe('useSendDustWarning', () => {
       expect(result.current.status).toBe('hidden');
     });
 
-    it('is hidden when the user drains the full balance (no remainder to sweep)', () => {
-      const { result } = renderHook(() =>
+    it('is hidden when the user drains the full balance (no remainder to sweep)', async () => {
+      const { result } = await renderHook(() =>
         useSendDustWarning({
           ...baseParams,
           settlementAmount: 1000,
@@ -103,42 +102,42 @@ describe('useSendDustWarning', () => {
   });
 
   describe('fail-closed states', () => {
-    it('is pending while the conversion limits are still loading', () => {
+    it('is pending while the conversion limits are still loading', async () => {
       mockUseNonCustodialConversionLimits.mockReturnValue({
         limits: null,
         loading: true,
         error: null,
       });
-      const { result } = renderHook(() => useSendDustWarning(baseParams));
+      const { result } = await renderHook(() => useSendDustWarning(baseParams));
       expect(result.current.status).toBe('pending');
     });
 
-    it('is blocked and logs when limits fail to fetch while a dust sweep is in play', () => {
+    it('is blocked and logs when limits fail to fetch while a dust sweep is in play', async () => {
       const error = new Error('limits fetch failed');
       mockUseNonCustodialConversionLimits.mockReturnValue({
         limits: null,
         loading: false,
         error,
       });
-      const { result } = renderHook(() => useSendDustWarning(baseParams));
+      const { result } = await renderHook(() => useSendDustWarning(baseParams));
       expect(result.current.status).toBe('blocked');
       expect(mockReportError).toHaveBeenCalledWith(expect.any(String), error);
     });
 
-    it('is blocked when limits resolve without a usable minimum', () => {
+    it('is blocked when limits resolve without a usable minimum', async () => {
       mockUseNonCustodialConversionLimits.mockReturnValue({
         limits: { minFromAmount: null, minToAmount: null },
         loading: false,
         error: null,
       });
-      const { result } = renderHook(() => useSendDustWarning(baseParams));
+      const { result } = await renderHook(() => useSendDustWarning(baseParams));
       expect(result.current.status).toBe('blocked');
     });
   });
 
   describe('visible', () => {
-    it('returns raw money amounts with the minimum in USD (not sats)', () => {
-      const { result } = renderHook(() => useSendDustWarning(baseParams));
+    it('returns raw money amounts with the minimum in USD (not sats)', async () => {
+      const { result } = await renderHook(() => useSendDustWarning(baseParams));
 
       expect(result.current.status).toBe('visible');
       if (result.current.status !== 'visible') return;
@@ -154,9 +153,21 @@ describe('useSendDustWarning', () => {
       expect(result.current.remaining.currency).toBe(WalletCurrency.Usd);
     });
 
-    it('requests UsdToBtc limits for a USD-source sweep', () => {
-      renderHook(() => useSendDustWarning(baseParams));
+    it('requests UsdToBtc limits for a USD-source sweep', async () => {
+      await renderHook(() => useSendDustWarning(baseParams));
       expect(mockUseNonCustodialConversionLimits).toHaveBeenCalledWith('usd_to_btc');
+    });
+
+    it('treats an unknown fee as zero when computing the remainder', async () => {
+      const { result } = await renderHook(() =>
+        useSendDustWarning({ ...baseParams, feeSats: undefined }),
+      );
+
+      expect(result.current.status).toBe('visible');
+      if (result.current.status !== 'visible') return;
+      // 1000 USD cents -> 10000 sats balance, 200 cents -> 2000 sats sent, no fee.
+      expect(result.current.remainingSats.amount).toBe(8000);
+      expect(result.current.remaining.amount).toBe(800);
     });
   });
 });

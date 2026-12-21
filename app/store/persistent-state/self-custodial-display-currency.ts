@@ -1,7 +1,7 @@
 import { DefaultAccountId } from '@app/types/wallet';
 
 import { resolveActiveSelfCustodialId } from './active-self-custodial-account';
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 /** Undefined when the account has never stored one, so a caller can tell an unanswered
  *  preference from a deliberate "USD" and infer a default only in the first case. */

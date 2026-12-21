@@ -1,25 +1,24 @@
-import React, { useState } from 'react';
-import { Pressable, View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import InAppBrowser from 'react-native-inappbrowser-reborn';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { Screen } from '@app/components/screen';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { ContactSupportRow, SettingItemRow, SwitchRow } from '@app/components/card-screen';
-import { SettingsGroup } from '@app/screens/settings-screen/group';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { Screen } from '@app/components/screen';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
-import { isIos } from '@app/utils/helper';
-
 import { useCardData } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap, spacing } from '@app/rne-theme/tokens';
+import { SettingsGroup } from '@app/screens/settings-screen/group';
+import { isIos } from '@app/utils/helper';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import InAppBrowser from 'react-native-inappbrowser-reborn';
 import { CloseCardModal } from './close-card-modal';
 import { NotificationCategory, useCloseCardAccount, useNotificationToggle } from './hooks';
-import { groupTitleGap, spacing } from '@app/rne-theme/tokens';
-import { fonts } from '@app/rne-theme/fonts';
 
 /** Lifts the 18pt Danger zone row to the 44pt minimum touch target without moving it. */
 const DANGER_ZONE_HIT_SLOP = 13;
@@ -217,7 +216,7 @@ export const CardSettingsScreen: React.FC = () => {
           accessibilityLabel={LL.AccountScreen.dangerZone()}
           accessibilityState={{ expanded: isDangerZoneOpen }}
         >
-          <GaloyIcon name={dangerZoneCaret} size={16} color={colors.textOnBackground} />
+          <BlinkIcon name={dangerZoneCaret} size={16} color={colors.textOnBackground} />
           <Text style={styles.dangerZoneToggleText}>{LL.AccountScreen.dangerZone()}</Text>
         </Pressable>
 

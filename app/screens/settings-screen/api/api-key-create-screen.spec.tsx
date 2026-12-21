@@ -1,17 +1,15 @@
-import fs from 'fs';
-import path from 'path';
-import React from 'react';
-import { Share, StyleSheet } from 'react-native';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import Clipboard from '@react-native-clipboard/clipboard';
-
+import fs from 'node:fs';
+import path from 'node:path';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { ApiKeyCreateScreen } from '@app/screens/settings-screen/api/api-key-create-screen';
 import { acquireScreenSecurity } from '@app/utils/screen-security';
-
-import { ContextForScreen } from '../../../../__tests__/screens/helper';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import type React from 'react';
+import { Share, StyleSheet } from 'react-native';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
 // three chips of this many characters fit a 320 dp row
 const MAX_EXPIRY_LABEL_LENGTH = 16;
@@ -21,7 +19,11 @@ jest.mock('react-native-reanimated', () => {
   const RNView = jest.requireActual<typeof import('react-native')>('react-native').View;
   return {
     __esModule: true,
+    // The official mock first, so whatever gesture-handler 3 calls into
+    // Reanimated is there; this spec's own entries below still win.
+    ...jest.requireActual('react-native-reanimated/mock'),
     default: {
+      ...jest.requireActual('react-native-reanimated/mock').default,
       View: RNView,
       createAnimatedComponent: (component: React.ComponentType) => component,
     },
@@ -87,17 +89,17 @@ jest.mock('@app/utils/screen-security', () => ({
 loadLocale('en');
 const LL = i18nObject('en');
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ContextForScreen>
       <ApiKeyCreateScreen />
     </ContextForScreen>,
   );
 
-const typeName = (name: string) =>
+const typeName = async (name: string) =>
   fireEvent.changeText(screen.getByPlaceholderText(LL.ApiScreen.keyNamePlaceholder()), name);
 
-const pressCreate = () => fireEvent.press(screen.getByTestId(LL.ApiScreen.createKey()));
+const pressCreate = async () => fireEvent.press(screen.getByTestId(LL.ApiScreen.createKey()));
 
 describe('ApiKeyCreateScreen', () => {
   beforeEach(() => {
@@ -105,7 +107,7 @@ describe('ApiKeyCreateScreen', () => {
   });
 
   it('keeps the key secret out of the Apollo cache, which is persisted to disk', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockApiKeyCreateOptions).toHaveBeenCalledWith(
@@ -114,33 +116,33 @@ describe('ApiKeyCreateScreen', () => {
   });
 
   it('does not submit while the name is empty', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    pressCreate();
+    await pressCreate();
     expect(apiKeyCreateMock).not.toHaveBeenCalled();
   });
 
   it('does not submit when both scopes are toggled off', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    typeName('CI bot');
-    fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeRead() }), 'pressIn');
-    fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeReceive() }), 'pressIn');
+    await typeName('CI bot');
+    await fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeRead() }), 'pressIn');
+    await fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeReceive() }), 'pressIn');
 
-    pressCreate();
+    await pressCreate();
     expect(apiKeyCreateMock).not.toHaveBeenCalled();
   });
 
   it('creates a key with the selected scopes and expiry', async () => {
-    renderScreen();
+    await renderScreen();
 
-    typeName('CI bot');
-    fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeReceive() }), 'pressIn');
-    fireEvent.press(screen.getByText(LL.ApiScreen.expiryNever()));
+    await typeName('CI bot');
+    await fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeReceive() }), 'pressIn');
+    await fireEvent.press(screen.getByText(LL.ApiScreen.expiryNever()));
 
-    pressCreate();
+    await pressCreate();
 
     await waitFor(() =>
       expect(apiKeyCreateMock).toHaveBeenCalledWith({
@@ -153,8 +155,25 @@ describe('ApiKeyCreateScreen', () => {
     await flushEffects();
   });
 
+  it('creates a receive-only key with a 30 day expiry', async () => {
+    await renderScreen();
+
+    await typeName('  POS  ');
+    await fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeRead() }), 'pressIn');
+    await fireEvent.press(screen.getByText(LL.ApiScreen.expiry30Days()));
+
+    await pressCreate();
+
+    await waitFor(() =>
+      expect(apiKeyCreateMock).toHaveBeenCalledWith({
+        variables: {
+          input: { name: 'POS', scopes: ['RECEIVE'], expireInDays: 30 },
+        },
+      }),
+    );
+  });
   it('offers 30 days, 90 days and never, with 90 days selected', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const labels = [
@@ -162,14 +181,14 @@ describe('ApiKeyCreateScreen', () => {
       LL.ApiScreen.expiry90Days(),
       LL.ApiScreen.expiryNever(),
     ];
-    labels.forEach((label) => expect(screen.getByText(label)).toBeTruthy());
+    for (const label of labels) expect(screen.getByText(label)).toBeTruthy();
     expect(screen.getByTestId('api-key-expiry-90%').props.accessibilityState).toEqual(
       expect.objectContaining({ selected: true }),
     );
   });
 
   it('announces each expiry chip by its own label to screen readers', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('api-key-expiry-30%').props.accessibilityLabel).toBe(
@@ -184,7 +203,7 @@ describe('ApiKeyCreateScreen', () => {
   });
 
   it('wraps the expiry chips onto a new line instead of clipping them', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     // the nearest host ancestor of a chip is the selector row
@@ -208,17 +227,16 @@ describe('ApiKeyCreateScreen', () => {
   });
 
   it('caps the key name at 64 characters', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByPlaceholderText(LL.ApiScreen.keyNamePlaceholder()).props.maxLength).toBe(64);
   });
-
   it('defaults to both scopes and 90 days expiry', async () => {
-    renderScreen();
+    await renderScreen();
 
-    typeName('CI bot');
-    pressCreate();
+    await typeName('CI bot');
+    await pressCreate();
 
     await waitFor(() =>
       expect(apiKeyCreateMock).toHaveBeenCalledWith({
@@ -236,31 +254,33 @@ describe('ApiKeyCreateScreen', () => {
   });
 
   it('reveals the one-time secret with copy, share and screen security', async () => {
-    const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction });
+    const shareSpy = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
 
-    renderScreen();
+    await renderScreen();
 
-    typeName('CI bot');
-    pressCreate();
+    await typeName('CI bot');
+    await pressCreate();
 
     expect(await screen.findByText(API_KEY_SECRET)).toBeTruthy();
     expect(screen.getByText(LL.ApiScreen.secretWarning())).toBeTruthy();
     expect(acquireScreenSecurity).toHaveBeenCalled();
 
-    fireEvent.press(screen.getByTestId('api-key-secret'));
+    await fireEvent.press(screen.getByTestId('api-key-secret'));
     expect(Clipboard.setString).toHaveBeenCalledWith(API_KEY_SECRET);
 
-    fireEvent.press(screen.getByTestId(LL.common.share()));
+    await fireEvent.press(screen.getByTestId(LL.common.share()));
     await waitFor(() => expect(shareSpy).toHaveBeenCalledWith({ message: API_KEY_SECRET }));
   });
 
   it('shows an error and stays on the form when the mutation fails', async () => {
     apiKeyCreateMock.mockRejectedValueOnce(new Error('boom'));
 
-    renderScreen();
+    await renderScreen();
 
-    typeName('CI bot');
-    pressCreate();
+    await typeName('CI bot');
+    await pressCreate();
 
     expect(await screen.findByText(LL.ApiScreen.createError())).toBeTruthy();
     expect(screen.queryByText(LL.ApiScreen.secretWarning())).toBeNull();
@@ -287,10 +307,10 @@ describe('ApiKeyCreateScreen', () => {
       },
     });
 
-    renderScreen();
+    await renderScreen();
 
-    typeName('CI bot');
-    pressCreate();
+    await typeName('CI bot');
+    await pressCreate();
 
     expect(await screen.findByText(LL.ApiScreen.createError())).toBeTruthy();
     expect(screen.queryByText(LL.ApiScreen.secretWarning())).toBeNull();

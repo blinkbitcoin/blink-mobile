@@ -14,11 +14,25 @@ jest.mock('react-native-quick-crypto', () => {
   };
 });
 
+/** Set by a test to make the AES-GCM decrypt throw; the real one runs otherwise. */
+let mockDecryptFailure: unknown = null;
+jest.mock('@app/utils/crypto', () => {
+  const actual = jest.requireActual('@app/utils/crypto');
+  return {
+    ...actual,
+    decryptAesGcm: (...args: Parameters<typeof actual.decryptAesGcm>) => {
+      if (mockDecryptFailure !== null) throw mockDecryptFailure;
+      return actual.decryptAesGcm(...args);
+    },
+  };
+});
+
 import {
   buildEncryptedBundlePayload,
   decryptBundleBackupPayload,
   parseBundleBackupMetadata,
   RecoveryBundlePayloadError,
+  RecoveryBundlePayloadErrorReason,
 } from '@app/self-custodial/recovery-bundle/encryption';
 import {
   RECOVERY_BUNDLE_SCHEMA,
@@ -48,6 +62,10 @@ const bundle: RecoveryBundle = {
 };
 
 describe('recovery bundle encrypted payload', () => {
+  afterEach(() => {
+    mockDecryptFailure = null;
+  });
+
   it('roundtrips encrypt/decrypt with the seed-derived key', async () => {
     const payload = await buildEncryptedBundlePayload(bundle, TEST_MNEMONIC);
     await expect(decryptBundleBackupPayload(payload, TEST_MNEMONIC)).resolves.toEqual(bundle);
@@ -117,4 +135,97 @@ describe('recovery bundle encrypted payload', () => {
     expect(parseBundleBackupMetadata('{}')).toBeNull();
     expect(parseBundleBackupMetadata('not json')).toBeNull();
   });
+
+  it('returns null metadata when a bundle payload lacks one of its plaintext fields', async () => {
+    const payload = JSON.parse(await buildEncryptedBundlePayload(bundle, TEST_MNEMONIC));
+    for (const field of ['walletIdentityPublicKey', 'bundleCreatedAt', 'network']) {
+      const { [field]: _dropped, ...rest } = payload;
+      expect(parseBundleBackupMetadata(JSON.stringify(rest))).toBeNull();
+    }
+  });
+
+  it('rejects a payload that is not JSON as invalid', async () => {
+    await expect(decryptBundleBackupPayload('not json', TEST_MNEMONIC)).rejects.toMatchObject({
+      reason: 'invalid-payload',
+      message: expect.stringContaining('not valid JSON'),
+    });
+  });
+
+  it('names a non-Error parse failure in the invalid-payload message', async () => {
+    jest.spyOn(JSON, 'parse').mockImplementationOnce(() => {
+      throw 'parser gone';
+    });
+
+    await expect(decryptBundleBackupPayload('{}', TEST_MNEMONIC)).rejects.toMatchObject({
+      reason: 'invalid-payload',
+      message: expect.stringContaining('parser gone'),
+    });
+  });
+
+  it('rejects a payload with the right schema but another cipher', async () => {
+    const payload = JSON.parse(await buildEncryptedBundlePayload(bundle, TEST_MNEMONIC));
+
+    await expect(
+      decryptBundleBackupPayload(JSON.stringify({ ...payload, cipher: 'other' }), TEST_MNEMONIC),
+    ).rejects.toMatchObject({ reason: 'unsupported-schema' });
+  });
+
+  it.each(['iv', 'data'])('rejects a payload without its %s', async (field) => {
+    const { [field]: _dropped, ...rest } = JSON.parse(
+      await buildEncryptedBundlePayload(bundle, TEST_MNEMONIC),
+    );
+
+    await expect(
+      decryptBundleBackupPayload(JSON.stringify(rest), TEST_MNEMONIC),
+    ).rejects.toMatchObject({
+      reason: 'invalid-payload',
+      message: expect.stringContaining('iv/data'),
+    });
+  });
+
+  it('names a non-Error decrypt failure in the decrypt-failed message', async () => {
+    const payload = await buildEncryptedBundlePayload(bundle, TEST_MNEMONIC);
+    mockDecryptFailure = 'cipher gone';
+
+    await expect(decryptBundleBackupPayload(payload, TEST_MNEMONIC)).rejects.toMatchObject({
+      reason: 'decrypt-failed',
+      message: expect.stringContaining('cipher gone'),
+    });
+  });
+
+  it('names an Error decrypt failure by its message', async () => {
+    const payload = await buildEncryptedBundlePayload(bundle, TEST_MNEMONIC);
+    mockDecryptFailure = new Error('bad tag');
+
+    await expect(decryptBundleBackupPayload(payload, TEST_MNEMONIC)).rejects.toMatchObject({
+      reason: RecoveryBundlePayloadErrorReason.DecryptFailed,
+      message: 'Recovery bundle decrypt failed: bad tag',
+    });
+  });
+
+  it('rejects a decrypted bundle of another schema', async () => {
+    const payload = await buildEncryptedBundlePayload(
+      { ...bundle, schema: 'other' } as unknown as RecoveryBundle,
+      TEST_MNEMONIC,
+    );
+
+    await expect(decryptBundleBackupPayload(payload, TEST_MNEMONIC)).rejects.toMatchObject({
+      reason: 'unsupported-schema',
+      message: expect.stringContaining('unexpected bundle schema'),
+    });
+  });
+
+  it.each([
+    ['walletIdentityPublicKey', '03'.padEnd(66, 'cd')],
+    ['bundleCreatedAt', '2026-07-13T00:00:00.000Z'],
+  ])(
+    'rejects a payload whose plaintext %s disagrees with the encrypted bundle',
+    async (field, value) => {
+      const payload = JSON.parse(await buildEncryptedBundlePayload(bundle, TEST_MNEMONIC));
+
+      await expect(
+        decryptBundleBackupPayload(JSON.stringify({ ...payload, [field]: value }), TEST_MNEMONIC),
+      ).rejects.toMatchObject({ reason: 'envelope-mismatch' });
+    },
+  );
 });

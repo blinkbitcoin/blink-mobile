@@ -1,5 +1,3 @@
-import { it } from '@jest/globals';
-
 import { TxDirection, WalletCurrency } from '@app/graphql/generated';
 import {
   ALLOWED_ROUTES,
@@ -7,7 +5,8 @@ import {
   FOREGROUND_GRACE_MS,
   LIVE_CLAIM_MAX_AGE_MS,
 } from '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/decide-splash';
-import { SplashCandidate } from '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/types';
+import type { SplashCandidate } from '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/types';
+import { it } from '@jest/globals';
 
 const NOW = 1_700_000_000_000;
 
@@ -128,7 +127,7 @@ describe('decideSplash', () => {
   });
 
   it('suppresses for each product reason', () => {
-    const cases: Array<[Partial<Parameters<typeof decideSplash>[0]>, string]> = [
+    const cases: [Partial<Parameters<typeof decideSplash>[0]>, string][] = [
       [{ enabled: false }, 'opted_out'],
       [{ amountSats: 99 }, 'below_minimum'],
       [{ amountSats: null }, 'below_minimum'],

@@ -1,30 +1,30 @@
 /* eslint-disable camelcase */
-import {
-  FeePolicy,
-  OnchainConfirmationSpeed,
-  PaymentStatus,
-  type BreezSdkInterface,
-  type ConversionOptions,
-  type Payment,
-  type PrepareSendPaymentResponse,
-} from '@breeztech/breez-sdk-spark-react-native';
 
 import { PaymentSendResult, WalletCurrency } from '@app/graphql/generated';
-import {
+import type {
   GetFee,
   IdempotencyKeyRef,
   PaymentSendExtraInfo,
   SendPaymentMutation,
 } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import {
-  toBtcMoneyAmount,
   type MoneyAmount,
+  toBtcMoneyAmount,
   type WalletAmount,
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 import { FeeTierOption } from '@app/types/fee-tiers';
-import { ConvertAmountAdjustment } from '@app/types/payment';
+import type { ConvertAmountAdjustment } from '@app/types/payment';
 import { reportError } from '@app/utils/error-logging';
+import {
+  type BreezSdkInterface,
+  type ConversionOptions,
+  FeePolicy,
+  OnchainConfirmationSpeed,
+  type Payment,
+  PaymentStatus,
+  type PrepareSendPaymentResponse,
+} from '@breeztech/breez-sdk-spark-react-native';
 
 /** GetFee result plus the SDK dust adjustment, kept behind the self-custodial port so the shared GetFee contract stays free of it. */
 export type SelfCustodialFeeResult<T extends WalletCurrency> = Awaited<ReturnType<GetFee<T>>> & {
@@ -35,14 +35,14 @@ import {
   assertFeePolicyApplied,
   executeSend,
   extractLightningFee,
-  isStableBalanceActive,
   extractOnchainFees,
-  onchainQuoteExpiresAt,
   hasTokenLeg,
   identifyPreparedSend,
+  isStableBalanceActive,
   mapAmountAdjustment,
-  prepareSend,
+  onchainQuoteExpiresAt,
   type PreparedTokenLegs,
+  prepareSend,
   type SendIdentity,
 } from '../bridge';
 import {
@@ -61,42 +61,39 @@ import {
   QuoteMovedError,
   SelfCustodialErrorCode,
 } from '../sdk-error';
-
-import {
-  grantSendAnyway,
-  lostAttemptsFor,
-  takeSendAnyway,
-  withoutSettled,
-  type LostAttempts,
-  type LostAttemptsHandle,
-  type LostSend,
-  type RequestedAs,
-  type SettledAttempts,
-  type UnresolvedSend,
-} from './lost-attempts';
-
-import { hasConversionLeftUnpaid, type DispatchedAttempt } from './unpaid-conversion';
 import {
   assertDollarQuoteHolds,
+  type DollarQuote,
+  type DollarQuoteRef,
   dollarQuote,
   dollarSettledOf,
   fixedAmountDollarQuote,
   recordDollarQuote,
   requireConversionEstimate,
-  type DollarQuote,
-  type DollarQuoteRef,
 } from './dollar-quote';
-
+import {
+  grantSendAnyway,
+  type LostAttempts,
+  type LostAttemptsHandle,
+  type LostSend,
+  lostAttemptsFor,
+  type RequestedAs,
+  type SettledAttempts,
+  takeSendAnyway,
+  type UnresolvedSend,
+  withoutSettled,
+} from './lost-attempts';
 import {
   CODES_RAISED_BEFORE_DISPATCH,
   findLostSend,
   findPaymentUnderKey,
   htlcDetailsOf,
   isPaymentOfLostSend,
+  type LostSendLookup,
   readWalletClockSec,
   sparkInvoiceOf,
-  type LostSendLookup,
 } from './lost-send';
+import { type DispatchedAttempt, hasConversionLeftUnpaid } from './unpaid-conversion';
 
 type PrepareParams = {
   sdk: BreezSdkInterface;
@@ -604,7 +601,7 @@ const withRequest = (
   return { ...requestedAs, [identityKey]: request };
 };
 
-const withItem = (items: ReadonlyArray<string>, item: string | undefined): string[] => {
+const withItem = (items: readonly string[], item: string | undefined): string[] => {
   const isAlreadyIn = item === undefined || items.includes(item);
   return isAlreadyIn ? [...items] : [...items, item];
 };
@@ -769,10 +766,11 @@ const telemetryKeysOf = (
   ...(idempotencyKey ? [`id:${idempotencyKey.toLowerCase()}`] : []),
 ];
 
-const rememberAttemptTelemetry = (keys: ReadonlyArray<string>, attempt: AttemptTelemetry) =>
+const rememberAttemptTelemetry = (keys: readonly string[], attempt: AttemptTelemetry) =>
   keys.forEach((key) => {
     if (attemptTelemetry.size >= ATTEMPT_TELEMETRY_CAP) {
       const oldest = attemptTelemetry.keys().next().value;
+      /* istanbul ignore else -- the map is full here, so it has a first key; the check only narrows the iterator's type */
       if (oldest !== undefined) attemptTelemetry.delete(oldest);
     }
     attemptTelemetry.set(key, attempt);

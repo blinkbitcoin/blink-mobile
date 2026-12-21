@@ -1,16 +1,15 @@
-import { version as asyncStorageVersion } from '@react-native-async-storage/async-storage/package.json';
-
 import {
   classifyStorageFailure,
   PINNED_ASYNC_STORAGE_VERSION,
   StorageFailure,
   StorageWriteError,
 } from '@app/utils/storage/storage-failure';
+import { version as asyncStorageVersion } from '@react-native-async-storage/async-storage/package.json';
 
 describe('storage failure classification', () => {
   it('is pinned to the async-storage version its markers were read from', () => {
     /** If this fails, the library moved: re-read its native error surface (iOS
-     *  RNCAsyncStorage.mm, Android AsyncStorageModule.java and next/ErrorHelpers.kt),
+     *  legacy_storage/RNCAsyncStorage.mm, Android legacy_storage/LegacyStorageModule.kt),
      *  update the markers, then update this pin. */
     expect(asyncStorageVersion).toBe(PINNED_ASYNC_STORAGE_VERSION);
   });

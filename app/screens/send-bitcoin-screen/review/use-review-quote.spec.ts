@@ -1,14 +1,13 @@
-import { it } from '@jest/globals';
-import { act, renderHook } from '@testing-library/react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
-import { useReviewQuote } from '@app/screens/send-bitcoin-screen/review/use-review-quote';
-import { FeeType } from '@app/screens/send-bitcoin-screen/use-fee';
-import { PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
-import { createNoAmountOnchainPaymentDetails } from '@app/screens/send-bitcoin-screen/payment-details/onchain';
-import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import type { PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import { createNoAmountOnchainPaymentDetails } from '@app/screens/send-bitcoin-screen/payment-details/onchain';
+import { useReviewQuote } from '@app/screens/send-bitcoin-screen/review/use-review-quote';
+import type { FeeType } from '@app/screens/send-bitcoin-screen/use-fee';
+import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { it } from '@jest/globals';
+import { act, renderHook } from '@testing-library/react-native';
 
 import {
   btcSendingWalletDescriptor,
@@ -47,80 +46,80 @@ const detail = (isFeeIncluded?: boolean) =>
     isFeeIncluded,
   }) as unknown as PaymentDetail<WalletCurrency>;
 
-const run = (isFeeIncluded?: boolean) =>
-  renderHook(() => useReviewQuote(detail(isFeeIncluded))).result.current;
+const run = async (isFeeIncluded?: boolean) =>
+  (await renderHook(() => useReviewQuote(detail(isFeeIncluded)))).result.current;
 
 describe('useReviewQuote', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it("quotes the fee from the payment's own getFee", () => {
+  it("quotes the fee from the payment's own getFee", async () => {
     mockUseFee.mockReturnValue({ status: 'loading' });
 
-    const { fee } = run();
+    const { fee } = await run();
 
     expect(mockUseFee).toHaveBeenCalledWith(getFee, 0);
     expect(fee).toEqual({ status: 'loading' });
   });
 
-  it('leads with the amount, never waiting, when the fee is on top of it', () => {
+  it('leads with the amount, never waiting, when the fee is on top of it', async () => {
     mockUseFee.mockReturnValue({ status: 'set', amount: toBtcMoneyAmount(50) });
 
-    expect(run()).toMatchObject({
+    expect(await run()).toMatchObject({
       recipientAmount: settlementAmount,
       isAwaitingIncludedFee: false,
     });
   });
 
-  it('waits for the quote when the fee comes out of the amount', () => {
+  it('waits for the quote when the fee comes out of the amount', async () => {
     mockUseFee.mockReturnValue({ status: 'loading' });
 
-    expect(run(true)).toMatchObject({
+    expect(await run(true)).toMatchObject({
       recipientAmount: settlementAmount,
       isAwaitingIncludedFee: true,
     });
   });
 
-  it('still waits when the quote for an included fee failed', () => {
+  it('still waits when the quote for an included fee failed', async () => {
     mockUseFee.mockReturnValue({ status: 'error' });
 
-    expect(run(true).isAwaitingIncludedFee).toBe(true);
+    expect((await run(true)).isAwaitingIncludedFee).toBe(true);
   });
 
-  it('leads with the amount less the fee, in the settlement currency, once quoted', () => {
+  it('leads with the amount less the fee, in the settlement currency, once quoted', async () => {
     mockUseFee.mockReturnValue({ status: 'set', amount: toUsdMoneyAmount(50) });
 
-    const { recipientAmount, isAwaitingIncludedFee } = run(true);
+    const { recipientAmount, isAwaitingIncludedFee } = await run(true);
 
     expect(convertMoneyAmount).toHaveBeenCalledWith(toUsdMoneyAmount(50), WalletCurrency.Btc);
     expect(recipientAmount).toMatchObject({ amount: 900, currency: WalletCurrency.Btc });
     expect(isAwaitingIncludedFee).toBe(false);
   });
 
-  it('holds the send, and shows nothing below zero, when the fee would take the whole amount', () => {
+  it('holds the send, and shows nothing below zero, when the fee would take the whole amount', async () => {
     mockUseFee.mockReturnValue({ status: 'set', amount: toBtcMoneyAmount(1200) });
 
-    const { recipientAmount, isFeeOverAmount } = run(true);
+    const { recipientAmount, isFeeOverAmount } = await run(true);
 
     expect(recipientAmount).toMatchObject({ amount: 0, currency: WalletCurrency.Btc });
     expect(isFeeOverAmount).toBe(true);
   });
 
-  it('never holds the send for a fee that leaves something, or one paid on top', () => {
+  it('never holds the send for a fee that leaves something, or one paid on top', async () => {
     mockUseFee.mockReturnValue({ status: 'set', amount: toBtcMoneyAmount(999) });
-    expect(run(true).isFeeOverAmount).toBe(false);
+    expect((await run(true)).isFeeOverAmount).toBe(false);
 
     mockUseFee.mockReturnValue({ status: 'set', amount: toBtcMoneyAmount(5000) });
-    expect(run().isFeeOverAmount).toBe(false);
+    expect((await run()).isFeeOverAmount).toBe(false);
   });
 
   /** blink-wip#2048 E4: a send-all whose quote moved since review sent nothing. */
-  it('quotes again on requote, with a toast asking the sender to look', () => {
+  it('quotes again on requote, with a toast asking the sender to look', async () => {
     mockUseFee.mockReturnValue({ status: 'loading' });
-    const { result } = renderHook(() => useReviewQuote(detail(true)));
+    const { result } = await renderHook(() => useReviewQuote(detail(true)));
 
-    act(() => result.current.requote());
+    await act(() => result.current.requote());
 
     expect(mockUseFee).toHaveBeenLastCalledWith(getFee, 1);
     expect(mockToastShow).toHaveBeenCalledWith(expect.objectContaining({ type: 'warning' }));
@@ -128,11 +127,11 @@ describe('useReviewQuote', () => {
   });
 
   /** blink-wip#2426 R5: a dollar send's sheet tells the sender, so no toast on top. */
-  it('quotes again without a toast when the screen tells the sender itself', () => {
+  it('quotes again without a toast when the screen tells the sender itself', async () => {
     mockUseFee.mockReturnValue({ status: 'loading' });
-    const { result } = renderHook(() => useReviewQuote(detail(true)));
+    const { result } = await renderHook(() => useReviewQuote(detail(true)));
 
-    act(() => result.current.requote({ quiet: true }));
+    await act(() => result.current.requote({ quiet: true }));
 
     expect(mockUseFee).toHaveBeenLastCalledWith(getFee, 1);
     expect(mockToastShow).not.toHaveBeenCalled();
@@ -140,31 +139,31 @@ describe('useReviewQuote', () => {
   });
 
   /** blink-wip#2048 SA8: core's quote names what the recipient gets. */
-  it('leads with the quoted amount when the quote names it', () => {
+  it('leads with the quoted amount when the quote names it', async () => {
     mockUseFee.mockReturnValue({
       status: 'set',
       amount: toBtcMoneyAmount(80),
       quotedAmount: toBtcMoneyAmount(9_900),
     });
 
-    expect(run(true)).toMatchObject({
+    expect(await run(true)).toMatchObject({
       recipientAmount: { amount: 9_900, currency: WalletCurrency.Btc },
       isFeeOverAmount: false,
     });
   });
 
-  it('keeps the last quoted amount while a requote loads, not the amount slid to', () => {
+  it('keeps the last quoted amount while a requote loads, not the amount slid to', async () => {
     mockUseFee.mockReturnValue({
       status: 'set',
       amount: toBtcMoneyAmount(80),
       quotedAmount: toBtcMoneyAmount(900),
     });
-    const { result, rerender } = renderHook(() => useReviewQuote(detail(true)));
+    const { result, rerender } = await renderHook(() => useReviewQuote(detail(true)));
     expect(result.current.recipientAmount).toMatchObject({ amount: 900 });
 
     mockUseFee.mockReturnValue({ status: 'loading' });
-    act(() => result.current.requote({ reason: 'balance' }));
-    rerender({});
+    await act(() => result.current.requote({ reason: 'balance' }));
+    await rerender({});
 
     expect(result.current.recipientAmount).toMatchObject({
       amount: 900,
@@ -177,26 +176,26 @@ describe('useReviewQuote', () => {
       amount: toBtcMoneyAmount(90),
       quotedAmount: toBtcMoneyAmount(950),
     });
-    rerender({});
+    await rerender({});
 
     expect(result.current.recipientAmount).toMatchObject({ amount: 950 });
   });
 
-  it('leads with the amount slid to while the first quote loads', () => {
+  it('leads with the amount slid to while the first quote loads', async () => {
     mockUseFee.mockReturnValue({ status: 'loading' });
 
-    expect(run(true).recipientAmount).toBe(settlementAmount);
+    expect((await run(true)).recipientAmount).toBe(settlementAmount);
   });
 
   it.each([
     ['balance', 'balanceUpdated'],
     ['fee', 'feeUpdated'],
     ['price', 'priceUpdated'],
-  ] as const)('says the %s moved when the quote is asked again', (reason, key) => {
+  ] as const)('says the %s moved when the quote is asked again', async (reason, key) => {
     mockUseFee.mockReturnValue({ status: 'loading' });
-    const { result } = renderHook(() => useReviewQuote(detail(true)));
+    const { result } = await renderHook(() => useReviewQuote(detail(true)));
 
-    act(() => result.current.requote({ reason }));
+    await act(() => result.current.requote({ reason }));
 
     const { message } = mockToastShow.mock.calls[0][0];
     expect(message(i18nObject('en'))).toBe(i18nObject('en').SendBitcoinConfirmationScreen[key]());
@@ -218,28 +217,29 @@ describe('useReviewQuote', () => {
       return noAmount.setAmount(balance, true);
     };
 
-    const runSendAll = () => renderHook(() => useReviewQuote(sendAll())).result.current;
+    const runSendAll = async () =>
+      (await renderHook(() => useReviewQuote(sendAll()))).result.current;
 
-    it('leads with the balance less the fee once quoted', () => {
+    it('leads with the balance less the fee once quoted', async () => {
       mockUseFee.mockReturnValue({ status: 'set', amount: toBtcMoneyAmount(300) });
 
-      expect(runSendAll()).toMatchObject({
+      expect(await runSendAll()).toMatchObject({
         recipientAmount: { amount: 9_700, currency: WalletCurrency.Btc },
         isAwaitingIncludedFee: false,
         isFeeOverAmount: false,
       });
     });
 
-    it('waits for the quote before anything is sent', () => {
+    it('waits for the quote before anything is sent', async () => {
       mockUseFee.mockReturnValue({ status: 'loading' });
 
-      expect(runSendAll().isAwaitingIncludedFee).toBe(true);
+      expect((await runSendAll()).isAwaitingIncludedFee).toBe(true);
     });
 
-    it('holds the send when the fee would take the whole balance', () => {
+    it('holds the send when the fee would take the whole balance', async () => {
       mockUseFee.mockReturnValue({ status: 'set', amount: balance });
 
-      expect(runSendAll()).toMatchObject({
+      expect(await runSendAll()).toMatchObject({
         recipientAmount: { amount: 0, currency: WalletCurrency.Btc },
         isFeeOverAmount: true,
       });

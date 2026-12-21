@@ -1,7 +1,6 @@
-import * as React from 'react';
 import { gql } from '@apollo/client';
-
 import { ApplicationStatus, useCardApplicationStatusQuery } from '@app/graphql/generated';
+import * as React from 'react';
 
 gql`
   query cardApplicationStatus {
@@ -25,7 +24,7 @@ export const APPROVAL_WAIT_MS = 60_000;
 export const APPROVAL_POLL_INTERVAL_MS = 5_000;
 
 /** Answers the issuer gives once and keeps: nothing more is coming within the wait. */
-const REFUSED_STATUSES: ReadonlyArray<ApplicationStatus> = [
+const REFUSED_STATUSES: readonly ApplicationStatus[] = [
   ApplicationStatus.Denied,
   ApplicationStatus.Canceled,
   ApplicationStatus.Locked,

@@ -4,13 +4,13 @@ import {
   withSelfCustodialModeFromServer,
   withSelfCustodialServerAccountMode,
 } from '@app/store/persistent-state/self-custodial-server-account-mode';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 import { AccountMode } from '@app/types/account';
 
 const baseState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 describe('withSelfCustodialServerAccountMode', () => {

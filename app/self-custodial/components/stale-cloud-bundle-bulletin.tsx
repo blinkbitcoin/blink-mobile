@@ -1,12 +1,11 @@
-import React, { useCallback } from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { NotificationCardUI } from '@app/components/notifications/notification-card-ui';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { getCloudProviderName } from '@app/screens/self-custodial/onboarding/utils';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
+import { useCallback } from 'react';
 
 type StaleCloudBundleBulletinProps = {
   onDismiss: () => void;

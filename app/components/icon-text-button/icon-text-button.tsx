@@ -1,12 +1,10 @@
-import React from 'react';
-import { TouchableOpacity } from 'react-native';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon, IconNamesType } from '../atomic/galoy-icon';
-
-import { radius } from '@app/rne-theme/radius';
-import { fonts } from '@app/rne-theme/fonts';
+import type React from 'react';
+import { TouchableOpacity } from 'react-native';
+import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 
 type IconTextButtonProps = {
   icon: IconNamesType;
@@ -39,7 +37,7 @@ export const IconTextButton: React.FC<IconTextButtonProps> = ({
       accessibilityLabel={label}
     >
       <Text style={styles.label}>{label}</Text>
-      <GaloyIcon name={icon} size={16} color={resolvedIconColor} />
+      <BlinkIcon name={icon} size={16} color={resolvedIconColor} />
     </TouchableOpacity>
   );
 };

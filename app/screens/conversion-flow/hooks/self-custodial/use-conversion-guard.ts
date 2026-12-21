@@ -1,9 +1,8 @@
-import { useMemo } from 'react';
-
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import { toWalletMoneyAmount } from '@app/types/amounts';
-import { ConvertAmountAdjustment, resolveDustAdjustment } from '@app/types/payment';
+import { type ConvertAmountAdjustment, resolveDustAdjustment } from '@app/types/payment';
+import { useMemo } from 'react';
 
 import { buildConvertParams } from '../../build-convert-params';
 

@@ -1,7 +1,6 @@
-import { it } from '@jest/globals';
-
 import type * as AnalyticsIdentity from '@app/self-custodial/analytics-identity';
 import type * as ErrorReporting from '@app/utils/error-reporting';
+import { it } from '@jest/globals';
 
 /** Firebase's setters are asynchronous; each mock answers with a promise, and a test can
  *  hold one back to see what the module does while it is outstanding. */
@@ -25,29 +24,39 @@ const mockDeleteUnsentReports = jest.fn(resolved);
 const nothingHeld = (): Promise<boolean> => Promise.resolve(false);
 const mockCheckForUnsentReports = jest.fn(nothingHeld);
 
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  setUserId: (...args: unknown[]) => mockSetUserId(...args),
-  setUserProperty: (...args: unknown[]) => mockSetUserProperty(...args),
-  setUserProperties: (...args: unknown[]) => mockSetUserProperties(...args),
-  setAnalyticsCollectionEnabled: (...args: unknown[]) => mockSetAnalyticsCollectionEnabled(...args),
-  resetAnalyticsData: (...args: unknown[]) => mockResetAnalyticsData(...args),
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    setUserId: (...args: unknown[]) => mockSetUserId(...args),
+    setUserProperty: (...args: unknown[]) => mockSetUserProperty(...args),
+    setUserProperties: (...args: unknown[]) => mockSetUserProperties(...args),
+    setAnalyticsCollectionEnabled: (...args: unknown[]) =>
+      mockSetAnalyticsCollectionEnabled(...args),
+    resetAnalyticsData: (...args: unknown[]) => mockResetAnalyticsData(...args),
+  })),
+);
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-  log: (...args: unknown[]) => mockCrashLog(...args),
-  get isCrashlyticsCollectionEnabled() {
-    return mockCrashCollectionEnabled;
-  },
-  setCrashlyticsCollectionEnabled: (enabled: boolean) =>
-    mockSetCrashlyticsCollectionEnabled(enabled),
-  checkForUnsentReports: () => mockCheckForUnsentReports(),
-  deleteUnsentReports: () => mockDeleteUnsentReports(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+    log: (...args: unknown[]) => mockCrashLog(...args),
+    get isCrashlyticsCollectionEnabled() {
+      return mockCrashCollectionEnabled;
+    },
+    setCrashlyticsCollectionEnabled: (enabled: boolean) =>
+      mockSetCrashlyticsCollectionEnabled(enabled),
+    checkForUnsentReports: () => mockCheckForUnsentReports(),
+    deleteUnsentReports: () => mockDeleteUnsentReports(),
+  })),
+);
 
 const mockStore = new Map<string, string>();
+const mockStoreRead = { fails: false };
 jest.mock('@react-native-async-storage/async-storage', () => ({
-  getItem: jest.fn((key: string) => Promise.resolve(mockStore.get(key) ?? null)),
+  getItem: jest.fn((key: string) =>
+    mockStoreRead.fails
+      ? Promise.reject(new Error('storage unavailable'))
+      : Promise.resolve(mockStore.get(key) ?? null),
+  ),
   setItem: jest.fn((key: string, value: string) => {
     mockStore.set(key, value);
     return Promise.resolve();
@@ -132,7 +141,9 @@ const resetMocks = () => {
     mockSetUserProperties,
     mockSetAnalyticsCollectionEnabled,
     mockResetAnalyticsData,
-  ].forEach((mock) => mock.mockImplementation(resolved));
+  ].forEach((mock) => {
+    mock.mockImplementation(resolved);
+  });
 };
 
 describe('analytics identity', () => {
@@ -154,9 +165,62 @@ describe('analytics identity', () => {
       expect(mockStore.get(SIDE_KEY)).toBe('custodial');
     });
 
+    /** A custodial account with no username and no id yet: it says so, and sets no id. */
+    it('attaches a custodial identity that has no username or id yet', async () => {
+      const id = freshModule();
+
+      id.setCustodialIdentity({ hasUsername: false, accountLevel: 'ZERO' });
+      id.setAnalyticsDomain(id.AnalyticsDomain.Custodial);
+      await settle();
+
+      expect(mockSetUserProperty).toHaveBeenCalledWith('hasUsername', 'false');
+      expect(mockSetUserProperty).toHaveBeenCalledWith('accountLevel', 'ZERO');
+      expect(mockSetUserId).not.toHaveBeenCalledWith(expect.any(String));
+    });
+
+    /** The identity arrives before any account has been named: it waits for the domain. */
+    it('holds a custodial identity set before any domain is known', async () => {
+      const id = freshModule();
+
+      id.setCustodialIdentity(CUSTODIAL);
+      await settle();
+
+      expect(mockSetUserId).not.toHaveBeenCalled();
+      expect(mockSetAnalyticsCollectionEnabled).not.toHaveBeenCalled();
+
+      id.setAnalyticsDomain(id.AnalyticsDomain.Custodial);
+      await settle();
+
+      expect(mockSetUserId).toHaveBeenCalledWith('me-1');
+    });
+
+    it('stops telling a listener once it unsubscribes', async () => {
+      const id = freshModule();
+      const listener = jest.fn();
+      const unsubscribe = id.onEnhancedIdentityApplied(listener);
+      unsubscribe();
+
+      id.setAnalyticsDomain(id.AnalyticsDomain.Enhanced);
+      await settle();
+
+      expect(id.isEnhancedIdentityApplied()).toBe(true);
+      expect(listener).not.toHaveBeenCalled();
+    });
+
+    /** Non-identifying properties are best effort: a refusal is not an error. */
+    it('swallows a shared property write that Firebase refuses', async () => {
+      const id = freshModule();
+      mockSetUserProperties.mockRejectedValueOnce(new Error('refused'));
+
+      expect(() => id.setSharedUserProperties({ blinkInstance: 'Main' })).not.toThrow();
+      await settle();
+
+      expect(mockSetUserProperties).toHaveBeenCalledWith({ blinkInstance: 'Main' });
+    });
+
     it('separates custodial from Enhanced before the per-install id is attached', async () => {
       const id = freshModule();
-      id.setSharedUserProperties({ galoyInstance: 'Main' });
+      id.setSharedUserProperties({ blinkInstance: 'Main' });
       id.setCustodialIdentity(CUSTODIAL);
       id.setAnalyticsDomain(id.AnalyticsDomain.Custodial);
       await settle();
@@ -175,7 +239,7 @@ describe('analytics identity', () => {
       const reset = mockResetAnalyticsData.mock.invocationCallOrder[0];
       const restored = orderOf(
         mockSetUserProperties,
-        ([props]) => (props as Record<string, unknown>).galoyInstance === 'Main',
+        ([props]) => (props as Record<string, unknown>).blinkInstance === 'Main',
       );
       const attached = orderOf(mockSetUserId, userIdSetTo('install-uuid'));
       const enabled = orderOf(mockSetAnalyticsCollectionEnabled, collectionSetTo(true));
@@ -246,6 +310,23 @@ describe('analytics identity', () => {
         expect(mockSetUserId).toHaveBeenLastCalledWith('install-uuid');
       },
     );
+
+    /** An unreadable record is no record: a self-custodial start separates, as on a fresh
+     *  install. */
+    it('resets a self-custodial cold start whose last-side record cannot be read', async () => {
+      mockStore.set(SIDE_KEY, 'self_custodial');
+      mockStoreRead.fails = true;
+      try {
+        const id = freshModule();
+
+        id.setAnalyticsDomain(id.AnalyticsDomain.Enhanced);
+        await settle();
+
+        expect(mockResetAnalyticsData).toHaveBeenCalledTimes(1);
+      } finally {
+        mockStoreRead.fails = false;
+      }
+    });
 
     it('does not reset a custodial cold start whose last run ended custodial', async () => {
       mockStore.set(SIDE_KEY, 'custodial');
@@ -887,11 +968,11 @@ describe('custodial-era events', () => {
     await settle();
     const sends = Array.from({ length: 51 }, () => jest.fn());
 
-    sends.forEach((send) => id.reportCustodialEvent(send));
+    for (const send of sends) id.reportCustodialEvent(send);
     heldId.release();
     await settle();
 
     expect(sends[0]).not.toHaveBeenCalled();
-    sends.slice(1).forEach((send) => expect(send).toHaveBeenCalledTimes(1));
+    for (const send of sends.slice(1)) expect(send).toHaveBeenCalledTimes(1);
   });
 });

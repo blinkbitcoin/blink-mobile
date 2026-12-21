@@ -1,7 +1,7 @@
-import { ViewStyle } from 'react-native';
-import { Edge } from 'react-native-safe-area-context';
+import type { ViewStyle } from 'react-native';
+import type { Edge } from 'react-native-safe-area-context';
 
-import { KeyboardOffsets, ScreenPresets } from './screen.presets';
+import type { KeyboardOffsets, ScreenPresets } from './screen.presets';
 
 export interface ScreenProps {
   /**

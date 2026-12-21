@@ -6,10 +6,6 @@
  * so the provider has already been linked by then.
  */
 
-import { Platform } from 'react-native';
-
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
-
 import { CloudBackupErrorReason } from '@app/types/cloud-backup';
 import {
   findAppDataFile as driveFindAppDataFile,
@@ -20,6 +16,8 @@ import {
   assertICloudAvailable,
   uploadAppDataFile as iCloudUploadAppDataFile,
 } from '@app/utils/icloud-client';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { Platform } from 'react-native';
 
 export const getRecoveryBundleFilenamePrefix = (network: string): string =>
   `blink-spark-recovery-bundle-${network.toLowerCase()}-`;

@@ -1,8 +1,7 @@
-import React from 'react';
-
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { WindDownReason, WindDownStatus } from '@app/types/wind-down';
 import { formatDayAndMonth, isOnOrAfterDay } from '@app/utils/date';
+import type React from 'react';
 
 import { NotificationCardUI } from '../notifications/notification-card-ui';
 

@@ -1,11 +1,9 @@
-import React from 'react';
-import { Pressable, View } from 'react-native';
-
-import { Colors, makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { type Colors, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Pressable, View } from 'react-native';
 
 type ThemeColor = keyof Colors;
 
@@ -41,14 +39,14 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({
   return (
     <Pressable style={styles.container} onPress={onPress}>
       <View style={styles.content}>
-        {icon && <GaloyIcon name={icon} size={20} color={resolvedIcon} />}
+        {icon && <BlinkIcon name={icon} size={20} color={resolvedIcon} />}
         <View style={styles.textContainer}>
           <Text style={[styles.title, resolvedTitle ? { color: resolvedTitle } : null]}>
             {title}
           </Text>
           <Text style={styles.description}>{description}</Text>
         </View>
-        <GaloyIcon name="caret-right" size={20} color={String(colors.accent)} />
+        <BlinkIcon name="caret-right" size={20} color={String(colors.accent)} />
       </View>
     </Pressable>
   );

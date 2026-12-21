@@ -1,13 +1,12 @@
-import React, { useContext } from 'react';
-import { ScrollView, View } from 'react-native';
-
-import { HeaderHeightContext } from '@react-navigation/elements';
-import { Edge } from 'react-native-safe-area-context';
-import { makeStyles } from '@rn-vui/themed';
-
 import { Screen } from '@app/components/screen';
 import { useKeyboardVisible } from '@app/hooks/use-keyboard-visible';
 import { isIos } from '@app/utils/helper';
+import { HeaderHeightContext } from '@react-navigation/elements';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { useContext } from 'react';
+import { ScrollView, View } from 'react-native';
+import type { Edge } from 'react-native-safe-area-context';
 
 type OnboardingScreenLayoutProps = {
   children: React.ReactNode;

@@ -2,31 +2,37 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck — SendPaymentMutation expects the custodial GQL mutate fns, unused here
 import { PaymentSendResult, WalletCurrency } from '@app/graphql/generated';
-
-import { createSelfCustodialSparkPaymentDetails } from '@app/self-custodial/payment-details/spark';
+import { identifyPreparedSend } from '@app/self-custodial/bridge/send';
+import * as measurement from '@app/self-custodial/measurement';
 import {
-  lostAttemptsTo,
-  scopeLostAttemptsTo,
-  STORED_ATTEMPTS_READ_TIMEOUT_MS,
-  STORED_ATTEMPTS_WRITE_AHEAD_TIMEOUT_MS,
   type LostAttempts,
   type LostAttemptsStorage,
+  lostAttemptsTo,
   type RequestedAs,
+  STORED_ATTEMPTS_READ_TIMEOUT_MS,
+  STORED_ATTEMPTS_WRITE_AHEAD_TIMEOUT_MS,
+  scopeLostAttemptsTo,
 } from '@app/self-custodial/payment-details/lost-attempts';
 import {
   createSendMutation,
   createSendMutationOnchain,
   runSelfCustodialSend,
 } from '@app/self-custodial/payment-details/send-helpers';
-import { identifyPreparedSend } from '@app/self-custodial/bridge/send';
+import { createSelfCustodialSparkPaymentDetails } from '@app/self-custodial/payment-details/spark';
 import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
 import { reportError } from '@app/utils/error-logging';
-import * as measurement from '@app/self-custodial/measurement';
 
 const mockPrepareSendPayment = jest.fn();
 const mockSendPayment = jest.fn();
 const mockFindLostSend = jest.fn();
 const mockFindPaymentUnderKey = jest.fn();
+
+// A plain copy of the real module, so a test can spy on one of its functions: the
+// transformed module's own exports cannot be redefined.
+jest.mock('@app/self-custodial/measurement', () => ({
+  __esModule: true,
+  ...jest.requireActual('@app/self-custodial/measurement'),
+}));
 
 /** Whether a dollar send converted without paying is read from the wallet's history too,
  *  with its own spec; here it found nothing, so the history reads stay this file's own. */
@@ -170,7 +176,7 @@ const usdSpark = { ...btcSpark, tokenIdentifier: 'usdb-token-id' };
 /** What the send hook does before every attempt: mint the key into the ref, or reuse it. */
 const attempt = (send: () => Promise<unknown>, ref: { current?: string }, key = KEY) => {
   ref.current = ref.current ?? key;
-  return send() as Promise<{ status: string; errors?: Array<{ message: string }> }>;
+  return send() as Promise<{ status: string; errors?: { message: string }[] }>;
 };
 
 const sentKeys = () =>
@@ -190,7 +196,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   /** Lost attempts are kept for the connected wallet for as long as the app runs, which
    *  here is the whole file: every test connects a wallet of its own, holding none. */
-  scopeLostAttemptsTo(`wallet-${(connectedWallets += 1)}`, noStoredAttempts);
+  connectedWallets += 1;
+  scopeLostAttemptsTo(`wallet-${connectedWallets}`, noStoredAttempts);
 });
 
 describe("a bitcoin send carries the attempt's idempotency key", () => {
@@ -1341,7 +1348,9 @@ const resetSendMocks = () =>
     mockFindLostSend,
     mockFindPaymentUnderKey,
     mockListPayments,
-  ].forEach((mock) => mock.mockReset());
+  ].forEach((mock) => {
+    mock.mockReset();
+  });
 
 /** A payment in the wallet's history, found by the invoice hash `hash` when given. */
 const heldPayment = (id: string, amount: bigint, hash?: string) => ({
@@ -1752,7 +1761,8 @@ describe("a send asked for before the wallet's stored attempts were read back", 
    *  payment may have gone through. */
   it('is refused, sending nothing, while that read has not answered', async () => {
     jest.useFakeTimers();
-    scopeLostAttemptsTo(`wallet-slow-read-${(connectedWallets += 1)}`, {
+    connectedWallets += 1;
+    scopeLostAttemptsTo(`wallet-slow-read-${connectedWallets}`, {
       load: () =>
         new Promise(() => {
           /** never answers */
@@ -1779,7 +1789,8 @@ describe("a send asked for before the wallet's stored attempts were read back", 
    *  paid already. */
   it('is refused, sending nothing, when that read failed and fails again', async () => {
     const load = jest.fn().mockRejectedValue(new Error('io'));
-    scopeLostAttemptsTo(`wallet-failed-read-${(connectedWallets += 1)}`, {
+    connectedWallets += 1;
+    scopeLostAttemptsTo(`wallet-failed-read-${connectedWallets}`, {
       load,
       save: async () => undefined,
       remove: async () => undefined,
@@ -1804,7 +1815,8 @@ describe("a send asked for before the wallet's stored attempts were read back", 
       .mockRejectedValueOnce(new Error('io'))
       .mockRejectedValueOnce(new Error('io'))
       .mockResolvedValue(new Map([['sp1abc', { unresolvedSend: { idempotencyKey: undefined } }]]));
-    scopeLostAttemptsTo(`wallet-failed-read-${(connectedWallets += 1)}`, {
+    connectedWallets += 1;
+    scopeLostAttemptsTo(`wallet-failed-read-${connectedWallets}`, {
       load,
       save: async () => undefined,
       remove: async () => undefined,
@@ -1838,7 +1850,7 @@ describe('a send in flight when the app closes', () => {
   /** Storage that outlives the app: what one launch stores, the next one reads back. */
   const storageAcrossLaunches = () => {
     const stored = new Map<string, Map<string, LostAttempts>>();
-    const saves: Array<Map<string, LostAttempts>> = [];
+    const saves: Map<string, LostAttempts>[] = [];
     const storage: LostAttemptsStorage = {
       load: async (walletId) => new Map(stored.get(walletId) ?? []),
       save: async (walletId, attempts) => {
@@ -1885,10 +1897,10 @@ describe('a send in flight when the app closes', () => {
       sends = jest.requireActual('@app/self-custodial/payment-details/send-helpers');
       attempts = jest.requireActual('@app/self-custodial/payment-details/lost-attempts');
     });
-    attempts!.scopeLostAttemptsTo(walletId, storage);
+    attempts?.scopeLostAttemptsTo(walletId, storage);
     const ref = {};
     return attempt(
-      sends!.createSendMutation(params, { telemetry: TELEMETRY, idempotencyKeyRef: ref }),
+      sends?.createSendMutation(params, { telemetry: TELEMETRY, idempotencyKeyRef: ref }),
       ref,
       NEXT_KEY,
     );

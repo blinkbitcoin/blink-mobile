@@ -1,5 +1,3 @@
-import { it } from '@jest/globals';
-
 import {
   decodeFields,
   lastField,
@@ -7,6 +5,7 @@ import {
   utf8Decode,
   WireType,
 } from '@app/self-custodial/recovery-bundle/protocol/wire';
+import { it } from '@jest/globals';
 
 describe('protobuf wire codec', () => {
   it('roundtrips varint fields including multi-byte values', () => {

@@ -1,22 +1,19 @@
-import React from 'react';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { i18nObject } from '@app/i18n/i18n-util';
-import { MockedProvider } from '@apollo/client/testing';
-import { RouteProp } from '@react-navigation/native';
-
+import { MockedProvider } from '@apollo/client/testing/react';
 import { createCache } from '@app/graphql/cache';
 import { IsAuthedContextProvider } from '@app/graphql/is-authed-context';
-import mocks from '@app/graphql/mocks';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import SendBitcoinCompletedScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen';
-
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { dark, light } from '@app/rne-theme/colors';
 import { fonts } from '@app/rne-theme/fonts';
-
+import SendBitcoinCompletedScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen';
+import type { RouteProp } from '@react-navigation/native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import type React from 'react';
+import { type AppStateStatus, Linking, StyleSheet, View, type ViewStyle } from 'react-native';
 import { surfaceColor } from '../../../__tests__/helpers/surface-color';
 import { ContextForScreen, ContextForScreenWithTheme } from '../../../__tests__/screens/helper';
-import { AppStateStatus, Linking, StyleSheet, View, ViewStyle } from 'react-native';
-import { light, dark } from '@app/rne-theme/colors';
+import mocks from '../../../__tests__/support/graphql-mocks';
 
 const screenshotState = { isTakingScreenshot: false };
 const mockCaptureAndShare = jest.fn();
@@ -43,7 +40,7 @@ jest.mock('react-native-view-shot', () => {
 const mockNavigate = jest.fn();
 const mockPopToTop = jest.fn();
 const mockIsFocused = jest.fn(() => true);
-const mockFocusListeners: Array<() => void> = [];
+const mockFocusListeners: (() => void)[] = [];
 const mockNavigation = {
   navigate: mockNavigate,
   popToTop: mockPopToTop,
@@ -70,7 +67,7 @@ jest.mock('@react-navigation/native', () => {
 });
 
 let mockAppStateCurrentState: AppStateStatus = 'active';
-const mockAppStateListeners: Array<(state: AppStateStatus) => void> = [];
+const mockAppStateListeners: ((state: AppStateStatus) => void)[] = [];
 jest.mock('react-native/Libraries/AppState/AppState', () => ({
   __esModule: true,
   default: {
@@ -154,22 +151,22 @@ const timedRoute = {
 const STALE_TRIP_MS = 31_000;
 const QUICK_TRIP_MS = 5_000;
 
-const triggerAppStateChange = (nextState: AppStateStatus) => {
+const triggerAppStateChange = async (nextState: AppStateStatus) => {
   expect(mockAppStateListeners).toHaveLength(1);
-  act(() => {
+  await act(() => {
     mockAppStateListeners[0](nextState);
   });
 };
 
-const triggerFocus = () => {
+const triggerFocus = async () => {
   expect(mockFocusListeners).toHaveLength(1);
-  act(() => {
+  await act(() => {
     mockFocusListeners[0]();
   });
 };
 
-const advanceTime = (ms: number) => {
-  act(() => {
+const advanceTime = async (ms: number) => {
+  await act(() => {
     jest.advanceTimersByTime(ms);
   });
 };
@@ -180,8 +177,8 @@ const travelWithoutTimers = (ms: number) => {
   jest.setSystemTime(Date.now() + ms);
 };
 
-const renderSuccess = () => {
-  render(
+const renderSuccess = async () => {
+  await render(
     <ContextForScreen>
       <Success />
     </ContextForScreen>,
@@ -206,13 +203,13 @@ describe('SendBitcoinCompletedScreen actions', () => {
     },
   } as const;
 
-  const renderReceipt = () => {
-    render(
+  const renderReceipt = async () => {
+    await render(
       <ContextForScreen>
         <MockedScreen route={receiptRoute} />
       </ContextForScreen>,
     );
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2300);
     });
   };
@@ -224,8 +221,8 @@ describe('SendBitcoinCompletedScreen actions', () => {
     screenshotState.isTakingScreenshot = false;
   });
 
-  it('puts Close under Share', () => {
-    renderReceipt();
+  it('puts Close under Share', async () => {
+    await renderReceipt();
 
     const labels = screen
       .getAllByText(new RegExp(`^(${LL.common.share()}|${LL.common.close()})$`))
@@ -234,24 +231,24 @@ describe('SendBitcoinCompletedScreen actions', () => {
     expect(labels).toEqual([LL.common.share(), LL.common.close()]);
   });
 
-  it('goes home from the Close button', () => {
-    renderReceipt();
+  it('goes home from the Close button', async () => {
+    await renderReceipt();
 
-    fireEvent.press(screen.getByText(LL.common.close()));
+    await fireEvent.press(screen.getByText(LL.common.close()));
 
     expect(mockPopToTop).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps Close out of the shared receipt image', () => {
+  it('keeps Close out of the shared receipt image', async () => {
     screenshotState.isTakingScreenshot = true;
-    renderReceipt();
+    await renderReceipt();
 
     expect(screen.getByText('$0.03')).toBeTruthy();
     expect(screen.queryByText(LL.common.close())).toBeNull();
   });
 
-  it('bolds the row values and leaves the labels regular', () => {
-    renderReceipt();
+  it('bolds the row values and leaves the labels regular', async () => {
+    await renderReceipt();
 
     const fontOf = (text: string) =>
       StyleSheet.flatten(screen.getByText(text).props.style).fontFamily;
@@ -269,7 +266,7 @@ describe('SendBitcoinCompletedScreen recipient', () => {
     screenshotState.isTakingScreenshot = false;
   });
 
-  const renderRecipient = (paymentType: 'onchain' | 'lnurl', destination: string) => {
+  const renderRecipient = async (paymentType: 'onchain' | 'lnurl', destination: string) => {
     const route = {
       key: 'sendBitcoinCompleted',
       name: 'sendBitcoinCompleted',
@@ -283,30 +280,30 @@ describe('SendBitcoinCompletedScreen recipient', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <SuccessAction route={route} />
       </ContextForScreen>,
     );
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2300);
     });
   };
 
-  it('prints an on-chain recipient in full and lets it wrap', () => {
+  it('prints an on-chain recipient in full and lets it wrap', async () => {
     const taprootAddress = 'bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297';
-    renderRecipient('onchain', taprootAddress);
+    await renderRecipient('onchain', taprootAddress);
 
     const recipient = screen.getByText(taprootAddress);
     expect(recipient.props.numberOfLines).toBeUndefined();
     expect(recipient.props.ellipsizeMode).toBeUndefined();
   });
 
-  it('shortens a bech32 LNURL recipient in the middle', () => {
+  it('shortens a bech32 LNURL recipient in the middle', async () => {
     const lnurl =
       'LNURL1DP68GURN8GHJ7CN5VDCXZ7FWV4UXZMTSD3JJUCM0D5H5Y4ZR9A25JNZW24FYCTMSV9UJ76F0XAYXKVJ3D5U4SCF52F6YCAELVD6HYUN9DE3HJ0242DZZVCTDDA6KUAPAX5S4RG46';
-    renderRecipient('lnurl', lnurl);
+    await renderRecipient('lnurl', lnurl);
 
     expect(screen.queryByText(lnurl)).toBeNull();
     expect(screen.getByText(`${lnurl.slice(0, 13)}...${lnurl.slice(-8)}`)).toBeTruthy();
@@ -329,31 +326,31 @@ describe('SendBitcoinCompletedScreen', () => {
   });
 
   it('renders the Success state correctly', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <Success />
       </ContextForScreen>,
     );
 
-    const successTextElement = await waitFor(() => screen.findByTestId('Success Text'));
+    const successTextElement = await waitFor(async () => screen.findByTestId('Success Text'));
     expect(within(successTextElement).getByTestId('SUCCESS')).toBeTruthy();
   });
 
   it('renders the Queued state correctly', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <Queued />
       </ContextForScreen>,
     );
 
-    const queuedTextElement = await waitFor(() => screen.findByTestId('Success Text'));
+    const queuedTextElement = await waitFor(async () => screen.findByTestId('Success Text'));
     expect(within(queuedTextElement).getByTestId('QUEUED')).toBeTruthy();
   });
 
   /** Any other pending send goes to the pending screen (blink-wip#2127), so the receipt
    *  no longer has a warning state of its own. */
   it('shows a pending send queued for the mempool as queued, never as a warning', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <Queued />
       </ContextForScreen>,
@@ -389,13 +386,13 @@ describe('SendBitcoinCompletedScreen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <SuccessAction route={lud09MessageRoute} />
       </ContextForScreen>,
     );
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2300);
     });
 
@@ -432,21 +429,21 @@ describe('SendBitcoinCompletedScreen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <SuccessAction route={lud09URLRoute} />
       </ContextForScreen>,
     );
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2300);
     });
 
-    const button = await waitFor(() =>
+    const button = await waitFor(async () =>
       screen.findByTestId(LL.ScanningQRCodeScreen.openLinkTitle()),
     );
     expect(button).toBeTruthy();
-    fireEvent.press(button);
+    await fireEvent.press(button);
     expect(Linking.openURL).toHaveBeenCalledWith(lud09URLRoute.params.successAction.url);
 
     expect(screen.getByText(lud09URLRoute.params.successAction.url)).toBeTruthy();
@@ -482,19 +479,19 @@ describe('SendBitcoinCompletedScreen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <SuccessAction route={lud09URLWithDescRoute} />
       </ContextForScreen>,
     );
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2300);
     });
-    const button = await waitFor(() =>
+    const button = await waitFor(async () =>
       screen.findByTestId(LL.ScanningQRCodeScreen.openLinkTitle()),
     );
     expect(button).toBeTruthy();
-    fireEvent.press(button);
+    await fireEvent.press(button);
     expect(Linking.openURL).toHaveBeenCalledWith(lud09URLWithDescRoute.params.successAction.url);
 
     expect(
@@ -537,12 +534,12 @@ describe('SendBitcoinCompletedScreen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <SuccessAction route={lud10AESRoute} />
       </ContextForScreen>,
     );
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2300);
     });
 
@@ -584,12 +581,12 @@ describe('SendBitcoinCompletedScreen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <SuccessAction route={selfCustodialAesRoute} />
       </ContextForScreen>,
     );
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2300);
     });
 
@@ -614,13 +611,13 @@ describe('SendBitcoinCompletedScreen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <SuccessAction route={regularPaymentRoute} />
       </ContextForScreen>,
     );
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2300);
     });
 
@@ -656,13 +653,13 @@ describe('SendBitcoinCompletedScreen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <SuccessAction route={bothRoute} />
       </ContextForScreen>,
     );
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2300);
     });
 
@@ -686,13 +683,13 @@ describe('SendBitcoinCompletedScreen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <SuccessAction route={noNoteRoute} />
       </ContextForScreen>,
     );
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2300);
     });
 
@@ -716,13 +713,13 @@ describe('SendBitcoinCompletedScreen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <SuccessAction route={whitespaceNoteRoute} />
       </ContextForScreen>,
     );
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2300);
     });
 
@@ -730,14 +727,14 @@ describe('SendBitcoinCompletedScreen', () => {
   });
 
   describe('transaction time', () => {
-    it('renders the time as a wall-clock date', () => {
-      render(
+    it('renders the time as a wall-clock date', async () => {
+      await render(
         <ContextForScreen>
           <SuccessAction route={timedRoute} />
         </ContextForScreen>,
       );
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(2300);
       });
 
@@ -745,19 +742,19 @@ describe('SendBitcoinCompletedScreen', () => {
       expect(screen.getByText(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/)).toBeTruthy();
     });
 
-    it('hides the time row when the payment carries no timestamp', () => {
+    it('hides the time row when the payment carries no timestamp', async () => {
       const untimedRoute = {
         ...timedRoute,
         params: { ...timedRoute.params, createdAt: undefined },
       } as const;
 
-      render(
+      await render(
         <ContextForScreen>
           <SuccessAction route={untimedRoute} />
         </ContextForScreen>,
       );
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(2300);
       });
 
@@ -766,19 +763,19 @@ describe('SendBitcoinCompletedScreen', () => {
   });
 
   describe('payment type', () => {
-    it('hides the type row when the payment carries no type', () => {
+    it('hides the type row when the payment carries no type', async () => {
       const untypedRoute = {
         ...timedRoute,
         params: { ...timedRoute.params, paymentType: undefined },
       } as const;
 
-      render(
+      await render(
         <ContextForScreen>
           <SuccessAction route={untypedRoute} />
         </ContextForScreen>,
       );
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(2300);
       });
 
@@ -787,48 +784,48 @@ describe('SendBitcoinCompletedScreen', () => {
   });
 
   describe('receipt actions', () => {
-    it('goes back to the home stack from the close button', () => {
-      render(
+    it('goes back to the home stack from the close button', async () => {
+      await render(
         <ContextForScreen>
           <SuccessAction route={timedRoute} />
         </ContextForScreen>,
       );
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(2300);
       });
 
-      fireEvent.press(screen.getByTestId('close'));
+      await fireEvent.press(screen.getByTestId('close'));
 
       expect(mockPopToTop).toHaveBeenCalledTimes(1);
     });
 
-    it('shares the receipt from the share button', () => {
-      render(
+    it('shares the receipt from the share button', async () => {
+      await render(
         <ContextForScreen>
           <SuccessAction route={timedRoute} />
         </ContextForScreen>,
       );
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(2300);
       });
 
-      fireEvent.press(screen.getByText(LL.common.share()));
+      await fireEvent.press(screen.getByText(LL.common.share()));
 
       expect(mockCaptureAndShare).toHaveBeenCalled();
     });
 
-    it('drops the close button out of the capture while sharing', () => {
+    it('drops the close button out of the capture while sharing', async () => {
       screenshotState.isTakingScreenshot = true;
 
-      render(
+      await render(
         <ContextForScreen>
           <SuccessAction route={timedRoute} />
         </ContextForScreen>,
       );
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(2300);
       });
 
@@ -843,162 +840,162 @@ describe('SendBitcoinCompletedScreen', () => {
       mockFocusListeners.length = 0;
     });
 
-    it('dismisses to home when returning from a stale background trip', () => {
-      renderSuccess();
+    it('dismisses to home when returning from a stale background trip', async () => {
+      await renderSuccess();
 
-      triggerAppStateChange('background');
-      advanceTime(STALE_TRIP_MS);
+      await triggerAppStateChange('background');
+      await advanceTime(STALE_TRIP_MS);
       expect(mockPopToTop).not.toHaveBeenCalled();
 
-      triggerAppStateChange('active');
+      await triggerAppStateChange('active');
 
       expect(mockPopToTop).toHaveBeenCalledTimes(1);
       expect(mockNavigate).not.toHaveBeenCalled();
     });
 
-    it('dismisses when the stale trip started through the iOS inactive state', () => {
-      renderSuccess();
+    it('dismisses when the stale trip started through the iOS inactive state', async () => {
+      await renderSuccess();
 
-      triggerAppStateChange('inactive');
-      triggerAppStateChange('background');
-      advanceTime(STALE_TRIP_MS);
-      triggerAppStateChange('active');
+      await triggerAppStateChange('inactive');
+      await triggerAppStateChange('background');
+      await advanceTime(STALE_TRIP_MS);
+      await triggerAppStateChange('active');
 
       expect(mockPopToTop).toHaveBeenCalledTimes(1);
     });
 
-    it('keeps the receipt on a quick background trip', () => {
-      renderSuccess();
+    it('keeps the receipt on a quick background trip', async () => {
+      await renderSuccess();
 
-      triggerAppStateChange('background');
-      advanceTime(QUICK_TRIP_MS);
-      triggerAppStateChange('active');
+      await triggerAppStateChange('background');
+      await advanceTime(QUICK_TRIP_MS);
+      await triggerAppStateChange('active');
 
       expect(mockPopToTop).not.toHaveBeenCalled();
     });
 
-    it('dismisses on a stale trip that follows a quick one', () => {
+    it('dismisses on a stale trip that follows a quick one', async () => {
       /** The quick return clears the recorded departure, and a departure it failed to clear
        *  would measure the second trip from the first one and dismiss for the wrong reason. */
-      renderSuccess();
+      await renderSuccess();
 
-      triggerAppStateChange('background');
-      advanceTime(QUICK_TRIP_MS);
-      triggerAppStateChange('active');
+      await triggerAppStateChange('background');
+      await advanceTime(QUICK_TRIP_MS);
+      await triggerAppStateChange('active');
       expect(mockPopToTop).not.toHaveBeenCalled();
 
-      triggerAppStateChange('background');
-      advanceTime(STALE_TRIP_MS);
-      triggerAppStateChange('active');
+      await triggerAppStateChange('background');
+      await advanceTime(STALE_TRIP_MS);
+      await triggerAppStateChange('active');
 
       expect(mockPopToTop).toHaveBeenCalledTimes(1);
     });
 
-    it('dismisses on a stale return taken during the success icon phase', () => {
+    it('dismisses on a stale return taken during the success icon phase', async () => {
       /** The hook is live behind the icon too, so a trip taken before the receipt is drawn
        *  has to land on Home rather than finish the animation onto a stale receipt. */
-      renderSuccess();
+      await renderSuccess();
 
-      triggerAppStateChange('background');
+      await triggerAppStateChange('background');
       travelWithoutTimers(STALE_TRIP_MS);
-      triggerAppStateChange('active');
+      await triggerAppStateChange('active');
 
       expect(screen.getByTestId('Success Text')).toBeTruthy();
       expect(mockPopToTop).toHaveBeenCalledTimes(1);
     });
 
-    it('does not dismiss while the app stays in the foreground', () => {
-      renderSuccess();
+    it('does not dismiss while the app stays in the foreground', async () => {
+      await renderSuccess();
 
-      triggerAppStateChange('inactive');
-      advanceTime(STALE_TRIP_MS);
-      triggerAppStateChange('active');
+      await triggerAppStateChange('inactive');
+      await advanceTime(STALE_TRIP_MS);
+      await triggerAppStateChange('active');
 
       expect(mockPopToTop).not.toHaveBeenCalled();
     });
 
-    it('does not dismiss while the screen is covered by another screen', () => {
-      renderSuccess();
+    it('does not dismiss while the screen is covered by another screen', async () => {
+      await renderSuccess();
       mockIsFocused.mockReturnValue(false);
 
-      triggerAppStateChange('background');
-      advanceTime(STALE_TRIP_MS);
-      triggerAppStateChange('active');
+      await triggerAppStateChange('background');
+      await advanceTime(STALE_TRIP_MS);
+      await triggerAppStateChange('active');
 
       expect(mockPopToTop).not.toHaveBeenCalled();
     });
 
-    it('dismisses a covered receipt once the screen over it goes away', () => {
+    it('dismisses a covered receipt once the screen over it goes away', async () => {
       /** Skipping the dismissal outright would strand the receipt for the rest of the
        *  session, which is the case this screen exists to avoid. */
-      renderSuccess();
+      await renderSuccess();
       mockIsFocused.mockReturnValue(false);
 
-      triggerAppStateChange('background');
-      advanceTime(STALE_TRIP_MS);
-      triggerAppStateChange('active');
+      await triggerAppStateChange('background');
+      await advanceTime(STALE_TRIP_MS);
+      await triggerAppStateChange('active');
 
       mockIsFocused.mockReturnValue(true);
-      triggerFocus();
+      await triggerFocus();
 
       expect(mockPopToTop).toHaveBeenCalledTimes(1);
     });
 
-    it('spends the held dismissal on the first focus only', () => {
-      renderSuccess();
+    it('spends the held dismissal on the first focus only', async () => {
+      await renderSuccess();
       mockIsFocused.mockReturnValue(false);
 
-      triggerAppStateChange('background');
-      advanceTime(STALE_TRIP_MS);
-      triggerAppStateChange('active');
+      await triggerAppStateChange('background');
+      await advanceTime(STALE_TRIP_MS);
+      await triggerAppStateChange('active');
 
       mockIsFocused.mockReturnValue(true);
-      triggerFocus();
-      triggerFocus();
+      await triggerFocus();
+      await triggerFocus();
 
       expect(mockPopToTop).toHaveBeenCalledTimes(1);
     });
 
-    it('stays put when the screen regains focus with no stale trip behind it', () => {
-      renderSuccess();
+    it('stays put when the screen regains focus with no stale trip behind it', async () => {
+      await renderSuccess();
 
-      triggerFocus();
+      await triggerFocus();
 
       expect(mockPopToTop).not.toHaveBeenCalled();
     });
 
-    it('does not dismiss when mounted while the app was already backgrounded', () => {
+    it('does not dismiss when mounted while the app was already backgrounded', async () => {
       /** The screen never reads AppState.currentState, so what carries this case is the
        *  absence of a preceding "background" event rather than the state set here. */
       mockAppStateCurrentState = 'background';
-      renderSuccess();
+      await renderSuccess();
 
-      advanceTime(STALE_TRIP_MS);
-      triggerAppStateChange('active');
+      await advanceTime(STALE_TRIP_MS);
+      await triggerAppStateChange('active');
 
       expect(mockPopToTop).not.toHaveBeenCalled();
     });
 
-    it('pops from inside the app state event, before the resume lock can cover it', () => {
+    it('pops from inside the app state event, before the resume lock can cover it', async () => {
       /** Ordering contract with AppStateWrapper: its relock awaits the keystore, so this
        *  listener runs first and still finds the receipt focused. Were the pop deferred to
        *  a later tick, the unlock screen would already be over it and the dismissal would
        *  be held back to a focus that only arrives once the user has unlocked. */
-      renderSuccess();
+      await renderSuccess();
 
-      triggerAppStateChange('background');
-      advanceTime(STALE_TRIP_MS);
+      await triggerAppStateChange('background');
+      await advanceTime(STALE_TRIP_MS);
       mockAppStateListeners[0]('active');
 
       expect(mockPopToTop).toHaveBeenCalledTimes(1);
     });
 
-    it('removes its listeners on unmount', () => {
-      renderSuccess();
+    it('removes its listeners on unmount', async () => {
+      await renderSuccess();
       expect(mockAppStateListeners).toHaveLength(1);
       expect(mockFocusListeners).toHaveLength(1);
 
-      screen.unmount();
+      await screen.unmount();
 
       expect(mockAppStateListeners).toHaveLength(0);
       expect(mockFocusListeners).toHaveLength(0);
@@ -1007,34 +1004,34 @@ describe('SendBitcoinCompletedScreen', () => {
 
   describe('ViewShot background color for screenshot', () => {
     it('has white background in light mode for screenshot capture', async () => {
-      render(
+      await render(
         <ContextForScreenWithTheme mode="light">
           <SuccessAction route={timedRoute} />
         </ContextForScreenWithTheme>,
       );
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(2300);
       });
 
-      const viewShot = await waitFor(() => screen.findByTestId('view-shot'));
+      const viewShot = await waitFor(async () => screen.findByTestId('view-shot'));
       expect(viewShot.props.style).toMatchObject({
         backgroundColor: light.backgroundDefault,
       });
     });
 
     it('has dark background in dark mode for screenshot capture', async () => {
-      render(
+      await render(
         <ContextForScreenWithTheme mode="dark">
           <SuccessAction route={timedRoute} />
         </ContextForScreenWithTheme>,
       );
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(2300);
       });
 
-      const viewShot = await waitFor(() => screen.findByTestId('view-shot'));
+      const viewShot = await waitFor(async () => screen.findByTestId('view-shot'));
       expect(viewShot.props.style).toMatchObject({
         backgroundColor: dark.backgroundDefault,
       });
@@ -1047,7 +1044,7 @@ describe('SendBitcoinCompletedScreen after Sent', () => {
     loadLocale('en');
   });
 
-  it('opens straight on the receipt when review already played Sent', () => {
+  it('opens straight on the receipt when review already played Sent', async () => {
     const receiptAfterSentRoute = {
       key: 'sendBitcoinCompleted',
       name: 'sendBitcoinCompleted',
@@ -1064,7 +1061,7 @@ describe('SendBitcoinCompletedScreen after Sent', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <MockedScreen route={receiptAfterSentRoute} />
       </ContextForScreen>,
@@ -1111,13 +1108,13 @@ describe('SendBitcoinCompletedScreen success action surface', () => {
 
   modes.forEach(({ mode, grey7 }) => {
     it(`paints a URL success action on the static grey7 in ${mode} mode`, async () => {
-      render(
+      await render(
         <ContextForScreenWithTheme mode={mode}>
           <SuccessAction route={urlRoute} />
         </ContextForScreenWithTheme>,
       );
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(2300);
       });
 

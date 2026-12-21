@@ -1,7 +1,6 @@
-import { useCallback } from 'react';
 import { gql } from '@apollo/client';
-
 import { useCardHolderKycQuery } from '@app/graphql/generated';
+import { useCallback } from 'react';
 
 gql`
   query cardHolderKyc($cardId: ID!) {

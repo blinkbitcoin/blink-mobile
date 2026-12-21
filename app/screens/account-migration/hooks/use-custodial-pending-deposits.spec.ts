@@ -1,8 +1,8 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { TxDirection } from '@app/graphql/generated';
 import { useCustodialPendingDeposits } from '@app/screens/account-migration/hooks/use-custodial-pending-deposits';
-import { PendingDepositCheck, PendingDepositCheckStatus } from '@app/types/migration';
+import { type PendingDepositCheck, PendingDepositCheckStatus } from '@app/types/migration';
+import { act, renderHook } from '@testing-library/react-native';
+import { networkFailure } from '../../../../__tests__/helpers/apollo-errors';
 
 import {
   pendingDepositsQueryResult,
@@ -29,26 +29,26 @@ describe('useCustodialPendingDeposits', () => {
     mockUseMigrationPendingDepositsQuery.mockReturnValue(pendingDepositsQueryResult());
   });
 
-  it('reports a pending deposit for an unconfirmed on-chain receive', () => {
+  it('reports a pending deposit for an unconfirmed on-chain receive', async () => {
     mockUseMigrationPendingDepositsQuery.mockReturnValue(
       pendingDepositsQueryResult([pendingOnChainReceive]),
     );
 
-    const { result } = renderHook(() => useCustodialPendingDeposits());
+    const { result } = await renderHook(() => useCustodialPendingDeposits());
 
     expect(result.current.hasPendingDeposit).toBe(true);
     expect(result.current.isReady).toBe(true);
   });
 
-  it('reports nothing pending once the list is empty', () => {
-    const { result } = renderHook(() => useCustodialPendingDeposits());
+  it('reports nothing pending once the list is empty', async () => {
+    const { result } = await renderHook(() => useCustodialPendingDeposits());
 
     expect(result.current.hasPendingDeposit).toBe(false);
     expect(result.current.isReady).toBe(true);
     expect(result.current.hasError).toBe(false);
   });
 
-  it('leaves out pending transactions that are not on-chain receives', () => {
+  it('leaves out pending transactions that are not on-chain receives', async () => {
     mockUseMigrationPendingDepositsQuery.mockReturnValue(
       pendingDepositsQueryResult([
         {
@@ -66,7 +66,7 @@ describe('useCustodialPendingDeposits', () => {
       ]),
     );
 
-    const { result } = renderHook(() => useCustodialPendingDeposits());
+    const { result } = await renderHook(() => useCustodialPendingDeposits());
 
     expect(result.current.hasPendingDeposit).toBe(false);
   });
@@ -78,22 +78,22 @@ describe('useCustodialPendingDeposits', () => {
       createdAt: Math.floor(Date.now() / 1000) - ageSeconds,
     });
 
-    it('still counts one just inside the 48 hours', () => {
+    it('still counts one just inside the 48 hours', async () => {
       mockUseMigrationPendingDepositsQuery.mockReturnValue(
         pendingDepositsQueryResult([onChainReceiveAged(BACKEND_MAX_AGE_SECONDS - 60)]),
       );
 
-      const { result } = renderHook(() => useCustodialPendingDeposits());
+      const { result } = await renderHook(() => useCustodialPendingDeposits());
 
       expect(result.current.hasPendingDeposit).toBe(true);
     });
 
-    it('stops counting one older than the 48 hours', () => {
+    it('stops counting one older than the 48 hours', async () => {
       mockUseMigrationPendingDepositsQuery.mockReturnValue(
         pendingDepositsQueryResult([onChainReceiveAged(BACKEND_MAX_AGE_SECONDS + 60)]),
       );
 
-      const { result } = renderHook(() => useCustodialPendingDeposits());
+      const { result } = await renderHook(() => useCustodialPendingDeposits());
 
       expect(result.current.hasPendingDeposit).toBe(false);
     });
@@ -104,7 +104,7 @@ describe('useCustodialPendingDeposits', () => {
         ...pendingDepositsQueryResult(aged),
         refetch: jest.fn().mockResolvedValue({ data: pendingDepositsQueryResult(aged).data }),
       });
-      const { result } = renderHook(() => useCustodialPendingDeposits());
+      const { result } = await renderHook(() => useCustodialPendingDeposits());
 
       let depositCheck: PendingDepositCheck | undefined;
       await act(async () => {
@@ -117,19 +117,19 @@ describe('useCustodialPendingDeposits', () => {
 
   /** Under errorPolicy "all" a failed check can still carry the last answer, and reading
    *  that as ready would turn a check that failed into "nothing pending". */
-  it('is not ready when the check fails, even with an earlier answer still held', () => {
+  it('is not ready when the check fails, even with an earlier answer still held', async () => {
     mockUseMigrationPendingDepositsQuery.mockReturnValue({
       ...pendingDepositsQueryResult(),
       error: new Error('network'),
     });
 
-    const { result } = renderHook(() => useCustodialPendingDeposits());
+    const { result } = await renderHook(() => useCustodialPendingDeposits());
 
     expect(result.current.isReady).toBe(false);
     expect(result.current.hasError).toBe(true);
   });
 
-  it('is not ready while the first answer is in flight', () => {
+  it('is not ready while the first answer is in flight', async () => {
     mockUseMigrationPendingDepositsQuery.mockReturnValue({
       loading: true,
       error: undefined,
@@ -137,26 +137,26 @@ describe('useCustodialPendingDeposits', () => {
       refetch: jest.fn(),
     });
 
-    const { result } = renderHook(() => useCustodialPendingDeposits());
+    const { result } = await renderHook(() => useCustodialPendingDeposits());
 
     expect(result.current.loading).toBe(true);
     expect(result.current.isReady).toBe(false);
   });
 
-  it('keeps the last answer ready while it checks again', () => {
+  it('keeps the last answer ready while it checks again', async () => {
     mockUseMigrationPendingDepositsQuery.mockReturnValue({
       ...pendingDepositsQueryResult([pendingOnChainReceive]),
       loading: true,
     });
 
-    const { result } = renderHook(() => useCustodialPendingDeposits());
+    const { result } = await renderHook(() => useCustodialPendingDeposits());
 
     expect(result.current.loading).toBe(true);
     expect(result.current.isReady).toBe(true);
     expect(result.current.hasPendingDeposit).toBe(true);
   });
 
-  it('never reads a failed query as nothing pending', () => {
+  it('never reads a failed query as nothing pending', async () => {
     mockUseMigrationPendingDepositsQuery.mockReturnValue({
       loading: false,
       error: new Error('network'),
@@ -164,41 +164,39 @@ describe('useCustodialPendingDeposits', () => {
       refetch: jest.fn(),
     });
 
-    const { result } = renderHook(() => useCustodialPendingDeposits());
+    const { result } = await renderHook(() => useCustodialPendingDeposits());
 
     expect(result.current.hasError).toBe(true);
     expect(result.current.isReady).toBe(false);
   });
 
-  it('tells a check that never reached the server apart as a network failure', () => {
+  it('tells a check that never reached the server apart as a network failure', async () => {
     mockUseMigrationPendingDepositsQuery.mockReturnValue({
       ...pendingDepositsQueryResult(),
       data: undefined,
-      error: Object.assign(new Error('Network request failed'), {
-        networkError: new Error('offline'),
-      }),
+      error: networkFailure(),
     });
 
-    const { result } = renderHook(() => useCustodialPendingDeposits());
+    const { result } = await renderHook(() => useCustodialPendingDeposits());
 
     expect(result.current.hasError).toBe(true);
     expect(result.current.hasNetworkFailure).toBe(true);
   });
 
-  it('keeps a check the server answered with an error apart from a network failure', () => {
+  it('keeps a check the server answered with an error apart from a network failure', async () => {
     mockUseMigrationPendingDepositsQuery.mockReturnValue({
       ...pendingDepositsQueryResult(),
       data: undefined,
       error: new Error('Not authorized'),
     });
 
-    const { result } = renderHook(() => useCustodialPendingDeposits());
+    const { result } = await renderHook(() => useCustodialPendingDeposits());
 
     expect(result.current.hasError).toBe(true);
     expect(result.current.hasNetworkFailure).toBe(false);
   });
 
-  it('is not ready when the query settles without data', () => {
+  it('is not ready when the query settles without data', async () => {
     mockUseMigrationPendingDepositsQuery.mockReturnValue({
       loading: false,
       error: undefined,
@@ -206,14 +204,14 @@ describe('useCustodialPendingDeposits', () => {
       refetch: jest.fn(),
     });
 
-    const { result } = renderHook(() => useCustodialPendingDeposits());
+    const { result } = await renderHook(() => useCustodialPendingDeposits());
 
     expect(result.current.isReady).toBe(false);
     expect(result.current.hasError).toBe(false);
   });
 
-  it('asks the network on every mount and reopens loading for a refetch', () => {
-    renderHook(() => useCustodialPendingDeposits());
+  it('asks the network on every mount and reopens loading for a refetch', async () => {
+    await renderHook(() => useCustodialPendingDeposits());
 
     expect(mockUseMigrationPendingDepositsQuery).toHaveBeenCalledWith({
       skip: false,
@@ -222,18 +220,18 @@ describe('useCustodialPendingDeposits', () => {
     });
   });
 
-  it('skips the query for a caller that asks it to', () => {
-    renderHook(() => useCustodialPendingDeposits({ skip: true }));
+  it('skips the query for a caller that asks it to', async () => {
+    await renderHook(() => useCustodialPendingDeposits({ skip: true }));
 
     expect(mockUseMigrationPendingDepositsQuery).toHaveBeenCalledWith(
       expect.objectContaining({ skip: true }),
     );
   });
 
-  it('skips the query without a custodial session', () => {
+  it('skips the query without a custodial session', async () => {
     mockIsAuthed = false;
 
-    renderHook(() => useCustodialPendingDeposits());
+    await renderHook(() => useCustodialPendingDeposits());
 
     expect(mockUseMigrationPendingDepositsQuery).toHaveBeenCalledWith(
       expect.objectContaining({ skip: true }),
@@ -243,7 +241,7 @@ describe('useCustodialPendingDeposits', () => {
   describe('recheck', () => {
     type CheckAnswer = { data: ReturnType<typeof pendingDepositsQueryResult>['data'] };
     const deferredAnswers = () => {
-      const answers: Array<(answer: CheckAnswer) => void> = [];
+      const answers: ((answer: CheckAnswer) => void)[] = [];
       const refetch = jest.fn().mockImplementation(
         () =>
           new Promise<CheckAnswer>((resolve) => {
@@ -259,11 +257,11 @@ describe('useCustodialPendingDeposits', () => {
         ...pendingDepositsQueryResult(),
         refetch,
       });
-      const { result } = renderHook(() => useCustodialPendingDeposits());
+      const { result } = await renderHook(() => useCustodialPendingDeposits());
       expect(result.current.isRecheckRunning).toBe(false);
 
       let depositCheck: Promise<PendingDepositCheck> | undefined;
-      act(() => {
+      await act(() => {
         depositCheck = result.current.recheck();
       });
       expect(result.current.isRecheckRunning).toBe(true);
@@ -282,9 +280,9 @@ describe('useCustodialPendingDeposits', () => {
         ...pendingDepositsQueryResult(),
         refetch,
       });
-      const { result } = renderHook(() => useCustodialPendingDeposits());
+      const { result } = await renderHook(() => useCustodialPendingDeposits());
 
-      act(() => {
+      await act(() => {
         result.current.recheck();
         result.current.recheck();
       });
@@ -302,17 +300,17 @@ describe('useCustodialPendingDeposits', () => {
     });
 
     describe("whether the user's last check found the deposit still pending", () => {
-      const renderWithAnswers = () => {
+      const renderWithAnswers = async () => {
         const { refetch, answers } = deferredAnswers();
-        const queryResult = (transactions: Array<typeof pendingOnChainReceive>) => ({
+        const queryResult = (transactions: (typeof pendingOnChainReceive)[]) => ({
           ...pendingDepositsQueryResult(transactions),
           refetch,
         });
         mockUseMigrationPendingDepositsQuery.mockReturnValue(queryResult([pendingOnChainReceive]));
-        const rendered = renderHook(() => useCustodialPendingDeposits());
-        const showList = (transactions: Array<typeof pendingOnChainReceive>) => {
+        const rendered = await renderHook(() => useCustodialPendingDeposits());
+        const showList = async (transactions: (typeof pendingOnChainReceive)[]) => {
           mockUseMigrationPendingDepositsQuery.mockReturnValue(queryResult(transactions));
-          rendered.rerender({});
+          await rendered.rerender({});
         };
         return { ...rendered, answers, showList };
       };
@@ -320,16 +318,16 @@ describe('useCustodialPendingDeposits', () => {
         data: pendingDepositsQueryResult([pendingOnChainReceive]).data,
       });
 
-      it('is off before the user has checked', () => {
-        const { result } = renderWithAnswers();
+      it('is off before the user has checked', async () => {
+        const { result } = await renderWithAnswers();
 
         expect(result.current.isStillPending).toBe(false);
       });
 
       it("turns on once the user's check answers pending", async () => {
-        const { result, answers } = renderWithAnswers();
+        const { result, answers } = await renderWithAnswers();
 
-        act(() => {
+        await act(() => {
           result.current.recheck();
         });
         await act(async () => {
@@ -340,9 +338,9 @@ describe('useCustodialPendingDeposits', () => {
       });
 
       it('stays off for a pending answer to a check the user did not start', async () => {
-        const { result, answers } = renderWithAnswers();
+        const { result, answers } = await renderWithAnswers();
 
-        act(() => {
+        await act(() => {
           result.current.check();
         });
         await act(async () => {
@@ -353,20 +351,20 @@ describe('useCustodialPendingDeposits', () => {
       });
 
       it("turns off while the user's next check runs, and stays off when it answers clear", async () => {
-        const { result, answers, showList } = renderWithAnswers();
-        act(() => {
+        const { result, answers, showList } = await renderWithAnswers();
+        await act(() => {
           result.current.recheck();
         });
         await act(async () => {
           answers[0](pendingAnswer());
         });
 
-        act(() => {
+        await act(() => {
           result.current.recheck();
         });
         expect(result.current.isStillPending).toBe(false);
 
-        showList([]);
+        await showList([]);
         await act(async () => {
           answers[1]({ data: pendingDepositsQueryResult().data });
         });
@@ -380,7 +378,7 @@ describe('useCustodialPendingDeposits', () => {
           ...pendingDepositsQueryResult([pendingOnChainReceive]),
           refetch,
         });
-        const { result } = renderHook(() => useCustodialPendingDeposits());
+        const { result } = await renderHook(() => useCustodialPendingDeposits());
 
         await act(async () => {
           await result.current.recheck();
@@ -390,32 +388,32 @@ describe('useCustodialPendingDeposits', () => {
       });
 
       it('forgets the answer once the deposit has cleared, so a later deposit starts without it', async () => {
-        const { result, answers, showList } = renderWithAnswers();
-        act(() => {
+        const { result, answers, showList } = await renderWithAnswers();
+        await act(() => {
           result.current.recheck();
         });
         await act(async () => {
           answers[0](pendingAnswer());
         });
 
-        showList([]);
+        await showList([]);
         expect(result.current.isStillPending).toBe(false);
-        showList([pendingOnChainReceive]);
+        await showList([pendingOnChainReceive]);
 
         expect(result.current.isStillPending).toBe(false);
       });
 
       it('keeps the answer when that same check brings the deposit into the list', async () => {
-        const { result, answers, showList } = renderWithAnswers();
-        showList([]);
-        act(() => {
+        const { result, answers, showList } = await renderWithAnswers();
+        await showList([]);
+        await act(() => {
           result.current.recheck();
         });
         await act(async () => {
           answers[0](pendingAnswer());
         });
 
-        showList([pendingOnChainReceive]);
+        await showList([pendingOnChainReceive]);
 
         expect(result.current.isStillPending).toBe(true);
       });
@@ -427,9 +425,9 @@ describe('useCustodialPendingDeposits', () => {
         ...pendingDepositsQueryResult(),
         refetch,
       });
-      const { result } = renderHook(() => useCustodialPendingDeposits());
+      const { result } = await renderHook(() => useCustodialPendingDeposits());
 
-      act(() => {
+      await act(() => {
         result.current.check();
       });
 
@@ -446,7 +444,7 @@ describe('useCustodialPendingDeposits', () => {
         ...pendingDepositsQueryResult(),
         refetch,
       });
-      const { result } = renderHook(() => useCustodialPendingDeposits());
+      const { result } = await renderHook(() => useCustodialPendingDeposits());
       let depositCheck: PendingDepositCheck | undefined;
       await act(async () => {
         depositCheck = await result.current.check();

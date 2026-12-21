@@ -70,6 +70,19 @@ describe('grpcWebUnaryCall', () => {
     expect(Buffer.from(init.body)).toEqual(Buffer.from([0, 0, 0, 0, 3, 1, 2, 3]));
   });
 
+  /** The trailers block ends in a blank line, and a proxy may add lines of its own:
+   *  a line with no name is skipped, not read as a header. */
+  it('skips a trailer line without a name', async () => {
+    const message = Uint8Array.from([4, 2]);
+    mockFetchOnce({
+      body: concat(frame(0, message), frame(0x80, textBytes('grpc-status: 0\r\n\r\nnot a header'))),
+    });
+
+    const result = await grpcWebUnaryCall(params);
+
+    expect(Buffer.from(result)).toEqual(Buffer.from(message));
+  });
+
   it('throws on non-zero grpc-status in trailers', async () => {
     mockFetchOnce({
       body: concat(

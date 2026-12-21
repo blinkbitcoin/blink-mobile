@@ -1,12 +1,11 @@
-import React from 'react';
-import { View } from 'react-native';
-import { Text, makeStyles } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import type { CardTransactionGroup } from './types';
-import { CardTransactionItem } from './card-transaction-item';
+import { radius } from '@app/rne-theme/radius';
 import { groupTitleGap } from '@app/rne-theme/tokens';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
+import { CardTransactionItem } from './card-transaction-item';
+import type { CardTransactionGroup } from './types';
 
 type CardTransactionsSectionProps = {
   groups: CardTransactionGroup[];

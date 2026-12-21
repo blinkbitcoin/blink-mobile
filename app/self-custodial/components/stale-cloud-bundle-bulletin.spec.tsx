@@ -1,10 +1,8 @@
-import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-
-import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { getCloudProviderName } from '@app/screens/self-custodial/onboarding/utils';
 import { StaleCloudBundleBulletin } from '@app/self-custodial/components/stale-cloud-bundle-bulletin';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -29,8 +27,8 @@ describe('StaleCloudBundleBulletin', () => {
     jest.clearAllMocks();
   });
 
-  it('names the cloud the emergency bundle stopped updating in', () => {
-    renderBulletin();
+  it('names the cloud the emergency bundle stopped updating in', async () => {
+    await renderBulletin();
 
     expect(screen.getByText(LL.StaleCloudBundleBulletin.title())).toBeTruthy();
     expect(
@@ -38,10 +36,10 @@ describe('StaleCloudBundleBulletin', () => {
     ).toBeTruthy();
   });
 
-  it('sends the user back to the cloud backup', () => {
-    renderBulletin();
+  it('sends the user back to the cloud backup', async () => {
+    await renderBulletin();
 
-    fireEvent.press(screen.getByText(LL.StaleCloudBundleBulletin.cta()));
+    await fireEvent.press(screen.getByText(LL.StaleCloudBundleBulletin.cta()));
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialCloudBackup');
   });

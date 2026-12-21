@@ -1,7 +1,6 @@
-import { Platform } from 'react-native';
-
-import { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { pickRandomIndices } from '@app/utils/helper';
+import { Platform } from 'react-native';
 
 export const getCloudProviderName = (LL: TranslationFunctions): string =>
   Platform.OS === 'ios'

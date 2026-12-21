@@ -1,10 +1,9 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-
 import { gql } from '@apollo/client';
-
-import { WindDownQuery, useWindDownQuery } from '@app/graphql/generated';
+import { useWindDownQuery, type WindDownQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { WindDown } from '@app/types/wind-down';
+import type { WindDown } from '@app/types/wind-down';
+import type React from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 gql`
   query windDown {
@@ -94,16 +93,15 @@ export const WindDownStatusProvider: React.FC<React.PropsWithChildren> = ({ chil
   }, [isAuthed, refetch]);
 
   const [isAnswerWaitedOut, setIsAnswerWaitedOut] = useState(false);
+  /** A read that is no longer out has nothing waited out: reset while rendering. */
+  if (!loading && isAnswerWaitedOut) setIsAnswerWaitedOut(false);
   useEffect(() => {
-    if (!loading) {
-      setIsAnswerWaitedOut(false);
-      return;
-    }
+    if (!loading) return;
     const timer = setTimeout(() => setIsAnswerWaitedOut(true), WIND_DOWN_ANSWER_WAIT_MS);
     return () => clearTimeout(timer);
   }, [loading]);
 
-  const node = data?.windDown;
+  const node = data?.windDown ?? null;
   const isPending = loading && !isAnswerWaitedOut;
   const read = useMemo(
     () => ({ windDown: toWindDown(node), isPending, refresh }),

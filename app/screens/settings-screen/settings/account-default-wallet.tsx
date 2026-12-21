@@ -1,18 +1,16 @@
-import React from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { useSettingsScreenQuery, WalletCurrency } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { getBtcWallet } from '@app/graphql/wallets-utils';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useDollarBalanceGate } from '@app/hooks/use-dollar-balance-restricted';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { getSelfCustodialDefaultCurrency } from '@app/store/persistent-state/self-custodial-default-currency';
 import { AccountType } from '@app/types/wallet';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
 
 import { SettingsRow } from '../row';
 
@@ -55,7 +53,7 @@ export const DefaultWallet: React.FC = () => {
     <SettingsRow
       loading={isRowLoading}
       title={`${title}: ${currencyLabel}`}
-      leftGaloyIcon="wallet"
+      leftBlinkIcon="wallet"
       action={() => {
         navigate('defaultWallet');
       }}

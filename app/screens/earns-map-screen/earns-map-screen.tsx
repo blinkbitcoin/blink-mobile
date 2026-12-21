@@ -1,26 +1,27 @@
-import * as React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-import { ScrollView, TouchableOpacity } from 'react-native-gesture-handler';
-import { SvgProps } from 'react-native-svg';
-
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BackendFeatureGate } from '@app/components/backend-feature-gate';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { useState } from 'react';
+import { ActivityIndicator, type ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView } from 'react-native-gesture-handler';
+import type { SvgProps } from 'react-native-svg';
 import { MountainHeader } from '../../components/mountain-header';
 import { Screen } from '../../components/screen';
-import { RootStackParamList } from '../../navigation/stack-param-lists';
+import type { RootStackParamList } from '../../navigation/stack-param-lists';
 import {
   augmentCardWithGqlData,
   getCardsFromSection,
   getQuizQuestionsContent,
 } from '../earns-screen';
-import { earnSections, EarnSectionType } from '../earns-screen/sections';
+import { type EarnSectionType, earnSections } from '../earns-screen/sections';
 import BitcoinCircle from './bitcoin-circle-01.svg';
 import BottomStart from './bottom-start-01.svg';
 import LeftFinish from './left-finished-01.svg';
@@ -38,15 +39,14 @@ import RightOngoing from './right-section-ongoing-01.svg';
 import RightTodo from './right-section-to-do-01.svg';
 import TextBlock from './text-block-medium.svg';
 import { useQuizServer } from './use-quiz-server';
-import CustomModal from '@app/components/custom-modal/custom-modal';
-import { useState } from 'react';
-import { fonts } from '@app/rne-theme/fonts';
 
 type SideType = 'left' | 'right';
 interface IInBetweenTile {
   side: SideType;
   position: number;
   length: number;
+  currSection: number;
+  progress: number;
 }
 
 interface IBoxAdding {
@@ -56,6 +56,10 @@ interface IBoxAdding {
   side: SideType;
   position: number;
   length: number;
+  currSection: number;
+  progress: number;
+  canDoNextSection: boolean | undefined;
+  onPressSection: (section: EarnSectionType, nextSectionNotYetAvailable: boolean) => void;
 }
 
 type ProgressProps = {
@@ -91,6 +95,123 @@ const ProgressBar = ({ progress }: ProgressProps) => {
 type FinishProps = {
   currSection: number;
   length: number;
+  sectionsCount: number;
+};
+
+const Finish = ({ currSection, length, sectionsCount }: FinishProps) => {
+  const { LL } = useI18nContext();
+  const styles = useStyles();
+
+  if (currSection !== sectionsCount) return null;
+
+  return (
+    <>
+      <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.finishText}>
+        {LL.EarnScreen.finishText()}
+      </Text>
+      {length % 2 ? <LeftFinish /> : <RightFinish />}
+    </>
+  );
+};
+
+const InBetweenTile: React.FC<IInBetweenTile> = ({
+  side,
+  position,
+  length,
+  currSection,
+  progress,
+}: IInBetweenTile) => {
+  const styles = useStyles();
+
+  if (currSection < position) {
+    if (position === length - 1) {
+      return side === 'left' ? <LeftLastTodo /> : <RightLastTodo />;
+    }
+
+    return side === 'left' ? <LeftTodo /> : <RightTodo />;
+  }
+  if (currSection === position) {
+    if (position === length - 1) {
+      return (
+        <>
+          <View style={styles.position} />
+          {side === 'left' ? <LeftLastOngoing /> : <RightLastOngoing />}
+        </>
+      );
+    }
+
+    if (position === 0 && progress === 0) {
+      return <RightFirst />;
+    }
+
+    return side === 'left' ? <LeftOngoing /> : <RightOngoing />;
+  }
+  return side === 'left' ? <LeftComplete /> : <RightComplete />;
+};
+
+const BoxAdding: React.FC<IBoxAdding> = ({
+  section,
+  text,
+  Icon,
+  side,
+  position,
+  length,
+  currSection,
+  progress,
+  canDoNextSection,
+  onPressSection,
+}: IBoxAdding) => {
+  const styles = useStyles();
+
+  const disabled = currSection < position;
+  const nextSectionNotYetAvailable = currSection === position && !canDoNextSection;
+  const progressSection = disabled ? 0 : currSection > position ? 1 : progress;
+
+  const onPress = () => {
+    onPressSection(section, nextSectionNotYetAvailable);
+  };
+
+  // rework this to pass props into the style object
+  const boxStyle = StyleSheet.create({
+    container: {
+      position: 'absolute',
+      bottom: currSection === position ? (currSection === 0 && progress === 0 ? 30 : 80) : 30,
+      left: side === 'left' ? 35 : 200,
+      opacity: disabled ? 0.5 : 1,
+    },
+  });
+
+  return (
+    <View>
+      <InBetweenTile
+        side={side}
+        position={position}
+        length={length}
+        currSection={currSection}
+        progress={progress}
+      />
+
+      <View style={boxStyle.container}>
+        <View>
+          <Pressable
+            disabled={disabled}
+            onPress={onPress}
+            // TouchableOpacity's default press feedback
+            style={({ pressed }) => pressed && styles.pressedSection}
+          >
+            <TextBlock />
+            <View style={styles.fullView}>
+              <ProgressBar progress={progressSection} />
+              <Icon style={styles.icon} width={50} height={50} />
+              <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.textStyleBox}>
+                {text}
+              </Text>
+            </View>
+          </Pressable>
+        </View>
+      </View>
+    </View>
+  );
 };
 
 const EarnMapScreenContent: React.FC = () => {
@@ -127,7 +248,7 @@ const EarnMapScreenContent: React.FC = () => {
     fetchPolicy: 'network-only',
   });
 
-  let canDoNextSection: boolean;
+  let canDoNextSection: boolean | undefined;
 
   for (const section of sections) {
     const cardsOnSection = getCardsFromSection({
@@ -140,118 +261,35 @@ const EarnMapScreenContent: React.FC = () => {
 
     if (sectionCompleted) {
       currSection += 1;
-    } else if (isNaN(progress)) {
+    } else if (Number.isNaN(progress)) {
       // get progress of the current section
       progress = cards?.filter((item) => item?.completed).length / cards.length || 0;
 
       const notBefore = cards[cards.length - 1]?.notBefore;
+      // The gate is checked against the clock on every render; a state initialiser would
+      // freeze it at mount and a press handler would move the check to press time.
+      // oxlint-disable-next-line react/purity -- keep the per-render clock check, any fix changes when the gate opens
       canDoNextSection = !notBefore || new Date() > notBefore;
     }
   }
 
-  const Finish = ({ currSection, length }: FinishProps) => {
-    if (currSection !== sectionsData.length) return null;
-
-    return (
-      <>
-        <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.finishText}>
-          {LL.EarnScreen.finishText()}
-        </Text>
-        {length % 2 ? <LeftFinish /> : <RightFinish />}
-      </>
-    );
-  };
-
-  const InBetweenTile: React.FC<IInBetweenTile> = ({ side, position, length }: IInBetweenTile) => {
-    if (currSection < position) {
-      if (position === length - 1) {
-        return side === 'left' ? <LeftLastTodo /> : <RightLastTodo />;
-      }
-
-      return side === 'left' ? <LeftTodo /> : <RightTodo />;
-    }
-    if (currSection === position) {
-      if (position === length - 1) {
-        return (
-          <>
-            <View style={styles.position} />
-            {side === 'left' ? <LeftLastOngoing /> : <RightLastOngoing />}
-          </>
-        );
-      }
-
-      if (position === 0 && progress === 0) {
-        return <RightFirst />;
-      }
-
-      return side === 'left' ? <LeftOngoing /> : <RightOngoing />;
-    }
-    return side === 'left' ? <LeftComplete /> : <RightComplete />;
-  };
-
-  const BoxAdding: React.FC<IBoxAdding> = ({
-    section,
-    text,
-    Icon,
-    side,
-    position,
-    length,
-  }: IBoxAdding) => {
-    const styles = useStyles();
-
-    const disabled = currSection < position;
-    const nextSectionNotYetAvailable = currSection === position && !canDoNextSection;
-    const progressSection = disabled ? 0 : currSection > position ? 1 : progress;
-
-    const onPress = () => {
-      if (nextSectionNotYetAvailable) {
-        setSelectedSection(section);
-        if (notRewards) {
-          navigation.navigate('earnsSection', {
-            section,
-            isAvailable: false,
-          });
-          return;
-        }
-        setShowModal(true);
+  const onPressSection = (section: EarnSectionType, nextSectionNotYetAvailable: boolean) => {
+    if (nextSectionNotYetAvailable) {
+      setSelectedSection(section);
+      if (notRewards) {
+        navigation.navigate('earnsSection', {
+          section,
+          isAvailable: false,
+        });
         return;
       }
-      navigation.navigate('earnsSection', {
-        section,
-        isAvailable: rewardsAvailable,
-      });
-    };
-
-    // rework this to pass props into the style object
-    const boxStyle = StyleSheet.create({
-      container: {
-        position: 'absolute',
-        bottom: currSection === position ? (currSection === 0 && progress === 0 ? 30 : 80) : 30,
-        left: side === 'left' ? 35 : 200,
-        opacity: disabled ? 0.5 : 1,
-      },
+      setShowModal(true);
+      return;
+    }
+    navigation.navigate('earnsSection', {
+      section,
+      isAvailable: rewardsAvailable,
     });
-
-    return (
-      <View>
-        <InBetweenTile side={side} position={position} length={length} />
-
-        <View style={boxStyle.container}>
-          <View>
-            <TouchableOpacity disabled={disabled} onPress={onPress}>
-              <TextBlock />
-              <View style={styles.fullView}>
-                <ProgressBar progress={progressSection} />
-                <Icon style={styles.icon} width={50} height={50} />
-                <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.textStyleBox}>
-                  {text}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    );
   };
 
   const SectionsComp = sectionsData
@@ -264,11 +302,15 @@ const EarnMapScreenContent: React.FC = () => {
         side={index % 2 ? 'left' : 'right'}
         position={index}
         length={sectionsData.length}
+        currSection={currSection}
+        progress={progress}
+        canDoNextSection={canDoNextSection}
+        onPressSection={onPressSection}
       />
     ))
     .reverse();
 
-  const scrollViewRef: React.MutableRefObject<ScrollView | null> = React.useRef(null);
+  const scrollViewRef = React.useRef<ScrollViewInstance | null>(null);
 
   React.useEffect(() => {
     if (scrollViewRef.current) {
@@ -317,7 +359,11 @@ const EarnMapScreenContent: React.FC = () => {
           isAvailable={rewardsAvailable}
         />
         <View style={styles.mainView}>
-          <Finish currSection={currSection} length={sectionsData.length} />
+          <Finish
+            currSection={currSection}
+            length={sectionsData.length}
+            sectionsCount={sectionsData.length}
+          />
           {SectionsComp}
           {currSection === 0 ? (
             <View style={styles.bottomContainer}>
@@ -363,6 +409,9 @@ const EarnMapScreenContent: React.FC = () => {
 };
 
 const useStyles = makeStyles(({ colors }) => ({
+  pressedSection: {
+    opacity: 0.2,
+  },
   contentContainer: {
     backgroundColor: colors.staticBrightBlue,
     flexGrow: 1,
@@ -440,7 +489,7 @@ export const EarnMapScreen: React.FC = () => {
   return (
     <BackendFeatureGate
       featureName={LL.BackendFeatureGate.featureEarn()}
-      icon={<GaloyIcon name="map" size={64} />}
+      icon={<BlinkIcon name="map" size={64} />}
     >
       <EarnMapScreenContent />
     </BackendFeatureGate>

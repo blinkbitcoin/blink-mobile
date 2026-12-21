@@ -1,8 +1,7 @@
-import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
-import { NativeStackNavigationOptions } from '@react-navigation/native-stack';
-
 import { NfcHeaderButton } from '@app/screens/receive-bitcoin-screen/nfc-header-button';
+import type { NativeStackNavigationOptions } from '@react-navigation/native-stack';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
 
 const mockSetOptions = jest.fn();
 jest.mock('@react-navigation/native', () => ({
@@ -33,14 +32,14 @@ describe('NfcHeaderButton', () => {
     jest.clearAllMocks();
   });
 
-  it('renders null (no visible output)', () => {
-    const { toJSON } = render(<NfcHeaderButton visible={true} onPress={jest.fn()} />);
+  it('renders null (no visible output)', async () => {
+    const { toJSON } = await render(<NfcHeaderButton visible={true} onPress={jest.fn()} />);
 
     expect(toJSON()).toBeNull();
   });
 
-  it('sets a no-glass headerRight when visible is true', () => {
-    render(<NfcHeaderButton visible={true} onPress={jest.fn()} />);
+  it('sets a no-glass headerRight when visible is true', async () => {
+    await render(<NfcHeaderButton visible={true} onPress={jest.fn()} />);
 
     expect(mockSetOptions).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -51,8 +50,8 @@ describe('NfcHeaderButton', () => {
     );
   });
 
-  it('clears both header-right keys when visible is false', () => {
-    render(<NfcHeaderButton visible={false} onPress={jest.fn()} />);
+  it('clears both header-right keys when visible is false', async () => {
+    await render(<NfcHeaderButton visible={false} onPress={jest.fn()} />);
 
     expect(mockSetOptions).toHaveBeenCalledWith({
       headerRight: undefined,
@@ -61,25 +60,25 @@ describe('NfcHeaderButton', () => {
     });
   });
 
-  it('renders the NFC button through the header and forwards presses', () => {
+  it('renders the NFC button through the header and forwards presses', async () => {
     const onPress = jest.fn();
-    render(<NfcHeaderButton visible={true} onPress={onPress} />);
+    await render(<NfcHeaderButton visible={true} onPress={onPress} />);
 
     const options: NativeStackNavigationOptions = mockSetOptions.mock.calls[0][0];
     const headerRight = options.headerRight as () => React.ReactElement;
-    const { getByTestId } = render(headerRight());
+    const { getByTestId } = await render(headerRight());
 
-    fireEvent.press(getByTestId('nfc-icon'));
+    await fireEvent.press(getByTestId('nfc-icon'));
 
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('calls setOptions on visibility change', () => {
-    const { rerender } = render(<NfcHeaderButton visible={false} onPress={jest.fn()} />);
+  it('calls setOptions on visibility change', async () => {
+    const { rerender } = await render(<NfcHeaderButton visible={false} onPress={jest.fn()} />);
 
     mockSetOptions.mockClear();
 
-    rerender(<NfcHeaderButton visible={true} onPress={jest.fn()} />);
+    await rerender(<NfcHeaderButton visible={true} onPress={jest.fn()} />);
 
     expect(mockSetOptions).toHaveBeenCalled();
   });

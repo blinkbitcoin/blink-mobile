@@ -1,10 +1,9 @@
-import { useCallback } from 'react';
-
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import {
   getDefaultAccountModalShown,
   withDefaultAccountModalShown,
 } from '@app/store/persistent-state/default-account-modal-shown';
+import { useCallback } from 'react';
 
 type DefaultAccountModalShownReturn = {
   defaultAccountModalShown: boolean;

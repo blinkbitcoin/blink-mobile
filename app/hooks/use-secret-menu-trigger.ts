@@ -1,8 +1,7 @@
-import * as React from 'react';
-
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import * as React from 'react';
 
 type SecretMenuNavigationProp = NativeStackNavigationProp<
   RootStackParamList,

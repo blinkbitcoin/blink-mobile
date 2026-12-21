@@ -1,11 +1,10 @@
-import React, { useEffect, useRef } from 'react';
-
-import { useNavigationState } from '@react-navigation/native';
-
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import { useMigrationBlocker } from '@app/screens/account-migration/hooks/use-migration-blocker';
 import { MigrationGate } from '@app/screens/account-migration/to-non-custodial/migration-gate';
 import { TwoFactorProtectionRequiredScreen } from '@app/screens/two-factor-enforcement';
+import { useNavigationState } from '@react-navigation/native';
+import type React from 'react';
+import { useState } from 'react';
 
 import { hasWorkingScreenAboveHome } from './two-factor-remedy-routes';
 
@@ -28,15 +27,14 @@ export const HomeGate: React.FC<React.PropsWithChildren> = ({ children }) => {
   const hasWorkingScreenAbove = useNavigationState((state) =>
     hasWorkingScreenAboveHome(state.routes),
   );
-  const hasHomeShownRef = useRef(false);
+  /** Latched while rendering the first time the home shows: a later record read keeps it. */
+  const [hasHomeShown, setHasHomeShown] = useState(false);
 
-  const isPreparingBeforeFirstShow = twoFactor.isPreparingSessionStart && !hasHomeShownRef.current;
+  const isPreparingBeforeFirstShow = twoFactor.isPreparingSessionStart && !hasHomeShown;
   const isGateArmed = twoFactor.isProtectionGateActive && !hasWorkingScreenAbove;
   const isHomeShown = !migrationBlocker.isVisible && !isPreparingBeforeFirstShow && !isGateArmed;
 
-  useEffect(() => {
-    if (isHomeShown) hasHomeShownRef.current = true;
-  }, [isHomeShown]);
+  if (isHomeShown && !hasHomeShown) setHasHomeShown(true);
 
   if (migrationBlocker.isVisible) return <MigrationGate />;
   if (isPreparingBeforeFirstShow) return null;

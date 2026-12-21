@@ -1,12 +1,11 @@
-import { describe, expect, it } from '@jest/globals';
-
-import { type FiatCurrency } from '@breeztech/breez-sdk-spark-react-native';
-
 import {
   flagForCurrencyCode,
   toDisplayCurrencyEntry,
   toDisplayCurrencyList,
 } from '@app/self-custodial/price/currency-mapping';
+
+import type { FiatCurrency } from '@breeztech/breez-sdk-spark-react-native';
+import { describe, expect, it } from '@jest/globals';
 
 const currency = (id: string, info: Partial<FiatCurrency['info']> = {}): FiatCurrency =>
   ({

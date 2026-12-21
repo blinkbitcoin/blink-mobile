@@ -1,12 +1,7 @@
-import React, { useEffect } from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { useFeatureFlags } from '@app/config/feature-flags-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
   useMigrationCheckpoint,
   useSelfCustodialDisabled,
@@ -21,6 +16,10 @@ import { statusUnrecognisedSupport } from '@app/screens/account-migration/utils/
 import { CommitPointRoute } from '@app/types/migration';
 import { AccountType } from '@app/types/wallet';
 import { toastShow } from '@app/utils/toast';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
+import { useEffect } from 'react';
 
 /** The single dispatcher for every migration entry: the deeplink (blink://account-migration),
  *  the Settings row and the home bulletin all route here, so this is the one place that

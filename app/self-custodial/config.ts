@@ -1,9 +1,8 @@
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
-import Config from 'react-native-config';
-import { CachesDirectoryPath, DocumentDirectoryPath } from 'react-native-fs';
-
 import { LNURL_DOMAINS } from '@app/config/appinfo';
-import { type GaloyInstanceName } from '@app/config/galoy-instances';
+import type { BlinkInstanceName } from '@app/config/blink-instances';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
+import RNConfig from 'react-native-config';
+import { CachesDirectoryPath, DocumentDirectoryPath } from 'react-native-fs';
 
 export const SparkToken = {
   Label: 'USDB',
@@ -26,7 +25,7 @@ export type SparkNetworkLabel = 'mainnet' | 'regtest';
  * Self-custodial follows the same environment mapping as custodial. Breez only
  * supports mainnet and regtest, so every non-Main instance maps to regtest.
  */
-export const networkForInstance = (instanceId: GaloyInstanceName): Network =>
+export const networkForInstance = (instanceId: BlinkInstanceName): Network =>
   instanceId === 'Main' ? Network.Mainnet : Network.Regtest;
 
 export const networkLabelFor = (network: Network): SparkNetworkLabel =>
@@ -140,7 +139,7 @@ export const BREEZ_SDK_VERSION = '0.32.0';
 // surfaces that instead of connecting with an empty key and showing a
 // misleading "wallet is offline" network error.
 export const requireBreezApiKey = (): string => {
-  const apiKey = Config.BREEZ_API_KEY;
+  const apiKey = RNConfig.BREEZ_API_KEY;
   if (!apiKey) {
     throw new Error('BREEZ_API_KEY is not configured for this build');
   }
@@ -156,7 +155,7 @@ let cachedTokenIdentifier: string | null = null;
 // re-validating.
 const requireMainnetTokenIdentifier = (): string => {
   if (cachedTokenIdentifier !== null) return cachedTokenIdentifier;
-  const id = Config.SPARK_TOKEN_IDENTIFIER;
+  const id = RNConfig.SPARK_TOKEN_IDENTIFIER;
   if (!id) {
     throw new Error('SPARK_TOKEN_IDENTIFIER is not configured for this build');
   }

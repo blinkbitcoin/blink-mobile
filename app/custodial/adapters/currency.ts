@@ -1,4 +1,4 @@
-import { type CurrencyListSource, type DisplayCurrencyEntry } from '@app/types/currency';
+import type { CurrencyListSource, DisplayCurrencyEntry } from '@app/types/currency';
 
 /**
  * A {@link CurrencyListSource} over the backend's `currencyList`.

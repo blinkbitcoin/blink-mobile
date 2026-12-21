@@ -1,17 +1,16 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { ThemeProvider } from '@rn-vui/themed';
-
 import {
   authenticatorAccountLabel,
-  compactSetupKey,
   CopySecretComponent,
+  compactSetupKey,
 } from '@app/components/totp-export';
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import theme from '@app/rne-theme/theme';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import type React from 'react';
+import { StyleSheet } from 'react-native';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -68,16 +67,16 @@ describe('CopySecretComponent', () => {
     jest.clearAllMocks();
   });
 
-  it('shows the key as it was handed', () => {
-    renderField({});
+  it('shows the key as it was handed', async () => {
+    await renderField({});
 
     expect(screen.getByText(SECRET)).toBeTruthy();
   });
 
-  it('copies the key whole, without its spaces, and says so', () => {
-    renderField({});
+  it('copies the key whole, without its spaces, and says so', async () => {
+    await renderField({});
 
-    fireEvent.press(screen.getByTestId('setup-key-copy'));
+    await fireEvent.press(screen.getByTestId('setup-key-copy'));
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({
       content: 'ABCDEFGHIJKL',
@@ -87,47 +86,47 @@ describe('CopySecretComponent', () => {
 
   /** A timed clear reads the clipboard back, which on iOS prompts for paste permission
    *  once the user has copied the code their authenticator made. */
-  it('sets no timed clear on the copied key', () => {
-    renderField({});
+  it('sets no timed clear on the copied key', async () => {
+    await renderField({});
 
     expect(mockUseClipboard).toHaveBeenCalledWith(undefined);
   });
 
   /** Reading it back first would raise the paste prompt on iOS. */
-  it('wipes the clipboard blind once it is gone, after a copy', () => {
-    const { unmount } = renderField({});
-    fireEvent.press(screen.getByTestId('setup-key-copy'));
+  it('wipes the clipboard blind once it is gone, after a copy', async () => {
+    const { unmount } = await renderField({});
+    await fireEvent.press(screen.getByTestId('setup-key-copy'));
 
-    unmount();
+    await unmount();
 
     expect(mockSetClipboard).toHaveBeenCalledWith('');
     expect(mockGetClipboard).not.toHaveBeenCalled();
   });
 
-  it('leaves the clipboard alone once it is gone, when nothing was copied', () => {
-    const { unmount } = renderField({});
+  it('leaves the clipboard alone once it is gone, when nothing was copied', async () => {
+    const { unmount } = await renderField({});
 
-    unmount();
+    await unmount();
 
     expect(mockSetClipboard).not.toHaveBeenCalled();
   });
 
-  it('tells the screen after each copy', () => {
+  it('tells the screen after each copy', async () => {
     const onCopy = jest.fn();
-    renderField({ onCopy });
+    await renderField({ onCopy });
 
-    fireEvent.press(screen.getByTestId('setup-key-copy'));
-    fireEvent.press(screen.getByTestId('setup-key-copy'));
+    await fireEvent.press(screen.getByTestId('setup-key-copy'));
+    await fireEvent.press(screen.getByTestId('setup-key-copy'));
 
     expect(onCopy).toHaveBeenCalledTimes(2);
   });
 
-  it('outlines the field in the primary colour only where copying is the step to take', () => {
-    const { unmount } = renderField({ isHighlighted: true });
+  it('outlines the field in the primary colour only where copying is the step to take', async () => {
+    const { unmount } = await renderField({ isHighlighted: true });
     expect(fieldBorderColor()).toBe(theme.lightColors?.accent);
-    unmount();
+    await unmount();
 
-    renderField({});
+    await renderField({});
     expect(fieldBorderColor()).toBe(theme.lightColors?.transparent);
   });
 });

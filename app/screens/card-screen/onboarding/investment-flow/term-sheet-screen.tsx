@@ -1,17 +1,16 @@
-import * as React from 'react';
-import { ScrollView, View } from 'react-native';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { Feature, FeatureItem } from '@app/components/card-screen';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { type Feature, FeatureItem } from '@app/components/card-screen';
 import { CloseHeader } from '@app/components/close-header';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import * as React from 'react';
+import { ScrollView, View } from 'react-native';
 
 import {
   formatUnitCount,
@@ -67,14 +66,14 @@ export const TermSheetScreen: React.FC = () => {
         <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
           <View style={styles.cardContainer}>
             <Text type="p2">{LL.CardFlow.Onboarding.TermSheet.equitySection.title()}</Text>
-            {EQUITIES.map((feature, index) => (
-              <FeatureItem key={`feature-${index}`} feature={feature} />
+            {EQUITIES.map((feature) => (
+              <FeatureItem key={feature.icon} feature={feature} />
             ))}
           </View>
         </ScrollView>
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.CardFlow.Onboarding.TermSheet.buttonText()}
             onPress={handleNext}
           />

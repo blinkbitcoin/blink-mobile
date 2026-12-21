@@ -1,11 +1,10 @@
-import { AppState, AppStateStatus } from 'react-native';
-import { act, renderHook, waitFor } from '@testing-library/react-native';
-
 import { usePhoneLanguageSync } from '@app/hooks/use-phone-language-sync';
 import { getPhoneLanguageSent } from '@app/store/persistent-state/phone-language-sent';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 import { AccountType } from '@app/types/wallet';
 import { languageWrites } from '@app/utils/language-writes';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { AppState, type AppStateStatus } from 'react-native';
 
 const mockUseLanguageQuery = jest.fn();
 const mockUseLanguageLazyQuery = jest.fn();
@@ -96,10 +95,10 @@ const recordedState = () => {
   return updater(mockPersistentState) as PersistentState;
 };
 
-const emitAppState = (status: AppStateStatus) => {
+const emitAppState = async (status: AppStateStatus) => {
   const calls = (AppState.addEventListener as jest.Mock).mock.calls;
   const handler = calls[calls.length - 1][1] as (state: AppStateStatus) => void;
-  act(() => handler(status));
+  await act(() => handler(status));
 };
 
 describe('usePhoneLanguageSync', () => {
@@ -110,8 +109,8 @@ describe('usePhoneLanguageSync', () => {
     mockPhoneLanguage = 'es';
     mockPersistentState = {
       schemaVersion: 24,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: '',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: '',
     };
     mockUpdateLanguage.mockResolvedValue(savedAnswer);
     mockUseLanguageLazyQuery.mockReturnValue([mockReadLanguage]);
@@ -124,7 +123,7 @@ describe('usePhoneLanguageSync', () => {
     it("sends the phone's language, the same way a pick does, and records it", async () => {
       coreHolds('');
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
 
       await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
       expect(mockUpdateLanguage).toHaveBeenCalledWith({
@@ -133,11 +132,11 @@ describe('usePhoneLanguageSync', () => {
       expect(getPhoneLanguageSent(recordedState(), USER_ID)).toBe('es');
     });
 
-    it("sends nothing while core already holds the phone's language", () => {
+    it("sends nothing while core already holds the phone's language", async () => {
       coreHolds('es');
       sentBefore('es');
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
 
       expect(mockUpdateLanguage).not.toHaveBeenCalled();
     });
@@ -147,7 +146,7 @@ describe('usePhoneLanguageSync', () => {
       sentBefore('es');
       mockPhoneLanguage = 'fr';
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
 
       await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
       expect(mockUpdateLanguage).toHaveBeenCalledWith({
@@ -159,11 +158,11 @@ describe('usePhoneLanguageSync', () => {
     it("sends the new language when the app comes back after the phone's changed", async () => {
       coreHolds('es');
       sentBefore('es');
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
       expect(mockUpdateLanguage).not.toHaveBeenCalled();
 
       mockPhoneLanguage = 'de';
-      emitAppState('active');
+      await emitAppState('active');
 
       await waitFor(() =>
         expect(mockUpdateLanguage).toHaveBeenCalledWith({
@@ -178,7 +177,7 @@ describe('usePhoneLanguageSync', () => {
       coreHolds('');
       mockPhoneLanguage = 'ja';
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
 
       await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
       expect(mockUpdateLanguage).toHaveBeenCalledWith({
@@ -188,24 +187,24 @@ describe('usePhoneLanguageSync', () => {
   });
 
   describe('on a pick', () => {
-    it('leaves a picked language as it is', () => {
+    it('leaves a picked language as it is', async () => {
       coreHolds('fr');
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
 
       expect(mockUpdateLanguage).not.toHaveBeenCalled();
     });
 
-    it('leaves a pick that replaced what was sent before', () => {
+    it('leaves a pick that replaced what was sent before', async () => {
       coreHolds('fr');
       sentBefore('es');
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
 
       expect(mockUpdateLanguage).not.toHaveBeenCalled();
     });
 
-    it("does not read what was sent for another member as this one's Default", () => {
+    it("does not read what was sent for another member as this one's Default", async () => {
       coreHolds('es');
       mockPersistentState = {
         ...mockPersistentState,
@@ -213,7 +212,7 @@ describe('usePhoneLanguageSync', () => {
       };
       mockPhoneLanguage = 'fr';
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
 
       expect(mockUpdateLanguage).not.toHaveBeenCalled();
     });
@@ -227,9 +226,9 @@ describe('usePhoneLanguageSync', () => {
         data: { userUpdateLanguage: { errors: [{ message: 'Invalid value' }] } },
       });
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
       await waitFor(() => expect(mockReportError).toHaveBeenCalledTimes(1));
-      emitAppState('active');
+      await emitAppState('active');
       await act(async () => undefined);
 
       expect(mockReadLanguage).toHaveBeenCalledTimes(1);
@@ -242,11 +241,11 @@ describe('usePhoneLanguageSync', () => {
       const failure = new Error('Network request failed');
       mockUpdateLanguage.mockRejectedValueOnce(failure);
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
       await waitFor(() => {
         expect(mockReportError).toHaveBeenCalledWith('phone language sync', failure);
       });
-      emitAppState('active');
+      await emitAppState('active');
 
       await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
       expect(mockUpdateLanguage).toHaveBeenCalledTimes(2);
@@ -256,10 +255,10 @@ describe('usePhoneLanguageSync', () => {
       coreHolds('');
       mockUpdateLanguage.mockResolvedValueOnce({ data: undefined });
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
       await waitFor(() => expect(mockUpdateLanguage).toHaveBeenCalledTimes(1));
       expect(mockUpdateState).not.toHaveBeenCalled();
-      emitAppState('active');
+      await emitAppState('active');
 
       await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
       expect(mockUpdateLanguage).toHaveBeenCalledTimes(2);
@@ -270,10 +269,10 @@ describe('usePhoneLanguageSync', () => {
       const sent = deferred();
       mockUpdateLanguage.mockReturnValue(sent.promise);
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
       await waitFor(() => expect(mockUpdateLanguage).toHaveBeenCalledTimes(1));
-      emitAppState('active');
-      emitAppState('active');
+      await emitAppState('active');
+      await emitAppState('active');
       coreAnswers('es');
       await act(async () => sent.answer(savedAnswer));
 
@@ -286,7 +285,7 @@ describe('usePhoneLanguageSync', () => {
     it('asks core over the network, never the cache', async () => {
       coreHolds('');
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
 
       await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
       expect(mockUseLanguageLazyQuery).toHaveBeenCalledWith({
@@ -303,7 +302,7 @@ describe('usePhoneLanguageSync', () => {
       coreAnswers('fr');
       mockPhoneLanguage = 'de';
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
 
       await waitFor(() => expect(mockReadLanguage).toHaveBeenCalledTimes(1));
       expect(mockUpdateLanguage).not.toHaveBeenCalled();
@@ -315,12 +314,12 @@ describe('usePhoneLanguageSync', () => {
       const offline = new Error('Network request failed');
       mockReadLanguage.mockResolvedValueOnce({ data: undefined, error: offline });
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
       await waitFor(() => {
         expect(mockReportError).toHaveBeenCalledWith('phone language sync', offline);
       });
       expect(mockUpdateLanguage).not.toHaveBeenCalled();
-      emitAppState('active');
+      await emitAppState('active');
 
       await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
     });
@@ -329,7 +328,7 @@ describe('usePhoneLanguageSync', () => {
       cacheHolds('');
       mockReadLanguage.mockResolvedValue({ data: { me: null } });
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
 
       await waitFor(() => expect(mockReadLanguage).toHaveBeenCalledTimes(1));
       expect(mockUpdateLanguage).not.toHaveBeenCalled();
@@ -339,7 +338,7 @@ describe('usePhoneLanguageSync', () => {
       cacheHolds('');
       coreAnswers('', OTHER_USER_ID);
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
 
       await waitFor(() => expect(mockReadLanguage).toHaveBeenCalledTimes(1));
       expect(mockUpdateLanguage).not.toHaveBeenCalled();
@@ -349,7 +348,7 @@ describe('usePhoneLanguageSync', () => {
       cacheHolds('');
       coreAnswers('es');
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
 
       await waitFor(() => expect(mockReadLanguage).toHaveBeenCalledTimes(1));
       expect(mockUpdateLanguage).not.toHaveBeenCalled();
@@ -362,7 +361,7 @@ describe('usePhoneLanguageSync', () => {
       const read = deferred();
       mockReadLanguage.mockReturnValueOnce(read.promise);
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
       await waitFor(() => expect(mockReadLanguage).toHaveBeenCalledTimes(1));
       const picking = languageWrites.writePick(async () => undefined);
       await act(async () => {
@@ -378,7 +377,7 @@ describe('usePhoneLanguageSync', () => {
       const sent = deferred();
       mockUpdateLanguage.mockReturnValueOnce(sent.promise);
 
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
       await waitFor(() => expect(mockUpdateLanguage).toHaveBeenCalledTimes(1));
       const picking = languageWrites.writePick(async () => undefined);
       await act(async () => {
@@ -395,12 +394,12 @@ describe('usePhoneLanguageSync', () => {
       coreHolds('');
       const sent = deferred();
       mockUpdateLanguage.mockReturnValueOnce(sent.promise);
-      const { rerender } = renderHook(() => usePhoneLanguageSync());
+      const { rerender } = await renderHook(() => usePhoneLanguageSync());
       await waitFor(() => expect(mockUpdateLanguage).toHaveBeenCalledTimes(1));
 
       mockIsAuthed = false;
       mockUseLanguageQuery.mockReturnValue({ data: undefined });
-      rerender({});
+      await rerender({});
       await act(async () => sent.answer(savedAnswer));
 
       expect(mockUpdateState).not.toHaveBeenCalled();
@@ -411,15 +410,15 @@ describe('usePhoneLanguageSync', () => {
       keepRecords();
       const sent = deferred();
       mockUpdateLanguage.mockReturnValueOnce(sent.promise);
-      const { rerender } = renderHook(() => usePhoneLanguageSync());
+      const { rerender } = await renderHook(() => usePhoneLanguageSync());
       await waitFor(() => expect(mockUpdateLanguage).toHaveBeenCalledTimes(1));
 
       mockPhoneLanguage = 'fr';
-      rerender({});
+      await rerender({});
       const secondRead = deferred();
       mockReadLanguage.mockReturnValueOnce(secondRead.promise);
       await act(async () => sent.answer(savedAnswer));
-      rerender({});
+      await rerender({});
       await act(async () => secondRead.answer(languageOf('es')));
 
       await waitFor(() => expect(mockUpdateLanguage).toHaveBeenCalledTimes(2));
@@ -433,12 +432,12 @@ describe('usePhoneLanguageSync', () => {
       keepRecords();
       const sent = deferred();
       mockUpdateLanguage.mockReturnValueOnce(sent.promise);
-      const { rerender } = renderHook(() => usePhoneLanguageSync());
+      const { rerender } = await renderHook(() => usePhoneLanguageSync());
       await waitFor(() => expect(mockUpdateLanguage).toHaveBeenCalledTimes(1));
 
       cacheHolds('', OTHER_USER_ID);
       coreAnswers('', OTHER_USER_ID);
-      rerender({});
+      await rerender({});
       await act(async () => sent.answer(savedAnswer));
 
       await waitFor(() => expect(mockUpdateLanguage).toHaveBeenCalledTimes(2));
@@ -451,10 +450,10 @@ describe('usePhoneLanguageSync', () => {
       mockPhoneLanguage = 'lg';
       const refused = deferred();
       mockUpdateLanguage.mockReturnValueOnce(refused.promise);
-      renderHook(() => usePhoneLanguageSync());
+      await renderHook(() => usePhoneLanguageSync());
       await waitFor(() => expect(mockUpdateLanguage).toHaveBeenCalledTimes(1));
 
-      emitAppState('active');
+      await emitAppState('active');
       await act(async () =>
         refused.answer({
           data: { userUpdateLanguage: { errors: [{ message: 'Invalid value' }] } },
@@ -466,21 +465,21 @@ describe('usePhoneLanguageSync', () => {
     });
   });
 
-  it('asks core nothing for a self-custodial account', () => {
+  it('asks core nothing for a self-custodial account', async () => {
     mockAccountType = AccountType.SelfCustodial;
     mockUseLanguageQuery.mockReturnValue({ data: undefined });
 
-    renderHook(() => usePhoneLanguageSync());
+    await renderHook(() => usePhoneLanguageSync());
 
     expect(mockUseLanguageQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
     expect(mockUpdateLanguage).not.toHaveBeenCalled();
   });
 
-  it('asks core nothing while signed out', () => {
+  it('asks core nothing while signed out', async () => {
     mockIsAuthed = false;
     mockUseLanguageQuery.mockReturnValue({ data: undefined });
 
-    renderHook(() => usePhoneLanguageSync());
+    await renderHook(() => usePhoneLanguageSync());
 
     expect(mockUseLanguageQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
     expect(mockUpdateLanguage).not.toHaveBeenCalled();

@@ -1,9 +1,9 @@
-import { act, renderHook } from '@testing-library/react-native';
-import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
-
 import { HomeAuthedDocument, PaymentSendResult, WalletCurrency } from '@app/graphql/generated';
 import { useIntraLedgerConversion } from '@app/hooks/use-intra-ledger-conversion';
-import { WalletDescriptor } from '@app/types/wallets';
+import type { WalletDescriptor } from '@app/types/wallets.types';
+import { act, renderHook } from '@testing-library/react-native';
+import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
+import { graphQLErrors } from '../../__tests__/helpers/apollo-errors';
 
 type ConversionParams = {
   fromWallet: WalletDescriptor<WalletCurrency>;
@@ -36,10 +36,12 @@ jest.mock('@app/utils/analytics', () => ({
   logConversionResult: (...args: unknown[]) => mockLogResult(...args),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: mockRecordError, log: jest.fn() }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: mockRecordError, log: jest.fn() }),
+  }),
+);
 
 const btcToUsdParams: ConversionParams = {
   fromWallet: { id: 'btc-wallet-id', currency: WalletCurrency.Btc },
@@ -54,7 +56,7 @@ const usdToBtcParams: ConversionParams = {
 };
 
 const runExecute = async (request: ConversionParams, onSuccess: jest.Mock) => {
-  const { result } = renderHook(() => useIntraLedgerConversion({ onSuccess }));
+  const { result } = await renderHook(() => useIntraLedgerConversion({ onSuccess }));
   await act(async () => {
     await result.current.execute(request);
   });
@@ -89,9 +91,12 @@ describe('useIntraLedgerConversion', () => {
     expect(mockUsdSend).not.toHaveBeenCalled();
     expect(onSuccess).toHaveBeenCalledTimes(1);
     expect(result.current.errorMessage).toBeUndefined();
-    expect(ReactNativeHapticFeedback.trigger).toHaveBeenCalledWith('notificationSuccess', {
-      ignoreAndroidSystemSettings: true,
-    });
+    expect(jest.mocked(ReactNativeHapticFeedback).trigger).toHaveBeenCalledWith(
+      'notificationSuccess',
+      {
+        ignoreAndroidSystemSettings: true,
+      },
+    );
     expect(mockLogResult).toHaveBeenCalledWith({
       sendingWallet: WalletCurrency.Btc,
       receivingWallet: WalletCurrency.Usd,
@@ -138,15 +143,18 @@ describe('useIntraLedgerConversion', () => {
 
     expect(onSuccess).not.toHaveBeenCalled();
     expect(result.current.errorMessage).toBe('Insufficient balance');
-    expect(ReactNativeHapticFeedback.trigger).toHaveBeenCalledWith('notificationError', {
-      ignoreAndroidSystemSettings: true,
-    });
+    expect(jest.mocked(ReactNativeHapticFeedback).trigger).toHaveBeenCalledWith(
+      'notificationError',
+      {
+        ignoreAndroidSystemSettings: true,
+      },
+    );
   });
 
   it('translates top-level GraphQL errors through getErrorMessages', async () => {
     mockBtcSend.mockResolvedValue({
       data: { intraLedgerPaymentSend: { status: PaymentSendResult.Failure, errors: [] } },
-      errors: [{ message: 'Network error' }],
+      error: graphQLErrors('Network error'),
     });
     const onSuccess = jest.fn();
 
@@ -161,7 +169,7 @@ describe('useIntraLedgerConversion', () => {
       data: {
         intraLedgerUsdPaymentSend: { status: PaymentSendResult.Failure, errors: [] },
       },
-      errors: [{ message: 'USD network error' }],
+      error: graphQLErrors('USD network error'),
     });
     const onSuccess = jest.fn();
 
@@ -206,11 +214,23 @@ describe('useIntraLedgerConversion', () => {
     expect(onSuccess).not.toHaveBeenCalled();
   });
 
-  it('exposes the mutation loading state', () => {
+  it('exposes the mutation loading state', async () => {
     mockLoadingState.usd = true;
 
-    const { result } = renderHook(() => useIntraLedgerConversion({ onSuccess: jest.fn() }));
+    const { result } = await renderHook(() => useIntraLedgerConversion({ onSuccess: jest.fn() }));
 
     expect(result.current.loading).toBe(true);
+  });
+
+  it('ignores a thrown value that is not an Error', async () => {
+    mockBtcSend.mockRejectedValue('not an error');
+    const onSuccess = jest.fn();
+
+    const result = await runExecute(btcToUsdParams, onSuccess);
+
+    expect(mockRecordError).not.toHaveBeenCalled();
+    expect(result.current.errorMessage).toBeUndefined();
+    expect(jest.mocked(ReactNativeHapticFeedback).trigger).not.toHaveBeenCalled();
+    expect(onSuccess).not.toHaveBeenCalled();
   });
 });

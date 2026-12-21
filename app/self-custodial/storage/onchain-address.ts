@@ -1,7 +1,10 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import { NormalizedTransaction, PaymentType, TransactionDirection } from '@app/types/transaction';
+import {
+  type NormalizedTransaction,
+  PaymentType,
+  TransactionDirection,
+} from '@app/types/transaction';
 import { recordAppError } from '@app/utils/error-reporting';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {
   appendToAddressHistory,

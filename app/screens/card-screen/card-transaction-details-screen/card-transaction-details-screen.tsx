@@ -1,23 +1,23 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { Linking, View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { InfoSection, StatusBadge, InfoCard } from '@app/components/card-screen';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { InfoCard, InfoSection, StatusBadge } from '@app/components/card-screen';
 import { Screen } from '@app/components/screen';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { type CardTransactionDetailsFragment, TransactionStatus } from '@app/graphql/generated';
 import { useCardData } from '@app/hooks/use-card-data';
-import { CardTransactionDetailsFragment, TransactionStatus } from '@app/graphql/generated';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { toBtcMoneyAmount } from '@app/types/amounts';
 import { getCountryLabel } from '@app/utils/address-metadata';
 import { toMajorUnit } from '@app/utils/helper';
 import { toastShow } from '@app/utils/toast';
-import { fonts } from '@app/rne-theme/fonts';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { Linking, View } from 'react-native';
 
 import { formatDeclineReason, formatPaymentMethod, merchantIcon } from '../utils/card-display';
 import { useCardTransaction } from './hooks/use-card-transaction';
@@ -250,7 +250,7 @@ const TransactionHero: React.FC<TransactionHeroProps> = ({ transaction, formatte
   return (
     <View style={styles.heroContainer}>
       <View style={styles.iconContainer}>
-        <GaloyIcon
+        <BlinkIcon
           name={merchantIcon(transaction.merchantCategoryCode)}
           size={34}
           color={colors.accent}

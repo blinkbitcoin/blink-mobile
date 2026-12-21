@@ -1,9 +1,8 @@
-import { act, renderHook, waitFor } from '@testing-library/react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import useFee from '@app/screens/send-bitcoin-screen/use-fee';
 import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
 import { toBtcMoneyAmount } from '@app/types/amounts';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 // use-fee only calls these to hand them to getFee; the self-custodial quotes ignore them.
 // The tuple is built once and shared: it lands in the fee effect's dependency array, so a
@@ -37,10 +36,12 @@ jest.mock('@app/graphql/generated', () => {
 });
 
 const mockRecordError = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 const classifiedError = (message: string) => ({
   __typename: 'GraphQLApplicationError' as const,
@@ -58,8 +59,8 @@ describe('useFee', () => {
     jest.clearAllMocks();
   });
 
-  it('arms every onchain fee query to skip the cache', () => {
-    renderHook(() => useFee(undefined));
+  it('arms every onchain fee query to skip the cache', async () => {
+    await renderHook(() => useFee(undefined));
 
     /**
      * On-chain fees move with the mempool, so a cached quote goes stale within minutes and
@@ -72,8 +73,8 @@ describe('useFee', () => {
     });
   });
 
-  it('stays unset when there is no getFee function', () => {
-    const { result } = renderHook(() => useFee(undefined));
+  it('stays unset when there is no getFee function', async () => {
+    const { result } = await renderHook(() => useFee(undefined));
 
     expect(result.current.status).toBe('unset');
   });
@@ -81,7 +82,7 @@ describe('useFee', () => {
   it('sets the quoted amount on success', async () => {
     const getFee = jest.fn().mockResolvedValue({ amount: toBtcMoneyAmount(42) });
 
-    const { result } = renderHook(() => useFee(getFee));
+    const { result } = await renderHook(() => useFee(getFee));
 
     await waitFor(() => {
       expect(result.current.status).toBe('set');
@@ -96,7 +97,7 @@ describe('useFee', () => {
       quotedAmount: toBtcMoneyAmount(9_920),
     });
 
-    const { result } = renderHook(() => useFee(getFee));
+    const { result } = await renderHook(() => useFee(getFee));
 
     await waitFor(() => {
       expect(result.current.status).toBe('set');
@@ -117,11 +118,11 @@ describe('useFee', () => {
       )
       .mockResolvedValueOnce({ amount: toBtcMoneyAmount(100) });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ round }: { round: number }) => useFee(getFee, round),
       { initialProps: { round: 0 } },
     );
-    rerender({ round: 1 });
+    await rerender({ round: 1 });
     await waitFor(() => {
       expect(result.current.amount?.amount).toBe(100);
     });
@@ -147,13 +148,13 @@ describe('useFee', () => {
         },
       },
     });
-    let balances: Array<number | undefined> = [];
+    let balances: (number | undefined)[] = [];
     const getFee = jest.fn(async ({ walletBalanceSats }) => {
       balances = [await walletBalanceSats('btc-wallet'), await walletBalanceSats('gone')];
       return { amount: toBtcMoneyAmount(1) };
     });
 
-    const { result } = renderHook(() => useFee(getFee));
+    const { result } = await renderHook(() => useFee(getFee));
     await waitFor(() => {
       expect(result.current.status).toBe('set');
     });
@@ -167,7 +168,7 @@ describe('useFee', () => {
   it('asks for a fresh quote each time the quote round changes', async () => {
     const getFee = jest.fn().mockResolvedValue({ amount: toBtcMoneyAmount(42) });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ round }: { round: number }) => useFee(getFee, round),
       { initialProps: { round: 0 } },
     );
@@ -176,7 +177,7 @@ describe('useFee', () => {
     });
 
     getFee.mockResolvedValue({ amount: toBtcMoneyAmount(60) });
-    rerender({ round: 1 });
+    await rerender({ round: 1 });
 
     await waitFor(() => {
       expect(result.current.amount?.amount).toBe(60);
@@ -192,7 +193,7 @@ describe('useFee', () => {
       errors: [classifiedError(SelfCustodialErrorCode.InsufficientFunds)],
     });
 
-    const { result } = renderHook(() => useFee(getFee));
+    const { result } = await renderHook(() => useFee(getFee));
 
     await waitFor(() => {
       expect(result.current.status).toBe('error');
@@ -208,7 +209,7 @@ describe('useFee', () => {
       errors: [classifiedError('max fee only')],
     });
 
-    const { result } = renderHook(() => useFee(getFee));
+    const { result } = await renderHook(() => useFee(getFee));
 
     await waitFor(() => {
       expect(result.current.status).toBe('error');
@@ -220,7 +221,7 @@ describe('useFee', () => {
   it('leaves errors undefined when the quote fails without a classified code', async () => {
     const getFee = jest.fn().mockResolvedValue({ amount: undefined });
 
-    const { result } = renderHook(() => useFee(getFee));
+    const { result } = await renderHook(() => useFee(getFee));
 
     await waitFor(() => {
       expect(result.current.status).toBe('error');
@@ -231,7 +232,7 @@ describe('useFee', () => {
   it('reports and errors without a code when getFee itself throws', async () => {
     const getFee = jest.fn().mockRejectedValue(new Error('quote exploded'));
 
-    const { result } = renderHook(() => useFee(getFee));
+    const { result } = await renderHook(() => useFee(getFee));
 
     await waitFor(() => {
       expect(result.current.status).toBe('error');
@@ -246,7 +247,7 @@ describe('useFee', () => {
     const usdFee = { amount: 5, currency: WalletCurrency.Usd, currencyCode: 'USD' };
     const getFee = jest.fn().mockResolvedValue({ amount: usdFee });
 
-    const { result } = renderHook(() => useFee(getFee));
+    const { result } = await renderHook(() => useFee(getFee));
 
     await waitFor(() => {
       expect(result.current.status).toBe('set');

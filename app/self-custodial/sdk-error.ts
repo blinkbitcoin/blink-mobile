@@ -1,33 +1,7 @@
+import { SelfCustodialErrorCode } from '@app/types/sdk-error-code';
 import { SdkError, SdkError_Tags as SdkErrorTags } from '@breeztech/breez-sdk-spark-react-native';
 
-export const SelfCustodialErrorCode = {
-  InsufficientFunds: 'sc_insufficient_funds',
-  BelowMinimum: 'sc_below_minimum',
-  NetworkError: 'sc_network_error',
-  InvalidInput: 'sc_invalid_input',
-  Generic: 'sc_generic',
-  /** Not from the SDK: a send threw after dispatch and nothing can tell whether it paid,
-   *  so the app refuses to send it again until the sender has checked their history. */
-  OutcomeUnknown: 'sc_outcome_unknown',
-  /** Not from the SDK: an earlier attempt to the destination turned out to have paid,
-   *  for another amount, so nothing was sent this time and the sender is shown it. */
-  EarlierPaymentFound: 'sc_earlier_payment_found',
-  /** A send-all quoted again at the slide moved what arrives by the ruled margin since
-   *  review, so nothing was sent and review quotes it again (blink-wip#2048 E4). From
-   *  0.32 also the SDK's own refusal of a conversion quote the price moved under, raised
-   *  before anything goes out. */
-  QuoteMoved: 'sc_quote_moved',
-  /** Not from the SDK: a dollar send-all would spend other USDB than review showed, as
-   *  the balance moved since, so nothing was sent and review quotes it again
-   *  (blink-wip#2426). */
-  BalanceMoved: 'sc_balance_moved',
-  /** Not from the SDK: a dollar send converted its dollars and then did not pay, and the
-   *  sats stay in the Bitcoin wallet (blink-wip#2426 R6). */
-  ConvertedNotSent: 'sc_converted_not_sent',
-  /** As `ConvertedNotSent`, with stable balance on: the SDK turns the sats back into
-   *  dollars, less the conversion's cost. */
-  ConvertedNotSentConvertingBack: 'sc_converted_not_sent_converting_back',
-} as const;
+export { isSelfCustodialErrorCode, SelfCustodialErrorCode } from '@app/types/sdk-error-code';
 
 /** Thrown before a send-all goes out when its fresh quote moved since review. */
 export class QuoteMovedError extends Error {
@@ -45,16 +19,6 @@ export class BalanceMovedError extends QuoteMovedError {
     this.name = 'BalanceMovedError';
   }
 }
-
-export type SelfCustodialErrorCode =
-  (typeof SelfCustodialErrorCode)[keyof typeof SelfCustodialErrorCode];
-
-const ERROR_CODES: ReadonlySet<string> = new Set(Object.values(SelfCustodialErrorCode));
-
-/** Lets shared screens tell a classified self-custodial code apart from a custodial GraphQL message. */
-export const isSelfCustodialErrorCode = (
-  value: string | undefined,
-): value is SelfCustodialErrorCode => value !== undefined && ERROR_CODES.has(value);
 
 const TAG_TO_CODE: Record<SdkErrorTags, SelfCustodialErrorCode> = {
   [SdkErrorTags.InsufficientFunds]: SelfCustodialErrorCode.InsufficientFunds,
@@ -109,7 +73,7 @@ const INNER_REFINEMENT_TAGS: ReadonlySet<SdkErrorTags> = new Set([
  *  same wait ended in "Timeout waiting for conversion to complete", which "timeout"
  *  read as a network error. Read first, as that text always was, whatever words the
  *  provider's own adds. */
-const INNER_HINTS: Array<[string, SelfCustodialErrorCode]> = [
+const INNER_HINTS: [string, SelfCustodialErrorCode][] = [
   ['conversion pending', SelfCustodialErrorCode.NetworkError],
   ['minimum', SelfCustodialErrorCode.BelowMinimum],
   ['insufficient', SelfCustodialErrorCode.InsufficientFunds],

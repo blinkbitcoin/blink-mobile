@@ -1,31 +1,26 @@
-import React from 'react';
-import { InteractionManager } from 'react-native';
-import { MockedResponse } from '@apollo/client/testing';
-import { RouteProp } from '@react-navigation/native';
-import { cleanup, render, waitFor } from '@testing-library/react-native';
-
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { TransactionHistoryScreen } from '@app/screens/transaction-history';
+import type { MockedResponse } from '@apollo/client/testing';
 import {
   TransactionListForDefaultAccountDocument,
   TxLastSeenDocument,
 } from '@app/graphql/generated';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { TransactionHistoryScreen } from '@app/screens/transaction-history/transaction-history-screen';
+import type { RouteProp } from '@react-navigation/native';
+import { cleanup, render, waitFor } from '@testing-library/react-native';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 let currentMocks: MockedResponse[] = [];
 const DEFAULT_ACCOUNT_ID = 'account-id';
 
-jest.spyOn(InteractionManager, 'runAfterInteractions').mockImplementation((callback) => {
-  if (typeof callback === 'function') {
-    callback();
-  }
-
-  return {
-    cancel: () => {},
-  } as ReturnType<typeof InteractionManager.runAfterInteractions>;
-});
+// Run deferred work immediately so the screen's queries start on first render.
+jest.mock('@app/utils/run-when-idle', () => ({
+  runWhenIdle: (task: () => void) => {
+    task();
+    return { cancel: () => {} };
+  },
+}));
 
 jest.mock('@app/graphql/cache', () => {
   const actual = jest.requireActual('@app/graphql/cache');
@@ -105,8 +100,8 @@ jest.mock('@app/config/feature-flags-context', () => ({
   }),
 }));
 
-jest.mock('@app/graphql/mocks', () => {
-  const actual = jest.requireActual('@app/graphql/mocks');
+jest.mock('../../../__tests__/support/graphql-mocks', () => {
+  const actual = jest.requireActual('../../../__tests__/support/graphql-mocks');
 
   return {
     __esModule: true,
@@ -137,7 +132,7 @@ const mockRouteWithCurrencyFilter = (): RouteProp<RootStackParamList, 'transacti
 });
 
 const buildTransactionMocks = (
-  edges: Array<{
+  edges: {
     __typename: 'TransactionEdge';
     cursor: string;
     node: {
@@ -172,7 +167,7 @@ const buildTransactionMocks = (
         preImage: null;
       };
     };
-  }>,
+  }[],
 ): MockedResponse[] => {
   const wallets = [
     {
@@ -226,7 +221,6 @@ const buildTransactionMocks = (
       },
       result,
       maxUsageCount: Number.POSITIVE_INFINITY,
-      newData: () => result,
     },
   ];
 };
@@ -275,8 +269,8 @@ describe('TransactionHistoryScreen date formatting', () => {
     jest.setSystemTime(new Date('2026-01-20T12:00:00Z'));
   });
 
-  afterEach(() => {
-    cleanup();
+  afterEach(async () => {
+    await cleanup();
     currentMocks = [];
     jest.useRealTimers();
   });
@@ -300,7 +294,7 @@ describe('TransactionHistoryScreen date formatting', () => {
 
     currentMocks = buildTransactionMocks(edges);
 
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
       </ContextForScreen>,

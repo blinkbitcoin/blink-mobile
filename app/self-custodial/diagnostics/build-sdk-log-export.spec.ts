@@ -1,9 +1,8 @@
-import { describe, expect, it } from '@jest/globals';
-
 import {
   buildSdkLogExport,
   redactPreimages,
 } from '@app/self-custodial/diagnostics/build-sdk-log-export';
+import { describe, expect, it } from '@jest/globals';
 
 const HEX = 'ab'.repeat(32);
 const HASH = 'cd'.repeat(32);

@@ -1,19 +1,18 @@
-import { CountryCode as PhoneNumberCountryCode } from 'libphonenumber-js/mobile';
-import * as React from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { CountryCode } from 'react-native-country-picker-modal';
-
-import { radius } from '@app/rne-theme/radius';
-import { CountryCodePicker } from '@app/components/phone-input/country-code-picker';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { ContactSupportButton } from '@app/components/contact-support-button/contact-support-button';
+import { CountryCodePicker } from '@app/components/phone-input/country-code-picker';
 import { PhoneCodeChannelType } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
-import { makeStyles, useTheme, Text, Input } from '@rn-vui/themed';
+import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type { CountryCode as PhoneNumberCountryCode } from 'libphonenumber-js/mobile';
+import * as React from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import type { CountryCode } from 'react-native-country-picker-modal';
 
 import { Screen } from '../../components/screen';
 import {
@@ -80,12 +79,12 @@ export const PhoneRegistrationInitiateScreen: React.FC = () => {
     errorMessage = LL.PhoneRegistrationInitiateScreen.errorUnsupportedCountry();
   }
 
-  let PrimaryButton = undefined;
-  let SecondaryButton = undefined;
+  let PrimaryButton: React.ReactNode;
+  let SecondaryButton: React.ReactNode;
   switch (true) {
     case isSmsSupported && isWhatsAppSupported:
       PrimaryButton = (
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.PhoneRegistrationInitiateScreen.sms()}
           loading={
             status === RequestPhoneCodeStatus.RequestingCode &&
@@ -95,7 +94,7 @@ export const PhoneRegistrationInitiateScreen: React.FC = () => {
         />
       );
       SecondaryButton = (
-        <GaloySecondaryButton
+        <BlinkSecondaryButton
           title={LL.PhoneRegistrationInitiateScreen.whatsapp()}
           containerStyle={styles.whatsAppButton}
           loading={
@@ -108,7 +107,7 @@ export const PhoneRegistrationInitiateScreen: React.FC = () => {
       break;
     case isSmsSupported && !isWhatsAppSupported:
       PrimaryButton = (
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.PhoneRegistrationInitiateScreen.sms()}
           loading={
             status === RequestPhoneCodeStatus.RequestingCode &&
@@ -120,7 +119,7 @@ export const PhoneRegistrationInitiateScreen: React.FC = () => {
       break;
     case !isSmsSupported && isWhatsAppSupported:
       PrimaryButton = (
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.PhoneRegistrationInitiateScreen.whatsapp()}
           loading={
             status === RequestPhoneCodeStatus.RequestingCode &&
@@ -132,7 +131,7 @@ export const PhoneRegistrationInitiateScreen: React.FC = () => {
       break;
   }
 
-  let info: string | undefined = undefined;
+  let info: string | undefined;
   if (phoneInputInfo?.countryCode && phoneInputInfo.countryCode === 'AR') {
     info = LL.PhoneLoginInitiateScreen.infoArgentina();
   }
@@ -160,6 +159,7 @@ export const PhoneRegistrationInitiateScreen: React.FC = () => {
           />
           <Input
             {...testProps('telephoneNumber')}
+            accessibilityLabel={LL.common.phoneNumber()}
             placeholder={PLACEHOLDER_PHONE_NUMBER}
             containerStyle={styles.inputComponentContainerStyle}
             inputContainerStyle={[
@@ -178,12 +178,12 @@ export const PhoneRegistrationInitiateScreen: React.FC = () => {
         </View>
         {info && (
           <View style={styles.infoContainer}>
-            <GaloyInfo>{info}</GaloyInfo>
+            <BlinkInfo>{info}</BlinkInfo>
           </View>
         )}
         {errorMessage && (
           <View style={styles.errorContainer}>
-            <GaloyErrorBox errorMessage={errorMessage} />
+            <BlinkErrorBox errorMessage={errorMessage} />
             <ContactSupportButton containerStyle={styles.contactSupportButton} />
           </View>
         )}

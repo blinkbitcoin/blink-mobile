@@ -1,22 +1,19 @@
-import React from 'react';
-import { render } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { MigrationEntryScreen } from '@app/screens/account-migration/to-non-custodial/migration-entry-screen';
-import {
-  MigrationSupportOrigin,
-  MigrationSupportReason,
-  ServerMigrationFlow,
-} from '@app/types/migration';
 import {
   markAppForegrounded,
   markMigrationReceiveChecked,
   resetMigrationReceiveWait,
   setMigrationReceiveOverdue,
 } from '@app/screens/account-migration/utils/migration-receive-wait';
+import {
+  MigrationSupportOrigin,
+  MigrationSupportReason,
+  ServerMigrationFlow,
+} from '@app/types/migration';
 import { AccountType } from '@app/types/wallet';
+import { render } from '@testing-library/react-native';
 
 const mockReplace = jest.fn();
 const mockGoBack = jest.fn();
@@ -135,19 +132,19 @@ describe('MigrationEntryScreen', () => {
     mockRegistryLoading = false;
   });
 
-  it('renders nothing and starts the flow for a fresh migration', () => {
-    const { toJSON } = render(<MigrationEntryScreen />);
+  it('renders nothing and starts the flow for a fresh migration', async () => {
+    const { toJSON } = await render(<MigrationEntryScreen />);
 
     expect(toJSON()).toBeNull();
     expect(mockReplace).toHaveBeenCalledWith('accountMigrationStart');
   });
 
-  it('resumes at the stored checkpoint once the flow reached the commit point', () => {
+  it('resumes at the stored checkpoint once the flow reached the commit point', async () => {
     holdFlowOnServer();
     mockIsAtCommitPoint = true;
     mockHasResumableCheckpoint = true;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockReplaceToCheckpoint).toHaveBeenCalledTimes(1);
     expect(mockReplace).not.toHaveBeenCalled();
@@ -155,69 +152,69 @@ describe('MigrationEntryScreen', () => {
 
   /** The flow reopens at its first step, not at the backup screen the user walked away
    *  from, so a provisioned account alone no longer earns a resume (#4109). */
-  it('restarts at the gate when the flow was left before the commit point', () => {
+  it('restarts at the gate when the flow was left before the commit point', async () => {
     mockHasResumableCheckpoint = true;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockReplace).toHaveBeenCalledWith('accountMigrationStart');
     expect(mockReplaceToCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('routes to the gate instead of resuming when the kill-switch is off', () => {
+  it('routes to the gate instead of resuming when the kill-switch is off', async () => {
     holdFlowOnServer();
     mockSelfCustodialDisabled = true;
     mockIsAtCommitPoint = true;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockReplace).toHaveBeenCalledWith('accountMigrationStart');
     expect(mockReplaceToCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('waits for the remote config to resolve before dispatching', () => {
+  it('waits for the remote config to resolve before dispatching', async () => {
     mockRemoteConfigReady = false;
     mockIsAtCommitPoint = true;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockReplace).not.toHaveBeenCalled();
     expect(mockReplaceToCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('waits for the account registry to hydrate before dispatching', () => {
+  it('waits for the account registry to hydrate before dispatching', async () => {
     mockRegistryLoading = true;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockReplace).not.toHaveBeenCalled();
     expect(mockReplaceToCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('waits for the checkpoint to load before dispatching', () => {
+  it('waits for the checkpoint to load before dispatching', async () => {
     mockCheckpointLoading = true;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockReplace).not.toHaveBeenCalled();
     expect(mockReplaceToCheckpoint).not.toHaveBeenCalled();
     expect(mockGoBack).not.toHaveBeenCalled();
   });
 
-  it('bounces a self-custodial account back to the previous screen', () => {
+  it('bounces a self-custodial account back to the previous screen', async () => {
     mockActiveAccountType = AccountType.SelfCustodial;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockGoBack).toHaveBeenCalledTimes(1);
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('bounces a self-custodial account home when there is nothing to go back to', () => {
+  it('bounces a self-custodial account home when there is nothing to go back to', async () => {
     mockActiveAccountType = AccountType.SelfCustodial;
     mockCanGoBack = false;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockReplace).toHaveBeenCalledWith('Primary');
     expect(mockGoBack).not.toHaveBeenCalled();
@@ -230,21 +227,21 @@ describe('MigrationEntryScreen', () => {
       mockHasResumableCheckpoint = true;
     };
 
-    it('resumes while the server still holds the flow', () => {
+    it('resumes while the server still holds the flow', async () => {
       arriveWithCommitPointCheckpoint();
       holdFlowOnServer();
 
-      render(<MigrationEntryScreen />);
+      await render(<MigrationEntryScreen />);
 
       expect(mockReplaceToCheckpoint).toHaveBeenCalledTimes(1);
       expect(mockReplace).not.toHaveBeenCalled();
     });
 
-    it('starts over once support has cleared the flow, whatever the device remembers', () => {
+    it('starts over once support has cleared the flow, whatever the device remembers', async () => {
       arriveWithCommitPointCheckpoint();
       mockIsStartConfirmed = true;
 
-      render(<MigrationEntryScreen />);
+      await render(<MigrationEntryScreen />);
 
       expect(mockReplace).toHaveBeenCalledWith('accountMigrationStart');
       expect(mockReplaceToCheckpoint).not.toHaveBeenCalled();
@@ -263,10 +260,10 @@ describe('MigrationEntryScreen', () => {
         mockFlow = ServerMigrationFlow.Completed;
       };
 
-      it('says the funds are on their way and goes back, entering no flow', () => {
+      it('says the funds are on their way and goes back, entering no flow', async () => {
         arriveAwaitingSwap();
 
-        render(<MigrationEntryScreen />);
+        await render(<MigrationEntryScreen />);
 
         expect(mockToastShow).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -280,11 +277,11 @@ describe('MigrationEntryScreen', () => {
 
       /** Overdue, but not yet confirmed missing by a check since the app came back: the
        *  user still goes back, told the wait is unusual rather than seconds old. */
-      it('says the wait is taking longer while the overdue receive awaits a fresh check', () => {
+      it('says the wait is taking longer while the overdue receive awaits a fresh check', async () => {
         arriveAwaitingSwap();
         makeReceiveOverdue();
 
-        render(<MigrationEntryScreen />);
+        await render(<MigrationEntryScreen />);
 
         expect(mockToastShow).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -296,13 +293,13 @@ describe('MigrationEntryScreen', () => {
 
       /** The look that found nothing began before the app came back: it says nothing about
        *  the funds now (timers stop in the background), so the user is told, not handed over. */
-      it('keeps the notice while the only empty look predates the return to the app', () => {
+      it('keeps the notice while the only empty look predates the return to the app', async () => {
         arriveAwaitingSwap();
         setMigrationReceiveOverdue(true);
         markMigrationReceiveChecked(1_000);
         markAppForegrounded(2_000);
 
-        render(<MigrationEntryScreen />);
+        await render(<MigrationEntryScreen />);
 
         expect(mockToastShow).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -312,11 +309,11 @@ describe('MigrationEntryScreen', () => {
         expect(mockReplace).not.toHaveBeenCalled();
       });
 
-      it('goes home when there is nothing to go back to', () => {
+      it('goes home when there is nothing to go back to', async () => {
         arriveAwaitingSwap();
         mockCanGoBack = false;
 
-        render(<MigrationEntryScreen />);
+        await render(<MigrationEntryScreen />);
 
         expect(mockReplace).toHaveBeenCalledWith('Primary');
         expect(mockReplaceToCheckpoint).not.toHaveBeenCalled();
@@ -324,11 +321,11 @@ describe('MigrationEntryScreen', () => {
 
       /** Past the notice window, and still missing on a check taken since the app came
        *  back, the funds are genuinely late: support takes over, with the delayed reason. */
-      it('hands a receive that is genuinely late to support instead', () => {
+      it('hands a receive that is genuinely late to support instead', async () => {
         arriveAwaitingSwap();
         makeReceiveSupportDue();
 
-        render(<MigrationEntryScreen />);
+        await render(<MigrationEntryScreen />);
 
         expect(mockReplace).toHaveBeenCalledWith('accountMigrationContactSupport', {
           reason: MigrationSupportReason.ReceiveDelayed,
@@ -340,11 +337,11 @@ describe('MigrationEntryScreen', () => {
       });
 
       /** A disabled stack shows the unavailable screen at the gate, whatever the phase. */
-      it('leaves the kill-switch in charge', () => {
+      it('leaves the kill-switch in charge', async () => {
         arriveAwaitingSwap();
         mockSelfCustodialDisabled = true;
 
-        render(<MigrationEntryScreen />);
+        await render(<MigrationEntryScreen />);
 
         expect(mockReplace).toHaveBeenCalledWith('accountMigrationStart');
         expect(mockToastShow).not.toHaveBeenCalled();
@@ -354,33 +351,33 @@ describe('MigrationEntryScreen', () => {
     /** A dollar balance holds the start back after the commit screen recorded its step, and
      *  the conversion that empties it returns here: not started means not started yet, and
      *  the commit screen is where it starts. */
-    it('returns to the commit screen when the server never accepted the start', () => {
+    it('returns to the commit screen when the server never accepted the start', async () => {
       arriveWithCommitPointCheckpoint();
       mockIsStartConfirmed = false;
 
-      render(<MigrationEntryScreen />);
+      await render(<MigrationEntryScreen />);
 
       expect(mockReplaceToCheckpoint).toHaveBeenCalledTimes(1);
       expect(mockReplace).not.toHaveBeenCalled();
     });
 
-    it('waits for the server rather than resuming on a stale record', () => {
+    it('waits for the server rather than resuming on a stale record', async () => {
       arriveWithCommitPointCheckpoint();
       holdFlowOnServer();
       mockLockLoading = true;
 
-      render(<MigrationEntryScreen />);
+      await render(<MigrationEntryScreen />);
 
       expect(mockReplaceToCheckpoint).not.toHaveBeenCalled();
       expect(mockReplace).not.toHaveBeenCalled();
     });
 
     /** The gate blocks a failed read with a retry, so nothing is decided on a guess. */
-    it('hands an unanswered read to the gate instead of resuming on a guess', () => {
+    it('hands an unanswered read to the gate instead of resuming on a guess', async () => {
       arriveWithCommitPointCheckpoint();
       mockFlow = ServerMigrationFlow.Unanswered;
 
-      render(<MigrationEntryScreen />);
+      await render(<MigrationEntryScreen />);
 
       expect(mockReplace).toHaveBeenCalledWith('accountMigrationStart');
       expect(mockReplaceToCheckpoint).not.toHaveBeenCalled();
@@ -388,11 +385,11 @@ describe('MigrationEntryScreen', () => {
 
     /** Unlike a failed read, a phase this build does not know comes back the same on every
      *  retry, and the gate would only walk the user to the same dead end: support. */
-    it('hands a phase this build does not know to support', () => {
+    it('hands a phase this build does not know to support', async () => {
       arriveWithCommitPointCheckpoint();
       mockFlow = ServerMigrationFlow.Unrecognised;
 
-      render(<MigrationEntryScreen />);
+      await render(<MigrationEntryScreen />);
 
       expect(mockReplace).toHaveBeenCalledWith('accountMigrationContactSupport', {
         reason: MigrationSupportReason.StatusUnrecognised,
@@ -404,10 +401,10 @@ describe('MigrationEntryScreen', () => {
     });
 
     /** Before the commit point there is no run for the phase to say anything about. */
-    it('starts a pre-commit flow at the gate whatever phase the server reports', () => {
+    it('starts a pre-commit flow at the gate whatever phase the server reports', async () => {
       mockFlow = ServerMigrationFlow.Unrecognised;
 
-      render(<MigrationEntryScreen />);
+      await render(<MigrationEntryScreen />);
 
       expect(mockReplace).toHaveBeenCalledWith('accountMigrationStart');
     });

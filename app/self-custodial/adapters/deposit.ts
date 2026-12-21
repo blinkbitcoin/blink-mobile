@@ -1,28 +1,27 @@
-import {
-  SdkError,
-  SdkError_Tags as SdkErrorTags,
-  type BreezSdkInterface,
-} from '@breeztech/breez-sdk-spark-react-native';
-
 import { toBtcMoneyAmount } from '@app/types/amounts';
 import {
+  type ClaimDepositAdapter,
+  type ClaimDepositResult,
   DepositClaimDeferral,
   DepositErrorReason,
   DepositStatus,
-  PaymentResultStatus,
-  type ClaimDepositAdapter,
-  type ClaimDepositResult,
   type ListPendingDepositsAdapter,
   type PaymentAdapterResult,
+  PaymentResultStatus,
   type PendingDeposit,
 } from '@app/types/payment';
+import {
+  type BreezSdkInterface,
+  SdkError,
+  SdkError_Tags as SdkErrorTags,
+} from '@breeztech/breez-sdk-spark-react-native';
 
 import {
+  type ClaimOutcome,
   claimDeposit,
   listDeposits,
-  refundDeposit,
-  type ClaimOutcome,
   type MappedDeposit,
+  refundDeposit,
 } from '../bridge';
 
 const failed = (message: string): PaymentAdapterResult => ({

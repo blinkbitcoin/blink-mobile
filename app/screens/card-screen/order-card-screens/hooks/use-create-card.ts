@@ -1,10 +1,9 @@
-import { useCallback } from 'react';
 import { gql } from '@apollo/client';
-
-import { CardType, ShippingAddressInput, useCardCreateMutation } from '@app/graphql/generated';
+import { CardType, type ShippingAddressInput, useCardCreateMutation } from '@app/graphql/generated';
 import { getErrorMessages } from '@app/graphql/utils';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { toastShow } from '@app/utils/toast';
+import { useCallback } from 'react';
 
 gql`
   mutation cardCreate($input: CardCreateInput!) {
@@ -35,7 +34,7 @@ export const useCreateCard = () => {
   const createCard = useCallback(
     async ({ applicationId, shippingAddress }: CreateCardParams): Promise<CreateResult | null> => {
       try {
-        const { data, errors } = await cardCreateMutation({
+        const { data, error } = await cardCreateMutation({
           variables: {
             input: {
               applicationId,
@@ -45,8 +44,8 @@ export const useCreateCard = () => {
           },
         });
 
-        if (errors) {
-          toastShow({ message: getErrorMessages(errors), LL });
+        if (error) {
+          toastShow({ message: getErrorMessages(error), LL });
           return null;
         }
 

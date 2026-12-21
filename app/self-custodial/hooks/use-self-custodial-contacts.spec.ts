@@ -1,8 +1,7 @@
-import { renderHook, act, waitFor } from '@testing-library/react-native';
+import { useSelfCustodialContacts } from '@app/self-custodial/hooks/use-self-custodial-contacts';
 
 import { AccountType } from '@app/types/wallet';
-
-import { useSelfCustodialContacts } from '@app/self-custodial/hooks/use-self-custodial-contacts';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 const mockListContacts = jest.fn();
 const mockFindOrCreateContact = jest.fn();
@@ -68,7 +67,7 @@ describe('useSelfCustodialContacts', () => {
   });
 
   it('loads contacts from the SDK on mount and exposes them via list()', async () => {
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -81,7 +80,7 @@ describe('useSelfCustodialContacts', () => {
 
   it('stops loading and skips the SDK call when sdk is null', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: null });
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -90,7 +89,7 @@ describe('useSelfCustodialContacts', () => {
 
   it('list() answers with nothing while the wallet is not connected', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: null });
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     let contacts: Awaited<ReturnType<typeof result.current.list>>['contacts'] = [];
@@ -103,7 +102,7 @@ describe('useSelfCustodialContacts', () => {
   });
 
   it('exposes full write capabilities', async () => {
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     expect(result.current.capabilities).toEqual({
@@ -114,7 +113,7 @@ describe('useSelfCustodialContacts', () => {
   });
 
   it('forwards add() to the SDK and refreshes the list', async () => {
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {
@@ -130,7 +129,7 @@ describe('useSelfCustodialContacts', () => {
 
   it('rejects add() when the SDK is unavailable', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: null });
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await expect(
@@ -139,7 +138,7 @@ describe('useSelfCustodialContacts', () => {
   });
 
   it('update() merges existing values when changes omit fields', async () => {
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {
@@ -154,7 +153,7 @@ describe('useSelfCustodialContacts', () => {
   });
 
   it('update() keeps the name when only the payment identifier changes', async () => {
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {
@@ -169,7 +168,7 @@ describe('useSelfCustodialContacts', () => {
   });
 
   it('update() rejects when the contact id is unknown', async () => {
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await expect(result.current.update('missing', { displayName: 'x' })).rejects.toThrow(
@@ -178,7 +177,7 @@ describe('useSelfCustodialContacts', () => {
   });
 
   it('delete() forwards the id to the SDK', async () => {
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {
@@ -191,7 +190,7 @@ describe('useSelfCustodialContacts', () => {
   it('getTransactions() returns an exhausted page when the wallet is not connected', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: null });
 
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     const page = await result.current.getTransactions('alice@blink.sv');
@@ -207,7 +206,7 @@ describe('useSelfCustodialContacts', () => {
       hasMore: true,
     });
 
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     const page = await result.current.getTransactions('alice@blink.sv');
@@ -223,7 +222,7 @@ describe('useSelfCustodialContacts', () => {
       hasMore: false,
     });
 
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     const page = await result.current.getTransactions('alice@blink.sv', '40');
@@ -239,7 +238,7 @@ describe('useSelfCustodialContacts', () => {
       hasMore: false,
     });
 
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await result.current.getTransactions('alice@blink.sv', 'not-a-number');
@@ -252,7 +251,7 @@ describe('useSelfCustodialContacts', () => {
     // half-populated list, and must not spin forever.
     mockListContacts.mockRejectedValue(new Error('sdk unavailable'));
 
-    const { result } = renderHook(() => useSelfCustodialContacts());
+    const { result } = await renderHook(() => useSelfCustodialContacts());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
     await expect(result.current.update('c1', { displayName: 'Alice 2' })).rejects.toThrow(
@@ -268,7 +267,7 @@ describe('useSelfCustodialContacts', () => {
       }),
     );
 
-    const { unmount } = renderHook(() => useSelfCustodialContacts());
+    const { unmount } = await renderHook(() => useSelfCustodialContacts());
     unmount();
 
     await act(async () => {

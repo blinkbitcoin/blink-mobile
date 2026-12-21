@@ -1,11 +1,5 @@
-import React, { useCallback, useState } from 'react';
-import { Linking } from 'react-native';
-
-import { useFocusEffect } from '@react-navigation/native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { IconHero } from '@app/components/icon-hero';
 import { UNILATERAL_EXIT_CASE_STUDY_URL } from '@app/config';
@@ -15,6 +9,11 @@ import { useRecoveryBundleActions } from '@app/screens/self-custodial/recovery-b
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
+import { useFocusEffect } from '@react-navigation/native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useState } from 'react';
+import { Linking } from 'react-native';
 
 import { OnboardingScreenLayout } from '../layouts';
 
@@ -92,7 +91,7 @@ export const BundleExportScreen: React.FC = () => {
     <OnboardingScreenLayout
       scrollable
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.BackupScreen.BundleExport.download()}
           onPress={onDownloadPress}
           loading={sharing}
@@ -123,7 +122,7 @@ export const BundleExportScreen: React.FC = () => {
         isVisible={confirmingDownload}
         toggleModal={() => setConfirmingDownload(false)}
         showCloseIconButton={true}
-        image={<GaloyIcon name="eye-slash" size={52} color={colors.accent} />}
+        image={<BlinkIcon name="eye-slash" size={52} color={colors.accent} />}
         title={LL.BackupScreen.BundleExport.sensitiveTitle()}
         body={
           <Text type="p2" style={styles.modalBody}>
@@ -138,7 +137,7 @@ export const BundleExportScreen: React.FC = () => {
   );
 };
 
-/** GaloyPrimaryButton's disabled look, on a button that still takes the tap. */
+/** BlinkPrimaryButton's disabled look, on a button that still takes the tap. */
 const useStyles = makeStyles(({ colors }) => ({
   inactiveButton: {
     minHeight: 50,

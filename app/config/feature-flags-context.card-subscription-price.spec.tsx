@@ -3,40 +3,43 @@
  * the user accepts. `asNumber()` yields 0 for an empty or malformed console value, so
  * the reader has to tell a real 0 from a broken one; tested against the real provider.
  */
-import React from 'react';
-import { render, waitFor } from '@testing-library/react-native';
-import { Text } from 'react-native';
 
 import {
-  FeatureFlagContextProvider,
   defaultRemoteConfig,
+  FeatureFlagContextProvider,
   useRemoteConfig,
 } from '@app/config/feature-flags-context';
+import { render, waitFor } from '@testing-library/react-native';
+import type React from 'react';
+import { Text } from 'react-native';
 
 const mockAsString = jest.fn();
 const mockAsNumber = jest.fn();
 
-jest.mock('@react-native-firebase/remote-config', () => ({
-  __esModule: true,
-  default: () => ({
-    setDefaults: jest.fn(),
-    setConfigSettings: jest.fn(),
-    getValue: (key: string) => ({
-      getSource: () => 'remote',
-      asString: () => mockAsString(key),
-      asBoolean: () => false,
-      asNumber: () => mockAsNumber(key),
+jest.mock('@react-native-firebase/remote-config', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getRemoteConfig', {
+    __esModule: true,
+    default: () => ({
+      setDefaults: jest.fn(),
+      setConfigSettings: jest.fn(),
+      getValue: (key: string) => ({
+        getSource: () => 'remote',
+        asString: () => mockAsString(key),
+        asBoolean: () => false,
+        asNumber: () => mockAsNumber(key),
+      }),
+      ensureInitialized: jest.fn().mockResolvedValue(undefined),
+      fetchAndActivate: jest.fn().mockResolvedValue(true),
     }),
-    fetchAndActivate: jest.fn().mockResolvedValue(true),
   }),
-}));
+);
 
 jest.mock('@app/graphql/level-context', () => ({
   useLevel: () => ({ currentLevel: 'ZERO' }),
 }));
 
 jest.mock('@app/hooks/use-app-config', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { id: 'Main' } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { id: 'Main' } } }),
 }));
 
 jest.mock('@app/hooks/use-has-custodial-account', () => ({
@@ -83,7 +86,7 @@ const renderWithRemotePrice = (raw: string) => {
 /** The provider starts from `defaultRemoteConfig`, so the price is only read after the
  *  sentinel proves the remote values landed. */
 const expectPriceAfterCommit = async (
-  view: ReturnType<typeof render>,
+  view: Awaited<ReturnType<typeof render>>,
   expected: number,
 ): Promise<void> => {
   await waitFor(() => {
@@ -98,23 +101,23 @@ describe('cardSubscriptionPriceUsd remote config', () => {
   });
 
   it('uses a price set in the console', async () => {
-    await expectPriceAfterCommit(renderWithRemotePrice('250'), 250);
+    await expectPriceAfterCommit(await renderWithRemotePrice('250'), 250);
   });
 
   it('takes an explicit 0 as the free offer', async () => {
-    await expectPriceAfterCommit(renderWithRemotePrice('0'), 0);
+    await expectPriceAfterCommit(await renderWithRemotePrice('0'), 0);
   });
 
   it('keeps the shipped price for an empty value', async () => {
     await expectPriceAfterCommit(
-      renderWithRemotePrice(''),
+      await renderWithRemotePrice(''),
       defaultRemoteConfig.cardSubscriptionPriceUsd,
     );
   });
 
   it('keeps the shipped price for a value that is not a number', async () => {
     await expectPriceAfterCommit(
-      renderWithRemotePrice('1000 USD'),
+      await renderWithRemotePrice('1000 USD'),
       defaultRemoteConfig.cardSubscriptionPriceUsd,
     );
   });

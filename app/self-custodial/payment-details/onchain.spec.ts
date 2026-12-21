@@ -1,14 +1,19 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import { PaymentType } from '@blinkbitcoin/blink-client';
-
-import { FeePolicy } from '@breeztech/breez-sdk-spark-react-native';
-
+import type { PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import { createSelfCustodialOnchainPaymentDetails } from '@app/self-custodial/payment-details/onchain';
 import {
   createGetFeeOnchain,
   createSendMutationOnchain,
   sendAllFeePolicy,
 } from '@app/self-custodial/payment-details/send-helpers';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import { FeePolicy } from '@breeztech/breez-sdk-spark-react-native';
+
+/** The amount setter of a rail that always has one: fails the test where it is missing. */
+const setAmountOf = <T extends WalletCurrency>(detail: PaymentDetail<T>) => {
+  if (!detail.setAmount) throw new Error('expected setAmount');
+  return detail.setAmount;
+};
 
 jest.mock('@app/self-custodial/payment-details/send-helpers', () => ({
   sendAllFeePolicy: jest.requireActual('@app/self-custodial/payment-details/send-helpers')
@@ -232,7 +237,7 @@ describe('createSelfCustodialOnchainPaymentDetails send-all', () => {
 
   it('quotes and sends a send-all with the fee taken out of the balance', () => {
     const detail = createSelfCustodialOnchainPaymentDetails(createParams());
-    const sendAll = detail.setAmount!(balance, true);
+    const sendAll = setAmountOf(detail)(balance, true);
 
     expect(sendAll.isSendingMax).toBe(true);
     expect(sendAll.isFeeIncluded).toBe(true);
@@ -242,7 +247,7 @@ describe('createSelfCustodialOnchainPaymentDetails send-all', () => {
 
   it('puts the fee back on top once an amount is typed', () => {
     const detail = createSelfCustodialOnchainPaymentDetails(createParams());
-    const typed = detail.setAmount!(balance, true).setAmount!(balance);
+    const typed = setAmountOf(setAmountOf(detail)(balance, true))(balance);
 
     expect(typed.isSendingMax).toBe(false);
     expect(lastPrepareParams(createGetFeeOnchain).feePolicy).toBeUndefined();
@@ -250,7 +255,7 @@ describe('createSelfCustodialOnchainPaymentDetails send-all', () => {
 
   it('drops the send-all on a wallet switch', () => {
     const detail = createSelfCustodialOnchainPaymentDetails(createParams());
-    const switched = detail.setAmount!(balance, true).setSendingWalletDescriptor({
+    const switched = setAmountOf(detail)(balance, true).setSendingWalletDescriptor({
       id: 'w3',
       currency: WalletCurrency.Btc,
     });

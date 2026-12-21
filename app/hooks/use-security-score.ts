@@ -7,7 +7,7 @@ import type {
   SecurityScore,
   SecurityScoreLevel,
   SecuritySignalDescriptor,
-} from '@app/types/security-score';
+} from '@app/types/security-score.types';
 
 type DeviceLockState = {
   isBiometricsEnabled: boolean;

@@ -1,10 +1,3 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import { type BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-
-import { logBreadcrumb, recordAppError } from '@app/utils/error-reporting';
-import { utils as lnurlUtils } from 'lnurl-pay';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
@@ -13,9 +6,9 @@ import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import { getPaymentRequestFullUri } from '@app/screens/receive-bitcoin-screen/payment/helpers';
 import {
   Invoice,
-  InvoiceType,
+  type InvoiceType,
   PaymentRequestState,
-  PaymentRequestStateType,
+  type PaymentRequestStateType,
 } from '@app/screens/receive-bitcoin-screen/payment/index.types';
 import {
   NewOnchainAddressResult,
@@ -23,10 +16,18 @@ import {
   type ReceiveInvoiceInfo,
   type ReceivePaymentRequestState,
 } from '@app/screens/receive-bitcoin-screen/payment/request-state.types';
-import { MoneyAmount, WalletOrDisplayCurrency, toBtcMoneyAmount } from '@app/types/amounts';
+import {
+  type MoneyAmount,
+  toBtcMoneyAmount,
+  type WalletOrDisplayCurrency,
+} from '@app/types/amounts';
 import { AccountType } from '@app/types/wallet';
 import { toSatsAmount } from '@app/utils/amounts';
 import { buildBitcoinUri } from '@app/utils/bitcoin-uri';
+import { logBreadcrumb, recordAppError } from '@app/utils/error-reporting';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
+import { utils as lnurlUtils } from 'lnurl-pay';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { addPendingAutoConvert, fetchAutoConvertMinSats, ReceiveAssetMode } from '../auto-convert';
 import { createReceiveLightning, createReceiveOnchain } from '../bridge';
@@ -36,8 +37,8 @@ import { useSelfCustodialWallet } from '../providers/wallet';
 import { findLatestOnchainReceiptId } from '../providers/wallet-snapshot';
 import {
   latestOnchainReceiptId,
-  readIssuedOnchainAddress,
   mergeSeenPendingDepositIds,
+  readIssuedOnchainAddress,
   saveIssuedOnchainAddress,
 } from '../storage/onchain-address';
 
@@ -130,6 +131,9 @@ type OnchainRequestDeadline = { signal: AbortSignal; settle: () => void };
 const unlessAborted = <T>(promise: Promise<T>, signal: AbortSignal): Promise<T> =>
   new Promise<T>((resolve, reject) => {
     const onAbort = () => reject(new Error('Self-custodial onchain address request aborted'));
+    /* istanbul ignore if -- only the deadline timer aborts, and both callers reach here with
+     * a live signal: the first right after checking it, the second right after the first,
+     * which an abort in between would already have rejected. Kept for a future caller. */
     if (signal.aborted) {
       onAbort();
       return;
@@ -207,7 +211,14 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
   const lnAddressUsername = parsedLnAddress?.username ?? '';
   const lnAddressHostname = parsedLnAddress?.domain ?? '';
 
-  const [type, setType] = useState<InvoiceType>(Invoice.Lightning);
+  // Snap the initial type to PayCode when the LN address is usable and conditions are clean
+  // (no amount, no memo, BTC mode), mirroring custodial's initial PayCode default. The
+  // decision is taken once, from the first render's inputs, so no Lightning invoice fires
+  // before it lands. Later Lightning <-> PayCode transitions are driven by useReceiveFlow on
+  // amount/memo/toggle changes. Amount and memo always start empty, so only the mode counts.
+  const [type, setType] = useState<InvoiceType>(() =>
+    canUsePaycode && assetMode === ReceiveAssetMode.Bitcoin ? Invoice.PayCode : Invoice.Lightning,
+  );
   const [memo, setMemoState] = useState('');
   const [memoChangeText, setMemoChangeText] = useState<string | null>(null);
   const [amount, setAmountState] = useState<MoneyAmount<WalletOrDisplayCurrency>>();
@@ -230,18 +241,14 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
     PaymentRequestState.Idle,
   );
   const [autoConvertMinSats, setAutoConvertMinSats] = useState<number | undefined>(undefined);
-  const [typeInitialized, setTypeInitialized] = useState(false);
   const baselinePaymentIdRef = useRef<string | null>(lastReceivedPaymentId);
   const lastPaymentIdRef = useRef(lastReceivedPaymentId);
-  lastPaymentIdRef.current = lastReceivedPaymentId;
   const requestStateRef = useRef<string>(PaymentRequestState.Idle);
-  requestStateRef.current = requestState;
 
   const receivingCurrency =
     assetMode === ReceiveAssetMode.Dollar ? WalletCurrency.Usd : WalletCurrency.Btc;
 
   const convertMoneyAmountRef = useRef(convertMoneyAmount);
-  convertMoneyAmountRef.current = convertMoneyAmount;
 
   const receivingWalletDescriptor = useMemo(
     () => ({
@@ -264,7 +271,6 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
     [sdk, type, memo, amount, assetMode],
   );
   const generationRef = useRef(generation);
-  generationRef.current = generation;
 
   // Holds what was last *attempted*, not what succeeded: recording the attempt is what
   // keeps a failed generation from being retried in a loop, while a change that lands
@@ -274,10 +280,16 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
 
   // Lets the settle handler below re-enter the newest generateRequest, whose runGeneration
   // closure carries the current memo and amount, instead of the one it was created with.
-  const generateRequestRef = useRef<(attempt: GenerationInputs) => void>(() => {});
+  const generateRequestRef = useRef<(attempt: GenerationInputs) => void>(
+    /* istanbul ignore next -- placeholder: the effect below assigns the real generateRequest
+     * before anything calls through the ref */
+    () => {},
+  );
 
   /** Performs the SDK call itself; guards and bookkeeping live in generateRequest. */
   const runGeneration = useCallback(async () => {
+    /* istanbul ignore if -- narrows sdk for TypeScript; generateRequest, the only caller,
+     * already returns without one */
     if (!sdk) return;
 
     try {
@@ -334,7 +346,7 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
    */
   const generateRequest = useCallback(
     async (attempt: GenerationInputs) => {
-      if (!sdk || !isReady || isAssetModeLoading || !typeInitialized) return;
+      if (!sdk || !isReady || isAssetModeLoading) return;
       if (type === Invoice.OnChain || type === Invoice.PayCode) return;
       if (isGeneratingRef.current) return;
       if (
@@ -357,10 +369,19 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
         }
       });
     },
-    [sdk, isReady, isAssetModeLoading, typeInitialized, type, runGeneration],
+    [sdk, isReady, isAssetModeLoading, type, runGeneration],
   );
 
-  generateRequestRef.current = generateRequest;
+  // Keeps the latest-value refs in step with the committed render. A layout effect runs at
+  // commit, before every passive effect below and before any pending async callback, so the
+  // effects and settle handlers that read these refs see the same values as before.
+  useLayoutEffect(() => {
+    lastPaymentIdRef.current = lastReceivedPaymentId;
+    requestStateRef.current = requestState;
+    convertMoneyAmountRef.current = convertMoneyAmount;
+    generationRef.current = generation;
+    generateRequestRef.current = generateRequest;
+  });
 
   /** Forces a fresh invoice regardless of whether anything changed (retry button). */
   const regenerateInvoice = useCallback(() => {
@@ -382,25 +403,8 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
         currency === WalletCurrency.Usd ? ReceiveAssetMode.Dollar : ReceiveAssetMode.Bitcoin,
       );
     },
-    [setAssetMode],
+    [setAssetMode, setType],
   );
-
-  // Auto-snap initial type to PayCode when LN address is available and conditions are clean
-  // (no amount, no memo, BTC mode). Mirrors custodial's initial PayCode default. Subsequent
-  // transitions Lightning <-> PayCode are driven by useReceiveFlow on amount/memo/toggle changes.
-  // typeInitialized gates generateRequest so we don't fire a Lightning invoice before the
-  // PayCode decision lands on the first render.
-  useEffect(() => {
-    if (typeInitialized) return;
-    if (!canUsePaycode) {
-      setTypeInitialized(true);
-      return;
-    }
-    const shouldUsePaycode =
-      assetMode === ReceiveAssetMode.Bitcoin && !amount && !memoChangeText && !memo;
-    if (shouldUsePaycode) setType(Invoice.PayCode);
-    setTypeInitialized(true);
-  }, [typeInitialized, canUsePaycode, assetMode, amount, memoChangeText, memo]);
 
   /**
    * An address withheld while it is the displayed method has to be given up, not merely
@@ -410,10 +414,11 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
    * Keyed on the gate rather than on canUsePaycode, which also drops while the address is
    * still resolving — the provider clears it on every account switch. Reacting to that
    * would trade a momentary blank for a session stuck on invoices.
+   *
+   * Adjusted during render rather than from an effect, so the withheld address is never
+   * committed; the type stays on Lightning once moved, even if the gate later lifts.
    */
-  useEffect(() => {
-    if (isLightningAddressGated && type === Invoice.PayCode) setType(Invoice.Lightning);
-  }, [isLightningAddressGated, type]);
+  if (isLightningAddressGated && type === Invoice.PayCode) setType(Invoice.Lightning);
 
   useEffect(() => {
     if (isSameGeneration(attemptedRef.current, generation)) return;
@@ -439,7 +444,6 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
     [allTransactions],
   );
   const loadedDepositMarkerRef = useRef(loadedDepositMarker);
-  loadedDepositMarkerRef.current = loadedDepositMarker;
 
   /**
    * A deposit small enough to be fee-gated waits in `listPendingDeposits` and never
@@ -454,8 +458,12 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
     [pendingDeposits],
   );
   const pendingDepositIdsRef = useRef(pendingDepositIds);
-  pendingDepositIdsRef.current = pendingDepositIds;
   const pendingDepositKey = pendingDepositIds.join(',');
+
+  useLayoutEffect(() => {
+    loadedDepositMarkerRef.current = loadedDepositMarker;
+    pendingDepositIdsRef.current = pendingDepositIds;
+  });
 
   /**
    * Address requests run one at a time, in the order they were made. The SDK answers
@@ -474,7 +482,9 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
    */
   const onchainRequestIdRef = useRef(0);
   const onchainOwnerRef = useRef({ sdk, accountId: onchainAccountId });
-  onchainOwnerRef.current = { sdk, accountId: onchainAccountId };
+  useLayoutEffect(() => {
+    onchainOwnerRef.current = { sdk, accountId: onchainAccountId };
+  });
 
   // `forceNew` is the user asking for a fresh address: earlier addresses stay valid, so it
   // skips the reuse checks and no more.
@@ -520,6 +530,8 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
       const shouldRotate = forceNew || markerMoved || hasUnseenPendingDeposit;
 
       // Out of time before the call went out: nothing has changed, so nothing to undo.
+      /* istanbul ignore if -- only the deadline timer aborts, and nothing between the last
+       * read above (which an abort would have rejected) and here yields to a timer */
       if (signal.aborted) return OnchainRequestOutcome.Skipped;
       const result = await createReceiveOnchain(sdk, { signal })({
         newAddress: shouldRotate,
@@ -739,11 +751,14 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
     setRequestState(isDollarInvoice ? PaymentRequestState.Converting : PaymentRequestState.Paid);
   }, [lastReceivedPaymentId, requestState, assetMode]);
 
-  useEffect(() => {
-    if (requestState !== PaymentRequestState.Converting) return;
-    if (autoConvertStatus !== AutoConvertStatus.Settled) return;
+  // Adjusted during render: the swap settling is all it takes for a converting invoice to
+  // count as paid, so there is nothing to synchronise with outside React.
+  if (
+    requestState === PaymentRequestState.Converting &&
+    autoConvertStatus === AutoConvertStatus.Settled
+  ) {
     setRequestState(PaymentRequestState.Paid);
-  }, [requestState, autoConvertStatus]);
+  }
 
   const getFullUriFn = useCallback(
     (params: { uppercase?: boolean; prefix?: boolean }) => {
@@ -755,6 +770,8 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
           prefix: params.prefix,
         });
       }
+      /* istanbul ignore if -- buildInvoiceData hands this function out only with a
+       * paymentRequest or for a PayCode with a lightning address, answered above */
       if (!paymentRequest) return '';
       return getPaymentRequestFullUri({
         type: Invoice.Lightning,
@@ -768,6 +785,8 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
 
   const getCopyableInvoiceFn = useCallback(() => {
     if (type === Invoice.PayCode && lightningAddress) return lightningAddress;
+    /* istanbul ignore next -- the '' side is unreachable for the same reason as in
+     * getFullUriFn */
     return paymentRequest ?? '';
   }, [type, lightningAddress, paymentRequest]);
 

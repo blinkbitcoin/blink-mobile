@@ -5,27 +5,27 @@
  * PaymentRequest - Generated quotation which contains the finalized invoice data
  * Invoice - (not specific to LN) The quoted invoice that contains invoice type specific data
  */
-import { GraphQLError } from 'graphql';
 
-import {
+import type {
   GraphQlApplicationError,
   LnInvoice,
-  LnNoAmountInvoice,
-  WalletCurrency,
-  LnNoAmountInvoiceCreateMutationHookResult,
   LnInvoiceCreateMutationHookResult,
+  LnNoAmountInvoice,
+  LnNoAmountInvoiceCreateMutationHookResult,
   LnUsdInvoiceCreateMutationHookResult,
-  OnChainAddressCurrentMutationHookResult,
   Network,
+  OnChainAddressCurrentMutationHookResult,
+  WalletCurrency,
 } from '@app/graphql/generated';
-import { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
-import {
+import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
+import type {
   BtcMoneyAmount,
   MoneyAmount,
   WalletAmount,
   WalletOrDisplayCurrency,
 } from '@app/types/amounts';
-import { BtcWalletDescriptor, WalletDescriptor } from '@app/types/wallets';
+import type { BtcWalletDescriptor, WalletDescriptor } from '@app/types/wallets.types';
+import type { GraphQLFormattedError } from 'graphql';
 
 // ------------------------ COMMONS ------------------------
 
@@ -38,28 +38,28 @@ export const Invoice = {
 export type InvoiceType = (typeof Invoice)[keyof typeof Invoice];
 
 /* Invoice Data */
-export type InvoiceData = (LightningInvoiceData | OnChainInvoiceData | PayCodeInvoiceData) & {
+type InvoiceData = (LightningInvoiceData | OnChainInvoiceData | PayCodeInvoiceData) & {
   getFullUriFn: GetFullUriFn;
   getCopyableInvoiceFn: GetCopyableInvoiceFn;
 };
 
-export type LnInvoiceNoSecret = Omit<LnInvoice, 'paymentSecret'>;
+type LnInvoiceNoSecret = Omit<LnInvoice, 'paymentSecret'>;
 type LnInvoiceNoSecretNoAmount = Omit<LnNoAmountInvoice, 'paymentSecret'>;
 
 type LnInvoiceWithOrWithoutAmountNoSecret = LnInvoiceNoSecret | LnInvoiceNoSecretNoAmount;
 
-export type LightningInvoiceData = LnInvoiceWithOrWithoutAmountNoSecret & {
+type LightningInvoiceData = LnInvoiceWithOrWithoutAmountNoSecret & {
   invoiceType: typeof Invoice.Lightning;
   expiresAt?: Date;
   memo?: string;
 };
-export type OnChainInvoiceData = {
+type OnChainInvoiceData = {
   invoiceType: typeof Invoice.OnChain;
   address?: string; // TODO: this should not be undefinable
   amount?: BtcMoneyAmount | undefined;
   memo?: string;
 };
-export type PayCodeInvoiceData = {
+type PayCodeInvoiceData = {
   invoiceType: typeof Invoice.PayCode;
   username: string;
 };
@@ -187,7 +187,7 @@ export type PaymentRequest = {
 export type PaymentRequestInformation = {
   data: InvoiceData | undefined;
   applicationErrors: readonly GraphQlApplicationError[] | undefined;
-  gqlErrors: readonly GraphQLError[] | undefined;
+  gqlErrors: readonly GraphQLFormattedError[] | undefined;
 };
 
 export type CreatePaymentRequestParams = {

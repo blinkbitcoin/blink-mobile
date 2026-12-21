@@ -1,11 +1,9 @@
-import React from 'react';
-import { render, act, screen } from '@testing-library/react-native';
-
 import { SUCCESS_SHORT_HOLD_MS, successScreenExitMs } from '@app/components/success-screen';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { ModeSwitchSuccessScreen } from '@app/screens/self-custodial/mode-switch-success-screen';
 import { AccountMode } from '@app/types/account';
+import { act, render, screen } from '@testing-library/react-native';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -38,7 +36,7 @@ describe('ModeSwitchSuccessScreen', () => {
   });
 
   const renderScreen = async () => {
-    const utils = render(
+    const utils = await render(
       <ContextForScreen>
         <ModeSwitchSuccessScreen />
       </ContextForScreen>,
@@ -64,7 +62,7 @@ describe('ModeSwitchSuccessScreen', () => {
   it('returns to the previous screen after the delay', async () => {
     await renderScreen();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY);
     });
 
@@ -74,7 +72,7 @@ describe('ModeSwitchSuccessScreen', () => {
   it('does not navigate before the delay elapses', async () => {
     await renderScreen();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY - 1);
     });
 

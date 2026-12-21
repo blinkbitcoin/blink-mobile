@@ -1,6 +1,3 @@
-import { useState } from 'react';
-import { recordAppError } from '@app/utils/error-reporting';
-
 import {
   HomeAuthedDocument,
   PaymentSendResult,
@@ -11,9 +8,11 @@ import {
 import { getErrorMessages } from '@app/graphql/utils';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { WalletDescriptor } from '@app/types/wallets';
+import type { WalletDescriptor } from '@app/types/wallets.types';
 import { logConversionAttempt, logConversionResult } from '@app/utils/analytics';
+import { recordAppError } from '@app/utils/error-reporting';
 import { haptics } from '@app/utils/haptics';
+import { useState } from 'react';
 
 type ConversionRequest = {
   fromWallet: WalletDescriptor<WalletCurrency>;
@@ -48,25 +47,25 @@ export const useIntraLedgerConversion = ({
     };
 
     if (fromWallet.currency === WalletCurrency.Btc) {
-      const { data, errors } = await intraLedgerPaymentSend({
+      const { data, error } = await intraLedgerPaymentSend({
         variables: { input },
         refetchQueries: [HomeAuthedDocument],
       });
       const payload = data?.intraLedgerPaymentSend;
       return {
         status: payload?.status,
-        failure: errors?.length ? getErrorMessages(errors) : payload?.errors[0]?.message,
+        failure: error ? getErrorMessages(error) : payload?.errors[0]?.message,
       };
     }
 
-    const { data, errors } = await intraLedgerUsdPaymentSend({
+    const { data, error } = await intraLedgerUsdPaymentSend({
       variables: { input },
       refetchQueries: [HomeAuthedDocument],
     });
     const payload = data?.intraLedgerUsdPaymentSend;
     return {
       status: payload?.status,
-      failure: errors?.length ? getErrorMessages(errors) : payload?.errors[0]?.message,
+      failure: error ? getErrorMessages(error) : payload?.errors[0]?.message,
     };
   };
 

@@ -1,5 +1,3 @@
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
-
 import {
   buildMigrationLnAddressProof,
   buildMigrationTransferRequest,
@@ -8,6 +6,7 @@ import {
 } from '@app/self-custodial/migration-transfer-request';
 import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 /** Threaded explicitly since the config functions stopped reading a global; the real
  *  value comes from `useLnurlServer()` at the calling hook. */
@@ -141,6 +140,16 @@ describe('buildMigrationTransferRequest', () => {
           preimage: undefined,
         },
       },
+    });
+    // toHaveBeenCalledWith ignores undefined fields; the SDK must also get none of its own
+    // preimage or signing key from the handover.
+    expect(mockReceivePayment.mock.calls[0][0].paymentMethod.inner).toStrictEqual({
+      description: { tag: 'Memo', inner: { memo: '' } },
+      amountSats: undefined,
+      expirySecs: 24 * 60 * 60,
+      paymentHash: undefined,
+      receiverIdentityPublicKey: undefined,
+      preimage: undefined,
     });
   });
 
@@ -495,5 +504,49 @@ describe('buildMigrationLnAddressProof', () => {
       value: { sparkPubkey: SPARK_PUBKEY, proofSignature: 'deadbeef' },
     });
     expect(mockReceivePayment).not.toHaveBeenCalled();
+  });
+});
+
+describe('per-directory serialization after an unhandled failure', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockReadMnemonic.mockResolvedValue({ status: 'found', value: 'abandon abandon ability' });
+    mockGetWalletInfo.mockResolvedValue({ identityPubkey: SPARK_PUBKEY });
+    mockDisconnectSdk.mockResolvedValue(undefined);
+    mockReceivePayment.mockResolvedValue({ paymentRequest: 'lnbcrt1invoice' });
+  });
+
+  it('rejects when classifying the failure throws, and still lets the next run on the directory proceed', async () => {
+    mockInitSdk.mockRejectedValueOnce(new Error('connect failed'));
+    mockClassifySdkError.mockImplementationOnce(() => {
+      throw new Error('classifier blew up');
+    });
+
+    await expect(
+      buildMigrationLnAddressProof({
+        accountId: 'sc-account-poisoned',
+        network: Network.Regtest,
+        leewaySatPerVbyte: 1,
+        lnurlDomain: TEST_LNURL_DOMAIN,
+        signChallenge: () => 'migrate:challenge',
+      }),
+    ).rejects.toThrow('classifier blew up');
+    expect(mockDisconnectSdk).not.toHaveBeenCalled();
+
+    mockInitSdk.mockResolvedValueOnce(
+      sdkWith(jest.fn().mockResolvedValue({ signature: 'sig-after' })),
+    );
+    const next = await buildMigrationLnAddressProof({
+      accountId: 'sc-account-poisoned',
+      network: Network.Regtest,
+      leewaySatPerVbyte: 1,
+      lnurlDomain: TEST_LNURL_DOMAIN,
+      signChallenge: () => 'migrate:challenge',
+    });
+
+    expect(next).toEqual({
+      status: MigrationSdkStatus.Ok,
+      value: { sparkPubkey: SPARK_PUBKEY, proofSignature: 'sig-after' },
+    });
   });
 });

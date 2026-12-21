@@ -1,6 +1,5 @@
-import * as React from 'react';
-
 import { AmountBadge } from '@app/components/amount-badge';
+import type * as React from 'react';
 
 type UnseenTxAmountBadgeProps = {
   amountText: string;

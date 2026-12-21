@@ -1,66 +1,64 @@
-import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-native';
-import { FlatList } from 'react-native-gesture-handler';
 import { gql } from '@apollo/client';
-import { radius } from '@app/rne-theme/radius';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { PhoneInput, type PhoneInputInfo } from '@app/components/phone-input';
 import { Screen } from '@app/components/screen';
-import { useAppConfig, useDisplayCurrency } from '@app/hooks';
 import {
-  UserContact,
+  type UserContact,
   useAccountDefaultWalletLazyQuery,
   useRealtimePriceQuery,
   useSendBitcoinDestinationQuery,
 } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { logParseDestinationResult } from '@app/utils/analytics';
-import { reportError } from '@app/utils/error-logging';
-import { toastShow } from '@app/utils/toast';
-import { PaymentType } from '@blinkbitcoin/blink-client';
-import Clipboard from '@react-native-clipboard/clipboard';
-import { CountryCode, PhoneNumber } from 'libphonenumber-js/mobile';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { SearchBar } from '@rn-vui/base';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-import { makeStyles, useTheme, Text, ListItem } from '@rn-vui/themed';
-
+import { useAppConfig, useDisplayCurrency } from '@app/hooks';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useInitialAccessibilityFocus } from '@app/hooks/use-initial-accessibility-focus';
 import { useScanContext } from '@app/hooks/use-scan-context';
-import { ActiveWalletStatus } from '@app/types/wallet';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { useSelfCustodialContactList } from '@app/self-custodial/hooks/use-contact-list';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
-
-import { useDestinationErrorFeedback } from './hooks/use-destination-error-feedback';
-import { toWalletBalances } from './hooks/use-send-wallets';
-import { testProps } from '../../utils/testProps';
+import { ActiveWalletStatus } from '@app/types/wallet';
+import { logParseDestinationResult } from '@app/utils/analytics';
+import { reportError } from '@app/utils/error-logging';
+import { normalizeString } from '@app/utils/helper';
+import { isPhoneNumber, parseValidPhoneNumber, sanitizePhoneNumber } from '@app/utils/phone';
+import { labelledTestProps } from '@app/utils/testProps';
+import { toastShow } from '@app/utils/toast';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { SearchBar } from '@rn-vui/base';
+import { ListItem, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type { CountryCode, PhoneNumber } from 'libphonenumber-js/mobile';
+import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { ActivityIndicator, type TextInputInstance, TouchableOpacity, View } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
+import { isInt } from 'validator';
 import { ConfirmDestinationModal } from './confirm-destination-modal';
 import { DestinationInformation } from './destination-information';
-import { SingleLinePlaceholderInput } from './single-line-placeholder-input';
-import { resolveDestination } from './payment-destination/resolve-destination';
+import { useDestinationErrorFeedback } from './hooks/use-destination-error-feedback';
+import { toWalletBalances } from './hooks/use-send-wallets';
 import {
   DestinationDirection,
   InvalidDestinationReason,
   isMerchantChoiceDestination,
 } from './payment-destination/index.types';
+import { resolveDestination } from './payment-destination/resolve-destination';
 import {
   DestinationState,
   SendBitcoinActions,
-  SendBitcoinDestinationAction,
+  type SendBitcoinDestinationAction,
+  type SendBitcoinDestinationState,
   sendBitcoinDestinationReducer,
-  SendBitcoinDestinationState,
 } from './send-bitcoin-reducer';
-import { PhoneInput, PhoneInputInfo } from '@app/components/phone-input';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { normalizeString } from '@app/utils/helper';
-import { isPhoneNumber, parseValidPhoneNumber, sanitizePhoneNumber } from '@app/utils/phone';
-import { isInt } from 'validator';
-import { groupTitleGap } from '@app/rne-theme/tokens';
-import { fonts } from '@app/rne-theme/fonts';
+import { SingleLinePlaceholderInput } from './single-line-placeholder-input';
 
 gql`
   query sendBitcoinDestination {
@@ -92,7 +90,7 @@ gql`
   }
 `;
 
-export const defaultDestinationState: SendBitcoinDestinationState = {
+const defaultDestinationState: SendBitcoinDestinationState = {
   unparsedDestination: '',
   destinationState: DestinationState.Entering,
 };
@@ -170,7 +168,10 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   );
 
   const activeInputRef = useRef<TInputType>(InputType.Search);
-  const destinationFieldRef = useRef<TextInput>(null);
+  // mirrors activeInputRef for rendering; the ref stays for reads in handlers and effects
+  // that must see a focus change made earlier in the same handler
+  const [activeInput, setActiveInput] = useState<TInputType>(InputType.Search);
+  const destinationFieldRef = useRef<TextInputInstance>(null);
   useInitialAccessibilityFocus(destinationFieldRef);
 
   const [rawPhoneNumber, setRawPhoneNumber] = useState<string>('');
@@ -225,7 +226,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
 
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 
@@ -240,7 +241,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     <View style={styles.activityIndicatorContainer}>
       <ActivityIndicator size="large" color={colors.accent} />
     </View>
-  ) : null;
+  ) : undefined;
 
   const updateMatchingContacts = useCallback(
     (newSearchText: string) => {
@@ -453,15 +454,19 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     setMatchingContacts(filteredContacts);
   }, [allContacts]);
 
+  // every SetUnparsedDestination yields a new Entering state, so clearing the selection
+  // while Entering matches doing it after each such commit
+  if (destinationState.destinationState === DestinationState.Entering && selectedId !== '') {
+    setSelectedId('');
+  }
+
   useEffect(() => {
-    if (destinationState.destinationState === DestinationState.Entering) {
-      setSelectedId('');
-    }
     if (!goToNextScreenWhenValid || destinationState.destinationState !== DestinationState.Valid) {
       return;
     }
 
     if (destinationState?.destination?.destinationDirection === DestinationDirection.Send) {
+      // oxlint-disable-next-line react/set-state-in-effect -- clears the pending go-next flag alongside the navigation it guards; Valid arrives from async validation or the confirm modal's dispatch, so the effect is the one place both are seen committed
       setGoToNextScreenWhenValid(false);
       navigation.navigate('sendBitcoinDetails', {
         paymentDestination: destinationState.destination,
@@ -512,6 +517,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     (inputType: TInputType) => {
       if (activeInputRef.current === inputType) return;
       activeInputRef.current = inputType;
+      setActiveInput(inputType);
       resetInput();
     },
     [resetInput],
@@ -524,8 +530,9 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
       processedPaymentRef.current = route.params.payment;
       const text = route.params.payment;
       const isPhoneNumberValid = parseValidPhone(text);
-      if (isPhoneNumberValid && isPhoneNumberValid?.isValid()) {
+      if (isPhoneNumberValid?.isValid()) {
         onFocusedInput(InputType.Phone);
+        // oxlint-disable-next-line react/set-state-in-effect -- reacts to a payment handed over through navigation route params; it must follow onFocusedInput's reset in the same pass, and route params have no event handler in this screen to move it into
         setRawPhoneNumber(isPhoneNumberValid.number);
         return;
       }
@@ -547,8 +554,9 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     if (route.params?.username) {
       const text = route.params?.username;
       const isPhoneNumberValid = parseValidPhone(text);
-      if (isPhoneNumberValid && isPhoneNumberValid?.isValid()) {
+      if (isPhoneNumberValid?.isValid()) {
         onFocusedInput(InputType.Phone);
+        // oxlint-disable-next-line react/set-state-in-effect -- reacts to a username handed over through navigation route params (scanned payment URL); it must follow onFocusedInput's reset in the same pass, and route params have no event handler in this screen to move it into
         setRawPhoneNumber(isPhoneNumberValid.number);
         return;
       }
@@ -569,6 +577,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
 
   useEffect(() => {
     if (route.params?.scanPressed) {
+      // oxlint-disable-next-line react/set-state-in-effect -- reacts to the scan request the header sets through navigation route params; the press happens outside this screen, so there is no local event handler to move it into
       handleScanPress();
     }
   }, [route.params?.scanPressed, handleScanPress]);
@@ -711,23 +720,19 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
         <View
           style={[
             styles.fieldBackground,
-            activeInputRef.current === InputType.Search && inputContainerStyle,
-            activeInputRef.current === InputType.Phone && styles.disabledInput,
+            activeInput === InputType.Search && inputContainerStyle,
+            activeInput === InputType.Phone && styles.disabledInput,
           ]}
           onStartShouldSetResponder={() => activeInputRef.current !== InputType.Search}
           onResponderRelease={() => onFocusedInput(InputType.Search)}
         >
           <SearchBar
             maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-            {...testProps(LL.SendBitcoinScreen.placeholder())}
+            {...labelledTestProps(LL.SendBitcoinScreen.placeholder())}
             placeholder={LL.SendBitcoinScreen.placeholder()}
             InputComponent={SingleLinePlaceholderInput}
             {...{ fieldRef: destinationFieldRef }}
-            value={
-              activeInputRef.current === InputType.Search
-                ? destinationState.unparsedDestination
-                : ''
-            }
+            value={activeInput === InputType.Search ? destinationState.unparsedDestination : ''}
             onFocus={() => onFocusedInput(InputType.Search)}
             onChangeText={(text) => {
               onFocusedInput(InputType.Search);
@@ -743,14 +748,15 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
             containerStyle={[styles.searchBarContainer]}
             inputContainerStyle={styles.searchBarInputContainerStyle}
             inputStyle={styles.searchBarText}
+            // biome-ignore lint/complexity/noUselessFragments: an empty element keeps SearchBar's left icon container (and its margin); null would drop it and shift the layout
             searchIcon={<></>}
             autoCapitalize="none"
             autoCorrect={false}
-            clearIcon={<></>}
+            clearIcon={false}
           />
-          {destinationState.unparsedDestination && activeInputRef.current === InputType.Search ? (
+          {destinationState.unparsedDestination && activeInput === InputType.Search ? (
             <TouchableOpacity onPress={resetInput} style={styles.iconContainer}>
-              <GaloyIcon name="close" size={24} color={styles.icon.color} />
+              <BlinkIcon name="close" size={24} color={styles.icon.color} />
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={handlePaste}>
@@ -762,7 +768,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
             </TouchableOpacity>
           )}
         </View>
-        {activeInputRef.current === InputType.Search ? (
+        {activeInput === InputType.Search ? (
           <DestinationInformation destinationState={destinationState} />
         ) : (
           <View style={styles.spacerStyle} />
@@ -771,6 +777,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           rawPhoneNumber={rawPhoneNumber}
           setRawPhoneNumber={setRawPhoneNumber}
           activeInputRef={activeInputRef}
+          activeInput={activeInput}
           destinationState={destinationState}
           onFocusedInput={onFocusedInput}
           parseValidPhone={parseValidPhone}
@@ -815,7 +822,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
                   ]}
                   onPress={() => handleContactPress(item)}
                 >
-                  <GaloyIcon name={'user'} size={20} />
+                  <BlinkIcon name={'user'} size={20} />
                   <ListItem.Content>
                     <ListItem.Title style={styles.itemText} numberOfLines={1} ellipsizeMode="tail">
                       {displayHandle}
@@ -828,7 +835,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           keyExtractor={(item) => item.handle}
         />
         <View style={styles.buttonContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={
               destinationState.unparsedDestination
                 ? LL.common.next()
@@ -838,7 +845,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
             disabled={
               isDestinationError ||
               !destinationState.unparsedDestination ||
-              (activeInputRef.current === InputType.Phone && rawPhoneNumber === '')
+              (activeInput === InputType.Phone && rawPhoneNumber === '')
             }
             onPress={() => initiateGoToNextScreen(destinationState.unparsedDestination)}
           />
@@ -854,6 +861,7 @@ interface PhoneInputSectionProps {
   rawPhoneNumber: string;
   setRawPhoneNumber: (value: string) => void;
   activeInputRef: React.MutableRefObject<TInputType>;
+  activeInput: TInputType;
   destinationState: SendBitcoinDestinationState;
   onFocusedInput: (inputType: TInputType) => void;
   parseValidPhone: (input: string) => PhoneNumber | null;
@@ -875,6 +883,7 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
   rawPhoneNumber,
   setRawPhoneNumber,
   activeInputRef,
+  activeInput,
   destinationState,
   onFocusedInput,
   parseValidPhone,
@@ -907,7 +916,7 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
       const clipboardPhoneNumber = sanitizePhoneNumber(clipboardValue);
 
       const parsed = parseValidPhone(clipboardPhoneNumber);
-      const parseNumber = parsed && parsed?.isValid() ? parsed.number : clipboardPhoneNumber;
+      const parseNumber = parsed?.isValid() ? parsed.number : clipboardPhoneNumber;
 
       updateMatchingContacts(parseNumber);
       dispatchDestinationStateAction({
@@ -974,7 +983,6 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
     ) {
       const parse = parseValidPhone(rawPhoneNumber);
       if (
-        parse &&
         parse?.isValid() &&
         rawPhoneNumber.includes(`+${defaultPhoneInputInfo?.countryCallingCode}`)
       ) {
@@ -1008,9 +1016,9 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
       >
         <PhoneInput
           rightIcon={
-            rawPhoneNumber && activeInputRef.current === InputType.Phone ? (
+            rawPhoneNumber && activeInput === InputType.Phone ? (
               <TouchableOpacity onPress={resetInput}>
-                <GaloyIcon name="close" size={24} color={colors.accent} />
+                <BlinkIcon name="close" size={24} color={colors.accent} />
               </TouchableOpacity>
             ) : (
               <TouchableOpacity onPress={handlePastePhone}>
@@ -1027,19 +1035,19 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
           onChangeInfo={(e) => {
             setDefaultPhoneInputInfo(e);
           }}
-          value={activeInputRef.current === InputType.Phone ? rawPhoneNumber : ''}
-          isDisabled={activeInputRef.current === InputType.Search}
+          value={activeInput === InputType.Phone ? rawPhoneNumber : ''}
+          isDisabled={activeInput === InputType.Search}
           onFocus={() => onFocusedInput(InputType.Phone)}
           onSubmitEditing={() =>
             willInitiateValidation() &&
             waitAndValidateDestination(destinationState.unparsedDestination)
           }
-          inputContainerStyle={activeInputRef.current === InputType.Phone && inputContainerStyle}
+          inputContainerStyle={activeInput === InputType.Phone && inputContainerStyle}
           bgColor={colors.surfacePressed}
           keepCountryCode={keepCountryCode}
         />
       </View>
-      {activeInputRef.current === InputType.Phone ? (
+      {activeInput === InputType.Phone ? (
         <DestinationInformation destinationState={destinationState} />
       ) : (
         <View style={styles.spacerStyle} />

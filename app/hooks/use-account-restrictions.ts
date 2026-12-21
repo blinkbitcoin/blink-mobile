@@ -1,18 +1,16 @@
-import { CountryCode } from 'libphonenumber-js/mobile';
-
 import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
 import { useCustodialRestrictions } from '@app/custodial/providers/restrictions';
 import {
   GateReason,
-  Restrictions,
-  RestrictionVerdict,
+  type Restrictions,
+  type RestrictionVerdict,
   RestrictionVerdictStatus,
 } from '@app/types/account';
 import { AccountType } from '@app/types/wallet';
-
-import useDeviceLocation, { isBlockedCountry, useIpCountryLookup } from './use-device-location';
+import type { CountryCode } from 'libphonenumber-js/mobile';
 import { useAccountRegistry } from './use-account-registry';
 import { useActiveWallet } from './use-active-wallet';
+import useDeviceLocation, { isBlockedCountry, useIpCountryLookup } from './use-device-location';
 
 export type AccountRestrictions = Restrictions & {
   /** True once waiting is pointless: the verdict is in, or nothing is left to resolve. */

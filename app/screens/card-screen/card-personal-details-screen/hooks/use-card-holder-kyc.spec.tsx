@@ -2,14 +2,15 @@
  * The KYC details against Apollo and the app's real cache, where what matters is what
  * the cache keeps: AsyncStorage holds it in plaintext.
  */
-import React from 'react';
-import { MockedProvider, MockedResponse } from '@apollo/client/testing';
-import { act, renderHook, waitFor } from '@testing-library/react-native';
 
+import type { MockedResponse } from '@apollo/client/testing';
+import { MockedProvider } from '@apollo/client/testing/react';
 import { createCache } from '@app/graphql/cache';
 import { stripUnpersistableEntries } from '@app/graphql/cache-persistence';
 import { CardHolderKycDocument } from '@app/graphql/generated';
 import { useCardHolderKyc } from '@app/screens/card-screen/card-personal-details-screen/hooks/use-card-holder-kyc';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import type React from 'react';
 
 const DATE_OF_BIRTH = '1990-01-15';
 const ADDRESS = {
@@ -36,21 +37,21 @@ const failure = (delay = 0): MockedResponse => ({
   delay,
 });
 
-const renderKyc = (mocks: MockedResponse[], cardId?: string) => {
+const renderKyc = async (mocks: MockedResponse[], cardId?: string) => {
   const cache = createCache();
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <MockedProvider mocks={mocks} cache={cache}>
       {children}
     </MockedProvider>
   );
-  return { cache, ...renderHook(() => useCardHolderKyc(cardId), { wrapper }) };
+  return { cache, ...(await renderHook(() => useCardHolderKyc(cardId), { wrapper })) };
 };
 
 const renderKycForCard = (mocks: MockedResponse[]) => renderKyc(mocks, 'card-1');
 
 describe('useCardHolderKyc', () => {
-  it('is loading, with nothing to show, until the issuer answers', () => {
-    const { result } = renderKycForCard([answer(DATE_OF_BIRTH, ADDRESS)]);
+  it('is loading, with nothing to show, until the issuer answers', async () => {
+    const { result } = await renderKycForCard([answer(DATE_OF_BIRTH, ADDRESS)]);
 
     expect(result.current.loading).toBe(true);
     expect(result.current.hasFailed).toBe(false);
@@ -59,7 +60,7 @@ describe('useCardHolderKyc', () => {
   });
 
   it('returns the date of birth and address the issuer keeps', async () => {
-    const { result } = renderKycForCard([answer(DATE_OF_BIRTH, ADDRESS)]);
+    const { result } = await renderKycForCard([answer(DATE_OF_BIRTH, ADDRESS)]);
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -69,7 +70,7 @@ describe('useCardHolderKyc', () => {
   });
 
   it('has neither when the issuer keeps none', async () => {
-    const { result } = renderKycForCard([answer(null, null)]);
+    const { result } = await renderKycForCard([answer(null, null)]);
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -79,22 +80,22 @@ describe('useCardHolderKyc', () => {
   });
 
   it('reports a failed request, and a retry that answers clears it', async () => {
-    const { result } = renderKycForCard([failure(), answer(DATE_OF_BIRTH, ADDRESS)]);
+    const { result } = await renderKycForCard([failure(), answer(DATE_OF_BIRTH, ADDRESS)]);
 
     await waitFor(() => expect(result.current.hasFailed).toBe(true));
     expect(result.current.dateOfBirth).toBeNull();
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
 
     await waitFor(() => expect(result.current.dateOfBirth).toBe(DATE_OF_BIRTH));
     expect(result.current.hasFailed).toBe(false);
   });
 
   it('reports a retry that fails again', async () => {
-    const { result } = renderKycForCard([failure(), failure(200)]);
+    const { result } = await renderKycForCard([failure(), failure(200)]);
 
     await waitFor(() => expect(result.current.hasFailed).toBe(true));
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
 
     await waitFor(() => expect(result.current.loading).toBe(true));
     expect(result.current.hasFailed).toBe(false);
@@ -102,15 +103,15 @@ describe('useCardHolderKyc', () => {
     expect(result.current.loading).toBe(false);
   });
 
-  it('asks for nothing without a card', () => {
-    const { result } = renderKyc([]);
+  it('asks for nothing without a card', async () => {
+    const { result } = await renderKyc([]);
 
     expect(result.current.loading).toBe(false);
     expect(result.current.hasFailed).toBe(false);
   });
 
   it('keeps the date of birth and address out of what is persisted to disk', async () => {
-    const { result, cache } = renderKycForCard([answer(DATE_OF_BIRTH, ADDRESS)]);
+    const { result, cache } = await renderKycForCard([answer(DATE_OF_BIRTH, ADDRESS)]);
 
     await waitFor(() => expect(result.current.dateOfBirth).toBe(DATE_OF_BIRTH));
 

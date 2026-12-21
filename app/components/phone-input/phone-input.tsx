@@ -1,18 +1,21 @@
-import parsePhoneNumber, {
-  AsYouType,
-  CountryCode as PhoneNumberCountryCode,
-  getCountryCallingCode,
-} from 'libphonenumber-js/mobile';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, StyleProp, ViewStyle } from 'react-native';
-import { CountryCode } from 'react-native-country-picker-modal';
-import { Input, makeStyles } from '@rn-vui/themed';
-import { radius } from '@app/rne-theme/radius';
-import { testProps } from '@app/utils/testProps';
-import useDeviceLocation from '@app/hooks/use-device-location';
 import { useSupportedCountriesQuery } from '@app/graphql/generated';
-import { IconNode } from '@rn-vui/base';
-import type { InputRef } from '@app/types/themed-input';
+import useDeviceLocation from '@app/hooks/use-device-location';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
+import type { InputRef } from '@app/types/themed-input.types';
+import { testProps } from '@app/utils/testProps';
+import type { IconNode } from '@rn-vui/base';
+import { Input, makeStyles } from '@rn-vui/themed';
+import {
+  AsYouType,
+  getCountryCallingCode,
+  type CountryCode as PhoneNumberCountryCode,
+  parsePhoneNumberFromString,
+} from 'libphonenumber-js/mobile';
+import type React from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
+import type { CountryCode } from 'react-native-country-picker-modal';
 
 import { CountryCodePicker } from './country-code-picker';
 import PhoneInputSkeleton from './phone-input-skeleton';
@@ -56,6 +59,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   bgColor,
 }) => {
   const styles = useStyles({ bgColor });
+  const { LL } = useI18nContext();
 
   const { data } = useSupportedCountriesQuery();
 
@@ -72,21 +76,37 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
     };
   }, [data?.globals]);
 
-  useEffect(() => {
+  /** Adopt each newly detected country, adjusting state during render rather than in an effect. */
+  const [seenDetectedCountryCode, setSeenDetectedCountryCode] = useState<
+    PhoneNumberCountryCode | undefined
+  >();
+  if (detectedCountryCode !== seenDetectedCountryCode) {
+    setSeenDetectedCountryCode(detectedCountryCode);
     if (detectedCountryCode) {
       setCountryCode(detectedCountryCode);
     }
-  }, [detectedCountryCode]);
+  }
 
-  useEffect(() => {
-    if (value && countryCode) {
-      if (keepCountryCode) return;
-      const parsedPhoneNumber = parsePhoneNumber(value, countryCode);
+  /** Follow the country the typed number belongs to, re-checked whenever its inputs change. */
+  const [seenParseInputs, setSeenParseInputs] = useState<{
+    value: string;
+    countryCode: PhoneNumberCountryCode | undefined;
+    keepCountryCode: boolean | undefined;
+  } | null>(null);
+  if (
+    seenParseInputs === null ||
+    seenParseInputs.value !== value ||
+    seenParseInputs.countryCode !== countryCode ||
+    seenParseInputs.keepCountryCode !== keepCountryCode
+  ) {
+    setSeenParseInputs({ value, countryCode, keepCountryCode });
+    if (value && countryCode && !keepCountryCode) {
+      const parsedPhoneNumber = parsePhoneNumberFromString(value, countryCode);
       if (parsedPhoneNumber?.country && parsedPhoneNumber.country !== countryCode) {
         setCountryCode(parsedPhoneNumber.country);
       }
     }
-  }, [value, countryCode, keepCountryCode]);
+  }
 
   const handleCountrySelect = (country: { cca2: string }) => {
     setCountryCode(country.cca2 as PhoneNumberCountryCode);
@@ -103,7 +123,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
 
   const setPhoneNumber = (number: string) => {
     if (!keepCountryCode) {
-      const parsedPhoneNumber = parsePhoneNumber(number, countryCode);
+      const parsedPhoneNumber = parsePhoneNumberFromString(number, countryCode);
       if (parsedPhoneNumber?.country) {
         setCountryCode(parsedPhoneNumber.country);
       }
@@ -147,6 +167,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
       />
       <Input
         {...testProps('telephoneNumber')}
+        accessibilityLabel={LL.common.phoneNumber()}
         ref={phoneInputRef}
         placeholder={PLACEHOLDER_PHONE_NUMBER}
         containerStyle={styles.inputComponentContainerStyle}

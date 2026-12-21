@@ -1,4 +1,4 @@
-import { AccountDescriptor } from '@app/types/wallet';
+import type { AccountDescriptor } from '@app/types/wallet';
 
 /**
  * THE reuse rule for a wallet provisioned by an earlier abandoned migration run: the

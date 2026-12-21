@@ -19,10 +19,12 @@ jest.mock('@app/utils/log-error', () => ({
   logError: (...args: unknown[]) => mockLogError(...args),
 }));
 
-jest.mock('@react-native-firebase/remote-config', () => ({
-  __esModule: true,
-  default: () => ({ getValue: mockGetValue }),
-}));
+jest.mock('@react-native-firebase/remote-config', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getRemoteConfig', {
+    __esModule: true,
+    default: () => ({ getValue: mockGetValue }),
+  }),
+);
 
 describe('serializeRemoteConfigDefault', () => {
   it('serializes arrays into a JSON string', () => {
@@ -354,5 +356,108 @@ describe('getRemoteConfigPositiveNumber', () => {
 
     expect(getRemoteConfigPositiveNumber('missing-key', 60_000)).toBe(60_000);
     expect(mockLogError).not.toHaveBeenCalled();
+  });
+});
+
+describe('remote-config edge cases', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('reports a parse failure that is not an Error by stringifying it', () => {
+    mockAsString.mockReturnValue('[1]');
+    const notAnError: unknown = 'parser exploded';
+    jest.spyOn(JSON, 'parse').mockImplementationOnce(() => {
+      throw notAnError;
+    });
+    const fallback = ['FALLBACK'];
+
+    expect(getRemoteConfigList('odd-key', fallback)).toBe(fallback);
+    expect(mockLogError).toHaveBeenCalledTimes(1);
+    expect(mockLogError.mock.calls[0][0].error.message).toBe(
+      'Invalid JSON for "odd-key": parser exploded',
+    );
+    expect(mockLogError.mock.calls[0][0].context).toEqual({
+      key: 'odd-key',
+      rawSnippet: '[1]',
+    });
+  });
+
+  it('truncates the raw snippet of an unparseable value to 100 characters', () => {
+    const raw = `{${'x'.repeat(150)}`;
+    mockAsString.mockReturnValue(raw);
+
+    getRemoteConfigObject('long-key', {});
+
+    expect(mockLogError.mock.calls[0][0].context.rawSnippet).toBe(raw.slice(0, 100));
+  });
+
+  it('describes a JSON null as shape null', () => {
+    mockAsString.mockReturnValue('null');
+    const fallback = ['FALLBACK'];
+
+    expect(getRemoteConfigList('null-key', fallback)).toBe(fallback);
+    expect(mockLogError.mock.calls[0][0].context).toEqual({
+      key: 'null-key',
+      actualShape: 'null',
+    });
+  });
+
+  it('returns a non-array fallback silently when the list value is empty', () => {
+    // the type demands an array fallback; a non-array one is handed back unchecked
+    mockAsString.mockReturnValue('');
+    const fallback = null as unknown as string[];
+
+    expect(getRemoteConfigList('missing-key', fallback)).toBeNull();
+    expect(mockLogError).not.toHaveBeenCalled();
+  });
+
+  it('returns a non-plain-object fallback silently when the object value is empty', () => {
+    mockAsString.mockReturnValue('');
+    const fallback: number[] = [];
+
+    expect(getRemoteConfigObject('missing-key', fallback)).toBe(fallback);
+    expect(mockLogError).not.toHaveBeenCalled();
+  });
+
+  it('drops numbers that overflow to Infinity from a numeric object', () => {
+    mockAsString.mockReturnValue('{"transferBps":1e999}');
+
+    expect(
+      getRemoteConfigNumericObject('fees-key', { lightningSendBps: 20, transferBps: 35 }),
+    ).toEqual({ lightningSendBps: 20, transferBps: 35 });
+    expect(mockLogError.mock.calls[0][0].context).toEqual({
+      key: 'fees-key',
+      droppedKeys: ['transferBps'],
+    });
+    expect(mockLogError.mock.calls[0][0].error.message).toBe(
+      'Dropped 1 non-numeric entries from "fees-key"',
+    );
+  });
+
+  it('uppercases string entries and reports the dropped count and total', () => {
+    mockAsString.mockReturnValue('["us",1,null,"gb"]');
+
+    expect(getRemoteConfigStringList('countries', [])).toEqual(['US', 'GB']);
+    expect(mockLogError.mock.calls[0][0].context).toEqual({
+      key: 'countries',
+      droppedCount: 2,
+      totalEntries: 4,
+    });
+  });
+
+  it('reports the positive-number key in the error message', () => {
+    mockAsNumber.mockReturnValue(0);
+    mockAsString.mockReturnValue('zero');
+
+    getRemoteConfigPositiveNumber('timeout-key', 5);
+
+    expect(mockLogError.mock.calls[0][0].error.message).toBe(
+      'Expected a positive number for "timeout-key"',
+    );
   });
 });

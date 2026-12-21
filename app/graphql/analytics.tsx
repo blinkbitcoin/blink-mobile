@@ -1,5 +1,3 @@
-import { useEffect } from 'react';
-
 import { gql } from '@apollo/client';
 import { useAnalyticsQuery } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
@@ -7,6 +5,7 @@ import {
   setCustodialIdentity,
   setSharedUserProperties,
 } from '@app/self-custodial/analytics-identity';
+import { useEffect } from 'react';
 
 import { useIsAuthed } from './is-authed-context';
 import { useLevel } from './level-context';
@@ -28,7 +27,7 @@ export const AnalyticsContainer = () => {
   const level = useLevel();
   const {
     appConfig: {
-      galoyInstance: { name: galoyInstanceName },
+      blinkInstance: { name: blinkInstanceName },
     },
   } = useAppConfig();
 
@@ -56,8 +55,8 @@ export const AnalyticsContainer = () => {
   }, [data?.globals?.network]);
 
   useEffect(() => {
-    setSharedUserProperties({ galoyInstance: galoyInstanceName });
-  }, [galoyInstanceName]);
+    setSharedUserProperties({ galoyInstance: blinkInstanceName });
+  }, [blinkInstanceName]);
 
   return null;
 };

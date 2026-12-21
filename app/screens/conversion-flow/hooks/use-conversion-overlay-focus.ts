@@ -1,8 +1,10 @@
-import { useCallback } from 'react';
-
 import { ConvertInputType } from '@app/components/transfer-amount-input';
 import { findBtcSuffixIndex } from '@app/screens/conversion-flow/btc-format';
-import { InputField, InputValues } from '@app/screens/conversion-flow/use-convert-money-details';
+import type {
+  InputField,
+  InputValues,
+} from '@app/screens/conversion-flow/use-convert-money-details';
+import { useCallback } from 'react';
 
 type FocusableInputRef = {
   focus: () => void;

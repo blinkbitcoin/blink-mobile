@@ -1,7 +1,3 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
 import { useTotalBalance } from '@app/components/balance-header/use-total-balance';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
@@ -9,6 +5,8 @@ import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
 import { AccountType } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { BackupStatus, useBackupState } from '../providers/backup-state';
 
@@ -53,13 +51,23 @@ export const useBackupNudgeState = (): BackupNudgeState => {
   const activeSelfCustodialAccountId =
     activeAccount?.type === AccountType.SelfCustodial ? activeAccount.id : null;
 
-  useEffect(() => {
-    if (!activeSelfCustodialAccountId) {
+  // Reset the dismissal state when the account changes, during render rather than
+  // in the effect: with no self-custodial account there is nothing to read, and a
+  // new account's reads start out not yet loaded.
+  const [stateAccountId, setStateAccountId] = useState<string | null | undefined>(undefined);
+  if (stateAccountId !== activeSelfCustodialAccountId) {
+    setStateAccountId(activeSelfCustodialAccountId);
+    if (activeSelfCustodialAccountId) {
+      setLoaded(false);
+    } else {
       setBannerDismissedAt(null);
       setModalDismissedAt(null);
       setLoaded(true);
-      return;
     }
+  }
+
+  useEffect(() => {
+    if (!activeSelfCustodialAccountId) return;
 
     // The two reads race across an account switch: nothing orders the previous
     // account's reply before the current one's, and applying a stale reply would
@@ -68,7 +76,6 @@ export const useBackupNudgeState = (): BackupNudgeState => {
     const bannerKey = bannerDismissalKeyFor(activeSelfCustodialAccountId);
     const modalKey = modalDismissalKeyFor(activeSelfCustodialAccountId);
 
-    setLoaded(false);
     AsyncStorage.multiGet([bannerKey, modalKey])
       .then((entries) => {
         if (cancelled) return;
@@ -125,11 +132,14 @@ export const useBackupNudgeState = (): BackupNudgeState => {
    *  BTC one if the device goes. */
   const { satsBalance } = useTotalBalance(walletsForTotal);
 
+  // oxlint-disable-next-line react/purity -- the cooldowns are checked against the wall clock on every render, so a dismissed nudge comes back on the first render after its cooldown ends; a frozen timestamp would keep it hidden
+  const now = Date.now();
+
   const isBannerDismissedRecently =
-    bannerDismissedAt !== null && Date.now() - bannerDismissedAt < BANNER_DISMISSAL_COOLDOWN_MS;
+    bannerDismissedAt !== null && now - bannerDismissedAt < BANNER_DISMISSAL_COOLDOWN_MS;
 
   const isModalDismissedRecently =
-    modalDismissedAt !== null && Date.now() - modalDismissedAt < backupNudgeModalCooldownMs;
+    modalDismissedAt !== null && now - modalDismissedAt < backupNudgeModalCooldownMs;
 
   const shouldShowModal =
     !isBackedUp &&

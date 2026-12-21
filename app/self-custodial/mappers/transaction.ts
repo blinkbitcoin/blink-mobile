@@ -1,27 +1,26 @@
+import { WalletCurrency } from '@app/graphql/generated';
+import { toWalletMoneyAmount } from '@app/types/amounts';
+import {
+  type NormalizedTransaction,
+  PaymentType,
+  TransactionDirection,
+  TransactionStatus,
+} from '@app/types/transaction';
+import { AccountType } from '@app/types/wallet';
+import { tokenBaseUnitsToCents } from '@app/utils/amounts';
 import { recordAppError } from '@app/utils/error-reporting';
+import { toNumber } from '@app/utils/helper';
 import {
   ConversionInfo,
   ConversionPurpose,
   ConversionStatus,
+  type Payment,
   PaymentDetails,
   PaymentDetails_Tags as PaymentDetailsTags,
   PaymentMethod,
   PaymentStatus,
   PaymentType as SdkPaymentType,
-  type Payment,
 } from '@breeztech/breez-sdk-spark-react-native';
-
-import { WalletCurrency } from '@app/graphql/generated';
-import { tokenBaseUnitsToCents } from '@app/utils/amounts';
-import { toWalletMoneyAmount } from '@app/types/amounts';
-import {
-  PaymentType,
-  TransactionDirection,
-  TransactionStatus,
-  type NormalizedTransaction,
-} from '@app/types/transaction';
-import { AccountType } from '@app/types/wallet';
-import { toNumber } from '@app/utils/helper';
 
 import { sparkTokenIdentifier } from '../config';
 import { recordErrorOnce } from '../logging';
@@ -247,5 +246,5 @@ export const mapSelfCustodialTransaction = (payment: Payment): NormalizedTransac
 };
 
 export const mapSelfCustodialTransactions = (
-  payments: ReadonlyArray<Payment>,
+  payments: readonly Payment[],
 ): NormalizedTransaction[] => payments.map(mapSelfCustodialTransaction);

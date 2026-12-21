@@ -9,12 +9,12 @@ today, what would break it, and how to check it again.
 
 ## What keeps them out
 
-| File | What it does |
-|------|--------------|
-| `android/app/build.gradle` | Excludes both libraries from every configuration |
-| `android/app/src/main/AndroidManifest.xml` | Removes `AD_ID`, `ACCESS_ADSERVICES_AD_ID` and `ACCESS_ADSERVICES_ATTRIBUTION`, which the libraries declare |
-| `android/app/proguard-rules.pro` | `-dontwarn` for both packages, since R8 otherwise stops the release build on the missing classes |
-| `firebase.json` | Turns off advertising ID collection and the ad storage, ad user data and ad personalization consent defaults |
+| File                                       | What it does                                                                                                 |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `android/app/build.gradle`                 | Excludes both libraries from every configuration                                                             |
+| `android/app/src/main/AndroidManifest.xml` | Removes `AD_ID`, `ACCESS_ADSERVICES_AD_ID` and `ACCESS_ADSERVICES_ATTRIBUTION`, which the libraries declare  |
+| `android/app/proguard-rules.pro`           | `-dontwarn` for both packages, since R8 otherwise stops the release build on the missing classes             |
+| `firebase.json`                            | Turns off advertising ID collection and the ad storage, ad user data and ad personalization consent defaults |
 
 `__tests__/android/ad-services.spec.ts` checks each of these, ignoring
 commented out lines, and pins the Firebase BoM the audit below covered.

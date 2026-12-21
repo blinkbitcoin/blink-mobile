@@ -1,13 +1,11 @@
-import React from 'react';
-import { View } from 'react-native';
-
-import { Colors, makeStyles, Text, useTheme } from '@rn-vui/themed';
-
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
-import { fonts } from '@app/rne-theme/fonts';
+import { type Colors, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
-import { GaloyIcon, IconNamesType } from '../atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 
 type InfoBannerProps = {
   children: React.ReactNode;
@@ -33,7 +31,7 @@ export const InfoBanner: React.FC<InfoBannerProps> = ({
     <View style={styles.container}>
       {(icon || title) && (
         <View style={styles.header}>
-          {icon && <GaloyIcon name={icon} size={20} color={String(colors[iconColor])} />}
+          {icon && <BlinkIcon name={icon} size={20} color={String(colors[iconColor])} />}
           {title && (
             <Text style={[styles.title, { color: String(colors[titleColor]) }]}>{title}</Text>
           )}

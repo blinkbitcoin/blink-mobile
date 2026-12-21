@@ -1,0 +1,22 @@
+{
+  "testSiblings": {
+    "sources": {
+      "scripts/*.mts": [".test.mts"],
+      "utils/*.{mts,ts}": [".test.mts"]
+    },
+    "exclude": ["**/*.d.ts"]
+  },
+  "testScripts": {
+    "sources": ["scripts/*.mts", "utils/*.mts", "utils/*.ts"],
+    "tests": ["scripts/*.test.mts", "utils/*.test.mts"]
+  },
+  "dependencyAge": {
+    "exceptions": [
+      {
+        "name": "react-native-screenguard",
+        "version": "2.0.0-beta5",
+        "reason": "Pinned to 2.0.0-beta5 with patches/react-native-screenguard@2.0.0-beta5.patch; stable 2.0.x upgrade needs native QA verification."
+      }
+    ]
+  }
+}

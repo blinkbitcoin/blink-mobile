@@ -1,5 +1,3 @@
-import { useEffect } from 'react';
-
 import { useCurrencyList } from '@app/hooks/use-currency-list';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { resolveActiveSelfCustodialId } from '@app/store/persistent-state/active-self-custodial-account';
@@ -8,6 +6,7 @@ import {
   withSelfCustodialDisplayCurrency,
 } from '@app/store/persistent-state/self-custodial-display-currency';
 import { detectDefaultCurrency } from '@app/utils/locale-detector';
+import { useEffect } from 'react';
 
 /**
  * Gives an account that has never named a display currency the one its device's region

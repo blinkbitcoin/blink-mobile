@@ -1,10 +1,9 @@
-import { renderHook, act } from '@testing-library/react-native';
-
 import {
   CreationStatus,
   useCreateWallet,
 } from '@app/screens/self-custodial/onboarding/hooks/use-create-wallet';
 import { AccountMode } from '@app/types/account';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockProvision = jest.fn();
 const mockUpdateState = jest.fn();
@@ -21,7 +20,7 @@ jest.mock('@app/self-custodial/hooks/use-provision-self-custodial-account', () =
 
 jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
-    persistentState: { galoyAuthToken: '' },
+    persistentState: { blinkAuthToken: '' },
     updateState: mockUpdateState,
   }),
 }));
@@ -61,35 +60,36 @@ describe('useCreateWallet', () => {
     mockProvision.mockResolvedValue(TEST_ACCOUNT_ID);
   });
 
-  it('starts with idle status', () => {
-    const { result } = renderHook(() => useCreateWallet());
+  it('starts with idle status', async () => {
+    const { result } = await renderHook(() => useCreateWallet());
 
     expect(result.current.status).toBe(CreationStatus.Idle);
   });
 
   it('sets creating status during creation', async () => {
-    let resolveProvision: () => void;
+    let resolveProvision: (() => void) | undefined;
     mockProvision.mockReturnValue(
       new Promise((resolve) => {
         resolveProvision = () => resolve(TEST_ACCOUNT_ID);
       }),
     );
 
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
-    act(() => {
+    await act(() => {
       result.current.create();
     });
 
     expect(result.current.status).toBe(CreationStatus.Creating);
 
+    expect(resolveProvision).toBeDefined();
     await act(async () => {
-      resolveProvision!();
+      resolveProvision?.();
     });
   });
 
   it('activates the provisioned account id on success', async () => {
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
     await act(async () => {
       await result.current.create();
@@ -100,29 +100,29 @@ describe('useCreateWallet', () => {
 
     const updater = mockUpdateState.mock.calls[0][0];
     expect(updater(null)).toBeNull();
-    expect(updater({ galoyAuthToken: 't' })).toEqual({
-      galoyAuthToken: 't',
+    expect(updater({ blinkAuthToken: 't' })).toEqual({
+      blinkAuthToken: 't',
       activeAccountId: TEST_ACCOUNT_ID,
     });
   });
 
   it('stores the chosen mode against the provisioned account on success', async () => {
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
     await act(async () => {
       await result.current.create(AccountMode.Anon);
     });
 
     const updater = mockUpdateState.mock.calls[0][0];
-    expect(updater({ galoyAuthToken: 't' })).toEqual({
-      galoyAuthToken: 't',
+    expect(updater({ blinkAuthToken: 't' })).toEqual({
+      blinkAuthToken: 't',
       activeAccountId: TEST_ACCOUNT_ID,
       selfCustodialAccountModeByAccountId: { [TEST_ACCOUNT_ID]: AccountMode.Anon },
     });
   });
 
   it('reinits SDK on success', async () => {
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
     await act(async () => {
       await result.current.create();
@@ -132,7 +132,7 @@ describe('useCreateWallet', () => {
   });
 
   it('navigates to Primary on success', async () => {
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
     await act(async () => {
       await result.current.create();
@@ -151,7 +151,7 @@ describe('useCreateWallet', () => {
   it('sets error status, reports and toasts when provisioning fails', async () => {
     mockProvision.mockRejectedValue(new Error('creation failed'));
 
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
     await act(async () => {
       await result.current.create();
@@ -169,7 +169,7 @@ describe('useCreateWallet', () => {
   it('does not update state on failure', async () => {
     mockProvision.mockRejectedValue(new Error('fail'));
 
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
     await act(async () => {
       await result.current.create();
@@ -181,7 +181,7 @@ describe('useCreateWallet', () => {
   });
 
   it('ignores reentrant create while one is already in flight', async () => {
-    let resolveFirst: (accountId: string) => void;
+    let resolveFirst: ((accountId: string) => void) | undefined;
     mockProvision.mockImplementationOnce(
       () =>
         new Promise<string>((resolve) => {
@@ -189,9 +189,9 @@ describe('useCreateWallet', () => {
         }),
     );
 
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
-    act(() => {
+    await act(() => {
       result.current.create();
     });
 
@@ -206,8 +206,9 @@ describe('useCreateWallet', () => {
     expect(mockDispatch).not.toHaveBeenCalled();
     expect(mockReinitSdk).not.toHaveBeenCalled();
 
+    expect(resolveFirst).toBeDefined();
     await act(async () => {
-      resolveFirst!(TEST_ACCOUNT_ID);
+      resolveFirst?.(TEST_ACCOUNT_ID);
     });
   });
 });

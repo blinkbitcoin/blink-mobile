@@ -1,11 +1,11 @@
-// Shared per-test setup/teardown (registered via setupFilesAfterEnv in jest.config.js).
+// Shared per-test setup/teardown (registered via setupFilesAfterEnv in jest.config.ts).
 //
 // In CI, retry flaky tests at test granularity instead of re-running the whole
 // job (issue #3815). Every failed attempt is still logged, so flakes stay
 // visible in the CI output instead of being silently absorbed. Local runs stay
 // strict: a genuinely broken test fails fast without retries.
 if (process.env.CI) {
-  jest.retryTimes(2, { logErrorsBeforeRetry: true })
+  jest.retryTimes(2, { logErrorsBeforeRetry: true });
 }
 
 //
@@ -29,13 +29,13 @@ if (process.env.CI) {
 // deepest leftover chain diagnosed in #3815 (Promise.all -> .then ->
 // refetchQueries) settles in ~3 turns; 5 adds margin while staying
 // constant-time. Bump if a longer leaked chain ever surfaces.
-const MICROTASK_DRAIN_TURNS = 5
+const MICROTASK_DRAIN_TURNS = 5;
 
 afterEach(async () => {
   for (let i = 0; i < MICROTASK_DRAIN_TURNS; i += 1) {
-    await Promise.resolve()
+    await Promise.resolve();
   }
-})
+});
 
 // Leaked-timer janitor: track real timers created during each test and clear
 // any still pending at the test/file boundary.
@@ -53,42 +53,42 @@ afterEach(async () => {
 //
 // Fake-timer suites are unaffected: jest.useFakeTimers() shadows these
 // wrappers entirely, and sinon restores them on useRealTimers().
-const realSetTimeout = globalThis.setTimeout
-const realSetInterval = globalThis.setInterval
+const realSetTimeout = globalThis.setTimeout;
+const realSetInterval = globalThis.setInterval;
 // Opaque handles: the runtime value is what matters; lib typings disagree
 // (DOM says number, Node says Timeout) so we don't pin a type here.
-const liveTimers = new Set<unknown>()
+const liveTimers = new Set<unknown>();
 
 globalThis.setTimeout = Object.assign(
   ((...args: Parameters<typeof globalThis.setTimeout>) => {
-    const handle = realSetTimeout(...args)
-    liveTimers.add(handle)
-    return handle
+    const handle = realSetTimeout(...args);
+    liveTimers.add(handle);
+    return handle;
   }) as typeof globalThis.setTimeout,
   realSetTimeout,
-)
+);
 
 globalThis.setInterval = Object.assign(
   ((...args: Parameters<typeof globalThis.setInterval>) => {
-    const handle = realSetInterval(...args)
-    liveTimers.add(handle)
-    return handle
+    const handle = realSetInterval(...args);
+    liveTimers.add(handle);
+    return handle;
   }) as typeof globalThis.setInterval,
   realSetInterval,
-)
+);
 
 const clearLiveTimers = () => {
   liveTimers.forEach((handle) => {
-    clearTimeout(handle as ReturnType<typeof globalThis.setTimeout>)
-    clearInterval(handle as ReturnType<typeof globalThis.setInterval>)
-  })
-  liveTimers.clear()
-}
+    clearTimeout(handle as ReturnType<typeof globalThis.setTimeout>);
+    clearInterval(handle as ReturnType<typeof globalThis.setInterval>);
+  });
+  liveTimers.clear();
+};
 
 // Per-test sweep keeps timers from one test out of the next; the afterAll
 // sweep runs after every other hook (incl. RNTL auto-cleanup, whose unmount
 // can itself schedule timers) and is what prevents the cross-file crash.
-afterEach(clearLiveTimers)
+afterEach(clearLiveTimers);
 afterAll(() => {
   // Restore real timers before the final sweep: in fake-timer suites the
   // global clearTimeout is sinon's, which silently no-ops on the REAL handles
@@ -96,6 +96,6 @@ afterAll(() => {
   // jest.useFakeTimers() ran) — leaving them to fire after teardown. Safe at
   // file end (no test relies on fake timers persisting past afterAll, unlike
   // in the afterEach above) and a no-op when fake timers were never installed.
-  jest.useRealTimers()
-  clearLiveTimers()
-})
+  jest.useRealTimers();
+  clearLiveTimers();
+});

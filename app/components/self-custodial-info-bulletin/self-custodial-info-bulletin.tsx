@@ -1,8 +1,8 @@
-import React, { useCallback } from 'react';
-import { Linking } from 'react-native';
-
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { reportError } from '@app/utils/error-logging';
+import type React from 'react';
+import { useCallback } from 'react';
+import { Linking } from 'react-native';
 
 import { NotificationCardUI } from '../notifications/notification-card-ui';
 

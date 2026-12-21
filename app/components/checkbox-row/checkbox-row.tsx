@@ -1,10 +1,9 @@
+import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-import { fonts } from '@app/rne-theme/fonts';
-
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 
 const DEFAULT_GAP = 10;
 const DEFAULT_LABEL_LINE_HEIGHT = 20;
@@ -90,7 +89,7 @@ export const CheckboxRow: React.FC<CheckboxRowProps> = ({
         color && isChecked ? { backgroundColor: color } : undefined,
       ]}
     >
-      {isChecked && <GaloyIcon name="check" size={14} color={checkColor ?? colors.textOnAccent} />}
+      {isChecked && <BlinkIcon name="check" size={14} color={checkColor ?? colors.textOnAccent} />}
     </View>
   );
 

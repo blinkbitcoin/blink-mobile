@@ -1,8 +1,7 @@
-import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
-
 import { BackupWalletSetting } from '@app/screens/settings-screen/settings/backup-wallet';
 import { AccountType } from '@app/types/wallet';
+import { fireEvent, render } from '@testing-library/react-native';
+import React from 'react';
 
 const mockActiveAccount = jest.fn();
 const mockBackupState = jest.fn();
@@ -42,56 +41,56 @@ describe('BackupWalletSetting', () => {
     jest.clearAllMocks();
   });
 
-  it('renders when self-custodial and backup completed', () => {
+  it('renders when self-custodial and backup completed', async () => {
     mockActiveAccount.mockReturnValue({
       type: AccountType.SelfCustodial,
     });
     mockBackupState.mockReturnValue({ status: 'completed' });
 
-    const { getByTestId } = render(<BackupWalletSetting />);
+    const { getByTestId } = await render(<BackupWalletSetting />);
 
     expect(getByTestId('settings-row')).toBeTruthy();
   });
 
-  it('re-opens the backup method picker on press — the missing door of #3828', () => {
+  it('re-opens the backup method picker on press — the missing door of #3828', async () => {
     mockActiveAccount.mockReturnValue({
       type: AccountType.SelfCustodial,
     });
     mockBackupState.mockReturnValue({ status: 'completed' });
 
-    const { getByTestId } = render(<BackupWalletSetting />);
-    fireEvent.press(getByTestId('settings-row'));
+    const { getByTestId } = await render(<BackupWalletSetting />);
+    await fireEvent.press(getByTestId('settings-row'));
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupMethod');
   });
 
-  it('returns null when custodial account', () => {
+  it('returns null when custodial account', async () => {
     mockActiveAccount.mockReturnValue({
       type: AccountType.Custodial,
     });
     mockBackupState.mockReturnValue({ status: 'completed' });
 
-    const { queryByTestId } = render(<BackupWalletSetting />);
+    const { queryByTestId } = await render(<BackupWalletSetting />);
 
     expect(queryByTestId('settings-row')).toBeNull();
   });
 
-  it('returns null before first completion — the warning banner is the entry point then', () => {
+  it('returns null before first completion — the warning banner is the entry point then', async () => {
     mockActiveAccount.mockReturnValue({
       type: AccountType.SelfCustodial,
     });
     mockBackupState.mockReturnValue({ status: 'none' });
 
-    const { queryByTestId } = render(<BackupWalletSetting />);
+    const { queryByTestId } = await render(<BackupWalletSetting />);
 
     expect(queryByTestId('settings-row')).toBeNull();
   });
 
-  it('returns null when no active account', () => {
+  it('returns null when no active account', async () => {
     mockActiveAccount.mockReturnValue(undefined);
     mockBackupState.mockReturnValue({ status: 'completed' });
 
-    const { queryByTestId } = render(<BackupWalletSetting />);
+    const { queryByTestId } = await render(<BackupWalletSetting />);
 
     expect(queryByTestId('settings-row')).toBeNull();
   });

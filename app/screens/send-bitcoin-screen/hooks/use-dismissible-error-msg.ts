@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 /**
  * An error message sheet's visibility: shown while there is an error, until the user
@@ -10,15 +10,16 @@ import { useCallback, useRef, useState } from 'react';
  */
 export const useDismissibleErrorMsg = <T extends object>(error: T | undefined) => {
   const [dismissedError, setDismissedError] = useState<T>();
-  const lastError = useRef(error);
-  if (error) lastError.current = error;
+  /** Set during render, as React allows for state that follows a prop. */
+  const [lastError, setLastError] = useState(error);
+  if (error && error !== lastError) setLastError(error);
 
   const dismiss = useCallback(() => setDismissedError(error), [error]);
   const reopen = useCallback(() => setDismissedError(undefined), []);
 
   return {
     error,
-    shown: lastError.current,
+    shown: error ?? lastError,
     isVisible: Boolean(error) && error !== dismissedError,
     dismiss,
     reopen,

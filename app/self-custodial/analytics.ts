@@ -1,7 +1,7 @@
 /* eslint-disable camelcase */
-import analytics from '@react-native-firebase/analytics';
+import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
 
-import { measure, measureFor, ScEvent, type MeasureTarget } from './measurement';
+import { type MeasureTarget, measure, measureFor, ScEvent } from './measurement';
 
 type SelfCustodialBackupCompletedParams = {
   backupMethod: 'manual' | 'google_drive' | 'icloud' | 'keychain';
@@ -38,7 +38,7 @@ type SelfCustodialRolloutExposedParams = {
 /** Rollout exposure is a custodial-context signal — it measures what existing users are
  *  shown, before any self-custodial account or mode exists — so it stays ungated. */
 export const logSelfCustodialRolloutExposed = (params: SelfCustodialRolloutExposedParams) => {
-  analytics().logEvent('self_custodial_rollout_exposed', {
+  logEvent(getAnalytics(), 'self_custodial_rollout_exposed', {
     non_custodial_enabled: params.nonCustodialEnabled,
     stable_balance_enabled: params.stableBalanceEnabled,
     has_custodial_account: params.hasCustodialAccount,

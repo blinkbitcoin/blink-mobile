@@ -1,8 +1,7 @@
-import * as React from 'react';
-
-import { Text, TextProps } from '@rn-vui/themed';
-
 import { useI18nContext } from '@app/i18n/i18n-react';
+
+import { Text, type TextProps } from '@rn-vui/themed';
+import type * as React from 'react';
 
 type Props = {
   type?: TextProps['type'];

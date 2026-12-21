@@ -1,11 +1,11 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import {
+import type {
   ConvertMoneyAmount,
   GetFeeParams,
   PaymentDetail,
   SendPaymentMutationParams,
 } from '@app/screens/send-bitcoin-screen/payment-details';
-import { ZeroBtcMoneyAmount, toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { toBtcMoneyAmount, toUsdMoneyAmount, ZeroBtcMoneyAmount } from '@app/types/amounts';
 
 export const convertMoneyAmountMock: ConvertMoneyAmount = (amount, currency) => {
   return {

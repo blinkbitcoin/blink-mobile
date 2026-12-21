@@ -1,4 +1,4 @@
-import { WalletAddResult, type CardProvisioningData } from '@app/screens/card-screen/types';
+import { type CardProvisioningData, WalletAddResult } from '@app/screens/card-screen/types';
 import type { MeaWalletSdk } from '@app/screens/card-screen/utils/meawallet-sdk';
 import {
   addCardToWallet,

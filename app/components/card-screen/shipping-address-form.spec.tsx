@@ -1,12 +1,11 @@
-import React from 'react';
-import { Text as RNText, TextInput as RNTextInput, View } from 'react-native';
-import { render, fireEvent } from '@testing-library/react-native';
-
 import { ShippingAddressForm } from '@app/components/card-screen/shipping-address-form';
-import { ShippingAddress } from '@app/screens/card-screen/types';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
+import { TextInput as RNTextInput, StyleSheet, Text, View } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => ({
-  Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
+  Text: (props: React.ComponentProps<typeof Text>) => <Text {...props} />,
   useTheme: () => ({
     theme: {
       colors: {
@@ -18,11 +17,7 @@ jest.mock('@rn-vui/themed', () => ({
       },
     },
   }),
-  makeStyles: () => () => ({
-    container: {},
-    gridRow: {},
-    gridItem: {},
-  }),
+  makeStyles: (factory: () => Record<string, object>) => () => factory(),
 }));
 
 const mockNavigate = jest.fn();
@@ -102,18 +97,18 @@ jest.mock('@app/components/card-screen/input-field', () => ({
     errorMessage?: string;
   }) => (
     <View testID={`input-field-${label}`} accessibilityHint={value}>
-      <RNText>{label}</RNText>
+      <Text>{label}</Text>
       {onChangeText ? (
         <RNTextInput testID={`text-input-${label}`} value={value} onChangeText={onChangeText} />
       ) : (
-        <RNText>{value}</RNText>
+        <Text>{value}</Text>
       )}
       {onPress && (
         <View testID={`press-${label}`} onTouchEnd={onPress}>
-          <RNText>press</RNText>
+          <Text>press</Text>
         </View>
       )}
-      {errorMessage !== undefined && <RNText testID={`error-${label}`}>{errorMessage}</RNText>}
+      {errorMessage !== undefined && <Text testID={`error-${label}`}>{errorMessage}</Text>}
     </View>
   ),
   ValueStyle: {
@@ -142,14 +137,14 @@ describe('ShippingAddressForm', () => {
   beforeEach(jest.clearAllMocks);
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<ShippingAddressForm {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<ShippingAddressForm {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays all field labels', () => {
-      const { getByText } = render(<ShippingAddressForm {...defaultProps} />);
+    it('displays all field labels', async () => {
+      const { getByText } = await render(<ShippingAddressForm {...defaultProps} />);
 
       expect(getByText('First name')).toBeTruthy();
       expect(getByText('Last name')).toBeTruthy();
@@ -163,22 +158,24 @@ describe('ShippingAddressForm', () => {
   });
 
   describe('showFullName', () => {
-    it('shows name fields by default', () => {
-      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} />);
+    it('shows name fields by default', async () => {
+      const { getByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
 
       expect(getByTestId('input-field-First name')).toBeTruthy();
       expect(getByTestId('input-field-Last name')).toBeTruthy();
     });
 
-    it('shows name fields when showFullName is true', () => {
-      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} showFullName={true} />);
+    it('shows name fields when showFullName is true', async () => {
+      const { getByTestId } = await render(
+        <ShippingAddressForm {...defaultProps} showFullName={true} />,
+      );
 
       expect(getByTestId('input-field-First name')).toBeTruthy();
       expect(getByTestId('input-field-Last name')).toBeTruthy();
     });
 
-    it('hides name fields when showFullName is false', () => {
-      const { queryByTestId } = render(
+    it('hides name fields when showFullName is false', async () => {
+      const { queryByTestId } = await render(
         <ShippingAddressForm {...defaultProps} showFullName={false} />,
       );
 
@@ -188,10 +185,10 @@ describe('ShippingAddressForm', () => {
   });
 
   describe('inline editing', () => {
-    it('calls onAddressChange when first name changes', () => {
-      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} />);
+    it('calls onAddressChange when first name changes', async () => {
+      const { getByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
 
-      fireEvent.changeText(getByTestId('text-input-First name'), 'Hal');
+      await fireEvent.changeText(getByTestId('text-input-First name'), 'Hal');
 
       expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
         ...mockAddress,
@@ -199,10 +196,10 @@ describe('ShippingAddressForm', () => {
       });
     });
 
-    it('calls onAddressChange when last name changes', () => {
-      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} />);
+    it('calls onAddressChange when last name changes', async () => {
+      const { getByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
 
-      fireEvent.changeText(getByTestId('text-input-Last name'), 'Finney');
+      await fireEvent.changeText(getByTestId('text-input-Last name'), 'Finney');
 
       expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
         ...mockAddress,
@@ -210,10 +207,10 @@ describe('ShippingAddressForm', () => {
       });
     });
 
-    it('calls onAddressChange when address line 1 changes', () => {
-      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} />);
+    it('calls onAddressChange when address line 1 changes', async () => {
+      const { getByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
 
-      fireEvent.changeText(getByTestId('text-input-Address line 1'), '456 Oak Ave');
+      await fireEvent.changeText(getByTestId('text-input-Address line 1'), '456 Oak Ave');
 
       expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
         ...mockAddress,
@@ -221,10 +218,10 @@ describe('ShippingAddressForm', () => {
       });
     });
 
-    it('calls onAddressChange when address line 2 changes', () => {
-      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} />);
+    it('calls onAddressChange when address line 2 changes', async () => {
+      const { getByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
 
-      fireEvent.changeText(getByTestId('text-input-Address line 2'), 'Suite 100');
+      await fireEvent.changeText(getByTestId('text-input-Address line 2'), 'Suite 100');
 
       expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
         ...mockAddress,
@@ -234,51 +231,59 @@ describe('ShippingAddressForm', () => {
   });
 
   describe('validation errors via errorMessage', () => {
-    it('passes PO Box error to line1 errorMessage', () => {
+    it('passes PO Box error to line1 errorMessage', async () => {
       const address = { ...mockAddress, line1: 'P.O. Box 123' };
-      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} address={address} />);
+      const { getByTestId } = await render(
+        <ShippingAddressForm {...defaultProps} address={address} />,
+      );
 
       expect(getByTestId('error-Address line 1').props.children).toBe('P.O. Boxes are not allowed');
     });
 
-    it('passes PO Box error to line2 errorMessage', () => {
+    it('passes PO Box error to line2 errorMessage', async () => {
       const address = { ...mockAddress, line2: 'PO Box 456' };
-      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} address={address} />);
+      const { getByTestId } = await render(
+        <ShippingAddressForm {...defaultProps} address={address} />,
+      );
 
       expect(getByTestId('error-Address line 2').props.children).toBe('P.O. Boxes are not allowed');
     });
 
-    it('does not pass errorMessage for valid address fields', () => {
-      const { queryByTestId } = render(<ShippingAddressForm {...defaultProps} />);
+    it('does not pass errorMessage for valid address fields', async () => {
+      const { queryByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
 
       expect(queryByTestId('error-Address line 1')).toBeNull();
       expect(queryByTestId('error-ZIP code')).toBeNull();
     });
 
-    it('passes invalid postal code error to errorMessage', () => {
+    it('passes invalid postal code error to errorMessage', async () => {
       const address = { ...mockAddress, postalCode: 'ABCDE' };
-      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} address={address} />);
+      const { getByTestId } = await render(
+        <ShippingAddressForm {...defaultProps} address={address} />,
+      );
 
       expect(getByTestId('error-ZIP code').props.children).toBe('Invalid postal code');
     });
 
-    it('does not flag city with 1 character (minLength is 1)', () => {
+    it('does not flag city with 1 character (minLength is 1)', async () => {
       const address = { ...mockAddress, city: 'X' };
-      const { queryByTestId } = render(<ShippingAddressForm {...defaultProps} address={address} />);
+      const { queryByTestId } = await render(
+        <ShippingAddressForm {...defaultProps} address={address} />,
+      );
 
       expect(queryByTestId('error-City')).toBeNull();
     });
   });
 
   describe('onValidityChange', () => {
-    it('calls onValidityChange with true for a complete address', () => {
+    it('calls onValidityChange with true for a complete address', async () => {
       const onValidityChange = jest.fn();
-      render(<ShippingAddressForm {...defaultProps} onValidityChange={onValidityChange} />);
+      await render(<ShippingAddressForm {...defaultProps} onValidityChange={onValidityChange} />);
 
       expect(onValidityChange).toHaveBeenCalledWith(true);
     });
 
-    it('calls onValidityChange with false for an incomplete address', () => {
+    it('calls onValidityChange with false for an incomplete address', async () => {
       const onValidityChange = jest.fn();
       const emptyAddress: ShippingAddress = {
         firstName: '',
@@ -290,7 +295,7 @@ describe('ShippingAddressForm', () => {
         postalCode: '',
         countryCode: '',
       };
-      render(
+      await render(
         <ShippingAddressForm
           {...defaultProps}
           address={emptyAddress}
@@ -301,9 +306,9 @@ describe('ShippingAddressForm', () => {
       expect(onValidityChange).toHaveBeenCalledWith(false);
     });
 
-    it('calls onValidityChange with false when firstName is too short', () => {
+    it('calls onValidityChange with false when firstName is too short', async () => {
       const onValidityChange = jest.fn();
-      render(
+      await render(
         <ShippingAddressForm
           {...defaultProps}
           address={{ ...mockAddress, firstName: 'A' }}
@@ -314,9 +319,9 @@ describe('ShippingAddressForm', () => {
       expect(onValidityChange).toHaveBeenCalledWith(false);
     });
 
-    it('calls onValidityChange with false for PO Box address', () => {
+    it('calls onValidityChange with false for PO Box address', async () => {
       const onValidityChange = jest.fn();
-      render(
+      await render(
         <ShippingAddressForm
           {...defaultProps}
           address={{ ...mockAddress, line1: 'P.O. Box 123' }}
@@ -327,18 +332,16 @@ describe('ShippingAddressForm', () => {
       expect(onValidityChange).toHaveBeenCalledWith(false);
     });
 
-    it('does not crash when onValidityChange is not provided', () => {
-      expect(() => {
-        render(<ShippingAddressForm {...defaultProps} />);
-      }).not.toThrow();
+    it('does not crash when onValidityChange is not provided', async () => {
+      await expect(render(<ShippingAddressForm {...defaultProps} />)).resolves.not.toThrow();
     });
   });
 
   describe('interactions', () => {
-    it('navigates to state selection screen', () => {
-      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} />);
+    it('navigates to state selection screen', async () => {
+      const { getByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
 
-      fireEvent(getByTestId('press-State'), 'touchEnd');
+      await fireEvent(getByTestId('press-State'), 'touchEnd');
 
       expect(mockNavigate).toHaveBeenCalledWith('selectionScreen', {
         title: 'State',
@@ -351,10 +354,10 @@ describe('ShippingAddressForm', () => {
       });
     });
 
-    it('navigates to country selection screen', () => {
-      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} />);
+    it('navigates to country selection screen', async () => {
+      const { getByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
 
-      fireEvent(getByTestId('press-Country'), 'touchEnd');
+      await fireEvent(getByTestId('press-Country'), 'touchEnd');
 
       expect(mockNavigate).toHaveBeenCalledWith('selectionScreen', {
         title: 'Country',
@@ -368,6 +371,192 @@ describe('ShippingAddressForm', () => {
         selectedValue: 'US',
         onSelect: expect.any(Function),
       });
+    });
+  });
+
+  describe('grid fields', () => {
+    it('calls onAddressChange when city changes', async () => {
+      const { getByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
+
+      await fireEvent.changeText(getByTestId('text-input-City'), 'Boston');
+
+      expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
+        ...mockAddress,
+        city: 'Boston',
+      });
+    });
+
+    it('calls onAddressChange when the postal code changes', async () => {
+      const { getByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
+
+      await fireEvent.changeText(getByTestId('text-input-ZIP code'), '02108');
+
+      expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
+        ...mockAddress,
+        postalCode: '02108',
+      });
+    });
+
+    it('passes the required error to an empty city', async () => {
+      const { getByTestId } = await render(
+        <ShippingAddressForm {...defaultProps} address={{ ...mockAddress, city: '' }} />,
+      );
+
+      expect(getByTestId('error-City').props.children).toBe('Required');
+    });
+
+    it('passes min-length errors to too-short names', async () => {
+      const { getByTestId } = await render(
+        <ShippingAddressForm
+          {...defaultProps}
+          address={{ ...mockAddress, firstName: 'A', lastName: 'B' }}
+        />,
+      );
+
+      expect(getByTestId('error-First name').props.children).toBe('Min 2 chars');
+      expect(getByTestId('error-Last name').props.children).toBe('Min 2 chars');
+    });
+
+    it('shows the country label for the country code', async () => {
+      const { getByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
+
+      expect(getByTestId('input-field-Country').props.accessibilityHint).toBe('United States');
+    });
+
+    it('lays the grid rows out side by side with flexible items', async () => {
+      const { getByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
+
+      type TreeNode = { props: { style?: object }; parent: TreeNode | null };
+      const styledAncestor = (node: TreeNode): TreeNode => {
+        let current = node.parent;
+        // Composite and host View share one style object, so skip repeats
+        while (current && (!current.props.style || current.props.style === node.props.style))
+          current = current.parent;
+        if (!current) throw new Error('no styled ancestor');
+        return current;
+      };
+
+      const gridItem = styledAncestor(getByTestId('input-field-City') as unknown as TreeNode);
+      const gridRow = styledAncestor(gridItem);
+      expect(StyleSheet.flatten(gridItem.props.style)).toEqual({ flex: 1 });
+      expect(StyleSheet.flatten(gridRow.props.style)).toEqual({
+        flexDirection: 'row',
+        gap: 12,
+      });
+    });
+  });
+
+  describe('country without regions', () => {
+    const japanAddress: ShippingAddress = {
+      ...mockAddress,
+      region: 'Tokyo',
+      postalCode: '100-0001',
+      countryCode: 'JP',
+    };
+
+    it('renders a free-text region field with the generic label', async () => {
+      const { getByTestId, queryByTestId } = await render(
+        <ShippingAddressForm {...defaultProps} address={japanAddress} />,
+      );
+
+      expect(getByTestId('text-input-Region').props.value).toBe('Tokyo');
+      expect(queryByTestId('press-Region')).toBeNull();
+      expect(queryByTestId('input-field-Prefecture')).toBeNull();
+      expect(getByTestId('input-field-Postal code')).toBeTruthy();
+    });
+
+    it('calls onAddressChange when the free-text region changes', async () => {
+      const { getByTestId } = await render(
+        <ShippingAddressForm {...defaultProps} address={japanAddress} />,
+      );
+
+      await fireEvent.changeText(getByTestId('text-input-Region'), 'Osaka');
+
+      expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
+        ...japanAddress,
+        region: 'Osaka',
+      });
+    });
+  });
+
+  describe('selection callbacks', () => {
+    type SelectionParams = { onSelect: (value: string) => void };
+    const lastSelectionParams = () =>
+      mockNavigate.mock.calls[mockNavigate.mock.calls.length - 1][1] as SelectionParams;
+
+    it('updates the region and goes back when a state is picked', async () => {
+      const { getByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
+
+      await fireEvent(getByTestId('press-State'), 'touchEnd');
+      lastSelectionParams().onSelect('CA');
+
+      expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
+        ...mockAddress,
+        region: 'CA',
+      });
+      expect(mockGoBack).toHaveBeenCalledTimes(1);
+    });
+
+    it('switches country, picks its first region and clears the postal code', async () => {
+      const { getByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
+
+      await fireEvent(getByTestId('press-Country'), 'touchEnd');
+      lastSelectionParams().onSelect('CA');
+
+      expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
+        ...mockAddress,
+        countryCode: 'CA',
+        region: 'ON',
+        postalCode: '',
+      });
+      expect(mockGoBack).toHaveBeenCalledTimes(1);
+    });
+
+    it('clears the region when the new country has no regions', async () => {
+      const { getByTestId } = await render(<ShippingAddressForm {...defaultProps} />);
+
+      await fireEvent(getByTestId('press-Country'), 'touchEnd');
+      lastSelectionParams().onSelect('GB');
+
+      expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
+        ...mockAddress,
+        countryCode: 'GB',
+        region: '',
+        postalCode: '',
+      });
+    });
+  });
+
+  describe('onValidityChange without full name', () => {
+    it('ignores empty names when showFullName is false', async () => {
+      const onValidityChange = jest.fn();
+      await render(
+        <ShippingAddressForm
+          {...defaultProps}
+          address={{ ...mockAddress, firstName: '', lastName: '' }}
+          showFullName={false}
+          onValidityChange={onValidityChange}
+        />,
+      );
+
+      expect(onValidityChange).toHaveBeenCalledWith(true);
+    });
+
+    it('reports again when validity flips', async () => {
+      const onValidityChange = jest.fn();
+      const { rerender } = await render(
+        <ShippingAddressForm {...defaultProps} onValidityChange={onValidityChange} />,
+      );
+
+      await rerender(
+        <ShippingAddressForm
+          {...defaultProps}
+          address={{ ...mockAddress, line1: '' }}
+          onValidityChange={onValidityChange}
+        />,
+      );
+
+      expect(onValidityChange.mock.calls).toEqual([[true], [false]]);
     });
   });
 });

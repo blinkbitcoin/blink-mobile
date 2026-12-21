@@ -1,7 +1,6 @@
-import React from 'react';
-import { useTheme } from '@rn-vui/themed';
-
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
 
 import { InfoCard } from './info-card';
 

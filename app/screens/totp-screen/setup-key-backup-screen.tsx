@@ -1,23 +1,22 @@
-import React, { useCallback } from 'react';
-import { View } from 'react-native';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { SettingItemRow } from '@app/components/card-screen';
 import { IconHero } from '@app/components/icon-hero';
 import { StepLayout } from '@app/components/step-layout';
 import { CopySecretComponent } from '@app/components/totp-export';
 import { useScreenSecurity } from '@app/hooks/use-screen-security';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { useHardwareBackGuard } from '@app/screens/account-migration/hooks/use-hardware-back-guard';
 import { testProps } from '@app/utils/testProps';
-
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback } from 'react';
+import { View } from 'react-native';
 import { useSetupKeyBackup } from './hooks/use-setup-key-backup';
-import { groupTitleGap } from '@app/rne-theme/tokens';
 
 const OPTION_ICON_SIZE = 20;
 
@@ -57,7 +56,7 @@ export const SetupKeyBackupScreen: React.FC = () => {
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.AuthenticatorOnboarding.savedIt()}
           onPress={handleSaved}
           {...testProps('setup-key-backup-saved')}

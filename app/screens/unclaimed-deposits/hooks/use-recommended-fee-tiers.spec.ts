@@ -1,10 +1,8 @@
-import { renderHook, waitFor } from '@testing-library/react-native';
-
-import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
-
 import { SdkFeeError } from '@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tiers';
 import { useRecommendedFeeTiers } from '@app/screens/unclaimed-deposits/hooks/use-recommended-fee-tiers';
 import { FeeTierOption } from '@app/types/fee-tiers';
+import { renderHook, waitFor } from '@testing-library/react-native';
+import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 
 const mockGetRecommendedFees = jest.fn();
 
@@ -20,14 +18,14 @@ describe('useRecommendedFeeTiers', () => {
   });
 
   it('returns null error and zero default tiers while disabled', async () => {
-    const { result } = renderHook(() => useRecommendedFeeTiers(mockSdk, false));
+    const { result } = await renderHook(() => useRecommendedFeeTiers(mockSdk, false));
 
     await waitFor(() => expect(result.current.error).toBeNull());
     expect(result.current.tiers[FeeTierOption.Fast].feeAmount).toBe(0);
     expect(mockGetRecommendedFees).not.toHaveBeenCalled();
   });
 
-  it('quotes from the very first render once refund mode is entered', () => {
+  it('quotes from the very first render once refund mode is entered', async () => {
     mockGetRecommendedFees.mockImplementation(
       () =>
         new Promise(() => {
@@ -35,14 +33,14 @@ describe('useRecommendedFeeTiers', () => {
         }),
     );
 
-    const { result } = renderHook(() => useRecommendedFeeTiers(mockSdk, true));
+    const { result } = await renderHook(() => useRecommendedFeeTiers(mockSdk, true));
 
     // A quote that never lands: true here would label the tiers with a zero rate.
     expect(result.current.hasQuote).toBe(false);
   });
 
-  it('holds no quote while disabled', () => {
-    const { result } = renderHook(() => useRecommendedFeeTiers(mockSdk, false));
+  it('holds no quote while disabled', async () => {
+    const { result } = await renderHook(() => useRecommendedFeeTiers(mockSdk, false));
 
     expect(result.current.hasQuote).toBe(false);
   });
@@ -56,7 +54,7 @@ describe('useRecommendedFeeTiers', () => {
       minimum: 5,
     });
 
-    const { result } = renderHook(() => useRecommendedFeeTiers(mockSdk, true));
+    const { result } = await renderHook(() => useRecommendedFeeTiers(mockSdk, true));
 
     await waitFor(() => expect(result.current.hasQuote).toBe(true));
     expect(result.current.tiers[FeeTierOption.Fast].feeAmount).toBe(30);
@@ -65,7 +63,7 @@ describe('useRecommendedFeeTiers', () => {
   it('holds no quote when the sdk throws', async () => {
     mockGetRecommendedFees.mockRejectedValue(new Error('network down'));
 
-    const { result } = renderHook(() => useRecommendedFeeTiers(mockSdk, true));
+    const { result } = await renderHook(() => useRecommendedFeeTiers(mockSdk, true));
 
     await waitFor(() => expect(result.current.error).not.toBeNull());
     expect(result.current.hasQuote).toBe(false);
@@ -80,7 +78,7 @@ describe('useRecommendedFeeTiers', () => {
       minimum: 5,
     });
 
-    const { result } = renderHook(() => useRecommendedFeeTiers(mockSdk, true));
+    const { result } = await renderHook(() => useRecommendedFeeTiers(mockSdk, true));
 
     await waitFor(() => expect(result.current.tiers[FeeTierOption.Fast].feeAmount).toBe(30));
     expect(result.current.tiers[FeeTierOption.Medium].feeAmount).toBe(20);
@@ -91,7 +89,7 @@ describe('useRecommendedFeeTiers', () => {
   it('surfaces error when fetch rejects (no longer silent)', async () => {
     mockGetRecommendedFees.mockRejectedValue(new Error('Network request failed'));
 
-    const { result } = renderHook(() => useRecommendedFeeTiers(mockSdk, true));
+    const { result } = await renderHook(() => useRecommendedFeeTiers(mockSdk, true));
 
     await waitFor(() => expect(result.current.error).not.toBeNull());
     expect(Object.values(SdkFeeError)).toContain(result.current.error);
@@ -100,7 +98,7 @@ describe('useRecommendedFeeTiers', () => {
   it('keeps tiers at zero defaults when fetch rejects (caller can detect)', async () => {
     mockGetRecommendedFees.mockRejectedValue(new Error('boom'));
 
-    const { result } = renderHook(() => useRecommendedFeeTiers(mockSdk, true));
+    const { result } = await renderHook(() => useRecommendedFeeTiers(mockSdk, true));
 
     await waitFor(() => expect(result.current.error).not.toBeNull());
     expect(result.current.tiers[FeeTierOption.Fast].feeAmount).toBe(0);
@@ -117,7 +115,7 @@ describe('useRecommendedFeeTiers', () => {
       minimum: 5,
     });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ enabled }: { enabled: boolean }) => useRecommendedFeeTiers(mockSdk, enabled),
       { initialProps: { enabled: true } },
     );
@@ -131,8 +129,8 @@ describe('useRecommendedFeeTiers', () => {
           // deliberately never resolves
         }),
     );
-    rerender({ enabled: false });
-    rerender({ enabled: true });
+    await rerender({ enabled: false });
+    await rerender({ enabled: true });
     await flushEffects();
 
     // Leaving 100 here lets the screen submit a refund at a rate it stopped showing.
@@ -150,7 +148,7 @@ describe('useRecommendedFeeTiers', () => {
       minimum: 4,
     });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ enabled }: { enabled: boolean }) => useRecommendedFeeTiers(mockSdk, enabled),
       { initialProps: { enabled: true } },
     );
@@ -158,8 +156,8 @@ describe('useRecommendedFeeTiers', () => {
     await waitFor(() => expect(result.current.error).not.toBeNull());
 
     // Re-mount the effect by toggling enabled and back.
-    rerender({ enabled: false });
-    rerender({ enabled: true });
+    await rerender({ enabled: false });
+    await rerender({ enabled: true });
 
     await waitFor(() => expect(result.current.tiers[FeeTierOption.Fast].feeAmount).toBe(25));
     expect(result.current.error).toBeNull();
@@ -181,13 +179,13 @@ describe('useRecommendedFeeTiers', () => {
       minimum: 4,
     });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ enabled }: { enabled: boolean }) => useRecommendedFeeTiers(mockSdk, enabled),
       { initialProps: { enabled: true } },
     );
 
-    rerender({ enabled: false });
-    rerender({ enabled: true });
+    await rerender({ enabled: false });
+    await rerender({ enabled: true });
 
     await waitFor(() => expect(result.current.tiers[FeeTierOption.Fast].feeAmount).toBe(25));
 
@@ -213,13 +211,13 @@ describe('useRecommendedFeeTiers', () => {
       minimum: 4,
     });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ enabled }: { enabled: boolean }) => useRecommendedFeeTiers(mockSdk, enabled),
       { initialProps: { enabled: true } },
     );
 
-    rerender({ enabled: false });
-    rerender({ enabled: true });
+    await rerender({ enabled: false });
+    await rerender({ enabled: true });
 
     await waitFor(() => expect(result.current.hasQuote).toBe(true));
 

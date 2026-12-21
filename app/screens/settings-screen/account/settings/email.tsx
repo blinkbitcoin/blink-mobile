@@ -1,20 +1,18 @@
-import React from 'react';
-import { Alert } from 'react-native';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useUserEmailDeleteMutation } from '@app/graphql/generated';
 import { useEmailReverification } from '@app/hooks/use-email-reverification';
+import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { toastShow } from '@app/utils/toast';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '@rn-vui/themed';
-
+import type React from 'react';
+import { Alert } from 'react-native';
 import { SettingsRow } from '../../row';
 import { useLoginMethods } from '../login-methods-hook';
-import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
 
 const title = (
   email: string | undefined,
@@ -87,10 +85,10 @@ export const EmailSetting: React.FC = () => {
   const RightIcon = email ? (
     emailVerified ? (
       bothEmailAndPhoneVerified ? (
-        <GaloyIcon name="close" size={20} color={colors.error} />
+        <BlinkIcon name="close" size={20} color={colors.error} />
       ) : null
     ) : (
-      <GaloyIcon name="refresh" size={20} color={colors.accent} />
+      <BlinkIcon name="refresh" size={20} color={colors.accent} />
     )
   ) : undefined;
 
@@ -99,10 +97,13 @@ export const EmailSetting: React.FC = () => {
       loading={loading}
       spinner={emDelLoading || reverifying}
       title={title(email, emailVerified, LL)}
-      leftGaloyIcon="email-add"
+      leftBlinkIcon="email-add"
       action={email ? null : () => navigate('emailRegistrationInitiate')}
       rightIcon={RightIcon}
       rightIconAction={rightIconAction}
+      rightIconLabel={
+        emailVerified ? LL.AccountScreen.removeEmail() : LL.AccountScreen.emailUnverified()
+      }
     />
   );
 };

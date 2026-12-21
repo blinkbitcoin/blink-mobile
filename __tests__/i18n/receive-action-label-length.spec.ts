@@ -1,13 +1,12 @@
-import fs from 'fs';
-import path from 'path';
-
+import fs from 'node:fs';
+import path from 'node:path';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 
 /**
  * The on-chain receive screen sets Copy, Share and New side by side in one row,
  * and at 320dp that row has no slack. A label is ellipsized rather than wrapped
- * (see action-button-row-320.spec), so a long translation never breaks the
+ * (see action-button.row-320.spec), so a long translation never breaks the
  * layout — but it does reach users as "Kopíro…". Anything over twice the English
  * length is flagged here so it gets a shorter translation instead.
  */

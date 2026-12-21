@@ -1,6 +1,5 @@
-import { type BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-
 import { AccountMode } from '@app/types/account';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
 import { getWalletInfo } from './bridge/wallet';
 

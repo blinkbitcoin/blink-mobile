@@ -1,10 +1,3 @@
-import {
-  PaymentStatus,
-  type BreezSdkInterface,
-  type Payment,
-} from '@breeztech/breez-sdk-spark-react-native';
-import { v5 as uuidv5 } from 'uuid';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { toBtcMoneyAmount } from '@app/types/amounts';
 import {
@@ -12,14 +5,20 @@ import {
   FeeMode,
   FeeQuoteType,
   FeeTier,
-  PaymentResultStatus,
   type GetFeeAdapter,
   type PaymentAdapterResult,
+  PaymentResultStatus,
   type SendPaymentAdapter,
 } from '@app/types/payment';
 import { reportError } from '@app/utils/error-logging';
 import { toNumber } from '@app/utils/helper';
 import { generateSecureRandomUUID } from '@app/utils/uuid';
+import {
+  type BreezSdkInterface,
+  type Payment,
+  PaymentStatus,
+} from '@breeztech/breez-sdk-spark-react-native';
+import { v5 as uuidv5 } from 'uuid';
 
 import {
   executeSend,

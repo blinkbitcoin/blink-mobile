@@ -1,4 +1,7 @@
-import { ErrorMsgAction, errorMsgAction } from '@app/screens/send-bitcoin-screen/error-msg-action';
+import {
+  type ErrorMsgAction,
+  errorMsgAction,
+} from '@app/screens/send-bitcoin-screen/error-msg-action';
 import { SendAttemptRefusal } from '@app/screens/send-bitcoin-screen/send-attempt';
 import { IDEMPOTENCY_KEY_UNAVAILABLE } from '@app/screens/send-bitcoin-screen/use-send-payment';
 import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';

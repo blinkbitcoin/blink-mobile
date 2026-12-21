@@ -1,13 +1,10 @@
-import React from 'react';
-import { Linking, Platform } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { AuthenticatorAppsScreen } from '@app/screens/totp-screen';
-
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Linking, Platform } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -16,7 +13,7 @@ const mockNavigate = jest.fn();
 const mockPopTo = jest.fn();
 /** The stack under the screen: the setup key is beneath it when the setup key screen
  *  opened the onboarding. */
-let mockRoutes: Array<{ name: string }> = [];
+let mockRoutes: { name: string }[] = [];
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({
@@ -43,7 +40,7 @@ const setPlatform = (os: typeof Platform.OS) =>
   Object.defineProperty(Platform, 'OS', { configurable: true, value: os });
 
 const renderScreen = async () => {
-  render(
+  await render(
     <ContextForScreen>
       <AuthenticatorAppsScreen />
     </ContextForScreen>,
@@ -57,7 +54,7 @@ describe('AuthenticatorAppsScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     loadLocale('en');
-    openURL.mockResolvedValue(true);
+    openURL.mockResolvedValue(undefined);
     mockRoutes = [
       { name: 'Primary' },
       { name: 'totpRegistrationIntro' },
@@ -87,7 +84,7 @@ describe('AuthenticatorAppsScreen', () => {
     setPlatform('ios');
     await renderScreen();
 
-    fireEvent.press(screen.getByTestId('authenticator-app-proton_authenticator'));
+    await fireEvent.press(screen.getByTestId('authenticator-app-proton_authenticator'));
 
     expect(openURL).toHaveBeenCalledWith('https://apps.apple.com/app/id6741758667');
     expect(mockLogAppSelected).toHaveBeenCalledWith({ app: 'proton_authenticator' });
@@ -97,7 +94,7 @@ describe('AuthenticatorAppsScreen', () => {
     setPlatform('android');
     await renderScreen();
 
-    fireEvent.press(screen.getByTestId('authenticator-app-2fas_auth'));
+    await fireEvent.press(screen.getByTestId('authenticator-app-2fas_auth'));
 
     expect(openURL).toHaveBeenCalledWith(
       'https://play.google.com/store/apps/details?id=com.twofasapp',
@@ -112,7 +109,7 @@ describe('AuthenticatorAppsScreen', () => {
     await renderScreen();
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('authenticator-app-google_authenticator'));
+      await fireEvent.press(screen.getByTestId('authenticator-app-google_authenticator'));
     });
 
     expect(mockReportError).toHaveBeenCalledWith('Authenticator app store link', failure, {
@@ -124,7 +121,7 @@ describe('AuthenticatorAppsScreen', () => {
   it('moves on to the setup key from I have an app, reporting the onboarding done', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.haveAnApp()));
+    await fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.haveAnApp()));
 
     expect(mockLogEducationCompleted).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationInitiate');
@@ -143,7 +140,7 @@ describe('AuthenticatorAppsScreen', () => {
     ];
     await renderScreen();
 
-    fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.haveAnApp()));
+    await fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.haveAnApp()));
 
     expect(mockPopTo).toHaveBeenCalledWith('totpRegistrationInitiate', {
       offersOnboarding: false,
@@ -156,8 +153,8 @@ describe('AuthenticatorAppsScreen', () => {
   it('reports the onboarding done once, however often I have an app is tapped', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.haveAnApp()));
-    fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.haveAnApp()));
+    await fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.haveAnApp()));
+    await fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.haveAnApp()));
 
     expect(mockLogEducationCompleted).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledTimes(2);

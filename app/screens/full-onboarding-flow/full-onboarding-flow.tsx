@@ -1,15 +1,14 @@
-import React, { useState } from 'react';
-import { ActivityIndicator, Alert, View } from 'react-native';
-import { Input, Text, makeStyles, useTheme } from '@rn-vui/themed';
 import { gql } from '@apollo/client';
-
-import { Screen } from '@app/components/screen';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { ContactSupportButton } from '@app/components/contact-support-button/contact-support-button';
-
+import { Screen } from '@app/components/screen';
+import { OnboardingStatus, useFullOnboardingScreenQuery } from '@app/graphql/generated';
 import { useKycFlow } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { OnboardingStatus, useFullOnboardingScreenQuery } from '@app/graphql/generated';
+import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { ActivityIndicator, Alert, View } from 'react-native';
 
 gql`
   query fullOnboardingScreen {
@@ -105,20 +104,18 @@ export const FullOnboardingFlowScreen: React.FC = () => {
         <Text type="h2" style={styles.textStyle}>
           {LL.FullOnboarding.requirements()}
         </Text>
-        <>
-          <Input
-            placeholder={LL.FullOnboarding.firstName()}
-            value={firstName}
-            onChangeText={(text) => setFirstName(text)}
-          />
-          <Input
-            placeholder={LL.FullOnboarding.lastName()}
-            value={lastName}
-            onChangeText={(text) => setLastName(text)}
-          />
-        </>
+        <Input
+          placeholder={LL.FullOnboarding.firstName()}
+          value={firstName}
+          onChangeText={(text) => setFirstName(text)}
+        />
+        <Input
+          placeholder={LL.FullOnboarding.lastName()}
+          value={lastName}
+          onChangeText={(text) => setLastName(text)}
+        />
         <View style={styles.buttonContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             onPress={confirmNames}
             title={LL.common.next()}
             disabled={!firstName.trim() || !lastName.trim()}

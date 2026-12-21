@@ -1,5 +1,5 @@
 import { fetchContactPaymentsPage } from '@app/self-custodial/providers/contact-payments';
-import { NormalizedTransaction, TransactionDirection } from '@app/types/transaction';
+import { type NormalizedTransaction, TransactionDirection } from '@app/types/transaction';
 
 const mockFetchAndMapPayments = jest.fn();
 

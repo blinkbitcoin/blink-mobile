@@ -1,6 +1,5 @@
-import { act, renderHook, waitFor } from '@testing-library/react-native';
-
 import { useCloudRestore } from '@app/screens/self-custodial/onboarding/restore/hooks/use-cloud-restore';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 const mockListBackups = jest.fn();
 const mockDownloadById = jest.fn();
@@ -11,7 +10,7 @@ const mockResolveErrorMessage = jest.fn((reason: string) => `Resolved message fo
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { name: 'Main' } },
+    appConfig: { blinkInstance: { name: 'Main' } },
   }),
 }));
 
@@ -85,10 +84,12 @@ jest.mock('@app/screens/self-custodial/onboarding/restore/hooks/use-restore-wall
   }),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: Error[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: Error[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
@@ -132,7 +133,7 @@ describe('useCloudRestore', () => {
       accessToken: 'token',
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isNotFound).toBe(true);
@@ -150,7 +151,7 @@ describe('useCloudRestore', () => {
       content: buildPlainBackup('pubkey1', 'word1 word2 word3'),
     });
 
-    renderHook(() => useCloudRestore());
+    await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(mockRequestRestore).toHaveBeenCalledWith('word1 word2 word3', 'cloud');
@@ -168,7 +169,7 @@ describe('useCloudRestore', () => {
       content: buildEncryptedBackup('pubkey1', 'decrypted words'),
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isPassword).toBe(true);
@@ -197,7 +198,7 @@ describe('useCloudRestore', () => {
       });
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isPicker).toBe(true);
@@ -229,7 +230,7 @@ describe('useCloudRestore', () => {
       });
     });
 
-    renderHook(() => useCloudRestore());
+    await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(mockRequestRestore).toHaveBeenCalledWith('words 1', 'cloud');
@@ -247,7 +248,7 @@ describe('useCloudRestore', () => {
       reason: 'not-found',
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isNotFound).toBe(true);
@@ -265,7 +266,7 @@ describe('useCloudRestore', () => {
       reason: 'auth',
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -284,7 +285,7 @@ describe('useCloudRestore', () => {
       reason: 'transient',
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -303,7 +304,7 @@ describe('useCloudRestore', () => {
       reason: 'unknown',
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -322,7 +323,7 @@ describe('useCloudRestore', () => {
     });
     mockDownloadById.mockResolvedValue({ success: false, reason: 'transient' });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -341,7 +342,7 @@ describe('useCloudRestore', () => {
     });
     mockDownloadById.mockResolvedValue({ success: false, reason: 'not-found' });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isNotFound).toBe(true);
@@ -364,7 +365,7 @@ describe('useCloudRestore', () => {
       }),
     );
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -386,7 +387,7 @@ describe('useCloudRestore', () => {
       content: 'garbage{',
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isNotFound).toBe(true);
@@ -405,7 +406,7 @@ describe('useCloudRestore', () => {
       content: 'garbage{',
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isNotFound).toBe(true);
@@ -425,7 +426,7 @@ describe('useCloudRestore', () => {
       content: JSON.stringify({ version: 1, mnemonic: 'words but no identifier' }),
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isNotFound).toBe(true);
@@ -444,7 +445,7 @@ describe('useCloudRestore', () => {
       content: buildPlainBackup('pubkey1', 'valid words'),
     });
 
-    renderHook(() => useCloudRestore());
+    await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(mockRequestRestore).toHaveBeenCalledWith('valid words', 'cloud');
@@ -470,7 +471,7 @@ describe('useCloudRestore', () => {
       return Promise.reject(new Error('boom'));
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(mockRecordError).toHaveBeenCalled();
@@ -490,7 +491,7 @@ describe('useCloudRestore', () => {
       content: buildEncryptedBackup('pubkey1', 'decrypted words'),
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isPassword).toBe(true);
@@ -524,7 +525,7 @@ describe('useCloudRestore', () => {
       content: buildEncryptedBackup('pubkey1', 'decrypted words'),
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isPassword).toBe(true);
@@ -560,7 +561,7 @@ describe('useCloudRestore', () => {
       content: buildEncryptedBackup('pubkey1', 'x'),
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isPassword).toBe(true);
@@ -596,7 +597,7 @@ describe('useCloudRestore', () => {
       content: buildEncryptedBackup('pubkey1', 'x'),
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isPassword).toBe(true);
@@ -631,7 +632,7 @@ describe('useCloudRestore', () => {
       content: buildEncryptedBackup('pubkey1', 'x'),
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isPassword).toBe(true);
@@ -657,7 +658,7 @@ describe('useCloudRestore', () => {
     });
     mockRequestRestore.mockRejectedValueOnce(new Error('Wallet restore failed'));
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isPassword).toBe(true);
@@ -681,7 +682,7 @@ describe('useCloudRestore', () => {
       content: buildPlainBackup('pubkey1', 'word1 word2 word3'),
     });
 
-    const { rerender } = renderHook(() => useCloudRestore());
+    const { rerender } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(mockRequestRestore).toHaveBeenCalledTimes(1);
@@ -695,7 +696,7 @@ describe('useCloudRestore', () => {
   it('reports list errors to crashlytics and shows error step', async () => {
     mockListBackups.mockRejectedValue(new Error('sign-in failed'));
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(mockRecordError).toHaveBeenCalled();
@@ -725,7 +726,7 @@ describe('useCloudRestore', () => {
       });
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isPicker).toBe(true);
@@ -762,7 +763,7 @@ describe('useCloudRestore', () => {
       }),
     );
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isPicker).toBe(true);
@@ -785,7 +786,7 @@ describe('useCloudRestore', () => {
       accessToken: 'token',
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isNotFound).toBe(true);
@@ -802,7 +803,7 @@ describe('useCloudRestore', () => {
   it('handlePick reports instead of downloading when no access token was captured', async () => {
     mockListBackups.mockResolvedValue({ success: false, reason: 'auth' });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -842,7 +843,7 @@ describe('useCloudRestore', () => {
       }),
     );
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isPicker).toBe(true);
@@ -867,7 +868,7 @@ describe('useCloudRestore error message', () => {
   it('resolves a message for a reason that lands on the error step', async () => {
     listBackupsFailing('permission-denied');
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -879,7 +880,7 @@ describe('useCloudRestore error message', () => {
   it('goes to the cancelled step without an error when sign-in is cancelled', async () => {
     listBackupsFailing('cancelled');
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isCancelled).toBe(true);
@@ -892,7 +893,7 @@ describe('useCloudRestore error message', () => {
   it('leaves the message empty when the reason lands on not-found', async () => {
     listBackupsFailing('not-found');
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isNotFound).toBe(true);
@@ -909,7 +910,7 @@ describe('useCloudRestore error message', () => {
     });
     mockDownloadById.mockResolvedValue({ success: false, reason: 'auth' });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -928,7 +929,7 @@ describe('useCloudRestore error message', () => {
     });
     mockDownloadById.mockResolvedValue({ success: false, reason: 'transient' });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -949,7 +950,7 @@ describe('useCloudRestore error message', () => {
     });
     mockDownloadById.mockRejectedValue(new Error('boom'));
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -969,7 +970,7 @@ describe('useCloudRestore error message', () => {
     });
     mockDownloadById.mockResolvedValue({ success: false, reason: 'not-found' });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isNotFound).toBe(true);
@@ -993,7 +994,7 @@ describe('useCloudRestore error message', () => {
       }),
     );
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isPicker).toBe(true);
@@ -1010,7 +1011,7 @@ describe('useCloudRestore error message', () => {
   it('clears the message when the user retries', async () => {
     listBackupsFailing('permission-denied');
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.errorMessage).not.toBeNull();
@@ -1044,7 +1045,7 @@ describe('useCloudRestore after the handoff to the terms', () => {
       content: buildPlainBackup('pubkey1', 'word1 word2 word3'),
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
 
     await waitFor(() => {
       expect(result.current.isPicker).toBe(true);
@@ -1064,12 +1065,12 @@ describe('useCloudRestore after the handoff to the terms', () => {
       content: buildEncryptedBackup('pubkey1', 'decrypted words'),
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
     await waitFor(() => {
       expect(result.current.isPassword).toBe(true);
     });
 
-    act(() => result.current.setPassword('secret'));
+    await act(() => result.current.setPassword('secret'));
     await act(async () => {
       await result.current.handleDecrypt();
     });
@@ -1097,7 +1098,7 @@ describe('useCloudRestore after the handoff to the terms', () => {
       content: buildEncryptedBackup('pubkey1', 'decrypted words'),
     });
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
     await waitFor(() => {
       expect(result.current.isPassword).toBe(true);
     });
@@ -1127,7 +1128,7 @@ describe('useCloudRestore after the handoff to the terms', () => {
       }),
     );
 
-    const { result } = renderHook(() => useCloudRestore());
+    const { result } = await renderHook(() => useCloudRestore());
     await waitFor(() => {
       expect(result.current.isPicker).toBe(true);
     });

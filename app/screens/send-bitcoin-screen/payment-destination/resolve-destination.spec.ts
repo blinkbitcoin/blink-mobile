@@ -1,9 +1,8 @@
 /* eslint-disable camelcase */
-import { Network as SparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
 
 import { Network } from '@app/graphql/generated';
-
 import { resolveDestination } from '@app/screens/send-bitcoin-screen/payment-destination/resolve-destination';
+import { Network as SparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
 
 const mockParseDestination = jest.fn();
 const mockParseSparkAddress = jest.fn();

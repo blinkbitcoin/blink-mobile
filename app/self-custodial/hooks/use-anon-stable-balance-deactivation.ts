@@ -1,5 +1,3 @@
-import { useEffect } from 'react';
-
 import { useFeatureFlags } from '@app/config/feature-flags-context';
 import { WalletCurrency } from '@app/graphql/generated';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
@@ -11,6 +9,7 @@ import {
 } from '@app/store/persistent-state/stable-balance-anon-pause';
 import { ActiveWalletStatus } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
+import { useEffect } from 'react';
 
 import { activateStableBalance, deactivateStableBalance } from '../bridge';
 import { SparkToken } from '../config';

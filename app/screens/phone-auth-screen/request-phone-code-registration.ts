@@ -1,10 +1,3 @@
-import parsePhoneNumber, {
-  AsYouType,
-  CountryCode,
-  getCountryCallingCode,
-} from 'libphonenumber-js/mobile';
-import { useEffect, useMemo, useState } from 'react';
-
 import { gql } from '@apollo/client';
 import {
   PhoneCodeChannelType,
@@ -13,9 +6,16 @@ import {
 } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import useDeviceLocation from '@app/hooks/use-device-location';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import {
+  AsYouType,
+  type CountryCode,
+  getCountryCallingCode,
+  parsePhoneNumberFromString,
+} from 'libphonenumber-js/mobile';
+import { useMemo, useState } from 'react';
 
 export const RequestPhoneCodeStatus = {
   LoadingCountryCode: 'LoadingCountryCode',
@@ -87,7 +87,7 @@ export const useRequestPhoneCodeRegistration = (): UseRequestPhoneCodeReturn => 
     PhoneCodeChannelType.Sms,
   );
   const { appConfig } = useAppConfig();
-  const skipRequestPhoneCode = appConfig.galoyInstance.name === 'Local';
+  const skipRequestPhoneCode = appConfig.blinkInstance.name === 'Local';
 
   const [registerPhone] = useUserPhoneRegistrationInitiateMutation();
 
@@ -120,14 +120,22 @@ export const useRequestPhoneCodeRegistration = (): UseRequestPhoneCodeReturn => 
     };
   }, [data?.globals, countryCode]);
 
+  /** The detected country is applied once, the first time detection settles, and only
+   *  when the user has not chosen one: typing before it settles must not lose it, a
+   *  country picked meanwhile must not be overwritten, and a later re-settle must not
+   *  change it mid-flow. Adjusted during render. */
+  const [detectionApplied, setDetectionApplied] = useState(false);
+  if (!detectionApplied && !loadingDetectedCountryCode) {
+    setDetectionApplied(true);
+    if (detectedCountryCode && !countryCode) setCountryCode(detectedCountryCode);
+  }
+
   /** One-shot advance once detection settles, so a late re-settle cannot yank an
-   *  in-progress captcha or request back to the input step. */
-  useEffect(() => {
-    if (status !== RequestPhoneCodeStatus.LoadingCountryCode) return;
-    if (loadingDetectedCountryCode) return;
-    if (detectedCountryCode) setCountryCode(detectedCountryCode);
+   *  in-progress captcha or request back to the input step. Adjusted during
+   *  render: the status guard makes it fire once per LoadingCountryCode phase. */
+  if (status === RequestPhoneCodeStatus.LoadingCountryCode && !loadingDetectedCountryCode) {
     setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber);
-  }, [status, detectedCountryCode, loadingDetectedCountryCode]);
+  }
 
   const setPhoneNumber = (number: string) => {
     if (status === RequestPhoneCodeStatus.RequestingCode) {
@@ -135,7 +143,7 @@ export const useRequestPhoneCodeRegistration = (): UseRequestPhoneCodeReturn => 
     }
     // handle paste
     if (number.length - rawPhoneNumber.length > 1) {
-      const parsedPhoneNumber = parsePhoneNumber(number, countryCode);
+      const parsedPhoneNumber = parsePhoneNumberFromString(number, countryCode);
 
       if (parsedPhoneNumber?.isValid()) {
         parsedPhoneNumber.country && setCountryCode(parsedPhoneNumber.country);
@@ -155,7 +163,7 @@ export const useRequestPhoneCodeRegistration = (): UseRequestPhoneCodeReturn => 
       return;
     }
 
-    const parsedPhoneNumber = parsePhoneNumber(rawPhoneNumber, countryCode);
+    const parsedPhoneNumber = parsePhoneNumberFromString(rawPhoneNumber, countryCode);
     phoneCodeChannel && setPhoneCodeChannel(phoneCodeChannel);
     if (parsedPhoneNumber?.isValid()) {
       if (
@@ -199,6 +207,7 @@ export const useRequestPhoneCodeRegistration = (): UseRequestPhoneCodeReturn => 
           });
         }
       } catch (error) {
+        // biome-ignore lint/suspicious/noConsole: intentional error reporting for a failed registration request
         console.error(error);
         setStatus(RequestPhoneCodeStatus.Error);
         setError(ErrorType.RequestCodeError);
@@ -209,7 +218,7 @@ export const useRequestPhoneCodeRegistration = (): UseRequestPhoneCodeReturn => 
     }
   };
 
-  let phoneInputInfo: PhoneInputInfo | undefined = undefined;
+  let phoneInputInfo: PhoneInputInfo | undefined;
   if (countryCode) {
     phoneInputInfo = {
       countryCode,

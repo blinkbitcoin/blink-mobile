@@ -1,4 +1,3 @@
-import { ConvertDirection } from '@app/types/payment';
 import {
   holdsAnAttempt,
   LOST_ATTEMPTS_TTL_MS,
@@ -7,6 +6,7 @@ import {
   removeLostAttempts,
   saveLostAttempts,
 } from '@app/self-custodial/storage/lost-attempts';
+import { ConvertDirection } from '@app/types/payment';
 
 const mockReportError = jest.fn();
 

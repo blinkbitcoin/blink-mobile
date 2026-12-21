@@ -1,20 +1,21 @@
-import { it } from '@jest/globals';
-import { Network, defaultExternalSigners } from '@breeztech/breez-sdk-spark-react-native';
-
 import {
   checkLightningAddressAvailable,
   deriveWalletIdentityPubkey,
+  getLightningAddress,
+  getPaymentById,
   getUserSettings,
   getWalletInfo,
+  lightningAddressDescription,
   listAllPayments,
   listPayments,
   listReceivedPaymentsOldestFirst,
   listReceivedPaymentsSince,
   listSentPaymentsSince,
-  lightningAddressDescription,
   registerLightningAddress,
   syncSelfCustodialWallet,
 } from '@app/self-custodial/bridge/wallet';
+import { defaultExternalSigners, Network } from '@breeztech/breez-sdk-spark-react-native';
+import { it } from '@jest/globals';
 
 const mockReportError = jest.fn();
 
@@ -432,5 +433,67 @@ describe('lightningAddressDescription', () => {
     },
   ])('spells $label as the SDK did', ({ username, domain, expected }) => {
     expect(lightningAddressDescription(username, domain)).toBe(expected);
+  });
+});
+
+describe('listAllPayments — default page size', () => {
+  it('fetches pages of 100 payments when no page size is given', async () => {
+    const listPaymentsFn = jest.fn().mockResolvedValue({ payments: [{ id: 'only' }] });
+
+    const all = await listAllPayments({ listPayments: listPaymentsFn } as never);
+
+    expect(all.map((p) => p.id)).toEqual(['only']);
+    expect(listPaymentsFn).toHaveBeenCalledTimes(1);
+    expect(listPaymentsFn).toHaveBeenCalledWith(expect.objectContaining({ offset: 0, limit: 100 }));
+  });
+});
+
+describe('syncSelfCustodialWallet — the request', () => {
+  it('asks the SDK to sync with an empty request and returns its result', async () => {
+    const syncWallet = jest.fn().mockResolvedValue({ synced: true });
+
+    const result = await syncSelfCustodialWallet({ syncWallet } as never);
+
+    expect(syncWallet).toHaveBeenCalledWith({});
+    expect(result).toEqual({ synced: true });
+  });
+});
+
+describe('getLightningAddress', () => {
+  it('delegates to sdk.getLightningAddress and returns its result', async () => {
+    const getAddress = jest.fn().mockResolvedValue({ lightningAddress: 'bob@staging.blink.sv' });
+
+    const result = await getLightningAddress({ getLightningAddress: getAddress } as never);
+
+    expect(getAddress).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ lightningAddress: 'bob@staging.blink.sv' });
+  });
+});
+
+describe('getPaymentById', () => {
+  const sdkThrowing = (err: unknown) => ({ getPayment: jest.fn().mockRejectedValue(err) }) as never;
+
+  it('answers the payment the wallet holds under the id', async () => {
+    const payment = { id: 'p1' };
+    const sdk = { getPayment: jest.fn().mockResolvedValue({ payment }) } as never;
+
+    await expect(getPaymentById(sdk, 'p1')).resolves.toBe(payment);
+  });
+
+  it.each([
+    ['SQLite storage answers no rows', { tag: 'StorageError', inner: ['Query returned no rows'] }],
+    ['another backend answers not found', { tag: 'InvalidInput', inner: ['Not found'] }],
+  ])('answers no payment when %s', async (_, err) => {
+    await expect(getPaymentById(sdkThrowing(err), 'p1')).resolves.toBeUndefined();
+  });
+
+  it.each([
+    ['a plain error', new Error('offline')],
+    ['a tagged error with no message list', { tag: 'StorageError', inner: 'no rows' }],
+    ['a tagged error whose message is not text', { tag: 'StorageError', inner: [42] }],
+    ['another storage failure', { tag: 'StorageError', inner: ['disk I/O error'] }],
+    ['another invalid input', { tag: 'InvalidInput', inner: ['Bad id'] }],
+  ])('throws %s: the wallet could not be read', async (_, err) => {
+    await expect(getPaymentById(sdkThrowing(err), 'p1')).rejects.toBe(err);
   });
 });

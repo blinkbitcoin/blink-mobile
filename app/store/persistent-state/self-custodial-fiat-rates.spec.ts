@@ -1,9 +1,9 @@
-import { type FiatRate } from '@app/types/price';
 import {
   getSelfCustodialFiatRates,
   withSelfCustodialFiatRates,
 } from '@app/store/persistent-state/self-custodial-fiat-rates';
 import { defaultPersistentState } from '@app/store/persistent-state/state-migrations';
+import type { FiatRate } from '@app/types/price';
 
 const rates: FiatRate[] = [
   { coin: 'USD', value: 100_000 },

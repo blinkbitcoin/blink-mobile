@@ -1,5 +1,5 @@
-import { renderHook } from '@testing-library/react-hooks';
 import { useStatementsData } from '@app/screens/card-screen/card-statements-screen/hooks/use-statements-data';
+import { renderHook } from '@testing-library/react-native';
 
 const mockUseIsAuthed = jest.fn();
 jest.mock('@app/graphql/is-authed-context', () => ({
@@ -65,7 +65,7 @@ describe('useStatementsData', () => {
     mockFetchMore.mockResolvedValue({ data: {} });
   });
 
-  it('returns empty statements when no data', () => {
+  it('returns empty statements when no data', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: undefined,
       loading: true,
@@ -73,14 +73,14 @@ describe('useStatementsData', () => {
       fetchMore: mockFetchMore,
     });
 
-    const { result } = renderHook(() => useStatementsData());
+    const { result } = await renderHook(() => useStatementsData());
 
     expect(result.current.statements).toEqual([]);
     expect(result.current.yearOptions).toEqual([]);
     expect(result.current.loading).toBe(true);
   });
 
-  it('returns grouped statements from edges', () => {
+  it('returns grouped statements from edges', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: {
         cardTransactionsPaginated: {
@@ -97,14 +97,14 @@ describe('useStatementsData', () => {
       fetchMore: mockFetchMore,
     });
 
-    const { result } = renderHook(() => useStatementsData());
+    const { result } = await renderHook(() => useStatementsData());
 
     expect(result.current.statements).toHaveLength(2);
     expect(result.current.yearOptions).toHaveLength(1);
     expect(result.current.loading).toBe(false);
   });
 
-  it('deduplicates edges with same id', () => {
+  it('deduplicates edges with same id', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: {
         cardTransactionsPaginated: {
@@ -120,13 +120,13 @@ describe('useStatementsData', () => {
       fetchMore: mockFetchMore,
     });
 
-    const { result } = renderHook(() => useStatementsData());
+    const { result } = await renderHook(() => useStatementsData());
 
     expect(result.current.statements).toHaveLength(1);
     expect(result.current.statements[0].transactionCount).toBe(1);
   });
 
-  it('skips query when not authenticated', () => {
+  it('skips query when not authenticated', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: undefined,
@@ -135,14 +135,14 @@ describe('useStatementsData', () => {
       fetchMore: mockFetchMore,
     });
 
-    renderHook(() => useStatementsData());
+    await renderHook(() => useStatementsData());
 
     expect(mockUseCardTransactionsPaginatedQuery).toHaveBeenCalledWith(
       expect.objectContaining({ skip: true }),
     );
   });
 
-  it('skips query when no cardId', () => {
+  it('skips query when no cardId', async () => {
     mockUseCardData.mockReturnValue({ card: undefined });
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: undefined,
@@ -151,14 +151,14 @@ describe('useStatementsData', () => {
       fetchMore: mockFetchMore,
     });
 
-    renderHook(() => useStatementsData());
+    await renderHook(() => useStatementsData());
 
     expect(mockUseCardTransactionsPaginatedQuery).toHaveBeenCalledWith(
       expect.objectContaining({ skip: true }),
     );
   });
 
-  it('uses page size of 100', () => {
+  it('uses page size of 100', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: undefined,
       loading: true,
@@ -166,7 +166,7 @@ describe('useStatementsData', () => {
       fetchMore: mockFetchMore,
     });
 
-    renderHook(() => useStatementsData());
+    await renderHook(() => useStatementsData());
 
     expect(mockUseCardTransactionsPaginatedQuery).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -175,7 +175,7 @@ describe('useStatementsData', () => {
     );
   });
 
-  it('returns currentYear as current year', () => {
+  it('returns currentYear as current year', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: undefined,
       loading: false,
@@ -183,12 +183,12 @@ describe('useStatementsData', () => {
       fetchMore: mockFetchMore,
     });
 
-    const { result } = renderHook(() => useStatementsData());
+    const { result } = await renderHook(() => useStatementsData());
 
     expect(result.current.currentYear).toBe(new Date().getFullYear());
   });
 
-  it('reports loading while hasNextPage is true', () => {
+  it('reports loading while hasNextPage is true', async () => {
     mockUseCardTransactionsPaginatedQuery.mockReturnValue({
       data: {
         cardTransactionsPaginated: {
@@ -206,12 +206,12 @@ describe('useStatementsData', () => {
       fetchMore: mockFetchMore,
     });
 
-    const { result } = renderHook(() => useStatementsData());
+    const { result } = await renderHook(() => useStatementsData());
 
     expect(result.current.loading).toBe(true);
   });
 
-  it('shows toast on error', () => {
+  it('shows toast on error', async () => {
     const { toastShow } = jest.requireMock('@app/utils/toast');
     const mockError = { message: 'Network error' };
 
@@ -222,7 +222,7 @@ describe('useStatementsData', () => {
       fetchMore: mockFetchMore,
     });
 
-    renderHook(() => useStatementsData());
+    await renderHook(() => useStatementsData());
 
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({

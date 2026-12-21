@@ -1,12 +1,11 @@
-import React from 'react';
-import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
-import { StyleSheet, Text } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-
 import { SCRIM_TEST_ID } from '@app/components/bottom-sheet';
 import { ErrorMsgBottomSheet } from '@app/components/error-msg-bottom-sheet';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type React from 'react';
+import { StyleSheet, Text } from 'react-native';
+import { trigger as triggerHapticFeedback } from 'react-native-haptic-feedback';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -19,9 +18,11 @@ jest.mock('react-native-safe-area-context', () => ({
 
 const SHEET_TEST_ID = 'error-sheet';
 
-const renderSheet = (props: Partial<React.ComponentProps<typeof ErrorMsgBottomSheet>> = {}) => {
+const renderSheet = async (
+  props: Partial<React.ComponentProps<typeof ErrorMsgBottomSheet>> = {},
+) => {
   const handlers = { onClose: jest.fn(), onPrimaryPress: jest.fn() };
-  render(
+  await render(
     <ContextForScreen>
       <ErrorMsgBottomSheet
         isVisible
@@ -42,17 +43,17 @@ beforeEach(() => {
 });
 
 describe('ErrorMsgBottomSheet', () => {
-  it('shows the title, the body and the one action', () => {
-    renderSheet();
+  it('shows the title, the body and the one action', async () => {
+    await renderSheet();
 
     expect(screen.getByText('A small problem')).toBeTruthy();
     expect(screen.getByText('The payment could not be completed.')).toBeTruthy();
     expect(screen.getByText('Try again')).toBeTruthy();
   });
 
-  it('draws a body given as a node, for one that carries a link', () => {
+  it('draws a body given as a node, for one that carries a link', async () => {
     const onLink = jest.fn();
-    renderSheet({
+    await renderSheet({
       body: (
         <Text>
           Over the limit. <Text onPress={onLink}>Upgrade</Text>
@@ -60,25 +61,25 @@ describe('ErrorMsgBottomSheet', () => {
       ),
     });
 
-    fireEvent.press(screen.getByText('Upgrade'));
+    await fireEvent.press(screen.getByText('Upgrade'));
 
     expect(onLink).toHaveBeenCalledTimes(1);
   });
 
-  it('runs the action without closing on its own', () => {
-    const { onClose, onPrimaryPress } = renderSheet();
+  it('runs the action without closing on its own', async () => {
+    const { onClose, onPrimaryPress } = await renderSheet();
 
-    fireEvent.press(screen.getByText('Try again'));
+    await fireEvent.press(screen.getByText('Try again'));
 
     expect(onPrimaryPress).toHaveBeenCalledTimes(1);
     expect(onClose).not.toHaveBeenCalled();
   });
 
   it('closes from the scrim without running the action', async () => {
-    const { onClose, onPrimaryPress } = renderSheet();
+    const { onClose, onPrimaryPress } = await renderSheet();
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId(SCRIM_TEST_ID, { includeHiddenElements: true }));
+      await fireEvent.press(screen.getByTestId(SCRIM_TEST_ID, { includeHiddenElements: true }));
     });
 
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -97,7 +98,7 @@ describe('ErrorMsgBottomSheet', () => {
       onSecondaryPress,
       testID: SHEET_TEST_ID,
     };
-    const { rerender } = render(
+    const { rerender } = await render(
       <ContextForScreen>
         <ErrorMsgBottomSheet isVisible {...props} />
       </ContextForScreen>,
@@ -105,46 +106,46 @@ describe('ErrorMsgBottomSheet', () => {
     const primary = screen.getByText('Try again');
     const secondary = screen.getByText('Accept $2.89 fee');
 
-    rerender(
+    await rerender(
       <ContextForScreen>
         <ErrorMsgBottomSheet isVisible={false} {...props} />
       </ContextForScreen>,
     );
-    fireEvent.press(primary);
-    fireEvent.press(secondary);
+    await fireEvent.press(primary);
+    await fireEvent.press(secondary);
 
     expect(props.onPrimaryPress).not.toHaveBeenCalled();
     expect(onSecondaryPress).not.toHaveBeenCalled();
   });
 
-  it('offers no second action unless one is given', () => {
-    renderSheet();
+  it('offers no second action unless one is given', async () => {
+    await renderSheet();
 
     expect(screen.queryByText('Accept $2.89 fee')).toBeNull();
   });
 
-  it('runs the secondary action on its own, without the primary or a close', () => {
+  it('runs the secondary action on its own, without the primary or a close', async () => {
     const onSecondaryPress = jest.fn();
-    const { onClose, onPrimaryPress } = renderSheet({
+    const { onClose, onPrimaryPress } = await renderSheet({
       secondaryLabel: 'Accept $2.89 fee',
       onSecondaryPress,
     });
 
-    fireEvent.press(screen.getByText('Accept $2.89 fee'));
+    await fireEvent.press(screen.getByText('Accept $2.89 fee'));
 
     expect(onSecondaryPress).toHaveBeenCalledTimes(1);
     expect(onPrimaryPress).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('draws nothing while hidden', () => {
-    renderSheet({ isVisible: false });
+  it('draws nothing while hidden', async () => {
+    await renderSheet({ isVisible: false });
 
     expect(screen.queryByTestId(SHEET_TEST_ID)).toBeNull();
   });
 
-  it("keeps the action 20 above the home indicator, like every screen's bottom CTA", () => {
-    renderSheet();
+  it("keeps the action 20 above the home indicator, like every screen's bottom CTA", async () => {
+    await renderSheet();
 
     const content = screen.getByText('Try again').parent;
     let node = content;
@@ -154,8 +155,8 @@ describe('ErrorMsgBottomSheet', () => {
     expect(StyleSheet.flatten(node?.props.style).paddingBottom).toBe(HOME_INDICATOR + 20);
   });
 
-  it('outlines the top edge only, with no border down the sides', () => {
-    renderSheet();
+  it('outlines the top edge only, with no border down the sides', async () => {
+    await renderSheet();
 
     const sheet = StyleSheet.flatten(screen.getByTestId(SHEET_TEST_ID).props.style);
     expect(sheet.borderWidth).toBe(1);
@@ -166,8 +167,8 @@ describe('ErrorMsgBottomSheet', () => {
 
   describe('screen reader', () => {
     /** Read first, a full-screen "Close" stood between a screen reader and the message. */
-    it('keeps the scrim out of reach, so the title is read first', () => {
-      renderSheet();
+    it('keeps the scrim out of reach, so the title is read first', async () => {
+      await renderSheet();
 
       expect(screen.queryByTestId(SCRIM_TEST_ID)).toBeNull();
       expect(screen.queryByLabelText(i18nObject('en').common.close())).toBeNull();
@@ -175,12 +176,12 @@ describe('ErrorMsgBottomSheet', () => {
     });
 
     it('holds a screen reader inside the sheet and closes on its escape gesture', async () => {
-      const { onClose, onPrimaryPress } = renderSheet();
+      const { onClose, onPrimaryPress } = await renderSheet();
       const sheet = screen.getByTestId(SHEET_TEST_ID);
 
       expect(sheet.props.accessibilityViewIsModal).toBe(true);
       await act(async () => {
-        fireEvent(sheet, 'accessibilityEscape');
+        await fireEvent(sheet, 'accessibilityEscape');
       });
 
       expect(onClose).toHaveBeenCalledTimes(1);
@@ -189,26 +190,23 @@ describe('ErrorMsgBottomSheet', () => {
   });
   describe('haptic', () => {
     beforeEach(() => {
-      (ReactNativeHapticFeedback.trigger as jest.Mock).mockClear();
+      jest.mocked(triggerHapticFeedback).mockClear();
     });
 
-    it('buzzes the error haptic as it opens, for errors and warnings alike', () => {
-      renderSheet();
+    it('buzzes the error haptic as it opens, for errors and warnings alike', async () => {
+      await renderSheet();
 
-      expect(ReactNativeHapticFeedback.trigger).toHaveBeenCalledWith(
-        'notificationError',
-        expect.anything(),
-      );
+      expect(triggerHapticFeedback).toHaveBeenCalledWith('notificationError', expect.anything());
     });
 
-    it('stays silent for a notice: nothing failed', () => {
-      renderSheet({ hasHaptic: false });
+    it('stays silent for a notice: nothing failed', async () => {
+      await renderSheet({ hasHaptic: false });
 
-      expect(ReactNativeHapticFeedback.trigger).not.toHaveBeenCalled();
+      expect(triggerHapticFeedback).not.toHaveBeenCalled();
     });
 
     /** It stays mounted and only toggles `isVisible`, so each opening is a new buzz. */
-    it('buzzes once while open, and again each time it opens', () => {
+    it('buzzes once while open, and again each time it opens', async () => {
       const sheet = (isVisible: boolean, body = 'The payment could not be completed.') => (
         <ContextForScreen>
           <ErrorMsgBottomSheet
@@ -222,18 +220,18 @@ describe('ErrorMsgBottomSheet', () => {
         </ContextForScreen>
       );
       const errorBuzzes = () =>
-        (ReactNativeHapticFeedback.trigger as jest.Mock).mock.calls.filter(
-          ([type]) => type === 'notificationError',
-        ).length;
+        jest
+          .mocked(triggerHapticFeedback)
+          .mock.calls.filter(([type]) => type === 'notificationError').length;
 
-      const { rerender } = render(sheet(true));
+      const { rerender } = await render(sheet(true));
       expect(errorBuzzes()).toBe(1);
 
-      rerender(sheet(true, 'Another line for the same opening.'));
+      await rerender(sheet(true, 'Another line for the same opening.'));
       expect(errorBuzzes()).toBe(1);
 
-      rerender(sheet(false));
-      rerender(sheet(true));
+      await rerender(sheet(false));
+      await rerender(sheet(true));
       expect(errorBuzzes()).toBe(2);
     });
   });

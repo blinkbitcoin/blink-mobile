@@ -1,16 +1,13 @@
-import React, { useState } from 'react';
-import ContentLoader, { Rect } from 'react-content-loader/native';
-import { Pressable, View } from 'react-native';
-
 import { gql } from '@apollo/client';
-import { radius } from '@app/rne-theme/radius';
 import { DisabledFeature } from '@app/components/disabled-feature';
+import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
+import { NotificationBadge } from '@app/components/notification-badge';
 import { useRestrictedRegion } from '@app/components/restricted-region';
 import { useWalletOverviewScreenQuery, WalletCurrency } from '@app/graphql/generated';
 import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import {
-  AccountBalance,
+  type AccountBalance,
   getBtcWallet,
   getCardAccount,
   getUsdWallet,
@@ -19,19 +16,21 @@ import {
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useDollarBalanceGate } from '@app/hooks/use-dollar-balance-restricted';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 import { GateReason } from '@app/types/account';
 import { CARD, toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
-import { testProps } from '@app/utils/testProps';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { labelledTestProps, testProps } from '@app/utils/testProps';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { NotificationBadge } from '@app/components/notification-badge';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { fonts } from '@app/rne-theme/fonts';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import ContentLoader, { Rect } from 'react-content-loader/native';
+import { Pressable, View } from 'react-native';
+import { BlinkIcon } from '../atomic/blink-icon';
 import { CurrencyPill, useEqualPillWidth } from '../atomic/currency-pill';
 
 /** The skeleton fills the row exactly, so the balances replace it without moving the list. */
@@ -139,9 +138,9 @@ const WalletOverview: React.FC<Props> = ({
   let btcInDisplayCurrencyFormatted: string | undefined = '$0.00';
   let usdInDisplayCurrencyFormatted: string | undefined = '$0.00';
   let btcInUnderlyingCurrency: string | undefined = '0 sat';
-  let usdInUnderlyingCurrency: string | undefined = undefined;
-  let cardBalanceFormatted: string | undefined = undefined;
-  let cardInDisplayCurrency: string | undefined = undefined;
+  let usdInUnderlyingCurrency: string | undefined;
+  let cardBalanceFormatted: string | undefined;
+  let cardInDisplayCurrency: string | undefined;
 
   /** Only supplied wallets make the fallback query unnecessary: a card on its own does
    *  not carry the wallet balances, so it still needs them from the query. */
@@ -221,11 +220,11 @@ const WalletOverview: React.FC<Props> = ({
   return (
     <View style={styles.container}>
       <View style={styles.myAccounts}>
-        <Text type="p1" {...testProps(LL.HomeScreen.myAccounts())}>
+        <Text type="p1" {...labelledTestProps(LL.HomeScreen.myAccounts())}>
           {LL.HomeScreen.myAccounts()}
         </Text>
         <Pressable onPress={toggleHideAmount}>
-          <GaloyIcon name={hideAmount ? 'eye-slash' : 'eye'} size={24} />
+          <BlinkIcon name={hideAmount ? 'eye-slash' : 'eye'} size={24} />
         </Pressable>
       </View>
 
@@ -295,7 +294,7 @@ const WalletOverview: React.FC<Props> = ({
                 <NotificationBadge visible={showUsdNotification} />
               </View>
               <Pressable onPress={() => setIsStablesatModalVisible(true)}>
-                <GaloyIcon color={colors.textSecondary} name="question" size={18} />
+                <BlinkIcon color={colors.textSecondary} name="question" size={18} />
               </Pressable>
             </View>
             {isDollarBalanceLoading ? (

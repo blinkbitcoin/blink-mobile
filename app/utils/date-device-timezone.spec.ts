@@ -1,5 +1,5 @@
 /**
- * @jest-environment ./jest.timezone-environment
+ * @jest-environment ./jest.timezone-environment.ts
  */
 
 import { formatUnixTimestampYMDHM } from '@app/utils/date';
@@ -8,7 +8,7 @@ import { formatUnixTimestampYMDHM } from '@app/utils/date';
  * The sibling `date.spec.ts` pins a zone through the formatter's own `timezone` argument,
  * which leaves the default path unguarded: on a UTC runner an expectation derived from the
  * process zone is UTC either way, so a regression to a hardcoded UTC would still pass. This
- * file runs under a process zone pinned to UTC-6 by `jest.timezone-environment.js`, so the
+ * file runs under a process zone pinned to UTC-6 by `jest.timezone-environment.ts`, so the
  * wall clock below is six hours behind the timestamp and only holds while the default path
  * really follows the device.
  */

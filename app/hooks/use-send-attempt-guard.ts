@@ -1,8 +1,7 @@
-import { useMemo } from 'react';
-
-import { useApolloClient } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import { createCustodialSendAttemptGuard } from '@app/custodial/adapters/send-attempt-guard';
 import type { SendAttemptGuard } from '@app/types/send-attempt';
+import { useMemo } from 'react';
 
 import { useIsSelfCustodialAccount } from './use-is-self-custodial-account';
 

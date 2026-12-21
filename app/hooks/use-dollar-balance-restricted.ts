@@ -1,10 +1,9 @@
-import { GateReason } from '@app/types/account';
-import { AccountType } from '@app/types/wallet';
-
-import { toGateReason, useAccountRestrictions } from './use-account-restrictions';
-import { useActiveWallet } from './use-active-wallet';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { useHasSparkToken } from '@app/self-custodial/hooks/use-spark-network';
+import type { GateReason } from '@app/types/account';
+import { AccountType } from '@app/types/wallet';
+import { toGateReason, useAccountRestrictions } from './use-account-restrictions';
+import { useActiveWallet } from './use-active-wallet';
 
 /** `isRestricted` needs a resolved country, so it never accuses an unrestricted user.
  *  Surfaces hold on `isRegionPending` instead of reading the unresolved region as

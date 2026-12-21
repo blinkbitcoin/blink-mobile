@@ -1,5 +1,3 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { MigrationStatus } from '@app/graphql/generated';
 import {
   resetMigrationCommitRecords,
@@ -7,7 +5,9 @@ import {
 } from '@app/screens/account-migration/hooks/use-migration-transfer';
 import { MigrationSdkStatus } from '@app/self-custodial/migration-transfer-request';
 import { MigrationSupportReason } from '@app/types/migration';
+import { act, renderHook } from '@testing-library/react-native';
 
+import { networkFailure } from '../../../../__tests__/helpers/apollo-errors';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 
 const mockBuildTransferRequest = jest.fn();
@@ -92,7 +92,7 @@ const collectedRequest = {
 
 /** A dropped connection: an Apollo error carrying a truthy networkError, the same shape
  *  isNetworkFailure keys on, as opposed to a plain throw the server actually answered. */
-const networkError = () => Object.assign(new Error('offline'), { networkError: new Error('net') });
+const networkError = () => networkFailure('offline');
 
 type CommitAnswer = { data: { migrationCommit: { errors: unknown[] } } };
 
@@ -162,7 +162,7 @@ describe('useMigrationTransfer', () => {
   beforeEach(resetTransferMocks);
 
   it('commits the collected destination while the server awaits one', async () => {
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     expect(mockCommitMigration).toHaveBeenCalledWith({
@@ -180,7 +180,7 @@ describe('useMigrationTransfer', () => {
   /** The proof and the commit have to name the same moment, or the backend measures the
    *  freshness window against a timestamp it was never given. */
   it('signs and commits with one timestamp', async () => {
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     const { signChallenge } = mockBuildTransferRequest.mock.calls[0][0];
@@ -196,7 +196,7 @@ describe('useMigrationTransfer', () => {
    */
   it('only watches a transfer already under way', async () => {
     mockStatus = MigrationStatus.Transferring;
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     expect(mockBuildTransferRequest).not.toHaveBeenCalled();
@@ -204,10 +204,10 @@ describe('useMigrationTransfer', () => {
   });
 
   it('commits once, however often it re-renders', async () => {
-    const { rerender } = renderTransfer();
+    const { rerender } = await renderTransfer();
     await flushEffects();
-    rerender({});
-    rerender({});
+    await rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(mockCommitMigration).toHaveBeenCalledTimes(1);
@@ -217,11 +217,11 @@ describe('useMigrationTransfer', () => {
    *  re-mounts while the first commit is still in flight never sends a second invoice the
    *  backend would refuse as a state conflict. */
   it('commits once for an account even across a remount', async () => {
-    const first = renderTransfer();
+    const first = await renderTransfer();
     await flushEffects();
-    first.unmount();
+    await first.unmount();
 
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     expect(mockCommitMigration).toHaveBeenCalledTimes(1);
@@ -234,12 +234,12 @@ describe('useMigrationTransfer', () => {
     mockCommitMigration.mockResolvedValue({
       data: { migrationCommit: { errors: [{ message: 'refused' }] } },
     });
-    const first = renderTransfer();
+    const first = await renderTransfer();
     await flushEffects();
     expect(first.result.current.failureReason).toBe(MigrationSupportReason.TransferFailed);
-    first.unmount();
+    await first.unmount();
 
-    const second = renderTransfer();
+    const second = await renderTransfer();
     await flushEffects();
 
     expect(second.result.current.failureReason).toBe(MigrationSupportReason.TransferFailed);
@@ -252,11 +252,11 @@ describe('useMigrationTransfer', () => {
     mockCommitMigration.mockResolvedValue({
       data: { migrationCommit: { errors: [{ message: 'refused' }] } },
     });
-    const first = renderTransfer();
+    const first = await renderTransfer();
     await flushEffects();
-    first.unmount();
+    await first.unmount();
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ custodialAccountId }: { custodialAccountId: string | null }) =>
         useMigrationTransfer({
           custodialAccountId,
@@ -270,7 +270,7 @@ describe('useMigrationTransfer', () => {
     await flushEffects();
     expect(result.current.failureReason).toBeNull();
 
-    rerender({ custodialAccountId: 'custodial-1' });
+    await rerender({ custodialAccountId: 'custodial-1' });
     await flushEffects();
 
     expect(result.current.failureReason).toBe(MigrationSupportReason.TransferFailed);
@@ -278,14 +278,14 @@ describe('useMigrationTransfer', () => {
   });
 
   it('does not commit while the caller is skipping', async () => {
-    renderTransfer({ skip: true });
+    await renderTransfer({ skip: true });
     await flushEffects();
 
     expect(mockCommitMigration).not.toHaveBeenCalled();
   });
 
   it('does not commit without a provisioned account to pay into', async () => {
-    renderTransfer({ selfCustodialAccountId: null });
+    await renderTransfer({ selfCustodialAccountId: null });
     await flushEffects();
 
     expect(mockBuildTransferRequest).not.toHaveBeenCalled();
@@ -295,7 +295,7 @@ describe('useMigrationTransfer', () => {
    *  in shouldCommit, so the commit still fires once the id arrives rather than being
    *  latched out forever. */
   it('commits once the custodial account id arrives, not before', async () => {
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ custodialAccountId }: { custodialAccountId: string | null }) =>
         useMigrationTransfer({
           custodialAccountId,
@@ -309,7 +309,7 @@ describe('useMigrationTransfer', () => {
     await flushEffects();
     expect(mockCommitMigration).not.toHaveBeenCalled();
 
-    rerender({ custodialAccountId: 'custodial-1' });
+    await rerender({ custodialAccountId: 'custodial-1' });
     await flushEffects();
 
     expect(mockCommitMigration).toHaveBeenCalledTimes(1);
@@ -318,7 +318,7 @@ describe('useMigrationTransfer', () => {
   /** Reading `migration` runs the server's resume routine every time, and this hook's
    *  screen stays mounted under the one it hands over to. */
   it('watches the phase while the transfer is still moving', async () => {
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     expect(mockUseMigrationStatus).toHaveBeenLastCalledWith({
@@ -331,7 +331,7 @@ describe('useMigrationTransfer', () => {
    *  keeps polling, where 0 clears the timer. */
   it('stops watching once the phase settles', async () => {
     mockStatus = MigrationStatus.Completed;
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     expect(mockUseMigrationStatus).toHaveBeenLastCalledWith({
@@ -342,7 +342,7 @@ describe('useMigrationTransfer', () => {
 
   it('stops watching a transfer the server failed', async () => {
     mockStatus = MigrationStatus.Failed;
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     expect(mockUseMigrationStatus).toHaveBeenLastCalledWith({
@@ -358,7 +358,7 @@ describe('useMigrationTransfer', () => {
       status: MigrationSdkStatus.Failed,
       error: new Error('signer unavailable'),
     });
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     expect(mockUseMigrationStatus).toHaveBeenLastCalledWith({
@@ -369,7 +369,7 @@ describe('useMigrationTransfer', () => {
 
   /** The poll is silenced entirely while the caller is skipping, not just throttled. */
   it('does not watch the phase while the caller is skipping', async () => {
-    renderTransfer({ skip: true });
+    await renderTransfer({ skip: true });
     await flushEffects();
 
     expect(mockUseMigrationStatus).toHaveBeenLastCalledWith(
@@ -384,13 +384,13 @@ describe('useMigrationTransfer', () => {
     mockCommitMigration.mockResolvedValue({
       data: { migrationCommit: { errors: [{ message: 'refused' }] } },
     });
-    const { result, rerender } = renderTransfer();
+    const { result, rerender } = await renderTransfer();
     await flushEffects();
     expect(result.current.failureReason).toBe(MigrationSupportReason.TransferFailed);
 
     /** The server nonetheless reaches COMPLETED and a stray poll observes it. */
     mockStatus = MigrationStatus.Completed;
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(result.current.isTransferred).toBe(false);
@@ -399,7 +399,7 @@ describe('useMigrationTransfer', () => {
 
   it('reports the transfer done once the server says so', async () => {
     mockStatus = MigrationStatus.Completed;
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.isTransferred).toBe(true);
@@ -411,7 +411,7 @@ describe('useMigrationTransfer', () => {
   it('holds the swap while the receive is unconfirmed', async () => {
     mockStatus = MigrationStatus.Completed;
     mockReceiveConfirmation = { isReceiveConfirmed: false, isReceiveDelayed: false };
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.isTransferred).toBe(false);
@@ -421,12 +421,12 @@ describe('useMigrationTransfer', () => {
   it('reports done once the receive confirms after the server completed', async () => {
     mockStatus = MigrationStatus.Completed;
     mockReceiveConfirmation = { isReceiveConfirmed: false, isReceiveDelayed: false };
-    const { result, rerender } = renderTransfer();
+    const { result, rerender } = await renderTransfer();
     await flushEffects();
     expect(result.current.isTransferred).toBe(false);
 
     mockReceiveConfirmation = { isReceiveConfirmed: true, isReceiveDelayed: false };
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(result.current.isTransferred).toBe(true);
@@ -441,7 +441,7 @@ describe('useMigrationTransfer', () => {
       isReceiveProven: false,
       isReceiveDelayed: false,
     };
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.isTransferred).toBe(true);
@@ -453,7 +453,7 @@ describe('useMigrationTransfer', () => {
   it('stops watching the phase while the receive gate waits', async () => {
     mockStatus = MigrationStatus.Completed;
     mockReceiveConfirmation = { isReceiveConfirmed: false, isReceiveDelayed: false };
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     expect(mockUseMigrationStatus).toHaveBeenLastCalledWith({
@@ -466,7 +466,7 @@ describe('useMigrationTransfer', () => {
    *  the server has actually paid the drain out. */
   it('keeps the receive gate off until the server completes', async () => {
     mockStatus = MigrationStatus.Transferring;
-    renderTransfer({ expectedReceiveSats: 21000 });
+    await renderTransfer({ expectedReceiveSats: 21000 });
     await flushEffects();
 
     expect(mockUseReceiveConfirmation).toHaveBeenLastCalledWith({
@@ -476,7 +476,7 @@ describe('useMigrationTransfer', () => {
     });
 
     mockStatus = MigrationStatus.Completed;
-    renderTransfer({ expectedReceiveSats: 21000 });
+    await renderTransfer({ expectedReceiveSats: 21000 });
     await flushEffects();
 
     expect(mockUseReceiveConfirmation).toHaveBeenLastCalledWith({
@@ -493,11 +493,11 @@ describe('useMigrationTransfer', () => {
     mockCommitMigration.mockResolvedValue({
       data: { migrationCommit: { errors: [{ message: 'refused' }] } },
     });
-    const { rerender } = renderTransfer();
+    const { rerender } = await renderTransfer();
     await flushEffects();
 
     mockStatus = MigrationStatus.Completed;
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(mockUseReceiveConfirmation).toHaveBeenLastCalledWith(
@@ -508,7 +508,7 @@ describe('useMigrationTransfer', () => {
   it('passes the delayed notice through for the screen to show', async () => {
     mockStatus = MigrationStatus.Completed;
     mockReceiveConfirmation = { isReceiveConfirmed: false, isReceiveDelayed: true };
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.isReceiveDelayed).toBe(true);
@@ -518,7 +518,7 @@ describe('useMigrationTransfer', () => {
    *  payment settles server-side, so a retry would loop on a refusal. */
   it('hands a server-side failure to support', async () => {
     mockStatus = MigrationStatus.Failed;
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.failureReason).toBe(MigrationSupportReason.TransferFailed);
@@ -529,7 +529,7 @@ describe('useMigrationTransfer', () => {
     mockBuildTransferRequest.mockResolvedValue({
       status: MigrationSdkStatus.NoMnemonic,
     });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.failureReason).toBe(MigrationSupportReason.SelfCustodialAccountMissing);
@@ -541,7 +541,7 @@ describe('useMigrationTransfer', () => {
       status: MigrationSdkStatus.Failed,
       error: new Error('signer unavailable'),
     });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.failureReason).toBe(MigrationSupportReason.TransferFailed);
@@ -559,7 +559,7 @@ describe('useMigrationTransfer', () => {
       status: MigrationSdkStatus.ConnectionError,
       error: new Error('connection reset'),
     });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.hasConnectionIssue).toBe(true);
@@ -575,7 +575,7 @@ describe('useMigrationTransfer', () => {
         error: new Error('connection reset'),
       })
       .mockResolvedValue({ status: MigrationSdkStatus.Ok, value: collectedRequest });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
     expect(result.current.hasConnectionIssue).toBe(true);
 
@@ -592,7 +592,7 @@ describe('useMigrationTransfer', () => {
     mockCommitMigration.mockResolvedValue({
       data: { migrationCommit: { errors: [{ message: 'invoice is expired' }] } },
     });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.failureReason).toBe(MigrationSupportReason.TransferFailed);
@@ -606,7 +606,7 @@ describe('useMigrationTransfer', () => {
    *  dropped connection, so it hands over to support rather than offering a retry. */
   it('hands a commit that failed for a non-network reason to support', async () => {
     mockCommitMigration.mockRejectedValue(new Error('boom'));
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.failureReason).toBe(MigrationSupportReason.TransferFailed);
@@ -618,7 +618,7 @@ describe('useMigrationTransfer', () => {
    *  exactly as the start and ln-address steps already do. */
   it('offers a retry instead of support when the commit is lost to the network', async () => {
     mockCommitMigration.mockRejectedValue(networkError());
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.hasConnectionIssue).toBe(true);
@@ -628,7 +628,7 @@ describe('useMigrationTransfer', () => {
 
   it('recommits on retry once the connection is back', async () => {
     mockCommitMigration.mockRejectedValueOnce(networkError());
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
     expect(result.current.hasConnectionIssue).toBe(true);
 
@@ -647,12 +647,12 @@ describe('useMigrationTransfer', () => {
    *  and the retry only watches it, never sending a second invoice the backend refuses. */
   it('does not recommit once the phase has advanced past the commit', async () => {
     mockCommitMigration.mockRejectedValue(networkError());
-    const { result, rerender } = renderTransfer();
+    const { result, rerender } = await renderTransfer();
     await flushEffects();
     expect(result.current.hasConnectionIssue).toBe(true);
 
     mockStatus = MigrationStatus.Transferring;
-    rerender({});
+    await rerender({});
     await flushEffects();
     expect(result.current.hasConnectionIssue).toBe(false);
 
@@ -669,7 +669,7 @@ describe('useMigrationTransfer', () => {
    *  the real transfer completes underneath. */
   it('watches instead of recommitting when a retry finds the phase already advanced', async () => {
     mockCommitMigration.mockRejectedValue(networkError());
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
     expect(result.current.hasConnectionIssue).toBe(true);
 
@@ -688,7 +688,7 @@ describe('useMigrationTransfer', () => {
    *  second invoice is what the re-read exists to avoid — and it must not throw. */
   it('keeps the retry without recommitting when the pre-recommit refetch fails', async () => {
     mockCommitMigration.mockRejectedValue(networkError());
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
     expect(result.current.hasConnectionIssue).toBe(true);
 
@@ -705,7 +705,7 @@ describe('useMigrationTransfer', () => {
    *  the first is mid-flight and let a second invoice fire. */
   it('ignores a concurrent retry while the first is still in flight', async () => {
     mockCommitMigration.mockRejectedValue(networkError());
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
     expect(result.current.hasConnectionIssue).toBe(true);
 
@@ -725,7 +725,7 @@ describe('useMigrationTransfer', () => {
 
   it('survives a commit payload with no errors array', async () => {
     mockCommitMigration.mockResolvedValue({ data: undefined });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.failureReason).toBeNull();
@@ -735,9 +735,9 @@ describe('useMigrationTransfer', () => {
     mockCommitMigration.mockResolvedValue({
       data: { migrationCommit: { errors: [{ message: 'refused' }] } },
     });
-    const { rerender } = renderTransfer();
+    const { rerender } = await renderTransfer();
     await flushEffects();
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(mockCommitMigration).toHaveBeenCalledTimes(1);
@@ -756,7 +756,7 @@ describe('useMigrationTransfer', () => {
         },
       },
     });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.isClockOutOfSync).toBe(true);
@@ -775,7 +775,7 @@ describe('useMigrationTransfer', () => {
         },
       },
     });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.isClockOutOfSync).toBe(false);
@@ -793,7 +793,7 @@ describe('useMigrationTransfer', () => {
         },
       },
     });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.isClockOutOfSync).toBe(false);
@@ -811,7 +811,7 @@ describe('useMigrationTransfer', () => {
         },
       },
     });
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     expect(mockUseMigrationStatus).toHaveBeenLastCalledWith({
@@ -831,12 +831,12 @@ describe('useMigrationTransfer', () => {
         },
       },
     });
-    const { result, rerender } = renderTransfer();
+    const { result, rerender } = await renderTransfer();
     await flushEffects();
     expect(result.current.isClockOutOfSync).toBe(true);
 
     mockStatus = MigrationStatus.Failed;
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(result.current.isClockOutOfSync).toBe(true);
@@ -853,7 +853,7 @@ describe('useMigrationTransfer', () => {
         },
       },
     });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
     expect(result.current.isClockOutOfSync).toBe(true);
 
@@ -872,7 +872,7 @@ describe('useMigrationTransfer', () => {
   });
 
   it('retries without a spurious commit when there is no custodial account id', async () => {
-    const { result } = renderTransfer({ custodialAccountId: null });
+    const { result } = await renderTransfer({ custodialAccountId: null });
     await flushEffects();
 
     await act(async () => {
@@ -891,10 +891,10 @@ describe('useMigrationTransfer, across a remount mid-commit', () => {
   const replaceMidCommit = async () => {
     const inFlight = deferredCommit();
     mockCommitMigration.mockReturnValueOnce(inFlight.promise);
-    const first = renderTransfer();
+    const first = await renderTransfer();
     await flushEffects();
-    first.unmount();
-    const replacement = renderTransfer();
+    await first.unmount();
+    const replacement = await renderTransfer();
     await flushEffects();
     return { inFlight, replacement };
   };
@@ -902,10 +902,10 @@ describe('useMigrationTransfer, across a remount mid-commit', () => {
   it('hands a lost connection to a screen that replaced the one in flight', async () => {
     const inFlight = deferredCommit();
     mockCommitMigration.mockReturnValueOnce(inFlight.promise);
-    const first = renderTransfer();
+    const first = await renderTransfer();
     await flushEffects();
-    first.unmount();
-    const replacement = renderTransfer();
+    await first.unmount();
+    const replacement = await await renderTransfer();
     await flushEffects();
 
     await act(async () => {
@@ -951,10 +951,10 @@ describe('useMigrationTransfer, across a remount mid-commit', () => {
     const replaceWhileOwnerLoads = async () => {
       const inFlight = deferredCommit();
       mockCommitMigration.mockReturnValueOnce(inFlight.promise);
-      const first = renderTransfer();
+      const first = await renderTransfer();
       await flushEffects();
-      first.unmount();
-      const replacement = renderHook(
+      await first.unmount();
+      const replacement = await await renderHook(
         ({ custodialAccountId }: { custodialAccountId: string | null }) =>
           useMigrationTransfer({
             custodialAccountId,
@@ -967,7 +967,7 @@ describe('useMigrationTransfer, across a remount mid-commit', () => {
       );
       await flushEffects();
       const resolveOwner = async () => {
-        replacement.rerender({ custodialAccountId: 'custodial-1' });
+        await replacement.rerender({ custodialAccountId: 'custodial-1' });
         await flushEffects();
       };
       return { inFlight, replacement, resolveOwner };
@@ -1070,9 +1070,9 @@ describe('useMigrationTransfer, across a remount mid-commit', () => {
     });
     await flushEffects();
     expect(replacement.result.current.hasConnectionIssue).toBe(true);
-    replacement.unmount();
+    await replacement.unmount();
 
-    const later = renderTransfer();
+    const later = await renderTransfer();
     await flushEffects();
     expect(later.result.current.hasConnectionIssue).toBe(true);
 
@@ -1093,8 +1093,8 @@ describe('useMigrationTransfer, across a remount mid-commit', () => {
       await replacement.result.current.retry();
     });
     await flushEffects();
-    replacement.unmount();
-    renderTransfer();
+    await replacement.unmount();
+    await renderTransfer();
     await flushEffects();
     expect(mockCommitMigration).toHaveBeenCalledTimes(1);
 
@@ -1110,12 +1110,12 @@ describe('useMigrationTransfer, across a remount mid-commit', () => {
    *  after the other one already sent the next commit leaves that commit's record alone. */
   it("leaves the commit another screen's retry sent while its own read the phase", async () => {
     mockCommitMigration.mockRejectedValueOnce(networkError());
-    const first = renderTransfer();
-    const second = renderTransfer();
+    const first = await renderTransfer();
+    const second = await renderTransfer();
     await flushEffects();
     expect(second.result.current.hasConnectionIssue).toBe(true);
 
-    const phaseReads: Array<() => void> = [];
+    const phaseReads: (() => void)[] = [];
     mockRefetchStatus = () =>
       new Promise((resolve) => {
         phaseReads.push(() => resolve(MigrationStatus.InProgress));
@@ -1140,7 +1140,7 @@ describe('useMigrationTransfer, across a remount mid-commit', () => {
       await secondRetry;
     });
     await flushEffects();
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     expect(mockCommitMigration).toHaveBeenCalledTimes(2);
@@ -1150,14 +1150,14 @@ describe('useMigrationTransfer, across a remount mid-commit', () => {
     mockCommitMigration.mockResolvedValueOnce({
       data: { migrationCommit: { errors: [{ message: 'refused' }] } },
     });
-    const first = renderTransfer();
+    const first = await renderTransfer();
     await flushEffects();
 
     await act(async () => {
       await first.result.current.retry();
     });
-    first.unmount();
-    const later = renderTransfer();
+    await first.unmount();
+    const later = await renderTransfer();
     await flushEffects();
 
     expect(later.result.current.failureReason).toBe(MigrationSupportReason.TransferFailed);
@@ -1168,8 +1168,8 @@ describe('useMigrationTransfer, across a remount mid-commit', () => {
     mockCommitMigration.mockResolvedValueOnce({
       data: { migrationCommit: { errors: [{ message: 'refused' }] } },
     });
-    const other = renderTransfer({ custodialAccountId: 'custodial-2', skip: true });
-    renderTransfer();
+    const other = await renderTransfer({ custodialAccountId: 'custodial-2', skip: true });
+    await renderTransfer();
     await flushEffects();
 
     expect(other.result.current.failureReason).toBeNull();
@@ -1198,7 +1198,7 @@ describe('useMigrationTransfer, with a deposit still confirming', () => {
   it('pauses on the retry instead of handing the user to support', async () => {
     mockCommitMigration.mockResolvedValue(pendingDepositRejection);
 
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.isDepositPending).toBe(true);
@@ -1209,7 +1209,7 @@ describe('useMigrationTransfer, with a deposit still confirming', () => {
   it('pauses the phase poll while the deposit is pending', async () => {
     mockCommitMigration.mockResolvedValue(pendingDepositRejection);
 
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     expect(mockUseMigrationStatus).toHaveBeenLastCalledWith({
@@ -1220,11 +1220,11 @@ describe('useMigrationTransfer, with a deposit still confirming', () => {
 
   it('suppresses a server failure behind the retry while the deposit is pending', async () => {
     mockCommitMigration.mockResolvedValue(pendingDepositRejection);
-    const { result, rerender } = renderTransfer();
+    const { result, rerender } = await renderTransfer();
     await flushEffects();
 
     mockStatus = MigrationStatus.Failed;
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(result.current.isDepositPending).toBe(true);
@@ -1235,12 +1235,12 @@ describe('useMigrationTransfer, with a deposit still confirming', () => {
    *  screen it opened after the refusal commits instead of showing it. */
   it('commits again from a screen Approve opened after the refusal', async () => {
     mockCommitMigration.mockResolvedValueOnce(pendingDepositRejection);
-    const first = renderTransfer();
+    const first = await renderTransfer();
     await flushEffects();
     expect(first.result.current.isDepositPending).toBe(true);
-    first.unmount();
+    await first.unmount();
 
-    const second = renderTransfer({ isDepositChecked: true });
+    const second = await renderTransfer({ isDepositChecked: true });
     await flushEffects();
 
     expect(mockCommitMigration).toHaveBeenCalledTimes(2);
@@ -1252,7 +1252,7 @@ describe('useMigrationTransfer, with a deposit still confirming', () => {
   it('shows the refusal of its own commit on a screen Approve opened', async () => {
     mockCommitMigration.mockResolvedValueOnce(pendingDepositRejection);
 
-    const { result } = renderTransfer({ isDepositChecked: true });
+    const { result } = await renderTransfer({ isDepositChecked: true });
     await flushEffects();
 
     expect(mockCommitMigration).toHaveBeenCalledTimes(1);
@@ -1263,11 +1263,11 @@ describe('useMigrationTransfer, with a deposit still confirming', () => {
    *  stands and the screen sends the user back to approve rather than commit over it. */
   it("keeps the refusal for a screen opened after it without Approve's check", async () => {
     mockCommitMigration.mockResolvedValueOnce(pendingDepositRejection);
-    const first = renderTransfer();
+    const first = await renderTransfer();
     await flushEffects();
-    first.unmount();
+    await first.unmount();
 
-    const second = renderTransfer();
+    const second = await renderTransfer();
     await flushEffects();
 
     expect(mockCommitMigration).toHaveBeenCalledTimes(1);
@@ -1276,11 +1276,11 @@ describe('useMigrationTransfer, with a deposit still confirming', () => {
 
   it('takes the pause off the screen that showed it once a later one commits', async () => {
     mockCommitMigration.mockResolvedValueOnce(pendingDepositRejection);
-    const first = renderTransfer();
+    const first = await renderTransfer();
     await flushEffects();
     expect(first.result.current.isDepositPending).toBe(true);
 
-    const later = renderTransfer({ isDepositChecked: true });
+    const later = await renderTransfer({ isDepositChecked: true });
     await flushEffects();
 
     expect(mockCommitMigration).toHaveBeenCalledTimes(2);
@@ -1294,11 +1294,11 @@ describe('useMigrationTransfer, with a deposit still confirming', () => {
   it('hands the refusal to a screen that replaced the one in flight', async () => {
     const inFlight = deferredCommit();
     mockCommitMigration.mockReturnValueOnce(inFlight.promise);
-    const first = renderTransfer();
+    const first = await renderTransfer();
     await flushEffects();
-    first.unmount();
+    await first.unmount();
 
-    const replacement = renderTransfer();
+    const replacement = await renderTransfer();
     await flushEffects();
     expect(mockCommitMigration).toHaveBeenCalledTimes(1);
 
@@ -1320,7 +1320,7 @@ describe('useMigrationTransfer, with a deposit still confirming', () => {
 
   it('commits again once the user retries, and clears the pending deposit', async () => {
     mockCommitMigration.mockResolvedValueOnce(pendingDepositRejection);
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
     expect(result.current.isDepositPending).toBe(true);
 

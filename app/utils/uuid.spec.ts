@@ -1,7 +1,6 @@
+import { generateSecureRandomUUID } from '@app/utils/uuid';
 import { generateSecureRandom } from 'react-native-securerandom';
 import { v4 as uuidv4 } from 'uuid';
-
-import { generateSecureRandomUUID } from '@app/utils/uuid';
 
 // Root-level module mock, so already a jest.fn returning real random bytes —
 // see __mocks__/react-native-securerandom.js.

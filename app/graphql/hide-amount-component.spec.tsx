@@ -1,30 +1,32 @@
-import React from 'react';
-import { act, render } from '@testing-library/react-native';
-import { Text } from 'react-native';
-
 import { HideAmountContainer } from '@app/graphql/hide-amount-component';
 import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { PersistentStateContext } from '@app/store/persistent-state';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
+import { act, render } from '@testing-library/react-native';
+import React from 'react';
+import { Text } from 'react-native';
 
 const mockReadQuery = jest.fn();
 
 // requireActual: generated.ts builds its documents with the real gql at import time.
-jest.mock('@apollo/client', () => ({
-  ...jest.requireActual('@apollo/client'),
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
   useApolloClient: () => ({ readQuery: mockReadQuery }),
 }));
 
 const baseState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 let capturedContext: ReturnType<typeof useHideAmount> | null = null;
 
 const ContextCapture: React.FC = () => {
-  capturedContext = useHideAmount();
+  const context = useHideAmount();
+  React.useEffect(() => {
+    capturedContext = context;
+  });
   return <Text testID="child">child</Text>;
 };
 
@@ -52,7 +54,9 @@ const Harness: React.FC<{ initialState: PersistentState }> = ({ initialState }) 
     [persistentState],
   );
 
-  writeState = (update) => setPersistentState((prev) => update(prev));
+  React.useEffect(() => {
+    writeState = (update) => setPersistentState((prev) => update(prev));
+  }, []);
 
   return (
     <PersistentStateContext.Provider value={contextValue}>
@@ -63,7 +67,7 @@ const Harness: React.FC<{ initialState: PersistentState }> = ({ initialState }) 
   );
 };
 
-const renderContainer = (initialState: PersistentState = baseState) =>
+const renderContainer = async (initialState: PersistentState = baseState) =>
   render(<Harness initialState={initialState} />);
 
 const settingChangedTo = (alwaysHideBalance: boolean) => (prev: PersistentState) => ({
@@ -71,7 +75,7 @@ const settingChangedTo = (alwaysHideBalance: boolean) => (prev: PersistentState)
   alwaysHideBalance,
 });
 
-const tokenChanged = (prev: PersistentState) => ({ ...prev, galoyAuthToken: 'new-token' });
+const tokenChanged = (prev: PersistentState) => ({ ...prev, blinkAuthToken: 'new-token' });
 
 /** What the container actually persisted, in call order. */
 const persistedWrites = () =>
@@ -85,50 +89,50 @@ beforeEach(() => {
 
 describe('HideAmountContainer', () => {
   describe('seeding at mount', () => {
-    it('starts visible when nothing is stored', () => {
-      renderContainer();
+    it('starts visible when nothing is stored', async () => {
+      await renderContainer();
 
       expect(capturedContext?.hideAmount).toBe(false);
     });
 
-    it('restores the last remembered visibility when always-hide is off', () => {
-      renderContainer({ ...baseState, alwaysHideBalance: false, balanceHidden: true });
+    it('restores the last remembered visibility when always-hide is off', async () => {
+      await renderContainer({ ...baseState, alwaysHideBalance: false, balanceHidden: true });
 
       expect(capturedContext?.hideAmount).toBe(true);
     });
 
-    it('starts hidden when always-hide is on, whatever was last remembered', () => {
-      renderContainer({ ...baseState, alwaysHideBalance: true, balanceHidden: false });
+    it('starts hidden when always-hide is on, whatever was last remembered', async () => {
+      await renderContainer({ ...baseState, alwaysHideBalance: true, balanceHidden: false });
 
       expect(capturedContext?.hideAmount).toBe(true);
     });
 
-    it('writes nothing on mount', () => {
-      renderContainer({ ...baseState, alwaysHideBalance: false, balanceHidden: true });
+    it('writes nothing on mount', async () => {
+      await renderContainer({ ...baseState, alwaysHideBalance: false, balanceHidden: true });
 
       expect(updateState).not.toHaveBeenCalled();
     });
   });
 
   describe('toggleHideAmount', () => {
-    it('persists the new visibility while always-hide is off', () => {
-      renderContainer({ ...baseState, alwaysHideBalance: false });
+    it('persists the new visibility while always-hide is off', async () => {
+      await renderContainer({ ...baseState, alwaysHideBalance: false });
 
-      act(() => capturedContext?.toggleHideAmount());
+      await act(() => capturedContext?.toggleHideAmount());
 
       expect(capturedContext?.hideAmount).toBe(true);
       expect(persistedWrites()).toEqual([expect.objectContaining({ balanceHidden: true })]);
 
-      act(() => capturedContext?.toggleHideAmount());
+      await act(() => capturedContext?.toggleHideAmount());
 
       expect(capturedContext?.hideAmount).toBe(false);
       expect(persistedWrites()[1]).toEqual(expect.objectContaining({ balanceHidden: false }));
     });
 
-    it('keeps a peek session-only while always-hide is on', () => {
-      renderContainer({ ...baseState, alwaysHideBalance: true });
+    it('keeps a peek session-only while always-hide is on', async () => {
+      await renderContainer({ ...baseState, alwaysHideBalance: true });
 
-      act(() => capturedContext?.toggleHideAmount());
+      await act(() => capturedContext?.toggleHideAmount());
 
       expect(capturedContext?.hideAmount).toBe(false);
       expect(updateState).not.toHaveBeenCalled();
@@ -136,28 +140,28 @@ describe('HideAmountContainer', () => {
   });
 
   describe('reacting to the always-hide setting', () => {
-    it('hides without remembering when the setting is turned on', () => {
-      renderContainer({ ...baseState, alwaysHideBalance: false });
+    it('hides without remembering when the setting is turned on', async () => {
+      await renderContainer({ ...baseState, alwaysHideBalance: false });
 
-      act(() => writeState(settingChangedTo(true)));
+      await act(() => writeState(settingChangedTo(true)));
 
       expect(capturedContext?.hideAmount).toBe(true);
       expect(updateState).not.toHaveBeenCalled();
     });
 
-    it('reveals and remembers that choice when the setting is turned off', () => {
-      renderContainer({ ...baseState, alwaysHideBalance: true, balanceHidden: true });
+    it('reveals and remembers that choice when the setting is turned off', async () => {
+      await renderContainer({ ...baseState, alwaysHideBalance: true, balanceHidden: true });
 
-      act(() => writeState(settingChangedTo(false)));
+      await act(() => writeState(settingChangedTo(false)));
 
       expect(capturedContext?.hideAmount).toBe(false);
       expect(persistedWrites()).toEqual([expect.objectContaining({ balanceHidden: false })]);
     });
 
-    it('does not write when an unrelated part of the state changes', () => {
-      renderContainer({ ...baseState, alwaysHideBalance: false, balanceHidden: true });
+    it('does not write when an unrelated part of the state changes', async () => {
+      await renderContainer({ ...baseState, alwaysHideBalance: false, balanceHidden: true });
 
-      act(() => writeState(tokenChanged));
+      await act(() => writeState(tokenChanged));
 
       expect(capturedContext?.hideAmount).toBe(true);
       expect(updateState).not.toHaveBeenCalled();
@@ -165,41 +169,55 @@ describe('HideAmountContainer', () => {
   });
 
   describe('adopting the legacy Apollo setting', () => {
-    it('starts hidden and stores the setting once', () => {
+    it('starts hidden and stores the setting once', async () => {
       mockReadQuery.mockReturnValue({ hideBalance: true });
 
-      renderContainer(baseState);
+      await renderContainer(baseState);
 
       expect(capturedContext?.hideAmount).toBe(true);
       expect(persistedWrites()).toEqual([expect.objectContaining({ alwaysHideBalance: true })]);
     });
 
-    it('treats the adopted value as the setting, so a peek is not remembered', () => {
+    it('treats the adopted value as the setting, so a peek is not remembered', async () => {
       mockReadQuery.mockReturnValue({ hideBalance: true });
-      renderContainer(baseState);
+      await renderContainer(baseState);
       updateState.mockClear();
 
-      act(() => capturedContext?.toggleHideAmount());
+      await act(() => capturedContext?.toggleHideAmount());
 
       expect(capturedContext?.hideAmount).toBe(false);
       expect(updateState).not.toHaveBeenCalled();
     });
 
-    it('ignores the legacy value once the setting has been stored', () => {
+    it('ignores the legacy value once the setting has been stored', async () => {
       mockReadQuery.mockReturnValue({ hideBalance: true });
 
-      renderContainer({ ...baseState, alwaysHideBalance: false });
+      await renderContainer({ ...baseState, alwaysHideBalance: false });
 
       expect(capturedContext?.hideAmount).toBe(false);
       expect(updateState).not.toHaveBeenCalled();
     });
 
-    it('survives a cache that cannot answer the legacy query', () => {
+    it('adopts the legacy value only once when effects run twice', async () => {
+      mockReadQuery.mockReturnValue({ hideBalance: true });
+
+      // StrictMode re-runs mount effects, which the adoption guard must absorb.
+      await render(
+        <React.StrictMode>
+          <Harness initialState={baseState} />
+        </React.StrictMode>,
+      );
+
+      expect(capturedContext?.hideAmount).toBe(true);
+      expect(persistedWrites()).toEqual([expect.objectContaining({ alwaysHideBalance: true })]);
+    });
+
+    it('survives a cache that cannot answer the legacy query', async () => {
       mockReadQuery.mockImplementation(() => {
         throw new Error('missing field');
       });
 
-      renderContainer(baseState);
+      await renderContainer(baseState);
 
       expect(capturedContext?.hideAmount).toBe(false);
       expect(updateState).not.toHaveBeenCalled();

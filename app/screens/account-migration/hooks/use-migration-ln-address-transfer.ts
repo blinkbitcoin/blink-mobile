@@ -1,7 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
 import { gql } from '@apollo/client';
-
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import {
   MigrationLnAddressTransferStatus,
@@ -17,6 +14,7 @@ import {
 import { MigrationLnAddressOutcome } from '@app/types/migration';
 import { reportError } from '@app/utils/error-logging';
 import { withTimeout } from '@app/utils/with-timeout';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { buildMigrationProofChallenge, currentProofTimestamp } from '../utils/migration-proof';
 

@@ -1,10 +1,7 @@
-import React from 'react';
-import { StyleProp, View, ViewStyle } from 'react-native';
-import QRCode from 'react-native-qrcode-svg';
-
-import { makeStyles } from '@rn-vui/themed';
-
 import { radius } from '@app/rne-theme/radius';
+import { makeStyles } from '@rn-vui/themed';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
 
 type Props = {
   value: string;

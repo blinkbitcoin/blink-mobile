@@ -1,16 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
-
 import { usePayments } from '@app/hooks/use-payments';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import {
+  type ClaimDepositResult,
   DepositClaimDeferral,
   DepositErrorReason,
   DepositStatus,
   PaymentResultStatus,
-  type ClaimDepositResult,
   type PendingDeposit,
 } from '@app/types/payment';
 import { toastShow } from '@app/utils/toast';
+import { useCallback, useEffect, useState } from 'react';
 
 const DepositActionType = {
   Claim: 'claim',
@@ -76,6 +75,9 @@ const resolveRefundErrorMessage = (
   return LL.UnclaimedDeposit.error();
 };
 
+const visibleDeposits = (deposits: PendingDeposit[]): PendingDeposit[] =>
+  deposits.filter(({ status }) => status !== DepositStatus.Refunded);
+
 export const useDepositActions = () => {
   const { LL } = useI18nContext();
   const { listPendingDeposits, claimDeposit } = usePayments();
@@ -90,12 +92,19 @@ export const useDepositActions = () => {
   const refresh = useCallback(async () => {
     if (!listPendingDeposits) return;
     const result = await listPendingDeposits();
-    setDeposits(result.deposits.filter(({ status }) => status !== DepositStatus.Refunded));
+    setDeposits(visibleDeposits(result.deposits));
   }, [listPendingDeposits]);
 
+  // Same load as refresh(), inlined so the state update visibly runs only after the
+  // fetch resolves; refresh changes identity only with listPendingDeposits.
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    if (!listPendingDeposits) return;
+    const load = async () => {
+      const result = await listPendingDeposits();
+      setDeposits(visibleDeposits(result.deposits));
+    };
+    load();
+  }, [listPendingDeposits]);
 
   const handleClaim = useCallback(
     async (deposit: PendingDeposit) => {

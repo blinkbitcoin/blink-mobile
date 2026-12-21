@@ -1,7 +1,6 @@
-import { act, renderHook, waitFor } from '@testing-library/react-native';
-
 import { fetchPlaceNamesNear } from '@app/btcmap/api';
 import { useBtcMapPlaceNames } from '@app/btcmap/use-place-names';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 jest.mock('@app/btcmap/api', () => ({ fetchPlaceNamesNear: jest.fn() }));
 
@@ -30,7 +29,7 @@ afterEach(() => jest.useRealTimers());
 
 describe('useBtcMapPlaceNames', () => {
   it('asks for nothing until the map is zoomed in far enough', async () => {
-    const { result } = renderHook(() => useBtcMapPlaceNames(viewport({ enabled: false })));
+    const { result } = await renderHook(() => useBtcMapPlaceNames(viewport({ enabled: false })));
 
     await settle();
 
@@ -39,7 +38,7 @@ describe('useBtcMapPlaceNames', () => {
   });
 
   it('fetches the names for the visible viewport', async () => {
-    const { result } = renderHook(() => useBtcMapPlaceNames(viewport()));
+    const { result } = await renderHook(() => useBtcMapPlaceNames(viewport()));
 
     await settle();
 
@@ -48,14 +47,14 @@ describe('useBtcMapPlaceNames', () => {
   });
 
   it('makes one request for a burst of panning, not one per step', async () => {
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       (props: Parameters<typeof useBtcMapPlaceNames>[0]) => useBtcMapPlaceNames(props),
       { initialProps: viewport() },
     );
 
-    rerender(viewport({ center: { latitude: 51.51, longitude: -0.12 } }));
-    rerender(viewport({ center: { latitude: 51.52, longitude: -0.12 } }));
-    rerender(viewport({ center: { latitude: 51.53, longitude: -0.12 } }));
+    await rerender(viewport({ center: { latitude: 51.51, longitude: -0.12 } }));
+    await rerender(viewport({ center: { latitude: 51.52, longitude: -0.12 } }));
+    await rerender(viewport({ center: { latitude: 51.53, longitude: -0.12 } }));
 
     await settle();
 
@@ -66,7 +65,7 @@ describe('useBtcMapPlaceNames', () => {
   it('keeps names from where the user has already been', async () => {
     // Panning back over old ground should not blank the labels while a new
     // request is in flight.
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: Parameters<typeof useBtcMapPlaceNames>[0]) => useBtcMapPlaceNames(props),
       { initialProps: viewport() },
     );
@@ -74,7 +73,7 @@ describe('useBtcMapPlaceNames', () => {
     await waitFor(() => expect(result.current.get(1)).toBe('Satoshi Coffee'));
 
     mockedFetch.mockResolvedValue(new Map([[2, 'Bitcoin Bakery']]));
-    rerender(viewport({ center: { latitude: 51.6, longitude: -0.12 } }));
+    await rerender(viewport({ center: { latitude: 51.6, longitude: -0.12 } }));
     await settle();
 
     await waitFor(() => expect(result.current.get(2)).toBe('Bitcoin Bakery'));
@@ -89,14 +88,14 @@ describe('useBtcMapPlaceNames', () => {
       }),
     );
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: Parameters<typeof useBtcMapPlaceNames>[0]) => useBtcMapPlaceNames(props),
       { initialProps: viewport() },
     );
     await settle();
 
     mockedFetch.mockResolvedValue(new Map([[2, 'Bitcoin Bakery']]));
-    rerender(viewport({ center: { latitude: 51.9, longitude: -0.12 } }));
+    await rerender(viewport({ center: { latitude: 51.9, longitude: -0.12 } }));
     await settle();
     await waitFor(() => expect(result.current.get(2)).toBe('Bitcoin Bakery'));
 
@@ -110,7 +109,7 @@ describe('useBtcMapPlaceNames', () => {
   it('asks about a grid cell rather than the exact spot the user is looking at', async () => {
     // The centre is the one thing here that describes where the user is, and it
     // goes to a third party. Neighbouring viewports must be indistinguishable.
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       (props: Parameters<typeof useBtcMapPlaceNames>[0]) => useBtcMapPlaceNames(props),
       { initialProps: viewport({ center: { latitude: 51.50312, longitude: -0.12417 } }) },
     );
@@ -119,14 +118,14 @@ describe('useBtcMapPlaceNames', () => {
     expect(mockedFetch).toHaveBeenCalledWith({ latitude: 51.5, longitude: -0.12 }, 1.7);
 
     // A pan within the same cell is the same question, so it is not re-asked.
-    rerender(viewport({ center: { latitude: 51.49866, longitude: -0.11983 } }));
+    await rerender(viewport({ center: { latitude: 51.49866, longitude: -0.11983 } }));
     await settle();
 
     expect(mockedFetch).toHaveBeenCalledTimes(1);
   });
 
   it('widens the radius to cover wherever in the cell the user really is', async () => {
-    renderHook(() => useBtcMapPlaceNames(viewport({ radiusKm: 0.4 })));
+    await renderHook(() => useBtcMapPlaceNames(viewport({ radiusKm: 0.4 })));
     await settle();
 
     const [, radiusKm] = mockedFetch.mock.calls[0];
@@ -143,7 +142,7 @@ describe('useBtcMapPlaceNames', () => {
     );
     mockedFetch.mockResolvedValue(bulk);
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: Parameters<typeof useBtcMapPlaceNames>[0]) => useBtcMapPlaceNames(props),
       { initialProps: viewport() },
     );
@@ -153,11 +152,11 @@ describe('useBtcMapPlaceNames', () => {
     // Re-seeing place 1 has to move it out of the firing line; a plain
     // `Map.set` would leave it at the front and evict it next.
     mockedFetch.mockResolvedValue(new Map([[1, 'Satoshi Coffee']]));
-    rerender(viewport({ center: { latitude: 51.6, longitude: -0.12 } }));
+    await rerender(viewport({ center: { latitude: 51.6, longitude: -0.12 } }));
     await settle();
 
     mockedFetch.mockResolvedValue(new Map([[5001, 'Bitcoin Bakery']]));
-    rerender(viewport({ center: { latitude: 51.7, longitude: -0.12 } }));
+    await rerender(viewport({ center: { latitude: 51.7, longitude: -0.12 } }));
     await settle();
 
     await waitFor(() => expect(result.current.get(5001)).toBe('Bitcoin Bakery'));
@@ -171,7 +170,7 @@ describe('useBtcMapPlaceNames', () => {
     // before, and nothing the user can act on.
     mockedFetch.mockRejectedValue(new Error('network request failed'));
 
-    const { result } = renderHook(() => useBtcMapPlaceNames(viewport()));
+    const { result } = await renderHook(() => useBtcMapPlaceNames(viewport()));
     await settle();
 
     expect(result.current.size).toBe(0);

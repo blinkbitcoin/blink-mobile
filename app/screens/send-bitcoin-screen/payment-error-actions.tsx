@@ -1,14 +1,13 @@
-import React from 'react';
+import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
 import { View } from 'react-native';
 
-import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { makeStyles } from '@rn-vui/themed';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { PaymentSendExtraInfo } from './payment-details/index.types';
+import type { PaymentSendExtraInfo } from './payment-details/index.types';
 
 type Props = {
   /** What a send that did not go out said about itself. */
@@ -41,7 +40,7 @@ export const PaymentErrorActions: React.FC<Props> = ({
   if (earlierPaymentId) {
     return (
       <View style={styles.container}>
-        <GaloyTertiaryButton
+        <BlinkTertiaryButton
           title={LL.common.viewTransaction()}
           onPress={() => navigation.navigate('transactionDetail', { txid: earlierPaymentId })}
         />
@@ -56,12 +55,12 @@ export const PaymentErrorActions: React.FC<Props> = ({
     };
     return (
       <View style={styles.container}>
-        <GaloyTertiaryButton
+        <BlinkTertiaryButton
           title={LL.TransactionScreen.transactionHistoryTitle()}
           onPress={() => navigation.navigate('transactionHistory')}
         />
         {isSendAnywayOffered ? (
-          <GaloyTertiaryButton
+          <BlinkTertiaryButton
             title={LL.SendBitcoinConfirmationScreen.sendAnyway()}
             onPress={handleSendAnyway}
           />

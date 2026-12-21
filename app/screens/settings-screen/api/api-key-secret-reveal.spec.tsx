@@ -1,10 +1,10 @@
-import React from 'react';
-import { Alert, AlertButton } from 'react-native';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { ApiKeySecretReveal } from '@app/screens/settings-screen/api/api-key-secret-reveal';
+import { toastShow } from '@app/utils/toast';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Alert, type AlertButton, Share } from 'react-native';
 
 import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
@@ -32,6 +32,15 @@ jest.mock('@react-navigation/native', () => {
     }),
   };
 });
+
+const mockRecordError = jest.fn();
+
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: mockRecordError, log: jest.fn() }),
+  }),
+);
 
 jest.mock('@app/utils/toast', () => ({
   toastShow: jest.fn(),
@@ -66,11 +75,13 @@ const LL = i18nObject('en');
 
 const emitBeforeRemove = (): BeforeRemoveEvent => {
   const event = { preventDefault: jest.fn() };
-  beforeRemoveListeners.forEach((listener) => listener(event));
+  for (const listener of beforeRemoveListeners) {
+    listener(event);
+  }
   return event;
 };
 
-const renderReveal = () =>
+const renderReveal = async () =>
   render(
     <ContextForScreen>
       <ApiKeySecretReveal secret={API_KEY_SECRET} name="CI bot" />
@@ -83,14 +94,14 @@ const lastAlertButtons = (): AlertButton[] => {
   return call?.[2] ?? [];
 };
 
-const pressInstalledHeaderBack = () => {
+const pressInstalledHeaderBack = async () => {
   const { headerLeft } = mockSetOptions.mock.calls.at(-1)[0];
-  render(
+  await render(
     <ContextForScreen>
       {headerLeft({ canGoBack: true, tintColor: undefined, label: undefined })}
     </ContextForScreen>,
   );
-  fireEvent.press(screen.getByLabelText('Go back'));
+  await fireEvent.press(screen.getByLabelText('Go back'));
 };
 
 describe('ApiKeySecretReveal', () => {
@@ -102,17 +113,17 @@ describe('ApiKeySecretReveal', () => {
   });
 
   it('disables the swipe-back gesture', async () => {
-    renderReveal();
+    await renderReveal();
     await screen.findByTestId('api-key-secret');
 
     expect(mockSetOptions).toHaveBeenCalledWith(expect.objectContaining({ gestureEnabled: false }));
   });
 
   it('leaves through the header back arrow, the same way as Done', async () => {
-    renderReveal();
+    await renderReveal();
     await screen.findByTestId('api-key-secret');
 
-    pressInstalledHeaderBack();
+    await pressInstalledHeaderBack();
 
     await waitFor(() => expect(mockGoBack).toHaveBeenCalled());
     const event = emitBeforeRemove();
@@ -120,7 +131,7 @@ describe('ApiKeySecretReveal', () => {
   });
 
   it('blocks hardware and system back navigation', async () => {
-    renderReveal();
+    await renderReveal();
     await screen.findByTestId('api-key-secret');
 
     expect(beforeRemoveListeners.length).toBeGreaterThan(0);
@@ -129,31 +140,95 @@ describe('ApiKeySecretReveal', () => {
   });
 
   it('allows leaving via the Done button', async () => {
-    renderReveal();
+    await renderReveal();
     await screen.findByTestId('api-key-secret');
 
-    fireEvent.press(screen.getByTestId(LL.ApiScreen.done()));
+    await fireEvent.press(screen.getByTestId(LL.ApiScreen.done()));
 
     expect(mockGoBack).toHaveBeenCalled();
     const event = emitBeforeRemove();
     expect(event.preventDefault).not.toHaveBeenCalled();
   });
+  it('copies the secret with the secret-copied message when the secret is pressed', async () => {
+    await renderReveal();
+
+    await fireEvent.press(screen.getByTestId('api-key-secret'));
+
+    expect(Clipboard.setString).toHaveBeenCalledWith(API_KEY_SECRET);
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'success',
+        message: LL.ApiScreen.secretCopied(),
+      }),
+    );
+  });
+
+  it('clears the copied secret from the clipboard after 60 seconds', async () => {
+    jest.useFakeTimers();
+    try {
+      jest.mocked(Clipboard.getString).mockResolvedValue(API_KEY_SECRET);
+      await renderReveal();
+
+      await fireEvent.press(screen.getByTestId('api-key-secret'));
+      jest.mocked(Clipboard.setString).mockClear();
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(59_999);
+      });
+      expect(Clipboard.setString).not.toHaveBeenCalled();
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(1);
+      });
+      expect(Clipboard.setString).toHaveBeenCalledWith('');
+    } finally {
+      jest.mocked(Clipboard.getString).mockImplementation(() => Promise.resolve(''));
+      jest.useRealTimers();
+    }
+  });
+
+  it('records and alerts the error when sharing fails', async () => {
+    const error = new Error('share sheet unavailable');
+    jest.spyOn(Share, 'share').mockRejectedValueOnce(error);
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderReveal();
+
+    await fireEvent.press(screen.getByTestId(LL.common.share()));
+
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('share sheet unavailable'));
+    expect(mockRecordError).toHaveBeenCalledWith(error);
+  });
+
+  it('ignores a share failure that is not an Error', async () => {
+    const shareSpy = jest.spyOn(Share, 'share').mockRejectedValueOnce('dismissed');
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderReveal();
+
+    await fireEvent.press(screen.getByTestId(LL.common.share()));
+
+    await waitFor(() => expect(shareSpy).toHaveBeenCalledWith({ message: API_KEY_SECRET }));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
+    expect(alertSpy).not.toHaveBeenCalled();
+    expect(mockRecordError).not.toHaveBeenCalled();
+  });
 
   it('shows both ends of the key, and copies all of it', async () => {
     const Clipboard = jest.requireMock('@react-native-clipboard/clipboard');
-    renderReveal();
+    await renderReveal();
     await screen.findByTestId('api-key-secret');
 
     expect(screen.getByText('blink_S3CR3TS3C...R3TS3CR3T')).toBeTruthy();
     expect(screen.queryByText(API_KEY_SECRET)).toBeNull();
 
-    fireEvent.press(screen.getByTestId('api-key-secret'));
+    await fireEvent.press(screen.getByTestId('api-key-secret'));
 
     expect(Clipboard.setString).toHaveBeenCalledWith(API_KEY_SECRET);
   });
 
   it('announces the key field as a copy button, not the shortened key', async () => {
-    renderReveal();
+    await renderReveal();
     await screen.findByTestId('api-key-secret');
 
     const field = screen.getByTestId('api-key-secret');
@@ -162,7 +237,7 @@ describe('ApiKeySecretReveal', () => {
   });
 
   it('names the key above its one-time warning', async () => {
-    renderReveal();
+    await renderReveal();
     await screen.findByTestId('api-key-secret');
 
     expect(screen.getByText('CI bot')).toBeTruthy();
@@ -176,7 +251,7 @@ describe('ApiKeySecretReveal', () => {
       const registration = deferred<void>();
       mockLeaseReady = registration.promise;
 
-      renderReveal();
+      await renderReveal();
       await act(async () => {});
 
       expect(screen.queryByTestId('api-key-secret')).toBeNull();
@@ -195,7 +270,7 @@ describe('ApiKeySecretReveal', () => {
       const registration = deferred<void>();
       mockLeaseReady = registration.promise;
 
-      renderReveal();
+      await renderReveal();
       await act(async () => {});
 
       expect(screen.queryByTestId('api-key-secret')).toBeNull();
@@ -213,11 +288,11 @@ describe('ApiKeySecretReveal', () => {
       const registration = deferred<void>();
       mockLeaseReady = registration.promise;
 
-      renderReveal();
+      await renderReveal();
       await act(async () => {});
       expect(screen.queryByTestId('api-key-secret')).toBeNull();
 
-      pressInstalledHeaderBack();
+      await pressInstalledHeaderBack();
 
       await waitFor(() =>
         expect(Alert.alert).toHaveBeenCalledWith(
@@ -242,11 +317,11 @@ describe('ApiKeySecretReveal', () => {
       const registration = deferred<void>();
       mockLeaseReady = registration.promise;
 
-      renderReveal();
+      await renderReveal();
       await act(async () => {});
       expect(screen.queryByTestId('api-key-secret')).toBeNull();
 
-      fireEvent.press(screen.getByTestId('screen-security-back'));
+      await fireEvent.press(screen.getByTestId('screen-security-back'));
 
       expect(mockGoBack).not.toHaveBeenCalled();
       expect(Alert.alert).toHaveBeenCalledWith(
@@ -263,7 +338,7 @@ describe('ApiKeySecretReveal', () => {
       const registration = deferred<void>();
       mockLeaseReady = registration.promise;
 
-      renderReveal();
+      await renderReveal();
       await act(async () => {});
       registration.reject(new Error('native failure'));
       await screen.findByTestId('screen-security-retry');
@@ -276,12 +351,12 @@ describe('ApiKeySecretReveal', () => {
       const registration = deferred<void>();
       mockLeaseReady = registration.promise;
 
-      renderReveal();
+      await renderReveal();
       await act(async () => {});
       registration.reject(new Error('native failure'));
       await screen.findByTestId('screen-security-retry');
 
-      pressInstalledHeaderBack();
+      await pressInstalledHeaderBack();
 
       await waitFor(() =>
         expect(Alert.alert).toHaveBeenCalledWith(
@@ -302,14 +377,14 @@ describe('ApiKeySecretReveal', () => {
       const registration = deferred<void>();
       mockLeaseReady = registration.promise;
 
-      renderReveal();
+      await renderReveal();
       await act(async () => {});
       registration.reject(new Error('native failure'));
 
       await screen.findByTestId('screen-security-retry');
       expect(screen.queryByTestId('api-key-secret')).toBeNull();
 
-      fireEvent.press(screen.getByTestId('screen-security-back'));
+      await fireEvent.press(screen.getByTestId('screen-security-back'));
 
       // No silent discard: the user confirms before the unrecoverable secret goes.
       expect(mockGoBack).not.toHaveBeenCalled();
@@ -330,12 +405,12 @@ describe('ApiKeySecretReveal', () => {
       const registration = deferred<void>();
       mockLeaseReady = registration.promise;
 
-      renderReveal();
+      await renderReveal();
       await act(async () => {});
       registration.reject(new Error('native failure'));
       await screen.findByTestId('screen-security-retry');
 
-      fireEvent.press(screen.getByTestId('screen-security-back'));
+      await fireEvent.press(screen.getByTestId('screen-security-back'));
       const cancel = lastAlertButtons().find((button) => button.style === 'cancel');
       cancel?.onPress?.();
 

@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { StatefulNotificationsQuery } from '@app/graphql/generated';
-import { Icon, Text, makeStyles, useTheme } from '@rn-vui/themed';
-import { View, Linking } from 'react-native';
-import { timeAgo, toGaloyIconName } from './utils';
-import { TouchableWithoutFeedback } from 'react-native-gesture-handler';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BLINK_DEEP_LINK_PREFIX } from '@app/config';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import type { StatefulNotificationsQuery } from '@app/graphql/generated';
+import { Icon, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { Linking, View } from 'react-native';
+import { Pressable } from 'react-native-gesture-handler';
+import { timeAgo, toBlinkIconName } from './utils';
 
 /** A notification as the history query returns it. */
 type HistoryNotification = NonNullable<
@@ -36,17 +37,16 @@ export const Notification: React.FC<NotificationProps> = ({
     theme: { colors },
   } = useTheme();
 
-  useEffect(() => {
-    if (acknowledgedAt && !isAcknowledged) {
-      setIsAcknowledged(true);
-    }
-  }, [acknowledgedAt, isAcknowledged]);
+  /** Once acknowledged, the row stays acknowledged even if the prop is later cleared. */
+  if (acknowledgedAt && !isAcknowledged) {
+    setIsAcknowledged(true);
+  }
 
-  const iconName = toGaloyIconName(icon);
+  const iconName = toBlinkIconName(icon);
   const iconColor = isAcknowledged ? colors.textMuted : colors.textOnBackground;
 
   return (
-    <TouchableWithoutFeedback
+    <Pressable
       onPress={() => {
         if (action?.__typename === 'OpenDeepLinkAction')
           Linking.openURL(BLINK_DEEP_LINK_PREFIX + action.deepLink);
@@ -55,7 +55,7 @@ export const Notification: React.FC<NotificationProps> = ({
     >
       <View style={styles.container}>
         {iconName ? (
-          <GaloyIcon name={iconName} color={iconColor} size={26} />
+          <BlinkIcon name={iconName} color={iconColor} size={26} />
         ) : (
           <Icon
             type="ionicon"
@@ -77,7 +77,7 @@ export const Notification: React.FC<NotificationProps> = ({
           </Text>
         </View>
       </View>
-    </TouchableWithoutFeedback>
+    </Pressable>
   );
 };
 

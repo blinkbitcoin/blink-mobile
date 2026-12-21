@@ -1,12 +1,10 @@
-import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
-
-import { makeStyles, Text } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
 import { InfoRow } from '@app/components/card-screen/info-row';
-import { testProps } from '@app/utils/testProps';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 type BalancePairCardProps = {
   bitcoinLabel: string;

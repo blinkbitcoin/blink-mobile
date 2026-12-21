@@ -1,11 +1,10 @@
-import React from 'react';
-import { Text, View } from 'react-native';
+import { Screen } from '@app/components/screen';
+import { OnboardingScreenLayout } from '@app/screens/self-custodial/onboarding/layouts';
 
 import { HeaderHeightContext } from '@react-navigation/elements';
 import { render } from '@testing-library/react-native';
-
-import { Screen } from '@app/components/screen';
-import { OnboardingScreenLayout } from '@app/screens/self-custodial/onboarding/layouts';
+import type React from 'react';
+import { Text, View } from 'react-native';
 
 jest.mock('@app/components/screen', () => ({
   Screen: jest.fn(({ children }: { children: React.ReactNode }) => <View>{children}</View>),
@@ -36,7 +35,7 @@ const renderWithKeyboard = (props: { headerless?: boolean } = {}) =>
     </HeaderHeightContext.Provider>,
   );
 
-const renderLayout = (props: { headerless?: boolean } = {}) =>
+const renderLayout = async (props: { headerless?: boolean } = {}) =>
   render(
     <OnboardingScreenLayout {...props}>
       <Text>body</Text>
@@ -50,20 +49,20 @@ describe('OnboardingScreenLayout', () => {
     mockIsIos = false;
   });
 
-  it('hides the navigation header when headerless is set', () => {
-    renderLayout({ headerless: true });
+  it('hides the navigation header when headerless is set', async () => {
+    await renderLayout({ headerless: true });
 
     expect(screenMock.mock.calls[0][0].headerShown).toBe(false);
   });
 
-  it('leaves the header to the navigator when headerless is not set', () => {
-    renderLayout();
+  it('leaves the header to the navigator when headerless is not set', async () => {
+    await renderLayout();
 
     expect(screenMock.mock.calls[0][0].headerShown).toBeUndefined();
   });
 
-  it('renders the footer below the body when one is passed', () => {
-    const { getByText } = render(
+  it('renders the footer below the body when one is passed', async () => {
+    const { getByText } = await render(
       <OnboardingScreenLayout footer={<Text>footer</Text>}>
         <Text>body</Text>
       </OnboardingScreenLayout>,
@@ -74,15 +73,15 @@ describe('OnboardingScreenLayout', () => {
   });
 
   describe('avoidKeyboard', () => {
-    it('passes no keyboard props when not set', () => {
-      renderLayout();
+    it('passes no keyboard props when not set', async () => {
+      await renderLayout();
 
       expect(screenProps().avoidKeyboardOnAndroid).toBeUndefined();
       expect(screenProps().keyboardOffset).toBeUndefined();
     });
 
-    it('lifts by the header height, on Android too', () => {
-      renderWithKeyboard();
+    it('lifts by the header height, on Android too', async () => {
+      await renderWithKeyboard();
 
       expect(screenProps()).toMatchObject({
         keyboardOffset: 'navigationHeader',
@@ -92,31 +91,31 @@ describe('OnboardingScreenLayout', () => {
     });
 
     /** A closed keyboard on Android would otherwise leave a stale lift. */
-    it('turns the Android lift off and keeps the bottom inset while the keyboard is down', () => {
-      renderWithKeyboard();
+    it('turns the Android lift off and keeps the bottom inset while the keyboard is down', async () => {
+      await renderWithKeyboard();
 
       expect(screenProps().avoidKeyboardEnabled).toBe(false);
       expect(screenProps().edges).toBeUndefined();
     });
 
-    it('lifts and drops the bottom inset while the keyboard is up', () => {
+    it('lifts and drops the bottom inset while the keyboard is up', async () => {
       mockKeyboardVisible = true;
-      renderWithKeyboard();
+      await renderWithKeyboard();
 
       expect(screenProps().avoidKeyboardEnabled).toBe(true);
       expect(screenProps().edges).toEqual(['left', 'right']);
     });
 
-    it('keeps the top inset on a headerless screen while the keyboard is up', () => {
+    it('keeps the top inset on a headerless screen while the keyboard is up', async () => {
       mockKeyboardVisible = true;
-      renderWithKeyboard({ headerless: true });
+      await renderWithKeyboard({ headerless: true });
 
       expect(screenProps().edges).toEqual(['top', 'left', 'right']);
     });
 
-    it('keeps the lift on for iOS before the keyboard reports', () => {
+    it('keeps the lift on for iOS before the keyboard reports', async () => {
       mockIsIos = true;
-      renderWithKeyboard();
+      await renderWithKeyboard();
 
       expect(screenProps().avoidKeyboardEnabled).toBe(true);
     });

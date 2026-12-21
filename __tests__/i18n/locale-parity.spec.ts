@@ -1,9 +1,7 @@
-import fs from 'fs';
-import path from 'path';
-
-import { it } from '@jest/globals';
-
+import fs from 'node:fs';
+import path from 'node:path';
 import en from '@app/i18n/en';
+import { it } from '@jest/globals';
 
 const TRANSLATIONS_DIR = path.resolve(
   __dirname,
@@ -70,8 +68,6 @@ const KNOWN_PLACEHOLDER_DRIFT = new Set([
   'hr.json:SendBitcoinDestinationScreen.destinationOptions',
   'hr.json:TransactionDetailScreen.txNotBroadcast',
   'hy.json:TransactionDetailScreen.txNotBroadcast',
-  'id.json:ContactDetailsScreen.title',
-  'id.json:EarnScreen.earnSats',
   'it.json:ReceiveScreen.invoiceValidity.expiresIn',
   'ja.json:TransactionDetailScreen.txNotBroadcast',
   'lg.json:support.defaultSupportMessage',
@@ -98,13 +94,6 @@ const KNOWN_PLACEHOLDER_DRIFT = new Set([
   'tr.json:RedeemBitcoinScreen.redeemAmountFrom',
   'vi.json:SendBitcoinDestinationScreen.destinationOptions',
   'vi.json:TransactionDetailScreen.txNotBroadcast',
-  'xh.json:EarnScreen.earnSats',
-  'xh.json:ScanningQRCodeScreen.expiredContent',
-  'xh.json:ScanningQRCodeScreen.invalidContent',
-  'xh.json:ScanningQRCodeScreen.invalidContentLnurl',
-  'xh.json:SendBitcoinDestinationScreen.newBankAddressUsername',
-  'xh.json:SendBitcoinDestinationScreen.usernameNowAddress',
-  'xh.json:SettingsScreen.rateUs',
   'xh.json:TransactionDetailScreen.txNotBroadcast',
 ]);
 
@@ -183,7 +172,7 @@ const missingAccountTypeTerms = (parsed: AnyTranslation): string[] => {
 };
 
 /** Every historical form named in the glossary, including the accented labels. */
-const PROHIBITED_CUSTODY_FORMS: Array<[string, string]> = [
+const PROHIBITED_CUSTODY_FORMS: [string, string][] = [
   ['sk.json', 'zverenský'],
   ['sk.json', 'zverenecký'],
   ['sk.json', 'kustodiálny'],

@@ -1,7 +1,6 @@
+import { useBackupMethods } from '@app/screens/self-custodial/onboarding/hooks/use-backup-methods';
 import { act, renderHook } from '@testing-library/react-native';
 import { Platform } from 'react-native';
-
-import { useBackupMethods } from '@app/screens/self-custodial/onboarding/hooks/use-backup-methods';
 
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
@@ -86,7 +85,7 @@ jest.mock('@app/self-custodial/providers/backup-state', () => ({
   },
 }));
 
-let mockSelfCustodialEntries: Array<{ id: string; lightningAddress: string | null }> = [];
+let mockSelfCustodialEntries: { id: string; lightningAddress: string | null }[] = [];
 jest.mock('@app/hooks/use-account-registry', () => ({
   useAccountRegistry: () => ({
     selfCustodialEntries: mockSelfCustodialEntries,
@@ -110,15 +109,15 @@ describe('useBackupMethods', () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: originalPlatform });
   });
 
-  it('exposes credential manager loading state', () => {
+  it('exposes credential manager loading state', async () => {
     mockLoading = true;
-    const { result } = renderHook(() => useBackupMethods());
+    const { result } = await renderHook(() => useBackupMethods());
     expect(result.current.credentialLoading).toBe(true);
   });
 
   describe('handleCredentialBackup', () => {
     it('reads the phrase only on the credential tap, never eagerly on mount', async () => {
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
       expect(mockLoadMnemonic).not.toHaveBeenCalled();
 
       mockSave.mockResolvedValue({ success: true });
@@ -131,7 +130,7 @@ describe('useBackupMethods', () => {
 
     it('bails out with a failure toast when identityPubkey is missing', async () => {
       mockIdentityPubkey = null;
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
 
       await act(async () => {
         await result.current.handleCredentialBackup();
@@ -146,7 +145,7 @@ describe('useBackupMethods', () => {
 
     it('bails out with a failure toast when the phrase cannot be read', async () => {
       mockLoadMnemonic.mockResolvedValue('');
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
 
       await act(async () => {
         await result.current.handleCredentialBackup();
@@ -162,7 +161,7 @@ describe('useBackupMethods', () => {
      *  as an unhandled promise instead of the screen's own failure toast. */
     it('bails out with a failure toast when the derivation rejects', async () => {
       mockDeriveRejects = true;
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
 
       await act(async () => {
         await expect(result.current.handleCredentialBackup()).resolves.toBeUndefined();
@@ -182,7 +181,7 @@ describe('useBackupMethods', () => {
 
     it('saves with the identity pubkey and navigates to success on completion', async () => {
       mockSave.mockResolvedValue({ success: true });
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
 
       await act(async () => {
         await result.current.handleCredentialBackup();
@@ -197,7 +196,7 @@ describe('useBackupMethods', () => {
 
     it('stays silent when the user cancels', async () => {
       mockSave.mockResolvedValue({ success: false, error: 'user-cancelled' });
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
 
       await act(async () => {
         await result.current.handleCredentialBackup();
@@ -210,7 +209,7 @@ describe('useBackupMethods', () => {
 
     it('shows the unavailable toast when no provider is configured', async () => {
       mockSave.mockResolvedValue({ success: false, error: 'no-provider' });
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
 
       await act(async () => {
         await result.current.handleCredentialBackup();
@@ -224,7 +223,7 @@ describe('useBackupMethods', () => {
 
     it('shows the unavailable toast on unsupported platform', async () => {
       mockSave.mockResolvedValue({ success: false, error: 'unsupported' });
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
 
       await act(async () => {
         await result.current.handleCredentialBackup();
@@ -237,7 +236,7 @@ describe('useBackupMethods', () => {
 
     it('shows the failure toast on unknown errors', async () => {
       mockSave.mockResolvedValue({ success: false, error: 'unknown' });
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
 
       await act(async () => {
         await result.current.handleCredentialBackup();
@@ -248,25 +247,38 @@ describe('useBackupMethods', () => {
       );
       expect(mockNavigate).not.toHaveBeenCalled();
     });
+
+    it('rejects on an error outside the known credential errors', async () => {
+      mockSave.mockResolvedValue({ success: false, error: 'bogus' });
+      const { result } = await renderHook(() => useBackupMethods());
+
+      await expect(
+        act(async () => {
+          await result.current.handleCredentialBackup();
+        }),
+      ).rejects.toThrow('Unknown credential error: bogus');
+      expect(mockToastShow).not.toHaveBeenCalled();
+      expect(mockCompleteBackup).not.toHaveBeenCalled();
+    });
   });
 
   describe('handleCloudBackup', () => {
-    it('navigates to the cloud backup screen on iOS', () => {
+    it('navigates to the cloud backup screen on iOS', async () => {
       Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
 
-      act(() => {
+      await act(() => {
         result.current.handleCloudBackup();
       });
 
       expect(mockNavigate).toHaveBeenCalledWith('selfCustodialCloudBackup');
     });
 
-    it('navigates to the cloud backup screen on Android', () => {
+    it('navigates to the cloud backup screen on Android', async () => {
       Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
 
-      act(() => {
+      await act(() => {
         result.current.handleCloudBackup();
       });
 
@@ -275,10 +287,10 @@ describe('useBackupMethods', () => {
   });
 
   describe('handleManualBackup', () => {
-    it('navigates to the alerts screen', () => {
-      const { result } = renderHook(() => useBackupMethods());
+    it('navigates to the alerts screen', async () => {
+      const { result } = await renderHook(() => useBackupMethods());
 
-      act(() => {
+      await act(() => {
         result.current.handleManualBackup();
       });
 
@@ -287,7 +299,7 @@ describe('useBackupMethods', () => {
   });
 
   describe('isCredentialBackupAvailable (iOS multi-account gate)', () => {
-    it('is true on Android regardless of how many self-custodial accounts exist', () => {
+    it('is true on Android regardless of how many self-custodial accounts exist', async () => {
       Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
       mockSelfCustodialEntries = [
         { id: 'self-custodial-1', lightningAddress: null },
@@ -295,37 +307,37 @@ describe('useBackupMethods', () => {
         { id: 'self-custodial-3', lightningAddress: null },
       ];
 
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
 
       expect(result.current.isCredentialBackupAvailable).toBe(true);
     });
 
-    it('is true on iOS when this is the only self-custodial account in the registry', () => {
+    it('is true on iOS when this is the only self-custodial account in the registry', async () => {
       Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
       mockSelfCustodialEntries = [{ id: 'self-custodial-1', lightningAddress: null }];
 
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
 
       expect(result.current.isCredentialBackupAvailable).toBe(true);
     });
 
-    it('is true on iOS when the registry is empty (defensive — pre-add window)', () => {
+    it('is true on iOS when the registry is empty (defensive — pre-add window)', async () => {
       Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
       mockSelfCustodialEntries = [];
 
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
 
       expect(result.current.isCredentialBackupAvailable).toBe(true);
     });
 
-    it('is false on iOS when 2+ self-custodial accounts exist (multi-account Keychain bug guard)', () => {
+    it('is false on iOS when 2+ self-custodial accounts exist (multi-account Keychain bug guard)', async () => {
       Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
       mockSelfCustodialEntries = [
         { id: 'self-custodial-1', lightningAddress: null },
         { id: 'self-custodial-2', lightningAddress: null },
       ];
 
-      const { result } = renderHook(() => useBackupMethods());
+      const { result } = await renderHook(() => useBackupMethods());
 
       expect(result.current.isCredentialBackupAvailable).toBe(false);
     });

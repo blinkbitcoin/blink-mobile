@@ -1,5 +1,3 @@
-import { renderHook, act } from '@testing-library/react-native';
-
 import { useAuthGateFailureHandler, useLocalAuthGate } from '@app/hooks/use-local-auth-gate';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
@@ -7,6 +5,7 @@ import BiometricWrapper from '@app/utils/biometricAuthentication';
 import { PinScreenPurpose } from '@app/utils/enum';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { toastShow } from '@app/utils/toast';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockPush = jest.fn();
 const mockGoBack = jest.fn();
@@ -85,9 +84,9 @@ const capturedChallengeParams = () => {
   return call?.[1];
 };
 
-const renderGate = (overrides: { required?: boolean } = {}) => {
+const renderGate = async (overrides: { required?: boolean } = {}) => {
   const onFailure = jest.fn();
-  const rendered = renderHook(() =>
+  const rendered = await renderHook(() =>
     useLocalAuthGate({ description: 'test', onFailure, ...overrides }),
   );
   return { onFailure, ...rendered };
@@ -105,7 +104,7 @@ describe('useLocalAuthGate', () => {
     it('fails closed by default', async () => {
       arrangeFactors({ pin: false, biometrics: false });
 
-      const { result, onFailure } = renderGate();
+      const { result, onFailure } = await renderGate();
       await settle();
 
       expect(result.current).toBe(false);
@@ -118,7 +117,7 @@ describe('useLocalAuthGate', () => {
     it('opens only on an explicit opt-out', async () => {
       arrangeFactors({ pin: false, biometrics: false });
 
-      const { result, onFailure } = renderGate({ required: false });
+      const { result, onFailure } = await renderGate({ required: false });
       await settle();
 
       expect(result.current).toBe(true);
@@ -131,7 +130,7 @@ describe('useLocalAuthGate', () => {
       arrangeFactors({ pin: false, biometrics: true });
       biometricPromptResolves('success');
 
-      const { result } = renderGate();
+      const { result } = await renderGate();
       await settle();
 
       expect(result.current).toBe(true);
@@ -142,7 +141,7 @@ describe('useLocalAuthGate', () => {
       arrangeFactors({ pin: true, biometrics: true });
       biometricPromptResolves('failure');
 
-      const { result, onFailure } = renderGate();
+      const { result, onFailure } = await renderGate();
       await settle();
 
       expect(mockPush).toHaveBeenCalledWith(
@@ -151,7 +150,7 @@ describe('useLocalAuthGate', () => {
       );
       expect(onFailure).not.toHaveBeenCalled();
 
-      act(() => capturedChallengeParams().onChallengeSuccess());
+      await act(() => capturedChallengeParams().onChallengeSuccess());
       expect(result.current).toBe(true);
     });
 
@@ -159,10 +158,10 @@ describe('useLocalAuthGate', () => {
       arrangeFactors({ pin: true, biometrics: true });
       biometricPromptResolves('failure');
 
-      const { result, onFailure } = renderGate();
+      const { result, onFailure } = await renderGate();
       await settle();
 
-      act(() => capturedChallengeParams().onChallengeFailure());
+      await act(() => capturedChallengeParams().onChallengeFailure());
 
       expect(result.current).toBe(false);
       expect(onFailure).toHaveBeenCalledTimes(1);
@@ -173,7 +172,7 @@ describe('useLocalAuthGate', () => {
       arrangeFactors({ pin: false, biometrics: true });
       biometricPromptResolves('failure');
 
-      const { result, onFailure } = renderGate();
+      const { result, onFailure } = await renderGate();
       await settle();
 
       expect(result.current).toBe(false);
@@ -186,7 +185,7 @@ describe('useLocalAuthGate', () => {
       arrangeFactors({ pin: true, biometrics: true });
       mockIsSensorAvailable.mockResolvedValue(false);
 
-      renderGate();
+      await renderGate();
       await settle();
 
       expect(mockAuthenticate).not.toHaveBeenCalled();
@@ -202,7 +201,7 @@ describe('useLocalAuthGate', () => {
       arrangeFactors({ pin: false, biometrics: true });
       mockIsSensorAvailable.mockResolvedValue(false);
 
-      const { result, onFailure } = renderGate({ required: false });
+      const { result, onFailure } = await renderGate({ required: false });
       await settle();
 
       expect(result.current).toBe(false);
@@ -214,7 +213,7 @@ describe('useLocalAuthGate', () => {
       arrangeFactors({ pin: true, biometrics: true });
       mockIsSensorAvailable.mockRejectedValue(new Error('sensor exploded'));
 
-      const { onFailure } = renderGate();
+      const { onFailure } = await renderGate();
       await settle();
 
       expect(mockAuthenticate).not.toHaveBeenCalled();
@@ -232,7 +231,7 @@ describe('useLocalAuthGate', () => {
        *  no matter that the user had deliberately set a pin. */
       arrangeFactors({ pin: true, biometrics: false });
 
-      const { result } = renderGate();
+      const { result } = await renderGate();
       await settle();
 
       expect(mockIsSensorAvailable).not.toHaveBeenCalled();
@@ -242,7 +241,7 @@ describe('useLocalAuthGate', () => {
         expect.objectContaining({ screenPurpose: PinScreenPurpose.ChallengePin }),
       );
 
-      act(() => capturedChallengeParams().onChallengeSuccess());
+      await act(() => capturedChallengeParams().onChallengeSuccess());
       expect(result.current).toBe(true);
     });
   });
@@ -250,11 +249,11 @@ describe('useLocalAuthGate', () => {
   it('ignores challenge callbacks that land after unmount', async () => {
     arrangeFactors({ pin: true, biometrics: false });
 
-    const { unmount, onFailure } = renderGate();
+    const { unmount, onFailure } = await renderGate();
     await settle();
     const params = capturedChallengeParams();
 
-    unmount();
+    await unmount();
     params.onChallengeSuccess();
     params.onChallengeFailure();
 
@@ -273,8 +272,8 @@ describe('useLocalAuthGate', () => {
       );
       mockReadIsBiometricsEnabled.mockResolvedValue(settingRead(false));
 
-      const { unmount, onFailure } = renderGate();
-      unmount();
+      const { unmount, onFailure } = await renderGate();
+      await unmount();
       await act(async () => resolvePin(settingRead(true)));
 
       expect(mockPush).not.toHaveBeenCalled();
@@ -291,8 +290,8 @@ describe('useLocalAuthGate', () => {
       );
       mockReadIsBiometricsEnabled.mockResolvedValue(settingRead(false));
 
-      const { unmount, onFailure } = renderGate();
-      unmount();
+      const { unmount, onFailure } = await renderGate();
+      await unmount();
       await act(async () => resolvePin(settingRead(false)));
 
       expect(onFailure).not.toHaveBeenCalled();
@@ -307,8 +306,8 @@ describe('useLocalAuthGate', () => {
       );
       mockReadIsBiometricsEnabled.mockResolvedValue(settingRead(false));
 
-      const { unmount, onFailure } = renderGate();
-      unmount();
+      const { unmount, onFailure } = await renderGate();
+      await unmount();
       await act(async () => rejectPin(new Error('keystore gone')));
 
       expect(onFailure).not.toHaveBeenCalled();
@@ -323,9 +322,9 @@ describe('useLocalAuthGate', () => {
         }),
       );
 
-      const { unmount, onFailure } = renderGate();
+      const { unmount, onFailure } = await renderGate();
       await settle();
-      unmount();
+      await unmount();
       await act(async () => resolveSensor(true));
 
       expect(mockAuthenticate).not.toHaveBeenCalled();
@@ -338,7 +337,7 @@ describe('useLocalAuthGate', () => {
     mockReadIsPinEnabled.mockRejectedValue(new Error('keystore gone'));
     mockReadIsBiometricsEnabled.mockResolvedValue(settingRead(false));
 
-    const { result, onFailure } = renderGate();
+    const { result, onFailure } = await renderGate();
     await settle();
 
     expect(result.current).toBe(false);
@@ -358,7 +357,7 @@ describe('useLocalAuthGate', () => {
       });
       mockReadIsBiometricsEnabled.mockResolvedValue(settingRead(false));
 
-      const { result, onFailure } = renderGate({ required: false });
+      const { result, onFailure } = await renderGate({ required: false });
       await settle();
 
       expect(mockPush).toHaveBeenCalledTimes(1);
@@ -375,7 +374,7 @@ describe('useLocalAuthGate', () => {
       mockIsSensorAvailable.mockResolvedValue(true);
       biometricPromptResolves('failure');
 
-      const { result, onFailure } = renderGate({ required: false });
+      const { result, onFailure } = await renderGate({ required: false });
       await settle();
 
       /** A wave-through would have opened with no prompt at all. */
@@ -390,7 +389,7 @@ describe('useLocalAuthGate', () => {
       mockReadIsBiometricsEnabled.mockResolvedValue(unreadable);
       mockIsSensorAvailable.mockResolvedValue(false);
 
-      const { result } = renderGate({ required: false });
+      const { result } = await renderGate({ required: false });
       await settle();
 
       /** Sensor gone, so it falls through to the pin the store might still hold.
@@ -406,10 +405,10 @@ describe('useAuthGateFailureHandler', () => {
     jest.clearAllMocks();
   });
 
-  it('explains and bounces when no factor is configured', () => {
-    const { result } = renderHook(() => useAuthGateFailureHandler());
+  it('explains and bounces when no factor is configured', async () => {
+    const { result } = await renderHook(() => useAuthGateFailureHandler());
 
-    act(() => result.current('noFactor'));
+    await act(() => result.current('noFactor'));
 
     expect(toastShow).toHaveBeenCalledTimes(1);
     expect(mockDispatch).toHaveBeenCalledTimes(1);
@@ -422,19 +421,19 @@ describe('useAuthGateFailureHandler', () => {
     );
   });
 
-  it('explains and bounces when a configured factor cannot be satisfied', () => {
-    const { result } = renderHook(() => useAuthGateFailureHandler());
+  it('explains and bounces when a configured factor cannot be satisfied', async () => {
+    const { result } = await renderHook(() => useAuthGateFailureHandler());
 
-    act(() => result.current('unavailable'));
+    await act(() => result.current('unavailable'));
 
     expect(toastShow).toHaveBeenCalledTimes(1);
     expect(mockDispatch).toHaveBeenCalledTimes(1);
   });
 
-  it('bounces silently on a deliberate decline', () => {
-    const { result } = renderHook(() => useAuthGateFailureHandler());
+  it('bounces silently on a deliberate decline', async () => {
+    const { result } = await renderHook(() => useAuthGateFailureHandler());
 
-    act(() => result.current('declined'));
+    await act(() => result.current('declined'));
 
     expect(toastShow).not.toHaveBeenCalled();
     expect(mockDispatch).toHaveBeenCalledTimes(1);
@@ -447,30 +446,30 @@ describe('useAuthGateFailureHandler', () => {
    * which there is the lock screen itself.
    */
   describe('what it removes', () => {
-    it("names the gated route rather than saying 'back'", () => {
-      const { result } = renderHook(() => useAuthGateFailureHandler());
+    it("names the gated route rather than saying 'back'", async () => {
+      const { result } = await renderHook(() => useAuthGateFailureHandler());
 
-      act(() => result.current('unavailable'));
+      await act(() => result.current('unavailable'));
 
       expect(mockGoBack).not.toHaveBeenCalled();
       expect(poppedRouteKey()).toBe(CALLER_ROUTE_KEY);
     });
 
-    it('targets the stack it belongs to, which is what makes the key count', () => {
+    it('targets the stack it belongs to, which is what makes the key count', async () => {
       // StackRouter honours `source` only when `target` is the navigator's own
       // key; without it the pop silently falls back to the top of the stack.
-      const { result } = renderHook(() => useAuthGateFailureHandler());
+      const { result } = await renderHook(() => useAuthGateFailureHandler());
 
-      act(() => result.current('declined'));
+      await act(() => result.current('declined'));
 
       const [action] = mockDispatch.mock.calls[0];
       expect(action.target).toBe(STACK_KEY);
     });
 
-    it('removes exactly one route', () => {
-      const { result } = renderHook(() => useAuthGateFailureHandler());
+    it('removes exactly one route', async () => {
+      const { result } = await renderHook(() => useAuthGateFailureHandler());
 
-      act(() => result.current('declined'));
+      await act(() => result.current('declined'));
 
       const [action] = mockDispatch.mock.calls[0];
       expect(action.type).toBe('POP');

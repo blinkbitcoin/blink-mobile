@@ -1,12 +1,6 @@
-import * as React from 'react';
-import {
-  ActivityIndicator,
-  Text as ReactNativeText,
-  TouchableOpacity,
-  View,
-  Linking,
-} from 'react-native';
-import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import type * as React from 'react';
+import { Linking, Text as ReactNativeText, TouchableOpacity, View } from 'react-native';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 
@@ -21,13 +15,17 @@ jest.mock('@app/components/animations', () => ({
 
 import { BulletinsCard } from '@app/components/notifications/bulletins';
 import { testBulletinsStore } from '@app/components/notifications/test-bulletins-store';
-import { BulletinsQuery, Icon } from '@app/graphql/generated';
+import { BulletinsDocument, type BulletinsQuery, type Icon } from '@app/graphql/generated';
+
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({ LL: { common: { close: () => 'Close' } } }),
+}));
 
 const mockAck = jest.fn(() => Promise.resolve());
 const mockRefetchQueries = jest.fn();
 
-jest.mock('@apollo/client', () => ({
-  ...jest.requireActual('@apollo/client'),
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
   useApolloClient: () => ({
     refetchQueries: mockRefetchQueries,
   }),
@@ -81,20 +79,20 @@ jest.mock('@rn-vui/themed', () => ({
   makeStyles: () => () => ({}),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, ...props }: { name: string }) => (
-    <View {...props} testID={`galoy-icon-${name}`} />
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, ...props }: { name: string }) => (
+    <View {...props} testID={`blink-icon-${name}`} />
   ),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon-button', () => ({
-  GaloyIconButton: ({ name, onPress }: { name: string; onPress?: () => void }) => (
+jest.mock('@app/components/atomic/blink-icon-button', () => ({
+  BlinkIconButton: ({ name, onPress }: { name: string; onPress?: () => void }) => (
     <TouchableOpacity testID={`icon-button-${name}`} onPress={onPress} />
   ),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ title, onPress }: { title: string; onPress?: () => void }) => (
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ title, onPress }: { title: string; onPress?: () => void }) => (
     <TouchableOpacity testID="primary-button" onPress={onPress}>
       <ReactNativeText>{title}</ReactNativeText>
     </TouchableOpacity>
@@ -156,21 +154,21 @@ beforeEach(() => {
 });
 
 describe('BulletinsCard', () => {
-  it('returns null when loading', () => {
-    const { toJSON } = render(<BulletinsCard loading={true} bulletins={undefined} />);
+  it('returns null when loading', async () => {
+    const { toJSON } = await render(<BulletinsCard loading={true} bulletins={undefined} />);
 
     expect(toJSON()).toBeNull();
   });
 
-  it('renders bulletin title and body', () => {
+  it('renders bulletin title and body', async () => {
     const bulletins = makeBulletinsQuery([makeBulletin()]);
-    const { getByText } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+    const { getByText } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
     expect(getByText('Test Bulletin')).toBeTruthy();
     expect(getByText('Test body text')).toBeTruthy();
   });
 
-  it('renders button when action has label', () => {
+  it('renders button when action has label', async () => {
     const bulletins = makeBulletinsQuery([
       makeBulletin({
         action: {
@@ -180,7 +178,7 @@ describe('BulletinsCard', () => {
         },
       }),
     ]);
-    const { getByText, queryByTestId } = render(
+    const { getByText, queryByTestId } = await render(
       <BulletinsCard loading={false} bulletins={bulletins} />,
     );
 
@@ -188,45 +186,45 @@ describe('BulletinsCard', () => {
     expect(getByText('Deposit now')).toBeTruthy();
   });
 
-  it('does not render button when action has no label', () => {
+  it('does not render button when action has no label', async () => {
     const bulletins = makeBulletinsQuery([makeBulletin()]);
-    const { queryByTestId } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+    const { queryByTestId } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
     expect(queryByTestId('primary-button')).toBeNull();
   });
 
-  it('converts icon enum to lowercase kebab-case', () => {
+  it('converts icon enum to lowercase kebab-case', async () => {
     const bulletins = makeBulletinsQuery([makeBulletin({ icon: 'PAYMENT_SUCCESS' as Icon })]);
-    const { queryByTestId } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+    const { queryByTestId } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-    expect(queryByTestId('galoy-icon-payment-success')).toBeTruthy();
+    expect(queryByTestId('blink-icon-payment-success')).toBeTruthy();
   });
 
-  it('replaces every underscore in a multi-word icon enum', () => {
+  it('replaces every underscore in a multi-word icon enum', async () => {
     const bulletins = makeBulletinsQuery([
       makeBulletin({ icon: 'WARNING_WITH_BACKGROUND' as Icon }),
     ]);
-    const { queryByTestId } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+    const { queryByTestId } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-    expect(queryByTestId('galoy-icon-warning-with-background')).toBeTruthy();
+    expect(queryByTestId('blink-icon-warning-with-background')).toBeTruthy();
   });
 
-  it('does not render icon when icon is null', () => {
+  it('does not render icon when icon is null', async () => {
     const bulletins = makeBulletinsQuery([makeBulletin()]);
-    const { queryByTestId } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+    const { queryByTestId } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-    expect(queryByTestId(/galoy-icon/)).toBeNull();
+    expect(queryByTestId(/blink-icon/)).toBeNull();
   });
 
   it('calls ack and opens deep link on action press', async () => {
     const bulletins = makeBulletinsQuery([
       makeBulletin({
-        action: { __typename: 'OpenDeepLinkAction', deepLink: 'settings' },
+        action: { __typename: 'OpenDeepLinkAction', label: null, deepLink: 'settings' },
       }),
     ]);
-    const { getByText } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+    const { getByText } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-    fireEvent.press(getByText('Test Bulletin'));
+    await fireEvent.press(getByText('Test Bulletin'));
 
     await waitFor(() => {
       expect(mockAck).toHaveBeenCalledWith({
@@ -239,12 +237,12 @@ describe('BulletinsCard', () => {
   it('calls ack and opens external URL on action press', async () => {
     const bulletins = makeBulletinsQuery([
       makeBulletin({
-        action: { __typename: 'OpenExternalLinkAction', url: 'https://example.com' },
+        action: { __typename: 'OpenExternalLinkAction', label: null, url: 'https://example.com' },
       }),
     ]);
-    const { getByText } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+    const { getByText } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-    fireEvent.press(getByText('Test Bulletin'));
+    await fireEvent.press(getByText('Test Bulletin'));
 
     await waitFor(() => {
       expect(mockAck).toHaveBeenCalled();
@@ -254,9 +252,9 @@ describe('BulletinsCard', () => {
 
   it('calls ack on dismiss without opening any link', async () => {
     const bulletins = makeBulletinsQuery([makeBulletin()]);
-    const { getByTestId } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+    const { getByTestId } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-    fireEvent.press(getByTestId('icon-button-close'));
+    await fireEvent.press(getByTestId('icon-button-close'));
 
     expect(mockAck).toHaveBeenCalledWith({
       variables: { input: { notificationId: 'notif-1' } },
@@ -268,9 +266,9 @@ describe('BulletinsCard', () => {
   /** The server keeps such a bulletin up until it retires it itself; the app offers no
    *  way to close it and does not acknowledge it on a tap either. */
   describe('a bulletin that is not dismissible', () => {
-    it('offers no close control', () => {
+    it('offers no close control', async () => {
       const bulletins = makeBulletinsQuery([makeBulletin({ dismissible: false })]);
-      const { getByText, queryByTestId } = render(
+      const { getByText, queryByTestId } = await render(
         <BulletinsCard loading={false} bulletins={bulletins} />,
       );
 
@@ -280,14 +278,19 @@ describe('BulletinsCard', () => {
 
     /** A standing notice with no link has nothing to open and nothing to acknowledge, so
      *  it is an inert card: no press feedback, no button role, no dead press. */
-    it('is an inert card when it has no link', () => {
+    it('is an inert card when it has no link', async () => {
       const bulletins = makeBulletinsQuery([makeBulletin({ dismissible: false })]);
-      const rendered = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+      const rendered = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
       expect(rendered.getByText('Test Bulletin')).toBeTruthy();
-      expect(rendered.UNSAFE_queryAllByType(TouchableOpacity)).toHaveLength(0);
+      // A TouchableOpacity is a host View with responder handlers; a plain View has none.
+      expect(
+        rendered.container.queryAll(
+          (node) => node.type === 'View' && typeof node.props.onResponderRelease === 'function',
+        ),
+      ).toHaveLength(0);
 
-      fireEvent.press(rendered.getByText('Test Bulletin'));
+      await fireEvent.press(rendered.getByText('Test Bulletin'));
       expect(Linking.openURL).not.toHaveBeenCalled();
       expect(mockAck).not.toHaveBeenCalled();
     });
@@ -297,15 +300,17 @@ describe('BulletinsCard', () => {
     it('is still on the home after a press and the refetch that follows', async () => {
       const bulletin = makeBulletin({
         dismissible: false,
-        action: { __typename: 'OpenDeepLinkAction', deepLink: 'settings' },
+        action: { __typename: 'OpenDeepLinkAction', label: null, deepLink: 'settings' },
       });
-      const { getByText, rerender } = render(
+      const { getByText, rerender } = await render(
         <BulletinsCard loading={false} bulletins={makeBulletinsQuery([bulletin])} />,
       );
 
-      fireEvent.press(getByText('Test Bulletin'));
+      await fireEvent.press(getByText('Test Bulletin'));
       await flushEffects();
-      rerender(<BulletinsCard loading={false} bulletins={makeBulletinsQuery([{ ...bulletin }])} />);
+      await rerender(
+        <BulletinsCard loading={false} bulletins={makeBulletinsQuery([{ ...bulletin }])} />,
+      );
 
       expect(mockAck).not.toHaveBeenCalled();
       expect(getByText('Test Bulletin')).toBeTruthy();
@@ -315,12 +320,12 @@ describe('BulletinsCard', () => {
       const bulletins = makeBulletinsQuery([
         makeBulletin({
           dismissible: false,
-          action: { __typename: 'OpenDeepLinkAction', deepLink: 'settings' },
+          action: { __typename: 'OpenDeepLinkAction', label: null, deepLink: 'settings' },
         }),
       ]);
-      const { getByText } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+      const { getByText } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-      fireEvent.press(getByText('Test Bulletin'));
+      await fireEvent.press(getByText('Test Bulletin'));
       await flushEffects();
 
       expect(Linking.openURL).toHaveBeenCalledWith('blink:/settings');
@@ -332,12 +337,12 @@ describe('BulletinsCard', () => {
       const bulletins = makeBulletinsQuery([
         makeBulletin({
           dismissible: false,
-          action: { __typename: 'OpenExternalLinkAction', url: 'https://example.com' },
+          action: { __typename: 'OpenExternalLinkAction', label: null, url: 'https://example.com' },
         }),
       ]);
-      const { getByText } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+      const { getByText } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-      fireEvent.press(getByText('Test Bulletin'));
+      await fireEvent.press(getByText('Test Bulletin'));
       await flushEffects();
 
       expect(Linking.openURL).toHaveBeenCalledWith('https://example.com');
@@ -347,14 +352,14 @@ describe('BulletinsCard', () => {
     /** The one kept up goes on top, whatever arrived after it: a closable bulletin sent
      *  later sits under it rather than pushing it down or out, and older closable ones
      *  do not stack. */
-    it('puts the one it keeps up on top of the newest closable one', () => {
+    it('puts the one it keeps up on top of the newest closable one', async () => {
       const bulletins = makeBulletinsQuery([
         makeBulletin({ id: 'notif-3', title: 'Newer promo', dismissible: true }),
         makeBulletin({ id: 'notif-2', title: 'Older promo', dismissible: true }),
         makeBulletin({ id: 'notif-1', title: 'Stays', dismissible: false }),
         makeBulletin({ id: 'notif-0', title: 'Older notice', dismissible: false }),
       ]);
-      const { queryByText, getAllByText } = render(
+      const { queryByText, getAllByText } = await render(
         <BulletinsCard loading={false} bulletins={bulletins} />,
       );
 
@@ -366,12 +371,12 @@ describe('BulletinsCard', () => {
       expect(queryByText('Older notice')).toBeNull();
     });
 
-    it('shows the one it keeps up alone when nothing closable came with it', () => {
+    it('shows the one it keeps up alone when nothing closable came with it', async () => {
       const bulletins = makeBulletinsQuery([
         makeBulletin({ id: 'notif-2', title: 'Stays', dismissible: false }),
         makeBulletin({ id: 'notif-1', title: 'Older notice', dismissible: false }),
       ]);
-      const { getByText, queryByText } = render(
+      const { getByText, queryByText } = await render(
         <BulletinsCard loading={false} bulletins={bulletins} />,
       );
 
@@ -392,19 +397,26 @@ describe('BulletinsCard', () => {
         makeBulletin({ id: 'notif-1', title: 'Stays', dismissible: false }),
         makeBulletin({ id: 'notif-2', title: 'Closable', dismissible: true }),
       ]);
-      const rendered = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+      const rendered = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-      fireEvent.press(rendered.getByTestId('icon-button-close'));
-      await act(async () => {});
-
-      expect(rendered.UNSAFE_queryAllByType(ActivityIndicator)).toHaveLength(1);
+      // The press's act only settles once the ack does, so it is started, not awaited,
+      // and the in-flight state is asserted while the ack is still unresolved.
+      const pressing = fireEvent.press(rendered.getByTestId('icon-button-close'));
+      await waitFor(() =>
+        expect(
+          rendered.container.queryAll((node) => node.type === 'ActivityIndicator'),
+        ).toHaveLength(1),
+      );
       expect(rendered.getByText('Stays')).toBeTruthy();
       expect(rendered.queryByText('Closable')).toBeNull();
 
       await act(async () => {
         release();
+        await pressing;
       });
-      expect(rendered.UNSAFE_queryAllByType(ActivityIndicator)).toHaveLength(0);
+      expect(rendered.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(
+        0,
+      );
     });
 
     /** Closing one of two cards must not take the one that stays out with it: the list
@@ -414,9 +426,9 @@ describe('BulletinsCard', () => {
         makeBulletin({ id: 'notif-1', title: 'Stays', dismissible: false }),
         makeBulletin({ id: 'notif-2', title: 'Closable', dismissible: true }),
       ]);
-      const { getByTestId } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+      const { getByTestId } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-      fireEvent.press(getByTestId('icon-button-close'));
+      await fireEvent.press(getByTestId('icon-button-close'));
       await flushEffects();
 
       expect(mockDropInOut).toHaveBeenLastCalledWith(expect.objectContaining({ visible: true }));
@@ -425,12 +437,12 @@ describe('BulletinsCard', () => {
       });
     });
 
-    it('stays on the home next to a dismissible one, which keeps its close control', () => {
+    it('stays on the home next to a dismissible one, which keeps its close control', async () => {
       const bulletins = makeBulletinsQuery([
         makeBulletin({ id: 'notif-1', title: 'Stays', dismissible: false }),
         makeBulletin({ id: 'notif-2', title: 'Closable', dismissible: true }),
       ]);
-      const { getByText, getAllByTestId } = render(
+      const { getByText, getAllByTestId } = await render(
         <BulletinsCard loading={false} bulletins={bulletins} />,
       );
 
@@ -451,11 +463,11 @@ describe('BulletinsCard', () => {
       const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
       mockAck.mockRejectedValueOnce(new Error('offline'));
       const bulletins = makeBulletinsQuery([makeBulletin()]);
-      const { getByTestId, getByText } = render(
+      const { getByTestId, getByText } = await render(
         <BulletinsCard loading={false} bulletins={bulletins} />,
       );
 
-      fireEvent.press(getByTestId('icon-button-close'));
+      await fireEvent.press(getByTestId('icon-button-close'));
       await flushEffects();
 
       expect(getByText('Test Bulletin')).toBeTruthy();
@@ -470,13 +482,13 @@ describe('BulletinsCard', () => {
     it('refetches the bulletins once the exit animation has run', async () => {
       jest.useFakeTimers();
       const bulletins = makeBulletinsQuery([makeBulletin()]);
-      const { getByTestId } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+      const { getByTestId } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-      fireEvent.press(getByTestId('icon-button-close'));
+      await fireEvent.press(getByTestId('icon-button-close'));
       await act(async () => {});
       expect(mockRefetchQueries).not.toHaveBeenCalled();
 
-      act(() => {
+      await act(() => {
         jest.runOnlyPendingTimers();
       });
 
@@ -487,12 +499,12 @@ describe('BulletinsCard', () => {
   });
 
   /** Closable bulletins do not stack: the newest one the server sent is the one shown. */
-  it('shows only the newest of several closable bulletins', () => {
+  it('shows only the newest of several closable bulletins', async () => {
     const bulletins = makeBulletinsQuery([
       makeBulletin({ id: 'notif-2', title: 'Newest' }),
       makeBulletin({ id: 'notif-1', title: 'Older' }),
     ]);
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = await render(
       <BulletinsCard loading={false} bulletins={bulletins} />,
     );
 
@@ -509,9 +521,9 @@ describe('BulletinsCard', () => {
 
     it('gives a bulletin marked as not dismissible its close control back', async () => {
       const bulletins = makeBulletinsQuery([makeBulletin({ dismissible: false })]);
-      const { getByTestId } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+      const { getByTestId } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-      fireEvent.press(getByTestId('icon-button-close'));
+      await fireEvent.press(getByTestId('icon-button-close'));
       await flushEffects();
 
       expect(mockAck).toHaveBeenCalledWith({
@@ -523,24 +535,24 @@ describe('BulletinsCard', () => {
       const bulletins = makeBulletinsQuery([
         makeBulletin({
           dismissible: false,
-          action: { __typename: 'OpenDeepLinkAction', deepLink: 'settings' },
+          action: { __typename: 'OpenDeepLinkAction', label: null, deepLink: 'settings' },
         }),
       ]);
-      const { getByText } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+      const { getByText } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-      fireEvent.press(getByText('Test Bulletin'));
+      await fireEvent.press(getByText('Test Bulletin'));
       await flushEffects();
 
       expect(Linking.openURL).toHaveBeenCalledWith('blink:/settings');
       expect(mockAck).toHaveBeenCalledTimes(1);
     });
 
-    it('shows only the newest bulletin, whichever it is', () => {
+    it('shows only the newest bulletin, whichever it is', async () => {
       const bulletins = makeBulletinsQuery([
         makeBulletin({ id: 'notif-2', title: 'Newest', dismissible: true }),
         makeBulletin({ id: 'notif-1', title: 'Kept up', dismissible: false }),
       ]);
-      const { getByText, queryByText } = render(
+      const { getByText, queryByText } = await render(
         <BulletinsCard loading={false} bulletins={bulletins} />,
       );
 
@@ -550,7 +562,7 @@ describe('BulletinsCard', () => {
   });
 
   /** With nothing from the server, the card the app itself asked for is what shows. */
-  it("falls back to the app's own card when no bulletin came from the server", () => {
+  it("falls back to the app's own card when no bulletin came from the server", async () => {
     mockCardInfo.current = {
       title: 'Local card',
       text: 'Shown by the app',
@@ -558,20 +570,130 @@ describe('BulletinsCard', () => {
       dismissAction: () => {},
     };
 
-    const { getByText } = render(<BulletinsCard loading={false} bulletins={undefined} />);
+    const { getByText } = await render(<BulletinsCard loading={false} bulletins={undefined} />);
 
     expect(getByText('Local card')).toBeTruthy();
     expect(getByText('Shown by the app')).toBeTruthy();
   });
 
-  it('returns null when bulletins is undefined and no cardInfo', () => {
-    const { toJSON } = render(<BulletinsCard loading={false} bulletins={undefined} />);
+  it('returns null when bulletins is undefined and no cardInfo', async () => {
+    const { toJSON } = await render(<BulletinsCard loading={false} bulletins={undefined} />);
+
+    expect(toJSON()).toBeNull();
+  });
+
+  it('refetches bulletins once the dismiss animation has played', async () => {
+    jest.useFakeTimers();
+    try {
+      const bulletins = makeBulletinsQuery([makeBulletin()]);
+      const { getByTestId } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
+
+      await fireEvent.press(getByTestId('icon-button-close'));
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      await act(() => {
+        jest.advanceTimersByTime(119);
+      });
+      expect(mockRefetchQueries).not.toHaveBeenCalled();
+
+      await act(() => {
+        jest.advanceTimersByTime(1);
+      });
+      expect(mockRefetchQueries).toHaveBeenCalledWith({ include: [BulletinsDocument] });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('logs and stops when acknowledging fails, without refetching', async () => {
+    const error = new Error('ack failed');
+    mockAck.mockImplementationOnce(() => Promise.reject(error));
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.useFakeTimers();
+    try {
+      const bulletins = makeBulletinsQuery([makeBulletin()]);
+      const { getByTestId, getByText } = await render(
+        <BulletinsCard loading={false} bulletins={bulletins} />,
+      );
+
+      await fireEvent.press(getByTestId('icon-button-close'));
+      await act(async () => {
+        await Promise.resolve();
+      });
+      await act(() => {
+        jest.runOnlyPendingTimers();
+      });
+
+      expect(consoleError).toHaveBeenCalledWith('Failed to acknowledge notification', error);
+      expect(mockRefetchQueries).not.toHaveBeenCalled();
+      expect(getByText('Test Bulletin')).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+      consoleError.mockRestore();
+    }
+  });
+
+  it('does not open any link when a bulletin without an action is pressed', async () => {
+    const bulletins = makeBulletinsQuery([makeBulletin()]);
+    const { getByText } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
+
+    await fireEvent.press(getByText('Test Bulletin'));
+
+    await waitFor(() => {
+      expect(mockAck).toHaveBeenCalledWith({
+        variables: { input: { notificationId: 'notif-1' } },
+      });
+    });
+    expect(Linking.openURL).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the notification card when there are no bulletins', async () => {
+    const action = jest.fn(() => Promise.resolve());
+    const dismissAction = jest.fn();
+    mockCardInfo.current = {
+      title: 'Card title',
+      text: 'Card text',
+      icon: 'info',
+      action,
+      dismissAction,
+    };
+    const { getByText, getByTestId } = await render(
+      <BulletinsCard loading={false} bulletins={makeBulletinsQuery([])} />,
+    );
+
+    expect(getByText('Card title')).toBeTruthy();
+    expect(getByText('Card text')).toBeTruthy();
+    expect(getByTestId('blink-icon-info')).toBeTruthy();
+
+    await fireEvent.press(getByText('Card title'));
+    await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
+
+    await fireEvent.press(getByTestId('icon-button-close'));
+    expect(dismissAction).toHaveBeenCalledTimes(1);
+  });
+
+  it('prefers bulletins over the notification card', async () => {
+    mockCardInfo.current = { title: 'Card title', text: 'Card text' };
+    const bulletins = makeBulletinsQuery([makeBulletin()]);
+    const { getByText, queryByText } = await render(
+      <BulletinsCard loading={false} bulletins={bulletins} />,
+    );
+
+    expect(getByText('Test Bulletin')).toBeTruthy();
+    expect(queryByText('Card title')).toBeNull();
+  });
+
+  it('renders nothing while loading even when a notification card exists', async () => {
+    mockCardInfo.current = { title: 'Card title', text: 'Card text' };
+    const { toJSON } = await render(<BulletinsCard loading={true} bulletins={undefined} />);
 
     expect(toJSON()).toBeNull();
   });
 
   describe('test bulletins (__DEV__)', () => {
-    it('renders test bulletins when no real bulletins exist', () => {
+    it('renders test bulletins when no real bulletins exist', async () => {
       testBulletinsStore.add({
         id: 'test-1',
         title: 'Test Notification',
@@ -579,13 +701,13 @@ describe('BulletinsCard', () => {
         type: 'none',
       });
 
-      const { getByText } = render(<BulletinsCard loading={false} bulletins={undefined} />);
+      const { getByText } = await render(<BulletinsCard loading={false} bulletins={undefined} />);
 
       expect(getByText('Test Notification')).toBeTruthy();
       expect(getByText('This is a test')).toBeTruthy();
     });
 
-    it('renders test bulletins alongside real bulletins', () => {
+    it('renders test bulletins alongside real bulletins', async () => {
       testBulletinsStore.add({
         id: 'test-1',
         title: 'Dev Bulletin',
@@ -597,13 +719,13 @@ describe('BulletinsCard', () => {
         makeBulletin({ id: 'real-1', title: 'Real Bulletin' }),
       ]);
 
-      const { getByText } = render(<BulletinsCard loading={false} bulletins={bulletins} />);
+      const { getByText } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
       expect(getByText('Real Bulletin')).toBeTruthy();
       expect(getByText('Dev Bulletin')).toBeTruthy();
     });
 
-    it('renders icon for deep-link test bulletin', () => {
+    it('renders icon for deep-link test bulletin', async () => {
       testBulletinsStore.add({
         id: 'test-dl',
         title: 'Deep Link Test',
@@ -613,12 +735,12 @@ describe('BulletinsCard', () => {
         deepLink: 'card/onboarding',
       });
 
-      const { getByText, queryByTestId } = render(
+      const { getByText, queryByTestId } = await render(
         <BulletinsCard loading={false} bulletins={undefined} />,
       );
 
       expect(getByText('Deep Link Test')).toBeTruthy();
-      expect(queryByTestId('galoy-icon-bitcoin')).toBeTruthy();
+      expect(queryByTestId('blink-icon-bitcoin')).toBeTruthy();
     });
 
     it('opens deep link on test bulletin action press', async () => {
@@ -630,9 +752,9 @@ describe('BulletinsCard', () => {
         deepLink: 'card/onboarding',
       });
 
-      const { getByText } = render(<BulletinsCard loading={false} bulletins={undefined} />);
+      const { getByText } = await render(<BulletinsCard loading={false} bulletins={undefined} />);
 
-      fireEvent.press(getByText('Deep Link Test'));
+      await fireEvent.press(getByText('Deep Link Test'));
 
       await waitFor(() => {
         expect(Linking.openURL).toHaveBeenCalledWith('blink:/card/onboarding');
@@ -648,9 +770,9 @@ describe('BulletinsCard', () => {
         url: 'https://www.blink.sv',
       });
 
-      const { getByText } = render(<BulletinsCard loading={false} bulletins={undefined} />);
+      const { getByText } = await render(<BulletinsCard loading={false} bulletins={undefined} />);
 
-      fireEvent.press(getByText('External Test'));
+      await fireEvent.press(getByText('External Test'));
 
       await waitFor(() => {
         expect(Linking.openURL).toHaveBeenCalledWith('https://www.blink.sv');
@@ -665,16 +787,16 @@ describe('BulletinsCard', () => {
         type: 'none',
       });
 
-      const { getByTestId } = render(<BulletinsCard loading={false} bulletins={undefined} />);
+      const { getByTestId } = await render(<BulletinsCard loading={false} bulletins={undefined} />);
 
-      fireEvent.press(getByTestId('icon-button-close'));
+      await fireEvent.press(getByTestId('icon-button-close'));
 
       await waitFor(() => {
         expect(testBulletinsStore.getSnapshot()).toEqual([]);
       });
     });
 
-    it('does not render button for no-action test bulletin', () => {
+    it('does not render button for no-action test bulletin', async () => {
       testBulletinsStore.add({
         id: 'test-none',
         title: 'No Action',
@@ -682,12 +804,14 @@ describe('BulletinsCard', () => {
         type: 'none',
       });
 
-      const { queryByTestId } = render(<BulletinsCard loading={false} bulletins={undefined} />);
+      const { queryByTestId } = await render(
+        <BulletinsCard loading={false} bulletins={undefined} />,
+      );
 
       expect(queryByTestId('primary-button')).toBeNull();
     });
 
-    it('renders icon for test bulletin with icon', () => {
+    it('renders icon for test bulletin with icon', async () => {
       testBulletinsStore.add({
         id: 'test-icon',
         title: 'With Icon',
@@ -696,9 +820,11 @@ describe('BulletinsCard', () => {
         type: 'none',
       });
 
-      const { queryByTestId } = render(<BulletinsCard loading={false} bulletins={undefined} />);
+      const { queryByTestId } = await render(
+        <BulletinsCard loading={false} bulletins={undefined} />,
+      );
 
-      expect(queryByTestId('galoy-icon-info')).toBeTruthy();
+      expect(queryByTestId('blink-icon-info')).toBeTruthy();
     });
   });
 });

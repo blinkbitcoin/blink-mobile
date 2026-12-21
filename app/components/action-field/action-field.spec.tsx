@@ -1,11 +1,10 @@
-import React from 'react';
-import { Text as RNText, View } from 'react-native';
-import { render, fireEvent } from '@testing-library/react-native';
-
 import { ActionField } from '@app/components/action-field';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
+import { Text as RNText, View } from 'react-native';
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, size }: { name: string; size: number }) => (
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, size }: { name: string; size: number }) => (
     <View testID={`icon-${name}`} accessibilityLabel={`icon-size-${size}`} />
   ),
 }));
@@ -45,46 +44,46 @@ describe('ActionField', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<ActionField {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<ActionField {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays the value correctly', () => {
-      const { getByText } = render(<ActionField {...defaultProps} />);
+    it('displays the value correctly', async () => {
+      const { getByText } = await render(<ActionField {...defaultProps} />);
 
       expect(getByText('Test value')).toBeTruthy();
     });
 
-    it('displays the icon', () => {
-      const { getByTestId } = render(<ActionField {...defaultProps} />);
+    it('displays the icon', async () => {
+      const { getByTestId } = await render(<ActionField {...defaultProps} />);
 
       expect(getByTestId('icon-copy-paste')).toBeTruthy();
     });
 
-    it('renders with different icon', () => {
-      const { getByTestId } = render(<ActionField {...defaultProps} icon="pencil" />);
+    it('renders with different icon', async () => {
+      const { getByTestId } = await render(<ActionField {...defaultProps} icon="pencil" />);
 
       expect(getByTestId('icon-pencil')).toBeTruthy();
     });
 
-    it('does not display label when not provided', () => {
-      const { queryByText } = render(<ActionField {...defaultProps} />);
+    it('does not display label when not provided', async () => {
+      const { queryByText } = await render(<ActionField {...defaultProps} />);
 
       expect(queryByText('Label')).toBeNull();
     });
   });
 
   describe('with label', () => {
-    it('displays the label when provided', () => {
-      const { getByText } = render(<ActionField {...defaultProps} label="Test Label" />);
+    it('displays the label when provided', async () => {
+      const { getByText } = await render(<ActionField {...defaultProps} label="Test Label" />);
 
       expect(getByText('Test Label')).toBeTruthy();
     });
 
-    it('displays both label and value', () => {
-      const { getByText } = render(
+    it('displays both label and value', async () => {
+      const { getByText } = await render(
         <ActionField {...defaultProps} label="Card Number" value="1234 5678" />,
       );
 
@@ -94,86 +93,88 @@ describe('ActionField', () => {
   });
 
   describe('interactions', () => {
-    it('calls onAction when pressed', () => {
-      const { getByText } = render(<ActionField {...defaultProps} />);
+    it('calls onAction when pressed', async () => {
+      const { getByText } = await render(<ActionField {...defaultProps} />);
 
-      fireEvent.press(getByText('Test value'));
+      await fireEvent.press(getByText('Test value'));
 
       expect(mockOnAction).toHaveBeenCalledTimes(1);
     });
 
-    it('calls onAction multiple times on multiple presses', () => {
-      const { getByText } = render(<ActionField {...defaultProps} />);
+    it('calls onAction multiple times on multiple presses', async () => {
+      const { getByText } = await render(<ActionField {...defaultProps} />);
 
-      fireEvent.press(getByText('Test value'));
-      fireEvent.press(getByText('Test value'));
-      fireEvent.press(getByText('Test value'));
+      await fireEvent.press(getByText('Test value'));
+      await fireEvent.press(getByText('Test value'));
+      await fireEvent.press(getByText('Test value'));
 
       expect(mockOnAction).toHaveBeenCalledTimes(3);
     });
   });
 
   describe('placeholder / disabled state', () => {
-    it('shows placeholder when value is null', () => {
-      const { getByText } = render(
+    it('shows placeholder when value is null', async () => {
+      const { getByText } = await render(
         <ActionField {...defaultProps} value={null} onAction={mockOnAction} />,
       );
 
       expect(getByText('—')).toBeTruthy();
     });
 
-    it('shows placeholder when value prop is omitted', () => {
-      const { getByText } = render(<ActionField icon="copy-paste" />);
+    it('shows placeholder when value prop is omitted', async () => {
+      const { getByText } = await render(<ActionField icon="copy-paste" />);
 
       expect(getByText('—')).toBeTruthy();
     });
 
-    it('does not call onAction when value is null', () => {
-      const { getByText } = render(
+    it('does not call onAction when value is null', async () => {
+      const { getByText } = await render(
         <ActionField {...defaultProps} value={null} onAction={mockOnAction} />,
       );
 
-      fireEvent.press(getByText('—'));
+      await fireEvent.press(getByText('—'));
 
       expect(mockOnAction).not.toHaveBeenCalled();
     });
 
-    it('renders without onAction prop', () => {
-      const { getByText } = render(<ActionField icon="copy-paste" value="Some value" />);
+    it('renders without onAction prop', async () => {
+      const { getByText } = await render(<ActionField icon="copy-paste" value="Some value" />);
 
       expect(getByText('Some value')).toBeTruthy();
     });
   });
 
   describe('different values', () => {
-    it('renders with card number format', () => {
-      const { getByText } = render(<ActionField {...defaultProps} value="4111 1111 1111 1111" />);
+    it('renders with card number format', async () => {
+      const { getByText } = await render(
+        <ActionField {...defaultProps} value="4111 1111 1111 1111" />,
+      );
 
       expect(getByText('4111 1111 1111 1111')).toBeTruthy();
     });
 
-    it('renders with date format', () => {
-      const { getByText } = render(<ActionField {...defaultProps} value="12/29" />);
+    it('renders with date format', async () => {
+      const { getByText } = await render(<ActionField {...defaultProps} value="12/29" />);
 
       expect(getByText('12/29')).toBeTruthy();
     });
 
-    it('renders with CVV format', () => {
-      const { getByText } = render(<ActionField {...defaultProps} value="123" />);
+    it('renders with CVV format', async () => {
+      const { getByText } = await render(<ActionField {...defaultProps} value="123" />);
 
       expect(getByText('123')).toBeTruthy();
     });
 
-    it('renders with empty value', () => {
-      const { toJSON } = render(<ActionField {...defaultProps} value="" />);
+    it('renders with empty value', async () => {
+      const { toJSON } = await render(<ActionField {...defaultProps} value="" />);
 
       expect(toJSON()).toBeTruthy();
     });
   });
 
   describe('screen reader', () => {
-    it('reads the field as a button named by its value, saying what it does', () => {
-      const { getByLabelText, queryByLabelText } = render(
+    it('reads the field as a button named by its value, saying what it does', async () => {
+      const { getByLabelText, queryByLabelText } = await render(
         <ActionField
           {...defaultProps}
           label="Destination - Lightning"
@@ -189,8 +190,8 @@ describe('ActionField', () => {
       expect(queryByLabelText('send-review-destination')).toBeNull();
     });
 
-    it('reports an empty field as disabled, with no hint', () => {
-      const { getByRole } = render(
+    it('reports an empty field as disabled, with no hint', async () => {
+      const { getByRole } = await render(
         <ActionField {...defaultProps} value={null} actionHint="Copy" />,
       );
 

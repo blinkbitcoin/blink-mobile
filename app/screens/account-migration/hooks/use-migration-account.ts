@@ -1,5 +1,3 @@
-import { useCallback, useState } from 'react';
-
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -7,6 +5,7 @@ import { useProvisionSelfCustodialAccount } from '@app/self-custodial/hooks/use-
 import { reportError } from '@app/utils/error-logging';
 import { StorageFailure, StorageWriteError } from '@app/utils/storage/storage-failure';
 import { toastShow } from '@app/utils/toast';
+import { useCallback, useState } from 'react';
 
 import { MigrationCheckpoint } from '../utils/migration-checkpoint-storage';
 import { resolveReusablePendingAccount } from '../utils/migration-pending-account';

@@ -1,14 +1,12 @@
-import * as React from 'react';
-import { Pressable } from 'react-native';
-import DeviceInfo from 'react-native-device-info';
-
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useIpCountryCode, usePhoneCountryCode } from '@app/hooks/use-device-location';
 import { useSecretMenuTrigger } from '@app/hooks/use-secret-menu-trigger';
-import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { AccountType } from '@app/types/wallet';
-import { Text, makeStyles } from '@rn-vui/themed';
+import { makeStyles, Text } from '@rn-vui/themed';
+import { Pressable } from 'react-native';
+import { getReadableVersion } from 'react-native-device-info';
 
 import { testProps } from '../../utils/testProps';
 
@@ -41,7 +39,7 @@ export const VersionComponent = () => {
     : `${LL.common.registered()}: ${phoneCountry ?? unknown} · ${LL.common.detected()}: ${ipCountry ?? unknown}`;
   const handleSecretMenuTap = useSecretMenuTrigger();
 
-  const readableVersion = DeviceInfo.getReadableVersion();
+  const readableVersion = getReadableVersion();
 
   return (
     <Pressable onPress={handleSecretMenuTap}>

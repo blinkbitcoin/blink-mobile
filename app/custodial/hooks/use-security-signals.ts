@@ -2,7 +2,7 @@ import { useSettingsScreenQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useLevel } from '@app/graphql/level-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
-import type { SecuritySignalDescriptor } from '@app/types/security-score';
+import type { SecuritySignalDescriptor } from '@app/types/security-score.types';
 import { AccountType } from '@app/types/wallet';
 
 type CustodialSecurityInputs = {

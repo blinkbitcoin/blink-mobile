@@ -1,8 +1,7 @@
-import { RefObject, useCallback, useRef, useState } from 'react';
-import { ICarouselInstance } from 'react-native-reanimated-carousel';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { AccountLevel, useLevel } from '@app/graphql/level-context';
+import { type RefObject, useCallback, useRef, useState } from 'react';
+import type { ICarouselInstance } from 'react-native-reanimated-carousel';
 
 import type { ReceivePaymentRequestState } from '../payment/request-state.types';
 

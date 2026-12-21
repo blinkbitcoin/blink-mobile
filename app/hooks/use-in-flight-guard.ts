@@ -7,7 +7,7 @@ export const InFlightStatus = {
 
 export type InFlightStatus = (typeof InFlightStatus)[keyof typeof InFlightStatus];
 
-export type InFlightResult<T> =
+type InFlightResult<T> =
   | { status: typeof InFlightStatus.Ran; value: T }
   | { status: typeof InFlightStatus.AlreadyRunning };
 
@@ -29,7 +29,7 @@ export const createInFlightGuard = (): InFlightGuard => {
 
   const setInFlight = (value: boolean) => {
     isInFlight = value;
-    listeners.forEach((listener) => listener());
+    for (const listener of listeners) listener();
   };
 
   const attempt = async <T>(operation: () => Promise<T>): Promise<InFlightResult<T>> => {

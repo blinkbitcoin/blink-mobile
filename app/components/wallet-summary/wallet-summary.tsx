@@ -1,13 +1,12 @@
-import React, { FunctionComponent } from 'react';
-import { View } from 'react-native';
-
-import { radius } from '@app/rne-theme/radius';
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { WalletAmount } from '@app/types/amounts';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
-import { Text, makeStyles } from '@rn-vui/themed';
+import type { WalletAmount } from '@app/types/amounts';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type { FunctionComponent } from 'react';
+import { View } from 'react-native';
 
 import { CurrencyPill } from '../atomic/currency-pill';
 
@@ -53,7 +52,7 @@ export const WalletSummary: FunctionComponent<WalletSummaryProps> = ({
       : formatMoneyAmount({ moneyAmount: settlementAmount });
 
   const amounts = secondaryAmount
-    ? formattedDisplayAmount + ` (${secondaryAmount})`
+    ? `${formattedDisplayAmount} (${secondaryAmount})`
     : formattedDisplayAmount;
 
   return (

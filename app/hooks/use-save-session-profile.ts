@@ -1,11 +1,11 @@
-import { useCallback } from 'react';
-import { gql, useApolloClient } from '@apollo/client';
-
+import { gql } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import { updateDeviceSessionCount } from '@app/graphql/client-only-query';
 import { useGetUsernamesLazyQuery } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { reportError } from '@app/utils/error-logging';
-import KeyStoreWrapper, { SessionProfilesRead } from '@app/utils/storage/secureStorage';
+import KeyStoreWrapper, { type SessionProfilesRead } from '@app/utils/storage/secureStorage';
+import { useCallback } from 'react';
 
 import { usePersistentStateContext } from '../store/persistent-state';
 import { DefaultAccountId } from '../types/wallet';
@@ -38,7 +38,7 @@ export const useSaveSessionProfile = () => {
     saveToken,
     appConfig: {
       token: currentToken,
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 

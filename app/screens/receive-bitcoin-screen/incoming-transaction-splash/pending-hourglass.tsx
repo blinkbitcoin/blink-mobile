@@ -1,6 +1,8 @@
-import React, { useEffect } from 'react';
+import type React from 'react';
+import { useEffect } from 'react';
 import Animated, {
   cancelAnimation,
+  createAnimatedComponent,
   Easing,
   useAnimatedProps,
   useAnimatedStyle,
@@ -11,8 +13,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { ClipPath, Defs, G, Line, Path, Rect } from 'react-native-svg';
 
-const AnimatedRect = Animated.createAnimatedComponent(Rect);
-const AnimatedLine = Animated.createAnimatedComponent(Line);
+const AnimatedRect = createAnimatedComponent(Rect);
+const AnimatedLine = createAnimatedComponent(Line);
 
 const VIEWBOX_SIZE = 32;
 const LOOP_MS = 4000;
@@ -58,7 +60,7 @@ export const PendingHourglass: React.FC<PendingHourglassProps> = ({ size, color 
 
   useEffect(() => {
     if (reducedMotion) return;
-    loop.value = withRepeat(withTiming(1, { duration: LOOP_MS, easing: Easing.linear }), -1);
+    loop.set(withRepeat(withTiming(1, { duration: LOOP_MS, easing: Easing.linear }), -1));
     return () => cancelAnimation(loop);
   }, [reducedMotion, loop]);
 

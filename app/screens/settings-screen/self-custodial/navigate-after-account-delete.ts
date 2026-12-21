@@ -1,8 +1,7 @@
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { DeleteAccountOutcome } from '@app/self-custodial/hooks/use-delete-account';
 import { CommonActions } from '@react-navigation/native';
-import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { type RootStackParamList } from '@app/navigation/stack-param-lists';
-import { type DeleteAccountOutcome } from '@app/self-custodial/hooks/use-delete-account';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 /**
  * Where a self-custodial delete lands, in one place for every screen that deletes.

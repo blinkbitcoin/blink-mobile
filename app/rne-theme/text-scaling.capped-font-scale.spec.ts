@@ -1,6 +1,5 @@
-import { PixelRatio } from 'react-native';
-
 import { cappedFontScale, MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { PixelRatio } from 'react-native';
 
 /**
  * A box measured for the default text stops holding it the moment the OS grows the glyphs

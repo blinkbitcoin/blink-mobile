@@ -1,12 +1,7 @@
-import * as React from 'react';
-import { Alert, Share, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { ActionField } from '@app/components/action-field';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
 import { headerBackControl } from '@app/components/header-back-control/header-back-control';
 import { IconHero } from '@app/components/icon-hero';
 import { Screen } from '@app/components/screen';
@@ -14,11 +9,15 @@ import { ScreenSecurityGate } from '@app/components/screen-security-gate';
 import { QrCodeComponent } from '@app/components/totp-export';
 import { useClipboard } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { recordAppError } from '@app/utils/error-reporting';
 import { ellipsizeMiddle } from '@app/utils/helper';
-import { testProps } from '@app/utils/testProps';
+import { labelledTestProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { Alert, Share, View } from 'react-native';
 
 const CLIPBOARD_CLEAR_MS = 60_000;
 const SHARE_ICON_SIZE = 16;
@@ -87,13 +86,13 @@ const ApiKeySecretRevealContent: React.FC<
           />
         </View>
 
-        <GaloyTertiaryButton
-          {...testProps(LL.common.share())}
+        <BlinkTertiaryButton
+          {...labelledTestProps(LL.common.share())}
           clear
           title={LL.common.share()}
           icon={
             <View style={styles.shareIcon}>
-              <GaloyIcon name="share" size={SHARE_ICON_SIZE} color={colors.accent} />
+              <BlinkIcon name="share" size={SHARE_ICON_SIZE} color={colors.accent} />
             </View>
           }
           hitSlop={SHARE_HIT_SLOP}
@@ -102,8 +101,8 @@ const ApiKeySecretRevealContent: React.FC<
       </View>
 
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
-          {...testProps(LL.ApiScreen.done())}
+        <BlinkPrimaryButton
+          {...labelledTestProps(LL.ApiScreen.done())}
           title={LL.ApiScreen.done()}
           onPress={onDone}
         />

@@ -1,10 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { gql, useApolloClient } from '@apollo/client';
-
+import { gql } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import {
-  TransactionByIdForWalletQuery,
-  TransactionOwnershipProbeQuery,
+  type TransactionByIdForWalletQuery,
+  type TransactionOwnershipProbeQuery,
   useTransactionByIdForWalletLazyQuery,
   useTransactionOwnershipProbeLazyQuery,
 } from '@app/graphql/generated';
@@ -15,6 +13,7 @@ import { recordAppError } from '@app/utils/error-reporting';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { toastShow } from '@app/utils/toast';
 import { withTimeout } from '@app/utils/with-timeout';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useAccountRegistry } from './use-account-registry';
 import { useAppConfig } from './use-app-config';
@@ -215,7 +214,10 @@ export const useResolveTransactionAccount = ({
   // Only read at toast time — kept out of the effect deps so a re-render (or
   // locale change) can't cancel an in-flight resolution.
   const llRef = useRef(LL);
-  llRef.current = LL;
+  // Declared before the resolution effect so the ref is current when it runs.
+  useEffect(() => {
+    llRef.current = LL;
+  }, [LL]);
   const processedRef = useRef<{ txid: string; client: unknown; attempt: number } | null>(null);
   // Survives the post-switch Apollo client rebuild so the second pass knows a
   // switch already happened and must not trigger another one.
@@ -227,14 +229,15 @@ export const useResolveTransactionAccount = ({
     setAttempt((current) => current + 1);
   }, []);
 
+  // Settle on "resolved" even from "idle": callers treat a lingering
+  // "idle" as still-resolving, which would spin forever when the tx is
+  // only available outside the fragment cache (self-custodial memory).
+  if (hasTx && status !== 'resolved') {
+    setStatus('resolved');
+  }
+
   useEffect(() => {
-    if (hasTx) {
-      // Settle on "resolved" even from "idle": callers treat a lingering
-      // "idle" as still-resolving, which would spin forever when the tx is
-      // only available outside the fragment cache (self-custodial memory).
-      setStatus('resolved');
-      return;
-    }
+    if (hasTx) return;
 
     const alreadyProcessed =
       processedRef.current &&
@@ -335,7 +338,9 @@ export const useResolveTransactionAccount = ({
         const failures = results.filter(
           (result): result is PromiseRejectedResult => result.status === 'rejected',
         );
-        failures.forEach((failure) => recordProbeError(failure.reason));
+        for (const failure of failures) {
+          recordProbeError(failure.reason);
+        }
         sawProbeFailure = sawProbeFailure || failures.length > 0;
 
         const hits = results.filter(

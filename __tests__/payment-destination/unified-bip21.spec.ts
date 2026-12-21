@@ -1,6 +1,3 @@
-import { getParams } from 'js-lnurl';
-import { requestPayServiceParams, LnUrlPayServiceResponse, Satoshis } from 'lnurl-pay';
-
 import { Network } from '@app/graphql/generated';
 import {
   getLnurlFromUnifiedUri,
@@ -8,6 +5,8 @@ import {
 } from '@app/screens/send-bitcoin-screen/payment-destination';
 import { DestinationDirection } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
 import { PaymentType } from '@blinkbitcoin/blink-client';
+import { getParams } from 'js-lnurl';
+import { type LnUrlPayServiceResponse, requestPayServiceParams, type Satoshis } from 'lnurl-pay';
 
 // Real parser + LNURL detection; only the network boundaries are mocked.
 jest.mock('js-lnurl', () => ({

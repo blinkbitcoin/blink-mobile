@@ -1,6 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
-
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { resolveActiveSelfCustodialId } from '@app/store/persistent-state/active-self-custodial-account';
@@ -10,6 +7,8 @@ import {
   withSelfCustodialServerAccountMode,
 } from '@app/store/persistent-state/self-custodial-server-account-mode';
 import { reportError } from '@app/utils/error-logging';
+import { useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { recoverLnurlServerMode, setLnurlServerMode } from '../lnurl-server-mode';
 import { useSelfCustodialWallet } from '../providers/wallet';

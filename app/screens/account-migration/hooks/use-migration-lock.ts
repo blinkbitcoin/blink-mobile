@@ -1,10 +1,9 @@
-import { useEffect } from 'react';
-
 import { MigrationStatus } from '@app/graphql/generated';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { ServerMigrationFlow } from '@app/types/migration';
 import { AccountType } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
+import { useEffect } from 'react';
 
 import { isKnownMigrationStatus, resolveServerFlow } from '../utils/server-migration-flow';
 

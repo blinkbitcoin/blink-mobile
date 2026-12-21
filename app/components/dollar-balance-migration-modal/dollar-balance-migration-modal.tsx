@@ -1,8 +1,7 @@
-import * as React from 'react';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
 
 import CustomModal from '../custom-modal/custom-modal';
 
@@ -39,7 +38,7 @@ export const DollarBalanceMigrationModal: React.FC<DollarBalanceMigrationModalPr
     <CustomModal
       isVisible={isVisible}
       toggleModal={toggleModal}
-      image={<GaloyIcon name="warning" size={80} color={colors.warning} />}
+      image={<BlinkIcon name="warning" size={80} color={colors.warning} />}
       title={title ?? LL.AccountMigration.dollarBalanceModal.title()}
       body={
         <Text style={styles.body}>{body ?? LL.AccountMigration.dollarBalanceModal.body()}</Text>

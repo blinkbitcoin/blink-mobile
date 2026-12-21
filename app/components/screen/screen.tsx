@@ -1,13 +1,12 @@
-import * as React from 'react';
-import { KeyboardAvoidingView, StatusBar, View } from 'react-native';
-import { SafeAreaView, Edge } from 'react-native-safe-area-context';
-import { ScrollView } from 'react-native-gesture-handler';
-
 import { useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { KeyboardAvoidingView, StatusBar, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
 
 import { isIos } from '../../utils/helper';
 import { isNonScrolling, offsets, presets } from './screen.presets';
-import { ScreenProps } from './screen.props';
+import type { ScreenProps } from './screen.props';
 
 function ScreenWithoutScrolling(props: ScreenProps) {
   const {
@@ -40,10 +39,7 @@ function ScreenWithoutScrolling(props: ScreenProps) {
         props.keyboardVerticalOffset ?? offsets[props.keyboardOffset || 'none']
       }
     >
-      <StatusBar
-        barStyle={props.statusBar || statusBarContent}
-        backgroundColor={colors.backgroundDefault}
-      />
+      <StatusBar barStyle={props.statusBar || statusBarContent} />
       <Wrapper style={[preset.inner, style]} edges={edges}>
         {props.children}
       </Wrapper>
@@ -81,10 +77,7 @@ function ScreenWithScrolling(props: ScreenProps) {
         props.keyboardVerticalOffset ?? offsets[props.keyboardOffset || 'none']
       }
     >
-      <StatusBar
-        barStyle={props.statusBar || statusBarContent}
-        backgroundColor={colors.backgroundDefault}
-      />
+      <StatusBar barStyle={props.statusBar || statusBarContent} />
       <Wrapper style={[preset.outer, backgroundStyle]} edges={edges}>
         <ScrollView
           {...props}

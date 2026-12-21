@@ -1,9 +1,3 @@
-import React from 'react';
-import { Platform, Text, TouchableOpacity } from 'react-native';
-
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-
 import useLogout from '@app/hooks/use-logout';
 import {
   selfCustodialCreateWallet,
@@ -14,8 +8,13 @@ import {
   sweepMnemonicMigration,
 } from '@app/self-custodial/storage/account-index';
 import { PersistentStateProvider, usePersistentStateContext } from '@app/store/persistent-state';
-import { defaultPersistentState } from '@app/store/persistent-state/state-migrations';
+import { defaultPersistentState, toStoredBlob } from '@app/store/persistent-state/state-migrations';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { AUTH_TOKEN_KEYCHAIN_SLOT } from '@app/utils/storage/stored-names';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import React from 'react';
+import { Platform, Text, TouchableOpacity } from 'react-native';
 
 /**
  * The three stores of a device, held in memory and read by the real storage
@@ -45,8 +44,8 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
     setItem: async (key: string, value: string) => {
       mockAsyncStorage.set(key, value);
     },
-    multiRemove: async (keys: string[]) => {
-      keys.forEach((key) => mockAsyncStorage.delete(key));
+    removeMany: async (keys: string[]) => {
+      for (const key of keys) mockAsyncStorage.delete(key);
     },
     getAllKeys: async () => [...mockAsyncStorage.keys()],
   },
@@ -68,7 +67,8 @@ jest.mock('react-native-keychain', () => ({
     return { service: server };
   },
   resetInternetCredentials: async ({ server }: { server: string }) => {
-    const isFailingTokenErase = mockFaults.tokenErases && server.endsWith('/galoyAuthToken');
+    const isFailingTokenErase =
+      mockFaults.tokenErases && server.endsWith(`/${AUTH_TOKEN_KEYCHAIN_SLOT}`);
     if (isFailingTokenErase) throw new Error('keychain unavailable');
     mockKeychain.delete(server);
   },
@@ -108,18 +108,24 @@ jest.mock('react-native-secure-key-store', () => ({
   },
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: jest.fn(),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: jest.fn(),
+    log: jest.fn(),
+  })),
+);
 
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  logEvent: async () => {},
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logEvent: async () => {},
+  })),
+);
 
-jest.mock('@react-native-firebase/messaging', () => () => ({
-  getToken: async () => '',
-}));
+jest.mock('@react-native-firebase/messaging', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getMessaging', () => ({
+    getToken: async () => '',
+  })),
+);
 
 jest.mock('@app/utils/analytics', () => ({ logLogout: jest.fn() }));
 
@@ -210,7 +216,7 @@ const PREVIOUS_OWNER_PIN = '1234';
 
 /** The previous owner was signed in and had set a PIN. */
 const signedInPreviousOwner = () => {
-  mockKeychain.set(serverFor('galoyAuthToken'), PREVIOUS_OWNER_TOKEN);
+  mockKeychain.set(serverFor(AUTH_TOKEN_KEYCHAIN_SLOT), PREVIOUS_OWNER_TOKEN);
   mockKeychain.set(serverFor('PIN'), PREVIOUS_OWNER_PIN);
 };
 
@@ -223,8 +229,9 @@ const reinstallOverPreviousOwner = () => {
 
 /** An install that predates the keychain move: its wallet is in the legacy store only. */
 const upgradeWithLegacyWallet = () => {
-  const { galoyAuthToken: _token, ...blob } = defaultPersistentState;
-  mockAsyncStorage.set(BLOB_KEY, JSON.stringify(blob));
+  const { blinkAuthToken: _token, ...blob } = defaultPersistentState;
+  // Written under the stored names, as the app writes it (stored-names.ts).
+  mockAsyncStorage.set(BLOB_KEY, JSON.stringify(toStoredBlob(blob)));
   mockAsyncStorage.set(
     INDEX_KEY,
     JSON.stringify([{ id: UPGRADED_ACCOUNT, lightningAddress: null }]),
@@ -248,7 +255,7 @@ const App: React.FC = () => {
   return (
     <>
       <Text testID="booted">booted</Text>
-      <Text testID="token">{persistentState.galoyAuthToken}</Text>
+      <Text testID="token">{persistentState.blinkAuthToken}</Text>
       {isSignedOut && <Text testID="signed-out">signed out</Text>}
       <TouchableOpacity testID="expire-session" onPress={expireSession} />
     </>
@@ -262,15 +269,15 @@ const App: React.FC = () => {
 const BOOT_TIMEOUT_MS = 10_000;
 
 /** Every fake resolves on a microtask, so one macrotask lets each queued save land. */
-const settle = () =>
-  act(async () => {
+const settle = async () =>
+  await act(async () => {
     await new Promise((resolve) => {
       setTimeout(resolve, 0);
     });
   });
 
 const boot = async () => {
-  const view = render(
+  const view = await render(
     <PersistentStateProvider>
       <App />
     </PersistentStateProvider>,
@@ -321,7 +328,7 @@ describe('an owed reinstall wipe', () => {
     expect(isWipeOwed()).toBe(true);
     mockFaults.trackedListReads = false;
 
-    fireEvent.press(screen.getByTestId('expire-session'));
+    await fireEvent.press(screen.getByTestId('expire-session'));
     await waitFor(() => {
       expect(screen.getByTestId('signed-out')).toBeTruthy();
     });
@@ -330,7 +337,7 @@ describe('an owed reinstall wipe', () => {
     expect(isWipeOwed()).toBe(true);
     expect(mockKeychain.get(serverFor(`mnemonic:${PREVIOUS_OWNER}`))).toBe(PREVIOUS_OWNER_WORDS);
 
-    reinstallBoot.unmount();
+    await reinstallBoot.unmount();
     await boot();
 
     expect(deviceSecrets()).toEqual([]);
@@ -350,7 +357,7 @@ describe('an owed reinstall wipe', () => {
     expect(mockKeychain.get(serverFor('mnemonicAccounts'))).toBe(PREVIOUS_OWNER);
 
     mockFaults.indexReads = false;
-    reinstallBoot.unmount();
+    await reinstallBoot.unmount();
     await boot();
 
     expect(deviceSecrets()).toEqual([]);
@@ -374,7 +381,7 @@ describe('an owed reinstall wipe', () => {
     expect(mockKeychain.has(serverFor(`mnemonic:${NEW_WALLET}`))).toBe(false);
 
     mockFaults.indexReads = false;
-    reinstallBoot.unmount();
+    await reinstallBoot.unmount();
     await boot();
 
     expect(deviceSecrets()).toEqual([]);
@@ -395,7 +402,7 @@ describe('an owed reinstall wipe', () => {
     mockFaults.indexReads = false;
     await selfCustodialCreateWallet(NEW_WALLET, Network.Regtest);
 
-    reinstallBoot.unmount();
+    await reinstallBoot.unmount();
     await boot();
 
     expect(await KeyStoreWrapper.getMnemonicForAccount(NEW_WALLET)).toBe(NEW_WALLET_WORDS);
@@ -415,7 +422,7 @@ describe('an owed reinstall wipe', () => {
     const index = JSON.parse(mockAsyncStorage.get(INDEX_KEY) ?? '[]');
     mockAsyncStorage.set(INDEX_KEY, JSON.stringify([...index, { id: 7 }]));
 
-    reinstallBoot.unmount();
+    await reinstallBoot.unmount();
     await boot();
 
     expect(mockKeychain.get(serverFor(`mnemonic:${PREVIOUS_OWNER}`))).toBe(PREVIOUS_OWNER_WORDS);
@@ -445,7 +452,7 @@ describe('an owed reinstall wipe', () => {
     mockAsyncStorage.set(INDEX_KEY, JSON.stringify(damaged));
     await setSelfCustodialLightningAddress(NEW_WALLET, 'alice@blink.sv');
 
-    reinstallBoot.unmount();
+    await reinstallBoot.unmount();
     await boot();
 
     expect(await KeyStoreWrapper.getMnemonicForAccount(RESTORED_WALLET)).toBe(
@@ -472,7 +479,7 @@ describe('an owed legacy store clear', () => {
 
     mockFaults.legacyStoreClears = false;
     await selfCustodialCreateWallet(NEW_WALLET, Network.Regtest);
-    reinstallBoot.unmount();
+    await reinstallBoot.unmount();
     await boot();
 
     expect(mockLegacyStore.has(LEGACY_ONLY_KEY)).toBe(false);
@@ -486,14 +493,14 @@ describe('an owed legacy store clear', () => {
     mockFaults.legacyStoreClears = true;
     const reinstallBoot = await boot();
     await selfCustodialCreateWallet(NEW_WALLET, Network.Regtest);
-    reinstallBoot.unmount();
+    await reinstallBoot.unmount();
 
     const secondBoot = await boot();
     expect(isLegacyStoreClearOwed()).toBe(true);
     expect(mockLegacyStore.get(LEGACY_ONLY_KEY)).toBe('legacy only fixture words');
 
     mockFaults.legacyStoreClears = false;
-    secondBoot.unmount();
+    await secondBoot.unmount();
     await boot();
 
     expect(mockLegacyStore.has(LEGACY_ONLY_KEY)).toBe(false);
@@ -508,7 +515,7 @@ describe('an owed legacy store clear', () => {
     const reinstallBoot = await boot();
     mockFaults.indexReads = false;
     await selfCustodialCreateWallet(NEW_WALLET, Network.Regtest);
-    reinstallBoot.unmount();
+    await reinstallBoot.unmount();
     await boot();
 
     expect(isLegacyStoreClearOwed()).toBe(false);
@@ -532,11 +539,11 @@ describe('an owed session wipe', () => {
 
     expect(owedSessionSlots()).toEqual(['active token']);
     expect(isWipeOwed()).toBe(true);
-    expect(mockKeychain.get(serverFor('galoyAuthToken'))).toBe(PREVIOUS_OWNER_TOKEN);
+    expect(mockKeychain.get(serverFor(AUTH_TOKEN_KEYCHAIN_SLOT))).toBe(PREVIOUS_OWNER_TOKEN);
 
     mockFaults.tokenErases = false;
     mockFaults.trackedListReads = false;
-    reinstallBoot.unmount();
+    await reinstallBoot.unmount();
     await boot();
 
     expect(screen.getByTestId('token').props.children).toBe('');
@@ -552,11 +559,11 @@ describe('an owed session wipe', () => {
     mockFaults.tokenErases = true;
     const reinstallBoot = await boot();
 
-    reinstallBoot.unmount();
+    await reinstallBoot.unmount();
     await boot();
 
     expect(screen.getByTestId('token').props.children).toBe('');
-    expect(mockKeychain.get(serverFor('galoyAuthToken'))).toBe(PREVIOUS_OWNER_TOKEN);
+    expect(mockKeychain.get(serverFor(AUTH_TOKEN_KEYCHAIN_SLOT))).toBe(PREVIOUS_OWNER_TOKEN);
     expect(owedSessionSlots()).toEqual(['active token']);
   });
 
@@ -569,10 +576,10 @@ describe('an owed session wipe', () => {
     mockFaults.tokenErases = false;
     await selfCustodialCreateWallet(NEW_WALLET, Network.Regtest);
 
-    reinstallBoot.unmount();
+    await reinstallBoot.unmount();
     await boot();
 
-    expect(mockKeychain.has(serverFor('galoyAuthToken'))).toBe(false);
+    expect(mockKeychain.has(serverFor(AUTH_TOKEN_KEYCHAIN_SLOT))).toBe(false);
     expect(await KeyStoreWrapper.getMnemonicForAccount(NEW_WALLET)).toBe(NEW_WALLET_WORDS);
     expect(owedSessionSlots()).toBeUndefined();
   });
@@ -587,7 +594,7 @@ describe('a mnemonic that a read migrated', () => {
     expect(await KeyStoreWrapper.getMnemonicNetworkForAccount(UPGRADED_ACCOUNT)).toBe('mainnet');
     expect(mockKeychain.get(serverFor(`mnemonic:${UPGRADED_ACCOUNT}`))).toBe(UPGRADED_WORDS);
 
-    upgradeBoot.unmount();
+    await upgradeBoot.unmount();
     uninstallAndReinstall();
     await boot();
 
@@ -607,7 +614,7 @@ describe('a mnemonic that a read migrated', () => {
     expect(await sweepMnemonicMigration()).toEqual({ status: 'ok', migrated: 1 });
     expect(mockKeychain.get(serverFor('mnemonicAccounts'))).toBe(UPGRADED_ACCOUNT);
 
-    upgradeBoot.unmount();
+    await upgradeBoot.unmount();
     uninstallAndReinstall();
     await boot();
 

@@ -1,9 +1,8 @@
-import { AccountType } from '@app/types/wallet';
-
 import {
   sdkContactToUserContact,
   unifiedContactToUserContact,
 } from '@app/self-custodial/mappers/contact';
+import { AccountType } from '@app/types/wallet';
 
 describe('unifiedContactToUserContact', () => {
   it('maps a unified Contact into the legacy GraphQL UserContact shape', () => {

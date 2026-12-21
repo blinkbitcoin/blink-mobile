@@ -1,20 +1,19 @@
-import React from 'react';
-import { act, renderHook } from '@testing-library/react-native';
-
 import {
   TwoFactorEnforcementProvider,
   useTwoFactorEnforcement,
 } from '@app/custodial/providers/two-factor-enforcement';
 import { WalletCurrency } from '@app/graphql/generated';
 import {
-  TwoFactorEnforcementRecord,
+  type TwoFactorEnforcementRecord,
   TwoFactorPrompt,
   TwoFactorReminderReason,
   TwoFactorSessionPrompt,
-  TwoFactorThresholds,
+  type TwoFactorThresholds,
   TwoFactorTier,
 } from '@app/types/two-factor-enforcement';
 import { AccountType } from '@app/types/wallet';
+import { act, renderHook } from '@testing-library/react-native';
+import type React from 'react';
 
 const mockUseSettingsScreenQuery = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
@@ -182,7 +181,7 @@ const wrapper: React.FC<React.PropsWithChildren> = ({ children }) => (
 );
 
 const renderEnforcement = async () => {
-  const rendered = renderHook(() => useTwoFactorEnforcement(), { wrapper });
+  const rendered = await renderHook(() => useTwoFactorEnforcement(), { wrapper });
   await act(async () => {});
   return rendered;
 };
@@ -208,8 +207,8 @@ describe('TwoFactorEnforcementProvider', () => {
   beforeEach(resetProviderMocks);
 
   describe('gating', () => {
-    it('is inert without a provider', () => {
-      const { result } = renderHook(() => useTwoFactorEnforcement());
+    it('is inert without a provider', async () => {
+      const { result } = await renderHook(() => useTwoFactorEnforcement());
 
       expect(result.current.tier).toBe(TwoFactorTier.None);
       expect(result.current.unmetTier).toBe(TwoFactorTier.None);
@@ -217,7 +216,7 @@ describe('TwoFactorEnforcementProvider', () => {
       expect(result.current.reminderBulletinReason).toBeNull();
       expect(result.current.shouldShowSettingsBanner).toBe(false);
       expect(result.current.isSessionStartPending).toBe(false);
-      act(() => {
+      await act(() => {
         result.current.dismissNudgeCard();
         result.current.dismissReminderBulletin();
         result.current.registerDismissal(TwoFactorTier.Recommended);
@@ -267,10 +266,10 @@ describe('TwoFactorEnforcementProvider', () => {
       expect(result.current.shouldShowSettingsBanner).toBe(false);
     });
 
-    it("shows nothing until the account's record has loaded, and holds the home meanwhile", () => {
+    it("shows nothing until the account's record has loaded, and holds the home meanwhile", async () => {
       mockGetItem.mockReturnValue(new Promise(() => {}));
 
-      const { result } = renderHook(() => useTwoFactorEnforcement(), { wrapper });
+      const { result } = await renderHook(() => useTwoFactorEnforcement(), { wrapper });
 
       expect(result.current.unmetTier).toBe(TwoFactorTier.None);
       expect(result.current.shouldShowNudgeCard).toBe(false);
@@ -299,7 +298,7 @@ describe('TwoFactorEnforcementProvider', () => {
       expect(result.current.shouldShowSettingsBanner).toBe(false);
       expect(mockSetItem).not.toHaveBeenCalled();
 
-      act(() => result.current.dismissNudgeCard());
+      await act(() => result.current.dismissNudgeCard());
 
       expect(mockSetItem).not.toHaveBeenCalled();
     });
@@ -659,7 +658,7 @@ describe('TwoFactorEnforcementProvider', () => {
     it('persists the dismissal for the account, and logs it for the tier', async () => {
       const { result } = await renderEnforcement();
 
-      act(() => result.current.dismissNudgeCard());
+      await act(() => result.current.dismissNudgeCard());
 
       expect(result.current.shouldShowNudgeCard).toBe(false);
       expect(mockSetItem).toHaveBeenCalledWith(
@@ -684,8 +683,8 @@ describe('TwoFactorEnforcementProvider', () => {
       const { result, rerender } = await renderEnforcement();
 
       setAccount({ sats: 500_000 });
-      act(() => {
-        rerender({});
+      await act(async () => {
+        await rerender({});
         result.current.dismissNudgeCard();
       });
 
@@ -703,17 +702,17 @@ describe('TwoFactorEnforcementProvider', () => {
       setNoAccount();
       const { result } = await renderEnforcement();
 
-      act(() => result.current.dismissNudgeCard());
+      await act(() => result.current.dismissNudgeCard());
 
       expect(mockSetItem).not.toHaveBeenCalled();
       expect(mockLogTwoFactorPromptDismissed).not.toHaveBeenCalled();
     });
 
-    it("ignores a dismissal while the account's record is still loading, and logs none", () => {
+    it("ignores a dismissal while the account's record is still loading, and logs none", async () => {
       mockGetItem.mockReturnValue(new Promise(() => {}));
-      const { result } = renderHook(() => useTwoFactorEnforcement(), { wrapper });
+      const { result } = await renderHook(() => useTwoFactorEnforcement(), { wrapper });
 
-      act(() => result.current.dismissNudgeCard());
+      await act(() => result.current.dismissNudgeCard());
 
       expect(mockSetItem).not.toHaveBeenCalled();
       expect(mockLogTwoFactorPromptDismissed).not.toHaveBeenCalled();
@@ -760,7 +759,7 @@ describe('TwoFactorEnforcementProvider', () => {
       expect(result.current.isSessionStartPending).toBe(false);
 
       setAccount({ sats: 5_000_000, loading: false });
-      rerender({});
+      await rerender({});
 
       expect(result.current.isSessionStartPending).toBe(true);
       expect(result.current.sessionPrompt).toBe(TwoFactorSessionPrompt.SessionModal);
@@ -773,7 +772,7 @@ describe('TwoFactorEnforcementProvider', () => {
       const { result } = await renderEnforcement();
       expect(result.current.isProtectionGateActive).toBe(true);
 
-      act(() => result.current.consumeSessionStart());
+      await act(() => result.current.consumeSessionStart());
 
       expect(result.current.isProtectionGateActive).toBe(false);
     });
@@ -792,7 +791,7 @@ describe('TwoFactorEnforcementProvider', () => {
       const { result } = await renderEnforcement();
       expect(result.current.isSessionStartPending).toBe(true);
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
 
       expect(result.current.isSessionStartPending).toBe(false);
       expect(result.current.remainingDismissals).toBe(2);
@@ -802,7 +801,7 @@ describe('TwoFactorEnforcementProvider', () => {
       setAccount({ sats: 500_000 });
       storeRecord({ enforcedDismissals: 3 });
       const { result, rerender } = await renderEnforcement();
-      act(() => result.current.consumeSessionStart());
+      await act(() => result.current.consumeSessionStart());
 
       setAccount({ sats: 5_000_000 });
       await act(async () => rerender({}));
@@ -853,10 +852,10 @@ describe('TwoFactorEnforcementProvider', () => {
 
     it('stops being pending once taken, whatever the balance does next', async () => {
       const { result, rerender } = await renderEnforcement();
-      act(() => result.current.consumeSessionStart());
+      await act(() => result.current.consumeSessionStart());
 
       setAccount({ sats: 5_000_000 });
-      rerender({});
+      await rerender({});
 
       expect(result.current.isSessionStartPending).toBe(false);
       expect(result.current.sessionPrompt).toBe(TwoFactorSessionPrompt.SessionModal);
@@ -888,11 +887,11 @@ describe('TwoFactorEnforcementProvider', () => {
     it('is pending again on a fresh login of the same account', async () => {
       setAccount({ sats: 500_000 });
       const { result, rerender } = await renderEnforcement();
-      act(() => result.current.consumeSessionStart());
+      await act(() => result.current.consumeSessionStart());
       expect(result.current.isSessionStartPending).toBe(false);
 
       setNoAccount();
-      rerender({});
+      await rerender({});
       setAccount({ sats: 500_000 });
       await act(async () => rerender({}));
 
@@ -935,7 +934,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
 
       mockMigrateNowRemedy.isPending = false;
       mockMigrateNowRemedy.isDue = true;
-      rerender({});
+      await rerender({});
 
       expect(result.current.isProtectionGateActive).toBe(false);
       expect(result.current.isSessionStartPending).toBe(true);
@@ -952,7 +951,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       const { result } = await renderEnforcement();
       expect(result.current.isSessionStartPending).toBe(true);
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Suggested));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Suggested));
 
       expect(result.current.isSessionStartPending).toBe(false);
       expect(mockSetItem).not.toHaveBeenCalled();
@@ -967,7 +966,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       const { result, rerender } = await renderEnforcement();
       expect(result.current.sessionPrompt).toBe(TwoFactorSessionPrompt.SessionModal);
 
-      act(() =>
+      await act(() =>
         result.current.registerDismissal(TwoFactorTier.Enforced, {
           prompt: TwoFactorPrompt.SessionModal,
         }),
@@ -988,7 +987,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       const { result } = await renderEnforcement();
       expect(result.current.sessionPrompt).toBe(TwoFactorSessionPrompt.SessionModal);
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
 
       expect(result.current.isSessionStartPending).toBe(false);
       expect(result.current.remainingDismissals).toBe(2);
@@ -1006,13 +1005,13 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       await act(async () => rerender({}));
       expect(result.current.sessionPrompt).toBe(TwoFactorSessionPrompt.SessionModal);
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
 
       expect(result.current.isSessionStartPending).toBe(true);
       expect(lastWrittenRecord().recommendedDismissals).toBe(1);
 
       /** The higher tier's prompt, raised in the same session, counts its own dismissal. */
-      act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
 
       expect(result.current.isSessionStartPending).toBe(false);
       expect(lastWrittenRecord().enforcedDismissals).toBe(1);
@@ -1024,10 +1023,10 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       const { result, rerender } = await renderEnforcement();
       expect(result.current.isSessionStartPending).toBe(false);
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Suggested));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Suggested));
 
       setAccount({ sats: 5_000_000 });
-      rerender({});
+      await rerender({});
 
       expect(result.current.isSessionStartPending).toBe(true);
       expect(result.current.sessionPrompt).toBe(TwoFactorSessionPrompt.SessionModal);
@@ -1040,7 +1039,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       storeRecord({ highestTier: TwoFactorTier.Recommended });
       const { result, rerender } = await renderEnforcement();
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
 
       expect(result.current.isSessionStartPending).toBe(false);
       expect(lastWrittenRecord().recommendedDismissals).toBe(1);
@@ -1057,7 +1056,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       storeRecord({ highestTier: TwoFactorTier.Enforced });
       const { result, rerender } = await renderEnforcement();
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
       setAccount({ sats: 5_000_000, loading: false });
       await act(async () => rerender({}));
 
@@ -1073,7 +1072,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       storeRecord({ highestTier: TwoFactorTier.Enforced });
       const { result, rerender } = await renderEnforcement();
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
       setAccount({ sats: 5_000_000, loading: false, error: new Error('network down') });
       await act(async () => rerender({}));
 
@@ -1095,8 +1094,8 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       storeRecord({ highestTier: TwoFactorTier.Enforced });
       const { result, rerender } = await renderEnforcement();
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
-      act(() => result.current.registerDismissal(TwoFactorTier.None));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
+      await act(() => result.current.registerDismissal(TwoFactorTier.None));
 
       expect(result.current.isSessionStartPending).toBe(false);
       expect(mockSetItem).toHaveBeenCalledTimes(1);
@@ -1112,8 +1111,8 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       storeRecord({ highestTier: TwoFactorTier.Enforced });
       const { result, rerender } = await renderEnforcement();
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
-      act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
 
       expect(result.current.isSessionStartPending).toBe(false);
 
@@ -1131,7 +1130,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       setAccount({ sats: 500_000, loading: true });
       storeRecord({ highestTier: TwoFactorTier.Recommended, enforcedDismissals: 3 });
       const gateLog: boolean[] = [];
-      const { result, rerender } = renderHook(
+      const { result, rerender } = await renderHook(
         () => {
           const enforcement = useTwoFactorEnforcement();
           gateLog.push(enforcement.isProtectionGateActive);
@@ -1148,7 +1147,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       gateLog.length = 0;
 
       mockSetItem.mockClear();
-      act(() => dismissBoundWhileReading(TwoFactorTier.Recommended));
+      await act(() => dismissBoundWhileReading(TwoFactorTier.Recommended));
 
       expect(gateLog).not.toContain(false);
       expect(result.current.isProtectionGateActive).toBe(true);
@@ -1166,7 +1165,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       const { result } = await renderEnforcement();
       expect(result.current.isProtectionGateActive).toBe(true);
 
-      act(() =>
+      await act(() =>
         result.current.registerDismissal(TwoFactorTier.Enforced, {
           prompt: TwoFactorPrompt.SettingsBanner,
         }),
@@ -1186,10 +1185,10 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
         lastSessionSats: 500_000,
       });
       const { result } = await renderEnforcement();
-      act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
       const settled = result.current;
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
 
       expect(result.current).toBe(settled);
       expect(mockSetItem).toHaveBeenCalledTimes(1);
@@ -1204,7 +1203,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       });
       const { result } = await renderEnforcement();
 
-      act(() => {
+      await act(() => {
         result.current.registerDismissal(TwoFactorTier.Recommended);
         result.current.registerDismissal(TwoFactorTier.Recommended);
       });
@@ -1226,7 +1225,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       const { result } = await renderEnforcement();
       expect(result.current.remainingDismissals).toBe(3);
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
 
       expect(result.current.remainingDismissals).toBe(2);
       expect(lastWrittenRecord()).toEqual({
@@ -1243,7 +1242,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       const { result } = await renderEnforcement();
       expect(result.current.sessionPrompt).toBe(TwoFactorSessionPrompt.SessionModal);
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Enforced));
 
       expect(result.current.remainingDismissals).toBe(0);
       expect(result.current.sessionPrompt).toBe(TwoFactorSessionPrompt.ProtectionRequired);
@@ -1254,7 +1253,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       storeRecord({ highestTier: TwoFactorTier.Recommended, recommendedDismissals: 2 });
       const { result } = await renderEnforcement();
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
 
       expect(result.current.remainingDismissals).toBe(0);
       expect(result.current.sessionPrompt).toBe(TwoFactorSessionPrompt.None);
@@ -1269,7 +1268,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       });
       const { result } = await renderEnforcement();
 
-      act(() =>
+      await act(() =>
         result.current.registerDismissal(TwoFactorTier.Suggested, {
           prompt: TwoFactorPrompt.HomeCard,
         }),
@@ -1287,8 +1286,8 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       const { result } = await renderEnforcement();
       const modal = { prompt: TwoFactorPrompt.SessionModal };
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Enforced, modal));
-      act(() => result.current.registerDismissal(TwoFactorTier.Enforced, modal));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Enforced, modal));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Enforced, modal));
 
       expect(lastWrittenRecord().enforcedDismissals).toBe(1);
       expect(mockLogTwoFactorPromptDismissed).toHaveBeenCalledTimes(1);
@@ -1303,18 +1302,18 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       setAccount({ sats: 500_000 });
       const { result } = await renderEnforcement();
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
 
       expect(lastWrittenRecord().recommendedDismissals).toBe(1);
       expect(mockLogTwoFactorPromptDismissed).not.toHaveBeenCalled();
     });
 
-    it("ignores a dismissal while the account's record is still loading", () => {
+    it("ignores a dismissal while the account's record is still loading", async () => {
       setAccount({ sats: 500_000 });
       mockGetItem.mockReturnValue(new Promise(() => {}));
-      const { result } = renderHook(() => useTwoFactorEnforcement(), { wrapper });
+      const { result } = await renderHook(() => useTwoFactorEnforcement(), { wrapper });
 
-      act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
 
       expect(mockSetItem).not.toHaveBeenCalled();
     });
@@ -1322,14 +1321,14 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
     it('counts again in the next session', async () => {
       setAccount({ sats: 500_000 });
       const { result, rerender } = await renderEnforcement();
-      act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
       mockGetItem.mockResolvedValue(mockSetItem.mock.calls.at(-1)?.[1]);
 
       setNoAccount();
-      rerender({});
+      await rerender({});
       setAccount({ sats: 500_000 });
       await act(async () => rerender({}));
-      act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
+      await act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
 
       expect(result.current.remainingDismissals).toBe(1);
       expect(lastWrittenRecord().recommendedDismissals).toBe(2);
@@ -1344,10 +1343,10 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
           resolveRead = resolve;
         }),
       );
-      const { result, unmount } = renderHook(() => useTwoFactorEnforcement(), {
+      const { result, unmount } = await renderHook(() => useTwoFactorEnforcement(), {
         wrapper,
       });
-      unmount();
+      await unmount();
 
       await act(async () => resolveRead(JSON.stringify(DEFAULT_RECORD)));
 
@@ -1362,8 +1361,8 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
           rejectRead = reject;
         }),
       );
-      const { unmount } = renderHook(() => useTwoFactorEnforcement(), { wrapper });
-      unmount();
+      const { unmount } = await renderHook(() => useTwoFactorEnforcement(), { wrapper });
+      await unmount();
 
       await act(async () => rejectRead(new Error('storage unavailable')));
 
@@ -1384,7 +1383,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       setAccount({ accountId: 'custodial-account-2', sats: 50_000 });
       await act(async () => rerender({}));
 
-      act(() => result.current.dismissNudgeCard());
+      await act(() => result.current.dismissNudgeCard());
 
       expect(mockSetItem).not.toHaveBeenCalled();
       expect(mockLogTwoFactorPromptDismissed).not.toHaveBeenCalled();
@@ -1402,7 +1401,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
         }),
       );
       setAccount({ accountId: 'custodial-account-2', sats: 50_000 });
-      rerender({});
+      await rerender({});
 
       expect(result.current.shouldShowNudgeCard).toBe(false);
 
@@ -1421,7 +1420,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
 
       mockGetItem.mockReturnValue(new Promise(() => {}));
       setAccount({ accountId: 'custodial-account-2', sats: 0 });
-      rerender({});
+      await rerender({});
 
       expect(result.current.tier).toBe(TwoFactorTier.None);
     });
@@ -1431,8 +1430,8 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
     it('logs a prompt as shown once per session, however often its surface mounts', async () => {
       const { result } = await renderEnforcement();
 
-      act(() => result.current.markPromptShown('home_card'));
-      act(() => result.current.markPromptShown('home_card'));
+      await act(() => result.current.markPromptShown('home_card'));
+      await act(() => result.current.markPromptShown('home_card'));
 
       expect(mockLogTwoFactorPromptShown).toHaveBeenCalledTimes(1);
       expect(mockLogTwoFactorPromptShown).toHaveBeenCalledWith({
@@ -1444,8 +1443,8 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
     it('logs each surface on its own', async () => {
       const { result } = await renderEnforcement();
 
-      act(() => result.current.markPromptShown('home_card'));
-      act(() => result.current.markPromptShown('settings_banner'));
+      await act(() => result.current.markPromptShown('home_card'));
+      await act(() => result.current.markPromptShown('settings_banner'));
 
       expect(mockLogTwoFactorPromptShown).toHaveBeenCalledTimes(2);
       expect(mockLogTwoFactorPromptShown).toHaveBeenLastCalledWith({
@@ -1456,11 +1455,11 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
 
     it('logs a prompt again once it is shown at a higher tier', async () => {
       const { result, rerender } = await renderEnforcement();
-      act(() => result.current.markPromptShown('settings_banner'));
+      await act(() => result.current.markPromptShown('settings_banner'));
 
       setAccount({ sats: 500_000 });
-      rerender({});
-      act(() => result.current.markPromptShown('settings_banner'));
+      await rerender({});
+      await act(() => result.current.markPromptShown('settings_banner'));
 
       expect(mockLogTwoFactorPromptShown).toHaveBeenCalledTimes(2);
       expect(mockLogTwoFactorPromptShown).toHaveBeenLastCalledWith({
@@ -1471,11 +1470,11 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
 
     it('logs a prompt again for the next account', async () => {
       const { result, rerender } = await renderEnforcement();
-      act(() => result.current.markPromptShown('home_card'));
+      await act(() => result.current.markPromptShown('home_card'));
 
       setAccount({ accountId: 'custodial-account-2', sats: 50_000 });
       await act(async () => rerender({}));
-      act(() => result.current.markPromptShown('home_card'));
+      await act(() => result.current.markPromptShown('home_card'));
 
       expect(mockLogTwoFactorPromptShown).toHaveBeenCalledTimes(2);
     });
@@ -1484,13 +1483,13 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
      *  a new session for the same account. */
     it('does not log a prompt again when the same account merely comes back', async () => {
       const { result, rerender } = await renderEnforcement();
-      act(() => result.current.markPromptShown('home_card'));
+      await act(() => result.current.markPromptShown('home_card'));
 
       mockEnforcementEnabled = false;
       await act(async () => rerender({}));
       mockEnforcementEnabled = true;
       await act(async () => rerender({}));
-      act(() => result.current.markPromptShown('home_card'));
+      await act(() => result.current.markPromptShown('home_card'));
 
       expect(mockLogTwoFactorPromptShown).toHaveBeenCalledTimes(1);
     });
@@ -1499,7 +1498,7 @@ describe('TwoFactorEnforcementProvider dismissals and account switches', () => {
       setNoAccount();
       const { result } = await renderEnforcement();
 
-      act(() => result.current.markPromptShown('home_card'));
+      await act(() => result.current.markPromptShown('home_card'));
 
       expect(mockLogTwoFactorPromptShown).not.toHaveBeenCalled();
     });
@@ -1544,14 +1543,14 @@ describe('TwoFactorEnforcementProvider fresh read', () => {
     const offline = await renderEnforcement();
 
     setAccount({ sats: 6_000_000, error: new Error('network down') });
-    await act(async () => offline.rerender({}));
+    await act(async () => await offline.rerender({}));
     expect(offline.result.current.tier).toBe(TwoFactorTier.Enforced);
     expect(offline.result.current.sessionPrompt).toBe(TwoFactorSessionPrompt.SessionModal);
 
     setAccount({ sats: 6_000_000 });
     mockFreshRead = 'failed';
-    await act(async () => offline.rerender({}));
-    act(() =>
+    await act(async () => await offline.rerender({}));
+    await act(() =>
       offline.result.current.registerDismissal(TwoFactorTier.Enforced, {
         prompt: TwoFactorPrompt.SessionModal,
       }),
@@ -1560,7 +1559,7 @@ describe('TwoFactorEnforcementProvider fresh read', () => {
     expect(offline.result.current.isSessionStartPending).toBe(false);
     expect(mockSetItem).not.toHaveBeenCalled();
     expect(mockLogTwoFactorPromptDismissed).toHaveBeenCalledTimes(1);
-    offline.unmount();
+    await offline.unmount();
 
     setAccount({ sats: 100_000, loading: true });
     const { result, rerender } = await renderEnforcement();
@@ -1581,10 +1580,10 @@ describe('TwoFactorEnforcementProvider fresh read', () => {
     });
     setAccount({ sats: 600_000, error: new Error('network down') });
     const { result } = await renderEnforcement();
-    act(() => result.current.consumeSessionStart());
+    await act(() => result.current.consumeSessionStart());
     expect(result.current.reminderBulletinReason).not.toBeNull();
 
-    act(() => result.current.dismissReminderBulletin());
+    await act(() => result.current.dismissReminderBulletin());
 
     expect(result.current.reminderBulletinReason).toBeNull();
     expect(mockSetItem).not.toHaveBeenCalled();
@@ -1598,12 +1597,12 @@ describe('TwoFactorEnforcementProvider fresh read', () => {
     const offline = await renderEnforcement();
     expect(offline.result.current.shouldShowNudgeCard).toBe(true);
 
-    act(() => offline.result.current.dismissNudgeCard());
+    await act(() => offline.result.current.dismissNudgeCard());
 
     expect(offline.result.current.shouldShowNudgeCard).toBe(false);
     expect(mockSetItem).not.toHaveBeenCalled();
     expect(mockLogTwoFactorPromptDismissed).toHaveBeenCalledTimes(1);
-    offline.unmount();
+    await offline.unmount();
 
     setAccount({ sats: 60_000 });
     const { result } = await renderEnforcement();
@@ -1615,20 +1614,20 @@ describe('TwoFactorEnforcementProvider fresh read', () => {
   it("reports a double tap on the card's X as one dismissal, whether closed for good or for the session", async () => {
     const online = await renderEnforcement();
     const { dismissNudgeCard: closeForGood } = online.result.current;
-    act(() => {
+    await act(() => {
       closeForGood();
       closeForGood();
     });
     expect(mockLogTwoFactorPromptDismissed).toHaveBeenCalledTimes(1);
     expect(mockSetItem).toHaveBeenCalledTimes(2);
-    online.unmount();
+    await online.unmount();
 
     mockLogTwoFactorPromptDismissed.mockClear();
     mockGetItem.mockResolvedValue(null);
     setAccount({ sats: 60_000, error: new Error('network down') });
     const offline = await renderEnforcement();
     const { dismissNudgeCard: closeForSession } = offline.result.current;
-    act(() => {
+    await act(() => {
       closeForSession();
       closeForSession();
     });
@@ -1676,7 +1675,7 @@ describe('TwoFactorEnforcementProvider reminder bulletin', () => {
   ) => {
     mockGetItem.mockResolvedValue(mockSetItem.mock.calls.at(-1)?.[1]);
     setNoAccount();
-    rerender({});
+    await rerender({});
     setAccount(account);
     await act(async () => rerender({}));
   };
@@ -1715,7 +1714,7 @@ describe('TwoFactorEnforcementProvider reminder bulletin', () => {
     setAccount({ sats: 500_000 });
     const { result } = await renderEnforcement();
 
-    act(() => result.current.dismissReminderBulletin());
+    await act(() => result.current.dismissReminderBulletin());
 
     expect(result.current.reminderBulletinReason).toBeNull();
     expect(lastWrittenRecord().recommendedDismissals).toBe(1);
@@ -1757,7 +1756,7 @@ describe('TwoFactorEnforcementProvider reminder bulletin', () => {
     setAccount({ sats: 500_000 });
     const { result } = await renderEnforcement();
 
-    act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
+    await act(() => result.current.registerDismissal(TwoFactorTier.Recommended));
 
     expect(result.current.reminderBulletinReason).toBeNull();
   });
@@ -1765,7 +1764,7 @@ describe('TwoFactorEnforcementProvider reminder bulletin', () => {
   it('brings the bulletin back at the next session start while its dismissals last', async () => {
     setAccount({ sats: 500_000 });
     const { result, rerender } = await renderEnforcement();
-    act(() => result.current.dismissReminderBulletin());
+    await act(() => result.current.dismissReminderBulletin());
 
     await loginAgain(rerender, { sats: 500_000 });
 
@@ -1831,7 +1830,7 @@ describe('TwoFactorEnforcementProvider reminder bulletin', () => {
     expect(result.current.reminderBulletinReason).not.toBeNull();
     expect(result.current.reminderBulletinReason).toBe(TwoFactorReminderReason.NewAllTimeHigh);
 
-    act(() => result.current.dismissReminderBulletin());
+    await act(() => result.current.dismissReminderBulletin());
     expect(lastWrittenRecord().isNewHighPending).toBe(false);
     await loginAgain(rerender, { sats: 850_000 });
 
@@ -1877,7 +1876,7 @@ describe('TwoFactorEnforcementProvider reminder bulletin', () => {
     const { result, rerender } = await renderEnforcement();
     expect(result.current.reminderBulletinReason).not.toBeNull();
 
-    act(() => result.current.dismissReminderBulletin());
+    await act(() => result.current.dismissReminderBulletin());
     expect(result.current.reminderBulletinReason).toBeNull();
     expect(lastWrittenRecord()).toMatchObject({
       recommendedDismissals: 3,
@@ -1950,7 +1949,7 @@ describe('TwoFactorEnforcementProvider reminder bulletin', () => {
     expect(withAuthenticator.result.current.reminderBulletinReason).toBeNull();
     const keptRecord = lastWrittenRecord();
     expect(keptRecord.highestSats).toBe(2_000_000);
-    withAuthenticator.unmount();
+    await withAuthenticator.unmount();
 
     storeRecord(keptRecord);
     setAccount({ sats: 2_000_000, totpEnabled: false });
@@ -1968,13 +1967,13 @@ describe('TwoFactorEnforcementProvider reminder bulletin', () => {
     const crossed = await renderEnforcement();
 
     setAccount({ sats: 600_000 });
-    await act(async () => crossed.rerender({}));
+    await act(async () => await crossed.rerender({}));
     expect(lastWrittenRecord()).toMatchObject({
       highestTier: TwoFactorTier.Recommended,
       highestSats: 600_000,
     });
     const crossedRecord = lastWrittenRecord();
-    crossed.unmount();
+    await crossed.unmount();
 
     storeRecord({ ...crossedRecord, recommendedDismissals: 3 });
     setAccount({ sats: 150_000 });
@@ -1992,7 +1991,7 @@ describe('TwoFactorEnforcementProvider reminder bulletin', () => {
     const { result, rerender } = await renderEnforcement();
     expect(lastWrittenRecord()).toMatchObject({ highestSats: 600_000 });
 
-    act(() => result.current.dismissReminderBulletin());
+    await act(() => result.current.dismissReminderBulletin());
     await loginAgain(rerender, { sats: 600_000 });
 
     expect(result.current.remainingDismissals).toBe(0);
@@ -2005,7 +2004,7 @@ describe('TwoFactorEnforcementProvider reminder bulletin', () => {
     const { result } = await renderEnforcement();
     const { dismissReminderBulletin } = result.current;
 
-    act(() => {
+    await act(() => {
       dismissReminderBulletin();
       dismissReminderBulletin();
     });
@@ -2023,7 +2022,7 @@ describe('TwoFactorEnforcementProvider reminder bulletin', () => {
     });
     const { result } = await renderEnforcement();
 
-    act(() => result.current.dismissReminderBulletin());
+    await act(() => result.current.dismissReminderBulletin());
 
     expect(mockLogTwoFactorPromptDismissed).not.toHaveBeenCalled();
     expect(mockSetItem).not.toHaveBeenCalled();
@@ -2033,7 +2032,7 @@ describe('TwoFactorEnforcementProvider reminder bulletin', () => {
     setAccount({ sats: 500_000 });
     const { result } = await renderEnforcement();
 
-    act(() =>
+    await act(() =>
       result.current.markPromptShown(
         TwoFactorPrompt.ReminderBulletin,
         TwoFactorReminderReason.FirstSessions,
@@ -2052,20 +2051,20 @@ describe('TwoFactorEnforcementProvider reminder bulletin', () => {
   it('reports the bulletin as shown again after logging out and back in to the same account', async () => {
     setAccount({ sats: 500_000 });
     const { result, rerender } = await renderEnforcement();
-    const showBulletin = () =>
-      act(() =>
+    const showBulletin = async () =>
+      await act(() =>
         result.current.markPromptShown(
           TwoFactorPrompt.ReminderBulletin,
           TwoFactorReminderReason.FirstSessions,
         ),
       );
-    showBulletin();
+    await showBulletin();
 
     mockIsAuthed = false;
-    rerender({});
+    await rerender({});
     mockIsAuthed = true;
     await act(async () => rerender({}));
-    showBulletin();
+    await showBulletin();
 
     expect(mockLogTwoFactorPromptShown).toHaveBeenCalledTimes(2);
   });
@@ -2125,7 +2124,7 @@ describe('TwoFactorEnforcementProvider leaving custody', () => {
     spentEnforcedDismissals();
     const { result } = await renderEnforcement();
 
-    act(() =>
+    await act(() =>
       result.current.registerDismissal(TwoFactorTier.Enforced, {
         prompt: TwoFactorPrompt.SessionModal,
       }),
@@ -2149,7 +2148,7 @@ describe('TwoFactorEnforcementProvider leaving custody', () => {
     });
     const { result } = await renderEnforcement();
 
-    act(() =>
+    await act(() =>
       result.current.registerDismissal(TwoFactorTier.Enforced, {
         prompt: TwoFactorPrompt.SessionModal,
       }),
@@ -2169,7 +2168,7 @@ describe('TwoFactorEnforcementProvider leaving custody', () => {
     });
     const { result } = await renderEnforcement();
 
-    act(() =>
+    await act(() =>
       result.current.registerDismissal(TwoFactorTier.Enforced, {
         prompt: TwoFactorPrompt.SessionModal,
       }),
@@ -2205,7 +2204,7 @@ describe('TwoFactorEnforcementProvider leaving custody', () => {
     expect(result.current.isPreparingSessionStart).toBe(true);
     expect(result.current.isProtectionGateActive).toBe(false);
 
-    act(() =>
+    await act(() =>
       result.current.registerDismissal(TwoFactorTier.Enforced, {
         prompt: TwoFactorPrompt.SessionModal,
       }),
@@ -2256,7 +2255,7 @@ describe('TwoFactorEnforcementProvider prompts with no dismissal', () => {
     storeRecord({ highestTier: TwoFactorTier.Enforced, highestSats: 5_000_000 });
     const { result } = await renderEnforcement();
 
-    act(() =>
+    await act(() =>
       result.current.registerDismissal(TwoFactorTier.Enforced, {
         prompt: TwoFactorPrompt.SettingsBanner,
       }),
@@ -2277,7 +2276,7 @@ describe('TwoFactorEnforcementProvider prompts with no dismissal', () => {
     });
     const { result } = await renderEnforcement();
 
-    act(() =>
+    await act(() =>
       result.current.registerDismissal(TwoFactorTier.Recommended, {
         prompt: TwoFactorPrompt.SettingsBanner,
       }),
@@ -2297,7 +2296,7 @@ describe('TwoFactorEnforcementProvider transfers between the wallets', () => {
   ) => {
     mockGetItem.mockResolvedValue(mockSetItem.mock.calls.at(-1)?.[1]);
     setNoAccount();
-    rerender({});
+    await rerender({});
     setAccount(account);
     await act(async () => rerender({}));
   };
@@ -2343,14 +2342,14 @@ describe('TwoFactorEnforcementProvider transfers between the wallets', () => {
       highestTier: TwoFactorTier.Recommended,
       lastSessionSats: 600_000,
     });
-    act(() => result.current.dismissReminderBulletin());
-    act(() => result.current.dismissReminderBulletin());
+    await act(() => result.current.dismissReminderBulletin());
+    await act(() => result.current.dismissReminderBulletin());
 
     mockGetItem.mockResolvedValue(
       JSON.stringify({ ...lastWrittenRecord(), recommendedDismissals: 3 }),
     );
     setNoAccount();
-    rerender({});
+    await rerender({});
     setAccount({ sats: 500_000, usdCents: 10_000 });
     await act(async () => rerender({}));
 
@@ -2393,7 +2392,7 @@ describe('TwoFactorEnforcementProvider enforcement', () => {
     setNoAccount();
     const { result } = await renderEnforcement();
 
-    act(() =>
+    await act(() =>
       result.current.registerDismissal(TwoFactorTier.Recommended, {
         prompt: TwoFactorPrompt.ReminderBulletin,
       }),

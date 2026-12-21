@@ -1,28 +1,10 @@
-import { it } from '@jest/globals';
-import { AmountAdjustmentReason, PaymentStatus } from '@breeztech/breez-sdk-spark-react-native';
-
-import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
-import {
-  ConvertAmountAdjustment,
-  ConvertDirection,
-  ConvertErrorCode,
-  type ConvertParams,
-} from '@app/types/payment';
 import { WalletCurrency } from '@app/graphql/generated';
-
 import { executeAutoConvert } from '@app/self-custodial/auto-convert/executor';
 import {
   createGetConversionQuote,
   LOST_CONVERSION_DELIVERY_WINDOW_MS,
   mapAmountAdjustment,
 } from '@app/self-custodial/bridge/convert';
-import {
-  OWN_CONVERSIONS,
-  scopeLostAttemptsTo,
-  STORED_ATTEMPTS_WRITE_AHEAD_TIMEOUT_MS,
-  type LostAttempts,
-  type LostAttemptsStorage,
-} from '@app/self-custodial/payment-details/lost-attempts';
 import {
   measureObservedPayment,
   resetMeasuredOnceKeys,
@@ -31,11 +13,28 @@ import {
   setMeasurementContext,
 } from '@app/self-custodial/measurement';
 import {
+  type LostAttempts,
+  type LostAttemptsStorage,
+  OWN_CONVERSIONS,
+  STORED_ATTEMPTS_WRITE_AHEAD_TIMEOUT_MS,
+  scopeLostAttemptsTo,
+} from '@app/self-custodial/payment-details/lost-attempts';
+import {
   loadLostAttempts,
   removeLostAttempts,
   saveLostAttempts,
 } from '@app/self-custodial/storage/lost-attempts';
 import { AccountMode } from '@app/types/account';
+import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import {
+  ConvertAmountAdjustment,
+  ConvertDirection,
+  ConvertErrorCode,
+  type ConvertParams,
+  type ConvertQuote,
+} from '@app/types/payment';
+import { AmountAdjustmentReason, PaymentStatus } from '@breeztech/breez-sdk-spark-react-native';
+import { it } from '@jest/globals';
 
 const mockFetchLimits = jest.fn();
 const mockRequireTokenId = jest.fn(() => 'usdb-token-id');
@@ -82,7 +81,8 @@ const noStoredAttempts: LostAttemptsStorage = {
  *  whole file: every test connects a wallet of its own, holding none. */
 let connectedWallets = 0;
 beforeEach(() => {
-  scopeLostAttemptsTo(`wallet-${(connectedWallets += 1)}`, noStoredAttempts);
+  connectedWallets += 1;
+  scopeLostAttemptsTo(`wallet-${connectedWallets}`, noStoredAttempts);
   mockMarkReceivedHistory.mockResolvedValue(MARK);
 });
 
@@ -98,15 +98,19 @@ jest.mock('@app/self-custodial/analytics-identity', () => ({
 }));
 
 const mockCrashLog = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: mockRecordError, log: mockCrashLog }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: mockRecordError, log: mockCrashLog }),
+  }),
+);
 
 const mockLogEvent = jest.fn();
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  logEvent: (...args: unknown[]) => mockLogEvent(...args),
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logEvent: (...args: unknown[]) => mockLogEvent(...args),
+  })),
+);
 
 jest.mock('@app/self-custodial/bridge/limits', () => {
   const actual = jest.requireActual('@app/self-custodial/bridge/limits');
@@ -122,6 +126,14 @@ jest.mock('@app/self-custodial/config', () => ({
   sparkTokenIdentifier: () => mockRequireTokenId(),
   SparkToken: { Label: 'USDB', DefaultDecimals: 6 },
 }));
+
+const executeQuote = (
+  quote: ConvertQuote | null | undefined,
+  ...options: Parameters<ConvertQuote['execute']>
+) => {
+  if (!quote) throw new Error('expected a conversion quote');
+  return quote.execute(...options);
+};
 
 /**
  * The phone's clock and real time, both moved past the window in which a lost conversion
@@ -221,7 +233,7 @@ describe('createGetConversionQuote — BTC → USD', () => {
       direction: ConvertDirection.BtcToUsd,
     });
 
-    const result = await quote!.execute();
+    const result = await executeQuote(quote);
 
     expect(result.status).toBe('success');
     expect(sdk.sendPayment).toHaveBeenCalled();
@@ -237,8 +249,8 @@ describe('createGetConversionQuote — BTC → USD', () => {
       direction: ConvertDirection.BtcToUsd,
     });
 
-    expect(quote!.feeAmount.currency).toBe(WalletCurrency.Usd);
-    expect(quote!.feeAmount.amount).toBe(5);
+    expect(quote?.feeAmount.currency).toBe(WalletCurrency.Usd);
+    expect(quote?.feeAmount.amount).toBe(5);
   });
 
   it('throws BelowMinimum and records to crashlytics when fromAmount is under the SDK minimum', async () => {
@@ -381,7 +393,7 @@ describe('createGetConversionQuote — error handling', () => {
       direction: ConvertDirection.BtcToUsd,
     });
     mockFindLostConversion.mockResolvedValue({ status: 'not-found' });
-    const result = await quote!.execute();
+    const result = await executeQuote(quote);
 
     expect(result.status).toBe('failed');
     expect(result.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
@@ -499,7 +511,9 @@ describe('createGetConversionQuote — error handling', () => {
   });
   const convertAllSdk = (...estimates: ReturnType<typeof quoteEstimate>[]) => {
     const prepareSendPayment = jest.fn();
-    estimates.forEach((estimate) => prepareSendPayment.mockResolvedValueOnce(estimate));
+    for (const estimate of estimates) {
+      prepareSendPayment.mockResolvedValueOnce(estimate);
+    }
     return {
       prepareSendPayment,
       sendPayment: jest.fn(),
@@ -662,6 +676,168 @@ describe('mapAmountAdjustment', () => {
   });
 });
 
+describe('createGetConversionQuote — quote refinement paths', () => {
+  const estimate = (amountIn: bigint, amountOut: bigint, fee: bigint) => ({
+    paymentMethod: {},
+    conversionEstimate: { amountIn, amountOut, fee, amountAdjustment: undefined },
+  });
+
+  const sdkWith = (
+    prepareResponses: unknown[],
+    info: Record<string, unknown> = {
+      balanceSats: 1_000_000_000n,
+      tokenBalances: {
+        'usdb-token-id': {
+          balance: 1_000_000_000n,
+          tokenMetadata: { identifier: 'usdb-token-id', decimals: 6 },
+        },
+      },
+    },
+  ) => {
+    const prepareSendPayment = jest.fn();
+    prepareResponses.forEach((response) => {
+      prepareSendPayment.mockResolvedValueOnce(response);
+    });
+    return {
+      prepareSendPayment,
+      sendPayment: jest.fn().mockResolvedValue(undefined),
+      receivePayment: jest.fn().mockResolvedValue({ paymentRequest: 'sp1own-spark-address' }),
+      getInfo: jest.fn().mockResolvedValue(info),
+    };
+  };
+
+  const btcToUsd = {
+    fromAmount: toBtcMoneyAmount(5000),
+    toAmount: toUsdMoneyAmount(180),
+    direction: ConvertDirection.BtcToUsd,
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFetchLimits.mockResolvedValue({ minFromAmount: null, minToAmount: null });
+  });
+
+  it('throws BelowMinimum when the destination amount is under minToAmount', async () => {
+    mockFetchLimits.mockResolvedValue({ minFromAmount: null, minToAmount: 500 });
+    const sdk = sdkWith([]);
+
+    await expect(
+      createGetConversionQuote(sdk as never)({
+        fromAmount: toBtcMoneyAmount(5000),
+        toAmount: toUsdMoneyAmount(137),
+        direction: ConvertDirection.BtcToUsd,
+      }),
+    ).rejects.toMatchObject({
+      code: ConvertErrorCode.BelowMinimum,
+      message: 'Destination amount is below the conversion minimum',
+    });
+    expect(sdk.prepareSendPayment).not.toHaveBeenCalled();
+  });
+
+  it('returns null when the discovery quote carries no conversion estimate', async () => {
+    const sdk = sdkWith([{ paymentMethod: {}, conversionEstimate: undefined }]);
+
+    const quote = await createGetConversionQuote(sdk as never)(btcToUsd);
+
+    expect(quote).toBeNull();
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the discovery quote when its amountOut projects to a zero target', async () => {
+    const sdk = sdkWith([estimate(2500n, 0n, 70000n)]);
+
+    const quote = await createGetConversionQuote(sdk as never)(btcToUsd);
+
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(1);
+    expect(quote?.feeAmount.amount).toBe(7);
+  });
+
+  it('caps the input at the actual balance and keeps the final quote when it does not overshoot', async () => {
+    const sdk = sdkWith([estimate(2500n, 600_000n, 10_000n), estimate(4000n, 960_000n, 20_000n)], {
+      balanceSats: 4000n,
+      tokenBalances: {},
+    });
+
+    const quote = await createGetConversionQuote(sdk as never)(btcToUsd);
+
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(2);
+    // 600_000 * 4000 (balance, not the requested 5000) / 2500
+    expect(sdk.prepareSendPayment.mock.calls[1][0].amount).toBe(960_000n);
+    expect(quote?.feeAmount.amount).toBe(2);
+  });
+
+  it('returns null when the final quote carries no conversion estimate', async () => {
+    const sdk = sdkWith([
+      estimate(2500n, 60n, 10_000n),
+      { paymentMethod: {}, conversionEstimate: undefined },
+    ]);
+
+    const quote = await createGetConversionQuote(sdk as never)(btcToUsd);
+
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(2);
+    expect(quote).toBeNull();
+  });
+
+  it('re-quotes once with the ratio-corrected target when the final quote overshoots', async () => {
+    const sdk = sdkWith([
+      estimate(2500n, 60n, 10_000n),
+      estimate(7500n, 180n, 20_000n),
+      estimate(5000n, 80n, 30_000n),
+    ]);
+
+    const quote = await createGetConversionQuote(sdk as never)(btcToUsd);
+
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(3);
+    expect(sdk.prepareSendPayment.mock.calls[1][0].amount).toBe(120n);
+    // 120 * 5000 / 7500
+    expect(sdk.prepareSendPayment.mock.calls[2][0].amount).toBe(80n);
+    expect(quote?.feeAmount.amount).toBe(3);
+  });
+
+  it('falls back to the discovery quote when the corrected target rounds to zero', async () => {
+    const sdk = sdkWith([estimate(5000n, 1n, 40_000n), estimate(10_000n, 1n, 20_000n)]);
+
+    const quote = await createGetConversionQuote(sdk as never)(btcToUsd);
+
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(2);
+    expect(quote?.feeAmount.amount).toBe(4);
+  });
+
+  it('treats a missing USDB token as a zero balance on USD → BTC and uses the requested input', async () => {
+    const sdk = sdkWith([estimate(1_000_000n, 1300n, 0n), estimate(1_000_000n, 1300n, 0n)], {
+      balanceSats: 0n,
+      tokenBalances: {},
+    });
+
+    const quote = await createGetConversionQuote(sdk as never)({
+      fromAmount: toUsdMoneyAmount(100),
+      toAmount: toBtcMoneyAmount(1300),
+      direction: ConvertDirection.UsdToBtc,
+    });
+
+    expect(quote).not.toBeNull();
+    // 100 cents at the default 6 decimals = 1_000_000 base units, so the target stays at 1300 sats
+    expect(sdk.prepareSendPayment.mock.calls[1][0].amount).toBe(1300n);
+  });
+
+  // A send that throws (here not even an Error) may have gone out: with no history to
+  // look it up in, its outcome is unknown rather than a failure to retry.
+  it('execute() reports a non-Error rejection as an unknown outcome', async () => {
+    const sdk = sdkWith([estimate(2500n, 0n, 0n)]);
+    sdk.sendPayment.mockRejectedValue('boom');
+    mockFindLostConversion.mockResolvedValue({ status: 'not-found' });
+
+    const quote = await createGetConversionQuote(sdk as never)(btcToUsd);
+    const result = await executeQuote(quote);
+
+    expect(result).toEqual({
+      status: 'failed',
+      errors: [{ message: 'Conversion outcome unknown', code: ConvertErrorCode.OutcomeUnknown }],
+    });
+    expect(mockRecordError).toHaveBeenCalled();
+  });
+});
+
 describe('swap telemetry', () => {
   const COMPLETED = 0;
   const PENDING = 1;
@@ -706,7 +882,7 @@ describe('swap telemetry', () => {
       ...params,
       source: 'auto_convert',
     });
-    await quote!.execute();
+    await executeQuote(quote);
 
     expect(mockLogEvent).toHaveBeenCalledWith('sc_swap_completed', {
       network: 'mainnet',
@@ -720,9 +896,9 @@ describe('swap telemetry', () => {
     sdk.sendPayment.mockResolvedValue({ payment: { id: 'cv-1', status: PENDING } });
 
     const quote = await createGetConversionQuote(sdk as never)(params);
-    const result = await quote!.execute();
+    const result = await executeQuote(quote);
 
-    expect(result.status).toBe('success');
+    expect(result?.status).toBe('success');
     expect(mockLogEvent).not.toHaveBeenCalled();
 
     measureObservedPayment({
@@ -745,7 +921,7 @@ describe('swap telemetry', () => {
       mode: AccountMode.Enhanced,
       network: 'mainnet',
     });
-    await quote!.execute();
+    await executeQuote(quote);
 
     expect(mockLogEvent).not.toHaveBeenCalled();
   });
@@ -765,7 +941,7 @@ describe('swap telemetry', () => {
     });
     const quote = await createGetConversionQuote(sdk as never)(params);
 
-    const executing = quote!.execute();
+    const executing = executeQuote(quote);
     await sendStarted;
     setMeasurementContext({
       accountId: 'sc-2',
@@ -783,7 +959,7 @@ describe('swap telemetry', () => {
     sdk.sendPayment.mockResolvedValue({ payment: { id: 'cv-1', status: FAILED } });
 
     const quote = await createGetConversionQuote(sdk as never)(params);
-    const result = await quote!.execute();
+    const result = await executeQuote(quote);
 
     expect(result.status).toBe('failed');
     expect(loggedEvents()).toEqual(['sc_swap_failed']);
@@ -794,7 +970,7 @@ describe('swap telemetry', () => {
     sdk.sendPayment.mockRejectedValue(new Error('send failed'));
 
     const quote = await createGetConversionQuote(sdk as never)(params);
-    await quote!.execute();
+    await executeQuote(quote);
 
     expect(loggedEvents()).toEqual(['sc_swap_failed']);
   });
@@ -825,7 +1001,7 @@ describe('swap telemetry', () => {
     sdk.sendPayment.mockRejectedValue(new Error('connection reset'));
 
     const quote = await createGetConversionQuote(sdk as never)(params);
-    await quote!.execute();
+    await executeQuote(quote);
 
     expect(loggedEvents()).toEqual(['sc_swap_completed']);
   });
@@ -843,7 +1019,7 @@ describe('swap telemetry', () => {
         .mockResolvedValueOnce({ payment: { id: 'cv-1', status: COMPLETED } });
 
       const quote = await createGetConversionQuote(sdk as never)(params);
-      await quote!.execute();
+      await executeQuote(quote);
 
       expect(loggedEvents()).toEqual(['sc_conversion_price_moved', 'sc_swap_completed']);
       expect(mockLogEvent).toHaveBeenCalledWith('sc_conversion_price_moved', {
@@ -863,7 +1039,7 @@ describe('swap telemetry', () => {
         ...params,
         source: 'auto_convert',
       });
-      await quote!.execute();
+      await executeQuote(quote);
 
       expect(loggedEvents()).toEqual([
         'sc_conversion_price_moved',
@@ -959,7 +1135,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue({ status: 'not-found' });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
 
     const [markedAt] = mockMarkReceivedHistory.mock.invocationCallOrder;
     const [sentAt] = sdk.sendPayment.mock.invocationCallOrder;
@@ -970,7 +1146,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockMarkReceivedHistory.mockRejectedValue(new Error('storage failed'));
     const sdk = throwingSdk();
 
-    const result = await (await quoteFor(sdk))!.execute();
+    const result = await executeQuote(await quoteFor(sdk));
 
     expect(result.errors?.[0].code).toBe(ConvertErrorCode.HistoryUnavailable);
     expect(sdk.sendPayment).not.toHaveBeenCalled();
@@ -981,7 +1157,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue({ status: 'not-found' });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
 
     expect(mockFindLostConversion).toHaveBeenCalledWith({
       sdk,
@@ -1014,11 +1190,13 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       },
     });
 
-    await (await createGetConversionQuote(sdk as never)({
-      fromAmount: toUsdMoneyAmount(137),
-      toAmount: toBtcMoneyAmount(5000),
-      direction: ConvertDirection.UsdToBtc,
-    }))!.execute();
+    await executeQuote(
+      await createGetConversionQuote(sdk as never)({
+        fromAmount: toUsdMoneyAmount(137),
+        toAmount: toBtcMoneyAmount(5000),
+        direction: ConvertDirection.UsdToBtc,
+      }),
+    );
 
     expect(mockFindLostConversion.mock.calls[0][0].lost.expectedDeliveries).toEqual([
       {
@@ -1033,7 +1211,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
   it('reports the conversion as done when the wallet holds what it delivered', async () => {
     mockFindLostConversion.mockResolvedValue(foundDelivery());
 
-    const result = await (await quoteFor(throwingSdk()))!.execute();
+    const result = await executeQuote(await quoteFor(throwingSdk()));
 
     expect(result.status).toBe('success');
   });
@@ -1041,7 +1219,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
   it("does not take what an earlier conversion delivered for this one's outcome", async () => {
     mockFindLostConversion.mockResolvedValue(foundDelivery(delivered({ paidIn: 9000 })));
 
-    const result = await (await quoteFor(throwingSdk()))!.execute();
+    const result = await executeQuote(await quoteFor(throwingSdk()));
 
     expect(result.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
   });
@@ -1055,8 +1233,8 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValueOnce(earlierDelivery);
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
-    const next = await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    const next = await executeQuote(await quoteFor(sdk));
 
     expect(mockFindLostConversion.mock.calls[1][0].lost.knownPaymentIds).toEqual(
       MARK.knownPaymentIds,
@@ -1069,7 +1247,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     const sdk = throwingSdk();
     sdk.sendPayment.mockRejectedValue({ tag: 'InsufficientFunds', inner: ['no funds'] });
 
-    const result = await (await quoteFor(sdk))!.execute();
+    const result = await executeQuote(await quoteFor(sdk));
 
     expect(result.status).toBe('failed');
     expect(result.errors?.[0].code).toBeUndefined();
@@ -1089,7 +1267,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       const sdk = throwingSdk();
       sdk.sendPayment.mockRejectedValueOnce(priceMoved).mockResolvedValueOnce(converted);
 
-      const result = await (await quoteFor(sdk))!.execute();
+      const result = await executeQuote(await quoteFor(sdk));
 
       expect(result).toEqual({ status: 'success', deliveredPaymentId: 'rcv-usdb' });
       expect(sdk.sendPayment).toHaveBeenCalledTimes(2);
@@ -1100,7 +1278,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       const sdk = throwingSdk();
       sdk.sendPayment.mockRejectedValue(priceMoved);
 
-      const result = await (await quoteFor(sdk))!.execute();
+      const result = await executeQuote(await quoteFor(sdk));
 
       expect(result.status).toBe('failed');
       expect(result.errors?.[0].code).toBe(ConvertErrorCode.PriceMoved);
@@ -1117,8 +1295,8 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
         .mockRejectedValueOnce(priceMoved)
         .mockResolvedValueOnce(converted);
 
-      await (await quoteFor(sdk))!.execute();
-      const next = await (await quoteFor(sdk))!.execute();
+      await executeQuote(await quoteFor(sdk));
+      const next = await executeQuote(await quoteFor(sdk));
 
       expect(next).toEqual({ status: 'success', deliveredPaymentId: 'rcv-usdb' });
       expect(mockFindLostConversion).not.toHaveBeenCalled();
@@ -1132,7 +1310,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
         .mockRejectedValueOnce(priceMoved)
         .mockRejectedValueOnce(new Error('connection reset'));
 
-      const result = await (await quoteFor(sdk))!.execute();
+      const result = await executeQuote(await quoteFor(sdk));
 
       expect(result.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
       expect(sdk.sendPayment).toHaveBeenCalledTimes(2);
@@ -1143,13 +1321,13 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     it('keeps looking for an earlier lost conversion it was let through past', async () => {
       mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
       const sdk = throwingSdk();
-      await (await quoteFor(sdk))!.execute();
+      await executeQuote(await quoteFor(sdk));
       realTimePasses(PAST_THE_WINDOW_MS);
       sdk.sendPayment.mockRejectedValue(priceMoved);
 
-      const refused = await (await quoteFor(sdk))!.execute();
+      const refused = await executeQuote(await quoteFor(sdk));
       mockFindLostConversion.mockClear();
-      await (await quoteFor(sdk))!.execute();
+      await executeQuote(await quoteFor(sdk));
 
       expect(refused.errors?.[0].code).toBe(ConvertErrorCode.PriceMoved);
       expect(mockFindLostConversion).toHaveBeenCalledTimes(1);
@@ -1159,7 +1337,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       const sdk = throwingSdk();
       sdk.sendPayment.mockRejectedValue(priceMoved);
 
-      await (await quoteFor(sdk))!.execute();
+      await executeQuote(await quoteFor(sdk));
 
       expect(sdk.sendPayment).toHaveBeenCalledTimes(2);
     });
@@ -1174,7 +1352,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
         inner: ['Conversion failed: The price moved beyond the slippage'],
       });
 
-      const result = await (await quoteFor(sdk))!.execute();
+      const result = await executeQuote(await quoteFor(sdk));
 
       expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
       expect(result.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
@@ -1185,7 +1363,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
       const sdk = throwingSdk();
 
-      await (await quoteFor(sdk))!.execute();
+      await executeQuote(await quoteFor(sdk));
 
       expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
     });
@@ -1195,7 +1373,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     it('is the dollars its estimate delivers, for a conversion from bitcoin', async () => {
       const quote = await quoteFor(throwingSdk());
 
-      expect(quote!.toAmount).toEqual(toUsdMoneyAmount(137));
+      expect(quote?.toAmount).toEqual(toUsdMoneyAmount(137));
     });
 
     it('is the sats its estimate delivers, for a conversion to bitcoin', async () => {
@@ -1216,8 +1394,23 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
         direction: ConvertDirection.UsdToBtc,
       });
 
-      expect(quote!.toAmount).toEqual(toBtcMoneyAmount(1891));
+      expect(quote?.toAmount).toEqual(toBtcMoneyAmount(1891));
     });
+  });
+
+  it('reports the message of a refusal the SDK raised as an Error', async () => {
+    const sdk = throwingSdk();
+    sdk.sendPayment.mockRejectedValue(
+      Object.assign(new Error('not enough funds'), { tag: 'InsufficientFunds', inner: ['x'] }),
+    );
+
+    const result = await executeQuote(await quoteFor(sdk));
+
+    expect(result).toEqual({
+      status: 'failed',
+      errors: [{ message: 'not enough funds', code: undefined }],
+    });
+    expect(mockFindLostConversion).not.toHaveBeenCalled();
   });
 
   it("refuses a later conversion while the wallet's history cannot be read", async () => {
@@ -1226,9 +1419,9 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValueOnce({ status: 'unreadable', error: new Error('offline') });
     const sdk = throwingSdk();
 
-    const first = await (await quoteFor(sdk))!.execute();
+    const first = await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
-    const retry = await (await quoteFor(sdk))!.execute();
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(first.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
     expect(retry.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
@@ -1242,10 +1435,10 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValueOnce({ status: 'unreadable', error: new Error('offline') });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
-    await (await quoteFor(sdk))!.execute();
-    const third = await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    const third = await executeQuote(await quoteFor(sdk));
 
     expect(third.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
@@ -1256,8 +1449,8 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
-    const retry = await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionPending);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
@@ -1269,10 +1462,10 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     movedClock = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 6 * 60 * 1000);
     realTimePasses(60 * 1000);
-    const retry = await (await quoteFor(sdk))!.execute();
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionPending);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
@@ -1284,9 +1477,9 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     sdk.sendPayment.mockRejectedValueOnce(new Error('connection reset'));
     sdk.sendPayment.mockResolvedValue({ payment: { id: 'c2', status: 0 } });
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     realTimePasses(PAST_THE_WINDOW_MS);
-    const retry = await (await quoteFor(sdk))!.execute();
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.status).toBe('success');
     expect(sdk.sendPayment).toHaveBeenCalledTimes(2);
@@ -1304,9 +1497,9 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     realTimePasses(PAST_THE_WINDOW_MS);
-    const retry = await (await quoteFor(sdk))!.execute();
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionPending);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
@@ -1325,9 +1518,9 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     realTimePasses(PAST_THE_WINDOW_MS);
-    const retry = await (await quoteFor(sdk))!.execute();
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
@@ -1347,9 +1540,9 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     realTimePasses(PAST_THE_WINDOW_MS);
-    const retry = await (await quoteFor(sdk))!.execute();
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionFound);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
@@ -1361,7 +1554,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
   it('settles the lost conversion on the next look once its sent leg settles behind the delivery', async () => {
     mockFindLostConversion.mockResolvedValueOnce({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     realTimePasses(PAST_THE_WINDOW_MS);
 
     mockFindPendingOwnConversion.mockResolvedValueOnce({
@@ -1369,17 +1562,17 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       payment: { id: 'snd-conversion' },
       failed: [],
     });
-    const whilePending = await (await quoteFor(sdk))!.execute();
+    const whilePending = await executeQuote(await quoteFor(sdk));
 
     mockFindLostConversion.mockResolvedValueOnce(foundDelivery());
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
 
     mockFindLostConversion.mockClear();
     mockFindPendingOwnConversion.mockClear();
     sdk.sendPayment.mockResolvedValue({
       payment: { id: 'rcv-next', status: PaymentStatus.Completed },
     });
-    const next = await (await quoteFor(sdk))!.execute();
+    const next = await executeQuote(await quoteFor(sdk));
 
     expect(whilePending.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionPending);
     expect(next).toEqual({ status: 'success', deliveredPaymentId: 'rcv-next' });
@@ -1394,10 +1587,10 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     mockFindLostConversion.mockClear();
     realTimePasses(PAST_THE_WINDOW_MS);
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
 
     const [pendingOrder] = mockFindPendingOwnConversion.mock.invocationCallOrder;
     const [deliveryOrder] = mockFindLostConversion.mock.invocationCallOrder;
@@ -1418,10 +1611,10 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     mockFindLostConversion.mockClear();
     realTimePasses(PAST_THE_WINDOW_MS);
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
 
     expect(mockFindLostConversion).not.toHaveBeenCalled();
   });
@@ -1430,8 +1623,8 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    await executeQuote(await quoteFor(sdk));
 
     expect(mockFindPendingOwnConversion).not.toHaveBeenCalled();
   });
@@ -1444,10 +1637,10 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     sdk.sendPayment.mockRejectedValueOnce(new Error('connection reset'));
     sdk.sendPayment.mockResolvedValue({ payment: { id: 'c2', status: 0 } });
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     movedClock = jest.spyOn(Date, 'now').mockReturnValue(Date.now() - 60 * 60 * 1000);
     realTimePasses(PAST_THE_WINDOW_MS);
-    const retry = await (await quoteFor(sdk))!.execute();
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.status).toBe('success');
     expect(sdk.sendPayment).toHaveBeenCalledTimes(2);
@@ -1463,8 +1656,8 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       throw new Error('connection reset');
     });
 
-    await (await quoteFor(sdk))!.execute();
-    const retry = await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionPending);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
@@ -1474,10 +1667,10 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
     realTime.mockReturnValue(Number.NaN);
-    const retry = await (await quoteFor(sdk))!.execute();
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionPending);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
@@ -1487,10 +1680,10 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
-    await (await quoteFor(sdk))!.execute();
-    const third = await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    const third = await executeQuote(await quoteFor(sdk));
 
     expect(third.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionPending);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(2);
@@ -1505,13 +1698,13 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
     sdk.prepareSendPayment.mockResolvedValue(quotedOut(7300, 2_000_000));
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     sdk.prepareSendPayment.mockResolvedValue(quotedOut(PAID_IN, 1_370_000));
-    const found = await (await quoteFor(sdk))!.execute();
-    await (await quoteFor(sdk))!.execute();
+    const found = await executeQuote(await quoteFor(sdk));
+    await executeQuote(await quoteFor(sdk));
 
     const lastLook = mockFindLostConversion.mock.calls.at(-1)?.[0].lost;
     expect(found.status).toBe('success');
@@ -1531,13 +1724,13 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
     mockMarkReceivedHistory.mockResolvedValue({
       walletClockSec: 1,
       knownPaymentIds: ['rcv-between'],
     });
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
 
     expect(mockFindLostConversion.mock.calls.at(-1)?.[0].lost).toMatchObject({
       walletClockSec: MARK.walletClockSec,
@@ -1549,10 +1742,10 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
     sdk.sendPayment.mockResolvedValue({ payment: { id: 'c2', status: 0 } });
-    const retry = await (await quoteFor(sdk))!.execute();
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.status).toBe('success');
     expect(sdk.sendPayment).toHaveBeenCalledTimes(2);
@@ -1562,11 +1755,11 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
     sdk.sendPayment.mockResolvedValue({ payment: { id: 'c2', status: 0 } });
-    await (await quoteFor(sdk))!.execute();
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    await executeQuote(await quoteFor(sdk));
 
     expect(mockFindLostConversion).toHaveBeenCalledTimes(2);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(3);
@@ -1576,14 +1769,14 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
     sdk.sendPayment.mockRejectedValueOnce({
       tag: 'InsufficientFunds',
       inner: ['no funds'],
     });
-    await (await quoteFor(sdk))!.execute();
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    await executeQuote(await quoteFor(sdk));
 
     expect(mockFindLostConversion.mock.calls[2][0].lost).toMatchObject(MARK);
   });
@@ -1594,11 +1787,11 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
     mockMarkReceivedHistory.mockResolvedValue({ walletClockSec: 1, knownPaymentIds: [] });
-    const second = await (await quoteFor(sdk))!.execute();
-    await (await quoteFor(sdk))!.execute();
+    const second = await executeQuote(await quoteFor(sdk));
+    await executeQuote(await quoteFor(sdk));
 
     const { startedAtMs, walletClockSec, knownPaymentIds } =
       mockFindLostConversion.mock.calls[0][0].lost;
@@ -1632,10 +1825,10 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
-    const second = await (await quoteFor(sdk))!.execute();
-    const next = await (await quoteFor(sdk))!.execute();
+    const second = await executeQuote(await quoteFor(sdk));
+    const next = await executeQuote(await quoteFor(sdk));
 
     const nextLook = mockFindLostConversion.mock.calls[3][0].lost;
     expect(second.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
@@ -1661,11 +1854,11 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     const sdk = throwingSdk();
 
     sdk.prepareSendPayment.mockResolvedValue(quotedOut(7300, 2_000_000));
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
     sdk.prepareSendPayment.mockResolvedValue(quotedOut(PAID_IN, 1_370_000));
-    const second = await (await quoteFor(sdk))!.execute();
-    await (await quoteFor(sdk))!.execute();
+    const second = await executeQuote(await quoteFor(sdk));
+    await executeQuote(await quoteFor(sdk));
 
     const nextLook = mockFindLostConversion.mock.calls[3][0].lost;
     expect(second.status).toBe('success');
@@ -1691,12 +1884,12 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
     sdk.prepareSendPayment.mockResolvedValue(quotedOut(7300, 2_000_000));
-    const second = await (await quoteFor(sdk))!.execute();
+    const second = await executeQuote(await quoteFor(sdk));
     sdk.prepareSendPayment.mockResolvedValue(quotedOut(PAID_IN, 1_370_000));
-    const firstAgain = await (await quoteFor(sdk))!.execute();
+    const firstAgain = await executeQuote(await quoteFor(sdk));
 
     const nextLook = mockFindLostConversion.mock.calls[3][0].lost;
     expect(second.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
@@ -1723,12 +1916,12 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValueOnce(foundDelivery(labeledDelivery('rcv-usdb') as never));
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
     afterTheRetryHorizon();
     sdk.sendPayment.mockResolvedValue({ payment: { id: 'c2', status: 0 } });
-    const late = await (await quoteFor(sdk))!.execute();
-    const next = await (await quoteFor(sdk))!.execute();
+    const late = await executeQuote(await quoteFor(sdk));
+    const next = await executeQuote(await quoteFor(sdk));
 
     expect(late.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
     expect(next).toEqual({ status: 'success', deliveredPaymentId: 'c2' });
@@ -1742,13 +1935,13 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValueOnce(foundDelivery(labeledDelivery('rcv-usdb') as never));
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
     sdk.sendPayment.mockResolvedValueOnce({
       payment: { id: 'c2', status: PaymentStatus.Failed },
     });
-    const replacement = await (await quoteFor(sdk))!.execute();
-    const next = await (await quoteFor(sdk))!.execute();
+    const replacement = await executeQuote(await quoteFor(sdk));
+    const next = await executeQuote(await quoteFor(sdk));
 
     expect(replacement.status).toBe('failed');
     expect(replacement.errors?.[0].code).toBe(ConvertErrorCode.ConversionFailed);
@@ -1763,8 +1956,8 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValueOnce({ payment: { id: 'c1', status: PaymentStatus.Failed } })
       .mockResolvedValueOnce({ payment: { id: 'c2', status: PaymentStatus.Completed } });
 
-    await (await quoteFor(sdk))!.execute();
-    const retry = await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.status).toBe('success');
     expect(mockFindLostConversion).not.toHaveBeenCalled();
@@ -1775,10 +1968,10 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue({ status: 'not-found' });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
     mockMarkReceivedHistory.mockResolvedValue({ walletClockSec: 1, knownPaymentIds: [] });
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
 
     expect(mockFindLostConversion).toHaveBeenCalledTimes(3);
     expect(mockFindLostConversion.mock.calls[1][0].lost).toMatchObject(MARK);
@@ -1790,8 +1983,8 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValueOnce(foundDelivery());
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
-    const retry = await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.status).toBe('success');
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
@@ -1803,8 +1996,8 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValueOnce(foundDelivery(delivered()));
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
-    const retry = await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.status).toBe('success');
   });
@@ -1815,8 +2008,8 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValueOnce(foundDelivery(delivered({ amount: 2_000_000 })));
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
-    const retry = await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionFound);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
@@ -1828,8 +2021,8 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValueOnce(foundDelivery(delivered({ paidIn: PAID_IN + 50 })));
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
-    const retry = await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.status).toBe('success');
   });
@@ -1845,8 +2038,8 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValueOnce(foundDelivery(payment as ReturnType<typeof delivered>));
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
-    const retry = await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionFound);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
@@ -1863,10 +2056,10 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     sdk.sendPayment.mockRejectedValueOnce(new Error('connection reset'));
     sdk.sendPayment.mockResolvedValue({ payment: { id: 'c2', status: 0 } });
 
-    await (await quoteFor(sdk))!.execute();
-    const reported = await (await quoteFor(sdk))!.execute();
-    const refused = await (await quoteFor(sdk))!.execute();
-    const found = await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    const reported = await executeQuote(await quoteFor(sdk));
+    const refused = await executeQuote(await quoteFor(sdk));
+    const found = await executeQuote(await quoteFor(sdk));
 
     expect(reported.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionFound);
     expect(refused.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionPending);
@@ -1885,9 +2078,9 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValueOnce(foundDelivery(delivered({ id: 'rcv-other', paidIn: 9000 })));
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     afterTheDeliveryWindow();
-    const retry = await (await quoteFor(sdk))!.execute();
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionFound);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
@@ -1899,22 +2092,72 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValueOnce(foundDelivery());
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
+    await executeQuote(await quoteFor(sdk));
     sdk.sendPayment.mockResolvedValue({ payment: { id: 'c2', status: 0 } });
-    const next = await (await quoteFor(sdk))!.execute();
+    const next = await executeQuote(await quoteFor(sdk));
 
     expect(next.status).toBe('success');
     expect(sdk.sendPayment).toHaveBeenCalledTimes(2);
+  });
+
+  // The way from dollars delivers sats, a Spark payment: found, it is this one asked again.
+  it('finds a lost conversion from dollars by the sats it delivered', async () => {
+    const PAID_IN_DOLLARS = 1_370_000;
+    const sdk = {
+      ...throwingSdk(),
+      prepareSendPayment: jest.fn().mockResolvedValue({
+        paymentMethod: {},
+        conversionEstimate: {
+          fee: BigInt(0),
+          amountIn: BigInt(PAID_IN_DOLLARS),
+          amountOut: BigInt(PAID_IN),
+          amountAdjustment: undefined,
+        },
+      }),
+      getInfo: jest.fn().mockResolvedValue({
+        tokenBalances: {
+          'usdb-token-id': {
+            balance: 1_000_000_000n,
+            tokenMetadata: { identifier: 'usdb-token-id', decimals: 6 },
+          },
+        },
+      }),
+    };
+    const quoteFromDollars = () =>
+      createGetConversionQuote(sdk as never)({
+        fromAmount: toUsdMoneyAmount(137),
+        toAmount: toBtcMoneyAmount(PAID_IN),
+        direction: ConvertDirection.UsdToBtc,
+      });
+    mockFindLostConversion.mockResolvedValueOnce({ status: 'not-found' }).mockResolvedValueOnce({
+      status: 'found',
+      payment: {
+        id: 'rcv-sats',
+        amount: BigInt(PAID_IN),
+        details: { tag: 'Spark', inner: { invoiceDetails: undefined } },
+        conversionDetails: {
+          status: 1,
+          conversions: [{ from: { amount: BigInt(PAID_IN_DOLLARS) } }],
+        },
+      },
+      failed: [],
+    });
+
+    await executeQuote(await quoteFromDollars());
+    const retry = await executeQuote(await quoteFromDollars());
+
+    expect(retry).toEqual({ status: 'success', deliveredPaymentId: 'rcv-sats' });
+    expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
   });
 
   it("does not carry a wallet's lost conversion to another wallet", async () => {
     mockFindLostConversion.mockResolvedValue({ status: 'not-found' });
     const sdk = throwingSdk();
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     scopeLostAttemptsTo('another-wallet', noStoredAttempts);
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
 
     /** Each looked only for itself, after it threw: nothing was looked for first. */
     expect(mockFindLostConversion).toHaveBeenCalledTimes(2);
@@ -1926,11 +2169,11 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     const sdk = throwingSdk();
     scopeLostAttemptsTo('wallet-left', noStoredAttempts);
 
-    await (await quoteFor(sdk))!.execute();
+    await executeQuote(await quoteFor(sdk));
     scopeLostAttemptsTo('wallet-between', noStoredAttempts);
     scopeLostAttemptsTo('wallet-left', noStoredAttempts);
     mockFindLostConversion.mockResolvedValue({ status: 'unreadable', error: 'offline' });
-    const retry = await (await quoteFor(sdk))!.execute();
+    const retry = await executeQuote(await quoteFor(sdk));
 
     expect(retry.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
@@ -1951,12 +2194,12 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     });
     mockFindLostConversion.mockResolvedValueOnce(foundDelivery());
     const sdk = throwingSdk();
-    const firstScreen = (await quoteFor(sdk))!;
-    const reopenedScreen = (await quoteFor(sdk))!;
+    const firstScreen = await quoteFor(sdk);
+    const reopenedScreen = await quoteFor(sdk);
 
-    const first = firstScreen.execute();
+    const first = executeQuote(firstScreen);
     await lookupStarted;
-    const second = reopenedScreen.execute();
+    const second = executeQuote(reopenedScreen);
     await nextTurn();
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
 
@@ -1975,7 +2218,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     });
     const sdk = throwingSdk();
 
-    const result = await (await quoteFor(sdk))!.execute();
+    const result = await executeQuote(await quoteFor(sdk));
 
     expect(result.errors?.[0].code).toBe(ConvertErrorCode.HistoryUnavailable);
     expect(sdk.sendPayment).not.toHaveBeenCalled();
@@ -1983,7 +2226,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
 
   it('keeps a lost conversion for the next launch', async () => {
     mockFindLostConversion.mockResolvedValue({ status: 'not-found' });
-    const saves: Array<Map<string, LostAttempts>> = [];
+    const saves: Map<string, LostAttempts>[] = [];
     scopeLostAttemptsTo('wallet-kept', {
       ...noStoredAttempts,
       save: async (_walletId, attempts) => {
@@ -1991,7 +2234,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       },
     });
 
-    await (await quoteFor(throwingSdk()))!.execute();
+    await executeQuote(await quoteFor(throwingSdk()));
     await nextTurn();
 
     expect(saves.at(-1)?.get(OWN_CONVERSIONS)).toEqual({
@@ -2034,7 +2277,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     mockFindLostConversion.mockResolvedValue(foundDelivery());
     const sdk = throwingSdk();
 
-    const result = await (await quoteFor(sdk))!.execute();
+    const result = await executeQuote(await quoteFor(sdk));
 
     expect(mockFindLostConversion).toHaveBeenCalledWith({
       sdk,
@@ -2084,7 +2327,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
       .mockResolvedValueOnce({ payments: [receivedBefore] })
       .mockResolvedValue({ payments: [delivered, receivedBefore] });
 
-    const result = await (await quoteFor(sdk))!.execute();
+    const result = await executeQuote(await quoteFor(sdk));
 
     expect(result.status).toBe('success');
     expect(result.deliveredPaymentId).toBe('rcv-usdb');
@@ -2142,7 +2385,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     });
 
     const executedOverTime = async (sdk: ReturnType<typeof throwingSdk>) => {
-      const pending = (await quoteFor(sdk))!.execute();
+      const pending = executeQuote(await quoteFor(sdk));
       for (let wait = 0; wait < 10; wait += 1) {
         await jest.advanceTimersByTimeAsync(2000);
       }
@@ -2198,7 +2441,7 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
      *  as an app closed while it converted, and a receive of about that amount from
      *  anyone looks the same: the user is asked to check rather than told it is done, and
      *  their next transfer goes out. */
-    const unlabeledPastTheWindow: Array<[string, string]> = [
+    const unlabeledPastTheWindow: [string, string][] = [
       ['a delivery the SDK never labeled', 'rcv-usdb'],
       ['an ordinary receive of about that amount', 'rcv-from-a-friend'],
     ];
@@ -2385,11 +2628,13 @@ describe('auto-convert retrying a conversion whose response was lost', () => {
     sats = manualSats,
   ) => {
     quotePayingIn(sdk, sats);
-    return (await createGetConversionQuote(sdk as never)({
-      fromAmount: toBtcMoneyAmount(sats),
-      toAmount: toUsdMoneyAmount(Math.round(sats * 0.0274)),
-      direction: ConvertDirection.BtcToUsd,
-    }))!.execute();
+    return executeQuote(
+      await createGetConversionQuote(sdk as never)({
+        fromAmount: toBtcMoneyAmount(sats),
+        toAmount: toUsdMoneyAmount(Math.round(sats * 0.0274)),
+        direction: ConvertDirection.BtcToUsd,
+      }),
+    );
   };
   const autoConvert = (sdk: ReturnType<typeof walletLosingTheFirstConversion>) => {
     quotePayingIn(sdk, receive.satsAmount);
@@ -2531,11 +2776,13 @@ describe('auto-convert retrying a conversion whose response was lost', () => {
         },
       },
     });
-    const otherWay = await (await createGetConversionQuote(sdk as never)({
-      fromAmount: toUsdMoneyAmount(247),
-      toAmount: toBtcMoneyAmount(manualSats),
-      direction: ConvertDirection.UsdToBtc,
-    }))!.execute();
+    const otherWay = await executeQuote(
+      await createGetConversionQuote(sdk as never)({
+        fromAmount: toUsdMoneyAmount(247),
+        toAmount: toBtcMoneyAmount(manualSats),
+        direction: ConvertDirection.UsdToBtc,
+      }),
+    );
 
     expect(otherWay.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionFound);
     expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
@@ -2588,11 +2835,13 @@ describe('auto-convert retrying a conversion whose response was lost', () => {
       },
     };
     sdk.prepareSendPayment.mockResolvedValueOnce(usersQuote).mockResolvedValueOnce(usersQuote);
-    await (await createGetConversionQuote(sdk as never)({
-      fromAmount: toBtcMoneyAmount(9000),
-      toAmount: toUsdMoneyAmount(247),
-      direction: ConvertDirection.BtcToUsd,
-    }))!.execute();
+    await executeQuote(
+      await createGetConversionQuote(sdk as never)({
+        fromAmount: toBtcMoneyAmount(9000),
+        toAmount: toUsdMoneyAmount(247),
+        direction: ConvertDirection.BtcToUsd,
+      }),
+    );
 
     const automatic = await executeAutoConvert(sdk as never, receive);
     await executeAutoConvert(sdk as never, receive);
@@ -2629,11 +2878,13 @@ describe('auto-convert retrying a conversion whose response was lost', () => {
     };
     const convertManually = async () => {
       sdk.prepareSendPayment.mockResolvedValue(manualQuote);
-      return (await createGetConversionQuote(sdk as never)({
-        fromAmount: toBtcMoneyAmount(9000),
-        toAmount: toUsdMoneyAmount(247),
-        direction: ConvertDirection.BtcToUsd,
-      }))!.execute();
+      return executeQuote(
+        await createGetConversionQuote(sdk as never)({
+          fromAmount: toBtcMoneyAmount(9000),
+          toAmount: toUsdMoneyAmount(247),
+          direction: ConvertDirection.BtcToUsd,
+        }),
+      );
     };
 
     await convertManually();
@@ -2669,11 +2920,13 @@ describe('auto-convert retrying a conversion whose response was lost', () => {
 
     await executeAutoConvert(sdk as never, receive);
     afterTheDeliveryWindow();
-    const manual = await (await createGetConversionQuote(sdk as never)({
-      fromAmount: toBtcMoneyAmount(receive.satsAmount),
-      toAmount: toUsdMoneyAmount(receive.usdCentsAmount),
-      direction: ConvertDirection.BtcToUsd,
-    }))!.execute();
+    const manual = await executeQuote(
+      await createGetConversionQuote(sdk as never)({
+        fromAmount: toBtcMoneyAmount(receive.satsAmount),
+        toAmount: toUsdMoneyAmount(receive.usdCentsAmount),
+        direction: ConvertDirection.BtcToUsd,
+      }),
+    );
     await executeAutoConvert(sdk as never, receive);
 
     const nextLook = mockFindLostConversion.mock.calls[3][0].lost;
@@ -2719,11 +2972,13 @@ describe('auto-convert retrying a conversion whose response was lost', () => {
       .mockResolvedValueOnce(deliveredDollars(receive.satsAmount));
     const sdk = walletLosingTheFirstConversion();
     const usersTransfer = async () =>
-      (await createGetConversionQuote(sdk as never)({
-        fromAmount: toBtcMoneyAmount(receive.satsAmount),
-        toAmount: toUsdMoneyAmount(receive.usdCentsAmount),
-        direction: ConvertDirection.BtcToUsd,
-      }))!.execute();
+      executeQuote(
+        await createGetConversionQuote(sdk as never)({
+          fromAmount: toBtcMoneyAmount(receive.satsAmount),
+          toAmount: toUsdMoneyAmount(receive.usdCentsAmount),
+          direction: ConvertDirection.BtcToUsd,
+        }),
+      );
 
     await executeAutoConvert(sdk as never, receive);
     const first = await usersTransfer();
@@ -2757,7 +3012,7 @@ describe('auto-convert retrying a conversion whose response was lost', () => {
       toAmount: toUsdMoneyAmount(192),
       direction: ConvertDirection.BtcToUsd,
     });
-    const result = await manual!.execute();
+    const result = await executeQuote(manual);
 
     expect(mockFindLostConversion.mock.calls[1][0].lost).toEqual(
       mockFindLostConversion.mock.calls[0][0].lost,
@@ -2801,7 +3056,7 @@ describe('a conversion asked once its turn comes whether it was converted meanwh
   it('converts nothing once its turn comes when what it was to convert was converted', async () => {
     const sdk = walletSdk();
 
-    const result = await (await createGetConversionQuote(sdk as never)(params))!.execute({
+    const result = await executeQuote(await createGetConversionQuote(sdk as never)(params), {
       isConvertedMeanwhile: async () => true,
     });
 
@@ -2813,7 +3068,7 @@ describe('a conversion asked once its turn comes whether it was converted meanwh
   it('converts nothing when its turn comes and that cannot be told', async () => {
     const sdk = walletSdk();
 
-    const result = await (await createGetConversionQuote(sdk as never)(params))!.execute({
+    const result = await executeQuote(await createGetConversionQuote(sdk as never)(params), {
       isConvertedMeanwhile: () => Promise.reject(new Error('storage failed')),
     });
 
@@ -2825,7 +3080,7 @@ describe('a conversion asked once its turn comes whether it was converted meanwh
   it('goes out when nothing was converted while it waited', async () => {
     const sdk = walletSdk();
 
-    const result = await (await createGetConversionQuote(sdk as never)(params))!.execute({
+    const result = await executeQuote(await createGetConversionQuote(sdk as never)(params), {
       isConvertedMeanwhile: async () => false,
     });
 
@@ -2863,7 +3118,7 @@ describe('a conversion asked once its turn comes whether it was converted meanwh
     it('does not convert a receive the user converted while it waited for its turn', async () => {
       const sdk = walletSdk();
       const answerUser = holdNextSend(sdk);
-      const userConversion = (await createGetConversionQuote(sdk as never)(params))!.execute();
+      const userConversion = executeQuote(await createGetConversionQuote(sdk as never)(params));
       while (sdk.sendPayment.mock.calls.length === 0) await nextTurn();
 
       const automatic = executeAutoConvert(sdk as never, receive);
@@ -2894,7 +3149,7 @@ describe('a conversion asked once its turn comes whether it was converted meanwh
       sdk: ReturnType<typeof walletSdk>,
       conversion: ConvertParams = params,
     ) => {
-      const outcome = (await createGetConversionQuote(sdk as never)(conversion))!.execute();
+      const outcome = executeQuote(await createGetConversionQuote(sdk as never)(conversion));
       for (let turn = 0; turn < 10; turn += 1) await nextTurn();
       return { outcome };
     };
@@ -2933,7 +3188,7 @@ describe('a conversion asked once its turn comes whether it was converted meanwh
     it('asks the user to confirm again their own transfer sent twice while the first was out', async () => {
       const sdk = walletSdk();
       const answerFirst = holdNextSend(sdk);
-      const first = (await createGetConversionQuote(sdk as never)(params))!.execute();
+      const first = executeQuote(await createGetConversionQuote(sdk as never)(params));
       while (sdk.sendPayment.mock.calls.length === 0) await nextTurn();
       const second = await userConversionWaiting(sdk);
       answerFirst({ payment: { id: 'c-user', status: PaymentStatus.Completed } });
@@ -3003,9 +3258,9 @@ describe('a conversion asked once its turn comes whether it was converted meanwh
       const sdk = walletSdk();
 
       const automatic = await executeAutoConvert(sdk as never, receive);
-      const userConversion = await (await createGetConversionQuote(sdk as never)(
-        params,
-      ))!.execute();
+      const userConversion = await executeQuote(
+        await createGetConversionQuote(sdk as never)(params),
+      );
 
       expect(automatic).toEqual({ status: 'converted', conversionPaymentId: 'c1' });
       expect(userConversion.status).toBe('success');
@@ -3083,7 +3338,7 @@ describe('a conversion the SDK never answers', () => {
 
   it('takes a conversion it waited on long enough for one whose outcome was lost, and lets the next one in the wallet have its turn', async () => {
     const sdk = walletSdk();
-    const stuck = (await createGetConversionQuote(sdk as never)(params))!.execute();
+    const stuck = executeQuote(await createGetConversionQuote(sdk as never)(params));
     let isSettled = false;
     stuck.then(() => {
       isSettled = true;
@@ -3165,7 +3420,7 @@ describe('a conversion in flight when the app closes', () => {
 
   const storageAcrossLaunches = () => {
     const stored = new Map<string, Map<string, LostAttempts>>();
-    const saves: Array<Map<string, LostAttempts>> = [];
+    const saves: Map<string, LostAttempts>[] = [];
     const storage: LostAttemptsStorage = {
       load: async (walletId) => new Map(stored.get(walletId) ?? []),
       save: async (walletId, attempts) => {
@@ -3192,24 +3447,24 @@ describe('a conversion in flight when the app closes', () => {
       }),
     );
     const quote = await createGetConversionQuote(sdk as never)(params);
-    quote!.execute();
+    executeQuote(quote);
     while (sdk.sendPayment.mock.calls.length === 0) await nextTurn();
   };
 
   /** The app's next launch: a memory of its own, over the same storage and wallet, that
    *  converts as many times as asked. */
   const nextLaunchOf = async (walletId: string, storage: LostAttemptsStorage) => {
-    let bridge: typeof import('@app/self-custodial/bridge/convert');
-    let attempts: typeof import('@app/self-custodial/payment-details/lost-attempts');
+    let bridge: typeof import('@app/self-custodial/bridge/convert') | undefined;
+    let attempts: typeof import('@app/self-custodial/payment-details/lost-attempts') | undefined;
     jest.isolateModules(() => {
       bridge = jest.requireActual('@app/self-custodial/bridge/convert');
       attempts = jest.requireActual('@app/self-custodial/payment-details/lost-attempts');
     });
-    attempts!.scopeLostAttemptsTo(walletId, storage);
+    attempts?.scopeLostAttemptsTo(walletId, storage);
     return {
       convert: async (sdk: ReturnType<typeof walletSdk>) => {
-        const quote = await bridge!.createGetConversionQuote(sdk as never)(params);
-        return quote!.execute();
+        const quote = await bridge?.createGetConversionQuote(sdk as never)(params);
+        return executeQuote(quote);
       },
     };
   };
@@ -3276,7 +3531,7 @@ describe('a conversion in flight when the app closes', () => {
 
   it('goes out only once its attempt is stored', async () => {
     let storeIt: () => void = () => undefined;
-    const saves: Array<Map<string, LostAttempts>> = [];
+    const saves: Map<string, LostAttempts>[] = [];
     scopeLostAttemptsTo('wallet-ahead', {
       ...noStoredAttempts,
       save: (_walletId, attempts) =>
@@ -3288,7 +3543,7 @@ describe('a conversion in flight when the app closes', () => {
     const sdk = walletSdk();
     const quote = await createGetConversionQuote(sdk as never)(params);
 
-    const executing = quote!.execute();
+    const executing = executeQuote(quote);
     while (saves.length === 0) await nextTurn();
     await nextTurn();
     expect(saves[0].get(OWN_CONVERSIONS)?.lostConversion).toMatchObject(MARK);
@@ -3315,7 +3570,7 @@ describe('a conversion in flight when the app closes', () => {
     const quote = await createGetConversionQuote(sdk as never)(params);
     jest.useFakeTimers();
     try {
-      const executing = quote!.execute();
+      const executing = executeQuote(quote);
       await jest.advanceTimersByTimeAsync(STORED_ATTEMPTS_WRITE_AHEAD_TIMEOUT_MS);
       const result = await executing;
 
@@ -3340,7 +3595,7 @@ describe('a conversion in flight when the app closes', () => {
     jest.useFakeTimers();
     let refused: Awaited<ReturnType<NonNullable<typeof quote>['execute']>>;
     try {
-      const executing = quote!.execute();
+      const executing = executeQuote(quote);
       await jest.advanceTimersByTimeAsync(STORED_ATTEMPTS_WRITE_AHEAD_TIMEOUT_MS);
       refused = await executing;
     } finally {
@@ -3359,7 +3614,7 @@ describe('a conversion in flight when the app closes', () => {
 
   it('takes back the attempt it could not store, leaving nothing to look for', async () => {
     let failSaves = true;
-    const saves: Array<Map<string, LostAttempts>> = [];
+    const saves: Map<string, LostAttempts>[] = [];
     scopeLostAttemptsTo('wallet-taken-back', {
       ...noStoredAttempts,
       save: async (_walletId, attempts) => {
@@ -3371,7 +3626,7 @@ describe('a conversion in flight when the app closes', () => {
     const quote = await createGetConversionQuote(sdk as never)(params);
     jest.useFakeTimers();
     try {
-      const executing = quote!.execute();
+      const executing = executeQuote(quote);
       await jest.advanceTimersByTimeAsync(STORED_ATTEMPTS_WRITE_AHEAD_TIMEOUT_MS);
       await executing;
       failSaves = false;
@@ -3389,7 +3644,7 @@ describe('a conversion in flight when the app closes', () => {
     scopeLostAttemptsTo('wallet-answered', storage);
     const sdk = walletSdk();
 
-    await (await createGetConversionQuote(sdk as never)(params))!.execute();
+    await executeQuote(await createGetConversionQuote(sdk as never)(params));
     await nextTurn();
 
     const storedAhead = saves.findIndex((save) => save.has(OWN_CONVERSIONS));
@@ -3404,7 +3659,7 @@ describe('a conversion in flight when the app closes', () => {
     mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = walletSdk();
     sdk.sendPayment.mockRejectedValueOnce(new Error('connection reset'));
-    await (await createGetConversionQuote(sdk as never)(params))!.execute();
+    await executeQuote(await createGetConversionQuote(sdk as never)(params));
     await nextTurn();
     afterTheDeliveryWindow();
     let answeredAt = 0;
@@ -3413,12 +3668,14 @@ describe('a conversion in flight when the app closes', () => {
       return { payment: { id: 'c2', status: 0 } };
     });
 
-    await (await createGetConversionQuote(sdk as never)(params))!.execute();
+    await executeQuote(await createGetConversionQuote(sdk as never)(params));
     await nextTurn();
 
     const savesOnceAnswered = saves.slice(answeredAt);
     expect(savesOnceAnswered.length).toBeGreaterThan(0);
-    savesOnceAnswered.forEach((save) => expect(save.has(OWN_CONVERSIONS)).toBe(false));
+    savesOnceAnswered.forEach((save) => {
+      expect(save.has(OWN_CONVERSIONS)).toBe(false);
+    });
   });
 
   it('stores nothing once a conversion is refused on the way in', async () => {
@@ -3427,7 +3684,7 @@ describe('a conversion in flight when the app closes', () => {
     const sdk = walletSdk();
     sdk.sendPayment.mockRejectedValue({ tag: 'InsufficientFunds', inner: ['no funds'] });
 
-    await (await createGetConversionQuote(sdk as never)(params))!.execute();
+    await executeQuote(await createGetConversionQuote(sdk as never)(params));
     await nextTurn();
 
     expect(storedFor('wallet-refused')?.has(OWN_CONVERSIONS)).toBe(false);
@@ -3443,7 +3700,7 @@ describe('a conversion in flight when the app closes', () => {
       inner: ['The price moved: the quote delivers at least 860000, below the 870000 required'],
     });
 
-    await (await createGetConversionQuote(sdk as never)(params))!.execute();
+    await executeQuote(await createGetConversionQuote(sdk as never)(params));
     await nextTurn();
 
     expect(storedFor('wallet-price-moved')?.has(OWN_CONVERSIONS)).toBe(false);
@@ -3455,7 +3712,7 @@ describe('a conversion in flight when the app closes', () => {
     mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
     const sdk = walletSdk();
     sdk.sendPayment.mockRejectedValueOnce(new Error('connection reset'));
-    await (await createGetConversionQuote(sdk as never)(params))!.execute();
+    await executeQuote(await createGetConversionQuote(sdk as never)(params));
     await nextTurn();
     const earlier = saves.at(-1)?.get(OWN_CONVERSIONS)?.lostConversion;
     afterTheDeliveryWindow();
@@ -3466,7 +3723,7 @@ describe('a conversion in flight when the app closes', () => {
       return { payment: { id: 'c2', status: 0 } };
     });
 
-    await (await createGetConversionQuote(sdk as never)(params))!.execute();
+    await executeQuote(await createGetConversionQuote(sdk as never)(params));
 
     expect(storedAsItWentOut?.lostConversion).toEqual({
       ...earlier,
@@ -3487,7 +3744,7 @@ describe('a conversion in flight when the app closes', () => {
    *  as what the look leaves is held, so none of them stores the attempt as it went out. */
   const savesOnceThrown = (
     sdk: ReturnType<typeof walletSdk>,
-    saves: Array<Map<string, LostAttempts>>,
+    saves: Map<string, LostAttempts>[],
   ) => {
     let thrownAt = 0;
     sdk.sendPayment.mockImplementation(async () => {
@@ -3508,7 +3765,7 @@ describe('a conversion in flight when the app closes', () => {
     const sdk = walletSdk();
     const thrownSaves = savesOnceThrown(sdk, saves);
 
-    await (await createGetConversionQuote(sdk as never)(params))!.execute();
+    await executeQuote(await createGetConversionQuote(sdk as never)(params));
     afterTheDeliveryWindow();
     sdk.prepareSendPayment.mockResolvedValue({
       paymentMethod: {},
@@ -3519,14 +3776,16 @@ describe('a conversion in flight when the app closes', () => {
         amountAdjustment: undefined,
       },
     });
-    await (await createGetConversionQuote(sdk as never)({
-      ...params,
-      fromAmount: toBtcMoneyAmount(7300),
-    }))!.execute();
+    await executeQuote(
+      await createGetConversionQuote(sdk as never)({
+        ...params,
+        fromAmount: toBtcMoneyAmount(7300),
+      }),
+    );
     await nextTurn();
 
     expect(thrownSaves().length).toBeGreaterThan(0);
-    thrownSaves().forEach((save) =>
+    for (const save of thrownSaves()) {
       expect(save.get(OWN_CONVERSIONS)?.lostConversion).toMatchObject({
         knownPaymentIds: [...MARK.knownPaymentIds, 'rcv-earlier'],
         expectedDeliveries: [
@@ -3537,8 +3796,8 @@ describe('a conversion in flight when the app closes', () => {
             isAutomatic: false,
           },
         ],
-      }),
-    );
+      });
+    }
   });
 
   it('stores nothing more once the look finds the conversion', async () => {
@@ -3548,11 +3807,13 @@ describe('a conversion in flight when the app closes', () => {
     const sdk = walletSdk();
     const thrownSaves = savesOnceThrown(sdk, saves);
 
-    const result = await (await createGetConversionQuote(sdk as never)(params))!.execute();
+    const result = await executeQuote(await createGetConversionQuote(sdk as never)(params));
     await nextTurn();
 
     expect(result.status).toBe('success');
     expect(thrownSaves().length).toBeGreaterThan(0);
-    thrownSaves().forEach((save) => expect(save.has(OWN_CONVERSIONS)).toBe(false));
+    for (const save of thrownSaves()) {
+      expect(save.has(OWN_CONVERSIONS)).toBe(false);
+    }
   });
 });

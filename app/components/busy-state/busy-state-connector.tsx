@@ -1,8 +1,7 @@
-import React from 'react';
-import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
-import Svg, { Line } from 'react-native-svg';
-
 import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
+import Svg, { Line } from 'react-native-svg';
 
 import {
   CHIP_SIZE,
@@ -77,7 +76,7 @@ export const BusyStateConnector: React.FC<BusyStateConnectorProps> = ({ progress
             y1={STRIP_HEIGHT / 2}
             x2={STRIP_WIDTH}
             y2={STRIP_HEIGHT / 2}
-            stroke={colors.grey2}
+            stroke={colors.textMuted}
             strokeWidth={CONNECTOR_STROKE_WIDTH}
             strokeDasharray={[DASH_ON, DASH_OFF]}
             strokeLinecap="butt"

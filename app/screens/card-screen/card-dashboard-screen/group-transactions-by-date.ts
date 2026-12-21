@@ -1,8 +1,8 @@
-import { TransactionStatus } from '@app/graphql/generated';
-import { formatDateByMonthYear } from '@app/graphql/transactions';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
-import { formatDateForTransaction } from '@app/components/transaction-date/transaction-date';
 import type { CardTransactionGroup } from '@app/components/card-screen/types';
+import { formatDateForTransaction } from '@app/components/transaction-date/transaction-date';
+import type { TransactionStatus } from '@app/graphql/generated';
+import { formatDateByMonthYear } from '@app/graphql/transactions';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { isToday, isYesterday } from '@app/utils/date';
 import { toMajorUnit } from '@app/utils/helper';
 

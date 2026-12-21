@@ -1,8 +1,7 @@
-import React from 'react';
-import { StyleProp, ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import { makeStyles } from '@rn-vui/themed';
+import React from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /** The bar's own height. The home indicator is cleared on top of it. */
 const BAR_HEIGHT = 60;

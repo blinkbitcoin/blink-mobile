@@ -1,15 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { act, render } from '@testing-library/react-native';
-
 import {
-  InvisibleBackButton,
   defaultHeaderBack,
+  InvisibleBackButton,
 } from '@app/components/header-back-control/header-back-control';
 import {
   AccountDeleteContextProvider,
   useAccountDeleteContext,
 } from '@app/screens/settings-screen/account/account-delete-context';
+import { act, render } from '@testing-library/react-native';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, Text } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => {
   const colors = { textMuted: '#999', backgroundDefault: '#fff' };
@@ -59,8 +58,11 @@ const mountCounter = { mounts: 0, unmounts: 0 };
 
 const LockController: React.FC = () => {
   const { setAccountIsBeingDeleted, leaveWhileDeleting } = useAccountDeleteContext();
-  controls.setAccountIsBeingDeleted = setAccountIsBeingDeleted;
-  controls.leaveWhileDeleting = leaveWhileDeleting;
+  /** Handed to the tests once committed: they only act after the render has landed. */
+  useEffect(() => {
+    controls.setAccountIsBeingDeleted = setAccountIsBeingDeleted;
+    controls.leaveWhileDeleting = leaveWhileDeleting;
+  });
   useEffect(() => {
     mountCounter.mounts += 1;
     return () => {
@@ -81,14 +83,14 @@ describe('AccountDeleteContextProvider', () => {
     jest.restoreAllMocks();
   });
 
-  it('covers the screen and names the account being removed', () => {
-    const { getByTestId, getByText } = render(
+  it('covers the screen and names the account being removed', async () => {
+    const { getByTestId, getByText } = await render(
       <AccountDeleteContextProvider>
         <LockController />
       </AccountDeleteContextProvider>,
     );
 
-    act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
+    await act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
 
     expect(getByTestId('account-deletion-lock')).toBeTruthy();
     expect(getByText('satoshi')).toBeTruthy();
@@ -97,14 +99,14 @@ describe('AccountDeleteContextProvider', () => {
 
   /** A see-through cover was the original bug: the screen behind it re-renders for the
    *  next account mid-removal. It is painted in the screen's own background. */
-  it('hides the screen behind it completely', () => {
-    const { getByTestId } = render(
+  it('hides the screen behind it completely', async () => {
+    const { getByTestId } = await render(
       <AccountDeleteContextProvider>
         <LockController />
       </AccountDeleteContextProvider>,
     );
 
-    act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
+    await act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
 
     const coverStyle = StyleSheet.flatten(getByTestId('account-deletion-lock').props.style);
     expect(coverStyle).toMatchObject({
@@ -120,15 +122,15 @@ describe('AccountDeleteContextProvider', () => {
 
   /** VoiceOver and TalkBack read the tree, not the pixels: an opaque cover alone still
    *  lets them find, read out and activate the next account's screen underneath. */
-  it('takes the screen under the cover out of the accessibility tree and out of touch', () => {
-    const { getByTestId, queryByText } = render(
+  it('takes the screen under the cover out of the accessibility tree and out of touch', async () => {
+    const { getByTestId, queryByText } = await render(
       <AccountDeleteContextProvider>
         <LockController />
       </AccountDeleteContextProvider>,
     );
     expect(queryByText('Anon user', { includeHiddenElements: false })).toBeTruthy();
 
-    act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
+    await act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
 
     expect(queryByText('Anon user', { includeHiddenElements: false })).toBeNull();
     expect(
@@ -140,14 +142,14 @@ describe('AccountDeleteContextProvider', () => {
     });
   });
 
-  it("announces the cover as the screen's status, naming the account", () => {
-    const { getByTestId } = render(
+  it("announces the cover as the screen's status, naming the account", async () => {
+    const { getByTestId } = await render(
       <AccountDeleteContextProvider>
         <LockController />
       </AccountDeleteContextProvider>,
     );
 
-    act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
+    await act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
 
     expect(getByTestId('account-deletion-lock').props).toMatchObject({
       accessible: true,
@@ -159,29 +161,29 @@ describe('AccountDeleteContextProvider', () => {
     });
   });
 
-  it('announces only the status when the account has no name', () => {
-    const { getByTestId } = render(
+  it('announces only the status when the account has no name', async () => {
+    const { getByTestId } = await render(
       <AccountDeleteContextProvider>
         <LockController />
       </AccountDeleteContextProvider>,
     );
 
-    act(() => controls.setAccountIsBeingDeleted?.(true));
+    await act(() => controls.setAccountIsBeingDeleted?.(true));
 
     expect(getByTestId('account-deletion-lock').props.accessibilityLabel).toBe(
       'Your account is being closed, please wait...',
     );
   });
 
-  it('gives the screen back to assistive technology and touch once the lock lifts', () => {
-    const { getByTestId, queryByText } = render(
+  it('gives the screen back to assistive technology and touch once the lock lifts', async () => {
+    const { getByTestId, queryByText } = await render(
       <AccountDeleteContextProvider>
         <LockController />
       </AccountDeleteContextProvider>,
     );
 
-    act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
-    act(() => controls.setAccountIsBeingDeleted?.(false));
+    await act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
+    await act(() => controls.setAccountIsBeingDeleted?.(false));
 
     expect(queryByText('Anon user', { includeHiddenElements: false })).toBeTruthy();
     expect(getByTestId('account-deletion-screen').props).toMatchObject({
@@ -191,94 +193,109 @@ describe('AccountDeleteContextProvider', () => {
     });
   });
 
-  it('keeps the screen mounted under the cover so the removal it runs is not torn down', () => {
-    render(
+  it('keeps the screen mounted under the cover so the removal it runs is not torn down', async () => {
+    await render(
       <AccountDeleteContextProvider>
         <LockController />
       </AccountDeleteContextProvider>,
     );
 
-    act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
+    await act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
 
     expect(mountCounter.mounts).toBe(1);
     expect(mountCounter.unmounts).toBe(0);
   });
 
-  it('stays up when the component that raised it leaves the screen mid-removal', () => {
+  it('stays up when the component that raised it leaves the screen mid-removal', async () => {
     const Swap: React.FC = () => {
       const [showController, setShowController] = useState(true);
-      controlsSwap.hide = () => setShowController(false);
+      useEffect(() => {
+        controlsSwap.hide = () => setShowController(false);
+      }, []);
       return showController ? <LockController /> : <Text>Next account</Text>;
     };
     const controlsSwap: { hide?: () => void } = {};
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <AccountDeleteContextProvider>
         <Swap />
       </AccountDeleteContextProvider>,
     );
 
-    act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
-    act(() => controlsSwap.hide?.());
+    await act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
+    await act(() => controlsSwap.hide?.());
 
     expect(getByTestId('account-deletion-lock')).toBeTruthy();
   });
 
-  it('lifts the cover when released', () => {
-    const { queryByTestId } = render(
+  it('lifts the cover when released', async () => {
+    const { queryByTestId } = await render(
       <AccountDeleteContextProvider>
         <LockController />
       </AccountDeleteContextProvider>,
     );
 
-    act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
-    act(() => controls.setAccountIsBeingDeleted?.(false));
+    await act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
+    await act(() => controls.setAccountIsBeingDeleted?.(false));
 
     expect(queryByTestId('account-deletion-lock')).toBeNull();
   });
 
   /** Without a provider the removal still runs, uncovered and with every exit open, so
    *  a screen that forgot to wrap itself has to be told. */
-  it('warns when a removal runs outside a provider', () => {
+  it('warns when a removal runs outside a provider', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    render(<LockController />);
+    await render(<LockController />);
 
-    act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
+    await act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
 
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('outside AccountDeleteContextProvider'),
     );
   });
 
-  it('does not warn inside a provider', () => {
+  it("still runs the removal's own navigation outside a provider, with a warning", async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    render(
+    const navigate = jest.fn();
+    await render(<LockController />);
+
+    await act(() => controls.leaveWhileDeleting?.(navigate));
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('outside AccountDeleteContextProvider'),
+    );
+  });
+
+  it('does not warn inside a provider', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await render(
       <AccountDeleteContextProvider>
         <LockController />
       </AccountDeleteContextProvider>,
     );
 
-    act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
-    act(() => controls.leaveWhileDeleting?.(() => {}));
+    await act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
+    await act(() => controls.leaveWhileDeleting?.(() => {}));
 
     expect(warn).not.toHaveBeenCalled();
   });
 
   describe('while the lock is up', () => {
-    const renderLocked = () => {
-      const view = render(
+    const renderLocked = async () => {
+      const view = await render(
         <AccountDeleteContextProvider>
           <LockController />
         </AccountDeleteContextProvider>,
       );
-      act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
+      await act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
       return view;
     };
 
     /** A headerLeft that renders nothing is not enough: with no left view the platform's
      *  own back arrow appears, and it pops the screen natively onto the next account. */
-    it('keeps an inert, invisible control in the header so no back arrow shows', () => {
-      renderLocked();
+    it('keeps an inert, invisible control in the header so no back arrow shows', async () => {
+      await renderLocked();
 
       const [options] = mockSetOptions.mock.calls.at(-1) ?? [];
       const headerLeft = options.headerLeft({ canGoBack: true });
@@ -287,20 +304,20 @@ describe('AccountDeleteContextProvider', () => {
       expect(options.gestureEnabled).toBe(false);
     });
 
-    it('refuses anything else that would remove the screen', () => {
-      renderLocked();
+    it('refuses anything else that would remove the screen', async () => {
+      await renderLocked();
 
       const { isPrevented, onPrevented } = preventRemove();
       expect(isPrevented).toBe(true);
-      act(() => onPrevented?.({ data: { action: { type: 'POP' } } }));
+      await act(() => onPrevented?.({ data: { action: { type: 'POP' } } }));
       expect(mockDispatch).not.toHaveBeenCalled();
     });
 
-    it("lets the removal's own navigation through without lifting the cover", () => {
-      const { getByTestId } = renderLocked();
+    it("lets the removal's own navigation through without lifting the cover", async () => {
+      const { getByTestId } = await renderLocked();
       const action = { type: 'NAVIGATE' };
 
-      act(() =>
+      await act(() =>
         controls.leaveWhileDeleting?.(() => preventRemove().onPrevented?.({ data: { action } })),
       );
 
@@ -308,10 +325,10 @@ describe('AccountDeleteContextProvider', () => {
       expect(getByTestId('account-deletion-lock')).toBeTruthy();
     });
 
-    it('gives every exit back when released', () => {
-      renderLocked();
+    it('gives every exit back when released', async () => {
+      await renderLocked();
 
-      act(() => controls.setAccountIsBeingDeleted?.(false));
+      await act(() => controls.setAccountIsBeingDeleted?.(false));
 
       expect(mockSetOptions).toHaveBeenLastCalledWith({
         headerLeft: defaultHeaderBack,
@@ -321,13 +338,13 @@ describe('AccountDeleteContextProvider', () => {
     });
 
     /** A lock raised again after a release must not inherit the earlier permission. */
-    it('refuses removal again once a new lock is raised after leaving', () => {
-      renderLocked();
-      act(() => controls.leaveWhileDeleting?.(() => {}));
-      act(() => controls.setAccountIsBeingDeleted?.(false));
-      act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
+    it('refuses removal again once a new lock is raised after leaving', async () => {
+      await renderLocked();
+      await act(() => controls.leaveWhileDeleting?.(() => {}));
+      await act(() => controls.setAccountIsBeingDeleted?.(false));
+      await act(() => controls.setAccountIsBeingDeleted?.(true, 'satoshi'));
 
-      act(() => preventRemove().onPrevented?.({ data: { action: { type: 'POP' } } }));
+      await act(() => preventRemove().onPrevented?.({ data: { action: { type: 'POP' } } }));
 
       expect(mockDispatch).not.toHaveBeenCalled();
     });

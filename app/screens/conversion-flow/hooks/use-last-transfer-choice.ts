@@ -1,11 +1,10 @@
-import { useCallback, useState } from 'react';
-
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import {
   getLastTransferChoice,
-  LastTransferChoice,
+  type LastTransferChoice,
   withLastTransferChoice,
 } from '@app/store/persistent-state/last-transfer-choice';
+import { useCallback, useState } from 'react';
 
 /**
  * The choices the user last left Transfer on, read once: the screen opens on them, and

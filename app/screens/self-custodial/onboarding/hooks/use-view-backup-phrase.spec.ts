@@ -1,6 +1,5 @@
-import { renderHook, act, waitFor } from '@testing-library/react-native';
-
 import { useViewBackupPhrase } from '@app/screens/self-custodial/onboarding/hooks/use-view-backup-phrase';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
@@ -30,18 +29,22 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
+const PHRASE =
+  'youth indicate void nation bundle execute ritual artwork harvest genuine plunge captain';
+let mockMnemonic = PHRASE;
+
 jest.mock('@app/screens/self-custodial/onboarding/hooks/use-wallet-mnemonic', () => ({
-  useWalletMnemonic: () =>
-    'youth indicate void nation bundle execute ritual artwork harvest genuine plunge captain',
+  useWalletMnemonic: () => mockMnemonic,
 }));
 
 describe('useViewBackupPhrase', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockMnemonic = PHRASE;
   });
 
   it('exposes all 12 words from the secure storage mnemonic', async () => {
-    const { result } = renderHook(() => useViewBackupPhrase());
+    const { result } = await renderHook(() => useViewBackupPhrase());
 
     await waitFor(() => {
       expect(result.current.words).toHaveLength(12);
@@ -51,10 +54,10 @@ describe('useViewBackupPhrase', () => {
   });
 
   it('copies the joined phrase with the localized toast message', async () => {
-    const { result } = renderHook(() => useViewBackupPhrase());
+    const { result } = await renderHook(() => useViewBackupPhrase());
 
     await waitFor(() => expect(result.current.words).toHaveLength(12));
-    act(() => result.current.handleCopy());
+    await act(() => result.current.handleCopy());
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({
       content:
@@ -64,10 +67,10 @@ describe('useViewBackupPhrase', () => {
   });
 
   it('navigates to the confirm screen with random challenges and the test-success message', async () => {
-    const { result } = renderHook(() => useViewBackupPhrase());
+    const { result } = await renderHook(() => useViewBackupPhrase());
 
     await waitFor(() => expect(result.current.words).toHaveLength(12));
-    act(() => result.current.handleTestBackup());
+    await act(() => result.current.handleTestBackup());
 
     expect(mockNavigate).toHaveBeenCalledWith(
       'selfCustodialBackupPhraseConfirm',
@@ -83,5 +86,43 @@ describe('useViewBackupPhrase', () => {
     );
     const lastCall = mockNavigate.mock.calls[0][1];
     expect(lastCall.challenges).toHaveLength(3);
+  });
+
+  it('exposes no words while the mnemonic is empty', async () => {
+    mockMnemonic = '';
+
+    const { result } = await renderHook(() => useViewBackupPhrase());
+
+    expect(result.current.words).toEqual([]);
+  });
+
+  it('copies an empty phrase and builds no challenges when there are no words', async () => {
+    mockMnemonic = '';
+    const { result } = await renderHook(() => useViewBackupPhrase());
+
+    await act(() => result.current.handleCopy());
+    await act(() => result.current.handleTestBackup());
+
+    expect(mockCopyToClipboard).toHaveBeenCalledWith({ content: '', message: 'Copied' });
+    expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupPhraseConfirm', {
+      challenges: [],
+      successMessage: 'Your backup phrase is correct',
+    });
+  });
+
+  it('draws each challenge from the word at its index', async () => {
+    const { result } = await renderHook(() => useViewBackupPhrase());
+
+    await waitFor(() => expect(result.current.words).toHaveLength(12));
+    await act(() => result.current.handleTestBackup());
+
+    const { challenges } = mockNavigate.mock.calls[0][1];
+    const words = PHRASE.split(' ');
+    challenges.forEach(({ index, word }: { index: number; word: string }) => {
+      expect(word).toBe(words[index]);
+    });
+    const indices = challenges.map((c: { index: number }) => c.index);
+    expect(new Set(indices).size).toBe(3);
+    expect([...indices].sort((a, b) => a - b)).toEqual(indices);
   });
 });

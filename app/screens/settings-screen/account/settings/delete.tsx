@@ -1,29 +1,27 @@
-import React, { useState } from 'react';
-import { Alert, TextInput, View } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-import Modal from 'react-native-modal';
-
 import { gql } from '@apollo/client';
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { CONTACT_EMAIL_ADDRESS } from '@app/config';
 import { useAccountDeleteMutation, useSettingsScreenQuery } from '@app/graphql/generated';
 import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
-import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useAppConfig } from '@app/hooks';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import useLogout from '@app/hooks/use-logout';
 import { useLogoutAndRoute } from '@app/hooks/use-logout-and-route';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
-import { useTheme, Text, makeStyles } from '@rn-vui/themed';
-
 import {
   SwitchProfileOutcome,
   useSwitchToNextProfile,
 } from '@app/hooks/use-switch-to-next-profile';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { useState } from 'react';
+import { Alert, TextInput, View } from 'react-native';
+import Modal from 'react-native-modal';
 
 import { SettingsButton } from '../../button';
 import { useAccountDeleteContext } from '../account-delete-context';
@@ -81,13 +79,13 @@ export const Delete = () => {
   let btcBalanceWarning = '';
   let balancePositive = false;
   if (usdWalletBalance.amount > 0) {
-    const balance = formatMoneyAmount && formatMoneyAmount({ moneyAmount: usdWalletBalance });
+    const balance = formatMoneyAmount?.({ moneyAmount: usdWalletBalance });
     usdBalanceWarning = LL.AccountScreen.usdBalanceWarning({ balance });
     balancePositive = true;
   }
 
   if (btcWalletBalance.amount > 0) {
-    const balance = formatMoneyAmount && formatMoneyAmount({ moneyAmount: btcWalletBalance });
+    const balance = formatMoneyAmount?.({ moneyAmount: btcWalletBalance });
     btcBalanceWarning = LL.AccountScreen.btcBalanceWarning({ balance });
     balancePositive = true;
   }
@@ -179,6 +177,7 @@ export const Delete = () => {
         );
       }
     } catch (err) {
+      // biome-ignore lint/suspicious/noConsole: intentional error report for a failed account deletion
       console.error(err);
       releaseDeletionLock();
       Alert.alert(
@@ -204,7 +203,12 @@ export const Delete = () => {
           <Text type="h1" bold>
             {LL.support.deleteAccount()}
           </Text>
-          <GaloyIconButton name="close" onPress={closeModal} size={'medium'} />
+          <BlinkIconButton
+            accessibilityLabel={LL.common.close()}
+            name="close"
+            onPress={closeModal}
+            size={'medium'}
+          />
         </View>
         <Text type="p1">{LL.support.typeDelete({ delete: LL.support.delete() })}</Text>
         <TextInput
@@ -217,7 +221,7 @@ export const Delete = () => {
           placeholderTextColor={colors.textDisabled}
         />
         <View style={styles.modalButtons} testID="delete-modal-buttons">
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.common.confirm()}
             disabled={!userWroteDelete}
             onPress={() => {
@@ -232,7 +236,7 @@ export const Delete = () => {
               );
             }}
           />
-          <GaloySecondaryButton title={LL.common.cancel()} onPress={closeModal} />
+          <BlinkSecondaryButton title={LL.common.cancel()} onPress={closeModal} />
         </View>
       </View>
     </Modal>

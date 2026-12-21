@@ -1,12 +1,12 @@
-import { it } from '@jest/globals';
-
-import { WalletCurrency } from '@app/graphql/generated';
-import { CurrencyInfo } from '@app/hooks/use-display-currency';
-import { DisplayCurrency, WalletOrDisplayCurrency } from '@app/types/amounts';
 import {
   moneyAmountToNumberPadReducerState,
   numberPadNumberToMoneyAmount,
 } from '@app/components/amount-input-screen/number-pad-amount';
+
+import { WalletCurrency } from '@app/graphql/generated';
+import type { CurrencyInfo } from '@app/hooks/use-display-currency';
+import { DisplayCurrency, type WalletOrDisplayCurrency } from '@app/types/amounts';
+import { it } from '@jest/globals';
 
 const currencyInfo: Record<WalletOrDisplayCurrency, CurrencyInfo> = {
   BTC: {

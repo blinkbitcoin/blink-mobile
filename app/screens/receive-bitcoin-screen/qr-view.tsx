@@ -1,30 +1,29 @@
+import Logo from '@app/assets/logo/blink-logo-icon.png';
+import { usePressScale } from '@app/components/animations';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
+import { SuccessIconAnimation } from '@app/components/success-animation';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
 import { useMemo } from 'react';
 import {
   ActivityIndicator,
+  Animated,
+  Image,
+  Platform,
+  type StyleProp,
   StyleSheet,
   useWindowDimensions,
   View,
-  Image,
-  Platform,
-  StyleProp,
-  ViewStyle,
-  Animated,
+  type ViewStyle,
 } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { runOnJS } from 'react-native-reanimated';
+import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
 import QRCode from 'react-native-qrcode-svg';
-
-import Logo from '@app/assets/logo/blink-logo-icon.png';
-import { usePressScale } from '@app/components/animations';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
-import { SuccessIconAnimation } from '@app/components/success-animation';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { runOnJS } from 'react-native-reanimated';
 
 import { testProps } from '../../utils/testProps';
-import { Invoice, InvoiceType, GetFullUriFn } from './payment/index.types';
+import { type GetFullUriFn, Invoice, type InvoiceType } from './payment/index.types';
 
 // QR code sizing: base size scales with screen width, capped on high-DPI Android devices
 const QR_BASE_RATIO = 250 / 360;
@@ -101,20 +100,19 @@ const QRViewBase: React.FC<Props> = ({
 
   const { scaleValue, pressIn, pressOut } = usePressScale();
 
-  const tapGesture = useMemo(
-    () =>
-      Gesture.Tap()
-        .onBegin(() => {
-          runOnJS(pressIn)();
-        })
-        .onEnd(() => {
-          if (copyToClipboard) runOnJS(copyToClipboard)();
-        })
-        .onFinalize(() => {
-          runOnJS(pressOut)();
-        }),
-    [pressIn, pressOut, copyToClipboard],
-  );
+  const tapGesture = useTapGesture({
+    // Only the QR itself copies; the success and loading states are not tappable.
+    enabled: displayingQR,
+    onBegin: () => {
+      runOnJS(pressIn)();
+    },
+    onDeactivate: () => {
+      if (copyToClipboard) runOnJS(copyToClipboard)();
+    },
+    onFinalize: () => {
+      runOnJS(pressOut)();
+    },
+  });
 
   const animatedStyle = useMemo(
     () => ({ transform: [{ scale: scaleValue }] }) as const,
@@ -126,7 +124,7 @@ const QRViewBase: React.FC<Props> = ({
       return (
         <View {...testProps('Success Icon')} style={[styles.container, style]}>
           <SuccessIconAnimation>
-            <GaloyIcon name="payment-success" size={128} />
+            <BlinkIcon name="payment-success" size={128} />
           </SuccessIconAnimation>
         </View>
       );
@@ -190,7 +188,7 @@ const QRViewBase: React.FC<Props> = ({
           <Text type="p2" style={styles.expiredInvoice}>
             {LL.ReceiveScreen.invoiceHasExpired()}
           </Text>
-          <GaloyTertiaryButton
+          <BlinkTertiaryButton
             title={LL.ReceiveScreen.regenerateInvoiceButtonTitle()}
             onPress={regenerateInvoiceFn}
           />
@@ -204,7 +202,7 @@ const QRViewBase: React.FC<Props> = ({
           <Text type="p2" style={styles.cantUsePayCodeText}>
             {LL.ReceiveScreen.setUsernameToAcceptViaPaycode()}
           </Text>
-          <GaloyTertiaryButton
+          <BlinkTertiaryButton
             title={LL.ReceiveScreen.setUsernameButtonTitle()}
             onPress={toggleIsSetLightningAddressModalVisible}
           />
@@ -217,7 +215,7 @@ const QRViewBase: React.FC<Props> = ({
 
   return (
     <View style={styles.qr}>
-      <GestureDetector gesture={displayingQR ? tapGesture : Gesture.Manual()}>
+      <GestureDetector gesture={tapGesture}>
         <Animated.View style={animatedStyle}>{renderContent()}</Animated.View>
       </GestureDetector>
     </View>

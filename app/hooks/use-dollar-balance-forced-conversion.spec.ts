@@ -1,6 +1,5 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { useDollarBalanceForcedConversion } from '@app/hooks/use-dollar-balance-forced-conversion';
+import { act, renderHook } from '@testing-library/react-native';
 
 type Params = Parameters<typeof useDollarBalanceForcedConversion>[0];
 
@@ -12,7 +11,7 @@ const baseParams: Params = {
   isFocused: true,
 };
 
-const renderTrigger = (initial: Partial<Params> = {}) =>
+const renderTrigger = async (initial: Partial<Params> = {}) =>
   renderHook(
     (overrides: Partial<Params>) =>
       useDollarBalanceForcedConversion({ ...baseParams, ...overrides }),
@@ -20,124 +19,124 @@ const renderTrigger = (initial: Partial<Params> = {}) =>
   );
 
 describe('useDollarBalanceForcedConversion', () => {
-  it('opens the convert modal when restricted and the balance is convertible', () => {
-    const { result } = renderTrigger();
+  it('opens the convert modal when restricted and the balance is convertible', async () => {
+    const { result } = await renderTrigger();
 
     expect(result.current.isConvertModalVisible).toBe(true);
   });
 
-  it('does not open when the account is not restricted', () => {
-    const { result } = renderTrigger({ isRestricted: false });
+  it('does not open when the account is not restricted', async () => {
+    const { result } = await renderTrigger({ isRestricted: false });
 
     expect(result.current.isConvertModalVisible).toBe(false);
   });
 
-  it('does not open when the restricted account has no balance', () => {
-    const { result } = renderTrigger({ usdWalletBalance: 0 });
+  it('does not open when the restricted account has no balance', async () => {
+    const { result } = await renderTrigger({ usdWalletBalance: 0 });
 
     expect(result.current.isConvertModalVisible).toBe(false);
   });
 
-  it('does not open while the conversion minimum is still unknown', () => {
-    const { result } = renderTrigger({ minimumBalance: null });
+  it('does not open while the conversion minimum is still unknown', async () => {
+    const { result } = await renderTrigger({ minimumBalance: null });
 
     expect(result.current.isConvertModalVisible).toBe(false);
   });
 
-  it('does not open for a balance below the conversion minimum', () => {
-    const { result } = renderTrigger({ minimumBalance: 300, usdWalletBalance: 200 });
+  it('does not open for a balance below the conversion minimum', async () => {
+    const { result } = await renderTrigger({ minimumBalance: 300, usdWalletBalance: 200 });
 
     expect(result.current.isConvertModalVisible).toBe(false);
   });
 
-  it('opens once the balance reaches the conversion minimum', () => {
-    const { result, rerender } = renderTrigger({
+  it('opens once the balance reaches the conversion minimum', async () => {
+    const { result, rerender } = await renderTrigger({
       minimumBalance: 300,
       usdWalletBalance: 200,
     });
     expect(result.current.isConvertModalVisible).toBe(false);
 
-    rerender({ minimumBalance: 300, usdWalletBalance: 300 });
+    await rerender({ minimumBalance: 300, usdWalletBalance: 300 });
     expect(result.current.isConvertModalVisible).toBe(true);
   });
 
-  it('stays closed after the user dismisses it while the screen stays focused', () => {
-    const { result, rerender } = renderTrigger();
+  it('stays closed after the user dismisses it while the screen stays focused', async () => {
+    const { result, rerender } = await renderTrigger();
     expect(result.current.isConvertModalVisible).toBe(true);
 
-    act(() => result.current.closeConvertModal());
+    await act(() => result.current.closeConvertModal());
     expect(result.current.isConvertModalVisible).toBe(false);
 
-    rerender({});
+    await rerender({});
     expect(result.current.isConvertModalVisible).toBe(false);
   });
 
-  it('re-opens when the screen regains focus after a dismissal', () => {
-    const { result, rerender } = renderTrigger();
-    act(() => result.current.closeConvertModal());
+  it('re-opens when the screen regains focus after a dismissal', async () => {
+    const { result, rerender } = await renderTrigger();
+    await act(() => result.current.closeConvertModal());
     expect(result.current.isConvertModalVisible).toBe(false);
 
-    rerender({ isFocused: false });
+    await rerender({ isFocused: false });
     expect(result.current.isConvertModalVisible).toBe(false);
 
-    rerender({ isFocused: true });
+    await rerender({ isFocused: true });
     expect(result.current.isConvertModalVisible).toBe(true);
   });
 
-  it('re-opens when a convertible balance arrives after being zero', () => {
-    const { result, rerender } = renderTrigger({ usdWalletBalance: 0 });
+  it('re-opens when a convertible balance arrives after being zero', async () => {
+    const { result, rerender } = await renderTrigger({ usdWalletBalance: 0 });
     expect(result.current.isConvertModalVisible).toBe(false);
 
-    rerender({ usdWalletBalance: 5000 });
+    await rerender({ usdWalletBalance: 5000 });
     expect(result.current.isConvertModalVisible).toBe(true);
   });
 
-  it('stays closed after a successful conversion zeroes the balance', () => {
-    const { result, rerender } = renderTrigger();
+  it('stays closed after a successful conversion zeroes the balance', async () => {
+    const { result, rerender } = await renderTrigger();
     expect(result.current.isConvertModalVisible).toBe(true);
 
-    act(() => result.current.closeConvertModal());
-    rerender({ usdWalletBalance: 0 });
+    await act(() => result.current.closeConvertModal());
+    await rerender({ usdWalletBalance: 0 });
 
     expect(result.current.isConvertModalVisible).toBe(false);
   });
 
-  it('closes an open modal once the balance stops being convertible', () => {
-    const { result, rerender } = renderTrigger();
+  it('closes an open modal once the balance stops being convertible', async () => {
+    const { result, rerender } = await renderTrigger();
     expect(result.current.isConvertModalVisible).toBe(true);
 
-    rerender({ usdWalletBalance: 0 });
+    await rerender({ usdWalletBalance: 0 });
     expect(result.current.isConvertModalVisible).toBe(false);
   });
 
-  it('self-heals a stale focus re-open when the refetched balance arrives at zero', () => {
-    const { result, rerender } = renderTrigger();
-    act(() => result.current.closeConvertModal());
+  it('self-heals a stale focus re-open when the refetched balance arrives at zero', async () => {
+    const { result, rerender } = await renderTrigger();
+    await act(() => result.current.closeConvertModal());
 
     /** Refocusing between the success-close and the balance refetch re-opens
      *  the modal on the stale balance; the refetch must close it again. */
-    rerender({ isFocused: false });
-    rerender({ isFocused: true });
+    await rerender({ isFocused: false });
+    await rerender({ isFocused: true });
     expect(result.current.isConvertModalVisible).toBe(true);
 
-    rerender({ usdWalletBalance: 0 });
+    await rerender({ usdWalletBalance: 0 });
     expect(result.current.isConvertModalVisible).toBe(false);
   });
 
-  it('closes when switching to an account that is not restricted', () => {
-    const { result, rerender } = renderTrigger();
+  it('closes when switching to an account that is not restricted', async () => {
+    const { result, rerender } = await renderTrigger();
     expect(result.current.isConvertModalVisible).toBe(true);
 
-    rerender({ accountId: 'account-b', isRestricted: false });
+    await rerender({ accountId: 'account-b', isRestricted: false });
     expect(result.current.isConvertModalVisible).toBe(false);
   });
 
-  it('re-opens for a new account that is itself restricted with a balance', () => {
-    const { result, rerender } = renderTrigger();
-    act(() => result.current.closeConvertModal());
+  it('re-opens for a new account that is itself restricted with a balance', async () => {
+    const { result, rerender } = await renderTrigger();
+    await act(() => result.current.closeConvertModal());
     expect(result.current.isConvertModalVisible).toBe(false);
 
-    rerender({ accountId: 'account-b' });
+    await rerender({ accountId: 'account-b' });
     expect(result.current.isConvertModalVisible).toBe(true);
   });
 });

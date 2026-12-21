@@ -4,10 +4,9 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
 import { readSnapshot, writeSnapshot, writeSyncMarkers } from '@app/btcmap/storage';
-import { BtcMapPlace } from '@app/btcmap/types';
+import type { BtcMapPlace } from '@app/btcmap/types';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const place = (id: number): BtcMapPlace => ({
   id,
@@ -131,5 +130,65 @@ describe('btcmap snapshot storage', () => {
     await AsyncStorage.setItem('btcMapPlacesMeta', '{not json');
 
     expect(await readSnapshot()).toBeNull();
+  });
+
+  it('keeps a boost expiry through a round trip', async () => {
+    const snapshot = {
+      ...snapshotOf(1),
+      places: [{ ...place(1), boostedUntil: '2026-12-31T00:00:00Z' }],
+    };
+    await writeSnapshot(snapshot);
+
+    expect(await readSnapshot()).toEqual(snapshot);
+  });
+
+  it.each([
+    ['a null entry', null],
+    ['a nested array', [1, 2]],
+    ['a bare string', 'place'],
+    ['a zero id', { ...place(1), id: 0 }],
+    ['a fractional id', { ...place(1), id: 1.5 }],
+    ['a string latitude', { ...place(1), latitude: '10' }],
+    ['a latitude off the globe', { ...place(1), latitude: 91 }],
+    ['a longitude off the globe', { ...place(1), longitude: -181 }],
+    ['a non-string boost expiry', { ...place(1), boostedUntil: 5 }],
+  ])('rejects a cached chunk holding %s', async (_label, entry) => {
+    await writeSnapshot(snapshotOf(1));
+    await AsyncStorage.setItem('btcMapPlacesChunk0', JSON.stringify([entry]));
+
+    expect(await readSnapshot()).toBeNull();
+  });
+
+  it('rejects a chunk that is not a list at all', async () => {
+    await writeSnapshot(snapshotOf(1));
+    await AsyncStorage.setItem('btcMapPlacesChunk0', JSON.stringify(place(1)));
+
+    expect(await readSnapshot()).toBeNull();
+  });
+
+  it.each([
+    ['a bare number', 42],
+    ['null', null],
+    ['a meta row missing its chunk count', { version: 1, syncedUpTo: 'a', lastSyncedAt: 'b' }],
+  ])('ignores a meta row that is %s', async (_label, meta) => {
+    await AsyncStorage.setItem('btcMapPlacesMeta', JSON.stringify(meta));
+
+    expect(await readSnapshot()).toBeNull();
+  });
+
+  it('reads an empty snapshot back as an empty list', async () => {
+    await writeSnapshot(snapshotOf(0));
+
+    expect(await readSnapshot()).toEqual(snapshotOf(0));
+    const keys = await AsyncStorage.getAllKeys();
+    expect(keys.filter((key) => key.startsWith('btcMapPlacesChunk'))).toEqual([]);
+  });
+
+  it('leaves rows that are not its own alone', async () => {
+    await AsyncStorage.setItem('someOtherKey', 'keep me');
+
+    await writeSnapshot(snapshotOf(1));
+
+    expect(await AsyncStorage.getItem('someOtherKey')).toBe('keep me');
   });
 });

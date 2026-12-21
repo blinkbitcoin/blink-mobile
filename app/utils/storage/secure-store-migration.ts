@@ -1,9 +1,9 @@
 /* eslint-disable camelcase */
-import analytics from '@react-native-firebase/analytics';
-import type { ACCESSIBLE } from 'react-native-keychain';
 
 import { recordAppError } from '@app/utils/error-reporting';
 import { withTimeout } from '@app/utils/with-timeout';
+import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
+import type { ACCESSIBLE } from 'react-native-keychain';
 
 import { legacyBlank, legacyErase, legacyRead } from './legacy-key-store';
 import {
@@ -54,12 +54,10 @@ const keyClassOf = (key: string): string => key.split(KEY_CLASS_SEPARATOR)[0];
  */
 const logLegacyHit = (legacyKey: string): void => {
   try {
-    // Both halves are isolated: the synchronous call by the catch, the promise
-    // it returns by its own handler. Migration bookkeeping never costs
-    // availability, telemetry included.
-    analytics()
-      .logEvent('legacy_key_store_hit', { key_class: keyClassOf(legacyKey) })
-      .catch(() => {});
+    // The synchronous call is isolated by the catch: migration bookkeeping never
+    // costs availability, telemetry included. The modular logEvent hands the native
+    // promise to Firebase itself and returns nothing to handle.
+    logEvent(getAnalytics(), 'legacy_key_store_hit', { key_class: keyClassOf(legacyKey) });
   } catch {
     // Firebase not initialised.
   }
@@ -170,7 +168,7 @@ export const onSlot = <T>(slot: string, task: (isCurrent: IsCurrent) => Promise<
  * removal clears this copy before it empties the new store, so a retried
  * removal relies on the same answer.
  */
-export const eraseLegacyCopy = async (legacyKey: string): Promise<boolean> => {
+const eraseLegacyCopy = async (legacyKey: string): Promise<boolean> => {
   const erased = await legacyErase(legacyKey);
   if (erased) return true;
 

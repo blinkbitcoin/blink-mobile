@@ -1,25 +1,27 @@
 /* eslint-disable camelcase */
-import { ACCESSIBLE } from 'react-native-keychain';
 
 import { legacyBlank, legacyErase, legacyRead } from '@app/utils/storage/legacy-key-store';
-import {
-  existsThrough,
-  readThrough,
-  removeThrough,
-  writeThrough,
-} from '@app/utils/storage/secure-store-migration';
 import {
   secureExists,
   secureRead,
   secureRemove,
   secureWrite,
 } from '@app/utils/storage/secure-store';
+import {
+  existsThrough,
+  readThrough,
+  removeThrough,
+  writeThrough,
+} from '@app/utils/storage/secure-store-migration';
+import { ACCESSIBLE } from 'react-native-keychain';
 
 const mockLogEvent = jest.fn();
 
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  logEvent: (...args: unknown[]) => mockLogEvent(...args),
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logEvent: (...args: unknown[]) => mockLogEvent(...args),
+  })),
+);
 
 const mockRecordAppError = jest.fn();
 
@@ -69,9 +71,7 @@ afterEach(() => {
 describe('readThrough', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // The real logEvent returns a promise; a bare jest.fn() would not, and the
-    // counter's rejection handling would never be exercised.
-    mockLogEvent.mockResolvedValue(undefined);
+    mockLogEvent.mockReturnValue(undefined);
     mockedSecureWrite.mockResolvedValue(true);
     mockedLegacyErase.mockResolvedValue(true);
     mockedLegacyBlank.mockResolvedValue(true);
@@ -372,24 +372,6 @@ describe('readThrough', () => {
 
       expect(read).toEqual({ status: 'found', value: 'legacy-value' });
       expect(mockedSecureWrite).toHaveBeenCalled();
-    });
-
-    it('handles the rejection of the promise the counter returns', async () => {
-      mockedLegacyRead.mockResolvedValue({ status: 'found', value: 'legacy-value' });
-      const catchHandler = jest.fn().mockReturnValue(Promise.resolve());
-      mockLogEvent.mockReturnValue({ catch: catchHandler });
-
-      const read = await readThrough(ARGS);
-
-      expect(catchHandler).toHaveBeenCalled();
-      expect(read).toEqual({ status: 'found', value: 'legacy-value' });
-    });
-
-    it('swallows a rejected counter without failing the read', async () => {
-      mockedLegacyRead.mockResolvedValue({ status: 'found', value: 'legacy-value' });
-      mockLogEvent.mockRejectedValue(new Error('analytics transport down'));
-
-      expect(await readThrough(ARGS)).toEqual({ status: 'found', value: 'legacy-value' });
     });
   });
 });

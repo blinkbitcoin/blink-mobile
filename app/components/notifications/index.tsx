@@ -1,8 +1,8 @@
-import React, { useState, createContext, useContext, useCallback, useMemo } from 'react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon, IconNamesType } from '../atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 import CustomModal from '../custom-modal/custom-modal';
 
 type NotifyModalArgs = {
@@ -179,7 +179,7 @@ export const NotificationsProvider: React.FC<React.PropsWithChildren> = ({ child
           secondaryButtonLoading={modalSecondaryIsLoading}
           image={
             modalInfo.icon && (
-              <GaloyIcon name={modalInfo.icon as IconNamesType} size={100} color={colors.accent} />
+              <BlinkIcon name={modalInfo.icon as IconNamesType} size={100} color={colors.accent} />
             )
           }
           body={

@@ -1,6 +1,5 @@
-import { ACCESSIBLE } from 'react-native-keychain';
-
 import { recordAppError } from '@app/utils/error-reporting';
+import { ACCESSIBLE } from 'react-native-keychain';
 
 import { eraseEntireLegacyStore } from './legacy-key-store';
 import {
@@ -11,21 +10,14 @@ import {
   secureWrite,
 } from './secure-store';
 import {
-  type ReadThroughArgs,
   existsThrough,
   onSlot,
+  type ReadThroughArgs,
   readThrough,
   removeThrough,
   writeThrough,
 } from './secure-store-migration';
-
-// The keychain slot and the legacy persisted-blob field share this name.
-// Pinned forever: existing installs already store entries under it.
-export const GALOY_AUTH_TOKEN_KEY = 'galoyAuthToken';
-// Type-level handle so other modules can pin their own copy of the literal to
-// this one at compile time without a runtime import (specs mock this module
-// wholesale, which would erase a runtime named export).
-export type GaloyAuthTokenKey = typeof GALOY_AUTH_TOKEN_KEY;
+import { AUTH_TOKEN_KEYCHAIN_SLOT } from './stored-names';
 
 /**
  * The outcome of a keychain read, with "nothing stored" kept distinct from
@@ -182,6 +174,7 @@ const serializePinFailureState = (state: PinFailureState): string =>
  */
 let mayLegacyPinAttemptsRemain = true;
 
+// biome-ignore lint/complexity/noStaticOnlyClass: the default export's own-property surface (class internals included) is pinned by __tests__/utils/key-store-api-stability.spec.ts and mocked as an object by ~26 specs; a module of functions would change that surface
 export default class KeyStoreWrapper {
   private static readonly IS_BIOMETRICS_ENABLED = 'isBiometricsEnabled';
   private static readonly PIN = 'PIN';
@@ -192,7 +185,8 @@ export default class KeyStoreWrapper {
    *  erased — see getPinFailureState. */
   private static readonly LEGACY_PIN_ATTEMPTS = 'pinAttempts';
   private static readonly SESSION_PROFILES = 'sessionProfiles';
-  private static readonly ACTIVE_TOKEN = GALOY_AUTH_TOKEN_KEY;
+  // Existing installs hold the token under this slot name; see stored-names.ts.
+  private static readonly ACTIVE_TOKEN = AUTH_TOKEN_KEYCHAIN_SLOT;
   private static readonly MNEMONIC = 'mnemonic';
   private static readonly MNEMONIC_NETWORK = 'mnemonic_network';
   /**
@@ -632,14 +626,14 @@ export default class KeyStoreWrapper {
    */
   public static async clearUninstallSurvivingCredentials(
     onFailure: (what: string) => void,
-    only?: ReadonlyArray<string>,
+    only?: readonly string[],
   ): Promise<ReinstallSessionSlot[]> {
     const removeWithRetry = withOneRetry(onFailure);
     /** A wipe does not trust what this process remembers about the legacy count: the
      *  slot it asks about is the one an uninstall left behind. */
     mayLegacyPinAttemptsRemain = true;
 
-    const erasers: ReadonlyArray<readonly [ReinstallSessionSlot, () => Promise<boolean>]> = [
+    const erasers: readonly (readonly [ReinstallSessionSlot, () => Promise<boolean>])[] = [
       [ReinstallSessionSlot.ActiveToken, KeyStoreWrapper.removeActiveToken],
       [ReinstallSessionSlot.SessionProfiles, KeyStoreWrapper.removeSessionProfiles],
       // The migrated slots are Keychain internet credentials, which outlive an

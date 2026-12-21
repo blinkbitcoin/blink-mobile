@@ -1,19 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
-import {
-  RouteProp,
-  useFocusEffect,
-  useIsFocused,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { DollarBalanceMigrationModal } from '@app/components/dollar-balance-migration-modal';
 import { IconHero } from '@app/components/icon-hero';
 import { RichText } from '@app/components/rich-text';
@@ -22,22 +9,22 @@ import { WarningBanner } from '@app/components/warning-banner';
 import { MigrationStatus } from '@app/graphql/generated';
 import { useContactSupport } from '@app/hooks/use-contact-support';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { BalancePairCard } from '@app/screens/account-migration/balance-pair-card';
 import {
   MigrationCheckpoint,
+  useHardwareBackGuard,
   useMigrationBalancesPreview,
   useMigrationCheckpoint,
-  useHardwareBackGuard,
 } from '@app/screens/account-migration/hooks';
 import { useCustodialOwnerId } from '@app/screens/account-migration/hooks/use-custodial-owner-id';
-import { armMigrationConversion } from '@app/screens/conversion-flow/drain-conversion';
 import { useMigrationLnAddressTransfer } from '@app/screens/account-migration/hooks/use-migration-ln-address-transfer';
 import { useMigrationStatus } from '@app/screens/account-migration/hooks/use-migration-status';
 import { usePendingDepositHold } from '@app/screens/account-migration/hooks/use-pending-deposit-hold';
 import { PendingDepositModal } from '@app/screens/account-migration/pending-deposit-modal';
 import { resolveServerFlow } from '@app/screens/account-migration/utils/server-migration-flow';
+import { armMigrationConversion } from '@app/screens/conversion-flow/drain-conversion';
 import {
   MigrationLnAddressOutcome,
   MigrationSupportOrigin,
@@ -47,6 +34,18 @@ import {
 import { reportError } from '@app/utils/error-logging';
 import { StorageFailure, type StorageWriteResult } from '@app/utils/storage/storage-failure';
 import { testProps } from '@app/utils/testProps';
+import {
+  type RouteProp,
+  useFocusEffect,
+  useIsFocused,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 
 type RetryMessageInput = {
   LL: TranslationFunctions;
@@ -164,9 +163,8 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
    */
   const [hasPhaseAnswered, setHasPhaseAnswered] = useState(false);
   const isPhaseAnswered = !isServerFlowUnanswered && !isServerFlowUnrecognised;
-  useEffect(() => {
-    if (isPhaseAnswered) setHasPhaseAnswered(true);
-  }, [isPhaseAnswered]);
+  /** Latched while rendering, not in an effect: an effect would render once more with it unset. */
+  if (isPhaseAnswered && !hasPhaseAnswered) setHasPhaseAnswered(true);
   const isPhaseAwaited = !isPhaseAnswered && !hasPhaseAnswered;
 
   /** Until the server starts a run, the figure is the preview's latest word rather than the
@@ -183,9 +181,7 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
    * holds the accepted start the flag no longer moves the figure.
    */
   const [hasSeenUnstartedFlow, setHasSeenUnstartedFlow] = useState(false);
-  useEffect(() => {
-    if (isServerFlowNotStarted) setHasSeenUnstartedFlow(true);
-  }, [isServerFlowNotStarted]);
+  if (isServerFlowNotStarted && !hasSeenUnstartedFlow) setHasSeenUnstartedFlow(true);
   const isServerFlowUnstarted = isServerFlowNotStarted || hasSeenUnstartedFlow;
   const serverFlowUnstarted = isServerFlowUnstarted ? true : undefined;
   /** The figure the latest save carrying the flag recorded in this visit, so the disk holds
@@ -682,7 +678,7 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
             <RichText text={preview.networkFeeLine} style={styles.networkFee} />
 
             <View style={styles.arrowCircle}>
-              <GaloyIcon name="arrow-down" size={24} color={colors.textDisabled} />
+              <BlinkIcon name="arrow-down" size={24} color={colors.textDisabled} />
             </View>
 
             <BalancePairCard
@@ -724,13 +720,13 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
           {isRetryable ? <Text style={styles.retryReason}>{retryMessage}</Text> : null}
 
           {isRetryable ? (
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={LLOverview.retryCta()}
               onPress={handleRetry}
               {...testProps('migration-balances-overview-retry')}
             />
           ) : (
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={LLOverview.approveCta()}
               onPress={handleApprove}
               loading={depositHold.isRecheckRunning}
@@ -738,7 +734,7 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
               {...testProps('migration-balances-overview-approve')}
             />
           )}
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LLOverview.contactSupportCta()}
             onPress={openSupport}
             {...testProps('migration-balances-overview-contact-support')}

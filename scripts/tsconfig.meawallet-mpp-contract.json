@@ -2,11 +2,15 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
+    // No baseUrl (TypeScript 7 removes it): paths resolve relative to this file.
     "paths": {
-      "@app/*": ["app/*"],
-      "@mocks/*": ["__mocks__/*"],
-      "@meawallet/react-native-mpp": ["vendor/meawallet/react-native-mpp/lib/typescript/index.d.ts"]
+      "@app/*": ["../app/*"],
+      "@mocks/*": ["../__mocks__/*"],
+      "@meawallet/react-native-mpp": [
+        "../vendor/meawallet/react-native-mpp/lib/typescript/index.d.ts"
+      ]
     }
   },
-  "include": ["meawallet-mpp-contract.ts"]
+  "include": ["meawallet-mpp-contract.ts"],
+  "exclude": []
 }

@@ -1,5 +1,3 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useLnurlServer } from '@app/self-custodial/hooks/use-lnurl-server';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
@@ -8,6 +6,7 @@ import {
   MigrationSdkStatus,
 } from '@app/self-custodial/migration-transfer-request';
 import { reportError } from '@app/utils/error-logging';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 /** Between settled checks, not between starts: a check itself takes seconds (a connect
  *  plus a forced sync), and stacking a second one would only queue behind the

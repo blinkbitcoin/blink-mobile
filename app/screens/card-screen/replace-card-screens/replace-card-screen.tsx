@@ -1,22 +1,21 @@
-import React, { useCallback, useMemo } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { Screen } from '@app/components/screen';
 import { CardType } from '@app/graphql/generated';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { toastShow } from '@app/utils/toast';
-
 import { useCardData } from '@app/hooks';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { toastShow } from '@app/utils/toast';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useMemo } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { useShippingAddressData } from '../card-shipping-address-screen/hooks';
 import { SteppedCardLayout } from '../stepped-card-layout';
 import { isAddressValid } from '../utils';
-import { ReportIssueStep, DeliveryStep, ConfirmStep, Issue } from './steps';
-import { useLockCard, useReplaceCard, useReplaceCardFlow, Step, type StepName } from './hooks';
+import { Step, type StepName, useLockCard, useReplaceCard, useReplaceCardFlow } from './hooks';
+import { ConfirmStep, DeliveryStep, Issue, ReportIssueStep } from './steps';
 
 type StepConfig = {
   icon: 'report-flag' | 'delivery' | 'approved';

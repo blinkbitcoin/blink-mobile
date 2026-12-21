@@ -1,7 +1,6 @@
+import { isIos } from '@app/utils/helper';
 import { useEffect, useState } from 'react';
 import { Keyboard } from 'react-native';
-
-import { isIos } from '@app/utils/helper';
 
 /**
  * Whether the system keyboard is on screen. iOS answers as the keyboard starts to move,

@@ -1,8 +1,7 @@
-import * as React from 'react';
-
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import * as React from 'react';
 
 import { useWindDownReceiveBlocked } from './hooks/use-wind-down-receive-blocked';
 import { useWindDownStatus } from './hooks/use-wind-down-status';

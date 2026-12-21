@@ -1,8 +1,5 @@
-import React, { PropsWithChildren } from 'react';
-import { act, renderHook } from '@testing-library/react-hooks';
-import { MockedProvider, MockedResponse } from '@apollo/client/testing';
-import { GraphQLError } from 'graphql';
-
+import type { MockedResponse } from '@apollo/client/testing';
+import { MockedProvider } from '@apollo/client/testing/react';
 import {
   ApplicationStatus,
   CardApplicationStatusDocument,
@@ -13,6 +10,9 @@ import {
 } from '@app/graphql/generated';
 import { useCardApplicationApproval } from '@app/screens/card-screen/onboarding/card-flow/use-card-application-approval';
 import { useCardApplicationSubmit } from '@app/screens/card-screen/onboarding/card-flow/use-card-application-submit';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { GraphQLError } from 'graphql';
+import type { PropsWithChildren } from 'react';
 
 const mockLogError = jest.fn();
 
@@ -71,7 +71,7 @@ const createResponse = (isL2Verified: boolean): MockedResponse => ({
 });
 
 const applicationsResponse = (
-  applications: Array<{ id: string; status: ApplicationStatus }>,
+  applications: { id: string; status: ApplicationStatus }[],
 ): MockedResponse => ({
   request: { query: CardApplicationStatusDocument },
   result: {
@@ -111,14 +111,12 @@ const rejectedCreate = (message: string): MockedResponse => ({
 const renderSubmit = (mocks: MockedResponse[]) =>
   renderHook(() => useCardApplicationSubmit(), {
     wrapper: ({ children }: PropsWithChildren) => (
-      <MockedProvider mocks={mocks} addTypename>
-        {children}
-      </MockedProvider>
+      <MockedProvider mocks={mocks}>{children}</MockedProvider>
     ),
   });
 
 const submit = async (mocks: MockedResponse[]) => {
-  const { result } = renderSubmit(mocks);
+  const { result } = await renderSubmit(mocks);
   let applicationId: string | null = null;
   await act(async () => {
     applicationId = await result.current.submitApplication(ANSWERS);
@@ -151,7 +149,9 @@ describe('useCardApplicationSubmit', () => {
       error: expect.objectContaining({ message: 'Network request failed' }),
     });
     const recorded = JSON.stringify(mockLogError.mock.calls);
-    Object.values(ANSWERS).forEach((answer) => expect(recorded).not.toContain(answer));
+    for (const answer of Object.values(ANSWERS)) {
+      expect(recorded).not.toContain(answer);
+    }
   });
 
   it('records the read-back too when it fails, and answers null', async () => {
@@ -247,19 +247,17 @@ describe('useCardApplicationSubmit', () => {
 
     expect(applicationId).toBe('application-0');
 
-    const { result, waitFor, unmount } = renderHook(
+    const { result, unmount } = await renderHook(
       () => useCardApplicationApproval('application-0'),
       {
         wrapper: ({ children }: PropsWithChildren) => (
-          <MockedProvider mocks={[refusedApplication()]} addTypename>
-            {children}
-          </MockedProvider>
+          <MockedProvider mocks={[refusedApplication()]}>{children}</MockedProvider>
         ),
       },
     );
-    await waitFor(() => result.current === 'declined');
+    await waitFor(() => expect(result.current).toBe('declined'));
     expect(result.current).toBe('declined');
-    unmount();
+    await unmount();
   });
 
   it('waits on the live application rather than an earlier refused one', async () => {
@@ -328,11 +326,15 @@ describe('useCardApplicationSubmit', () => {
   });
 
   it('reports the sending only while it lasts', async () => {
-    const { result } = renderSubmit([kycResponse(OnboardingStatus.Approved), createResponse(true)]);
+    // Delayed, so the sending is still under way once the awaited act returns.
+    const { result } = await renderSubmit([
+      { ...kycResponse(OnboardingStatus.Approved), delay: 50 },
+      createResponse(true),
+    ]);
     expect(result.current.isSubmitting).toBe(false);
 
     let pending: Promise<string | null> = Promise.resolve(null);
-    act(() => {
+    await act(() => {
       pending = result.current.submitApplication(ANSWERS);
     });
     expect(result.current.isSubmitting).toBe(true);

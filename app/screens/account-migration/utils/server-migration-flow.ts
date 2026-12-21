@@ -19,7 +19,7 @@ const FLOW_BY_STATUS: Record<MigrationStatus, ServerMigrationFlow> = {
  *  without an app release, and an older build handed a newer phase would otherwise read
  *  it as no flow at all and route on that guess. */
 export const isKnownMigrationStatus = (status: MigrationStatus): boolean =>
-  Object.prototype.hasOwnProperty.call(FLOW_BY_STATUS, status);
+  Object.hasOwn(FLOW_BY_STATUS, status);
 
 /**
  * The server's migration phase as one of the answers the flow acts on, for every reader of

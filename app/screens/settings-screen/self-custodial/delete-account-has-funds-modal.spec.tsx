@@ -1,8 +1,7 @@
-import React from 'react';
-import { render } from '@testing-library/react-native';
-
 import { DeleteAccountHasFundsModal } from '@app/screens/settings-screen/self-custodial/delete-account-has-funds-modal';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { render } from '@testing-library/react-native';
+import React from 'react';
 
 const lastBodyArgs: { balance?: string } = {};
 jest.mock('@app/i18n/i18n-react', () => ({
@@ -32,8 +31,8 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
 jest.mock('@app/components/custom-modal/custom-modal', () => {
@@ -60,8 +59,8 @@ describe('DeleteAccountHasFundsModal', () => {
     mockFormatMoneyAmount.mockClear();
   });
 
-  it('does not render when isVisible is false', () => {
-    const { queryByTestId } = render(
+  it('does not render when isVisible is false', async () => {
+    const { queryByTestId } = await render(
       <DeleteAccountHasFundsModal
         isVisible={false}
         onClose={() => {}}
@@ -72,8 +71,8 @@ describe('DeleteAccountHasFundsModal', () => {
     expect(queryByTestId('custom-modal')).toBeNull();
   });
 
-  it('renders the modal and feeds the formatted balance into the i18n body template', () => {
-    const { getByTestId } = render(
+  it('renders the modal and feeds the formatted balance into the i18n body template', async () => {
+    const { getByTestId } = await render(
       <DeleteAccountHasFundsModal
         isVisible={true}
         onClose={() => {}}
@@ -85,8 +84,8 @@ describe('DeleteAccountHasFundsModal', () => {
     expect(lastBodyArgs.balance).toBe('522 SAT');
   });
 
-  it("joins multiple funded wallets with ' + ' and skips zero balances", () => {
-    render(
+  it("joins multiple funded wallets with ' + ' and skips zero balances", async () => {
+    await render(
       <DeleteAccountHasFundsModal
         isVisible={true}
         onClose={() => {}}

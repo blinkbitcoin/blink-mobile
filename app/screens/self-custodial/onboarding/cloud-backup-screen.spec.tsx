@@ -1,16 +1,14 @@
-import React from 'react';
-import { ActivityIndicator } from 'react-native';
-import { render, fireEvent } from '@testing-library/react-native';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { i18nObject } from '@app/i18n/i18n-util';
-
 import { IconHero } from '@app/components/icon-hero';
-import { MigrationCheckpoint } from '@app/screens/account-migration/hooks';
 import { InfoBanner } from '@app/components/info-banner';
-import { CloudBackupScreen } from '@app/screens/self-custodial/onboarding/cloud-backup-screen';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import theme from '@app/rne-theme/theme';
-import { ContextForScreen } from '../../../../__tests__/screens/helper';
+import { MigrationCheckpoint } from '@app/screens/account-migration/hooks';
+import { CloudBackupScreen } from '@app/screens/self-custodial/onboarding/cloud-backup-screen';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
 const mockHandleBackup = jest.fn();
 let mockLoading = false;
@@ -84,7 +82,7 @@ const LL = i18nObject('en');
 
 /** Settles the screen guard's lease, whose resolution updates the hook's state. */
 const renderScreen = async () => {
-  const rendered = render(
+  const rendered = await render(
     <ContextForScreen>
       <CloudBackupScreen />
     </ContextForScreen>,
@@ -106,7 +104,7 @@ describe('CloudBackupScreen', () => {
   });
 
   it('renders title and subtitle', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
@@ -117,7 +115,7 @@ describe('CloudBackupScreen', () => {
   });
 
   it('renders the continue button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
@@ -129,7 +127,7 @@ describe('CloudBackupScreen', () => {
 
   /** Additional encryption is opt-in, so a backup can finish with no passphrase. */
   it('hides the passphrase fields until the user opts in', async () => {
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
@@ -143,14 +141,14 @@ describe('CloudBackupScreen', () => {
   });
 
   it('calls handleBackup on continue press', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(getByText(LL.BackupScreen.CloudBackup.continueButton()));
+    await fireEvent.press(getByText(LL.BackupScreen.CloudBackup.continueButton()));
     expect(mockHandleBackup).toHaveBeenCalled();
   });
 
@@ -160,19 +158,19 @@ describe('CloudBackupScreen', () => {
   it('shows the button in its loading state while the hook reports loading', async () => {
     mockLoading = true;
 
-    const view = render(
+    const view = await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    expect(view.UNSAFE_queryByType(ActivityIndicator)).toBeTruthy();
+    expect(view.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(1);
   });
 
   it('renders the Important InfoBanner with warning icon color', async () => {
     mockIsEncrypted = true;
-    render(
+    await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
@@ -188,7 +186,7 @@ describe('CloudBackupScreen', () => {
   });
 
   it('renders the hero icon with the green color', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
@@ -203,7 +201,7 @@ describe('CloudBackupScreen', () => {
   });
 
   it('delegates the CloudBackup checkpoint to the migration backup hook', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
@@ -220,7 +218,7 @@ describe('CloudBackupScreen', () => {
    */
   describe('screenshot protection', () => {
     it('guards the encryption password', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <CloudBackupScreen />
         </ContextForScreen>,
@@ -231,14 +229,14 @@ describe('CloudBackupScreen', () => {
     });
 
     it('drops the guard on unmount', async () => {
-      const { unmount } = render(
+      const { unmount } = await render(
         <ContextForScreen>
           <CloudBackupScreen />
         </ContextForScreen>,
       );
       await flushEffects();
 
-      unmount();
+      await unmount();
 
       expect(mockReleaseScreenSecurity).toHaveBeenCalledTimes(1);
     });
@@ -272,7 +270,7 @@ describe('CloudBackupScreen', () => {
       mockIsValid = false;
       const { getByText } = await renderScreen();
 
-      fireEvent.press(getByText(LL.BackupScreen.CloudBackup.continueButton()));
+      await fireEvent.press(getByText(LL.BackupScreen.CloudBackup.continueButton()));
 
       expect(mockHandleBackup).not.toHaveBeenCalled();
     });
@@ -283,7 +281,7 @@ describe('CloudBackupScreen', () => {
       mockLoading = true;
       const { getByTestId } = await renderScreen();
 
-      fireEvent.press(getByTestId('cloud-backup-continue'));
+      await fireEvent.press(getByTestId('cloud-backup-continue'));
 
       expect(mockHandleBackup).not.toHaveBeenCalled();
     });
@@ -295,11 +293,11 @@ describe('CloudBackupScreen', () => {
       mockLoading = true;
       const { getByPlaceholderText } = await renderScreen();
 
-      fireEvent.changeText(
+      await fireEvent.changeText(
         getByPlaceholderText(LL.BackupScreen.CloudBackup.passwordPlaceholder()),
         'a different passphrase',
       );
-      fireEvent.changeText(
+      await fireEvent.changeText(
         getByPlaceholderText(LL.BackupScreen.CloudBackup.confirmPasswordPlaceholder()),
         'a different passphrase',
       );
@@ -312,11 +310,11 @@ describe('CloudBackupScreen', () => {
       mockIsEncrypted = true;
       const { getByPlaceholderText } = await renderScreen();
 
-      fireEvent.changeText(
+      await fireEvent.changeText(
         getByPlaceholderText(LL.BackupScreen.CloudBackup.passwordPlaceholder()),
         'a new passphrase',
       );
-      fireEvent.changeText(
+      await fireEvent.changeText(
         getByPlaceholderText(LL.BackupScreen.CloudBackup.confirmPasswordPlaceholder()),
         'a new passphrase',
       );

@@ -1,10 +1,9 @@
+import type { BtcMapPlace } from '@app/btcmap';
+import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text } from '@rn-vui/themed';
 import React from 'react';
 import { View } from 'react-native';
 import { Marker } from 'react-native-maps';
-
-import { BtcMapPlace } from '@app/btcmap';
-import { fonts } from '@app/rne-theme/fonts';
-import { Text, makeStyles } from '@rn-vui/themed';
 
 import {
   LABEL_ANCHOR,

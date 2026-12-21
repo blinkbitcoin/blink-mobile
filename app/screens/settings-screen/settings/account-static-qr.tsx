@@ -1,11 +1,10 @@
-import React from 'react';
-import { Linking } from 'react-native';
-import { useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { QrCodeIcon } from 'phosphor-react-native';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { getPrintableQrCodeUrl } from '@app/utils/pay-links';
+import { useTheme } from '@rn-vui/themed';
+import { QrCodeIcon } from 'phosphor-react-native';
+import type React from 'react';
+import { Linking } from 'react-native';
 
 import { SettingsRow } from '../row';
 import { usePayLinks } from './use-pay-links';
@@ -26,8 +25,8 @@ export const AccountStaticQR: React.FC = () => {
       loading={loading}
       title={LL.SettingsScreen.staticQr()}
       subtitleShorter={true}
-      leftGaloyIcon={<QrCodeIcon size={20} color={colors.textOnBackground} />}
-      rightIcon={<GaloyIcon name="arrow-square-out" size={20} color={colors.accent} />}
+      leftBlinkIcon={<QrCodeIcon size={20} color={colors.textOnBackground} />}
+      rightIcon={<BlinkIcon name="arrow-square-out" size={20} color={colors.accent} />}
       action={() => {
         Linking.openURL(qrUrl);
       }}

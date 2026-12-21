@@ -1,10 +1,9 @@
-import { useCallback } from 'react';
-
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import {
   getAlwaysHideBalance,
   withAlwaysHideBalance,
 } from '@app/store/persistent-state/hide-balance';
+import { useCallback } from 'react';
 
 type HideBalanceSettingReturn = {
   alwaysHideBalance: boolean;

@@ -1,7 +1,6 @@
-import React from 'react';
-import { render } from '@testing-library/react-native';
-
 import { PeopleScreen } from '@app/screens/people-screen/people';
+import { render } from '@testing-library/react-native';
+import type React from 'react';
 
 jest.mock('@rn-vui/themed', () => {
   const colors: Record<string, string> = { backgroundDefault: '#FFFFFF' };
@@ -31,8 +30,8 @@ jest.mock('@app/screens/people-screen/circles/invite-friends-card', () => ({
 }));
 
 describe('PeopleScreen', () => {
-  it('excludes the bottom safe-area edge the tab bar already reserves', () => {
-    const { getByTestId } = render(<PeopleScreen />);
+  it('excludes the bottom safe-area edge the tab bar already reserves', async () => {
+    const { getByTestId } = await render(<PeopleScreen />);
 
     expect(getByTestId('safe-area').props.edges).toEqual(['top', 'left', 'right']);
   });

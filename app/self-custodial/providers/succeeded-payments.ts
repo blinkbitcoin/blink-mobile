@@ -1,8 +1,7 @@
-import { type Payment } from '@breeztech/breez-sdk-spark-react-native';
-
 import { reportError } from '@app/utils/error-logging';
+import type { Payment } from '@breeztech/breez-sdk-spark-react-native';
 
-export type SucceededPaymentInfo = {
+type SucceededPaymentInfo = {
   /** The SDK reported this payment pending earlier in this session: its claim was seen
    *  starting live, so it is a new payment whatever its `timestamp` says. That timestamp
    *  is when the payment was created (for a receive, when the inbound transfer was), not

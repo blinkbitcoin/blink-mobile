@@ -1,7 +1,6 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { useAmountSliderHint } from '@app/hooks/use-amount-slider-hint';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockUpdateState = jest.fn();
 let mockPersistentState: PersistentState;
@@ -15,8 +14,8 @@ jest.mock('@app/store/persistent-state', () => ({
 
 const baseState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 /** Runs the updater the hook handed to `updateState` against a state. */
@@ -29,25 +28,25 @@ describe('useAmountSliderHint', () => {
     mockPersistentState = { ...baseState };
   });
 
-  it('shows the hint while the flag is unset', () => {
-    const { result } = renderHook(() => useAmountSliderHint());
+  it('shows the hint while the flag is unset', async () => {
+    const { result } = await renderHook(() => useAmountSliderHint());
 
     expect(result.current.showAmountSliderHint).toBe(true);
   });
 
-  it('hides the hint once the slider is learned', () => {
+  it('hides the hint once the slider is learned', async () => {
     mockPersistentState = { ...baseState, hasLearnedAmountSlider: true };
 
-    const { result } = renderHook(() => useAmountSliderHint());
+    const { result } = await renderHook(() => useAmountSliderHint());
 
     expect(result.current.showAmountSliderHint).toBe(false);
   });
 
-  it('stores the flag device-wide, keeping the rest of the state', () => {
+  it('stores the flag device-wide, keeping the rest of the state', async () => {
     mockPersistentState = { ...baseState, activeAccountId: 'self-custodial-1' };
-    const { result } = renderHook(() => useAmountSliderHint());
+    const { result } = await renderHook(() => useAmountSliderHint());
 
-    act(() => result.current.markAmountSliderLearned());
+    await act(() => result.current.markAmountSliderLearned());
 
     expect(applyLastUpdate(mockPersistentState)).toEqual({
       ...mockPersistentState,
@@ -55,19 +54,19 @@ describe('useAmountSliderHint', () => {
     });
   });
 
-  it('hands back the same state once the slider is learned, so nothing is written', () => {
+  it('hands back the same state once the slider is learned, so nothing is written', async () => {
     mockPersistentState = { ...baseState, hasLearnedAmountSlider: true };
-    const { result } = renderHook(() => useAmountSliderHint());
+    const { result } = await renderHook(() => useAmountSliderHint());
 
-    act(() => result.current.markAmountSliderLearned());
+    await act(() => result.current.markAmountSliderLearned());
 
     expect(applyLastUpdate(mockPersistentState)).toBe(mockPersistentState);
   });
 
-  it("leaves a state that hasn't loaded yet alone", () => {
-    const { result } = renderHook(() => useAmountSliderHint());
+  it("leaves a state that hasn't loaded yet alone", async () => {
+    const { result } = await renderHook(() => useAmountSliderHint());
 
-    act(() => result.current.markAmountSliderLearned());
+    await act(() => result.current.markAmountSliderLearned());
 
     expect(applyLastUpdate(undefined)).toBeUndefined();
   });

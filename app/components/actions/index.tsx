@@ -1,6 +1,6 @@
 import React from 'react';
-import { SetLightningAddressModal } from '../set-lightning-address-modal';
 import { SetDefaultAccountModal } from '../set-default-account-modal';
+import { SetLightningAddressModal } from '../set-lightning-address-modal';
 import { TrialAccountLimitsModal } from '../upgrade-account-modal';
 
 export const Action = {

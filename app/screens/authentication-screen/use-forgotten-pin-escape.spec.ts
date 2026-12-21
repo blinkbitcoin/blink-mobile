@@ -1,7 +1,6 @@
-import { Alert, AlertButton } from 'react-native';
-import { act, renderHook, waitFor } from '@testing-library/react-native';
-
 import { useForgottenPinEscape } from '@app/screens/authentication-screen/use-forgotten-pin-escape';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { Alert, type AlertButton } from 'react-native';
 
 const mockReadStoredWalletPresence = jest.fn();
 const mockRemoveStoredWallets = jest.fn();
@@ -36,19 +35,19 @@ jest.mock('@app/i18n/i18n-react', () => ({
 
 const renderEscape = async (presence: string) => {
   mockReadStoredWalletPresence.mockResolvedValue(presence);
-  const rendered = renderHook(() => useForgottenPinEscape());
+  const rendered = await renderHook(() => useForgottenPinEscape());
   await waitFor(() => expect(rendered.result.current.escape).not.toBeNull());
   return rendered;
 };
 
 /** Opens the confirmation and hands back its buttons. */
-const openConfirmation = (confirmRemoveWallets: () => void) => {
-  act(() => confirmRemoveWallets());
+const openConfirmation = async (confirmRemoveWallets: () => void) => {
+  await act(() => confirmRemoveWallets());
   const [title, , buttons] = jest.mocked(Alert.alert).mock.calls[0];
-  return { title, buttons: (buttons ?? []) as ReadonlyArray<AlertButton> };
+  return { title, buttons: (buttons ?? []) as readonly AlertButton[] };
 };
 
-const pressRemove = async (buttons: ReadonlyArray<AlertButton>) => {
+const pressRemove = async (buttons: readonly AlertButton[]) => {
   const remove = buttons.find((button) => button.text === 'Remove wallets');
   await act(async () => {
     await remove?.onPress?.();
@@ -69,7 +68,7 @@ describe('useForgottenPinEscape', () => {
     jest.restoreAllMocks();
   });
 
-  it('offers nothing until the device has been read', () => {
+  it('offers nothing until the device has been read', async () => {
     /** A read that never answers. */
     mockReadStoredWalletPresence.mockReturnValue(
       new Promise(() => {
@@ -77,7 +76,7 @@ describe('useForgottenPinEscape', () => {
       }),
     );
 
-    const { result } = renderHook(() => useForgottenPinEscape());
+    const { result } = await renderHook(() => useForgottenPinEscape());
 
     expect(result.current.escape).toBeNull();
   });
@@ -108,9 +107,9 @@ describe('useForgottenPinEscape', () => {
         settle = resolve;
       }),
     );
-    const { result, unmount } = renderHook(() => useForgottenPinEscape());
+    const { result, unmount } = await renderHook(() => useForgottenPinEscape());
 
-    unmount();
+    await unmount();
     await act(async () => settle('present'));
 
     expect(result.current.escape).toBeNull();
@@ -122,7 +121,7 @@ describe('useForgottenPinEscape', () => {
     it('asks first, and removes nothing when the owner backs out', async () => {
       const { result } = await renderEscape('present');
 
-      const { title, buttons } = openConfirmation(result.current.confirmRemoveWallets);
+      const { title, buttons } = await openConfirmation(result.current.confirmRemoveWallets);
 
       expect(title).toBe('Remove wallets from this device?');
       expect(buttons.map((button) => button.text)).toEqual(['Cancel', 'Remove wallets']);
@@ -132,7 +131,7 @@ describe('useForgottenPinEscape', () => {
     it("removes them and leaves the way the logout's answer about the lock says", async () => {
       const { result } = await renderEscape('present');
 
-      const { buttons } = openConfirmation(result.current.confirmRemoveWallets);
+      const { buttons } = await openConfirmation(result.current.confirmRemoveWallets);
       await pressRemove(buttons);
 
       expect(mockRemoveStoredWallets).toHaveBeenCalledTimes(1);
@@ -146,7 +145,7 @@ describe('useForgottenPinEscape', () => {
       });
       const { result } = await renderEscape('present');
 
-      const { buttons } = openConfirmation(result.current.confirmRemoveWallets);
+      const { buttons } = await openConfirmation(result.current.confirmRemoveWallets);
       await pressRemove(buttons);
 
       expect(Alert.alert).toHaveBeenLastCalledWith('Some wallets could not be removed.');
@@ -161,7 +160,7 @@ describe('useForgottenPinEscape', () => {
         }),
       );
       const { result } = await renderEscape('present');
-      const { buttons } = openConfirmation(result.current.confirmRemoveWallets);
+      const { buttons } = await openConfirmation(result.current.confirmRemoveWallets);
       const remove = buttons.find((button) => button.text === 'Remove wallets');
 
       await act(async () => {

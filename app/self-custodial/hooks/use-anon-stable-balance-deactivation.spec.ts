@@ -1,11 +1,9 @@
-import { renderHook, waitFor } from '@testing-library/react-native';
-
-import { flushEffects } from '../../../__tests__/helpers/flush-effects';
-
 import { useAnonStableBalanceDeactivation } from '@app/self-custodial/hooks/use-anon-stable-balance-deactivation';
 import { isStableBalanceAnonPaused } from '@app/store/persistent-state/stable-balance-anon-pause';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 import { ActiveWalletStatus } from '@app/types/wallet';
+import { renderHook, waitFor } from '@testing-library/react-native';
+import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 
 const mockDeactivateStableBalance = jest.fn();
 const mockActivateStableBalance = jest.fn();
@@ -16,8 +14,8 @@ jest.mock('@app/self-custodial/bridge', () => ({
 
 let mockPersistentState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
   activeAccountId: 'sc-1',
 };
 const mockUpdateState = jest.fn();
@@ -82,8 +80,8 @@ describe('useAnonStableBalanceDeactivation', () => {
     mockStableBalanceEnabled = true;
     mockPersistentState = {
       schemaVersion: 24,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: '',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: '',
       activeAccountId: 'sc-1',
     };
     mockDeactivateStableBalance.mockResolvedValue(undefined);
@@ -94,7 +92,7 @@ describe('useAnonStableBalanceDeactivation', () => {
   it('deactivates the stable balance in Anon with a settled empty dollar balance', async () => {
     setupWallet();
 
-    renderHook(() => useAnonStableBalanceDeactivation());
+    await renderHook(() => useAnonStableBalanceDeactivation());
 
     await waitFor(() => {
       expect(mockDeactivateStableBalance).toHaveBeenCalledWith(sdk);
@@ -108,7 +106,7 @@ describe('useAnonStableBalanceDeactivation', () => {
     mockIsAnonMode = false;
     setupWallet();
 
-    renderHook(() => useAnonStableBalanceDeactivation());
+    await renderHook(() => useAnonStableBalanceDeactivation());
     await Promise.resolve();
 
     expect(mockDeactivateStableBalance).not.toHaveBeenCalled();
@@ -117,7 +115,7 @@ describe('useAnonStableBalanceDeactivation', () => {
   it('does nothing when the stable balance is already inactive', async () => {
     setupWallet({ isStableBalanceActive: false });
 
-    renderHook(() => useAnonStableBalanceDeactivation());
+    await renderHook(() => useAnonStableBalanceDeactivation());
     await Promise.resolve();
 
     expect(mockDeactivateStableBalance).not.toHaveBeenCalled();
@@ -126,7 +124,7 @@ describe('useAnonStableBalanceDeactivation', () => {
   it('leaves a remaining dollar balance alone', async () => {
     setupWallet({ wallets: [usdWallet(500)] });
 
-    renderHook(() => useAnonStableBalanceDeactivation());
+    await renderHook(() => useAnonStableBalanceDeactivation());
     await Promise.resolve();
 
     expect(mockDeactivateStableBalance).not.toHaveBeenCalled();
@@ -135,7 +133,7 @@ describe('useAnonStableBalanceDeactivation', () => {
   it('waits for the balance to settle before trusting a zero', async () => {
     setupWallet({ status: ActiveWalletStatus.Loading, wallets: [] });
 
-    renderHook(() => useAnonStableBalanceDeactivation());
+    await renderHook(() => useAnonStableBalanceDeactivation());
     await Promise.resolve();
 
     expect(mockDeactivateStableBalance).not.toHaveBeenCalled();
@@ -144,7 +142,7 @@ describe('useAnonStableBalanceDeactivation', () => {
   it('treats a degraded wallet as settled', async () => {
     setupWallet({ status: ActiveWalletStatus.Degraded });
 
-    renderHook(() => useAnonStableBalanceDeactivation());
+    await renderHook(() => useAnonStableBalanceDeactivation());
 
     await waitFor(() => {
       expect(mockDeactivateStableBalance).toHaveBeenCalledWith(sdk);
@@ -154,7 +152,7 @@ describe('useAnonStableBalanceDeactivation', () => {
   it('does nothing without a connected SDK', async () => {
     setupWallet({ sdk: null });
 
-    renderHook(() => useAnonStableBalanceDeactivation());
+    await renderHook(() => useAnonStableBalanceDeactivation());
     await Promise.resolve();
 
     expect(mockDeactivateStableBalance).not.toHaveBeenCalled();
@@ -165,7 +163,7 @@ describe('useAnonStableBalanceDeactivation', () => {
     mockDeactivateStableBalance.mockRejectedValue(failure);
     setupWallet();
 
-    renderHook(() => useAnonStableBalanceDeactivation());
+    await renderHook(() => useAnonStableBalanceDeactivation());
 
     await waitFor(() => {
       expect(mockReportError).toHaveBeenCalledWith('anon stable balance deactivation', failure);
@@ -176,7 +174,7 @@ describe('useAnonStableBalanceDeactivation', () => {
   it('records the drop against the account so leaving Anon can undo it', async () => {
     setupWallet();
 
-    renderHook(() => useAnonStableBalanceDeactivation());
+    await renderHook(() => useAnonStableBalanceDeactivation());
 
     await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
 
@@ -204,7 +202,7 @@ describe('useAnonStableBalanceDeactivation', () => {
       setupPausedByAnon();
       mockStableBalanceEnabled = false;
 
-      renderHook(() => useAnonStableBalanceDeactivation());
+      await renderHook(() => useAnonStableBalanceDeactivation());
       await flushEffects();
 
       expect(mockActivateStableBalance).not.toHaveBeenCalled();
@@ -216,7 +214,7 @@ describe('useAnonStableBalanceDeactivation', () => {
       setupPausedByAnon();
       mockStableBalanceEnabled = false;
 
-      renderHook(() => useAnonStableBalanceDeactivation());
+      await renderHook(() => useAnonStableBalanceDeactivation());
       await flushEffects();
 
       expect(mockUpdateState).not.toHaveBeenCalled();
@@ -225,7 +223,7 @@ describe('useAnonStableBalanceDeactivation', () => {
     it('puts back the stable balance Anon switched off', async () => {
       setupPausedByAnon();
 
-      renderHook(() => useAnonStableBalanceDeactivation());
+      await renderHook(() => useAnonStableBalanceDeactivation());
 
       await waitFor(() => expect(mockActivateStableBalance).toHaveBeenCalledTimes(1));
       await waitFor(() => expect(mockRefreshStableBalanceActive).toHaveBeenCalledTimes(1));
@@ -234,7 +232,7 @@ describe('useAnonStableBalanceDeactivation', () => {
     it('clears the marker so it never reactivates twice', async () => {
       setupPausedByAnon();
 
-      renderHook(() => useAnonStableBalanceDeactivation());
+      await renderHook(() => useAnonStableBalanceDeactivation());
 
       await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
 
@@ -248,7 +246,7 @@ describe('useAnonStableBalanceDeactivation', () => {
       mockIsAnonMode = false;
       setupWallet({ isStableBalanceActive: false });
 
-      renderHook(() => useAnonStableBalanceDeactivation());
+      await renderHook(() => useAnonStableBalanceDeactivation());
       await Promise.resolve();
 
       expect(mockActivateStableBalance).not.toHaveBeenCalled();
@@ -261,7 +259,7 @@ describe('useAnonStableBalanceDeactivation', () => {
       };
       setupWallet({ isStableBalanceActive: false });
 
-      renderHook(() => useAnonStableBalanceDeactivation());
+      await renderHook(() => useAnonStableBalanceDeactivation());
       await Promise.resolve();
 
       expect(mockActivateStableBalance).not.toHaveBeenCalled();
@@ -271,7 +269,7 @@ describe('useAnonStableBalanceDeactivation', () => {
       setupPausedByAnon();
       setupWallet({ isStableBalanceActive: false, status: ActiveWalletStatus.Loading });
 
-      renderHook(() => useAnonStableBalanceDeactivation());
+      await renderHook(() => useAnonStableBalanceDeactivation());
       await Promise.resolve();
 
       expect(mockActivateStableBalance).not.toHaveBeenCalled();
@@ -281,7 +279,7 @@ describe('useAnonStableBalanceDeactivation', () => {
       setupPausedByAnon();
       mockActivateStableBalance.mockRejectedValue(new Error('sdk down'));
 
-      renderHook(() => useAnonStableBalanceDeactivation());
+      await renderHook(() => useAnonStableBalanceDeactivation());
 
       await waitFor(() =>
         expect(mockReportError).toHaveBeenCalledWith(

@@ -1,8 +1,8 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useState } from 'react';
 import { Animated, Easing } from 'react-native';
 
 export const usePressScale = (scaleDown = 0.95, durationIn = 200, durationOut = 100) => {
-  const scaleValue = useRef(new Animated.Value(1)).current;
+  const [scaleValue] = useState(() => new Animated.Value(1));
 
   const pressIn = useCallback(() => {
     Animated.timing(scaleValue, {

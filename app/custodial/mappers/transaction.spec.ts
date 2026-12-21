@@ -1,12 +1,11 @@
-import { TxDirection, TxStatus, WalletCurrency } from '@app/graphql/generated';
-import { PaymentType, TransactionDirection, TransactionStatus } from '@app/types/transaction';
-import { AccountType } from '@app/types/wallet';
-
 import {
   filterTransactionsByCurrency,
   mapCustodialTransaction,
   mapCustodialTransactions,
 } from '@app/custodial/mappers/transaction';
+import { TxDirection, TxStatus, WalletCurrency } from '@app/graphql/generated';
+import { PaymentType, TransactionDirection, TransactionStatus } from '@app/types/transaction';
+import { AccountType } from '@app/types/wallet';
 
 const baseTx = {
   __typename: 'Transaction' as const,

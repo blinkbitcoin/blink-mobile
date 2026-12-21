@@ -1,13 +1,12 @@
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { HeaderBackButton, HeaderHeightContext } from '@react-navigation/elements';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackHeaderBackProps } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
 import React, { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { HeaderBackButton, HeaderHeightContext } from '@react-navigation/elements';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackHeaderBackProps } from '@react-navigation/native-stack';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { fonts } from '@app/rne-theme/fonts';
 
 import { headerIconTouchArea } from '../header-no-glass';
 
@@ -98,10 +97,10 @@ export const HeaderBackButtonWithTheme = ({
  * boundary (#4176).
  */
 export const headerBackControl = ({ canGoBack = true, onPress }: HeaderBackControlParams = {}) => {
-  const HeaderBack = (props: NativeStackHeaderBackProps): React.ReactNode =>
+  const renderHeaderBack = (props: NativeStackHeaderBackProps): React.ReactNode =>
     canGoBack ? <HeaderBackButtonWithTheme {...props} onBack={onPress} /> : <InvisibleBackButton />;
 
-  return HeaderBack;
+  return renderHeaderBack;
 };
 
 /** Built once so every navigator hands `headerLeft` the same function. Calling the factory

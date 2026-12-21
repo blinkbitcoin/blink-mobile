@@ -1,8 +1,7 @@
-import { Region } from 'react-native-maps';
-import { PERMISSIONS } from 'react-native-permissions';
-
 import { isIos } from '@app/utils/helper';
-import Geolocation from '@react-native-community/geolocation';
+import Geolocation, { type GeolocationResponse } from '@react-native-community/geolocation';
+import type { Region } from 'react-native-maps';
+import { PERMISSIONS } from 'react-native-permissions';
 
 export const LOCATION_PERMISSION = isIos
   ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
@@ -11,7 +10,7 @@ export const LOCATION_PERMISSION = isIos
 export const getUserRegion = (callback: (region?: Region) => void) => {
   try {
     Geolocation.getCurrentPosition(
-      (data: GeolocationPosition) => {
+      (data: GeolocationResponse) => {
         if (data) {
           const region: Region = {
             latitude: data.coords.latitude,
@@ -27,7 +26,7 @@ export const getUserRegion = (callback: (region?: Region) => void) => {
       },
       { timeout: 5000 },
     );
-  } catch (e) {
+  } catch {
     callback(undefined);
   }
 };

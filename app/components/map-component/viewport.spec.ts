@@ -1,12 +1,11 @@
-import { Dimensions } from 'react-native';
-import { Region } from 'react-native-maps';
-
 import {
-  MAX_ZOOM,
   longitudeDeltaForZoom,
+  MAX_ZOOM,
   radiusKmForRegion,
   zoomForRegion,
 } from '@app/components/map-component/viewport';
+import { Dimensions } from 'react-native';
+import type { Region } from 'react-native-maps';
 
 // Every function here is derived from the viewport's width in dp, so it is
 // pinned rather than left to whatever the test renderer reports.

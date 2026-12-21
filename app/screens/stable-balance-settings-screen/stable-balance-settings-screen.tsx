@@ -1,21 +1,19 @@
-import React, { useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-
-import { makeStyles, Text } from '@rn-vui/themed';
-
-import { Screen } from '@app/components/screen';
 import { Switch } from '@app/components/atomic/switch';
+import { Screen } from '@app/components/screen';
+import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
-import { WalletCurrency } from '@app/graphql/generated';
 import { formatUsdInDisplay } from '@app/utils/amounts';
 import { testProps } from '@app/utils/testProps';
-import { fonts } from '@app/rne-theme/fonts';
-
-import { StableBalanceConfirmModal } from './stable-balance-confirm-modal';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { useStableBalanceToggle, useStableBalanceToggleQuote } from './hooks';
+import { StableBalanceConfirmModal } from './stable-balance-confirm-modal';
 
 const ToggleDirection = {
   Activate: 'activate',

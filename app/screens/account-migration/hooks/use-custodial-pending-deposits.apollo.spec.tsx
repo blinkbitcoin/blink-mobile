@@ -5,38 +5,36 @@
  * Home's would leave Home's read incomplete the moment it found a deposit Home had not
  * seen, and a Home refetch is what keeps the answer here current between checks.
  */
-import React from 'react';
-import {
-  ApolloClient,
-  ApolloLink,
-  ApolloProvider,
-  FetchResult,
-  NormalizedCacheObject,
-  Observable,
-} from '@apollo/client';
-import { act, renderHook, waitFor } from '@testing-library/react-native';
 
+import { ApolloClient, ApolloLink, type FetchResult, Observable } from '@apollo/client';
+import { ApolloProvider } from '@apollo/client/react';
 import { createCache } from '@app/graphql/cache';
 import {
   HomeAuthedDocument,
-  HomeAuthedQuery,
-  MigrationPendingDepositsQuery,
-  TransactionFragment,
+  type HomeAuthedQuery,
+  type MigrationPendingDepositsQuery,
+  type TransactionFragment,
   TxDirection,
   TxStatus,
   WalletCurrency,
 } from '@app/graphql/generated';
-import mocks from '@app/graphql/mocks';
 import { useCustodialPendingDeposits } from '@app/screens/account-migration/hooks/use-custodial-pending-deposits';
-import { PendingDepositCheck, PendingDepositCheckStatus } from '@app/types/migration';
+import { type PendingDepositCheck, PendingDepositCheckStatus } from '@app/types/migration';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import type React from 'react';
+
+import mocks from '../../../../__tests__/support/graphql-mocks';
 
 jest.mock('@app/graphql/is-authed-context', () => ({
   ...jest.requireActual('@app/graphql/is-authed-context'),
   useIsAuthed: () => true,
 }));
 
-const homeResult = mocks.find(({ request }) => request.query === HomeAuthedDocument)?.result
-  ?.data as HomeAuthedQuery;
+/** Our shared mocks type each result by its own query, so the union has no common `data`. */
+const homeMockResult = mocks.find(({ request }) => request.query === HomeAuthedDocument)?.result as
+  | { data: HomeAuthedQuery }
+  | undefined;
+const homeResult = homeMockResult?.data as HomeAuthedQuery;
 const userId = homeResult.me?.id ?? '';
 const accountId = homeResult.me?.defaultAccount.id ?? '';
 
@@ -84,7 +82,7 @@ const pendingDepositsAnswer = (transactionIds: string[]): MigrationPendingDeposi
 /** A network the test answers by hand: each request waits for `answer`, and answering
  *  with none waiting fails the test where it happens. */
 const makeNetwork = () => {
-  const pending: Array<(data: MigrationPendingDepositsQuery) => void> = [];
+  const pending: ((data: MigrationPendingDepositsQuery) => void)[] = [];
   const link = new ApolloLink(
     () =>
       new Observable<FetchResult>((observer) => {
@@ -110,14 +108,14 @@ const makeClient = (link: ApolloLink) => {
   return new ApolloClient({ link, cache });
 };
 
-const renderCheck = (client: ApolloClient<NormalizedCacheObject>) =>
+const renderCheck = (client: ApolloClient) =>
   renderHook(() => useCustodialPendingDeposits(), {
     wrapper: ({ children }: { children: React.ReactNode }) => (
       <ApolloProvider client={client}>{children}</ApolloProvider>
     ),
   });
 
-const readHomePendingIds = (client: ApolloClient<NormalizedCacheObject>) =>
+const readHomePendingIds = (client: ApolloClient) =>
   client
     .readQuery<HomeAuthedQuery>({ query: HomeAuthedDocument })
     ?.me?.defaultAccount.pendingIncomingTransactions.map(({ id }) => id);
@@ -126,7 +124,7 @@ describe('useCustodialPendingDeposits under a real client', () => {
   it('leaves Home readable, with the deposit, when it finds one Home has not seen', async () => {
     const network = makeNetwork();
     const client = makeClient(network.link);
-    const { result } = renderCheck(client);
+    const { result } = await renderCheck(client);
 
     await network.answer(pendingDepositsAnswer(['pending-deposit-1']));
     await waitFor(() => expect(result.current.hasPendingDeposit).toBe(true));
@@ -137,12 +135,12 @@ describe('useCustodialPendingDeposits under a real client', () => {
   it('leaves Home readable when a check that runs again finds another deposit', async () => {
     const network = makeNetwork();
     const client = makeClient(network.link);
-    const { result } = renderCheck(client);
+    const { result } = await renderCheck(client);
     await network.answer(pendingDepositsAnswer([]));
     await waitFor(() => expect(result.current.isReady).toBe(true));
 
     let depositCheck: Promise<PendingDepositCheck> | undefined;
-    act(() => {
+    await act(() => {
       depositCheck = result.current.check();
     });
     await network.answer(pendingDepositsAnswer(['pending-deposit-2']));
@@ -156,7 +154,7 @@ describe('useCustodialPendingDeposits under a real client', () => {
   it('follows a Home refetch that finds the deposit settled', async () => {
     const network = makeNetwork();
     const client = makeClient(network.link);
-    const { result } = renderCheck(client);
+    const { result } = await renderCheck(client);
     await network.answer(pendingDepositsAnswer(['pending-deposit-1']));
     await waitFor(() => expect(result.current.hasPendingDeposit).toBe(true));
 
@@ -164,7 +162,7 @@ describe('useCustodialPendingDeposits under a real client', () => {
      *  no merge function dropping a reference; the app prints it too whenever a deposit
      *  settles, so it is muted here rather than read as a failure. */
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-    act(() => {
+    await act(() => {
       client.writeQuery({ query: HomeAuthedDocument, data: homeResult });
     });
     warn.mockRestore();
@@ -176,11 +174,11 @@ describe('useCustodialPendingDeposits under a real client', () => {
   it('keeps the last answer ready while a check runs again', async () => {
     const network = makeNetwork();
     const client = makeClient(network.link);
-    const { result } = renderCheck(client);
+    const { result } = await renderCheck(client);
     await network.answer(pendingDepositsAnswer(['pending-deposit-1']));
     await waitFor(() => expect(result.current.hasPendingDeposit).toBe(true));
 
-    act(() => {
+    await act(() => {
       result.current.check();
     });
     await waitFor(() => expect(result.current.loading).toBe(true));
@@ -196,11 +194,11 @@ describe('useCustodialPendingDeposits under a real client', () => {
   it('shares the request still out when a check runs before the first answer', async () => {
     const network = makeNetwork();
     const client = makeClient(network.link);
-    const { result } = renderCheck(client);
+    const { result } = await renderCheck(client);
     await waitFor(() => expect(network.requests()).toBe(1));
 
     let depositCheck: Promise<PendingDepositCheck> | undefined;
-    act(() => {
+    await act(() => {
       depositCheck = result.current.check();
     });
     await act(async () => {});

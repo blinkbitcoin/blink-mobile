@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react';
-
 import { useAppConfig } from '@app/hooks';
 import {
   listSelfCustodialAccounts,
@@ -8,6 +6,7 @@ import {
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { DefaultAccountId } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
+import { useEffect, useState } from 'react';
 
 const resolveActiveIsCustodial = (
   activeAccountId: string | undefined,
@@ -36,12 +35,19 @@ export const useEffectiveAuthToken = (): string => {
   const [knownSelfCustodialIds, setKnownSelfCustodialIds] = useState<ReadonlySet<string> | null>(
     null,
   );
+  const [previousAccountId, setPreviousAccountId] = useState(activeAccountId);
+
+  const isCustodialAccount = !activeAccountId || activeAccountId === DefaultAccountId.Custodial;
+
+  // Switching to the custodial account forgets the self-custodial index, so a later switch back
+  // waits for a fresh read instead of trusting a stale one.
+  if (previousAccountId !== activeAccountId) {
+    setPreviousAccountId(activeAccountId);
+    if (isCustodialAccount) setKnownSelfCustodialIds(null);
+  }
 
   useEffect(() => {
-    if (!activeAccountId || activeAccountId === DefaultAccountId.Custodial) {
-      setKnownSelfCustodialIds(null);
-      return;
-    }
+    if (!activeAccountId || activeAccountId === DefaultAccountId.Custodial) return;
     let mounted = true;
     listSelfCustodialAccounts()
       .then((result) => {

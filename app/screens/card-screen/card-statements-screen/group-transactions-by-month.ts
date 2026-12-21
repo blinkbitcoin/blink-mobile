@@ -1,4 +1,4 @@
-import { YearOption } from '@app/components/year-selector';
+import type { YearOption } from '@app/components/year-selector';
 import { formatMonth, getLastDayOfMonth } from '@app/utils/date';
 
 type TransactionNode = {

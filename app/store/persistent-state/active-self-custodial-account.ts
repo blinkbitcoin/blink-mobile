@@ -1,6 +1,6 @@
 import { DefaultAccountId } from '@app/types/wallet';
 
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 /**
  * The active account's id when it is a self-custodial account, else null. Per-account

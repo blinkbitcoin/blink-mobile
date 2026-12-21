@@ -1,17 +1,16 @@
-import * as React from 'react';
-
 import { APPROXIMATE_PREFIX } from '@app/config';
-import { useI18nContext } from '@app/i18n/i18n-react';
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
-import { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
 import {
   DisplayCurrency,
   isNonZeroMoneyAmount,
-  MoneyAmount,
-  WalletOrDisplayCurrency,
+  type MoneyAmount,
+  type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 import { testProps } from '@app/utils/testProps';
+import * as React from 'react';
 
 import { AmountInputButton } from './amount-input-button';
 import { AmountInputModal } from './amount-input-modal';
@@ -48,12 +47,12 @@ export const AmountInput: React.FC<AmountInputProps> = ({
   const { LL } = useI18nContext();
 
   const onSetAmount = (amount: MoneyAmount<WalletOrDisplayCurrency>) => {
-    setAmount && setAmount(amount);
+    setAmount?.(amount);
     setIsSettingAmount(false);
   };
 
-  let formattedPrimaryAmount = undefined;
-  let formattedSecondaryAmount = undefined;
+  let formattedPrimaryAmount: string | undefined;
+  let formattedSecondaryAmount: string | undefined;
 
   if (isNonZeroMoneyAmount(unitOfAccountAmount)) {
     const isBtcDenominatedUsdWalletAmount =

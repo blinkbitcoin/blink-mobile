@@ -1,7 +1,7 @@
 import {
   BitcoinNetwork,
-  InputType_Tags as InputTag,
   type BreezSdkInterface,
+  InputType_Tags as InputTag,
   type Network,
 } from '@breeztech/breez-sdk-spark-react-native';
 

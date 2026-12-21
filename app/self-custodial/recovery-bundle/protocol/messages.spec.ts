@@ -1,5 +1,3 @@
-import { it } from '@jest/globals';
-
 import {
   decodeGetChallengeResponse,
   decodeQueryNodesResponse,
@@ -16,6 +14,7 @@ import {
   ProtoWriter,
   utf8Decode,
 } from '@app/self-custodial/recovery-bundle/protocol/wire';
+import { it } from '@jest/globals';
 
 const encodeTestChallenge = () =>
   new ProtoWriter()

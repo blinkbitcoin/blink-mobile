@@ -1,12 +1,12 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-
 import { Screen } from '@app/components/screen';
+import { useFocusEffect } from '@react-navigation/native';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BackHandler } from 'react-native';
 
 import { BusyStateAnimation } from './busy-state-animation';
 import { BusyStateBody } from './busy-state-body';
-import { BusyStateErrorView, type BusyStateError } from './busy-state-error';
+import { type BusyStateError, BusyStateErrorView } from './busy-state-error';
 import { MIN_VISIBLE_MS, SIGNAL_MS } from './config';
 
 export type BusyCompletion =

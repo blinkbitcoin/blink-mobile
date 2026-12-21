@@ -1,17 +1,15 @@
-import React, { ReactNode } from 'react';
-import { View, TouchableOpacity, StyleSheet, DimensionValue } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
-import Modal from 'react-native-modal';
-
-import { makeStyles, Text, TextProps, useTheme } from '@rn-vui/themed';
-
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
-
-import { GaloyIcon } from '../atomic/galoy-icon';
-import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '../atomic/galoy-secondary-button';
-import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text, type TextProps, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import type { ReactNode } from 'react';
+import { type DimensionValue, type StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import Modal from 'react-native-modal';
+import { BlinkIcon } from '../atomic/blink-icon';
+import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '../atomic/blink-secondary-button';
 
 export type CustomModalProps = {
   isVisible: boolean;
@@ -79,7 +77,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
     backgroundModalColor,
     titleFontSize,
     /* eslint @typescript-eslint/ban-ts-comment: "off" */
-    // @ts-ignore-next-line no-implicit-any error
+    // @ts-expect-error-next-line no-implicit-any error
   }) as StyleSheet.NamedStyles;
   const {
     theme: { mode, colors },
@@ -120,7 +118,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
               accessibilityLabel={closeIconButtonAccessibilityLabel}
               accessibilityState={{ disabled: !dismissable }}
             >
-              <GaloyIcon name="close" size={30} color={colors.textPrimary} />
+              <BlinkIcon name="close" size={30} color={colors.textPrimary} />
             </TouchableOpacity>
           )}
         </View>
@@ -147,7 +145,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
                 {primaryButtonTextAbove}
               </Text>
             )}
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={primaryButtonTitle}
               onPress={primaryButtonOnPress}
               loading={primaryButtonLoading}
@@ -155,7 +153,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
             />
           </View>
           {secondaryButtonTitle && secondaryButtonOnPress && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={secondaryButtonTitle}
               loading={secondaryButtonLoading}
               onPress={secondaryButtonOnPress}

@@ -1,16 +1,15 @@
-import React, { useCallback, useEffect, useState } from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
-import { useI18nContext } from '@app/i18n/i18n-react';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { TwoFactorPrompt } from '@app/types/two-factor-enforcement';
 import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useState } from 'react';
 
 type TwoFactorSessionModalProps = {
   isVisible: boolean;
@@ -50,9 +49,7 @@ export const TwoFactorSessionModal: React.FC<TwoFactorSessionModalProps> = ({
    *  flow is up. It comes back with the home if the flow was left without adding the
    *  factor or reporting the dismissal that leaving it unfinished is. */
   const [isLeavingForFlow, setIsLeavingForFlow] = useState(false);
-  useEffect(() => {
-    if (!isVisible) setIsLeavingForFlow(false);
-  }, [isVisible]);
+  if (!isVisible && isLeavingForFlow) setIsLeavingForFlow(false);
 
   const handleSetNow = useCallback(() => {
     setIsLeavingForFlow(true);
@@ -76,7 +73,7 @@ export const TwoFactorSessionModal: React.FC<TwoFactorSessionModalProps> = ({
       toggleModal={onDismiss}
       showCloseIconButton={true}
       image={
-        <GaloyIcon
+        <BlinkIcon
           name="lock-closed"
           size={52}
           color={colors.accent}

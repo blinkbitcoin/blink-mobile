@@ -1,17 +1,17 @@
-import React, { useEffect } from 'react';
-import { View } from 'react-native';
-import Modal from 'react-native-modal';
-
-import { useApolloClient } from '@apollo/client';
-import { radius } from '@app/rne-theme/radius';
+import { useApolloClient } from '@apollo/client/react';
 import { setIntroducingCirclesModalShown } from '@app/graphql/client-only-query';
 import { useIntroducingCirclesModalShownQuery } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { makeStyles, useTheme, Text } from '@rn-vui/themed';
+import { radius } from '@app/rne-theme/radius';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import Modal from 'react-native-modal';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
-import { GaloyIconButton } from '../atomic/galoy-icon-button';
-import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
+import { BlinkIcon } from '../atomic/blink-icon';
+import { BlinkIconButton } from '../atomic/blink-icon-button';
+import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
 
 type Props = {
   isVisible: boolean;
@@ -50,9 +50,14 @@ export const IntroducingCirclesModal: React.FC<Props> = ({ isVisible, setIsVisib
       <View style={styles.modalCard}>
         <View style={styles.containerStyle}>
           <View style={styles.cross}>
-            <GaloyIconButton name="close" size="medium" onPress={acknowledgeModal} />
+            <BlinkIconButton
+              accessibilityLabel={LL.common.close()}
+              name="close"
+              size="medium"
+              onPress={acknowledgeModal}
+            />
           </View>
-          <GaloyIcon name="people" color={colors.accent} size={50} />
+          <BlinkIcon name="people" color={colors.accent} size={50} />
           <View style={styles.cardTitleContainer}>
             <Text type="h1" bold>
               {LL.Circles.introducingCircles()}
@@ -63,7 +68,7 @@ export const IntroducingCirclesModal: React.FC<Props> = ({ isVisible, setIsVisib
           </View>
           <View style={styles.cardActionsContainer}>
             <View>
-              <GaloyPrimaryButton title={LL.Circles.viewMyCircles()} onPress={acknowledgeModal} />
+              <BlinkPrimaryButton title={LL.Circles.viewMyCircles()} onPress={acknowledgeModal} />
             </View>
           </View>
         </View>

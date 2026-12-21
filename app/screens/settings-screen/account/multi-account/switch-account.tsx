@@ -1,22 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles } from '@rn-vui/themed';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
-
-import { useI18nContext } from '@app/i18n/i18n-react';
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { usePendingMigrationAccounts } from '@app/screens/account-migration/hooks';
-
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useState } from 'react';
+import { ScrollView, View } from 'react-native';
 import { ProfileRow } from '../../self-custodial/profile-row';
 import { AccountDeleteContextProvider } from '../account-delete-context';
-
 import { ProfileScreen } from './profile';
 import { fetchProfiles } from './utils';
-import { ScrollView, View } from 'react-native';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
 
 export const SwitchAccount: React.FC = () => {
   const styles = useStyles();
@@ -86,14 +84,14 @@ export const SwitchAccount: React.FC = () => {
           ))}
         </ScrollView>
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton onPress={handleAddNew} title={LL.ProfileScreen.addAccount()} />
+          <BlinkPrimaryButton onPress={handleAddNew} title={LL.ProfileScreen.addAccount()} />
         </View>
       </Screen>
     </AccountDeleteContextProvider>
   );
 };
 
-export const useStyles = makeStyles(() => ({
+const useStyles = makeStyles(() => ({
   outer: {
     marginTop: 4,
     paddingBottom: 20,

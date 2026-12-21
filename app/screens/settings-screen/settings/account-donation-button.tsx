@@ -1,10 +1,9 @@
-import React from 'react';
-import { Linking } from 'react-native';
-import { useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { getDonationButtonUrl } from '@app/utils/pay-links';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Linking } from 'react-native';
 
 import { SettingsRow } from '../row';
 import { usePayLinks } from './use-pay-links';
@@ -22,8 +21,8 @@ export const AccountDonationButton: React.FC = () => {
     <SettingsRow
       loading={loading}
       title={LL.SettingsScreen.donationButton()}
-      leftGaloyIcon="donation-button"
-      rightIcon={<GaloyIcon name="arrow-square-out" size={20} color={colors.accent} />}
+      leftBlinkIcon="donation-button"
+      rightIcon={<BlinkIcon name="arrow-square-out" size={20} color={colors.accent} />}
       action={() => {
         Linking.openURL(getDonationButtonUrl(username));
       }}

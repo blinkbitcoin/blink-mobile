@@ -1,7 +1,6 @@
-import React from 'react';
-
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { SELF_CUSTODIAL_BLOCKED_STATUSES } from '@app/types/wallet';
+import type React from 'react';
 
 import { PaymentOfflineNotice } from './payment-offline-notice';
 

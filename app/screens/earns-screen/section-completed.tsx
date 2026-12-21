@@ -1,13 +1,12 @@
-import * as React from 'react';
-import { Text, View } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { fonts } from '@app/rne-theme/fonts';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button } from '@rn-vui/base';
 import { makeStyles, useTheme } from '@rn-vui/themed';
-import { fonts } from '@app/rne-theme/fonts';
+import type * as React from 'react';
+import { Text, View } from 'react-native';
 
 import { CloseCross } from '../../components/close-cross';
 import { MountainHeader } from '../../components/mountain-header';

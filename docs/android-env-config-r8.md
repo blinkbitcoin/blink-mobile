@@ -6,8 +6,8 @@ present in the build but **stripped from the release APK by R8/ProGuard**, and
 how to reproduce and verify both the problem and the fix locally — without a
 device and without real secrets.
 
-It was written after the self-custodial wallet showed *"Wallet is offline — your
-non-custodial wallet can't reach the network right now"* on Google Play internal
+It was written after the self-custodial wallet showed _"Wallet is offline — your
+non-custodial wallet can't reach the network right now"_ on Google Play internal
 testing while iOS TestFlight worked.
 
 ## Root cause
@@ -58,7 +58,7 @@ Two contributing factors made it silent:
 
 This builds a real **minified release** APK — the same build type Play internal
 testing ships — and inspects the compiled `BuildConfig`. A placeholder API key
-is sufficient: we are verifying that the value *survives the build*, not that it
+is sufficient: we are verifying that the value _survives the build_, not that it
 authenticates against Breez (a functional "wallet comes online" test would
 require the real `BREEZ_API_KEY`).
 

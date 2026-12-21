@@ -1,16 +1,15 @@
-import * as React from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { IconHero } from '@app/components/icon-hero';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { CloseHeader } from '@app/components/close-header';
+import { IconHero } from '@app/components/icon-hero';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 
 import { MOCK_CREDIT_LIMIT_VALUES } from '../onboarding-mock-data';
 import { formatUsdAmount, resolveEquityPercent, resolveInvestmentTerms } from './investment-terms';
@@ -81,7 +80,7 @@ export const SelectInvestScreen: React.FC = () => {
         </View>
       </ScrollView>
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.common.next()}
           onPress={handleNext}
           disabled={isContinueDisabled}

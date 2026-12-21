@@ -1,14 +1,13 @@
-import React, { useEffect } from 'react';
-import { TouchableOpacity } from 'react-native';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-
 import { CustomIcon } from '@app/components/custom-icon';
 import { headerRightNoGlass, noHeaderRight } from '@app/components/header-no-glass';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect } from 'react';
+import { TouchableOpacity } from 'react-native';
 
 type NfcHeaderButtonProps = {
   visible: boolean;

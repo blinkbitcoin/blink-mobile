@@ -1,26 +1,27 @@
-import { it } from '@jest/globals';
-
 import { WalletCurrency } from '@app/graphql/generated';
+import type { SplashCandidate } from '@app/hooks/use-incoming-transaction-splash';
 import { decideSplash } from '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/decide-splash';
 import {
   selfCustodialCandidate,
   selfCustodialDepositCandidate,
-} from '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/self-custodial-candidate';
-import { SplashCandidate } from '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/types';
+} from '@app/self-custodial/mappers/self-custodial-candidate';
 import { toWalletMoneyAmount } from '@app/types/amounts';
-import { AccountType } from '@app/types/wallet';
 import {
-  NormalizedTransaction,
+  type NormalizedTransaction,
   PaymentType,
   TransactionDirection,
   TransactionStatus,
 } from '@app/types/transaction';
+import { AccountType } from '@app/types/wallet';
+import { it } from '@jest/globals';
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  getCrashlytics: jest.fn(),
-  log: jest.fn(),
-  recordError: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    getCrashlytics: jest.fn(),
+    log: jest.fn(),
+    recordError: jest.fn(),
+  }),
+);
 
 const NOW = 1_793_840_000_000;
 const A_MONTH_AGO = Math.floor(NOW / 1000) - 30 * 24 * 60 * 60;

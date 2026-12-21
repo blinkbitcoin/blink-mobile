@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import Share from 'react-native-share';
 
-export const CSV_BASENAME = 'blink-transactions';
+const CSV_BASENAME = 'blink-transactions';
 const CSV_EXTENSION = 'csv';
 const CSV_MIME_TYPE = 'text/csv';
 

@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
-
-import { useApolloClient } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import PeopleIcon from '@app/assets/icons/people.svg';
 import { setInnerCircleCachedValue } from '@app/graphql/client-only-query';
 import { useCirclesQuery, useInnerCircleValueQuery } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles } from '@rn-vui/themed';
+import { useEffect } from 'react';
+import { View } from 'react-native';
 
 type TabIconProps = {
   color: string;
@@ -18,8 +17,6 @@ export const PeopleTabIcon: React.FC<TabIconProps> = ({ color, focused }) => {
   const { LL } = useI18nContext();
   const styles = useStyles();
 
-  const [hidden, setHidden] = useState(true);
-
   const { data: cachedData } = useInnerCircleValueQuery();
   const { data: networkData } = useCirclesQuery({
     fetchPolicy: 'cache-first',
@@ -27,20 +24,15 @@ export const PeopleTabIcon: React.FC<TabIconProps> = ({ color, focused }) => {
 
   const client = useApolloClient();
 
+  const innerCircleCachedValue = cachedData?.innerCircleValue || -1;
+  const innerCircleRealValue =
+    networkData?.me?.defaultAccount?.welcomeProfile?.innerCircleAllTimeCount || -1;
+  const bothUnknown = innerCircleCachedValue === -1 && innerCircleRealValue === -1;
+  const hidden = !bothUnknown && innerCircleRealValue === innerCircleCachedValue;
+
   useEffect(() => {
-    const innerCircleCachedValue = cachedData?.innerCircleValue || -1;
-    const innerCircleRealValue =
-      networkData?.me?.defaultAccount?.welcomeProfile?.innerCircleAllTimeCount || -1;
-
-    if (innerCircleCachedValue === -1 && innerCircleRealValue === -1) {
-      setHidden(false);
-      setInnerCircleCachedValue(client, 0);
-      return;
-    }
-
-    setHidden(innerCircleRealValue === innerCircleCachedValue);
-    setInnerCircleCachedValue(client, innerCircleRealValue);
-  }, [cachedData, networkData, setHidden, client]);
+    setInnerCircleCachedValue(client, bothUnknown ? 0 : innerCircleRealValue);
+  }, [cachedData, networkData, client, bothUnknown, innerCircleRealValue]);
 
   return (
     <View>

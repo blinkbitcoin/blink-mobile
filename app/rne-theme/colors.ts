@@ -2,11 +2,11 @@
 // The semantic palettes below are the single source of truth for every color value.
 // The legacy names at the bottom are deprecated aliases that reference the semantic
 // values — they exist only so old code keeps working during the migration, and must
-// not be used in new code (enforced by eslint no-restricted-syntax).
+// not be used in new code (enforced by oxlint: scripts/oxlint-color-tokens.mts).
 
 // `static*` tokens never invert between light and dark mode. They are only for
 // screens that require no inversion (QR code, camera) or sections that are not
-// dark/light aware (earns). Usage outside the eslint allowlist is an error.
+// dark/light aware (earns). Usage outside the oxlint.config.mts allowlist is an error.
 
 const lightStatic = {
   staticWhite: '#FFFFFF',
@@ -185,4 +185,4 @@ const dark = {
   ...legacyBlue5.dark,
 };
 
-export { light, dark };
+export { dark, light };

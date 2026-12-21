@@ -1,7 +1,8 @@
 import {
-  migratePersistentState,
   MigrationStatus,
+  migratePersistentState,
 } from '@app/store/persistent-state/state-migrations';
+import { STORED_AUTH_TOKEN_FIELD, STORED_INSTANCE_FIELD } from '@app/utils/storage/stored-names';
 
 // A blob that exists but can't be read is Failed, not NoData: NoData now means
 // "genuinely fresh install" and triggers the reinstall keychain wipe, so any
@@ -34,8 +35,8 @@ it('reports failed for a negative schemaVersion', async () => {
 it('migration from 5 to current returns ok with the migrated state', async () => {
   const state5 = {
     schemaVersion: 5,
-    galoyInstance: { id: 'Main' },
-    galoyAuthToken: 'myToken',
+    [STORED_INSTANCE_FIELD]: { id: 'Main' },
+    [STORED_AUTH_TOKEN_FIELD]: 'myToken',
   };
 
   const result = await migratePersistentState(state5);
@@ -44,8 +45,8 @@ it('migration from 5 to current returns ok with the migrated state', async () =>
     status: MigrationStatus.Ok,
     state: {
       schemaVersion: 24,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'myToken',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: 'myToken',
     },
   });
 });

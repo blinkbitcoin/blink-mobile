@@ -1,0 +1,25 @@
+# blink-mobile's additions to core's quickstart (dev/vendor/blink-quickstart),
+# merged after it by dev/bin/backend.sh. Kept here, not in the vendored file, so a
+# core bump (`make backend-update`) never overwrites them.
+services:
+  # The gateway the app and core's helpers call, on this checkout's own port
+  # (dev/bin/backend.sh sets BLINK_BACKEND_PORT to APP_PORT_BASE+2), so worktrees
+  # never clash. Core publishes 4455 and its admin port 4456; neither is needed.
+  oathkeeper:
+    ports: !override ['${BLINK_BACKEND_PORT:?start the stack with dev/bin/backend.sh}:4455']
+
+  # Mines a regtest block every 5s, so on-chain sends confirm and lightning
+  # channels stay usable while the app is driven by hand or by Maestro. It mines to
+  # bitcoind's "outside" wallet, which init-onchain creates; until then the call
+  # fails and the loop simply tries again.
+  miner:
+    image: lnliz/bitcoind:v31.1
+    depends_on: [bitcoind]
+    entrypoint: ['sh', '-c']
+    command:
+      - |
+        while true; do
+          bitcoin-cli -regtest -rpcconnect=bitcoind -rpcuser=rpcuser -rpcpassword=rpcpassword \
+            -rpcwallet=outside -generate 1 >/dev/null 2>&1 || true
+          sleep 5
+        done

@@ -1,9 +1,7 @@
-import * as React from 'react';
-import { TouchableOpacity, View } from 'react-native';
-
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { makeStyles } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import type * as React from 'react';
+import { TouchableOpacity, View } from 'react-native';
 
 const useStyles = makeStyles(() => ({
   iconContainer: {
@@ -26,7 +24,7 @@ export const CloseCross: React.FC<Props> = ({ onPress, color }) => {
   return (
     <View style={styles.iconContainer}>
       <TouchableOpacity onPress={onPress}>
-        <GaloyIcon name="close" size={72} color={color} />
+        <BlinkIcon name="close" size={72} color={color} />
       </TouchableOpacity>
     </View>
   );

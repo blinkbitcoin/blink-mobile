@@ -1,13 +1,10 @@
-import React from 'react';
-
-import { render, fireEvent, act } from '@testing-library/react-native';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { i18nObject } from '@app/i18n/i18n-util';
-
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { BackupPhraseConfirmScreen } from '@app/screens/self-custodial/onboarding/manual-backup/backup-phrase-confirm-screen';
 import { AccountType } from '@app/types/wallet';
-import { ContextForScreen } from '../../../../../__tests__/screens/helper';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { flushEffects } from '../../../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 jest.mock('react-native-inappbrowser-reborn', () => ({
   __esModule: true,
@@ -148,7 +145,7 @@ describe('BackupPhraseConfirmScreen', () => {
     it('redirects to the first backup step when the route delivers no params', async () => {
       mockRouteParams.mockReturnValue(undefined);
 
-      render(
+      await render(
         <ContextForScreen>
           <BackupPhraseConfirmScreen />
         </ContextForScreen>,
@@ -170,7 +167,7 @@ describe('BackupPhraseConfirmScreen', () => {
     it('redirects when the route delivers an empty challenge list', async () => {
       mockRouteParams.mockReturnValue({ challenges: [] });
 
-      render(
+      await render(
         <ContextForScreen>
           <BackupPhraseConfirmScreen />
         </ContextForScreen>,
@@ -183,7 +180,7 @@ describe('BackupPhraseConfirmScreen', () => {
     it('redirects when the route delivers malformed challenge entries', async () => {
       mockRouteParams.mockReturnValue({ challenges: [{ index: 'zero' }] });
 
-      render(
+      await render(
         <ContextForScreen>
           <BackupPhraseConfirmScreen />
         </ContextForScreen>,
@@ -199,7 +196,7 @@ describe('BackupPhraseConfirmScreen', () => {
     it('redirects when a challenge index falls outside the mnemonic', async () => {
       mockRouteParams.mockReturnValue({ challenges: [{ index: 99, word: 'abandon' }] });
 
-      render(
+      await render(
         <ContextForScreen>
           <BackupPhraseConfirmScreen />
         </ContextForScreen>,
@@ -218,7 +215,7 @@ describe('BackupPhraseConfirmScreen', () => {
         ],
       });
 
-      render(
+      await render(
         <ContextForScreen>
           <BackupPhraseConfirmScreen />
         </ContextForScreen>,
@@ -232,7 +229,7 @@ describe('BackupPhraseConfirmScreen', () => {
     it('redirects when a challenge word is blank', async () => {
       mockRouteParams.mockReturnValue({ challenges: [{ index: 3, word: '  ' }] });
 
-      render(
+      await render(
         <ContextForScreen>
           <BackupPhraseConfirmScreen />
         </ContextForScreen>,
@@ -246,7 +243,7 @@ describe('BackupPhraseConfirmScreen', () => {
     it('redirects when a challenge index is not an integer', async () => {
       mockRouteParams.mockReturnValue({ challenges: [{ index: 1.5, word: 'youth' }] });
 
-      render(
+      await render(
         <ContextForScreen>
           <BackupPhraseConfirmScreen />
         </ContextForScreen>,
@@ -258,7 +255,7 @@ describe('BackupPhraseConfirmScreen', () => {
     });
 
     it('neither redirects nor reports for valid challenges', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <BackupPhraseConfirmScreen />
         </ContextForScreen>,
@@ -280,7 +277,7 @@ describe('BackupPhraseConfirmScreen', () => {
         release: mockReleaseScreenSecurity,
       });
 
-      render(
+      await render(
         <ContextForScreen>
           <BackupPhraseConfirmScreen />
         </ContextForScreen>,
@@ -293,7 +290,7 @@ describe('BackupPhraseConfirmScreen', () => {
   });
 
   it('renders subtitle and input fields', async () => {
-    const { getByText, getByPlaceholderText } = render(
+    const { getByText, getByPlaceholderText } = await render(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
@@ -313,7 +310,7 @@ describe('BackupPhraseConfirmScreen', () => {
   });
 
   it('shows enter words label when inputs are empty', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
@@ -324,14 +321,14 @@ describe('BackupPhraseConfirmScreen', () => {
   });
 
   it('shows autocomplete suggestions when typing 3+ characters', async () => {
-    const { getByPlaceholderText, getByText } = render(
+    const { getByPlaceholderText, getByText } = await render(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.changeText(
+    await fireEvent.changeText(
       getByPlaceholderText(`${LL.BackupScreen.ManualBackup.Confirm.enterWord()} 1`),
       'you',
     );
@@ -341,20 +338,20 @@ describe('BackupPhraseConfirmScreen', () => {
   });
 
   it('moves the suggestion target when another input takes focus', async () => {
-    const { getByPlaceholderText, getByText, queryByText } = render(
+    const { getByPlaceholderText, getByText, queryByText } = await render(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.changeText(
+    await fireEvent.changeText(
       getByPlaceholderText(`${LL.BackupScreen.ManualBackup.Confirm.enterWord()} 1`),
       'you',
     );
     expect(getByText('youth')).toBeTruthy();
 
-    fireEvent(
+    await fireEvent(
       getByPlaceholderText(`${LL.BackupScreen.ManualBackup.Confirm.enterWord()} 5`),
       'focus',
     );
@@ -363,7 +360,7 @@ describe('BackupPhraseConfirmScreen', () => {
   });
 
   it('fills input when suggestion is selected', async () => {
-    const { getByPlaceholderText, getByText } = render(
+    const { getByPlaceholderText, getByText } = await render(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
@@ -371,14 +368,14 @@ describe('BackupPhraseConfirmScreen', () => {
     await flushEffects();
 
     const input = getByPlaceholderText(`${LL.BackupScreen.ManualBackup.Confirm.enterWord()} 1`);
-    fireEvent.changeText(input, 'you');
-    fireEvent.press(getByText('youth'));
+    await fireEvent.changeText(input, 'you');
+    await fireEvent.press(getByText('youth'));
 
     expect(input.props.value).toBe('youth');
   });
 
   it('reveals the word number when the input gains content', async () => {
-    const { getByPlaceholderText, getByText, queryByText } = render(
+    const { getByPlaceholderText, getByText, queryByText } = await render(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
@@ -387,25 +384,25 @@ describe('BackupPhraseConfirmScreen', () => {
 
     expect(queryByText('1.')).toBeNull();
 
-    fireEvent.changeText(
+    await fireEvent.changeText(
       getByPlaceholderText(`${LL.BackupScreen.ManualBackup.Confirm.enterWord()} 1`),
       'you',
     );
-    fireEvent.press(getByText('youth'));
+    await fireEvent.press(getByText('youth'));
 
     expect(getByText('1.')).toBeTruthy();
   });
 
-  const fillAllChallenges = (getByPlaceholderText: (p: string) => unknown) => {
-    fireEvent.changeText(
+  const fillAllChallenges = async (getByPlaceholderText: (p: string) => unknown) => {
+    await fireEvent.changeText(
       getByPlaceholderText(`${LL.BackupScreen.ManualBackup.Confirm.enterWord()} 1`) as never,
       'youth',
     );
-    fireEvent.changeText(
+    await fireEvent.changeText(
       getByPlaceholderText(`${LL.BackupScreen.ManualBackup.Confirm.enterWord()} 5`) as never,
       'bundle',
     );
-    fireEvent.changeText(
+    await fireEvent.changeText(
       getByPlaceholderText(`${LL.BackupScreen.ManualBackup.Confirm.enterWord()} 9`) as never,
       'harvest',
     );
@@ -418,15 +415,15 @@ describe('BackupPhraseConfirmScreen', () => {
       setBackupCompleted: mockSetBackupCompleted,
     });
 
-    const { getByPlaceholderText } = render(
+    const { getByPlaceholderText } = await render(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fillAllChallenges(getByPlaceholderText);
-    act(() => {
+    await fillAllChallenges(getByPlaceholderText);
+    await act(() => {
       jest.advanceTimersByTime(500);
     });
 
@@ -452,15 +449,15 @@ describe('BackupPhraseConfirmScreen', () => {
       setBackupCompleted: mockSetBackupCompleted,
     });
 
-    const { getByPlaceholderText } = render(
+    const { getByPlaceholderText } = await render(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fillAllChallenges(getByPlaceholderText);
-    act(() => {
+    await fillAllChallenges(getByPlaceholderText);
+    await act(() => {
       jest.advanceTimersByTime(500);
     });
 
@@ -480,15 +477,15 @@ describe('BackupPhraseConfirmScreen', () => {
     });
     mockCheckpoint.mockReturnValue(null);
 
-    const { getByPlaceholderText } = render(
+    const { getByPlaceholderText } = await render(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fillAllChallenges(getByPlaceholderText);
-    act(() => {
+    await fillAllChallenges(getByPlaceholderText);
+    await act(() => {
       jest.advanceTimersByTime(500);
     });
 
@@ -505,15 +502,15 @@ describe('BackupPhraseConfirmScreen', () => {
       wallets: [{ id: 'btc-1', balance: { amount: 0 }, walletCurrency: 'BTC' }],
     });
 
-    const { getByPlaceholderText } = render(
+    const { getByPlaceholderText } = await render(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fillAllChallenges(getByPlaceholderText);
-    act(() => {
+    await fillAllChallenges(getByPlaceholderText);
+    await act(() => {
       jest.advanceTimersByTime(500);
     });
     // The migration persists the backup asynchronously before navigating.
@@ -537,15 +534,15 @@ describe('BackupPhraseConfirmScreen', () => {
       successMessage: 'Your backup phrase is correct',
     });
 
-    const { getByPlaceholderText } = render(
+    const { getByPlaceholderText } = await render(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fillAllChallenges(getByPlaceholderText);
-    act(() => {
+    await fillAllChallenges(getByPlaceholderText);
+    await act(() => {
       jest.advanceTimersByTime(500);
     });
 
@@ -559,15 +556,15 @@ describe('BackupPhraseConfirmScreen', () => {
     mockCheckpoint.mockReturnValue(null);
     mockCheckpointLoading.mockReturnValue(true);
 
-    const { getByPlaceholderText, rerender } = render(
+    const { getByPlaceholderText, rerender } = await render(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fillAllChallenges(getByPlaceholderText);
-    act(() => {
+    await fillAllChallenges(getByPlaceholderText);
+    await act(() => {
       jest.advanceTimersByTime(500);
     });
 
@@ -575,12 +572,12 @@ describe('BackupPhraseConfirmScreen', () => {
 
     mockCheckpoint.mockReturnValue('backupAlerts');
     mockCheckpointLoading.mockReturnValue(false);
-    rerender(
+    await rerender(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
     );
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(500);
     });
     await act(async () => {});
@@ -592,7 +589,7 @@ describe('BackupPhraseConfirmScreen', () => {
    *  the same screenshot/screen-recording protection as the backup-phrase screen. */
   describe('screen security', () => {
     it('acquires screen protection on mount', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <BackupPhraseConfirmScreen />
         </ContextForScreen>,
@@ -603,14 +600,14 @@ describe('BackupPhraseConfirmScreen', () => {
     });
 
     it('releases screen protection on unmount', async () => {
-      const { unmount } = render(
+      const { unmount } = await render(
         <ContextForScreen>
           <BackupPhraseConfirmScreen />
         </ContextForScreen>,
       );
       await flushEffects();
 
-      unmount();
+      await unmount();
 
       expect(mockReleaseScreenSecurity).toHaveBeenCalledTimes(1);
     });
@@ -619,7 +616,7 @@ describe('BackupPhraseConfirmScreen', () => {
   it('moves the suggestions to whichever field the user tapped into', async () => {
     // Suggestions follow focus, not typing order: tapping back into an earlier
     // field must not leave the previous field's suggestions on screen.
-    const { getByPlaceholderText, getAllByPlaceholderText, getByText, queryByText } = render(
+    const { getByPlaceholderText, getAllByPlaceholderText, getByText, queryByText } = await render(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
@@ -631,10 +628,10 @@ describe('BackupPhraseConfirmScreen', () => {
       new RegExp(LL.BackupScreen.ManualBackup.Confirm.enterWord()),
     );
 
-    fireEvent.changeText(first, 'you');
+    await fireEvent.changeText(first, 'you');
     expect(getByText('youth')).toBeTruthy();
 
-    fireEvent(second, 'focus');
+    await fireEvent(second, 'focus');
     expect(queryByText('youth')).toBeNull();
   });
 
@@ -649,7 +646,7 @@ describe('BackupPhraseConfirmScreen', () => {
         release: mockReleaseScreenSecurity,
       });
 
-      const { queryByTestId } = render(
+      const { queryByTestId } = await render(
         <ContextForScreen>
           <BackupPhraseConfirmScreen />
         </ContextForScreen>,

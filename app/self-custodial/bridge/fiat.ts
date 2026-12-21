@@ -1,7 +1,7 @@
-import {
-  type BreezSdkInterface,
-  type FiatCurrency,
-  type Rate,
+import type {
+  BreezSdkInterface,
+  FiatCurrency,
+  Rate,
 } from '@breeztech/breez-sdk-spark-react-native';
 
 /**

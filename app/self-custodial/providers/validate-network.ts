@@ -1,6 +1,5 @@
-import { type Network } from '@breeztech/breez-sdk-spark-react-native';
-
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import type { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 import { mismatchedNetworkLabel, networkLabelFor } from '../config';
 import { logSdkEvent, SdkLogLevel } from '../logging';

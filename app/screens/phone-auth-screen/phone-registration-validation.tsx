@@ -1,25 +1,24 @@
-import * as React from 'react';
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, View } from 'react-native';
-
 import { gql } from '@apollo/client';
-import { radius } from '@app/rne-theme/radius';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import {
   PhoneCodeChannelType,
   useUserPhoneRegistrationValidateMutation,
 } from '@app/graphql/generated';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { logAddPhoneAttempt, logValidateAuthCodeFailure } from '@app/utils/analytics';
-import { reportError } from '@app/utils/error-logging';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Input, Text, makeStyles, useTheme } from '@rn-vui/themed';
 import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { useLoginMethods } from '@app/screens/settings-screen/account/login-methods-hook';
 import { LoginMethodAddition, TotpStepUpErrorCode } from '@app/types/two-factor-enforcement';
+import { logAddPhoneAttempt, logValidateAuthCodeFailure } from '@app/utils/analytics';
+import { reportError } from '@app/utils/error-logging';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, View } from 'react-native';
 
 import { Screen } from '../../components/screen';
 import type { RootStackParamList } from '../../navigation/stack-param-lists';
@@ -28,7 +27,7 @@ import {
   mapGqlErrorsToValidatePhoneCodeErrors,
   mapValidatePhoneCodeErrorsToMessage,
   ValidatePhoneCodeErrors,
-  ValidatePhoneCodeErrorsType,
+  type ValidatePhoneCodeErrorsType,
 } from './phone-registration-validation-errors';
 import { PhoneCodeChannelToFriendlyName } from './request-phone-code-login';
 
@@ -145,6 +144,7 @@ export const PhoneRegistrationValidateScreen: React.FC<PhoneRegistrationValidate
         const error = mapGqlErrorsToValidatePhoneCodeErrors(errors);
 
         if (error) {
+          // biome-ignore lint/suspicious/noConsole: deliberate error report of a failed phone code validation
           console.error(error, 'error validating phone code');
           logValidateAuthCodeFailure({
             error: error.type,
@@ -166,6 +166,7 @@ export const PhoneRegistrationValidateScreen: React.FC<PhoneRegistrationValidate
       } catch (err) {
         if (err instanceof Error) {
           reportError('phone-registration-validation', err);
+          // biome-ignore lint/suspicious/noConsole: deliberate diagnostic of the thrown error alongside reportError
           console.debug({ err });
         }
         setError({ type: ValidatePhoneCodeErrors.UnknownError });
@@ -210,18 +211,18 @@ export const PhoneRegistrationValidateScreen: React.FC<PhoneRegistrationValidate
   }, [secondsRemaining, status]);
 
   const errorMessage = error && mapValidatePhoneCodeErrorsToMessage(error, LL);
-  let extraInfoContent = undefined;
+  let extraInfoContent: React.ReactNode;
   switch (status) {
     case ValidatePhoneCodeStatus.ReadyToRegenerate:
       extraInfoContent = (
         <>
           {errorMessage && (
             <View style={styles.marginBottom}>
-              <GaloyErrorBox errorMessage={errorMessage} />
+              <BlinkErrorBox errorMessage={errorMessage} />
             </View>
           )}
           <View style={styles.marginBottom}>
-            <GaloyInfo>
+            <BlinkInfo>
               {LL.PhoneLoginValidationScreen.sendViaOtherChannel({
                 channel: PhoneCodeChannelToFriendlyName[channel],
                 other:
@@ -231,9 +232,9 @@ export const PhoneRegistrationValidateScreen: React.FC<PhoneRegistrationValidate
                       : PhoneCodeChannelType.Sms
                   ],
               })}
-            </GaloyInfo>
+            </BlinkInfo>
           </View>
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.PhoneLoginValidationScreen.sendAgain()}
             onPress={() => navigation.goBack()}
           />

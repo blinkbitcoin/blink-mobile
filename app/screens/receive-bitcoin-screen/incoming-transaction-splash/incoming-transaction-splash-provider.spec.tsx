@@ -1,12 +1,10 @@
-import React from 'react';
-import { AppState, AppStateStatus, Keyboard } from 'react-native';
-import { act, render } from '@testing-library/react-native';
-import { it } from '@jest/globals';
-
 import { TxDirection, WalletCurrency } from '@app/graphql/generated';
-import { useIncomingTransactionSplash } from '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/incoming-transaction-splash-context';
+import { useIncomingTransactionSplash } from '@app/hooks/use-incoming-transaction-splash';
 import { IncomingTransactionSplashProvider } from '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/incoming-transaction-splash-provider';
-import { SplashCandidate } from '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/types';
+import type { SplashCandidate } from '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/types';
+import { it } from '@jest/globals';
+import { act, render } from '@testing-library/react-native';
+import { AppState, type AppStateStatus, Keyboard } from 'react-native';
 
 const mockNavigate = jest.fn();
 let mockAppLocked = false;
@@ -93,7 +91,7 @@ const captureAppState = () => {
   return ref;
 };
 
-const renderProvider = () => {
+const renderProvider = async () => {
   const context: { current: ReturnType<typeof useIncomingTransactionSplash> | null } = {
     current: null,
   };
@@ -106,9 +104,9 @@ const renderProvider = () => {
       <Probe />
     </IncomingTransactionSplashProvider>
   );
-  const { rerender } = render(tree());
+  const { rerender } = await render(tree());
   if (!context.current) throw new Error('context not mounted');
-  return Object.assign(context.current, { rerender: () => rerender(tree()) });
+  return Object.assign(context.current, { renderAgain: () => rerender(tree()) });
 };
 
 describe('IncomingTransactionSplashProvider', () => {
@@ -124,53 +122,53 @@ describe('IncomingTransactionSplashProvider', () => {
     jest.spyOn(Keyboard, 'isVisible').mockReturnValue(false);
   });
 
-  it('keeps Details inactive until the wallet list holds the payment', () => {
-    const splash = renderProvider();
+  it('keeps Details inactive until the wallet list holds the payment', async () => {
+    const splash = await renderProvider();
 
-    act(() => {
+    await act(() => {
       expect(splash.showSplash(candidate({ detailsPending: true }))).toBe(true);
     });
-    act(() => mockOverlay?.onDetails({ optedOut: false }));
+    await act(() => mockOverlay?.onDetails({ optedOut: false }));
 
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(mockOverlay?.splash.detailsPending).toBe(true);
 
-    act(() => splash.refresh(candidate()));
-    act(() => mockOverlay?.onDetails({ optedOut: false }));
+    await act(() => splash.refresh(candidate()));
+    await act(() => mockOverlay?.onDetails({ optedOut: false }));
 
     expect(mockNavigate).toHaveBeenCalledWith('transactionDetail', { txid: 'tx-1' });
   });
 
-  it('reports an opt-out once and turns the splash off', () => {
-    const splash = renderProvider();
+  it('reports an opt-out once and turns the splash off', async () => {
+    const splash = await renderProvider();
 
-    act(() => {
+    await act(() => {
       splash.showSplash(candidate());
     });
-    act(() => mockOverlay?.onClose({ optedOut: true }));
+    await act(() => mockOverlay?.onClose({ optedOut: true }));
 
     expect(mockSetEnabled).toHaveBeenCalledWith(false);
     expect(mockOptedOut).toHaveBeenCalledTimes(1);
     expect(mockOptedOut).toHaveBeenCalledWith({ source: 'splash' });
   });
 
-  it('reports nothing on a plain close', () => {
-    const splash = renderProvider();
+  it('reports nothing on a plain close', async () => {
+    const splash = await renderProvider();
 
-    act(() => {
+    await act(() => {
       splash.showSplash(candidate());
     });
-    act(() => mockOverlay?.onClose({ optedOut: false }));
+    await act(() => mockOverlay?.onClose({ optedOut: false }));
 
     expect(mockOptedOut).not.toHaveBeenCalled();
     expect(mockSetEnabled).not.toHaveBeenCalled();
   });
 
-  it('says whether the splash went on screen', () => {
-    const splash = renderProvider();
+  it('says whether the splash went on screen', async () => {
+    const splash = await renderProvider();
     const aYearAgo = NOW_S - 365 * 24 * 60 * 60;
 
-    act(() => {
+    await act(() => {
       expect(
         splash.showSplash(
           candidate({
@@ -183,128 +181,129 @@ describe('IncomingTransactionSplashProvider', () => {
     });
   });
 
-  it('shows every deposit from one event in turn, the next on Close', () => {
-    const splash = renderProvider();
+  it('shows every deposit from one event in turn, the next on Close', async () => {
+    const splash = await renderProvider();
     const deposit = (id: string) => candidate({ transaction: { ...candidate().transaction, id } });
 
-    act(() => splash.showSplashes([deposit('a:0'), deposit('b:1')]));
+    await act(() => splash.showSplashes([deposit('a:0'), deposit('b:1')]));
     expect(mockOverlay?.splash.transaction.id).toBe('a:0');
 
-    act(() => mockOverlay?.onClose({ optedOut: false }));
+    await act(() => mockOverlay?.onClose({ optedOut: false }));
     expect(mockOverlay?.splash.transaction.id).toBe('b:1');
   });
 
-  it('puts a batch that lands while a splash is up in line behind it, in order', () => {
-    const splash = renderProvider();
+  it('puts a batch that lands while a splash is up in line behind it, in order', async () => {
+    const splash = await renderProvider();
     const deposit = (id: string) => candidate({ transaction: { ...candidate().transaction, id } });
 
-    act(() => splash.showSplashes([deposit('a:0'), deposit('b:1')]));
-    act(() => splash.showSplashes([deposit('c:0'), deposit('d:1')]));
+    await act(() => splash.showSplashes([deposit('a:0'), deposit('b:1')]));
+    await act(() => splash.showSplashes([deposit('c:0'), deposit('d:1')]));
 
-    const closeAndRead = () => {
-      act(() => mockOverlay?.onClose({ optedOut: false }));
+    const closeAndRead = async () => {
+      await act(() => mockOverlay?.onClose({ optedOut: false }));
       return mockOverlay?.splash.transaction.id;
     };
     expect(mockOverlay?.splash.transaction.id).toBe('a:0');
-    expect([closeAndRead(), closeAndRead(), closeAndRead()]).toEqual(['b:1', 'c:0', 'd:1']);
+    const order = [await closeAndRead(), await closeAndRead(), await closeAndRead()];
+    expect(order).toEqual(['b:1', 'c:0', 'd:1']);
   });
 
-  it('puts a second batch in line even before the first one renders', () => {
-    const splash = renderProvider();
+  it('puts a second batch in line even before the first one renders', async () => {
+    const splash = await renderProvider();
     const deposit = (id: string) => candidate({ transaction: { ...candidate().transaction, id } });
 
-    act(() => {
+    await act(() => {
       splash.showSplashes([deposit('a:0')]);
       splash.showSplashes([deposit('b:1')]);
     });
     expect(mockOverlay?.splash.transaction.id).toBe('a:0');
 
-    act(() => mockOverlay?.onClose({ optedOut: false }));
+    await act(() => mockOverlay?.onClose({ optedOut: false }));
     expect(mockOverlay?.splash.transaction.id).toBe('b:1');
   });
 
-  it('drops the rest of a batch on opt-out', () => {
-    const splash = renderProvider();
+  it('drops the rest of a batch on opt-out', async () => {
+    const splash = await renderProvider();
     const deposit = (id: string) => candidate({ transaction: { ...candidate().transaction, id } });
 
-    act(() => splash.showSplashes([deposit('a:0'), deposit('b:1')]));
-    act(() => mockOverlay?.onClose({ optedOut: true }));
+    await act(() => splash.showSplashes([deposit('a:0'), deposit('b:1')]));
+    await act(() => mockOverlay?.onClose({ optedOut: true }));
     mockOverlay = null;
-    act(() => splash.refresh(deposit('b:1')));
+    await act(() => splash.refresh(deposit('b:1')));
 
     expect(mockOverlay).toBeNull();
   });
 
   describe('lifecycle', () => {
-    it('dismisses the splash and its queue when the app goes to the background', () => {
+    it('dismisses the splash and its queue when the app goes to the background', async () => {
       const appState = captureAppState();
-      const splash = renderProvider();
+      const splash = await renderProvider();
       const deposit = (id: string) =>
         candidate({ transaction: { ...candidate().transaction, id } });
 
-      act(() => splash.showSplashes([deposit('a:0'), deposit('b:1')]));
+      await act(() => splash.showSplashes([deposit('a:0'), deposit('b:1')]));
       mockOverlay = null;
-      act(() => appState.current?.('inactive'));
-      act(() => splash.refresh(deposit('a:0')));
+      await act(() => appState.current?.('inactive'));
+      await act(() => splash.refresh(deposit('a:0')));
       expect(mockOverlay).not.toBeNull();
 
-      act(() => appState.current?.('background'));
+      await act(() => appState.current?.('background'));
       mockOverlay = null;
-      act(() => splash.refresh(deposit('a:0')));
+      await act(() => splash.refresh(deposit('a:0')));
       expect(mockOverlay).toBeNull();
 
-      act(() => {
+      await act(() => {
         expect(splash.showSplash(deposit('c:0'))).toBe(true);
       });
-      act(() => mockOverlay?.onClose({ optedOut: false }));
+      await act(() => mockOverlay?.onClose({ optedOut: false }));
       mockOverlay = null;
-      act(() => splash.refresh(deposit('b:1')));
+      await act(() => splash.refresh(deposit('b:1')));
 
       expect(mockOverlay).toBeNull();
     });
 
-    it('dismisses the splash when the app locks', () => {
-      const splash = renderProvider();
+    it('dismisses the splash when the app locks', async () => {
+      const splash = await renderProvider();
 
-      act(() => {
+      await act(() => {
         splash.showSplash(candidate());
       });
       mockAppLocked = true;
-      act(() => splash.rerender());
+      await act(async () => await splash.renderAgain());
       mockOverlay = null;
-      act(() => splash.refresh(candidate()));
+      await act(() => splash.refresh(candidate()));
 
       expect(mockOverlay).toBeNull();
     });
 
     /** A payment made while the app was away settled before it came back. */
-    it('measures freshness from the latest return to the foreground', () => {
+    it('measures freshness from the latest return to the foreground', async () => {
       jest.useFakeTimers({ now: Date.now() });
       const appState = captureAppState();
-      const splash = renderProvider();
+      const splash = await renderProvider();
       const createdAt = Math.floor(Date.now() / 1000) + 30 * 60;
       const away = candidate({
         transaction: { ...candidate().transaction, id: 'away', createdAt },
       });
 
       jest.advanceTimersByTime(60 * 60 * 1000);
-      act(() => appState.current?.('active'));
+      await act(() => appState.current?.('active'));
 
-      act(() => {
+      await act(() => {
         expect(splash.showSplash(away)).toBe(false);
       });
       jest.useRealTimers();
     });
 
     /** A restore replays the payment completed; the same id can still land live later. */
-    it('does not remember a replayed payment, so its live event still shows', () => {
-      const splash = renderProvider();
+    it('does not remember a replayed payment, so its live event still shows', async () => {
+      const splash = await renderProvider();
       const twoHoursAgo = NOW_S - 2 * 60 * 60;
       const replayed = candidate({
         transaction: { ...candidate().transaction, id: 'p1', createdAt: twoHoursAgo },
       });
 
-      act(() => {
+      await act(() => {
         expect(splash.showSplash(replayed)).toBe(false);
         expect(splash.showSplash({ ...replayed, claimSeenLive: true })).toBe(true);
       });
@@ -312,39 +311,39 @@ describe('IncomingTransactionSplashProvider', () => {
   });
 
   describe('Details', () => {
-    it('opens the unclaimed deposits screen for a deposit', () => {
-      const splash = renderProvider();
+    it('opens the unclaimed deposits screen for a deposit', async () => {
+      const splash = await renderProvider();
 
-      act(() => {
+      await act(() => {
         splash.showSplash(candidate({ paymentType: 'onchain', unclaimedDeposit: true }));
       });
-      act(() => mockOverlay?.onDetails({ optedOut: false }));
+      await act(() => mockOverlay?.onDetails({ optedOut: false }));
 
       expect(mockNavigate).toHaveBeenCalledWith('unclaimedDepositsScreen');
     });
 
-    it('opens the transaction for any other payment', () => {
-      const splash = renderProvider();
+    it('opens the transaction for any other payment', async () => {
+      const splash = await renderProvider();
 
-      act(() => {
+      await act(() => {
         splash.showSplash(candidate());
       });
-      act(() => mockOverlay?.onDetails({ optedOut: false }));
+      await act(() => mockOverlay?.onDetails({ optedOut: false }));
 
       expect(mockNavigate).toHaveBeenCalledWith('transactionDetail', { txid: 'tx-1' });
     });
 
     /** Ruled by product: Details leaves the splash, and the line behind it goes too,
      *  whatever the splash on screen is. */
-    it('drops the splashes queued behind it, whatever the splash on screen is', () => {
-      const splash = renderProvider();
+    it('drops the splashes queued behind it, whatever the splash on screen is', async () => {
+      const splash = await renderProvider();
       const deposit = (id: string) =>
         candidate({ transaction: { ...candidate().transaction, id } });
 
-      act(() => splash.showSplashes([deposit('a:0'), deposit('b:1')]));
-      act(() => mockOverlay?.onDetails({ optedOut: false }));
+      await act(() => splash.showSplashes([deposit('a:0'), deposit('b:1')]));
+      await act(() => mockOverlay?.onDetails({ optedOut: false }));
       mockOverlay = null;
-      act(() => splash.refresh(deposit('b:1')));
+      await act(() => splash.refresh(deposit('b:1')));
 
       expect(mockOverlay).toBeNull();
     });

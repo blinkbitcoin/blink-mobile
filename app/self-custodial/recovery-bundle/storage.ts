@@ -11,8 +11,8 @@
  * metadata (timestamps, leaf count).
  */
 
+import type { Network } from '@breeztech/breez-sdk-spark-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { type Network } from '@breeztech/breez-sdk-spark-react-native';
 import RNFS, { DocumentDirectoryPath } from 'react-native-fs';
 
 import { networkLabelFor } from '../config';

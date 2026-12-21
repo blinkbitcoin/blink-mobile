@@ -1,20 +1,17 @@
-import * as React from 'react';
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-
 import { gql } from '@apollo/client';
-import { radius } from '@app/rne-theme/radius';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import {
   PhoneCodeChannelType,
   useUserLoginMutation,
   useUserLoginUpgradeMutation,
 } from '@app/graphql/generated';
 import { AccountLevel, useLevel } from '@app/graphql/level-context';
+import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { radius } from '@app/rne-theme/radius';
 import {
   logUpgradeLoginAttempt,
   logUpgradeLoginSuccess,
@@ -22,11 +19,13 @@ import {
 } from '@app/utils/analytics';
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
-import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
-import analytics from '@react-native-firebase/analytics';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Text, makeStyles, useTheme, Input } from '@rn-vui/themed';
+import { getAnalytics, logLogin } from '@react-native-firebase/analytics';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 import { Screen } from '../../components/screen';
 import type {
@@ -157,7 +156,6 @@ const mapValidatePhoneCodeErrorsToMessage = (
       return LL.PhoneLoginValidationScreen.errorIpNotAllowed();
     case ValidatePhoneCodeErrors.PhoneNotAllowed:
       return LL.PhoneLoginValidationScreen.errorPhoneNotAllowed();
-    case ValidatePhoneCodeErrors.UnknownError:
     default:
       return LL.errors.generic() + (error.msg ? ` Error Message: ${error.msg}` : '');
   }
@@ -264,7 +262,7 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
               });
               return;
             }
-            analytics().logLogin({ method: 'phone' });
+            logLogin(getAnalytics(), { method: 'phone' });
             saveProfile(authToken);
             navigation.replace('Primary');
             return;
@@ -287,6 +285,7 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
       } catch (err) {
         if (err instanceof Error) {
           reportError('phone-login-validation', err);
+          // biome-ignore lint/suspicious/noConsole: deliberate diagnostic of the thrown error alongside reportError; the spec pins this call
           console.debug({ err });
         }
         setError({
@@ -340,23 +339,24 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
       return;
     }
 
-    appConfig.galoyInstance.id === 'Local' && setCode('000000');
+    // oxlint-disable-next-line react/set-state-in-effect -- dev-only autofill for the Local instance: setCode also fires the login mutation, and it re-runs whenever setCode's identity changes with status; moving it into render or a handler would change when (and how often) that network call happens
+    appConfig.blinkInstance.id === 'Local' && setCode('000000');
   }, [appConfig, setCode]);
 
   const errorMessage = error && mapValidatePhoneCodeErrorsToMessage(error, LL);
-  let extraInfoContent = undefined;
+  let extraInfoContent: React.ReactNode;
   switch (status) {
     case ValidatePhoneCodeStatus.ReadyToRegenerate:
       extraInfoContent = (
         <>
           {errorMessage && (
             <View style={styles.marginBottom}>
-              <GaloyErrorBox errorMessage={errorMessage} />
+              <BlinkErrorBox errorMessage={errorMessage} />
             </View>
           )}
           {error?.type === ValidatePhoneCodeErrors.CannotUpgradeToExistingAccount ? null : (
             <View style={styles.marginBottom}>
-              <GaloyInfo>
+              <BlinkInfo>
                 {LL.PhoneLoginValidationScreen.sendViaOtherChannel({
                   channel: PhoneCodeChannelToFriendlyName[channel],
                   other:
@@ -366,10 +366,10 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
                         : PhoneCodeChannelType.Sms
                     ],
                 })}
-              </GaloyInfo>
+              </BlinkInfo>
             </View>
           )}
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.PhoneLoginValidationScreen.sendAgain()}
             onPress={() => navigation.goBack()}
           />
@@ -423,6 +423,7 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
           textContentType={'oneTimeCode'}
           keyboardType="numeric"
           {...testProps('oneTimeCode')}
+          accessibilityLabel={LL.PhoneLoginValidationScreen.placeholder()}
         />
 
         <View style={styles.extraInfoContainer}>{extraInfoContent}</View>

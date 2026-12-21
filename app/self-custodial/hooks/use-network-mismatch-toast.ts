@@ -1,10 +1,9 @@
-import { useEffect, useRef } from 'react';
-
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { AccountType } from '@app/types/wallet';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { toastShow } from '@app/utils/toast';
+import { useEffect, useRef } from 'react';
 
 import { mismatchedNetworkLabel } from '../config';
 

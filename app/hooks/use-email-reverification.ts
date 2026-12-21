@@ -1,21 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert } from 'react-native';
-
 import { gql } from '@apollo/client';
-
 import {
   useUserEmailDeleteMutation,
   useUserEmailRegistrationInitiateMutation,
 } from '@app/graphql/generated';
 import { useIsMounted } from '@app/hooks/use-is-mounted';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useLoginMethods } from '@app/screens/settings-screen/account/login-methods-hook';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { resolveSessionKey } from '@app/store/persistent-state/account-key';
 import { LoginMethodAddition, TotpStepUpErrorCode } from '@app/types/two-factor-enforcement';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 
 gql`
   mutation userEmailDelete {
@@ -143,10 +141,10 @@ const isPromptOvertaken = (prompt: PromptContext): boolean =>
 export const useEmailReverification = () => {
   const { LL } = useI18nContext();
   const { persistentState } = usePersistentStateContext();
-  const { galoyAuthToken, activeAccountId } = persistentState;
+  const { blinkAuthToken, activeAccountId } = persistentState;
   const sessionKey = useMemo(
-    () => resolveSessionKey({ galoyAuthToken, activeAccountId }),
-    [galoyAuthToken, activeAccountId],
+    () => resolveSessionKey({ blinkAuthToken, activeAccountId }),
+    [blinkAuthToken, activeAccountId],
   );
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const isMounted = useIsMounted();
@@ -169,7 +167,9 @@ export const useEmailReverification = () => {
   /** The session as of now, for a wait or a prompt that began under the previous one:
    *  a switch can happen under a screen without unmounting it. */
   const sessionKeyRef = useRef(sessionKey);
-  sessionKeyRef.current = sessionKey;
+  useLayoutEffect(() => {
+    sessionKeyRef.current = sessionKey;
+  }, [sessionKey]);
 
   /** Deletes the address and registers it again under the session that asked. The
    *  requests go through the client of the moment, so on a session switch between the
@@ -190,6 +190,7 @@ export const useEmailReverification = () => {
         });
 
         if (isSessionSwitched()) {
+          // biome-ignore lint/suspicious/noConsole: deliberate trace that a switch cut the sequence short
           console.warn('session switched during email re-verification');
           return null;
         }
@@ -221,12 +222,10 @@ export const useEmailReverification = () => {
 
         const emailRegistrationId = data?.userEmailRegistrationInitiate.emailRegistrationId;
         if (!emailRegistrationId) {
-          console.warn('no flow returned');
           return null;
         }
         return emailRegistrationId;
-      } catch (err) {
-        console.error(err, 'error in setEmailMutation');
+      } catch (_err) {
         return null;
       }
     },

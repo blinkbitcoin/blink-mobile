@@ -1,5 +1,5 @@
-import { NormalizedTransaction } from './transaction';
-import { AccountType } from './wallet';
+import type { NormalizedTransaction } from './transaction';
+import type { AccountType } from './wallet';
 
 export type Contact = {
   id: string;
@@ -9,7 +9,7 @@ export type Contact = {
   sourceAccountType: AccountType;
 };
 
-export type ContactCapabilities = {
+type ContactCapabilities = {
   canAdd: boolean;
   canDelete: boolean;
   canEditPaymentIdentifier: boolean;
@@ -17,7 +17,7 @@ export type ContactCapabilities = {
 
 export type ContactListResult = {
   contacts: Contact[];
-  errors?: Array<{ message: string }>;
+  errors?: { message: string }[];
 };
 
 /**

@@ -1,9 +1,8 @@
-import { useCallback } from 'react';
-
 import { CardStatus, useCardUpdateMutation } from '@app/graphql/generated';
 import { getErrorMessages } from '@app/graphql/utils';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { toastShow } from '@app/utils/toast';
+import { useCallback } from 'react';
 
 export const useLockCard = () => {
   const [cardUpdateMutation, { loading }] = useCardUpdateMutation();
@@ -12,12 +11,12 @@ export const useLockCard = () => {
   const lockCard = useCallback(
     async (cardId: string): Promise<boolean> => {
       try {
-        const { data, errors } = await cardUpdateMutation({
+        const { data, error } = await cardUpdateMutation({
           variables: { input: { cardId, status: CardStatus.Locked } },
         });
 
-        if (errors) {
-          toastShow({ message: getErrorMessages(errors), LL });
+        if (error) {
+          toastShow({ message: getErrorMessages(error), LL });
           return false;
         }
 

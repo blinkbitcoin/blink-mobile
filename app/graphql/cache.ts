@@ -1,4 +1,4 @@
-import { InMemoryCache, gql } from '@apollo/client';
+import { gql, InMemoryCache } from '@apollo/client';
 import { relayStylePagination } from '@apollo/client/utilities';
 
 gql`

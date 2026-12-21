@@ -1,6 +1,5 @@
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { join, relative } from 'path';
-
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { dark, light } from '@app/rne-theme/colors';
 import { staticSurface } from '@app/rne-theme/surfaces';
 
@@ -24,13 +23,13 @@ const DEFINITIONS = ['colors.ts', 'themed.d.ts', 'surfaces.ts'].map((name) =>
 // The surfaces blink-wip#1871 moved to the static fill, and how many in each file. A swap
 // put back to `surfaceInteractive` lowers a count, which the guard above can't see.
 const STATIC_SURFACES: Record<string, number> = {
-  'app/components/atomic/galoy-info/galoy-info.tsx': 1,
+  'app/components/atomic/blink-info/blink-info.tsx': 1,
   'app/components/card-screen/info-card.tsx': 1,
   'app/components/card-screen/info-section.tsx': 1,
   'app/components/card-screen/input-field.tsx': 1,
   'app/components/card-screen/multi-line-field.tsx': 1,
   'app/components/card-screen/subscription-offer-card.tsx': 1,
-  'app/components/galoy-toast/galoy-toast.tsx': 1,
+  'app/components/blink-toast/blink-toast.tsx': 1,
   'app/components/info-banner/info-banner.tsx': 1,
   'app/components/mnemonic-words-grid/mnemonic-words-grid.tsx': 1,
   'app/components/network-status-banner/network-status-banner.tsx': 1,

@@ -1,17 +1,15 @@
-import { useCallback, useRef, useState } from 'react';
-
-import type { Network } from '@breeztech/breez-sdk-spark-react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFocusEffect } from '@react-navigation/native';
-
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { AccountType } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
+import type { Network } from '@breeztech/breez-sdk-spark-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useRef, useState } from 'react';
 
 import { networkLabelFor } from '../config';
 import { isCloudSeedBackupCompleted, useBackupState } from '../providers/backup-state';
-import { readRecoveryBundleState, type RecoveryBundleState } from '../recovery-bundle/storage';
+import { type RecoveryBundleState, readRecoveryBundleState } from '../recovery-bundle/storage';
 
 import { useSparkNetwork } from './use-spark-network';
 
@@ -98,6 +96,7 @@ export const useStaleCloudBundleBulletin = (): StaleCloudBundleBulletin => {
   const isReadForTarget = target !== null && read.forTarget === target;
   const { state } = read;
   const isCloudBacked = isCloudSeedBackupCompleted(backupState);
+  // oxlint-disable-next-line react/purity -- staleness is judged against the wall clock on every render, so the bulletin shows on the first render after the cloud copy falls behind rather than at a frozen timestamp
   const isStale = state !== null && isCloudBundleStale(state, Date.now(), cloudBundleStaleAfterMs);
   const isDismissedForThisBundle = state !== null && read.dismissedFor === state.bundleCreatedAt;
   const shouldShow = isReadForTarget && isCloudBacked && isStale && !isDismissedForThisBundle;

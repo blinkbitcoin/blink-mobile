@@ -1,10 +1,9 @@
-import { useCallback } from 'react';
-
 import {
-  SettingsScreenQuery,
+  type SettingsScreenQuery,
   useSettingsScreenLazyQuery,
   useSettingsScreenQuery,
 } from '@app/graphql/generated';
+import { useCallback } from 'react';
 
 type AccountRead = NonNullable<SettingsScreenQuery['me']>;
 

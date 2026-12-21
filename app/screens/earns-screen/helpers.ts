@@ -1,13 +1,12 @@
-import { LocalizedString } from 'typesafe-i18n';
+import type { Quiz } from '@app/graphql/generated';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { LocalizedString } from 'typesafe-i18n';
 
-import { Quiz } from '@app/graphql/generated';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
-
-import { QuizQuestion, QuizQuestionContent, QuizSectionContent } from './earns-section';
+import type { QuizQuestion, QuizQuestionContent, QuizSectionContent } from './earns-section';
 import {
-  EarnSectionType,
-  ValidateQuizCodeErrorsType,
+  type EarnSectionType,
   earnSections,
+  type ValidateQuizCodeErrorsType,
   validateQuizCodeErrors,
 } from './sections';
 
@@ -56,8 +55,7 @@ export const getQuizQuestionsContent = ({
       // because we are filtering with EarnSectionType, we are only looking through one section
       // at a time. but the questions are from all the types, so typescript
       // cant infer the type correctly
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const questions = (LLEarn[sectionId].questions as any)[question] as {
+      const questions = (LLEarn[sectionId].questions as Record<string, unknown>)[question] as {
         answers: {
           '0': () => LocalizedString;
           '1': () => LocalizedString;

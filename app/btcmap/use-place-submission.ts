@@ -1,11 +1,9 @@
-import React from 'react';
-
-import { ApolloError, gql } from '@apollo/client';
-
+import { CombinedGraphQLErrors, gql } from '@apollo/client';
 import { useBtcMapPlaceSubmitMutation } from '@app/graphql/generated';
 import { reportError } from '@app/utils/error-logging';
+import React from 'react';
 
-import { PlaceSubmission } from './submission';
+import type { PlaceSubmission } from './submission';
 
 gql`
   mutation btcMapPlaceSubmit($input: BtcMapPlaceSubmitInput!) {
@@ -89,7 +87,7 @@ export const useSubmitBtcMapPlace = (): { submitPlace: SubmitPlace } => {
         // error means the server answered and turned the request down, so
         // "check your connection" would send the user chasing a problem that
         // is not theirs — and retrying will never fix.
-        if (error instanceof ApolloError && error.graphQLErrors.length > 0) {
+        if (CombinedGraphQLErrors.is(error) && error.errors.length > 0) {
           reportError('btcMapPlaceSubmit', error, { expected: true });
           return { submitted: false, refused: true };
         }

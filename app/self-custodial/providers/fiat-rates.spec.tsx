@@ -1,10 +1,4 @@
-import React from 'react';
-
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { act, render, waitFor } from '@testing-library/react-native';
-
 import { listFiatRates } from '@app/self-custodial/bridge/fiat';
-import { RateFreshness, RATES_USABLE_MS } from '@app/types/price';
 import {
   SelfCustodialFiatRatesProvider,
   useFiatRates,
@@ -12,7 +6,11 @@ import {
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { defaultPersistentState } from '@app/store/persistent-state/state-migrations';
+import { RATES_USABLE_MS, RateFreshness } from '@app/types/price';
 import { ActiveWalletStatus } from '@app/types/wallet';
+import { beforeEach, describe, expect, it } from '@jest/globals';
+import { act, render, waitFor } from '@testing-library/react-native';
+import type React from 'react';
 import { Text } from 'react-native';
 
 jest.mock('@app/self-custodial/bridge/fiat', () => ({
@@ -57,7 +55,7 @@ type StateHolder = {
   updateState: jest.Mock;
 };
 
-const mountWith = (
+const mountWith = async (
   stored?: { rates: typeof feed; fetchedAt: number },
   now?: () => number,
   probe: React.ReactElement = <Probe />,
@@ -73,48 +71,48 @@ const mountWith = (
       ({
         persistentState: holder.state,
         updateState: holder.updateState,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      }) as any,
+      }) as never,
   );
-  const view = render(
+  const view = await render(
     <SelfCustodialFiatRatesProvider now={now}>{probe}</SelfCustodialFiatRatesProvider>,
   );
   return { holder, view };
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const fakeSdk = {} as any;
+const fakeSdk = {} as never;
 
 describe('SelfCustodialFiatRatesProvider', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockedListFiatRates.mockReset();
-    mockedUseWallet.mockReturnValue({ sdk: fakeSdk } as ReturnType<typeof useSelfCustodialWallet>);
+    mockedUseWallet.mockReturnValue({ sdk: fakeSdk } as unknown as ReturnType<
+      typeof useSelfCustodialWallet
+    >);
   });
 
-  it('serves a stored feed on the very first render, before any fetch settles', () => {
+  it('serves a stored feed on the very first render, before any fetch settles', async () => {
     // The cold-start case: nothing has come back from the SDK yet, and the balance
     // header must already have a rate to render against.
     mockedListFiatRates.mockImplementation(() => new Promise(() => {}));
     const fetchedAt = Date.now();
 
-    const { view } = mountWith({ rates: feed, fetchedAt });
+    const { view } = await mountWith({ rates: feed, fetchedAt });
 
     expect(view.getByTestId('probe').props.children).toBe(`2|fresh|${fetchedAt}`);
   });
 
-  it('reports no rates and Expired when nothing has ever been stored', () => {
+  it('reports no rates and Expired when nothing has ever been stored', async () => {
     mockedListFiatRates.mockImplementation(() => new Promise(() => {}));
 
-    const { view } = mountWith();
+    const { view } = await mountWith();
 
     expect(view.getByTestId('probe').props.children).toBe('0|expired|none');
   });
 
-  it('marks a feed older than the usable window Expired rather than serving it', () => {
+  it('marks a feed older than the usable window Expired rather than serving it', async () => {
     mockedListFiatRates.mockImplementation(() => new Promise(() => {}));
 
-    const { view } = mountWith({
+    const { view } = await mountWith({
       rates: feed,
       fetchedAt: Date.now() - RATES_USABLE_MS - 1,
     });
@@ -125,7 +123,7 @@ describe('SelfCustodialFiatRatesProvider', () => {
   it('persists what the SDK serves', async () => {
     mockedListFiatRates.mockResolvedValue(feed);
 
-    const { holder } = mountWith();
+    const { holder } = await mountWith();
 
     await waitFor(() => expect(holder.updateState).toHaveBeenCalled());
     const reducer = holder.updateState.mock.calls[0]?.[0] as (
@@ -138,7 +136,7 @@ describe('SelfCustodialFiatRatesProvider', () => {
     mockedListFiatRates.mockRejectedValue(new Error('offline'));
     const fetchedAt = Date.now();
 
-    const { holder, view } = mountWith({ rates: feed, fetchedAt });
+    const { holder, view } = await mountWith({ rates: feed, fetchedAt });
 
     // Anchor the negative: a fetch that never happened would look identical.
     await waitFor(() => expect(mockedListFiatRates).toHaveBeenCalled());
@@ -151,18 +149,18 @@ describe('SelfCustodialFiatRatesProvider', () => {
   it('does not write an empty feed over a good one', async () => {
     mockedListFiatRates.mockResolvedValue([]);
 
-    const { holder } = mountWith({ rates: feed, fetchedAt: Date.now() });
+    const { holder } = await mountWith({ rates: feed, fetchedAt: Date.now() });
 
     await waitFor(() => expect(mockedListFiatRates).toHaveBeenCalled());
     await act(async () => {});
     expect(holder.updateState).not.toHaveBeenCalled();
   });
 
-  it('does not ask the SDK before there is one to ask', () => {
+  it('does not ask the SDK before there is one to ask', async () => {
     mockedUseWallet.mockReturnValue({ sdk: null } as ReturnType<typeof useSelfCustodialWallet>);
     mockedListFiatRates.mockResolvedValue(feed);
 
-    const { view } = mountWith();
+    const { view } = await mountWith();
 
     // Anchor: the provider really did mount and serve its default.
     expect(view.getByTestId('probe').props.children).toBe('0|expired|none');
@@ -174,10 +172,10 @@ describe('SelfCustodialFiatRatesProvider', () => {
      *  and so these assertions do not drift with the wall clock. */
     const FIXED_NOW = 1_700_000_000_000;
 
-    it('judges freshness against the clock it was given, not the wall clock', () => {
+    it('judges freshness against the clock it was given, not the wall clock', async () => {
       mockedListFiatRates.mockImplementation(() => new Promise(() => {}));
 
-      const { view } = mountWith(
+      const { view } = await mountWith(
         // Two hours before the injected now: stale, though its real age is negative.
         { rates: feed, fetchedAt: FIXED_NOW - 2 * 60 * 60 * 1000 },
         () => FIXED_NOW,
@@ -189,7 +187,7 @@ describe('SelfCustodialFiatRatesProvider', () => {
     it('stamps what it persists with that clock too', async () => {
       mockedListFiatRates.mockResolvedValue(feed);
 
-      const { holder } = mountWith(undefined, () => FIXED_NOW);
+      const { holder } = await mountWith(undefined, () => FIXED_NOW);
 
       await waitFor(() => expect(holder.updateState).toHaveBeenCalled());
       const reducer = holder.updateState.mock.calls[0]?.[0] as (
@@ -203,7 +201,8 @@ describe('SelfCustodialFiatRatesProvider', () => {
 describe('SelfCustodialFiatRatesProvider hasSettled', () => {
   const walletIs = (sdk: unknown, status: ActiveWalletStatus) =>
     mockedUseWallet.mockReturnValue({ sdk, status } as ReturnType<typeof useSelfCustodialWallet>);
-  const settledOf = (view: ReturnType<typeof render>) => view.getByTestId('settled').props.children;
+  const settledOf = (view: Awaited<ReturnType<typeof render>>) =>
+    view.getByTestId('settled').props.children;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -211,27 +210,27 @@ describe('SelfCustodialFiatRatesProvider hasSettled', () => {
     mockedListFiatRates.mockImplementation(() => new Promise(() => {}));
   });
 
-  it('is not settled while the wallet is still connecting', () => {
+  it('is not settled while the wallet is still connecting', async () => {
     // Its SDK is on the way: settling now is what flashed sats before the feed came.
     walletIs(null, ActiveWalletStatus.Loading);
 
-    const { view } = mountWith(undefined, undefined, <SettledProbe />);
+    const { view } = await mountWith(undefined, undefined, <SettledProbe />);
 
     expect(settledOf(view)).toBe('false');
   });
 
-  it('is settled when there is no wallet to wait for', () => {
+  it('is settled when there is no wallet to wait for', async () => {
     walletIs(null, ActiveWalletStatus.Unavailable);
 
-    const { view } = mountWith(undefined, undefined, <SettledProbe />);
+    const { view } = await mountWith(undefined, undefined, <SettledProbe />);
 
     expect(settledOf(view)).toBe('true');
   });
 
-  it('waits for the first fetch when nothing is stored', () => {
+  it('waits for the first fetch when nothing is stored', async () => {
     walletIs(fakeSdk, ActiveWalletStatus.Ready);
 
-    const { view } = mountWith(undefined, undefined, <SettledProbe />);
+    const { view } = await mountWith(undefined, undefined, <SettledProbe />);
 
     expect(settledOf(view)).toBe('false');
   });
@@ -240,15 +239,19 @@ describe('SelfCustodialFiatRatesProvider hasSettled', () => {
     walletIs(fakeSdk, ActiveWalletStatus.Ready);
     mockedListFiatRates.mockRejectedValue(new Error('offline'));
 
-    const { view } = mountWith(undefined, undefined, <SettledProbe />);
+    const { view } = await mountWith(undefined, undefined, <SettledProbe />);
 
     await waitFor(() => expect(settledOf(view)).toBe('true'));
   });
 
-  it('is settled at once with a stored feed, even while connecting', () => {
+  it('is settled at once with a stored feed, even while connecting', async () => {
     walletIs(null, ActiveWalletStatus.Loading);
 
-    const { view } = mountWith({ rates: feed, fetchedAt: Date.now() }, undefined, <SettledProbe />);
+    const { view } = await mountWith(
+      { rates: feed, fetchedAt: Date.now() },
+      undefined,
+      <SettledProbe />,
+    );
 
     expect(settledOf(view)).toBe('true');
   });

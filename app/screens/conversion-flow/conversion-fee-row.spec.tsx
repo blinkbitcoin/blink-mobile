@@ -1,10 +1,8 @@
-import React from 'react';
-import { ActivityIndicator } from 'react-native';
-import { render } from '@testing-library/react-native';
-import { ThemeProvider } from '@rn-vui/themed';
-
 import theme from '@app/rne-theme/theme';
 import { ConversionFeeRow } from '@app/screens/conversion-flow/conversion-fee-row';
+import { ThemeProvider } from '@rn-vui/themed';
+import { render } from '@testing-library/react-native';
+import type React from 'react';
 
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
@@ -17,7 +15,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderRow = (props: React.ComponentProps<typeof ConversionFeeRow>) =>
+const renderRow = async (props: React.ComponentProps<typeof ConversionFeeRow>) =>
   render(
     <ThemeProvider theme={theme}>
       <ConversionFeeRow {...props} />
@@ -25,19 +23,21 @@ const renderRow = (props: React.ComponentProps<typeof ConversionFeeRow>) =>
   );
 
 describe('ConversionFeeRow', () => {
-  it('shows the loading spinner while the quote is being fetched', () => {
-    const rendered = renderRow({
+  it('shows the loading spinner while the quote is being fetched', async () => {
+    const rendered = await renderRow({
       feeText: '',
       isLoading: true,
       hasError: false,
     });
 
-    expect(rendered.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+    expect(rendered.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(
+      1,
+    );
     expect(rendered.queryByText('Conversion fee')).toBeNull();
   });
 
-  it('shows the fee value when the quote is ready', () => {
-    const { getByText, queryByText } = renderRow({
+  it('shows the fee value when the quote is ready', async () => {
+    const { getByText, queryByText } = await renderRow({
       feeText: '$0.05',
       isLoading: false,
       hasError: false,
@@ -48,8 +48,8 @@ describe('ConversionFeeRow', () => {
     expect(queryByText("Couldn't fetch the conversion fee")).toBeNull();
   });
 
-  it('swaps the fee value for an error message when hasError is true', () => {
-    const { getByText, queryByText } = renderRow({
+  it('swaps the fee value for an error message when hasError is true', async () => {
+    const { getByText, queryByText } = await renderRow({
       feeText: '$0.05',
       isLoading: false,
       hasError: true,

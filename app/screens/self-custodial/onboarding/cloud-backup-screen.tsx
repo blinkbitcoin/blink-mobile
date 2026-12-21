@@ -1,9 +1,4 @@
-import React from 'react';
-import { View } from 'react-native';
-
-import { makeStyles, useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { CheckboxRow } from '@app/components/checkbox-row';
 import { IconHero } from '@app/components/icon-hero';
 import { InfoBanner } from '@app/components/info-banner';
@@ -17,6 +12,9 @@ import {
   useMigrationBackupCheckpoint,
 } from '@app/screens/account-migration/hooks';
 import { testProps } from '@app/utils/testProps';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 import { useCloudBackup, useCloudBackupForm } from './hooks';
 import { getCloudProviderName } from './utils';
@@ -122,7 +120,7 @@ export const CloudBackupScreen: React.FC = () => {
         </View>
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.BackupScreen.CloudBackup.continueButton()}
             disabled={isContinueDisabled}
             loading={loading}

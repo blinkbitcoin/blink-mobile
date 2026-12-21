@@ -1,8 +1,6 @@
-import React from 'react';
-import { TouchableOpacity } from 'react-native';
-import { fireEvent, render } from '@testing-library/react-native';
-
 import { TwoFactorSessionModal } from '@app/custodial/components/two-factor-session-modal';
+import { fireEvent, render } from '@testing-library/react-native';
+import React from 'react';
 
 const mockNavigate = jest.fn();
 
@@ -29,12 +27,15 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+/** Each icon renders as a host element named for it, so the modal's X can be pressed:
+ *  the press reaches the touchable around it. */
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name }: { name: string }) =>
+    React.createElement('View', { testID: `icon-${name}` }),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
     React.createElement(
       'Pressable',
       { onPress, testID: 'primary-button' },
@@ -42,8 +43,8 @@ jest.mock('@app/components/atomic/galoy-primary-button', () => ({
     ),
 }));
 
-jest.mock('@app/components/atomic/galoy-secondary-button', () => ({
-  GaloySecondaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
+jest.mock('@app/components/atomic/blink-secondary-button', () => ({
+  BlinkSecondaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
     React.createElement(
       'Pressable',
       { onPress, testID: 'secondary-button' },
@@ -121,8 +122,8 @@ describe('TwoFactorSessionModal', () => {
     mockIsCustodyExitOff = false;
   });
 
-  it('renders the title, both buttons and the reminder when visible', () => {
-    const { getByText, getByTestId } = renderModal();
+  it('renders the title, both buttons and the reminder when visible', async () => {
+    const { getByText, getByTestId } = await renderModal();
 
     expect(getByTestId('modal')).toBeTruthy();
     expect(getByText('Set two-factor authentication')).toBeTruthy();
@@ -133,27 +134,27 @@ describe('TwoFactorSessionModal', () => {
     ).toBeTruthy();
   });
 
-  it('stays off screen while hidden', () => {
-    const { queryByTestId } = renderModal({ isVisible: false });
+  it('stays off screen while hidden', async () => {
+    const { queryByTestId } = await renderModal({ isVisible: false });
 
     expect(queryByTestId('modal')).toBeNull();
   });
 
-  const countdownCases: ReadonlyArray<readonly [number, string]> = [
+  const countdownCases: readonly (readonly [number, string])[] = [
     [3, 'You can dismiss this two more times.'],
     [2, 'You can dismiss this one more time.'],
     [1, 'This is the last time you can dismiss this.'],
   ];
   countdownCases.forEach(([remainingDismissals, copy]) => {
-    it(`counts down from ${remainingDismissals} remaining dismissals`, () => {
-      const { getByText } = renderModal({ remainingDismissals });
+    it(`counts down from ${remainingDismissals} remaining dismissals`, async () => {
+      const { getByText } = await renderModal({ remainingDismissals });
 
       expect(getByText(`Protect your account from unauthorized access. ${copy}`)).toBeTruthy();
     });
   });
 
-  it('counts nothing down with no dismissals left', () => {
-    const { getByText, queryByText } = renderModal({ remainingDismissals: 0 });
+  it('counts nothing down with no dismissals left', async () => {
+    const { getByText, queryByText } = await renderModal({ remainingDismissals: 0 });
 
     expect(getByText('Protect your account from unauthorized access.')).toBeTruthy();
     expect(queryByText(/dismiss this/)).toBeNull();
@@ -161,23 +162,22 @@ describe('TwoFactorSessionModal', () => {
 
   /** The dismissal reports itself once it counts, so a second press during the exit
    *  animation reports nothing: the modal logs nothing of its own. */
-  it('hands the X to the dismissal, leaving the report to it', () => {
+  it('hands the X to the dismissal, leaving the report to it', async () => {
     const onDismiss = jest.fn();
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getByType } = renderModal({ onDismiss });
+    const { getByTestId } = await renderModal({ onDismiss });
 
-    fireEvent.press(UNSAFE_getByType(TouchableOpacity));
+    await fireEvent.press(getByTestId('icon-close'));
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(mockLogTwoFactorPromptDismissed).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('makes way for the authenticator onboarding from Set now without a dismissal', () => {
+  it('makes way for the authenticator onboarding from Set now without a dismissal', async () => {
     const onDismiss = jest.fn();
-    const { getByTestId } = renderModal({ onDismiss });
+    const { getByTestId } = await renderModal({ onDismiss });
 
-    fireEvent.press(getByTestId('primary-button'));
+    await fireEvent.press(getByTestId('primary-button'));
 
     expect(onDismiss).not.toHaveBeenCalled();
     expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationIntro', {
@@ -186,11 +186,11 @@ describe('TwoFactorSessionModal', () => {
   });
 
   /** Backing out of that screen is the modal's dismissal, which it is told. */
-  it("makes way for the non-custodial screen from I don't want to, telling it the modal opened it", () => {
+  it("makes way for the non-custodial screen from I don't want to, telling it the modal opened it", async () => {
     const onDismiss = jest.fn();
-    const { getByTestId } = renderModal({ onDismiss });
+    const { getByTestId } = await renderModal({ onDismiss });
 
-    fireEvent.press(getByTestId('secondary-button'));
+    await fireEvent.press(getByTestId('secondary-button'));
 
     expect(onDismiss).not.toHaveBeenCalled();
     expect(mockNavigate).toHaveBeenCalledWith('twoFactorNonCustodial', {
@@ -203,19 +203,19 @@ describe('TwoFactorSessionModal', () => {
    *  forward, with the X still counting the dismissal. */
   /** The countdown leads to the blocking screen, which does not stand while leaving
    *  custody is off: the modal then stays dismissible. */
-  it('counts nothing down while leaving custody is known to be off', () => {
+  it('counts nothing down while leaving custody is known to be off', async () => {
     mockIsCustodyExitOffered = false;
     mockIsCustodyExitOff = true;
-    const { getByText, queryByText } = renderModal({ remainingDismissals: 1 });
+    const { getByText, queryByText } = await renderModal({ remainingDismissals: 1 });
 
     expect(getByText('Protect your account from unauthorized access.')).toBeTruthy();
     expect(queryByText(/dismiss this/)).toBeNull();
   });
 
   /** Not yet known, the allowance still runs, so the countdown says so. */
-  it('counts down while it is not yet known whether leaving custody is on', () => {
+  it('counts down while it is not yet known whether leaving custody is on', async () => {
     mockIsCustodyExitOffered = false;
-    const { getByText } = renderModal({ remainingDismissals: 1 });
+    const { getByText } = await renderModal({ remainingDismissals: 1 });
 
     expect(
       getByText(
@@ -224,11 +224,10 @@ describe('TwoFactorSessionModal', () => {
     ).toBeTruthy();
   });
 
-  it('offers no way to decline while leaving custody is not on offer', () => {
+  it('offers no way to decline while leaving custody is not on offer', async () => {
     mockIsCustodyExitOffered = false;
     const onDismiss = jest.fn();
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { getByText, queryByTestId, queryByText, UNSAFE_getByType } = renderModal({
+    const { getByTestId, getByText, queryByTestId, queryByText } = await renderModal({
       onDismiss,
     });
 
@@ -236,23 +235,23 @@ describe('TwoFactorSessionModal', () => {
     expect(queryByText("I don't want to")).toBeNull();
     expect(queryByTestId('secondary-button')).toBeNull();
 
-    fireEvent.press(UNSAFE_getByType(TouchableOpacity));
+    await fireEvent.press(getByTestId('icon-close'));
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalledWith('twoFactorNonCustodial', expect.anything());
   });
 
   /** A native modal dismissed while the native-stack push runs can hang, so the modal
    *  hides in the frame of the press; it is back with the home if the flow was left. */
-  it('hides in the same frame as the push, and comes back with the home while it is still up', () => {
-    const { getByTestId, queryByTestId, rerender } = renderModal();
+  it('hides in the same frame as the push, and comes back with the home while it is still up', async () => {
+    const { getByTestId, queryByTestId, rerender } = await renderModal();
 
-    fireEvent.press(getByTestId('primary-button'));
+    await fireEvent.press(getByTestId('primary-button'));
     expect(queryByTestId('modal')).toBeNull();
 
-    rerender(
+    await rerender(
       <TwoFactorSessionModal isVisible={false} remainingDismissals={3} onDismiss={jest.fn()} />,
     );
-    rerender(
+    await rerender(
       <TwoFactorSessionModal isVisible={true} remainingDismissals={3} onDismiss={jest.fn()} />,
     );
 

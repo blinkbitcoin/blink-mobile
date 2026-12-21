@@ -1,22 +1,20 @@
-import { it } from '@jest/globals';
-
-import fs from 'fs';
-import path from 'path';
-
+import fs from 'node:fs';
+import path from 'node:path';
 import en from '@app/i18n/en';
+import { it } from '@jest/globals';
 
 import {
   type AnyTranslation,
   LEDGER,
-  type TierLedger,
-  TIER_KEYS,
-  TIER_WORD_AGREEMENT,
   leaf,
   linesMissingARename,
   malformedLedgerLines,
   normalize,
   staleLocaleLines,
   supersededTierCopy,
+  TIER_KEYS,
+  TIER_WORD_AGREEMENT,
+  type TierLedger,
   tierWordMismatches,
 } from './fee-tier-ledger';
 

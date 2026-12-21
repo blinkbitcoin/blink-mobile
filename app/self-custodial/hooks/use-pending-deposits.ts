@@ -1,11 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { useFocusEffect } from '@react-navigation/native';
-
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { usePayments } from '@app/hooks/use-payments';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
-import { type PendingDeposit } from '@app/types/payment';
+import type { PendingDeposit } from '@app/types/payment';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
  * Deposits are pinned by id (txid:vout) and compared on status, the only field

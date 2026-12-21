@@ -1,6 +1,5 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useSubscriptionOffer } from '@app/screens/card-screen/onboarding/card-flow/use-subscription-offer';
+import { renderHook } from '@testing-library/react-native';
 
 let mockPriceUsd = 1000;
 
@@ -39,9 +38,9 @@ describe('useSubscriptionOffer', () => {
     mockPriceUsd = 1000;
   });
 
-  it('offers the membership for free when the price is zero', () => {
+  it('offers the membership for free when the price is zero', async () => {
     mockPriceUsd = 0;
-    const { result } = renderHook(() => useSubscriptionOffer());
+    const { result } = await renderHook(() => useSubscriptionOffer());
 
     expect(result.current).toEqual({
       isFree: true,
@@ -56,8 +55,8 @@ describe('useSubscriptionOffer', () => {
     });
   });
 
-  it('shows the yearly price with the first year free', () => {
-    const { result } = renderHook(() => useSubscriptionOffer());
+  it('shows the yearly price with the first year free', async () => {
+    const { result } = await renderHook(() => useSubscriptionOffer());
 
     expect(result.current).toMatchObject({
       isFree: false,

@@ -1,9 +1,7 @@
-import React from 'react';
-import { render, fireEvent, act, within } from '@testing-library/react-native';
-import InAppBrowser from 'react-native-inappbrowser-reborn';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { CardAcknowledgementScreen } from '@app/screens/card-screen/onboarding/card-flow/card-acknowledgement-screen';
+import { act, fireEvent, render, within } from '@testing-library/react-native';
+import InAppBrowser from 'react-native-inappbrowser-reborn';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 jest.mock('@react-native-community/blur', () => ({
@@ -84,7 +82,7 @@ describe('CardAcknowledgementScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardAcknowledgementScreen />
       </ContextForScreen>,
@@ -96,7 +94,7 @@ describe('CardAcknowledgementScreen', () => {
   });
 
   it('displays the title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardAcknowledgementScreen />
       </ContextForScreen>,
@@ -108,7 +106,7 @@ describe('CardAcknowledgementScreen', () => {
   });
 
   it('displays all acknowledgement texts and links', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardAcknowledgementScreen />
       </ContextForScreen>,
@@ -124,7 +122,7 @@ describe('CardAcknowledgementScreen', () => {
   });
 
   it('keeps the button disabled when no checkbox is checked', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardAcknowledgementScreen />
       </ContextForScreen>,
@@ -134,7 +132,7 @@ describe('CardAcknowledgementScreen', () => {
 
     const button = getByText('Accept');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockSubmitApplication).not.toHaveBeenCalled();
@@ -142,7 +140,7 @@ describe('CardAcknowledgementScreen', () => {
 
   for (const skipIndex of [0, 1, 2, 3]) {
     it(`keeps the button disabled when only checkbox ${skipIndex} is left unchecked`, async () => {
-      const { getByText, getAllByRole } = render(
+      const { getByText, getAllByRole } = await render(
         <ContextForScreen>
           <CardAcknowledgementScreen />
         </ContextForScreen>,
@@ -152,13 +150,13 @@ describe('CardAcknowledgementScreen', () => {
 
       const unchecked = getAllByRole('checkbox', { checked: false });
       await act(async () => {
-        unchecked.forEach((checkbox, index) => {
-          if (index !== skipIndex) fireEvent.press(checkbox);
+        unchecked.forEach(async (checkbox, index) => {
+          if (index !== skipIndex) await fireEvent.press(checkbox);
         });
       });
 
       await act(async () => {
-        fireEvent.press(getByText('Accept'));
+        await fireEvent.press(getByText('Accept'));
       });
 
       expect(mockSubmitApplication).not.toHaveBeenCalled();
@@ -166,7 +164,7 @@ describe('CardAcknowledgementScreen', () => {
   }
 
   const acceptAll = async () => {
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <CardAcknowledgementScreen />
       </ContextForScreen>,
@@ -175,10 +173,12 @@ describe('CardAcknowledgementScreen', () => {
 
     const unchecked = screen.getAllByRole('checkbox', { checked: false });
     await act(async () => {
-      unchecked.forEach((checkbox) => fireEvent.press(checkbox));
+      for (const checkbox of unchecked) {
+        await fireEvent.press(checkbox);
+      }
     });
     await act(async () => {
-      fireEvent.press(screen.getByText('Accept'));
+      await fireEvent.press(screen.getByText('Accept'));
     });
     return screen;
   };
@@ -227,7 +227,7 @@ describe('CardAcknowledgementScreen', () => {
         finishSending = resolve;
       }),
     );
-    const { getByText, getAllByRole } = render(
+    const { getByText, getAllByRole } = await render(
       <ContextForScreen>
         <CardAcknowledgementScreen />
       </ContextForScreen>,
@@ -235,12 +235,14 @@ describe('CardAcknowledgementScreen', () => {
     await act(async () => {});
     const unchecked = getAllByRole('checkbox', { checked: false });
     await act(async () => {
-      unchecked.forEach((checkbox) => fireEvent.press(checkbox));
+      for (const checkbox of unchecked) {
+        await fireEvent.press(checkbox);
+      }
     });
 
     await act(async () => {
-      fireEvent.press(getByText('Accept'));
-      fireEvent.press(getByText('Accept'));
+      await fireEvent.press(getByText('Accept'));
+      await fireEvent.press(getByText('Accept'));
     });
     await act(async () => {
       finishSending('application-1');
@@ -259,7 +261,7 @@ describe('CardAcknowledgementScreen', () => {
         }),
       );
       await acceptAll();
-      act(() => {
+      await act(() => {
         mockLeaveStep();
       });
       return finishSending;
@@ -292,7 +294,7 @@ describe('CardAcknowledgementScreen', () => {
     const { getByText } = await acceptAll();
 
     await act(async () => {
-      fireEvent.press(getByText('Accept'));
+      await fireEvent.press(getByText('Accept'));
     });
 
     expect(mockSubmitApplication).toHaveBeenCalledTimes(2);
@@ -301,7 +303,7 @@ describe('CardAcknowledgementScreen', () => {
 
   it('holds Accept on its spinner while the application is being sent', async () => {
     mockSubmitState.isSubmitting = true;
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ContextForScreen>
         <CardAcknowledgementScreen />
       </ContextForScreen>,
@@ -315,7 +317,7 @@ describe('CardAcknowledgementScreen', () => {
    *  link has to stand beside its box to be read and opened on its own. */
   it('opens the e-sign consent from a link of its own, without ticking its box', async () => {
     const eSignBox = { name: 'I accept the E-Sign Consent' };
-    const { getByRole } = render(
+    const { getByRole } = await render(
       <ContextForScreen>
         <CardAcknowledgementScreen />
       </ContextForScreen>,
@@ -326,7 +328,7 @@ describe('CardAcknowledgementScreen', () => {
     expect(within(getByRole('checkbox', eSignBox)).queryByRole('link')).toBeNull();
 
     await act(async () => {
-      fireEvent.press(getByRole('link', { name: 'E-Sign Consent' }));
+      await fireEvent.press(getByRole('link', { name: 'E-Sign Consent' }));
     });
 
     expect(InAppBrowser.open).toHaveBeenCalledWith('https://example.com/e-sign');
@@ -337,7 +339,7 @@ describe('CardAcknowledgementScreen', () => {
     const privacyAndTermsBox = {
       name: 'I accept the Issuer’s Privacy Policy, and Blink Card Terms',
     };
-    const { getByRole } = render(
+    const { getByRole } = await render(
       <ContextForScreen>
         <CardAcknowledgementScreen />
       </ContextForScreen>,
@@ -348,8 +350,8 @@ describe('CardAcknowledgementScreen', () => {
     expect(within(getByRole('checkbox', privacyAndTermsBox)).queryByRole('link')).toBeNull();
 
     await act(async () => {
-      fireEvent.press(getByRole('link', { name: 'Issuer’s Privacy Policy' }));
-      fireEvent.press(getByRole('link', { name: 'Blink Card Terms' }));
+      await fireEvent.press(getByRole('link', { name: 'Issuer’s Privacy Policy' }));
+      await fireEvent.press(getByRole('link', { name: 'Blink Card Terms' }));
     });
 
     expect(InAppBrowser.open).toHaveBeenCalledWith('https://example.com/privacy');

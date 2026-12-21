@@ -1,6 +1,6 @@
 import { LNURL_DOMAINS } from '@app/config';
-import { type Network, type ScanningQrCodeScreenQuery } from '@app/graphql/generated';
-import { type ScanContextAdapter } from '@app/types/scan-context';
+import type { Network, ScanningQrCodeScreenQuery } from '@app/graphql/generated';
+import type { ScanContextAdapter } from '@app/types/scan-context.types';
 
 export const createCustodialScanContext = (
   data: ScanningQrCodeScreenQuery | undefined,

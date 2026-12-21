@@ -1,8 +1,7 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { recordAppError } from '@app/utils/error-reporting';
-
 import { normalizeMnemonic } from '@app/utils/mnemonic';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const ACCOUNT_INDEX_KEY = 'selfCustodialAccountIndex';
 const LEGACY_ID_LIST_KEY = 'selfCustodialAccountIds';
@@ -19,7 +18,7 @@ export const StorageReadStatus = {
 
 export type StorageReadStatus = (typeof StorageReadStatus)[keyof typeof StorageReadStatus];
 
-export type StorageReadFailed = {
+type StorageReadFailed = {
   status: typeof StorageReadStatus.ReadFailed;
   error: Error;
 };

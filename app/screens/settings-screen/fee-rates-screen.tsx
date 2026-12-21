@@ -1,18 +1,17 @@
-import React, { useCallback, useMemo } from 'react';
-import { ActivityIndicator, Button, View } from 'react-native';
-
 import { gql } from '@apollo/client';
 import { Screen } from '@app/components/screen';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useFeeRatesQuery } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { fonts } from '@app/rne-theme/fonts';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { formatDepositFeeTiers } from '@app/utils/deposit-fees';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
+import type React from 'react';
+import { useCallback, useMemo } from 'react';
+import { ActivityIndicator, Button, View } from 'react-native';
 import { SettingsGroup } from './group';
-import { groupTitleGap } from '@app/rne-theme/tokens';
-import { fonts } from '@app/rne-theme/fonts';
 
 gql`
   query feeRates {
@@ -148,13 +147,15 @@ export const FeeRatesScreen: React.FC = () => {
     refetch().catch(() => {});
   }, [refetch]);
 
+  // SettingsGroup takes zero-prop render functions; each one closes over the
+  // memoised data, so its identity only changes when that data does.
   const sendItems = useMemo(() => {
     const tierValue = (bps: number) =>
       bps === 0 ? LL.FeeRatesScreen.noFee() : LL.FeeRatesScreen.fromApprox({ fee: formatBps(bps) });
 
     const items: React.FC[] = [];
     if (isRowVisible(feeRatesConfig.lightningSendBps)) {
-      items.push(function LightningSendRow() {
+      items.push(() => {
         return (
           <FeeRateRow
             label={LL.FeeRatesScreen.lightning()}
@@ -168,7 +169,7 @@ export const FeeRatesScreen: React.FC = () => {
       });
       // Qualifies the row above, so it is gated on the same flag: hiding
       // lightning sends must not leave its exemption stranded on its own.
-      items.push(function LightningBelowThresholdRow() {
+      items.push(() => {
         return (
           <FeeRateRow
             label={LL.FeeRatesScreen.lightningBelowThreshold({
@@ -179,13 +180,13 @@ export const FeeRatesScreen: React.FC = () => {
         );
       });
     }
-    items.push(function IntraledgerRow() {
+    items.push(() => {
       return (
         <FeeRateRow label={LL.FeeRatesScreen.intraledger()} value={LL.FeeRatesScreen.noFee()} />
       );
     });
     if (isRowVisible(feeRatesConfig.onchainPriorityBps)) {
-      items.push(function OnchainPriorityRow() {
+      items.push(() => {
         return (
           <FeeRateRow
             label={LL.FeeRatesScreen.onchainPriority()}
@@ -195,7 +196,7 @@ export const FeeRatesScreen: React.FC = () => {
       });
     }
     if (isRowVisible(feeRatesConfig.onchainStandardBps)) {
-      items.push(function OnchainStandardRow() {
+      items.push(() => {
         return (
           <FeeRateRow
             label={LL.FeeRatesScreen.onchainStandard()}
@@ -205,7 +206,7 @@ export const FeeRatesScreen: React.FC = () => {
       });
     }
     if (isRowVisible(feeRatesConfig.onchainEconomyBps)) {
-      items.push(function OnchainEconomyRow() {
+      items.push(() => {
         return (
           <FeeRateRow
             label={LL.FeeRatesScreen.onchainEconomy()}
@@ -219,7 +220,7 @@ export const FeeRatesScreen: React.FC = () => {
 
   const receiveItems = useMemo(() => {
     const items: React.FC[] = [
-      function LightningReceiveRow() {
+      () => {
         return (
           <FeeRateRow
             label={LL.FeeRatesScreen.lightningTransactions()}
@@ -233,18 +234,18 @@ export const FeeRatesScreen: React.FC = () => {
       // instead of being folded into a neighbour's range.
       formatDepositFeeTiers(deposit).forEach(({ amount, minAmount, maxAmount }) => {
         const label = depositTierLabel(LL, minAmount, maxAmount);
-        items.push(function OnchainTierRow() {
+        items.push(() => {
           return <FeeRateRow label={label} value={LL.FeeRatesScreen.satAmount({ amount })} />;
         });
       });
     } else if (loading) {
       // Wrapped so SettingsGroup's `x({})` filter call creates the element
       // without executing LoadingRow's hooks in the group's render.
-      items.push(function OnchainLoadingRow() {
+      items.push(() => {
         return <LoadingRow />;
       });
     } else if (error) {
-      items.push(function OnchainErrorRow() {
+      items.push(() => {
         return <ErrorRow onRetry={retry} />;
       });
     }
@@ -254,7 +255,7 @@ export const FeeRatesScreen: React.FC = () => {
   const transferItems = useMemo(() => {
     if (!isRowVisible(feeRatesConfig.transferBps)) return [];
     return [
-      function TransferFeeRow() {
+      () => {
         return (
           <FeeRateRow
             label={LL.FeeRatesScreen.transferFee()}

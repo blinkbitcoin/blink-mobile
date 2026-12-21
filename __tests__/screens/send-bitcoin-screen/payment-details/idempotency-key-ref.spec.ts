@@ -1,5 +1,3 @@
-import { LnUrlPayServiceResponse } from 'lnurl-pay';
-
 import { PayoutSpeed, WalletCurrency } from '@app/graphql/generated';
 import {
   createAmountLightningPaymentDetails,
@@ -9,8 +7,9 @@ import {
   createNoAmountLightningPaymentDetails,
   createNoAmountOnchainPaymentDetails,
 } from '@app/screens/send-bitcoin-screen/payment-details';
-import { IdempotencyKeyRef } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
-import { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import type { IdempotencyKeyRef } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import type { LnUrlPayServiceResponse } from 'lnurl-pay';
 
 /**
  * The idempotency key identifies a money movement: destination, settlement amount and

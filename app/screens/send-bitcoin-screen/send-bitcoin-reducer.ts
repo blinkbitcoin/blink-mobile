@@ -1,4 +1,4 @@
-import { Destination, InvalidDestination } from './payment-destination/index.types';
+import type { Destination, InvalidDestination } from './payment-destination/index.types';
 
 export const DestinationState = {
   Entering: 'entering',
@@ -13,7 +13,7 @@ export const DestinationState = {
 
 export type DestinationState = (typeof DestinationState)[keyof typeof DestinationState];
 
-export type ConfirmationDestinationType = {
+type ConfirmationDestinationType = {
   type: 'new-username';
   username: string;
 };

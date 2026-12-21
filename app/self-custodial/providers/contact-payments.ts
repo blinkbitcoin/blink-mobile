@@ -1,7 +1,6 @@
-import { type BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-
-import { type NormalizedTransaction } from '@app/types/transaction';
+import type { NormalizedTransaction } from '@app/types/transaction';
 import { normalizeString } from '@app/utils/helper';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
 import { fetchAndMapPayments, TRANSACTIONS_PER_PAGE } from './payments-page';
 

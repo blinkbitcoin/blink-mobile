@@ -1,6 +1,5 @@
-import { readFileSync } from 'fs';
-import { join } from 'path';
-
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { groupTitleGap, spacing } from '@app/rne-theme/tokens';
 
 /**
@@ -8,7 +7,7 @@ import { groupTitleGap, spacing } from '@app/rne-theme/tokens';
  * drawn in `textSecondary` (blink-wip#2107, Figma `section` 31473:4243). The gap replaced
  * hardcoded 3, 4, 6, 8 and 20; the colour replaced `textOnBackground` and `textMuted`.
  * Headings (h1/h2, bold section headers) and titles beside a field are out of scope.
- * A title that is not regular 14px stays out, except the Galoy address and fee-rate titles,
+ * A title that is not regular 14px stays out, except the Blink address and fee-rate titles,
  * which were already regular 16px. Send is being replaced and is not judged for size.
  * The Send 3.0 amount entry and review frames have no field titles, so its details,
  * priority row and confirmation screen are not listed.
@@ -34,7 +33,7 @@ const TITLE_GAPS: Record<string, number> = {
   'app/screens/card-screen/onboarding/card-flow/personal-information-screen.tsx': 1,
   'app/screens/card-screen/order-card-screens/steps/shared-styles.ts': 1,
   'app/screens/card-screen/replace-card-screens/steps/shared-styles.ts': 1,
-  'app/screens/galoy-address-screen/address-component.tsx': 1,
+  'app/screens/blink-address-screen/address-component.tsx': 1,
   'app/screens/people-screen/contacts/contact-transactions.tsx': 1,
   'app/screens/send-bitcoin-screen/send-bitcoin-destination-screen.tsx': 1,
   'app/screens/settings-screen/api/api-key-create-screen.tsx': 1,
@@ -64,7 +63,7 @@ const TITLE_STYLES: [string, string][] = [
   ['app/screens/card-screen/onboarding/card-flow/personal-information-screen.tsx', 'label'],
   ['app/screens/card-screen/order-card-screens/steps/shared-styles.ts', 'sectionTitle'],
   ['app/screens/card-screen/replace-card-screens/steps/shared-styles.ts', 'sectionTitle'],
-  ['app/screens/galoy-address-screen/address-component.tsx', 'addressTitle'],
+  ['app/screens/blink-address-screen/address-component.tsx', 'addressTitle'],
   ['app/screens/people-screen/contacts/contact-transactions.tsx', 'sectionHeaderText'],
   ['app/screens/send-bitcoin-screen/send-bitcoin-destination-screen.tsx', 'fieldTitleText'],
   ['app/screens/settings-screen/fee-rates-screen.tsx', 'sectionTitle'],
@@ -83,7 +82,7 @@ const SEND_TITLES = new Set([
 
 // Regular 16px before this migration. Size stays; colour and gap follow the rule.
 const PREEXISTING_16 = new Set([
-  'app/screens/galoy-address-screen/address-component.tsx',
+  'app/screens/blink-address-screen/address-component.tsx',
   'app/screens/settings-screen/fee-rates-screen.tsx',
 ]);
 

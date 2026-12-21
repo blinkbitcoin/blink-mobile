@@ -1,14 +1,14 @@
-import React, { useState } from 'react';
-import { TextInput, View } from 'react-native';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import CustomModal from '@app/components/custom-modal/custom-modal';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-import CustomModal from '@app/components/custom-modal/custom-modal';
-import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
-import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { TextInput, View } from 'react-native';
 
 type Props = {
   isVisible: boolean;

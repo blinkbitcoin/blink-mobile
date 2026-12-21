@@ -1,9 +1,7 @@
-import React from 'react';
-import { render, fireEvent, act } from '@testing-library/react-native';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-
-import { CardPersonalDetailsScreen } from '@app/screens/card-screen/card-personal-details-screen';
 import { OnboardingStatus } from '@app/graphql/generated';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { CardPersonalDetailsScreen } from '@app/screens/card-screen/card-personal-details-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
 jest.mock('@app/config/feature-flags-context', () => ({
@@ -105,7 +103,7 @@ describe('CardPersonalDetailsScreen', () => {
 
   describe('rendering', () => {
     it('renders without crashing', async () => {
-      const { toJSON } = render(
+      const { toJSON } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -117,7 +115,7 @@ describe('CardPersonalDetailsScreen', () => {
     });
 
     it('displays user full name from hook data', async () => {
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -130,7 +128,7 @@ describe('CardPersonalDetailsScreen', () => {
     });
 
     it('displays cardholder label', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -147,7 +145,7 @@ describe('CardPersonalDetailsScreen', () => {
         loading: true,
       };
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -169,7 +167,7 @@ describe('CardPersonalDetailsScreen', () => {
         shippingAddress: null,
       };
 
-      const { getAllByText, queryByText } = render(
+      const { getAllByText, queryByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -190,7 +188,7 @@ describe('CardPersonalDetailsScreen', () => {
         shippingAddress: null,
       };
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -204,7 +202,7 @@ describe('CardPersonalDetailsScreen', () => {
 
   describe('kyc information section', () => {
     it('displays kyc verified information when approved', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -216,7 +214,7 @@ describe('CardPersonalDetailsScreen', () => {
     });
 
     it('displays kyc verified description when approved', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -237,7 +235,7 @@ describe('CardPersonalDetailsScreen', () => {
         onboardingStatus: OnboardingStatus.Processing,
       };
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -254,7 +252,7 @@ describe('CardPersonalDetailsScreen', () => {
         onboardingStatus: OnboardingStatus.Review,
       };
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -271,7 +269,7 @@ describe('CardPersonalDetailsScreen', () => {
         onboardingStatus: OnboardingStatus.Declined,
       };
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -288,7 +286,7 @@ describe('CardPersonalDetailsScreen', () => {
         onboardingStatus: null,
       };
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -305,7 +303,7 @@ describe('CardPersonalDetailsScreen', () => {
         onboardingStatus: OnboardingStatus.NotStarted,
       };
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -322,7 +320,7 @@ describe('CardPersonalDetailsScreen', () => {
         onboardingStatus: OnboardingStatus.AwaitingInput,
       };
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -339,7 +337,7 @@ describe('CardPersonalDetailsScreen', () => {
         onboardingStatus: OnboardingStatus.Error,
       };
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -356,7 +354,7 @@ describe('CardPersonalDetailsScreen', () => {
         onboardingStatus: OnboardingStatus.Abandoned,
       };
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -368,7 +366,7 @@ describe('CardPersonalDetailsScreen', () => {
     });
 
     it('displays change kyc information button when approved', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -385,7 +383,7 @@ describe('CardPersonalDetailsScreen', () => {
         onboardingStatus: OnboardingStatus.Processing,
       };
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -399,7 +397,7 @@ describe('CardPersonalDetailsScreen', () => {
 
   describe('personal information fields', () => {
     it('displays first name from hook data', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -412,7 +410,7 @@ describe('CardPersonalDetailsScreen', () => {
     });
 
     it('displays last name from hook data', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -430,7 +428,7 @@ describe('CardPersonalDetailsScreen', () => {
         firstName: '',
       };
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -447,7 +445,7 @@ describe('CardPersonalDetailsScreen', () => {
         lastName: '',
       };
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -461,7 +459,7 @@ describe('CardPersonalDetailsScreen', () => {
 
   describe('contact information section', () => {
     it('displays contact information section title', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -473,7 +471,7 @@ describe('CardPersonalDetailsScreen', () => {
     });
 
     it('displays email from hook data', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -485,7 +483,7 @@ describe('CardPersonalDetailsScreen', () => {
     });
 
     it('displays phone from hook data', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -502,7 +500,7 @@ describe('CardPersonalDetailsScreen', () => {
         email: '',
       };
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -519,7 +517,7 @@ describe('CardPersonalDetailsScreen', () => {
         phone: '',
       };
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -533,7 +531,7 @@ describe('CardPersonalDetailsScreen', () => {
 
   describe('support section', () => {
     it('displays support section title', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -545,7 +543,7 @@ describe('CardPersonalDetailsScreen', () => {
     });
 
     it('displays contact support row', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -560,7 +558,7 @@ describe('CardPersonalDetailsScreen', () => {
   /** What the issuer verified at KYC, read from the cardholder of the card on file. */
   describe('KYC details', () => {
     const renderScreen = async () => {
-      const screen = render(
+      const screen = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -631,7 +629,7 @@ describe('CardPersonalDetailsScreen', () => {
       expect(queryByTestId('kyc-details-loading')).toBeNull();
 
       await act(async () => {
-        fireEvent.press(getByText('Try Again'));
+        await fireEvent.press(getByText('Try Again'));
       });
 
       expect(mockRetryKyc).toHaveBeenCalledTimes(1);
@@ -642,7 +640,7 @@ describe('CardPersonalDetailsScreen', () => {
     it('allows pressing change kyc information button', async () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardPersonalDetailsScreen />
         </ContextForScreen>,
@@ -652,7 +650,7 @@ describe('CardPersonalDetailsScreen', () => {
 
       const button = getByText('Change KYC information');
       await act(async () => {
-        fireEvent.press(button);
+        await fireEvent.press(button);
       });
 
       expect(consoleSpy).toHaveBeenCalledWith('Change KYC information pressed');

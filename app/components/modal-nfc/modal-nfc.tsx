@@ -1,15 +1,9 @@
-import * as React from 'react';
-import { Alert, Pressable, View } from 'react-native';
-import Modal from 'react-native-modal';
-import NfcManager, { Ndef, NdefRecord, NfcTech } from 'react-native-nfc-manager';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { LNURL_DOMAINS } from '@app/config';
 import {
-  WalletCurrency,
   useAccountDefaultWalletLazyQuery,
   useScanningQrCodeScreenQuery,
+  WalletCurrency,
 } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { usePriceConversion } from '@app/hooks';
@@ -17,14 +11,19 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import { parseDestination } from '@app/screens/send-bitcoin-screen/payment-destination';
 import {
   DestinationDirection,
-  ReceiveDestination,
+  type ReceiveDestination,
 } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
-import { WalletAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { toUsdMoneyAmount, type WalletAmount } from '@app/types/amounts';
 import { logParseDestinationResult } from '@app/utils/analytics';
 import { isIOS } from '@rn-vui/base';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { Alert, Pressable, View } from 'react-native';
+import Modal from 'react-native-modal';
+import NfcManager, { Ndef, type NdefRecord, NfcTech } from 'react-native-nfc-manager';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { GaloySecondaryButton } from '../atomic/galoy-secondary-button';
+import { BlinkSecondaryButton } from '../atomic/blink-secondary-button';
 
 export const ModalNfc: React.FC<{
   isActive: boolean;
@@ -93,7 +92,6 @@ export const ModalNfc: React.FC<{
           return;
         }
 
-        console.log('starting scanNFCTag');
         NfcManager.start();
 
         await NfcManager.requestTechnology(NfcTech.Ndef);
@@ -103,7 +101,6 @@ export const ModalNfc: React.FC<{
         result = tag?.ndefMessage?.find((record) => {
           const payload = record.payload;
           const payloadString = Ndef.text.decodePayload(new Uint8Array(payload));
-          console.log('decodedPayloadString: ' + payloadString);
 
           if (payloadString.toLowerCase().includes('lnurl')) {
             return record;
@@ -127,6 +124,7 @@ export const ModalNfc: React.FC<{
           Alert.alert(LL.SettingsScreen.nfcError());
         }
 
+        // biome-ignore lint/suspicious/noConsole: deliberate error report for a failed NFC read
         console.error({ error }, `can't fetch the Ndef payload`);
         dismiss();
         return;
@@ -197,16 +195,16 @@ export const ModalNfc: React.FC<{
       <Pressable style={styles.flex} onPress={dismiss}></Pressable>
       <SafeAreaView style={styles.modalForeground}>
         <View style={styles.iconContainer}>
-          <GaloyIcon name="minus" size={72} color={colors.textDisabled} style={styles.icon} />
+          <BlinkIcon name="minus" size={72} color={colors.textDisabled} style={styles.icon} />
         </View>
         <Text type="h1" bold style={styles.message}>
           {LL.SettingsScreen.nfcScanNow()}
         </Text>
         <View style={styles.scanIconContainer}>
-          <GaloyIcon name="scan" size={140} color={colors.textSecondary} />
+          <BlinkIcon name="scan" size={140} color={colors.textSecondary} />
         </View>
         <View style={styles.buttonContainer}>
-          <GaloySecondaryButton title={LL.common.cancel()} onPress={dismiss} />
+          <BlinkSecondaryButton title={LL.common.cancel()} onPress={dismiss} />
         </View>
       </SafeAreaView>
     </Modal>

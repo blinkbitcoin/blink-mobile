@@ -1,16 +1,14 @@
-import { useCallback, useState } from 'react';
+import {
+  type CloudBackupDownloadResult,
+  type CloudBackupErrorMessageResolver,
+  CloudBackupErrorReason,
+  type CloudBackupListResult,
+  type CloudBackupSession,
+  type CloudBackupSessionResult,
+  type CloudBackupUploadResult,
+} from '@app/types/cloud-backup';
 
 import { recordAppError } from '@app/utils/error-reporting';
-
-import {
-  CloudBackupDownloadResult,
-  CloudBackupErrorMessageResolver,
-  CloudBackupErrorReason,
-  CloudBackupListResult,
-  CloudBackupSession,
-  CloudBackupSessionResult,
-  CloudBackupUploadResult,
-} from '@app/types/cloud-backup';
 import {
   assertICloudAvailable,
   downloadAppDataFile,
@@ -19,6 +17,7 @@ import {
   listAppDataFiles,
   uploadAppDataFile,
 } from '@app/utils/icloud-client';
+import { useCallback, useState } from 'react';
 
 const ICLOUD_SESSION_TOKEN = 'icloud';
 
