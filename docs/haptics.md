@@ -32,7 +32,7 @@ The outcomes and the slide commit keep the setting they had before the helper ex
 feedback off on Android (Settings > Sound & vibration), no intent buzzes, whatever its
 silent-mode value. iOS does this natively: `UIFeedbackGenerator` plays nothing while
 System Haptics is off. Upstream `react-native-haptic-feedback` only checks the Android
-ringer mode, so `patches/react-native-haptic-feedback+2.3.3.patch` adds a
+ringer mode, so `patches/react-native-haptic-feedback@3.0.0.patch` (a pnpm patch) adds a
 `Settings.System.HAPTIC_FEEDBACK_ENABLED` check ahead of everything else in `trigger`.
 `__tests__/utils/haptics-native-patch.spec.ts` pins the patch to the installed version
 and checks the installed module carries it.
@@ -70,7 +70,7 @@ use those.
 | `error`            | `app/components/error-msg-bottom-sheet/error-msg-bottom-sheet.tsx` (`useErrorHaptic`)                            | A send error sheet opens                                                 |
 | `error` / `reject` | `useErrorHaptic` in the send destination, amount and review hooks                                                | An inline send error appears; `reject` when the sender fixes it in place |
 | `tap`              | `app/components/currency-keyboard/currency-keyboard.tsx`                                                         | Every accepted keypad press                                              |
-| `grab`             | `app/components/atomic/galoy-slider-button/galoy-slider-button.tsx`                                              | A finger lands on the slide-to-send handle                               |
+| `grab`             | `app/components/atomic/blink-slider-button/blink-slider-button.tsx`                                              | A finger lands on the slide-to-send handle                               |
 | `commit`           | the same slider                                                                                                  | The slide commits the send                                               |
 
 A conversion's buzz belongs to its hook, because the convert-to-BTC modals have no success
@@ -85,19 +85,20 @@ choice included. A disabled or locked control stays silent.
 
 ## 3. The rule: only through the helper
 
-`.eslintrc.json` has a `no-restricted-imports` path for `react-native-haptic-feedback`.
+`biome.json` has a `noRestrictedImports` path for `react-native-haptic-feedback`.
 Importing it anywhere is a lint error, except in:
 
 - `app/utils/haptics.ts`, the helper itself
-- `__tests__/**`, because specs mock the library and assert on it
+- specs (`**/*.spec.ts(x)`, `__tests__/**`, `__mocks__/**`), because they mock the library
+  and assert on it
 
 The exemption is its own override, which repeats the other restricted paths
 (`react-native-secure-key-store`, `@react-native-firebase/crashlytics`), so those stay
 blocked in the helper and in specs. `app/utils/storage/legacy-key-store.ts` may import
 `react-native-secure-key-store`, so its override re-declares the rule without that path and
 keeps the haptics and Crashlytics paths. If you add a restricted path to the base rule, add
-it to every override that re-declares `no-restricted-imports` too.
-`__tests__/utils/haptics-import-rule.spec.ts` runs ESLint on a direct import from a
+it to every override that re-declares `noRestrictedImports` too.
+`__tests__/utils/haptics-import-rule.spec.ts` runs Biome on a direct import from a
 screen, a component, a hook, the legacy key store, the helper and a spec, so dropping the
 rule fails CI.
 
@@ -114,17 +115,17 @@ rule fails CI.
 3. **Add a new intent only for a moment none of these describes.** Add it to `INTENTS` and
    `haptics` in `app/utils/haptics.ts`, with a comment saying when it fires. Pick a
    duration-based type for Android. Add its row to `ANDROID` in
-   `__tests__/utils/haptics.spec.ts` and to the table in §1.
+   `app/utils/haptics.spec.ts` and to the table in §1.
 
 ---
 
 ## 5. Testing
 
-- **The helper** (`__tests__/utils/haptics.spec.ts`) mocks the library, loads the helper
+- **The helper** (`app/utils/haptics.spec.ts`) mocks the library, loads the helper
   once per platform, and pins each intent's Android type and silent-mode setting, plus the
   iOS selection tick.
 - **Call sites** mock the helper itself:
-  `jest.mock("@app/utils/haptics", () => ({ haptics: { select: jest.fn() } }))`. Assert
+  `jest.mock('@app/utils/haptics', () => ({ haptics: { select: jest.fn() } }))`. Assert
   that it fires exactly once per press, and that it stays silent where the press does
   nothing. Where order matters (haptic before the selection, before the toast), record
   both calls into one array and compare the order.
