@@ -44,7 +44,6 @@ jest.mock("@app/components/screen", () => ({
 }))
 
 jest.mock("@app/components/icon-transactions", () => ({ IconTransaction: () => null }))
-jest.mock("@app/components/wallet-summary", () => ({ WalletSummary: () => null }))
 jest.mock("@app/components/transaction-date", () => ({ TransactionDate: () => null }))
 jest.mock("@app/components/atomic/galoy-info", () => ({ GaloyInfo: () => null }))
 jest.mock("@app/components/atomic/galoy-icon-button", () => ({
@@ -53,10 +52,6 @@ jest.mock("@app/components/atomic/galoy-icon-button", () => ({
 jest.mock("@app/components/atomic/galoy-primary-button", () => ({
   GaloyPrimaryButton: () => null,
 }))
-jest.mock("@app/components/transaction-item", () => ({
-  useDescriptionDisplay: () => "some description",
-}))
-
 const mockUseFragment = jest.fn()
 const mockApolloClient = { readQuery: jest.fn() }
 jest.mock("@apollo/client", () => ({
