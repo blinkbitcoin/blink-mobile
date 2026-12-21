@@ -569,6 +569,14 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                   onPress={toggleHideAmount}
                   style={styles.amounts}
                   accessibilityRole="button"
+                  accessibilityLabel={
+                    hideAmount
+                      ? LL.Accessibility.balanceHidden()
+                      : [heroAmount, heroSecondaryAmount].filter(Boolean).join(", ")
+                  }
+                  accessibilityHint={
+                    hideAmount ? LL.Accessibility.revealBalanceHint() : undefined
+                  }
                 >
                   <View
                     testID="transaction-detail-amounts"

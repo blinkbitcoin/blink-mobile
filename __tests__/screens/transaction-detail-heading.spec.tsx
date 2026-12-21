@@ -266,6 +266,20 @@ describe("TransactionDetailScreen hero amounts", () => {
     tree.unmount()
   })
 
+  // The amounts are hidden from screen readers while hidden, so the toggle names itself
+  it("names the amount toggle by what it shows", () => {
+    mockHideAmount = true
+    const hidden = renderHeading(lightningSend).tree
+    const toggle = hidden.getByRole("button", { name: "Balance hidden" })
+    expect(toggle.props.accessibilityHint).toBe("Shows your balance on this screen")
+    hidden.unmount()
+
+    mockHideAmount = false
+    const shown = renderHeading(lightningSend).tree
+    expect(shown.getByRole("button", { name: "-$1.00, -1,000 sats" })).toBeTruthy()
+    shown.unmount()
+  })
+
   it("signs both lines of a send with a minus", () => {
     const { tree } = renderHeading(lightningSend)
 
