@@ -59,6 +59,11 @@ describe("useSendFailureCopy", () => {
       () => LL.SelfCustodialError.earlierPaymentFound(),
     ],
     [
+      "an earlier payment of the same amount is still on its way",
+      SendAttemptRefusal.EarlierPaymentPending,
+      () => LL.SelfCustodialError.earlierPaymentPending(),
+    ],
+    [
       "an earlier attempt may still land",
       SendAttemptRefusal.MayStillLand,
       () => LL.SendBitcoinConfirmationScreen.paymentMayStillLand(),
@@ -66,6 +71,11 @@ describe("useSendFailureCopy", () => {
     [
       "an earlier attempt can't be checked, so the history should be",
       SendAttemptRefusal.HistoryUnreadable,
+      () => LL.SelfCustodialError.outcomeUnknown(),
+    ],
+    [
+      "the earlier attempt may have gone through, so the history should be checked",
+      SendAttemptRefusal.PaymentFoundThere,
       () => LL.SelfCustodialError.outcomeUnknown(),
     ],
     [
@@ -98,6 +108,9 @@ describe("useSendFailureCopy", () => {
     )
     expect(copyFor(SelfCustodialErrorCode.EarlierPaymentFound)).toBe(
       LL.SelfCustodialError.earlierPaymentFound(),
+    )
+    expect(copyFor(SelfCustodialErrorCode.EarlierPaymentPending)).toBe(
+      LL.SelfCustodialError.earlierPaymentPending(),
     )
   })
 

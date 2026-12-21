@@ -4362,6 +4362,7 @@
     "outcomeUnknown": "Este posibil ca această plată să fi fost deja efectuată. Verifică istoricul tranzacțiilor înainte de a o trimite din nou.",
     "earlierConversionPending": "Conversia ta anterioară este încă în curs de confirmare. Încearcă din nou peste câteva minute.",
     "earlierPaymentFound": "Plata ta anterioară către această destinație a fost deja efectuată, pentru o altă sumă. Verifică-o înainte de a trimite din nou.",
+    "earlierPaymentPending": "Plata ta anterioară de această sumă către această destinație este încă în curs. Poți trimite alta după ce a fost efectuată.",
     "earlierConversionFound": "Conversia ta anterioară a fost deja efectuată, pentru o altă sumă. Verific-o în istoricul tranzacțiilor înainte de a converti din nou.",
     "convertedMeanwhile": "Tocmai a fost efectuată o conversie de aproximativ aceeași sumă. Verifică-ți soldul înainte de a o confirma din nou pe aceasta."
   },

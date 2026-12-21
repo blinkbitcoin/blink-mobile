@@ -16,7 +16,13 @@ import { resolveLightningDestination } from "./lightning"
 import { resolveLnurlDestination } from "./lnurl"
 import { merchantChoiceToLnurlDestination } from "./merchant"
 import { resolveOnchainDestination } from "./onchain"
-import { getLnurlFromUnifiedUri } from "./unified"
+import {
+  getLnurlFromUnifiedUri,
+  hasUnreadableAmount,
+  isWithinLnurlRange,
+  withAmountParam,
+  withRequestedAmount,
+} from "./unified"
 
 export * from "./intraledger"
 export * from "./lightning"
@@ -106,6 +112,17 @@ export const parseDestination = async ({
       return resolveLightningDestination(parsedDestination)
     }
     case PaymentType.Onchain: {
+      if (parsedDestination.valid && hasUnreadableAmount(destination)) {
+        return {
+          valid: false,
+          invalidReason: InvalidDestinationReason.InvalidAmount,
+          invalidPaymentDestination: parsedDestination,
+        } as const
+      }
+      const onchainDestination = withAmountParam(parsedDestination, destination)
+      const requestedAmount = onchainDestination.valid
+        ? onchainDestination.amount
+        : undefined
       // BIP-21 unified URIs carrying a lightning=LNURL param end up here because
       // parsePaymentDestination only resolves bolt11 lightning params. Prefer the
       // lightning option and keep the onchain address as fallback.
@@ -123,14 +140,23 @@ export const parseDestination = async ({
             accountDefaultWalletQuery,
             myWalletIds,
           })
+          // An amount the LNURL service would refuse is paid on chain, exactly as asked,
+          // when the address is valid for the network.
+          const isOutOfLnurlRange =
+            requestedAmount !== undefined &&
+            requestedAmount > 0 &&
+            !isWithinLnurlRange(lnurlDestination, requestedAmount)
+          if (lnurlDestination.valid && isOutOfLnurlRange && onchainDestination.valid) {
+            return resolveOnchainDestination(onchainDestination)
+          }
           if (lnurlDestination.valid) {
-            return lnurlDestination
+            return withRequestedAmount(lnurlDestination, requestedAmount)
           }
         } catch {
           // fall back to the onchain destination on any resolution failure
         }
       }
-      return resolveOnchainDestination(parsedDestination)
+      return resolveOnchainDestination(onchainDestination)
     }
     default: {
       return {

@@ -13,7 +13,7 @@ import {
   TxDirection,
   TxStatus,
 } from "@app/graphql/generated"
-import type { FoundPayment } from "@app/types/send-attempt"
+import type { FoundPayment, SendAttemptRequest } from "@app/types/send-attempt"
 
 import type { AttemptFinder, CustodialSendAttempt } from "./storage"
 
@@ -23,6 +23,9 @@ gql`
     status
     direction
     createdAt
+    settlementAmount
+    settlementFee
+    settlementCurrency
     initiationVia {
       ... on InitiationViaIntraLedger {
         counterPartyWalletId
@@ -98,10 +101,12 @@ gql`
 /**
  * What the wallet's history says of an attempt: its payment found, read to before the
  * attempt without it, or not readable (a request that failed, or more sends since the
- * attempt than a look reads).
+ * attempt than a look reads). A payment found is the attempt's own (`isOwn`) only when
+ * the history ties it to the attempt; otherwise it is a payment to the destination that
+ * may be another one.
  */
 export type LedgerLookup =
-  | { status: "found"; payment: FoundPayment }
+  | { status: "found"; payment: FoundPayment; isOwn: boolean }
   | { status: "notFound" }
   | { status: "unreadable" }
 
@@ -156,25 +161,76 @@ const isToUser =
     return isToWallet || isToUsername
   }
 
-/** Only a send that went out or is on its way paid, one that failed was given back; the
- *  one that went out wins over one still on its way. */
+/**
+ * Whether an attempt's finder alone ties what it finds to it: an invoice is paid once, so
+ * a send found by its payment hash is its own. An address or a Blink user takes other
+ * payments too.
+ */
+export const isFoundExactly = (attempt: CustodialSendAttempt): boolean =>
+  attempt.finder.kind === "paymentHash"
+
+/** Whether a send left the wallet for the amount the attempt was asked for. The history's
+ *  settlement amount is signed and counts the fee in, so the fee is taken back out. */
+const isForRequest =
+  ({ settlement }: SendAttemptRequest) =>
+  (tx: SendAttemptTransactionFragment): boolean => {
+    const [currency, amount] = settlement.split(":")
+    const sentAmount = Math.abs(tx.settlementAmount) - Math.abs(tx.settlementFee)
+    return tx.settlementCurrency === currency && sentAmount === Number(amount)
+  }
+
+/**
+ * The sends that are the attempt's own, when the history can tell: the one kept as its
+ * transaction; every one found by its payment hash; or, to an address or a Blink user,
+ * the only send there since it went out for the amount it was asked for. With none or
+ * several for that amount, which one is its own can't be told.
+ */
+const ownSendsAmong = (
+  attempt: CustodialSendAttempt,
+  sends: ReadonlyArray<SendAttemptTransactionFragment>,
+): ReadonlyArray<SendAttemptTransactionFragment> | undefined => {
+  const ownId = attempt.pendingTransactionId
+  if (ownId) return sends.filter((tx) => tx.id === ownId)
+  if (isFoundExactly(attempt)) return sends
+  const forRequest = sends.filter(isForRequest(attempt.request))
+  return forRequest.length === 1 ? forRequest : undefined
+}
+
+const foundOf = (tx: SendAttemptTransactionFragment, isOwn: boolean): LedgerLookup => ({
+  status: "found",
+  payment: {
+    transactionId: tx.id,
+    status: tx.status === TxStatus.Success ? "SUCCESS" : "PENDING",
+    createdAt: tx.createdAt,
+  },
+  isOwn,
+})
+
+/**
+ * The attempt's payment among its sends. Only a send that went out or is on its way
+ * paid, one that failed was given back; of its own, the one that went out wins over one
+ * still on its way. A send kept with its own transaction is read from that one alone:
+ * missing from the history, it is no sign it settled. With none of them its own, a send
+ * there still on its way stands for it, since it may be this one; failing that, one that
+ * landed, which may be another.
+ */
 const foundAmong = (
+  attempt: CustodialSendAttempt,
   transactions: ReadonlyArray<SendAttemptTransactionFragment>,
 ): LedgerLookup => {
   const sends = transactions.filter(isOutgoing)
-  const found =
-    sends.find((tx) => tx.status === TxStatus.Success) ??
-    sends.find((tx) => tx.status === TxStatus.Pending)
-  if (!found) return NOT_FOUND
-  const hasSettled = found.status === TxStatus.Success
-  return {
-    status: "found",
-    payment: {
-      transactionId: found.id,
-      status: hasSettled ? "SUCCESS" : "PENDING",
-      createdAt: found.createdAt,
-    },
+  const own = ownSendsAmong(attempt, sends)
+  if (attempt.pendingTransactionId && !own?.length) return UNREADABLE
+  if (own) {
+    const paid =
+      own.find((tx) => tx.status === TxStatus.Success) ??
+      own.find((tx) => tx.status === TxStatus.Pending)
+    return paid ? foundOf(paid, true) : NOT_FOUND
   }
+  const there =
+    sends.find((tx) => tx.status === TxStatus.Pending) ??
+    sends.find((tx) => tx.status === TxStatus.Success)
+  return there ? foundOf(there, false) : NOT_FOUND
 }
 
 /**
@@ -198,7 +254,7 @@ const readSince = async (
       oldest !== undefined && oldest.createdAt < attempt.lookBackFromSec
     /** The history ends where there is no next page, or no cursor to read it from. */
     const nextCursor = page.hasNextPage ? page.endCursor : undefined
-    if (reachesBefore || !nextCursor) return foundAmong(candidates)
+    if (reachesBefore || !nextCursor) return foundAmong(attempt, candidates)
     after = nextCursor
   }
   return UNREADABLE
@@ -219,7 +275,7 @@ const lookByPaymentHash = async (
   })
   const transactions = data?.me?.defaultAccount?.walletById?.transactionsByPaymentHash
   if (!transactions) return UNREADABLE
-  return foundAmong(transactions)
+  return foundAmong(attempt, transactions)
 }
 
 const lookByAddress = (

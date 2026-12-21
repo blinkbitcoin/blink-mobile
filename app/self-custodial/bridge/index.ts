@@ -63,7 +63,11 @@ export type {
 export { listDeposits, claimDeposit, refundDeposit, getRecommendedFees } from "./deposits"
 export type { ClaimOutcome, MappedDeposit, NetworkFeeRates } from "./deposits"
 export { createGetConversionQuote, mapAmountAdjustment } from "./convert"
-export { buildConversionType, fetchConversionLimits } from "./limits"
+export {
+  buildConversionType,
+  fetchConversionLimits,
+  usdToBtcSendConversion,
+} from "./limits"
 export { parseSparkAddress } from "./parse"
 export type { ParsedSparkAddress } from "./parse"
 export { findUsdbToken, fetchUsdbBalance, fetchUsdbDecimals } from "./token-balance"

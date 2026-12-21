@@ -43,6 +43,9 @@ fragment SendAttemptTransaction on Transaction {
   status
   direction
   createdAt
+  settlementAmount
+  settlementFee
+  settlementCurrency
   initiationVia {
     ... on InitiationViaIntraLedger {
       counterPartyWalletId

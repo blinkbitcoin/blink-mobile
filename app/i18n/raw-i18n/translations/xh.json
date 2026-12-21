@@ -4362,6 +4362,7 @@
     "outcomeUnknown": "Le ntlawulo isenokuba sele iphumelele. Jonga imbali yeentengiselwano zakho ngaphambi kokuyithumela kwakhona.",
     "earlierConversionPending": "Uguqulo lwakho lwangaphambili lusaqinisekiswa. Zama kwakhona emva kwemizuzu embalwa.",
     "earlierPaymentFound": "Intlawulo yakho yangaphambili kule ndawo sele iphumelele, ngesixa esahlukileyo. Yijonge ngaphambi kokuthumela kwakhona.",
+    "earlierPaymentPending": "Intlawulo yakho yangaphambili yesi sixa kule ndawo isaqhubeka. Ungathumela enye xa sele iphumelele.",
     "earlierConversionFound": "Uguqulo lwakho lwangaphambili sele luphumelele, ngesixa esahlukileyo. Lujonge kwimbali yeentengiselwano zakho ngaphambi kokuguqula kwakhona.",
     "convertedMeanwhile": "Uguqulo lwesixa esiphantse sifane nesi lusandul' ukuphumelela. Jonga ibhalansi yakho ngaphambi kokuqinisekisa olu kwakhona."
   },

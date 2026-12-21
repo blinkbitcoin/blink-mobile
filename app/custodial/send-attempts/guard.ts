@@ -1,6 +1,5 @@
 import { Network } from "@app/graphql/generated"
 import {
-  FoundPayment,
   GuardedSend,
   GuardSendParams,
   SendAnswer,
@@ -15,7 +14,7 @@ import {
   Network as NetworkLibGaloy,
 } from "@blinkbitcoin/blink-client"
 
-import type { LedgerLookup } from "./ledger-lookup"
+import { isFoundExactly, type LedgerLookup } from "./ledger-lookup"
 import type { AttemptFinder, CustodialSendAttempt } from "./storage"
 import type { SendAttemptStore } from "./store"
 import type { DestinationTurns } from "./turns"
@@ -80,8 +79,12 @@ export type GuardDeps = {
 const NOT_STARTED = { kind: "notStarted" } as const
 const MAY_STILL_LAND = { kind: "mayStillLand" } as const
 const HISTORY_UNREADABLE = { kind: "historyUnreadable" } as const
+const EARLIER_PAYMENT_PENDING = { kind: "earlierPaymentPending" } as const
+const FOUND_PAYMENT_THERE = { kind: "foundPaymentThere" } as const
 
 type Refusal = Exclude<GuardedSend<never>, { kind: "sent" }>
+
+type Found = Extract<LedgerLookup, { status: "found" }>
 
 /** One send's place: what it reads and writes through, and the destination it goes to. */
 type SendPlace = { deps: GuardDeps; store: SendAttemptStore; destination: string }
@@ -149,6 +152,24 @@ const lookBackFromSec = (
   return Math.floor(nowMs / 1000) - LOOK_BACK_WITHOUT_CLOCK_SEC
 }
 
+/** Whether an attempt last sent this recently could still be landing (`RULE_OUT_AFTER_MS`). */
+const couldStillLand = (deps: GuardDeps, attempt: CustodialSendAttempt): boolean =>
+  deps.nowMs() - attempt.lastSentAtMs < RULE_OUT_AFTER_MS
+
+/** A refusal over a payment still on its way, which shows that payment only when it is
+ *  the attempt's own: otherwise it may be another one to the destination. */
+const pendingRefusalOf = ({ payment, isOwn }: Found): Refusal =>
+  isOwn ? { kind: "earlierPaymentPending", payment } : EARLIER_PAYMENT_PENDING
+
+/**
+ * Whether a send's answer leaves its payment on its way: answered pending, or, to an
+ * address, answered as gone out, since an on-chain payment is answered once it is queued
+ * and stays pending in the history until it confirms.
+ */
+const isOnItsWay = (record: CustodialSendAttempt, answer: SendAnswer): boolean =>
+  answer === SendAnswer.Pending ||
+  (answer === SendAnswer.WentOut && record.finder.kind === "address")
+
 /** The same send asked again: for the same amount as entered, or as it leaves the
  *  wallet, so a switch of wallet for the same amount is still the same send. */
 const isSameRequest = (earlier: SendAttemptRequest, now: SendAttemptRequest): boolean =>
@@ -172,7 +193,18 @@ export const guardSendWith =
     const accountId = await deps.accountId()
     if (!accountId) return NOT_STARTED
     const destination = destinationOf(params.attempt)
-    return deps.turns(`${accountId}\n${destination}`, params.attempt.idempotencyKey, () =>
+    const turnKey = `${accountId}\n${destination}`
+    const { idempotencyKey, request } = params.attempt
+    /** The same request under another key while one is queued or running: the screens
+     *  left and the destination entered again, not a retry. Queued, it would go out as a
+     *  second payment once the first is done, and a payment can't be taken back. */
+    const isSameSendUnderWay =
+      !deps.turns.isRunning(turnKey, idempotencyKey) &&
+      deps.turns
+        .requestsUnderWay(turnKey)
+        .some((underWay) => isSameRequest(underWay, request))
+    if (isSameSendUnderWay) return EARLIER_PAYMENT_PENDING
+    return deps.turns(turnKey, { key: idempotencyKey, request }, () =>
       guardTurn(deps, { accountId, destination }, params),
     )
   }
@@ -191,6 +223,9 @@ const guardTurn = async <R>(
   if (!isStoredRead) return NOT_STARTED
 
   const place: SendPlace = { deps, store, destination }
+  const pendingRefusal = await waitForPending(place, attempt.request)
+  if (pendingRefusal) return pendingRefusal
+
   const earlier = store.get(destination)
   const retried = retriedAttemptOf(earlier, attempt, deps.nowMs())
   const mustClearEarlier = earlier !== undefined && retried === undefined
@@ -206,7 +241,58 @@ const guardTurn = async <R>(
   const isStored = await store.writeAhead(destination, record)
   if (!isStored) return NOT_STARTED
 
-  return sendRecorded(place, record, { send, answerOf })
+  const earlierTryAtMs = retried?.lastSentAtMs ?? record.lastSentAtMs
+  return sendRecorded(place, record, { send, answerOf, earlierTryAtMs })
+}
+
+/**
+ * A send to the destination for the same request whose payment is still on its way:
+ * nothing more goes out for it until the history shows it settled or failed. A history
+ * that can't be read is no answer, and holds the send back too. Without its own payment
+ * to read (see `lookUpSendAttempt`), any send to the destination still on its way holds
+ * it, and none on its way releases it only once it could no longer be landing itself: a
+ * payment there that settled may be another one, with this one still to show.
+ */
+const waitForPending = async (
+  { deps, store, destination }: SendPlace,
+  request: SendAttemptRequest,
+): Promise<Refusal | undefined> => {
+  const samePending = store
+    .pendingTo(destination)
+    .filter((pending) => isSameRequest(pending.request, request))
+  for (const pending of samePending) {
+    const lookup = await deps.lookUp(pending)
+    if (lookup.status === "unreadable") return HISTORY_UNREADABLE
+    const found = lookup.status === "found" ? lookup : undefined
+    if (found?.payment.status === "PENDING") return pendingRefusalOf(found)
+    const isTied = found ? found.isOwn : isFoundExactly(pending)
+    if (!isTied && couldStillLand(deps, pending)) return EARLIER_PAYMENT_PENDING
+    await store.settlePending(destination, pending.idempotencyKey)
+  }
+  return undefined
+}
+
+/**
+ * Keeps a send whose payment is still on its way, for the next send of the same request
+ * to wait for: answered so (`true`), or found pending in the history. Found as its own,
+ * it is kept with that payment's id, the one transaction its settling is read from. A
+ * payment found that may be another one there is no such tie: it is kept without one,
+ * and read again by what finds it.
+ */
+const holdIfPending = (
+  { store, destination }: SendPlace,
+  attempt: CustodialSendAttempt,
+  pending: boolean | Found,
+): Promise<void> => {
+  const isPending =
+    typeof pending === "boolean" ? pending : pending.payment.status === "PENDING"
+  if (!isPending) return Promise.resolve()
+  const isOwnPayment = typeof pending !== "boolean" && pending.isOwn
+  const transactionId = isOwnPayment ? pending.payment.transactionId : undefined
+  return store.holdPending(destination, {
+    ...attempt,
+    ...(transactionId ? { pendingTransactionId: transactionId } : {}),
+  })
 }
 
 /** The earlier attempt this send retries under its own key, while the backend still
@@ -229,27 +315,56 @@ const retriedAttemptOf = (
  * can't be ruled out; or nothing once the history shows it never paid, or once its payment
  * landed long enough ago. A history that can't be read is no answer: nothing is sent over
  * it, and the attempt stays to be looked for again.
+ *
  */
 const clearEarlier = async (
-  { deps, store, destination }: SendPlace,
+  place: SendPlace,
   earlier: CustodialSendAttempt,
   request: SendAttemptRequest,
 ): Promise<Refusal | undefined> => {
+  const { deps, store, destination } = place
   const lookup = await deps.lookUp(earlier)
   if (lookup.status === "unreadable") return HISTORY_UNREADABLE
-  if (lookup.status === "found") {
+  if (lookup.status === "notFound") {
+    if (couldStillLand(deps, earlier)) return MAY_STILL_LAND
     await store.settle(destination, earlier.idempotencyKey)
-    const isPastHold = deps.nowMs() - earlier.lastSentAtMs >= HELD_AFTER_LANDING_MS
-    if (isPastHold) return undefined
-    const kind = isSameRequest(earlier.request, request)
-      ? "foundThisSend"
-      : "foundEarlierPayment"
-    return { kind, payment: lookup.payment }
+    return undefined
   }
-  const isTooRecent = deps.nowMs() - earlier.lastSentAtMs < RULE_OUT_AFTER_MS
-  if (isTooRecent) return MAY_STILL_LAND
+  return answerFound(place, earlier, { found: lookup, request })
+}
+
+/**
+ * What a payment found for an earlier attempt leaves in the way of a send for `request`:
+ * the attempt's own payment, while it is within `HELD_AFTER_LANDING_MS`; or nothing once
+ * it landed long enough ago.
+ *
+ * A payment the history doesn't tie to the attempt (none, or several, sent there for its
+ * amount) may be another one. While the attempt could still be landing, it settles
+ * nothing: the attempt stays, and the send waits as for one not found yet. Past that,
+ * one still on its way holds the same request back, and otherwise the sender is sent to
+ * check their history, never told this send went through.
+ */
+const answerFound = async (
+  place: SendPlace,
+  earlier: CustodialSendAttempt,
+  { found, request }: { found: Found; request: SendAttemptRequest },
+): Promise<Refusal | undefined> => {
+  const { deps, store, destination } = place
+  const { payment, isOwn } = found
+  if (!isOwn && couldStillLand(deps, earlier)) return MAY_STILL_LAND
+
+  await holdIfPending(place, earlier, found)
   await store.settle(destination, earlier.idempotencyKey)
-  return undefined
+  const isSame = isSameRequest(earlier.request, request)
+  /** A payment still on its way holds the same request back however long ago it went
+   *  out, as one answered pending does; only a landed one stops holding. */
+  const isHeldPending = isSame && payment.status === "PENDING"
+  const isPastHold = deps.nowMs() - earlier.lastSentAtMs >= HELD_AFTER_LANDING_MS
+  if (isHeldPending && (isPastHold || !isOwn)) return pendingRefusalOf(found)
+  if (isPastHold) return undefined
+  if (!isOwn) return FOUND_PAYMENT_THERE
+  const kind = isSame ? "foundThisSend" : "foundEarlierPayment"
+  return { kind, payment }
 }
 
 const recordOf = async (
@@ -275,40 +390,57 @@ const recordOf = async (
 
 /**
  * Sends, with the attempt stored. An answer that settles the outcome either way takes it
- * back; one that doesn't, or a throw, leaves it for the next send to look for. A 409 says
- * a request under the key already reached the backend, so its payment is looked for
- * before the 409 is reported.
+ * back, and one that leaves its payment on its way keeps it for the same request to wait
+ * for; an answer that doesn't, or a throw, leaves it for the next send to look for. A 409
+ * says a request under the key already reached the backend, so its payment is looked for
+ * before the 409 is reported, and told as an earlier attempt's would be. `earlierTryAtMs`:
+ * when the attempt last went out before this try.
  */
 const sendRecorded = async <R>(
-  { deps, store, destination }: SendPlace,
+  place: SendPlace,
   record: CustodialSendAttempt,
-  { send, answerOf }: Pick<GuardSendParams<R>, "send" | "answerOf">,
+  {
+    send,
+    answerOf,
+    earlierTryAtMs,
+  }: Pick<GuardSendParams<R>, "send" | "answerOf"> & { earlierTryAtMs: number },
 ): Promise<GuardedSend<R>> => {
+  const { deps, store, destination } = place
   const outcome = await send().then(
     (result) => ({ result }),
     (error: unknown) => ({ error }),
   )
   if ("result" in outcome) {
-    const isAnswered = answerOf(outcome.result) !== SendAnswer.Unknown
-    if (isAnswered) await store.settle(destination, record.idempotencyKey)
+    const answer = answerOf(outcome.result)
+    await holdIfPending(place, record, isOnItsWay(record, answer))
+    if (answer !== SendAnswer.Unknown) {
+      await store.settle(destination, record.idempotencyKey)
+    }
     return { kind: "sent", result: outcome.result }
   }
 
   const isConflict = deps.isIdempotencyConflict(outcome.error)
   const found = isConflict ? await findAfterConflict(deps, record) : undefined
   if (!found) throw outcome.error
-  await store.settle(destination, record.idempotencyKey)
-  return { kind: "foundThisSend", payment: found }
+  /** The request the 409 answers reached the backend before this one, which paid nothing
+   *  more: the attempt can only be landing from its tries before this one. */
+  const answered = { ...record, lastSentAtMs: earlierTryAtMs }
+  await store.writeAhead(destination, answered)
+  /** Past the hold, which a retry under a key still remembered never is, the payment no
+   *  longer stands for the send, and the 409 is all there is to tell. */
+  const refusal = await answerFound(place, answered, { found, request: record.request })
+  if (!refusal) throw outcome.error
+  return refusal
 }
 
 const findAfterConflict = async (
   deps: GuardDeps,
   record: CustodialSendAttempt,
-): Promise<FoundPayment | undefined> => {
+): Promise<Found | undefined> => {
   for (let look = 0; look < CONFLICT_LOOKS; look += 1) {
     if (look > 0) await deps.wait(CONFLICT_LOOK_DELAY_MS)
     const lookup = await deps.lookUp(record)
-    if (lookup.status === "found") return lookup.payment
+    if (lookup.status === "found") return lookup
   }
   return undefined
 }

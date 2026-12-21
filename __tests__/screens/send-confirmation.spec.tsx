@@ -5166,6 +5166,23 @@ describe("SendBitcoinConfirmationScreen, a self-custodial send that did not go o
     expect(screen.getByText("View transaction")).toBeTruthy()
   })
 
+  /** #4504: a payment can't be taken back, so the same amount to the same destination
+   *  waits for the first to settle. */
+  it("says the earlier payment of the same amount is still on its way, and offers to look at it", async () => {
+    sendPaymentMock.mockResolvedValueOnce({
+      status: "FAILURE",
+      errorsMessage: SelfCustodialErrorCode.EarlierPaymentPending,
+      extraInfo: { earlierPaymentId: "p-pending" },
+    })
+
+    await renderAndSlide()
+
+    expect(
+      screen.getByText(i18nObject("en").SelfCustodialError.earlierPaymentPending()),
+    ).toBeTruthy()
+    expect(screen.getByText("View transaction")).toBeTruthy()
+  })
+
   it("drops the offer once the next attempt starts", async () => {
     sendPaymentMock
       .mockResolvedValueOnce({

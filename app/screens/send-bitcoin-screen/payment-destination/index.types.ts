@@ -74,6 +74,8 @@ export type PaymentDestination = {
   createPaymentDetail: <T extends WalletCurrency>(
     params: CreatePaymentDetailParams<T>,
   ) => PaymentDetail<T>
+  /** Sats a BIP-21 `amount=` asked for, kept when the URI resolved to its lightning= option. */
+  requestedAmount?: number
 }
 
 export type CreatePaymentDetailParams<T extends WalletCurrency> = {

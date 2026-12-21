@@ -3,6 +3,7 @@
 // @ts-nocheck — SendPaymentMutation expects the custodial GQL mutate fns, unused here
 import { PaymentSendResult, WalletCurrency } from "@app/graphql/generated"
 
+import { createSelfCustodialOnchainPaymentDetails } from "@app/self-custodial/payment-details/onchain"
 import { createSelfCustodialSparkPaymentDetails } from "@app/self-custodial/payment-details/spark"
 import {
   lostAttemptsTo,
@@ -12,6 +13,7 @@ import {
   type LostAttempts,
   type LostAttemptsStorage,
   type RequestedAs,
+  PENDING_SEND_ANYWAY_AFTER_MS,
 } from "@app/self-custodial/payment-details/lost-attempts"
 import {
   createSendMutation,
@@ -27,6 +29,7 @@ const mockPrepareSendPayment = jest.fn()
 const mockSendPayment = jest.fn()
 const mockFindLostSend = jest.fn()
 const mockFindPaymentUnderKey = jest.fn()
+const mockLookUpPendingSend = jest.fn()
 
 /** Whether a dollar send converted without paying is read from the wallet's history too,
  *  with its own spec; here it found nothing, so the history reads stay this file's own. */
@@ -38,6 +41,7 @@ jest.mock("@app/self-custodial/payment-details/lost-send", () => ({
   ...jest.requireActual("@app/self-custodial/payment-details/lost-send"),
   findLostSend: (...args: unknown[]) => mockFindLostSend(...args),
   findPaymentUnderKey: (...args: unknown[]) => mockFindPaymentUnderKey(...args),
+  lookUpPendingSend: (...args: unknown[]) => mockLookUpPendingSend(...args),
 }))
 
 jest.mock("@breeztech/breez-sdk-spark-react-native", () => {
@@ -57,6 +61,13 @@ jest.mock("@breeztech/breez-sdk-spark-react-native", () => {
       IncreasedToAvoidDust: "IncreasedToAvoidDust",
     },
     BitcoinNetwork: { Bitcoin: 0, Regtest: 4 },
+    ConversionType: {
+      FromBitcoin: jest.fn().mockImplementation(() => ({ tag: "FromBitcoin" })),
+      ToBitcoin: jest.fn().mockImplementation((inner: unknown) => ({
+        tag: "ToBitcoin",
+        inner,
+      })),
+    },
     FeePolicy: { FeesExcluded: 0, FeesIncluded: 1 },
     InputType_Tags: { SparkAddress: "SparkAddress" },
     Network: { Mainnet: 0, Regtest: 1 },
@@ -127,6 +138,7 @@ const NEXT_KEY = "22222222-2222-4222-8222-222222222222"
 
 const sdkError = (tag: string) => ({ tag, inner: undefined })
 const COMPLETED = 0
+const PENDING = 1
 const FAILED = 2
 /** What the SDK answers a send it made with: the payment, pending or completed. */
 const sent = (status = COMPLETED) => ({ payment: { id: "p1", status } })
@@ -906,6 +918,7 @@ describe("sends to one destination", () => {
         createSendMutation(usdLightning, {
           telemetry: TELEMETRY,
           idempotencyKeyRef: first,
+          requestedAs: asked("USD:100"),
         }),
         first,
       ),
@@ -913,6 +926,7 @@ describe("sends to one destination", () => {
         createSendMutation(usdLightning, {
           telemetry: TELEMETRY,
           idempotencyKeyRef: second,
+          requestedAs: asked("USD:200"),
         }),
         second,
         NEXT_KEY,
@@ -928,7 +942,8 @@ describe("sends to one destination", () => {
   })
 
   /** The second sees what the first left behind, and looks for it before it sends: had
-   *  they overlapped, each could have taken the other's payment for its own. */
+   *  they overlapped, each could have taken the other's payment for its own. Asked for
+   *  another amount, it is told of the first one's payment and sends nothing. */
   it("look for the payment a send in flight lost before they go out", async () => {
     const inFlight = deferred()
     mockPrepareSendPayment.mockResolvedValueOnce(withConversion(bolt11("hash-a")))
@@ -948,6 +963,7 @@ describe("sends to one destination", () => {
         createSendMutation(usdLightning, {
           telemetry: TELEMETRY,
           idempotencyKeyRef: first,
+          requestedAs: asked("USD:100"),
         }),
         first,
       ),
@@ -955,6 +971,7 @@ describe("sends to one destination", () => {
         createSendMutation(usdLightning, {
           telemetry: TELEMETRY,
           idempotencyKeyRef: second,
+          requestedAs: asked("USD:200"),
         }),
         second,
         NEXT_KEY,
@@ -965,7 +982,9 @@ describe("sends to one destination", () => {
     const [firstResult, secondResult] = await Promise.all(sends)
 
     expect(firstResult.status).toBe(PaymentSendResult.Failure)
-    expect(secondResult.status).toBe(PaymentSendResult.Success)
+    expect(secondResult.errors?.[0].message).toBe(
+      SelfCustodialErrorCode.EarlierPaymentFound,
+    )
     expect(
       lookupMatches(1, {
         details: { tag: "Lightning", inner: { htlcDetails: { paymentHash: "hash-a" } } },
@@ -973,7 +992,6 @@ describe("sends to one destination", () => {
     ).toBe(true)
     expect(mockPrepareSendPayment).toHaveBeenCalledTimes(1)
     expect(mockSendPayment).toHaveBeenCalledTimes(1)
-    expect(lostAttemptsTo("lnbc1...")).toEqual({})
   })
 
   /** A dollar send whose outcome is lost leaves the address refused; a bitcoin send
@@ -993,6 +1011,7 @@ describe("sends to one destination", () => {
         createSendMutation(usdSpark, {
           telemetry: TELEMETRY,
           idempotencyKeyRef: dollars,
+          requestedAs: asked("USD:100"),
         }),
         dollars,
       ),
@@ -1000,6 +1019,7 @@ describe("sends to one destination", () => {
         createSendMutation(btcSpark, {
           telemetry: TELEMETRY,
           idempotencyKeyRef: bitcoin,
+          requestedAs: asked("BTC:5000"),
         }),
         bitcoin,
         NEXT_KEY,
@@ -1227,7 +1247,7 @@ describe("the same send asked for twice before the first is done", () => {
     expect(repeat).toBe(first)
   })
 
-  it("queues a send under another key behind the one in flight, and sends it too", async () => {
+  it("queues a send for another amount behind the one in flight, and sends it too", async () => {
     mockPrepareSendPayment.mockResolvedValue(sparkAddress())
     mockSendPayment.mockResolvedValue(sent())
     const firstRef = { current: KEY }
@@ -1237,13 +1257,71 @@ describe("the same send asked for twice before the first is done", () => {
       createSendMutation(btcSpark, {
         telemetry: TELEMETRY,
         idempotencyKeyRef: firstRef,
+        requestedAs: asked("BTC:1000"),
       })(),
       createSendMutation(btcSpark, {
         telemetry: TELEMETRY,
         idempotencyKeyRef: secondRef,
+        requestedAs: asked("BTC:2000"),
       })(),
     ])
 
+    expect(sentKeys()).toEqual([KEY, NEXT_KEY])
+  })
+
+  /** The screen left and the destination entered again while the first was on its way:
+   *  another key, not a retry. Queued, it would go out as a second payment. */
+  it("refuses a send for the same amount under another key while the first is in flight", async () => {
+    let finishFirst: (value: unknown) => void = () => undefined
+    mockPrepareSendPayment.mockResolvedValue(sparkAddress())
+    mockSendPayment.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishFirst = resolve
+        }),
+    )
+    const firstRef = { current: KEY }
+    const secondRef = { current: NEXT_KEY }
+    const sameAmount = asked("BTC:1000")
+
+    const first = createSendMutation(btcSpark, {
+      telemetry: TELEMETRY,
+      idempotencyKeyRef: firstRef,
+      requestedAs: sameAmount,
+    })()
+    const second = await createSendMutation(btcSpark, {
+      telemetry: TELEMETRY,
+      idempotencyKeyRef: secondRef,
+      requestedAs: sameAmount,
+    })()
+    await new Promise(setImmediate)
+    finishFirst(sent())
+    await first
+
+    expect(second.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentPending)
+    expect(second.extraInfo?.earlierPaymentId).toBeUndefined()
+    expect(sentKeys()).toEqual([KEY])
+  })
+
+  it("lets the same amount through again once the first has gone through", async () => {
+    mockPrepareSendPayment.mockResolvedValue(sparkAddress())
+    mockSendPayment.mockResolvedValue(sent())
+    const sameAmount = asked("BTC:1000")
+    const firstRef = { current: KEY }
+    await createSendMutation(btcSpark, {
+      telemetry: TELEMETRY,
+      idempotencyKeyRef: firstRef,
+      requestedAs: sameAmount,
+    })()
+
+    const secondRef = { current: NEXT_KEY }
+    const second = await createSendMutation(btcSpark, {
+      telemetry: TELEMETRY,
+      idempotencyKeyRef: secondRef,
+      requestedAs: sameAmount,
+    })()
+
+    expect(second.status).toBe(PaymentSendResult.Success)
     expect(sentKeys()).toEqual([KEY, NEXT_KEY])
   })
 
@@ -2454,5 +2532,403 @@ describe("a fee-included send found after it threw", () => {
 
     expect(result.status).toBe(PaymentSendResult.Success)
     expect(result.extraInfo?.settled).toEqual({ amountSats: 99_000, feeSats: 1_000 })
+  })
+})
+
+/** #4504: a BIP-21 QR fixes the amount, but the address takes any amount, so a lost send
+ *  to it is told apart from the next one by what each QR asked for. */
+describe("a BIP-21 send with a fixed amount, sent again to the same address", () => {
+  beforeEach(() => {
+    resetSendMocks()
+    mockListPayments.mockResolvedValue({ payments: [] })
+    mockPrepareSendPayment.mockResolvedValue(onchainQuote)
+  })
+
+  const address = "bc1qfixed"
+  /** An estimate, which the SDK replaces at send: no quote clock to hold the send to. */
+  const onchainQuote = {
+    paymentMethod: { tag: "BitcoinAddress", inner: { feeQuote: { isEstimate: true } } },
+  }
+  const scanned = (sats: number) => {
+    const fixed = { amount: sats, currency: WalletCurrency.Btc, currencyCode: "BTC" }
+    return createSelfCustodialOnchainPaymentDetails({
+      sdk: mockSdk,
+      address,
+      unitOfAccountAmount: fixed,
+      destinationSpecifiedAmount: fixed,
+      convertMoneyAmount: (amount) => amount,
+      sendingWalletDescriptor: { id: "btc", currency: WalletCurrency.Btc },
+    })
+  }
+  const send = (detail: ReturnType<typeof scanned>, key = KEY) =>
+    attempt(detail.sendPaymentMutation, detail.idempotencyKeyRef, key)
+
+  /** The first QR's send went out under KEY and its answer was lost. */
+  const lostFirstSend = async (sats: number) => {
+    mockSendPayment.mockRejectedValueOnce(lostResponse()).mockResolvedValue(sent())
+    await send(scanned(sats))
+  }
+  const heldUnderFirstKey = (sats: number) =>
+    mockFindPaymentUnderKey.mockResolvedValue({
+      status: "found",
+      payment: heldPayment(KEY, BigInt(sats)),
+      failed: [],
+    })
+
+  it("reports the earlier payment, and sends nothing, when the next QR asks for another amount", async () => {
+    await lostFirstSend(50_000)
+    heldUnderFirstKey(50_000)
+
+    const result = await send(scanned(60_000), NEXT_KEY)
+
+    expect(result.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentFound)
+    expect(result.extraInfo?.earlierPaymentId).toBe(KEY)
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
+  })
+
+  it("still refuses the first QR again while the payment found for it is pending", async () => {
+    await lostFirstSend(50_000)
+    mockFindPaymentUnderKey.mockResolvedValue({
+      status: "found",
+      payment: { ...heldPayment(KEY, BigInt(50_000)), status: PENDING },
+      failed: [],
+    })
+    const other = await send(scanned(60_000), NEXT_KEY)
+    mockLookUpPendingSend.mockResolvedValue({ status: "pending" })
+
+    const again = await send(scanned(50_000), "33333333-3333-4333-8333-333333333333")
+
+    expect(other.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentFound)
+    expect(lostAttemptsTo(address).pendingSends).toEqual([
+      expect.objectContaining({
+        paymentId: KEY,
+        requestedAs: expect.objectContaining({ settlement: "BTC:50000" }),
+      }),
+    ])
+    expect(again.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentPending)
+    expect(again.extraInfo?.earlierPaymentId).toBe(KEY)
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
+  })
+
+  it("sends the other amount once the sender confirms it again", async () => {
+    await lostFirstSend(50_000)
+    heldUnderFirstKey(50_000)
+    const next = scanned(60_000)
+    await send(next, NEXT_KEY)
+
+    const confirmedAgain = await send(next)
+
+    expect(confirmedAgain.status).toBe(PaymentSendResult.Success)
+    expect(sentKeys()).toEqual([KEY, NEXT_KEY])
+    expect(mockPrepareSendPayment.mock.lastCall?.[0].amount).toBe(BigInt(60_000))
+  })
+
+  it("reports the same QR scanned again as sent, and does not pay it twice", async () => {
+    await lostFirstSend(50_000)
+    heldUnderFirstKey(50_000)
+
+    const result = await send(scanned(50_000), NEXT_KEY)
+
+    expect(result.status).toBe(PaymentSendResult.Success)
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
+    expect(lostAttemptsTo(address)).toEqual({})
+  })
+
+  it("sends the same QR scanned again once the wallet shows the first never went out", async () => {
+    await lostFirstSend(50_000)
+    mockFindPaymentUnderKey.mockResolvedValue({ status: "not-found", failed: [] })
+
+    const result = await send(scanned(50_000), NEXT_KEY)
+
+    expect(result.status).toBe(PaymentSendResult.Success)
+    expect(sentKeys()).toEqual([KEY, NEXT_KEY])
+    expect(lostAttemptsTo(address)).toEqual({})
+  })
+
+  it("refuses the same QR scanned again while the wallet's history cannot be read", async () => {
+    await lostFirstSend(50_000)
+    mockFindPaymentUnderKey.mockResolvedValue({
+      status: "unreadable",
+      error: new Error("off"),
+    })
+
+    const result = await send(scanned(50_000), NEXT_KEY)
+
+    expect(result.errors?.[0].message).toBe(SelfCustodialErrorCode.OutcomeUnknown)
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
+  })
+
+  it("sends the same QR again after its payment failed for good", async () => {
+    mockSendPayment.mockResolvedValueOnce(sent(FAILED)).mockResolvedValue(sent())
+    const failed = await send(scanned(50_000))
+
+    const result = await send(scanned(50_000), NEXT_KEY)
+
+    expect(failed.status).toBe(PaymentSendResult.Failure)
+    expect(result.status).toBe(PaymentSendResult.Success)
+    expect(sentKeys()).toEqual([KEY, NEXT_KEY])
+    expect(mockFindPaymentUnderKey).not.toHaveBeenCalled()
+  })
+
+  it("sends the same QR again after the SDK refused it before dispatch", async () => {
+    mockSendPayment
+      .mockRejectedValueOnce(sdkError("InsufficientFunds"))
+      .mockResolvedValue(sent())
+    const refused = await send(scanned(50_000))
+
+    const result = await send(scanned(50_000), NEXT_KEY)
+
+    expect(refused.status).toBe(PaymentSendResult.Failure)
+    expect(result.status).toBe(PaymentSendResult.Success)
+    expect(mockFindPaymentUnderKey).not.toHaveBeenCalled()
+  })
+})
+
+/** #4504: a payment can't be taken back. While a send to a destination is still pending,
+ *  another for the same amount is a second payment the sender most likely did not mean,
+ *  so it waits until the first has settled or failed. */
+describe("a send the SDK answered as pending", () => {
+  beforeEach(() => {
+    resetSendMocks()
+    mockLookUpPendingSend.mockReset()
+    mockListPayments.mockResolvedValue({ payments: [] })
+    mockPrepareSendPayment.mockResolvedValue(sparkAddress())
+  })
+
+  const sendFor = (requestedAs: RequestedAs, key: string) => {
+    const ref = { current: key }
+    return createSendMutation(btcSpark, {
+      telemetry: TELEMETRY,
+      idempotencyKeyRef: ref,
+      requestedAs,
+    })() as Promise<{
+      status: string
+      errors?: Array<{ message: string }>
+      extraInfo?: {
+        earlierPaymentId?: string
+        checkHistory?: boolean
+        sendAnyway?: () => void
+      }
+    }>
+  }
+  const pendingFirst = async (requestedAs = asked("BTC:1000")) => {
+    mockSendPayment.mockResolvedValueOnce({
+      payment: { id: "p-pending", status: PENDING },
+    })
+    return sendFor(requestedAs, KEY)
+  }
+
+  it("is reported as sent, and remembered by its payment", async () => {
+    const first = await pendingFirst()
+
+    expect(first.status).toBe(PaymentSendResult.Success)
+    expect(lostAttemptsTo("sp1abc").pendingSends).toEqual([
+      expect.objectContaining({ paymentId: "p-pending", requestedAs: asked("BTC:1000") }),
+    ])
+  })
+
+  it("refuses another send for the same amount while it is still pending", async () => {
+    await pendingFirst()
+    mockLookUpPendingSend.mockResolvedValue({ status: "pending" })
+
+    const again = await sendFor(asked("BTC:1000"), NEXT_KEY)
+
+    expect(again.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentPending)
+    expect(again.extraInfo?.earlierPaymentId).toBe("p-pending")
+    expect(mockLookUpPendingSend).toHaveBeenCalledWith(
+      expect.objectContaining({ paymentId: "p-pending" }),
+    )
+    expect(mockPrepareSendPayment).toHaveBeenCalledTimes(1)
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
+  })
+
+  it("refuses the same amount entered in another unit while it is still pending", async () => {
+    await pendingFirst(asked("USD:70", "BTC:1000"))
+    mockLookUpPendingSend.mockResolvedValue({ status: "pending" })
+
+    const again = await sendFor(asked("BTC:1000"), NEXT_KEY)
+
+    expect(again.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentPending)
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
+  })
+
+  it("sends the same amount once the wallet shows it settled, and forgets it", async () => {
+    await pendingFirst()
+    mockLookUpPendingSend.mockResolvedValue({ status: "settled" })
+    mockSendPayment.mockResolvedValue(sent())
+
+    const again = await sendFor(asked("BTC:1000"), NEXT_KEY)
+
+    expect(again.status).toBe(PaymentSendResult.Success)
+    expect(sentKeys()).toEqual([KEY, NEXT_KEY])
+    expect(lostAttemptsTo("sp1abc").pendingSends).toBeUndefined()
+  })
+
+  it("refuses the same amount while the wallet can't say where it stands, pointing at the history", async () => {
+    await pendingFirst()
+    mockLookUpPendingSend.mockResolvedValue({
+      status: "unreadable",
+      error: new Error("offline"),
+    })
+    jest.mocked(reportError).mockClear()
+
+    const again = await sendFor(asked("BTC:1000"), NEXT_KEY)
+
+    expect(again.status).toBe(PaymentSendResult.Failure)
+    expect(again.errors?.[0].message).toBe(SelfCustodialErrorCode.OutcomeUnknown)
+    expect(again.extraInfo).toEqual({ checkHistory: true, sendAnyway: undefined })
+    /** The lookup reported why; the send reports nothing more. */
+    expect(reportError).not.toHaveBeenCalled()
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
+    expect(lostAttemptsTo("sp1abc").pendingSends).toHaveLength(1)
+  })
+
+  describe("stuck pending", () => {
+    const recordedAtMs = 1_800_000_000_000
+    let nowMs = recordedAtMs
+    beforeEach(() => {
+      nowMs = recordedAtMs
+      jest.spyOn(Date, "now").mockImplementation(() => nowMs)
+    })
+    afterEach(() => {
+      jest.mocked(Date.now).mockRestore()
+    })
+
+    it("offers no way past it while it could still be on its way", async () => {
+      await pendingFirst()
+      mockLookUpPendingSend.mockResolvedValue({ status: "pending" })
+      nowMs = recordedAtMs + PENDING_SEND_ANYWAY_AFTER_MS - 1
+
+      const again = await sendFor(asked("BTC:1000"), NEXT_KEY)
+
+      expect(again.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentPending)
+      expect(again.extraInfo).toEqual({
+        earlierPaymentId: "p-pending",
+        sendAnyway: undefined,
+      })
+    })
+
+    it("lets the sender send anyway once it has been pending too long, once", async () => {
+      await pendingFirst()
+      mockLookUpPendingSend.mockResolvedValue({ status: "pending" })
+      nowMs = recordedAtMs + PENDING_SEND_ANYWAY_AFTER_MS
+
+      const refused = await sendFor(asked("BTC:1000"), NEXT_KEY)
+      expect(refused.errors?.[0].message).toBe(
+        SelfCustodialErrorCode.EarlierPaymentPending,
+      )
+      expect(refused.extraInfo?.earlierPaymentId).toBe("p-pending")
+      expect(refused.extraInfo?.sendAnyway).toEqual(expect.any(Function))
+      expect(mockSendPayment).toHaveBeenCalledTimes(1)
+
+      refused.extraInfo?.sendAnyway?.()
+      mockSendPayment.mockResolvedValueOnce(sent())
+      const sentAnyway = await sendFor(asked("BTC:1000"), NEXT_KEY)
+      expect(sentAnyway.status).toBe(PaymentSendResult.Success)
+      expect(mockSendPayment).toHaveBeenCalledTimes(2)
+
+      /** The grant is spent: the stuck payment holds the next one back again. */
+      const third = await sendFor(
+        asked("BTC:1000"),
+        "33333333-3333-4333-8333-333333333333",
+      )
+      expect(third.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentPending)
+      expect(mockSendPayment).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  it("leaves a send for another amount alone, without asking about it", async () => {
+    await pendingFirst()
+    mockSendPayment.mockResolvedValue(sent())
+
+    const other = await sendFor(asked("BTC:2000"), NEXT_KEY)
+
+    expect(other.status).toBe(PaymentSendResult.Success)
+    expect(mockLookUpPendingSend).not.toHaveBeenCalled()
+  })
+
+  it("leaves a send to another destination alone", async () => {
+    await pendingFirst()
+    mockSendPayment.mockResolvedValue(sent())
+    const ref = { current: NEXT_KEY }
+
+    const elsewhere = await createSendMutation(
+      { ...btcSpark, paymentRequest: "sp1other" },
+      { telemetry: TELEMETRY, idempotencyKeyRef: ref, requestedAs: asked("BTC:1000") },
+    )()
+
+    expect(elsewhere.status).toBe(PaymentSendResult.Success)
+    expect(mockLookUpPendingSend).not.toHaveBeenCalled()
+  })
+
+  describe("for a BIP-21 QR's on-chain amount", () => {
+    const address = "bc1qpendingfixed"
+    const onchainQuote = {
+      paymentMethod: { tag: "BitcoinAddress", inner: { feeQuote: { isEstimate: true } } },
+    }
+    const scannedOn = (currency: WalletCurrency, sats = 50_000) => {
+      const fixed = { amount: sats, currency: WalletCurrency.Btc, currencyCode: "BTC" }
+      return createSelfCustodialOnchainPaymentDetails({
+        sdk: mockSdk,
+        address,
+        unitOfAccountAmount: fixed,
+        destinationSpecifiedAmount: fixed,
+        convertMoneyAmount: (amount, toCurrency) =>
+          toCurrency === WalletCurrency.Usd
+            ? { amount: 3500, currency: WalletCurrency.Usd, currencyCode: "USD" }
+            : amount,
+        sendingWalletDescriptor: { id: currency, currency },
+      })
+    }
+    const send = (detail: ReturnType<typeof scannedOn>, key: string) =>
+      attempt(detail.sendPaymentMutation, detail.idempotencyKeyRef, key)
+
+    beforeEach(() => {
+      mockPrepareSendPayment.mockResolvedValue(onchainQuote)
+      mockSendPayment.mockResolvedValueOnce({
+        payment: { id: "p-onchain", status: PENDING },
+      })
+    })
+
+    it("refuses the same QR scanned again while its payment is pending", async () => {
+      await send(scannedOn(WalletCurrency.Btc), KEY)
+      mockLookUpPendingSend.mockResolvedValue({ status: "pending" })
+
+      const again = await send(scannedOn(WalletCurrency.Btc), NEXT_KEY)
+
+      expect(again.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentPending)
+      expect(mockSendPayment).toHaveBeenCalledTimes(1)
+    })
+
+    it("refuses it from the Dollar wallet too", async () => {
+      await send(scannedOn(WalletCurrency.Btc), KEY)
+      mockLookUpPendingSend.mockResolvedValue({ status: "pending" })
+
+      const again = await send(scannedOn(WalletCurrency.Usd), NEXT_KEY)
+
+      expect(again.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentPending)
+      expect(mockSendPayment).toHaveBeenCalledTimes(1)
+    })
+
+    it("sends a QR for another amount to the same address", async () => {
+      await send(scannedOn(WalletCurrency.Btc), KEY)
+      mockSendPayment.mockResolvedValue(sent())
+
+      const other = await send(scannedOn(WalletCurrency.Btc, 60_000), NEXT_KEY)
+
+      expect(other.status).toBe(PaymentSendResult.Success)
+      expect(mockSendPayment).toHaveBeenCalledTimes(2)
+    })
+
+    it("sends the same QR again once its payment has settled", async () => {
+      await send(scannedOn(WalletCurrency.Btc), KEY)
+      mockLookUpPendingSend.mockResolvedValue({ status: "settled" })
+      mockSendPayment.mockResolvedValue(sent())
+
+      const again = await send(scannedOn(WalletCurrency.Btc), NEXT_KEY)
+
+      expect(again.status).toBe(PaymentSendResult.Success)
+      expect(mockSendPayment).toHaveBeenCalledTimes(2)
+    })
   })
 })

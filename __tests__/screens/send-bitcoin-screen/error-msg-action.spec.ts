@@ -51,6 +51,11 @@ const cases: Case[] = [
     { raw: SendAttemptRefusal.HistoryUnreadable },
     "home",
   ],
+  [
+    "payment found at the destination that nothing ties to the earlier attempt",
+    { raw: SendAttemptRefusal.PaymentFoundThere },
+    "home",
+  ],
   // On a send, these codes are the SDK's word that nothing went out, read partly from
   // its error text: not proof enough to build a new payment.
   [

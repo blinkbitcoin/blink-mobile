@@ -29,6 +29,9 @@ export type CustodialSendAttempt = {
   lookBackFromSec: number
   /** The account's transactions known as it first went out: none of them is its payment. */
   knownTransactionIds: ReadonlyArray<string>
+  /** The pending payment's own transaction, when the history showed it: what its settling
+   *  is read from, since an address or a Blink user takes other payments too. */
+  pendingTransactionId?: string
 }
 
 /**
@@ -78,7 +81,9 @@ const isAttempt = (value: unknown): value is CustodialSendAttempt => {
     isString(value.sendingWalletId) &&
     isFinder(value.finder) &&
     isRequest(value.request)
-  return hasTimes && hasKnownIds && hasSend
+  const hasValidPending =
+    value.pendingTransactionId === undefined || isString(value.pendingTransactionId)
+  return hasTimes && hasKnownIds && hasSend && hasValidPending
 }
 
 const isFresh = (attempt: CustodialSendAttempt, nowMs: number): boolean =>

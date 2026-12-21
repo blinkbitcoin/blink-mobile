@@ -125,14 +125,15 @@ export type PaymentSendExtraInfo = {
   arrivalAtMempoolEstimate?: number
   preimage?: string | null
   successAction?: LNURLPaySuccessAction
-  /** A self-custodial send found that an earlier attempt to the destination paid, for
-   *  another amount: that payment's id, for the sender to look at. It is not this send. */
+  /** A send found that an earlier attempt to the destination paid, for another amount,
+   *  or that an earlier one for the same amount is still on its way: that payment's id,
+   *  for the sender to look at. It is not this send. */
   earlierPaymentId?: string
   /** A self-custodial send whose outcome could not be checked: the sender is pointed at
    *  their history. */
   checkHistory?: boolean
-  /** ...and, when their history is what can answer it, lets them send to the destination
-   *  again once they have checked. */
+  /** ...and, when their history is what can answer it, or the earlier payment is stuck
+   *  on its way, lets them send to the destination again once they have checked. */
   sendAnyway?: () => void
   /** Set for a send whose fee came out of the amount, where review only had a quote. */
   settled?: PaymentSettled

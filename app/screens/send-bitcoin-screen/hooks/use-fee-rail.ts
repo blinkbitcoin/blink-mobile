@@ -69,9 +69,19 @@ export const useSelfCustodialFeeRail = ({
   const { sdk } = useSelfCustodialWallet()
   const { LL } = useI18nContext()
 
-  const settlementAmount = paymentDetail?.settlementAmount
-  const amountSats =
-    isActive && settlementAmount?.amount ? settlementAmount.amount : undefined
+  /** Quoted in sats whichever wallet pays, as the send asks the SDK (blink-wip#1602):
+   *  a Dollar wallet's settlement amount is in cents. */
+  const btcAmount =
+    isActive && paymentDetail?.settlementAmount?.amount
+      ? paymentDetail.convertMoneyAmount(
+          paymentDetail.unitOfAccountAmount,
+          WalletCurrency.Btc,
+        ).amount
+      : undefined
+  const amountSats = btcAmount || undefined
+  /** With no display price (sats-only mode) a dollar amount has no value in sats, so
+   *  nothing can be quoted: amount entry says so, rather than Next doing nothing. */
+  const isUnpriced = btcAmount !== undefined && !Number.isFinite(btcAmount)
   const address = isActive ? paymentDetail?.destination : undefined
 
   const { tiers, error, failures, hasQuote, isQuoting, quote } = useOnchainFeeTiers({
@@ -79,8 +89,10 @@ export const useSelfCustodialFeeRail = ({
     address,
     amountSats,
     isFeeIncluded: Boolean(paymentDetail?.isFeeIncluded),
+    isDollarSend: paymentDetail?.sendingWalletDescriptor.currency === WalletCurrency.Usd,
   })
-  const errorMessage = error ? resolveSdkErrorMessage(error, LL) : undefined
+  const sdkErrorMessage = error ? resolveSdkErrorMessage(error, LL) : undefined
+  const errorMessage = isUnpriced ? LL.common.feeError() : sdkErrorMessage
 
   return {
     tiers,

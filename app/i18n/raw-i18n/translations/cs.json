@@ -4362,6 +4362,7 @@
     "outcomeUnknown": "Tato platba už možná proběhla. Než ji odešlete znovu, zkontrolujte historii transakcí.",
     "earlierConversionPending": "Váš předchozí převod se stále potvrzuje. Zkuste to znovu za několik minut.",
     "earlierPaymentFound": "Vaše předchozí platba na tento cíl už proběhla, ale na jinou částku. Než odešlete znovu, zkontrolujte ji.",
+    "earlierPaymentPending": "Vaše předchozí platba této částky na tento cíl stále probíhá. Další můžete odeslat, až proběhne.",
     "earlierConversionFound": "Váš předchozí převod už proběhl, ale na jinou částku. Než provedete převod znovu, zkontrolujte ho v historii transakcí.",
     "convertedMeanwhile": "Právě proběhl převod na podobnou částku. Než tento převod znovu potvrdíte, zkontrolujte svůj zůstatek."
   },

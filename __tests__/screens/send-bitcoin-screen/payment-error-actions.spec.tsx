@@ -64,6 +64,32 @@ describe("PaymentErrorActions", () => {
     expect(screen.queryByText("I checked my history, send anyway")).toBeNull()
   })
 
+  it("lets the sender send anyway past an earlier payment stuck on its way, beside it", () => {
+    const sendAnyway = jest.fn()
+    const onSendAnyway = jest.fn()
+    const screen = renderActions({
+      failedSend: { earlierPaymentId: "p-stuck", sendAnyway },
+      onSendAnyway,
+    })
+
+    expect(screen.getByText("View transaction")).toBeTruthy()
+    fireEvent.press(screen.getByText("I checked my history, send anyway"))
+
+    expect(sendAnyway).toHaveBeenCalledTimes(1)
+    expect(onSendAnyway).toHaveBeenCalledTimes(1)
+  })
+
+  it("offers no send anyway past an earlier payment while the screen could not send", () => {
+    const screen = renderActions({
+      failedSend: { earlierPaymentId: "p-stuck", sendAnyway: jest.fn() },
+      canSendAnyway: false,
+      onSendAnyway: jest.fn(),
+    })
+
+    expect(screen.getByText("View transaction")).toBeTruthy()
+    expect(screen.queryByText("I checked my history, send anyway")).toBeNull()
+  })
+
   it("opens the transaction history after an outcome that could not be checked", () => {
     const screen = renderActions({
       failedSend: { checkHistory: true, sendAnyway: jest.fn() },

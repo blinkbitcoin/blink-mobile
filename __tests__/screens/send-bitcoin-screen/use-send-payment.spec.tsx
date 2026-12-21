@@ -408,7 +408,7 @@ describe("useSendPayment through the send guard", () => {
 
   const answers: [string, PaymentSendResult | null, SendAnswer][] = [
     ["SUCCESS", PaymentSendResult.Success, SendAnswer.WentOut],
-    ["PENDING", PaymentSendResult.Pending, SendAnswer.WentOut],
+    ["PENDING", PaymentSendResult.Pending, SendAnswer.Pending],
     ["FAILURE", PaymentSendResult.Failure, SendAnswer.DidNotGoOut],
     ["ALREADY_PAID", PaymentSendResult.AlreadyPaid, SendAnswer.DidNotGoOut],
     ["no status", null, SendAnswer.Unknown],
@@ -485,6 +485,14 @@ describe("useSendPayment through the send guard", () => {
       },
     ],
     [
+      "a payment found at the destination that nothing ties to the earlier attempt",
+      { kind: "foundPaymentThere" },
+      {
+        errorsMessage: SendAttemptRefusal.PaymentFoundThere,
+        extraInfo: { checkHistory: true },
+      },
+    ],
+    [
       "an attempt too recent to rule out",
       { kind: "mayStillLand" },
       { errorsMessage: SendAttemptRefusal.MayStillLand },
@@ -496,6 +504,19 @@ describe("useSendPayment through the send guard", () => {
         errorsMessage: SendAttemptRefusal.HistoryUnreadable,
         extraInfo: { checkHistory: true },
       },
+    ],
+    [
+      "an earlier payment of the same amount still on its way",
+      { kind: "earlierPaymentPending", payment: { ...paymentFound, status: "PENDING" } },
+      {
+        errorsMessage: SendAttemptRefusal.EarlierPaymentPending,
+        extraInfo: { earlierPaymentId: "tx-earlier" },
+      },
+    ],
+    [
+      "a send of the same amount still going out",
+      { kind: "earlierPaymentPending" },
+      { errorsMessage: SendAttemptRefusal.EarlierPaymentPending },
     ],
     [
       "a send that could not be made safe",

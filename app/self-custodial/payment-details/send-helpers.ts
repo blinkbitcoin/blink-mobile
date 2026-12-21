@@ -67,8 +67,11 @@ import {
 import {
   grantSendAnyway,
   lostAttemptsFor,
+  PENDING_SEND_ANYWAY_AFTER_MS,
   takeSendAnyway,
+  withoutPendingSend,
   withoutSettled,
+  withPendingSend,
   type LostAttempts,
   type LostAttemptsHandle,
   type LostSend,
@@ -80,6 +83,7 @@ import {
 import { hasConversionLeftUnpaid, type DispatchedAttempt } from "./unpaid-conversion"
 import {
   assertDollarQuoteHolds,
+  assertDollarSpendHolds,
   dollarQuote,
   dollarSettledOf,
   fixedAmountDollarQuote,
@@ -95,6 +99,7 @@ import {
   findPaymentUnderKey,
   htlcDetailsOf,
   isPaymentOfLostSend,
+  lookUpPendingSend,
   readWalletClockSec,
   sparkInvoiceOf,
   type LostSendLookup,
@@ -125,9 +130,11 @@ type PrepareParams = {
  * - `transfer`: a USDB transfer, which converts nothing; its fee is the transfer's own
  * - `feeIncluded`: a conversion that takes its fee out of the amount, `spentSats` in sats
  *   (R4)
- * - `fixedAmount`: a conversion for an amount the destination fixes in sats, what it
- *   spends read in sats; the sats it buys on top stay in the wallet (SA5-IA)
- * `quoteRef` is review's quote, which the send checks at the slide (R5).
+ * - `fixedAmount`: a conversion for an amount in sats, what it spends read in sats; the
+ *   sats it buys on top stay in the wallet (SA5-IA), and the fee comes on top
+ * `quoteRef` is review's quote, which the send checks at the slide (R5): by what arrives
+ * for one that takes its fee out, by the USDB it spends for one with the fee on top
+ * (blink-wip#2503).
  */
 export type DollarQuotePolicy =
   | { kind: "transfer"; quoteRef?: DollarQuoteRef }
@@ -135,7 +142,7 @@ export type DollarQuotePolicy =
   | {
       kind: "fixedAmount"
       usdbToSats: (baseUnits: bigint) => number
-      quoteRef?: undefined
+      quoteRef?: DollarQuoteRef
     }
 
 /** The fee review quoted a send-all on, in sats. */
@@ -298,17 +305,24 @@ const prepareFrom = async (params: PrepareParams) => {
  * recipient, and the SDK must have quoted the conversion it was asked for. With the fee
  * taken out, the SDK's `amount` is what the conversion buys, and the Lightning fee comes
  * off it before the payment goes out (spark-sdk 0.27.1, `prepare_token_denominated`).
+ * `routingFeeSats` is the rail's own fee: Lightning's, or the chosen on-chain tier's.
  */
 const quoteOfDollarSend = (
   dollar: DollarQuotePolicy,
-  amount: bigint | undefined,
-  prepared: PrepareSendPaymentResponse,
+  {
+    amount,
+    prepared,
+    routingFeeSats,
+  }: {
+    amount: bigint | undefined
+    prepared: PrepareSendPaymentResponse
+    routingFeeSats: number
+  },
 ): DollarQuote => {
   if (dollar.kind === "transfer") {
-    return { usdbIn: prepared.amount, feeSats: extractLightningFee(prepared) ?? 0 }
+    return { usdbIn: prepared.amount, feeSats: routingFeeSats }
   }
   const { amountIn, amountOut } = requireConversionEstimate(prepared.conversionEstimate)
-  const routingFeeSats = extractLightningFee(prepared) ?? 0
   if (dollar.kind === "fixedAmount") {
     return fixedAmountDollarQuote({
       usdbIn: amountIn,
@@ -377,7 +391,11 @@ export const createGetFee = <T extends WalletCurrency>(
         prepared.conversionEstimate?.amountAdjustment,
       )
       if (params.dollar) {
-        const quote = quoteOfDollarSend(params.dollar, amount, prepared)
+        const quote = quoteOfDollarSend(params.dollar, {
+          amount,
+          prepared,
+          routingFeeSats: extractLightningFee(prepared) ?? 0,
+        })
         recordDollarQuote(params.dollar.quoteRef, quote)
         return { amount: asGetFeeAmount<T>(quote.feeSats), amountAdjustment }
       }
@@ -396,7 +414,7 @@ export const createGetFeeOnchain = <T extends WalletCurrency>(
 ): GetFee<T> => {
   return async (): Promise<SelfCustodialFeeResult<T>> => {
     try {
-      const prepared = await prepareSend(params.sdk, toPrepareOptions(params))
+      const { prepared, amount } = await prepareFrom(params)
       assertFeePolicyApplied(params.feePolicy, prepared)
       const fees = extractOnchainFees(prepared)
       if (!fees) {
@@ -408,6 +426,22 @@ export const createGetFeeOnchain = <T extends WalletCurrency>(
 
       recordSendAllQuote(params.quoteRef, fees[feeTier])
       recordQuoteClock(params.quoteClockRef, prepared)
+      /** From dollars, review's fee is what the conversion takes and the tier's fee, and
+       *  review warns when the conversion was raised to leave no dollar dust. */
+      if (params.dollar) {
+        const quote = quoteOfDollarSend(params.dollar, {
+          amount,
+          prepared,
+          routingFeeSats: fees[feeTier],
+        })
+        recordDollarQuote(params.dollar.quoteRef, quote)
+        return {
+          amount: asGetFeeAmount<T>(quote.feeSats),
+          amountAdjustment: mapAmountAdjustment(
+            prepared.conversionEstimate?.amountAdjustment,
+          ),
+        }
+      }
       return { amount: asGetFeeAmount<T>(fees[feeTier]) }
     } catch (err) {
       return feeFailure<T>("Self-custodial onchain fee", err)
@@ -530,8 +564,16 @@ const runSendMutation = async (
       const { prepared, amount } = await prepareFrom(params)
       assertFeePolicyApplied(params.feePolicy, prepared)
       if (params.dollar) {
-        const fresh = quoteOfDollarSend(params.dollar, amount, prepared)
-        assertDollarQuoteHolds(params.dollar.quoteRef, fresh)
+        const fresh = quoteOfDollarSend(params.dollar, {
+          amount,
+          prepared,
+          routingFeeSats: feeOf(prepared) ?? 0,
+        })
+        if (params.dollar.kind === "fixedAmount") {
+          assertDollarSpendHolds(params.dollar.quoteRef, fresh)
+        } else {
+          assertDollarQuoteHolds(params.dollar.quoteRef, fresh)
+        }
       }
       if (params.quoteRef) assertSendAllQuoteHolds(params.quoteRef, feeOf(prepared))
       if (params.quoteClockRef) assertQuoteOutlastsSend(params.quoteClockRef, prepared)
@@ -706,6 +748,26 @@ const isAnotherSendThan = (
   return !isSameAmount
 }
 
+/**
+ * An earlier send to the destination for the same amount is still queued, in flight or
+ * pending: nothing is sent, and the sender is shown that payment once it has one. Only
+ * once it has settled or failed is another one taken for what the sender meant, unless
+ * it is stuck pending and the sender chooses to send anyway (`sendAnyway`).
+ */
+const earlierPaymentPendingOutcome = (
+  paymentId?: string,
+  sendAnyway?: () => void,
+): SendOutcome => ({
+  status: PaymentSendResult.Failure,
+  errors: [
+    {
+      __typename: "GraphQLApplicationError",
+      message: SelfCustodialErrorCode.EarlierPaymentPending,
+    },
+  ],
+  extraInfo: paymentId ? { earlierPaymentId: paymentId, sendAnyway } : undefined,
+})
+
 /** What the lost attempt that made a payment found in the wallet was asked for. */
 const requestOf = (lost: LostSend, payment: Payment): RequestedAs | undefined => {
   const identityKey = identityKeyOfPayment(payment)
@@ -879,9 +941,19 @@ export const runSelfCustodialSend = <
    *  queued or in flight under it rather than going out again: one with a token leg has
    *  no key the SDK could refuse it by. */
   const invocationKey = params.idempotencyKeyRef.current
+  /** Another send for the same amount, queued or in flight under another key: a second
+   *  tap after the screen was left and the destination entered again, not a retry. It
+   *  would go out as a second payment once the first is done, so it is refused. */
+  const isSameSendUnderWay =
+    !attempts.isUnderWay(invocationKey) &&
+    attempts
+      .requestsUnderWay()
+      .some((underWay) => !isAnotherSendThan(underWay, params.requestedAs))
+  if (isSameSendUnderWay) return Promise.resolve(earlierPaymentPendingOutcome())
   return attempts.oneAtATime(
     () => sendAfterEarlierAttempts(attempts, params, invocationKey),
     invocationKey,
+    params.requestedAs,
   )
 }
 
@@ -912,6 +984,30 @@ const sendAfterEarlierAttempts = async <
   await attempts.retryStorage()
   if (!attempts.isStoredRead()) {
     return failure(new Error("Lost attempts of an earlier launch not read back yet"))
+  }
+
+  /** A send for the same amount the SDK answered as pending goes first: until the wallet
+   *  shows it settled or failed, nothing more goes out to the destination for that
+   *  amount. One the wallet can't be asked about holds it back as well, with the sender
+   *  pointed at their history (the lookup has reported why). One stuck pending past
+   *  `PENDING_SEND_ANYWAY_AFTER_MS` lets the sender send anyway once they have checked. */
+  const samePendingSends = (attempts.read().pendingSends ?? []).filter(
+    (pending) => !isAnotherSendThan(pending.requestedAs, requestedAs),
+  )
+  for (const pending of samePendingSends) {
+    const isSentAnyway = takeSendAnyway(pending)
+    const look = isSentAnyway
+      ? undefined
+      : await lookUpPendingSend({ sdk, paymentId: pending.paymentId })
+    if (look?.status === "unreadable") return outcomeUnknown()
+    if (look?.status === "pending") {
+      const isStuck = Date.now() - pending.recordedAtMs >= PENDING_SEND_ANYWAY_AFTER_MS
+      const sendAnyway = isStuck ? () => grantSendAnyway(pending) : undefined
+      return earlierPaymentPendingOutcome(pending.paymentId, sendAnyway)
+    }
+    if (look?.status === "settled") {
+      attempts.update((current) => withoutPendingSend(current, pending.paymentId))
+    }
   }
 
   const { lostSend: earlier } = attempts.read()
@@ -958,11 +1054,31 @@ const sendAfterEarlierAttempts = async <
     reportOutcomeOf(payment)
     const isAnotherSend = isAnotherSendThan(foundRequest, requestedAs)
     if (isAnotherSend) {
+      /** Still pending, it is remembered for what it was asked for before its attempt is
+       *  settled: a send of that amount again waits for it like any other. */
+      rememberIfPending(payment, foundRequest)
       settleAsEarlierSend()
       return asEarlierSend(payment)
     }
     settleAsThisSend()
+    rememberIfPending(payment)
     return reportedAsSent(payment)
+  }
+
+  /** A send that is still pending is remembered, by what it was asked for (this send's
+   *  request unless told otherwise), so another one for that amount waits for it to
+   *  settle. */
+  const rememberIfPending = (
+    payment: Payment | undefined,
+    askedFor: RequestedAs | undefined = requestedAs,
+  ) => {
+    if (payment?.status !== PaymentStatus.Pending) return
+    const pending = {
+      paymentId: payment.id,
+      requestedAs: askedFor,
+      recordedAtMs: Date.now(),
+    }
+    attempts.update((current) => withPendingSend(current, pending))
   }
 
   /** Lets the sender, once they have checked their history, send to the destination again
@@ -1132,6 +1248,7 @@ const sendAfterEarlierAttempts = async <
   const keepBooks = (payment: Payment | undefined) => {
     try {
       settle(lookedFor, retriedUnder)
+      rememberIfPending(payment)
       forgetAttemptTelemetry(attempt)
       measureSettlement(payment, attempt.settlement, attempt.startedIn)
     } catch (err) {

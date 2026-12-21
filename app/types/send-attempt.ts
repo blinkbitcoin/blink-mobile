@@ -37,9 +37,11 @@ export type FoundPayment = {
   createdAt?: number
 }
 
-/** What a send's own answer says of where its money went: out, nowhere, or unknown. */
+/** What a send's own answer says of where its money went: out, out and still on its
+ *  way, nowhere, or unknown. */
 export const SendAnswer = {
   WentOut: "wentOut",
+  Pending: "pending",
   DidNotGoOut: "didNotGoOut",
   Unknown: "unknown",
 } as const
@@ -53,8 +55,14 @@ export type SendAnswer = (typeof SendAnswer)[keyof typeof SendAnswer]
  *   went out
  * - `foundEarlierPayment`: an earlier attempt to the destination, for another request,
  *   already paid; nothing went out, and the next send is the sender's own choice
+ * - `foundPaymentThere`: an earlier attempt to an address or a Blink user may have paid,
+ *   and the history shows a payment there since, but nothing ties it to the attempt;
+ *   nothing went out, and the sender checks their history before the next send
  * - `mayStillLand`: an earlier attempt was made too recently to tell it never went out
  * - `historyUnreadable`: an earlier attempt could not be looked for
+ * - `earlierPaymentPending`: an earlier send to the destination for the same request is
+ *   still queued, running or pending; a second payment can't be taken back, so nothing
+ *   goes out until it has settled or failed
  * - `notStarted`: the send could not be made safe (its attempt could not be stored, or
  *   the earlier ones read back), so it did not go out
  */
@@ -62,8 +70,10 @@ export type GuardedSend<R> =
   | { kind: "sent"; result: R }
   | { kind: "foundThisSend"; payment: FoundPayment }
   | { kind: "foundEarlierPayment"; payment: FoundPayment }
+  | { kind: "foundPaymentThere" }
   | { kind: "mayStillLand" }
   | { kind: "historyUnreadable" }
+  | { kind: "earlierPaymentPending"; payment?: FoundPayment }
   | { kind: "notStarted" }
 
 export type GuardSendParams<R> = {
