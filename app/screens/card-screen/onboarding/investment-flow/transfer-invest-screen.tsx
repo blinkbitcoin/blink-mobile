@@ -4,6 +4,7 @@ import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { IconHero } from "@app/components/icon-hero"
 import { CloseHeader } from "@app/components/close-header"
@@ -126,15 +127,13 @@ export const TransferInvestScreen: React.FC = () => {
               already translated everywhere. The flow gets its own key if the wording
               ever has to differ. */}
           {hasInvoiceFailed ? (
-            <Text type="p2" style={styles.errorText}>
-              {LL.ReceiveScreen.error()}
-            </Text>
+            <GaloyErrorBox errorMessage={LL.ReceiveScreen.error()} announce />
           ) : null}
 
           {isMissingDepositWallet ? (
-            <Text type="p2" style={styles.errorText}>
-              {LL.CardFlow.Onboarding.TransferInvest.paymentsUnavailable()}
-            </Text>
+            <GaloyErrorBox
+              errorMessage={LL.CardFlow.Onboarding.TransferInvest.paymentsUnavailable()}
+            />
           ) : null}
         </View>
       </ScrollView>
@@ -150,7 +149,7 @@ export const TransferInvestScreen: React.FC = () => {
   )
 }
 
-const useStyles = makeStyles(({ colors }) => ({
+const useStyles = makeStyles(() => ({
   scrollView: {
     flex: 1,
   },
@@ -164,12 +163,6 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 22,
   },
   bodyText: {
-    lineHeight: 22,
-    textAlign: "left",
-    width: "100%",
-  },
-  errorText: {
-    color: colors.error,
     lineHeight: 22,
     textAlign: "left",
     width: "100%",

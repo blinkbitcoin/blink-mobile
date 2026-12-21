@@ -1,7 +1,6 @@
 import React from "react"
 
-import { makeStyles, Text } from "@rn-vui/themed"
-
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { DepositErrorReason, type PendingDeposit } from "@app/types/payment"
 
@@ -10,7 +9,6 @@ type Props = {
 }
 
 export const DepositErrorMessage: React.FC<Props> = ({ deposit }) => {
-  const styles = useStyles()
   const { LL } = useI18nContext()
   const { errorReason, requiredFeeSats, errorMessage } = deposit
 
@@ -18,36 +16,28 @@ export const DepositErrorMessage: React.FC<Props> = ({ deposit }) => {
 
   if (errorReason === DepositErrorReason.FeeExceeded) {
     return (
-      <Text style={styles.warningText}>
-        {LL.UnclaimedDeposit.feeExceeded({ requiredFee: requiredFeeSats ?? 0 })}
-      </Text>
+      <GaloyErrorBox
+        errorMessage={LL.UnclaimedDeposit.feeExceeded({
+          requiredFee: requiredFeeSats ?? 0,
+        })}
+        isWarning
+      />
     )
   }
 
   if (errorReason === DepositErrorReason.BelowDust) {
-    return <Text style={styles.warningText}>{LL.UnclaimedDeposit.belowDustLimit()}</Text>
+    return <GaloyErrorBox errorMessage={LL.UnclaimedDeposit.belowDustLimit()} isWarning />
   }
 
   if (errorReason === DepositErrorReason.MissingUtxo) {
-    return <Text style={styles.errorText}>{LL.UnclaimedDeposit.missingUtxo()}</Text>
+    return <GaloyErrorBox errorMessage={LL.UnclaimedDeposit.missingUtxo()} />
   }
 
   return (
-    <Text style={styles.errorText}>
-      {LL.UnclaimedDeposit.genericError({
+    <GaloyErrorBox
+      errorMessage={LL.UnclaimedDeposit.genericError({
         error: errorMessage ?? LL.UnclaimedDeposit.error(),
       })}
-    </Text>
+    />
   )
 }
-
-const useStyles = makeStyles(({ colors }) => ({
-  warningText: {
-    fontSize: 12,
-    color: colors.warning,
-  },
-  errorText: {
-    fontSize: 12,
-    color: colors.error,
-  },
-}))

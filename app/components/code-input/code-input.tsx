@@ -131,7 +131,7 @@ export const CodeInput: React.FC<Props> = ({
         />
         {errorMessage && (
           <View style={styles.errorContainer}>
-            <GaloyErrorBox errorMessage={errorMessage} />
+            <GaloyErrorBox errorMessage={errorMessage} announce />
           </View>
         )}
         {loading && (

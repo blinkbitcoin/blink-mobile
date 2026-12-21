@@ -141,7 +141,7 @@ export const ApiKeyCreateScreen: React.FC = () => {
           />
         </View>
 
-        {hasError && <GaloyErrorBox errorMessage={LL.ApiScreen.createError()} />}
+        {hasError && <GaloyErrorBox errorMessage={LL.ApiScreen.createError()} announce />}
       </View>
 
       <View style={styles.buttonsContainer}>

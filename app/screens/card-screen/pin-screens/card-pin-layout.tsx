@@ -4,6 +4,7 @@ import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { radius } from "@app/rne-theme/radius"
 import { Screen } from "@app/components/screen"
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { StepsProgressBar } from "@app/components/steps-progress-bar"
@@ -76,16 +77,13 @@ export const CardPinLayout: React.FC<CardPinLayoutProps> = ({
 
   const renderPinDisplay = () => {
     const displayValue = pin.length > 0 ? pin : " "
-    const containerStyle = errorMessage
-      ? [styles.pinContainer, styles.pinContainerError]
-      : styles.pinContainer
 
     return (
       <View style={styles.pinDisplayWrapper}>
-        <View style={containerStyle}>
+        <View style={styles.pinContainer}>
           <Text style={styles.pinText}>{displayValue}</Text>
         </View>
-        {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
+        {errorMessage && <GaloyErrorBox errorMessage={errorMessage} centered announce />}
       </View>
     )
   }
@@ -188,21 +186,11 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: "center",
     justifyContent: "center",
   },
-  pinContainerError: {
-    borderColor: colors.error,
-  },
   pinText: {
     fontFamily: fonts.bold,
     fontSize: 24,
     lineHeight: 32,
     color: colors.textOnBackground,
-    textAlign: "center",
-  },
-  errorText: {
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    lineHeight: 18,
-    color: colors.error,
     textAlign: "center",
   },
   buttonWrapper: {

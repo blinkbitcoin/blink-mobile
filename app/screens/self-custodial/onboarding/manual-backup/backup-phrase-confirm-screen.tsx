@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useRef } from "react"
 import { View } from "react-native"
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { makeStyles, Text } from "@rn-vui/themed"
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import {
   MnemonicWordInput,
@@ -46,9 +46,6 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
 }) => {
   const { LL } = useI18nContext()
   const styles = useStyles()
-  const {
-    theme: { colors },
-  } = useTheme()
 
   const {
     inputs,
@@ -108,12 +105,11 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
 
           <View style={styles.errorContainer}>
             {anyWrong && (
-              <>
-                <GaloyIcon name="warning" size={14} color={colors.error} />
-                <Text style={styles.errorText}>
-                  {LL.BackupScreen.ManualBackup.Confirm.incorrectWord()}
-                </Text>
-              </>
+              <GaloyErrorBox
+                errorMessage={LL.BackupScreen.ManualBackup.Confirm.incorrectWord()}
+                centered
+                announce
+              />
             )}
           </View>
         </View>
@@ -216,7 +212,7 @@ export const BackupPhraseConfirmScreen: React.FC = () => {
   return <GatedConfirm challenges={challenges} successMessage={params?.successMessage} />
 }
 
-const useStyles = makeStyles(({ colors }) => ({
+const useStyles = makeStyles(() => ({
   container: {
     flex: 1,
     justifyContent: "space-between",
@@ -234,16 +230,7 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 10,
   },
   errorContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    minHeight: 20,
-  },
-  errorText: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: colors.error,
+    minHeight: 24,
   },
   buttonsContainer: {
     gap: 10,

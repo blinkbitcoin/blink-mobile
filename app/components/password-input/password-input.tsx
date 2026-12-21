@@ -4,6 +4,7 @@ import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 
 import { Text, makeStyles, useTheme } from "@rn-vui/themed"
 
+import { GaloyErrorBox } from "../atomic/galoy-error-box"
 import { GaloyIcon } from "../atomic/galoy-icon"
 import { groupTitleGap } from "@app/rne-theme/tokens"
 
@@ -62,12 +63,7 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
         </Pressable>
       </View>
       <View style={styles.errorRow}>
-        {error ? (
-          <>
-            <GaloyIcon name="warning-circle" size={12} color={colors.error} />
-            <Text style={styles.errorText}>{error}</Text>
-          </>
-        ) : null}
+        {error ? <GaloyErrorBox errorMessage={error} announce /> : null}
       </View>
     </View>
   )
@@ -101,14 +97,9 @@ const useStyles = makeStyles(({ colors }) => ({
   eyeButton: {
     padding: 8,
   },
+  /** Holds one error line's height while there is no error, so one appearing on blur
+   *  doesn't push the screen down. */
   errorRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    height: 16,
-  },
-  errorText: {
-    fontSize: 12,
-    color: colors.error,
+    minHeight: 24,
   },
 }))

@@ -3,130 +3,114 @@ import { Pressable, View } from "react-native"
 
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
+import { RichText } from "@app/components/rich-text"
 import { useAccessibilityAnnouncement } from "@app/hooks/use-accessibility-announcement"
 
-import { GaloyIcon } from "../galoy-icon"
+import { GaloyIcon, IconNamesType } from "../galoy-icon"
 
-import { radius } from "@app/rne-theme/radius"
-
+/** Every error in the app is this bare red line: an icon and P3 text, with no fill, border
+ *  or side padding (blink-wip#2736). The screen, sheet or modal it sits in keeps it off the
+ *  edges with its own body padding. */
 type GaloyErrorBoxProps = {
   errorMessage: string
+  /** The glyph before the text. `warning` unless a screen needs another. */
+  icon?: IconNamesType
   noIcon?: boolean
-  /** The unfilled variant is a bare left-aligned line, for an error that sits right above the
-   *  field it is about (which carries the red outline) rather than in a box of its own. */
-  filled?: boolean
-  /** Unfilled only: the Send error row under the amount, with the warning glyph at P3's own
-   *  18 line, so one line fills the 24 slot as drawn. One line sits centred; a message that
-   *  wraps reads left-aligned. */
+  /** The Send error row under the amount: one line sits centred, a message that wraps
+   *  reads left-aligned. */
   centered?: boolean
-  /** Unfilled only: draws the line in the warning colour, for an alert rather than an
-   *  error, as Send's slot does for its amber advisories. */
+  /** Draws the line in the warning colour, for an alert rather than an error, as Send's
+   *  slot does for its amber advisories. */
   isWarning?: boolean
   /** Speaks the error as it appears, for an error that shows without moving focus. Off by
    *  default, since a screen that opens with an error is already read. */
   announce?: boolean
-  /** Unfilled only: makes the line a button, for an error whose details are a tap away.
-   *  `pressHint` tells screen readers what the tap does. */
+  /** Makes the line a button, for an error whose details are a tap away. `pressHint` tells
+   *  screen readers what the tap does. */
   onPress?: () => void
   pressHint?: string
+  /** Makes the message's `<link>…</link>` part an underlined link, for an error that
+   *  points somewhere (e.g. support). */
+  onLinkPress?: () => void
 }
+
+const TAGS = /<\/?\w+>/g
 
 export const GaloyErrorBox: React.FC<GaloyErrorBoxProps> = ({
   errorMessage,
+  icon = "warning",
   noIcon,
-  filled = true,
   centered = false,
   isWarning = false,
   announce = false,
   onPress,
   pressHint,
+  onLinkPress,
 }) => {
   const {
-    theme: { colors, mode },
+    theme: { colors },
   } = useTheme()
   const styles = useStyles()
-  useAccessibilityAnnouncement(announce ? errorMessage : undefined)
+  const spokenMessage = onLinkPress ? errorMessage.replace(TAGS, "") : errorMessage
+  useAccessibilityAnnouncement(announce ? spokenMessage : undefined)
 
-  if (!filled) {
-    const lineColor = isWarning ? colors.warning : colors.error
-    const Container = onPress ? Pressable : View
-    return (
-      <Container
-        style={[styles.unfilledContainer, centered && styles.centeredContainer]}
-        {...(onPress && {
-          onPress,
-          accessibilityRole: "button" as const,
-          accessibilityHint: pressHint,
-        })}
-      >
-        {!noIcon && (
-          <GaloyIcon
-            name={centered ? "warning" : "info"}
-            size={16}
-            color={lineColor}
-            style={styles.unfilledIcon}
-          />
-        )}
-        <Text
-          style={[styles.unfilledText, centered && styles.centeredText]}
-          type="p3"
-          color={lineColor}
-        >
+  const lineColor = isWarning ? colors.warning : colors.error
+  const Container = onPress ? Pressable : View
+  return (
+    <Container
+      style={[styles.container, centered && styles.centeredContainer]}
+      {...(onPress && {
+        onPress,
+        accessibilityRole: "button" as const,
+        accessibilityHint: pressHint,
+      })}
+    >
+      {!noIcon && <GaloyIcon name={icon} size={16} color={lineColor} />}
+      {onLinkPress ? (
+        <RichText
+          text={errorMessage}
+          style={[styles.text, styles.richText, { color: lineColor }]}
+          tags={{
+            link: {
+              style: [styles.link, { color: lineColor }],
+              onPress: onLinkPress,
+              accessibilityRole: "link",
+            },
+          }}
+        />
+      ) : (
+        <Text style={styles.text} type="p3" color={lineColor}>
           {errorMessage}
         </Text>
-      </Container>
-    )
-  }
-
-  const color = mode === "light" ? colors.error : colors.textOnBackground
-
-  return (
-    <View style={styles.container}>
-      {!noIcon && <GaloyIcon name="warning" size={14} color={color} />}
-      <Text style={styles.textContainer} type={"p3"} color={color}>
-        {errorMessage}
-      </Text>
-    </View>
+      )}
+    </Container>
   )
 }
 
-const useStyles = makeStyles(({ colors }) => ({
+const useStyles = makeStyles(() => ({
+  /** The icon sits centred on the text, whether it runs one line or several. */
   container: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "flex-start",
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    borderRadius: radius.default,
-    backgroundColor: colors.errorBackground,
-    zIndex: 1,
-  },
-  textContainer: {
-    overflow: "hidden",
-    marginLeft: 4,
-    flex: 1,
-  },
-  unfilledContainer: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "flex-start",
     columnGap: 8,
     paddingVertical: 3,
-  },
-  unfilledIcon: {
-    marginTop: 2,
-  },
-  unfilledText: {
-    flexShrink: 1,
-    textAlign: "left",
-    lineHeight: 20,
   },
   centeredContainer: {
     justifyContent: "center",
   },
-  /** Left-aligned and hugging its text, so one line sits centred with its glyph and a
-   *  wrapped message reads from a straight left edge. */
-  centeredText: {
+  /** Hugs its width rather than filling the row, so a centred row centres one line with
+   *  its glyph, and a wrapped message keeps a straight left edge. */
+  text: {
+    flexShrink: 1,
+    textAlign: "left",
+  },
+  /** RichText draws its own body type, so the line's P3 is set here. */
+  richText: {
+    fontSize: 14,
     lineHeight: 18,
+  },
+  link: {
+    textDecorationLine: "underline",
   },
 }))

@@ -1,12 +1,13 @@
 import React from "react"
 import { View } from "react-native"
 
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { ModalTooltip } from "@app/components/modal-tooltip/modal-tooltip"
 import { useAppConfig } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { TranslationFunctions } from "@app/i18n/i18n-types"
 import { IntraledgerPaymentDestination } from "@blinkbitcoin/blink-client"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+import { Text, makeStyles } from "@rn-vui/themed"
 
 import { InvalidDestinationReason } from "./payment-destination/index.types"
 import { DestinationState, SendBitcoinDestinationState } from "./send-bitcoin-reducer"
@@ -163,9 +164,6 @@ export const DestinationInformation = ({
   const { LL } = useI18nContext()
   const { appConfig } = useAppConfig()
   const styles = useStyles()
-  const {
-    theme: { colors },
-  } = useTheme()
   const { lnAddressHostname, name } = appConfig.galoyInstance
   const bankDetails = { lnDomain: lnAddressHostname, bankName: name }
   const information = destinationStateToInformation(destinationState, LL, bankDetails)
@@ -184,8 +182,10 @@ export const DestinationInformation = ({
         {information.information && (
           <Text style={styles.informationText}>{information.information}</Text>
         )}
-        {information.error && <Text color={colors.error}>{information.error}</Text>}
-        {information.warning && <Text color={colors.warning}>{information.warning}</Text>}
+        {information.error && <GaloyErrorBox errorMessage={information.error} announce />}
+        {information.warning && (
+          <GaloyErrorBox errorMessage={information.warning} isWarning announce />
+        )}
       </View>
     </View>
   )

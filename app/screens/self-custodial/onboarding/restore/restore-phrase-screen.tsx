@@ -3,9 +3,9 @@ import { ActivityIndicator, View } from "react-native"
 
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { makeStyles, Text } from "@rn-vui/themed"
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { GaloyTertiaryButton } from "@app/components/atomic/galoy-tertiary-button"
 import {
@@ -13,7 +13,6 @@ import {
   headerRightNoGlass,
   noHeaderRight,
 } from "@app/components/header-no-glass"
-import { RichText } from "@app/components/rich-text"
 import { WarningCard } from "@app/components/warning-card"
 import { ScreenSecurityGate } from "@app/components/screen-security-gate"
 import { SuggestionBar } from "@app/components/suggestion-bar"
@@ -49,9 +48,6 @@ type RestorePhraseContentProps = {
 const RestorePhraseContent: React.FC<RestorePhraseContentProps> = ({ step, restore }) => {
   const { LL } = useI18nContext()
   const styles = useStyles()
-  const {
-    theme: { colors },
-  } = useTheme()
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
 
   const {
@@ -221,22 +217,16 @@ const RestorePhraseContent: React.FC<RestorePhraseContentProps> = ({ step, resto
       </View>
 
       <View style={styles.errorContainer}>
-        {(hasInvalidWord || showInvalidPhrase) && (
-          <>
-            <GaloyIcon name="warning" size={14} color={colors.error} />
-            {hasInvalidWord ? (
-              <Text style={styles.errorText} {...testProps("restore-error")}>
-                {LL.RestoreScreen.invalidWord()}
-              </Text>
-            ) : (
-              <RichText
-                text={validationError ?? LL.RestoreScreen.invalidPhrase()}
-                style={styles.errorText}
-                tags={{ link: { style: styles.errorLink, onPress: openSupport } }}
-              />
-            )}
-          </>
-        )}
+        {hasInvalidWord ? (
+          <GaloyErrorBox errorMessage={LL.RestoreScreen.invalidWord()} announce />
+        ) : null}
+        {!hasInvalidWord && showInvalidPhrase ? (
+          <GaloyErrorBox
+            errorMessage={validationError ?? LL.RestoreScreen.invalidPhrase()}
+            onLinkPress={openSupport}
+            announce
+          />
+        ) : null}
       </View>
     </OnboardingScreenLayout>
   )
@@ -313,21 +303,8 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: "center",
   },
   errorContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    minHeight: 20,
+    minHeight: 24,
     marginTop: 12,
-  },
-  errorText: {
-    color: colors.error,
-    fontSize: 14,
-    lineHeight: 20,
-    flexShrink: 1,
-  },
-  errorLink: {
-    color: colors.error,
-    textDecorationLine: "underline",
   },
   centerContainer: {
     flex: 1,

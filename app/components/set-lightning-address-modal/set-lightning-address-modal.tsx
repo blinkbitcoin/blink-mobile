@@ -217,7 +217,7 @@ export const SetLightningAddressModalUI = ({
             />
             <Text type={"p1"}>{`@${hostname}`}</Text>
           </View>
-          {errorMessage && <GaloyErrorBox errorMessage={errorMessage} />}
+          {errorMessage && <GaloyErrorBox errorMessage={errorMessage} announce />}
           <Text type={"p1"} style={styles.centerAlign}>
             {LL.SetAddressModal.receiveMoney({ bankName })}
             <Text color={colors.warning} bold={true}>

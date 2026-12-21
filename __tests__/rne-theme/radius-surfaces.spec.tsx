@@ -7,7 +7,6 @@ import { WarningCard } from "@app/components/warning-card"
 import { IconTextButton } from "@app/components/icon-text-button"
 import { OptionCardGroup } from "@app/components/option-card-group"
 import { SuggestionBar } from "@app/components/suggestion-bar"
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 
 import { ContextForScreen } from "../screens/helper"
 
@@ -54,7 +53,6 @@ const surfaces: [string, React.ReactElement][] = [
     "suggestion chip",
     <SuggestionBar key="chip" suggestions={["abandon"]} onSelect={jest.fn()} />,
   ],
-  ["error box", <GaloyErrorBox key="error" errorMessage="Something went wrong" />],
 ]
 
 describe("default radius on shared surfaces", () => {
