@@ -416,7 +416,7 @@ describe('createPersistedCache', () => {
   const unownedCaches: [string, () => Promise<void>][] = [
     [
       'a full logout removed its markers',
-      () => storage.multiRemove([SCHEMA_VERSION_KEY, CACHE_OWNER_KEY]),
+      () => storage.removeMany([SCHEMA_VERSION_KEY, CACHE_OWNER_KEY]),
     ],
     ['it names no owner', () => storage.removeItem(CACHE_OWNER_KEY)],
     ['it is of another schema', () => storage.setItem(SCHEMA_VERSION_KEY, '0')],
