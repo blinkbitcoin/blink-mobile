@@ -1,5 +1,5 @@
 # The shell scripts check-ci's shellcheck reads (the shared default is scripts/).
-SHELLCHECK_PATHS := scripts
+SHELLCHECK_PATHS := scripts dev/bin
 
 # The family's shared targets: setup, every check CI runs, the security scanners,
 # the test targets and `make help`. The app's own targets follow.
