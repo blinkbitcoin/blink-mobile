@@ -1,7 +1,7 @@
 import type { SendAttemptRequest } from "@app/types/send-attempt"
 
-/** The send a turn is for: its idempotency key, with what it was asked for when known. */
-export type SameSend = string | { key: string; request: SendAttemptRequest }
+/** The send a turn is for: its idempotency key, and what it was asked for. */
+export type SameSend = { key: string; request: SendAttemptRequest }
 
 /**
  * Runs one guarded send per account and destination at a time.
@@ -16,9 +16,8 @@ export type SameSend = string | { key: string; request: SendAttemptRequest }
  * send asked again before the first answered) joins it and answers with its outcome,
  * rather than going out again.
  *
- * What each send queued or running was asked for is kept too, when it is given with its
- * key: a send for the same amount under another key is no repeat, and is refused rather
- * than queued (`requestsUnderWay`).
+ * What each send queued or running was asked for is kept too: a send for the same amount
+ * under another key is no repeat, and is refused rather than queued (`requestsUnderWay`).
  */
 export type DestinationTurns = {
   <T>(destinationKey: string, sameSend: SameSend, run: () => Promise<T>): Promise<T>
@@ -40,11 +39,9 @@ export const createDestinationTurns = (): DestinationTurns => {
 
   const take = <T>(
     destinationKey: string,
-    sameSend: SameSend,
+    { key: sameSendKey, request }: SameSend,
     run: () => Promise<T>,
   ): Promise<T> => {
-    const sameSendKey = typeof sameSend === "string" ? sameSend : sameSend.key
-    const request = typeof sameSend === "string" ? undefined : sameSend.request
     const sendKey = `${destinationKey}\n${sameSendKey}`
     const joined = running.get(sendKey)
     if (joined) return joined as Promise<T>
@@ -56,7 +53,7 @@ export const createDestinationTurns = (): DestinationTurns => {
     running.set(sendKey, result)
     const toDestination = requests.get(destinationKey) ?? new Map()
     requests.set(destinationKey, toDestination)
-    if (request) toDestination.set(sameSendKey, request)
+    toDestination.set(sameSendKey, request)
     /** A repeat joins rather than replacing it, so the send is still the one held. */
     finished.then(() => {
       if (queues.get(destinationKey) === finished) queues.delete(destinationKey)
