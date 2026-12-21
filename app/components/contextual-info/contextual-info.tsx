@@ -95,7 +95,7 @@ export const ContextualInfo: React.FC<ContextualInfoProps> = ({
   if (shouldShowAutoConvertMinWarning && autoConvertMinSats !== undefined) {
     stackedMessages.push(
       <View key="auto-convert-min" style={styles.depositFeeContainer}>
-        <BlinkIcon name="warning" size={16} color={colors.textSecondary} />
+        <BlinkIcon accessible={false} name="warning" size={16} color={colors.textSecondary} />
         <Text style={styles.depositFeeText}>
           {LL.ReceiveScreen.autoConvertMinAmount({
             minSats: autoConvertMinSats,
@@ -143,7 +143,7 @@ export const ContextualInfo: React.FC<ContextualInfoProps> = ({
 
     return (
       <View style={styles.depositFeeContainer}>
-        <BlinkIcon name="warning" size={16} color={colors.textSecondary} />
+        <BlinkIcon accessible={false} name="warning" size={16} color={colors.textSecondary} />
         <Text style={styles.depositFeeText}>{depositFeeText(LL, tiers)}</Text>
       </View>
     );

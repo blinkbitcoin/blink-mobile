@@ -20,7 +20,7 @@ export const ConversionFeeRow: React.FC<Props> = ({ feeText, isLoading, hasError
   return (
     <View style={styles.card}>
       {isLoading ? (
-        <ActivityIndicator />
+        <ActivityIndicator accessibilityLabel={LL.ConversionConfirmationScreen.feeLabel()} />
       ) : (
         <View style={styles.row}>
           <Text style={styles.label}>{LL.ConversionConfirmationScreen.feeLabel()}</Text>

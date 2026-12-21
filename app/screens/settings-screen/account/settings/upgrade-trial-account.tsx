@@ -47,7 +47,7 @@ export const UpgradeTrialAccount: React.FC = () => {
           <Text type="h2" bold>
             {LL.common.trialAccount()}
           </Text>
-          <BlinkIcon name="warning" size={20} />
+          <BlinkIcon accessible={false} name="warning" size={20} />
         </View>
         <Text type="p3">{LL.AccountScreen.itsATrialAccount()}</Text>
         {hasBalance && <Text type="p3">⚠️ {LL.AccountScreen.fundsMoreThan5Dollars()}</Text>}

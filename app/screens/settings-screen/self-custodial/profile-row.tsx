@@ -1,5 +1,6 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkIconButton } from '@app/components/atomic/blink-icon-button/blink-icon-button';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -107,13 +108,17 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
   };
 
   const handleRemovePress = async () => {
+    if (__DEV__ && getDevScenario() === 'account:probe-balance-fail') {
+      surfaceProbeFailure(new Error('probe failed'));
+      return;
+    }
     if (probingBalance) return;
 
     /**
      * Regtest accounts are deletable regardless of funds, so the balance is
      * irrelevant: skip the probe (an SDK connect) and confirm directly.
      */
-    if (isRegtestNetwork(network)) {
+    if (isRegtestNetwork(network) && !(__DEV__ && getDevScenario()?.startsWith('sc:fund'))) {
       setConfirmVisible(true);
       return;
     }

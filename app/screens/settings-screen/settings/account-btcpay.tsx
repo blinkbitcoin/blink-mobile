@@ -25,7 +25,9 @@ export const AccountBtcpay: React.FC = () => {
       loading={loading}
       title={LL.SettingsScreen.btcpayServer()}
       leftBlinkIcon="btcpay"
-      rightIcon={<BlinkIcon name="arrow-square-out" size={20} color={colors.accent} />}
+      rightIcon={
+        <BlinkIcon accessible={false} name="arrow-square-out" size={20} color={colors.accent} />
+      }
       action={() => {
         Linking.openURL(BTCPAY_PLUGIN_URL);
       }}

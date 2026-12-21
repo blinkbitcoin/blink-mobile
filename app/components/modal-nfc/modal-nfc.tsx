@@ -193,16 +193,26 @@ export const ModalNfc: React.FC<{
       propagateSwipe
       style={styles.modal}
     >
-      <Pressable style={styles.flex} onPress={dismiss}></Pressable>
+      <Pressable
+        style={styles.flex}
+        onPress={dismiss}
+        accessibilityLabel={LL.common.close()}
+      ></Pressable>
       <SafeAreaView style={styles.modalForeground}>
         <View style={styles.iconContainer}>
-          <BlinkIcon name="minus" size={72} color={colors.textDisabled} style={styles.icon} />
+          <BlinkIcon
+            accessible={false}
+            name="minus"
+            size={72}
+            color={colors.textDisabled}
+            style={styles.icon}
+          />
         </View>
         <Text type="h1" bold style={styles.message}>
           {LL.SettingsScreen.nfcScanNow()}
         </Text>
         <View style={styles.scanIconContainer}>
-          <BlinkIcon name="scan" size={140} color={colors.textSecondary} />
+          <BlinkIcon accessible={false} name="scan" size={140} color={colors.textSecondary} />
         </View>
         <View style={styles.buttonContainer}>
           <BlinkSecondaryButton title={LL.common.cancel()} onPress={dismiss} />

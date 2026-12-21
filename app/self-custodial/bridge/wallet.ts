@@ -1,3 +1,6 @@
+import { getDevScenario } from '@app/config/dev-scenario';
+import { getSimulatedOutage, OutageMode } from '@app/config/simulated-outage';
+import { SparkToken } from '@app/self-custodial/config';
 import { reportError } from '@app/utils/error-logging';
 import {
   type BreezSdkInterface,
@@ -7,10 +10,12 @@ import {
   type Payment,
   PaymentType,
   RegisterLightningAddressRequest,
+  SdkError,
   SdkError_Tags as SdkErrorTags,
   SyncWalletRequest,
   type SyncWalletResponse,
 } from '@breeztech/breez-sdk-spark-react-native';
+import { getDevStableBalanceActive } from './stable-balance';
 
 /** defaultExternalSigners is typed with the bare signer interfaces, which omit the
  *  uniffi lifecycle method, though the concrete objects always carry it. */
@@ -244,12 +249,45 @@ export const listAllPayments = async (
   );
 };
 
-export const getUserSettings = (sdk: BreezSdkInterface) => sdk.getUserSettings();
+export const getUserSettings = async (sdk: BreezSdkInterface) => {
+  const settings = await sdk.getUserSettings();
+  const devActive = getDevStableBalanceActive();
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (devActive !== null) {
+    return {
+      ...settings,
+      stableBalanceActiveLabel: devActive ? SparkToken.Label : undefined,
+    };
+  }
+  return settings;
+};
 
-export const getLightningAddress = (sdk: BreezSdkInterface) => sdk.getLightningAddress();
+let devRegisteredLnAddress: {
+  lightningAddress: string;
+  username: string;
+  description: string;
+  lnurl: string;
+} | null = null;
 
-export const checkLightningAddressAvailable = (sdk: BreezSdkInterface, username: string) =>
-  sdk.checkLightningAddressAvailable({ username });
+export const getLightningAddress = (sdk: BreezSdkInterface) => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (__DEV__ && getDevScenario() === 'account:backed-up' && devRegisteredLnAddress) {
+    return Promise.resolve(devRegisteredLnAddress);
+  }
+  return sdk.getLightningAddress();
+};
+
+export const checkLightningAddressAvailable = (sdk: BreezSdkInterface, username: string) => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (__DEV__ && getSimulatedOutage().lnurlServer !== OutageMode.Off) {
+    return Promise.reject(new SdkError.NetworkError('LNURL server unreachable'));
+  }
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (__DEV__ && getDevScenario() === 'account:backed-up') {
+    return Promise.resolve(true);
+  }
+  return sdk.checkLightningAddressAvailable({ username });
+};
 
 /**
  * The domain a signed LNURL request names, as the SDK derives it from the configured
@@ -280,10 +318,21 @@ export const registerLightningAddress = (
   sdk: BreezSdkInterface,
   username: string,
   lnurlDomain: string,
-) =>
-  sdk.registerLightningAddress(
+) => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (__DEV__ && getDevScenario() === 'account:backed-up') {
+    devRegisteredLnAddress = {
+      lightningAddress: `${username}@blink.sv`,
+      username,
+      description: '',
+      lnurl: '',
+    };
+    return Promise.resolve(devRegisteredLnAddress);
+  }
+  return sdk.registerLightningAddress(
     RegisterLightningAddressRequest.create({
       username,
       description: lightningAddressDescription(username, lnurlDomain),
     }),
   );
+};

@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { StackActions, useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -19,11 +20,27 @@ const AUTO_DISMISS_DELAY = 5000;
 export const usePaidDismiss = (state: PaymentRequestStateType | undefined) => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { key: routeKey } = useRoute();
+  const devScenario = useDevScenario();
+  const [devState, setDevState] = useState<PaymentRequestStateType | undefined>(
+    __DEV__ && devScenario === 'receive:converting:settle'
+      ? PaymentRequestState.Converting
+      : undefined,
+  );
+  useEffect(() => {
+    if (!__DEV__) return;
+    if (devScenario === 'receive:converting:settle') {
+      const id = setTimeout(() => setDevState(PaymentRequestState.Paid), 300);
+      return () => clearTimeout(id);
+    }
+    return undefined;
+  }, [devScenario]);
+
+  const effectiveState = devState ?? state;
   /** Latched once the request is seen converting: Paid after it means the conversion settled. */
   const [converted, setConverted] = useState(false);
 
-  const isPaid = state === PaymentRequestState.Paid;
-  const isConverting = state === PaymentRequestState.Converting;
+  const isPaid = effectiveState === PaymentRequestState.Paid;
+  const isConverting = effectiveState === PaymentRequestState.Converting;
   if (isConverting && !converted) setConverted(true);
   const paidAfterConversion = isPaid && converted;
 

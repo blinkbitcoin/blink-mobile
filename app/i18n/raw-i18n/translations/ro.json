@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Setați suma"
   },
   "Accessibility": {
+    "amountIn": "Sumă în {currency: string}",
+    "clear": "Șterge",
+    "copyInviteLink": "Copiază linkul de invitație",
+    "hideBalance": "Ascunde soldul",
+    "hidePassword": "Ascunde parola",
+    "loading": "Se încarcă",
+    "mapPlace": "Loc care acceptă bitcoin",
+    "moreInfo": "Mai multe informații",
+    "openInBrowser": "Deschide în browser",
+    "showBalance": "Afișează soldul",
+    "showPassword": "Afișează parola",
+    "swapAccounts": "Inversează conturile",
     "deleteKey": "Șterge",
     "swapCurrencyHint": "Schimbă moneda în care introduceți suma",
     "switchToWallet": "Treci la {wallet: string}",

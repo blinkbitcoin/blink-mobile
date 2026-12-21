@@ -26,7 +26,7 @@ export const MultiLineField: React.FC<MultiLineFieldProps> = ({
 
   const content = (
     <View style={[styles.container, !onPress && styles.static]}>
-      {leftIcon && <BlinkIcon name={leftIcon} size={16} />}
+      {leftIcon && <BlinkIcon accessible={false} name={leftIcon} size={16} />}
       <View style={styles.textContainer}>
         {lines.map((line, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: lines are plain strings that may repeat; a content key would change reconciliation
@@ -35,7 +35,9 @@ export const MultiLineField: React.FC<MultiLineFieldProps> = ({
           </Text>
         ))}
       </View>
-      {rightIcon && <BlinkIcon name={rightIcon} size={20} color={colors.accent} />}
+      {rightIcon && (
+        <BlinkIcon accessible={false} name={rightIcon} size={20} color={colors.accent} />
+      )}
     </View>
   );
 

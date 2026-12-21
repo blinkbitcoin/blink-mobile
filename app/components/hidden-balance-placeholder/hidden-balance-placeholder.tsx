@@ -1,3 +1,4 @@
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles } from '@rn-vui/themed';
 import type React from 'react';
@@ -23,9 +24,15 @@ const CIRCLES = [0, 1, 2, 3] as const;
 
 export const HiddenBalancePlaceholder: React.FC<Props> = ({ size, color }) => {
   const styles = useStyles({ ...CIRCLE_SIZES[size], color });
+  const { LL } = useI18nContext();
 
   return (
-    <View {...testProps('hidden-balance-placeholder')} style={styles.container}>
+    <View
+      {...testProps('hidden-balance-placeholder')}
+      style={styles.container}
+      accessible
+      accessibilityLabel={LL.Accessibility.balanceHidden()}
+    >
       {CIRCLES.map((i) => (
         <View key={i} style={styles.circle} />
       ))}

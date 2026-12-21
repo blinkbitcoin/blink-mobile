@@ -1,4 +1,12 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useFeatureFlags } from '@app/config/feature-flags-context';
+import { useNonCustodialLightningAddressOverride } from '@app/config/non-custodial-username-override';
+import {
+  applySelfCustodialScenarioWallets,
+  getSyntheticSelfCustodialTransactions,
+  parseSelfCustodialScenario,
+} from '@app/graphql/dev-scenario-self-custodial';
+import { buildFixtureNormalizedTransactions } from '@app/graphql/dev-scenario-transactions';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { NO_TRANSACTIONS, type NormalizedTransaction } from '@app/types/transaction';
 import { AccountType, type ActiveWalletState, ActiveWalletStatus } from '@app/types/wallet';
@@ -288,19 +296,41 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
    * and its seen state, would announce that account's payment under the new one and
    * record it there as seen.
    */
-  const activeAccountTransactions = isSdkOnActiveAccount ? allTransactions : NO_TRANSACTIONS;
+  const devScenario = useDevScenario();
+  const scOverride = useMemo(() => parseSelfCustodialScenario(devScenario), [devScenario]);
+  const effectiveWallets = useMemo(
+    () => applySelfCustodialScenarioWallets(wallets, scOverride),
+    [wallets, scOverride],
+  );
+  const effectiveStatus = scOverride?.status ?? status;
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  const effectiveStableBalanceActive = scOverride?.stableBalance ? true : isStableBalanceActive;
+  const activeAccountTransactions = useMemo(() => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (devScenario === 'transactions:fixture-list') return buildFixtureNormalizedTransactions();
+    if (!isSdkOnActiveAccount) return NO_TRANSACTIONS;
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (__DEV__ && devScenario && allTransactions.length === 0) {
+      const synthetic = getSyntheticSelfCustodialTransactions?.(devScenario) ?? [];
+      if (synthetic.length > 0) return synthetic;
+    }
+    return allTransactions;
+  }, [devScenario, isSdkOnActiveAccount, allTransactions]);
+
+  const devLightningAddressOverride = useNonCustodialLightningAddressOverride();
+  const effectiveLightningAddress = devLightningAddressOverride ?? lightningAddress;
 
   const value = useMemo(
     (): SelfCustodialWalletContextValue => ({
-      wallets,
+      wallets: effectiveWallets,
       allTransactions: activeAccountTransactions,
-      status,
+      status: effectiveStatus,
       accountType: AccountType.SelfCustodial,
       retry,
       sdk,
       connectedAccountId,
-      lightningAddress,
-      isStableBalanceActive,
+      lightningAddress: effectiveLightningAddress,
+      isStableBalanceActive: effectiveStableBalanceActive,
       lastPaymentEventKey,
       lastReceivedPaymentId,
       hasMoreTransactions,
@@ -311,14 +341,14 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
       updateCurrentSelfCustodialAccount,
     }),
     [
-      wallets,
+      effectiveWallets,
       activeAccountTransactions,
-      status,
+      effectiveStatus,
       retry,
       sdk,
       connectedAccountId,
-      lightningAddress,
-      isStableBalanceActive,
+      effectiveLightningAddress,
+      effectiveStableBalanceActive,
       lastPaymentEventKey,
       lastReceivedPaymentId,
       hasMoreTransactions,

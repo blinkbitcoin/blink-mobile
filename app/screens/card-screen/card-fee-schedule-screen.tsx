@@ -133,7 +133,7 @@ export const CardFeeScheduleScreen: React.FC = () => {
 
         <View style={styles.noticeCard}>
           <View style={styles.noticeTitleRow}>
-            <BlinkIcon name="info" size={16} color={colors.textOnBackground} />
+            <BlinkIcon accessible={false} name="info" size={16} color={colors.textOnBackground} />
             <Text style={styles.noticeTitle}>{btcConversion.title()}</Text>
           </View>
           <Text style={styles.noticeBody}>{btcConversion.body()}</Text>

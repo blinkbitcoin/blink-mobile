@@ -60,6 +60,7 @@ export const UnsupportedRegionScreen: React.FC = () => {
       <View style={styles.container}>
         <View style={styles.hero}>
           <BlinkIcon
+            accessible={false}
             name="close"
             size={45}
             color={colors.error}

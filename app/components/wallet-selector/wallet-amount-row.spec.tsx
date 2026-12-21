@@ -1,7 +1,7 @@
 import { WalletAmountRow } from '@app/components/wallet-selector/wallet-amount-row';
 import { WalletCurrency } from '@app/graphql/generated';
 import type { InputRef } from '@app/types/themed-input.types';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { type Text as ReactNativeText, StyleSheet } from 'react-native';
 
@@ -72,6 +72,9 @@ jest.mock('@app/i18n/i18n-react', () => ({
       common: {
         bitcoin: () => 'Bitcoin',
         dollar: () => 'Dollar',
+      },
+      Accessibility: {
+        amountIn: ({ currency }: { currency: string }) => `Amount in ${currency}`,
       },
     },
   }),
@@ -264,6 +267,14 @@ describe('WalletAmountRow', () => {
     if (typeof overlay !== 'object' || overlay === undefined) throw new Error('no overlay');
 
     await fireEvent.press(overlay);
+
+    expect(mockOnOverlayPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('names the overlay by the amount it opens, so it can be found without a test ID', async () => {
+    await renderRow();
+
+    await fireEvent.press(screen.getByLabelText('Amount in BTC'));
 
     expect(mockOnOverlayPress).toHaveBeenCalledTimes(1);
   });

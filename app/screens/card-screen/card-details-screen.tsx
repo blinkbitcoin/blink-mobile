@@ -64,12 +64,16 @@ export const CardDetailsScreen: React.FC = () => {
   useEffect(() => {
     navigation.setOptions(
       headerRightNoGlass(() => (
-        <TouchableOpacity style={styles.headerRight} onPress={handleSettingsPress}>
+        <TouchableOpacity
+          style={styles.headerRight}
+          onPress={handleSettingsPress}
+          accessibilityLabel={LL.CardFlow.CardSettings.title()}
+        >
           <BlinkIcon name="settings" size={24} color={colors.textOnBackground} />
         </TouchableOpacity>
       )),
     );
-  }, [navigation, styles.headerRight, colors.textOnBackground, handleSettingsPress]);
+  }, [navigation, styles.headerRight, colors.textOnBackground, handleSettingsPress, LL]);
 
   if (!authenticated || cardLoading) {
     return (

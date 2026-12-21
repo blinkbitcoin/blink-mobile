@@ -10770,21 +10770,70 @@ type RootTranslation = {
 	}
 	Accessibility: {
 		/**
+		 * A​m​o​u​n​t​ ​i​n​ ​{​c​u​r​r​e​n​c​y​}
+		 * @param {string} currency
+		 */
+		amountIn: RequiredParams<'currency'>
+		/**
 		 * B​a​l​a​n​c​e​ ​h​i​d​d​e​n
 		 */
 		balanceHidden: string
+		/**
+		 * C​l​e​a​r
+		 */
+		clear: string
 		/**
 		 * C​o​p​y
 		 */
 		copy: string
 		/**
+		 * C​o​p​y​ ​i​n​v​i​t​e​ ​l​i​n​k
+		 */
+		copyInviteLink: string
+		/**
 		 * D​e​l​e​t​e
 		 */
 		deleteKey: string
 		/**
+		 * H​i​d​e​ ​b​a​l​a​n​c​e
+		 */
+		hideBalance: string
+		/**
+		 * H​i​d​e​ ​p​a​s​s​w​o​r​d
+		 */
+		hidePassword: string
+		/**
+		 * L​o​a​d​i​n​g
+		 */
+		loading: string
+		/**
+		 * P​l​a​c​e​ ​t​h​a​t​ ​a​c​c​e​p​t​s​ ​b​i​t​c​o​i​n
+		 */
+		mapPlace: string
+		/**
+		 * M​o​r​e​ ​i​n​f​o​r​m​a​t​i​o​n
+		 */
+		moreInfo: string
+		/**
+		 * O​p​e​n​ ​i​n​ ​b​r​o​w​s​e​r
+		 */
+		openInBrowser: string
+		/**
 		 * S​h​o​w​s​ ​y​o​u​r​ ​b​a​l​a​n​c​e​ ​o​n​ ​t​h​i​s​ ​s​c​r​e​e​n
 		 */
 		revealBalanceHint: string
+		/**
+		 * S​h​o​w​ ​b​a​l​a​n​c​e
+		 */
+		showBalance: string
+		/**
+		 * S​h​o​w​ ​p​a​s​s​w​o​r​d
+		 */
+		showPassword: string
+		/**
+		 * S​w​a​p​ ​a​c​c​o​u​n​t​s
+		 */
+		swapAccounts: string
 		/**
 		 * S​w​i​t​c​h​e​s​ ​t​h​e​ ​c​u​r​r​e​n​c​y​ ​y​o​u​ ​t​y​p​e​ ​t​h​e​ ​a​m​o​u​n​t​ ​i​n
 		 */
@@ -25403,21 +25452,69 @@ export type TranslationFunctions = {
 	}
 	Accessibility: {
 		/**
+		 * Amount in {currency}
+		 */
+		amountIn: (arg: { currency: string }) => LocalizedString
+		/**
 		 * Balance hidden
 		 */
 		balanceHidden: () => LocalizedString
+		/**
+		 * Clear
+		 */
+		clear: () => LocalizedString
 		/**
 		 * Copy
 		 */
 		copy: () => LocalizedString
 		/**
+		 * Copy invite link
+		 */
+		copyInviteLink: () => LocalizedString
+		/**
 		 * Delete
 		 */
 		deleteKey: () => LocalizedString
 		/**
+		 * Hide balance
+		 */
+		hideBalance: () => LocalizedString
+		/**
+		 * Hide password
+		 */
+		hidePassword: () => LocalizedString
+		/**
+		 * Loading
+		 */
+		loading: () => LocalizedString
+		/**
+		 * Place that accepts bitcoin
+		 */
+		mapPlace: () => LocalizedString
+		/**
+		 * More information
+		 */
+		moreInfo: () => LocalizedString
+		/**
+		 * Open in browser
+		 */
+		openInBrowser: () => LocalizedString
+		/**
 		 * Shows your balance on this screen
 		 */
 		revealBalanceHint: () => LocalizedString
+		/**
+		 * Show balance
+		 */
+		showBalance: () => LocalizedString
+		/**
+		 * Show password
+		 */
+		showPassword: () => LocalizedString
+		/**
+		 * Swap accounts
+		 */
+		swapAccounts: () => LocalizedString
 		/**
 		 * Switches the currency you type the amount in
 		 */

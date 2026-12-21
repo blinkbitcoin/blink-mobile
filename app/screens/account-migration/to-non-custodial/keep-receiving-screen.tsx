@@ -4,6 +4,7 @@ import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-but
 import { IconHero } from '@app/components/icon-hero';
 import { Screen } from '@app/components/screen';
 import { StepLayout } from '@app/components/step-layout';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useAddressScreenQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useAppConfig } from '@app/hooks';
@@ -43,7 +44,8 @@ export const MigrationKeepReceivingScreen: React.FC = () => {
     error: addressError,
     refetch: refetchAddress,
   } = useAddressScreenQuery({
-    fetchPolicy: 'cache-first',
+    fetchPolicy:
+      __DEV__ && getDevScenario() === 'migration:address-error' ? 'network-only' : 'cache-first',
     skip: !isAuthed,
   });
 
@@ -110,7 +112,7 @@ export const MigrationKeepReceivingScreen: React.FC = () => {
     return (
       <Screen preset="fixed">
         <View style={styles.messageContainer}>
-          <BlinkIcon name="warning" size={64} color={colors.warning} />
+          <BlinkIcon accessible={false} name="warning" size={64} color={colors.warning} />
           <Text type="p1" style={styles.messageText}>
             {LL.errors.generic()}
           </Text>

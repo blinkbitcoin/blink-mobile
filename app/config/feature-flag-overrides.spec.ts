@@ -45,6 +45,7 @@ describe('the feature flag override store', () => {
     expect(getFeatureFlagOverrides()).toEqual({
       nonCustodialEnabled: FlagOverride.Default,
       stableBalanceEnabled: FlagOverride.Default,
+      restrictedRegion: FlagOverride.Default,
     });
   });
 
@@ -54,6 +55,7 @@ describe('the feature flag override store', () => {
     expect(getFeatureFlagOverrides()).toEqual({
       nonCustodialEnabled: FlagOverride.On,
       stableBalanceEnabled: FlagOverride.Default,
+      restrictedRegion: FlagOverride.Default,
     });
   });
 
@@ -68,6 +70,7 @@ describe('the feature flag override store', () => {
     expect(getFeatureFlagOverrides()).toEqual({
       nonCustodialEnabled: FlagOverride.On,
       stableBalanceEnabled: FlagOverride.Off,
+      restrictedRegion: FlagOverride.Default,
     });
   });
 

@@ -1,3 +1,4 @@
+import { isBtcMapFixtureActive } from '@app/config/btcmap-fixture';
 import axios from 'axios';
 
 import {
@@ -180,10 +181,126 @@ const toPlaceDetails = (wire: BtcMapPlaceDetailsWire): BtcMapPlaceDetails => ({
  * permanently skip whatever changed in that gap. Rewinding it just means the
  * first delta re-fetches a little we already have.
  */
+const FIXTURE_PLACES: readonly (BtcMapNamedPlace & { details: BtcMapPlaceDetails })[] = [
+  {
+    id: 1001,
+    latitude: 13.496743,
+    longitude: -89.439462,
+    icon: 'local_cafe',
+    boostedUntil: '2099-01-01T00:00:00Z',
+    name: 'Café Lolita',
+    address: 'Main Street, El Zonte',
+    details: {
+      id: 1001,
+      name: 'Café Lolita',
+      address: 'Main Street, El Zonte',
+      phone: '+503 2222-3333',
+      website: 'https://cafelolita.sv',
+      email: 'hola@cafelolita.sv',
+      twitter: 'cafelolita',
+      facebook: 'cafelolita',
+      instagram: 'cafelolita',
+      openingHours: '24/7',
+      verifiedAt: '2026-03-03T12:00:00Z',
+      boostedUntil: '2099-01-01T00:00:00Z',
+      description: 'Specialty coffee and Bitcoin in El Zonte.',
+      paymentUrl: 'https://pay.blink.sv/lolita',
+      osmId: 'node:1001',
+    },
+  },
+  {
+    id: 1002,
+    latitude: 13.4975,
+    longitude: -89.4385,
+    icon: 'restaurant',
+    name: 'Pupusería El Sol',
+    address: 'Playa El Zonte',
+    details: {
+      id: 1002,
+      name: 'Pupusería El Sol',
+      address: 'Playa El Zonte',
+      openingHours: 'Mo-Su 10:00-21:00',
+      verifiedAt: '2026-12-01T00:00:00Z',
+      osmId: 'node:1002',
+    },
+  },
+  {
+    id: 1003,
+    latitude: 13.4959,
+    longitude: -89.4402,
+    icon: 'hotel',
+    name: 'Hotel Playa',
+    address: 'El Zonte Beachfront',
+    details: {
+      id: 1003,
+      name: 'Hotel Playa',
+      address: 'El Zonte Beachfront',
+      verifiedAt: '2026-12-01T00:00:00Z',
+      osmId: 'node:1003',
+    },
+  },
+  {
+    id: 1004,
+    latitude: 13.4962,
+    longitude: -89.4391,
+    icon: 'local_cafe',
+    name: 'Old Roast',
+    address: 'North Road, El Zonte',
+    details: {
+      id: 1004,
+      name: 'Old Roast',
+      address: 'North Road, El Zonte',
+      verifiedAt: '2024-01-01T00:00:00Z',
+      osmId: 'node:1004',
+    },
+  },
+  {
+    id: 1005,
+    latitude: 13.4971,
+    longitude: -89.4398,
+    icon: 'local_cafe',
+    name: 'New Brew',
+    address: 'South Road, El Zonte',
+    details: {
+      id: 1005,
+      name: 'New Brew',
+      address: 'South Road, El Zonte',
+      osmId: 'node:1005',
+    },
+  },
+  {
+    id: 1006,
+    latitude: 13.4965,
+    longitude: -89.4388,
+    icon: 'local_cafe',
+    name: 'Night Owl',
+    address: 'West Road, El Zonte',
+    details: {
+      id: 1006,
+      name: 'Night Owl',
+      address: 'West Road, El Zonte',
+      openingHours: 'Mo-Su off',
+      verifiedAt: '2026-03-03T12:00:00Z',
+      osmId: 'node:1006',
+    },
+  },
+];
+
 export const fetchPlacesSnapshot = async (): Promise<{
   places: BtcMapPlace[];
   syncedUpTo: string;
 }> => {
+  if (isBtcMapFixtureActive()) {
+    return {
+      places: FIXTURE_PLACES.map(({ id, latitude, longitude, icon }) => ({
+        id,
+        latitude,
+        longitude,
+        icon,
+      })),
+      syncedUpTo: new Date().toISOString(),
+    };
+  }
   const response = await axios.get<unknown>(BTCMAP_PLACES_CDN_URL, {
     timeout: BTCMAP_SNAPSHOT_TIMEOUT_MS,
   });
@@ -222,6 +339,9 @@ export type BtcMapDelta = {
  * overlap is an overwrite rather than a duplicate pin.
  */
 export const fetchPlacesDelta = async (since: string): Promise<BtcMapDelta> => {
+  if (isBtcMapFixtureActive()) {
+    return { upserted: [], removedIds: [], syncedUpTo: since, needsReseed: false };
+  }
   // Last write wins: a place edited twice since the cursor appears twice, and
   // the later copy is the current one.
   const changed = new Map<number, IdentifiedPlaceWire>();
@@ -311,6 +431,16 @@ export const fetchPlacesNear = async (
   center: LatLng,
   radiusKm: number,
 ): Promise<BtcMapNamedPlace[]> => {
+  if (isBtcMapFixtureActive()) {
+    return FIXTURE_PLACES.map(({ id, latitude, longitude, icon, name, address }) => ({
+      id,
+      latitude,
+      longitude,
+      icon,
+      name,
+      address,
+    }));
+  }
   const { data } = await axios.get<BtcMapSearchWire[]>(`${BTCMAP_API_BASE_URL}/places/search`, {
     params: {
       lat: center.latitude,
@@ -338,6 +468,10 @@ export const fetchPlaceNamesNear = async (
   new Map((await fetchPlacesNear(center, radiusKm)).map(({ id, name }) => [id, name]));
 
 export const fetchPlaceDetails = async (id: number): Promise<BtcMapPlaceDetails> => {
+  if (isBtcMapFixtureActive()) {
+    const match = FIXTURE_PLACES.find((item) => item.id === id);
+    if (match) return match.details;
+  }
   const { data } = await axios.get<BtcMapPlaceDetailsWire>(`${BTCMAP_API_BASE_URL}/places/${id}`, {
     params: { fields: DETAIL_FIELDS },
     timeout: BTCMAP_REQUEST_TIMEOUT_MS,

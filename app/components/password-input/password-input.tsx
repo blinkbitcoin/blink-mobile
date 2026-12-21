@@ -1,3 +1,4 @@
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
@@ -28,6 +29,7 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
   disabled = false,
 }) => {
   const [secure, setSecure] = useState(true);
+  const { LL } = useI18nContext();
   const styles = useStyles();
   const {
     theme: { colors },
@@ -51,14 +53,20 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
           autoCorrect={false}
           editable={!disabled}
         />
-        <Pressable onPress={() => setSecure((prev) => !prev)} style={styles.eyeButton}>
+        <Pressable
+          onPress={() => setSecure((prev) => !prev)}
+          style={styles.eyeButton}
+          accessibilityLabel={
+            secure ? LL.Accessibility.showPassword() : LL.Accessibility.hidePassword()
+          }
+        >
           <BlinkIcon name={secure ? 'eye' : 'eye-slash'} size={16} color={colors.accent} />
         </Pressable>
       </View>
       <View style={styles.errorRow}>
         {error ? (
           <>
-            <BlinkIcon name="warning-circle" size={12} color={colors.error} />
+            <BlinkIcon accessible={false} name="warning-circle" size={12} color={colors.error} />
             <Text style={styles.errorText}>{error}</Text>
           </>
         ) : null}

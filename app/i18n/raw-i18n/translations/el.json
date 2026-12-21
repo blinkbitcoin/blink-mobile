@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Ορίστε ποσό"
   },
   "Accessibility": {
+    "amountIn": "Ποσό σε {currency: string}",
+    "clear": "Εκκαθάριση",
+    "copyInviteLink": "Αντιγραφή συνδέσμου πρόσκλησης",
+    "hideBalance": "Απόκρυψη υπολοίπου",
+    "hidePassword": "Απόκρυψη κωδικού πρόσβασης",
+    "loading": "Φόρτωση",
+    "mapPlace": "Μέρος που δέχεται bitcoin",
+    "moreInfo": "Περισσότερες πληροφορίες",
+    "openInBrowser": "Άνοιγμα στο πρόγραμμα περιήγησης",
+    "showBalance": "Εμφάνιση υπολοίπου",
+    "showPassword": "Εμφάνιση κωδικού πρόσβασης",
+    "swapAccounts": "Εναλλαγή λογαριασμών",
     "deleteKey": "Διαγραφή",
     "swapCurrencyHint": "Αλλάζει το νόμισμα στο οποίο πληκτρολογείτε το ποσό",
     "switchToWallet": "Αλλαγή σε {wallet: string}",

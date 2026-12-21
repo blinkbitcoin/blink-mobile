@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { useCallback } from 'react';
 
@@ -10,6 +11,8 @@ type AmountSliderHintReturn = {
 
 export const useAmountSliderHint = (): AmountSliderHintReturn => {
   const { persistentState, updateState } = usePersistentStateContext();
+  const devScenario = useDevScenario();
+  const isDevLearned = __DEV__ && devScenario === 'send:slider-learned';
 
   const markAmountSliderLearned = useCallback(() => {
     // Already learned: the same state, so nothing is written again.
@@ -20,7 +23,7 @@ export const useAmountSliderHint = (): AmountSliderHintReturn => {
   }, [updateState]);
 
   return {
-    showAmountSliderHint: !persistentState.hasLearnedAmountSlider,
+    showAmountSliderHint: !persistentState.hasLearnedAmountSlider && !isDevLearned,
     markAmountSliderLearned,
   };
 };

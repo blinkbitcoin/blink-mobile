@@ -1,4 +1,5 @@
 import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
 import { useTheme } from '@react-navigation/native';
@@ -70,6 +71,7 @@ export const CodeInput: React.FC<Props> = ({
 }) => {
   const styles = useStyles();
   const { colors } = useTheme();
+  const { LL } = useI18nContext();
 
   const [code, _setCode] = useState('');
   /** Once typed digits are deleted, Android draws the cursor of a centered single-line
@@ -110,6 +112,7 @@ export const CodeInput: React.FC<Props> = ({
 
         <Input
           {...testProps('code-input')}
+          accessibilityLabel={LL.PhoneLoginValidationScreen.placeholder()}
           placeholder={placeholder}
           containerStyle={styles.inputComponentContainerStyle}
           inputContainerStyle={[styles.inputContainerStyle, isFieldFocused && styles.fieldFocused]}

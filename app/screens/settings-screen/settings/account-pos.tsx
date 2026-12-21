@@ -38,7 +38,9 @@ export const AccountPOS: React.FC = () => {
       title={LL.SettingsScreen.pos()}
       subtitleShorter={username.length > 22}
       leftBlinkIcon="calculator"
-      rightIcon={<BlinkIcon name="arrow-square-out" size={20} color={colors.accent} />}
+      rightIcon={
+        <BlinkIcon accessible={false} name="arrow-square-out" size={20} color={colors.accent} />
+      }
       action={() => {
         Linking.openURL(pos);
       }}

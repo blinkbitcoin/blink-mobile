@@ -1,4 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import {
@@ -26,6 +27,7 @@ export const WalletToggleButton: React.FC<WalletToggleButtonProps> = ({
     theme: { colors },
   } = useTheme();
   const styles = useStyles();
+  const { LL } = useI18nContext();
 
   return (
     <TouchableHighlight
@@ -33,6 +35,8 @@ export const WalletToggleButton: React.FC<WalletToggleButtonProps> = ({
       disabled={disabled}
       onPress={onPress}
       underlayColor={colors.surfacePressed}
+      accessibilityRole="button"
+      accessibilityLabel={LL.Accessibility.swapAccounts()}
       testID={testID}
     >
       {loading ? (

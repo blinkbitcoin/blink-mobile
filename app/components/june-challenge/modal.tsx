@@ -49,7 +49,13 @@ export const JuneChallengeModal: React.FC<Props> = ({ isVisible, setIsVisible })
             size="medium"
             onPress={acknowledgeModal}
           />
-          <BlinkIcon style={styles.top} name="rank" size={40} color={colors.accent} />
+          <BlinkIcon
+            accessible={false}
+            style={styles.top}
+            name="rank"
+            size={40}
+            color={colors.accent}
+          />
           <Text type="h1" bold>
             {LL.Circles.juneChallenge.title()}
           </Text>

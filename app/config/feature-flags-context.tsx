@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import {
   deriveSelfCustodialFlags,
   useFeatureFlagOverrides,
@@ -1046,14 +1047,25 @@ export const FeatureFlagContextProvider: React.FC<React.PropsWithChildren> = ({ 
     overrides,
   );
 
+  const devScenario = useDevScenario();
+  const isSelfCustodialDevFixture =
+    __DEV__ &&
+    Boolean(
+      devScenario?.startsWith('sc:dollar') ||
+        devScenario?.startsWith('sc:both') ||
+        devScenario?.startsWith('sc:fund') ||
+        devScenario === 'settings:stable-balance-fail',
+    );
+
   const featureFlags: FeatureFlags = {
     deviceAccountEnabled: remoteConfig.deviceAccountEnabledRestAuth || blinkInstance.id === 'Local',
     nonCustodialEnabled: selfCustodialFlags.nonCustodialEnabled,
     /** Off on a network with no dollar token, where the SDK has no Stable Balance. No
      *  override lifts this: 0.27 refuses to connect with another network's token. */
     stableBalanceEnabled:
-      selfCustodialFlags.stableBalanceEnabled &&
-      hasSparkTokenFor(networkForInstance(blinkInstance.id)),
+      isSelfCustodialDevFixture ||
+      (selfCustodialFlags.stableBalanceEnabled &&
+        hasSparkTokenFor(networkForInstance(blinkInstance.id))),
     remoteConfigReady,
     isNonCustodialFlagSettled,
   };
@@ -1078,9 +1090,16 @@ export const FeatureFlagContextProvider: React.FC<React.PropsWithChildren> = ({ 
     return null;
   }
 
+  const effectiveRemoteConfig =
+    __DEV__ && devScenario === 'map:places-disabled'
+      ? { ...remoteConfig, btcMapPlacesEnabled: false }
+      : remoteConfig;
+
   return (
     <FeatureFlagContext.Provider value={featureFlags}>
-      <RemoteConfigContext.Provider value={remoteConfig}>{children}</RemoteConfigContext.Provider>
+      <RemoteConfigContext.Provider value={effectiveRemoteConfig}>
+        {children}
+      </RemoteConfigContext.Provider>
     </FeatureFlagContext.Provider>
   );
 };
