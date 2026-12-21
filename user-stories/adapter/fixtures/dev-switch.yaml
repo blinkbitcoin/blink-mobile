@@ -1,0 +1,70 @@
+appId: ${APP_ID}
+---
+# The dev-switch fixture's flow (contract.fixtureFlows): sets a developer switch on the app's
+# developer screen (debug builds only), which the fixture named (dev-switch.mts). The screen
+# opens with three taps on the logo of the get-started screen, or, logged in, on the version
+# line at the bottom of Settings; the flow comes back to where it started.
+#
+# The app may still be starting: wait for either screen it starts on, then take one branch,
+# each decided before it moves (a later check would see the developer screen instead).
+- extendedWaitUntil:
+    visible: 'Blink logo|Balances|Set two-factor authentication.*'
+    timeout: 180000
+- runFlow:
+    when:
+      visible: 'Blink logo'
+    commands:
+      - tapOn:
+          text: 'Blink logo'
+          repeat: 3
+          delay: 200
+      - runFlow: dev-switch-set.yaml
+- runFlow:
+    when:
+      visible: 'Balances'
+    commands:
+      - tapOn:
+          text: 'Home'
+          optional: true
+      - tapOn: 'Settings'
+      - extendedWaitUntil:
+          visible: 'Settings'
+          timeout: 15000
+      - scrollUntilVisible:
+          element:
+            id: 'Version Build Text'
+          speed: 65
+          timeout: 90000
+          centerElement: true
+      - tapOn:
+          id: 'Version Build Text'
+          repeat: 3
+          delay: 200
+      - runFlow: dev-switch-set.yaml
+      # Settings is still open above Home (unless a blocking modal like AppUpdate opened).
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - runFlow:
+          when:
+            visible:
+              id: 'Version Build Text'
+          commands:
+            - back
+            - waitForAnimationToEnd:
+                timeout: 3000
+      - runFlow:
+          when:
+            visible: 'Settings|Need help\? Contact us\.|Join the community'
+            notVisible: 'Home'
+          commands:
+            - back
+            - waitForAnimationToEnd:
+                timeout: 3000
+      - runFlow:
+          when:
+            visible: 'Secure your funds'
+            true: ${output['dev-switch'].scenario != 'sc:fund:50000'}
+          commands:
+            - back
+            - waitForAnimationToEnd:
+                timeout: 3000

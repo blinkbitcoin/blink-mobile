@@ -54,8 +54,44 @@ const config: MetroConfig = {
       ...([] as RegExp[]).concat(defaultConfig.resolver?.blockList ?? []),
       new RegExp(`^${escapeRegExp(path.join(projectRoot, '.workflows'))}/.*`),
       new RegExp(`^${escapeRegExp(path.join(projectRoot, '.claude'))}/.*`),
+      // The imported stories are not app code.
+      new RegExp(`^${escapeRegExp(path.join(projectRoot, 'user-stories'))}/.*`),
     ],
   },
 };
 
-export default mergeConfig(defaultConfig, config);
+const merged = mergeConfig(defaultConfig, config);
+
+/**
+ * E2E coverage of the user stories (tools/story-contract/docs/coverage.md), only when Metro
+ * runs with STORY_COVERAGE=1: the app's files are instrumented and the app sends its counters
+ * to the story fixture service, which the emulator reaches on the host at 10.0.2.2: four
+ * ports above this checkout's base, as `pnpm stories:fixtures` listens, else the service's
+ * default port; STORY_COVERAGE_URL overrides it. No other bundle has any of it.
+ */
+const storyCoverageUrl = (): string => {
+  const base = process.env.APP_PORT_BASE;
+  const port = base === undefined ? 4010 : Number(base) + 4;
+  return process.env.STORY_COVERAGE_URL ?? `http://10.0.2.2:${port}`;
+};
+
+/** The library's Metro helper: loaded for a coverage run only, and typed here alone. */
+type WithStoryCoverage = <Config extends MetroConfig>(
+  config: Config,
+  options: { config: unknown; configDir: string; url: string; main: string },
+) => Config;
+
+const withStoryCoverage = <Config extends MetroConfig>(config: Config): Config => {
+  const library = require('@blinkbitcoin/story-contract/runtime/metro') as {
+    withStoryCoverage: WithStoryCoverage;
+  };
+  const stories = require('./user-stories/story-contract.config.mts') as { default: unknown };
+  return library.withStoryCoverage(config, {
+    config: stories.default,
+    configDir: path.join(projectRoot, 'user-stories'),
+    url: storyCoverageUrl(),
+    main: path.join(projectRoot, 'index.tsx'),
+  });
+};
+
+export default process.env.STORY_COVERAGE === '1' ? withStoryCoverage(merged) : merged;

@@ -1,0 +1,2597 @@
+{
+  "navigators": [
+    {
+      "name": "RootNavigator",
+      "kind": "stack",
+      "host": null
+    },
+    {
+      "name": "Onboarding",
+      "kind": "stack",
+      "host": "onboarding"
+    },
+    {
+      "name": "StackContacts",
+      "kind": "stack",
+      "host": "People"
+    },
+    {
+      "name": "StackPhoneValidation",
+      "kind": "stack",
+      "host": "phoneFlow"
+    },
+    {
+      "name": "Tab",
+      "kind": "tabs",
+      "host": "Primary"
+    }
+  ],
+  "screens": [
+    {
+      "route": "cardOnboardingWelcomeInvestScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingCompanyValuationScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingSelectInvestScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingTermSheetScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingTransferInvestScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingInsufficientBalanceScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingDepositPendingScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "twoFactorSetup",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Set two-factor authentication"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Set two-factor authentication"
+            }
+          }
+        ],
+        "namespaces": [
+          "custodial"
+        ]
+      },
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "twoFactorNonCustodial",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": {
+        "from": "twoFactorSetup",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Move to non-custodial"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Move to non-custodial"
+            }
+          }
+        ]
+      },
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "totpRegistrationIntro",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": {
+        "from": "twoFactorSetup",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Set authenticator"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Set authenticator"
+            }
+          }
+        ]
+      },
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "totpRegistrationApps",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": {
+        "from": "totpRegistrationIntro",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Get started"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Get started"
+            }
+          }
+        ]
+      },
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "totpRegistrationInitiate",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Two-factor authentication"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Two-factor authentication"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "totpRegistrationValidate",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Two-factor authentication"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Two-factor authentication"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "totpRegistrationBackup",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "totpRegistrationDone",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "getStarted",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Get Started"
+      ],
+      "reach": [
+        {
+          "from": null,
+          "actions": [],
+          "namespaces": [
+            "logged-out"
+          ]
+        },
+        {
+          "from": "profileScreen",
+          "actions": [
+            {
+              "kind": "scroll",
+              "until": {
+                "kind": "text",
+                "value": "Add account"
+              }
+            },
+            {
+              "kind": "tap",
+              "target": {
+                "kind": "text",
+                "value": "Add account"
+              }
+            }
+          ]
+        }
+      ],
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "accountTypeSelection",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "unsupportedRegion",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "authenticationCheck",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "authentication",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "login",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Login",
+        "Create new account",
+        "the login method screen"
+      ],
+      "reach": {
+        "from": "getStarted",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Log in / Restore"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Custodial"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Continue"
+            }
+          }
+        ],
+        "namespaces": [
+          "logged-out"
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Select preferred login method."
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "pin",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "Primary",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Home"
+      ],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "scanningQRCode",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Scan QR",
+        "scanner"
+      ],
+      "reach": {
+        "from": "Home",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Scan"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Scan"
+            }
+          }
+        ]
+      },
+      "landmarks": [],
+      "requires": [
+        "physical-device:camera"
+      ]
+    },
+    {
+      "route": "sendBitcoinDestination",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Send to",
+        "Send"
+      ],
+      "reach": {
+        "from": "Home",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Send"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Send"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Send to"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "sendBitcoinDetails",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "merchantSelection",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Choose payment option"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Choose payment option"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "sendBitcoinConfirmation",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "sendBitcoinCompleted",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Send Bitcoin"
+      ],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "sendBitcoinPending",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "receiveBitcoin",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Receive Bitcoin",
+        "Receive"
+      ],
+      "reach": {
+        "from": "Home",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Receive"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Receive"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Set amount"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "setLightningAddress",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Choose Lightning Address"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Choose Lightning Address"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "redeemBitcoinDetail",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Redeem Bitcoin"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Redeem Bitcoin"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "redeemBitcoinResult",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Redeem Bitcoin"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Redeem Bitcoin"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "conversionDetails",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Transfer funds"
+      ],
+      "reach": {
+        "from": "Home",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Transfer"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Transfer"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Transfer funds"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "conversionConfirmation",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Confirm transfer"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Confirm transfer"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "conversionSuccess",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Transfer funds"
+      ],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "earnsSection",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "earnsQuiz",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "settings",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Settings"
+      ],
+      "reach": {
+        "from": "Home",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "a11yLabel",
+              "value": "Settings"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Account"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "addressScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "defaultWallet",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Default receive",
+        "the default receive screen"
+      ],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "textStartsWith",
+              "value": "Default receive"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "textStartsWith",
+              "value": "Default receive"
+            }
+          }
+        ],
+        "namespaces": [
+          "custodial"
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Default receive"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "theme",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Theme",
+        "the theme screen"
+      ],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "textStartsWith",
+              "value": "Theme"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "textStartsWith",
+              "value": "Theme"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Theme"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "language",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Language preference",
+        "Language",
+        "the language screen"
+      ],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "textStartsWith",
+              "value": "Language"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "textStartsWith",
+              "value": "Language"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Language preference"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "currency",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Display currency",
+        "the display currency screen"
+      ],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "textStartsWith",
+              "value": "Display currency"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "textStartsWith",
+              "value": "Display currency"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Display currency"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "security",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Security and Privacy"
+      ],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Security and privacy"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Security and privacy"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Security and Privacy"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "developerScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "sectionCompleted",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "phoneFlow",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "phoneRegistrationInitiate",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Phone Number"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Phone Number"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "phoneRegistrationValidate",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Code Confirmation"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Code Confirmation"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "transactionDetail",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "unclaimedDepositsScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Unclaimed Deposits"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Unclaimed Deposits"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "transactionHistory",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Transaction History"
+      ],
+      "reach": {
+        "from": "Home",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "a11yLabel",
+              "value": "Transaction History"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Transaction History"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "priceHistory",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Bitcoin Price"
+      ],
+      "reach": {
+        "from": "Home",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "a11yLabel",
+              "value": "Bitcoin Price"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Bitcoin Price"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "accountScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Account",
+        "the account screen"
+      ],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "textStartsWith",
+              "value": "Your account"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Account"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "profileScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Accounts",
+        "profile"
+      ],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Switch account"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Switch account"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Accounts"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "notificationSettingsScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Notification settings",
+        "Notifications",
+        "the notifications screen"
+      ],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "textStartsWith",
+              "value": "Notifications: "
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "textStartsWith",
+              "value": "Notifications: "
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Notification settings"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "apiScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "API integration"
+      ],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "API integration"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "API integration"
+            }
+          }
+        ],
+        "namespaces": [
+          "custodial"
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "API integration"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "apiKeyCreateScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "New API key"
+      ],
+      "reach": {
+        "from": "apiScreen",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Create API key"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Create API key"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "New API key"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "transactionLimitsScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Transaction limits"
+      ],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Transaction limits"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Transaction limits"
+            }
+          }
+        ],
+        "namespaces": [
+          "custodial"
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Transaction limits"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "feeRatesScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Fee rates"
+      ],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Fee rates"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Fee rates"
+            }
+          }
+        ],
+        "namespaces": [
+          "custodial"
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Fee rates"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "acceptTermsAndConditions",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Terms and Conditions"
+      ],
+      "reach": {
+        "from": "getStarted",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Create new account"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Custodial"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Continue"
+            }
+          }
+        ],
+        "namespaces": [
+          "logged-out"
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Terms and Conditions"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "emailRegistrationInitiate",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Set up email login",
+        "Add your email"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Set up email login"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "emailRegistrationValidate",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Code Confirmation"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Code Confirmation"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "emailLoginInitiate",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Login via email"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Login via email"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "emailLoginValidate",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Code Confirmation"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Code Confirmation"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "totpLoginValidate",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Two-factor authentication"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Two-factor authentication"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "totpDeleteValidate",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Two-factor authentication"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Two-factor authentication"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "loginMethodCode",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "webView",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": {
+        "from": "priceHistory",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Buy and sell bitcoin"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Buy and sell bitcoin"
+            }
+          }
+        ]
+      },
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "fullOnboardingFlow",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Full onboarding"
+      ],
+      "reach": {
+        "from": "transactionLimitsScreen",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Increase your limits"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Increase your limits"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Full onboarding"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "notificationHistory",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Notifications"
+      ],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "a11yLabel",
+              "value": "Notifications"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Notifications"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardDashboardScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Blink Card",
+        "card dashboard"
+      ],
+      "reach": {
+        "from": "Home",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Card"
+            }
+          }
+        ],
+        "namespaces": [
+          "custodial"
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Blink Card"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardFeeScheduleScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Blink Card Fee Schedule"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Blink Card Fee Schedule"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardDetailsScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Card details"
+      ],
+      "reach": {
+        "from": "cardDashboardScreen",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Details"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Card details"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardLimitsScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Card limits"
+      ],
+      "reach": {
+        "from": "cardDashboardScreen",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Set limits"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Card limits"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardAddToMobileWalletScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Add to mobile wallet"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Add to mobile wallet"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardPersonalDetailsScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Personal details"
+      ],
+      "reach": {
+        "from": "cardSettingsScreen",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Personal Details"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Personal Details"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Personal details"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardSettingsScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Card settings"
+      ],
+      "reach": {
+        "from": "cardDashboardScreen",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "a11yLabel",
+              "value": "Card settings"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Card settings"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardStatementsScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Statements"
+      ],
+      "reach": {
+        "from": "cardDashboardScreen",
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Statements"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Statements"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardTransactionDetailsScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Transaction details"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Transaction details"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardStatusScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Blink Card"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Blink Card"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardShippingAddressScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Shipping address"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Shipping address"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardCreatePinScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Create PIN"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Create PIN"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardChangePinScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Change PIN"
+      ],
+      "reach": {
+        "from": "cardSettingsScreen",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Change PIN"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Change PIN"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Change PIN"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "orderCardScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Order physical card"
+      ],
+      "reach": {
+        "from": "cardSettingsScreen",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Order physical card"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Order physical card"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Order physical card"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "replaceCardScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Replace card"
+      ],
+      "reach": {
+        "from": "cardSettingsScreen",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Replace card"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Replace card"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Replace card"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "selectionScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "onboarding",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingIntroducingScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Introducing"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Introducing"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingDetailsScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "What’s included"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "What’s included"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingWelcomeScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingSubscribeScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingVerifyIdentityScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingPersonalInfoScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Final step"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Final step"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingAcknowledgementScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingProcessingScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingPreapprovedScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingDeclinedScreen",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "cardOnboardingApprovedScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Blink Card"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Blink Card"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialBackupMethod",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": {
+        "from": "Home",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Your funds are at risk"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Your funds are at risk"
+            }
+          }
+        ],
+        "namespaces": [
+          "non-custodial"
+        ]
+      },
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialCloudBackup",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": {
+        "from": "Home",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Update your cloud backup"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Update your cloud backup"
+            }
+          }
+        ],
+        "namespaces": [
+          "non-custodial"
+        ]
+      },
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialBackupSecurityChecks",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialBackupPhrase",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Backup phrase"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Backup phrase"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialViewBackupSecurityChecks",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Backup phrase"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Backup phrase"
+            }
+          }
+        ],
+        "namespaces": [
+          "non-custodial"
+        ]
+      },
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialViewBackupPhrase",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Backup phrase"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Backup phrase"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialBackupPhraseConfirm",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Confirm backup phrase"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Confirm backup phrase"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialBackupBundleExport",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Emergency exit"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Emergency exit"
+            }
+          }
+        ],
+        "namespaces": [
+          "non-custodial"
+        ]
+      },
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialBackupSuccess",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialChooseExperience",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialModeSwitchSuccess",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialWalletCreation",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": {
+        "from": "acceptTermsAndConditions",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Accept"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Accept"
+            }
+          }
+        ]
+      },
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "stableBalanceSettings",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Stable Balance"
+      ],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Stable Balance"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Stable Balance"
+            }
+          }
+        ],
+        "namespaces": [
+          "non-custodial"
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Stable Balance"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "accountMigrationStart",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "accountMigrationEntry",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": {
+        "from": "settings",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "Move to non-custodial"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "Move to non-custodial"
+            }
+          }
+        ],
+        "namespaces": [
+          "custodial"
+        ]
+      },
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "accountMigrationExplainer",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "accountMigrationKeepReceiving",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "accountMigrationMerchantTools",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "accountMigrationDownloadHistory",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "accountMigrationBalancesOverview",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "accountMigrationTransferringFunds",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "accountMigrationContactSupport",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialRestoreMethod",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialRestorePhrase",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Restore wallet"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Restore wallet"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialCloudRestore",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "selfCustodialOperatorUnreachable",
+      "navigator": "RootNavigator",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "welcomeLevel1",
+      "navigator": "Onboarding",
+      "titles": [
+        "Welcome to Level 1"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Welcome to Level 1"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "emailBenefits",
+      "navigator": "Onboarding",
+      "titles": [
+        "Add email login"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Add email login"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "lightningBenefits",
+      "navigator": "Onboarding",
+      "titles": [
+        "Set up Custom Lightning Address"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Set up Custom Lightning Address"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "supportScreen",
+      "navigator": "Onboarding",
+      "titles": [
+        "We love feedback"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "We love feedback"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "peopleHome",
+      "navigator": "StackContacts",
+      "titles": [
+        "People"
+      ],
+      "reach": {
+        "from": "People",
+        "actions": []
+      },
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "contactDetail",
+      "navigator": "StackContacts",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "allContacts",
+      "navigator": "StackContacts",
+      "titles": [
+        "All Contacts"
+      ],
+      "reach": {
+        "from": "peopleHome",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "View all contacts"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "View all contacts"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "All Contacts"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "circlesDashboard",
+      "navigator": "StackContacts",
+      "titles": [
+        "My Circles"
+      ],
+      "reach": {
+        "from": "peopleHome",
+        "actions": [
+          {
+            "kind": "scroll",
+            "until": {
+              "kind": "text",
+              "value": "View My Circles"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "View My Circles"
+            }
+          },
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "text",
+              "value": "View My Circles"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "My Circles"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "phoneLoginInitiate",
+      "navigator": "StackPhoneValidation",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "phoneLoginValidate",
+      "navigator": "StackPhoneValidation",
+      "titles": [],
+      "reach": null,
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "telegramLoginValidate",
+      "navigator": "StackPhoneValidation",
+      "titles": [
+        "Send via Telegram"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Send via Telegram"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "Home",
+      "navigator": "Tab",
+      "titles": [
+        "Home"
+      ],
+      "reach": {
+        "from": null,
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "a11yLabel",
+              "value": "Home"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Send"
+        },
+        {
+          "kind": "text",
+          "value": "Receive"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "People",
+      "navigator": "Tab",
+      "titles": [
+        "People"
+      ],
+      "reach": {
+        "from": null,
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "a11yLabel",
+              "value": "People"
+            }
+          }
+        ]
+      },
+      "landmarks": [],
+      "requires": []
+    },
+    {
+      "route": "Map",
+      "navigator": "Tab",
+      "titles": [
+        "Map"
+      ],
+      "reach": {
+        "from": null,
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "a11yLabel",
+              "value": "Map"
+            }
+          }
+        ]
+      },
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Search"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "route": "Earn",
+      "navigator": "Tab",
+      "titles": [
+        "Learn"
+      ],
+      "reach": {
+        "from": null,
+        "actions": [
+          {
+            "kind": "tap",
+            "target": {
+              "kind": "a11yLabel",
+              "value": "Learn"
+            }
+          }
+        ]
+      },
+      "landmarks": [],
+      "requires": []
+    }
+  ]
+}

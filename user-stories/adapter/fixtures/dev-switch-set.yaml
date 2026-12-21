@@ -1,0 +1,58 @@
+appId: ${APP_ID}
+---
+# On the developer screen: the fixture's switch to the state it asked for, then back out.
+- extendedWaitUntil:
+    visible: 'Dev scenario|Apply dev scenario|Update Environment'
+    timeout: 15000
+- runFlow:
+    when:
+      true: ${output['dev-switch'].scenario != null}
+    commands:
+      - scrollUntilVisible:
+          element: 'Apply dev scenario'
+          speed: 55
+          timeout: 120000
+          centerElement: true
+      - tapOn:
+          id: 'Input dev scenario'
+      - eraseText: 50
+      - inputText: ${output['dev-switch'].scenario}
+      - pressKey: Enter
+- runFlow:
+    when:
+      true: ${output['dev-switch'].scenario == null}
+    commands:
+      - scrollUntilVisible:
+          element: ${output['dev-switch'].flag}
+          speed: 45
+          timeout: 90000
+          centerElement: true
+      - runFlow:
+          when:
+            notVisible:
+              text: ${output['dev-switch'].choice}
+              below: ${output['dev-switch'].flag}
+          commands:
+            - swipe:
+                start: 50%, 60%
+                end: 50%, 40%
+      - tapOn:
+          text: ${output['dev-switch'].choice}
+          below: ${output['dev-switch'].flag}
+- runFlow:
+    when:
+      true: ${output['dev-switch'].nearby == 'true'}
+    commands:
+      - setLocation:
+          latitude: 13.496743
+          longitude: -89.439462
+- back
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: 'Dev scenario|Apply dev scenario|Update Environment|restrictedRegion|Sanctioned region|nonCustodialEnabled|stableBalanceEnabled'
+    commands:
+      - back
+      - waitForAnimationToEnd:
+          timeout: 3000

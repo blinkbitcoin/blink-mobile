@@ -1,6 +1,7 @@
 [default]
 # Breez's regional host, named in the backend-independence doc: a hostname, not a word.
-extend-ignore-re = ["nd1\\.breez\\.technology"]
+# The story step library's accepted LLM proposals are named by a hash (llm-6ba02885): hex, not words.
+extend-ignore-re = ["nd1\\.breez\\.technology", "llm-[0-9a-f]{8}"]
 
 [default.extend-identifiers]
 youreConverting = "youreConverting"
@@ -60,4 +61,14 @@ extend-exclude = [
   # they stay skipped if the .claude/ entry above ever narrows.
   ".claude/worktrees/",
   "__tests__/i18n/retired-tier-copy.json",
+  # User stories imported verbatim from blinkbitcoin/blink-stories (the glossary holds
+  # every locale), and the story-contract library's trimmed copies of them.
+  "user-stories/*/*.feature",
+  "user-stories/index.json",
+  "user-stories/glossary.md",
+  "user-stories/upstream/",
+  "user-stories/shots/",
+  # Generated from those stories: the reports and the compiled flows quote them.
+  "user-stories/reports/",
+  ".maestro/stories/",
 ]
