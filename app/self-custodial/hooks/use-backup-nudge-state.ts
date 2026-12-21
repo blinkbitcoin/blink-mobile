@@ -76,14 +76,11 @@ export const useBackupNudgeState = (): BackupNudgeState => {
     const bannerKey = bannerDismissalKeyFor(activeSelfCustodialAccountId);
     const modalKey = modalDismissalKeyFor(activeSelfCustodialAccountId);
 
-    AsyncStorage.multiGet([bannerKey, modalKey])
-      .then((entries) => {
+    AsyncStorage.getMany([bannerKey, modalKey])
+      .then((byKey) => {
         if (cancelled) return;
-        // Look the values up by key: Android returns them in SQLite row order
-        // with the not-found keys appended, not in the order we asked for.
-        const byKey = new Map(entries);
-        setBannerDismissedAt(parseDismissedAt(byKey.get(bannerKey)));
-        setModalDismissedAt(parseDismissedAt(byKey.get(modalKey)));
+        setBannerDismissedAt(parseDismissedAt(byKey[bannerKey]));
+        setModalDismissedAt(parseDismissedAt(byKey[modalKey]));
         setLoaded(true);
       })
       .catch((err) => {

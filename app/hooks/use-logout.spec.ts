@@ -21,7 +21,7 @@ const mockClearToken = jest.fn();
 const mockResetState = jest.fn();
 const mockLogoutMutation = jest.fn();
 const mockGetDeviceToken = jest.fn();
-const mockAsyncStorage = { multiRemove: jest.fn() };
+const mockAsyncStorage = { removeMany: jest.fn() };
 const mockReportError = jest.fn();
 
 jest.mock('@app/store/persistent-state', () => ({
@@ -51,7 +51,7 @@ jest.mock('@app/utils/error-logging', () => ({
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
-  default: { multiRemove: (...args: unknown[]) => mockAsyncStorage.multiRemove(...args) },
+  default: { removeMany: (...args: unknown[]) => mockAsyncStorage.removeMany(...args) },
 }));
 
 jest.mock('@app/utils/storage/secureStorage', () => ({
@@ -90,7 +90,7 @@ beforeEach(() => {
   mockedStore.removeSessionProfiles.mockResolvedValue(true);
   mockedStore.getActiveToken.mockResolvedValue('');
   mockGetDeviceToken.mockResolvedValue('');
-  mockAsyncStorage.multiRemove.mockResolvedValue(undefined);
+  mockAsyncStorage.removeMany.mockResolvedValue(undefined);
   mockLogoutMutation.mockResolvedValue({ data: {} });
   mockReadStoredWalletPresence.mockResolvedValue(WalletPresence.Absent);
   /** The durable keychain removal reports whether the credential is provably gone. */
@@ -133,7 +133,7 @@ describe('useLogout', () => {
     expect(mockedStore.removePin).not.toHaveBeenCalled();
     expect(mockedStore.removeIsBiometricsEnabled).not.toHaveBeenCalled();
     expect(mockedStore.clearPinFailureState).not.toHaveBeenCalled();
-    expect(mockAsyncStorage.multiRemove).not.toHaveBeenCalled();
+    expect(mockAsyncStorage.removeMany).not.toHaveBeenCalled();
     // The active session still ends.
     expect(mockClearToken).toHaveBeenCalledTimes(1);
     expect(mockResetState).toHaveBeenCalledTimes(1);
@@ -262,7 +262,7 @@ describe('useLogout', () => {
       await logoutOnce();
 
       expect(mockReadStoredWalletPresence.mock.invocationCallOrder[0]).toBeLessThan(
-        mockAsyncStorage.multiRemove.mock.invocationCallOrder[0],
+        mockAsyncStorage.removeMany.mock.invocationCallOrder[0],
       );
     });
 
@@ -344,8 +344,8 @@ describe('useLogout', () => {
       await logoutOnce();
 
       expect(mockedStore.removeSessionProfiles).toHaveBeenCalledTimes(1);
-      expect(mockAsyncStorage.multiRemove).toHaveBeenCalledTimes(1);
-      expect(mockAsyncStorage.multiRemove).toHaveBeenCalledWith([
+      expect(mockAsyncStorage.removeMany).toHaveBeenCalledTimes(1);
+      expect(mockAsyncStorage.removeMany).toHaveBeenCalledWith([
         'schema_version_key',
         'apollo_cache_owner_key',
       ]);
