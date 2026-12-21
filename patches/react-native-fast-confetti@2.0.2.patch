@@ -1,0 +1,214 @@
+diff --git a/lib/module/CannonConfetti.js b/lib/module/CannonConfetti.js
+index 8f1e7794a147327a4628110e0ae583d7a84743f3..da87edab40f5756efa8015259495812617100704 100644
+--- a/lib/module/CannonConfetti.js
++++ b/lib/module/CannonConfetti.js
+@@ -1,6 +1,6 @@
+ "use strict";
+ 
+-import { useRSXformBuffer } from '@shopify/react-native-skia';
++import { useRSXformBuffer } from 'react-native-skia';
+ import { useCallback, useEffect, useImperativeHandle, forwardRef } from 'react';
+ import { Extrapolation, interpolate, runOnUI, useSharedValue } from 'react-native-reanimated';
+ import { generateCannonBoxesArray, resolveNamedPosition, estimateCannonDuration } from "./utils.js";
+diff --git a/lib/module/Confetti.js b/lib/module/Confetti.js
+index ed699985361070267a5f9b837898551eb16fa197..274ea28ac32dd4509d573c4e3d78ff826672b64a 100644
+--- a/lib/module/Confetti.js
++++ b/lib/module/Confetti.js
+@@ -1,6 +1,6 @@
+ "use strict";
+ 
+-import { useRSXformBuffer } from '@shopify/react-native-skia';
++import { useRSXformBuffer } from 'react-native-skia';
+ import { forwardRef, useCallback, useEffect, useImperativeHandle } from 'react';
+ import { Easing, Extrapolation, interpolate, runOnUI, useSharedValue } from 'react-native-reanimated';
+ import { ConfettiCanvas } from "./ConfettiCanvas.js";
+diff --git a/lib/module/ConfettiCanvas.js b/lib/module/ConfettiCanvas.js
+index 033bebfc8f4767628b9a03f6169701a3728b6f22..7b1c113540756636bdb88e6c43f26829c67ae182 100644
+--- a/lib/module/ConfettiCanvas.js
++++ b/lib/module/ConfettiCanvas.js
+@@ -1,6 +1,6 @@
+ "use strict";
+ 
+-import { Canvas, Atlas } from '@shopify/react-native-skia';
++import { Canvas, Atlas } from 'react-native-skia';
+ import { StyleSheet, View } from 'react-native';
+ import { jsx as _jsx } from "react/jsx-runtime";
+ export function ConfettiCanvas({
+diff --git a/lib/module/PIConfetti.js b/lib/module/PIConfetti.js
+index 7eeac49a43e0a864f0e6b13426cb13aa49994c92..bea73fc7e1ad3f849b46f715a43b56d456bdf251 100644
+--- a/lib/module/PIConfetti.js
++++ b/lib/module/PIConfetti.js
+@@ -1,6 +1,6 @@
+ "use strict";
+ 
+-import { useRSXformBuffer } from '@shopify/react-native-skia';
++import { useRSXformBuffer } from 'react-native-skia';
+ import { useCallback, useEffect, useImperativeHandle, forwardRef } from 'react';
+ import { Extrapolation, interpolate, runOnUI, useSharedValue } from 'react-native-reanimated';
+ import { generatePIBoxesArray, resolveNamedPosition, estimatePIDuration } from "./utils.js";
+diff --git a/lib/module/hooks/useConfettiLogic.js b/lib/module/hooks/useConfettiLogic.js
+index 9bea80082cc5cc36a91d35f3a20933de4b31884c..3c216474700e3ff4f47a3be9997561b17bd1ae1c 100644
+--- a/lib/module/hooks/useConfettiLogic.js
++++ b/lib/module/hooks/useConfettiLogic.js
+@@ -2,7 +2,7 @@
+ 
+ import React from 'react';
+ import { useDerivedValue } from 'react-native-reanimated';
+-import { Skia, useTexture, Group, RoundedRect, rect, vec, LinearGradient, ImageSVG, Image } from '@shopify/react-native-skia';
++import { Skia, useTexture, Group, RoundedRect, rect, vec, LinearGradient, ImageSVG, Image } from 'react-native-skia';
+ import { jsx as _jsx } from "react/jsx-runtime";
+ function renderAtlasCell(color, colorIndex, size, sizeIndex, cellX, cellY, sizeColorOverrides) {
+   const key = `${colorIndex}-${sizeIndex}`;
+diff --git a/lib/typescript/src/ConfettiCanvas.d.ts b/lib/typescript/src/ConfettiCanvas.d.ts
+index a4e2c7a245ce74e6a04616c1de71679df35988a6..69567528fade6a0b63b569cddb7418718e64a6fd 100644
+--- a/lib/typescript/src/ConfettiCanvas.d.ts
++++ b/lib/typescript/src/ConfettiCanvas.d.ts
+@@ -1,5 +1,5 @@
+ import type { ComponentProps } from 'react';
+-import { Atlas } from '@shopify/react-native-skia';
++import { Atlas } from 'react-native-skia';
+ import type { LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native';
+ type AtlasComponentProps = ComponentProps<typeof Atlas>;
+ type ConfettiCanvasProps = {
+diff --git a/lib/typescript/src/hooks/useConfettiFlakes.d.ts b/lib/typescript/src/hooks/useConfettiFlakes.d.ts
+index dc6de966f2b2cbe895c702275a22ed782256b8f6..1fadc90017754e4d8f2bad77057a5317927aeb06 100644
+--- a/lib/typescript/src/hooks/useConfettiFlakes.d.ts
++++ b/lib/typescript/src/hooks/useConfettiFlakes.d.ts
+@@ -1,4 +1,4 @@
+-import type { SkImage, SkSVG } from '@shopify/react-native-skia';
++import type { SkImage, SkSVG } from 'react-native-skia';
+ import type { FlakeProps, FlakeStyle } from '../types';
+ export type TextureInfo = {
+     type: 'image';
+diff --git a/lib/typescript/src/hooks/useConfettiLogic.d.ts b/lib/typescript/src/hooks/useConfettiLogic.d.ts
+index 05c4456a179bf72f0799af9759879adf16f49b99..98598be017dab2f968340a48c4d3fa3aff041fde 100644
+--- a/lib/typescript/src/hooks/useConfettiLogic.d.ts
++++ b/lib/typescript/src/hooks/useConfettiLogic.d.ts
+@@ -11,7 +11,7 @@ export declare const useConfettiLogic: <T extends MinimalBox>({ sizeVariations,
+     sizeColorOverrides: (ColorRange | null)[];
+     count?: number;
+ }) => {
+-    texture: SharedValue<import("@shopify/react-native-skia").SkImage | null>;
++    texture: SharedValue<import("react-native-skia").SkImage | null>;
+     sprites: import("react-native-reanimated").DerivedValue<any[]>;
+ };
+ export {};
+diff --git a/lib/typescript/src/hooks/useTextureProps.d.ts b/lib/typescript/src/hooks/useTextureProps.d.ts
+index 139719ad5c8a097328a38458915cd661a530d63c..a92a68fc51aa1b7e40e9472842455b30b94655a2 100644
+--- a/lib/typescript/src/hooks/useTextureProps.d.ts
++++ b/lib/typescript/src/hooks/useTextureProps.d.ts
+@@ -1,4 +1,4 @@
+-import type { SkImage, SkSVG } from '@shopify/react-native-skia';
++import type { SkImage, SkSVG } from 'react-native-skia';
+ import type { TextureInfo } from './useConfettiFlakes';
+ type TextureRootProps = {
+     image: SkImage;
+diff --git a/lib/typescript/src/types.d.ts b/lib/typescript/src/types.d.ts
+index 85583c5810bb0db24120f41519afac666c25e7af..d206e6c5c4049ec0d903cbfe6fee4206de18cb3f 100644
+--- a/lib/typescript/src/types.d.ts
++++ b/lib/typescript/src/types.d.ts
+@@ -1,4 +1,4 @@
+-import type { SkImage, SkSVG } from '@shopify/react-native-skia';
++import type { SkImage, SkSVG } from 'react-native-skia';
+ import type React from 'react';
+ import type { StyleProp, ViewStyle } from 'react-native';
+ import type { EasingFunction, EasingFunctionFactory } from 'react-native-reanimated';
+diff --git a/package.json b/package.json
+index 1ad36e420f8ee6caf586663f73f911e489bb0c91..55e530b7dcb7c0a38574e7c854ef58c19dfccfc3 100644
+--- a/package.json
++++ b/package.json
+@@ -83,7 +83,7 @@
+     "typescript": "~6.0.3"
+   },
+   "peerDependencies": {
+-    "@shopify/react-native-skia": ">=2.0.0 <3",
++    "react-native-skia": ">=2.15.5 <3",
+     "react": "*",
+     "react-native": "*",
+     "react-native-reanimated": ">=4.1.0 <5",
+diff --git a/src/CannonConfetti.tsx b/src/CannonConfetti.tsx
+index 4bd190f29b3d34b1296339c5cfe90fb419187406..78cc9408e6bc4a6df95f4ac8a0a66f04f89cf239 100644
+--- a/src/CannonConfetti.tsx
++++ b/src/CannonConfetti.tsx
+@@ -1,4 +1,4 @@
+-import { useRSXformBuffer } from '@shopify/react-native-skia';
++import { useRSXformBuffer } from 'react-native-skia';
+ import { useCallback, useEffect, useImperativeHandle, forwardRef } from 'react';
+ import {
+   Extrapolation,
+diff --git a/src/Confetti.tsx b/src/Confetti.tsx
+index 75020cfd8b4126e223fc172cf51cd5ee5203af0a..837eba6b05acdcc1cca181f6aacb3078810d60a1 100644
+--- a/src/Confetti.tsx
++++ b/src/Confetti.tsx
+@@ -1,4 +1,4 @@
+-import { useRSXformBuffer } from '@shopify/react-native-skia';
++import { useRSXformBuffer } from 'react-native-skia';
+ import {
+   forwardRef,
+   useCallback,
+diff --git a/src/ConfettiCanvas.tsx b/src/ConfettiCanvas.tsx
+index 430e23a9d9821ca388e7e7e4e3883d280fb28ff0..444d6ba55a2914635a58c2fb2411fcda35198fc5 100644
+--- a/src/ConfettiCanvas.tsx
++++ b/src/ConfettiCanvas.tsx
+@@ -1,5 +1,5 @@
+ import type { ComponentProps } from 'react';
+-import { Canvas, Atlas } from '@shopify/react-native-skia';
++import { Canvas, Atlas } from 'react-native-skia';
+ import { StyleSheet, View } from 'react-native';
+ import type { LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native';
+ 
+diff --git a/src/PIConfetti.tsx b/src/PIConfetti.tsx
+index 2a3a8a889c3352e82ea47bf37828fad634217860..fcc0bd03b1e06639c37f6c1e3e4e4bd54ac3ac48 100644
+--- a/src/PIConfetti.tsx
++++ b/src/PIConfetti.tsx
+@@ -1,4 +1,4 @@
+-import { useRSXformBuffer } from '@shopify/react-native-skia';
++import { useRSXformBuffer } from 'react-native-skia';
+ import { useCallback, useEffect, useImperativeHandle, forwardRef } from 'react';
+ import {
+   Extrapolation,
+diff --git a/src/hooks/useConfettiFlakes.ts b/src/hooks/useConfettiFlakes.ts
+index 1973a5852a235c4f4123023811b6f54c82d844ac..c0ae1cc3b024d678615a73e80e9be7476d7bf812 100644
+--- a/src/hooks/useConfettiFlakes.ts
++++ b/src/hooks/useConfettiFlakes.ts
+@@ -1,5 +1,5 @@
+ import { useMemo } from 'react';
+-import type { SkImage, SkSVG } from '@shopify/react-native-skia';
++import type { SkImage, SkSVG } from 'react-native-skia';
+ import type { FlakeProps, FlakeStyle } from '../types';
+ import { pickChildren } from '../children';
+ import { Flake } from '../FlakeComponent';
+diff --git a/src/hooks/useConfettiLogic.tsx b/src/hooks/useConfettiLogic.tsx
+index ccd3c70ee3b256213f47353a5327a8c716768fb5..70f55b706c9184426dcb143131936e316e7ee0af 100644
+--- a/src/hooks/useConfettiLogic.tsx
++++ b/src/hooks/useConfettiLogic.tsx
+@@ -10,7 +10,7 @@ import {
+   LinearGradient,
+   ImageSVG,
+   Image,
+-} from '@shopify/react-native-skia';
++} from 'react-native-skia';
+ import type { SizeVariation, ColorRange } from './useConfettiFlakes';
+ 
+ function renderAtlasCell(
+diff --git a/src/hooks/useTextureProps.ts b/src/hooks/useTextureProps.ts
+index 115f5bb65d0d541901cda38c68a479fb753121e5..700390842133c6054adf00f25fa0f1a7c578b67a 100644
+--- a/src/hooks/useTextureProps.ts
++++ b/src/hooks/useTextureProps.ts
+@@ -1,5 +1,5 @@
+ import { useMemo } from 'react';
+-import type { SkImage, SkSVG } from '@shopify/react-native-skia';
++import type { SkImage, SkSVG } from 'react-native-skia';
+ import type { TextureInfo } from './useConfettiFlakes';
+ 
+ type TextureRootProps =
+diff --git a/src/types.ts b/src/types.ts
+index 532ec9dee6546e6d9d8f07a98fc546e5e1238ad5..25e1e510ac1a0e36dc8e70937faa2218d80ba89b 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -1,4 +1,4 @@
+-import type { SkImage, SkSVG } from '@shopify/react-native-skia';
++import type { SkImage, SkSVG } from 'react-native-skia';
+ import type React from 'react';
+ import type { StyleProp, ViewStyle } from 'react-native';
+ import type {

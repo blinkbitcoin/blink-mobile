@@ -45,7 +45,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullWindowOverlay } from 'react-native-screens';
-import { Canvas, RadialGradient, Rect, vec } from '@shopify/react-native-skia';
+import { Canvas, RadialGradient, Rect, vec } from 'react-native-skia';
 
 import type { ShownSplash } from './incoming-transaction-splash-provider';
 import { PendingHourglass } from './pending-hourglass';
