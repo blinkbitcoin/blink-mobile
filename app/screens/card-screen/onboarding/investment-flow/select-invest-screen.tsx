@@ -1,32 +1,28 @@
-import * as React from "react"
-import { ScrollView, TouchableOpacity, View } from "react-native"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import * as React from 'react';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { IconHero } from "@app/components/icon-hero"
-import { CloseHeader } from "@app/components/close-header"
-import { Screen } from "@app/components/screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { radius } from '@app/rne-theme/radius';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { IconHero } from '@app/components/icon-hero';
+import { CloseHeader } from '@app/components/close-header';
+import { Screen } from '@app/components/screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
 
-import { MOCK_CREDIT_LIMIT_VALUES } from "../onboarding-mock-data"
-import {
-  formatUsdAmount,
-  resolveEquityPercent,
-  resolveInvestmentTerms,
-} from "./investment-terms"
+import { MOCK_CREDIT_LIMIT_VALUES } from '../onboarding-mock-data';
+import { formatUsdAmount, resolveEquityPercent, resolveInvestmentTerms } from './investment-terms';
 
 export const SelectInvestScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   /** Each amount beside the share it buys, derived the way the term sheet derives it. */
   const CREDIT_LIMITS = React.useMemo(
@@ -39,19 +35,19 @@ export const SelectInvestScreen: React.FC = () => {
         }),
       })),
     [LL],
-  )
+  );
 
-  const [selectedLimit, setSelectedLimit] = React.useState<number | null>(null)
+  const [selectedLimit, setSelectedLimit] = React.useState<number | null>(null);
 
   const handleNext = () => {
     if (selectedLimit !== null) {
-      navigation.navigate("cardOnboardingTermSheetScreen", {
+      navigation.navigate('cardOnboardingTermSheetScreen', {
         selectedAmountUsd: selectedLimit,
-      })
+      });
     }
-  }
+  };
 
-  const isContinueDisabled = selectedLimit === null
+  const isContinueDisabled = selectedLimit === null;
 
   return (
     <Screen headerShown={false}>
@@ -65,8 +61,8 @@ export const SelectInvestScreen: React.FC = () => {
 
         <View style={styles.limitsContainer}>
           {CREDIT_LIMITS.map((item, index) => {
-            const isSelected = selectedLimit === item.value
-            const isNotLastItem = index < CREDIT_LIMITS.length - 1
+            const isSelected = selectedLimit === item.value;
+            const isNotLastItem = index < CREDIT_LIMITS.length - 1;
             return (
               <TouchableOpacity
                 key={item.value}
@@ -80,7 +76,7 @@ export const SelectInvestScreen: React.FC = () => {
                 </Text>
                 {isNotLastItem && <View style={styles.limitSeparator} />}
               </TouchableOpacity>
-            )
+            );
           })}
         </View>
       </ScrollView>
@@ -92,8 +88,8 @@ export const SelectInvestScreen: React.FC = () => {
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   scrollView: {
@@ -105,20 +101,20 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingTop: 40,
   },
   limitsContainer: {
-    width: "100%",
+    width: '100%',
     marginTop: 20,
   },
   limitOption: {
-    position: "relative",
-    width: "100%",
+    position: 'relative',
+    width: '100%',
     /** Grows rather than clips: a fixed height cuts the longer labels off at large
      *  OS font scales, the same way the titles on the other screens did. */
     minHeight: 50,
     paddingVertical: 4,
     borderWidth: 1,
     borderColor: colors.transparent,
-    overflow: "hidden",
-    justifyContent: "center",
+    overflow: 'hidden',
+    justifyContent: 'center',
   },
   limitOptionSelected: {
     borderColor: colors.accent,
@@ -126,21 +122,21 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.default,
   },
   limitSeparator: {
-    width: "97%",
+    width: '97%',
     height: 1,
     backgroundColor: colors.neutral,
-    position: "absolute",
+    position: 'absolute',
     bottom: 0,
-    alignSelf: "center",
+    alignSelf: 'center',
   },
   limitText: {
     color: colors.textPrimary,
     paddingLeft: 10,
   },
   buttonsContainer: {
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 14,
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
-}))
+}));

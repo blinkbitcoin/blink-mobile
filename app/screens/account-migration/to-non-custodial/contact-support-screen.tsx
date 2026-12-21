@@ -1,50 +1,50 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef } from "react"
-import { ScrollView, View } from "react-native"
+import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { ScrollView, View } from 'react-native';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { IconNamesType } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { radius } from '@app/rne-theme/radius';
+import { IconNamesType } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { IconHero } from "@app/components/icon-hero"
-import { IconTextButton } from "@app/components/icon-text-button"
-import { Screen } from "@app/components/screen"
-import { useClipboard } from "@app/hooks/use-clipboard"
-import { useContactSupport } from "@app/hooks/use-contact-support"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useHardwareBackGuard } from "@app/screens/account-migration/hooks"
+import { IconHero } from '@app/components/icon-hero';
+import { IconTextButton } from '@app/components/icon-text-button';
+import { Screen } from '@app/components/screen';
+import { useClipboard } from '@app/hooks/use-clipboard';
+import { useContactSupport } from '@app/hooks/use-contact-support';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useHardwareBackGuard } from '@app/screens/account-migration/hooks';
 /** Deep import on purpose: its device-location chain stays out of the hooks barrel. */
-import { useMigrationSupportEmail } from "@app/screens/account-migration/hooks/use-migration-support-email"
+import { useMigrationSupportEmail } from '@app/screens/account-migration/hooks/use-migration-support-email';
 import {
   MigrationSupportOrigin,
   MigrationSupportReason,
   RESTART_RESOLVABLE_REASONS,
-} from "@app/types/migration"
-import { testProps } from "@app/utils/testProps"
-import { staticSurface } from "@app/rne-theme/surfaces"
-import { fonts } from "@app/rne-theme/fonts"
+} from '@app/types/migration';
+import { testProps } from '@app/utils/testProps';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { fonts } from '@app/rne-theme/fonts';
 
 /** One footer control. The house pattern is a primary with a single secondary underneath,
  *  so each variant names exactly two. */
 type SupportAction = {
-  title: string
-  onPress: () => void
-  testID: string
-}
+  title: string;
+  onPress: () => void;
+  testID: string;
+};
 
 /** The hero and both footer controls of one variant, chosen together. */
 type SupportVariant = {
-  icon: IconNamesType
-  title: string
-  body: string
-  primary: SupportAction
-  secondary: SupportAction
-}
+  icon: IconNamesType;
+  title: string;
+  body: string;
+  primary: SupportAction;
+  secondary: SupportAction;
+};
 
 /**
  * The migration failure and help screen: funds are safe, but the transfer needs support
@@ -66,33 +66,30 @@ type SupportVariant = {
  * in self-help, since the footer takes one primary and one secondary, not three.
  */
 export const MigrationContactSupportScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const LLSupport = LL.AccountMigration.contactSupport
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const LLSupport = LL.AccountMigration.contactSupport;
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const { params } =
-    useRoute<RouteProp<RootStackParamList, "accountMigrationContactSupport">>()
+  const { params } = useRoute<RouteProp<RootStackParamList, 'accountMigrationContactSupport'>>();
 
   /** Callers must pass a reason, but a navigation-state restore can land here with none;
    *  a named fallback keeps the ticket meaningful instead of crashing on a missing param. */
-  const reason = params?.reason ?? MigrationSupportReason.Unknown
-  const isSelfHelp = RESTART_RESOLVABLE_REASONS.has(reason)
+  const reason = params?.reason ?? MigrationSupportReason.Unknown;
+  const isSelfHelp = RESTART_RESOLVABLE_REASONS.has(reason);
   const { cardDetails, supportDetailsText, sendSupportEmail } = useMigrationSupportEmail(
     reason,
     params?.custodialAccountId,
-  )
+  );
 
   /** The migration succeeded here, so the generic "something went wrong" would contradict
    *  the success the user was just shown: only the old account is left to close. */
-  const isCloseRefused = reason === MigrationSupportReason.CustodialAccountCloseRefused
-  const supportFirstBody = isCloseRefused
-    ? LLSupport.closeRefusedBody()
-    : LLSupport.body()
+  const isCloseRefused = reason === MigrationSupportReason.CustodialAccountCloseRefused;
+  const supportFirstBody = isCloseRefused ? LLSupport.closeRefusedBody() : LLSupport.body();
 
   /**
    * Back depends on where support was opened from. Mid-migration the commit point (Step 8)
@@ -106,34 +103,31 @@ export const MigrationContactSupportScreen: React.FC = () => {
    * no provisioned wallet, so support is terminal and Back goes nowhere. A restore with no
    * origin keeps the commit path.
    */
-  const isResumeOrigin = params?.origin === MigrationSupportOrigin.Resume
-  const isGateOrigin = params?.origin === MigrationSupportOrigin.Gate
+  const isResumeOrigin = params?.origin === MigrationSupportOrigin.Resume;
+  const isGateOrigin = params?.origin === MigrationSupportOrigin.Gate;
   /** The delayed handover shares the resume path's Back: the transfer screen is still
    *  mounted underneath watching for the receive, and navigating to the commit screen
    *  would pop it off the stack, taking the gate the user is waiting on with it. */
-  const isReceiveDelayedOrigin = params?.origin === MigrationSupportOrigin.ReceiveDelayed
+  const isReceiveDelayedOrigin = params?.origin === MigrationSupportOrigin.ReceiveDelayed;
   /** The commit path resets Home underneath before handing over, so it backs out the same
    *  way rather than to a commit screen the migration has already left behind. */
-  const isCloseRefusedOrigin = params?.origin === MigrationSupportOrigin.CloseRefused
+  const isCloseRefusedOrigin = params?.origin === MigrationSupportOrigin.CloseRefused;
   /** The gate is underneath this one too, but here it is worth returning to: the handover
    *  is only offered once retries have failed, so the gate answers with its retry screen
    *  instead of handing over again. A user who acted on the advice needs that door. */
-  const isGateStorageOrigin = params?.origin === MigrationSupportOrigin.GateStorage
+  const isGateStorageOrigin = params?.origin === MigrationSupportOrigin.GateStorage;
   const isBackToScreenBeneath =
-    isResumeOrigin ||
-    isReceiveDelayedOrigin ||
-    isCloseRefusedOrigin ||
-    isGateStorageOrigin
-  const isBackToCommitScreen = !isGateOrigin && !isBackToScreenBeneath
+    isResumeOrigin || isReceiveDelayedOrigin || isCloseRefusedOrigin || isGateStorageOrigin;
+  const isBackToCommitScreen = !isGateOrigin && !isBackToScreenBeneath;
   const handleBack = useCallback(() => {
-    if (isGateOrigin) return
+    if (isGateOrigin) return;
     if (isBackToScreenBeneath) {
-      navigation.goBack()
-      return
+      navigation.goBack();
+      return;
     }
-    navigation.navigate("accountMigrationBalancesOverview")
-  }, [isGateOrigin, isBackToScreenBeneath, navigation])
-  useHardwareBackGuard(handleBack)
+    navigation.navigate('accountMigrationBalancesOverview');
+  }, [isGateOrigin, isBackToScreenBeneath, navigation]);
+  useHardwareBackGuard(handleBack);
 
   /** The navigator already supplies the back control, so the native one stays hidden or the
    *  header shows two. The gate handover is terminal and keeps no control at all: the header
@@ -142,8 +136,8 @@ export const MigrationContactSupportScreen: React.FC = () => {
     navigation.setOptions({
       headerShown: !isGateOrigin,
       headerBackVisible: false,
-    })
-  }, [navigation, isGateOrigin])
+    });
+  }, [navigation, isGateOrigin]);
 
   /**
    * The commit-time handover is the only origin whose back must not simply pop: the screen
@@ -156,34 +150,34 @@ export const MigrationContactSupportScreen: React.FC = () => {
    * (Replacing it used to crash outright with "Rendered fewer hooks than expected"; that
    * was a repo bug in headerBackControl, fixed in #4176, not a native-stack law.)
    */
-  const isRedirectingBackRef = useRef(false)
+  const isRedirectingBackRef = useRef(false);
   useEffect(() => {
-    if (!isBackToCommitScreen) return
-    return navigation.addListener("beforeRemove", (event) => {
+    if (!isBackToCommitScreen) return;
+    return navigation.addListener('beforeRemove', (event) => {
       /** The redirect removes this screen too, as does the self-help retry below; letting a
        *  removal we asked for pass through is what ends the interception instead of looping
        *  on it, or hijacking the retry into a navigate back to the refusal. */
-      if (isRedirectingBackRef.current) return
-      event.preventDefault()
-      isRedirectingBackRef.current = true
-      navigation.navigate("accountMigrationBalancesOverview")
-    })
-  }, [navigation, isBackToCommitScreen])
+      if (isRedirectingBackRef.current) return;
+      event.preventDefault();
+      isRedirectingBackRef.current = true;
+      navigation.navigate('accountMigrationBalancesOverview');
+    });
+  }, [navigation, isBackToCommitScreen]);
 
-  const { supportEmailAddress } = useContactSupport()
-  const { copyToClipboard } = useClipboard()
+  const { supportEmailAddress } = useContactSupport();
+  const { copyToClipboard } = useClipboard();
 
   /** Copies the support address so the user can paste it into their own mail app when the
    *  Contact us button's mailto has nowhere to open. */
   const copySupportEmail = useCallback(() => {
-    copyToClipboard({ content: supportEmailAddress })
-  }, [copyToClipboard, supportEmailAddress])
+    copyToClipboard({ content: supportEmailAddress });
+  }, [copyToClipboard, supportEmailAddress]);
 
   /** Copies the full support block the email sends, so a user whose mail app the Contact us
    *  button cannot open can paste it into their own message. */
   const copyDetails = useCallback(() => {
-    copyToClipboard({ content: supportDetailsText })
-  }, [copyToClipboard, supportDetailsText])
+    copyToClipboard({ content: supportDetailsText });
+  }, [copyToClipboard, supportDetailsText]);
 
   /**
    * Retries a refused start without asking the user to force-quit. What blocks a second
@@ -201,12 +195,12 @@ export const MigrationContactSupportScreen: React.FC = () => {
    * as one we asked for, so it passes through.
    */
   const retryMigration = useCallback(() => {
-    isRedirectingBackRef.current = true
+    isRedirectingBackRef.current = true;
     navigation.reset({
       index: 1,
-      routes: [{ name: "Primary" }, { name: "accountMigrationEntry" }],
-    })
-  }, [navigation])
+      routes: [{ name: 'Primary' }, { name: 'accountMigrationEntry' }],
+    });
+  }, [navigation]);
 
   /**
    * The variants are complete alternatives — hero and both footer controls switch together,
@@ -216,35 +210,35 @@ export const MigrationContactSupportScreen: React.FC = () => {
    */
   const variant: SupportVariant = isSelfHelp
     ? {
-        icon: "refresh",
+        icon: 'refresh',
         title: LLSupport.selfHelp.title(),
         body: LLSupport.selfHelp.body(),
         primary: {
           title: LL.common.tryAgain(),
           onPress: retryMigration,
-          testID: "migration-contact-support-retry",
+          testID: 'migration-contact-support-retry',
         },
         secondary: {
           title: LLSupport.selfHelp.contactSupportCta(),
           onPress: sendSupportEmail,
-          testID: "migration-contact-support-cta",
+          testID: 'migration-contact-support-cta',
         },
       }
     : {
-        icon: "headset",
+        icon: 'headset',
         title: LLSupport.title(),
         body: supportFirstBody,
         primary: {
           title: LLSupport.contactUsCta(),
           onPress: sendSupportEmail,
-          testID: "migration-contact-support-cta",
+          testID: 'migration-contact-support-cta',
         },
         secondary: {
           title: supportEmailAddress,
           onPress: copySupportEmail,
-          testID: "migration-contact-support-copy",
+          testID: 'migration-contact-support-copy',
         },
-      }
+      };
 
   return (
     <Screen preset="fixed">
@@ -266,11 +260,7 @@ export const MigrationContactSupportScreen: React.FC = () => {
             ))}
           </View>
 
-          <IconTextButton
-            icon="copy-paste"
-            label={LLSupport.copy()}
-            onPress={copyDetails}
-          />
+          <IconTextButton icon="copy-paste" label={LLSupport.copy()} onPress={copyDetails} />
         </ScrollView>
 
         <View style={styles.buttonsContainer}>
@@ -287,8 +277,8 @@ export const MigrationContactSupportScreen: React.FC = () => {
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -304,7 +294,7 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 14,
   },
   card: {
-    width: "100%",
+    width: '100%',
     ...staticSurface(colors),
     borderRadius: radius.default,
     paddingHorizontal: 10,
@@ -312,9 +302,9 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 14,
   },
   row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
   },
   label: {
     color: colors.textMuted,
@@ -329,7 +319,7 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 14,
     fontFamily: fonts.bold,
     lineHeight: 20,
-    textAlign: "right",
+    textAlign: 'right',
     maxWidth: 200,
   },
   buttonsContainer: {
@@ -338,4 +328,4 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingBottom: 20,
     paddingTop: 10,
   },
-}))
+}));

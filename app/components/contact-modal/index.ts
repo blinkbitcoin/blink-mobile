@@ -1,1 +1,1 @@
-export * from "./contact-modal"
+export * from './contact-modal';

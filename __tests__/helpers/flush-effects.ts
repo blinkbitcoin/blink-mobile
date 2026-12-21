@@ -1,4 +1,4 @@
-import { act } from "@testing-library/react-native"
+import { act } from '@testing-library/react-native';
 
 /**
  * Settle pending promises/microtasks inside `act()` after a synchronous render.
@@ -23,7 +23,7 @@ import { act } from "@testing-library/react-native"
 export const flushEffects = async (): Promise<void> => {
   await act(async () => {
     await new Promise<void>((resolve) => {
-      setImmediate(resolve)
-    })
-  })
-}
+      setImmediate(resolve);
+    });
+  });
+};

@@ -1,23 +1,21 @@
-import React from "react"
-import { fireEvent, render, screen } from "@testing-library/react-native"
+import React from 'react';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import { TwoFactorTurnOffModal } from "@app/custodial/components/two-factor-turn-off-modal"
-import { i18nObject } from "@app/i18n/i18n-util"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { TwoFactorTurnOffModal } from '@app/custodial/components/two-factor-turn-off-modal';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 
-import { flushEffects } from "../../../__tests__/helpers/flush-effects"
-import { ContextForScreen } from "../../../__tests__/screens/helper"
+import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-jest.mock("react-native-modal", () =>
-  jest.requireActual("@mocks/react-native-modal-mock"),
-)
+jest.mock('react-native-modal', () => jest.requireActual('@mocks/react-native-modal-mock'));
 
-loadLocale("en")
-const LL = i18nObject("en")
+loadLocale('en');
+const LL = i18nObject('en');
 
-const mockKeepProtected = jest.fn()
-const mockContinue = jest.fn()
-const mockHidden = jest.fn()
+const mockKeepProtected = jest.fn();
+const mockContinue = jest.fn();
+const mockHidden = jest.fn();
 
 const renderModal = async (isVisible = true) => {
   render(
@@ -29,52 +27,52 @@ const renderModal = async (isVisible = true) => {
         onHidden={mockHidden}
       />
     </ContextForScreen>,
-  )
-  await flushEffects()
-}
+  );
+  await flushEffects();
+};
 
-describe("TwoFactorTurnOffModal", () => {
+describe('TwoFactorTurnOffModal', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  it("recommends keeping the authenticator, and says why", async () => {
-    await renderModal()
+  it('recommends keeping the authenticator, and says why', async () => {
+    await renderModal();
 
-    expect(screen.getByText(LL.TwoFactorTurnOff.modalTitle())).toBeTruthy()
-    expect(screen.getByText(LL.TwoFactorTurnOff.modalBody())).toBeTruthy()
-  })
+    expect(screen.getByText(LL.TwoFactorTurnOff.modalTitle())).toBeTruthy();
+    expect(screen.getByText(LL.TwoFactorTurnOff.modalBody())).toBeTruthy();
+  });
 
-  it("keeps it from Keep me protected", async () => {
-    await renderModal()
+  it('keeps it from Keep me protected', async () => {
+    await renderModal();
 
-    fireEvent.press(screen.getByText(LL.TwoFactorTurnOff.keepProtected()))
+    fireEvent.press(screen.getByText(LL.TwoFactorTurnOff.keepProtected()));
 
-    expect(mockKeepProtected).toHaveBeenCalledTimes(1)
-    expect(mockContinue).not.toHaveBeenCalled()
-  })
+    expect(mockKeepProtected).toHaveBeenCalledTimes(1);
+    expect(mockContinue).not.toHaveBeenCalled();
+  });
 
-  it("keeps it from the backdrop and the Android back", async () => {
-    await renderModal()
+  it('keeps it from the backdrop and the Android back', async () => {
+    await renderModal();
 
-    fireEvent.press(screen.getByTestId("backdrop"))
-    fireEvent.press(screen.getByTestId("back-button"))
+    fireEvent.press(screen.getByTestId('backdrop'));
+    fireEvent.press(screen.getByTestId('back-button'));
 
-    expect(mockKeepProtected).toHaveBeenCalledTimes(2)
-  })
+    expect(mockKeepProtected).toHaveBeenCalledTimes(2);
+  });
 
-  it("goes on to the code from Continue", async () => {
-    await renderModal()
+  it('goes on to the code from Continue', async () => {
+    await renderModal();
 
-    fireEvent.press(screen.getByText(LL.common.continue()))
+    fireEvent.press(screen.getByText(LL.common.continue()));
 
-    expect(mockContinue).toHaveBeenCalledTimes(1)
-    expect(mockKeepProtected).not.toHaveBeenCalled()
-  })
+    expect(mockContinue).toHaveBeenCalledTimes(1);
+    expect(mockKeepProtected).not.toHaveBeenCalled();
+  });
 
-  it("says once it is off the screen", async () => {
-    await renderModal()
-    expect(mockHidden).not.toHaveBeenCalled()
+  it('says once it is off the screen', async () => {
+    await renderModal();
+    expect(mockHidden).not.toHaveBeenCalled();
 
     screen.rerender(
       <ContextForScreen>
@@ -85,15 +83,15 @@ describe("TwoFactorTurnOffModal", () => {
           onHidden={mockHidden}
         />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(mockHidden).toHaveBeenCalledTimes(1)
-  })
+    expect(mockHidden).toHaveBeenCalledTimes(1);
+  });
 
-  it("shows nothing while hidden", async () => {
-    await renderModal(false)
+  it('shows nothing while hidden', async () => {
+    await renderModal(false);
 
-    expect(screen.queryByText(LL.TwoFactorTurnOff.modalTitle())).toBeNull()
-  })
-})
+    expect(screen.queryByText(LL.TwoFactorTurnOff.modalTitle())).toBeNull();
+  });
+});

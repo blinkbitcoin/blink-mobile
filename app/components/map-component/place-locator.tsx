@@ -1,10 +1,10 @@
-import React from "react"
-import { View } from "react-native"
+import React from 'react';
+import { View } from 'react-native';
 
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { Text, makeStyles } from "@rn-vui/themed"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { Text, makeStyles } from '@rn-vui/themed';
 
-import { NewPlacePinShape, OUTLINED_PIN_HEIGHT, OUTLINED_PIN_TIP_Y } from "./pin-shape"
+import { NewPlacePinShape, OUTLINED_PIN_HEIGHT, OUTLINED_PIN_TIP_Y } from './pin-shape';
 
 /**
  * The pin for a new place, and what to do with it.
@@ -19,8 +19,8 @@ import { NewPlacePinShape, OUTLINED_PIN_HEIGHT, OUTLINED_PIN_TIP_Y } from "./pin
  * before this opened.
  */
 export const PlaceLocator: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
 
   return (
     <View testID="place-pin" style={styles.crosshair} pointerEvents="none">
@@ -29,8 +29,8 @@ export const PlaceLocator: React.FC = () => {
       </View>
       <NewPlacePinShape />
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   // Full width so the hint above the pin has room to wrap, with the pin itself
@@ -39,18 +39,18 @@ const useStyles = makeStyles(({ colors }) => ({
   // middle — on the centre of the map. The ring sits outside the teardrop, so
   // the point is the ring's width above the box's bottom edge, not on it.
   crosshair: {
-    position: "absolute",
-    top: "50%",
+    position: 'absolute',
+    top: '50%',
     left: 0,
     right: 0,
     marginTop: -OUTLINED_PIN_TIP_Y,
-    alignItems: "center",
+    alignItems: 'center',
   },
   hint: {
-    position: "absolute",
-    alignSelf: "center",
+    position: 'absolute',
+    alignSelf: 'center',
     bottom: OUTLINED_PIN_HEIGHT + 8,
-    maxWidth: "80%",
+    maxWidth: '80%',
     backgroundColor: colors.backgroundDefault,
     borderRadius: 16,
     paddingHorizontal: 14,
@@ -59,6 +59,6 @@ const useStyles = makeStyles(({ colors }) => ({
   hintText: {
     fontSize: 13,
     color: colors.textOnBackground,
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));

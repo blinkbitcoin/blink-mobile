@@ -1,1 +1,1 @@
-export { useShippingAddressData } from "./use-shipping-address-data"
+export { useShippingAddressData } from './use-shipping-address-data';

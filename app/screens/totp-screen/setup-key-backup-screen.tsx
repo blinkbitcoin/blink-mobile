@@ -1,25 +1,25 @@
-import React, { useCallback } from "react"
-import { View } from "react-native"
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import React, { useCallback } from 'react';
+import { View } from 'react-native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { SettingItemRow } from "@app/components/card-screen"
-import { IconHero } from "@app/components/icon-hero"
-import { StepLayout } from "@app/components/step-layout"
-import { CopySecretComponent } from "@app/components/totp-export"
-import { useScreenSecurity } from "@app/hooks/use-screen-security"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useHardwareBackGuard } from "@app/screens/account-migration/hooks/use-hardware-back-guard"
-import { testProps } from "@app/utils/testProps"
+import { radius } from '@app/rne-theme/radius';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { SettingItemRow } from '@app/components/card-screen';
+import { IconHero } from '@app/components/icon-hero';
+import { StepLayout } from '@app/components/step-layout';
+import { CopySecretComponent } from '@app/components/totp-export';
+import { useScreenSecurity } from '@app/hooks/use-screen-security';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useHardwareBackGuard } from '@app/screens/account-migration/hooks/use-hardware-back-guard';
+import { testProps } from '@app/utils/testProps';
 
-import { useSetupKeyBackup } from "./hooks/use-setup-key-backup"
-import { groupTitleGap } from "@app/rne-theme/tokens"
+import { useSetupKeyBackup } from './hooks/use-setup-key-backup';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 
-const OPTION_ICON_SIZE = 20
+const OPTION_ICON_SIZE = 20;
 
 /**
  * Follows a valid code: the authenticator is already on, and this is the one chance to
@@ -28,34 +28,31 @@ const OPTION_ICON_SIZE = 20
  */
 export const SetupKeyBackupScreen: React.FC = () => {
   /** The key is on screen: no screenshot, recording or app-switcher snapshot of it. */
-  useScreenSecurity()
+  useScreenSecurity();
   /** The one chance to keep the key: the system back, an edge swipe away with gesture
    *  navigation, does nothing here, as the iOS swipe does not. The header's arrow still
    *  leaves. */
-  useHardwareBackGuard(undefined)
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  useHardwareBackGuard(undefined);
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
   const navigation =
-    useNavigation<
-      NativeStackNavigationProp<RootStackParamList, "totpRegistrationBackup">
-    >()
-  const { params } = useRoute<RouteProp<RootStackParamList, "totpRegistrationBackup">>()
-  const { saveToPasswordManager, canRaiseSaveSheet, reportManualCopy } =
-    useSetupKeyBackup(params)
+    useNavigation<NativeStackNavigationProp<RootStackParamList, 'totpRegistrationBackup'>>();
+  const { params } = useRoute<RouteProp<RootStackParamList, 'totpRegistrationBackup'>>();
+  const { saveToPasswordManager, canRaiseSaveSheet, reportManualCopy } = useSetupKeyBackup(params);
   /** Says what the row does: a save where the system takes the key, a share where the
    *  user picks their password manager from the share sheet. */
   const passwordManagerTitle = canRaiseSaveSheet
     ? LL.AuthenticatorOnboarding.saveToPasswordManager()
-    : LL.AuthenticatorOnboarding.shareToPasswordManager()
+    : LL.AuthenticatorOnboarding.shareToPasswordManager();
 
   /** The done screen takes this one's place: once the user says the key is kept, no way
    *  back from there shows it again. */
   const handleSaved = useCallback(() => {
-    navigation.replace("totpRegistrationDone")
-  }, [navigation])
+    navigation.replace('totpRegistrationDone');
+  }, [navigation]);
 
   return (
     <StepLayout
@@ -63,7 +60,7 @@ export const SetupKeyBackupScreen: React.FC = () => {
         <GaloyPrimaryButton
           title={LL.AuthenticatorOnboarding.savedIt()}
           onPress={handleSaved}
-          {...testProps("setup-key-backup-saved")}
+          {...testProps('setup-key-backup-saved')}
         />
       }
     >
@@ -94,13 +91,13 @@ export const SetupKeyBackupScreen: React.FC = () => {
         </View>
       </View>
     </StepLayout>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   description: {
     color: colors.textSecondary,
-    textAlign: "center",
+    textAlign: 'center',
   },
   body: {
     marginTop: 30,
@@ -111,7 +108,7 @@ const useStyles = makeStyles(({ colors }) => ({
   option: {
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   manualCopy: {
     gap: groupTitleGap,
@@ -120,4 +117,4 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textSecondary,
     lineHeight: 20,
   },
-}))
+}));

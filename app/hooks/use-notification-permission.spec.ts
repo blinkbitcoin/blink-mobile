@@ -1,31 +1,30 @@
-import { renderHook } from "@testing-library/react-hooks"
+import { renderHook } from '@testing-library/react-hooks';
 
-import { useNotificationPermission } from "@app/hooks/use-notification-permission"
+import { useNotificationPermission } from '@app/hooks/use-notification-permission';
 
-const mockRequestNotificationPermission = jest.fn()
-const mockAddDeviceToken = jest.fn()
-jest.mock("@app/utils/notifications", () => ({
+const mockRequestNotificationPermission = jest.fn();
+const mockAddDeviceToken = jest.fn();
+jest.mock('@app/utils/notifications', () => ({
   requestNotificationPermission: () => mockRequestNotificationPermission(),
-  addDeviceToken: (...args: ReadonlyArray<Record<string, unknown>>) =>
-    mockAddDeviceToken(...args),
-}))
+  addDeviceToken: (...args: ReadonlyArray<Record<string, unknown>>) => mockAddDeviceToken(...args),
+}));
 
-const mockUseIsAuthed = jest.fn()
-jest.mock("@app/graphql/is-authed-context", () => ({
+const mockUseIsAuthed = jest.fn();
+jest.mock('@app/graphql/is-authed-context', () => ({
   useIsAuthed: () => mockUseIsAuthed(),
-}))
+}));
 
-const mockUseIsFocused = jest.fn()
-jest.mock("@react-navigation/native", () => ({
+const mockUseIsFocused = jest.fn();
+jest.mock('@react-navigation/native', () => ({
   useIsFocused: () => mockUseIsFocused(),
-}))
+}));
 
-const mockClient = { link: "mock-client" }
-jest.mock("@apollo/client", () => ({
+const mockClient = { link: 'mock-client' };
+jest.mock('@apollo/client', () => ({
   useApolloClient: () => mockClient,
-}))
+}));
 
-jest.mock("@react-native-firebase/messaging", () => ({
+jest.mock('@react-native-firebase/messaging', () => ({
   __esModule: true,
   default: {
     AuthorizationStatus: {
@@ -35,104 +34,104 @@ jest.mock("@react-native-firebase/messaging", () => ({
       NOT_DETERMINED: -1,
     },
   },
-}))
+}));
 
-describe("useNotificationPermission", () => {
+describe('useNotificationPermission', () => {
   beforeEach(() => {
-    jest.useFakeTimers()
-    jest.clearAllMocks()
-    mockUseIsAuthed.mockReturnValue(true)
-    mockUseIsFocused.mockReturnValue(true)
-  })
+    jest.useFakeTimers();
+    jest.clearAllMocks();
+    mockUseIsAuthed.mockReturnValue(true);
+    mockUseIsFocused.mockReturnValue(true);
+  });
 
   afterEach(() => {
-    jest.clearAllTimers()
-    jest.useRealTimers()
-  })
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
 
-  it("does not prompt when not authed", () => {
-    mockUseIsAuthed.mockReturnValue(false)
+  it('does not prompt when not authed', () => {
+    mockUseIsAuthed.mockReturnValue(false);
 
-    renderHook(() => useNotificationPermission())
+    renderHook(() => useNotificationPermission());
 
-    jest.advanceTimersByTime(6000)
+    jest.advanceTimersByTime(6000);
 
-    expect(mockRequestNotificationPermission).not.toHaveBeenCalled()
-  })
+    expect(mockRequestNotificationPermission).not.toHaveBeenCalled();
+  });
 
-  it("does not prompt when not focused", () => {
-    mockUseIsFocused.mockReturnValue(false)
+  it('does not prompt when not focused', () => {
+    mockUseIsFocused.mockReturnValue(false);
 
-    renderHook(() => useNotificationPermission())
+    renderHook(() => useNotificationPermission());
 
-    jest.advanceTimersByTime(6000)
+    jest.advanceTimersByTime(6000);
 
-    expect(mockRequestNotificationPermission).not.toHaveBeenCalled()
-  })
+    expect(mockRequestNotificationPermission).not.toHaveBeenCalled();
+  });
 
-  it("requests permission after 5 second delay when authed and focused", async () => {
-    mockRequestNotificationPermission.mockResolvedValue(1)
-    mockAddDeviceToken.mockResolvedValue(undefined)
+  it('requests permission after 5 second delay when authed and focused', async () => {
+    mockRequestNotificationPermission.mockResolvedValue(1);
+    mockAddDeviceToken.mockResolvedValue(undefined);
 
-    renderHook(() => useNotificationPermission())
+    renderHook(() => useNotificationPermission());
 
-    expect(mockRequestNotificationPermission).not.toHaveBeenCalled()
+    expect(mockRequestNotificationPermission).not.toHaveBeenCalled();
 
-    jest.advanceTimersByTime(5000)
+    jest.advanceTimersByTime(5000);
 
-    await Promise.resolve()
+    await Promise.resolve();
 
-    expect(mockRequestNotificationPermission).toHaveBeenCalledTimes(1)
-  })
+    expect(mockRequestNotificationPermission).toHaveBeenCalledTimes(1);
+  });
 
-  it("adds device token when permission is authorized", async () => {
-    mockRequestNotificationPermission.mockResolvedValue(1)
-    mockAddDeviceToken.mockResolvedValue(undefined)
+  it('adds device token when permission is authorized', async () => {
+    mockRequestNotificationPermission.mockResolvedValue(1);
+    mockAddDeviceToken.mockResolvedValue(undefined);
 
-    renderHook(() => useNotificationPermission())
+    renderHook(() => useNotificationPermission());
 
-    jest.advanceTimersByTime(5000)
+    jest.advanceTimersByTime(5000);
 
-    await Promise.resolve()
-    await Promise.resolve()
+    await Promise.resolve();
+    await Promise.resolve();
 
-    expect(mockAddDeviceToken).toHaveBeenCalledWith(mockClient)
-  })
+    expect(mockAddDeviceToken).toHaveBeenCalledWith(mockClient);
+  });
 
-  it("adds device token when permission is provisional", async () => {
-    mockRequestNotificationPermission.mockResolvedValue(3)
-    mockAddDeviceToken.mockResolvedValue(undefined)
+  it('adds device token when permission is provisional', async () => {
+    mockRequestNotificationPermission.mockResolvedValue(3);
+    mockAddDeviceToken.mockResolvedValue(undefined);
 
-    renderHook(() => useNotificationPermission())
+    renderHook(() => useNotificationPermission());
 
-    jest.advanceTimersByTime(5000)
+    jest.advanceTimersByTime(5000);
 
-    await Promise.resolve()
-    await Promise.resolve()
+    await Promise.resolve();
+    await Promise.resolve();
 
-    expect(mockAddDeviceToken).toHaveBeenCalledWith(mockClient)
-  })
+    expect(mockAddDeviceToken).toHaveBeenCalledWith(mockClient);
+  });
 
-  it("does not add device token when permission is denied", async () => {
-    mockRequestNotificationPermission.mockResolvedValue(0)
+  it('does not add device token when permission is denied', async () => {
+    mockRequestNotificationPermission.mockResolvedValue(0);
 
-    renderHook(() => useNotificationPermission())
+    renderHook(() => useNotificationPermission());
 
-    jest.advanceTimersByTime(5000)
+    jest.advanceTimersByTime(5000);
 
-    await Promise.resolve()
-    await Promise.resolve()
+    await Promise.resolve();
+    await Promise.resolve();
 
-    expect(mockAddDeviceToken).not.toHaveBeenCalled()
-  })
+    expect(mockAddDeviceToken).not.toHaveBeenCalled();
+  });
 
-  it("clears timeout on unmount", () => {
-    const { unmount } = renderHook(() => useNotificationPermission())
+  it('clears timeout on unmount', () => {
+    const { unmount } = renderHook(() => useNotificationPermission());
 
-    unmount()
+    unmount();
 
-    jest.advanceTimersByTime(6000)
+    jest.advanceTimersByTime(6000);
 
-    expect(mockRequestNotificationPermission).not.toHaveBeenCalled()
-  })
-})
+    expect(mockRequestNotificationPermission).not.toHaveBeenCalled();
+  });
+});

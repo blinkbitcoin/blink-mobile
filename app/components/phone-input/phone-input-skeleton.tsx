@@ -1,17 +1,14 @@
-import * as React from "react"
-import ContentLoader, { Rect } from "react-content-loader/native"
-import { makeStyles } from "@rn-vui/themed"
+import * as React from 'react';
+import ContentLoader, { Rect } from 'react-content-loader/native';
+import { makeStyles } from '@rn-vui/themed';
 
 type PhoneInputSkeletonProps = {
-  height?: number
-  speed?: number
-}
+  height?: number;
+  speed?: number;
+};
 
-const PhoneInputSkeleton: React.FC<PhoneInputSkeletonProps> = ({
-  height = 60,
-  speed = 0.6,
-}) => {
-  const styles = useStyles()
+const PhoneInputSkeleton: React.FC<PhoneInputSkeletonProps> = ({ height = 60, speed = 0.6 }) => {
+  const styles = useStyles();
 
   return (
     <ContentLoader
@@ -23,8 +20,8 @@ const PhoneInputSkeleton: React.FC<PhoneInputSkeletonProps> = ({
     >
       <Rect x="0" y="0" rx="8" ry="8" width="100%" height={height} />
     </ContentLoader>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   background: {
@@ -33,6 +30,6 @@ const useStyles = makeStyles(({ colors }) => ({
   foreground: {
     color: colors.loaderForeground,
   },
-}))
+}));
 
-export default PhoneInputSkeleton
+export default PhoneInputSkeleton;

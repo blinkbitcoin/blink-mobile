@@ -1,1 +1,1 @@
-export { MigrateNowModal } from "./migrate-now-modal"
+export { MigrateNowModal } from './migrate-now-modal';

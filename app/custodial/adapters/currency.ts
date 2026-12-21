@@ -1,4 +1,4 @@
-import { type CurrencyListSource, type DisplayCurrencyEntry } from "@app/types/currency"
+import { type CurrencyListSource, type DisplayCurrencyEntry } from '@app/types/currency';
 
 /**
  * A {@link CurrencyListSource} over the backend's `currencyList`.
@@ -14,4 +14,4 @@ export const createCustodialCurrencyList = (
   currencies: currencyList ?? [],
   /** A query that is no longer loading has answered, even if it answered with nothing. */
   hasSettled: !loading,
-})
+});

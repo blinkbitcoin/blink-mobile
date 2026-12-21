@@ -1,35 +1,35 @@
-import * as React from "react"
+import * as React from 'react';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { Text, useTheme } from "@rn-vui/themed"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { Text, useTheme } from '@rn-vui/themed';
 
-import CustomModal from "../custom-modal/custom-modal"
+import CustomModal from '../custom-modal/custom-modal';
 
 type Props = {
-  isVisible: boolean
-  toggleModal: () => void
+  isVisible: boolean;
+  toggleModal: () => void;
   /** The gate closed without a region behind it: the server never answered. The modal
    *  then owes the user a way to ask again, not a verdict nobody reached. */
-  isRegionUnknown?: boolean
-}
+  isRegionUnknown?: boolean;
+};
 
 export const DollarBalanceRestrictionModal: React.FC<Props> = ({
   isVisible,
   toggleModal,
   isRegionUnknown = false,
 }) => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   const title = isRegionUnknown
     ? LL.DollarBalanceRestriction.unknownRegionModalTitle()
-    : LL.DollarBalanceRestriction.modalTitle()
+    : LL.DollarBalanceRestriction.modalTitle();
   const body = isRegionUnknown ? (
     <Text type="p2">{LL.DollarBalanceRestriction.unknownRegionModalBody()}</Text>
-  ) : null
+  ) : null;
 
   return (
     <CustomModal
@@ -43,5 +43,5 @@ export const DollarBalanceRestrictionModal: React.FC<Props> = ({
       primaryButtonOnPress={toggleModal}
       showCloseIconButton={true}
     />
-  )
-}
+  );
+};

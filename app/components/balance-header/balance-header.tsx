@@ -1,19 +1,19 @@
-import * as React from "react"
-import ContentLoader, { Rect } from "react-content-loader/native"
-import { Pressable, TouchableOpacity, View, Text } from "react-native"
+import * as React from 'react';
+import ContentLoader, { Rect } from 'react-content-loader/native';
+import { Pressable, TouchableOpacity, View, Text } from 'react-native';
 
-import { makeStyles } from "@rn-vui/themed"
+import { makeStyles } from '@rn-vui/themed';
 
-import { HiddenBalancePlaceholder } from "@app/components/hidden-balance-placeholder/hidden-balance-placeholder"
-import { useHideAmount } from "@app/graphql/hide-amount-context"
-import { BalanceMode } from "@app/hooks/use-balance-mode"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
-import { testProps } from "@app/utils/testProps"
-import { fonts } from "@app/rne-theme/fonts"
+import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
+import { useHideAmount } from '@app/graphql/hide-amount-context';
+import { BalanceMode } from '@app/hooks/use-balance-mode';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { testProps } from '@app/utils/testProps';
+import { fonts } from '@app/rne-theme/fonts';
 
 const Loader = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   return (
     <ContentLoader
       height={40}
@@ -25,19 +25,19 @@ const Loader = () => {
     >
       <Rect x="0" y="0" rx="4" ry="4" width="100" height="40" />
     </ContentLoader>
-  )
-}
+  );
+};
 
 type Props = {
-  loading: boolean
-  formattedBalance?: string
-  showStableBalanceToggle?: boolean
-  mode?: BalanceMode
-  onModeChange?: () => void
+  loading: boolean;
+  formattedBalance?: string;
+  showStableBalanceToggle?: boolean;
+  mode?: BalanceMode;
+  onModeChange?: () => void;
   /** The amount above is in sats because nothing could price it. Said out loud so a
    *  balance that changes denomination does not read as money changing. */
-  isSatsOnly?: boolean
-}
+  isSatsOnly?: boolean;
+};
 
 export const BalanceHeader: React.FC<Props> = ({
   loading,
@@ -47,19 +47,19 @@ export const BalanceHeader: React.FC<Props> = ({
   onModeChange,
   isSatsOnly = false,
 }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
 
-  const { hideAmount, toggleHideAmount } = useHideAmount()
-  const currentMode = mode ?? BalanceMode.Btc
+  const { hideAmount, toggleHideAmount } = useHideAmount();
+  const currentMode = mode ?? BalanceMode.Btc;
 
   const modeLabel =
     currentMode === BalanceMode.Btc
       ? LL.StableBalance.balanceLabelBtc()
-      : LL.StableBalance.balanceLabelUsd()
+      : LL.StableBalance.balanceLabelUsd();
 
   return (
-    <View {...testProps("balance-header")} style={styles.balanceHeaderContainer}>
+    <View {...testProps('balance-header')} style={styles.balanceHeaderContainer}>
       {hideAmount ? (
         <TouchableOpacity style={styles.balanceWrapper} onPress={toggleHideAmount}>
           <HiddenBalancePlaceholder size="large" />
@@ -73,7 +73,7 @@ export const BalanceHeader: React.FC<Props> = ({
               // One line, shrunk to fit. Android also shrinks against amountWrapper's
               // fixed height; the line limit keeps that from resting on the height.
               <Text
-                {...testProps("balance-value")}
+                {...testProps('balance-value')}
                 style={styles.primaryBalanceText}
                 allowFontScaling
                 maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -90,7 +90,7 @@ export const BalanceHeader: React.FC<Props> = ({
         <Text
           maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
           style={styles.satsOnlyText}
-          {...testProps("balance-rate-notice")}
+          {...testProps('balance-rate-notice')}
         >
           {LL.SelfCustodialStaleRate.satsOnly()}
         </Text>
@@ -100,35 +100,32 @@ export const BalanceHeader: React.FC<Props> = ({
           onPress={onModeChange}
           accessibilityRole="button"
           style={styles.modeToggle}
-          {...testProps("balance-mode-toggle")}
+          {...testProps('balance-mode-toggle')}
         >
-          <Text
-            maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-            style={styles.modeToggleText}
-          >
+          <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.modeToggleText}>
             {modeLabel}
           </Text>
         </Pressable>
       ) : null}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   balanceHeaderContainer: {
-    alignItems: "center",
-    textAlign: "center",
+    alignItems: 'center',
+    textAlign: 'center',
   },
   balanceWrapper: {
     height: 48,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   amountWrapper: {
     height: 48,
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
   },
   primaryBalanceText: {
     fontSize: 32,
@@ -145,7 +142,7 @@ const useStyles = makeStyles(({ colors }) => ({
     fontFamily: fonts.regular,
     marginTop: 4,
     fontSize: 12,
-    textAlign: "center",
+    textAlign: 'center',
     color: colors.textMuted,
   },
   modeToggle: {
@@ -159,4 +156,4 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textMuted,
     letterSpacing: 0.6,
   },
-}))
+}));

@@ -1,44 +1,36 @@
-import * as React from "react"
-import { ActivityIndicator, ScrollView, View } from "react-native"
-import {
-  RouteProp,
-  useIsFocused,
-  useNavigation,
-  useRoute,
-} from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import * as React from 'react';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { RouteProp, useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { WalletCurrency } from "@app/graphql/generated"
-import { IconHero } from "@app/components/icon-hero"
-import { CloseHeader } from "@app/components/close-header"
-import { Screen } from "@app/components/screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { WalletCurrency } from '@app/graphql/generated';
+import { IconHero } from '@app/components/icon-hero';
+import { CloseHeader } from '@app/components/close-header';
+import { Screen } from '@app/components/screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
 
-import { formatUsdAmount, resolveInvestmentTerms } from "./investment-terms"
-import { useInvestmentFunding } from "./use-investment-funding"
+import { formatUsdAmount, resolveInvestmentTerms } from './investment-terms';
+import { useInvestmentFunding } from './use-investment-funding';
 
 type InsufficientBalanceRoute = RouteProp<
   RootStackParamList,
-  "cardOnboardingInsufficientBalanceScreen"
->
+  'cardOnboardingInsufficientBalanceScreen'
+>;
 
 export const InsufficientBalanceScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { LL } = useI18nContext()
-  const { selectedAmountUsd } = useRoute<InsufficientBalanceRoute>().params
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const { LL } = useI18nContext();
+  const { selectedAmountUsd } = useRoute<InsufficientBalanceRoute>().params;
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const terms = React.useMemo(
-    () => resolveInvestmentTerms(selectedAmountUsd),
-    [selectedAmountUsd],
-  )
+  const terms = React.useMemo(() => resolveInvestmentTerms(selectedAmountUsd), [selectedAmountUsd]);
 
   const {
     balanceUsd,
@@ -47,7 +39,7 @@ export const InsufficientBalanceScreen: React.FC = () => {
     hasEnoughBalance,
     isSplitAcrossWallets,
     isLoading,
-  } = useInvestmentFunding(terms.totalUsd)
+  } = useInvestmentFunding(terms.totalUsd);
 
   /**
    * The balance is read live, so a deposit landing while this screen is up, or right
@@ -62,29 +54,29 @@ export const InsufficientBalanceScreen: React.FC = () => {
    * is looking at their payment arrive. The check waits for this screen to regain focus,
    * which is the moment they close it.
    */
-  const isFocused = useIsFocused()
-  const isCovered = !isLoading && hasEnoughBalance
+  const isFocused = useIsFocused();
+  const isCovered = !isLoading && hasEnoughBalance;
   React.useEffect(() => {
-    if (isCovered && isFocused) navigation.goBack()
-  }, [isCovered, isFocused, navigation])
+    if (isCovered && isFocused) navigation.goBack();
+  }, [isCovered, isFocused, navigation]);
 
   const handleDeposit = () => {
-    navigation.navigate("receiveBitcoin")
-  }
+    navigation.navigate('receiveBitcoin');
+  };
 
   const handleConvert = () => {
-    navigation.navigate("conversionDetails")
-  }
+    navigation.navigate('conversionDetails');
+  };
 
-  const copy = LL.CardFlow.Onboarding.InsufficientBalance
+  const copy = LL.CardFlow.Onboarding.InsufficientBalance;
 
   /** The balance shown is the fullest wallet's, whichever that is, and the sentence
    *  names that wallet: a dollar balance called a bitcoin one would be a lie. */
-  const balance = formatUsdAmount(balanceUsd)
+  const balance = formatUsdAmount(balanceUsd);
   const balanceSentence =
     balanceCurrency === WalletCurrency.Btc
       ? copy.paragraphs.balanceBitcoin({ balance })
-      : copy.paragraphs.balanceDollar({ balance })
+      : copy.paragraphs.balanceDollar({ balance });
 
   /**
    * Two ways of not being able to pay, and they need opposite answers.
@@ -115,7 +107,7 @@ export const InsufficientBalanceScreen: React.FC = () => {
         ],
         actionTitle: copy.buttonText(),
         onAction: handleDeposit,
-      }
+      };
 
   return (
     <Screen headerShown={false}>
@@ -150,8 +142,8 @@ export const InsufficientBalanceScreen: React.FC = () => {
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   scrollView: {
@@ -168,13 +160,13 @@ const useStyles = makeStyles(() => ({
   },
   bodyText: {
     lineHeight: 22,
-    textAlign: "left",
-    width: "100%",
+    textAlign: 'left',
+    width: '100%',
   },
   buttonsContainer: {
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 14,
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
-}))
+}));

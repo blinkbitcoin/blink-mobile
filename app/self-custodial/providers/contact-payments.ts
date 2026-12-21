@@ -1,9 +1,9 @@
-import { type BreezSdkInterface } from "@breeztech/breez-sdk-spark-react-native"
+import { type BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
-import { type NormalizedTransaction } from "@app/types/transaction"
-import { normalizeString } from "@app/utils/helper"
+import { type NormalizedTransaction } from '@app/types/transaction';
+import { normalizeString } from '@app/utils/helper';
 
-import { fetchAndMapPayments, TRANSACTIONS_PER_PAGE } from "./payments-page"
+import { fetchAndMapPayments, TRANSACTIONS_PER_PAGE } from './payments-page';
 
 /**
  * How many raw pages one request may read before answering with whatever it found.
@@ -13,13 +13,13 @@ import { fetchAndMapPayments, TRANSACTIONS_PER_PAGE } from "./payments-page"
  * the work per request; the page comes back short with more still to read, and the next
  * scroll resumes from where this one stopped.
  */
-const MAX_PAGES_PER_REQUEST = 5
+const MAX_PAGES_PER_REQUEST = 5;
 
 export type ContactPaymentsPage = {
-  transactions: NormalizedTransaction[]
-  rawOffset: number
-  hasMore: boolean
-}
+  transactions: NormalizedTransaction[];
+  rawOffset: number;
+  hasMore: boolean;
+};
 
 /**
  * The SDK cannot filter payments by counterparty, so a contact's history is found by
@@ -31,7 +31,7 @@ export type ContactPaymentsPage = {
  * user's own address instead of the sender's simply never matches a contact.
  */
 const matchesContact = (tx: NormalizedTransaction, identifier: string): boolean =>
-  tx.lnAddress !== undefined && normalizeString(tx.lnAddress) === identifier
+  tx.lnAddress !== undefined && normalizeString(tx.lnAddress) === identifier;
 
 /**
  * Reads one page of a contact's payments, resuming from `rawOffset`.
@@ -50,30 +50,30 @@ export const fetchContactPaymentsPage = async (
   paymentIdentifier: string,
   rawOffset: number,
 ): Promise<ContactPaymentsPage> => {
-  const identifier = normalizeString(paymentIdentifier)
-  const transactions: NormalizedTransaction[] = []
+  const identifier = normalizeString(paymentIdentifier);
+  const transactions: NormalizedTransaction[] = [];
 
-  let offset = rawOffset
-  let hasMore = true
-  let pagesRead = 0
+  let offset = rawOffset;
+  let hasMore = true;
+  let pagesRead = 0;
 
   while (
     hasMore &&
     transactions.length < TRANSACTIONS_PER_PAGE &&
     pagesRead < MAX_PAGES_PER_REQUEST
   ) {
-    const page = await fetchAndMapPayments(sdk, offset)
-    pagesRead += 1
+    const page = await fetchAndMapPayments(sdk, offset);
+    pagesRead += 1;
 
     if (page.rawCount === 0) {
-      hasMore = false
-      break
+      hasMore = false;
+      break;
     }
 
-    transactions.push(...page.transactions.filter((tx) => matchesContact(tx, identifier)))
-    offset += page.rawCount
-    hasMore = page.hasMore
+    transactions.push(...page.transactions.filter((tx) => matchesContact(tx, identifier)));
+    offset += page.rawCount;
+    hasMore = page.hasMore;
   }
 
-  return { transactions, rawOffset: offset, hasMore }
-}
+  return { transactions, rawOffset: offset, hasMore };
+};

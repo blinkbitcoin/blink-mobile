@@ -134,11 +134,7 @@
             "question": "ตกลงแล้ว บิตคอยน์คืออะไรกันแน่?",
             "text": "บิตคอยน์คือเงินดิจิทัล\n\nมันสามารถถูกส่งให้กันระหว่างคนสองคนที่ใดก็ได้บนโลกอย่างปลอดภัยและส่งได้ทันที -- โดยไม่จำเป็นต้องอาศัยตัวกลางอย่างธนาคารหรือบริษัทผู้ให้บริการทางการเงินใด ๆ เลยแม้แต่น้อย",
             "title": "บิตคอยน์คืออะไรกันนะ?",
-            "answers": [
-              "เงินดิจิทัล",
-              "วีดิโอเกม",
-              "ตัวการ์ตูนตัวใหม่"
-            ],
+            "answers": ["เงินดิจิทัล", "วีดิโอเกม", "ตัวการ์ตูนตัวใหม่"],
             "feedback": [
               "ถูกต้อง รับไปเลย 1 \"sat\"!",
               "ยังไม่ถูก กรุณาลองใหม่อีกครั้ง",
@@ -149,11 +145,7 @@
             "question": "ฉันเพิ่งได้รับ \"Sat\" มา มันคืออะไรเหรอ?",
             "text": "หนึ่ง \"Sat\" คือหน่วยที่เล็กที่สุดของบิตคอยน์\n\nเราทุกคนรู้ดีว่าเงิน 1 บาท สามารถแบ่งออกเป็นหน่วยย่อย ๆ ได้ 100 สตางค์ เช่นเดียวกัน.. บิตคอยน์ก็สามารถแบ่งออกเป็นหน่วยย่อย ๆ ได้ 100,000,000 sats หรือ ซาโตชิ\n\nอันที่จริงแล้ว คุณสามารถใช้งานบิตคอยน์โดยไม่จำเป็นต้องมีบิตคอยน์ถึงหนึ่งบิตคอยน์เต็ม ๆ ก็ได้ คุณสามารถใช้บิตคอยน์ได้แม้ว่าคุณจะมีเพียง 20 sats หรือ 3000 sats -- หรือแม้แต่ 100,000,000 sats (ซึ่งตอนนี้คุณก็ได้รู้แล้วว่ามันมีค่าเท่ากับหนึ่งบิตคอยน์)",
             "title": "ฉันพึ่งได้รับ \"Sat\" มา มันคืออะไรกันนะ?",
-            "answers": [
-              "หน่วยที่เล็กที่สุดของบิตคอยน์",
-              "ดาวเทียมจิ๋ว",
-              "เจ้าเหมียวอวกาศ 🐱🚀"
-            ],
+            "answers": ["หน่วยที่เล็กที่สุดของบิตคอยน์", "ดาวเทียมจิ๋ว", "เจ้าเหมียวอวกาศ 🐱🚀"],
             "feedback": [
               "ถูกต้อง คุณได้รางวัลอีกสอง sats!!",
               "ก็อาจใช่... แต่มันไม่ใช่คำตอบที่ถูกต้องในบทเรียนนี้ 🙂",
@@ -164,11 +156,7 @@
             "question": "บิตคอยน์อยู่ที่ไหนล่ะ?",
             "text": "บิตคอยน์เป็นเงินรูปแบบใหม่ ไม่ว่าใครก็สามารถใช้มันได้ ทุกที่ ทุกเวลา -- ไม่ว่าจะอยู่ที่ใดบนโลก\n\nมันไม่มีความเกี่ยวโยงกับประเทศ หรือรัฐบาลใดรัฐบาลหนึ่ง (ต่างจากเงินบาท หรือเงินดอลลาร์สหรัฐ) นอกจากนั้นมันยังไม่มีธนบัตรที่ทำจากกระดาษ เหรียญโลหะ หรือบัตรพลาสติกใด ๆ\n\nทุกสิ่งทุกอย่างอยู่ในรูปแบบดิจิทัล 100% บิตคอยน์คือเครือข่ายของคอมพิวเตอร์จำนวนมากที่เชื่อมต่อกันผ่านอินเตอร์เน็ต\n\nคุณสามารถบริหารจัดการบิตคอยน์ของคุณด้วยซอฟต์แวร์บนคอมพิวเตอร์ หรือบนสมาร์ทโฟนของคุณได้อย่างง่ายดาย!",
             "title": "บิตคอยน์มีตัวตนอยู่ที่ไหน?",
-            "answers": [
-              "บนอินเตอร์เน็ต",
-              "บนดวงจันทร์",
-              "ในบัญชีธนาคารของรัฐบาล"
-            ],
+            "answers": ["บนอินเตอร์เน็ต", "บนดวงจันทร์", "ในบัญชีธนาคารของรัฐบาล"],
             "feedback": [
               "ถูกต้อง ยินดีด้วย คุณได้รับเพิ่มอีก 5 sats",
               "ยังไม่ถูก... อย่างน้อยตอนนี้บิตคอยน์ก็ยังไม่ได้อยู่บนนั้น ;)",
@@ -179,11 +167,7 @@
             "question": "ใครเป็นผู้ควบคุมบิตคอยน์?",
             "text": "บิตคอยน์ไม่ได้อยู่ใต้การควบคุมของบุคคล บริษัท หรือรัฐบาลใด ๆ \n\nมันได้รับการดูแลโดยกลุ่มผู้ใช้งาน -- ซึ่งหมายถึงผู้คน และบริษัทต่าง ๆ ทั่วโลก  -- ที่ช่วยกันรันซอฟต์แวร์บิตคอยน์บนคอมพิวเตอร์และสมาร์ทโฟนของพวกเขาด้วยความสมัครใจ",
             "title": "ใครควบคุมบิตคอยน์?",
-            "answers": [
-              "กลุ่มอาสาสมัครจากผู้ใช้ทั่วโลก",
-              "มิสเตอร์เบิร์นจากการ์ตูนเรื่องซิมป์สันส์",
-              "รัฐบาลของฝรั่งเศส"
-            ],
+            "answers": ["กลุ่มอาสาสมัครจากผู้ใช้ทั่วโลก", "มิสเตอร์เบิร์นจากการ์ตูนเรื่องซิมป์สันส์", "รัฐบาลของฝรั่งเศส"],
             "feedback": [
               "ใช่แล้ว บิตคอยน์เกิดขึ้นได้จากการที่ผู้คนทั่วทั้งโลกเปิดใช้งานซอฟต์แวร์บิตคอยน์บนคอมพิวเตอร์และสมาร์ทโฟนของพวกเขา",
               "เป็นความคิดที่น่าสนใจดี -- แต่ยังไม่ถูก!",
@@ -434,11 +418,7 @@
             "question": "หน่วยที่เล็กที่สุดของบิตคอยน์ ที่ผู้คนสามารถใช้งานและเป็นเจ้าของได้ คือเท่าไหร่?",
             "text": "เงินเฟียตคร่ำครึสามารถแบ่งได้แค่ 100 ส่วนอย่างหน่วยเพนนี(1 ใน 100 ของดอลล่าร์สหรัฐ) หรือ หน่วยสตางค์(1 ใน 100 ของเงินบาท)\n\nแต่บิตคอยน์สามารถแบ่งได้ถึง 100,000,000 ส่วน นั้นหมายถึงคุณสามารถใช้จ่ายมันได้แม้จะมีเพียง 0.00000001 ₿ สัญลักษณ์ \"₿\"เป็นตัวย่อของบิตคอยน์ และบางครั้งคุณอาจเห็นพวกเขาใช้ตัวย่อ BTC แทนเช่นกัน\n\nในทางตรงข้าม บิตคอยน์กลับสามารถรองรับการทำธุรกรรมในขนาดที่เล็กมากๆ ซึ่งน้อยกว่า 1 เพนนีเสียอีก",
             "title": "ลักษณะพิเศษ #4:\nมีความสามารถในการแบ่งหน่วยย่อยสูง",
-            "answers": [
-              "0.00000001 BTC",
-              "1 บิตคอยน์เต็มๆ เราไม่สามารถแบ่งมันได้",
-              "0.01 BTC"
-            ],
+            "answers": ["0.00000001 BTC", "1 บิตคอยน์เต็มๆ เราไม่สามารถแบ่งมันได้", "0.01 BTC"],
             "feedback": [
               "ใช่แล่ว เราสามารถแบ่งหน่วยบิตอคยน์ได้อีก 100,000,000 ส่วนและอย่างที่รู้ เราเรียกมันว่า \"sat\"",
               "เข้าใจผิดแล้ว บิตคอยน์น่ะสามารถแบ่งย่อยได้อีกมาก และคุณก็สามารถใช้หน่วยย่อยเหล่านั้นได้ง่ายกว่าการใช้บิตคอยน์เต็มๆเสียอีก",
@@ -639,11 +619,7 @@
             "question": "Which of the following is NOT a good store of value due to its difficulty in being easily divided for day-to-day trade",
             "text": "The ability to divide a good is an important attribute for it to be a good store of value.\n\nImagine you have a $100 bill and want to buy a pack of chewing gum that costs 10 cents. The success of the trade depends on the seller having $99.90 in change available in that moment.\n\nIn societies where trade is prevalent, the ability to divide a good into smaller quantities allows for more precise exchange and can make it easier to use in day-to-day transactions.\n\nBitcoin is particularly useful in this regard, as it can be divided down to a hundred millionth of a unit and transmitted in tiny and exact amounts.\n\nFiat currencies are typically divisible down to pocket change, which has little purchasing power, making fiat divisible enough in practice.\n\nGold, while physically divisible, can be difficult to use in small quantities for everyday trade.\n",
             "title": "Which of the following is NOT a good store of value due to its difficulty in being easily divided for day-to-day trade",
-            "answers": [
-              "Gold",
-              "บิตคอยน์",
-              "Fiat currency"
-            ],
+            "answers": ["Gold", "บิตคอยน์", "Fiat currency"],
             "feedback": [
               "You are correct. Gold is difficult divide into small quantities for everyday trade. Did you know that gold has been used as a store of value for thousands of years due to its rarity and durability",
               "Sorry, but that's not quite right. Bitcoin is highly divisible into its base unit 'satoshi', and it can even be divided into milli-satoshis (1/1000 of a satoshi) on the Lightning Network",
@@ -654,11 +630,7 @@
             "question": "What is the most important attribute of a store of value",
             "text": "A good store of value should have a limited supply, or be scarce.\n\nThis is because scarcity can create value, as people often desire rare or hard-to-obtain items. Bitcoin, for instance, is designed to have a maximum of 21 million units, which gives each owner a known percentage of the total possible supply.\n\nIn contrast, the supply of gold can potentially increase through new mining methods, and fiat currencies are often prone to inflation, leading to a decline in value over time.\n",
             "title": "What is the most important attribute of a store of value",
-            "answers": [
-              "Scarcity",
-              "Abundance",
-              "Ease of production"
-            ],
+            "answers": ["Scarcity", "Abundance", "Ease of production"],
             "feedback": [
               "Congratulations! You are correct. Did you know that there will only ever be a maximum of 21 million bitcoins in circulation, making it a scarce and valuable asset",
               "Sorry, but abundance is not the most important attribute for a store of value. Better luck next time",
@@ -1239,11 +1211,7 @@
             "question": "Which technology did Satoshi implement to solve issues of centralization and double spends",
             "text": "To solve the earlier mentioned issues of centralization and possible double spends, Satoshi invented a solution based on a decentralized network of nodes.\n\nNodes are computers that are in constant contact with each other. This by itself is nothing new. The internet itself has a similar infrastructure of interconnected nodes.\n\nAll bitcoin nodes, however, store a copy of the ledger of all transactions in the history of the Bitcoin network.\n\nThis new, decentralized form of bookkeeping, called blockchain, was first successfully implemented in Bitcoin and is extremely resistant to tampering.\n",
             "title": "Which technology did Satoshi implement to solve issues of centralization and double spends",
-            "answers": [
-              "The blockchain",
-              "The internet",
-              "A decentralized network of nodes"
-            ],
+            "answers": ["The blockchain", "The internet", "A decentralized network of nodes"],
             "feedback": [
               "Correct! Satoshi was the first to successfully implement the blockchain - a concept first described in 1991 by Stuart Haber and W. Scott Stornetta. It's a decentralized form of bookkeeping that is resistant to tampering and allows users to make and verify transactions without the need for a central authority",
               "No. The internet is a global network of interconnected computers, but it was not invented by Satoshi and does not solve issues of centralization and double spends. Try again",
@@ -1409,11 +1377,7 @@
             "question": "How long does it take for a payment to be considered secure on the Lightning Network",
             "text": "In the Bitcoin network, transactions are grouped together in blocks, and new blocks are added to the blockchain about every 10 minutes. When a payment is made using Bitcoin, it is considered secure after it has been confirmed by six blocks, or about an hour.\n\nOn the Lightning Network, payments do not have to wait for block confirmations to be considered secure. Instead, they are instant and completed all at once in a matter of few seconds.\n\nThis makes it possible to use the Lightning Network for retail transactions, peer-to-peer payments, or any other situation where you need to make a payment immediately.\n",
             "title": "How long does it take for a payment to be considered secure on the Lightning Network",
-            "answers": [
-              "A matter of seconds",
-              "10 minutes",
-              "1 hour"
-            ],
+            "answers": ["A matter of seconds", "10 minutes", "1 hour"],
             "feedback": [
               "Correct! This makes the Lightning Network a great option for situations where you need to make a payment immediately, such as retail transactions or peer-to-peer payments",
               "Incorrect! On the Bitcoin network, transactions are grouped into blocks that are added to the blockchain about every 10 minutes. However, on the Lightning Network, payments do not need to wait for block confirmations to be considered secure. Try again",
@@ -1519,11 +1483,7 @@
             "question": "What is the only thing that backs any money, according to Parker Lewis",
             "text": "The idea of backed money is contradictory, as the backing itself would then be considered money. Part of the value of money comes from its rarity. Bitcoin does not need to be backed by something else that is rare because it is inherently scarce.\n\nVerifiable and auditable through independent means, bitcoin is free of counterparty risk. There is no third party that must be trusted to keep and secure commodities or assets. If anything, it is possible that the future will be backed by bitcoin.\n\nAs Parker Lewis stated, \"Ultimately, bitcoin is backed by something, and it's the only thing that backs any money: the credibility of its monetary properties.\"\n",
             "title": "What is the only thing that backs any money, according to Parker Lewis",
-            "answers": [
-              "The credibility of its monetary properties",
-              "Rarity",
-              "The color purple"
-            ],
+            "answers": ["The credibility of its monetary properties", "Rarity", "The color purple"],
             "feedback": [
               "Spot on! According to Parker Lewis, the only thing that backs any money is the credibility of its monetary properties",
               "That's not quite right. While rarity can certainly contribute to the value of money, it is not the only thing that backs it. Try again",
@@ -1599,11 +1559,7 @@
             "question": "Is it accurate to claim that bitcoin's properties have led to an overall increase in criminal activity",
             "text": "Bitcoin is a neutral tool for exchanging value, and it has no inherent beliefs, opinions, or values. Its meaning is determined by how it is used. It is not accurate to claim that bitcoin's properties have led to an overall increase in criminal activity.\n\nCrime does not stem from access to tools, but rather from individual circumstances. If bitcoin is useful, it can be used by anyone, including criminals. If it is not useful, it cannot be used by anyone, including criminals.\n\nAs Parker Lewis stated, \"There is nothing inherent about the tools used to facilitate crimes that makes them criminal in themselves. Despite criminal use, no one is calling for the ban of roads, the internet, mail, etc.\"\n",
             "title": "Is it accurate to claim that bitcoin's properties have led to an overall increase in criminal activity",
-            "answers": [
-              "ไม่",
-              "ใช่",
-              "It depends on the individual circumstances"
-            ],
+            "answers": ["ไม่", "ใช่", "It depends on the individual circumstances"],
             "feedback": [
               "Well done! You've correctly identified that it is not accurate to claim that bitcoin's properties have led to an overall increase in criminal activity.",
               "I see you're a fan of sensational headlines and jumping to conclusions. Unfortunately, that's not based in reality",
@@ -4278,12 +4234,12 @@
     "title": "นี่คือบัญชีแบบไม่ฝากดูแล",
     "body": "อ่านบล็อกโพสต์ของเราเพื่อเรียนรู้เพิ่มเติม",
     "cta": "อ่าน"
-    },
+  },
   "StaleCloudBundleBulletin": {
     "title": "อัปเดตข้อมูลสำรองบนคลาวด์",
     "body": "ชุดข้อมูลฉุกเฉินของคุณใน {provider} ไม่เป็นปัจจุบัน สำรองข้อมูลกระเป๋าเงินอีกครั้งเพื่ออัปเดต",
     "cta": "สำรองข้อมูลอีกครั้ง"
-    },
+  },
   "RecoveryBundleScreen": {
     "noBundleToExport": "ยังไม่มีชุดข้อมูลฉุกเฉิน ระบบจะสร้างหลังจากธุรกรรมแรกของคุณ",
     "exportFailed": "ไม่สามารถดาวน์โหลดชุดข้อมูลฉุกเฉินได้"

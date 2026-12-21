@@ -1,8 +1,8 @@
-import { useCallback, useEffect } from "react"
+import { useCallback, useEffect } from 'react';
 
-import { StackActions, useNavigation } from "@react-navigation/native"
+import { StackActions, useNavigation } from '@react-navigation/native';
 
-const BACKWARD_ACTIONS = ["GO_BACK", "POP"]
+const BACKWARD_ACTIONS = ['GO_BACK', 'POP'];
 
 /**
  * Home once a send has gone out: the Home tab, selected explicitly. `popToTop` alone would
@@ -10,13 +10,13 @@ const BACKWARD_ACTIONS = ["GO_BACK", "POP"]
  * on that contact. Back while a send is in flight, Sent's Close and the error sheet's Home
  * all leave this way.
  */
-export const homeAfterSendAction = () => StackActions.popTo("Primary", { screen: "Home" })
+export const homeAfterSendAction = () => StackActions.popTo('Primary', { screen: 'Home' });
 
 /** Sent's Close: the Home tab, wherever the send started from. */
 export const useGoHomeAfterSend = () => {
-  const navigation = useNavigation()
-  return useCallback(() => navigation.dispatch(homeAfterSendAction()), [navigation])
-}
+  const navigation = useNavigation();
+  return useCallback(() => navigation.dispatch(homeAfterSendAction()), [navigation]);
+};
 
 /**
  * While a send is in flight its outcome is not known yet, so back goes Home instead of
@@ -29,22 +29,22 @@ export const useGoHomeAfterSend = () => {
  * it is.
  */
 export const useHomeOnBackWhileSending = (isSendInFlight: boolean) => {
-  const navigation = useNavigation()
+  const navigation = useNavigation();
 
   useEffect(() => {
-    if (!isSendInFlight) return
-    navigation.setOptions({ gestureEnabled: false })
+    if (!isSendInFlight) return;
+    navigation.setOptions({ gestureEnabled: false });
 
-    const unsubscribe = navigation.addListener("beforeRemove", (event) => {
-      if (!BACKWARD_ACTIONS.includes(event.data.action.type)) return
-      event.preventDefault()
-      navigation.dispatch(homeAfterSendAction())
-    })
+    const unsubscribe = navigation.addListener('beforeRemove', (event) => {
+      if (!BACKWARD_ACTIONS.includes(event.data.action.type)) return;
+      event.preventDefault();
+      navigation.dispatch(homeAfterSendAction());
+    });
     /** React runs every cleanup of a commit before its effects, so a hold that takes over
      *  in the same commit (Sent's) still has the last word on the swipe. */
     return () => {
-      unsubscribe()
-      navigation.setOptions({ gestureEnabled: true })
-    }
-  }, [navigation, isSendInFlight])
-}
+      unsubscribe();
+      navigation.setOptions({ gestureEnabled: true });
+    };
+  }, [navigation, isSendInFlight]);
+};

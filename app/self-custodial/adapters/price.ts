@@ -1,12 +1,12 @@
-import { RateFreshness, type FiatRate, type PriceSource } from "@app/types/price"
+import { RateFreshness, type FiatRate, type PriceSource } from '@app/types/price';
 
-import { toPriceRates } from "../price/rate-mapping"
+import { toPriceRates } from '../price/rate-mapping';
 
 export type SelfCustodialFeed = {
-  rates: readonly FiatRate[]
-  freshness: RateFreshness
-  hasSettled: boolean
-}
+  rates: readonly FiatRate[];
+  freshness: RateFreshness;
+  hasSettled: boolean;
+};
 
 /**
  * A {@link PriceSource} over the Breez SDK's fiat feed and the copy this device
@@ -34,4 +34,4 @@ export const createSelfCustodialPriceSource = (
       : toPriceRates(feed.rates, displayCurrency, fractionDigits),
   freshness: feed.freshness,
   hasSettled: feed.hasSettled,
-})
+});

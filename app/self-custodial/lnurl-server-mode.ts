@@ -1,33 +1,33 @@
-import { type BreezSdkInterface } from "@breeztech/breez-sdk-spark-react-native"
+import { type BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
-import { AccountMode } from "@app/types/account"
+import { AccountMode } from '@app/types/account';
 
-import { getWalletInfo } from "./bridge/wallet"
+import { getWalletInfo } from './bridge/wallet';
 
 /** The server refuses a request whose timestamp is further than this from its own clock,
  *  so a stalled request is dropped rather than sent to be rejected. */
-const MODE_REQUEST_TIMEOUT_MS = 15_000
+const MODE_REQUEST_TIMEOUT_MS = 15_000;
 
 /** The server answers this when it holds no account for the pubkey at all. */
-const NOT_FOUND_STATUS = 404
+const NOT_FOUND_STATUS = 404;
 
 /**
  * Version prefix of the messages the app signs for itself. The SDK signs its own requests
  * as `breez-lnurl:v2` and refuses to sign anything in that namespace, so these mirror its
  * shape under a namespace of our own, which the server verifies alongside it.
  */
-const BLINK_MESSAGE_VERSION = "blink-lnurl:v1"
+const BLINK_MESSAGE_VERSION = 'blink-lnurl:v1';
 
 type BlinkSignedMessageArgs = {
   /** The route this signature authorizes, spelled as the server spells it. */
-  route: "recover" | "mode"
+  route: 'recover' | 'mode';
   /** The host the request names, which the server rebuilds the message with. */
-  domain: string
-  pubkey: string
+  domain: string;
+  pubkey: string;
   /** Only `mode` carries one, between the pubkey and the timestamp. */
-  mode?: AccountMode
-  timestamp: number
-}
+  mode?: AccountMode;
+  timestamp: number;
+};
 
 /**
  * The message blink-lnurl-server rebuilds to verify one of the two routes the app signs
@@ -53,7 +53,7 @@ export const blinkSignedMessage = ({
     pubkey,
     ...(mode === undefined ? [] : [mode]),
     String(timestamp),
-  ].join("\n")
+  ].join('\n');
 
 /**
  * The host the message names: the one this request is addressed to, which is what the
@@ -64,16 +64,16 @@ export const blinkSignedMessage = ({
  * parse throws, which is a misconfigured build: a message bound to the wrong host would be
  * refused by the server anyway, and less legibly.
  */
-const requestDomain = (serverUrl: string): string => new URL(serverUrl).host
+const requestDomain = (serverUrl: string): string => new URL(serverUrl).host;
 
 type LnurlServerRequestArgs = {
-  sdk: BreezSdkInterface
-  serverUrl: string
-}
+  sdk: BreezSdkInterface;
+  serverUrl: string;
+};
 
 type SetLnurlServerModeArgs = LnurlServerRequestArgs & {
-  mode: AccountMode
-}
+  mode: AccountMode;
+};
 
 /**
  * Tells the LNURL server which region posture an account holds. Enhanced is what lets the
@@ -91,33 +91,33 @@ export const setLnurlServerMode = async ({
   serverUrl,
   mode,
 }: SetLnurlServerModeArgs): Promise<void> => {
-  const { identityPubkey } = await getWalletInfo(sdk)
+  const { identityPubkey } = await getWalletInfo(sdk);
   /** The server's anti-rollback anchor: it stores this verbatim and refuses anything not
    *  strictly newer, so it is read as late as possible. */
-  const timestamp = Math.floor(Date.now() / 1000)
+  const timestamp = Math.floor(Date.now() / 1000);
 
   /** DER, not compact: the server parses the signature in DER. */
   const { signature } = await sdk.signMessage({
     message: blinkSignedMessage({
-      route: "mode",
+      route: 'mode',
       domain: requestDomain(serverUrl),
       pubkey: identityPubkey,
       mode,
       timestamp,
     }),
     compact: false,
-  })
+  });
 
   const response = await postSigned(`${serverUrl}/lnurlpay/${identityPubkey}/mode`, {
     mode,
     signature,
     timestamp,
-  })
+  });
 
   if (!response.ok) {
-    throw new Error(`LNURL server refused mode '${mode}' with ${response.status}`)
+    throw new Error(`LNURL server refused mode '${mode}' with ${response.status}`);
   }
-}
+};
 
 /**
  * Reads back the mode the server holds, which is what a restored wallet has instead of an
@@ -134,41 +134,41 @@ export const recoverLnurlServerMode = async ({
   sdk,
   serverUrl,
 }: LnurlServerRequestArgs): Promise<AccountMode | null> => {
-  const { identityPubkey } = await getWalletInfo(sdk)
-  const timestamp = Math.floor(Date.now() / 1000)
+  const { identityPubkey } = await getWalletInfo(sdk);
+  const timestamp = Math.floor(Date.now() / 1000);
 
   /** No mode field: recover reads one rather than setting it. */
   const { signature } = await sdk.signMessage({
     message: blinkSignedMessage({
-      route: "recover",
+      route: 'recover',
       domain: requestDomain(serverUrl),
       pubkey: identityPubkey,
       timestamp,
     }),
     compact: false,
-  })
+  });
 
   const response = await postSigned(`${serverUrl}/lnurlpay/${identityPubkey}/recover`, {
     signature,
     timestamp,
-  })
+  });
 
-  if (response.status === NOT_FOUND_STATUS) return null
+  if (response.status === NOT_FOUND_STATUS) return null;
   if (!response.ok) {
-    throw new Error(`LNURL server refused recover with ${response.status}`)
+    throw new Error(`LNURL server refused recover with ${response.status}`);
   }
 
-  const { mode } = (await response.json()) as { mode?: string | null }
-  return toAccountMode(mode)
-}
+  const { mode } = (await response.json()) as { mode?: string | null };
+  return toAccountMode(mode);
+};
 
 /** Unknown values read as "no mode": a variant this app does not know cannot be honored,
  *  and treating it as one of ours would misreport what the account holds. */
 const toAccountMode = (mode: string | null | undefined): AccountMode | null => {
-  if (mode === AccountMode.Enhanced) return AccountMode.Enhanced
-  if (mode === AccountMode.Anon) return AccountMode.Anon
-  return null
-}
+  if (mode === AccountMode.Enhanced) return AccountMode.Enhanced;
+  if (mode === AccountMode.Anon) return AccountMode.Anon;
+  return null;
+};
 
 /**
  * Signed by hand, because these two routes are the app's own: the SDK speaks to the
@@ -178,12 +178,12 @@ const toAccountMode = (mode: string | null | undefined): AccountMode | null => {
  * deployment older than that accepts only the pre-v2 message this no longer sends.
  */
 const postSigned = (url: string, body: unknown): Promise<Response> => {
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), MODE_REQUEST_TIMEOUT_MS)
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), MODE_REQUEST_TIMEOUT_MS);
   return fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
     signal: controller.signal,
-  }).finally(() => clearTimeout(timeout))
-}
+  }).finally(() => clearTimeout(timeout));
+};

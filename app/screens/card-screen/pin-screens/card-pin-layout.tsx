@@ -1,31 +1,31 @@
-import React, { useCallback, useEffect, useState } from "react"
-import { View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import React, { useCallback, useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { Screen } from "@app/components/screen"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { StepsProgressBar } from "@app/components/steps-progress-bar"
-import { NumericKeypad, NumericKey } from "@app/components/numeric-keypad"
-import { fonts } from "@app/rne-theme/fonts"
+import { radius } from '@app/rne-theme/radius';
+import { Screen } from '@app/components/screen';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { StepsProgressBar } from '@app/components/steps-progress-bar';
+import { NumericKeypad, NumericKey } from '@app/components/numeric-keypad';
+import { fonts } from '@app/rne-theme/fonts';
 
-const PIN_LENGTH = 4
+const PIN_LENGTH = 4;
 
 type CardPinLayoutProps = {
-  steps: string[]
-  currentStep: number
-  title: string
-  subtitle: string
-  errorMessage?: string
-  showConfirmButton?: boolean
-  confirmButtonLabel?: string
-  loading?: boolean
-  resetTrigger?: number
-  onPinComplete: (pin: string) => void
-  onPinChange?: () => void
-  onConfirm?: () => void
-}
+  steps: string[];
+  currentStep: number;
+  title: string;
+  subtitle: string;
+  errorMessage?: string;
+  showConfirmButton?: boolean;
+  confirmButtonLabel?: string;
+  loading?: boolean;
+  resetTrigger?: number;
+  onPinComplete: (pin: string) => void;
+  onPinChange?: () => void;
+  onConfirm?: () => void;
+};
 
 export const CardPinLayout: React.FC<CardPinLayoutProps> = ({
   steps,
@@ -41,44 +41,44 @@ export const CardPinLayout: React.FC<CardPinLayoutProps> = ({
   onPinChange,
   onConfirm,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const [pin, setPin] = useState("")
+  const [pin, setPin] = useState('');
 
   useEffect(() => {
-    setPin("")
-  }, [resetTrigger])
+    setPin('');
+  }, [resetTrigger]);
 
   const handleKeyPress = useCallback(
     (key: NumericKey) => {
       if (key === NumericKey.Backspace) {
         setPin((prev) => {
-          const newPin = prev.slice(0, -1)
-          onPinChange?.()
-          return newPin
-        })
-        return
+          const newPin = prev.slice(0, -1);
+          onPinChange?.();
+          return newPin;
+        });
+        return;
       }
 
-      if (key === NumericKey.Decimal || pin.length >= PIN_LENGTH) return
+      if (key === NumericKey.Decimal || pin.length >= PIN_LENGTH) return;
 
-      const newPin = pin + key
-      setPin(newPin)
-      onPinChange?.()
+      const newPin = pin + key;
+      setPin(newPin);
+      onPinChange?.();
 
-      if (newPin.length === PIN_LENGTH) onPinComplete(newPin)
+      if (newPin.length === PIN_LENGTH) onPinComplete(newPin);
     },
     [pin, onPinComplete, onPinChange],
-  )
+  );
 
   const renderPinDisplay = () => {
-    const displayValue = pin.length > 0 ? pin : " "
+    const displayValue = pin.length > 0 ? pin : ' ';
     const containerStyle = errorMessage
       ? [styles.pinContainer, styles.pinContainerError]
-      : styles.pinContainer
+      : styles.pinContainer;
 
     return (
       <View style={styles.pinDisplayWrapper}>
@@ -87,8 +87,8 @@ export const CardPinLayout: React.FC<CardPinLayoutProps> = ({
         </View>
         {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
       </View>
-    )
-  }
+    );
+  };
 
   return (
     <Screen preset="fixed" style={styles.screen}>
@@ -132,8 +132,8 @@ export const CardPinLayout: React.FC<CardPinLayoutProps> = ({
         <NumericKeypad onKeyPress={handleKeyPress} disabledKeys={[NumericKey.Decimal]} />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   screen: {
@@ -145,10 +145,10 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   progressBarContainer: {
     marginTop: 16,
-    alignSelf: "center",
+    alignSelf: 'center',
   },
   mainContent: {
-    alignItems: "center",
+    alignItems: 'center',
     marginTop: 20,
     gap: 20,
   },
@@ -156,7 +156,7 @@ const useStyles = makeStyles(({ colors }) => ({
     marginTop: 12,
   },
   textContainer: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 0,
   },
   title: {
@@ -164,17 +164,17 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 14,
     lineHeight: 20,
     color: colors.textOnBackground,
-    textAlign: "center",
+    textAlign: 'center',
   },
   subtitle: {
     fontFamily: fonts.regular,
     fontSize: 12,
     lineHeight: 18,
     color: colors.textMuted,
-    textAlign: "center",
+    textAlign: 'center',
   },
   pinDisplayWrapper: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 8,
   },
   pinContainer: {
@@ -185,8 +185,8 @@ const useStyles = makeStyles(({ colors }) => ({
     borderWidth: 1,
     borderColor: colors.accent,
     backgroundColor: colors.surfaceInteractive,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   pinContainerError: {
     borderColor: colors.error,
@@ -196,14 +196,14 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 24,
     lineHeight: 32,
     color: colors.textOnBackground,
-    textAlign: "center",
+    textAlign: 'center',
   },
   errorText: {
     fontFamily: fonts.regular,
     fontSize: 12,
     lineHeight: 18,
     color: colors.error,
-    textAlign: "center",
+    textAlign: 'center',
   },
   buttonWrapper: {
     paddingTop: 10,
@@ -213,4 +213,4 @@ const useStyles = makeStyles(({ colors }) => ({
   keypadContainer: {
     paddingVertical: 14,
   },
-}))
+}));

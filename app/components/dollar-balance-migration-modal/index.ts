@@ -1,1 +1,1 @@
-export { DollarBalanceMigrationModal } from "./dollar-balance-migration-modal"
+export { DollarBalanceMigrationModal } from './dollar-balance-migration-modal';

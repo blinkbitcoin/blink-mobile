@@ -1,451 +1,449 @@
-import React from "react"
-import { render, fireEvent, act } from "@testing-library/react-native"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
+import React from 'react';
+import { render, fireEvent, act } from '@testing-library/react-native';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 
-import { CardChangePinScreen } from "@app/screens/card-screen/pin-screens/card-change-pin-screen"
-import { ContextForScreen } from "../../../../__tests__/screens/helper"
-import { flushEffects } from "../../../../__tests__/helpers/flush-effects"
+import { CardChangePinScreen } from '@app/screens/card-screen/pin-screens/card-change-pin-screen';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
+import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 
-const mockNavigate = jest.fn()
-const mockGoBack = jest.fn()
-const mockAddListener = jest.fn()
+const mockNavigate = jest.fn();
+const mockGoBack = jest.fn();
+const mockAddListener = jest.fn();
 
-jest.mock("@react-navigation/native", () => ({
-  ...jest.requireActual("@react-navigation/native"),
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({
     navigate: mockNavigate,
     goBack: mockGoBack,
     addListener: mockAddListener,
   }),
-}))
+}));
 
-jest.mock("@app/utils/toast", () => ({
+jest.mock('@app/utils/toast', () => ({
   toastShow: jest.fn(),
-}))
+}));
 
-const mockUseLocalAuthGate = jest.fn().mockReturnValue(true)
-const mockAuthFailureHandler = jest.fn()
-jest.mock("@app/hooks/use-local-auth-gate", () => ({
+const mockUseLocalAuthGate = jest.fn().mockReturnValue(true);
+const mockAuthFailureHandler = jest.fn();
+jest.mock('@app/hooks/use-local-auth-gate', () => ({
   useLocalAuthGate: (...args: unknown[]) => mockUseLocalAuthGate(...args),
   useAuthGateFailureHandler: () => mockAuthFailureHandler,
-}))
+}));
 
-const mockUpdatePin = jest.fn().mockResolvedValue(true)
-jest.mock("@app/screens/card-screen/pin-screens/hooks/use-card-pin-update", () => ({
+const mockUpdatePin = jest.fn().mockResolvedValue(true);
+jest.mock('@app/screens/card-screen/pin-screens/hooks/use-card-pin-update', () => ({
   useCardPinUpdate: () => ({ updatePin: mockUpdatePin, loading: false }),
-}))
+}));
 
-import { toastShow } from "@app/utils/toast"
+import { toastShow } from '@app/utils/toast';
 
-describe("CardChangePinScreen", () => {
+describe('CardChangePinScreen', () => {
   beforeEach(() => {
-    loadLocale("en")
-    jest.clearAllMocks()
-    mockNavigate.mockClear()
-    mockGoBack.mockClear()
-    mockAddListener.mockReturnValue(jest.fn())
-    mockUseLocalAuthGate.mockReturnValue(true)
-    mockUpdatePin.mockResolvedValue(true)
-  })
+    loadLocale('en');
+    jest.clearAllMocks();
+    mockNavigate.mockClear();
+    mockGoBack.mockClear();
+    mockAddListener.mockReturnValue(jest.fn());
+    mockUseLocalAuthGate.mockReturnValue(true);
+    mockUpdatePin.mockResolvedValue(true);
+  });
 
   afterEach(async () => {
-    await flushEffects()
-  })
+    await flushEffects();
+  });
 
-  describe("local auth gate", () => {
-    it("does not render when the gate has not authenticated", async () => {
-      mockUseLocalAuthGate.mockReturnValue(false)
+  describe('local auth gate', () => {
+    it('does not render when the gate has not authenticated', async () => {
+      mockUseLocalAuthGate.mockReturnValue(false);
 
       const { queryByText } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(queryByText("Enter new PIN")).toBeNull()
-      expect(queryByText("New PIN")).toBeNull()
-    })
+      expect(queryByText('Enter new PIN')).toBeNull();
+      expect(queryByText('New PIN')).toBeNull();
+    });
 
-    it("calls useLocalAuthGate with required true", async () => {
+    it('calls useLocalAuthGate with required true', async () => {
       render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
       expect(mockUseLocalAuthGate).toHaveBeenCalledWith(
         expect.objectContaining({ required: true }),
-      )
-    })
+      );
+    });
 
     it("wires the shared failure handler as the gate's onFailure", async () => {
       render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
       expect(mockUseLocalAuthGate).toHaveBeenCalledWith(
         expect.objectContaining({ onFailure: mockAuthFailureHandler }),
-      )
-    })
-  })
+      );
+    });
+  });
 
-  describe("rendering", () => {
-    it("renders without crashing", async () => {
+  describe('rendering', () => {
+    it('renders without crashing', async () => {
       const { toJSON } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(toJSON()).toBeTruthy()
-    })
+      expect(toJSON()).toBeTruthy();
+    });
 
-    it("displays enter new pin title on first step", async () => {
+    it('displays enter new pin title on first step', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Enter new PIN")).toBeTruthy()
-    })
+      expect(getByText('Enter new PIN')).toBeTruthy();
+    });
 
-    it("displays enter new pin subtitle on first step", async () => {
+    it('displays enter new pin subtitle on first step', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Please enter your new 4-digit PIN.")).toBeTruthy()
-    })
-  })
+      expect(getByText('Please enter your new 4-digit PIN.')).toBeTruthy();
+    });
+  });
 
-  describe("steps progress bar", () => {
-    it("displays two steps", async () => {
+  describe('steps progress bar', () => {
+    it('displays two steps', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("New PIN")).toBeTruthy()
-      expect(getByText("Confirm")).toBeTruthy()
-    })
-  })
+      expect(getByText('New PIN')).toBeTruthy();
+      expect(getByText('Confirm')).toBeTruthy();
+    });
+  });
 
-  describe("keypad", () => {
-    it("displays numeric keypad", async () => {
+  describe('keypad', () => {
+    it('displays numeric keypad', async () => {
       const { getByTestId } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByTestId("NumericKey-1")).toBeTruthy()
-      expect(getByTestId("NumericKey-2")).toBeTruthy()
-      expect(getByTestId("NumericKey-3")).toBeTruthy()
-    })
-  })
+      expect(getByTestId('NumericKey-1')).toBeTruthy();
+      expect(getByTestId('NumericKey-2')).toBeTruthy();
+      expect(getByTestId('NumericKey-3')).toBeTruthy();
+    });
+  });
 
-  describe("new pin flow", () => {
-    it("advances to confirm step after entering new PIN", async () => {
+  describe('new pin flow', () => {
+    it('advances to confirm step after entering new PIN', async () => {
       const { getByTestId, getByText } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      fireEvent.press(getByTestId("NumericKey-5"))
-      fireEvent.press(getByTestId("NumericKey-8"))
-      fireEvent.press(getByTestId("NumericKey-2"))
+      fireEvent.press(getByTestId('NumericKey-5'));
+      fireEvent.press(getByTestId('NumericKey-8'));
+      fireEvent.press(getByTestId('NumericKey-2'));
 
       await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-9"))
-      })
+        fireEvent.press(getByTestId('NumericKey-9'));
+      });
 
-      expect(getByText("Confirm new PIN")).toBeTruthy()
-    })
+      expect(getByText('Confirm new PIN')).toBeTruthy();
+    });
 
-    it("shows confirm subtitle after entering new PIN", async () => {
+    it('shows confirm subtitle after entering new PIN', async () => {
       const { getByTestId, getByText } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      fireEvent.press(getByTestId("NumericKey-5"))
-      fireEvent.press(getByTestId("NumericKey-8"))
-      fireEvent.press(getByTestId("NumericKey-2"))
+      fireEvent.press(getByTestId('NumericKey-5'));
+      fireEvent.press(getByTestId('NumericKey-8'));
+      fireEvent.press(getByTestId('NumericKey-2'));
 
       await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-9"))
-      })
+        fireEvent.press(getByTestId('NumericKey-9'));
+      });
 
-      expect(getByText("Please re-enter your new 4-digit PIN to continue.")).toBeTruthy()
-    })
-  })
+      expect(getByText('Please re-enter your new 4-digit PIN to continue.')).toBeTruthy();
+    });
+  });
 
-  describe("weak PIN validation", () => {
-    it("shows weak PIN error on new PIN step", async () => {
+  describe('weak PIN validation', () => {
+    it('shows weak PIN error on new PIN step', async () => {
       const { getByTestId, getByText } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      fireEvent.press(getByTestId("NumericKey-5"))
-      fireEvent.press(getByTestId("NumericKey-6"))
-      fireEvent.press(getByTestId("NumericKey-7"))
+      fireEvent.press(getByTestId('NumericKey-5'));
+      fireEvent.press(getByTestId('NumericKey-6'));
+      fireEvent.press(getByTestId('NumericKey-7'));
 
       await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-8"))
-      })
+        fireEvent.press(getByTestId('NumericKey-8'));
+      });
 
       expect(
-        getByText("This PIN is too easy to guess. Please choose a stronger PIN."),
-      ).toBeTruthy()
-    })
-  })
+        getByText('This PIN is too easy to guess. Please choose a stronger PIN.'),
+      ).toBeTruthy();
+    });
+  });
 
-  describe("pin confirmation", () => {
-    it("shows error when PINs do not match", async () => {
+  describe('pin confirmation', () => {
+    it('shows error when PINs do not match', async () => {
       const { getByTestId, getByText } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      fireEvent.press(getByTestId("NumericKey-5"))
-      fireEvent.press(getByTestId("NumericKey-8"))
-      fireEvent.press(getByTestId("NumericKey-2"))
-
-      await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-9"))
-      })
-
-      fireEvent.press(getByTestId("NumericKey-9"))
-      fireEvent.press(getByTestId("NumericKey-0"))
-      fireEvent.press(getByTestId("NumericKey-1"))
+      fireEvent.press(getByTestId('NumericKey-5'));
+      fireEvent.press(getByTestId('NumericKey-8'));
+      fireEvent.press(getByTestId('NumericKey-2'));
 
       await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-2"))
-      })
+        fireEvent.press(getByTestId('NumericKey-9'));
+      });
+
+      fireEvent.press(getByTestId('NumericKey-9'));
+      fireEvent.press(getByTestId('NumericKey-0'));
+      fireEvent.press(getByTestId('NumericKey-1'));
+
+      await act(async () => {
+        fireEvent.press(getByTestId('NumericKey-2'));
+      });
 
       expect(
-        getByText(
-          "PINs do not match. Re-enter to confirm or go back to change your PIN.",
-        ),
-      ).toBeTruthy()
-    })
+        getByText('PINs do not match. Re-enter to confirm or go back to change your PIN.'),
+      ).toBeTruthy();
+    });
 
-    it("shows confirm button when PINs match", async () => {
+    it('shows confirm button when PINs match', async () => {
       const { getByTestId, getAllByText } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      fireEvent.press(getByTestId("NumericKey-5"))
-      fireEvent.press(getByTestId("NumericKey-8"))
-      fireEvent.press(getByTestId("NumericKey-2"))
-
-      await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-9"))
-      })
-
-      fireEvent.press(getByTestId("NumericKey-5"))
-      fireEvent.press(getByTestId("NumericKey-8"))
-      fireEvent.press(getByTestId("NumericKey-2"))
+      fireEvent.press(getByTestId('NumericKey-5'));
+      fireEvent.press(getByTestId('NumericKey-8'));
+      fireEvent.press(getByTestId('NumericKey-2'));
 
       await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-9"))
-      })
+        fireEvent.press(getByTestId('NumericKey-9'));
+      });
 
-      const confirmElements = getAllByText("Confirm")
-      expect(confirmElements.length).toBeGreaterThanOrEqual(2)
-    })
-  })
+      fireEvent.press(getByTestId('NumericKey-5'));
+      fireEvent.press(getByTestId('NumericKey-8'));
+      fireEvent.press(getByTestId('NumericKey-2'));
 
-  describe("completion flow", () => {
-    it("navigates to card settings when confirm is pressed", async () => {
+      await act(async () => {
+        fireEvent.press(getByTestId('NumericKey-9'));
+      });
+
+      const confirmElements = getAllByText('Confirm');
+      expect(confirmElements.length).toBeGreaterThanOrEqual(2);
+    });
+  });
+
+  describe('completion flow', () => {
+    it('navigates to card settings when confirm is pressed', async () => {
       const { getByTestId, getAllByText } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      fireEvent.press(getByTestId("NumericKey-5"))
-      fireEvent.press(getByTestId("NumericKey-8"))
-      fireEvent.press(getByTestId("NumericKey-2"))
-
-      await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-9"))
-      })
-
-      fireEvent.press(getByTestId("NumericKey-5"))
-      fireEvent.press(getByTestId("NumericKey-8"))
-      fireEvent.press(getByTestId("NumericKey-2"))
+      fireEvent.press(getByTestId('NumericKey-5'));
+      fireEvent.press(getByTestId('NumericKey-8'));
+      fireEvent.press(getByTestId('NumericKey-2'));
 
       await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-9"))
-      })
+        fireEvent.press(getByTestId('NumericKey-9'));
+      });
 
-      const confirmButtons = getAllByText("Confirm")
+      fireEvent.press(getByTestId('NumericKey-5'));
+      fireEvent.press(getByTestId('NumericKey-8'));
+      fireEvent.press(getByTestId('NumericKey-2'));
+
       await act(async () => {
-        fireEvent.press(confirmButtons[confirmButtons.length - 1])
-      })
+        fireEvent.press(getByTestId('NumericKey-9'));
+      });
 
-      expect(mockUpdatePin).toHaveBeenCalled()
-      expect(mockNavigate).toHaveBeenCalledWith("cardSettingsScreen")
-    })
+      const confirmButtons = getAllByText('Confirm');
+      await act(async () => {
+        fireEvent.press(confirmButtons[confirmButtons.length - 1]);
+      });
 
-    it("does not navigate when mutation fails", async () => {
-      mockUpdatePin.mockResolvedValue(false)
+      expect(mockUpdatePin).toHaveBeenCalled();
+      expect(mockNavigate).toHaveBeenCalledWith('cardSettingsScreen');
+    });
+
+    it('does not navigate when mutation fails', async () => {
+      mockUpdatePin.mockResolvedValue(false);
 
       const { getByTestId, getAllByText } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      fireEvent.press(getByTestId("NumericKey-5"))
-      fireEvent.press(getByTestId("NumericKey-8"))
-      fireEvent.press(getByTestId("NumericKey-2"))
-
-      await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-9"))
-      })
-
-      fireEvent.press(getByTestId("NumericKey-5"))
-      fireEvent.press(getByTestId("NumericKey-8"))
-      fireEvent.press(getByTestId("NumericKey-2"))
+      fireEvent.press(getByTestId('NumericKey-5'));
+      fireEvent.press(getByTestId('NumericKey-8'));
+      fireEvent.press(getByTestId('NumericKey-2'));
 
       await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-9"))
-      })
+        fireEvent.press(getByTestId('NumericKey-9'));
+      });
 
-      const confirmButtons = getAllByText("Confirm")
+      fireEvent.press(getByTestId('NumericKey-5'));
+      fireEvent.press(getByTestId('NumericKey-8'));
+      fireEvent.press(getByTestId('NumericKey-2'));
+
       await act(async () => {
-        fireEvent.press(confirmButtons[confirmButtons.length - 1])
-      })
+        fireEvent.press(getByTestId('NumericKey-9'));
+      });
 
-      expect(mockUpdatePin).toHaveBeenCalled()
-      expect(mockNavigate).not.toHaveBeenCalled()
-    })
+      const confirmButtons = getAllByText('Confirm');
+      await act(async () => {
+        fireEvent.press(confirmButtons[confirmButtons.length - 1]);
+      });
 
-    it("shows success toast when PIN is changed", async () => {
+      expect(mockUpdatePin).toHaveBeenCalled();
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    it('shows success toast when PIN is changed', async () => {
       const { getByTestId, getAllByText } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      fireEvent.press(getByTestId("NumericKey-5"))
-      fireEvent.press(getByTestId("NumericKey-8"))
-      fireEvent.press(getByTestId("NumericKey-2"))
-
-      await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-9"))
-      })
-
-      fireEvent.press(getByTestId("NumericKey-5"))
-      fireEvent.press(getByTestId("NumericKey-8"))
-      fireEvent.press(getByTestId("NumericKey-2"))
+      fireEvent.press(getByTestId('NumericKey-5'));
+      fireEvent.press(getByTestId('NumericKey-8'));
+      fireEvent.press(getByTestId('NumericKey-2'));
 
       await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-9"))
-      })
+        fireEvent.press(getByTestId('NumericKey-9'));
+      });
 
-      const confirmButtons = getAllByText("Confirm")
+      fireEvent.press(getByTestId('NumericKey-5'));
+      fireEvent.press(getByTestId('NumericKey-8'));
+      fireEvent.press(getByTestId('NumericKey-2'));
+
       await act(async () => {
-        fireEvent.press(confirmButtons[confirmButtons.length - 1])
-      })
+        fireEvent.press(getByTestId('NumericKey-9'));
+      });
+
+      const confirmButtons = getAllByText('Confirm');
+      await act(async () => {
+        fireEvent.press(confirmButtons[confirmButtons.length - 1]);
+      });
 
       expect(toastShow).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: "success",
+          type: 'success',
         }),
-      )
-    })
-  })
+      );
+    });
+  });
 
-  describe("complete user flow", () => {
-    it("allows user to change PIN successfully", async () => {
+  describe('complete user flow', () => {
+    it('allows user to change PIN successfully', async () => {
       const { getByTestId, getByText, getAllByText } = render(
         <ContextForScreen>
           <CardChangePinScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Enter new PIN")).toBeTruthy()
-      expect(getByText("New PIN")).toBeTruthy()
+      expect(getByText('Enter new PIN')).toBeTruthy();
+      expect(getByText('New PIN')).toBeTruthy();
 
-      fireEvent.press(getByTestId("NumericKey-7"))
-      fireEvent.press(getByTestId("NumericKey-1"))
-      fireEvent.press(getByTestId("NumericKey-9"))
-
-      await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-3"))
-      })
-
-      expect(getByText("Confirm new PIN")).toBeTruthy()
-
-      fireEvent.press(getByTestId("NumericKey-7"))
-      fireEvent.press(getByTestId("NumericKey-1"))
-      fireEvent.press(getByTestId("NumericKey-9"))
+      fireEvent.press(getByTestId('NumericKey-7'));
+      fireEvent.press(getByTestId('NumericKey-1'));
+      fireEvent.press(getByTestId('NumericKey-9'));
 
       await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-3"))
-      })
+        fireEvent.press(getByTestId('NumericKey-3'));
+      });
 
-      const confirmButtons = getAllByText("Confirm")
+      expect(getByText('Confirm new PIN')).toBeTruthy();
+
+      fireEvent.press(getByTestId('NumericKey-7'));
+      fireEvent.press(getByTestId('NumericKey-1'));
+      fireEvent.press(getByTestId('NumericKey-9'));
+
       await act(async () => {
-        fireEvent.press(confirmButtons[confirmButtons.length - 1])
-      })
+        fireEvent.press(getByTestId('NumericKey-3'));
+      });
 
-      expect(mockNavigate).toHaveBeenCalledWith("cardSettingsScreen")
+      const confirmButtons = getAllByText('Confirm');
+      await act(async () => {
+        fireEvent.press(confirmButtons[confirmButtons.length - 1]);
+      });
+
+      expect(mockNavigate).toHaveBeenCalledWith('cardSettingsScreen');
       expect(toastShow).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: "success",
+          type: 'success',
         }),
-      )
-    })
-  })
-})
+      );
+    });
+  });
+});

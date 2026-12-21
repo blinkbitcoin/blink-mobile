@@ -1,23 +1,23 @@
-import React from "react"
-import { ActivityIndicator, View } from "react-native"
+import React from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
-import { makeStyles, Text } from "@rn-vui/themed"
+import { makeStyles, Text } from '@rn-vui/themed';
 
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { fonts } from "@app/rne-theme/fonts"
-import { staticSurface } from "@app/rne-theme/surfaces"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { staticSurface } from '@app/rne-theme/surfaces';
 
 type Props = {
-  feeText: string
-  isLoading: boolean
-  hasError: boolean
-}
+  feeText: string;
+  isLoading: boolean;
+  hasError: boolean;
+};
 
 export const ConversionFeeRow: React.FC<Props> = ({ feeText, isLoading, hasError }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
 
-  const valueText = hasError ? LL.ConversionConfirmationScreen.feeError() : feeText
+  const valueText = hasError ? LL.ConversionConfirmationScreen.feeError() : feeText;
 
   return (
     <View style={styles.card}>
@@ -30,8 +30,8 @@ export const ConversionFeeRow: React.FC<Props> = ({ feeText, isLoading, hasError
         </View>
       )}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   card: {
@@ -42,9 +42,9 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 20,
   },
   row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   label: {
     color: colors.textMuted,
@@ -59,4 +59,4 @@ const useStyles = makeStyles(({ colors }) => ({
   errorValue: {
     color: colors.error,
   },
-}))
+}));

@@ -1,1 +1,1 @@
-export * from "./price-history-screen"
+export * from './price-history-screen';

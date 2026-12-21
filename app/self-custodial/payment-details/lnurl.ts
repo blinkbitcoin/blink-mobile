@@ -8,11 +8,11 @@ import {
   type LnurlPayRequestDetails,
   type Payment,
   type SuccessActionProcessed,
-} from "@breeztech/breez-sdk-spark-react-native"
-import { PaymentType } from "@blinkbitcoin/blink-client"
-import { LnUrlPayServiceResponse, LNURLPaySuccessAction } from "lnurl-pay"
+} from '@breeztech/breez-sdk-spark-react-native';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import { LnUrlPayServiceResponse, LNURLPaySuccessAction } from 'lnurl-pay';
 
-import { PaymentSendResult, WalletCurrency } from "@app/graphql/generated"
+import { PaymentSendResult, WalletCurrency } from '@app/graphql/generated';
 import {
   BaseCreatePaymentDetailsParams,
   ConvertMoneyAmount,
@@ -24,14 +24,14 @@ import {
   SetInvoice,
   SetSendingWalletDescriptor,
   SetSuccessAction,
-} from "@app/screens/send-bitcoin-screen/payment-details/index.types"
+} from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import {
   toBtcMoneyAmount,
   type MoneyAmount,
   type WalletAmount,
   type WalletOrDisplayCurrency,
-} from "@app/types/amounts"
-import { ConvertDirection } from "@app/types/payment"
+} from '@app/types/amounts';
+import { ConvertDirection } from '@app/types/payment';
 
 import {
   assertFeePolicyApplied,
@@ -42,12 +42,12 @@ import {
   prepareLnurl,
   resolveSendTokenIdentifier,
   toSdkSendAmount,
-} from "../bridge"
-import { isOwnLnurlAddress } from "../config"
-import { ScEvent, ScRail } from "../measurement"
-import { classifySdkError } from "../sdk-error"
+} from '../bridge';
+import { isOwnLnurlAddress } from '../config';
+import { ScEvent, ScRail } from '../measurement';
+import { classifySdkError } from '../sdk-error';
 
-import { htlcDetailsOf } from "./lost-send"
+import { htlcDetailsOf } from './lost-send';
 import {
   assertDollarQuoteHolds,
   centMovedSats,
@@ -56,7 +56,7 @@ import {
   recordDollarQuote,
   requireConversionEstimate,
   type DollarQuoteRef,
-} from "./dollar-quote"
+} from './dollar-quote';
 import {
   assertSendAllQuoteHolds,
   feeFailure,
@@ -67,16 +67,16 @@ import {
   type SendAllQuoteRef,
   settledOf,
   withUnpaidConversion,
-} from "./send-helpers"
-import { type DispatchedAttempt } from "./unpaid-conversion"
+} from './send-helpers';
+import { type DispatchedAttempt } from './unpaid-conversion';
 
-const SAT_TO_MILLISAT = BigInt(1000)
+const SAT_TO_MILLISAT = BigInt(1000);
 
 const extractMetadataStr = (lnurlParams: LnUrlPayServiceResponse): string => {
-  const raw = lnurlParams.rawData?.metadata
-  if (typeof raw === "string") return raw
-  return JSON.stringify(lnurlParams.metadata)
-}
+  const raw = lnurlParams.rawData?.metadata;
+  if (typeof raw === 'string') return raw;
+  return JSON.stringify(lnurlParams.metadata);
+};
 
 const lnurlParamsToPayRequest = (
   lnurlParams: LnUrlPayServiceResponse,
@@ -87,94 +87,90 @@ const lnurlParamsToPayRequest = (
   maxSendable: BigInt(lnurlParams.max) * SAT_TO_MILLISAT,
   metadataStr: extractMetadataStr(lnurlParams),
   commentAllowed: lnurlParams.commentAllowed,
-  domain: lnurlParams.domain ?? "",
+  domain: lnurlParams.domain ?? '',
   url: lnurl,
   address: lnurlParams.identifier || undefined,
   allowsNostr: undefined,
   nostrPubkey: undefined,
-})
+});
 
-const extractPreimage = (payment: Payment): string | undefined =>
-  htlcDetailsOf(payment)?.preimage
+const extractPreimage = (payment: Payment): string | undefined => htlcDetailsOf(payment)?.preimage;
 
 /** The success action the wallet kept with a payment, for one found after the fact. */
-const extractProcessedSuccessAction = (
-  payment: Payment,
-): SuccessActionProcessed | undefined => {
-  const details = payment.details
-  if (!details || !PaymentDetails.Lightning.instanceOf(details)) return undefined
-  return details.inner.lnurlPayInfo?.processedSuccessAction
-}
+const extractProcessedSuccessAction = (payment: Payment): SuccessActionProcessed | undefined => {
+  const details = payment.details;
+  if (!details || !PaymentDetails.Lightning.instanceOf(details)) return undefined;
+  return details.inner.lnurlPayInfo?.processedSuccessAction;
+};
 
 const sdkSuccessActionToLib = (
   sa: SuccessActionProcessed | undefined,
 ): LNURLPaySuccessAction | undefined => {
-  if (!sa) return undefined
+  if (!sa) return undefined;
 
   if (sa.tag === SuccessActionTag.Message) {
     return {
-      tag: "message",
+      tag: 'message',
       message: sa.inner.data.message,
       description: null,
       url: null,
       ciphertext: null,
       iv: null,
       decipher: () => null,
-    }
+    };
   }
 
   if (sa.tag === SuccessActionTag.Url) {
     return {
-      tag: "url",
+      tag: 'url',
       message: null,
       description: sa.inner.data.description,
       url: sa.inner.data.url,
       ciphertext: null,
       iv: null,
       decipher: () => null,
-    }
+    };
   }
 
-  const result = sa.inner.result
+  const result = sa.inner.result;
   if (result.tag === AesResultTag.Decrypted) {
-    const decrypted = result.inner.data
+    const decrypted = result.inner.data;
     return {
-      tag: "aes",
+      tag: 'aes',
       message: decrypted.plaintext,
       description: decrypted.description,
       url: null,
       ciphertext: null,
       iv: null,
       decipher: () => null,
-    }
+    };
   }
 
   return {
-    tag: "aes",
+    tag: 'aes',
     message: null,
     description: result.inner.reason,
     url: null,
     ciphertext: null,
     iv: null,
     decipher: () => null,
-  }
-}
+  };
+};
 
-const asBtcSettlementAmount = <T extends WalletCurrency>(
-  feeSats: number,
-): WalletAmount<T> => toBtcMoneyAmount(feeSats) as unknown as WalletAmount<T>
+const asBtcSettlementAmount = <T extends WalletCurrency>(feeSats: number): WalletAmount<T> =>
+  toBtcMoneyAmount(feeSats) as unknown as WalletAmount<T>;
 
 type CreateSCLnurlParams<T extends WalletCurrency> = {
-  sdk: BreezSdkInterface
-  lnurl: string
-  lnurlParams: LnUrlPayServiceResponse
-  unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>
-  successAction?: LNURLPaySuccessAction
-  isMerchant: boolean
-  idempotencyKeyRef?: IdempotencyKeyRef
+  sdk: BreezSdkInterface;
+  lnurl: string;
+  lnurlParams: LnUrlPayServiceResponse;
+  unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>;
+  successAction?: LNURLPaySuccessAction;
+  isMerchant: boolean;
+  idempotencyKeyRef?: IdempotencyKeyRef;
   /** Slid to 100%: the whole balance, with the fee taken out of it. */
-  sendMax?: boolean
-} & BaseCreatePaymentDetailsParams<T>
+  sendMax?: boolean;
+} & BaseCreatePaymentDetailsParams<T>;
 
 export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>(
   params: CreateSCLnurlParams<T>,
@@ -190,7 +186,7 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
     senderSpecifiedMemo,
     successAction,
     isMerchant,
-  } = params
+  } = params;
 
   /**
    * Same holder for every rebuild, as the custodial details keep it: the send hook mints
@@ -199,11 +195,11 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
    * rather than paid twice. What a lost attempt leaves behind is kept by destination,
    * apart from the detail.
    */
-  const idempotencyKeyRef: IdempotencyKeyRef = params.idempotencyKeyRef ?? {}
+  const idempotencyKeyRef: IdempotencyKeyRef = params.idempotencyKeyRef ?? {};
   const paramsWithKey: CreateSCLnurlParams<T> = {
     ...params,
     idempotencyKeyRef,
-  }
+  };
 
   /**
    * The destination is shown by the identifier the pay-request names itself by, but that
@@ -212,33 +208,33 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
    * endpoint: never under a name another endpoint could share, which would report its
    * payment as this send's.
    */
-  const destination = lnurlParams.identifier || lnurl
-  const lostAttemptsKey = lnurl
+  const destination = lnurlParams.identifier || lnurl;
+  const lostAttemptsKey = lnurl;
 
   const destinationSpecifiedAmount =
-    lnurlParams.max === lnurlParams.min ? toBtcMoneyAmount(lnurlParams.max) : undefined
+    lnurlParams.max === lnurlParams.min ? toBtcMoneyAmount(lnurlParams.max) : undefined;
 
-  const memo = destinationSpecifiedMemo || senderSpecifiedMemo
+  const memo = destinationSpecifiedMemo || senderSpecifiedMemo;
   const settlementAmount = convertMoneyAmount(
     unitOfAccountAmount,
     sendingWalletDescriptor.currency,
-  )
-  const isUsdSend = sendingWalletDescriptor.currency === WalletCurrency.Usd
+  );
+  const isUsdSend = sendingWalletDescriptor.currency === WalletCurrency.Usd;
   // A pay request with its own amount can't be a send-all.
-  const isSendingMax = !destinationSpecifiedAmount && Boolean(params.sendMax)
+  const isSendingMax = !destinationSpecifiedAmount && Boolean(params.sendMax);
   /**
    * A dollar send always spends exactly its amount: with a conversion the SDK only takes
    * `FeesIncluded` (blink-wip#2426). So review takes what does not arrive out of it, and
    * its quote is checked again at the slide as a send-all's is, to the cent.
    */
-  const isFeeIncluded = isSendingMax || isUsdSend
-  const sendAllPolicy = isFeeIncluded ? FeePolicy.FeesIncluded : undefined
-  const isBitcoinSendAll = isSendingMax && !isUsdSend
-  const sendAllQuoteRef: SendAllQuoteRef | undefined = isBitcoinSendAll ? {} : undefined
-  const dollarQuoteRef: DollarQuoteRef = { movedSats: centMovedSats(convertMoneyAmount) }
+  const isFeeIncluded = isSendingMax || isUsdSend;
+  const sendAllPolicy = isFeeIncluded ? FeePolicy.FeesIncluded : undefined;
+  const isBitcoinSendAll = isSendingMax && !isUsdSend;
+  const sendAllQuoteRef: SendAllQuoteRef | undefined = isBitcoinSendAll ? {} : undefined;
+  const dollarQuoteRef: DollarQuoteRef = { movedSats: centMovedSats(convertMoneyAmount) };
   /** In sats at the display price: a dollar send's fee is all of it that does not arrive. */
-  const dollarSpentSats = convertMoneyAmount(settlementAmount, WalletCurrency.Btc).amount
-  const payRequest = lnurlParamsToPayRequest(lnurlParams, lnurl)
+  const dollarSpentSats = convertMoneyAmount(settlementAmount, WalletCurrency.Btc).amount;
+  const payRequest = lnurlParamsToPayRequest(lnurlParams, lnurl);
 
   // Only the note the user typed travels as the comment. The destination's description
   // just prefills the note field, and the receiver shows the comment as the payer's note,
@@ -249,7 +245,7 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
   const comment =
     lnurlParams.commentAllowed && senderSpecifiedMemo
       ? senderSpecifiedMemo.slice(0, lnurlParams.commentAllowed)
-      : undefined
+      : undefined;
 
   const prepareOptions = {
     amount: toSdkSendAmount(settlementAmount.amount, sendingWalletDescriptor.currency),
@@ -264,15 +260,13 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
         }
       : undefined,
     feePolicy: sendAllPolicy,
-  }
+  };
 
   /** A dollar send-all sends the USDB the wallet holds, to the base unit: the balance on
    *  screen is rounded to the cent, and would leave dust or ask for more than is there. */
-  const isDollarSendAll = isUsdSend && isSendingMax
+  const isDollarSendAll = isUsdSend && isSendingMax;
   const resolvePrepareOptions = async () =>
-    isDollarSendAll
-      ? { ...prepareOptions, amount: await fetchUsdbBalance(sdk) }
-      : prepareOptions
+    isDollarSendAll ? { ...prepareOptions, amount: await fetchUsdbBalance(sdk) } : prepareOptions;
 
   /** A dollar send's quote: the USDB it spends, the sats that reach the recipient, and
    *  as its fee all of the amount that does not arrive (blink-wip#2426 R4). With the fee
@@ -282,25 +276,25 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
     options: Awaited<ReturnType<typeof resolvePrepareOptions>>,
     prepared: Awaited<ReturnType<typeof prepareLnurl>>,
   ) => {
-    requireConversionEstimate(prepared.conversionEstimate)
+    requireConversionEstimate(prepared.conversionEstimate);
     return dollarQuote({
       usdbIn: options.amount,
       deliveredSats: Number(prepared.amountSats) - extractLnurlFee(prepared),
       spentSats: dollarSpentSats,
-    })
-  }
+    });
+  };
 
   /** What went out: a dollar send by what arrived, since its amount is USDB, not sats. */
   const settledFor = (payment: Payment | undefined) =>
     isUsdSend
       ? dollarSettledOf(dollarSpentSats, payment)
-      : settledOf(sendAllPolicy, prepareOptions.amount, payment)
+      : settledOf(sendAllPolicy, prepareOptions.amount, payment);
 
   /** LNURL sends report their own fine rail, split from plain BOLT11. */
   const sendTelemetry = {
     rail: ScRail.LnurlPay,
     sending_wallet: sendingWalletDescriptor.currency,
-  }
+  };
 
   /** A payment to one of our own addresses is the inviter side of an Enhanced referral,
    *  reported with the settle and only if the payment settles; the join to the
@@ -311,21 +305,21 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
       ? [
           {
             event: ScEvent.BlinkPaymentSent,
-            params: { ...sendTelemetry, recipient_type: "blink_lightning_address" },
+            params: { ...sendTelemetry, recipient_type: 'blink_lightning_address' },
           },
         ]
       : [],
-  )
+  );
 
   const sendFailure = (err: unknown) => ({
     status: PaymentSendResult.Failure,
     errors: [
       {
-        __typename: "GraphQLApplicationError" as const,
+        __typename: 'GraphQLApplicationError' as const,
         message: classifySdkError(err),
       },
     ],
-  })
+  });
 
   /** The SDK's types promise a payment, but a response without one has been seen: the
    *  send is reported all the same, with nothing the payment would have added. */
@@ -334,8 +328,8 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
     successAction: SuccessActionProcessed | undefined,
     status: PaymentSendResult,
   ) => {
-    const transaction = payment && { createdAt: Number(payment.timestamp) }
-    const preimage = payment && extractPreimage(payment)
+    const transaction = payment && { createdAt: Number(payment.timestamp) };
+    const preimage = payment && extractPreimage(payment);
     return {
       status,
       transaction,
@@ -344,14 +338,14 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
         successAction: sdkSuccessActionToLib(successAction),
         ...settledFor(payment),
       },
-    }
-  }
+    };
+  };
 
   /** The wallet's own record of a send this detail made, reported as the send itself
    *  would have reported it: the SDK hands a payment back as soon as it is dispatched,
    *  pending or not, and every rail reports that as sent. */
   const foundOutcome = (found: Payment) =>
-    sendOutcome(found, extractProcessedSuccessAction(found), PaymentSendResult.Success)
+    sendOutcome(found, extractProcessedSuccessAction(found), PaymentSendResult.Success);
 
   const sendPaymentAndGetFee: PaymentDetailSendPaymentGetFee<T> = settlementAmount.amount
     ? {
@@ -359,19 +353,19 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
         canGetFee: true,
         getFee: async () => {
           try {
-            const options = await resolvePrepareOptions()
-            const prepared = await prepareLnurl(sdk, options)
-            assertFeePolicyApplied(sendAllPolicy, prepared)
+            const options = await resolvePrepareOptions();
+            const prepared = await prepareLnurl(sdk, options);
+            assertFeePolicyApplied(sendAllPolicy, prepared);
             if (isUsdSend) {
-              const quote = quoteOfDollarSend(options, prepared)
-              recordDollarQuote(dollarQuoteRef, quote)
-              return { amount: asBtcSettlementAmount<T>(quote.feeSats) }
+              const quote = quoteOfDollarSend(options, prepared);
+              recordDollarQuote(dollarQuoteRef, quote);
+              return { amount: asBtcSettlementAmount<T>(quote.feeSats) };
             }
-            const feeSats = extractLnurlFee(prepared)
-            recordSendAllQuote(sendAllQuoteRef, feeSats)
-            return { amount: asBtcSettlementAmount<T>(feeSats) }
+            const feeSats = extractLnurlFee(prepared);
+            recordSendAllQuote(sendAllQuoteRef, feeSats);
+            return { amount: asBtcSettlementAmount<T>(feeSats) };
           } catch (err) {
-            return feeFailure<T>("Self-custodial LNURL fee", err)
+            return feeFailure<T>('Self-custodial LNURL fee', err);
           }
         },
         /**
@@ -385,26 +379,23 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
         sendPaymentMutation: async () => {
           /** The invoice this attempt paid once it went out, and whether what it
            *  reports as sent is a payment the wallet already held. */
-          let attempt: DispatchedAttempt | undefined
-          let wasFound = false
+          let attempt: DispatchedAttempt | undefined;
+          let wasFound = false;
           const outcome = await runSelfCustodialSend({
             sdk,
             idempotencyKeyRef,
             destination: lostAttemptsKey,
             telemetry: { params: sendTelemetry, settlement: sendSettlementTelemetry },
             prepare: async () => {
-              const options = await resolvePrepareOptions()
-              const prepared = await prepareLnurl(sdk, options)
-              assertFeePolicyApplied(sendAllPolicy, prepared)
+              const options = await resolvePrepareOptions();
+              const prepared = await prepareLnurl(sdk, options);
+              assertFeePolicyApplied(sendAllPolicy, prepared);
               if (isUsdSend) {
-                assertDollarQuoteHolds(
-                  dollarQuoteRef,
-                  quoteOfDollarSend(options, prepared),
-                )
+                assertDollarQuoteHolds(dollarQuoteRef, quoteOfDollarSend(options, prepared));
               } else {
-                assertSendAllQuoteHolds(sendAllQuoteRef, extractLnurlFee(prepared))
+                assertSendAllQuoteHolds(sendAllQuoteRef, extractLnurlFee(prepared));
               }
-              return prepared
+              return prepared;
             },
             identify: (prepared) => ({
               paymentHash: prepared.invoiceDetails.paymentHash,
@@ -413,28 +404,24 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
               attempt = {
                 paymentRequest: prepared.invoiceDetails.invoice.bolt11,
                 dispatchedAtMs: Date.now(),
-              }
-              return executeLnurl(sdk, prepared, idempotencyKey)
+              };
+              return executeLnurl(sdk, prepared, idempotencyKey);
             },
             requestedAs: requestedAsOf(unitOfAccountAmount, settlementAmount),
             sentOutcome: (result) =>
-              sendOutcome(
-                result.payment,
-                result.successAction,
-                PaymentSendResult.Success,
-              ),
+              sendOutcome(result.payment, result.successAction, PaymentSendResult.Success),
             foundOutcome: (found) => {
-              wasFound = true
-              return foundOutcome(found)
+              wasFound = true;
+              return foundOutcome(found);
             },
             failure: sendFailure,
-          })
+          });
           /** Only a dollar send converts on the way out. */
-          if (!isUsdSend) return outcome
-          return withUnpaidConversion({ sdk, attempt, outcome, wasFound })
+          if (!isUsdSend) return outcome;
+          return withUnpaidConversion({ sdk, attempt, outcome, wasFound });
         },
       }
-    : { canSendPayment: false, canGetFee: false }
+    : { canSendPayment: false, canGetFee: false };
 
   // Both memos are overwritten because the LNURL description supplied by the destination
   // otherwise keeps winning the `memo` resolution above, leaving the note field frozen on
@@ -451,7 +438,7 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
         senderSpecifiedMemo: newMemo,
         destinationSpecifiedMemo: newMemo,
       }),
-  }
+  };
 
   /**
    * A new amount or wallet is a new payment, so the key starts over, as the custodial
@@ -466,7 +453,7 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
       idempotencyKeyRef: undefined,
       unitOfAccountAmount: newAmount,
       sendMax: newSendMax,
-    })
+    });
 
   const setSendingWalletDescriptor: SetSendingWalletDescriptor<T> = (desc) =>
     createSelfCustodialLnurlPaymentDetails({
@@ -474,19 +461,19 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
       idempotencyKeyRef: undefined,
       sendingWalletDescriptor: desc,
       sendMax: false,
-    })
+    });
 
   const setConvertMoneyAmount = (fn: ConvertMoneyAmount) =>
-    createSelfCustodialLnurlPaymentDetails({ ...paramsWithKey, convertMoneyAmount: fn })
+    createSelfCustodialLnurlPaymentDetails({ ...paramsWithKey, convertMoneyAmount: fn });
 
   const setInvoice: SetInvoice<T> = () =>
-    createSelfCustodialLnurlPaymentDetails({ ...paramsWithKey })
+    createSelfCustodialLnurlPaymentDetails({ ...paramsWithKey });
 
   const setSuccessAction: SetSuccessAction<T> = (newSuccessAction) =>
     createSelfCustodialLnurlPaymentDetails({
       ...paramsWithKey,
       successAction: newSuccessAction,
-    })
+    });
 
   return {
     destination,
@@ -518,5 +505,5 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
         }),
     ...setMemo,
     ...sendPaymentAndGetFee,
-  } as PaymentDetail<T>
-}
+  } as PaymentDetail<T>;
+};

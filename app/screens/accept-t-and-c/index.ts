@@ -1,1 +1,1 @@
-export * from "./accept-t-and-c"
+export * from './accept-t-and-c';

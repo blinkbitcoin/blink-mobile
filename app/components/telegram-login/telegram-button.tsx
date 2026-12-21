@@ -1,28 +1,23 @@
-import React, { FC, PropsWithChildren } from "react"
+import React, { FC, PropsWithChildren } from 'react';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { testProps } from "@app/utils/testProps"
-import { TouchableHighlight } from "@app/utils/touchable-wrapper"
+import { radius } from '@app/rne-theme/radius';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { testProps } from '@app/utils/testProps';
+import { TouchableHighlight } from '@app/utils/touchable-wrapper';
 
-import { Button, ButtonProps, makeStyles } from "@rn-vui/themed"
-import { fonts } from "@app/rne-theme/fonts"
+import { Button, ButtonProps, makeStyles } from '@rn-vui/themed';
+import { fonts } from '@app/rne-theme/fonts';
 
 export const TelegramLoginButton: FC<PropsWithChildren<ButtonProps>> = (props) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
   const icon = (
-    <GaloyIcon
-      name="telegram"
-      size={26}
-      color={styles.titleStyle.color}
-      style={styles.iconStyle}
-    />
-  )
+    <GaloyIcon name="telegram" size={26} color={styles.titleStyle.color} style={styles.iconStyle} />
+  );
 
   return (
     <Button
-      {...(typeof props.title === "string" ? testProps(props.title) : {})}
+      {...(typeof props.title === 'string' ? testProps(props.title) : {})}
       activeOpacity={0.85}
       TouchableComponent={TouchableHighlight}
       icon={icon}
@@ -34,13 +29,13 @@ export const TelegramLoginButton: FC<PropsWithChildren<ButtonProps>> = (props) =
       disabledTitleStyle={styles.disabledTitleStyle}
       {...props}
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   buttonStyle: {
     minHeight: 50,
-    backgroundColor: "#229ED9",
+    backgroundColor: '#229ED9',
     borderRadius: radius.default,
     paddingHorizontal: 16,
   },
@@ -55,9 +50,9 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   disabledStyle: {
     opacity: 1,
-    backgroundColor: "#A1CFE6",
+    backgroundColor: '#A1CFE6',
   },
   iconStyle: {
     marginRight: 10,
   },
-}))
+}));

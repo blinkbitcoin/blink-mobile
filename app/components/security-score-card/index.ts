@@ -1,1 +1,1 @@
-export * from "./security-score-card"
+export * from './security-score-card';

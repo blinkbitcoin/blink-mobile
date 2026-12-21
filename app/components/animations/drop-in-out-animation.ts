@@ -1,17 +1,17 @@
-import { useEffect, useRef } from "react"
-import { Animated, Easing } from "react-native"
+import { useEffect, useRef } from 'react';
+import { Animated, Easing } from 'react-native';
 
 type DropInOutAnimationParams = {
-  visible?: boolean
-  delay?: number
-  distance?: number
-  durationIn?: number
-  durationOut?: number
-  overshoot?: number
-  springStiffness?: number
-  springDamping?: number
-  springVelocity?: number
-}
+  visible?: boolean;
+  delay?: number;
+  distance?: number;
+  durationIn?: number;
+  durationOut?: number;
+  overshoot?: number;
+  springStiffness?: number;
+  springDamping?: number;
+  springVelocity?: number;
+};
 
 export const useDropInOutAnimation = ({
   visible = true,
@@ -24,13 +24,13 @@ export const useDropInOutAnimation = ({
   springDamping = 18,
   springVelocity = 0.4,
 }: DropInOutAnimationParams = {}) => {
-  const opacity = useRef(new Animated.Value(0)).current
-  const translateY = useRef(new Animated.Value(-distance)).current
-  const wasVisible = useRef(false)
+  const opacity = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(-distance)).current;
+  const wasVisible = useRef(false);
 
   useEffect(() => {
-    opacity.stopAnimation()
-    translateY.stopAnimation()
+    opacity.stopAnimation();
+    translateY.stopAnimation();
 
     if (!visible) {
       if (wasVisible.current) {
@@ -47,19 +47,19 @@ export const useDropInOutAnimation = ({
             easing: Easing.in(Easing.quad),
             useNativeDriver: true,
           }),
-        ])
+        ]);
 
-        exitAnim.start()
+        exitAnim.start();
       } else {
-        opacity.setValue(0)
-        translateY.setValue(-distance)
+        opacity.setValue(0);
+        translateY.setValue(-distance);
       }
-      wasVisible.current = false
-      return
+      wasVisible.current = false;
+      return;
     }
 
-    opacity.setValue(0)
-    translateY.setValue(-distance)
+    opacity.setValue(0);
+    translateY.setValue(-distance);
 
     const entryAnim = Animated.parallel([
       Animated.timing(opacity, {
@@ -86,12 +86,12 @@ export const useDropInOutAnimation = ({
           useNativeDriver: true,
         }),
       ]),
-    ])
+    ]);
 
     entryAnim.start(() => {
-      wasVisible.current = true
-    })
-    return () => entryAnim.stop()
+      wasVisible.current = true;
+    });
+    return () => entryAnim.stop();
   }, [
     visible,
     delay,
@@ -104,7 +104,7 @@ export const useDropInOutAnimation = ({
     springVelocity,
     opacity,
     translateY,
-  ])
+  ]);
 
-  return { opacity, translateY }
-}
+  return { opacity, translateY };
+};

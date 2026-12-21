@@ -1,15 +1,15 @@
-import { useEffect } from "react"
+import { useEffect } from 'react';
 
-import { gql } from "@apollo/client"
-import { useAnalyticsQuery } from "@app/graphql/generated"
-import { useAppConfig } from "@app/hooks"
+import { gql } from '@apollo/client';
+import { useAnalyticsQuery } from '@app/graphql/generated';
+import { useAppConfig } from '@app/hooks';
 import {
   setCustodialIdentity,
   setSharedUserProperties,
-} from "@app/self-custodial/analytics-identity"
+} from '@app/self-custodial/analytics-identity';
 
-import { useIsAuthed } from "./is-authed-context"
-import { useLevel } from "./level-context"
+import { useIsAuthed } from './is-authed-context';
+import { useLevel } from './level-context';
 
 gql`
   query analytics {
@@ -21,21 +21,21 @@ gql`
       network
     }
   }
-`
+`;
 
 export const AnalyticsContainer = () => {
-  const isAuthed = useIsAuthed()
-  const level = useLevel()
+  const isAuthed = useIsAuthed();
+  const level = useLevel();
   const {
     appConfig: {
       galoyInstance: { name: galoyInstanceName },
     },
-  } = useAppConfig()
+  } = useAppConfig();
 
   const { data } = useAnalyticsQuery({
     skip: !isAuthed,
-    fetchPolicy: "cache-first",
-  })
+    fetchPolicy: 'cache-first',
+  });
 
   /** Identity is handed to its single owner, which attaches it only while the custodial
    *  account is active: a self-custodial session reports under the per-install telemetry
@@ -46,18 +46,18 @@ export const AnalyticsContainer = () => {
       userId: data?.me?.id,
       hasUsername: Boolean(data?.me?.username),
       accountLevel: level.currentLevel,
-    })
-  }, [data?.me?.id, data?.me?.username, level.currentLevel])
+    });
+  }, [data?.me?.id, data?.me?.username, level.currentLevel]);
 
   useEffect(() => {
     if (data?.globals?.network) {
-      setSharedUserProperties({ network: data.globals.network })
+      setSharedUserProperties({ network: data.globals.network });
     }
-  }, [data?.globals?.network])
+  }, [data?.globals?.network]);
 
   useEffect(() => {
-    setSharedUserProperties({ galoyInstance: galoyInstanceName })
-  }, [galoyInstanceName])
+    setSharedUserProperties({ galoyInstance: galoyInstanceName });
+  }, [galoyInstanceName]);
 
-  return null
-}
+  return null;
+};

@@ -1,24 +1,24 @@
-import React from "react"
-import { View } from "react-native"
+import React from 'react';
+import { View } from 'react-native';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { Screen } from "@app/components/screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
-import { fonts } from "@app/rne-theme/fonts"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { Screen } from '@app/components/screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { testProps } from '@app/utils/testProps';
+import { fonts } from '@app/rne-theme/fonts';
 
-import { useSelfCustodialWallet } from "../providers/wallet"
+import { useSelfCustodialWallet } from '../providers/wallet';
 
 export const PaymentOfflineNotice: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const { refreshWallets, retry, sdk } = useSelfCustodialWallet()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const { refreshWallets, retry, sdk } = useSelfCustodialWallet();
 
   /**
    * Which retry depends on whether anything ever connected.
@@ -34,15 +34,15 @@ export const PaymentOfflineNotice: React.FC = () => {
    */
   const handleRetry = () => {
     if (sdk) {
-      refreshWallets()
-      return
+      refreshWallets();
+      return;
     }
-    retry()
-  }
+    retry();
+  };
 
   return (
     <Screen>
-      <View style={styles.container} {...testProps("payment-offline-notice")}>
+      <View style={styles.container} {...testProps('payment-offline-notice')}>
         <View style={styles.iconWrapper}>
           <GaloyIcon name="warning" size={48} color={colors.warning} />
         </View>
@@ -56,18 +56,18 @@ export const PaymentOfflineNotice: React.FC = () => {
           title={LL.SelfCustodialOffline.retry()}
           onPress={handleRetry}
           containerStyle={styles.retryButton}
-          {...testProps("payment-offline-retry")}
+          {...testProps('payment-offline-retry')}
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   container: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 32,
     gap: 16,
   },
@@ -75,14 +75,14 @@ const useStyles = makeStyles(() => ({
     marginBottom: 8,
   },
   title: {
-    textAlign: "center",
+    textAlign: 'center',
     fontFamily: fonts.bold,
   },
   description: {
-    textAlign: "center",
+    textAlign: 'center',
   },
   retryButton: {
     marginTop: 16,
-    width: "100%",
+    width: '100%',
   },
-}))
+}));

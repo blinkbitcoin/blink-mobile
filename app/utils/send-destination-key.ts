@@ -4,11 +4,11 @@
  * 32-character alphabet, all in one case. The case carries no meaning, and a QR code
  * often carries them upper case.
  */
-const BECH32 = /^[a-z0-9]+1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]+$/
+const BECH32 = /^[a-z0-9]+1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]+$/;
 
 /** A Lightning address: a user, then @, then the domain that serves it, a host name and
  *  nothing more, so a URL's path is never taken for one. */
-const LIGHTNING_ADDRESS = /^([^@\s/]+)@([a-zA-Z0-9.-]+)$/
+const LIGHTNING_ADDRESS = /^([^@\s/]+)@([a-zA-Z0-9.-]+)$/;
 
 /**
  * A send's destination as the stores of lost sends know it. A bech32 destination pasted
@@ -19,13 +19,13 @@ const LIGHTNING_ADDRESS = /^([^@\s/]+)@([a-zA-Z0-9.-]+)$/
  * as a send to the second.
  */
 export const destinationKeyOf = (destination: string): string => {
-  const trimmed = destination.trim()
-  const lower = trimmed.toLowerCase()
-  const isOneCase = trimmed === lower || trimmed === trimmed.toUpperCase()
-  const isBech32 = isOneCase && BECH32.test(lower)
-  if (isBech32) return lower
-  const lightningAddress = LIGHTNING_ADDRESS.exec(trimmed)
-  if (!lightningAddress) return trimmed
-  const [, user, domain] = lightningAddress
-  return `${user}@${domain.toLowerCase()}`
-}
+  const trimmed = destination.trim();
+  const lower = trimmed.toLowerCase();
+  const isOneCase = trimmed === lower || trimmed === trimmed.toUpperCase();
+  const isBech32 = isOneCase && BECH32.test(lower);
+  if (isBech32) return lower;
+  const lightningAddress = LIGHTNING_ADDRESS.exec(trimmed);
+  if (!lightningAddress) return trimmed;
+  const [, user, domain] = lightningAddress;
+  return `${user}@${domain.toLowerCase()}`;
+};

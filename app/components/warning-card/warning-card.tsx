@@ -1,21 +1,21 @@
-import React from "react"
-import { Animated, Easing, Pressable, StyleProp, View, ViewStyle } from "react-native"
+import React from 'react';
+import { Animated, Easing, Pressable, StyleProp, View, ViewStyle } from 'react-native';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { staticSurface } from "@app/rne-theme/surfaces"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import { fonts } from "@app/rne-theme/fonts"
+import { radius } from '@app/rne-theme/radius';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { fonts } from '@app/rne-theme/fonts';
 
 type WarningCardProps = {
   // Bold heading rendered above the body, alongside the warning icon.
-  title?: string
-  numberOfLines?: number
+  title?: string;
+  numberOfLines?: number;
   // When provided the card is tappable: it takes the grey5 active surface and a
   // press animation. Without it the card is static and uses grey7.
-  onPress?: () => void
-  style?: StyleProp<ViewStyle>
-}
+  onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+};
 
 export const WarningCard: React.FC<React.PropsWithChildren<WarningCardProps>> = ({
   title,
@@ -24,11 +24,11 @@ export const WarningCard: React.FC<React.PropsWithChildren<WarningCardProps>> = 
   onPress,
   style,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const scaleAnim = React.useRef(new Animated.Value(1)).current
+  } = useTheme();
+  const scaleAnim = React.useRef(new Animated.Value(1)).current;
 
   const content = (
     <View style={styles.content}>
@@ -43,21 +43,16 @@ export const WarningCard: React.FC<React.PropsWithChildren<WarningCardProps>> = 
       {children ? (
         <View style={styles.row}>
           {!title && <GaloyIcon name="warning" size={18} color={colors.warning} />}
-          <Text
-            type="p3"
-            style={styles.body}
-            numberOfLines={numberOfLines}
-            ellipsizeMode="tail"
-          >
+          <Text type="p3" style={styles.body} numberOfLines={numberOfLines} ellipsizeMode="tail">
             {children}
           </Text>
         </View>
       ) : null}
     </View>
-  )
+  );
 
   if (!onPress) {
-    return <View style={[styles.card, styles.static, style]}>{content}</View>
+    return <View style={[styles.card, styles.static, style]}>{content}</View>;
   }
 
   const breatheIn = () => {
@@ -66,8 +61,8 @@ export const WarningCard: React.FC<React.PropsWithChildren<WarningCardProps>> = 
       duration: 200,
       useNativeDriver: true,
       easing: Easing.inOut(Easing.quad),
-    }).start()
-  }
+    }).start();
+  };
 
   const breatheOut = () => {
     Animated.timing(scaleAnim, {
@@ -75,8 +70,8 @@ export const WarningCard: React.FC<React.PropsWithChildren<WarningCardProps>> = 
       duration: 100,
       useNativeDriver: true,
       easing: Easing.inOut(Easing.quad),
-    }).start()
-  }
+    }).start();
+  };
 
   return (
     <Pressable onPress={onPress} onPressIn={breatheIn} onPressOut={breatheOut}>
@@ -86,8 +81,8 @@ export const WarningCard: React.FC<React.PropsWithChildren<WarningCardProps>> = 
         {content}
       </Animated.View>
     </Pressable>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   card: {
@@ -106,9 +101,9 @@ const useStyles = makeStyles(({ colors }) => ({
     rowGap: 8,
   },
   titleBox: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "stretch",
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'stretch',
     columnGap: 8,
     paddingVertical: 3,
   },
@@ -126,12 +121,12 @@ const useStyles = makeStyles(({ colors }) => ({
     includeFontPadding: false,
   },
   row: {
-    flexDirection: "row",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     columnGap: 8,
   },
   body: {
     flex: 1,
     includeFontPadding: false,
   },
-}))
+}));

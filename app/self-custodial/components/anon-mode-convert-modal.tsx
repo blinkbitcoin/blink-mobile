@@ -1,21 +1,21 @@
-import * as React from "react"
+import * as React from 'react';
 
-import { DollarBalanceMigrationModal } from "@app/components/dollar-balance-migration-modal"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { DollarBalanceMigrationModal } from '@app/components/dollar-balance-migration-modal';
+import { useI18nContext } from '@app/i18n/i18n-react';
 
 type AnonModeConvertModalProps = {
-  isVisible: boolean
-  toggleModal: () => void
+  isVisible: boolean;
+  toggleModal: () => void;
   /** Runs the dollar-to-bitcoin conversion, the one way into Anon Mode. */
-  onTransfer: () => void
-}
+  onTransfer: () => void;
+};
 
 export const AnonModeConvertModal: React.FC<AnonModeConvertModalProps> = ({
   isVisible,
   toggleModal,
   onTransfer,
 }) => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
   return (
     <DollarBalanceMigrationModal
@@ -25,5 +25,5 @@ export const AnonModeConvertModal: React.FC<AnonModeConvertModalProps> = ({
       title={LL.AnonModeConvertModal.title()}
       body={LL.AnonModeConvertModal.body()}
     />
-  )
-}
+  );
+};

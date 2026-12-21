@@ -1,43 +1,43 @@
-import React, { useCallback, useEffect, useRef, useState } from "react"
-import { ActivityIndicator, Pressable, View } from "react-native"
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
-import { useFocusEffect, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { ActionButton } from "@app/components/action-button"
-import { AmountInputModal } from "@app/components/amount-input/amount-input-modal"
-import { ContextualInfo } from "@app/components/contextual-info"
-import { ModalNfc } from "@app/components/modal-nfc"
-import { NoteInput } from "@app/components/note-input"
-import { QRCarousel } from "@app/components/qr-carousel"
-import { ReceiveAmountRow } from "@app/components/receive-amount-row"
-import { Screen } from "@app/components/screen"
-import { SetLightningAddressModal } from "@app/components/set-lightning-address-modal"
-import { TrialAccountLimitsModal } from "@app/components/upgrade-account-modal"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useNotificationPermission, usePriceConversion } from "@app/hooks"
-import { useActiveWallet } from "@app/hooks/use-active-wallet"
-import { useDollarBalanceGated } from "@app/hooks/use-dollar-balance-restricted"
-import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
-import { useIsMounted } from "@app/hooks/use-is-mounted"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { usePaymentRequest as useSelfCustodialPaymentRequest } from "@app/self-custodial/hooks"
+import { ActionButton } from '@app/components/action-button';
+import { AmountInputModal } from '@app/components/amount-input/amount-input-modal';
+import { ContextualInfo } from '@app/components/contextual-info';
+import { ModalNfc } from '@app/components/modal-nfc';
+import { NoteInput } from '@app/components/note-input';
+import { QRCarousel } from '@app/components/qr-carousel';
+import { ReceiveAmountRow } from '@app/components/receive-amount-row';
+import { Screen } from '@app/components/screen';
+import { SetLightningAddressModal } from '@app/components/set-lightning-address-modal';
+import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useNotificationPermission, usePriceConversion } from '@app/hooks';
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
+import { useDollarBalanceGated } from '@app/hooks/use-dollar-balance-restricted';
+import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
+import { useIsMounted } from '@app/hooks/use-is-mounted';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { usePaymentRequest as useSelfCustodialPaymentRequest } from '@app/self-custodial/hooks';
 import {
   NewOnchainAddressResult,
   type NewOnchainAddressResultType,
   type ReceivePaymentRequestState,
-} from "./payment/request-state.types"
-import { ActiveWalletStatus } from "@app/types/wallet"
-import { testProps } from "@app/utils/testProps"
-import { toastShow } from "@app/utils/toast"
-import { fonts } from "@app/rne-theme/fonts"
+} from './payment/request-state.types';
+import { ActiveWalletStatus } from '@app/types/wallet';
+import { testProps } from '@app/utils/testProps';
+import { toastShow } from '@app/utils/toast';
+import { fonts } from '@app/rne-theme/fonts';
 
-import { RECEIVE_ACTIONS_GAP, RECEIVE_INPUTS_GUTTER } from "./layout"
-import { NfcHeaderButton } from "./nfc-header-button"
-import { QRView } from "./qr-view"
-import { Invoice, InvoiceType, PaymentRequestState } from "./payment/index.types"
+import { RECEIVE_ACTIONS_GAP, RECEIVE_INPUTS_GUTTER } from './layout';
+import { NfcHeaderButton } from './nfc-header-button';
+import { QRView } from './qr-view';
+import { Invoice, InvoiceType, PaymentRequestState } from './payment/index.types';
 import {
   useDisplayPaymentRequest,
   useNfcReceive,
@@ -46,35 +46,35 @@ import {
   usePaymentRequest,
   useReceiveCarousel,
   useReceiveFlow,
-} from "./hooks"
+} from './hooks';
 
 const SELF_CUSTODIAL_BLOCKED_STATUSES: ActiveWalletStatus[] = [
   ActiveWalletStatus.Error,
   ActiveWalletStatus.Unavailable,
-]
+];
 
 const LoadingView: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
   return (
     <Screen>
       <View style={styles.loadingContainer} testID="receive-loading">
         <ActivityIndicator size="large" color={colors.accent} />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const ReceiveScreen = () => {
-  const { isSelfCustodial, status } = useActiveWallet()
-  const { convertMoneyAmount } = usePriceConversion()
-  const custodialRequest = usePaymentRequest()
-  const selfCustodialRequest = useSelfCustodialPaymentRequest()
+  const { isSelfCustodial, status } = useActiveWallet();
+  const { convertMoneyAmount } = usePriceConversion();
+  const custodialRequest = usePaymentRequest();
+  const selfCustodialRequest = useSelfCustodialPaymentRequest();
 
   if (isSelfCustodial && SELF_CUSTODIAL_BLOCKED_STATUSES.includes(status)) {
-    return null
+    return null;
   }
 
   /**
@@ -84,11 +84,11 @@ const ReceiveScreen = () => {
    * screen spinning on a healthy wallet whose currency nothing could price.
    */
   if (!convertMoneyAmount) {
-    return <LoadingView />
+    return <LoadingView />;
   }
 
-  const requestState = isSelfCustodial ? selfCustodialRequest : custodialRequest
-  if (!requestState) return null
+  const requestState = isSelfCustodial ? selfCustodialRequest : custodialRequest;
+  if (!requestState) return null;
 
   return (
     <ReceiveScreenContent
@@ -96,67 +96,60 @@ const ReceiveScreen = () => {
       isSelfCustodial={isSelfCustodial}
       selfCustodialRequest={isSelfCustodial ? selfCustodialRequest : undefined}
     />
-  )
-}
+  );
+};
 
 type ReceiveScreenContentProps = {
-  requestState: ReceivePaymentRequestState
-  isSelfCustodial: boolean
-  selfCustodialRequest: ReceivePaymentRequestState | null | undefined
-}
+  requestState: ReceivePaymentRequestState;
+  isSelfCustodial: boolean;
+  selfCustodialRequest: ReceivePaymentRequestState | null | undefined;
+};
 
 const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
   requestState,
   isSelfCustodial,
   selfCustodialRequest,
 }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  useNotificationPermission()
+  useNotificationPermission();
 
-  const isDollarBalanceGated = useDollarBalanceGated()
+  const isDollarBalanceGated = useDollarBalanceGated();
 
-  const [isTrialModalVisible, setIsTrialModalVisible] = useState(false)
-  const openTrialModal = useCallback(() => setIsTrialModalVisible(true), [])
-  const closeTrialModal = useCallback(() => setIsTrialModalVisible(false), [])
-  const reopenUpgradeModal = useRef(false)
+  const [isTrialModalVisible, setIsTrialModalVisible] = useState(false);
+  const openTrialModal = useCallback(() => setIsTrialModalVisible(true), []);
+  const closeTrialModal = useCallback(() => setIsTrialModalVisible(false), []);
+  const reopenUpgradeModal = useRef(false);
   const markReopenUpgradeModal = useCallback(() => {
-    reopenUpgradeModal.current = true
-  }, [])
+    reopenUpgradeModal.current = true;
+  }, []);
 
-  const [isLightningModalVisible, setIsLightningModalVisible] = useState(false)
-  const toggleLightningModal = useCallback(
-    () => setIsLightningModalVisible((prev) => !prev),
-    [],
-  )
+  const [isLightningModalVisible, setIsLightningModalVisible] = useState(false);
+  const toggleLightningModal = useCallback(() => setIsLightningModalVisible((prev) => !prev), []);
 
-  const carousel = useReceiveCarousel(requestState, openTrialModal)
+  const carousel = useReceiveCarousel(requestState, openTrialModal);
 
-  const onchain = useOnchainResolver(
-    isSelfCustodial,
-    requestState,
-    carousel.onchainWalletCurrency,
-  )
+  const onchain = useOnchainResolver(isSelfCustodial, requestState, carousel.onchainWalletCurrency);
 
-  const [isGeneratingAddress, setIsGeneratingAddress] = useState(false)
+  const [isGeneratingAddress, setIsGeneratingAddress] = useState(false);
   // A second tap can land before the disabled state renders; each one would burn an address.
-  const { run: runNewAddressOnce } = useInFlightGuard()
-  const isMounted = useIsMounted()
-  const { generateNewAddress } = onchain
+  const { run: runNewAddressOnce } = useInFlightGuard();
+  const isMounted = useIsMounted();
+  const { generateNewAddress } = onchain;
   const handleNewAddress = useCallback(
     () =>
       runNewAddressOnce(async () => {
-        setIsGeneratingAddress(true)
-        const result = await generateNewAddress()
-        setIsGeneratingAddress(false)
+        setIsGeneratingAddress(true);
+        const result = await generateNewAddress();
+        setIsGeneratingAddress(false);
         // The page the tap was for is gone; any toast would describe another wallet.
-        if (result === NewOnchainAddressResult.Superseded) return
+        if (result === NewOnchainAddressResult.Superseded) return;
         // So is the screen: the request still finishes and is recorded, but a toast now would
         // land on whatever the user moved on to, describing an address it does not show.
-        if (!isMounted()) return
-        const created = result === NewOnchainAddressResult.Created
+        if (!isMounted()) return;
+        const created = result === NewOnchainAddressResult.Created;
         const toastMessages: Record<
           Exclude<NewOnchainAddressResultType, typeof NewOnchainAddressResult.Superseded>,
           string
@@ -164,15 +157,15 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
           [NewOnchainAddressResult.Created]: LL.ReceiveScreen.newAddressGenerated(),
           [NewOnchainAddressResult.Failed]: LL.ReceiveScreen.newAddressFailed(),
           [NewOnchainAddressResult.RateLimited]: LL.ReceiveScreen.newAddressRateLimited(),
-        }
+        };
         toastShow({
           message: toastMessages[result],
           LL,
-          type: created ? "success" : "error",
-        })
+          type: created ? 'success' : 'error',
+        });
       }),
     [runNewAddressOnce, isMounted, generateNewAddress, LL],
-  )
+  );
 
   const {
     handleSetAmount,
@@ -186,14 +179,14 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
     onchainWalletCurrency: carousel.onchainWalletCurrency,
     syncOnchainWallet: carousel.syncOnchainWallet,
     onchainAddress: onchain.address,
-  })
+  });
 
   const { displayPaymentRequest, showActions } = useDisplayPaymentRequest(
     requestState,
     carousel.isOnChainPage,
     onchain.address,
-  )
-  const hasNothingToShare = carousel.isOnChainPage && !onchain.address
+  );
+  const hasNothingToShare = carousel.isOnChainPage && !onchain.address;
 
   const {
     displayReceiveNfc,
@@ -209,40 +202,40 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
     hasSettlementAmount: Boolean(requestState.settlementAmount),
     handleSetAmount,
     isOnChainPage: carousel.isOnChainPage,
-  })
+  });
 
   const titleByInvoiceType: Record<InvoiceType, string> = {
     [Invoice.OnChain]: LL.ReceiveScreen.bitcoinOnchain(),
     [Invoice.Lightning]: LL.ReceiveScreen.lightningInvoice(),
     [Invoice.PayCode]: LL.ReceiveScreen.lightningAddress(),
-  }
+  };
   const activeInvoiceType = carousel.isOnChainPage
     ? Invoice.OnChain
-    : requestState.type ?? Invoice.Lightning
-  const dynamicTitle = titleByInvoiceType[activeInvoiceType]
+    : (requestState.type ?? Invoice.Lightning);
+  const dynamicTitle = titleByInvoiceType[activeInvoiceType];
 
   useEffect(() => {
-    navigation.setOptions({ title: dynamicTitle })
-  }, [navigation, dynamicTitle])
+    navigation.setOptions({ title: dynamicTitle });
+  }, [navigation, dynamicTitle]);
 
   useFocusEffect(
     useCallback(() => {
       if (reopenUpgradeModal.current) {
-        openTrialModal()
-        reopenUpgradeModal.current = false
+        openTrialModal();
+        reopenUpgradeModal.current = false;
       }
     }, [openTrialModal]),
-  )
+  );
 
-  const { completed, converting } = usePaidDismiss(requestState.state)
+  const { completed, converting } = usePaidDismiss(requestState.state);
 
   const onchainAmountRowCurrency = isSelfCustodial
     ? WalletCurrency.Btc
-    : carousel.onchainWalletCurrency
+    : carousel.onchainWalletCurrency;
 
   const amountRowCurrency = carousel.isOnChainPage
     ? onchainAmountRowCurrency
-    : requestState.receivingWalletDescriptor.currency
+    : requestState.receivingWalletDescriptor.currency;
 
   // Switching wallets mid-create would put the old wallet's new address on the new wallet's
   // page. Off that page the create finishes quietly and its result is dropped.
@@ -250,7 +243,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
     !(isGeneratingAddress && carousel.isOnChainPage) &&
     (isSelfCustodial
       ? !carousel.isOnChainPage && !selfCustodialRequest?.isAssetToggleDisabled
-      : !isDollarBalanceGated)
+      : !isDollarBalanceGated);
 
   return (
     <Screen
@@ -258,7 +251,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
       keyboardOffset="navigationHeader"
       keyboardShouldPersistTaps="handled"
       style={styles.screenStyle}
-      {...testProps("receive-screen")}
+      {...testProps('receive-screen')}
     >
       <QRCarousel
         ref={carousel.ref}
@@ -269,11 +262,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
             loading={requestState.state === PaymentRequestState.Loading}
             completed={completed}
             converting={converting}
-            err={
-              requestState.state === PaymentRequestState.Error
-                ? LL.ReceiveScreen.error()
-                : ""
-            }
+            err={requestState.state === PaymentRequestState.Error ? LL.ReceiveScreen.error() : ''}
             expired={requestState.state === PaymentRequestState.Expired}
             regenerateInvoiceFn={requestState.regenerateInvoice}
             copyToClipboard={handleCopy}
@@ -293,7 +282,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
             err={
               onchain.failed && !isGeneratingAddress
                 ? LL.ReceiveScreen.onchainAddressLoadFailed()
-                : ""
+                : ''
             }
             expired={false}
             regenerateInvoiceFn={requestState.regenerateInvoice}
@@ -318,15 +307,12 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
         }
       >
         {carousel.isOnChainPage || requestState.type === Invoice.Lightning ? (
-          <Text
-            {...testProps("readable-payment-request")}
-            style={styles.paymentIdentifierText}
-          >
+          <Text {...testProps('readable-payment-request')} style={styles.paymentIdentifierText}>
             {displayPaymentRequest}
           </Text>
         ) : (
           <Text
-            {...testProps("readable-payment-request")}
+            {...testProps('readable-payment-request')}
             style={styles.paymentIdentifierText}
             numberOfLines={1}
             ellipsizeMode="middle"
@@ -355,7 +341,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
         <NoteInput
           onBlur={handleMemoBlur}
           onChangeText={requestState.setMemoChangeText}
-          value={requestState.memoChangeText || ""}
+          value={requestState.memoChangeText || ''}
           editable={requestState.canSetMemo}
           big={false}
           iconSize={16}
@@ -381,9 +367,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
               onPress={handleShare}
               disabled={hasNothingToShare}
               accessibilityHint={
-                carousel.isOnChainPage
-                  ? LL.common.shareBitcoin()
-                  : LL.common.shareLightning()
+                carousel.isOnChainPage ? LL.common.shareBitcoin() : LL.common.shareLightning()
               }
             />
             {carousel.isOnChainPage && (
@@ -407,8 +391,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
           canSetExpirationTime={requestState.canSetExpirationTime}
           feesInformation={requestState.feesInformation}
           shouldShowAutoConvertMinWarning={
-            !carousel.isOnChainPage &&
-            selfCustodialRequest?.shouldShowAutoConvertMinWarning
+            !carousel.isOnChainPage && selfCustodialRequest?.shouldShowAutoConvertMinWarning
           }
           autoConvertMinSats={selfCustodialRequest?.autoConvertMinSats}
           autoConvertMinFiat={selfCustodialRequest?.autoConvertMinFiat}
@@ -444,8 +427,8 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
         beforeSubmit={markReopenUpgradeModal}
       />
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   screenStyle: {
@@ -454,11 +437,11 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   loadingContainer: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   paymentIdentifier: {
-    alignItems: "center",
+    alignItems: 'center',
     marginTop: 10,
     paddingHorizontal: 20,
   },
@@ -467,12 +450,12 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 16,
     fontFamily: fonts.regular,
     lineHeight: 22,
-    textAlign: "center",
+    textAlign: 'center',
   },
   actionsRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'flex-start',
     columnGap: RECEIVE_ACTIONS_GAP,
   },
   inputsContainer: {
@@ -480,6 +463,6 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: RECEIVE_INPUTS_GUTTER,
     rowGap: 14,
   },
-}))
+}));
 
-export default ReceiveScreen
+export default ReceiveScreen;

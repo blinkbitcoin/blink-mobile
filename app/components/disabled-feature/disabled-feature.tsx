@@ -1,12 +1,12 @@
-import React, { PropsWithChildren } from "react"
-import { Pressable, StyleSheet, View } from "react-native"
+import React, { PropsWithChildren } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 type DisabledFeatureProps = PropsWithChildren<{
-  disabled: boolean
-  onDisabledPress?: () => void
+  disabled: boolean;
+  onDisabledPress?: () => void;
   /** Names the gate for screen readers: hiding the children takes their labels too. */
-  accessibilityLabel?: string
-}>
+  accessibilityLabel?: string;
+}>;
 
 /**
  * Same tree shape in both states so a runtime toggle never unmounts the children.
@@ -22,14 +22,14 @@ export const DisabledFeature: React.FC<DisabledFeatureProps> = ({
   accessibilityLabel,
   children,
 }) => {
-  const handleDisabledPress = disabled ? onDisabledPress : undefined
-  const isWrapperInert = !disabled
-  const wrapperStyle = disabled ? styles.disabled : undefined
-  const wrapperRole = disabled ? "button" : undefined
-  const wrapperLabel = disabled ? accessibilityLabel : undefined
-  const contentPointerEvents = disabled ? "none" : "box-none"
+  const handleDisabledPress = disabled ? onDisabledPress : undefined;
+  const isWrapperInert = !disabled;
+  const wrapperStyle = disabled ? styles.disabled : undefined;
+  const wrapperRole = disabled ? 'button' : undefined;
+  const wrapperLabel = disabled ? accessibilityLabel : undefined;
+  const contentPointerEvents = disabled ? 'none' : 'box-none';
   /** Android's counterpart to `accessibilityElementsHidden`; both are needed. */
-  const contentAccessibilityImportance = disabled ? "no-hide-descendants" : "auto"
+  const contentAccessibilityImportance = disabled ? 'no-hide-descendants' : 'auto';
 
   return (
     <Pressable
@@ -48,11 +48,11 @@ export const DisabledFeature: React.FC<DisabledFeatureProps> = ({
         {children}
       </View>
     </Pressable>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
   disabled: {
     opacity: 0.5,
   },
-})
+});

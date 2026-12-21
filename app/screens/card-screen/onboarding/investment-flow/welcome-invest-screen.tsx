@@ -1,28 +1,28 @@
-import * as React from "react"
-import { ScrollView, View } from "react-native"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import * as React from 'react';
+import { ScrollView, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { IconHero } from "@app/components/icon-hero"
-import { CloseHeader } from "@app/components/close-header"
-import { Screen } from "@app/components/screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { IconHero } from '@app/components/icon-hero';
+import { CloseHeader } from '@app/components/close-header';
+import { Screen } from '@app/components/screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
 
 export const WelcomeInvestScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const handleNext = () => {
-    navigation.navigate("cardOnboardingCompanyValuationScreen")
-  }
+    navigation.navigate('cardOnboardingCompanyValuationScreen');
+  };
 
   return (
     <Screen headerShown={false}>
@@ -51,8 +51,8 @@ export const WelcomeInvestScreen: React.FC = () => {
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   scrollView: {
@@ -69,13 +69,13 @@ const useStyles = makeStyles(() => ({
   },
   bodyText: {
     lineHeight: 22,
-    textAlign: "left",
-    width: "100%",
+    textAlign: 'left',
+    width: '100%',
   },
   buttonsContainer: {
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 14,
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
-}))
+}));

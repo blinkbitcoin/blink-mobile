@@ -1,13 +1,13 @@
-import * as React from "react"
+import * as React from 'react';
 
-import { AmountBadge } from "@app/components/amount-badge"
+import { AmountBadge } from '@app/components/amount-badge';
 
 type UnseenTxAmountBadgeProps = {
-  amountText: string
-  visible?: boolean
-  onPress?: () => void
-  isOutgoing?: boolean
-}
+  amountText: string;
+  visible?: boolean;
+  onPress?: () => void;
+  isOutgoing?: boolean;
+};
 
 /**
  * The amount of the latest transaction the user has not acknowledged yet.
@@ -21,14 +21,9 @@ export const UnseenTxAmountBadge: React.FC<UnseenTxAmountBadgeProps> = ({
   onPress,
   isOutgoing,
 }) => {
-  const variant = isOutgoing ? "outgoing" : "incoming"
+  const variant = isOutgoing ? 'outgoing' : 'incoming';
 
   return (
-    <AmountBadge
-      amountText={amountText}
-      variant={variant}
-      visible={visible}
-      onPress={onPress}
-    />
-  )
-}
+    <AmountBadge amountText={amountText} variant={variant} visible={visible} onPress={onPress} />
+  );
+};

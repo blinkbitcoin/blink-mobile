@@ -830,7 +830,9 @@ mutation onChainUsdPaymentSend($input: OnChainUsdPaymentSendInput!) {
   }
 }
 
-mutation onChainUsdPaymentSendAsBtcDenominated($input: OnChainUsdPaymentSendAsBtcDenominatedInput!) {
+mutation onChainUsdPaymentSendAsBtcDenominated(
+  $input: OnChainUsdPaymentSendAsBtcDenominatedInput!
+) {
   onChainUsdPaymentSendAsBtcDenominated(input: $input) {
     errors {
       message
@@ -1125,10 +1127,7 @@ mutation userUpdateUsername($input: UserUpdateUsernameInput!) {
 query Bulletins($first: Int!, $after: String) {
   me {
     id
-    unacknowledgedStatefulNotificationsWithBulletinEnabled(
-      first: $first
-      after: $after
-    ) {
+    unacknowledgedStatefulNotificationsWithBulletinEnabled(first: $first, after: $after) {
       pageInfo {
         endCursor
         hasNextPage
@@ -1922,61 +1921,51 @@ query notificationSettings {
   }
 }
 
-query onChainTxFee($walletId: WalletId!, $address: OnChainAddress!, $amount: SatAmount!, $speed: PayoutSpeed!) {
-  onChainTxFee(
-    walletId: $walletId
-    address: $address
-    amount: $amount
-    speed: $speed
-  ) {
+query onChainTxFee(
+  $walletId: WalletId!
+  $address: OnChainAddress!
+  $amount: SatAmount!
+  $speed: PayoutSpeed!
+) {
+  onChainTxFee(walletId: $walletId, address: $address, amount: $amount, speed: $speed) {
     amount
     __typename
   }
 }
 
 query onChainTxFeeBySpeed($walletId: WalletId!, $address: OnChainAddress!, $amount: SatAmount!) {
-  fast: onChainTxFee(
-    walletId: $walletId
-    address: $address
-    amount: $amount
-    speed: FAST
-  ) {
+  fast: onChainTxFee(walletId: $walletId, address: $address, amount: $amount, speed: FAST) {
     amount
     __typename
   }
-  medium: onChainTxFee(
-    walletId: $walletId
-    address: $address
-    amount: $amount
-    speed: MEDIUM
-  ) {
+  medium: onChainTxFee(walletId: $walletId, address: $address, amount: $amount, speed: MEDIUM) {
     amount
     __typename
   }
-  slow: onChainTxFee(
-    walletId: $walletId
-    address: $address
-    amount: $amount
-    speed: SLOW
-  ) {
+  slow: onChainTxFee(walletId: $walletId, address: $address, amount: $amount, speed: SLOW) {
     amount
     __typename
   }
 }
 
-query onChainUsdTxFee($walletId: WalletId!, $address: OnChainAddress!, $amount: CentAmount!, $speed: PayoutSpeed!) {
-  onChainUsdTxFee(
-    walletId: $walletId
-    address: $address
-    amount: $amount
-    speed: $speed
-  ) {
+query onChainUsdTxFee(
+  $walletId: WalletId!
+  $address: OnChainAddress!
+  $amount: CentAmount!
+  $speed: PayoutSpeed!
+) {
+  onChainUsdTxFee(walletId: $walletId, address: $address, amount: $amount, speed: $speed) {
     amount
     __typename
   }
 }
 
-query onChainUsdTxFeeAsBtcDenominated($walletId: WalletId!, $address: OnChainAddress!, $amount: SatAmount!, $speed: PayoutSpeed!) {
+query onChainUsdTxFeeAsBtcDenominated(
+  $walletId: WalletId!
+  $address: OnChainAddress!
+  $amount: SatAmount!
+  $speed: PayoutSpeed!
+) {
   onChainUsdTxFeeAsBtcDenominated(
     walletId: $walletId
     address: $address
@@ -1988,7 +1977,11 @@ query onChainUsdTxFeeAsBtcDenominated($walletId: WalletId!, $address: OnChainAdd
   }
 }
 
-query onChainUsdTxFeeAsBtcDenominatedBySpeed($walletId: WalletId!, $address: OnChainAddress!, $amount: SatAmount!) {
+query onChainUsdTxFeeAsBtcDenominatedBySpeed(
+  $walletId: WalletId!
+  $address: OnChainAddress!
+  $amount: SatAmount!
+) {
   fast: onChainUsdTxFeeAsBtcDenominated(
     walletId: $walletId
     address: $address
@@ -2018,31 +2011,20 @@ query onChainUsdTxFeeAsBtcDenominatedBySpeed($walletId: WalletId!, $address: OnC
   }
 }
 
-query onChainUsdTxFeeBySpeed($walletId: WalletId!, $address: OnChainAddress!, $amount: CentAmount!) {
-  fast: onChainUsdTxFee(
-    walletId: $walletId
-    address: $address
-    amount: $amount
-    speed: FAST
-  ) {
+query onChainUsdTxFeeBySpeed(
+  $walletId: WalletId!
+  $address: OnChainAddress!
+  $amount: CentAmount!
+) {
+  fast: onChainUsdTxFee(walletId: $walletId, address: $address, amount: $amount, speed: FAST) {
     amount
     __typename
   }
-  medium: onChainUsdTxFee(
-    walletId: $walletId
-    address: $address
-    amount: $amount
-    speed: MEDIUM
-  ) {
+  medium: onChainUsdTxFee(walletId: $walletId, address: $address, amount: $amount, speed: MEDIUM) {
     amount
     __typename
   }
-  slow: onChainUsdTxFee(
-    walletId: $walletId
-    address: $address
-    amount: $amount
-    speed: SLOW
-  ) {
+  slow: onChainUsdTxFee(walletId: $walletId, address: $address, amount: $amount, speed: SLOW) {
     amount
     __typename
   }
@@ -2299,7 +2281,12 @@ query sendAttemptsFromWallet($walletIds: [WalletId!], $first: Int, $after: Strin
   }
 }
 
-query sendAttemptsToAddress($walletId: WalletId!, $address: OnChainAddress!, $first: Int, $after: String) {
+query sendAttemptsToAddress(
+  $walletId: WalletId!
+  $address: OnChainAddress!
+  $first: Int
+  $after: String
+) {
   me {
     id
     defaultAccount {
@@ -2517,7 +2504,13 @@ query transactionByIdForWallet($walletId: WalletId!, $txId: ID!) {
   }
 }
 
-query transactionListForContact($username: Username!, $first: Int, $after: String, $last: Int, $before: String) {
+query transactionListForContact(
+  $username: Username!
+  $first: Int
+  $after: String
+  $last: Int
+  $before: String
+) {
   me {
     id
     contactByUsername(username: $username) {

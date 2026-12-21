@@ -1,8 +1,8 @@
-import { CommonActions } from "@react-navigation/native"
-import { type NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { CommonActions } from '@react-navigation/native';
+import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { type RootStackParamList } from "@app/navigation/stack-param-lists"
-import { type DeleteAccountOutcome } from "@app/self-custodial/hooks/use-delete-account"
+import { type RootStackParamList } from '@app/navigation/stack-param-lists';
+import { type DeleteAccountOutcome } from '@app/self-custodial/hooks/use-delete-account';
 
 /**
  * Where a self-custodial delete lands, in one place for every screen that deletes.
@@ -22,20 +22,18 @@ export const navigateAfterAccountDelete = (
   outcome: DeleteAccountOutcome,
 ): void => {
   switch (outcome) {
-    case "logged-out":
-      routeAfterLogout(false)
-      return
-    case "logged-out-locked":
-      routeAfterLogout(true)
-      return
-    case "switched-to-self-custodial":
+    case 'logged-out':
+      routeAfterLogout(false);
+      return;
+    case 'logged-out-locked':
+      routeAfterLogout(true);
+      return;
+    case 'switched-to-self-custodial':
       /** `navigate` would push a second Primary and leave the locked screen underneath. */
-      navigation.popTo("Primary")
-      return
-    case "remained":
-    case "switched-to-custodial":
-      navigation.dispatch(
-        CommonActions.reset({ index: 0, routes: [{ name: "Primary" }] }),
-      )
+      navigation.popTo('Primary');
+      return;
+    case 'remained':
+    case 'switched-to-custodial':
+      navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Primary' }] }));
   }
-}
+};

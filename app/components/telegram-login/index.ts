@@ -1,1 +1,1 @@
-export * from "./telegram-button"
+export * from './telegram-button';

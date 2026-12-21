@@ -7,10 +7,10 @@
  * __tests__/scripts/meawallet-mpp-contract.spec.ts compiles it with
  * scripts/tsconfig.meawallet-mpp-contract.json.
  */
-import type * as Mpp from "@meawallet/react-native-mpp"
+import type * as Mpp from '@meawallet/react-native-mpp';
 
-import type { MppPackage } from "../app/screens/card-screen/utils/meawallet-sdk"
+import type { MppPackage } from '../app/screens/card-screen/utils/meawallet-sdk';
 
-declare const mpp: typeof Mpp
+declare const mpp: typeof Mpp;
 
-export const contract = mpp satisfies MppPackage
+export const contract = mpp satisfies MppPackage;

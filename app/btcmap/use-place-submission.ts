@@ -1,11 +1,11 @@
-import React from "react"
+import React from 'react';
 
-import { ApolloError, gql } from "@apollo/client"
+import { ApolloError, gql } from '@apollo/client';
 
-import { useBtcMapPlaceSubmitMutation } from "@app/graphql/generated"
-import { reportError } from "@app/utils/error-logging"
+import { useBtcMapPlaceSubmitMutation } from '@app/graphql/generated';
+import { reportError } from '@app/utils/error-logging';
 
-import { PlaceSubmission } from "./submission"
+import { PlaceSubmission } from './submission';
 
 gql`
   mutation btcMapPlaceSubmit($input: BtcMapPlaceSubmitInput!) {
@@ -18,7 +18,7 @@ gql`
       }
     }
   }
-`
+`;
 
 /**
  * `submitted` means BTC Map took the place. When it did not, `refused` says
@@ -31,12 +31,12 @@ gql`
  * would be shown to whoever submitted the place in whatever language they read
  * the app in.
  */
-type SubmitPlaceOutcome = { submitted: true } | { submitted: false; refused: boolean }
+type SubmitPlaceOutcome = { submitted: true } | { submitted: false; refused: boolean };
 
 type SubmitPlace = (
   submission: PlaceSubmission,
   submissionId: string,
-) => Promise<SubmitPlaceOutcome>
+) => Promise<SubmitPlaceOutcome>;
 
 /**
  * Sends a place to BTC Map through the Blink backend, which proxies it.
@@ -47,7 +47,7 @@ type SubmitPlace = (
  * rather than drawing the shop onto the map twice.
  */
 export const useSubmitBtcMapPlace = (): { submitPlace: SubmitPlace } => {
-  const [btcMapPlaceSubmit] = useBtcMapPlaceSubmitMutation()
+  const [btcMapPlaceSubmit] = useBtcMapPlaceSubmitMutation();
 
   const submitPlace: SubmitPlace = React.useCallback(
     async (submission, submissionId) => {
@@ -62,10 +62,10 @@ export const useSubmitBtcMapPlace = (): { submitPlace: SubmitPlace } => {
               longitude: submission.longitude,
             },
           },
-        })
-        const payload = data?.btcMapPlaceSubmit
+        });
+        const payload = data?.btcMapPlaceSubmit;
         if (payload && payload.errors.length === 0 && payload.place) {
-          return { submitted: true }
+          return { submitted: true };
         }
         // The refusal's own wording goes to Crashlytics rather than the user:
         // it only ever comes back in English, but it is the only way support
@@ -74,17 +74,15 @@ export const useSubmitBtcMapPlace = (): { submitPlace: SubmitPlace } => {
         // rather than a non-fatal.
         if (payload?.errors.length) {
           reportError(
-            "btcMapPlaceSubmit",
-            new Error(
-              `place refused: ${payload.errors.map(({ message }) => message).join("; ")}`,
-            ),
+            'btcMapPlaceSubmit',
+            new Error(`place refused: ${payload.errors.map(({ message }) => message).join('; ')}`),
             { expected: true },
-          )
+          );
         }
         // An answer with neither errors nor a place is not a refusal — there is
         // nothing to have refused it over — so it counts as an answer that never
         // arrived, which is what it amounts to.
-        return { submitted: false, refused: Boolean(payload?.errors.length) }
+        return { submitted: false, refused: Boolean(payload?.errors.length) };
       } catch (error) {
         // Apollo rejects the promise on a top-level GraphQL error as well as on
         // a network failure, and the two are not the same failure: a GraphQL
@@ -92,17 +90,17 @@ export const useSubmitBtcMapPlace = (): { submitPlace: SubmitPlace } => {
         // "check your connection" would send the user chasing a problem that
         // is not theirs — and retrying will never fix.
         if (error instanceof ApolloError && error.graphQLErrors.length > 0) {
-          reportError("btcMapPlaceSubmit", error, { expected: true })
-          return { submitted: false, refused: true }
+          reportError('btcMapPlaceSubmit', error, { expected: true });
+          return { submitted: false, refused: true };
         }
         // A connectivity failure downgrades itself to a breadcrumb inside
         // reportError; anything else is a defect worth a non-fatal.
-        reportError("btcMapPlaceSubmit", error)
-        return { submitted: false, refused: false }
+        reportError('btcMapPlaceSubmit', error);
+        return { submitted: false, refused: false };
       }
     },
     [btcMapPlaceSubmit],
-  )
+  );
 
-  return { submitPlace }
-}
+  return { submitPlace };
+};

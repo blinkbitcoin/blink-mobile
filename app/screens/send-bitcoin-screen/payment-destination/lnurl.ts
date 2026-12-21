@@ -1,21 +1,13 @@
-import { getParams } from "js-lnurl"
-import { requestPayServiceParams, LnUrlPayServiceResponse } from "lnurl-pay"
+import { getParams } from 'js-lnurl';
+import { requestPayServiceParams, LnUrlPayServiceResponse } from 'lnurl-pay';
 
-import {
-  AccountDefaultWalletLazyQueryHookResult,
-  WalletCurrency,
-} from "@app/graphql/generated"
-import { toBtcMoneyAmount } from "@app/types/amounts"
-import { fetchLnurlPayJson } from "@app/utils/lnurl-fetch"
-import {
-  BareLnurlDecodeStatus,
-  decodeBareLnurl,
-  isHttpsUrl,
-  lud17Url,
-} from "@app/utils/lnurl"
-import { LnurlPaymentDestination, PaymentType } from "@blinkbitcoin/blink-client"
+import { AccountDefaultWalletLazyQueryHookResult, WalletCurrency } from '@app/graphql/generated';
+import { toBtcMoneyAmount } from '@app/types/amounts';
+import { fetchLnurlPayJson } from '@app/utils/lnurl-fetch';
+import { BareLnurlDecodeStatus, decodeBareLnurl, isHttpsUrl, lud17Url } from '@app/utils/lnurl';
+import { LnurlPaymentDestination, PaymentType } from '@blinkbitcoin/blink-client';
 
-import { createLnurlPaymentDetails } from "../payment-details"
+import { createLnurlPaymentDetails } from '../payment-details';
 import {
   CreatePaymentDetailParams,
   DestinationDirection,
@@ -24,17 +16,17 @@ import {
   PaymentDestination,
   ReceiveDestination,
   ResolvedLnurlPaymentDestination,
-} from "./index.types"
-import { resolveIntraledgerDestination } from "./intraledger"
+} from './index.types';
+import { resolveIntraledgerDestination } from './intraledger';
 
 export type ResolveLnurlDestinationParams = {
-  parsedLnurlDestination: LnurlPaymentDestination
-  lnurlDomains: string[]
-  accountDefaultWalletQuery: AccountDefaultWalletLazyQueryHookResult[0]
-  myWalletIds: string[]
-}
+  parsedLnurlDestination: LnurlPaymentDestination;
+  lnurlDomains: string[];
+  accountDefaultWalletQuery: AccountDefaultWalletLazyQueryHookResult[0];
+  myWalletIds: string[];
+};
 
-const SERVER_ERROR_STATUS = 500
+const SERVER_ERROR_STATUS = 500;
 
 /**
  * lnurl-pay rejects for three different things: an address it cannot even build a
@@ -48,15 +40,15 @@ const SERVER_ERROR_STATUS = 500
  */
 const isLnurlServerFailure = (err: unknown): boolean => {
   const { response, request, isLnurlServiceFailure } = (err ?? {}) as {
-    response?: { status?: unknown }
-    request?: unknown
-    isLnurlServiceFailure?: unknown
-  }
-  if (isLnurlServiceFailure === true) return true
-  const status = response?.status
-  if (typeof status === "number") return status >= SERVER_ERROR_STATUS
-  return request !== undefined
-}
+    response?: { status?: unknown };
+    request?: unknown;
+    isLnurlServiceFailure?: unknown;
+  };
+  if (isLnurlServiceFailure === true) return true;
+  const status = response?.status;
+  if (typeof status === 'number') return status >= SERVER_ERROR_STATUS;
+  return request !== undefined;
+};
 
 export const resolveLnurlDestination = async ({
   parsedLnurlDestination,
@@ -75,11 +67,11 @@ export const resolveLnurlDestination = async ({
     // undecodable lnurl1 string is rejected rather than skipped: the app's
     // bech32@2 and js-lnurl's bundled bech32@1 need not agree on every input,
     // so a decode miss here must not wave the input through unchecked.
-    const bareLnurl = decodeBareLnurl(parsedLnurlDestination.lnurl)
+    const bareLnurl = decodeBareLnurl(parsedLnurlDestination.lnurl);
     const fetchUrl =
       bareLnurl.status === BareLnurlDecodeStatus.Decoded
         ? bareLnurl.url
-        : lud17Url(parsedLnurlDestination.lnurl)
+        : lud17Url(parsedLnurlDestination.lnurl);
 
     if (
       bareLnurl.status === BareLnurlDecodeStatus.DecodeError ||
@@ -89,13 +81,13 @@ export const resolveLnurlDestination = async ({
         valid: false,
         invalidReason: InvalidDestinationReason.LnurlError,
         invalidPaymentDestination: parsedLnurlDestination,
-      } as const
+      } as const;
     }
 
-    const lnurlParams = await getParams(parsedLnurlDestination.lnurl)
+    const lnurlParams = await getParams(parsedLnurlDestination.lnurl);
 
     // Check for lnurl withdraw request
-    if ("tag" in lnurlParams && lnurlParams.tag === "withdrawRequest") {
+    if ('tag' in lnurlParams && lnurlParams.tag === 'withdrawRequest') {
       // The withdraw callback is fetched directly by this app or the Breez SDK;
       // require https so a malicious or downgraded service cannot redirect the
       // redemption (which carries the invoice) over cleartext. Routed through
@@ -107,7 +99,7 @@ export const resolveLnurlDestination = async ({
           valid: false,
           invalidReason: InvalidDestinationReason.LnurlError,
           invalidPaymentDestination: parsedLnurlDestination,
-        } as const
+        } as const;
       }
       return createLnurlWithdrawDestination({
         lnurl: parsedLnurlDestination.lnurl,
@@ -117,7 +109,7 @@ export const resolveLnurlDestination = async ({
         defaultDescription: lnurlParams.defaultDescription,
         minWithdrawable: lnurlParams.minWithdrawable,
         maxWithdrawable: lnurlParams.maxWithdrawable,
-      })
+      });
     }
 
     // Check for lnurl pay request. The request is guarded on its own so a service
@@ -125,21 +117,21 @@ export const resolveLnurlDestination = async ({
     // payable. Merchant till codes resolve through this call, and reporting the
     // merchant service's own outage as "not a valid Bitcoin address or Lightning
     // invoice" is what sent a shopper looking for a parser bug that was not there.
-    let lnurlPayParams: LnUrlPayServiceResponse
+    let lnurlPayParams: LnUrlPayServiceResponse;
     try {
       lnurlPayParams = await requestPayServiceParams({
         lnUrlOrAddress: parsedLnurlDestination.lnurl,
         fetchGet: fetchLnurlPayJson,
-      })
+      });
     } catch (err) {
-      const isServiceFailure = isLnurlServerFailure(err)
+      const isServiceFailure = isLnurlServerFailure(err);
       return {
         valid: false,
         invalidReason: isServiceFailure
           ? InvalidDestinationReason.LnurlServiceError
           : InvalidDestinationReason.LnurlUnsupported,
         invalidPaymentDestination: parsedLnurlDestination,
-      } as const
+      } as const;
     }
 
     try {
@@ -151,7 +143,7 @@ export const resolveLnurlDestination = async ({
           valid: false,
           invalidReason: InvalidDestinationReason.LnurlError,
           invalidPaymentDestination: parsedLnurlDestination,
-        } as const
+        } as const;
       }
 
       const maybeIntraledgerDestination = await tryGetIntraLedgerDestinationFromLnurl({
@@ -159,15 +151,15 @@ export const resolveLnurlDestination = async ({
         lnurlPayParams,
         myWalletIds,
         accountDefaultWalletQuery,
-      })
+      });
       if (maybeIntraledgerDestination && maybeIntraledgerDestination.valid) {
-        return maybeIntraledgerDestination
+        return maybeIntraledgerDestination;
       }
 
       return createLnurlPaymentDestination({
         lnurlParams: lnurlPayParams,
         ...parsedLnurlDestination,
-      })
+      });
     } catch {
       // Resolving the account behind the lnurl is a separate lookup against our own
       // backend, and its failure is not a statement about the lnurl. A lookup that
@@ -180,22 +172,22 @@ export const resolveLnurlDestination = async ({
       valid: false,
       invalidReason: InvalidDestinationReason.LnurlUnsupported,
       invalidPaymentDestination: parsedLnurlDestination,
-    } as const
+    } as const;
   }
 
   return {
     valid: false,
     invalidReason: InvalidDestinationReason.LnurlError,
     invalidPaymentDestination: parsedLnurlDestination,
-  } as const
-}
+  } as const;
+};
 
 type tryGetIntraLedgerDestinationFromLnurlParams = {
-  lnurlPayParams: LnUrlPayServiceResponse
-  lnurlDomains: string[]
-  accountDefaultWalletQuery: AccountDefaultWalletLazyQueryHookResult[0]
-  myWalletIds: string[]
-}
+  lnurlPayParams: LnUrlPayServiceResponse;
+  lnurlDomains: string[];
+  accountDefaultWalletQuery: AccountDefaultWalletLazyQueryHookResult[0];
+  myWalletIds: string[];
+};
 
 // TODO: move to galoy-client
 const tryGetIntraLedgerDestinationFromLnurl = ({
@@ -207,7 +199,7 @@ const tryGetIntraLedgerDestinationFromLnurl = ({
   const intraLedgerHandleFromLnurl = getIntraLedgerHandleIfLnurlIsOurOwn({
     lnurlPayParams,
     lnurlDomains,
-  })
+  });
 
   if (intraLedgerHandleFromLnurl) {
     return resolveIntraledgerDestination({
@@ -218,25 +210,25 @@ const tryGetIntraLedgerDestinationFromLnurl = ({
       },
       accountDefaultWalletQuery,
       myWalletIds,
-    })
+    });
   }
 
-  return undefined
-}
+  return undefined;
+};
 
 const getIntraLedgerHandleIfLnurlIsOurOwn = ({
   lnurlPayParams,
   lnurlDomains,
 }: {
-  lnurlPayParams: LnUrlPayServiceResponse
-  lnurlDomains: string[]
+  lnurlPayParams: LnUrlPayServiceResponse;
+  lnurlDomains: string[];
 }) => {
-  const [username, domain] = lnurlPayParams.identifier.split("@")
+  const [username, domain] = lnurlPayParams.identifier.split('@');
   if (domain && lnurlDomains.includes(domain)) {
-    return username
+    return username;
   }
-  return undefined
-}
+  return undefined;
+};
 
 export const createLnurlPaymentDestination = (
   resolvedLnurlPaymentDestination: ResolvedLnurlPaymentDestination & { valid: true },
@@ -245,7 +237,7 @@ export const createLnurlPaymentDestination = (
     convertMoneyAmount,
     sendingWalletDescriptor,
   }: CreatePaymentDetailParams<T>) => {
-    const minAmount = resolvedLnurlPaymentDestination.lnurlParams.min || 0
+    const minAmount = resolvedLnurlPaymentDestination.lnurlParams.min || 0;
 
     return createLnurlPaymentDetails({
       lnurl: resolvedLnurlPaymentDestination.lnurl,
@@ -255,25 +247,25 @@ export const createLnurlPaymentDestination = (
       convertMoneyAmount,
       unitOfAccountAmount: toBtcMoneyAmount(minAmount),
       isMerchant: resolvedLnurlPaymentDestination.isMerchant,
-    })
-  }
+    });
+  };
   return {
     valid: true,
     destinationDirection: DestinationDirection.Send,
     validDestination: resolvedLnurlPaymentDestination,
     createPaymentDetail,
-  } as const
-}
+  } as const;
+};
 
 export type CreateLnurlWithdrawDestinationParams = {
-  lnurl: string
-  callback: string
-  domain: string
-  k1: string
-  defaultDescription: string
-  minWithdrawable: number
-  maxWithdrawable: number
-}
+  lnurl: string;
+  callback: string;
+  domain: string;
+  k1: string;
+  defaultDescription: string;
+  minWithdrawable: number;
+  maxWithdrawable: number;
+};
 
 export const createLnurlWithdrawDestination = (
   params: CreateLnurlWithdrawDestinationParams,
@@ -286,5 +278,5 @@ export const createLnurlWithdrawDestination = (
       paymentType: PaymentType.Lnurl,
       valid: true,
     },
-  } as const
-}
+  } as const;
+};

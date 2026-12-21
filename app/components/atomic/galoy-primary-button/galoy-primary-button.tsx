@@ -1,30 +1,27 @@
-import React, { FC, PropsWithChildren, Ref } from "react"
-import { View } from "react-native"
+import React, { FC, PropsWithChildren, Ref } from 'react';
+import { View } from 'react-native';
 
-import { testProps } from "@app/utils/testProps"
-import { TouchableHighlight } from "@app/utils/touchable-wrapper"
-import { Button, ButtonProps, makeStyles, useTheme } from "@rn-vui/themed"
-import { fonts } from "@app/rne-theme/fonts"
+import { testProps } from '@app/utils/testProps';
+import { TouchableHighlight } from '@app/utils/touchable-wrapper';
+import { Button, ButtonProps, makeStyles, useTheme } from '@rn-vui/themed';
+import { fonts } from '@app/rne-theme/fonts';
 
 type GaloyPrimaryButtonProps = PropsWithChildren<ButtonProps> & {
   /** The button's native pressable, e.g. to move screen reader focus to it. */
-  pressableRef?: Ref<View>
-}
+  pressableRef?: Ref<View>;
+};
 
-export const GaloyPrimaryButton: FC<GaloyPrimaryButtonProps> = ({
-  pressableRef,
-  ...props
-}) => {
-  const styles = useStyles()
+export const GaloyPrimaryButton: FC<GaloyPrimaryButtonProps> = ({ pressableRef, ...props }) => {
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
   // RNE hands its unknown props to the touchable, which passes this one on as its ref.
-  const touchableProps = pressableRef ? { hostRef: pressableRef } : {}
+  const touchableProps = pressableRef ? { hostRef: pressableRef } : {};
 
   return (
     <Button
-      {...(typeof props.title === "string" ? testProps(props.title) : {})}
+      {...(typeof props.title === 'string' ? testProps(props.title) : {})}
       activeOpacity={0.85}
       TouchableComponent={TouchableHighlight}
       // The library hardcodes a white spinner for solid buttons. In dark theme
@@ -38,8 +35,8 @@ export const GaloyPrimaryButton: FC<GaloyPrimaryButtonProps> = ({
       {...touchableProps}
       {...props}
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   titleStyle: {
@@ -62,4 +59,4 @@ const useStyles = makeStyles(({ colors }) => ({
     opacity: 0.5,
     backgroundColor: colors.accent,
   },
-}))
+}));

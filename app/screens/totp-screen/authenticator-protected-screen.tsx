@@ -1,16 +1,16 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import React from 'react';
+import { View } from 'react-native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { IconHero } from "@app/components/icon-hero"
-import { RichText } from "@app/components/rich-text"
-import { StepLayout } from "@app/components/step-layout"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
-import { staticSurface } from "@app/rne-theme/surfaces"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { IconHero } from '@app/components/icon-hero';
+import { RichText } from '@app/components/rich-text';
+import { StepLayout } from '@app/components/step-layout';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { testProps } from '@app/utils/testProps';
+import { staticSurface } from '@app/rne-theme/surfaces';
 
-import { useTotpRegistrationFlow } from "./hooks/use-totp-registration-flow"
+import { useTotpRegistrationFlow } from './hooks/use-totp-registration-flow';
 
 /**
  * The onboarding's last screen: the account is protected, with a reminder to move the
@@ -19,12 +19,12 @@ import { useTotpRegistrationFlow } from "./hooks/use-totp-registration-flow"
  * place.
  */
 export const AuthenticatorProtectedScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { leave } = useTotpRegistrationFlow()
+  } = useTheme();
+  const { leave } = useTotpRegistrationFlow();
 
   return (
     <StepLayout
@@ -32,7 +32,7 @@ export const AuthenticatorProtectedScreen: React.FC = () => {
         <GaloyPrimaryButton
           title={LL.AuthenticatorOnboarding.done()}
           onPress={leave}
-          {...testProps("authenticator-protected-done")}
+          {...testProps('authenticator-protected-done')}
         />
       }
     >
@@ -47,19 +47,16 @@ export const AuthenticatorProtectedScreen: React.FC = () => {
         }
       />
       <View style={styles.tip}>
-        <RichText
-          text={LL.AuthenticatorOnboarding.newPhoneTip()}
-          style={styles.tipText}
-        />
+        <RichText text={LL.AuthenticatorOnboarding.newPhoneTip()} style={styles.tipText} />
       </View>
     </StepLayout>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   description: {
     color: colors.textSecondary,
-    textAlign: "center",
+    textAlign: 'center',
   },
   tip: {
     marginTop: 30,
@@ -77,4 +74,4 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 18,
     color: colors.textOnBackground,
   },
-}))
+}));

@@ -1,6 +1,6 @@
-import { gql } from "@apollo/client"
+import { gql } from '@apollo/client';
 
-import { useCardHolderQuery } from "@app/graphql/generated"
+import { useCardHolderQuery } from '@app/graphql/generated';
 
 gql`
   query cardHolder($cardId: ID!) {
@@ -9,18 +9,18 @@ gql`
       lastName
     }
   }
-`
+`;
 
 export const useCardHolder = (cardId: string | undefined) => {
   const { data, loading } = useCardHolderQuery({
-    variables: { cardId: cardId ?? "" },
+    variables: { cardId: cardId ?? '' },
     skip: !cardId,
-    fetchPolicy: "cache-first",
-  })
+    fetchPolicy: 'cache-first',
+  });
 
-  const firstName = data?.cardHolder.firstName ?? ""
-  const lastName = data?.cardHolder.lastName ?? ""
-  const fullName = firstName && lastName ? `${firstName} ${lastName}` : ""
+  const firstName = data?.cardHolder.firstName ?? '';
+  const lastName = data?.cardHolder.lastName ?? '';
+  const fullName = firstName && lastName ? `${firstName} ${lastName}` : '';
 
-  return { firstName, lastName, fullName, loading }
-}
+  return { firstName, lastName, fullName, loading };
+};

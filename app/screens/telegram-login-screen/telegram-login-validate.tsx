@@ -1,60 +1,56 @@
-import React, { useEffect } from "react"
-import { View } from "react-native"
-import { RouteProp } from "@react-navigation/native"
-import { makeStyles, Text } from "@rn-vui/themed"
+import React, { useEffect } from 'react';
+import { View } from 'react-native';
+import { RouteProp } from '@react-navigation/native';
+import { makeStyles, Text } from '@rn-vui/themed';
 
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { Screen } from "@app/components/screen"
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { GaloyInfo } from "@app/components/atomic/galoy-info"
-import { TelegramLoginButton } from "@app/components/telegram-login"
-import { PhoneValidationStackParamList } from "@app/navigation/stack-param-lists"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { Screen } from '@app/components/screen';
+import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { GaloyInfo } from '@app/components/atomic/galoy-info';
+import { TelegramLoginButton } from '@app/components/telegram-login';
+import { PhoneValidationStackParamList } from '@app/navigation/stack-param-lists';
 
-import { useTelegramLogin, ErrorType } from "./telegram-auth"
+import { useTelegramLogin, ErrorType } from './telegram-auth';
 
 export const TelegramLoginScreen: React.FC<{
-  route: RouteProp<PhoneValidationStackParamList, "telegramLoginValidate">
+  route: RouteProp<PhoneValidationStackParamList, 'telegramLoginValidate'>;
 }> = ({ route }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
 
   const { loading, error, isPollingForAuth, handleTelegramLogin } = useTelegramLogin(
     route.params.phone,
     route.params.onboarding,
-  )
+  );
 
   // Map useTelegramLogin errors
-  let errorMessage: string | undefined
+  let errorMessage: string | undefined;
   if (error) {
     switch (error) {
       case ErrorType.FetchParamsError:
-        errorMessage = LL.TelegramValidationScreen.errorFetchParams()
-        break
+        errorMessage = LL.TelegramValidationScreen.errorFetchParams();
+        break;
       case ErrorType.FetchLoginError:
-        errorMessage = LL.TelegramValidationScreen.errorFetchLogin()
-        break
+        errorMessage = LL.TelegramValidationScreen.errorFetchLogin();
+        break;
       case ErrorType.TimeoutError:
-        errorMessage = LL.TelegramValidationScreen.errorAuthTimeout()
-        break
+        errorMessage = LL.TelegramValidationScreen.errorAuthTimeout();
+        break;
       case ErrorType.OpenAppError:
-        errorMessage = LL.TelegramValidationScreen.errorOpenAppError()
-        break
+        errorMessage = LL.TelegramValidationScreen.errorOpenAppError();
+        break;
       default:
-        errorMessage = typeof error === "string" ? error : undefined
+        errorMessage = typeof error === 'string' ? error : undefined;
     }
   }
 
   // Run handleTelegramLogin once on screen mount
   useEffect(() => {
-    handleTelegramLogin()
-  }, [handleTelegramLogin])
+    handleTelegramLogin();
+  }, [handleTelegramLogin]);
 
   return (
-    <Screen
-      preset="scroll"
-      style={styles.screenStyle}
-      keyboardShouldPersistTaps="handled"
-    >
+    <Screen preset="scroll" style={styles.screenStyle} keyboardShouldPersistTaps="handled">
       <View>
         <Text type="h2" style={styles.text}>
           {LL.TelegramValidationScreen.text()}
@@ -83,8 +79,8 @@ export const TelegramLoginScreen: React.FC<{
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   screenStyle: {
@@ -92,11 +88,11 @@ const useStyles = makeStyles(({ colors }) => ({
     flexGrow: 1,
   },
   text: {
-    textAlign: "center",
+    textAlign: 'center',
     marginBottom: 10,
   },
   description: {
-    textAlign: "center",
+    textAlign: 'center',
     color: colors.textMuted,
     marginBottom: 30,
   },
@@ -106,4 +102,4 @@ const useStyles = makeStyles(({ colors }) => ({
   infoContainer: {
     marginBottom: 20,
   },
-}))
+}));

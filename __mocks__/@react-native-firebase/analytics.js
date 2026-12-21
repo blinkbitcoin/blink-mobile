@@ -1,5 +1,5 @@
-const logEvent = jest.fn()
+const logEvent = jest.fn();
 
 export default () => ({
   logEvent,
-})
+});

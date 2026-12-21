@@ -1,5 +1,5 @@
-import { TranslationFunctions } from "@app/i18n/i18n-types"
-import { MigrationSupportOrigin, MigrationSupportReason } from "@app/types/migration"
+import { TranslationFunctions } from '@app/i18n/i18n-types';
+import { MigrationSupportOrigin, MigrationSupportReason } from '@app/types/migration';
 
 /**
  * Whether a completed migration's receive is overdue, shared from the one place that
@@ -28,57 +28,55 @@ export const overdueReceiveSupport = (custodialAccountId: string | null) =>
     reason: MigrationSupportReason.ReceiveDelayed,
     origin: MigrationSupportOrigin.Resume,
     custodialAccountId: custodialAccountId ?? undefined,
-  }) as const
+  }) as const;
 
-let isReceiveOverdue = false
-let foregroundedAt = Date.now()
+let isReceiveOverdue = false;
+let foregroundedAt = Date.now();
 /** When the latest check that reached the wallet began, not when it answered: one already
  *  in flight as the app went to the background may answer after it returns, on a look
  *  taken before. */
-let lastAnsweredCheckStartedAt: number | null = null
+let lastAnsweredCheckStartedAt: number | null = null;
 
 /** Published by the background resume whenever its receive gate reports the wait. */
 export const setMigrationReceiveOverdue = (isOverdue: boolean): void => {
-  isReceiveOverdue = isOverdue
-}
+  isReceiveOverdue = isOverdue;
+};
 
 /** Published by the background resume each time the app becomes active, before it asks
  *  for the fresh check, so that check always counts as one taken since. */
 export const markAppForegrounded = (at: number = Date.now()): void => {
-  foregroundedAt = at
-}
+  foregroundedAt = at;
+};
 
 /** Published by the background resume each time a receive check reaches the wallet,
  *  whatever it found there: one that found the funds clears the overdue flag through the
  *  gate instead. */
 export const markMigrationReceiveChecked = (startedAt: number): void => {
-  lastAnsweredCheckStartedAt = startedAt
-}
+  lastAnsweredCheckStartedAt = startedAt;
+};
 
 /** Back to a cold start, for when the watch that published all of this goes away: a
  *  stale wait must never outlive it. */
 export const resetMigrationReceiveWait = (): void => {
-  isReceiveOverdue = false
-  foregroundedAt = Date.now()
-  lastAnsweredCheckStartedAt = null
-}
+  isReceiveOverdue = false;
+  foregroundedAt = Date.now();
+  lastAnsweredCheckStartedAt = null;
+};
 
 /** Past the notice window, whether or not support is due yet: what earns a hold the "taking
  *  longer than usual" wording rather than the ordinary "on its way". */
-export const isMigrationReceiveOverdue = (): boolean => isReceiveOverdue
+export const isMigrationReceiveOverdue = (): boolean => isReceiveOverdue;
 
 /** True once the receive is overdue and a check taken since the app last came back has
  *  reached the wallet and confirmed it is still missing. */
 export const isMigrationReceiveSupportDue = (): boolean => {
-  if (!isReceiveOverdue) return false
-  if (lastAnsweredCheckStartedAt === null) return false
-  return lastAnsweredCheckStartedAt >= foregroundedAt
-}
+  if (!isReceiveOverdue) return false;
+  if (lastAnsweredCheckStartedAt === null) return false;
+  return lastAnsweredCheckStartedAt >= foregroundedAt;
+};
 
 /** What a tap earns on a receive the server has paid out and the wallet has yet to show. */
-export type AwaitedReceiveAnswer =
-  | { kind: "support" }
-  | { kind: "notice"; message: string }
+export type AwaitedReceiveAnswer = { kind: 'support' } | { kind: 'notice'; message: string };
 
 /**
  * The one rule for that tap, read by the entry screen and the step routing alike, which
@@ -86,12 +84,10 @@ export type AwaitedReceiveAnswer =
  * notice, saying "taking longer than usual" only once the wait has earned it, since the
  * swap is usually seconds from done when a tap lands here.
  */
-export const resolveAwaitedReceiveAnswer = (
-  LL: TranslationFunctions,
-): AwaitedReceiveAnswer => {
-  if (isMigrationReceiveSupportDue()) return { kind: "support" }
+export const resolveAwaitedReceiveAnswer = (LL: TranslationFunctions): AwaitedReceiveAnswer => {
+  if (isMigrationReceiveSupportDue()) return { kind: 'support' };
   const notice = isReceiveOverdue
     ? LL.AccountMigration.transferDelayed
-    : LL.AccountMigration.transferInProgress
-  return { kind: "notice", message: notice.body() }
-}
+    : LL.AccountMigration.transferInProgress;
+  return { kind: 'notice', message: notice.body() };
+};

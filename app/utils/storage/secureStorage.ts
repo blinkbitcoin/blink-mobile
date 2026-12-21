@@ -1,15 +1,15 @@
-import { ACCESSIBLE } from "react-native-keychain"
+import { ACCESSIBLE } from 'react-native-keychain';
 
-import { recordAppError } from "@app/utils/error-reporting"
+import { recordAppError } from '@app/utils/error-reporting';
 
-import { eraseEntireLegacyStore } from "./legacy-key-store"
+import { eraseEntireLegacyStore } from './legacy-key-store';
 import {
   type SecureExists,
   secureExists,
   secureRead,
   secureRemove,
   secureWrite,
-} from "./secure-store"
+} from './secure-store';
 import {
   type ReadThroughArgs,
   existsThrough,
@@ -17,49 +17,48 @@ import {
   readThrough,
   removeThrough,
   writeThrough,
-} from "./secure-store-migration"
+} from './secure-store-migration';
 
 // The keychain slot and the legacy persisted-blob field share this name.
 // Pinned forever: existing installs already store entries under it.
-export const GALOY_AUTH_TOKEN_KEY = "galoyAuthToken"
+export const GALOY_AUTH_TOKEN_KEY = 'galoyAuthToken';
 // Type-level handle so other modules can pin their own copy of the literal to
 // this one at compile time without a runtime import (specs mock this module
 // wholesale, which would erase a runtime named export).
-export type GaloyAuthTokenKey = typeof GALOY_AUTH_TOKEN_KEY
+export type GaloyAuthTokenKey = typeof GALOY_AUTH_TOKEN_KEY;
 
 /**
  * The outcome of a keychain read, with "nothing stored" kept distinct from
  * "the read failed" — see readActiveToken.
  */
 export type ActiveTokenRead =
-  | { status: "found"; token: string }
-  | { status: "absent" }
-  | { status: "failed"; err: unknown }
+  | { status: 'found'; token: string }
+  | { status: 'absent' }
+  | { status: 'failed'; err: unknown };
 
 /**
  * The outcome of a session-profiles read, with "nothing stored" kept distinct
  * from "the read failed" — see readSessionProfiles.
  */
 export type SessionProfilesRead =
-  | { status: "found"; profiles: ProfileProps[] }
-  | { status: "absent" }
-  | { status: "failed"; err: unknown }
+  | { status: 'found'; profiles: ProfileProps[] }
+  | { status: 'absent' }
+  | { status: 'failed'; err: unknown };
 
 /**
  * The session slots the reinstall wipe erases, named as its reports name them. A slot the
  * wipe could not erase is recorded by this name, so a later boot retries that slot alone.
  */
 export const ReinstallSessionSlot = {
-  ActiveToken: "active token",
-  SessionProfiles: "session profiles",
-  Pin: "pin",
-  PinAttemptCount: "pin attempt count",
-  LegacyPinAttempts: "legacy pin attempts",
-  BiometricsFlag: "biometrics flag",
-} as const
+  ActiveToken: 'active token',
+  SessionProfiles: 'session profiles',
+  Pin: 'pin',
+  PinAttemptCount: 'pin attempt count',
+  LegacyPinAttempts: 'legacy pin attempts',
+  BiometricsFlag: 'biometrics flag',
+} as const;
 
-export type ReinstallSessionSlot =
-  (typeof ReinstallSessionSlot)[keyof typeof ReinstallSessionSlot]
+export type ReinstallSessionSlot = (typeof ReinstallSessionSlot)[keyof typeof ReinstallSessionSlot];
 
 /**
  * The failed-PIN state, stored as one value under one key — see the note above
@@ -68,20 +67,20 @@ export type ReinstallSessionSlot =
 export type PinFailureState = {
   /** Consecutive PIN entries counted against the budget: the wrong ones, and
    *  the one being judged, which is counted before it is compared. */
-  readonly attempts: number
+  readonly attempts: number;
   /** Epoch ms the lock lifts at; 0 when no lock is in force. */
-  readonly lockedUntil: number
-}
+  readonly lockedUntil: number;
+};
 
 export type PinFailureStateRead =
-  | { readonly status: "found"; readonly state: PinFailureState }
-  | { readonly status: "absent" }
-  | { readonly status: "failed"; readonly err: unknown }
+  | { readonly status: 'found'; readonly state: PinFailureState }
+  | { readonly status: 'absent' }
+  | { readonly status: 'failed'; readonly err: unknown };
 
 type SecureStoreRead =
-  | { readonly status: "found"; readonly value: string }
-  | { readonly status: "absent" }
-  | { readonly status: "failed"; readonly err: unknown }
+  | { readonly status: 'found'; readonly value: string }
+  | { readonly status: 'absent' }
+  | { readonly status: 'failed'; readonly err: unknown };
 
 /**
  * What the tracked account list holds, or that it could not be read.
@@ -94,7 +93,7 @@ type SecureStoreRead =
  * a reinstall clears that index before the wipe ever runs.
  */
 type MnemonicAccountsRead =
-  | { readonly status: "ok"; readonly accountIds: readonly string[] }
+  | { readonly status: 'ok'; readonly accountIds: readonly string[] }
   /**
    * `cause` is not a third status in disguise: every caller still branches on
    * `failed` alone. It exists because the two failures have opposite lifetimes
@@ -102,17 +101,17 @@ type MnemonicAccountsRead =
    * clears itself on the next boot, while a value that cannot be read never
    * does, and one label for both leaves an eternal report looking transient.
    */
-  | { readonly status: "failed"; readonly cause: MnemonicAccountsFailure }
+  | { readonly status: 'failed'; readonly cause: MnemonicAccountsFailure };
 
 const MnemonicAccountsFailure = {
   /** The keystore could not answer; the value itself may be fine. */
-  Read: "read",
+  Read: 'read',
   /** It answered, and what it holds is not a list of ids. */
-  UnreadableValue: "unreadable-value",
-} as const
+  UnreadableValue: 'unreadable-value',
+} as const;
 
 type MnemonicAccountsFailure =
-  (typeof MnemonicAccountsFailure)[keyof typeof MnemonicAccountsFailure]
+  (typeof MnemonicAccountsFailure)[keyof typeof MnemonicAccountsFailure];
 
 /**
  * The tracked list as earlier builds of this branch wrote it — see
@@ -126,18 +125,18 @@ type MnemonicAccountsFailure =
  */
 const parseLegacyAccountIdArray = (raw: string): MnemonicAccountsRead => {
   const unreadable: MnemonicAccountsRead = {
-    status: "failed",
+    status: 'failed',
     cause: MnemonicAccountsFailure.UnreadableValue,
-  }
+  };
   try {
-    const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return unreadable
-    if (!parsed.every((id) => typeof id === "string")) return unreadable
-    return { status: "ok", accountIds: parsed.filter((id) => id.length > 0) }
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return unreadable;
+    if (!parsed.every((id) => typeof id === 'string')) return unreadable;
+    return { status: 'ok', accountIds: parsed.filter((id) => id.length > 0) };
   } catch {
-    return unreadable
+    return unreadable;
   }
-}
+};
 
 /**
  * One immediate retry, no backoff, reporting the slot by name on a second
@@ -148,19 +147,19 @@ const parseLegacyAccountIdArray = (raw: string): MnemonicAccountsRead => {
  * stops the slots behind it.
  */
 const retryOnce = async (remove: () => Promise<boolean>): Promise<boolean> => {
-  if (await remove()) return true
-  return remove()
-}
+  if (await remove()) return true;
+  return remove();
+};
 
 const withOneRetry =
   (onFailure: (what: string) => void) =>
   async (remove: () => Promise<boolean>, what: string): Promise<boolean> => {
-    const ok = await retryOnce(remove)
-    if (!ok) onFailure(what)
-    return ok
-  }
+    const ok = await retryOnce(remove);
+    if (!ok) onFailure(what);
+    return ok;
+  };
 
-const CLEARED_PIN_FAILURE_STATE: PinFailureState = { attempts: 0, lockedUntil: 0 }
+const CLEARED_PIN_FAILURE_STATE: PinFailureState = { attempts: 0, lockedUntil: 0 };
 
 /**
  * The stored shape: both fields, spelled out, on every write.
@@ -171,7 +170,7 @@ const CLEARED_PIN_FAILURE_STATE: PinFailureState = { attempts: 0, lockedUntil: 0
  * its user had already spent.
  */
 const serializePinFailureState = (state: PinFailureState): string =>
-  JSON.stringify({ attempts: state.attempts, lockedUntil: state.lockedUntil })
+  JSON.stringify({ attempts: state.attempts, lockedUntil: state.lockedUntil });
 
 /**
  * Whether the legacy attempt count may still be stored, remembered for the life of the
@@ -181,21 +180,21 @@ const serializePinFailureState = (state: PinFailureState): string =>
  * settles it: the current key shadows a stale count just until a clear erases that key, and
  * the next launch would read the old count back, so a failed erase is tried again.
  */
-let mayLegacyPinAttemptsRemain = true
+let mayLegacyPinAttemptsRemain = true;
 
 export default class KeyStoreWrapper {
-  private static readonly IS_BIOMETRICS_ENABLED = "isBiometricsEnabled"
-  private static readonly PIN = "PIN"
+  private static readonly IS_BIOMETRICS_ENABLED = 'isBiometricsEnabled';
+  private static readonly PIN = 'PIN';
   /** The key keeps its name across the lockout's arrival, removal and return: it
    *  is what shipped releases wrote, and renaming it would orphan their state. */
-  private static readonly PIN_FAILURE_STATE = "pinFailureState"
+  private static readonly PIN_FAILURE_STATE = 'pinFailureState';
   /** Older releases stored the bare attempt count here. Read once, then
    *  erased — see getPinFailureState. */
-  private static readonly LEGACY_PIN_ATTEMPTS = "pinAttempts"
-  private static readonly SESSION_PROFILES = "sessionProfiles"
-  private static readonly ACTIVE_TOKEN = GALOY_AUTH_TOKEN_KEY
-  private static readonly MNEMONIC = "mnemonic"
-  private static readonly MNEMONIC_NETWORK = "mnemonic_network"
+  private static readonly LEGACY_PIN_ATTEMPTS = 'pinAttempts';
+  private static readonly SESSION_PROFILES = 'sessionProfiles';
+  private static readonly ACTIVE_TOKEN = GALOY_AUTH_TOKEN_KEY;
+  private static readonly MNEMONIC = 'mnemonic';
+  private static readonly MNEMONIC_NETWORK = 'mnemonic_network';
   /**
    * Which accounts hold a mnemonic, so the reinstall wipe below can reach keys
    * whose names carry an account id. The app's own index lives in AsyncStorage,
@@ -206,7 +205,7 @@ export default class KeyStoreWrapper {
    *
    * Account ids only. A leaked id names nothing a mnemonic could unlock.
    */
-  private static readonly MNEMONIC_ACCOUNTS = "mnemonicAccounts"
+  private static readonly MNEMONIC_ACCOUNTS = 'mnemonicAccounts';
 
   /**
    * The protection class and erase rule for the six session slots that moved in
@@ -232,8 +231,7 @@ export default class KeyStoreWrapper {
    *
    * On Android this is all a no-op: both libraries ignore `accessible` there.
    */
-  private static readonly MIGRATED_ACCESSIBLE =
-    ACCESSIBLE.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY
+  private static readonly MIGRATED_ACCESSIBLE = ACCESSIBLE.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY;
 
   private static slotFor(key: string): ReadThroughArgs {
     return {
@@ -241,7 +239,7 @@ export default class KeyStoreWrapper {
       legacyKey: key,
       accessible: KeyStoreWrapper.MIGRATED_ACCESSIBLE,
       deleteLegacyOnMigrate: true,
-    }
+    };
   }
 
   /**
@@ -274,7 +272,7 @@ export default class KeyStoreWrapper {
       accessible: ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
       deleteLegacyOnMigrate: false,
       recordBeforeMigrate: () => KeyStoreWrapper.recordMigratingAccount(accountId),
-    }
+    };
   }
 
   // ── migrated-slot primitives ──────────────────────────────────────────────
@@ -287,21 +285,21 @@ export default class KeyStoreWrapper {
       slot: key,
       value,
       accessible: KeyStoreWrapper.MIGRATED_ACCESSIBLE,
-    })
+    });
   }
 
   private static async migratedErase(key: string): Promise<boolean> {
-    return removeThrough({ slot: key, legacyKey: key })
+    return removeThrough({ slot: key, legacyKey: key });
   }
 
   private static async migratedReadWithStatus(key: string): Promise<SecureStoreRead> {
-    return readThrough(KeyStoreWrapper.slotFor(key))
+    return readThrough(KeyStoreWrapper.slotFor(key));
   }
 
   /** Collapses absent and failed for callers where either means do nothing. */
   private static async migratedRead(key: string): Promise<string | null> {
-    const read = await KeyStoreWrapper.migratedReadWithStatus(key)
-    return read.status === "found" ? read.value : null
+    const read = await KeyStoreWrapper.migratedReadWithStatus(key);
+    return read.status === 'found' ? read.value : null;
   }
 
   // ── biometrics ────────────────────────────────────────────────────────────
@@ -314,7 +312,7 @@ export default class KeyStoreWrapper {
    * class introduces.
    */
   public static async readIsBiometricsEnabled(): Promise<SecureExists> {
-    return existsThrough(KeyStoreWrapper.slotFor(KeyStoreWrapper.IS_BIOMETRICS_ENABLED))
+    return existsThrough(KeyStoreWrapper.slotFor(KeyStoreWrapper.IS_BIOMETRICS_ENABLED));
   }
 
   /**
@@ -323,16 +321,16 @@ export default class KeyStoreWrapper {
    * readIsBiometricsEnabled anywhere it decides whether the app is locked.
    */
   public static async getIsBiometricsEnabled(): Promise<boolean> {
-    const read = await KeyStoreWrapper.readIsBiometricsEnabled()
-    return read.status === "yes"
+    const read = await KeyStoreWrapper.readIsBiometricsEnabled();
+    return read.status === 'yes';
   }
 
   public static async setIsBiometricsEnabled(): Promise<boolean> {
-    return KeyStoreWrapper.migratedWrite(KeyStoreWrapper.IS_BIOMETRICS_ENABLED, "1")
+    return KeyStoreWrapper.migratedWrite(KeyStoreWrapper.IS_BIOMETRICS_ENABLED, '1');
   }
 
   public static async removeIsBiometricsEnabled(): Promise<boolean> {
-    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.IS_BIOMETRICS_ENABLED)
+    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.IS_BIOMETRICS_ENABLED);
   }
 
   // ── the PIN itself ────────────────────────────────────────────────────────
@@ -343,13 +341,13 @@ export default class KeyStoreWrapper {
    * as enabled: a false there skips the lock screen outright.
    */
   public static async readIsPinEnabled(): Promise<SecureExists> {
-    return existsThrough(KeyStoreWrapper.slotFor(KeyStoreWrapper.PIN))
+    return existsThrough(KeyStoreWrapper.slotFor(KeyStoreWrapper.PIN));
   }
 
   /** Collapses failed to false — see readIsPinEnabled before using it on a gate. */
   public static async getIsPinEnabled(): Promise<boolean> {
-    const read = await KeyStoreWrapper.readIsPinEnabled()
-    return read.status === "yes"
+    const read = await KeyStoreWrapper.readIsPinEnabled();
+    return read.status === 'yes';
   }
 
   /**
@@ -359,15 +357,15 @@ export default class KeyStoreWrapper {
    * spend the attempt budget of a user who typed nothing wrong.
    */
   public static async getPin(): Promise<string | null> {
-    return KeyStoreWrapper.migratedRead(KeyStoreWrapper.PIN)
+    return KeyStoreWrapper.migratedRead(KeyStoreWrapper.PIN);
   }
 
   public static async setPin(pin: string): Promise<boolean> {
-    return KeyStoreWrapper.migratedWrite(KeyStoreWrapper.PIN, pin)
+    return KeyStoreWrapper.migratedWrite(KeyStoreWrapper.PIN, pin);
   }
 
   public static async removePin(): Promise<boolean> {
-    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.PIN)
+    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.PIN);
   }
 
   // ── PIN lockout ───────────────────────────────────────────────────────────
@@ -379,17 +377,15 @@ export default class KeyStoreWrapper {
    *  recorded, which a caller that must not lose one has to act on. */
 
   public static async getPinFailureState(): Promise<PinFailureStateRead> {
-    const current = await KeyStoreWrapper.migratedReadWithStatus(
-      KeyStoreWrapper.PIN_FAILURE_STATE,
-    )
+    const current = await KeyStoreWrapper.migratedReadWithStatus(KeyStoreWrapper.PIN_FAILURE_STATE);
 
-    if (current.status === "found") {
+    if (current.status === 'found') {
       return {
-        status: "found",
+        status: 'found',
         state: KeyStoreWrapper.parsePinFailureState(current.value),
-      }
+      };
     }
-    if (current.status === "failed") return current
+    if (current.status === 'failed') return current;
 
     /** Upgrade path: an install that failed a PIN under an older release has an
      *  attempt count under the legacy key and no lock. Reading it keeps that
@@ -397,40 +393,40 @@ export default class KeyStoreWrapper {
      *  one. */
     const legacy = await KeyStoreWrapper.migratedReadWithStatus(
       KeyStoreWrapper.LEGACY_PIN_ATTEMPTS,
-    )
-    if (legacy.status === "failed") return legacy
-    if (legacy.status === "absent") {
-      mayLegacyPinAttemptsRemain = false
-      return { status: "absent" }
+    );
+    if (legacy.status === 'failed') return legacy;
+    if (legacy.status === 'absent') {
+      mayLegacyPinAttemptsRemain = false;
+      return { status: 'absent' };
     }
-    mayLegacyPinAttemptsRemain = true
+    mayLegacyPinAttemptsRemain = true;
 
-    const attempts = Number(legacy.value)
+    const attempts = Number(legacy.value);
     return {
-      status: "found",
+      status: 'found',
       state: {
         attempts: Number.isFinite(attempts) ? attempts : 0,
         lockedUntil: 0,
       },
-    }
+    };
   }
 
   /** Missing, unparseable and a non-finite count all collapse to a clean slate,
    *  so no NaN can escape into a comparison downstream. */
   private static parsePinFailureState(raw: string): PinFailureState {
     try {
-      const parsed = JSON.parse(raw)
-      const attempts = Number(parsed?.attempts)
+      const parsed = JSON.parse(raw);
+      const attempts = Number(parsed?.attempts);
       if (!Number.isFinite(attempts)) {
-        return CLEARED_PIN_FAILURE_STATE
+        return CLEARED_PIN_FAILURE_STATE;
       }
       /** A count that reads fine keeps its meaning whatever sits beside it: an
        *  expiry that does not read is no lock, not a reason to hand the spent
        *  attempts back. */
-      const lockedUntil = Number(parsed?.lockedUntil)
-      return { attempts, lockedUntil: Number.isFinite(lockedUntil) ? lockedUntil : 0 }
+      const lockedUntil = Number(parsed?.lockedUntil);
+      return { attempts, lockedUntil: Number.isFinite(lockedUntil) ? lockedUntil : 0 };
     } catch {
-      return CLEARED_PIN_FAILURE_STATE
+      return CLEARED_PIN_FAILURE_STATE;
     }
   }
 
@@ -441,27 +437,25 @@ export default class KeyStoreWrapper {
     const written = await KeyStoreWrapper.migratedWrite(
       KeyStoreWrapper.PIN_FAILURE_STATE,
       serializePinFailureState(state),
-    )
+    );
 
     // The new key shadows the legacy one on read, so a failed erase here costs
     // nothing but a stale entry.
-    if (written) await KeyStoreWrapper.eraseLegacyPinAttemptsOnce()
+    if (written) await KeyStoreWrapper.eraseLegacyPinAttemptsOnce();
 
-    return written
+    return written;
   }
 
   /** Erases the legacy attempt count unless this process already erased it. True when
    *  there was nothing left to erase, so a clear does not re-read over a slot it skipped. */
   private static async eraseLegacyPinAttemptsOnce(): Promise<boolean> {
-    if (!mayLegacyPinAttemptsRemain) return true
-    const isErased = await KeyStoreWrapper.migratedErase(
-      KeyStoreWrapper.LEGACY_PIN_ATTEMPTS,
-    )
+    if (!mayLegacyPinAttemptsRemain) return true;
+    const isErased = await KeyStoreWrapper.migratedErase(KeyStoreWrapper.LEGACY_PIN_ATTEMPTS);
     /** Set after the await on purpose: reads and erases of the slot take turns in one
      *  queue, so a read that found a count before this erase ran was answered first, and
      *  the slot this settles is empty. */
-    if (isErased) mayLegacyPinAttemptsRemain = false // eslint-disable-line require-atomic-updates
-    return isErased
+    if (isErased) mayLegacyPinAttemptsRemain = false; // eslint-disable-line require-atomic-updates
+    return isErased;
   }
 
   /**
@@ -476,27 +470,27 @@ export default class KeyStoreWrapper {
     const [erased, legacyErased] = await Promise.all([
       KeyStoreWrapper.migratedErase(KeyStoreWrapper.PIN_FAILURE_STATE),
       KeyStoreWrapper.eraseLegacyPinAttemptsOnce(),
-    ])
+    ]);
 
-    if (erased && legacyErased) return true
+    if (erased && legacyErased) return true;
 
     // An erase can fail on a slot that holds nothing to clear, so ask what is
     // actually still readable rather than writing on every failed clear.
-    const remaining = await KeyStoreWrapper.getPinFailureState()
-    if (remaining.status === "absent") return true
+    const remaining = await KeyStoreWrapper.getPinFailureState();
+    if (remaining.status === 'absent') return true;
     const isAlreadyCleared =
-      remaining.status === "found" &&
+      remaining.status === 'found' &&
       remaining.state.attempts === 0 &&
-      remaining.state.lockedUntil === 0
+      remaining.state.lockedUntil === 0;
     if (isAlreadyCleared) {
-      return true
+      return true;
     }
 
     // Writing the cleared value also shadows a legacy key that would not erase.
     return KeyStoreWrapper.migratedWrite(
       KeyStoreWrapper.PIN_FAILURE_STATE,
       serializePinFailureState(CLEARED_PIN_FAILURE_STATE),
-    )
+    );
   }
 
   /**
@@ -519,13 +513,13 @@ export default class KeyStoreWrapper {
    * that is still set, and the caller has to keep treating it as one.
    */
   public static async clearAppLock(): Promise<boolean> {
-    const isPinErased = await KeyStoreWrapper.removePin()
-    if (!isPinErased) return false
+    const isPinErased = await KeyStoreWrapper.removePin();
+    if (!isPinErased) return false;
 
-    const isSpentBudgetErased = await KeyStoreWrapper.clearPinFailureState()
-    const isBiometricsFlagErased = await KeyStoreWrapper.removeIsBiometricsEnabled()
+    const isSpentBudgetErased = await KeyStoreWrapper.clearPinFailureState();
+    const isBiometricsFlagErased = await KeyStoreWrapper.removeIsBiometricsEnabled();
 
-    return isSpentBudgetErased && isBiometricsFlagErased
+    return isSpentBudgetErased && isBiometricsFlagErased;
   }
 
   // ── session profiles ──────────────────────────────────────────────────────
@@ -535,10 +529,10 @@ export default class KeyStoreWrapper {
       return await KeyStoreWrapper.migratedWrite(
         KeyStoreWrapper.SESSION_PROFILES,
         JSON.stringify(profiles),
-      )
+      );
     } catch {
       // JSON.stringify can throw on a circular value.
-      return false
+      return false;
     }
   }
 
@@ -557,20 +551,16 @@ export default class KeyStoreWrapper {
    * Reporting it absent lets the next login heal the slot.
    */
   public static async readSessionProfiles(): Promise<SessionProfilesRead> {
-    const read = await KeyStoreWrapper.migratedReadWithStatus(
-      KeyStoreWrapper.SESSION_PROFILES,
-    )
+    const read = await KeyStoreWrapper.migratedReadWithStatus(KeyStoreWrapper.SESSION_PROFILES);
     // An empty payload never reaches here: both stores report one as absent,
     // so a `found` always carries something to parse.
-    if (read.status !== "found") return read
+    if (read.status !== 'found') return read;
 
     try {
-      const parsed = JSON.parse(read.value)
-      return Array.isArray(parsed)
-        ? { status: "found", profiles: parsed }
-        : { status: "absent" }
+      const parsed = JSON.parse(read.value);
+      return Array.isArray(parsed) ? { status: 'found', profiles: parsed } : { status: 'absent' };
     } catch {
-      return { status: "absent" }
+      return { status: 'absent' };
     }
   }
 
@@ -580,12 +570,12 @@ export default class KeyStoreWrapper {
    * to a write.
    */
   public static async getSessionProfiles(): Promise<ProfileProps[]> {
-    const read = await KeyStoreWrapper.readSessionProfiles()
-    return read.status === "found" ? read.profiles : []
+    const read = await KeyStoreWrapper.readSessionProfiles();
+    return read.status === 'found' ? read.profiles : [];
   }
 
   public static async removeSessionProfiles(): Promise<boolean> {
-    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.SESSION_PROFILES)
+    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.SESSION_PROFILES);
   }
 
   /**
@@ -595,11 +585,9 @@ export default class KeyStoreWrapper {
    * credential based on an empty read must use this instead of getActiveToken.
    */
   public static async readActiveToken(): Promise<ActiveTokenRead> {
-    const read = await KeyStoreWrapper.migratedReadWithStatus(
-      KeyStoreWrapper.ACTIVE_TOKEN,
-    )
-    if (read.status === "found") return { status: "found", token: read.value }
-    return read
+    const read = await KeyStoreWrapper.migratedReadWithStatus(KeyStoreWrapper.ACTIVE_TOKEN);
+    if (read.status === 'found') return { status: 'found', token: read.value };
+    return read;
   }
 
   /**
@@ -607,16 +595,16 @@ export default class KeyStoreWrapper {
    * result leads to doing nothing. Use readActiveToken where it leads to a write.
    */
   public static async getActiveToken(): Promise<string> {
-    const read = await KeyStoreWrapper.readActiveToken()
-    return read.status === "found" ? read.token : ""
+    const read = await KeyStoreWrapper.readActiveToken();
+    return read.status === 'found' ? read.token : '';
   }
 
   public static async setActiveToken(token: string): Promise<boolean> {
-    return KeyStoreWrapper.migratedWrite(KeyStoreWrapper.ACTIVE_TOKEN, token)
+    return KeyStoreWrapper.migratedWrite(KeyStoreWrapper.ACTIVE_TOKEN, token);
   }
 
   public static async removeActiveToken(): Promise<boolean> {
-    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.ACTIVE_TOKEN)
+    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.ACTIVE_TOKEN);
   }
 
   /**
@@ -646,14 +634,12 @@ export default class KeyStoreWrapper {
     onFailure: (what: string) => void,
     only?: ReadonlyArray<string>,
   ): Promise<ReinstallSessionSlot[]> {
-    const removeWithRetry = withOneRetry(onFailure)
+    const removeWithRetry = withOneRetry(onFailure);
     /** A wipe does not trust what this process remembers about the legacy count: the
      *  slot it asks about is the one an uninstall left behind. */
-    mayLegacyPinAttemptsRemain = true
+    mayLegacyPinAttemptsRemain = true;
 
-    const erasers: ReadonlyArray<
-      readonly [ReinstallSessionSlot, () => Promise<boolean>]
-    > = [
+    const erasers: ReadonlyArray<readonly [ReinstallSessionSlot, () => Promise<boolean>]> = [
       [ReinstallSessionSlot.ActiveToken, KeyStoreWrapper.removeActiveToken],
       [ReinstallSessionSlot.SessionProfiles, KeyStoreWrapper.removeSessionProfiles],
       // The migrated slots are Keychain internet credentials, which outlive an
@@ -674,17 +660,16 @@ export default class KeyStoreWrapper {
         () => KeyStoreWrapper.migratedErase(KeyStoreWrapper.LEGACY_PIN_ATTEMPTS),
       ],
       [ReinstallSessionSlot.BiometricsFlag, KeyStoreWrapper.removeIsBiometricsEnabled],
-    ]
+    ];
 
-    const isAsked = (slot: ReinstallSessionSlot) =>
-      only === undefined || only.includes(slot)
-    const asked = erasers.filter(([slot]) => isAsked(slot))
-    const owed: ReinstallSessionSlot[] = []
+    const isAsked = (slot: ReinstallSessionSlot) => only === undefined || only.includes(slot);
+    const asked = erasers.filter(([slot]) => isAsked(slot));
+    const owed: ReinstallSessionSlot[] = [];
     for (const [slot, erase] of asked) {
-      const isErased = await removeWithRetry(erase, slot)
-      if (!isErased) owed.push(slot)
+      const isErased = await removeWithRetry(erase, slot);
+      if (!isErased) owed.push(slot);
     }
-    return owed
+    return owed;
   }
 
   /**
@@ -702,10 +687,8 @@ export default class KeyStoreWrapper {
    * A no-op once there is nothing left in it (blinkbitcoin/blink-wip#1162), and
    * if it fails both halves behave exactly as they did before.
    */
-  public static async clearLegacyKeyStore(
-    onFailure: (what: string) => void,
-  ): Promise<void> {
-    await withOneRetry(onFailure)(eraseEntireLegacyStore, "legacy key store")
+  public static async clearLegacyKeyStore(onFailure: (what: string) => void): Promise<void> {
+    await withOneRetry(onFailure)(eraseEntireLegacyStore, 'legacy key store');
   }
 
   /**
@@ -735,59 +718,55 @@ export default class KeyStoreWrapper {
     // A list that cannot be read, or cannot be trusted, leaves the per-account
     // wipe with nothing to work from and says so. Treating either as empty
     // would report a clean wipe over key material this boot never looked at.
-    const tracked = await KeyStoreWrapper.readMnemonicAccounts()
-    if (tracked.status !== "ok") {
+    const tracked = await KeyStoreWrapper.readMnemonicAccounts();
+    if (tracked.status !== 'ok') {
       // Named apart because they end differently: one is worth waiting a boot
       // for, the other will report forever until someone looks at the device.
-      const isUnreadableValue = tracked.cause === MnemonicAccountsFailure.UnreadableValue
+      const isUnreadableValue = tracked.cause === MnemonicAccountsFailure.UnreadableValue;
       const label = isUnreadableValue
-        ? "mnemonic account list (unreadable value)"
-        : "mnemonic account list"
-      onFailure(label)
-      return
+        ? 'mnemonic account list (unreadable value)'
+        : 'mnemonic account list';
+      onFailure(label);
+      return;
     }
 
     // Counted, then reported once with the share left behind. One label per
     // account says nothing about how much of the device was missed, and N
     // identical entries are worse than one that carries the number — the sweep
     // reports its own failures the same way, for the same reason.
-    const owedAccountIds = tracked.accountIds.filter(
-      (accountId) => !spared.has(accountId),
-    )
-    let failed = 0
+    const owedAccountIds = tracked.accountIds.filter((accountId) => !spared.has(accountId));
+    let failed = 0;
     for (const accountId of owedAccountIds) {
       // Retried without reporting: the per-account label is the repetition this
       // aggregate replaces.
-      const removed = await retryOnce(() =>
-        KeyStoreWrapper.deleteMnemonicForAccount(accountId),
-      )
-      if (!removed) failed += 1
+      const removed = await retryOnce(() => KeyStoreWrapper.deleteMnemonicForAccount(accountId));
+      if (!removed) failed += 1;
     }
-    if (failed > 0) onFailure(`mnemonic (${failed}/${owedAccountIds.length})`)
+    if (failed > 0) onFailure(`mnemonic (${failed}/${owedAccountIds.length})`);
   }
 
   public static async removeSessionProfileByToken(token: string): Promise<boolean> {
-    const read = await KeyStoreWrapper.readSessionProfiles()
+    const read = await KeyStoreWrapper.readSessionProfiles();
     // Rewriting the list from a failed read would sign every other saved
     // account out; leaving this one entry behind is the lesser harm. The
     // logout caller ignores the result either way, so false is a report, not
     // a branch.
-    if (read.status === "failed") return false
+    if (read.status === 'failed') return false;
     // Nothing stored means nothing to remove — and no reason to write "[]".
-    if (read.status === "absent") return true
+    if (read.status === 'absent') return true;
 
-    const remaining = read.profiles.filter((profile) => profile.token !== token)
-    return KeyStoreWrapper.saveSessionProfiles(remaining)
+    const remaining = read.profiles.filter((profile) => profile.token !== token);
+    return KeyStoreWrapper.saveSessionProfiles(remaining);
   }
 
   // ── per-account mnemonic ──────────────────────────────────────────────────
 
   private static mnemonicKeyFor(accountId: string): string {
-    return `${KeyStoreWrapper.MNEMONIC}:${accountId}`
+    return `${KeyStoreWrapper.MNEMONIC}:${accountId}`;
   }
 
   private static mnemonicNetworkKeyFor(accountId: string): string {
-    return `${KeyStoreWrapper.MNEMONIC_NETWORK}:${accountId}`
+    return `${KeyStoreWrapper.MNEMONIC_NETWORK}:${accountId}`;
   }
 
   /**
@@ -811,26 +790,26 @@ export default class KeyStoreWrapper {
     // Never read through: this slot is introduced with the new store, so the
     // legacy library cannot hold it, and asking would be one more call into the
     // library this migration exists to stop touching.
-    const read = await secureRead(KeyStoreWrapper.MNEMONIC_ACCOUNTS)
-    if (read.status === "absent") return { status: "ok", accountIds: [] }
-    if (read.status === "failed") {
-      return { status: "failed", cause: MnemonicAccountsFailure.Read }
+    const read = await secureRead(KeyStoreWrapper.MNEMONIC_ACCOUNTS);
+    if (read.status === 'absent') return { status: 'ok', accountIds: [] };
+    if (read.status === 'failed') {
+      return { status: 'failed', cause: MnemonicAccountsFailure.Read };
     }
 
-    const raw = read.value.trim()
+    const raw = read.value.trim();
     // Earlier builds of this branch wrote the list as a JSON array. No release
     // carries one, so this is not a migration owed to any user — but a device
     // that ran one of those builds still holds it, and split by line an array
     // reads as a single id that matches no account: the wipe would report
     // success having touched none of that device's mnemonics. Both shapes are
     // accepted for one release rather than leaving those seeds behind.
-    if (raw.startsWith("[")) return parseLegacyAccountIdArray(raw)
+    if (raw.startsWith('[')) return parseLegacyAccountIdArray(raw);
 
     const accountIds = raw
-      .split("\n")
+      .split('\n')
       .map((id) => id.trim())
-      .filter((id) => id.length > 0)
-    return { status: "ok", accountIds }
+      .filter((id) => id.length > 0);
+    return { status: 'ok', accountIds };
   }
 
   /**
@@ -843,7 +822,7 @@ export default class KeyStoreWrapper {
    * sweep, which is what enumerates the accounts.
    */
   public static async rememberMnemonicAccount(accountId: string): Promise<boolean> {
-    return KeyStoreWrapper.trackMnemonicAccount(accountId)
+    return KeyStoreWrapper.trackMnemonicAccount(accountId);
   }
 
   /**
@@ -852,12 +831,12 @@ export default class KeyStoreWrapper {
    * report nothing would say a seed the wipe cannot name is on its way in.
    */
   private static async recordMigratingAccount(accountId: string): Promise<void> {
-    const tracked = await KeyStoreWrapper.trackMnemonicAccount(accountId)
-    if (tracked) return
+    const tracked = await KeyStoreWrapper.trackMnemonicAccount(accountId);
+    if (tracked) return;
 
-    recordAppError(new Error("Mnemonic migrating but not tracked"), {
-      dedupKey: "storage-mnemonic-migrating-untracked",
-    })
+    recordAppError(new Error('Mnemonic migrating but not tracked'), {
+      dedupKey: 'storage-mnemonic-migrating-untracked',
+    });
   }
 
   /**
@@ -877,26 +856,26 @@ export default class KeyStoreWrapper {
   private static async trackMnemonicAccount(accountId: string): Promise<boolean> {
     try {
       return await onSlot(KeyStoreWrapper.MNEMONIC_ACCOUNTS, async (isCurrent) => {
-        const tracked = await KeyStoreWrapper.readMnemonicAccounts()
-        if (tracked.status === "failed") return false
+        const tracked = await KeyStoreWrapper.readMnemonicAccounts();
+        if (tracked.status === 'failed') return false;
 
-        const accountIds = tracked.accountIds
-        if (accountIds.includes(accountId)) return true
+        const accountIds = tracked.accountIds;
+        if (accountIds.includes(accountId)) return true;
         // A snapshot written after this task was abandoned lands over the turn
         // that replaced it, dropping whatever that turn recorded.
-        if (!isCurrent()) return false
+        if (!isCurrent()) return false;
 
         const written = await secureWrite(
           KeyStoreWrapper.MNEMONIC_ACCOUNTS,
-          [...accountIds, accountId].join("\n"),
+          [...accountIds, accountId].join('\n'),
           ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-        )
+        );
 
-        return written
-      })
+        return written;
+      });
     } catch {
       // The queue rejects on timeout. Best effort, as above.
-      return false
+      return false;
     }
   }
 
@@ -910,32 +889,32 @@ export default class KeyStoreWrapper {
   private static async untrackMnemonicAccount(accountId: string): Promise<void> {
     try {
       await onSlot(KeyStoreWrapper.MNEMONIC_ACCOUNTS, async (isCurrent) => {
-        const tracked = await KeyStoreWrapper.readMnemonicAccounts()
+        const tracked = await KeyStoreWrapper.readMnemonicAccounts();
         // A list that cannot be read is left exactly as it is: the ids still in
         // it cannot be read out, so any rewrite here would forget accounts
         // whose mnemonics are still stored. The wipe reports it instead, which
         // is what gets it looked at.
-        if (tracked.status !== "ok") return
-        if (!tracked.accountIds.includes(accountId)) return
+        if (tracked.status !== 'ok') return;
+        if (!tracked.accountIds.includes(accountId)) return;
 
         // Same guard as the writes above: forgetting an id on an abandoned turn
         // leaves a mnemonic nothing can reach.
-        if (!isCurrent()) return
+        if (!isCurrent()) return;
 
-        const remaining = tracked.accountIds.filter((id) => id !== accountId)
+        const remaining = tracked.accountIds.filter((id) => id !== accountId);
         if (remaining.length > 0) {
           await secureWrite(
             KeyStoreWrapper.MNEMONIC_ACCOUNTS,
-            remaining.join("\n"),
+            remaining.join('\n'),
             ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-          )
-          return
+          );
+          return;
         }
 
         // Removed rather than stored as "[]", so an absent slot keeps meaning
         // exactly "nothing is tracked" — see readMnemonicAccounts.
-        await secureRemove(KeyStoreWrapper.MNEMONIC_ACCOUNTS)
-      })
+        await secureRemove(KeyStoreWrapper.MNEMONIC_ACCOUNTS);
+      });
     } catch {
       // The queue rejects on timeout; the id stays tracked, which is the safe
       // side of this one — the next wipe simply reaches a mnemonic already gone.
@@ -943,47 +922,39 @@ export default class KeyStoreWrapper {
   }
 
   public static async getMnemonicForAccount(accountId: string): Promise<string | null> {
-    const read = await KeyStoreWrapper.readMnemonicWithStatus(accountId)
-    return read.status === "found" ? read.value : null
+    const read = await KeyStoreWrapper.readMnemonicWithStatus(accountId);
+    return read.status === 'found' ? read.value : null;
   }
 
   /** Keeps a failed read distinct from an account that has no mnemonic. */
-  public static async readMnemonicWithStatus(
-    accountId: string,
-  ): Promise<SecureStoreRead> {
+  public static async readMnemonicWithStatus(accountId: string): Promise<SecureStoreRead> {
     return readThrough(
-      KeyStoreWrapper.mnemonicSlotFor(
-        accountId,
-        KeyStoreWrapper.mnemonicKeyFor(accountId),
-      ),
-    )
+      KeyStoreWrapper.mnemonicSlotFor(accountId, KeyStoreWrapper.mnemonicKeyFor(accountId)),
+    );
   }
 
-  public static async setMnemonicForAccount(
-    accountId: string,
-    mnemonic: string,
-  ): Promise<boolean> {
+  public static async setMnemonicForAccount(accountId: string, mnemonic: string): Promise<boolean> {
     // Tracked before the value is written, so the list is a superset of what is
     // stored rather than a subset. That is the safe direction of the two: a
     // spurious id costs the reinstall wipe one no-op delete, and
     // deleteMnemonicForAccount already untracks ids whose value is gone, so it
     // clears itself. A missing id costs a mnemonic the wipe cannot reach at all.
-    const tracked = await KeyStoreWrapper.trackMnemonicAccount(accountId)
+    const tracked = await KeyStoreWrapper.trackMnemonicAccount(accountId);
 
     const written = await writeThrough({
       slot: KeyStoreWrapper.mnemonicKeyFor(accountId),
       value: mnemonic,
       accessible: ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-    })
+    });
 
     // Reported even though the caller is told the write succeeded, because it
     // did: the seed is stored and the wipe has no way to name it. The boot sweep
     // re-records it, and this is what says the sweep has something to do.
     if (written && !tracked) {
       try {
-        recordAppError(new Error("Mnemonic stored but not tracked"), {
-          dedupKey: "storage-mnemonic-untracked",
-        })
+        recordAppError(new Error('Mnemonic stored but not tracked'), {
+          dedupKey: 'storage-mnemonic-untracked',
+        });
       } catch {
         // The firebase handle is not guaranteed to be initialised, and this call
         // sits after the write the caller depends on. Letting it reject would
@@ -992,7 +963,7 @@ export default class KeyStoreWrapper {
       }
     }
 
-    return written
+    return written;
   }
 
   /**
@@ -1006,21 +977,19 @@ export default class KeyStoreWrapper {
     const removed = await removeThrough({
       slot: KeyStoreWrapper.mnemonicKeyFor(accountId),
       legacyKey: KeyStoreWrapper.mnemonicKeyFor(accountId),
-    })
+    });
     // The network marker is derived data; failing to drop it is tolerated.
     await removeThrough({
       slot: KeyStoreWrapper.mnemonicNetworkKeyFor(accountId),
       legacyKey: KeyStoreWrapper.mnemonicNetworkKeyFor(accountId),
-    })
-    if (removed) await KeyStoreWrapper.untrackMnemonicAccount(accountId)
-    return removed
+    });
+    if (removed) await KeyStoreWrapper.untrackMnemonicAccount(accountId);
+    return removed;
   }
 
-  public static async getMnemonicNetworkForAccount(
-    accountId: string,
-  ): Promise<string | null> {
-    const read = await KeyStoreWrapper.readMnemonicNetworkWithStatus(accountId)
-    return read.status === "found" ? read.value : null
+  public static async getMnemonicNetworkForAccount(accountId: string): Promise<string | null> {
+    const read = await KeyStoreWrapper.readMnemonicNetworkWithStatus(accountId);
+    return read.status === 'found' ? read.value : null;
   }
 
   /**
@@ -1038,11 +1007,8 @@ export default class KeyStoreWrapper {
    */
   public static async mnemonicExists(accountId: string): Promise<SecureExists> {
     return existsThrough(
-      KeyStoreWrapper.mnemonicSlotFor(
-        accountId,
-        KeyStoreWrapper.mnemonicKeyFor(accountId),
-      ),
-    )
+      KeyStoreWrapper.mnemonicSlotFor(accountId, KeyStoreWrapper.mnemonicKeyFor(accountId)),
+    );
   }
 
   /**
@@ -1060,39 +1026,29 @@ export default class KeyStoreWrapper {
    * probe behind the very writes it is only observing.
    */
   public static async mnemonicIsMigrated(accountId: string): Promise<SecureExists> {
-    return secureExists(KeyStoreWrapper.mnemonicKeyFor(accountId))
+    return secureExists(KeyStoreWrapper.mnemonicKeyFor(accountId));
   }
 
   /** The network marker's counterpart to mnemonicExists, for the same reason. */
   public static async mnemonicNetworkExists(accountId: string): Promise<SecureExists> {
     return existsThrough(
-      KeyStoreWrapper.mnemonicSlotFor(
-        accountId,
-        KeyStoreWrapper.mnemonicNetworkKeyFor(accountId),
-      ),
-    )
+      KeyStoreWrapper.mnemonicSlotFor(accountId, KeyStoreWrapper.mnemonicNetworkKeyFor(accountId)),
+    );
   }
 
   /** The network marker's counterpart to mnemonicIsMigrated, for the same count. */
-  public static async mnemonicNetworkIsMigrated(
-    accountId: string,
-  ): Promise<SecureExists> {
-    return secureExists(KeyStoreWrapper.mnemonicNetworkKeyFor(accountId))
+  public static async mnemonicNetworkIsMigrated(accountId: string): Promise<SecureExists> {
+    return secureExists(KeyStoreWrapper.mnemonicNetworkKeyFor(accountId));
   }
 
   /**
    * Keeps a failed read distinct from an account that was never tagged with a
    * network, for callers that must not connect a wallet they could not verify.
    */
-  public static async readMnemonicNetworkWithStatus(
-    accountId: string,
-  ): Promise<SecureStoreRead> {
+  public static async readMnemonicNetworkWithStatus(accountId: string): Promise<SecureStoreRead> {
     return readThrough(
-      KeyStoreWrapper.mnemonicSlotFor(
-        accountId,
-        KeyStoreWrapper.mnemonicNetworkKeyFor(accountId),
-      ),
-    )
+      KeyStoreWrapper.mnemonicSlotFor(accountId, KeyStoreWrapper.mnemonicNetworkKeyFor(accountId)),
+    );
   }
 
   public static async setMnemonicNetworkForAccount(
@@ -1103,6 +1059,6 @@ export default class KeyStoreWrapper {
       slot: KeyStoreWrapper.mnemonicNetworkKeyFor(accountId),
       value: network,
       accessible: ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-    })
+    });
   }
 }

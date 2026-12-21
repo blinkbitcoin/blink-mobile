@@ -1,1 +1,1 @@
-export { MigrationReminderBulletin } from "./migration-reminder-bulletin"
+export { MigrationReminderBulletin } from './migration-reminder-bulletin';

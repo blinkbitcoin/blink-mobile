@@ -1,10 +1,10 @@
-import { useCallback } from "react"
+import { useCallback } from 'react';
 
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { useAuthenticationContext } from "@app/navigation/navigation-container-wrapper"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { useAuthenticationContext } from '@app/navigation/navigation-container-wrapper';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
 
 /**
  * Sends the app back to the gate with the lock raised.
@@ -29,11 +29,11 @@ import { RootStackParamList } from "@app/navigation/stack-param-lists"
  * it, and a resume unlock steps back to the screen it was pushed over.
  */
 export const useReturnToGate = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { setAppLocked } = useAuthenticationContext()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { setAppLocked } = useAuthenticationContext();
 
   return useCallback(() => {
-    setAppLocked()
-    navigation.reset({ index: 0, routes: [{ name: "authenticationCheck" }] })
-  }, [navigation, setAppLocked])
-}
+    setAppLocked();
+    navigation.reset({ index: 0, routes: [{ name: 'authenticationCheck' }] });
+  }, [navigation, setAppLocked]);
+};

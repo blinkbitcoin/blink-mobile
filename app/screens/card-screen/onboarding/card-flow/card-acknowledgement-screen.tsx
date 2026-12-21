@@ -1,65 +1,64 @@
-import * as React from "react"
-import { View } from "react-native"
+import * as React from 'react';
+import { View } from 'react-native';
 import {
   CommonActions,
   RouteProp,
   useFocusEffect,
   useNavigation,
   useRoute,
-} from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+} from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { CheckboxRow } from "@app/components/checkbox-row"
-import { IconHero } from "@app/components/icon-hero"
-import { StepLayout } from "@app/components/step-layout"
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { openExternalUrl } from "@app/utils/external"
-import { toastShow } from "@app/utils/toast"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { CheckboxRow } from '@app/components/checkbox-row';
+import { IconHero } from '@app/components/icon-hero';
+import { StepLayout } from '@app/components/step-layout';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { openExternalUrl } from '@app/utils/external';
+import { toastShow } from '@app/utils/toast';
 
-import { useCardApplicationSubmit } from "./use-card-application-submit"
+import { useCardApplicationSubmit } from './use-card-application-submit';
 
 /** The design's checkbox row: 14 between the box and its text, set at 14/16. */
-const CHECKBOX_GAP = 14
-const CHECKBOX_LINE_HEIGHT = 16
+const CHECKBOX_GAP = 14;
+const CHECKBOX_LINE_HEIGHT = 16;
 
 /** One press of Accept, set aside when the user leaves the step before it answers. */
-type SendAttempt = { isAbandoned: boolean }
+type SendAttempt = { isAbandoned: boolean };
 
 export const CardAcknowledgementScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { params: answers } =
-    useRoute<RouteProp<RootStackParamList, "cardOnboardingAcknowledgementScreen">>()
-  const { submitApplication, isSubmitting } = useCardApplicationSubmit()
+    useRoute<RouteProp<RootStackParamList, 'cardOnboardingAcknowledgementScreen'>>();
+  const { submitApplication, isSubmitting } = useCardApplicationSubmit();
 
   const { cardESignConsentUrl, cardIssuerPrivacyPolicyUrl, cardCardholderAgreementUrl } =
-    useRemoteConfig()
+    useRemoteConfig();
 
-  const [isESignAccepted, setIsESignAccepted] = React.useState(false)
-  const [isPrivacyAndTermsAccepted, setIsPrivacyAndTermsAccepted] = React.useState(false)
-  const [isAccuracyCertified, setIsAccuracyCertified] = React.useState(false)
-  const [isSolicitationAcknowledged, setIsSolicitationAcknowledged] =
-    React.useState(false)
+  const [isESignAccepted, setIsESignAccepted] = React.useState(false);
+  const [isPrivacyAndTermsAccepted, setIsPrivacyAndTermsAccepted] = React.useState(false);
+  const [isAccuracyCertified, setIsAccuracyCertified] = React.useState(false);
+  const [isSolicitationAcknowledged, setIsSolicitationAcknowledged] = React.useState(false);
 
   const areAllTermsAccepted = [
     isESignAccepted,
     isPrivacyAndTermsAccepted,
     isAccuracyCertified,
     isSolicitationAcknowledged,
-  ].every(Boolean)
-  const isAcceptDisabled = !areAllTermsAccepted
+  ].every(Boolean);
+  const isAcceptDisabled = !areAllTermsAccepted;
 
-  const isAcceptingRef = React.useRef(false)
+  const isAcceptingRef = React.useRef(false);
   /** The press still waiting for its answer, if any. */
-  const pendingSendRef = React.useRef<SendAttempt | null>(null)
+  const pendingSendRef = React.useRef<SendAttempt | null>(null);
 
   /** Leaving the step, by closing it or going back, sets the pending send aside: its late
    *  answer must not reset the stack or show a toast over wherever the user went. The
@@ -67,49 +66,49 @@ export const CardAcknowledgementScreen: React.FC = () => {
   useFocusEffect(
     React.useCallback(
       () => () => {
-        const pendingSend = pendingSendRef.current
-        if (pendingSend) pendingSend.isAbandoned = true
+        const pendingSend = pendingSendRef.current;
+        if (pendingSend) pendingSend.isAbandoned = true;
       },
       [],
     ),
-  )
+  );
 
   /** The application is sent, so the onboarding steps leave the stack: going back from
    *  the wait lands on Home rather than on a step that would send it again. */
   const sendApplication = async (attempt: SendAttempt) => {
-    const applicationId = await submitApplication(answers)
-    if (attempt.isAbandoned) return
+    const applicationId = await submitApplication(answers);
+    if (attempt.isAbandoned) return;
     if (!applicationId) {
-      toastShow({ message: LL.errors.unexpectedError(), LL })
-      return
+      toastShow({ message: LL.errors.unexpectedError(), LL });
+      return;
     }
     navigation.dispatch(
       CommonActions.reset({
         index: 1,
         routes: [
-          { name: "Primary" },
-          { name: "cardOnboardingProcessingScreen", params: { applicationId } },
+          { name: 'Primary' },
+          { name: 'cardOnboardingProcessingScreen', params: { applicationId } },
         ],
       }),
-    )
-  }
+    );
+  };
 
   /** A second tap in the same frame lands before the spinner shows. Sent again, the
    *  application would be refused as a duplicate and read as a failure. */
   const handleAccept = () => {
-    if (isAcceptingRef.current) return
-    isAcceptingRef.current = true
-    const attempt: SendAttempt = { isAbandoned: false }
-    pendingSendRef.current = attempt
+    if (isAcceptingRef.current) return;
+    isAcceptingRef.current = true;
+    const attempt: SendAttempt = { isAbandoned: false };
+    pendingSendRef.current = attempt;
     sendApplication(attempt).finally(() => {
-      isAcceptingRef.current = false
-      const isStillPending = pendingSendRef.current === attempt
-      if (isStillPending) pendingSendRef.current = null
-    })
-  }
+      isAcceptingRef.current = false;
+      const isStillPending = pendingSendRef.current === attempt;
+      if (isStillPending) pendingSendRef.current = null;
+    });
+  };
 
-  const { Acknowledgement: acknowledgementLL } = LL.CardFlow.Onboarding
-  const { eSignConsent, privacyAndTerms } = acknowledgementLL
+  const { Acknowledgement: acknowledgementLL } = LL.CardFlow.Onboarding;
+  const { eSignConsent, privacyAndTerms } = acknowledgementLL;
 
   return (
     <StepLayout
@@ -136,7 +135,7 @@ export const CardAcknowledgementScreen: React.FC = () => {
             gap={CHECKBOX_GAP}
             labelLineHeight={CHECKBOX_LINE_HEIGHT}
           >
-            {eSignConsent.text()}{" "}
+            {eSignConsent.text()}{' '}
             <Text
               bold
               color={colors.accent}
@@ -153,7 +152,7 @@ export const CardAcknowledgementScreen: React.FC = () => {
             gap={CHECKBOX_GAP}
             labelLineHeight={CHECKBOX_LINE_HEIGHT}
           >
-            {privacyAndTerms.text()}{" "}
+            {privacyAndTerms.text()}{' '}
             <Text
               bold
               color={colors.accent}
@@ -162,7 +161,7 @@ export const CardAcknowledgementScreen: React.FC = () => {
             >
               {privacyAndTerms.privacyPolicyLinkText()}
             </Text>
-            {privacyAndTerms.and()}{" "}
+            {privacyAndTerms.and()}{' '}
             <Text
               bold
               color={colors.accent}
@@ -191,8 +190,8 @@ export const CardAcknowledgementScreen: React.FC = () => {
         </View>
       </View>
     </StepLayout>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   content: {
@@ -204,4 +203,4 @@ const useStyles = makeStyles(() => ({
     marginTop: 66,
     gap: 20,
   },
-}))
+}));

@@ -1,19 +1,19 @@
-import { useCallback } from "react"
-import { Linking } from "react-native"
+import { useCallback } from 'react';
+import { Linking } from 'react-native';
 
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { useClipboard } from "@app/hooks/use-clipboard"
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { useClipboard } from '@app/hooks/use-clipboard';
 
 type SupportEmailDraft = {
-  subject: string
-  body: string
-}
+  subject: string;
+  body: string;
+};
 
 type UseContactSupport = {
-  supportEmailAddress: string
-  openSupport: () => void
-  composeSupport: (draft: SupportEmailDraft) => void
-}
+  supportEmailAddress: string;
+  openSupport: () => void;
+  composeSupport: (draft: SupportEmailDraft) => void;
+};
 
 /**
  * Opens the configured support inbox and exposes the address for display. It centralizes
@@ -22,8 +22,8 @@ type UseContactSupport = {
  * pre-filled subject and body, for flows that attach diagnostics.
  */
 export const useContactSupport = (): UseContactSupport => {
-  const { supportEmailAddress } = useRemoteConfig()
-  const { copyToClipboard } = useClipboard()
+  const { supportEmailAddress } = useRemoteConfig();
+  const { copyToClipboard } = useClipboard();
 
   /** Without a mail app Linking.openURL rejects; catch it and copy the address so the user
    *  is never stranded on screens whose only action is Contact us. We try-then-catch rather
@@ -32,18 +32,18 @@ export const useContactSupport = (): UseContactSupport => {
   const openMailto = useCallback(
     async (url: string): Promise<void> => {
       try {
-        await Linking.openURL(url)
+        await Linking.openURL(url);
       } catch {
-        copyToClipboard({ content: supportEmailAddress })
+        copyToClipboard({ content: supportEmailAddress });
       }
     },
     [supportEmailAddress, copyToClipboard],
-  )
+  );
 
   const openSupport = useCallback(
     () => openMailto(`mailto:${supportEmailAddress}`),
     [openMailto, supportEmailAddress],
-  )
+  );
 
   const composeSupport = useCallback(
     ({ subject, body }: SupportEmailDraft) =>
@@ -53,7 +53,7 @@ export const useContactSupport = (): UseContactSupport => {
         )}&body=${encodeURIComponent(body)}`,
       ),
     [openMailto, supportEmailAddress],
-  )
+  );
 
-  return { supportEmailAddress, openSupport, composeSupport }
-}
+  return { supportEmailAddress, openSupport, composeSupport };
+};

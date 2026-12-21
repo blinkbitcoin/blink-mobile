@@ -1,50 +1,50 @@
-import React from "react"
-import { View } from "react-native"
+import React from 'react';
+import { View } from 'react-native';
 
-import { ModalTooltip } from "@app/components/modal-tooltip/modal-tooltip"
-import { useAppConfig } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { TranslationFunctions } from "@app/i18n/i18n-types"
-import { IntraledgerPaymentDestination } from "@blinkbitcoin/blink-client"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+import { ModalTooltip } from '@app/components/modal-tooltip/modal-tooltip';
+import { useAppConfig } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { TranslationFunctions } from '@app/i18n/i18n-types';
+import { IntraledgerPaymentDestination } from '@blinkbitcoin/blink-client';
+import { Text, makeStyles, useTheme } from '@rn-vui/themed';
 
-import { InvalidDestinationReason } from "./payment-destination/index.types"
-import { DestinationState, SendBitcoinDestinationState } from "./send-bitcoin-reducer"
+import { InvalidDestinationReason } from './payment-destination/index.types';
+import { DestinationState, SendBitcoinDestinationState } from './send-bitcoin-reducer';
 
 const createToLnAddress = (lnDomain: string) => {
   return (handle: string) => {
-    return `${handle}@${lnDomain}`
-  }
-}
+    return `${handle}@${lnDomain}`;
+  };
+};
 
 const destinationStateToInformation = (
   sendBitcoinReducerState: SendBitcoinDestinationState,
   translate: TranslationFunctions,
   bankDetails: { bankName: string; lnDomain: string },
 ): {
-  error?: string
-  warning?: string
-  information?: string
-  infoTooltip?: { title: string; text: string }
-  adviceTooltip?: { text: string }
+  error?: string;
+  warning?: string;
+  information?: string;
+  infoTooltip?: { title: string; text: string };
+  adviceTooltip?: { text: string };
 } => {
-  const { bankName, lnDomain } = bankDetails
+  const { bankName, lnDomain } = bankDetails;
 
-  const toLnAddress = createToLnAddress(lnDomain)
+  const toLnAddress = createToLnAddress(lnDomain);
 
   if (sendBitcoinReducerState.destinationState === DestinationState.Entering) {
-    return {}
+    return {};
   }
 
   if (sendBitcoinReducerState.destinationState === DestinationState.PhoneInvalid) {
     return {
       error: translate.SendBitcoinDestinationScreen.invalidPhoneNumber(),
-    }
+    };
   }
   if (sendBitcoinReducerState.destinationState === DestinationState.PhoneNotAllowed) {
     return {
       error: translate.SendBitcoinDestinationScreen.phoneNotAllowed(),
-    }
+    };
   }
 
   if (sendBitcoinReducerState.destinationState === DestinationState.Invalid) {
@@ -52,15 +52,15 @@ const destinationStateToInformation = (
       case InvalidDestinationReason.InvoiceExpired:
         return {
           error: translate.SendBitcoinDestinationScreen.expiredInvoice(),
-        }
+        };
       case InvalidDestinationReason.WrongNetwork:
         return {
           error: translate.SendBitcoinDestinationScreen.wrongNetwork(),
-        }
+        };
       case InvalidDestinationReason.InvalidAmount:
         return {
           error: translate.SendBitcoinDestinationScreen.invalidAmount(),
-        }
+        };
       case InvalidDestinationReason.UsernameDoesNotExist:
         return {
           error: translate.SendBitcoinDestinationScreen.usernameDoesNotExist({
@@ -75,7 +75,7 @@ const destinationStateToInformation = (
           adviceTooltip: {
             text: translate.SendBitcoinDestinationScreen.usernameDoesNotExistAdvice(),
           },
-        }
+        };
       case InvalidDestinationReason.DestinationUnverifiable:
         return {
           error: translate.SendBitcoinDestinationScreen.destinationUnverifiable({
@@ -90,7 +90,7 @@ const destinationStateToInformation = (
           adviceTooltip: {
             text: translate.SendBitcoinDestinationScreen.destinationUnverifiableAdvice(),
           },
-        }
+        };
       case InvalidDestinationReason.SelfPayment:
         return {
           error: translate.SendBitcoinDestinationScreen.selfPaymentError({
@@ -105,43 +105,42 @@ const destinationStateToInformation = (
           adviceTooltip: {
             text: translate.SendBitcoinDestinationScreen.selfPaymentAdvice(),
           },
-        }
+        };
       case InvalidDestinationReason.OwnOnchainAddress:
         return {
           error: translate.SendBitcoinDestinationScreen.ownOnchainAddress(),
-        }
+        };
       case InvalidDestinationReason.LnurlServiceError:
         return {
           error: translate.SendBitcoinDestinationScreen.lnurlServiceError(),
-        }
-      case InvalidDestinationReason.LnurlError ||
-        InvalidDestinationReason.LnurlUnsupported:
+        };
+      case InvalidDestinationReason.LnurlError || InvalidDestinationReason.LnurlUnsupported:
         return {
           error: translate.SendBitcoinDestinationScreen.lnAddressError(),
           adviceTooltip: {
             text: translate.SendBitcoinDestinationScreen.lnAddressAdvice(),
           },
-        }
+        };
       case InvalidDestinationReason.UnknownLightning:
         return {
           error: translate.SendBitcoinDestinationScreen.unknownLightning(),
-        }
+        };
       case InvalidDestinationReason.UnknownOnchain:
         return {
           error: translate.SendBitcoinDestinationScreen.unknownOnchain(),
-        }
+        };
       default:
         return {
           error: translate.SendBitcoinDestinationScreen.enterValidDestination(),
           adviceTooltip: {
             text: translate.SendBitcoinDestinationScreen.destinationOptions({ bankName }),
           },
-        }
+        };
     }
   }
 
   if (
-    sendBitcoinReducerState.destinationState === "valid" &&
+    sendBitcoinReducerState.destinationState === 'valid' &&
     sendBitcoinReducerState.confirmationUsernameType
   ) {
     return {
@@ -149,26 +148,26 @@ const destinationStateToInformation = (
         lnAddress: toLnAddress(sendBitcoinReducerState.confirmationUsernameType.username),
         bankName,
       }),
-    }
+    };
   }
 
-  return {}
-}
+  return {};
+};
 
 export const DestinationInformation = ({
   destinationState,
 }: {
-  destinationState: SendBitcoinDestinationState
+  destinationState: SendBitcoinDestinationState;
 }) => {
-  const { LL } = useI18nContext()
-  const { appConfig } = useAppConfig()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const { appConfig } = useAppConfig();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { lnAddressHostname, name } = appConfig.galoyInstance
-  const bankDetails = { lnDomain: lnAddressHostname, bankName: name }
-  const information = destinationStateToInformation(destinationState, LL, bankDetails)
+  } = useTheme();
+  const { lnAddressHostname, name } = appConfig.galoyInstance;
+  const bankDetails = { lnDomain: lnAddressHostname, bankName: name };
+  const information = destinationStateToInformation(destinationState, LL, bankDetails);
 
   return (
     <View style={styles.informationContainer}>
@@ -188,14 +187,14 @@ export const DestinationInformation = ({
         {information.warning && <Text color={colors.warning}>{information.warning}</Text>}
       </View>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   informationContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
     marginTop: 5,
   },
   informationText: {
@@ -204,4 +203,4 @@ const useStyles = makeStyles(() => ({
   textContainer: {
     flex: 1,
   },
-}))
+}));

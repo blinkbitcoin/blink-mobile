@@ -1,76 +1,73 @@
-import { useCallback, useEffect, useMemo, useRef } from "react"
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
-import {
-  TransactionStatus,
-  useCardTransactionsPaginatedQuery,
-} from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { toastShow } from "@app/utils/toast"
+import { TransactionStatus, useCardTransactionsPaginatedQuery } from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { toastShow } from '@app/utils/toast';
 
-import { useCardData } from "@app/hooks"
-import { groupTransactionsByMonth } from "../group-transactions-by-month"
+import { useCardData } from '@app/hooks';
+import { groupTransactionsByMonth } from '../group-transactions-by-month';
 
-const PAGE_SIZE = 100
+const PAGE_SIZE = 100;
 
 const EXCLUDED_STATUSES: Set<TransactionStatus> = new Set([
   TransactionStatus.Declined,
   TransactionStatus.Reversed,
-])
+]);
 
 export const useStatementsData = () => {
-  const isAuthed = useIsAuthed()
-  const { LL, locale } = useI18nContext()
-  const { formatCurrency } = useDisplayCurrency()
-  const { card } = useCardData()
-  const cardId = card?.id
-  const fetchingMoreRef = useRef(false)
+  const isAuthed = useIsAuthed();
+  const { LL, locale } = useI18nContext();
+  const { formatCurrency } = useDisplayCurrency();
+  const { card } = useCardData();
+  const cardId = card?.id;
+  const fetchingMoreRef = useRef(false);
 
   const { data, loading, error, fetchMore } = useCardTransactionsPaginatedQuery({
-    variables: { cardId: cardId ?? "", first: PAGE_SIZE },
+    variables: { cardId: cardId ?? '', first: PAGE_SIZE },
     skip: !isAuthed || !cardId,
-    fetchPolicy: "cache-and-network",
-  })
+    fetchPolicy: 'cache-and-network',
+  });
 
-  const cardTransactions = data?.cardTransactionsPaginated
-  const pageInfo = cardTransactions?.pageInfo
-  const hasNextPage = pageInfo?.hasNextPage ?? false
+  const cardTransactions = data?.cardTransactionsPaginated;
+  const pageInfo = cardTransactions?.pageInfo;
+  const hasNextPage = pageInfo?.hasNextPage ?? false;
 
   const fetchNextPage = useCallback(() => {
-    if (fetchingMoreRef.current || !hasNextPage || !pageInfo?.endCursor) return
+    if (fetchingMoreRef.current || !hasNextPage || !pageInfo?.endCursor) return;
 
-    fetchingMoreRef.current = true
+    fetchingMoreRef.current = true;
     fetchMore({
       variables: { after: pageInfo.endCursor },
     }).finally(() => {
-      fetchingMoreRef.current = false
-    })
-  }, [hasNextPage, pageInfo?.endCursor, fetchMore])
+      fetchingMoreRef.current = false;
+    });
+  }, [hasNextPage, pageInfo?.endCursor, fetchMore]);
 
   useEffect(() => {
-    fetchNextPage()
-  }, [fetchNextPage])
+    fetchNextPage();
+  }, [fetchNextPage]);
 
   useEffect(() => {
     if (error) {
-      toastShow({ message: error.message, type: "warning", LL })
+      toastShow({ message: error.message, type: 'warning', LL });
     }
-  }, [error, LL])
+  }, [error, LL]);
 
-  const edges = cardTransactions?.edges
+  const edges = cardTransactions?.edges;
 
   const { statements, yearOptions } = useMemo(() => {
-    if (!edges) return { statements: [], yearOptions: [] }
+    if (!edges) return { statements: [], yearOptions: [] };
 
-    const seen = new Set<string>()
+    const seen = new Set<string>();
     const nodes = edges.flatMap(({ node }) => {
-      if (seen.has(node.id)) return []
-      seen.add(node.id)
-      return [{ ...node, excludeFromTotal: EXCLUDED_STATUSES.has(node.status) }]
-    })
+      if (seen.has(node.id)) return [];
+      seen.add(node.id);
+      return [{ ...node, excludeFromTotal: EXCLUDED_STATUSES.has(node.status) }];
+    });
 
-    const result = groupTransactionsByMonth({ nodes, locale })
+    const result = groupTransactionsByMonth({ nodes, locale });
 
     return {
       statements: result.statements.map((statement) => ({
@@ -81,10 +78,10 @@ export const useStatementsData = () => {
         }),
       })),
       yearOptions: result.yearOptions,
-    }
-  }, [edges, formatCurrency, locale])
+    };
+  }, [edges, formatCurrency, locale]);
 
-  const currentYear = new Date().getFullYear()
+  const currentYear = new Date().getFullYear();
 
   return {
     statements,
@@ -92,5 +89,5 @@ export const useStatementsData = () => {
     currentYear,
     loading: loading || hasNextPage,
     error,
-  }
-}
+  };
+};

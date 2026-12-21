@@ -1,27 +1,26 @@
-import { act, renderHook } from "@testing-library/react-hooks"
+import { act, renderHook } from '@testing-library/react-hooks';
 
-import { ApplicationStatus } from "@app/graphql/generated"
+import { ApplicationStatus } from '@app/graphql/generated';
 import {
   APPROVAL_POLL_INTERVAL_MS,
   APPROVAL_WAIT_MS,
   useCardApplicationApproval,
-} from "@app/screens/card-screen/onboarding/card-flow/use-card-application-approval"
+} from '@app/screens/card-screen/onboarding/card-flow/use-card-application-approval';
 
-const mockUseStatusQuery = jest.fn()
+const mockUseStatusQuery = jest.fn();
 
-jest.mock("@app/graphql/generated", () => ({
-  ...jest.requireActual("@app/graphql/generated"),
-  useCardApplicationStatusQuery: (options: Record<string, unknown>) =>
-    mockUseStatusQuery(options),
-}))
+jest.mock('@app/graphql/generated', () => ({
+  ...jest.requireActual('@app/graphql/generated'),
+  useCardApplicationStatusQuery: (options: Record<string, unknown>) => mockUseStatusQuery(options),
+}));
 
 const answerWith = (applications: Array<{ id: string; status: ApplicationStatus }>) =>
   mockUseStatusQuery.mockReturnValue({
     data: {
       me: {
-        id: "user-1",
+        id: 'user-1',
         defaultAccount: {
-          id: "account-1",
+          id: 'account-1',
           cardConsumerApplications: applications.map(({ id, status }) => ({
             id,
             applicationStatus: status,
@@ -29,100 +28,94 @@ const answerWith = (applications: Array<{ id: string; status: ApplicationStatus 
         },
       },
     },
-  })
+  });
 
-describe("useCardApplicationApproval", () => {
+describe('useCardApplicationApproval', () => {
   beforeEach(() => {
-    jest.useFakeTimers()
-    mockUseStatusQuery.mockReset()
-    mockUseStatusQuery.mockReturnValue({ data: undefined })
-  })
+    jest.useFakeTimers();
+    mockUseStatusQuery.mockReset();
+    mockUseStatusQuery.mockReturnValue({ data: undefined });
+  });
 
   afterEach(() => {
-    jest.useRealTimers()
-  })
+    jest.useRealTimers();
+  });
 
   it("asks the server for the application's status every few seconds", () => {
-    renderHook(() => useCardApplicationApproval("application-1"))
+    renderHook(() => useCardApplicationApproval('application-1'));
 
     expect(mockUseStatusQuery).toHaveBeenCalledWith({
-      fetchPolicy: "network-only",
+      fetchPolicy: 'network-only',
       pollInterval: APPROVAL_POLL_INTERVAL_MS,
       skip: false,
-    })
-  })
+    });
+  });
 
-  it("waits while there is no answer yet", () => {
-    const { result } = renderHook(() => useCardApplicationApproval("application-1"))
+  it('waits while there is no answer yet', () => {
+    const { result } = renderHook(() => useCardApplicationApproval('application-1'));
 
-    expect(result.current).toBe("waiting")
-  })
+    expect(result.current).toBe('waiting');
+  });
 
-  it("waits while the issuer is still reviewing", () => {
-    answerWith([{ id: "application-1", status: ApplicationStatus.Pending }])
+  it('waits while the issuer is still reviewing', () => {
+    answerWith([{ id: 'application-1', status: ApplicationStatus.Pending }]);
 
-    const { result } = renderHook(() => useCardApplicationApproval("application-1"))
+    const { result } = renderHook(() => useCardApplicationApproval('application-1'));
 
-    expect(result.current).toBe("waiting")
-  })
+    expect(result.current).toBe('waiting');
+  });
 
-  it("reports the approval of the application it follows", () => {
-    answerWith([{ id: "application-1", status: ApplicationStatus.Approved }])
+  it('reports the approval of the application it follows', () => {
+    answerWith([{ id: 'application-1', status: ApplicationStatus.Approved }]);
 
-    const { result } = renderHook(() => useCardApplicationApproval("application-1"))
+    const { result } = renderHook(() => useCardApplicationApproval('application-1'));
 
-    expect(result.current).toBe("approved")
-  })
+    expect(result.current).toBe('approved');
+  });
 
   it("ignores another application's answer", () => {
     answerWith([
-      { id: "application-0", status: ApplicationStatus.Approved },
-      { id: "application-1", status: ApplicationStatus.Pending },
-    ])
+      { id: 'application-0', status: ApplicationStatus.Approved },
+      { id: 'application-1', status: ApplicationStatus.Pending },
+    ]);
 
-    const { result } = renderHook(() => useCardApplicationApproval("application-1"))
+    const { result } = renderHook(() => useCardApplicationApproval('application-1'));
 
-    expect(result.current).toBe("waiting")
-  })
+    expect(result.current).toBe('waiting');
+  });
 
-  const REFUSED = [
-    ApplicationStatus.Denied,
-    ApplicationStatus.Canceled,
-    ApplicationStatus.Locked,
-  ]
+  const REFUSED = [ApplicationStatus.Denied, ApplicationStatus.Canceled, ApplicationStatus.Locked];
   REFUSED.forEach((status) => {
     it(`reports a ${status} application as declined at once`, () => {
-      answerWith([{ id: "application-1", status }])
+      answerWith([{ id: 'application-1', status }]);
 
-      const { result } = renderHook(() => useCardApplicationApproval("application-1"))
+      const { result } = renderHook(() => useCardApplicationApproval('application-1'));
 
-      expect(result.current).toBe("declined")
-    })
-  })
+      expect(result.current).toBe('declined');
+    });
+  });
 
-  it("stops waiting and asking once the minute is up", () => {
-    answerWith([{ id: "application-1", status: ApplicationStatus.ManualReview }])
-    const { result } = renderHook(() => useCardApplicationApproval("application-1"))
-
-    act(() => {
-      jest.advanceTimersByTime(APPROVAL_WAIT_MS - 1)
-    })
-    expect(result.current).toBe("waiting")
+  it('stops waiting and asking once the minute is up', () => {
+    answerWith([{ id: 'application-1', status: ApplicationStatus.ManualReview }]);
+    const { result } = renderHook(() => useCardApplicationApproval('application-1'));
 
     act(() => {
-      jest.advanceTimersByTime(1)
-    })
-    expect(result.current).toBe("timedOut")
-    expect(mockUseStatusQuery).toHaveBeenLastCalledWith(
-      expect.objectContaining({ skip: true }),
-    )
-  })
+      jest.advanceTimersByTime(APPROVAL_WAIT_MS - 1);
+    });
+    expect(result.current).toBe('waiting');
 
-  it("leaves no timer behind when the screen goes away first", () => {
-    const { unmount } = renderHook(() => useCardApplicationApproval("application-1"))
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(result.current).toBe('timedOut');
+    expect(mockUseStatusQuery).toHaveBeenLastCalledWith(expect.objectContaining({ skip: true }));
+  });
 
-    unmount()
+  it('leaves no timer behind when the screen goes away first', () => {
+    const { unmount } = renderHook(() => useCardApplicationApproval('application-1'));
 
-    expect(jest.getTimerCount()).toBe(0)
-  })
-})
+    unmount();
+
+    expect(jest.getTimerCount()).toBe(0);
+  });
+});

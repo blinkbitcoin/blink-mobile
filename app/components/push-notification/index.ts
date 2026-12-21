@@ -1,1 +1,1 @@
-export * from "./push-notification"
+export * from './push-notification';

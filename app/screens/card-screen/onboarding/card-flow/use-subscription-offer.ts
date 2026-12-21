@@ -1,71 +1,71 @@
-import * as React from "react"
+import * as React from 'react';
 
-import { SubscriptionOfferCardProps } from "@app/components/card-screen/subscription-offer-card"
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { toUsdMoneyAmount } from "@app/types/amounts"
-import { formatDateFromNow } from "@app/utils/date"
+import { SubscriptionOfferCardProps } from '@app/components/card-screen/subscription-offer-card';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { toUsdMoneyAmount } from '@app/types/amounts';
+import { formatDateFromNow } from '@app/utils/date';
 
-export const SUBSCRIPTION_RENEWAL_MONTHS = 12
+export const SUBSCRIPTION_RENEWAL_MONTHS = 12;
 
 export type SubscriptionOffer = SubscriptionOfferCardProps & {
-  isFree: boolean
-}
+  isFree: boolean;
+};
 
 /** What the membership card shows: a price of zero in Remote Config is the free offer,
  *  any other price the paid one. */
 export const useSubscriptionOffer = (): SubscriptionOffer => {
-  const { LL, locale } = useI18nContext()
-  const { cardSubscriptionPriceUsd } = useRemoteConfig()
-  const { formatCurrency, formatMoneyAmount } = useDisplayCurrency()
+  const { LL, locale } = useI18nContext();
+  const { cardSubscriptionPriceUsd } = useRemoteConfig();
+  const { formatCurrency, formatMoneyAmount } = useDisplayCurrency();
 
   return React.useMemo(() => {
-    const copy = LL.CardFlow.Onboarding.CardSubscription
+    const copy = LL.CardFlow.Onboarding.CardSubscription;
     const formatUsd = (amount: number) =>
-      formatCurrency({ amountInMajorUnits: amount, currency: WalletCurrency.Usd })
+      formatCurrency({ amountInMajorUnits: amount, currency: WalletCurrency.Usd });
 
     if (cardSubscriptionPriceUsd === 0) {
       const zeroAmount = formatMoneyAmount({
         moneyAmount: toUsdMoneyAmount(0),
         noFractionDigits: true,
-      })
+      });
       return {
         isFree: true,
         title: copy.cardTitle(),
         price: copy.free(),
-        priceTone: "positive",
+        priceTone: 'positive',
         caption: copy.forNow(),
         rows: [
-          { label: copy.freeBreakdown.card(), value: zeroAmount, tone: "default" },
+          { label: copy.freeBreakdown.card(), value: zeroAmount, tone: 'default' },
           {
             label: copy.freeBreakdown.memberBenefits(),
             value: zeroAmount,
-            tone: "default",
+            tone: 'default',
           },
         ],
-      }
+      };
     }
 
     return {
       isFree: false,
       title: copy.cardTitle(),
       price: formatUsd(cardSubscriptionPriceUsd),
-      priceTone: "accent",
+      priceTone: 'accent',
       caption: copy.perYear(),
       rows: [
         {
           label: copy.status.specialOfferLabel(),
           value: copy.status.firstYearFree(),
-          tone: "positive",
+          tone: 'positive',
         },
         {
           label: copy.renewalDate.label(),
           value: formatDateFromNow({ months: SUBSCRIPTION_RENEWAL_MONTHS, locale }),
-          tone: "default",
+          tone: 'default',
         },
       ],
-    }
-  }, [LL, cardSubscriptionPriceUsd, formatCurrency, formatMoneyAmount, locale])
-}
+    };
+  }, [LL, cardSubscriptionPriceUsd, formatCurrency, formatMoneyAmount, locale]);
+};

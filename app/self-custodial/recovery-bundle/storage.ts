@@ -11,17 +11,17 @@
  * metadata (timestamps, leaf count).
  */
 
-import AsyncStorage from "@react-native-async-storage/async-storage"
-import { type Network } from "@breeztech/breez-sdk-spark-react-native"
-import RNFS, { DocumentDirectoryPath } from "react-native-fs"
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { type Network } from '@breeztech/breez-sdk-spark-react-native';
+import RNFS, { DocumentDirectoryPath } from 'react-native-fs';
 
-import { networkLabelFor } from "../config"
+import { networkLabelFor } from '../config';
 
 export const recoveryBundleDirFor = (network: Network): string =>
-  `${DocumentDirectoryPath}/recovery-bundle-${networkLabelFor(network)}`
+  `${DocumentDirectoryPath}/recovery-bundle-${networkLabelFor(network)}`;
 
 export const recoveryBundlePathFor = (accountId: string, network: Network): string =>
-  `${recoveryBundleDirFor(network)}/${accountId}.json`
+  `${recoveryBundleDirFor(network)}/${accountId}.json`;
 
 export const saveEncryptedBundleFile = async (
   accountId: string,
@@ -35,122 +35,122 @@ export const saveEncryptedBundleFile = async (
   // since mkdir is idempotent.
   await RNFS.mkdir(recoveryBundleDirFor(network), {
     NSURLIsExcludedFromBackupKey: true,
-  })
-  const path = recoveryBundlePathFor(accountId, network)
+  });
+  const path = recoveryBundlePathFor(accountId, network);
   // Write-then-rename so an interrupted write cannot truncate the last good
   // bundle: writeFile in place truncates before writing, and the previous
   // copy is exactly what unilateral exit needs when re-fetching is not an
   // option. The unlink narrows atomicity (iOS moveFile refuses to overwrite),
   // but a crash in the gap still leaves the complete payload in the tmp file
   // rather than a truncated target.
-  const tmpPath = `${path}.tmp`
-  await RNFS.writeFile(tmpPath, payload, "utf8")
-  if (await RNFS.exists(path)) await RNFS.unlink(path)
-  await RNFS.moveFile(tmpPath, path)
-}
+  const tmpPath = `${path}.tmp`;
+  await RNFS.writeFile(tmpPath, payload, 'utf8');
+  if (await RNFS.exists(path)) await RNFS.unlink(path);
+  await RNFS.moveFile(tmpPath, path);
+};
 
 export const loadEncryptedBundleFile = async (
   accountId: string,
   network: Network,
 ): Promise<string | null> => {
-  const path = recoveryBundlePathFor(accountId, network)
+  const path = recoveryBundlePathFor(accountId, network);
   if (!(await RNFS.exists(path))) {
     // A crash between the atomic-save's unlink and rename leaves the payload
     // only in the tmp file; read it in place instead of reporting no bundle.
     // No rename here: repair belongs to the save and delete paths, so a load
     // racing a concurrent save's unlink-to-rename window cannot steal the
     // rename out from under it. The next successful save or delete cleans up.
-    const tmpPath = `${path}.tmp`
-    if (!(await RNFS.exists(tmpPath))) return null
-    return RNFS.readFile(tmpPath, "utf8")
+    const tmpPath = `${path}.tmp`;
+    if (!(await RNFS.exists(tmpPath))) return null;
+    return RNFS.readFile(tmpPath, 'utf8');
   }
-  return RNFS.readFile(path, "utf8")
-}
+  return RNFS.readFile(path, 'utf8');
+};
 
 export const deleteRecoveryBundleFile = async (
   accountId: string,
   network: Network,
 ): Promise<void> => {
-  const path = recoveryBundlePathFor(accountId, network)
-  if (await RNFS.exists(path)) await RNFS.unlink(path)
+  const path = recoveryBundlePathFor(accountId, network);
+  if (await RNFS.exists(path)) await RNFS.unlink(path);
   // A crash between the atomic-save's write and rename can strand a tmp file
   // holding the full encrypted payload; deletion must sweep it too.
-  const tmpPath = `${path}.tmp`
-  if (await RNFS.exists(tmpPath)) await RNFS.unlink(tmpPath)
-}
+  const tmpPath = `${path}.tmp`;
+  if (await RNFS.exists(tmpPath)) await RNFS.unlink(tmpPath);
+};
 
 // --- refresh/sync state (AsyncStorage) ---
 
-const RECOVERY_BUNDLE_STATE_KEY_PREFIX = "recoveryBundleState"
+const RECOVERY_BUNDLE_STATE_KEY_PREFIX = 'recoveryBundleState';
 
 // Keyed per (account, network) to mirror the bundle file: after a mainnet <->
 // regtest instance switch the UI must not show the other network's freshness
 // or suppress the staleness refresh with the wrong network's timestamp.
 const stateKeyFor = (accountId: string, network: Network): string =>
-  `${RECOVERY_BUNDLE_STATE_KEY_PREFIX}:${networkLabelFor(network)}:${accountId}`
+  `${RECOVERY_BUNDLE_STATE_KEY_PREFIX}:${networkLabelFor(network)}:${accountId}`;
 
 export type RecoveryBundleState = {
   /** Unix ms of the last successful fetch+save. */
-  savedAt: number
+  savedAt: number;
   /** The bundle's own createdAt (ISO). */
-  bundleCreatedAt: string
-  leafCount: number
-  totalSats: string
+  bundleCreatedAt: string;
+  leafCount: number;
+  totalSats: string;
   /** Unix ms of the last successful cloud upload, if any. */
-  cloudSyncedAt: number | null
+  cloudSyncedAt: number | null;
   /**
    * The bundleCreatedAt of the payload that upload carried, so the cloud copy
    * is known to hold the saved bundle only when the two match. Absent in states
    * saved before it was recorded, which reads as no known cloud copy.
    */
-  cloudSyncedBundleCreatedAt?: string | null
+  cloudSyncedBundleCreatedAt?: string | null;
   /**
    * Unix ms of the latest wallet change this bundle may not cover, set before a
    * refresh is attempted and cleared by a save whose fetch began after it. A
    * refresh that fails leaves it set, so the bundle does not read as fresh.
    */
-  uncoveredChangeAt?: number | null
-}
+  uncoveredChangeAt?: number | null;
+};
 
-const isOptional = (value: unknown, type: "number" | "string"): boolean =>
-  value === undefined || value === null || typeof value === type
+const isOptional = (value: unknown, type: 'number' | 'string'): boolean =>
+  value === undefined || value === null || typeof value === type;
 
 export const readRecoveryBundleState = async (
   accountId: string,
   network: Network,
 ): Promise<RecoveryBundleState | null> => {
-  const raw = await AsyncStorage.getItem(stateKeyFor(accountId, network))
-  if (!raw) return null
+  const raw = await AsyncStorage.getItem(stateKeyFor(accountId, network));
+  if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw)
+    const parsed = JSON.parse(raw);
     if (
-      typeof parsed?.savedAt !== "number" ||
-      typeof parsed?.bundleCreatedAt !== "string" ||
-      typeof parsed?.leafCount !== "number" ||
-      typeof parsed?.totalSats !== "string" ||
-      (parsed?.cloudSyncedAt !== null && typeof parsed?.cloudSyncedAt !== "number") ||
-      !isOptional(parsed?.cloudSyncedBundleCreatedAt, "string") ||
-      !isOptional(parsed?.uncoveredChangeAt, "number")
+      typeof parsed?.savedAt !== 'number' ||
+      typeof parsed?.bundleCreatedAt !== 'string' ||
+      typeof parsed?.leafCount !== 'number' ||
+      typeof parsed?.totalSats !== 'string' ||
+      (parsed?.cloudSyncedAt !== null && typeof parsed?.cloudSyncedAt !== 'number') ||
+      !isOptional(parsed?.cloudSyncedBundleCreatedAt, 'string') ||
+      !isOptional(parsed?.uncoveredChangeAt, 'number')
     ) {
-      return null
+      return null;
     }
-    return parsed as RecoveryBundleState
+    return parsed as RecoveryBundleState;
   } catch {
-    return null
+    return null;
   }
-}
+};
 
 export const writeRecoveryBundleState = async (
   accountId: string,
   network: Network,
   state: RecoveryBundleState,
 ): Promise<void> => {
-  await AsyncStorage.setItem(stateKeyFor(accountId, network), JSON.stringify(state))
-}
+  await AsyncStorage.setItem(stateKeyFor(accountId, network), JSON.stringify(state));
+};
 
 export const removeRecoveryBundleState = async (
   accountId: string,
   network: Network,
 ): Promise<void> => {
-  await AsyncStorage.removeItem(stateKeyFor(accountId, network))
-}
+  await AsyncStorage.removeItem(stateKeyFor(accountId, network));
+};

@@ -1,4 +1,4 @@
-import { loadJson, remove, save } from "@app/utils/storage"
+import { loadJson, remove, save } from '@app/utils/storage';
 
 /**
  * When the receive into one migration's wallet first ran past the notice window, kept so a
@@ -10,26 +10,26 @@ import { loadJson, remove, save } from "@app/utils/storage"
  * wallet never inherits it. Best effort throughout, since all it can cost is that minute:
  * an unreadable or unwritable store leaves the window as it always was.
  */
-const STORAGE_KEY_PREFIX = "migrationReceiveDelayedSince"
+const STORAGE_KEY_PREFIX = 'migrationReceiveDelayedSince';
 
 export const getReceiveDelayedSinceKey = (selfCustodialAccountId: string): string =>
-  `${STORAGE_KEY_PREFIX}_${selfCustodialAccountId}`
+  `${STORAGE_KEY_PREFIX}_${selfCustodialAccountId}`;
 
 export const loadReceiveDelayedSince = async (
   selfCustodialAccountId: string,
 ): Promise<number | null> => {
-  const raw: unknown = await loadJson(getReceiveDelayedSinceKey(selfCustodialAccountId))
-  const isUsable = typeof raw === "number" && Number.isFinite(raw)
-  return isUsable ? raw : null
-}
+  const raw: unknown = await loadJson(getReceiveDelayedSinceKey(selfCustodialAccountId));
+  const isUsable = typeof raw === 'number' && Number.isFinite(raw);
+  return isUsable ? raw : null;
+};
 
 export const saveReceiveDelayedSince = async (
   selfCustodialAccountId: string,
   delayedSince: number,
 ): Promise<void> => {
-  await save(getReceiveDelayedSinceKey(selfCustodialAccountId), delayedSince)
-}
+  await save(getReceiveDelayedSinceKey(selfCustodialAccountId), delayedSince);
+};
 
 /** Dropped with the checkpoint once the migration finishes, so nothing outlives the run. */
 export const clearReceiveDelayedSince = (selfCustodialAccountId: string): Promise<void> =>
-  remove(getReceiveDelayedSinceKey(selfCustodialAccountId))
+  remove(getReceiveDelayedSinceKey(selfCustodialAccountId));

@@ -1,25 +1,25 @@
-import * as React from "react"
-import { TextInput } from "react-native"
+import * as React from 'react';
+import { TextInput } from 'react-native';
 
-import { Input, InputProps, makeStyles } from "@rn-vui/themed"
+import { Input, InputProps, makeStyles } from '@rn-vui/themed';
 
 const useStyles = makeStyles(({ colors }) => ({
   inputContainerFocused: {
     borderBottomColor: colors.borderStrong,
   },
-}))
+}));
 
 type GaloyInputProps = {
-  initIsFocused?: boolean
-}
+  initIsFocused?: boolean;
+};
 
 const GaloyInputFunction = (
   props: InputProps & GaloyInputProps,
   ref: React.Ref<TextInput & React.PropsWithChildren<InputProps>>,
 ) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
-  const [isFocused, setIsFocused] = React.useState(props.initIsFocused ?? false)
+  const [isFocused, setIsFocused] = React.useState(props.initIsFocused ?? false);
 
   return (
     <Input
@@ -29,19 +29,19 @@ const GaloyInputFunction = (
         isFocused ? styles.inputContainerFocused : null,
       ]}
       onFocus={(e) => {
-        setIsFocused(true)
-        props.onFocus?.(e)
+        setIsFocused(true);
+        props.onFocus?.(e);
       }}
       onBlur={(e) => {
-        setIsFocused(false)
-        props.onBlur?.(e)
+        setIsFocused(false);
+        props.onBlur?.(e);
       }}
       ref={ref}
       autoComplete="off"
     />
-  )
-}
+  );
+};
 
-const GaloyInput = React.forwardRef(GaloyInputFunction)
+const GaloyInput = React.forwardRef(GaloyInputFunction);
 
-export { GaloyInput }
+export { GaloyInput };

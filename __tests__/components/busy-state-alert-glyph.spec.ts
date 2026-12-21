@@ -1,5 +1,5 @@
-import fs from "fs"
-import path from "path"
+import fs from 'fs';
+import path from 'path';
 
 /**
  * `busy-state-error` tints the alert glyph with `colors.error` through
@@ -10,28 +10,28 @@ import path from "path"
  */
 
 // Stand-in for Metro's Babel pass, which runs after SVGR: hand back the JSX.
-jest.mock("@react-native/metro-babel-transformer", () => ({
+jest.mock('@react-native/metro-babel-transformer', () => ({
   transform: ({ src }: { src: string }) => src,
-}))
+}));
 
 type SvgTransformer = {
-  transform: (args: { src: string; filename: string; options: object }) => Promise<string>
-}
-const { transform } = jest.requireActual<SvgTransformer>("react-native-svg-transformer")
+  transform: (args: { src: string; filename: string; options: object }) => Promise<string>;
+};
+const { transform } = jest.requireActual<SvgTransformer>('react-native-svg-transformer');
 
-const ALERT_SVG = path.join(__dirname, "../../app/assets/icons-redesign/alert.svg")
+const ALERT_SVG = path.join(__dirname, '../../app/assets/icons-redesign/alert.svg');
 
-describe("alert glyph", () => {
-  it("leaves every filled path tintable by the icon colour", async () => {
+describe('alert glyph', () => {
+  it('leaves every filled path tintable by the icon colour', async () => {
     const component = await transform({
-      src: fs.readFileSync(ALERT_SVG, "utf8"),
+      src: fs.readFileSync(ALERT_SVG, 'utf8'),
       filename: ALERT_SVG,
       options: {},
-    })
+    });
 
-    const fills = [...component.matchAll(/fill="([^"]*)"/g)].map(([, fill]) => fill)
+    const fills = [...component.matchAll(/fill="([^"]*)"/g)].map(([, fill]) => fill);
 
-    expect(fills).toContain("currentColor")
-    expect(fills.filter((fill) => fill !== "none" && fill !== "currentColor")).toEqual([])
-  })
-})
+    expect(fills).toContain('currentColor');
+    expect(fills.filter((fill) => fill !== 'none' && fill !== 'currentColor')).toEqual([]);
+  });
+});

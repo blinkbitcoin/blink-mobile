@@ -1,110 +1,104 @@
-import React from "react"
+import React from 'react';
 
-import { fireEvent, render, screen } from "@testing-library/react-native"
-import { StackActions, StackRouter } from "@react-navigation/native"
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StackActions, StackRouter } from '@react-navigation/native';
 
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import { i18nObject } from "@app/i18n/i18n-util"
-import type { TranslationFunctions } from "@app/i18n/i18n-types"
-import { OperatorUnreachableScreen } from "@app/screens/self-custodial/onboarding/restore/emergency/operator-unreachable-screen"
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { i18nObject } from '@app/i18n/i18n-util';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { OperatorUnreachableScreen } from '@app/screens/self-custodial/onboarding/restore/emergency/operator-unreachable-screen';
 
-import { ContextForScreen } from "../../../../../../__tests__/screens/helper"
+import { ContextForScreen } from '../../../../../../__tests__/screens/helper';
 
-let LL: TranslationFunctions
+let LL: TranslationFunctions;
 
-const mockNavigate = jest.fn()
-const mockGoBack = jest.fn()
-const mockPopTo = jest.fn()
+const mockNavigate = jest.fn();
+const mockGoBack = jest.fn();
+const mockPopTo = jest.fn();
 
-jest.mock("@react-navigation/native", () => ({
-  ...jest.requireActual("@react-navigation/native"),
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({ navigate: mockNavigate, goBack: mockGoBack, popTo: mockPopTo }),
-}))
+}));
 
 const renderScreen = () =>
   render(
     <ContextForScreen>
       <OperatorUnreachableScreen />
     </ContextForScreen>,
-  )
+  );
 
-describe("OperatorUnreachableScreen", () => {
+describe('OperatorUnreachableScreen', () => {
   beforeAll(() => {
-    loadLocale("en")
-    LL = i18nObject("en")
-  })
+    loadLocale('en');
+    LL = i18nObject('en');
+  });
 
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  it("names the outage rather than blaming the backup phrase", () => {
+  it('names the outage rather than blaming the backup phrase', () => {
     // The generic restore failure tells the user to check their phrase, which
     // is the wrong advice when the operators are the ones that are down.
-    renderScreen()
+    renderScreen();
 
-    expect(screen.getByText(LL.EmergencyRecovery.outageTitle())).toBeTruthy()
-    expect(screen.queryByText(LL.RestoreScreen.invalidMnemonic())).toBeNull()
-  })
+    expect(screen.getByText(LL.EmergencyRecovery.outageTitle())).toBeTruthy();
+    expect(screen.queryByText(LL.RestoreScreen.invalidMnemonic())).toBeNull();
+  });
 
   /** The emergency bundle is not offered in the restore flow. */
-  it("does not offer emergency recovery", () => {
-    renderScreen()
+  it('does not offer emergency recovery', () => {
+    renderScreen();
 
-    expect(screen.queryByTestId("outage-emergency-recovery-link")).toBeNull()
-  })
+    expect(screen.queryByTestId('outage-emergency-recovery-link')).toBeNull();
+  });
 
-  it("goes back to the phrase for another attempt", () => {
-    renderScreen()
+  it('goes back to the phrase for another attempt', () => {
+    renderScreen();
 
-    fireEvent.press(screen.getByTestId("outage-try-again-button"))
-    expect(mockGoBack).toHaveBeenCalled()
-  })
+    fireEvent.press(screen.getByTestId('outage-try-again-button'));
+    expect(mockGoBack).toHaveBeenCalled();
+  });
 
   /** Close abandons the attempt: the terms below it have to leave the stack, since that
    *  is what drops the phrase they hold. A plain navigate would push a second restore
    *  method on top and leave the terms, and the phrase, where they were. */
-  it("returns to the restore method already in the stack on close", () => {
-    renderScreen()
+  it('returns to the restore method already in the stack on close', () => {
+    renderScreen();
 
-    fireEvent.press(screen.getByTestId("outage-close-button"))
+    fireEvent.press(screen.getByTestId('outage-close-button'));
 
-    expect(mockPopTo).toHaveBeenCalledWith("selfCustodialRestoreMethod")
-    expect(mockNavigate).not.toHaveBeenCalled()
+    expect(mockPopTo).toHaveBeenCalledWith('selfCustodialRestoreMethod');
+    expect(mockNavigate).not.toHaveBeenCalled();
 
     const routeNames = [
-      "selfCustodialRestoreMethod",
-      "acceptTermsAndConditions",
-      "selfCustodialOperatorUnreachable",
-    ]
-    const options = { routeNames, routeParamList: {}, routeGetIdList: {} }
+      'selfCustodialRestoreMethod',
+      'acceptTermsAndConditions',
+      'selfCustodialOperatorUnreachable',
+    ];
+    const options = { routeNames, routeParamList: {}, routeGetIdList: {} };
     const stack = {
       stale: false as const,
-      type: "stack" as const,
-      key: "stack",
+      type: 'stack' as const,
+      key: 'stack',
       index: 2,
       routeNames,
       preloadedRoutes: [],
       routes: routeNames.map((name) => ({ key: name, name })),
-    }
-    const [[target]] = mockPopTo.mock.calls
-    const next = StackRouter({}).getStateForAction(
-      stack,
-      StackActions.popTo(target),
-      options,
-    )
+    };
+    const [[target]] = mockPopTo.mock.calls;
+    const next = StackRouter({}).getStateForAction(stack, StackActions.popTo(target), options);
 
-    expect(next?.routes.map((route) => route.name)).toEqual([
-      "selfCustodialRestoreMethod",
-    ])
-  })
+    expect(next?.routes.map((route) => route.name)).toEqual(['selfCustodialRestoreMethod']);
+  });
 
-  it("links to support", () => {
-    renderScreen()
+  it('links to support', () => {
+    renderScreen();
 
-    fireEvent.press(screen.getByTestId("outage-support-link"))
-    expect(mockNavigate).toHaveBeenCalledWith("onboarding", {
-      screen: "supportScreen",
-    })
-  })
-})
+    fireEvent.press(screen.getByTestId('outage-support-link'));
+    expect(mockNavigate).toHaveBeenCalledWith('onboarding', {
+      screen: 'supportScreen',
+    });
+  });
+});

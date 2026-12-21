@@ -9,103 +9,103 @@
 // dark/light aware (earns). Usage outside the eslint allowlist is an error.
 
 const lightStatic = {
-  staticWhite: "#FFFFFF",
-  staticBlack: "#000000",
-  staticLightGrey: "#CFD9E2",
-  staticLighterGrey: "#E6EBEf",
-  staticDarkGrey: "#1d1d1d",
-  staticCardPill: "#393939",
-  staticCardBackground: "#FF6418",
-  staticBrandOrange: "#FF7e1c",
-  staticSuccess: "#00A700",
-  staticBrandYellow: "#FFBE0B",
-  staticBrandSunset: "#FB5607",
-  staticWarningBackground: "#FFF9E5",
-  staticBlue: "#3050C4",
-  staticBrightBlue: "#3553FF",
-  staticPaleBlue: "#C3CCFF",
-}
+  staticWhite: '#FFFFFF',
+  staticBlack: '#000000',
+  staticLightGrey: '#CFD9E2',
+  staticLighterGrey: '#E6EBEf',
+  staticDarkGrey: '#1d1d1d',
+  staticCardPill: '#393939',
+  staticCardBackground: '#FF6418',
+  staticBrandOrange: '#FF7e1c',
+  staticSuccess: '#00A700',
+  staticBrandYellow: '#FFBE0B',
+  staticBrandSunset: '#FB5607',
+  staticWarningBackground: '#FFF9E5',
+  staticBlue: '#3050C4',
+  staticBrightBlue: '#3553FF',
+  staticPaleBlue: '#C3CCFF',
+};
 
 // static tokens are identical in both modes by definition
-const darkStatic = lightStatic
+const darkStatic = lightStatic;
 
 // Dims the screen behind a modal or sheet. Black in both modes: the backdrop tokens
 // invert and would brighten the screen in dark mode.
-const scrim = "rgba(0, 0, 0, 0.5)"
+const scrim = 'rgba(0, 0, 0, 0.5)';
 
 const lightSemantic = {
   ...lightStatic,
 
-  transparent: "rgba(0, 0, 0, 0)",
+  transparent: 'rgba(0, 0, 0, 0)',
 
-  backgroundDefault: "#FFFFFF",
-  textOnBackground: "#000000",
+  backgroundDefault: '#FFFFFF',
+  textOnBackground: '#000000',
 
-  textPrimary: "#3A3C51",
-  textSecondary: "#393939",
-  textMuted: "#8C8C97", // 3.33:1 on backgroundDefault — secondary labels only
-  textDisabled: "#AEAEB8",
+  textPrimary: '#3A3C51',
+  textSecondary: '#393939',
+  textMuted: '#8C8C97', // 3.33:1 on backgroundDefault — secondary labels only
+  textDisabled: '#AEAEB8',
 
-  neutral: "#E2E2E4",
+  neutral: '#E2E2E4',
 
   // Field fills darkened by design ruling (Nov 2026) to improve contrast
   // against backgroundDefault; surfaceStatic stays lighter than surfaceInteractive.
-  surfaceInteractive: "#ECECEE", // tappable surface, at rest
+  surfaceInteractive: '#ECECEE', // tappable surface, at rest
   // Darkened with surfaceInteractive (design ruling, Nov 2026) to keep the old
   // #F2F2F4 → #E7E7E7 step of 1.1:1. Pressed and focused fills share it.
-  surfacePressed: "#E1E1E3", // surfaceInteractive while held — transient only
-  surfaceStatic: "#F2F2F2", // cannot be tapped, ever — cards, banners, read-only
+  surfacePressed: '#E1E1E3', // surfaceInteractive while held — transient only
+  surfaceStatic: '#F2F2F2', // cannot be tapped, ever — cards, banners, read-only
 
-  accent: "#fc5805",
+  accent: '#fc5805',
 
-  error: "#FF5B5B",
-  errorBackground: "#FEE2E2",
+  error: '#FF5B5B',
+  errorBackground: '#FEE2E2',
 
-  warning: "#E18E02",
+  warning: '#E18E02',
 
-  loaderForeground: "#ecebeb",
-  loaderBackground: "#f3f3f3",
+  loaderForeground: '#ecebeb',
+  loaderBackground: '#f3f3f3',
 
-  backdrop: "rgba(0, 0, 0, 0.06)",
-  backdropStrong: "rgba(0, 0, 0, 0.12)",
+  backdrop: 'rgba(0, 0, 0, 0.06)',
+  backdropStrong: 'rgba(0, 0, 0, 0.12)',
 
   scrim,
-}
+};
 
 const darkSemantic = {
   ...darkStatic,
 
-  transparent: "rgba(0, 0, 0, 0)",
+  transparent: 'rgba(0, 0, 0, 0)',
 
-  backgroundDefault: "#000000",
-  textOnBackground: "#FFFFFF",
+  backgroundDefault: '#000000',
+  textOnBackground: '#FFFFFF',
 
-  textPrimary: "#FAF9F9",
-  textSecondary: "#E9E8E8",
-  textMuted: "#CCCCCC",
-  textDisabled: "#949494",
+  textPrimary: '#FAF9F9',
+  textSecondary: '#E9E8E8',
+  textMuted: '#CCCCCC',
+  textDisabled: '#949494',
 
-  neutral: "#393939",
+  neutral: '#393939',
 
-  surfaceInteractive: "#1d1d1d",
-  surfacePressed: "#2B2B2B",
-  surfaceStatic: "#171717", // lightened by design ruling to improve contrast
+  surfaceInteractive: '#1d1d1d',
+  surfacePressed: '#2B2B2B',
+  surfaceStatic: '#171717', // lightened by design ruling to improve contrast
 
-  accent: "#ffad0d",
+  accent: '#ffad0d',
 
-  error: "#FF5B5B",
-  errorBackground: "#7F1D1D",
+  error: '#FF5B5B',
+  errorBackground: '#7F1D1D',
 
-  warning: "#FFC563",
+  warning: '#FFC563',
 
-  loaderForeground: "#3c3b3b",
-  loaderBackground: "#131313",
+  loaderForeground: '#3c3b3b',
+  loaderBackground: '#131313',
 
-  backdrop: "rgba(255, 255, 255, 0.06)",
-  backdropStrong: "rgba(255, 255, 255, 0.12)",
+  backdrop: 'rgba(255, 255, 255, 0.06)',
+  backdropStrong: 'rgba(255, 255, 255, 0.12)',
 
   scrim,
-}
+};
 
 // Deprecated legacy aliases. Every value is a reference into the semantic palette,
 // so the two name sets can never drift apart. Do not add new usages.
@@ -148,7 +148,7 @@ const legacyAliases = (semantic: typeof lightSemantic | typeof darkSemantic) => 
   _blue: semantic.staticBlue,
   _lightBlue: semantic.staticBrightBlue,
   _sky: semantic.staticPaleBlue,
-})
+});
 
 // Role tokens that share a value with another token today but do a different job.
 // They reference that token instead of repeating its value, and get their own value
@@ -163,26 +163,26 @@ const roleTokens = (semantic: typeof lightSemantic | typeof darkSemantic) => ({
   // Brand success green. Overrides the UI library default (#52C41A) that
   // `colors.success` fell back to, since the palette never defined it.
   success: semantic.staticSuccess,
-})
+});
 
 // Flagged for design review: still the info box tint, with no semantic name yet.
 const legacyBlue5 = {
-  light: { blue5: "#4453E2" },
-  dark: { blue5: "#F0F0F7" },
-}
+  light: { blue5: '#4453E2' },
+  dark: { blue5: '#F0F0F7' },
+};
 
 const light = {
   ...lightSemantic,
   ...roleTokens(lightSemantic),
   ...legacyAliases(lightSemantic),
   ...legacyBlue5.light,
-}
+};
 
 const dark = {
   ...darkSemantic,
   ...roleTokens(darkSemantic),
   ...legacyAliases(darkSemantic),
   ...legacyBlue5.dark,
-}
+};
 
-export { light, dark }
+export { light, dark };

@@ -1,1 +1,1 @@
-export * from "./transaction-detail-screen"
+export * from './transaction-detail-screen';

@@ -9,18 +9,18 @@
  * could not send, and a device whose store would not open was read as a device with
  * nothing stored.
  */
-const mockGetItem = jest.fn()
-const mockSetItem = jest.fn()
-const mockRemoveItem = jest.fn()
+const mockGetItem = jest.fn();
+const mockSetItem = jest.fn();
+const mockRemoveItem = jest.fn();
 
-jest.mock("@react-native-async-storage/async-storage", () => ({
+jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: {
     getItem: (...args: unknown[]) => mockGetItem(...args),
     setItem: (...args: unknown[]) => mockSetItem(...args),
     removeItem: (...args: unknown[]) => mockRemoveItem(...args),
   },
-}))
+}));
 
 import {
   MigrationCheckpoint,
@@ -30,16 +30,16 @@ import {
   loadPendingProvisionedAccounts,
   savePendingProvisionedAccount,
   saveCheckpointToStorage,
-} from "@app/screens/account-migration/utils/migration-checkpoint-storage"
+} from '@app/screens/account-migration/utils/migration-checkpoint-storage';
 
-const STORAGE_KEY = "migrationCheckpoint_staging"
-const PENDING_KEY = "migrationPendingAccounts_staging"
+const STORAGE_KEY = 'migrationCheckpoint_staging';
+const PENDING_KEY = 'migrationPendingAccounts_staging';
 
-const OWNER_ID = "custodial-owner-1"
-const OTHER_OWNER_ID = "custodial-owner-2"
-const PROVISIONED_ACCOUNT_ID = "self-custodial-account-1"
+const OWNER_ID = 'custodial-owner-1';
+const OTHER_OWNER_ID = 'custodial-owner-2';
+const PROVISIONED_ACCOUNT_ID = 'self-custodial-account-1';
 
-const READ_FAILURE = "SQLITE_CORRUPT: unable to open database file"
+const READ_FAILURE = 'SQLITE_CORRUPT: unable to open database file';
 
 /** A healthy record at the commit point: what a user stuck mid-migration depends on. */
 const healthyCheckpoint = {
@@ -48,207 +48,203 @@ const healthyCheckpoint = {
   accountId: PROVISIONED_ACCOUNT_ID,
   custodialAccountId: OWNER_ID,
   expectedReceiveSats: 36726,
-}
+};
 
-let disk: Record<string, string> = {}
-let isStoreUnreadable = false
+let disk: Record<string, string> = {};
+let isStoreUnreadable = false;
 
 const readDisk = async (key: string): Promise<string | null> => {
-  if (isStoreUnreadable) throw new Error(READ_FAILURE)
-  return disk[key] ?? null
-}
+  if (isStoreUnreadable) throw new Error(READ_FAILURE);
+  return disk[key] ?? null;
+};
 
-const storedCheckpoint = (): unknown => JSON.parse(disk[STORAGE_KEY])
+const storedCheckpoint = (): unknown => JSON.parse(disk[STORAGE_KEY]);
 
 beforeEach(() => {
-  jest.clearAllMocks()
-  isStoreUnreadable = false
+  jest.clearAllMocks();
+  isStoreUnreadable = false;
   disk = {
     [STORAGE_KEY]: JSON.stringify(healthyCheckpoint),
     [PENDING_KEY]: JSON.stringify({ [OWNER_ID]: PROVISIONED_ACCOUNT_ID }),
-  }
-  mockGetItem.mockImplementation(readDisk)
+  };
+  mockGetItem.mockImplementation(readDisk);
   mockSetItem.mockImplementation(async (key: string, value: string) => {
-    disk[key] = value
-  })
+    disk[key] = value;
+  });
   mockRemoveItem.mockImplementation(async (key: string) => {
-    delete disk[key]
-  })
-})
+    delete disk[key];
+  });
+});
 
-describe("an unreadable store is not an empty one", () => {
-  it("reads both resume sources back while the store is healthy", async () => {
+describe('an unreadable store is not an empty one', () => {
+  it('reads both resume sources back while the store is healthy', async () => {
     await expect(loadCheckpoint(STORAGE_KEY)).resolves.toMatchObject({
       accountId: PROVISIONED_ACCOUNT_ID,
-    })
+    });
     await expect(loadPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({
       [OWNER_ID]: PROVISIONED_ACCOUNT_ID,
-    })
-  })
+    });
+  });
 
-  it("reports a failed checkpoint read as a failure, not as a missing checkpoint", async () => {
-    isStoreUnreadable = true
+  it('reports a failed checkpoint read as a failure, not as a missing checkpoint', async () => {
+    isStoreUnreadable = true;
 
-    await expect(loadCheckpoint(STORAGE_KEY)).rejects.toThrow(READ_FAILURE)
-  })
+    await expect(loadCheckpoint(STORAGE_KEY)).rejects.toThrow(READ_FAILURE);
+  });
 
-  it("reports a failed pending-wallet read too, so the second resume source survives it", async () => {
-    isStoreUnreadable = true
+  it('reports a failed pending-wallet read too, so the second resume source survives it', async () => {
+    isStoreUnreadable = true;
 
-    await expect(loadPendingProvisionedAccounts(PENDING_KEY)).rejects.toThrow(
-      READ_FAILURE,
-    )
-  })
+    await expect(loadPendingProvisionedAccounts(PENDING_KEY)).rejects.toThrow(READ_FAILURE);
+  });
 
-  it("keeps the record on disk through a failed read", async () => {
-    isStoreUnreadable = true
-    await expect(loadCheckpoint(STORAGE_KEY)).rejects.toThrow(READ_FAILURE)
+  it('keeps the record on disk through a failed read', async () => {
+    isStoreUnreadable = true;
+    await expect(loadCheckpoint(STORAGE_KEY)).rejects.toThrow(READ_FAILURE);
 
-    isStoreUnreadable = false
+    isStoreUnreadable = false;
 
     await expect(loadCheckpoint(STORAGE_KEY)).resolves.toMatchObject({
       accountId: PROVISIONED_ACCOUNT_ID,
       expectedReceiveSats: 36726,
-    })
-  })
+    });
+  });
 
-  it("refuses to save over a checkpoint it could not read", async () => {
-    isStoreUnreadable = true
+  it('refuses to save over a checkpoint it could not read', async () => {
+    isStoreUnreadable = true;
 
     await expect(
       saveCheckpointToStorage(STORAGE_KEY, {
         step: MigrationCheckpoint.BalancesOverview,
         custodialAccountId: OWNER_ID,
       }),
-    ).rejects.toThrow(READ_FAILURE)
-  })
+    ).rejects.toThrow(READ_FAILURE);
+  });
 
-  it("leaves the account id and expected receive intact after that refusal", async () => {
-    isStoreUnreadable = true
+  it('leaves the account id and expected receive intact after that refusal', async () => {
+    isStoreUnreadable = true;
     await expect(
       saveCheckpointToStorage(STORAGE_KEY, {
         step: MigrationCheckpoint.BalancesOverview,
         custodialAccountId: OWNER_ID,
       }),
-    ).rejects.toThrow(READ_FAILURE)
+    ).rejects.toThrow(READ_FAILURE);
 
-    isStoreUnreadable = false
+    isStoreUnreadable = false;
 
     expect(storedCheckpoint()).toMatchObject({
       accountId: PROVISIONED_ACCOUNT_ID,
       expectedReceiveSats: 36726,
-    })
-  })
+    });
+  });
 
-  it("refuses to save a pending wallet rather than drop the owners it could not read", async () => {
-    isStoreUnreadable = true
+  it('refuses to save a pending wallet rather than drop the owners it could not read', async () => {
+    isStoreUnreadable = true;
 
     await expect(
       savePendingProvisionedAccount(PENDING_KEY, {
         custodialAccountId: OTHER_OWNER_ID,
-        accountId: "self-custodial-account-2",
+        accountId: 'self-custodial-account-2',
       }),
-    ).rejects.toThrow(READ_FAILURE)
+    ).rejects.toThrow(READ_FAILURE);
 
-    isStoreUnreadable = false
+    isStoreUnreadable = false;
 
     await expect(loadPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({
       [OWNER_ID]: PROVISIONED_ACCOUNT_ID,
-    })
-  })
+    });
+  });
 
   /** The clear shares the save's hazard: it writes the map back minus one owner, so against
    *  a store it could not read it would wipe every other owner's pending wallet. */
-  it("refuses to clear a pending wallet rather than wipe the owners it could not read", async () => {
-    isStoreUnreadable = true
+  it('refuses to clear a pending wallet rather than wipe the owners it could not read', async () => {
+    isStoreUnreadable = true;
 
-    await expect(
-      clearPendingProvisionedAccount(PENDING_KEY, OTHER_OWNER_ID),
-    ).rejects.toThrow(READ_FAILURE)
+    await expect(clearPendingProvisionedAccount(PENDING_KEY, OTHER_OWNER_ID)).rejects.toThrow(
+      READ_FAILURE,
+    );
 
-    isStoreUnreadable = false
+    isStoreUnreadable = false;
 
     await expect(loadPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({
       [OWNER_ID]: PROVISIONED_ACCOUNT_ID,
-    })
-  })
+    });
+  });
 
-  it("still clears the one owner once the store answers", async () => {
-    await clearPendingProvisionedAccount(PENDING_KEY, OWNER_ID)
+  it('still clears the one owner once the store answers', async () => {
+    await clearPendingProvisionedAccount(PENDING_KEY, OWNER_ID);
 
-    await expect(loadPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({})
-  })
+    await expect(loadPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({});
+  });
 
-  it("answers an old record as it is, without removing it", async () => {
-    disk[STORAGE_KEY] = JSON.stringify({ ...healthyCheckpoint, savedAt: 0 })
+  it('answers an old record as it is, without removing it', async () => {
+    disk[STORAGE_KEY] = JSON.stringify({ ...healthyCheckpoint, savedAt: 0 });
 
     await expect(loadCheckpoint(STORAGE_KEY)).resolves.toMatchObject({
       accountId: PROVISIONED_ACCOUNT_ID,
-    })
-    expect(mockRemoveItem).not.toHaveBeenCalled()
-  })
+    });
+    expect(mockRemoveItem).not.toHaveBeenCalled();
+  });
 
-  it("reads a truncated checkpoint as absent instead of stranding the key", async () => {
-    disk[STORAGE_KEY] = '{"step":"balancesOverview","savedAt"'
+  it('reads a truncated checkpoint as absent instead of stranding the key', async () => {
+    disk[STORAGE_KEY] = '{"step":"balancesOverview","savedAt"';
 
-    await expect(loadCheckpoint(STORAGE_KEY)).resolves.toBeNull()
-  })
+    await expect(loadCheckpoint(STORAGE_KEY)).resolves.toBeNull();
+  });
 
-  it("lets the next save repair a truncated checkpoint", async () => {
-    disk[STORAGE_KEY] = '{"step":"balancesOverview","savedAt"'
+  it('lets the next save repair a truncated checkpoint', async () => {
+    disk[STORAGE_KEY] = '{"step":"balancesOverview","savedAt"';
 
     await saveCheckpointToStorage(STORAGE_KEY, {
       step: MigrationCheckpoint.BalancesOverview,
       accountId: PROVISIONED_ACCOUNT_ID,
       custodialAccountId: OWNER_ID,
-    })
+    });
 
     await expect(loadCheckpoint(STORAGE_KEY)).resolves.toMatchObject({
       accountId: PROVISIONED_ACCOUNT_ID,
-    })
-  })
+    });
+  });
 
-  it("lets the next save repair a truncated pending-wallet record", async () => {
-    disk[PENDING_KEY] = '{"custodial-owner-1"'
+  it('lets the next save repair a truncated pending-wallet record', async () => {
+    disk[PENDING_KEY] = '{"custodial-owner-1"';
 
     await savePendingProvisionedAccount(PENDING_KEY, {
       custodialAccountId: OWNER_ID,
       accountId: PROVISIONED_ACCOUNT_ID,
-    })
+    });
 
     await expect(loadPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({
       [OWNER_ID]: PROVISIONED_ACCOUNT_ID,
-    })
-  })
+    });
+  });
 
-  it("still saves normally once the store answers", async () => {
+  it('still saves normally once the store answers', async () => {
     await saveCheckpointToStorage(STORAGE_KEY, {
       step: MigrationCheckpoint.BalancesOverview,
       custodialAccountId: OWNER_ID,
-    })
+    });
 
     expect(storedCheckpoint()).toMatchObject({
       accountId: PROVISIONED_ACCOUNT_ID,
       expectedReceiveSats: 36726,
-    })
-  })
-})
+    });
+  });
+});
 
 /** The same seam for the removal: the wrapper's best-effort remove logs a failure and
  *  answers as if it worked, so a clear built on it could never reach the caller's report. */
-describe("a removal the store refused is a failure, not a clear", () => {
-  it("rejects when the store refuses to remove the checkpoint", async () => {
-    mockRemoveItem.mockRejectedValueOnce(new Error("Database Error"))
+describe('a removal the store refused is a failure, not a clear', () => {
+  it('rejects when the store refuses to remove the checkpoint', async () => {
+    mockRemoveItem.mockRejectedValueOnce(new Error('Database Error'));
 
-    await expect(clearCheckpointFromStorage(STORAGE_KEY)).rejects.toThrow(
-      "Database Error",
-    )
-    expect(storedCheckpoint()).toMatchObject({ accountId: PROVISIONED_ACCOUNT_ID })
-  })
+    await expect(clearCheckpointFromStorage(STORAGE_KEY)).rejects.toThrow('Database Error');
+    expect(storedCheckpoint()).toMatchObject({ accountId: PROVISIONED_ACCOUNT_ID });
+  });
 
-  it("clears the checkpoint once the store answers", async () => {
-    await clearCheckpointFromStorage(STORAGE_KEY)
+  it('clears the checkpoint once the store answers', async () => {
+    await clearCheckpointFromStorage(STORAGE_KEY);
 
-    expect(disk[STORAGE_KEY]).toBeUndefined()
-  })
-})
+    expect(disk[STORAGE_KEY]).toBeUndefined();
+  });
+});

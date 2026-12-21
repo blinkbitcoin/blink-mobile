@@ -1,21 +1,21 @@
-import React from "react"
+import React from 'react';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import CustomModal from "@app/components/custom-modal/custom-modal"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import CustomModal from '@app/components/custom-modal/custom-modal';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { testProps } from '@app/utils/testProps';
 
 type TwoFactorTurnOffModalProps = {
-  isVisible: boolean
+  isVisible: boolean;
   /** Keep me protected, the X, the backdrop and the Android back: nothing changes. */
-  onKeepProtected: () => void
+  onKeepProtected: () => void;
   /** On to the authenticator's code, which turns it off. */
-  onContinue: () => void
+  onContinue: () => void;
   /** Once the modal is off the screen. */
-  onHidden?: () => void
-}
+  onHidden?: () => void;
+};
 
 /** Asked before the authenticator is turned off where it is not mandatory: it can be,
  *  but Blink recommends against it. */
@@ -25,11 +25,11 @@ export const TwoFactorTurnOffModal: React.FC<TwoFactorTurnOffModalProps> = ({
   onContinue,
   onHidden,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const { LL } = useI18nContext();
 
   return (
     <CustomModal
@@ -44,17 +44,17 @@ export const TwoFactorTurnOffModal: React.FC<TwoFactorTurnOffModalProps> = ({
       secondaryButtonTitle={LL.common.continue()}
       secondaryButtonOnPress={onContinue}
       onModalHide={onHidden}
-      {...testProps("two-factor-turn-off-modal")}
+      {...testProps('two-factor-turn-off-modal')}
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   description: {
-    textAlign: "center",
+    textAlign: 'center',
     fontSize: 16,
     lineHeight: 22,
     color: colors.textOnBackground,
     marginBottom: 20,
   },
-}))
+}));
