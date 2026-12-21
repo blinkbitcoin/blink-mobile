@@ -37,7 +37,7 @@
     "discardSecretBody": "Hii ndiyo mara pekee siri inayoonyeshwa. Ukiacha sasa, ufunguo hauwezi kupatikana tena na utalazimika kuunda mpya.",
     "done": "Imekamilika"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Pokea malipo kwa kutumia:",
     "buttonTitle": "Weka anwani yako",
     "yourLightningAddress": "anwani yako ya umeme",
@@ -134,7 +134,11 @@
             "question": "Basi  hasa Bitcoin ni nini?",
             "text": "Bitcoin ni pesa za kidigitali. \n\nZinaweza kutumwa mara moja kisalama kati ya watu wawili popote duniani - bila kutumia benki au kampuni yoyote ya kifedha kati.",
             "title": "Basi  hasa Bitcoin ni nini?",
-            "answers": ["Pesa ya kidigitali", "Mchezo wa video", "Mchoro mpya ya kikatuni"],
+            "answers": [
+              "Pesa ya kidigitali",
+              "Mchezo wa video",
+              "Mchoro mpya ya kikatuni"
+            ],
             "feedback": [
               "Sahihi. Umepata \"sat\" 1!",
               "Si sahihi, tafadhali jaribu tena.",
@@ -160,7 +164,11 @@
             "question": "Bitcoin zinaishi wapi?",
             "text": "Bitcoin ni namna mpya ya pesa. Inaweza tumiwa na mtu yeyote, wakati wowote -- pahali popote duniani. \n\nHaijaunganishwa na serikali yoyote au mkoa wowote (kama dola ya Marekani). Hakuna pesa ya karatasi, shilingi za chuma au kadi za plastiki. \n\nKila kitu ni 100% digitali. Bitcoin ni mtandao ya tarakilishi zinazotelekezwa kutumia matandao. \n\nUnaweza simamia bitcoin yako virahisi kutumia programu kwenye simu yako au kwenye tarakilishi.",
             "title": "Bitcoin zinaishi wapi?",
-            "answers": ["Kwenye mtandao", "Kwenye mwezi", "Katika akaunti ya benki ya shirikisho"],
+            "answers": [
+              "Kwenye mtandao",
+              "Kwenye mwezi",
+              "Katika akaunti ya benki ya shirikisho"
+            ],
             "feedback": [
               "Sahihi. Umepata sat nyingine 5.",
               "Si sahihi. Vyema...angalau bado ;)",
@@ -631,7 +639,11 @@
             "question": "Kati ya yafuatayo, NIPI katika vitu vifuatavyo si kipengee kizuri cha kuhifadhi thamani kutokana na ugumu wake katika kugawanywa kwa biashara ya kila siku",
             "text": "Uwezo wa kugawa kitu ni sifa muhimu ili kitu hicho kiwe kizuri cha kuhifadhi thamani.\n\nFikiria una noti ya $100 na unataka kununua pakiti ya chewing gum ambayo inagharimu senti 10. Mafanikio ya biashara hiyo yanategemea muuzaji kuwa na mabadiliko ya $99.90 yanayopatikana wakati huo.\n\nKatika jamii ambazo biashara ni ya kawaida, uwezo wa kugawanya kitu katika vipande vidogo zaidi huruhusu kubadilishana kwa usahihi zaidi na inaweza kufanya iwe rahisi kutumika katika shughuli za kila siku.\n\nBitcoin ni muhimu sana kwa hili, kwani inaweza kugawanywa mpaka kwenye sehemu ya milioni ya kitengo na kutumwa kwa vipande vidogo na sahihi.\n\nSarafu za kisheria kwa kawaida zinaweza kugawanywa mpaka kwenye pesa ya mfukoni, ambayo ina nguvu kidogo ya kununulia, hivyo kufanya sarafu za kisheria ziwe rahisi kugawanyika katika matumizi ya kawaida.\n\nDhahabu, ingawa inaweza kugawanywa kimwili, inaweza kuwa vigumu kutumika katika vipande vidogo kwa biashara ya kila siku.\n",
             "title": "Kitu lazima kiwe rahisi kugawanyika",
-            "answers": ["Dhahabu", "Bitcoin", "Sarafu za kisheria"],
+            "answers": [
+              "Dhahabu",
+              "Bitcoin",
+              "Sarafu za kisheria"
+            ],
             "feedback": [
               "Umesahihi. Dhahabu ni vigumu kugawanywa katika vipande vidogo kwa ajili ya biashara ya kila siku. Je, ulijua kwamba dhahabu imekuwa ikitumika kama kitu cha kuhifadhi thamani kwa maelfu ya miaka kutokana na ukosefu wake na uimara wake?",
               "Samahani, lakini hiyo sio kabisa sahihi. Bitcoin inaweza kugawanywa kwa urahisi sana katika kitengo chake cha msingi 'satoshi', na hata inaweza kugawanywa katika sehemu ndogo zaidi za milli-satoshis (1/1000 ya satoshi) kwenye Mtandao wa Lightning.",
@@ -642,7 +654,11 @@
             "question": "Sifa muhimu zaidi ya kitu cha kuhifadhi thamani ni ipi",
             "text": "Kitu bora cha kuhifadhi thamani kinapaswa kuwa na ugavi mdogo au kuwa nadra.\n\nHii ni kwa sababu uhaba unaweza kuunda thamani, watu mara nyingi wanatamani vitu nadra au vigumu kupatikana. Kwa mfano, bitcoin imeundwa kuwa na kiwango cha juu cha milioni 21, ambacho huwapa kila mmiliki asilimia inayojulikana ya jumla ya ugavi iwezekanavyo.\n\nTofauti na hilo, ugavi wa dhahabu unaweza kuongezeka kupitia njia mpya za uchimbaji, na sarafu za kisheria mara nyingi zinaweza kuwa na mzunguko wa bei, hivyo kupunguza thamani kwa muda.\n",
             "title": "Kitu cha fedha lazima kiwe nadra",
-            "answers": ["Uhaba", "Uwingi", "Urahisi wa uzalishaji"],
+            "answers": [
+              "Uhaba",
+              "Uwingi",
+              "Urahisi wa uzalishaji"
+            ],
             "feedback": [
               "Hongera! Umesahihi. Je, ulijua kwamba kamwe kutakuwa na jumla ya bitcoin milioni 21 tu zilizopo, hivyo kuifanya kuwa mali nadra na yenye thamani?",
               "Samahani, lakini wingi si sifa muhimu zaidi kwa kitu cha kuhifadhi thamani. Bahati nzuri wakati ujao",
@@ -1393,7 +1409,11 @@
             "question": "Inachukua muda gani kwa malipo kuwa salama kwenye Mtandao wa Radi",
             "text": "Kwenye mtandao wa Bitcoin, miamala huwekwa pamoja katika vikundi vinavyoitwa bloki, na bloki mpya huongezwa kwenye blockchain takriban kila dakika 10. Wakati malipo yanafanywa kwa kutumia Bitcoin, yanachukuliwa kuwa salama baada ya kuthibitishwa na bloki sita, au takriban saa moja.\n\nKwenye Mtandao wa Radi, malipo hayahitaji kusubiri kuthibitishwa na bloki ili kuwa salama. Badala yake, yanafanyika papo hapo na kumalizika kwa sekunde chache tu.\n\nHii inawezesha kutumia Mtandao wa Radi kwa miamala ya rejareja, malipo ya mtu kwa mtu, au hali yoyote ambapo unahitaji kufanya malipo mara moja.\n",
             "title": "Malipo ya Papo Hapo",
-            "answers": ["Muda wa sekunde", "Dakika 10", "Saa 1"],
+            "answers": [
+              "Muda wa sekunde",
+              "Dakika 10",
+              "Saa 1"
+            ],
             "feedback": [
               "Sahihi! Hii inafanya Mtandao wa Radi kuwa chaguo bora kwa hali ambapo unahitaji kufanya malipo mara moja, kama miamala ya rejareja au malipo ya mtu kwa mtu",
               "Sio sahihi! Kwenye mtandao wa Bitcoin, miamala huwekwa pamoja katika vikundi vinavyoitwa bloki ambavyo huongezwa kwenye blockchain takriban kila dakika 10. Hata hivyo, kwenye Mtandao wa Radi, malipo hayahitaji kusubiri kuthibitishwa na bloki ili kuwa salama. Jaribu tena",
@@ -1499,7 +1519,11 @@
             "question": "Ni kitu gani pekee kinachothibitisha pesa yoyote, kulingana na Parker Lewis",
             "text": "Wazo la pesa iliyothibitishwa ni kinyume chake, kwani thibitisho lenyewe basi litachukuliwa kama pesa. Sehemu ya thamani ya pesa inatokana na nadra yake. Bitcoin haina haja ya kuthibitishwa na kitu kingine ambacho ni nadra kwa sababu yenyewe ni nadra.\n\nInaweza kuthibitishwa na kukaguliwa kupitia njia huru, na inakosa hatari ya pande ya tatu. Hakuna mtu wa tatu ambaye lazima awe na uaminifu wa kuhifadhi na kusimamia bidhaa au mali. Ikiwa kuna kitu chochote, ni kwamba labda siku za usoni zitathibitishwa na Bitcoin.\n\nKama Parker Lewis alivyosema, \"Mwishowe, Bitcoin inathibitishwa na kitu, na ni kitu pekee kinachothibitisha pesa yoyote: ithibati ya sifa zake za kifedha.\"\n",
             "title": "Je, pesa inapaswa kuthibitishwa na kitu?",
-            "answers": ["Ithibati ya sifa zake za kifedha", "Uzito wake", "Maua rangi ya zambarau"],
+            "answers": [
+              "Ithibati ya sifa zake za kifedha",
+              "Uzito wake",
+              "Maua rangi ya zambarau"
+            ],
             "feedback": [
               "Sahihi kabisa! Kulingana na Parker Lewis, kitu pekee kinachothibitisha pesa yoyote ni ithibati ya sifa zake za kifedha",
               "Hiyo si sahihi kabisa. Ingawa uzito unaweza kuchangia thamani ya pesa, si kitu pekee kinachothibitisha pesa. Jaribu tena",
@@ -1575,7 +1599,11 @@
             "question": "Je, ni sahihi kudai kuwa sifa za Bitcoin zimesababisha ongezeko la jumla la shughuli za uhalifu",
             "text": "Bitcoin ni zana isiyoegemea upande wowote ya kubadilishana thamani, na haina imani asilia, maoni au maadili. Maana yake imedhamiriwa na jinsi inavyotumiwa. Si sahihi kudai kwamba sifa za bitcoin zimesababisha ongezeko la jumla la shughuli za uhalifu.Uhalifu hautokani na upatikanaji wa zana, bali unatokana na hali za kibinafsi. Ikiwa bitcoin ni muhimu, inaweza kutumika na mtu yeyote, ikiwa ni pamoja na wahalifu. Ikiwa haina maana, haiwezi kutumiwa na mtu yeyote, wakiwemo wahalifu.Kama Parker Lewis alivyosema, \"Hakuna kitu cha asili kuhusu zana zinazotumiwa kuwezesha uhalifu ambazo zinazifanya kuwa uhalifu ndani yake. Licha ya matumizi ya uhalifu, hakuna anayepiga simu. kwa kupiga marufuku barabara, mtandao, barua, n.k.\"\n",
             "title": "Bitcoin ni ya Wahalifu",
-            "answers": ["Hapana", "Ndio", "Inategemea hali za mtu binafsi"],
+            "answers": [
+              "Hapana",
+              "Ndio",
+              "Inategemea hali za mtu binafsi"
+            ],
             "feedback": [
               "Vizuri sana! Umeitambua kwa usahihi kwamba si sahihi kudai kuwa sifa za Bitcoin zimesababisha ongezeko la jumla la shughuli za uhalifu.",
               "Ninaona wewe ni shabiki wa vichwa vya habari vya kusisimua na kuruka hitimisho. Kwa bahati mbaya, hilo halitokani na ukweli",
@@ -2060,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Nembo ya Blink",
     "logInCreateAccount": "Ingia / Unda akaunti",
     "createAccount": "Unda akaunti mpya",
     "exploreWallet": "Tafuta mkoba",
@@ -2270,6 +2299,7 @@
     "redeemAmountFrom": "Komboa {amountToRedeem: string} kutoka kwa {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Piga msimbo wa QR kutoka kwenye picha zako",
     "invalidContent": "Tulipata:\n\n{found: string} \n\nHii sio anwani halisi ya Bitcoin wala ankara ya Lightning.",
     "expiredContent": "Tulipata:{found: string} Ankara hii imeisha muda wake",
     "unresolvedContent": "Tumepata:\n\n{found: string}\n\nHatukuweza kuchakata msimbo huu. Huenda umeisha muda wake, au huduma haipatikani kwa muda. Omba msimbo mpya au ujaribu tena baadaye.",
@@ -2744,7 +2774,9 @@
     "findingAccount": "Inatafuta akaunti ya malipo haya...",
     "txNotFoundInAccounts": "Malipo haya hayakupatikana katika akaunti yoyote kwenye kifaa hiki. Huenda ni ya akaunti iliyotoka.",
     "txLoadFailed": "Imeshindwa kupakia malipo haya. Angalia muunganisho wako kisha ujaribu tena.",
-    "switchedForPayment": "Imebadilisha hadi {identifier: string} ili kuonyesha malipo haya"
+    "switchedForPayment": "Imebadilisha hadi {identifier: string} ili kuonyesha malipo haya",
+    "copy": "Nakili {entry: string}",
+    "openInBrowser": "Fungua {entry: string} kwenye kivinjari"
   },
   "FeeRatesScreen": {
     "title": "Viwango vya ada",
@@ -4250,12 +4282,12 @@
     "title": "Hii ni akaunti isiyo ya udhamini",
     "body": "Ili kujifunza zaidi, soma chapisho letu la blogu",
     "cta": "Soma"
-  },
+    },
   "StaleCloudBundleBulletin": {
     "title": "Sasisha nakala yako ya wingu",
     "body": "Kifurushi chako cha dharura kwenye {provider} kimepitwa na wakati. Hifadhi nakala ya mkoba wako tena ili kukisasisha.",
     "cta": "Hifadhi nakala tena"
-  },
+    },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Bado hakuna kifurushi cha dharura. Kinaundwa baada ya muamala wako wa kwanza.",
     "exportFailed": "Imeshindwa kupakua kifurushi cha dharura."

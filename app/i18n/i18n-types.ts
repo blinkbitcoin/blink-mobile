@@ -19,6 +19,7 @@ export type Locales =
 	| 'hr'
 	| 'hu'
 	| 'hy'
+	| 'id'
 	| 'it'
 	| 'ja'
 	| 'lg'
@@ -33,13 +34,14 @@ export type Locales =
 	| 'th'
 	| 'tr'
 	| 'vi'
+	| 'xh'
 
 export type Translation = RootTranslation
 
 export type Translations = RootTranslation
 
 type RootTranslation = {
-	GaloyAddressScreen: {
+	BlinkAddressScreen: {
 		/**
 		 * R​e​c​e​i​v​e​ ​p​a​y​m​e​n​t​ ​b​y​ ​u​s​i​n​g​:
 		 */
@@ -6452,6 +6454,10 @@ type RootTranslation = {
 	}
 	GetStartedScreen: {
 		/**
+		 * B​l​i​n​k​ ​l​o​g​o
+		 */
+		logoLabel: string
+		/**
 		 * L​o​g​ ​i​n​ ​/​ ​c​r​e​a​t​e​ ​a​c​c​o​u​n​t
 		 */
 		logInCreateAccount: string
@@ -7255,6 +7261,10 @@ type RootTranslation = {
 		redeemAmountFrom: RequiredParams<'amountToRedeem' | 'domain'>
 	}
 	ScanningQRCodeScreen: {
+		/**
+		 * S​c​a​n​ ​a​ ​Q​R​ ​c​o​d​e​ ​f​r​o​m​ ​y​o​u​r​ ​p​h​o​t​o​s
+		 */
+		openGallery: string
 		/**
 		 * W​e​ ​f​o​u​n​d​:​
 	​
@@ -9213,6 +9223,16 @@ type RootTranslation = {
 		 * @param {string} identifier
 		 */
 		switchedForPayment: RequiredParams<'identifier'>
+		/**
+		 * C​o​p​y​ ​{​e​n​t​r​y​}
+		 * @param {string} entry
+		 */
+		copy: RequiredParams<'entry'>
+		/**
+		 * O​p​e​n​ ​{​e​n​t​r​y​}​ ​i​n​ ​b​r​o​w​s​e​r
+		 * @param {string} entry
+		 */
+		openInBrowser: RequiredParams<'entry'>
 	}
 	FeeRatesScreen: {
 		/**
@@ -14795,7 +14815,7 @@ type RootTranslation = {
 }
 
 export type TranslationFunctions = {
-	GaloyAddressScreen: {
+	BlinkAddressScreen: {
 		/**
 		 * Receive payment by using:
 		 */
@@ -21198,6 +21218,10 @@ export type TranslationFunctions = {
 	}
 	GetStartedScreen: {
 		/**
+		 * Blink logo
+		 */
+		logoLabel: () => LocalizedString
+		/**
 		 * Log in / create account
 		 */
 		logInCreateAccount: () => LocalizedString
@@ -21972,6 +21996,10 @@ export type TranslationFunctions = {
 		redeemAmountFrom: (arg: { amountToRedeem: string, domain: string }) => LocalizedString
 	}
 	ScanningQRCodeScreen: {
+		/**
+		 * Scan a QR code from your photos
+		 */
+		openGallery: () => LocalizedString
 		/**
 		 * We found:
 
@@ -23872,6 +23900,14 @@ export type TranslationFunctions = {
 		 * Switched to {identifier} to show this payment
 		 */
 		switchedForPayment: (arg: { identifier: string }) => LocalizedString
+		/**
+		 * Copy {entry}
+		 */
+		copy: (arg: { entry: string }) => LocalizedString
+		/**
+		 * Open {entry} in browser
+		 */
+		openInBrowser: (arg: { entry: string }) => LocalizedString
 	}
 	FeeRatesScreen: {
 		/**

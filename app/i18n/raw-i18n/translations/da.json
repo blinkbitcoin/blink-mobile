@@ -37,7 +37,7 @@
     "discardSecretBody": "Dette er den eneste gang, hemmeligheden vises. Hvis du forlader nu, kan nøglen ikke gendannes, og du bliver nødt til at oprette en ny.",
     "done": "Færdig"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Modtag betaling via:",
     "buttonTitle": "Indtast din adresse",
     "yourLightningAddress": "Din Lightning-adresse",
@@ -134,7 +134,11 @@
             "question": "Så hvad præcist er Bitcoin?",
             "text": "Bitcoin er digitale penge. \n\nBitcoin kan overføres øjeblikkeligt og sikkert mellem to personer hvor som helst i verden — uden behov for en bank eller et andet finansielt firma i midten.",
             "title": "Så hvad præcist er Bitcoin?",
-            "answers": ["Digitale penge", "Et videospil", "En ny tegneseriefigur"],
+            "answers": [
+              "Digitale penge",
+              "Et videospil",
+              "En ny tegneseriefigur"
+            ],
             "feedback": [
               "Korrekt. Du har netop tjent 1 \"sat\"!",
               "Forkert, prøv venligst igen.",
@@ -145,7 +149,11 @@
             "question": "Jeg har netop tjent en \"sat\". Hvad er det?",
             "text": "Én \"Sat\" er den mindste enhed af en bitcoin. \n\nVi ved alle, at én dansk krone kan opdeles i 100 øre. På samme måde kan én bitcoin opdeles i 100.000.000 sats. \n\nFaktisk behøver du ikke eje én hel bitcoin for at kunne bruge den. Du kan bruge bitcoin, uanset om du har 20 sats, 3000 sats — eller 100.000.000 sats (som du nu ved, svarer til én bitcoin).",
             "title": "Jeg har netop tjent en \"sat\". Hvad er det?",
-            "answers": ["Den mindste enhed af Bitcoin", "En lille satellit", "En rum-kat 🐱🚀"],
+            "answers": [
+              "Den mindste enhed af Bitcoin",
+              "En lille satellit",
+              "En rum-kat 🐱🚀"
+            ],
             "feedback": [
               "Korrekt. Du har netop tjent to sats mere!!",
               "Måske.. men det er ikke det korrekte svar i denne sammenhæng 🙂",
@@ -156,7 +164,11 @@
             "question": "Hvor eksisterer bitcoin?",
             "text": "Bitcoin er en ny form for penge. Bitcoin kan bruges af alle, når som helst - hvor som helst i verden. \n\nBitocoin er ikke bundet til en bestemt regering eller region (som f.eks. den danske krone). Der er heller ingen papirsedler, metalmønter eller plastikkort. \n\nAlt er 100% digitalt. Bitcoin er et netværk af computere, der kører på internettet. \n\nDine bitcoin administreres nemt med software på din smartphone eller computer!",
             "title": "Hvor eksisterer bitcoin?",
-            "answers": ["På Internettet", "På månen", "I en bankkonto"],
+            "answers": [
+              "På Internettet",
+              "På månen",
+              "I en bankkonto"
+            ],
             "feedback": [
               "Korrekt. Du har netop tjent 5 sats mere.",
               "Forkert. Eller... ihvertfald ikke endnu ;)",
@@ -627,7 +639,11 @@
             "question": "Hvilket af følgende er IKKE et godt værdiopbevaringsmiddel på grund af vanskeligheder med nemt at opdele for daglig handel",
             "text": "Evnen til at opdele et gode er en vigtig egenskab for, at det er et godt værdiopbevaringsmiddel.\n\nForestil dig, at du har en 100 kronseddel og vil købe en pakke tyggegummi til 10 øre. Succesen af handlen afhænger af, at sælgeren har 99,90 kroner i byttepenge til rådighed i det øjeblik.\n\nI samfund, hvor handel er udbredt, giver evnen til at opdele et gode i mindre mængder mulighed for mere præcis udveksling og kan gøre det nemmere at bruge i dagligdags transaktioner.\n\nBitcoin er særligt nyttig i denne henseende, da det kan opdeles ned til en hundred milliontedel af en enhed og overføres i små og nøjagtige mængder.\n\nFiat-valutaer er typisk opdelte ned til småpenge, som har lille købekraft, hvilket gør fiat-valuta tilstrækkeligt opdelbar i praksis.\n\nGuld, selvom det fysisk kan opdeles, kan være vanskeligt at bruge i små mængder til hverdags handel.\n",
             "title": "Godet skal være let at opdele",
-            "answers": ["Guld", "Bitcoin", "Fiat-valuta"],
+            "answers": [
+              "Guld",
+              "Bitcoin",
+              "Fiat-valuta"
+            ],
             "feedback": [
               "Du har ret. Guld er svært at dele op i små mængder til daglig handel. Vidste du, at guld har været brugt som værdiopbevaringsmiddel i tusinder af år på grund af dets sjældenhed og holdbarhed",
               "Beklager, men det er ikke helt rigtigt. Bitcoin er meget opdelelig i sin basisenhed 'satoshi', og det kan endda deles op i milli-satoshis (1/1000 af en satoshi) på Lightning-netværket",
@@ -638,7 +654,11 @@
             "question": "Hvad er den vigtigste egenskab for et værdiopbevaringsmiddel",
             "text": "Et godt værdiopbevaringsmiddel skal have begrænset udbud eller være sjældent.\n\nDette skyldes, at sjældenhed kan skabe værdi, da folk ofte ønsker sjældne eller svært tilgængelige genstande. Bitcoin er eksempelvis designet til at have et maksimum på 21 millioner enheder, hvilket giver hver ejer en kendt procentdel af det samlede mulige udbud.\n\nI modsætning hertil kan udbuddet af guld potentielt øges gennem nye minedriftsmetoder, og fiat-valutaer er ofte udsat for inflation, hvilket fører til en værdiforringelse over tid.\n",
             "title": "En monetær gode skal være sjældent",
-            "answers": ["Sjældenhed", "Overflod", "Let produktion"],
+            "answers": [
+              "Sjældenhed",
+              "Overflod",
+              "Let produktion"
+            ],
             "feedback": [
               "Tillykke! Du har ret. Vidste du, at der for altid kun vil være maksimalt 21 millioner bitcoin i omløb, hvilket gør det til et sjældent og værdifuldt aktiv",
               "Beklager, men overflod er ikke den vigtigste egenskab for et værdiopbevaringsmiddel. Bedre held næste gang",
@@ -1219,7 +1239,11 @@
             "question": "Hvilken teknologi implementerede Satoshi for at løse problemer med centralisering samt løse dobbeltforbrugsproblemet",
             "text": "For at tackle tidligere nævnte problemer med centralisering og løse dobbeltforbrugsproblemet opfandt Satoshi en løsning baseret på et decentraliseret netværk af knudepunkter også kaldt \"noder\" på engelsk.\n\nKnudepunkter er computere, der konstant er i kontakt med hinanden. Dette i sig selv er ikke noget nyt. Internettet har en lignende infrastruktur af sammenkoblede knudepunkter.\n\nAlle Bitcoin-knudepunkter opbevarer en kopi af fortegnelsen over alle transaktioner i Bitcoin-netværkets historie.\n\nDenne nye, decentraliserede form for bogføring, kaldet blockchain, blev først succesfuldt implementeret i Bitcoin og er ekstremt modstandsdygtig over for manipulation.\n",
             "title": "Peer-to-Peer Netværk",
-            "answers": ["Blokkæden", "Internettet", "Et decentraliseret netværk af knudepunkter"],
+            "answers": [
+              "Blokkæden",
+              "Internettet",
+              "Et decentraliseret netværk af knudepunkter"
+            ],
             "feedback": [
               "Korrekt! Satoshi var den første til succesfuldt at implementere blockchain - et koncept, der først blev beskrevet i 1991 af Stuart Haber og W. Scott Stornetta. Det er en decentraliseret form for bogføring, der er modstandsdygtig over for manipulation og giver brugerne mulighed for at foretage og verificere transaktioner uden behov for en central myndighed",
               "Nej. Internettet er et globalt netværk af sammenkoblede computere, men det blev ikke opfundet af Satoshi og løser ikke problemer med centralisering ej heller dobbeltforbrugsproblemet. Prøv igen",
@@ -1385,7 +1409,11 @@
             "question": "Hvor lang tid tager det for en betaling at blive betragtet som sikker på Lightning-netværket",
             "text": "På Bitcoin-netværket grupperes transaktioner sammen i blokke, og nye blokke tilføjes til blockchain cirka hver 10. minut. Når en betaling foretages ved hjælp af Bitcoin, betragtes den som sikker, efter den er blevet bekræftet af seks blokke, eller omkring en time.\n\nPå Lightning-netværket behøver betalinger ikke at vente på blok-bekræftelser for at blive betragtet som sikre. I stedet er de øjeblikkelige og fuldføres på få sekunder.\n\nDette gør det muligt at bruge Lightning-netværket til detailtransaktioner, betalinger imellem personer som vi kender det fra MobilePay eller enhver anden situation, hvor du har brug for at foretage en betaling med det samme.\n",
             "title": "Øjeblikkelige Betalinger",
-            "answers": ["I løbet af nogle sekunder", "10 minutter", "1 time"],
+            "answers": [
+              "I løbet af nogle sekunder",
+              "10 minutter",
+              "1 time"
+            ],
             "feedback": [
               "Korrekt! Dette gør Lightning-netværket til en fantastisk mulighed for situationer, hvor du har brug for at foretage en betaling med det samme, såsom detailtransaktioner eller betalinger i mellem personer.",
               "Forkert! På Bitcoin-netværket grupperes transaktioner i blokke, der tilføjes til blockchain cirka hver 10. minut. Men på Lightning-netværket behøver betalinger ikke at vente på blok bekræftelser for at blive betragtet som sikre. Prøv igen",
@@ -1491,7 +1519,11 @@
             "question": "Hvad er det eneste, der understøtter alle former for penge, ifølge Parker Lewis",
             "text": "Tanken om understøttede penge er selvmodsigende, da støtten selv da ville blive betragtet som penge. En del af værdien af penge kommer fra deres sjældenhed. Bitcoin behøver ikke at blive understøttet af noget andet der er sjældent da det i sig selv har absolut knaphed.\n\nVed at være verificerbar og have mulighed for uafhængig revision betyder, at Bitcoin er fri for modpartsrisiko. Der er ingen tredjepart, man skal stole på for at opbevare og sikre varer eller aktiver. Hvis man skal forestille sig noget realistisk i denne sammenhæng, vil det nærmere være, at fremtiden vil blive understøttet af bitcoin.\n\nSom Parker Lewis udtalte, \"I sidste ende er Bitcoin understøttet af noget, og det er det eneste, der understøtter penge: troværdigheden af dens monetære egenskaber.\"\n",
             "title": "Skal penge være understøttet af noget?",
-            "answers": ["Troen på dens monetære egenskaber", "Sjældenhed", "Farven lilla"],
+            "answers": [
+              "Troen på dens monetære egenskaber",
+              "Sjældenhed",
+              "Farven lilla"
+            ],
             "feedback": [
               "Spot on! Ifølge Parker Lewis er det eneste, der understøtter en hvilken som helst valuta, troen på dens monetære egenskaber",
               "Det er ikke helt rigtigt. Selvom sjældenhed helt sikkert kan bidrage til værdien af penge, er det ikke det eneste, der understøtter dem. Prøv igen",
@@ -1567,7 +1599,11 @@
             "question": "Er det korrekt at hævde, at Bitcoins egenskaber har ført til en samlet stigning i kriminel aktivitet",
             "text": "Bitcoin er et neutralt værktøj til udveksling af værdi og har ingen overbevisninger, meninger eller værdier. Dets betydning afhænger af hvordan det bruges. Det er ikke korrekt at hævde, at Bitcoins egenskaber har ført til en stigning i kriminel aktivitet.\n\nKriminalitet stammer ikke fra adgangen til værktøjer, men snarere fra individuelle omstændigheder. Hvis bitcoin er nyttig, kan den bruges af alle, herunder kriminelle. Hvis det ikke er nyttig, kan det ikke bruges af nogen, herunder kriminelle.\n\nSom Parker Lewis udtalte, \"Der er ingen grundlæggende egenskaber ved de værktøjer, der anvendes til at lette forbrydelser, der gør dem kriminelle i sig selv. På trods af kriminel brug, er der ingen, der kræver forbud mod veje, internettet, post osv.\"\n",
             "title": "Bitcoin er for kriminelle",
-            "answers": ["Nej", "Ja", "Det afhænger af de individuelle omstændigheder"],
+            "answers": [
+              "Nej",
+              "Ja",
+              "Det afhænger af de individuelle omstændigheder"
+            ],
             "feedback": [
               "Godt gået! Du har rigtigt nok identificeret, at det ikke er korrekt at hævde, at Bitcoins egenskaber har ført til en stigning i kriminel aktivitet.",
               "Jeg kan se, du er fan af sensationelle overskrifter og hurtige konklusioner. Desværre er det ikke baseret på virkeligheden",
@@ -1893,7 +1929,11 @@
             "question": "Hvad er Pareto-princippet, også kendt som 80/20-reglen, et eksempel på",
             "text": "Magtlove er en måde at forstå, hvordan to ting er relateret. Når én ting ændres, ændres den anden ting på en måde, der er relateret til den første ændring. Magtlove kan vise sig i forskellige områder som sprog, biologi og rummet. Små ændringer i én ting kan ofte føre til større ændringer i den anden ting.\n\nI økonomi vises magtlove ofte i grafer. Et eksempel på en magtlov er Pareto-princippet, som siger, at omkring 80% af resultaterne kommer fra 20% af de ting, der forårsager dem. På et marked kan dette betyde, at 20% af producenterne udgør 80% af markedet.\n\nMagtlove kan også ses i andre dele af bitcoin, som hvor meget magt en gruppe af bitcoin minere har eller hvor mange hardware tegnebøger forskellige virksomheder sælger. De kan også ses i, hvordan bitcoin er fordelt blandt forskellige adresser.\n",
             "title": "Magtlove",
-            "answers": ["En magtlov i økonomi", "En type pastaret", "En måde at folde tøj på"],
+            "answers": [
+              "En magtlov i økonomi",
+              "En type pastaret",
+              "En måde at folde tøj på"
+            ],
             "feedback": [
               "Godt gået! Pareto-princippet, også kendt som 80/20-reglen, er en magtlov, der forklarer, hvordan en lille del af noget (som 20% af producenterne) kan have stor indflydelse (som f.eks. 80% af markedsandelen).",
               "Beklager, men det ser ud til, at du skal læse op på din økonomi og ikke dine kulinariske færdigheder. Pareto-princippet er ikke en type pasta, selvom det måske ville være en velsmagende måde at huske det på",
@@ -2048,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink-logo",
     "logInCreateAccount": "Log in / opret konto",
     "createAccount": "Opret ny konto",
     "exploreWallet": "Udforsk tegnebog",
@@ -2258,6 +2299,7 @@
     "redeemAmountFrom": "Indløs {amountToRedeem: string} fra {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Scan en QR-kode fra dine billeder",
     "invalidContent": "Vi fandt:\n\n{found: string}\n\nDette er ikke en gyldig Bitcoin adresse eller Lightning-faktura",
     "expiredContent": "Vi fandt:\n\n{found: string}\n\nDenne faktura er udløbet",
     "unresolvedContent": "Vi fandt:\n\n{found: string}\n\nVi kunne ikke behandle denne kode. Den kan være udløbet, eller tjenesten er midlertidigt utilgængelig. Bed om en ny kode, eller prøv igen senere.",
@@ -2732,7 +2774,9 @@
     "findingAccount": "Finder kontoen for denne betaling...",
     "txNotFoundInAccounts": "Denne betaling blev ikke fundet på nogen konto på denne enhed. Den tilhører muligvis en konto, der er logget ud.",
     "txLoadFailed": "Kunne ikke indlæse denne betaling. Tjek din forbindelse, og prøv igen.",
-    "switchedForPayment": "Skiftede til {identifier: string} for at vise denne betaling"
+    "switchedForPayment": "Skiftede til {identifier: string} for at vise denne betaling",
+    "copy": "Kopiér {entry: string}",
+    "openInBrowser": "Åbn {entry: string} i browseren"
   },
   "FeeRatesScreen": {
     "title": "Gebyrsatser",
@@ -4238,12 +4282,12 @@
     "title": "Dette er en ikke-depotkonto",
     "body": "Læs vores blogindlæg for at lære mere",
     "cta": "Læs"
-  },
+    },
   "StaleCloudBundleBulletin": {
     "title": "Opdater din sikkerhedskopi i skyen",
     "body": "Dit nødbundt i {provider} er forældet. Sikkerhedskopiér din tegnebog igen for at opdatere det.",
     "cta": "Sikkerhedskopiér igen"
-  },
+    },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Intet nødbundt endnu. Det oprettes efter din første transaktion.",
     "exportFailed": "Kunne ikke downloade nødbundtet."
