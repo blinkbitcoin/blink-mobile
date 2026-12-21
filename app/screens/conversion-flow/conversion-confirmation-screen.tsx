@@ -142,7 +142,10 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
       : { id: btcWallet.id, currency: WalletCurrency.Btc }
 
   const fromAmount = convertMoneyAmount(moneyAmount, fromWallet.currency)
-  const toAmount = convertMoneyAmount(moneyAmount, toWallet.currency)
+  /** A self-custodial transfer shows what its quote delivers once it has one: from 0.32
+   *  the provider rounds dollars down to the cent, under the amount entered. */
+  const toAmount =
+    nonCustodialConversion.toAmount ?? convertMoneyAmount(moneyAmount, toWallet.currency)
 
   const fromWalletLabel =
     fromWallet.currency === WalletCurrency.Btc ? LL.common.bitcoin() : LL.common.dollar()

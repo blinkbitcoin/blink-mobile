@@ -3,6 +3,7 @@ import { ConversionStatus, PaymentStatus } from "@breeztech/breez-sdk-spark-reac
 
 import {
   findLostConversion,
+  findPendingOwnConversion,
   isDeliveryAsExpected,
   isPaymentOfLostConversion,
   markReceivedHistory,
@@ -117,6 +118,7 @@ const LOST = {
   expectedDeliveries: [
     { tokenIdentifier: DOLLAR_TOKEN, amount: QUOTED_OUT, isAutomatic: false },
   ],
+  startedAtMs: (MARK_SEC + 1) * 1000,
   lastAttemptAtMs: (MARK_SEC + 1) * 1000,
 }
 
@@ -717,5 +719,279 @@ describe("findLostConversion", () => {
     )
 
     expect(lookup).toEqual({ status: "unreadable", error: offline })
+  })
+})
+
+/** A conversion's delivery with the legs 0.32 fills in: what it paid in on the first. */
+const withLegsPayingIn = <T extends ReturnType<typeof delivery>>(
+  payment: T,
+  paidIn: number,
+) => ({
+  ...payment,
+  conversionDetails: {
+    status: ConversionStatus.Completed,
+    conversions: [{ from: { amount: BigInt(paidIn) } }],
+  },
+})
+
+describe("a delivery with the legs 0.32 fills in", () => {
+  const QUOTED_IN = 5000
+  const expected = {
+    tokenIdentifier: DOLLAR_TOKEN,
+    amount: QUOTED_OUT,
+    amountIn: QUOTED_IN,
+    isAutomatic: false,
+  }
+
+  /** 0.27.1 filled them in on a lost conversion's delivery once its refund pass found the
+   *  swap had run, so a lost transfer's delivery is matched by what it paid in, as then. */
+  it.each([
+    ["a transfer of the user's own", delivery()],
+    ["a Stable Balance sweep", delivery({ purpose: "AutoConversion" })],
+  ])("reads what %s paid in", (_label, payment) => {
+    expect(paidInOf(withLegsPayingIn(payment, QUOTED_IN) as never)).toBe(QUOTED_IN)
+  })
+
+  it("takes a delivery that paid in about what the attempt was quoted to", () => {
+    const payment = withLegsPayingIn(delivery(), QUOTED_IN + 10)
+
+    expect(isDeliveryAsExpected(payment as never, expected)).toBe(true)
+  })
+
+  /** 0.32 fills them in on every such delivery, where 0.27.1 left one whose call answered
+   *  without: one paying in 5% off is another conversion's, where 0.27.1 matched it by
+   *  what it delivered. */
+  it("takes a delivery that paid in 5% off the attempt for another conversion's", () => {
+    const payment = withLegsPayingIn(delivery(), QUOTED_IN * 1.05)
+
+    expect(isDeliveryAsExpected(payment as never, expected)).toBe(false)
+  })
+})
+
+const SEND = 0
+
+/** What the wallet sent into a conversion, as 0.32 records it from the deposit on. */
+const sentIntoConversion = ({
+  id = "snd-conversion",
+  purpose = "SelfTransfer",
+  status = ConversionStatus.Pending,
+  paymentType = SEND,
+  provider = "Amm",
+}: {
+  id?: string
+  purpose?: "SelfTransfer" | "AutoConversion" | "OngoingPayment"
+  status?: ConversionStatus
+  paymentType?: number
+  provider?: "Amm" | "Orchestra"
+} = {}) => ({
+  id,
+  timestamp: BigInt(MARK_SEC + 5),
+  amount: BigInt(5000),
+  status: PaymentStatus.Completed,
+  paymentType,
+  details: {
+    tag: "Spark",
+    inner: {
+      invoiceDetails: undefined,
+      htlcDetails: undefined,
+      conversionInfo: {
+        tag: provider,
+        inner: {
+          poolId: "orchestra:quote",
+          conversionId: "conversion",
+          status,
+          fee: undefined,
+          purpose: { tag: purpose },
+        },
+      },
+    },
+  },
+  conversionDetails: undefined,
+})
+
+describe("findPendingOwnConversion", () => {
+  const walletAnswering = (...pages: Array<ReadonlyArray<unknown>>) => {
+    const listPayments = jest.fn()
+    pages.forEach((payments) => listPayments.mockResolvedValueOnce({ payments }))
+    listPayments.mockResolvedValue({ payments: [] })
+    const syncWallet = jest.fn().mockResolvedValue({})
+    return { listPayments, syncWallet }
+  }
+
+  const settle = async <T>(pending: Promise<T>): Promise<T> => {
+    for (let i = 0; i < 3; i += 1) {
+      await Promise.resolve()
+      await jest.advanceTimersByTimeAsync(2000)
+    }
+    return pending
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    jest.useFakeTimers()
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it("reads the payments sent from the lost conversion's mark on, oldest first, once the wallet caught up", async () => {
+    const sdk = walletAnswering([sentIntoConversion()])
+
+    await settle(findPendingOwnConversion({ sdk: sdk as never, lost: LOST }))
+
+    expect(sdk.syncWallet).toHaveBeenCalled()
+    expect(sdk.listPayments).toHaveBeenCalledWith(
+      expect.objectContaining({
+        typeFilter: [SEND],
+        fromTimestamp: BigInt(MARK_SEC),
+        sortAscending: true,
+      }),
+    )
+  })
+
+  it("finds a transfer of the user's own still settling", async () => {
+    const pending = sentIntoConversion()
+    const sdk = walletAnswering([pending])
+
+    const lookup = await settle(
+      findPendingOwnConversion({ sdk: sdk as never, lost: LOST }),
+    )
+
+    expect(lookup).toEqual({ status: "found", payment: pending, failed: [] })
+  })
+
+  it("finds none once every such transfer settled", async () => {
+    const sdk = walletAnswering([
+      sentIntoConversion({ status: ConversionStatus.Completed }),
+    ])
+
+    const lookup = await settle(
+      findPendingOwnConversion({ sdk: sdk as never, lost: LOST }),
+    )
+
+    expect(lookup.status).toBe("not-found")
+  })
+
+  it("cannot tell when the history cannot be read by any of its three looks", async () => {
+    const sdk = {
+      syncWallet: jest.fn().mockResolvedValue({}),
+      listPayments: jest.fn().mockRejectedValue(new Error("storage")),
+    }
+
+    const lookup = await settle(
+      findPendingOwnConversion({ sdk: sdk as never, lost: LOST }),
+    )
+
+    expect(lookup.status).toBe("unreadable")
+    expect(sdk.syncWallet).toHaveBeenCalledTimes(3)
+    expect(sdk.listPayments).toHaveBeenCalledTimes(3)
+  })
+
+  /** As on mainnet after a switch of account: the first sync waited on a deposit sync
+   *  that took 30 s, and a single look refused the auto-convert on it. */
+  it("looks again after a sync that failed, and answers with the first look that reads", async () => {
+    const sdk = walletAnswering([], [])
+    sdk.syncWallet.mockRejectedValueOnce(new Error("sync timed out"))
+
+    const lookup = await settle(
+      findPendingOwnConversion({ sdk: sdk as never, lost: LOST }),
+    )
+
+    expect(lookup.status).toBe("not-found")
+    expect(sdk.syncWallet).toHaveBeenCalledTimes(2)
+  })
+
+  it("finds a transfer still settling on a later look", async () => {
+    const pending = sentIntoConversion()
+    const sdk = walletAnswering([], [pending])
+    sdk.syncWallet.mockRejectedValueOnce(new Error("sync timed out"))
+
+    const lookup = await settle(
+      findPendingOwnConversion({ sdk: sdk as never, lost: LOST }),
+    )
+
+    expect(lookup).toEqual({ status: "found", payment: pending, failed: [] })
+  })
+
+  it("answers at once, with one look, when the history reads", async () => {
+    const sdk = walletAnswering([])
+
+    const lookup = await settle(
+      findPendingOwnConversion({ sdk: sdk as never, lost: LOST }),
+    )
+
+    expect(lookup.status).toBe("not-found")
+    expect(sdk.syncWallet).toHaveBeenCalledTimes(1)
+    expect(sdk.listPayments).toHaveBeenCalledTimes(1)
+  })
+
+  describe("from where it reads", () => {
+    const DAY_SEC = 24 * 60 * 60
+    /** A mark weeks before the conversion went out: the newest receive was that old. */
+    const weeksBack = { ...LOST, walletClockSec: MARK_SEC - 30 * DAY_SEC }
+
+    it("reads from a day before the conversion first went out, not from a mark weeks back", async () => {
+      const sdk = walletAnswering([])
+
+      await settle(findPendingOwnConversion({ sdk: sdk as never, lost: weeksBack }))
+
+      expect(sdk.listPayments).toHaveBeenCalledWith(
+        expect.objectContaining({ fromTimestamp: BigInt(MARK_SEC + 1 - DAY_SEC) }),
+      )
+    })
+
+    it("reads from the mark when it is within that day", async () => {
+      const sdk = walletAnswering([])
+
+      await settle(findPendingOwnConversion({ sdk: sdk as never, lost: LOST }))
+
+      expect(sdk.listPayments).toHaveBeenCalledWith(
+        expect.objectContaining({ fromTimestamp: BigInt(MARK_SEC) }),
+      )
+    })
+
+    /** Weeks of sends since the mark would fill every page the look reads. */
+    it("is not run past its page cap by the sends of the weeks before", async () => {
+      const dayBeforeSec = MARK_SEC + 1 - DAY_SEC
+      const olderSends = Array.from({ length: 50 }, (_, index) => ({
+        ...sentIntoConversion({
+          id: `snd-old-${index}`,
+          status: ConversionStatus.Completed,
+        }),
+        timestamp: BigInt(dayBeforeSec - 1000 + index),
+      }))
+      const listPayments = jest.fn(({ fromTimestamp }: { fromTimestamp: bigint }) =>
+        Promise.resolve({
+          payments: fromTimestamp < BigInt(dayBeforeSec) ? olderSends : [],
+        }),
+      )
+      const sdk = { syncWallet: jest.fn().mockResolvedValue({}), listPayments }
+
+      const lookup = await settle(
+        findPendingOwnConversion({ sdk: sdk as never, lost: weeksBack }),
+      )
+
+      expect(lookup.status).toBe("not-found")
+    })
+  })
+
+  /** A busy wallet's later sends would otherwise run the look past its page cap, which
+   *  reads as a history that cannot be read, and refuse every conversion. */
+  it("reads no further than a day past the latest attempt", async () => {
+    const dayAfterSec = LOST.lastAttemptAtMs / 1000 + 24 * 60 * 60
+    const laterSends = Array.from({ length: 50 }, (_, index) => ({
+      ...sentIntoConversion({ id: `snd-later-${index}` }),
+      timestamp: BigInt(dayAfterSec + 1 + index),
+    }))
+    const listPayments = jest.fn().mockResolvedValue({ payments: laterSends })
+    const sdk = { syncWallet: jest.fn().mockResolvedValue({}), listPayments }
+
+    const lookup = await settle(
+      findPendingOwnConversion({ sdk: sdk as never, lost: LOST }),
+    )
+
+    expect(lookup.status).toBe("not-found")
+    expect(listPayments).toHaveBeenCalledTimes(1)
   })
 })

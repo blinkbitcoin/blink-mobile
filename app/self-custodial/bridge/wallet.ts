@@ -70,7 +70,9 @@ const inFlightSync = new WeakMap<BreezSdkInterface, Promise<SyncWalletResponse>>
  * `run_sync_loop` inline, and that flag is cleared only where the loop drains its waiters
  * (`sdk/sync_coordinator.rs` @0.23.1, unchanged at 0.27.1). Cancelling drops the loop
  * with the flag still set, so every later sync queues behind a runner that no longer
- * exists and waits forever, for as long as the wallet is connected.
+ * exists and waits forever, for as long as the wallet is connected. From 0.28 the loop
+ * runs on a task of its own, so cancelling would only end the caller's wait; the call is
+ * still never cancelled, so callers keep sharing it as before.
  *
  * Which means a caller that gives up still leaves the call running, so a second caller
  * arriving meanwhile is handed the first one instead of starting another. Nothing is lost
@@ -230,6 +232,16 @@ export const listReceivedPaymentsOldestFirst = (
     page,
   )
 
+/** The same page of the outgoing payments, oldest first: what a transfer of the user's own
+ *  still settling is looked up against, from where the received payments stood as an
+ *  earlier conversion went out. */
+export const listSentPaymentsOldestFirst = (sdk: BreezSdkInterface, page: PaymentsPage) =>
+  listPaymentsOfTypeSince(
+    sdk,
+    { paymentType: PaymentType.Send, sortAscending: true },
+    page,
+  )
+
 const EXPORT_PAGE_SIZE = 100
 /** 500 pages × 100 payments: far beyond any real wallet, so hitting it means the SDK
  *  stopped shortening pages and the loop would otherwise never terminate. */
@@ -265,5 +277,39 @@ export const checkLightningAddressAvailable = (
   username: string,
 ) => sdk.checkLightningAddressAvailable({ username })
 
-export const registerLightningAddress = (sdk: BreezSdkInterface, username: string) =>
-  sdk.registerLightningAddress(RegisterLightningAddressRequest.create({ username }))
+/**
+ * The domain a signed LNURL request names, as the SDK derives it from the configured
+ * LNURL domain: its host, with the port when one is given, and the configured text as it
+ * stands when it does not parse.
+ */
+const signedLnurlDomain = (lnurlDomain: string): string => {
+  const absolute = lnurlDomain.includes("://") ? lnurlDomain : `https://${lnurlDomain}`
+  try {
+    const { host } = new URL(absolute)
+    return host || lnurlDomain.toLowerCase()
+  } catch {
+    return lnurlDomain
+  }
+}
+
+/**
+ * The description an address is registered with: the text the SDK itself sent up to 0.27,
+ * `Pay to <username>@<domain>`, with the username as the SDK sends it (trimmed and
+ * lowercased). From 0.28 the SDK sends no description when given none, and our LNURL
+ * server requires one, so the app sends the same text to keep the request and its
+ * signature as they were.
+ */
+export const lightningAddressDescription = (username: string, lnurlDomain: string) =>
+  `Pay to ${username.trim().toLowerCase()}@${signedLnurlDomain(lnurlDomain)}`
+
+export const registerLightningAddress = (
+  sdk: BreezSdkInterface,
+  username: string,
+  lnurlDomain: string,
+) =>
+  sdk.registerLightningAddress(
+    RegisterLightningAddressRequest.create({
+      username,
+      description: lightningAddressDescription(username, lnurlDomain),
+    }),
+  )

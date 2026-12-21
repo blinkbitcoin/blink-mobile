@@ -25,6 +25,7 @@ jest.mock("@app/self-custodial/bridge", () => ({
   }),
   assertFeePolicyApplied: jest.requireActual("@app/self-custodial/bridge/send")
     .assertFeePolicyApplied,
+  sdkErrorTagOf: jest.requireActual("@app/self-custodial/sdk-error").sdkErrorTagOf,
 }))
 
 jest.mock("@app/utils/error-logging", () => ({
@@ -403,6 +404,21 @@ describe("useOnchainFeeTiers", () => {
     ["a typed InvalidInput", { tag: "InvalidInput" }, SdkFeeError.InvalidInput],
     ["a typed NetworkError", { tag: "NetworkError" }, SdkFeeError.NetworkError],
     ["an unmapped typed tag", { tag: "SparkError" }, SdkFeeError.Generic],
+    [
+      "an unreachable operator, which 0.32 raises as NetworkError and 0.27 as SparkError",
+      { tag: "NetworkError", inner: ["Operator RPC error: Transport error"] },
+      SdkFeeError.Generic,
+    ],
+    [
+      "a conversion behind the send under the provider's minimum (0.32)",
+      { tag: "ConversionAmountOutOfRange", inner: { tooSmall: true } },
+      SdkFeeError.InvalidInput,
+    ],
+    [
+      "a conversion behind the send over the provider's maximum (0.32)",
+      { tag: "ConversionAmountOutOfRange", inner: { tooSmall: false } },
+      SdkFeeError.Generic,
+    ],
     ["a non-Error rejection", "string error", SdkFeeError.Generic],
   ])("classifies %s", async (_label, rejection, expected) => {
     mockPrepareSend.mockRejectedValue(rejection)

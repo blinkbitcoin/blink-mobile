@@ -24,6 +24,7 @@ export {
   registerLightningAddress,
 } from "./wallet"
 export { getSparkStatus } from "./status"
+export { sdkErrorTagOf } from "../sdk-error"
 export { listFiatRates, listFiatCurrencies } from "./fiat"
 export {
   activateStableBalance,

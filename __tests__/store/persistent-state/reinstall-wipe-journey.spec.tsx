@@ -132,6 +132,7 @@ jest.mock("@react-native-firebase/messaging", () => () => ({
 jest.mock("@app/utils/analytics", () => ({ logLogout: jest.fn() }))
 
 jest.mock("@app/graphql/generated", () => ({
+  WalletCurrency: jest.requireActual("@app/graphql/generated").WalletCurrency,
   useUserLogoutMutation: () => [jest.fn()],
 }))
 

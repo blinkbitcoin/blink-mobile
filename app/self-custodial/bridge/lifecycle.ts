@@ -6,6 +6,7 @@ import {
   MaxOnchainFee,
   type BreezSdkInterface,
   type Network,
+  type Payment,
   type SdkEvent,
 } from "@breeztech/breez-sdk-spark-react-native"
 import { generateMnemonic, validateMnemonic } from "bip39"
@@ -28,6 +29,7 @@ import {
 } from "../config"
 import { startSdkLogger } from "../diagnostics/sdk-log-files"
 import { recoverLnurlServerMode } from "../lnurl-server-mode"
+import { isCompletedOwnConversionDelivery } from "../mappers/transaction"
 import { addSelfCustodialAccountId } from "../storage/account-index"
 import {
   finishPendingStorageRemovals,
@@ -236,10 +238,33 @@ export const disconnectSdk = async (sdk: BreezSdkInterface): Promise<void> => {
   notifyIfIdle(presence)
 }
 
+/** The payment an event carries, when it carries one. */
+const paymentOfEvent = (event: SdkEvent): Payment | undefined => {
+  const inner: unknown = "inner" in event ? event.inner : undefined
+  if (!inner || typeof inner !== "object" || !("payment" in inner)) return undefined
+  return (inner as { payment: Payment }).payment
+}
+
+/**
+ * Up to 0.31 the SDK kept every event about a conversion's legs from the app. From 0.32 it
+ * lets through those of a completed transfer's delivery, which the app would take for a
+ * payment received: kept from it as before.
+ */
+const isOwnConversionDeliveryEvent = (event: SdkEvent): boolean => {
+  const payment = paymentOfEvent(event)
+  return payment !== undefined && isCompletedOwnConversionDelivery(payment)
+}
+
 export const addSdkEventListener = (
   sdk: BreezSdkInterface,
   onEvent: (event: SdkEvent) => Promise<void>,
-) => sdk.addEventListener({ onEvent })
+) =>
+  sdk.addEventListener({
+    onEvent: async (event) => {
+      if (isOwnConversionDeliveryEvent(event)) return
+      await onEvent(event)
+    },
+  })
 
 export const removeSdkEventListener = (sdk: BreezSdkInterface, listenerId: string) =>
   sdk.removeEventListener(listenerId)
