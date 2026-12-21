@@ -32,9 +32,7 @@ jest.mock("@app/hooks", () =>
   jest.requireActual("../helpers/transaction-detail-mocks").mockAppHooks(),
 )
 jest.mock("@app/i18n/i18n-react", () =>
-  jest.requireActual("../helpers/transaction-detail-mocks").mockI18n({
-    "TransactionDetailScreen.message": "message",
-  }),
+  jest.requireActual("../helpers/transaction-detail-mocks").mockI18n(),
 )
 
 jest.mock("@app/components/transaction-date", () => ({
@@ -63,7 +61,7 @@ jest.mock("@app/hooks/use-screenshot", () => ({
 const mockReceiptProps = jest.fn()
 jest.mock("@app/screens/transaction-detail-screen/transaction-receipt", () => {
   const ReactActual = jest.requireActual("react")
-  const TransactionReceipt = ReactActual.forwardRef((props: unknown) => {
+  const TransactionReceipt = ReactActual.forwardRef((props: unknown, _ref: unknown) => {
     mockReceiptProps(props)
     return null
   })

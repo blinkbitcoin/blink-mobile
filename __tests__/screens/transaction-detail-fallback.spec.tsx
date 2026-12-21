@@ -19,10 +19,6 @@ jest.mock("@app/components/icon-transactions", () => ({
   IconTransaction: () => null,
 }))
 
-jest.mock("@app/components/wallet-summary", () => ({
-  WalletSummary: () => null,
-}))
-
 jest.mock("@app/components/transaction-date", () => ({
   TransactionDate: () => null,
 }))
