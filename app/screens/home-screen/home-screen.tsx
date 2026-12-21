@@ -1172,7 +1172,6 @@ export const HomeScreen: React.FC = () => {
       <AppUpdateModal
         prompt={appUpdatePrompt.prompt}
         isVisible={appUpdatePrompt.isVisible}
-        isDismissible={appUpdatePrompt.isDismissible}
         remainingDismissals={appUpdatePrompt.remainingDismissals}
         onDismiss={appUpdatePrompt.dismiss}
         onUpdate={appUpdatePrompt.openUpdate}

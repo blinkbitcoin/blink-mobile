@@ -60,8 +60,11 @@ export const resetAppUpdateSession = () => {
 
 type AppUpdatePromptContextValue = {
   prompt: UpdatePrompt;
-  /** Owed this session, whatever screen is in front. */
+  /** The popup is owed this session, whatever screen is in front. */
   isOwed: boolean;
+  /** A mandatory update whose dismissals were all spent before this app start: the
+   *  Update required screen stands in for the home, and the popup no longer shows. */
+  isUpdateRequired: boolean;
   /** The update goes before every other prompt and before the two-factor blocking
    *  screen: they wait while its app-start answer is pending, and while the prompt that
    *  answer owes is unanswered. Once the session's dismissal is taken, they get their
@@ -69,7 +72,6 @@ type AppUpdatePromptContextValue = {
   isHolding: boolean;
   /** Only the app-start answer pending, which a cold start shows nothing for. */
   isPending: boolean;
-  isDismissible: boolean;
   /** The mandatory update's dismissals left, the one the user is looking at included. */
   remainingDismissals: number;
   /** The X, the backdrop, the Android back and Later. */
@@ -88,9 +90,9 @@ const noop = () => {};
 const AppUpdatePromptContext = createContext<AppUpdatePromptContextValue>({
   prompt: UpdatePrompt.None,
   isOwed: false,
+  isUpdateRequired: false,
   isHolding: false,
   isPending: false,
-  isDismissible: true,
   remainingDismissals: 0,
   dismiss: noop,
   openUpdate: noop,
@@ -166,14 +168,14 @@ export const AppUpdatePromptProvider: React.FC<React.PropsWithChildren> = ({ chi
   );
 
   const remainingDismissals = graceSpent === null ? 0 : remainingGraceDismissals(graceSpent);
-  const isDismissible = prompt !== UpdatePrompt.Mandatory || remainingDismissals > 0;
 
-  /** A dismissal, the last one included, takes the rest of the session: the modal that
+  /** A dismissal, the last one included, takes the rest of the session: the screen that
    *  cannot be closed is the next app start's. */
   const isMandatoryOwed =
     prompt === UpdatePrompt.Mandatory && graceSpent !== null && !isMandatoryDismissed;
+  const isUpdateRequired = isMandatoryOwed && remainingDismissals === 0;
   const isOptionalPromptOwed = prompt === UpdatePrompt.Optional && isOptionalOwed === true;
-  const isOwed = isMandatoryOwed || isOptionalPromptOwed;
+  const isOwed = (isMandatoryOwed && !isUpdateRequired) || isOptionalPromptOwed;
 
   const isDecisionPending =
     !isAnswered ||
@@ -223,9 +225,9 @@ export const AppUpdatePromptProvider: React.FC<React.PropsWithChildren> = ({ chi
     () => ({
       prompt,
       isOwed,
+      isUpdateRequired,
       isHolding,
       isPending,
-      isDismissible,
       remainingDismissals,
       dismiss,
       openUpdate,
@@ -235,9 +237,9 @@ export const AppUpdatePromptProvider: React.FC<React.PropsWithChildren> = ({ chi
     [
       prompt,
       isOwed,
+      isUpdateRequired,
       isHolding,
       isPending,
-      isDismissible,
       remainingDismissals,
       dismiss,
       openUpdate,

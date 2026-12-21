@@ -21,16 +21,8 @@ export const useAppUpdatePrompt = ({
   accountId,
   latestTransaction,
 }: AppUpdatePromptInputs) => {
-  const {
-    prompt,
-    isOwed,
-    isHolding,
-    isDismissible,
-    remainingDismissals,
-    dismiss,
-    openUpdate,
-    notePayment,
-  } = useAppUpdate();
+  const { prompt, isOwed, isHolding, remainingDismissals, dismiss, openUpdate, notePayment } =
+    useAppUpdate();
 
   const latestTransactionId = latestTransaction?.id;
   const latestTransactionCreatedAt = latestTransaction?.createdAt;
@@ -46,7 +38,6 @@ export const useAppUpdatePrompt = ({
     prompt,
     isVisible: isOwed && isFocused && !isBlocked,
     isHolding,
-    isDismissible,
     remainingDismissals,
     dismiss,
     openUpdate,
