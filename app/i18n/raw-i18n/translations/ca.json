@@ -3213,7 +3213,19 @@
     "optionalDescription": "Et recomanem que actualitzis a l'última versió.",
     "updateNow": "Actualitza ara",
     "dismissLast": "Aquesta és l'última vegada que pots descartar això.",
-    "contactSupport": "Contacta amb suport"
+    "contactSupport": "Contacta amb suport",
+    "requiredTitle": "Cal actualitzar",
+    "requiredLead": "Per què mantenim tothom a la darrera versió:",
+    "securityFixesTitle": "Correccions de seguretat més ràpides",
+    "securityFixesDescription": "Les actualitzacions de seguretat t'arriben tan bon punt surten",
+    "noOutdatedTitle": "Cap versió obsoleta",
+    "noOutdatedDescription": "Ningú no es queda en una versió amb problemes coneguts",
+    "betterSupportTitle": "Millor assistència",
+    "betterSupportDescription": "El nostre equip et pot ajudar més ràpid amb la darrera versió",
+    "requiredStoreLineAppStore": "Toca Actualitza per obtenir la darrera versió de l'App Store.",
+    "requiredStoreLine": "Toca Actualitza per obtenir la darrera versió.",
+    "requiredVersion": "Versió {version}",
+    "update": "Actualitza"
   },
   "Circles": {
     "title": "Els meus Cercles",

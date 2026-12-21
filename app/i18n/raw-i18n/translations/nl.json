@@ -3213,7 +3213,19 @@
     "optionalDescription": "We raden je aan te updaten naar de nieuwste versie.",
     "updateNow": "Nu updaten",
     "dismissLast": "Dit is de laatste keer dat je dit kunt wegklikken.",
-    "contactSupport": "Contact Klantenservice"
+    "contactSupport": "Contact Klantenservice",
+    "requiredTitle": "Update vereist",
+    "requiredLead": "Waarom we iedereen op de nieuwste versie houden:",
+    "securityFixesTitle": "Snellere beveiligingsoplossingen",
+    "securityFixesDescription": "Beveiligingsupdates bereiken je zodra ze uit zijn",
+    "noOutdatedTitle": "Geen verouderde versies",
+    "noOutdatedDescription": "Niemand blijft op een versie met bekende problemen",
+    "betterSupportTitle": "Betere ondersteuning",
+    "betterSupportDescription": "Ons team kan je sneller helpen op de nieuwste versie",
+    "requiredStoreLineAppStore": "Tik op Updaten om de nieuwste versie uit de App Store te halen.",
+    "requiredStoreLine": "Tik op Updaten om de nieuwste versie te halen.",
+    "requiredVersion": "Versie {version}",
+    "update": "Updaten"
   },
   "Circles": {
     "title": "Mijn cirkels",

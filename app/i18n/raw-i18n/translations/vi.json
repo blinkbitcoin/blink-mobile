@@ -3213,7 +3213,19 @@
     "optionalDescription": "Chúng tôi khuyên bạn nên cập nhật lên phiên bản mới nhất.",
     "updateNow": "Cập nhật ngay",
     "dismissLast": "Đây là lần cuối cùng bạn có thể bỏ qua điều này.",
-    "contactSupport": "Contact Support"
+    "contactSupport": "Contact Support",
+    "requiredTitle": "Cần cập nhật",
+    "requiredLead": "Vì sao chúng tôi giữ mọi người ở phiên bản mới nhất:",
+    "securityFixesTitle": "Sửa lỗi bảo mật nhanh hơn",
+    "securityFixesDescription": "Bản cập nhật bảo mật đến với bạn ngay khi phát hành",
+    "noOutdatedTitle": "Không còn phiên bản cũ",
+    "noOutdatedDescription": "Không ai phải ở lại phiên bản có lỗi đã biết",
+    "betterSupportTitle": "Hỗ trợ tốt hơn",
+    "betterSupportDescription": "Đội ngũ của chúng tôi có thể giúp bạn nhanh hơn trên phiên bản mới nhất",
+    "requiredStoreLineAppStore": "Nhấn Cập nhật để tải phiên bản mới nhất từ App Store.",
+    "requiredStoreLine": "Nhấn Cập nhật để tải phiên bản mới nhất.",
+    "requiredVersion": "Phiên bản {version}",
+    "update": "Cập nhật"
   },
   "Circles": {
     "title": "My Circles",

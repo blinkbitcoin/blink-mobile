@@ -3213,7 +3213,19 @@
     "optionalDescription": "Doporučujeme aktualizovat na nejnovější verzi.",
     "updateNow": "Aktualizovat",
     "dismissLast": "Toto je naposledy, co to můžete odmítnout.",
-    "contactSupport": "Kontaktovat podporu"
+    "contactSupport": "Kontaktovat podporu",
+    "requiredTitle": "Je potřeba aktualizace",
+    "requiredLead": "Proč všechny držíme na nejnovější verzi:",
+    "securityFixesTitle": "Rychlejší bezpečnostní opravy",
+    "securityFixesDescription": "Bezpečnostní aktualizace k vám dorazí hned, jak vyjdou",
+    "noOutdatedTitle": "Žádné zastaralé verze",
+    "noOutdatedDescription": "Nikdo nezůstane na verzi se známými chybami",
+    "betterSupportTitle": "Lepší podpora",
+    "betterSupportDescription": "Na nejnovější verzi vám náš tým pomůže rychleji",
+    "requiredStoreLineAppStore": "Klepněte na Aktualizovat a stáhněte si nejnovější verzi z App Store.",
+    "requiredStoreLine": "Klepněte na Aktualizovat a stáhněte si nejnovější verzi.",
+    "requiredVersion": "Verze {version}",
+    "update": "Aktualizovat"
   },
   "Circles": {
     "title": "Moje Kruhy",

@@ -3213,7 +3213,19 @@
         "optionalDescription": "Ti consigliamo di aggiornare all'ultima versione.",
         "updateNow": "Aggiorna ora",
         "dismissLast": "Questa è l'ultima volta che puoi ignorarlo.",
-        "contactSupport": "Contatta il supporto"
+        "contactSupport": "Contatta il supporto",
+        "requiredTitle": "Aggiornamento necessario",
+        "requiredLead": "Perché teniamo tutti sull'ultima versione:",
+        "securityFixesTitle": "Correzioni di sicurezza più rapide",
+        "securityFixesDescription": "Gli aggiornamenti di sicurezza ti arrivano appena escono",
+        "noOutdatedTitle": "Nessuna versione obsoleta",
+        "noOutdatedDescription": "Nessuno resta su una versione con problemi noti",
+        "betterSupportTitle": "Assistenza migliore",
+        "betterSupportDescription": "Il nostro team può aiutarti più in fretta sull'ultima versione",
+        "requiredStoreLineAppStore": "Tocca Aggiorna per scaricare l'ultima versione dall'App Store.",
+        "requiredStoreLine": "Tocca Aggiorna per scaricare l'ultima versione.",
+        "requiredVersion": "Versione {version}",
+        "update": "Aggiorna"
     },
     "Circles": {
         "title": "I miei circoli",

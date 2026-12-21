@@ -6,6 +6,7 @@ import {
   APP_UPDATE_DECISION_WAIT_MS,
   AppUpdatePromptProvider,
   resetAppUpdateSession,
+  useAppUpdate,
 } from "@app/components/app-update/app-update-prompt-provider"
 import { useAppUpdatePrompt } from "@app/components/app-update/use-app-update-prompt"
 import { APP_STORE_LINK } from "@app/config/appinfo"
@@ -53,8 +54,14 @@ const baseProps: Props = {
   latestTransaction: payment("tx-1"),
 }
 
+/** The home's side of the prompt, and the provider's Update required screen beside it. */
+const useHomeSide = (p: Props) => ({
+  ...useAppUpdatePrompt(p),
+  isUpdateRequired: useAppUpdate().isUpdateRequired,
+})
+
 const render = (props: Partial<Props> = {}) =>
-  renderHook((p: Props) => useAppUpdatePrompt(p), {
+  renderHook((p: Props) => useHomeSide(p), {
     initialProps: { ...baseProps, ...props },
     wrapper: AppUpdatePromptProvider,
   })
@@ -77,11 +84,11 @@ describe("useAppUpdatePrompt, optional update", () => {
     expect(mockUseMobileUpdateQuery).toHaveBeenLastCalledWith({ fetchPolicy: "no-cache" })
   })
 
-  it("shows at the first app start, dismissible", async () => {
+  it("shows at the first app start, never as the Update required screen", async () => {
     const { result } = render()
     await waitFor(() => expect(result.current.isVisible).toBe(true))
     expect(result.current.prompt).toBe(UpdatePrompt.Optional)
-    expect(result.current.isDismissible).toBe(true)
+    expect(result.current.isUpdateRequired).toBe(false)
   })
 
   it("waits while blocked or while the home is not in front", async () => {
@@ -179,7 +186,7 @@ describe("useAppUpdatePrompt, mandatory update", () => {
     expect(result.current.isVisible).toBe(true)
   })
 
-  it("shows at every app start, dismissible twice, then takes no close", async () => {
+  it("shows at every app start, dismissible twice, then gives way to the Update required screen", async () => {
     const first = render()
     await waitFor(() => expect(first.result.current.isVisible).toBe(true))
     expect(first.result.current.remainingDismissals).toBe(2)
@@ -195,19 +202,19 @@ describe("useAppUpdatePrompt, mandatory update", () => {
     expect(second.result.current.remainingDismissals).toBe(1)
     act(() => second.result.current.dismiss())
     expect(second.result.current.isVisible).toBe(false)
-    expect(second.result.current.isDismissible).toBe(true)
+    expect(second.result.current.isUpdateRequired).toBe(false)
     second.rerender({ ...baseProps, latestTransaction: payment("tx-3") })
     expect(second.result.current.isVisible).toBe(false)
     second.unmount()
 
     relaunch()
     const third = render()
-    await waitFor(() => expect(third.result.current.isVisible).toBe(true))
-    expect(third.result.current.isDismissible).toBe(false)
+    await waitFor(() => expect(third.result.current.isUpdateRequired).toBe(true))
+    expect(third.result.current.isVisible).toBe(false)
     expect(third.result.current.remainingDismissals).toBe(0)
     mockSaveJson.mockClear()
     act(() => third.result.current.dismiss())
-    expect(third.result.current.isVisible).toBe(true)
+    expect(third.result.current.isUpdateRequired).toBe(true)
     expect(mockSaveJson).not.toHaveBeenCalled()
   })
 
@@ -244,7 +251,7 @@ describe("useAppUpdatePrompt, mandatory update", () => {
     mockStore.mandatoryUpdateGrace = { minSupported: 1200, dismissals: 2 }
     const { result } = render()
     await waitFor(() => expect(result.current.isVisible).toBe(true))
-    expect(result.current.isDismissible).toBe(true)
+    expect(result.current.isUpdateRequired).toBe(false)
     expect(result.current.remainingDismissals).toBe(2)
   })
 
@@ -313,13 +320,14 @@ describe("useAppUpdatePrompt, holding the other prompts", () => {
     expect(result.current.isHolding).toBe(false)
   })
 
-  it("holds them for good once the mandatory one takes no close", async () => {
+  it("holds them for good behind the Update required screen", async () => {
     mockStore.mandatoryUpdateGrace = { minSupported: 1250, dismissals: 2 }
     mockUseMobileUpdateQuery.mockReturnValue(MANDATORY)
     const { result } = render()
-    await waitFor(() => expect(result.current.isVisible).toBe(true))
+    await waitFor(() => expect(result.current.isUpdateRequired).toBe(true))
     act(() => result.current.dismiss())
     expect(result.current.isHolding).toBe(true)
+    expect(result.current.isVisible).toBe(false)
   })
 
   it("holds them while it is up for the leave to the store", async () => {

@@ -3213,7 +3213,19 @@
     "optionalDescription": "Tunapendekeza usasishe hadi toleo jipya zaidi.",
     "updateNow": "Sasisha sasa",
     "dismissLast": "Hii ndiyo mara ya mwisho unaweza kukataa hii.",
-    "contactSupport": "Wasiliana na Usaidizi"
+    "contactSupport": "Wasiliana na Usaidizi",
+    "requiredTitle": "Sasisho linahitajika",
+    "requiredLead": "Kwa nini tunawaweka wote kwenye toleo jipya zaidi:",
+    "securityFixesTitle": "Marekebisho ya usalama kwa haraka",
+    "securityFixesDescription": "Masasisho ya usalama yanakufikia mara tu yanapotoka",
+    "noOutdatedTitle": "Hakuna matoleo ya zamani",
+    "noOutdatedDescription": "Hakuna anayebaki kwenye toleo lenye matatizo yanayojulikana",
+    "betterSupportTitle": "Usaidizi bora zaidi",
+    "betterSupportDescription": "Timu yetu inaweza kukusaidia haraka zaidi kwenye toleo jipya zaidi",
+    "requiredStoreLineAppStore": "Gusa Sasisha ili upate toleo jipya zaidi kutoka App Store.",
+    "requiredStoreLine": "Gusa Sasisha ili upate toleo jipya zaidi.",
+    "requiredVersion": "Toleo {version}",
+    "update": "Sasisha"
   },
   "Circles": {
     "title": "Mduara Wangu",

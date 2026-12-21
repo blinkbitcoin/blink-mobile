@@ -3213,7 +3213,19 @@
     "optionalDescription": "Ons beveel aan dat jy na die nuutste weergawe opgradeer.",
     "updateNow": "Dateer nou op",
     "dismissLast": "Dit is die laaste keer dat jy dit kan afwys.",
-    "contactSupport": "Kontak Ondersteuning"
+    "contactSupport": "Kontak Ondersteuning",
+    "requiredTitle": "Opdatering nodig",
+    "requiredLead": "Waarom ons almal op die nuutste weergawe hou:",
+    "securityFixesTitle": "Vinniger sekuriteitsoplossings",
+    "securityFixesDescription": "Sekuriteitsopdaterings bereik jou sodra hulle uit is",
+    "noOutdatedTitle": "Geen verouderde weergawes nie",
+    "noOutdatedDescription": "Niemand bly op 'n weergawe met bekende probleme nie",
+    "betterSupportTitle": "Beter ondersteuning",
+    "betterSupportDescription": "Ons span kan jou vinniger help op die nuutste weergawe",
+    "requiredStoreLineAppStore": "Tik op Dateer op om die nuutste weergawe uit die App Store te kry.",
+    "requiredStoreLine": "Tik op Dateer op om die nuutste weergawe te kry.",
+    "requiredVersion": "Weergawe {version}",
+    "update": "Dateer op"
   },
   "Circles": {
     "title": "My Sirkels",

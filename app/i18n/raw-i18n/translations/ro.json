@@ -3213,7 +3213,19 @@
     "optionalDescription": "Îți recomandăm să actualizezi la cea mai nouă versiune.",
     "updateNow": "Actualizează acum",
     "dismissLast": "Aceasta este ultima dată când poți respinge asta.",
-    "contactSupport": "Contactați asistența"
+    "contactSupport": "Contactați asistența",
+    "requiredTitle": "Actualizare necesară",
+    "requiredLead": "De ce îi ținem pe toți la cea mai nouă versiune:",
+    "securityFixesTitle": "Remedieri de securitate mai rapide",
+    "securityFixesDescription": "Actualizările de securitate ajung la tine imediat ce apar",
+    "noOutdatedTitle": "Fără versiuni învechite",
+    "noOutdatedDescription": "Nimeni nu rămâne pe o versiune cu probleme cunoscute",
+    "betterSupportTitle": "Asistență mai bună",
+    "betterSupportDescription": "Echipa noastră te poate ajuta mai repede pe cea mai nouă versiune",
+    "requiredStoreLineAppStore": "Atinge Actualizează pentru a obține cea mai nouă versiune din App Store.",
+    "requiredStoreLine": "Atinge Actualizează pentru a obține cea mai nouă versiune.",
+    "requiredVersion": "Versiunea {version}",
+    "update": "Actualizează"
   },
   "Circles": {
     "title": "Cercurile mele",

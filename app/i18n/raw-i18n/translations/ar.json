@@ -3213,7 +3213,19 @@
     "optionalDescription": "ننصحك بالترقية إلى أحدث إصدار.",
     "updateNow": "حدّث الآن",
     "dismissLast": "هذه آخر مرة يمكنك فيها تجاهل هذا.",
-    "contactSupport": "اتصل بالدعم الفني"
+    "contactSupport": "اتصل بالدعم الفني",
+    "requiredTitle": "التحديث مطلوب",
+    "requiredLead": "لماذا نُبقي الجميع على أحدث إصدار:",
+    "securityFixesTitle": "إصلاحات أمنية أسرع",
+    "securityFixesDescription": "تصلك التحديثات الأمنية فور صدورها",
+    "noOutdatedTitle": "لا إصدارات قديمة",
+    "noOutdatedDescription": "لا يبقى أحد على إصدار به مشكلات معروفة",
+    "betterSupportTitle": "دعم أفضل",
+    "betterSupportDescription": "يستطيع فريقنا مساعدتك بشكل أسرع على أحدث إصدار",
+    "requiredStoreLineAppStore": "اضغط على «تحديث» للحصول على أحدث إصدار من App Store.",
+    "requiredStoreLine": "اضغط على «تحديث» للحصول على أحدث إصدار.",
+    "requiredVersion": "الإصدار {version}",
+    "update": "تحديث"
   },
   "Circles": {
     "title": "My Circles",

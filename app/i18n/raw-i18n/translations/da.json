@@ -3213,7 +3213,19 @@
     "optionalDescription": "Vi anbefaler, at du opdaterer til den nyeste version.",
     "updateNow": "Opdater nu",
     "dismissLast": "Dette er sidste gang, du kan afvise dette.",
-    "contactSupport": "Kontakt support"
+    "contactSupport": "Kontakt support",
+    "requiredTitle": "Opdatering påkrævet",
+    "requiredLead": "Hvorfor vi holder alle på den nyeste version:",
+    "securityFixesTitle": "Hurtigere sikkerhedsrettelser",
+    "securityFixesDescription": "Sikkerhedsopdateringer når frem til dig, så snart de udkommer",
+    "noOutdatedTitle": "Ingen forældede versioner",
+    "noOutdatedDescription": "Ingen bliver på en version med kendte fejl",
+    "betterSupportTitle": "Bedre support",
+    "betterSupportDescription": "Vores team kan hjælpe dig hurtigere på den nyeste version",
+    "requiredStoreLineAppStore": "Tryk på Opdater for at hente den nyeste version fra App Store.",
+    "requiredStoreLine": "Tryk på Opdater for at hente den nyeste version.",
+    "requiredVersion": "Version {version}",
+    "update": "Opdater"
   },
   "Circles": {
     "title": "Mine Cirkler",

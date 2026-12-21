@@ -3213,7 +3213,19 @@
     "optionalDescription": "Preporučujemo ažuriranje na najnoviju verziju.",
     "updateNow": "Ažuriraj sada",
     "dismissLast": "Ovo je zadnji put da ovo možete odbaciti.",
-    "contactSupport": "Obratite se podršci"
+    "contactSupport": "Obratite se podršci",
+    "requiredTitle": "Potrebno ažuriranje",
+    "requiredLead": "Zašto sve držimo na najnovijoj verziji:",
+    "securityFixesTitle": "Brži sigurnosni popravci",
+    "securityFixesDescription": "Sigurnosna ažuriranja stižu do vas čim izađu",
+    "noOutdatedTitle": "Nema zastarjelih verzija",
+    "noOutdatedDescription": "Nitko ne ostaje na verziji s poznatim greškama",
+    "betterSupportTitle": "Bolja podrška",
+    "betterSupportDescription": "Naš tim može vam brže pomoći na najnovijoj verziji",
+    "requiredStoreLineAppStore": "Dodirnite Ažuriraj da biste preuzeli najnoviju verziju iz App Storea.",
+    "requiredStoreLine": "Dodirnite Ažuriraj da biste preuzeli najnoviju verziju.",
+    "requiredVersion": "Verzija {version}",
+    "update": "Ažuriraj"
   },
   "Circles": {
     "title": "Moji krugovi",

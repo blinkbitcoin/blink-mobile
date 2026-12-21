@@ -3213,7 +3213,19 @@
     "optionalDescription": "Kami sarankan Anda memperbarui ke versi terbaru.",
     "updateNow": "Perbarui sekarang",
     "dismissLast": "Ini adalah terakhir kalinya Anda dapat menutup ini.",
-    "contactSupport": "Hubungi Dukungan"
+    "contactSupport": "Hubungi Dukungan",
+    "requiredTitle": "Pembaruan diperlukan",
+    "requiredLead": "Mengapa kami menjaga semua orang di versi terbaru:",
+    "securityFixesTitle": "Perbaikan keamanan lebih cepat",
+    "securityFixesDescription": "Pembaruan keamanan sampai ke Anda begitu dirilis",
+    "noOutdatedTitle": "Tidak ada versi usang",
+    "noOutdatedDescription": "Tidak ada yang tertinggal di versi dengan masalah yang diketahui",
+    "betterSupportTitle": "Dukungan lebih baik",
+    "betterSupportDescription": "Tim kami bisa membantu Anda lebih cepat di versi terbaru",
+    "requiredStoreLineAppStore": "Ketuk Perbarui untuk mendapatkan versi terbaru dari App Store.",
+    "requiredStoreLine": "Ketuk Perbarui untuk mendapatkan versi terbaru.",
+    "requiredVersion": "Versi {version}",
+    "update": "Perbarui"
   },
   "Circles": {
     "title": "Lingkaran Saya",

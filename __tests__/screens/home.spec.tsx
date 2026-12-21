@@ -155,7 +155,6 @@ const mockAppUpdatePrompt = { isVisible: false }
 const mockUseAppUpdatePrompt = jest.fn((_options: AppUpdatePromptOptions) => ({
   prompt: "mandatory",
   isVisible: mockAppUpdatePrompt.isVisible,
-  isDismissible: true,
   remainingDismissals: 2,
   dismiss: jest.fn(),
   openUpdate: jest.fn(),

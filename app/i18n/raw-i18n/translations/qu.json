@@ -3213,7 +3213,19 @@
     "optionalDescription": "Qhipa versiónman musuqchanaykita munayku.",
     "updateNow": "Kunan musuqchay",
     "dismissLast": "Kayqa qhipa kuti kayta saqiyta atinki.",
-    "contactSupport": "Kausaynin yachaykuna"
+    "contactSupport": "Kausaynin yachaykuna",
+    "requiredTitle": "Musuqchayqa necesitakun",
+    "requiredLead": "Imaraykum llapanta qhipa kaq versiónpi waqaychayku:",
+    "securityFixesTitle": "Utqaylla seguridad allichaykuna",
+    "securityFixesDescription": "Seguridad musuqchaykuna lluqsisqanmanta pacha chayamusunki",
+    "noOutdatedTitle": "Mana mawk'a versionkuna",
+    "noOutdatedDescription": "Mana pipas sasachakuyniyuq versiónpi qhipakunchu",
+    "betterSupportTitle": "Aswan allin yanapay",
+    "betterSupportDescription": "Equipoyku qhipa kaq versiónpi aswan utqaylla yanapasunkiman",
+    "requiredStoreLineAppStore": "Musuqchay ñit'iy App Storemanta qhipa kaq versionta chaskinaykipaq.",
+    "requiredStoreLine": "Musuqchay ñit'iy qhipa kaq versionta chaskinaykipaq.",
+    "requiredVersion": "Versión {version}",
+    "update": "Musuqchay"
   },
   "Circles": {
     "title": "My Circles",

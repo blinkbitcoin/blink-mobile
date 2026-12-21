@@ -96,7 +96,6 @@ const renderModal = (props: Partial<Props> = {}) => {
   const all: Props = {
     prompt: UpdatePrompt.Optional,
     isVisible: true,
-    isDismissible: true,
     remainingDismissals: 0,
     onDismiss: jest.fn(),
     onUpdate: jest.fn(),
@@ -150,18 +149,16 @@ describe("AppUpdateModal", () => {
     ).toBeTruthy()
   })
 
-  it("takes no close and offers no Later once the grace is spent", () => {
-    const { queryByTestId, queryByText, getByTestId, getByText } = renderModal({
+  it("closes the mandatory update by the X, Later and the back", () => {
+    const { getByTestId, getByText, props } = renderModal({
       prompt: UpdatePrompt.Mandatory,
-      isDismissible: false,
-      remainingDismissals: 0,
+      remainingDismissals: 1,
     })
 
-    expect(queryByTestId("icon-close")).toBeNull()
-    expect(queryByText("Later")).toBeNull()
-    expect(getByTestId("modal").props.hasBack).toBe(false)
-    expect(getByText("This mobile version is no longer supported.")).toBeTruthy()
-    expect(queryByText(/dismiss/)).toBeNull()
+    expect(getByTestId("icon-close")).toBeTruthy()
+    expect(getByTestId("modal").props.hasBack).toBe(true)
+    fireEvent.press(getByText("Later"))
+    expect(props.onDismiss).toHaveBeenCalled()
   })
 
   it("renders nothing while not visible", () => {

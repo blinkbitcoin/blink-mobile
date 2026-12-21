@@ -6,6 +6,7 @@ import {
   AppUpdatePromptProvider,
   useAppUpdate,
 } from "@app/components/app-update/app-update-prompt-provider"
+import { AppUpdateRequiredScreen } from "@app/screens/app-update-required"
 import { useTwoFactorEnforcement } from "@app/custodial/providers/two-factor-enforcement"
 import { useMigrationBlocker } from "@app/screens/account-migration/hooks/use-migration-blocker"
 import { MigrationGate } from "@app/screens/account-migration/to-non-custodial/migration-gate"
@@ -14,9 +15,10 @@ import { TwoFactorProtectionRequiredScreen } from "@app/screens/two-factor-enfor
 import { hasWorkingScreenAboveHome } from "./two-factor-remedy-routes"
 
 /**
- * What stands in for the home, in order of precedence: the account-closed gate; then
- * nothing, for the frames the two-factor record read takes before the home has first
- * shown, so a cold start never shows the home before a prompt that replaces it, while
+ * What stands in for the home, in order of precedence: the account-closed gate; then the
+ * Update required screen, once a mandatory update has spent its dismissals, which arms
+ * on the home as the blocking screen below does; then nothing, for the frames the
+ * two-factor record read takes before the home has first shown, so a cold start never shows the home before a prompt that replaces it, while
  * a switch to another account keeps the home up through that account's record read,
  * as it already is through the account's own load, rather than flash a blank between
  * the two; then the high-balance blocking screen. That screen arms only while the user
@@ -52,14 +54,19 @@ const HomeGateContent: React.FC<React.PropsWithChildren> = ({ children }) => {
     (twoFactor.isPreparingSessionStart || (isGateOwed && appUpdate.isPending)) &&
     !hasHomeShownRef.current
   const isGateArmed = isGateOwed && !appUpdate.isHolding
+  const isUpdateRequiredArmed = appUpdate.isUpdateRequired && !hasWorkingScreenAbove
   const isHomeShown =
-    !migrationBlocker.isVisible && !isPreparingBeforeFirstShow && !isGateArmed
+    !migrationBlocker.isVisible &&
+    !isUpdateRequiredArmed &&
+    !isPreparingBeforeFirstShow &&
+    !isGateArmed
 
   useEffect(() => {
     if (isHomeShown) hasHomeShownRef.current = true
   }, [isHomeShown])
 
   if (migrationBlocker.isVisible) return <MigrationGate />
+  if (isUpdateRequiredArmed) return <AppUpdateRequiredScreen />
   if (isPreparingBeforeFirstShow) return null
   if (isGateArmed) return <TwoFactorProtectionRequiredScreen />
   return <>{children}</>

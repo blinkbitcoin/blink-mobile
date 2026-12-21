@@ -3213,7 +3213,19 @@
     "optionalDescription": "Tukuwa amagezi okuzza obupya ku nkyusa esembyeyo.",
     "updateNow": "Zza obupya kati",
     "dismissLast": "Guno gwe mulundi ogusembayo gw'osobola okugaana kino.",
-    "contactSupport": "Tuukirira Obuyambi"
+    "contactSupport": "Tuukirira Obuyambi",
+    "requiredTitle": "Okuzza obupya kwetaagisa",
+    "requiredLead": "Lwaki tukuuma buli muntu ku nkyusa empya:",
+    "securityFixesTitle": "Okutereeza eby'obukuumi mangu",
+    "securityFixesDescription": "Enkyusa z'obukuumi zikutuukako amangu ddala nga zifulumye",
+    "noOutdatedTitle": "Tewali nkyusa nkadde",
+    "noOutdatedDescription": "Tewali asigala ku nkyusa erina ebizibu ebimanyiddwa",
+    "betterSupportTitle": "Obuyambi obulungi",
+    "betterSupportDescription": "Ttiimu yaffe esobola okukuyamba amangu ku nkyusa empya",
+    "requiredStoreLineAppStore": "Nyiga Zza obupya ofune enkyusa empya okuva ku App Store.",
+    "requiredStoreLine": "Nyiga Zza obupya ofune enkyusa empya.",
+    "requiredVersion": "Enkyusa {version}",
+    "update": "Zza obupya"
   },
   "Circles": {
     "title": "Enkulungo Zange",

@@ -3213,7 +3213,19 @@
     "optionalDescription": "Препоручујемо да ажурирате на најновију верзију.",
     "updateNow": "Ажурирај сада",
     "dismissLast": "Ово је последњи пут да ово можете одбацити.",
-    "contactSupport": "Контактирајте Подршку"
+    "contactSupport": "Контактирајте Подршку",
+    "requiredTitle": "Потребно ажурирање",
+    "requiredLead": "Зашто све држимо на најновијој верзији:",
+    "securityFixesTitle": "Брже безбедносне исправке",
+    "securityFixesDescription": "Безбедносна ажурирања стижу до вас чим изађу",
+    "noOutdatedTitle": "Нема застарелих верзија",
+    "noOutdatedDescription": "Нико не остаје на верзији са познатим грешкама",
+    "betterSupportTitle": "Боља подршка",
+    "betterSupportDescription": "Наш тим може брже да вам помогне на најновијој верзији",
+    "requiredStoreLineAppStore": "Додирните Ажурирај да бисте преузели најновију верзију из App Store-а.",
+    "requiredStoreLine": "Додирните Ажурирај да бисте преузели најновију верзију.",
+    "requiredVersion": "Верзија {version}",
+    "update": "Ажурирај"
   },
   "Circles": {
     "title": "My Circles",

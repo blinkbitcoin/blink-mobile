@@ -3226,7 +3226,19 @@
         "twoMoreTimes": "2 more times",
         "dismissLast": "This is the last time you can dismiss this.",
         "updateNow": "Update now",
-        "contactSupport": "Contact Support"
+        "contactSupport": "Contact Support",
+        "requiredTitle": "Update required",
+        "requiredLead": "We keep everyone on the latest version so that:",
+        "securityFixesTitle": "Faster security fixes",
+        "securityFixesDescription": "Security updates reach you as soon as they're out",
+        "noOutdatedTitle": "No outdated versions",
+        "noOutdatedDescription": "Nobody stays on a version with known issues",
+        "betterSupportTitle": "Better support",
+        "betterSupportDescription": "Our team can help you faster on the latest version",
+        "requiredStoreLineAppStore": "Tap Update to get the latest version from the App Store.",
+        "requiredStoreLine": "Tap Update to get the latest version.",
+        "requiredVersion": "Version {version: string}",
+        "update": "Update"
     },
     "Circles": {
         "title": "My Circles",

@@ -10810,6 +10810,55 @@ type RootTranslation = {
 		 * C​o​n​t​a​c​t​ ​S​u​p​p​o​r​t
 		 */
 		contactSupport: string
+		/**
+		 * U​p​d​a​t​e​ ​r​e​q​u​i​r​e​d
+		 */
+		requiredTitle: string
+		/**
+		 * W​e​ ​k​e​e​p​ ​e​v​e​r​y​o​n​e​ ​o​n​ ​t​h​e​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n​ ​s​o​ ​t​h​a​t​:
+		 */
+		requiredLead: string
+		/**
+		 * F​a​s​t​e​r​ ​s​e​c​u​r​i​t​y​ ​f​i​x​e​s
+		 */
+		securityFixesTitle: string
+		/**
+		 * S​e​c​u​r​i​t​y​ ​u​p​d​a​t​e​s​ ​r​e​a​c​h​ ​y​o​u​ ​a​s​ ​s​o​o​n​ ​a​s​ ​t​h​e​y​'​r​e​ ​o​u​t
+		 */
+		securityFixesDescription: string
+		/**
+		 * N​o​ ​o​u​t​d​a​t​e​d​ ​v​e​r​s​i​o​n​s
+		 */
+		noOutdatedTitle: string
+		/**
+		 * N​o​b​o​d​y​ ​s​t​a​y​s​ ​o​n​ ​a​ ​v​e​r​s​i​o​n​ ​w​i​t​h​ ​k​n​o​w​n​ ​i​s​s​u​e​s
+		 */
+		noOutdatedDescription: string
+		/**
+		 * B​e​t​t​e​r​ ​s​u​p​p​o​r​t
+		 */
+		betterSupportTitle: string
+		/**
+		 * O​u​r​ ​t​e​a​m​ ​c​a​n​ ​h​e​l​p​ ​y​o​u​ ​f​a​s​t​e​r​ ​o​n​ ​t​h​e​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n
+		 */
+		betterSupportDescription: string
+		/**
+		 * T​a​p​ ​U​p​d​a​t​e​ ​t​o​ ​g​e​t​ ​t​h​e​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n​ ​f​r​o​m​ ​t​h​e​ ​A​p​p​ ​S​t​o​r​e​.
+		 */
+		requiredStoreLineAppStore: string
+		/**
+		 * T​a​p​ ​U​p​d​a​t​e​ ​t​o​ ​g​e​t​ ​t​h​e​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n​.
+		 */
+		requiredStoreLine: string
+		/**
+		 * V​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}
+		 * @param {string} version
+		 */
+		requiredVersion: RequiredParams<'version'>
+		/**
+		 * U​p​d​a​t​e
+		 */
+		update: string
 	}
 	Circles: {
 		/**
@@ -25435,6 +25484,54 @@ export type TranslationFunctions = {
 		 * Contact Support
 		 */
 		contactSupport: () => LocalizedString
+		/**
+		 * Update required
+		 */
+		requiredTitle: () => LocalizedString
+		/**
+		 * We keep everyone on the latest version so that:
+		 */
+		requiredLead: () => LocalizedString
+		/**
+		 * Faster security fixes
+		 */
+		securityFixesTitle: () => LocalizedString
+		/**
+		 * Security updates reach you as soon as they're out
+		 */
+		securityFixesDescription: () => LocalizedString
+		/**
+		 * No outdated versions
+		 */
+		noOutdatedTitle: () => LocalizedString
+		/**
+		 * Nobody stays on a version with known issues
+		 */
+		noOutdatedDescription: () => LocalizedString
+		/**
+		 * Better support
+		 */
+		betterSupportTitle: () => LocalizedString
+		/**
+		 * Our team can help you faster on the latest version
+		 */
+		betterSupportDescription: () => LocalizedString
+		/**
+		 * Tap Update to get the latest version from the App Store.
+		 */
+		requiredStoreLineAppStore: () => LocalizedString
+		/**
+		 * Tap Update to get the latest version.
+		 */
+		requiredStoreLine: () => LocalizedString
+		/**
+		 * Version {version}
+		 */
+		requiredVersion: (arg: { version: string }) => LocalizedString
+		/**
+		 * Update
+		 */
+		update: () => LocalizedString
 	}
 	Circles: {
 		/**

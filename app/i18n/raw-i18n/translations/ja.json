@@ -3213,7 +3213,19 @@
         "optionalDescription": "最新バージョンへのアップデートをおすすめします。",
         "updateNow": "今すぐ更新",
         "dismissLast": "これを閉じられるのはこれが最後です。",
-        "contactSupport": "サポートの連絡先"
+        "contactSupport": "サポートの連絡先",
+        "requiredTitle": "更新が必要です",
+        "requiredLead": "すべての方に最新バージョンをお使いいただく理由：",
+        "securityFixesTitle": "セキュリティ修正がより早く",
+        "securityFixesDescription": "セキュリティ更新がリリース後すぐに届きます",
+        "noOutdatedTitle": "古いバージョンをなくす",
+        "noOutdatedDescription": "既知の問題があるバージョンを使い続ける方がいなくなります",
+        "betterSupportTitle": "より良いサポート",
+        "betterSupportDescription": "最新バージョンなら、サポートチームがより早くお手伝いできます",
+        "requiredStoreLineAppStore": "「更新」をタップして、App Storeから最新バージョンを入手してください。",
+        "requiredStoreLine": "「更新」をタップして、最新バージョンを入手してください。",
+        "requiredVersion": "バージョン {version}",
+        "update": "更新"
     },
     "Circles": {
         "title": "あなたのサークル",

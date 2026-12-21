@@ -3213,7 +3213,19 @@
     "optionalDescription": "Javasoljuk, hogy frissíts a legújabb verzióra.",
     "updateNow": "Frissítés most",
     "dismissLast": "Ez az utolsó alkalom, hogy elutasíthatod.",
-    "contactSupport": "Vegye fel a kapcsolatot az ügyfélszolgálattal"
+    "contactSupport": "Vegye fel a kapcsolatot az ügyfélszolgálattal",
+    "requiredTitle": "Frissítés szükséges",
+    "requiredLead": "Miért tartunk mindenkit a legújabb verzión:",
+    "securityFixesTitle": "Gyorsabb biztonsági javítások",
+    "securityFixesDescription": "A biztonsági frissítések azonnal megérkeznek, amint megjelennek",
+    "noOutdatedTitle": "Nincsenek elavult verziók",
+    "noOutdatedDescription": "Senki sem marad ismert hibákat tartalmazó verzión",
+    "betterSupportTitle": "Jobb támogatás",
+    "betterSupportDescription": "Csapatunk gyorsabban tud segíteni a legújabb verzión",
+    "requiredStoreLineAppStore": "Koppints a Frissítés gombra, és töltsd le a legújabb verziót az App Store-ból.",
+    "requiredStoreLine": "Koppints a Frissítés gombra, és töltsd le a legújabb verziót.",
+    "requiredVersion": "Verzió: {version}",
+    "update": "Frissítés"
   },
   "Circles": {
     "title": "Körök",

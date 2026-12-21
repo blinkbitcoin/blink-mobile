@@ -3213,7 +3213,19 @@
     "optionalDescription": "เราแนะนำให้อัปเดตเป็นเวอร์ชันล่าสุด",
     "updateNow": "อัปเดตตอนนี้",
     "dismissLast": "นี่เป็นครั้งสุดท้ายที่คุณสามารถปิดได้",
-    "contactSupport": "Contact Support"
+    "contactSupport": "Contact Support",
+    "requiredTitle": "ต้องอัปเดต",
+    "requiredLead": "เหตุผลที่เราให้ทุกคนใช้เวอร์ชันล่าสุด:",
+    "securityFixesTitle": "แก้ไขความปลอดภัยได้เร็วขึ้น",
+    "securityFixesDescription": "อัปเดตความปลอดภัยถึงมือคุณทันทีที่ออก",
+    "noOutdatedTitle": "ไม่มีเวอร์ชันที่ล้าสมัย",
+    "noOutdatedDescription": "ไม่มีใครค้างอยู่บนเวอร์ชันที่มีปัญหาที่ทราบแล้ว",
+    "betterSupportTitle": "การช่วยเหลือที่ดีขึ้น",
+    "betterSupportDescription": "ทีมของเราช่วยคุณได้เร็วขึ้นบนเวอร์ชันล่าสุด",
+    "requiredStoreLineAppStore": "แตะ อัปเดต เพื่อรับเวอร์ชันล่าสุดจาก App Store",
+    "requiredStoreLine": "แตะ อัปเดต เพื่อรับเวอร์ชันล่าสุด",
+    "requiredVersion": "เวอร์ชัน {version}",
+    "update": "อัปเดต"
   },
   "Circles": {
     "title": "My Circles",
