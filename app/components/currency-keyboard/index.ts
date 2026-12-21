@@ -1,1 +1,1 @@
-export * from "./currency-keyboard"
+export * from './currency-keyboard';

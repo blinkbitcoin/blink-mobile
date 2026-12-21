@@ -1,1 +1,1 @@
-export * from "./telegram-login-validate"
+export * from './telegram-login-validate';

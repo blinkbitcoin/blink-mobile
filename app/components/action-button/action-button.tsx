@@ -1,24 +1,24 @@
-import React from "react"
-import { ActivityIndicator, Pressable } from "react-native"
+import React from 'react';
+import { ActivityIndicator, Pressable } from 'react-native';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
-import { testProps } from "@app/utils/testProps"
-import { fonts } from "@app/rne-theme/fonts"
+import { radius } from '@app/rne-theme/radius';
+import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
+import { testProps } from '@app/utils/testProps';
+import { fonts } from '@app/rne-theme/fonts';
 
-const ICON_SIZE = 16
+const ICON_SIZE = 16;
 
 type ActionButtonProps = {
-  label: string
-  icon: IconNamesType
-  onPress: () => void
-  accessibilityHint: string
-  disabled?: boolean
+  label: string;
+  icon: IconNamesType;
+  onPress: () => void;
+  accessibilityHint: string;
+  disabled?: boolean;
   /** Shows progress in place of the icon; the button takes no presses meanwhile. */
-  loading?: boolean
-}
+  loading?: boolean;
+};
 
 export const ActionButton: React.FC<ActionButtonProps> = ({
   label,
@@ -28,11 +28,11 @@ export const ActionButton: React.FC<ActionButtonProps> = ({
   disabled = false,
   loading = false,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const isDisabled = disabled || loading
+  } = useTheme();
+  const isDisabled = disabled || loading;
 
   return (
     <Pressable
@@ -63,13 +63,13 @@ export const ActionButton: React.FC<ActionButtonProps> = ({
         <GaloyIcon name={icon} size={ICON_SIZE} color={colors.accent} />
       )}
     </Pressable>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 5,
     backgroundColor: colors.surfaceInteractive,
     paddingHorizontal: 14,
@@ -95,4 +95,4 @@ const useStyles = makeStyles(({ colors }) => ({
     width: ICON_SIZE,
     height: ICON_SIZE,
   },
-}))
+}));

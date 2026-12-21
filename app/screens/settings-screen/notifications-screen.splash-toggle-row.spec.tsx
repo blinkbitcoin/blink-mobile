@@ -1,17 +1,17 @@
-import React from "react"
-import { fireEvent, render, screen } from "@testing-library/react-native"
-import { it } from "@jest/globals"
+import React from 'react';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { it } from '@jest/globals';
 
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import { SplashToggleRow } from "@app/screens/settings-screen/notifications-screen"
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { SplashToggleRow } from '@app/screens/settings-screen/notifications-screen';
 
-import { ContextForScreen } from "../../../__tests__/screens/helper"
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-let mockEnabled = true
-const mockSetEnabled = jest.fn()
-const mockToast = jest.fn()
+let mockEnabled = true;
+const mockSetEnabled = jest.fn();
+const mockToast = jest.fn();
 jest.mock(
-  "@app/screens/receive-bitcoin-screen/incoming-transaction-splash/use-splash-settings",
+  '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/use-splash-settings',
   () => ({
     useSplashSettings: () => ({
       enabled: mockEnabled,
@@ -21,64 +21,64 @@ jest.mock(
     }),
     toastSplashSetting: (...args: unknown[]) => mockToast(...args),
   }),
-)
+);
 
 /** The atomic switch animates through reanimated; only its press matters here. */
-jest.mock("@app/components/atomic/switch", () => {
-  const { Pressable } = jest.requireActual("react-native")
+jest.mock('@app/components/atomic/switch', () => {
+  const { Pressable } = jest.requireActual('react-native');
   return {
     Switch: ({
       value,
       onValueChange,
     }: {
-      value: boolean
-      onValueChange: (value: boolean) => void
+      value: boolean;
+      onValueChange: (value: boolean) => void;
     }) => <Pressable accessibilityRole="switch" onPress={() => onValueChange(!value)} />,
-  }
-})
+  };
+});
 
-const mockOptedOut = jest.fn()
-jest.mock("@app/utils/analytics", () => ({
-  ...jest.requireActual("@app/utils/analytics"),
+const mockOptedOut = jest.fn();
+jest.mock('@app/utils/analytics', () => ({
+  ...jest.requireActual('@app/utils/analytics'),
   logIncomingTransactionSplashOptedOut: (...args: unknown[]) => mockOptedOut(...args),
-}))
+}));
 
 const renderRow = () =>
   render(
     <ContextForScreen>
       <SplashToggleRow />
     </ContextForScreen>,
-  )
+  );
 
-describe("SplashToggleRow", () => {
+describe('SplashToggleRow', () => {
   beforeAll(() => {
-    loadLocale("en")
-  })
+    loadLocale('en');
+  });
 
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockEnabled = true
-  })
+    jest.clearAllMocks();
+    mockEnabled = true;
+  });
 
-  it("turns the splash off, confirms it with a toast and reports the opt-out", async () => {
-    renderRow()
+  it('turns the splash off, confirms it with a toast and reports the opt-out', async () => {
+    renderRow();
 
-    fireEvent.press(await screen.findByRole("switch"))
+    fireEvent.press(await screen.findByRole('switch'));
 
-    expect(mockSetEnabled).toHaveBeenCalledWith(false)
-    expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ enabled: false }))
-    expect(mockOptedOut).toHaveBeenCalledTimes(1)
-    expect(mockOptedOut).toHaveBeenCalledWith({ source: "settings" })
-  })
+    expect(mockSetEnabled).toHaveBeenCalledWith(false);
+    expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ enabled: false }));
+    expect(mockOptedOut).toHaveBeenCalledTimes(1);
+    expect(mockOptedOut).toHaveBeenCalledWith({ source: 'settings' });
+  });
 
-  it("turns the splash on with a toast and reports nothing", async () => {
-    mockEnabled = false
-    renderRow()
+  it('turns the splash on with a toast and reports nothing', async () => {
+    mockEnabled = false;
+    renderRow();
 
-    fireEvent.press(await screen.findByRole("switch"))
+    fireEvent.press(await screen.findByRole('switch'));
 
-    expect(mockSetEnabled).toHaveBeenCalledWith(true)
-    expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ enabled: true }))
-    expect(mockOptedOut).not.toHaveBeenCalled()
-  })
-})
+    expect(mockSetEnabled).toHaveBeenCalledWith(true);
+    expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ enabled: true }));
+    expect(mockOptedOut).not.toHaveBeenCalled();
+  });
+});

@@ -5,33 +5,31 @@
 
 export const VerificationState = {
   // Surveyed within the last year.
-  Verified: "verified",
+  Verified: 'verified',
   // Surveyed, but longer ago than that.
-  Outdated: "outdated",
+  Outdated: 'outdated',
   // Never surveyed.
-  Unsurveyed: "unsurveyed",
-} as const
+  Unsurveyed: 'unsurveyed',
+} as const;
 
-export type VerificationState = (typeof VerificationState)[keyof typeof VerificationState]
+export type VerificationState = (typeof VerificationState)[keyof typeof VerificationState];
 
 export const verificationStateAt = (
   verifiedAt: string | undefined,
   now: Date,
 ): VerificationState => {
-  if (!verifiedAt) return VerificationState.Unsurveyed
+  if (!verifiedAt) return VerificationState.Unsurveyed;
 
-  const surveyedAt = new Date(verifiedAt).getTime()
-  if (Number.isNaN(surveyedAt)) return VerificationState.Unsurveyed
+  const surveyedAt = new Date(verifiedAt).getTime();
+  if (Number.isNaN(surveyedAt)) return VerificationState.Unsurveyed;
 
   // Calendar-year arithmetic, matching btcmap.org — not a fixed 365 days, so
   // the boundary shifts by a day across a leap year.
-  const cutoff = new Date(now.getTime())
-  cutoff.setFullYear(cutoff.getFullYear() - 1)
+  const cutoff = new Date(now.getTime());
+  cutoff.setFullYear(cutoff.getFullYear() - 1);
 
-  return surveyedAt > cutoff.getTime()
-    ? VerificationState.Verified
-    : VerificationState.Outdated
-}
+  return surveyedAt > cutoff.getTime() ? VerificationState.Verified : VerificationState.Outdated;
+};
 
 /**
  * `verified_at` arrives as a plain "YYYY-MM-DD" survey date, with no time and no
@@ -40,24 +38,24 @@ export const verificationStateAt = (
  * its own calendar parts rather than the device's.
  */
 export const formatSurveyDate = (verifiedAt: string, locale: string): string => {
-  const parsed = new Date(verifiedAt)
-  if (Number.isNaN(parsed.getTime())) return verifiedAt
+  const parsed = new Date(verifiedAt);
+  if (Number.isNaN(parsed.getTime())) return verifiedAt;
 
   const asLocalMidnight = new Date(
     parsed.getUTCFullYear(),
     parsed.getUTCMonth(),
     parsed.getUTCDate(),
-  )
+  );
 
   return asLocalMidnight.toLocaleDateString(locale, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  })
-}
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+};
 
 export const isBoosted = (boostedUntil: string | undefined, now: Date): boolean => {
-  if (!boostedUntil) return false
-  const expiresAt = new Date(boostedUntil).getTime()
-  return !Number.isNaN(expiresAt) && expiresAt > now.getTime()
-}
+  if (!boostedUntil) return false;
+  const expiresAt = new Date(boostedUntil).getTime();
+  return !Number.isNaN(expiresAt) && expiresAt > now.getTime();
+};

@@ -1,34 +1,34 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import React from 'react';
+import { View } from 'react-native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
-import { BlinkCard } from "@app/components/blink-card/blink-card"
-import { Screen } from "@app/components/screen"
-import { fonts } from "@app/rne-theme/fonts"
+import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkCard } from '@app/components/blink-card/blink-card';
+import { Screen } from '@app/components/screen';
+import { fonts } from '@app/rne-theme/fonts';
 
-import { AddToWalletButton } from "./add-to-wallet-button"
+import { AddToWalletButton } from './add-to-wallet-button';
 
 type CardStatusLayoutProps = {
-  title: string
-  subtitle: string
-  buttonLabel?: string
-  onPrimaryButtonPress?: () => void
-  secondaryButtonLabel?: string
-  onSecondaryButtonPress?: () => void
-  iconName: IconNamesType
-  iconColor?: string
-  showCard?: boolean
-  cardId?: string
-  cardNumber?: string
-  validThruDate?: string | Date
-  isFrozen?: boolean
-  showAddToWallet?: boolean
-  onAddToWallet: () => void
-  isAddingToWallet?: boolean
-}
+  title: string;
+  subtitle: string;
+  buttonLabel?: string;
+  onPrimaryButtonPress?: () => void;
+  secondaryButtonLabel?: string;
+  onSecondaryButtonPress?: () => void;
+  iconName: IconNamesType;
+  iconColor?: string;
+  showCard?: boolean;
+  cardId?: string;
+  cardNumber?: string;
+  validThruDate?: string | Date;
+  isFrozen?: boolean;
+  showAddToWallet?: boolean;
+  onAddToWallet: () => void;
+  isAddingToWallet?: boolean;
+};
 
 export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
   title,
@@ -41,19 +41,19 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
   iconColor,
   showCard = true,
   cardId,
-  cardNumber = "",
-  validThruDate = "",
+  cardNumber = '',
+  validThruDate = '',
   isFrozen = false,
   showAddToWallet = true,
   onAddToWallet,
   isAddingToWallet = false,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const resolvedIconColor = iconColor ?? colors.success
+  const resolvedIconColor = iconColor ?? colors.success;
 
   return (
     <Screen style={styles.screen}>
@@ -89,15 +89,12 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
           <GaloyPrimaryButton title={buttonLabel} onPress={onPrimaryButtonPress} />
         ) : null}
         {secondaryButtonLabel ? (
-          <GaloySecondaryButton
-            title={secondaryButtonLabel}
-            onPress={onSecondaryButtonPress}
-          />
+          <GaloySecondaryButton title={secondaryButtonLabel} onPress={onSecondaryButtonPress} />
         ) : null}
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   screen: {
@@ -105,17 +102,17 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   content: {
     flex: 1,
-    alignItems: "center",
+    alignItems: 'center',
   },
   heroSection: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 14,
     paddingVertical: 20,
     paddingHorizontal: 24,
   },
   cardSection: {
-    width: "100%",
-    alignItems: "center",
+    width: '100%',
+    alignItems: 'center',
     paddingVertical: 20,
     paddingHorizontal: 24,
     gap: 20,
@@ -125,11 +122,11 @@ const useStyles = makeStyles(({ colors }) => ({
     height: 44,
     borderRadius: 22,
     backgroundColor: colors.surfaceInteractive,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   textContainer: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 8,
   },
   title: {
@@ -137,7 +134,7 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 20,
     fontFamily: fonts.bold,
     lineHeight: 24,
-    textAlign: "center",
+    textAlign: 'center',
     maxWidth: 264,
   },
   subtitle: {
@@ -145,7 +142,7 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 14,
     fontFamily: fonts.regular,
     lineHeight: 20,
-    textAlign: "center",
+    textAlign: 'center',
     maxWidth: 264,
   },
   bottomSection: {
@@ -153,4 +150,4 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingBottom: 20,
     gap: 10,
   },
-}))
+}));

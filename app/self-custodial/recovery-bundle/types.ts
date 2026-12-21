@@ -10,39 +10,39 @@
  * app feed that tooling directly.
  */
 
-export const RECOVERY_BUNDLE_SCHEMA = "spark.unilateral-exit-bundle.v1"
+export const RECOVERY_BUNDLE_SCHEMA = 'spark.unilateral-exit-bundle.v1';
 
 export type RecoveryBundleLeaf = {
-  id: string
-  status: string
-  valueSats: number
-  treeNodeHex: string
-}
+  id: string;
+  status: string;
+  valueSats: number;
+  treeNodeHex: string;
+};
 
 export type RecoveryBundleNode = {
-  id: string
-  treeNodeHex: string
-}
+  id: string;
+  treeNodeHex: string;
+};
 
 export type RecoveryBundleBalances = {
-  btcSats: string
+  btcSats: string;
   usdb: {
-    amount: string
-    status: string
-  }
-}
+    amount: string;
+    status: string;
+  };
+};
 
 export type RecoveryBundle = {
-  schema: typeof RECOVERY_BUNDLE_SCHEMA
-  createdAt: string
-  network: string
-  operatorSet: string
-  walletIdentityPublicKey: string
-  sparkSdkVersion: string
-  appVersion: string
-  leaves: RecoveryBundleLeaf[]
-  nodes: RecoveryBundleNode[]
-  balances: RecoveryBundleBalances
-}
+  schema: typeof RECOVERY_BUNDLE_SCHEMA;
+  createdAt: string;
+  network: string;
+  operatorSet: string;
+  walletIdentityPublicKey: string;
+  sparkSdkVersion: string;
+  appVersion: string;
+  leaves: RecoveryBundleLeaf[];
+  nodes: RecoveryBundleNode[];
+  balances: RecoveryBundleBalances;
+};
 
-export const USDB_NOT_COVERED_STATUS = "not-covered-by-bitcoin-unilateral-exit"
+export const USDB_NOT_COVERED_STATUS = 'not-covered-by-bitcoin-unilateral-exit';

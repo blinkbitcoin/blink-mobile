@@ -1,4 +1,4 @@
-import { recordAppError } from "@app/utils/error-reporting"
+import { recordAppError } from '@app/utils/error-reporting';
 import {
   ConversionInfo,
   ConversionPurpose,
@@ -9,112 +9,103 @@ import {
   PaymentStatus,
   PaymentType as SdkPaymentType,
   type Payment,
-} from "@breeztech/breez-sdk-spark-react-native"
+} from '@breeztech/breez-sdk-spark-react-native';
 
-import { WalletCurrency } from "@app/graphql/generated"
-import { tokenBaseUnitsToCents } from "@app/utils/amounts"
-import { toWalletMoneyAmount } from "@app/types/amounts"
+import { WalletCurrency } from '@app/graphql/generated';
+import { tokenBaseUnitsToCents } from '@app/utils/amounts';
+import { toWalletMoneyAmount } from '@app/types/amounts';
 import {
   PaymentType,
   TransactionDirection,
   TransactionStatus,
   type NormalizedTransaction,
-} from "@app/types/transaction"
-import { AccountType } from "@app/types/wallet"
-import { toNumber } from "@app/utils/helper"
+} from '@app/types/transaction';
+import { AccountType } from '@app/types/wallet';
+import { toNumber } from '@app/utils/helper';
 
-import { sparkTokenIdentifier } from "../config"
-import { recordErrorOnce } from "../logging"
+import { sparkTokenIdentifier } from '../config';
+import { recordErrorOnce } from '../logging';
 
 const reportUnhandledEnum = <T>(scope: string, unhandled: unknown, fallback: T): T => {
   recordAppError(
     new Error(`transaction-mapper.${scope}: unhandled SDK value ${String(unhandled)}`),
-  )
-  return fallback
-}
+  );
+  return fallback;
+};
 
-const mapPaymentMethod = (
-  method: PaymentMethod,
-  details?: Payment["details"],
-): PaymentType => {
-  if (details?.tag === PaymentDetailsTags.Token) return PaymentType.Conversion
+const mapPaymentMethod = (method: PaymentMethod, details?: Payment['details']): PaymentType => {
+  if (details?.tag === PaymentDetailsTags.Token) return PaymentType.Conversion;
   switch (method) {
     case PaymentMethod.Lightning:
-      return PaymentType.Lightning
+      return PaymentType.Lightning;
     case PaymentMethod.Spark:
-      return PaymentType.Spark
+      return PaymentType.Spark;
     case PaymentMethod.Token:
-      return PaymentType.Conversion
+      return PaymentType.Conversion;
     case PaymentMethod.Deposit:
     case PaymentMethod.Withdraw:
-      return PaymentType.Onchain
+      return PaymentType.Onchain;
     case PaymentMethod.Unknown:
-      return reportUnhandledEnum("mapPaymentMethod", "Unknown", PaymentType.Lightning)
+      return reportUnhandledEnum('mapPaymentMethod', 'Unknown', PaymentType.Lightning);
     default:
-      return reportUnhandledEnum(
-        "mapPaymentMethod",
-        method satisfies never,
-        PaymentType.Lightning,
-      )
+      return reportUnhandledEnum('mapPaymentMethod', method satisfies never, PaymentType.Lightning);
   }
-}
+};
 
 const mapDirection = (paymentType: SdkPaymentType): TransactionDirection => {
   switch (paymentType) {
     case SdkPaymentType.Send:
-      return TransactionDirection.Send
+      return TransactionDirection.Send;
     case SdkPaymentType.Receive:
-      return TransactionDirection.Receive
+      return TransactionDirection.Receive;
     default:
       return reportUnhandledEnum(
-        "mapDirection",
+        'mapDirection',
         paymentType satisfies never,
         TransactionDirection.Receive,
-      )
+      );
   }
-}
+};
 
 const mapStatus = (status: PaymentStatus): TransactionStatus => {
-  if (status === PaymentStatus.Completed) return TransactionStatus.Completed
-  if (status === PaymentStatus.Pending) return TransactionStatus.Pending
-  return TransactionStatus.Failed
-}
+  if (status === PaymentStatus.Completed) return TransactionStatus.Completed;
+  if (status === PaymentStatus.Pending) return TransactionStatus.Pending;
+  return TransactionStatus.Failed;
+};
 
-export const mapCurrency = (details?: Payment["details"]): WalletCurrency => {
-  if (!details) return WalletCurrency.Btc
+export const mapCurrency = (details?: Payment['details']): WalletCurrency => {
+  if (!details) return WalletCurrency.Btc;
   switch (details.tag) {
     case PaymentDetailsTags.Token:
-      return WalletCurrency.Usd
+      return WalletCurrency.Usd;
     case PaymentDetailsTags.Spark:
     case PaymentDetailsTags.Lightning:
     case PaymentDetailsTags.Withdraw:
     case PaymentDetailsTags.Deposit:
-      return WalletCurrency.Btc
+      return WalletCurrency.Btc;
     default:
       return reportUnhandledEnum(
-        "mapCurrency",
+        'mapCurrency',
         (details as { tag: never }).tag,
         WalletCurrency.Btc,
-      )
+      );
   }
-}
+};
 
-const getTokenDecimals = (details?: Payment["details"]): number => {
-  if (!details || !PaymentDetails.Token.instanceOf(details)) return 0
-  return details.inner.metadata.decimals
-}
+const getTokenDecimals = (details?: Payment['details']): number => {
+  if (!details || !PaymentDetails.Token.instanceOf(details)) return 0;
+  return details.inner.metadata.decimals;
+};
 
 const toDisplayAmount = (
   rawAmount: number,
   currency: WalletCurrency,
   tokenDecimals: number,
 ): number =>
-  currency === WalletCurrency.Btc
-    ? rawAmount
-    : tokenBaseUnitsToCents(rawAmount, tokenDecimals)
+  currency === WalletCurrency.Btc ? rawAmount : tokenBaseUnitsToCents(rawAmount, tokenDecimals);
 
 export const extractMemo = (payment: Payment): string | undefined => {
-  if (!payment.details) return undefined
+  if (!payment.details) return undefined;
 
   if (PaymentDetails.Lightning.instanceOf(payment.details)) {
     /**
@@ -125,62 +116,56 @@ export const extractMemo = (payment: Payment): string | undefined => {
      * On the receiving side the LNURL server signs the invoice with a description hash, so
      * the payer's comment only arrives as lnurlReceiveMetadata.senderComment.
      */
-    const { lnurlPayInfo, lnurlReceiveMetadata, description } = payment.details.inner
-    return (
-      lnurlPayInfo?.comment ??
-      lnurlReceiveMetadata?.senderComment ??
-      description ??
-      undefined
-    )
+    const { lnurlPayInfo, lnurlReceiveMetadata, description } = payment.details.inner;
+    return lnurlPayInfo?.comment ?? lnurlReceiveMetadata?.senderComment ?? description ?? undefined;
   }
 
   if (PaymentDetails.Spark.instanceOf(payment.details)) {
-    return payment.details.inner.invoiceDetails?.description ?? undefined
+    return payment.details.inner.invoiceDetails?.description ?? undefined;
   }
 
   if (PaymentDetails.Token.instanceOf(payment.details)) {
-    return payment.details.inner.invoiceDetails?.description ?? undefined
+    return payment.details.inner.invoiceDetails?.description ?? undefined;
   }
 
-  return undefined
-}
+  return undefined;
+};
 
 const extractLnAddress = (payment: Payment): string | undefined => {
   if (!payment.details || !PaymentDetails.Lightning.instanceOf(payment.details)) {
-    return undefined
+    return undefined;
   }
-  return payment.details.inner.lnurlPayInfo?.lnAddress ?? undefined
-}
+  return payment.details.inner.lnurlPayInfo?.lnAddress ?? undefined;
+};
 
 const extractTokenTicker = (payment: Payment): string | undefined => {
   if (!payment.details || !PaymentDetails.Token.instanceOf(payment.details)) {
-    return undefined
+    return undefined;
   }
-  return payment.details.inner.metadata.ticker
-}
+  return payment.details.inner.metadata.ticker;
+};
 
 /** The conversion a payment in the wallet's history is a leg of, if any. */
 export const conversionInfoOf = (payment: Payment) => {
-  if (!payment.details) return undefined
+  if (!payment.details) return undefined;
   if (PaymentDetails.Spark.instanceOf(payment.details)) {
-    return payment.details.inner.conversionInfo
+    return payment.details.inner.conversionInfo;
   }
   if (PaymentDetails.Token.instanceOf(payment.details)) {
-    return payment.details.inner.conversionInfo
+    return payment.details.inner.conversionInfo;
   }
-  return undefined
-}
+  return undefined;
+};
 
 /** Whether a payment is a leg of a transfer of the user's own (`SelfTransfer`), and in
  *  which state the conversion stands. */
 const ownConversionStatusOf = (payment: Payment): ConversionStatus | undefined => {
-  const info = conversionInfoOf(payment)
-  if (!info || !ConversionInfo.Amm.instanceOf(info)) return undefined
-  const { purpose } = info.inner
-  const isOwn =
-    purpose !== undefined && ConversionPurpose.SelfTransfer.instanceOf(purpose)
-  return isOwn ? info.inner.status : undefined
-}
+  const info = conversionInfoOf(payment);
+  if (!info || !ConversionInfo.Amm.instanceOf(info)) return undefined;
+  const { purpose } = info.inner;
+  const isOwn = purpose !== undefined && ConversionPurpose.SelfTransfer.instanceOf(purpose);
+  return isOwn ? info.inner.status : undefined;
+};
 
 /**
  * Whether a payment is what a transfer of the user's own sent into a conversion that has
@@ -189,12 +174,12 @@ const ownConversionStatusOf = (payment: Payment): ConversionStatus | undefined =
  * the conversion settles in the background, or a day later as needing a refund.
  */
 export const isPendingOwnConversionSend = (payment: Payment): boolean => {
-  if (payment.paymentType !== SdkPaymentType.Send) return false
-  const ownStatus = ownConversionStatusOf(payment)
-  if (ownStatus === undefined) return false
-  const status = payment.conversionDetails?.status ?? ownStatus
-  return status === ConversionStatus.Pending
-}
+  if (payment.paymentType !== SdkPaymentType.Send) return false;
+  const ownStatus = ownConversionStatusOf(payment);
+  if (ownStatus === undefined) return false;
+  const status = payment.conversionDetails?.status ?? ownStatus;
+  return status === ConversionStatus.Pending;
+};
 
 /**
  * Whether a payment is the completed delivery of a transfer of the user's own. Up to 0.31
@@ -204,10 +189,10 @@ export const isPendingOwnConversionSend = (payment: Payment): boolean => {
  */
 export const isCompletedOwnConversionDelivery = (payment: Payment): boolean =>
   payment.paymentType === SdkPaymentType.Receive &&
-  ownConversionStatusOf(payment) === ConversionStatus.Completed
+  ownConversionStatusOf(payment) === ConversionStatus.Completed;
 
 export const hasConversion = (payment: Payment): boolean =>
-  Boolean(payment.conversionDetails) || Boolean(conversionInfoOf(payment))
+  Boolean(payment.conversionDetails) || Boolean(conversionInfoOf(payment));
 
 /**
  * A token payment for anything other than the configured USDB token (any token at all on
@@ -216,19 +201,19 @@ export const hasConversion = (payment: Payment): boolean =>
  * so the gap is visible in crash reporting.
  */
 export const isKnownPayment = (payment: Payment): boolean => {
-  if (payment.method !== PaymentMethod.Token) return true
-  if (!payment.details || !PaymentDetails.Token.instanceOf(payment.details)) return false
-  const expectedIdentifier = sparkTokenIdentifier()
-  const observedIdentifier = payment.details.inner.metadata.identifier
-  if (observedIdentifier === expectedIdentifier) return true
+  if (payment.method !== PaymentMethod.Token) return true;
+  if (!payment.details || !PaymentDetails.Token.instanceOf(payment.details)) return false;
+  const expectedIdentifier = sparkTokenIdentifier();
+  const observedIdentifier = payment.details.inner.metadata.identifier;
+  if (observedIdentifier === expectedIdentifier) return true;
   recordErrorOnce(
     `spark-unknown-token-payment:${observedIdentifier}`,
     new Error(
-      `Unknown token payment dropped: id=${observedIdentifier} expected=${expectedIdentifier ?? "none"}`,
+      `Unknown token payment dropped: id=${observedIdentifier} expected=${expectedIdentifier ?? 'none'}`,
     ),
-  )
-  return false
-}
+  );
+  return false;
+};
 
 /**
  * Whether a payment shows in the wallet's history and its export. A transfer of the
@@ -236,18 +221,15 @@ export const isKnownPayment = (payment: Payment): boolean => {
  * out while the conversion settles (`isPendingOwnConversionSend`).
  */
 export const isShownInHistory = (payment: Payment): boolean =>
-  isKnownPayment(payment) && !isPendingOwnConversionSend(payment)
+  isKnownPayment(payment) && !isPendingOwnConversionSend(payment);
 
 export const mapSelfCustodialTransaction = (payment: Payment): NormalizedTransaction => {
-  const currency = mapCurrency(payment.details)
-  const tokenDecimals = getTokenDecimals(payment.details)
-  const rawAmount = Math.abs(toNumber(payment.amount))
+  const currency = mapCurrency(payment.details);
+  const tokenDecimals = getTokenDecimals(payment.details);
+  const rawAmount = Math.abs(toNumber(payment.amount));
   return {
     id: payment.id,
-    amount: toWalletMoneyAmount(
-      toDisplayAmount(rawAmount, currency, tokenDecimals),
-      currency,
-    ),
+    amount: toWalletMoneyAmount(toDisplayAmount(rawAmount, currency, tokenDecimals), currency),
     direction: mapDirection(payment.paymentType),
     memo: extractMemo(payment),
     lnAddress: extractLnAddress(payment),
@@ -261,9 +243,9 @@ export const mapSelfCustodialTransaction = (payment: Payment): NormalizedTransac
       currency,
     ),
     sourceAccountType: AccountType.SelfCustodial,
-  }
-}
+  };
+};
 
 export const mapSelfCustodialTransactions = (
   payments: ReadonlyArray<Payment>,
-): NormalizedTransaction[] => payments.map(mapSelfCustodialTransaction)
+): NormalizedTransaction[] => payments.map(mapSelfCustodialTransaction);

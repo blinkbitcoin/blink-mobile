@@ -1,18 +1,18 @@
-import { CachePersistor } from "apollo3-cache-persist"
-import { sha256 } from "js-sha256"
+import { CachePersistor } from 'apollo3-cache-persist';
+import { sha256 } from 'js-sha256';
 
-import { InMemoryCache, NormalizedCacheObject } from "@apollo/client"
-import AsyncStorage from "@react-native-async-storage/async-storage"
+import { InMemoryCache, NormalizedCacheObject } from '@apollo/client';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { CACHE_OWNER_KEY, SCHEMA_VERSION_KEY } from "@app/config"
-import { reportError } from "@app/utils/error-logging"
-import { loadString, removeOrThrow, saveString } from "@app/utils/storage"
+import { CACHE_OWNER_KEY, SCHEMA_VERSION_KEY } from '@app/config';
+import { reportError } from '@app/utils/error-logging';
+import { loadString, removeOrThrow, saveString } from '@app/utils/storage';
 
 /** Where Apollo writes mutation results that have no id to normalize under. */
-const ROOT_MUTATION = "ROOT_MUTATION"
+const ROOT_MUTATION = 'ROOT_MUTATION';
 
 /** The version of what the persisted cache holds: a cache of another one is never restored. */
-export const CACHE_SCHEMA_VERSION = "1"
+export const CACHE_SCHEMA_VERSION = '1';
 
 /**
  * Filters the serialized cache before it is written to AsyncStorage, which is
@@ -22,20 +22,20 @@ export const CACHE_SCHEMA_VERSION = "1"
  * as an empty cache rather than as-is.
  */
 export const stripUnpersistableEntries = (serialized: string): string => {
-  let data: unknown
+  let data: unknown;
   try {
-    data = JSON.parse(serialized)
+    data = JSON.parse(serialized);
   } catch {
-    return "{}"
+    return '{}';
   }
-  if (!data || typeof data !== "object" || Array.isArray(data)) return "{}"
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return '{}';
 
-  const { [ROOT_MUTATION]: _mutations, ...persistable } = data as Record<string, unknown>
-  return JSON.stringify(persistable)
-}
+  const { [ROOT_MUTATION]: _mutations, ...persistable } = data as Record<string, unknown>;
+  return JSON.stringify(persistable);
+};
 
 /** Names the account a persisted cache belongs to without storing its bearer token. */
-export const cacheOwnerTag = (token: string): string => sha256(token)
+export const cacheOwnerTag = (token: string): string => sha256(token);
 
 /**
  * A persisted cache is restored only into the session that wrote it. Any other
@@ -49,27 +49,25 @@ export const shouldRestorePersistedCache = ({
   storedSchemaVersion,
   schemaVersion,
 }: {
-  token: string
-  storedOwner: string | null
-  storedSchemaVersion: string | null
-  schemaVersion: string
+  token: string;
+  storedOwner: string | null;
+  storedSchemaVersion: string | null;
+  schemaVersion: string;
 }): boolean =>
-  Boolean(token) &&
-  storedSchemaVersion === schemaVersion &&
-  storedOwner === cacheOwnerTag(token)
+  Boolean(token) && storedSchemaVersion === schemaVersion && storedOwner === cacheOwnerTag(token);
 
 /**
  * The latest piece of work on the persisted cache, from any client build. Each cache write
  * and each `open` waits for the one before, so a write a superseded build had already
  * started lands before the next build reads whose cache it is, and is cleared with it.
  */
-let latestCacheWork: Promise<unknown> = Promise.resolve()
+let latestCacheWork: Promise<unknown> = Promise.resolve();
 
 const afterEarlierCacheWork = <T>(work: () => Promise<T>): Promise<T> => {
-  const thisWork = latestCacheWork.then(work)
-  latestCacheWork = thisWork.catch(() => undefined)
-  return thisWork
-}
+  const thisWork = latestCacheWork.then(work);
+  latestCacheWork = thisWork.catch(() => undefined);
+  return thisWork;
+};
 
 /**
  * Whether the stored cache still belongs to an account: one of this schema, with its owner
@@ -79,9 +77,9 @@ const isOwnedCache = ({
   storedOwner,
   storedSchemaVersion,
 }: {
-  storedOwner: string | null
-  storedSchemaVersion: string | null
-}): boolean => storedSchemaVersion === CACHE_SCHEMA_VERSION && storedOwner !== null
+  storedOwner: string | null;
+  storedSchemaVersion: string | null;
+}): boolean => storedSchemaVersion === CACHE_SCHEMA_VERSION && storedOwner !== null;
 
 /**
  * Marks the cache just cleared as the session's, and answers whether it now is: true only
@@ -90,18 +88,17 @@ const isOwnedCache = ({
  * pass for that session's cache.
  */
 const storeOwnerOf = async (token: string): Promise<boolean> => {
-  const isSchemaStored = await saveString(SCHEMA_VERSION_KEY, CACHE_SCHEMA_VERSION)
-  const isOwnerStored =
-    isSchemaStored && (await saveString(CACHE_OWNER_KEY, cacheOwnerTag(token)))
+  const isSchemaStored = await saveString(SCHEMA_VERSION_KEY, CACHE_SCHEMA_VERSION);
+  const isOwnerStored = isSchemaStored && (await saveString(CACHE_OWNER_KEY, cacheOwnerTag(token)));
   if (!isOwnerStored) {
     /** Best effort: the cache was just cleared, so an owner left behind owns nothing. */
-    await removeOrThrow(CACHE_OWNER_KEY).catch(() => undefined)
+    await removeOrThrow(CACHE_OWNER_KEY).catch(() => undefined);
   }
-  return isOwnerStored
-}
+  return isOwnerStored;
+};
 
 export type PersistedCache = {
-  readonly persistor: CachePersistor<NormalizedCacheObject>
+  readonly persistor: CachePersistor<NormalizedCacheObject>;
   /**
    * Restores the persisted cache into the session that wrote it, or clears it for this
    * one, and only then turns persistence on. Persistence stays off whenever it cannot be
@@ -110,45 +107,45 @@ export type PersistedCache = {
    * in-memory cache alone, and the next client build tries again. A session without a
    * token restores nothing and leaves an account's cache where it is. Never rejects.
    */
-  readonly open: (token: string, isSuperseded: () => boolean) => Promise<void>
+  readonly open: (token: string, isSuperseded: () => boolean) => Promise<void>;
   /**
    * Ends the build's persistence once it is superseded. A write it has not started yet is
    * dropped; one already started lands before the next build's `open` runs.
    */
-  readonly retire: () => void
-}
+  readonly retire: () => void;
+};
 
 /**
  * The persisted cache of one client build: the persistor over AsyncStorage, created
  * paused, so nothing reaches disk before `open` knows whose cache it is writing.
  */
 export const createPersistedCache = (cache: InMemoryCache): PersistedCache => {
-  let isRetired = false
+  let isRetired = false;
   /** Writes wait their turn, and a retired build writes nothing more. Reads and removals
    *  go straight through: neither can put one account's data under another's name. */
   const storage = {
     getItem: (key: string) => AsyncStorage.getItem(key),
     setItem: (key: string, value: string) =>
       afterEarlierCacheWork(async () => {
-        if (isRetired) return
-        await AsyncStorage.setItem(key, value)
+        if (isRetired) return;
+        await AsyncStorage.setItem(key, value);
       }),
     removeItem: (key: string) => AsyncStorage.removeItem(key),
-  }
+  };
   const persistor = new CachePersistor({
     cache,
     storage,
     debug: __DEV__,
     persistenceMapper: async (data) => stripUnpersistableEntries(data),
-  })
-  persistor.pause()
+  });
+  persistor.pause();
 
   const openFor = async (token: string, isSuperseded: () => boolean): Promise<void> => {
     const [storedSchemaVersion, storedOwner] = await Promise.all([
       loadString(SCHEMA_VERSION_KEY),
       loadString(CACHE_OWNER_KEY),
-    ])
-    if (isSuperseded()) return
+    ]);
+    if (isSuperseded()) return;
 
     if (!token) {
       /** No session to persist for, so persistence stays off. A cache an account still
@@ -156,9 +153,9 @@ export const createPersistedCache = (cache: InMemoryCache): PersistedCache => {
        *  sign-out that keeps the stored credentials, or a switch to a self-custodial
        *  account. One nobody owns any more, as after a full logout removed its markers,
        *  is cleared. */
-      const isCacheKept = isOwnedCache({ storedOwner, storedSchemaVersion })
-      if (!isCacheKept) await persistor.purge()
-      return
+      const isCacheKept = isOwnedCache({ storedOwner, storedSchemaVersion });
+      if (!isCacheKept) await persistor.purge();
+      return;
     }
 
     const isOwnCache = shouldRestorePersistedCache({
@@ -166,35 +163,35 @@ export const createPersistedCache = (cache: InMemoryCache): PersistedCache => {
       storedOwner,
       storedSchemaVersion,
       schemaVersion: CACHE_SCHEMA_VERSION,
-    })
+    });
     if (isOwnCache) {
       /** Its own cache it cannot read back is no reason to stop persisting: the next
        *  write replaces it, under the same owner. */
-      await persistor.restore().catch((err) => reportError("Apollo cache restore", err))
+      await persistor.restore().catch((err) => reportError('Apollo cache restore', err));
     } else {
       // Another account's, or an outdated cache: never shown here.
-      await persistor.purge()
-      if (isSuperseded()) return
-      const isOwnedNow = await storeOwnerOf(token)
-      if (!isOwnedNow) return
+      await persistor.purge();
+      if (isSuperseded()) return;
+      const isOwnedNow = await storeOwnerOf(token);
+      if (!isOwnedNow) return;
     }
-    if (isSuperseded()) return
-    persistor.resume()
-  }
+    if (isSuperseded()) return;
+    persistor.resume();
+  };
 
   const open = (token: string, isSuperseded: () => boolean): Promise<void> =>
     afterEarlierCacheWork(async () => {
       try {
-        await openFor(token, isSuperseded)
+        await openFor(token, isSuperseded);
       } catch (err) {
-        reportError("Apollo cache persistence", err)
+        reportError('Apollo cache persistence', err);
       }
-    })
+    });
 
   const retire = () => {
-    isRetired = true
-    persistor.pause()
-  }
+    isRetired = true;
+    persistor.pause();
+  };
 
-  return { persistor, open, retire }
-}
+  return { persistor, open, retire };
+};

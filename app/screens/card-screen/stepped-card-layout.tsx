@@ -1,26 +1,26 @@
-import React from "react"
-import { ScrollView, View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import React from 'react';
+import { ScrollView, View } from 'react-native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { Screen } from "@app/components/screen"
-import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { StepsProgressBar } from "@app/components/steps-progress-bar"
-import { fonts } from "@app/rne-theme/fonts"
+import { Screen } from '@app/components/screen';
+import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { StepsProgressBar } from '@app/components/steps-progress-bar';
+import { fonts } from '@app/rne-theme/fonts';
 
 type SteppedCardLayoutProps = {
-  steps: string[]
-  currentStep: number
-  icon: IconNamesType
-  iconColor?: string
-  title: string
-  subtitle?: string
-  buttonLabel: string
-  onButtonPress: () => void
-  isButtonDisabled?: boolean
-  loading?: boolean
-  children: React.ReactNode
-}
+  steps: string[];
+  currentStep: number;
+  icon: IconNamesType;
+  iconColor?: string;
+  title: string;
+  subtitle?: string;
+  buttonLabel: string;
+  onButtonPress: () => void;
+  isButtonDisabled?: boolean;
+  loading?: boolean;
+  children: React.ReactNode;
+};
 
 export const SteppedCardLayout: React.FC<SteppedCardLayoutProps> = ({
   steps,
@@ -35,12 +35,12 @@ export const SteppedCardLayout: React.FC<SteppedCardLayoutProps> = ({
   loading = false,
   children,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const resolvedIconColor = iconColor ?? colors.accent
+  const resolvedIconColor = iconColor ?? colors.accent;
 
   return (
     <Screen preset="fixed" style={styles.screen}>
@@ -76,8 +76,8 @@ export const SteppedCardLayout: React.FC<SteppedCardLayoutProps> = ({
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   screen: {
@@ -89,16 +89,16 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 20,
   },
   progressBarContainer: {
-    alignSelf: "center",
-    width: "100%",
+    alignSelf: 'center',
+    width: '100%',
   },
   headerSection: {
-    alignItems: "center",
+    alignItems: 'center',
     paddingVertical: 20,
     gap: 14,
   },
   textContainer: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 8,
     maxWidth: 264,
   },
@@ -107,14 +107,14 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 20,
     lineHeight: 24,
     color: colors.textOnBackground,
-    textAlign: "center",
+    textAlign: 'center',
   },
   subtitle: {
     fontFamily: fonts.regular,
     fontSize: 12,
     lineHeight: 18,
     color: colors.textMuted,
-    textAlign: "center",
+    textAlign: 'center',
   },
   content: {
     gap: 20,
@@ -124,4 +124,4 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingBottom: 20,
     paddingTop: 10,
   },
-}))
+}));

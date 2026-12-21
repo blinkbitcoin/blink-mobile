@@ -2,7 +2,7 @@ import {
   type BreezSdkInterface,
   type FiatCurrency,
   type Rate,
-} from "@breeztech/breez-sdk-spark-react-native"
+} from '@breeztech/breez-sdk-spark-react-native';
 
 /**
  * The SDK's own fiat feed, which is what lets a self-custodial account price itself
@@ -19,20 +19,20 @@ import {
  * reads rather than relying on the SDK's cache.
  */
 
-const FIAT_TIMEOUT_MS = 10_000
+const FIAT_TIMEOUT_MS = 10_000;
 
 const withTimeout = async <T>(run: (signal: AbortSignal) => Promise<T>): Promise<T> => {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), FIAT_TIMEOUT_MS)
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FIAT_TIMEOUT_MS);
   try {
-    return await run(controller.signal)
+    return await run(controller.signal);
   } finally {
-    clearTimeout(timer)
+    clearTimeout(timer);
   }
-}
+};
 
 export const listFiatRates = (sdk: BreezSdkInterface): Promise<Rate[]> =>
-  withTimeout(async (signal) => (await sdk.listFiatRates({ signal })).rates)
+  withTimeout(async (signal) => (await sdk.listFiatRates({ signal })).rates);
 
 export const listFiatCurrencies = (sdk: BreezSdkInterface): Promise<FiatCurrency[]> =>
-  withTimeout(async (signal) => (await sdk.listFiatCurrencies({ signal })).currencies)
+  withTimeout(async (signal) => (await sdk.listFiatCurrencies({ signal })).currencies);

@@ -1,9 +1,9 @@
-import { WalletCurrency } from "@app/graphql/generated"
+import { WalletCurrency } from '@app/graphql/generated';
 
 export type WalletDescriptor<T extends WalletCurrency> = {
-  id: string
-  currency: T
-}
+  id: string;
+  currency: T;
+};
 
-export type UsdWalletDescriptor = WalletDescriptor<"USD">
-export type BtcWalletDescriptor = WalletDescriptor<"BTC">
+export type UsdWalletDescriptor = WalletDescriptor<'USD'>;
+export type BtcWalletDescriptor = WalletDescriptor<'BTC'>;

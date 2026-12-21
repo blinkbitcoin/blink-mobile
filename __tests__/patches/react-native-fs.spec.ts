@@ -1,5 +1,5 @@
-import { readFileSync } from "fs"
-import { join } from "path"
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 /**
  * React Native's TurboModule interop can't pass a JS number to an Objective-C pointer
@@ -10,24 +10,22 @@ import { join } from "path"
  * this is the only check that would notice the patch going missing.
  */
 const exportedMethods = (source: string): string[] =>
-  source.match(/RCT_EXPORT_METHOD\([^{]*/g) ?? []
+  source.match(/RCT_EXPORT_METHOD\([^{]*/g) ?? [];
 
-const PRIMITIVE_POINTER = /\((?:NSInteger|NSUInteger|int|long|double|float|BOOL)\s*\*\)/
+const PRIMITIVE_POINTER = /\((?:NSInteger|NSUInteger|int|long|double|float|BOOL)\s*\*\)/;
 
-describe("react-native-fs iOS module", () => {
+describe('react-native-fs iOS module', () => {
   const source = readFileSync(
-    join(__dirname, "../../node_modules/react-native-fs/RNFSManager.m"),
-    "utf8",
-  )
+    join(__dirname, '../../node_modules/react-native-fs/RNFSManager.m'),
+    'utf8',
+  );
 
-  it("exports read", () => {
-    expect(exportedMethods(source).some((method) => method.includes("(read:"))).toBe(true)
-  })
+  it('exports read', () => {
+    expect(exportedMethods(source).some((method) => method.includes('(read:'))).toBe(true);
+  });
 
-  it("takes no exported argument as a pointer to a number", () => {
-    const offending = exportedMethods(source).filter((method) =>
-      PRIMITIVE_POINTER.test(method),
-    )
-    expect(offending).toEqual([])
-  })
-})
+  it('takes no exported argument as a pointer to a number', () => {
+    const offending = exportedMethods(source).filter((method) => PRIMITIVE_POINTER.test(method));
+    expect(offending).toEqual([]);
+  });
+});

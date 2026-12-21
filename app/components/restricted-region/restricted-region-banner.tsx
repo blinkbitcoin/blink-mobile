@@ -1,26 +1,26 @@
-import * as React from "react"
-import { View } from "react-native"
+import * as React from 'react';
+import { View } from 'react-native';
 
-import { radius } from "@app/rne-theme/radius"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
-import { staticSurface } from "@app/rne-theme/surfaces"
-import { makeStyles, Text } from "@rn-vui/themed"
-import { fonts } from "@app/rne-theme/fonts"
+import { radius } from '@app/rne-theme/radius';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { testProps } from '@app/utils/testProps';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { makeStyles, Text } from '@rn-vui/themed';
+import { fonts } from '@app/rne-theme/fonts';
 
-import { RestrictedRegionBody } from "./restricted-region-body"
+import { RestrictedRegionBody } from './restricted-region-body';
 
 export const RestrictedRegionBanner: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
 
   return (
-    <View style={styles.container} {...testProps("restricted-region-banner")}>
+    <View style={styles.container} {...testProps('restricted-region-banner')}>
       <Text style={styles.title}>{LL.RestrictedRegion.title()}</Text>
       <RestrictedRegionBody style={styles.body} />
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -43,4 +43,4 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 20,
     color: colors.textOnBackground,
   },
-}))
+}));

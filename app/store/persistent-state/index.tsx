@@ -1,5 +1,5 @@
-import { createContext, useContext, PropsWithChildren } from "react"
-import * as React from "react"
+import { createContext, useContext, PropsWithChildren } from 'react';
+import * as React from 'react';
 import {
   readSelfCustodialAccountIds,
   readSelfCustodialIndexPresence,
@@ -7,56 +7,50 @@ import {
   StorageReadStatus,
   SWEEP_IDLE_TIMEOUT_MS,
   sweepMnemonicMigration,
-} from "@app/self-custodial/storage/account-index"
+} from '@app/self-custodial/storage/account-index';
 
-import { recordAppError } from "@app/utils/error-reporting"
+import { recordAppError } from '@app/utils/error-reporting';
 
-import { reportError } from "@app/utils/error-logging"
-import {
-  getAllKeys,
-  loadString,
-  readString,
-  saveJson,
-  saveString,
-} from "@app/utils/storage"
+import { reportError } from '@app/utils/error-logging';
+import { getAllKeys, loadString, readString, saveJson, saveString } from '@app/utils/storage';
 import KeyStoreWrapper, {
   type GaloyAuthTokenKey,
   type ReinstallSessionSlot,
-} from "@app/utils/storage/secureStorage"
+} from '@app/utils/storage/secureStorage';
 
 import {
   defaultPersistentState,
   migratePersistentState,
   MigrationStatus,
   PersistentState,
-} from "./state-migrations"
+} from './state-migrations';
 
-const PERSISTENT_STATE_KEY = "persistentState"
-const PERSISTENT_STATE_QUARANTINE_PREFIX = "persistentStateQuarantine"
+const PERSISTENT_STATE_KEY = 'persistentState';
+const PERSISTENT_STATE_QUARANTINE_PREFIX = 'persistentStateQuarantine';
 
-const TOKEN_REDACTED = "[REDACTED]"
+const TOKEN_REDACTED = '[REDACTED]';
 
 // One name, three roles: the blob field, the duck-type checks below, and the
 // keychain slot. The type annotation pins this literal to secureStorage's
 // GALOY_AUTH_TOKEN_KEY at compile time (a mismatch is a tsc error).
-const GALOY_AUTH_TOKEN_KEY: GaloyAuthTokenKey = "galoyAuthToken"
+const GALOY_AUTH_TOKEN_KEY: GaloyAuthTokenKey = 'galoyAuthToken';
 
 const redactToken = (rawData: unknown): unknown => {
-  if (rawData && typeof rawData === "object" && GALOY_AUTH_TOKEN_KEY in rawData) {
-    return { ...rawData, [GALOY_AUTH_TOKEN_KEY]: TOKEN_REDACTED }
+  if (rawData && typeof rawData === 'object' && GALOY_AUTH_TOKEN_KEY in rawData) {
+    return { ...rawData, [GALOY_AUTH_TOKEN_KEY]: TOKEN_REDACTED };
   }
-  return rawData
-}
+  return rawData;
+};
 
 const quarantineRawState = async (rawData: unknown): Promise<void> => {
-  const key = `${PERSISTENT_STATE_QUARANTINE_PREFIX}.${Date.now()}`
-  const ok = await saveString(key, JSON.stringify(redactToken(rawData)))
+  const key = `${PERSISTENT_STATE_QUARANTINE_PREFIX}.${Date.now()}`;
+  const ok = await saveString(key, JSON.stringify(redactToken(rawData)));
   if (!ok) {
     recordAppError(new Error(`Quarantine write failed for key ${key}`), {
       alwaysRecord: true,
-    })
+    });
   }
-}
+};
 
 /**
  * Quarantine for a blob we could NOT parse.
@@ -73,12 +67,12 @@ const quarantineUnparseableState = async (raw: string, err: unknown): Promise<vo
     unparseable: true,
     byteLength: raw.length,
     parseError: err instanceof Error ? err.message : String(err),
-  })
-}
+  });
+};
 
 // Deliberately NOT under the `${PERSISTENT_STATE_QUARANTINE_PREFIX}.` prefix,
 // or the sweep would iterate its own marker.
-const QUARANTINE_SCRUB_DONE_KEY = "persistentStateQuarantineScrubDone"
+const QUARANTINE_SCRUB_DONE_KEY = 'persistentStateQuarantineScrubDone';
 
 // Quarantine copies written before tokens moved to the keychain still hold the
 // raw credential; rewrite them redacted.
@@ -86,91 +80,90 @@ const scrubQuarantinedTokens = async (): Promise<void> => {
   try {
     // One clean sweep is permanent: quarantine copies written after the token
     // moved to the keychain are already redacted at write time.
-    if (await loadString(QUARANTINE_SCRUB_DONE_KEY)) return
-    const keys = await getAllKeys()
+    if (await loadString(QUARANTINE_SCRUB_DONE_KEY)) return;
+    const keys = await getAllKeys();
     if (!keys) {
       // A failed listing is not an empty store: marking the sweep done here
       // would retire it forever with the legacy plaintext copies still in place.
-      recordAppError(new Error("Quarantine sweep could not list storage keys"), {
+      recordAppError(new Error('Quarantine sweep could not list storage keys'), {
         alwaysRecord: true,
-      })
-      return
+      });
+      return;
     }
     const quarantineKeys = keys.filter((key) =>
       key.startsWith(`${PERSISTENT_STATE_QUARANTINE_PREFIX}.`),
-    )
-    let allClean = true
+    );
+    let allClean = true;
     for (const key of quarantineKeys) {
       // Per-entry isolation: one corrupt entry must not end the sweep early —
       // later keys may still hold raw tokens.
       try {
-        const raw = await loadString(key)
-        const parsed = raw ? JSON.parse(raw) : null
+        const raw = await loadString(key);
+        const parsed = raw ? JSON.parse(raw) : null;
         if (
           parsed &&
-          typeof parsed === "object" &&
+          typeof parsed === 'object' &&
           GALOY_AUTH_TOKEN_KEY in parsed &&
           parsed[GALOY_AUTH_TOKEN_KEY] &&
           parsed[GALOY_AUTH_TOKEN_KEY] !== TOKEN_REDACTED
         ) {
-          const ok = await saveString(key, JSON.stringify(redactToken(parsed)))
+          const ok = await saveString(key, JSON.stringify(redactToken(parsed)));
           if (!ok) {
-            allClean = false
+            allClean = false;
             recordAppError(new Error(`Quarantine redaction write failed for ${key}`), {
               alwaysRecord: true,
-            })
+            });
           }
         }
       } catch (err) {
-        allClean = false
+        allClean = false;
         recordAppError(
           err instanceof Error ? err : new Error(`Quarantine entry unreadable: ${key}`),
           { alwaysRecord: true },
-        )
+        );
       }
     }
     if (allClean) {
-      await saveString(QUARANTINE_SCRUB_DONE_KEY, "1")
+      await saveString(QUARANTINE_SCRUB_DONE_KEY, '1');
     }
   } catch (err) {
-    recordAppError(
-      err instanceof Error ? err : new Error("Quarantine token scrub failed"),
-      { alwaysRecord: true },
-    )
+    recordAppError(err instanceof Error ? err : new Error('Quarantine token scrub failed'), {
+      alwaysRecord: true,
+    });
   }
-}
+};
 
-type PersistentStateBlob = Omit<PersistentState, "galoyAuthToken"> & {
+type PersistentStateBlob = Omit<PersistentState, 'galoyAuthToken'> & {
   // Structural typing would let a full PersistentState satisfy a plain Omit;
   // `never` turns passing the token into a compile error.
-  galoyAuthToken?: never
-}
+  galoyAuthToken?: never;
+};
 
 // The ONLY writer of the persisted blob: the token must never reach plaintext
 // storage again, and this signature makes that a compile-time guarantee.
 const savePersistentStateBlob = (blob: PersistentStateBlob): Promise<void> =>
-  saveJson(PERSISTENT_STATE_KEY, blob)
+  saveJson(PERSISTENT_STATE_KEY, blob);
 
 type LoadedPersistentState = {
-  state: PersistentState
+  state: PersistentState;
   // What the keychain durably holds after load. The provider seeds its
   // dirty-check ref from this, so a failed adoption ("") makes the first
   // save retry the keychain write instead of skipping it.
-  persistedToken: string
+  persistedToken: string;
   /**
    * The blob could not be read, so `state` is defaults rather than anything
    * loaded. Saving would put those defaults over a file that is still intact
    * and would have read fine next launch, which is how a momentary storage
    * fault becomes permanent loss of every preference.
    */
-  holdBlobWrites?: boolean
+  holdBlobWrites?: boolean;
   /**
    * The loader changed the state it is handing back — today only by clearing an
    * owed reinstall wipe — so it has to be written even though the user has
    * touched nothing.
    */
-  stateChanged?: boolean
-}
+  stateChanged?: boolean;
+};
 
 const handleMigratedState = async (
   state: PersistentState,
@@ -179,56 +172,56 @@ const handleMigratedState = async (
   // The slot still holds what a reinstall wipe could not erase, which may be the previous
   // owner's token, so this boot starts signed out rather than in their account.
   if (isActiveTokenOwed) {
-    return { state: { ...state, galoyAuthToken: "" }, persistedToken: "" }
+    return { state: { ...state, galoyAuthToken: '' }, persistedToken: '' };
   }
 
-  const read = await KeyStoreWrapper.readActiveToken()
-  const keychainToken = read.status === "found" ? read.token : ""
+  const read = await KeyStoreWrapper.readActiveToken();
+  const keychainToken = read.status === 'found' ? read.token : '';
   // Blobs written before the token moved to the keychain still carry it;
   // post-scrub blobs don't, and migrations just spread the field through.
-  const blobToken = state.galoyAuthToken ?? ""
+  const blobToken = state.galoyAuthToken ?? '';
   // The keychain is the source of truth once populated; the blob copy is
   // only adopted while the keychain slot is empty.
-  let adopted = read.status === "found"
+  let adopted = read.status === 'found';
   if (blobToken && !adopted) {
-    if (read.status === "failed") {
+    if (read.status === 'failed') {
       // An empty read that is really a failed read would overwrite whatever the
       // slot holds with the older blob copy and then scrub the blob — losing a
       // newer token entirely. Leave both stores alone and retry next boot.
-      recordAppError(new Error("Active token keychain read failed; adoption skipped"), {
+      recordAppError(new Error('Active token keychain read failed; adoption skipped'), {
         alwaysRecord: true,
-      })
-      return { state, persistedToken: "" }
+      });
+      return { state, persistedToken: '' };
     }
-    adopted = await KeyStoreWrapper.setActiveToken(blobToken)
+    adopted = await KeyStoreWrapper.setActiveToken(blobToken);
   }
   if (blobToken) {
     if (adopted) {
-      const { galoyAuthToken: _, ...scrubbed } = state
+      const { galoyAuthToken: _, ...scrubbed } = state;
       try {
-        await savePersistentStateBlob(scrubbed)
+        await savePersistentStateBlob(scrubbed);
       } catch (err) {
-        reportError("Persistent state scrub", err, { alwaysRecord: true })
+        reportError('Persistent state scrub', err, { alwaysRecord: true });
       }
     } else {
       // Don't scrub: the plaintext blob is the only surviving copy.
-      recordAppError(new Error("Active token keychain adoption failed"), {
+      recordAppError(new Error('Active token keychain adoption failed'), {
         alwaysRecord: true,
-      })
+      });
     }
   }
   return {
     state: { ...state, galoyAuthToken: keychainToken || blobToken },
-    persistedToken: keychainToken || (adopted ? blobToken : ""),
-  }
-}
+    persistedToken: keychainToken || (adopted ? blobToken : ''),
+  };
+};
 
 /** How every step of the reinstall wipe reports a slot it could not erase, by name. */
 const reportReinstallCleanupFailure = (what: string) => {
   recordAppError(new Error(`Reinstall keychain cleanup failed: ${what}`), {
     alwaysRecord: true,
-  })
-}
+  });
+};
 
 /**
  * Collects the failures of an erase that runs in more than one step, so the
@@ -240,28 +233,28 @@ const reportReinstallCleanupFailure = (what: string) => {
  * happened.
  */
 const createEraseTracker = (reportFailure: (what: string) => void) => {
-  let erased = true
+  let erased = true;
   return {
     onFailure: (what: string) => {
-      erased = false
-      reportFailure(what)
+      erased = false;
+      reportFailure(what);
     },
     isComplete: () => erased,
-  }
-}
+  };
+};
 
 const withoutOwedWipe = (state: PersistentState): PersistentState => {
-  const { pendingReinstallKeyMaterialWipe: _owed, ...rest } = state
-  return rest
-}
+  const { pendingReinstallKeyMaterialWipe: _owed, ...rest } = state;
+  return rest;
+};
 
 const withOwedWipe = (state: PersistentState): PersistentState => ({
   ...state,
   pendingReinstallKeyMaterialWipe: true,
-})
+});
 
 /** The literal the token slot is recorded under, pinned to secureStorage's at compile time. */
-const ACTIVE_TOKEN_SLOT: ReinstallSessionSlot = "active token"
+const ACTIVE_TOKEN_SLOT: ReinstallSessionSlot = 'active token';
 
 /**
  * The session slots the blob says are still owed. A value that is not a list reads as none:
@@ -269,30 +262,27 @@ const ACTIVE_TOKEN_SLOT: ReinstallSessionSlot = "active token"
  * know, so nothing here erases on a guess.
  */
 const owedSessionSlotsOf = (state: PersistentState | null): ReinstallSessionSlot[] => {
-  const owed: unknown = state?.pendingReinstallSessionWipe
-  if (!Array.isArray(owed)) return []
-  return owed.filter((slot): slot is ReinstallSessionSlot => typeof slot === "string")
-}
+  const owed: unknown = state?.pendingReinstallSessionWipe;
+  if (!Array.isArray(owed)) return [];
+  return owed.filter((slot): slot is ReinstallSessionSlot => typeof slot === 'string');
+};
 
 /** Records whether the whole legacy store still has to be cleared, and drops the marker
  *  once it does not. */
-const withLegacyStoreClearOwed = (
-  state: PersistentState,
-  isOwed: boolean,
-): PersistentState => {
-  const { pendingReinstallLegacyStoreClear: _owed, ...rest } = state
-  return isOwed ? { ...rest, pendingReinstallLegacyStoreClear: true } : rest
-}
+const withLegacyStoreClearOwed = (state: PersistentState, isOwed: boolean): PersistentState => {
+  const { pendingReinstallLegacyStoreClear: _owed, ...rest } = state;
+  return isOwed ? { ...rest, pendingReinstallLegacyStoreClear: true } : rest;
+};
 
 /** Records exactly these slots as owed, and drops the marker once there are none. */
 const withOwedSessionWipe = (
   state: PersistentState,
   slots: ReadonlyArray<ReinstallSessionSlot>,
 ): PersistentState => {
-  const { pendingReinstallSessionWipe: _owed, ...rest } = state
-  const isAnySlotOwed = slots.length > 0
-  return isAnySlotOwed ? { ...rest, pendingReinstallSessionWipe: [...slots] } : rest
-}
+  const { pendingReinstallSessionWipe: _owed, ...rest } = state;
+  const isAnySlotOwed = slots.length > 0;
+  return isAnySlotOwed ? { ...rest, pendingReinstallSessionWipe: [...slots] } : rest;
+};
 
 /**
  * What a reset leaves: every setting back at its default, and an owed reinstall
@@ -304,9 +294,9 @@ const resetKeepingOwedWipe = (current: PersistentState | null): PersistentState 
   const reset = withLegacyStoreClearOwed(
     withOwedSessionWipe(defaultPersistentState, owedSessionSlotsOf(current)),
     Boolean(current?.pendingReinstallLegacyStoreClear),
-  )
-  return current?.pendingReinstallKeyMaterialWipe ? withOwedWipe(reset) : reset
-}
+  );
+  return current?.pendingReinstallKeyMaterialWipe ? withOwedWipe(reset) : reset;
+};
 
 const handleFreshInstall = async (): Promise<LoadedPersistentState> => {
   // Read before anything is erased, because both erases below are gated on it.
@@ -318,12 +308,12 @@ const handleFreshInstall = async (): Promise<LoadedPersistentState> => {
   // recognise to zero entries, which would let a corrupted index authorise the
   // erase it should have prevented. A read that fails proves nothing either
   // way, and is reported, because a verdict that keeps being wrong is invisible.
-  const presence = await readSelfCustodialIndexPresence()
+  const presence = await readSelfCustodialIndexPresence();
 
   // Two steps with the session wipe between them, so failures are collected
   // rather than answered one at a time.
-  const keyMaterial = createEraseTracker(reportReinstallCleanupFailure)
-  const legacyStore = createEraseTracker(reportReinstallCleanupFailure)
+  const keyMaterial = createEraseTracker(reportReinstallCleanupFailure);
+  const legacyStore = createEraseTracker(reportReinstallCleanupFailure);
 
   // Before either half, and only on a confirmed reinstall — see
   // clearLegacyKeyStore for what it does and why it goes first. On a false
@@ -335,7 +325,7 @@ const handleFreshInstall = async (): Promise<LoadedPersistentState> => {
   // the proof of a reinstall that lets the store go whole, so a later boot retries
   // it whatever the index says by then.
   if (presence === SelfCustodialIndexPresence.Absent) {
-    await KeyStoreWrapper.clearLegacyKeyStore(legacyStore.onFailure)
+    await KeyStoreWrapper.clearLegacyKeyStore(legacyStore.onFailure);
   }
 
   // This branch owns only the trigger and the reporting; WHICH credentials
@@ -345,13 +335,13 @@ const handleFreshInstall = async (): Promise<LoadedPersistentState> => {
   // brings a later boot back for it.
   const owedSessionSlots = await KeyStoreWrapper.clearUninstallSurvivingCredentials(
     reportReinstallCleanupFailure,
-  )
-  const isLegacyStoreClearOwed = !legacyStore.isComplete()
+  );
+  const isLegacyStoreClearOwed = !legacyStore.isComplete();
   const freshState = withLegacyStoreClearOwed(
     withOwedSessionWipe(defaultPersistentState, owedSessionSlots),
     isLegacyStoreClearOwed,
-  )
-  const isFreshStateOwed = owedSessionSlots.length > 0 || isLegacyStoreClearOwed
+  );
+  const isFreshStateOwed = owedSessionSlots.length > 0 || isLegacyStoreClearOwed;
 
   if (presence === SelfCustodialIndexPresence.Absent) {
     // An erase that ran and failed is as owed as one that never ran: the seeds
@@ -359,44 +349,42 @@ const handleFreshInstall = async (): Promise<LoadedPersistentState> => {
     // account ids are gone. The blob is written either way, marked with what is
     // still owed — holding it back would keep re-triggering the session wipe
     // above, which signs the user out on every launch with nothing to end it.
-    await KeyStoreWrapper.clearUninstallSurvivingKeyMaterial(keyMaterial.onFailure)
+    await KeyStoreWrapper.clearUninstallSurvivingKeyMaterial(keyMaterial.onFailure);
     if (keyMaterial.isComplete()) {
-      return { state: freshState, persistedToken: "", stateChanged: isFreshStateOwed }
+      return { state: freshState, persistedToken: '', stateChanged: isFreshStateOwed };
     }
     // stateChanged, because nothing else will write this blob: the user has
     // touched nothing on a launch that just signed them out, and a marker that
     // is never written is a marker the next boot cannot read.
     return {
       state: withOwedWipe(freshState),
-      persistedToken: "",
+      persistedToken: '',
       stateChanged: true,
-    }
+    };
   }
 
   if (presence === SelfCustodialIndexPresence.Present) {
     // Not a fresh install after all, so nothing is owed. The session half above
     // has already run, which costs a re-login and no key material.
-    recordAppError(
-      new Error("Reinstall key-material wipe skipped: account index is populated"),
-      { alwaysRecord: true },
-    )
-    return { state: freshState, persistedToken: "", stateChanged: isFreshStateOwed }
+    recordAppError(new Error('Reinstall key-material wipe skipped: account index is populated'), {
+      alwaysRecord: true,
+    });
+    return { state: freshState, persistedToken: '', stateChanged: isFreshStateOwed };
   }
 
   // Unknown: the index could not answer, so the erase may still be owed. It is
   // recorded in the blob rather than kept alive by withholding the blob — the
   // marker is cleared by an uninstall, which is exactly right, because a real
   // reinstall should start the whole verdict over.
-  recordAppError(
-    new Error("Reinstall key-material wipe deferred: account index unreadable"),
-    { alwaysRecord: true },
-  )
+  recordAppError(new Error('Reinstall key-material wipe deferred: account index unreadable'), {
+    alwaysRecord: true,
+  });
   return {
     state: withOwedWipe(freshState),
-    persistedToken: "",
+    persistedToken: '',
     stateChanged: true,
-  }
-}
+  };
+};
 
 /**
  * The session slots a reinstall wipe could not erase, retried on a later boot until each
@@ -414,20 +402,20 @@ const handleFreshInstall = async (): Promise<LoadedPersistentState> => {
 const retryOwedSessionWipe = async (
   state: PersistentState,
 ): Promise<{ state: PersistentState; changed: boolean; isActiveTokenOwed: boolean }> => {
-  const owed = owedSessionSlotsOf(state)
-  const isAnySlotOwed = owed.length > 0
-  if (!isAnySlotOwed) return { state, changed: false, isActiveTokenOwed: false }
+  const owed = owedSessionSlotsOf(state);
+  const isAnySlotOwed = owed.length > 0;
+  if (!isAnySlotOwed) return { state, changed: false, isActiveTokenOwed: false };
 
   const stillOwed = await KeyStoreWrapper.clearUninstallSurvivingCredentials(
     reportReinstallCleanupFailure,
     owed,
-  )
+  );
   return {
     state: withOwedSessionWipe(state, stillOwed),
     changed: stillOwed.length !== owed.length,
     isActiveTokenOwed: stillOwed.includes(ACTIVE_TOKEN_SLOT),
-  }
-}
+  };
+};
 
 /**
  * The tracked mnemonics an owed erase still has to reach, by what the index says now.
@@ -443,19 +431,19 @@ const eraseOwedTrackedMnemonics = async (
   state: PersistentState,
   presence: SelfCustodialIndexPresence,
 ): Promise<PersistentState> => {
-  if (presence === SelfCustodialIndexPresence.Unknown) return state
+  if (presence === SelfCustodialIndexPresence.Unknown) return state;
 
-  let spared: ReadonlySet<string> = new Set()
+  let spared: ReadonlySet<string> = new Set();
   if (presence === SelfCustodialIndexPresence.Present) {
-    const indexed = await readSelfCustodialAccountIds()
-    if (indexed.status === StorageReadStatus.ReadFailed) return state
-    spared = new Set(indexed.ids)
+    const indexed = await readSelfCustodialAccountIds();
+    if (indexed.status === StorageReadStatus.ReadFailed) return state;
+    spared = new Set(indexed.ids);
   }
 
-  const keyMaterial = createEraseTracker(reportReinstallCleanupFailure)
-  await KeyStoreWrapper.clearUninstallSurvivingKeyMaterial(keyMaterial.onFailure, spared)
-  return keyMaterial.isComplete() ? withoutOwedWipe(state) : state
-}
+  const keyMaterial = createEraseTracker(reportReinstallCleanupFailure);
+  await KeyStoreWrapper.clearUninstallSurvivingKeyMaterial(keyMaterial.onFailure, spared);
+  return keyMaterial.isComplete() ? withoutOwedWipe(state) : state;
+};
 
 /**
  * The key-material erase a reinstall still owes, retried on a later boot. Two debts with
@@ -475,30 +463,30 @@ const eraseOwedTrackedMnemonics = async (
 const retryOwedKeyMaterialWipe = async (
   state: PersistentState,
 ): Promise<{ state: PersistentState; changed: boolean }> => {
-  const isKeyMaterialOwed = Boolean(state.pendingReinstallKeyMaterialWipe)
-  const isLegacyStoreClearOwed = Boolean(state.pendingReinstallLegacyStoreClear)
-  const isAnythingOwed = isKeyMaterialOwed || isLegacyStoreClearOwed
-  if (!isAnythingOwed) return { state, changed: false }
+  const isKeyMaterialOwed = Boolean(state.pendingReinstallKeyMaterialWipe);
+  const isLegacyStoreClearOwed = Boolean(state.pendingReinstallLegacyStoreClear);
+  const isAnythingOwed = isKeyMaterialOwed || isLegacyStoreClearOwed;
+  if (!isAnythingOwed) return { state, changed: false };
 
-  const presence = await readSelfCustodialIndexPresence()
+  const presence = await readSelfCustodialIndexPresence();
 
-  let next = state
+  let next = state;
   const isReinstallProven =
-    isLegacyStoreClearOwed || presence === SelfCustodialIndexPresence.Absent
+    isLegacyStoreClearOwed || presence === SelfCustodialIndexPresence.Absent;
   if (isReinstallProven) {
-    const legacyStore = createEraseTracker(reportReinstallCleanupFailure)
-    await KeyStoreWrapper.clearLegacyKeyStore(legacyStore.onFailure)
-    next = withLegacyStoreClearOwed(next, !legacyStore.isComplete())
+    const legacyStore = createEraseTracker(reportReinstallCleanupFailure);
+    await KeyStoreWrapper.clearLegacyKeyStore(legacyStore.onFailure);
+    next = withLegacyStoreClearOwed(next, !legacyStore.isComplete());
   }
 
-  if (isKeyMaterialOwed) next = await eraseOwedTrackedMnemonics(next, presence)
+  if (isKeyMaterialOwed) next = await eraseOwedTrackedMnemonics(next, presence);
 
   const isLegacyMarkerChanged =
-    Boolean(next.pendingReinstallLegacyStoreClear) !== isLegacyStoreClearOwed
+    Boolean(next.pendingReinstallLegacyStoreClear) !== isLegacyStoreClearOwed;
   const isKeyMaterialMarkerChanged =
-    Boolean(next.pendingReinstallKeyMaterialWipe) !== isKeyMaterialOwed
-  return { state: next, changed: isLegacyMarkerChanged || isKeyMaterialMarkerChanged }
-}
+    Boolean(next.pendingReinstallKeyMaterialWipe) !== isKeyMaterialOwed;
+  return { state: next, changed: isLegacyMarkerChanged || isKeyMaterialMarkerChanged };
+};
 
 /**
  * Boots on defaults while keeping whatever session the keychain still holds.
@@ -506,21 +494,21 @@ const retryOwedKeyMaterialWipe = async (
  * the blob: losing settings must not cost the session.
  */
 const bootOnDefaultsKeepingSession = async (): Promise<LoadedPersistentState> => {
-  const keychainToken = await KeyStoreWrapper.getActiveToken()
+  const keychainToken = await KeyStoreWrapper.getActiveToken();
   return {
     state: { ...defaultPersistentState, galoyAuthToken: keychainToken },
     persistedToken: keychainToken,
-  }
-}
+  };
+};
 
 const handleUnusableBlob = async (
   error: Error,
   quarantine: () => Promise<void>,
 ): Promise<LoadedPersistentState> => {
-  recordAppError(error, { alwaysRecord: true })
-  await quarantine()
-  return bootOnDefaultsKeepingSession()
-}
+  recordAppError(error, { alwaysRecord: true });
+  await quarantine();
+  return bootOnDefaultsKeepingSession();
+};
 
 /**
  * The store could not answer, which is the one thing an absent key must never
@@ -536,16 +524,15 @@ const handleUnusableBlob = async (
  * This boot runs on defaults and the next one reads the blob again.
  */
 const handleUnreadableStore = async (err: unknown): Promise<LoadedPersistentState> => {
-  recordAppError(
-    err instanceof Error ? err : new Error(`Persistent state read failed: ${err}`),
-    { alwaysRecord: true },
-  )
-  return { ...(await bootOnDefaultsKeepingSession()), holdBlobWrites: true }
-}
+  recordAppError(err instanceof Error ? err : new Error(`Persistent state read failed: ${err}`), {
+    alwaysRecord: true,
+  });
+  return { ...(await bootOnDefaultsKeepingSession()), holdBlobWrites: true };
+};
 
 export const loadPersistentState = async (): Promise<LoadedPersistentState> => {
   // Fire-and-forget: quarantine hygiene must never delay app boot.
-  scrubQuarantinedTokens().catch(() => {})
+  scrubQuarantinedTokens().catch(() => {});
 
   // Read as text and parse here rather than via loadJson, which reports an
   // absent key and an unparseable one identically. That distinction is
@@ -558,19 +545,19 @@ export const loadPersistentState = async (): Promise<LoadedPersistentState> => {
   // cannot wait out anything longer-lived. Without it a persistent fault would
   // mean a session that never persists, every launch, which is worse for the
   // user than the one-time loss this replaces.
-  let read = await readString(PERSISTENT_STATE_KEY)
-  if (read.status === "failed") read = await readString(PERSISTENT_STATE_KEY)
-  if (read.status === "failed") return handleUnreadableStore(read.err)
+  let read = await readString(PERSISTENT_STATE_KEY);
+  if (read.status === 'failed') read = await readString(PERSISTENT_STATE_KEY);
+  if (read.status === 'failed') return handleUnreadableStore(read.err);
 
-  let data: unknown = null
-  if (read.status === "found") {
-    const raw = read.value
+  let data: unknown = null;
+  if (read.status === 'found') {
+    const raw = read.value;
     try {
-      data = JSON.parse(raw)
+      data = JSON.parse(raw);
     } catch (err) {
       return handleUnusableBlob(err instanceof Error ? err : new Error(String(err)), () =>
         quarantineUnparseableState(raw, err),
-      )
+      );
     }
 
     // Parsed, but to something migratePersistentState scores as no data at all:
@@ -580,33 +567,32 @@ export const loadPersistentState = async (): Promise<LoadedPersistentState> => {
     // whatever it holds, so this goes to the damaged-blob path, which also
     // quarantines a copy.
     if (!data) {
-      return handleUnusableBlob(
-        new Error("Persistent state parsed to an empty value"),
-        () => quarantineUnparseableState(raw, new Error("empty parsed value")),
-      )
+      return handleUnusableBlob(new Error('Persistent state parsed to an empty value'), () =>
+        quarantineUnparseableState(raw, new Error('empty parsed value')),
+      );
     }
   }
 
-  const result = await migratePersistentState(data)
+  const result = await migratePersistentState(data);
   switch (result.status) {
     case MigrationStatus.Ok: {
       // A reinstall whose wipe never finished records what it still owes in the
       // blob, and this is the boot that acts on it: the session slots before the
       // token is read, so a token the previous owner left never becomes this session.
-      const session = await retryOwedSessionWipe(result.state)
+      const session = await retryOwedSessionWipe(result.state);
       const loaded = await handleMigratedState(session.state, {
         isActiveTokenOwed: session.isActiveTokenOwed,
-      })
-      const keyMaterial = await retryOwedKeyMaterialWipe(loaded.state)
-      const isStateChanged = session.changed || keyMaterial.changed
-      return { ...loaded, state: keyMaterial.state, stateChanged: isStateChanged }
+      });
+      const keyMaterial = await retryOwedKeyMaterialWipe(loaded.state);
+      const isStateChanged = session.changed || keyMaterial.changed;
+      return { ...loaded, state: keyMaterial.state, stateChanged: isStateChanged };
     }
     case MigrationStatus.NoData:
-      return handleFreshInstall()
+      return handleFreshInstall();
     case MigrationStatus.Failed:
-      return handleUnusableBlob(result.error, () => quarantineRawState(result.rawData))
+      return handleUnusableBlob(result.error, () => quarantineRawState(result.rawData));
   }
-}
+};
 
 /**
  * Removes the durable token and keeps the dirty-check ref honest about it.
@@ -624,19 +610,18 @@ const removeActiveTokenDurably = async (
   lastPersistedTokenRef: React.MutableRefObject<string>,
 ): Promise<boolean> => {
   const ok =
-    (await KeyStoreWrapper.removeActiveToken()) ||
-    (await KeyStoreWrapper.removeActiveToken())
+    (await KeyStoreWrapper.removeActiveToken()) || (await KeyStoreWrapper.removeActiveToken());
   if (ok) {
     // eslint-disable-next-line require-atomic-updates -- single writer; the provider's save queue serializes this with saves
-    lastPersistedTokenRef.current = ""
-    return true
+    lastPersistedTokenRef.current = '';
+    return true;
   }
 
-  reportError("Active token keychain removal", new Error("keystore remove failed"), {
+  reportError('Active token keychain removal', new Error('keystore remove failed'), {
     alwaysRecord: true,
-  })
-  return false
-}
+  });
+  return false;
+};
 
 /**
  * Blob first, keychain second. The order is a choice, not an accident, and it
@@ -654,43 +639,43 @@ const savePersistentState = async (
   lastPersistedTokenRef: React.MutableRefObject<string>,
   skipBlob: boolean,
 ): Promise<void> => {
-  const { galoyAuthToken, ...stateWithoutToken } = state
+  const { galoyAuthToken, ...stateWithoutToken } = state;
   // Held back only for the blob, never for the token below. The two live in
   // different stores and failed independently: the session is whatever the
   // keychain says, and a login during a load-failed boot has to survive it.
   if (!skipBlob) {
     try {
-      await savePersistentStateBlob(stateWithoutToken)
+      await savePersistentStateBlob(stateWithoutToken);
     } catch (err) {
       // Storage failures are crash-adjacent: never downgrade on message wording.
-      reportError("Persistent state save", err, { alwaysRecord: true })
+      reportError('Persistent state save', err, { alwaysRecord: true });
     }
   }
   if (galoyAuthToken !== lastPersistedTokenRef.current) {
     if (!galoyAuthToken) {
-      await removeActiveTokenDurably(lastPersistedTokenRef)
-      return
+      await removeActiveTokenDurably(lastPersistedTokenRef);
+      return;
     }
-    const ok = await KeyStoreWrapper.setActiveToken(galoyAuthToken)
+    const ok = await KeyStoreWrapper.setActiveToken(galoyAuthToken);
     if (ok) {
       // eslint-disable-next-line require-atomic-updates -- single writer; the provider's save queue serializes saves
-      lastPersistedTokenRef.current = galoyAuthToken
+      lastPersistedTokenRef.current = galoyAuthToken;
     } else {
       // Ref stays stale so the next state change retries the keychain write.
-      reportError("Active token keychain write", new Error("keystore write failed"), {
+      reportError('Active token keychain write', new Error('keystore write failed'), {
         alwaysRecord: true,
-      })
+      });
     }
   }
-}
+};
 
 // TODO: should not be exported
 export type PersistentStateContextType = {
-  persistentState: PersistentState
+  persistentState: PersistentState;
   updateState: (
     update: (state: PersistentState | undefined) => PersistentState | undefined,
-  ) => void
-  resetState: () => void
+  ) => void;
+  resetState: () => void;
   /**
    * Drops the active session token from memory AND from the keychain, durably,
    * before it resolves.
@@ -705,21 +690,17 @@ export type PersistentStateContextType = {
    * lock on the strength of "nothing is left" has to include this: a lock dropped over a
    * surviving bearer token leaves it recoverable with nothing in front of it.
    */
-  clearToken: () => Promise<boolean>
-}
+  clearToken: () => Promise<boolean>;
+};
 
 // TODO: should not be exported
-export const PersistentStateContext = createContext<PersistentStateContextType | null>(
-  null,
-)
+export const PersistentStateContext = createContext<PersistentStateContextType | null>(null);
 
 export const PersistentStateProvider: React.FC<PropsWithChildren> = ({ children }) => {
-  const [persistentState, setPersistentState] = React.useState<PersistentState | null>(
-    null,
-  )
-  const hasModified = React.useRef(false)
-  const lastPersistedTokenRef = React.useRef("")
-  const saveQueueRef = React.useRef<Promise<void>>(Promise.resolve())
+  const [persistentState, setPersistentState] = React.useState<PersistentState | null>(null);
+  const hasModified = React.useRef(false);
+  const lastPersistedTokenRef = React.useRef('');
+  const saveQueueRef = React.useRef<Promise<void>>(Promise.resolve());
   /**
    * Set when this boot must not write the blob, and never cleared for the
    * session. See holdBlobWrites: either the blob was never read, or a reinstall
@@ -728,7 +709,7 @@ export const PersistentStateProvider: React.FC<PropsWithChildren> = ({ children 
    * Changes still apply in memory; only the write is held back, and the
    * keychain token is independent and keeps saving.
    */
-  const holdBlobWritesRef = React.useRef(false)
+  const holdBlobWritesRef = React.useRef(false);
 
   React.useEffect(() => {
     if (hasModified.current && persistentState) {
@@ -737,29 +718,25 @@ export const PersistentStateProvider: React.FC<PropsWithChildren> = ({ children 
       // (savePersistentState catches all its own failures, so the chain
       // cannot reject and wedge.)
       saveQueueRef.current = saveQueueRef.current.then(() =>
-        savePersistentState(
-          persistentState,
-          lastPersistedTokenRef,
-          holdBlobWritesRef.current,
-        ),
-      )
+        savePersistentState(persistentState, lastPersistedTokenRef, holdBlobWritesRef.current),
+      );
     }
-  }, [persistentState])
+  }, [persistentState]);
 
   React.useEffect(() => {
-    ;(async () => {
+    (async () => {
       const {
         state: loadedState,
         persistedToken,
         holdBlobWrites,
         stateChanged,
-      } = await loadPersistentState()
-      holdBlobWritesRef.current = Boolean(holdBlobWrites)
-      lastPersistedTokenRef.current = persistedToken
+      } = await loadPersistentState();
+      holdBlobWritesRef.current = Boolean(holdBlobWrites);
+      lastPersistedTokenRef.current = persistedToken;
       // The load itself changed the state, so the save effect below has to run
       // without waiting for the user to touch anything.
-      if (stateChanged) hasModified.current = true
-      setPersistentState(loadedState)
+      if (stateChanged) hasModified.current = true;
+      setPersistentState(loadedState);
       // Off the critical path and never awaited: the mnemonics of accounts the
       // user does not open would otherwise migrate only if something happened
       // to read them, and would be stranded when the legacy store is dropped.
@@ -776,28 +753,28 @@ export const PersistentStateProvider: React.FC<PropsWithChildren> = ({ children 
           sweepMnemonicMigration().catch(() => {
             // Never rejects by contract; a caught error here would still be a
             // migration detail and must not reach a boot path.
-          })
+          });
         },
         { timeout: SWEEP_IDLE_TIMEOUT_MS },
-      )
-    })()
-  }, [])
+      );
+    })();
+  }, []);
 
   const updateState = React.useCallback(
     (update: (state: PersistentState | undefined) => PersistentState | undefined) => {
-      hasModified.current = true
-      setPersistentState((prev) => update(prev ?? undefined) ?? prev)
+      hasModified.current = true;
+      setPersistentState((prev) => update(prev ?? undefined) ?? prev);
     },
     [],
-  )
+  );
 
   const resetState = React.useCallback(() => {
-    hasModified.current = true
-    setPersistentState(resetKeepingOwedWipe)
-  }, [])
+    hasModified.current = true;
+    setPersistentState(resetKeepingOwedWipe);
+  }, []);
 
   const clearToken = React.useCallback(async (): Promise<boolean> => {
-    hasModified.current = true
+    hasModified.current = true;
     // Through the same queue as the saves, so the ref has exactly one writer at
     // a time. Awaited by the caller: logout must know the credential is gone
     // before it moves on, rather than leaving it to the next render's save —
@@ -805,15 +782,15 @@ export const PersistentStateProvider: React.FC<PropsWithChildren> = ({ children 
     // already been deleted.
     const removal = saveQueueRef.current.then(() =>
       removeActiveTokenDurably(lastPersistedTokenRef),
-    )
+    );
     /** The queue only orders the writes, so it takes the removal stripped of its answer;
      *  the answer goes to the caller, which decides whether the app lock may go with it. */
-    saveQueueRef.current = removal.then(() => undefined)
-    setPersistentState((prev) => (prev ? { ...prev, galoyAuthToken: "" } : prev))
-    return removal
-  }, [])
+    saveQueueRef.current = removal.then(() => undefined);
+    setPersistentState((prev) => (prev ? { ...prev, galoyAuthToken: '' } : prev));
+    return removal;
+  }, []);
 
-  if (!persistentState) return null
+  if (!persistentState) return null;
 
   return (
     <PersistentStateContext.Provider
@@ -821,8 +798,8 @@ export const PersistentStateProvider: React.FC<PropsWithChildren> = ({ children 
     >
       {children}
     </PersistentStateContext.Provider>
-  )
-}
+  );
+};
 
 export const usePersistentStateContext = (() =>
-  useContext(PersistentStateContext)) as () => PersistentStateContextType
+  useContext(PersistentStateContext)) as () => PersistentStateContextType;

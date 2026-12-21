@@ -1,25 +1,25 @@
-import React from "react"
-import { ActivityIndicator, View } from "react-native"
+import React from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
-import { makeStyles, Text } from "@rn-vui/themed"
+import { makeStyles, Text } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { InfoRow } from "@app/components/card-screen/info-row"
-import { testProps } from "@app/utils/testProps"
-import { staticSurface } from "@app/rne-theme/surfaces"
+import { radius } from '@app/rne-theme/radius';
+import { InfoRow } from '@app/components/card-screen/info-row';
+import { testProps } from '@app/utils/testProps';
+import { staticSurface } from '@app/rne-theme/surfaces';
 
 type BalancePairCardProps = {
-  bitcoinLabel: string
-  bitcoinValue: string
-  bitcoinFiat?: string
-  dollarLabel: string
-  dollarValue: string
-  isDollarValueMuted?: boolean
+  bitcoinLabel: string;
+  bitcoinValue: string;
+  bitcoinFiat?: string;
+  dollarLabel: string;
+  dollarValue: string;
+  isDollarValueMuted?: boolean;
   /** The region has not said yet whether this figure is muted. Showing the number now would
    *  state a balance the verdict may be about to withdraw, so the row waits on its own while
    *  the bitcoin row above it renders. */
-  isDollarValuePending?: boolean
-}
+  isDollarValuePending?: boolean;
+};
 
 /** One balances card of the commit screen: a Bitcoin row and a Dollar row. */
 export const BalancePairCard: React.FC<BalancePairCardProps> = ({
@@ -31,7 +31,7 @@ export const BalancePairCard: React.FC<BalancePairCardProps> = ({
   isDollarValueMuted,
   isDollarValuePending,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
   return (
     <View style={styles.card}>
@@ -43,7 +43,7 @@ export const BalancePairCard: React.FC<BalancePairCardProps> = ({
       />
       <View style={styles.separator} />
       {isDollarValuePending ? (
-        <View style={styles.dollarPendingRow} {...testProps("dollar-value-pending")}>
+        <View style={styles.dollarPendingRow} {...testProps('dollar-value-pending')}>
           <Text type="p2" style={styles.dollarPendingLabel}>
             {dollarLabel}
           </Text>
@@ -58,12 +58,12 @@ export const BalancePairCard: React.FC<BalancePairCardProps> = ({
         />
       )}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   card: {
-    width: "100%",
+    width: '100%',
     ...staticSurface(colors),
     borderRadius: radius.default,
     paddingHorizontal: 14,
@@ -75,11 +75,11 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.neutral,
   },
   dollarPendingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   dollarPendingLabel: {
     color: colors.textSecondary,
   },
-}))
+}));

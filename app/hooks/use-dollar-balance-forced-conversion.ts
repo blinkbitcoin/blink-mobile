@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from 'react';
 
 /**
  * State mirror, not derived: closes on success immediately, before the balance
@@ -12,23 +12,23 @@ export const useDollarBalanceForcedConversion = ({
   minimumBalance,
   isFocused,
 }: {
-  accountId: string | undefined
-  isRestricted: boolean
-  usdWalletBalance: number
+  accountId: string | undefined;
+  isRestricted: boolean;
+  usdWalletBalance: number;
   /** null while unknown: a quote cannot succeed before the conversion minimum
    *  resolves, so the trigger stays closed instead of opening a doomed modal. */
-  minimumBalance: number | null
-  isFocused: boolean
+  minimumBalance: number | null;
+  isFocused: boolean;
 }): { isConvertModalVisible: boolean; closeConvertModal: () => void } => {
-  const [isConvertModalVisible, setIsConvertModalVisible] = useState(false)
+  const [isConvertModalVisible, setIsConvertModalVisible] = useState(false);
   const hasConvertibleBalance =
-    isRestricted && minimumBalance !== null && usdWalletBalance >= minimumBalance
+    isRestricted && minimumBalance !== null && usdWalletBalance >= minimumBalance;
 
   /** The home screen survives account switches, so a latch set by one account
    *  must not leak the modal into the next one. */
   useEffect(() => {
-    setIsConvertModalVisible(false)
-  }, [accountId])
+    setIsConvertModalVisible(false);
+  }, [accountId]);
 
   /** `accountId` re-arms the trigger after the reset above; `isFocused` re-arms
    *  it after a manual close (possible only on a failed quote), so closing is
@@ -38,13 +38,13 @@ export const useDollarBalanceForcedConversion = ({
    *  the close it would stay locked on funds that no longer exist. */
   useEffect(() => {
     if (!hasConvertibleBalance) {
-      setIsConvertModalVisible(false)
-      return
+      setIsConvertModalVisible(false);
+      return;
     }
-    if (isFocused) setIsConvertModalVisible(true)
-  }, [accountId, hasConvertibleBalance, isFocused])
+    if (isFocused) setIsConvertModalVisible(true);
+  }, [accountId, hasConvertibleBalance, isFocused]);
 
-  const closeConvertModal = useCallback(() => setIsConvertModalVisible(false), [])
+  const closeConvertModal = useCallback(() => setIsConvertModalVisible(false), []);
 
-  return { isConvertModalVisible, closeConvertModal }
-}
+  return { isConvertModalVisible, closeConvertModal };
+};

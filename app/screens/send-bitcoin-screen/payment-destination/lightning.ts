@@ -1,42 +1,42 @@
-import { WalletCurrency } from "@app/graphql/generated"
-import { ZeroBtcMoneyAmount, toBtcMoneyAmount } from "@app/types/amounts"
+import { WalletCurrency } from '@app/graphql/generated';
+import { ZeroBtcMoneyAmount, toBtcMoneyAmount } from '@app/types/amounts';
 import {
   InvalidLightningDestinationReason,
   LightningPaymentDestination,
-} from "@blinkbitcoin/blink-client"
+} from '@blinkbitcoin/blink-client';
 
 import {
   createAmountLightningPaymentDetails,
   createNoAmountLightningPaymentDetails,
-} from "../payment-details"
+} from '../payment-details';
 import {
   CreatePaymentDetailParams,
   DestinationDirection,
   InvalidDestinationReason,
   ParseDestinationResult,
   PaymentDestination,
-} from "./index.types"
+} from './index.types';
 
 export const resolveLightningDestination = (
   parsedLightningDestination: LightningPaymentDestination,
 ): ParseDestinationResult => {
   if (parsedLightningDestination.valid === true) {
-    return createLightningDestination(parsedLightningDestination)
+    return createLightningDestination(parsedLightningDestination);
   }
 
   return {
     valid: false,
     invalidPaymentDestination: parsedLightningDestination,
     invalidReason: mapInvalidReason(parsedLightningDestination.invalidReason),
-  }
-}
+  };
+};
 
 export const createLightningDestination = (
   parsedLightningDestination: LightningPaymentDestination & { valid: true },
 ): PaymentDestination => {
-  const { paymentRequest, amount, memo } = parsedLightningDestination
+  const { paymentRequest, amount, memo } = parsedLightningDestination;
 
-  let createPaymentDetail
+  let createPaymentDetail;
 
   if (amount) {
     createPaymentDetail = <T extends WalletCurrency>({
@@ -49,8 +49,8 @@ export const createLightningDestination = (
         paymentRequestAmount: toBtcMoneyAmount(amount),
         convertMoneyAmount,
         destinationSpecifiedMemo: memo,
-      })
-    }
+      });
+    };
   } else {
     createPaymentDetail = <T extends WalletCurrency>({
       convertMoneyAmount,
@@ -62,8 +62,8 @@ export const createLightningDestination = (
         convertMoneyAmount,
         destinationSpecifiedMemo: memo,
         unitOfAccountAmount: ZeroBtcMoneyAmount,
-      })
-    }
+      });
+    };
   }
 
   return {
@@ -71,18 +71,18 @@ export const createLightningDestination = (
     destinationDirection: DestinationDirection.Send,
     validDestination: parsedLightningDestination,
     createPaymentDetail,
-  }
-}
+  };
+};
 
 const mapInvalidReason = (
   invalidLightningReason: InvalidLightningDestinationReason,
 ): InvalidDestinationReason => {
   switch (invalidLightningReason) {
     case InvalidLightningDestinationReason.InvoiceExpired:
-      return InvalidDestinationReason.InvoiceExpired
+      return InvalidDestinationReason.InvoiceExpired;
     case InvalidLightningDestinationReason.WrongNetwork:
-      return InvalidDestinationReason.WrongNetwork
+      return InvalidDestinationReason.WrongNetwork;
     case InvalidLightningDestinationReason.Unknown:
-      return InvalidDestinationReason.UnknownLightning
+      return InvalidDestinationReason.UnknownLightning;
   }
-}
+};

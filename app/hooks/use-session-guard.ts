@@ -1,8 +1,8 @@
-import { useCallback, useMemo, useRef } from "react"
+import { useCallback, useMemo, useRef } from 'react';
 
-import { useIsMounted } from "@app/hooks/use-is-mounted"
-import { usePersistentStateContext } from "@app/store/persistent-state"
-import { resolveSessionKey } from "@app/store/persistent-state/account-key"
+import { useIsMounted } from '@app/hooks/use-is-mounted';
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import { resolveSessionKey } from '@app/store/persistent-state/account-key';
 
 /**
  * Binds work that awaits between requests to the screen and the session it began
@@ -12,22 +12,22 @@ import { resolveSessionKey } from "@app/store/persistent-state/account-key"
  * session it last saw may be stale: the check answers false for it rather than guess.
  */
 export const useSessionGuard = () => {
-  const { persistentState } = usePersistentStateContext()
-  const { galoyAuthToken, activeAccountId } = persistentState
+  const { persistentState } = usePersistentStateContext();
+  const { galoyAuthToken, activeAccountId } = persistentState;
   const sessionKey = useMemo(
     () => resolveSessionKey({ galoyAuthToken, activeAccountId }),
     [galoyAuthToken, activeAccountId],
-  )
-  const sessionKeyRef = useRef(sessionKey)
-  sessionKeyRef.current = sessionKey
-  const isMounted = useIsMounted()
+  );
+  const sessionKeyRef = useRef(sessionKey);
+  sessionKeyRef.current = sessionKey;
+  const isMounted = useIsMounted();
 
   /** Takes the session of now; the check it hands back says whether the work begun
    *  under it may go on. */
   const captureSession = useCallback((): (() => boolean) => {
-    const startedUnder = sessionKeyRef.current
-    return () => isMounted() && sessionKeyRef.current === startedUnder
-  }, [isMounted])
+    const startedUnder = sessionKeyRef.current;
+    return () => isMounted() && sessionKeyRef.current === startedUnder;
+  }, [isMounted]);
 
-  return { captureSession }
-}
+  return { captureSession };
+};

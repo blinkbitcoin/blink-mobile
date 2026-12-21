@@ -1,22 +1,22 @@
-import React, { useState } from "react"
-import { View, TextInput } from "react-native"
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
+import React, { useState } from 'react';
+import { View, TextInput } from 'react-native';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 
-import { gql } from "@apollo/client"
-import { radius } from "@app/rne-theme/radius"
-import { useAppConfig, useSaveSessionProfile } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
-import { fonts } from "@app/rne-theme/fonts"
+import { gql } from '@apollo/client';
+import { radius } from '@app/rne-theme/radius';
+import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { fonts } from '@app/rne-theme/fonts';
 
 import {
   useUserUpdateUsernameMutation,
   MyUserIdDocument,
   MyUserIdQuery,
-} from "../../graphql/generated"
-import { GaloyErrorBox } from "../atomic/galoy-error-box"
-import CustomModal from "../custom-modal/custom-modal"
-import { SetUsernameError, validateUsername } from "./username-validation"
+} from '../../graphql/generated';
+import { GaloyErrorBox } from '../atomic/galoy-error-box';
+import CustomModal from '../custom-modal/custom-modal';
+import { SetUsernameError, validateUsername } from './username-validation';
 
 gql`
   mutation userUpdateUsername($input: UserUpdateUsernameInput!) {
@@ -30,7 +30,7 @@ gql`
       }
     }
   }
-`
+`;
 
 gql`
   query myUserId {
@@ -38,52 +38,52 @@ gql`
       id
     }
   }
-`
+`;
 
 export const SetLightningAddressModal = ({
   isVisible,
   toggleModal,
 }: SetLightningAddressModalProps) => {
-  const [error, setError] = useState<SetUsernameError | undefined>()
-  const [lnAddress, setLnAddress] = useState("")
-  const { updateCurrentProfile } = useSaveSessionProfile()
+  const [error, setError] = useState<SetUsernameError | undefined>();
+  const [lnAddress, setLnAddress] = useState('');
+  const { updateCurrentProfile } = useSaveSessionProfile();
 
   const onChangeLnAddress = (lightningAddress: string) => {
-    setLnAddress(lightningAddress)
-    setError(undefined)
-  }
+    setLnAddress(lightningAddress);
+    setError(undefined);
+  };
 
   const [updateUsername, { loading }] = useUserUpdateUsernameMutation({
     update: (cache, { data }) => {
       if (data?.userUpdateUsername?.user) {
         const userIdQuery = cache.readQuery({
           query: MyUserIdDocument,
-        }) as MyUserIdQuery
+        }) as MyUserIdQuery;
 
-        const userId = userIdQuery.me?.id
+        const userId = userIdQuery.me?.id;
 
         if (userId) {
           cache.modify({
             id: cache.identify({
               id: userId,
-              __typename: "User",
+              __typename: 'User',
             }),
             fields: {
               username: () => {
-                return lnAddress
+                return lnAddress;
               },
             },
-          })
+          });
         }
       }
     },
-  })
+  });
 
   const onSetLightningAddress = async () => {
-    const validationResult = validateUsername(lnAddress)
+    const validationResult = validateUsername(lnAddress);
     if (!validationResult.valid) {
-      setError(validationResult.error)
-      return
+      setError(validationResult.error);
+      return;
     }
 
     const { data } = await updateUsername({
@@ -92,26 +92,26 @@ export const SetLightningAddressModal = ({
           username: lnAddress,
         },
       },
-    })
+    });
 
     if ((data?.userUpdateUsername?.errors ?? []).length > 0) {
-      if (data?.userUpdateUsername?.errors[0]?.code === "USERNAME_ERROR") {
-        setError(SetUsernameError.ADDRESS_UNAVAILABLE)
+      if (data?.userUpdateUsername?.errors[0]?.code === 'USERNAME_ERROR') {
+        setError(SetUsernameError.ADDRESS_UNAVAILABLE);
       } else {
-        setError(SetUsernameError.UNKNOWN_ERROR)
+        setError(SetUsernameError.UNKNOWN_ERROR);
       }
-      return
+      return;
     }
 
-    await updateCurrentProfile()
-    toggleModal()
-  }
+    await updateCurrentProfile();
+    toggleModal();
+  };
 
   const {
     appConfig: {
       galoyInstance: { lnAddressHostname, name: bankName },
     },
-  } = useAppConfig()
+  } = useAppConfig();
 
   return (
     <SetLightningAddressModalUI
@@ -125,25 +125,25 @@ export const SetLightningAddressModal = ({
       hostname={lnAddressHostname}
       bankName={bankName}
     />
-  )
-}
+  );
+};
 
 export type SetLightningAddressModalProps = {
-  isVisible: boolean
-  toggleModal: () => void
-}
+  isVisible: boolean;
+  toggleModal: () => void;
+};
 
 export type SetLightningAddressModalUIProps = {
-  isVisible: boolean
-  toggleModal: () => void
-  onSetLightningAddress: () => void
-  loading: boolean
-  error?: SetUsernameError
-  lnAddress: string
-  setLnAddress?: (lightningAddress: string) => void
-  hostname: string
-  bankName: string
-}
+  isVisible: boolean;
+  toggleModal: () => void;
+  onSetLightningAddress: () => void;
+  loading: boolean;
+  error?: SetUsernameError;
+  lnAddress: string;
+  setLnAddress?: (lightningAddress: string) => void;
+  hostname: string;
+  bankName: string;
+};
 
 export const SetLightningAddressModalUI = ({
   isVisible,
@@ -158,38 +158,38 @@ export const SetLightningAddressModalUI = ({
 }: SetLightningAddressModalUIProps) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const { LL } = useI18nContext();
 
-  const styles = useStyles()
+  const styles = useStyles();
 
   const setLightningAddress = () => {
-    onSetLightningAddress()
-  }
+    onSetLightningAddress();
+  };
 
-  let errorMessage = ""
+  let errorMessage = '';
   switch (error) {
     case SetUsernameError.TOO_SHORT:
-      errorMessage = LL.SetAddressModal.Errors.tooShort()
-      break
+      errorMessage = LL.SetAddressModal.Errors.tooShort();
+      break;
     case SetUsernameError.TOO_LONG:
-      errorMessage = LL.SetAddressModal.Errors.tooLong()
-      break
+      errorMessage = LL.SetAddressModal.Errors.tooLong();
+      break;
     case SetUsernameError.INVALID_CHARACTER:
-      errorMessage = LL.SetAddressModal.Errors.invalidCharacter()
-      break
+      errorMessage = LL.SetAddressModal.Errors.invalidCharacter();
+      break;
     case SetUsernameError.ADDRESS_UNAVAILABLE:
-      errorMessage = LL.SetAddressModal.Errors.addressUnavailable()
-      break
+      errorMessage = LL.SetAddressModal.Errors.addressUnavailable();
+      break;
     case SetUsernameError.SERVER_UNREACHABLE:
-      errorMessage = LL.SetAddressModal.Errors.serverUnreachable()
-      break
+      errorMessage = LL.SetAddressModal.Errors.serverUnreachable();
+      break;
     case SetUsernameError.UNKNOWN_ERROR:
-      errorMessage = LL.SetAddressModal.Errors.unknownError()
-      break
+      errorMessage = LL.SetAddressModal.Errors.unknownError();
+      break;
     case SetUsernameError.BACKUP_REQUIRED:
-      errorMessage = LL.SetAddressModal.Errors.backupRequired()
-      break
+      errorMessage = LL.SetAddressModal.Errors.backupRequired();
+      break;
   }
 
   return (
@@ -212,55 +212,55 @@ export const SetLightningAddressModalUI = ({
               style={styles.textInputStyle}
               onChangeText={setLnAddress}
               value={lnAddress}
-              placeholder={"SatoshiNakamoto"}
+              placeholder={'SatoshiNakamoto'}
               placeholderTextColor={colors.textDisabled}
             />
-            <Text type={"p1"}>{`@${hostname}`}</Text>
+            <Text type={'p1'}>{`@${hostname}`}</Text>
           </View>
           {errorMessage && <GaloyErrorBox errorMessage={errorMessage} />}
-          <Text type={"p1"} style={styles.centerAlign}>
+          <Text type={'p1'} style={styles.centerAlign}>
             {LL.SetAddressModal.receiveMoney({ bankName })}
             <Text color={colors.warning} bold={true}>
-              {" "}
+              {' '}
               {LL.SetAddressModal.itCannotBeChanged()}
             </Text>
           </Text>
         </View>
       }
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   bodyStyle: {
-    display: "flex",
-    flexDirection: "column",
+    display: 'flex',
+    flexDirection: 'column',
     flexGrow: 1,
-    alignItems: "stretch",
+    alignItems: 'stretch',
     rowGap: 20,
   },
   textInputContainerStyle: {
-    display: "flex",
-    flexDirection: "row",
+    display: 'flex',
+    flexDirection: 'row',
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: radius.default,
     minHeight: 60,
     backgroundColor: colors.neutral,
-    alignItems: "center",
-    justifyContent: "space-between",
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   textInputStyle: {
     fontFamily: fonts.regular,
     paddingTop: 0,
     paddingBottom: 0,
     flex: 1,
-    textAlignVertical: "center",
+    textAlignVertical: 'center',
     fontSize: 18,
     lineHeight: 24,
     color: colors.textOnBackground,
   },
   centerAlign: {
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));

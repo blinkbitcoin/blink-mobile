@@ -1,1 +1,1 @@
-export * from "./galoy-icon"
+export * from './galoy-icon';

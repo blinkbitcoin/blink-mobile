@@ -1,15 +1,15 @@
-import React, { useState } from "react"
-import { ActivityIndicator, Alert, View } from "react-native"
-import { Input, Text, makeStyles, useTheme } from "@rn-vui/themed"
-import { gql } from "@apollo/client"
+import React, { useState } from 'react';
+import { ActivityIndicator, Alert, View } from 'react-native';
+import { Input, Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { gql } from '@apollo/client';
 
-import { Screen } from "@app/components/screen"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { ContactSupportButton } from "@app/components/contact-support-button/contact-support-button"
+import { Screen } from '@app/components/screen';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { ContactSupportButton } from '@app/components/contact-support-button/contact-support-button';
 
-import { useKycFlow } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { OnboardingStatus, useFullOnboardingScreenQuery } from "@app/graphql/generated"
+import { useKycFlow } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { OnboardingStatus, useFullOnboardingScreenQuery } from '@app/graphql/generated';
 
 gql`
   query fullOnboardingScreen {
@@ -23,23 +23,23 @@ gql`
       }
     }
   }
-`
+`;
 
 export const FullOnboardingFlowScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { data, loading } = useFullOnboardingScreenQuery({ fetchPolicy: "network-only" })
+  const { data, loading } = useFullOnboardingScreenQuery({ fetchPolicy: 'network-only' });
 
-  const onboardingStatus = data?.me?.defaultAccount?.onboardingStatus
+  const onboardingStatus = data?.me?.defaultAccount?.onboardingStatus;
 
-  const [firstName, setFirstName] = useState("")
-  const [lastName, setLastName] = useState("")
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
 
-  const { startKyc, loading: loadingKyc } = useKycFlow({ firstName, lastName })
+  const { startKyc, loading: loadingKyc } = useKycFlow({ firstName, lastName });
 
   const confirmNames = async () => {
     Alert.alert(
@@ -52,8 +52,8 @@ export const FullOnboardingFlowScreen: React.FC = () => {
           onPress: startKyc,
         },
       ],
-    )
-  }
+    );
+  };
 
   if (loading) {
     return (
@@ -67,7 +67,7 @@ export const FullOnboardingFlowScreen: React.FC = () => {
           <ActivityIndicator animating size="large" color={colors.accent} />
         </View>
       </Screen>
-    )
+    );
   }
 
   if (
@@ -91,7 +91,7 @@ export const FullOnboardingFlowScreen: React.FC = () => {
         >{`${LL.FullOnboarding.status()}${LL.FullOnboarding[onboardingStatus]()}.`}</Text>
         <ContactSupportButton />
       </Screen>
-    )
+    );
   }
 
   return (
@@ -127,8 +127,8 @@ export const FullOnboardingFlowScreen: React.FC = () => {
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   screenStyle: {
@@ -146,9 +146,9 @@ const useStyles = makeStyles(() => ({
 
   buttonContainer: {
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     paddingBottom: 15,
   },
 
-  verticalAlignment: { flex: 1, justifyContent: "center", alignItems: "center" },
-}))
+  verticalAlignment: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+}));

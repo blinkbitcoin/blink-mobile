@@ -1,35 +1,35 @@
-import React from "react"
-import { Text as RNText } from "react-native"
-import { render } from "@testing-library/react-native"
+import React from 'react';
+import { Text as RNText } from 'react-native';
+import { render } from '@testing-library/react-native';
 
-import { StatusBadge } from "@app/components/card-screen/status-badge"
-import { TransactionStatus } from "@app/graphql/generated"
+import { StatusBadge } from '@app/components/card-screen/status-badge';
+import { TransactionStatus } from '@app/graphql/generated';
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       CardFlow: {
         TransactionStatus: {
-          pending: () => "Pending",
-          completed: () => "Completed",
-          declined: () => "Declined",
-          reversed: () => "Reversed",
+          pending: () => 'Pending',
+          completed: () => 'Completed',
+          declined: () => 'Declined',
+          reversed: () => 'Reversed',
         },
       },
     },
   }),
-}))
+}));
 
-jest.mock("@rn-vui/themed", () => ({
+jest.mock('@rn-vui/themed', () => ({
   Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
   useTheme: () => ({
     theme: {
       colors: {
-        textOnBackground: "#000000",
-        textDisabled: "#CCCCCC",
-        success: "#66BB6A",
-        error: "#EF5350",
-        warning: "#FFA726",
+        textOnBackground: '#000000',
+        textDisabled: '#CCCCCC',
+        success: '#66BB6A',
+        error: '#EF5350',
+        warning: '#FFA726',
       },
     },
   }),
@@ -37,123 +37,119 @@ jest.mock("@rn-vui/themed", () => ({
     badge: {},
     text: {},
   }),
-}))
+}));
 
-describe("StatusBadge", () => {
-  describe("rendering", () => {
-    it("renders without crashing", () => {
-      const { toJSON } = render(<StatusBadge status={TransactionStatus.Pending} />)
+describe('StatusBadge', () => {
+  describe('rendering', () => {
+    it('renders without crashing', () => {
+      const { toJSON } = render(<StatusBadge status={TransactionStatus.Pending} />);
 
-      expect(toJSON()).toBeTruthy()
-    })
-  })
+      expect(toJSON()).toBeTruthy();
+    });
+  });
 
-  describe("pending status", () => {
-    it("displays pending text", () => {
-      const { getByText } = render(<StatusBadge status={TransactionStatus.Pending} />)
+  describe('pending status', () => {
+    it('displays pending text', () => {
+      const { getByText } = render(<StatusBadge status={TransactionStatus.Pending} />);
 
-      expect(getByText("Pending")).toBeTruthy()
-    })
+      expect(getByText('Pending')).toBeTruthy();
+    });
 
-    it("renders pending badge", () => {
-      const { toJSON } = render(<StatusBadge status={TransactionStatus.Pending} />)
+    it('renders pending badge', () => {
+      const { toJSON } = render(<StatusBadge status={TransactionStatus.Pending} />);
 
-      expect(toJSON()).toBeTruthy()
-    })
-  })
+      expect(toJSON()).toBeTruthy();
+    });
+  });
 
-  describe("completed status", () => {
-    it("displays completed text", () => {
-      const { getByText } = render(<StatusBadge status={TransactionStatus.Completed} />)
+  describe('completed status', () => {
+    it('displays completed text', () => {
+      const { getByText } = render(<StatusBadge status={TransactionStatus.Completed} />);
 
-      expect(getByText("Completed")).toBeTruthy()
-    })
+      expect(getByText('Completed')).toBeTruthy();
+    });
 
-    it("renders completed badge", () => {
-      const { toJSON } = render(<StatusBadge status={TransactionStatus.Completed} />)
+    it('renders completed badge', () => {
+      const { toJSON } = render(<StatusBadge status={TransactionStatus.Completed} />);
 
-      expect(toJSON()).toBeTruthy()
-    })
-  })
+      expect(toJSON()).toBeTruthy();
+    });
+  });
 
-  describe("declined status", () => {
-    it("displays declined text", () => {
-      const { getByText } = render(<StatusBadge status={TransactionStatus.Declined} />)
+  describe('declined status', () => {
+    it('displays declined text', () => {
+      const { getByText } = render(<StatusBadge status={TransactionStatus.Declined} />);
 
-      expect(getByText("Declined")).toBeTruthy()
-    })
-  })
+      expect(getByText('Declined')).toBeTruthy();
+    });
+  });
 
-  describe("reversed status", () => {
-    it("displays reversed text", () => {
-      const { getByText } = render(<StatusBadge status={TransactionStatus.Reversed} />)
+  describe('reversed status', () => {
+    it('displays reversed text', () => {
+      const { getByText } = render(<StatusBadge status={TransactionStatus.Reversed} />);
 
-      expect(getByText("Reversed")).toBeTruthy()
-    })
-  })
+      expect(getByText('Reversed')).toBeTruthy();
+    });
+  });
 
-  describe("status changes", () => {
-    it("updates text when status changes from pending to completed", () => {
-      const { getByText, rerender } = render(
-        <StatusBadge status={TransactionStatus.Pending} />,
-      )
+  describe('status changes', () => {
+    it('updates text when status changes from pending to completed', () => {
+      const { getByText, rerender } = render(<StatusBadge status={TransactionStatus.Pending} />);
 
-      expect(getByText("Pending")).toBeTruthy()
+      expect(getByText('Pending')).toBeTruthy();
 
-      rerender(<StatusBadge status={TransactionStatus.Completed} />)
+      rerender(<StatusBadge status={TransactionStatus.Completed} />);
 
-      expect(getByText("Completed")).toBeTruthy()
-    })
+      expect(getByText('Completed')).toBeTruthy();
+    });
 
-    it("updates text when status changes from completed to pending", () => {
-      const { getByText, rerender } = render(
-        <StatusBadge status={TransactionStatus.Completed} />,
-      )
+    it('updates text when status changes from completed to pending', () => {
+      const { getByText, rerender } = render(<StatusBadge status={TransactionStatus.Completed} />);
 
-      expect(getByText("Completed")).toBeTruthy()
+      expect(getByText('Completed')).toBeTruthy();
 
-      rerender(<StatusBadge status={TransactionStatus.Pending} />)
+      rerender(<StatusBadge status={TransactionStatus.Pending} />);
 
-      expect(getByText("Pending")).toBeTruthy()
-    })
-  })
+      expect(getByText('Pending')).toBeTruthy();
+    });
+  });
 
-  describe("multiple badges", () => {
-    it("renders multiple badges with different statuses", () => {
+  describe('multiple badges', () => {
+    it('renders multiple badges with different statuses', () => {
       const { getAllByText } = render(
         <>
           <StatusBadge status={TransactionStatus.Pending} />
           <StatusBadge status={TransactionStatus.Completed} />
         </>,
-      )
+      );
 
-      expect(getAllByText("Pending")).toHaveLength(1)
-      expect(getAllByText("Completed")).toHaveLength(1)
-    })
+      expect(getAllByText('Pending')).toHaveLength(1);
+      expect(getAllByText('Completed')).toHaveLength(1);
+    });
 
-    it("renders multiple badges with same status", () => {
+    it('renders multiple badges with same status', () => {
       const { getAllByText } = render(
         <>
           <StatusBadge status={TransactionStatus.Pending} />
           <StatusBadge status={TransactionStatus.Pending} />
         </>,
-      )
+      );
 
-      expect(getAllByText("Pending")).toHaveLength(2)
-    })
-  })
+      expect(getAllByText('Pending')).toHaveLength(2);
+    });
+  });
 
-  describe("text content", () => {
-    it("displays localized pending text", () => {
-      const { getByText } = render(<StatusBadge status={TransactionStatus.Pending} />)
+  describe('text content', () => {
+    it('displays localized pending text', () => {
+      const { getByText } = render(<StatusBadge status={TransactionStatus.Pending} />);
 
-      expect(getByText("Pending")).toBeTruthy()
-    })
+      expect(getByText('Pending')).toBeTruthy();
+    });
 
-    it("displays localized completed text", () => {
-      const { getByText } = render(<StatusBadge status={TransactionStatus.Completed} />)
+    it('displays localized completed text', () => {
+      const { getByText } = render(<StatusBadge status={TransactionStatus.Completed} />);
 
-      expect(getByText("Completed")).toBeTruthy()
-    })
-  })
-})
+      expect(getByText('Completed')).toBeTruthy();
+    });
+  });
+});

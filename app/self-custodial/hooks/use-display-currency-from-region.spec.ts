@@ -1,184 +1,184 @@
-import { renderHook, waitFor } from "@testing-library/react-native"
+import { renderHook, waitFor } from '@testing-library/react-native';
 
-import { useDisplayCurrencyFromRegion } from "@app/self-custodial/hooks/use-display-currency-from-region"
+import { useDisplayCurrencyFromRegion } from '@app/self-custodial/hooks/use-display-currency-from-region';
 import {
   defaultPersistentState,
   PersistentState,
-} from "@app/store/persistent-state/state-migrations"
-import { DefaultAccountId } from "@app/types/wallet"
+} from '@app/store/persistent-state/state-migrations';
+import { DefaultAccountId } from '@app/types/wallet';
 
-const mockGetCurrencies = jest.fn<string[], []>()
-jest.mock("react-native-localize", () => ({
+const mockGetCurrencies = jest.fn<string[], []>();
+jest.mock('react-native-localize', () => ({
   getCurrencies: () => mockGetCurrencies(),
   getLocales: () => [],
-}))
+}));
 
 type CurrencyListResult = {
-  currencyList: { id: string }[]
-  loading: boolean
-  isUnavailable: boolean
-}
+  currencyList: { id: string }[];
+  loading: boolean;
+  isUnavailable: boolean;
+};
 /** The list now reaches this hook through the shared adapter, which picks between the
  *  Breez feed and the backend query. Which source answered is that adapter's concern;
  *  this suite is about what the hook writes once one has. */
-const mockUseCurrencyList = jest.fn<CurrencyListResult, []>()
-jest.mock("@app/hooks/use-currency-list", () => ({
+const mockUseCurrencyList = jest.fn<CurrencyListResult, []>();
+jest.mock('@app/hooks/use-currency-list', () => ({
   useCurrencyList: () => mockUseCurrencyList(),
-}))
+}));
 
-const SELF_CUSTODIAL_ID = "self-custodial-1"
+const SELF_CUSTODIAL_ID = 'self-custodial-1';
 
-let mockPersistentState: PersistentState
-const mockUpdateState = jest.fn()
-jest.mock("@app/store/persistent-state", () => ({
+let mockPersistentState: PersistentState;
+const mockUpdateState = jest.fn();
+jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
     persistentState: mockPersistentState,
     updateState: mockUpdateState,
   }),
-}))
+}));
 
 /** What the hook actually stored, read back through the updater it handed to the context. */
 const storedCurrency = (): string | undefined => {
-  const update = mockUpdateState.mock.calls[0][0]
-  const next: PersistentState = update(mockPersistentState)
-  return next.selfCustodialDisplayCurrencyByAccountId?.[SELF_CUSTODIAL_ID]
-}
+  const update = mockUpdateState.mock.calls[0][0];
+  const next: PersistentState = update(mockPersistentState);
+  return next.selfCustodialDisplayCurrencyByAccountId?.[SELF_CUSTODIAL_ID];
+};
 
-describe("useDisplayCurrencyFromRegion", () => {
+describe('useDisplayCurrencyFromRegion', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
+    jest.clearAllMocks();
     mockPersistentState = {
       ...defaultPersistentState,
       activeAccountId: SELF_CUSTODIAL_ID,
-    }
-    mockGetCurrencies.mockReturnValue(["CRC", "USD"])
+    };
+    mockGetCurrencies.mockReturnValue(['CRC', 'USD']);
     mockUseCurrencyList.mockReturnValue({
-      currencyList: [{ id: "USD" }, { id: "EUR" }, { id: "CRC" }],
+      currencyList: [{ id: 'USD' }, { id: 'EUR' }, { id: 'CRC' }],
       loading: false,
       isUnavailable: false,
-    })
-  })
+    });
+  });
 
-  it("gives an account with no preference the currency of its region", async () => {
-    renderHook(() => useDisplayCurrencyFromRegion())
+  it('gives an account with no preference the currency of its region', async () => {
+    renderHook(() => useDisplayCurrencyFromRegion());
 
-    await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1))
-    expect(storedCurrency()).toBe("CRC")
-  })
+    await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
+    expect(storedCurrency()).toBe('CRC');
+  });
 
-  it("leaves a stored preference alone", async () => {
+  it('leaves a stored preference alone', async () => {
     mockPersistentState = {
       ...mockPersistentState,
-      selfCustodialDisplayCurrencyByAccountId: { [SELF_CUSTODIAL_ID]: "USD" },
-    }
+      selfCustodialDisplayCurrencyByAccountId: { [SELF_CUSTODIAL_ID]: 'USD' },
+    };
 
-    renderHook(() => useDisplayCurrencyFromRegion())
+    renderHook(() => useDisplayCurrencyFromRegion());
 
-    await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled())
-    expect(mockUpdateState).not.toHaveBeenCalled()
-  })
+    await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled());
+    expect(mockUpdateState).not.toHaveBeenCalled();
+  });
 
-  it("writes a region default off a list the backend never served", async () => {
+  it('writes a region default off a list the backend never served', async () => {
     // The point of sourcing the list from the SDK: a restored wallet still lands on its
     // region's currency with Blink unreachable.
     mockUseCurrencyList.mockReturnValue({
-      currencyList: [{ id: "USD" }, { id: "CRC" }],
+      currencyList: [{ id: 'USD' }, { id: 'CRC' }],
       loading: false,
       isUnavailable: false,
-    })
+    });
 
-    renderHook(() => useDisplayCurrencyFromRegion())
+    renderHook(() => useDisplayCurrencyFromRegion());
 
-    await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1))
-    expect(storedCurrency()).toBe("CRC")
-  })
+    await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
+    expect(storedCurrency()).toBe('CRC');
+  });
 
-  it("writes nothing for a custodial account", async () => {
+  it('writes nothing for a custodial account', async () => {
     mockPersistentState = {
       ...mockPersistentState,
       activeAccountId: DefaultAccountId.Custodial,
-    }
+    };
 
-    renderHook(() => useDisplayCurrencyFromRegion())
+    renderHook(() => useDisplayCurrencyFromRegion());
 
-    await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled())
-    expect(mockUpdateState).not.toHaveBeenCalled()
-  })
+    await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled());
+    expect(mockUpdateState).not.toHaveBeenCalled();
+  });
 
-  it("writes nothing when no account is active", async () => {
-    mockPersistentState = { ...mockPersistentState, activeAccountId: undefined }
+  it('writes nothing when no account is active', async () => {
+    mockPersistentState = { ...mockPersistentState, activeAccountId: undefined };
 
-    renderHook(() => useDisplayCurrencyFromRegion())
+    renderHook(() => useDisplayCurrencyFromRegion());
 
-    await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled())
-    expect(mockUpdateState).not.toHaveBeenCalled()
-  })
+    await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled());
+    expect(mockUpdateState).not.toHaveBeenCalled();
+  });
 
-  it("waits for the currency list instead of guessing", async () => {
+  it('waits for the currency list instead of guessing', async () => {
     mockUseCurrencyList.mockReturnValue({
       currencyList: [],
       loading: true,
       isUnavailable: false,
-    })
+    });
 
-    renderHook(() => useDisplayCurrencyFromRegion())
+    renderHook(() => useDisplayCurrencyFromRegion());
 
-    await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled())
-    expect(mockUpdateState).not.toHaveBeenCalled()
-  })
+    await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled());
+    expect(mockUpdateState).not.toHaveBeenCalled();
+  });
 
-  it("waits rather than write from an empty currency list", async () => {
+  it('waits rather than write from an empty currency list', async () => {
     mockUseCurrencyList.mockReturnValue({
       currencyList: [],
       loading: false,
       isUnavailable: true,
-    })
+    });
 
-    renderHook(() => useDisplayCurrencyFromRegion())
+    renderHook(() => useDisplayCurrencyFromRegion());
 
-    await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled())
-    expect(mockUpdateState).not.toHaveBeenCalled()
-  })
+    await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled());
+    expect(mockUpdateState).not.toHaveBeenCalled();
+  });
 
   it("leaves the fallback in place when the region's currency cannot be priced", async () => {
-    mockGetCurrencies.mockReturnValue(["XBT"])
+    mockGetCurrencies.mockReturnValue(['XBT']);
 
-    renderHook(() => useDisplayCurrencyFromRegion())
+    renderHook(() => useDisplayCurrencyFromRegion());
 
-    await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled())
-    expect(mockUpdateState).not.toHaveBeenCalled()
-  })
+    await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled());
+    expect(mockUpdateState).not.toHaveBeenCalled();
+  });
 
-  it("writes under the active account without disturbing the other accounts", async () => {
+  it('writes under the active account without disturbing the other accounts', async () => {
     mockPersistentState = {
       ...mockPersistentState,
-      selfCustodialDisplayCurrencyByAccountId: { "self-custodial-2": "GBP" },
-    }
+      selfCustodialDisplayCurrencyByAccountId: { 'self-custodial-2': 'GBP' },
+    };
 
-    renderHook(() => useDisplayCurrencyFromRegion())
+    renderHook(() => useDisplayCurrencyFromRegion());
 
-    await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1))
-    const update = mockUpdateState.mock.calls[0][0]
+    await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
+    const update = mockUpdateState.mock.calls[0][0];
     expect(update(mockPersistentState).selfCustodialDisplayCurrencyByAccountId).toEqual({
-      "self-custodial-1": "CRC",
-      "self-custodial-2": "GBP",
-    })
-  })
+      'self-custodial-1': 'CRC',
+      'self-custodial-2': 'GBP',
+    });
+  });
 
-  it("writes once and stops once the account holds a currency", async () => {
-    const { rerender } = renderHook(() => useDisplayCurrencyFromRegion())
+  it('writes once and stops once the account holds a currency', async () => {
+    const { rerender } = renderHook(() => useDisplayCurrencyFromRegion());
 
-    await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
 
     mockPersistentState = {
       ...mockPersistentState,
-      selfCustodialDisplayCurrencyByAccountId: { [SELF_CUSTODIAL_ID]: "CRC" },
-    }
-    rerender(undefined)
+      selfCustodialDisplayCurrencyByAccountId: { [SELF_CUSTODIAL_ID]: 'CRC' },
+    };
+    rerender(undefined);
 
     // Still only the one write: the answered preference is what stops the second, not
     // the absence of a list.
-    await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled())
-    expect(mockUpdateState).toHaveBeenCalledTimes(1)
-  })
-})
+    await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled());
+    expect(mockUpdateState).toHaveBeenCalledTimes(1);
+  });
+});

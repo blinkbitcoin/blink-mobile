@@ -1,36 +1,32 @@
-import React from "react"
-import { View } from "react-native"
-import { Text, useTheme } from "@rn-vui/themed"
+import React from 'react';
+import { View } from 'react-native';
+import { Text, useTheme } from '@rn-vui/themed';
 
-import { InfoSection, MultiLineField } from "@app/components/card-screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { useCourierDelivery } from "@app/screens/card-screen/hooks"
-import {
-  CardDesign,
-  CardDesignType,
-  ShippingAddress,
-} from "@app/screens/card-screen/types"
-import { addressToLines } from "@app/screens/card-screen/utils"
+import { InfoSection, MultiLineField } from '@app/components/card-screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { useCourierDelivery } from '@app/screens/card-screen/hooks';
+import { CardDesign, CardDesignType, ShippingAddress } from '@app/screens/card-screen/types';
+import { addressToLines } from '@app/screens/card-screen/utils';
 
-import { useSharedStepStyles } from "./shared-styles"
+import { useSharedStepStyles } from './shared-styles';
 
 type ConfirmStepProps = {
-  shippingAddress: ShippingAddress
-  cardDesign?: CardDesignType
-}
+  shippingAddress: ShippingAddress;
+  cardDesign?: CardDesignType;
+};
 
 export const ConfirmStep: React.FC<ConfirmStepProps> = ({
   shippingAddress,
   cardDesign = CardDesign.BlinkOrange,
 }) => {
-  const sharedStyles = useSharedStepStyles()
+  const sharedStyles = useSharedStepStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const courier = useCourierDelivery()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const courier = useCourierDelivery();
 
-  const { Confirm: confirmLL } = LL.CardFlow.OrderPhysicalCard
+  const { Confirm: confirmLL } = LL.CardFlow.OrderPhysicalCard;
 
   return (
     <>
@@ -59,11 +55,8 @@ export const ConfirmStep: React.FC<ConfirmStepProps> = ({
 
       <View style={sharedStyles.section}>
         <Text style={sharedStyles.sectionTitle}>{confirmLL.shippingAddress()}</Text>
-        <MultiLineField
-          lines={addressToLines(shippingAddress, true)}
-          leftIcon="map-pin"
-        />
+        <MultiLineField lines={addressToLines(shippingAddress, true)} leftIcon="map-pin" />
       </View>
     </>
-  )
-}
+  );
+};

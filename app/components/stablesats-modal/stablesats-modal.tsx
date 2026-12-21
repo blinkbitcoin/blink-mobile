@@ -1,64 +1,56 @@
-import * as React from "react"
-import { Image, Linking, View } from "react-native"
-import { ScrollView } from "react-native-gesture-handler"
-import Modal from "react-native-modal"
+import * as React from 'react';
+import { Image, Linking, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import Modal from 'react-native-modal';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { radius } from '@app/rne-theme/radius';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
 
-import StablesatsImage from "../../assets/images/stable-sats.png"
-import { CurrencyPill } from "../atomic/currency-pill"
-import { GaloyPrimaryButton } from "../atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "../atomic/galoy-secondary-button"
-import CustomModal from "../custom-modal/custom-modal"
+import StablesatsImage from '../../assets/images/stable-sats.png';
+import { CurrencyPill } from '../atomic/currency-pill';
+import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '../atomic/galoy-secondary-button';
+import CustomModal from '../custom-modal/custom-modal';
 
-const STABLESATS_LINK = "https://www.stablesats.com"
-const DOLLAR_ACCOUNT_LINK = "https://www.blink.sv/en/dollar-account"
-const TERMS_AND_CONDITIONS_LINK = "https://www.blink.sv/en/terms-conditions"
+const STABLESATS_LINK = 'https://www.stablesats.com';
+const DOLLAR_ACCOUNT_LINK = 'https://www.blink.sv/en/dollar-account';
+const TERMS_AND_CONDITIONS_LINK = 'https://www.blink.sv/en/terms-conditions';
 
-type Variant = "custodial" | "selfCustodial"
+type Variant = 'custodial' | 'selfCustodial';
 
 type Props = {
-  isVisible: boolean
-  setIsVisible: (isVisible: boolean) => void
-  variant?: Variant
-}
+  isVisible: boolean;
+  setIsVisible: (isVisible: boolean) => void;
+  variant?: Variant;
+};
 
 export const StableSatsModal: React.FC<Props> = ({
   isVisible,
   setIsVisible,
-  variant = "custodial",
+  variant = 'custodial',
 }) => {
-  const acknowledgeModal = () => setIsVisible(false)
+  const acknowledgeModal = () => setIsVisible(false);
 
-  if (variant === "selfCustodial") {
-    return (
-      <SelfCustodialStablecoinsModal
-        isVisible={isVisible}
-        toggleModal={acknowledgeModal}
-      />
-    )
+  if (variant === 'selfCustodial') {
+    return <SelfCustodialStablecoinsModal isVisible={isVisible} toggleModal={acknowledgeModal} />;
   }
-  return <CustodialStablesatsModal isVisible={isVisible} toggleModal={acknowledgeModal} />
-}
+  return <CustodialStablesatsModal isVisible={isVisible} toggleModal={acknowledgeModal} />;
+};
 
 type InternalProps = {
-  isVisible: boolean
-  toggleModal: () => void
-}
+  isVisible: boolean;
+  toggleModal: () => void;
+};
 
-const CustodialStablesatsModal: React.FC<InternalProps> = ({
-  isVisible,
-  toggleModal,
-}) => {
-  const { LL } = useI18nContext()
+const CustodialStablesatsModal: React.FC<InternalProps> = ({ isVisible, toggleModal }) => {
+  const { LL } = useI18nContext();
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useCustodialStyles()
+  } = useTheme();
+  const styles = useCustodialStyles();
 
   return (
     <Modal
@@ -70,18 +62,14 @@ const CustodialStablesatsModal: React.FC<InternalProps> = ({
       <View style={styles.modalCard}>
         <ScrollView style={styles.scrollViewStyle}>
           <View style={styles.imageContainer}>
-            <Image
-              source={StablesatsImage}
-              style={styles.stableSatsImage}
-              resizeMode="contain"
-            />
+            <Image source={StablesatsImage} style={styles.stableSatsImage} resizeMode="contain" />
           </View>
           <View style={styles.cardTitleContainer}>
-            <Text type={"h2"}>{LL.StablesatsModal.header()}</Text>
+            <Text type={'h2'}>{LL.StablesatsModal.header()}</Text>
           </View>
           <View style={styles.cardBodyContainer}>
             <Text type="p2">
-              {LL.StablesatsModal.body()}{" "}
+              {LL.StablesatsModal.body()}{' '}
               <Text
                 style={styles.termsAndConditionsText}
                 onPress={() => Linking.openURL(TERMS_AND_CONDITIONS_LINK)}
@@ -103,15 +91,12 @@ const CustodialStablesatsModal: React.FC<InternalProps> = ({
         </ScrollView>
       </View>
     </Modal>
-  )
-}
+  );
+};
 
-const SelfCustodialStablecoinsModal: React.FC<InternalProps> = ({
-  isVisible,
-  toggleModal,
-}) => {
-  const { LL } = useI18nContext()
-  const styles = useSelfCustodialStyles()
+const SelfCustodialStablecoinsModal: React.FC<InternalProps> = ({ isVisible, toggleModal }) => {
+  const { LL } = useI18nContext();
+  const styles = useSelfCustodialStyles();
 
   return (
     <CustomModal
@@ -122,11 +107,8 @@ const SelfCustodialStablecoinsModal: React.FC<InternalProps> = ({
       title={LL.StablesatsModal.headerSelfCustodial()}
       body={
         <Text style={styles.body}>
-          {LL.StablesatsModal.bodySelfCustodial()}{" "}
-          <Text
-            style={styles.termsLink}
-            onPress={() => Linking.openURL(TERMS_AND_CONDITIONS_LINK)}
-          >
+          {LL.StablesatsModal.bodySelfCustodial()}{' '}
+          <Text style={styles.termsLink} onPress={() => Linking.openURL(TERMS_AND_CONDITIONS_LINK)}>
             {LL.StablesatsModal.termsAndConditions()}
           </Text>
         </Text>
@@ -136,8 +118,8 @@ const SelfCustodialStablecoinsModal: React.FC<InternalProps> = ({
       secondaryButtonTitle={LL.StablesatsModal.learnMoreSelfCustodial()}
       secondaryButtonOnPress={() => Linking.openURL(DOLLAR_ACCOUNT_LINK)}
     />
-  )
-}
+  );
+};
 
 const useCustodialStyles = makeStyles(({ colors }) => ({
   imageContainer: {
@@ -156,32 +138,32 @@ const useCustodialStyles = makeStyles(({ colors }) => ({
     paddingVertical: 18,
   },
   cardTitleContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
+    flexDirection: 'row',
+    justifyContent: 'center',
     marginBottom: 16,
   },
   cardBodyContainer: {
     marginBottom: 16,
   },
   termsAndConditionsText: {
-    textDecorationLine: "underline",
+    textDecorationLine: 'underline',
   },
   cardActionsContainer: {
-    flexDirection: "column",
+    flexDirection: 'column',
   },
   marginBottom: {
     marginBottom: 10,
   },
-}))
+}));
 
 const useSelfCustodialStyles = makeStyles(({ colors }) => ({
   body: {
     fontSize: 16,
     lineHeight: 22,
     color: colors.textOnBackground,
-    textAlign: "center",
+    textAlign: 'center',
   },
   termsLink: {
-    textDecorationLine: "underline",
+    textDecorationLine: 'underline',
   },
-}))
+}));

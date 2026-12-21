@@ -1,9 +1,9 @@
-import { MigrationStatus } from "@app/graphql/generated"
+import { MigrationStatus } from '@app/graphql/generated';
 import {
   MigrationSupportOrigin,
   MigrationSupportReason,
   ServerMigrationFlow,
-} from "@app/types/migration"
+} from '@app/types/migration';
 
 /** Exhaustive on purpose: a phase the server adds has no entry here and fails to compile,
  *  so it is decided deliberately rather than falling into whichever branch is nearest. */
@@ -13,13 +13,13 @@ const FLOW_BY_STATUS: Record<MigrationStatus, ServerMigrationFlow> = {
   [MigrationStatus.Failed]: ServerMigrationFlow.Open,
   [MigrationStatus.NotStarted]: ServerMigrationFlow.NotStarted,
   [MigrationStatus.Completed]: ServerMigrationFlow.Completed,
-}
+};
 
 /** The map is exhaustive only for the phases this build knows: the server's enum grows
  *  without an app release, and an older build handed a newer phase would otherwise read
  *  it as no flow at all and route on that guess. */
 export const isKnownMigrationStatus = (status: MigrationStatus): boolean =>
-  Object.prototype.hasOwnProperty.call(FLOW_BY_STATUS, status)
+  Object.prototype.hasOwnProperty.call(FLOW_BY_STATUS, status);
 
 /**
  * The server's migration phase as one of the answers the flow acts on, for every reader of
@@ -36,14 +36,14 @@ export const resolveServerFlow = (
   status: MigrationStatus | null,
   hasError: boolean,
 ): ServerMigrationFlow => {
-  if (hasError) return ServerMigrationFlow.Unanswered
-  if (status === null) return ServerMigrationFlow.Unanswered
+  if (hasError) return ServerMigrationFlow.Unanswered;
+  if (status === null) return ServerMigrationFlow.Unanswered;
   /** A phase this build cannot place is not an answer it can act on: a resume or restart
    *  on a guess is not recoverable. Nor is it unanswered, since asking again only gets the
    *  same phase back, so it is named for the routing to hand over instead. */
-  if (!isKnownMigrationStatus(status)) return ServerMigrationFlow.Unrecognised
-  return FLOW_BY_STATUS[status]
-}
+  if (!isKnownMigrationStatus(status)) return ServerMigrationFlow.Unrecognised;
+  return FLOW_BY_STATUS[status];
+};
 
 /** Where a phase this build does not know hands over, from the entry and the steps alike:
  *  Back returns to the screen the user came from, and the account travels with it, named
@@ -53,4 +53,4 @@ export const statusUnrecognisedSupport = (custodialAccountId: string | null) =>
     reason: MigrationSupportReason.StatusUnrecognised,
     origin: MigrationSupportOrigin.Resume,
     custodialAccountId: custodialAccountId ?? undefined,
-  }) as const
+  }) as const;

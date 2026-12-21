@@ -1,13 +1,13 @@
-import React, { useCallback, useRef, useState } from "react"
+import React, { useCallback, useRef, useState } from 'react';
 
-import { ErrorMsgBottomSheet } from "@app/components/error-msg-bottom-sheet"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { ErrorMsgBottomSheet } from '@app/components/error-msg-bottom-sheet';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { isUnpaidConversionConvertingBack } from "../amount-fixable-error"
-import { useGoHomeAfterSend } from "../hooks/use-home-on-back-after-send"
+import { isUnpaidConversionConvertingBack } from '../amount-fixable-error';
+import { useGoHomeAfterSend } from '../hooks/use-home-on-back-after-send';
 
 /**
  * The two sheets only a self-custodial dollar send opens on review (blink-wip#2426):
@@ -15,10 +15,10 @@ import { useGoHomeAfterSend } from "../hooks/use-home-on-back-after-send"
  * - the dollars were converted and then the payment did not go out (R6)
  */
 export const useDollarSendSheets = () => {
-  const [isPriceMovedVisible, setIsPriceMovedVisible] = useState(false)
+  const [isPriceMovedVisible, setIsPriceMovedVisible] = useState(false);
   /** The code stays once the sheet closes, so its copy holds while it slides out. */
-  const [unpaidConversionCode, setUnpaidConversionCode] = useState<string>()
-  const [isUnpaidConversionVisible, setIsUnpaidConversionVisible] = useState(false)
+  const [unpaidConversionCode, setUnpaidConversionCode] = useState<string>();
+  const [isUnpaidConversionVisible, setIsUnpaidConversionVisible] = useState(false);
 
   return {
     isPriceMovedVisible,
@@ -27,21 +27,21 @@ export const useDollarSendSheets = () => {
     unpaidConversionCode,
     isUnpaidConversionVisible,
     showUnpaidConversion: useCallback((code: string) => {
-      setUnpaidConversionCode(code)
-      setIsUnpaidConversionVisible(true)
+      setUnpaidConversionCode(code);
+      setIsUnpaidConversionVisible(true);
     }, []),
     closeUnpaidConversion: useCallback(() => setIsUnpaidConversionVisible(false), []),
-  }
-}
+  };
+};
 
 type Props = Pick<
   ReturnType<typeof useDollarSendSheets>,
-  | "isPriceMovedVisible"
-  | "closePriceMoved"
-  | "unpaidConversionCode"
-  | "isUnpaidConversionVisible"
-  | "closeUnpaidConversion"
->
+  | 'isPriceMovedVisible'
+  | 'closePriceMoved'
+  | 'unpaidConversionCode'
+  | 'isUnpaidConversionVisible'
+  | 'closeUnpaidConversion'
+>;
 
 export const DollarSendSheets: React.FC<Props> = ({
   isPriceMovedVisible,
@@ -50,25 +50,23 @@ export const DollarSendSheets: React.FC<Props> = ({
   isUnpaidConversionVisible,
   closeUnpaidConversion,
 }) => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
   const navigation =
-    useNavigation<
-      NativeStackNavigationProp<RootStackParamList, "sendBitcoinConfirmation">
-    >()
-  const goHome = useGoHomeAfterSend()
+    useNavigation<NativeStackNavigationProp<RootStackParamList, 'sendBitcoinConfirmation'>>();
+  const goHome = useGoHomeAfterSend();
 
   /** Transfer is asked for from the sheet, and opened only once the sheet has gone: review
    *  stays under Transfer, and its sheet would stay on top of it. */
-  const isTransferAsked = useRef(false)
+  const isTransferAsked = useRef(false);
   const askForTransfer = () => {
-    isTransferAsked.current = true
-    closeUnpaidConversion()
-  }
+    isTransferAsked.current = true;
+    closeUnpaidConversion();
+  };
   const openAskedTransfer = () => {
-    if (!isTransferAsked.current) return
-    isTransferAsked.current = false
-    navigation.navigate("conversionDetails")
-  }
+    if (!isTransferAsked.current) return;
+    isTransferAsked.current = false;
+    navigation.navigate('conversionDetails');
+  };
 
   /** With stable balance on, the SDK turns the sats back into dollars by itself;
    *  otherwise they wait in the Bitcoin wallet, and Transfer converts them back. */
@@ -84,7 +82,7 @@ export const DollarSendSheets: React.FC<Props> = ({
         onPrimaryPress: askForTransfer,
         secondaryLabel: LL.common.okay(),
         onSecondaryPress: goHome,
-      }
+      };
 
   return (
     <>
@@ -107,5 +105,5 @@ export const DollarSendSheets: React.FC<Props> = ({
         testID="review-unpaid-conversion-bottom-sheet"
       />
     </>
-  )
-}
+  );
+};

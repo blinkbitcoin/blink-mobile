@@ -1,25 +1,25 @@
-import * as React from "react"
-import { View } from "react-native"
+import * as React from 'react';
+import { View } from 'react-native';
 
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { UsdMoneyAmount } from "@app/types/amounts"
-import { makeStyles, useTheme } from "@rn-vui/themed"
+import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { UsdMoneyAmount } from '@app/types/amounts';
+import { makeStyles, useTheme } from '@rn-vui/themed';
 
-import CustomModal from "../custom-modal/custom-modal"
+import CustomModal from '../custom-modal/custom-modal';
 
-import { UsdConvertAmountRows } from "./usd-convert-amount-rows"
+import { UsdConvertAmountRows } from './usd-convert-amount-rows';
 
 type Props = {
-  isVisible: boolean
-  toggleModal: () => void
-  usdWalletBalance: UsdMoneyAmount
-  onConvert: () => void
-  loading: boolean
-  dismissable?: boolean
-  errorMessage?: string
-}
+  isVisible: boolean;
+  toggleModal: () => void;
+  usdWalletBalance: UsdMoneyAmount;
+  onConvert: () => void;
+  loading: boolean;
+  dismissable?: boolean;
+  errorMessage?: string;
+};
 
 export const ConvertToBtcModalUI: React.FC<Props> = ({
   isVisible,
@@ -30,11 +30,11 @@ export const ConvertToBtcModalUI: React.FC<Props> = ({
   dismissable = false,
   errorMessage,
 }) => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
+  } = useTheme();
+  const styles = useStyles();
 
   return (
     <CustomModal
@@ -60,11 +60,11 @@ export const ConvertToBtcModalUI: React.FC<Props> = ({
       showCloseIconButton={dismissable}
       dismissable={dismissable}
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   errorContainer: {
     marginTop: 16,
   },
-}))
+}));

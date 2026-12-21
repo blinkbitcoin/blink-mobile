@@ -13,12 +13,12 @@
  *   rejects a migration whose USD wallet holds anything and never converts it itself.
  */
 export const WindDownStatus = {
-  PreCutoff: "PRE_CUTOFF",
-  ReceiveDisabled: "RECEIVE_DISABLED",
-  GatedClosed: "GATED_CLOSED",
-} as const
+  PreCutoff: 'PRE_CUTOFF',
+  ReceiveDisabled: 'RECEIVE_DISABLED',
+  GatedClosed: 'GATED_CLOSED',
+} as const;
 
-export type WindDownStatus = (typeof WindDownStatus)[keyof typeof WindDownStatus]
+export type WindDownStatus = (typeof WindDownStatus)[keyof typeof WindDownStatus];
 
 /**
  * Why the account is being wound down, as the backend reports it: REGION for an account
@@ -27,11 +27,11 @@ export type WindDownStatus = (typeof WindDownStatus)[keyof typeof WindDownStatus
  * gets the trial-account wording, and every other value keeps the region wording.
  */
 export const WindDownReason = {
-  LevelZero: "LEVEL_ZERO",
-  Region: "REGION",
-} as const
+  LevelZero: 'LEVEL_ZERO',
+  Region: 'REGION',
+} as const;
 
-export type WindDownReason = (typeof WindDownReason)[keyof typeof WindDownReason]
+export type WindDownReason = (typeof WindDownReason)[keyof typeof WindDownReason];
 
 /**
  * Shape of the backend wind-down state (the authed top-level Query.windDown in the
@@ -41,15 +41,15 @@ export type WindDownReason = (typeof WindDownReason)[keyof typeof WindDownReason
  * instead of the device's.
  */
 export type WindDown = {
-  status: WindDownStatus
+  status: WindDownStatus;
   /** Why the account is wound down; picks the Level 0 or the region copy. */
-  reason: WindDownReason
+  reason: WindDownReason;
   /** When receiving gets disabled (phase 2 starts). Display only. */
-  receiveDisabledAt: number
+  receiveDisabledAt: number;
   /** Last day to initiate an exit; the date shown in the "Migrate now" modal. */
-  finalDeadline: number
+  finalDeadline: number;
   /** When the blocking gate arms (phase 3 starts). Display only. */
-  gateArmsAt: number
+  gateArmsAt: number;
   /** IANA timezone for rendering the dates above, e.g. "Europe/Paris" (CET/CEST). */
-  timezone: string
-}
+  timezone: string;
+};

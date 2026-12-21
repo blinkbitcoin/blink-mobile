@@ -1,28 +1,28 @@
 jest.mock(
-  "react-native-fs",
+  'react-native-fs',
   () =>
-    jest.requireActual<
-      typeof import("../../../__tests__/self-custodial/diagnostics/inode-fs")
-    >("../../../__tests__/self-custodial/diagnostics/inode-fs").rnfs,
-)
+    jest.requireActual<typeof import('../../../__tests__/self-custodial/diagnostics/inode-fs')>(
+      '../../../__tests__/self-custodial/diagnostics/inode-fs',
+    ).rnfs,
+);
 
-jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
+jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   Network: { Mainnet: 0, Regtest: 1 },
   initLogging: (logDir: string | undefined) =>
     jest
-      .requireActual<
-        typeof import("../../../__tests__/self-custodial/diagnostics/inode-fs")
-      >("../../../__tests__/self-custodial/diagnostics/inode-fs")
+      .requireActual<typeof import('../../../__tests__/self-custodial/diagnostics/inode-fs')>(
+        '../../../__tests__/self-custodial/diagnostics/inode-fs',
+      )
       .initLogging(logDir),
-}))
+}));
 
-const mockRecordErrorOnce = jest.fn()
-jest.mock("@app/self-custodial/logging", () => ({
+const mockRecordErrorOnce = jest.fn();
+jest.mock('@app/self-custodial/logging', () => ({
   createSdkLogListener: () => ({ log: () => undefined }),
   recordErrorOnce: (...args: unknown[]) => mockRecordErrorOnce(...args),
-}))
+}));
 
-import { SDK_LOG_ROTATE_BYTES } from "@app/self-custodial/config"
+import { SDK_LOG_ROTATE_BYTES } from '@app/self-custodial/config';
 
 import {
   endProcess,
@@ -34,428 +34,423 @@ import {
   resetDisk,
   sdkWrites,
   writeText,
-} from "../../../__tests__/self-custodial/diagnostics/inode-fs"
+} from '../../../__tests__/self-custodial/diagnostics/inode-fs';
 
-const DIR = "/caches/breez-sdk-logs"
-const CURRENT = `${DIR}/sdk.log`
-const PREVIOUS = `${DIR}/sdk.log.1`
-const FLAG = `${DIR}/sdk.log.reset`
-const EXPORTS = "/caches/breez-sdk-log-exports"
+const DIR = '/caches/breez-sdk-logs';
+const CURRENT = `${DIR}/sdk.log`;
+const PREVIOUS = `${DIR}/sdk.log.1`;
+const FLAG = `${DIR}/sdk.log.reset`;
+const EXPORTS = '/caches/breez-sdk-log-exports';
 
 /** The module's state is per process; each call is a fresh app launch on the same disk. */
 const launch = () => {
-  let mod: typeof import("@app/self-custodial/diagnostics/sdk-log-files") | undefined
+  let mod: typeof import('@app/self-custodial/diagnostics/sdk-log-files') | undefined;
   jest.isolateModules(() => {
-    mod = require("@app/self-custodial/diagnostics/sdk-log-files")
-  })
-  return mod!
-}
+    mod = require('@app/self-custodial/diagnostics/sdk-log-files');
+  });
+  return mod!;
+};
 
-const oversized = (fill: string) => fill.repeat(SDK_LOG_ROTATE_BYTES + 1)
+const oversized = (fill: string) => fill.repeat(SDK_LOG_ROTATE_BYTES + 1);
 
-describe("startSdkLogger", () => {
+describe('startSdkLogger', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    resetDisk()
-  })
+    jest.clearAllMocks();
+    resetDisk();
+  });
 
-  it("opens sdk.log in the caches directory on a first launch", async () => {
-    await launch().startSdkLogger()
-    sdkWrites("first line")
+  it('opens sdk.log in the caches directory on a first launch', async () => {
+    await launch().startSdkLogger();
+    sdkWrites('first line');
 
-    expect(readText(CURRENT)).toBe("first line\n")
-    expect(loggerStarts()).toBe(1)
-  })
+    expect(readText(CURRENT)).toBe('first line\n');
+    expect(loggerStarts()).toBe(1);
+  });
 
-  it("starts once for connects that race, and once per process after", async () => {
-    const logs = launch()
+  it('starts once for connects that race, and once per process after', async () => {
+    const logs = launch();
 
-    await Promise.all([logs.startSdkLogger(), logs.startSdkLogger()])
-    await logs.startSdkLogger()
+    await Promise.all([logs.startSdkLogger(), logs.startSdkLogger()]);
+    await logs.startSdkLogger();
 
-    expect(loggerStarts()).toBe(1)
-  })
+    expect(loggerStarts()).toBe(1);
+  });
 
-  it("keeps appending to a log at the cap", async () => {
-    writeText(CURRENT, "x".repeat(SDK_LOG_ROTATE_BYTES))
+  it('keeps appending to a log at the cap', async () => {
+    writeText(CURRENT, 'x'.repeat(SDK_LOG_ROTATE_BYTES));
 
-    await launch().startSdkLogger()
+    await launch().startSdkLogger();
 
-    expect(hasPath(PREVIOUS)).toBe(false)
-    expect(readText(CURRENT)).toHaveLength(SDK_LOG_ROTATE_BYTES)
-  })
+    expect(hasPath(PREVIOUS)).toBe(false);
+    expect(readText(CURRENT)).toHaveLength(SDK_LOG_ROTATE_BYTES);
+  });
 
-  it("moves a log over the cap aside, replacing the previous generation", async () => {
-    writeText(PREVIOUS, "oldest")
-    writeText(CURRENT, oversized("a"))
+  it('moves a log over the cap aside, replacing the previous generation', async () => {
+    writeText(PREVIOUS, 'oldest');
+    writeText(CURRENT, oversized('a'));
 
-    await launch().startSdkLogger()
-    sdkWrites("fresh")
+    await launch().startSdkLogger();
+    sdkWrites('fresh');
 
-    expect(readText(PREVIOUS)).toBe(oversized("a"))
-    expect(readText(CURRENT)).toBe("fresh\n")
-    expect(mockRecordErrorOnce).not.toHaveBeenCalled()
-  })
+    expect(readText(PREVIOUS)).toBe(oversized('a'));
+    expect(readText(CURRENT)).toBe('fresh\n');
+    expect(mockRecordErrorOnce).not.toHaveBeenCalled();
+  });
 
-  it("drops an oversized log it cannot move, so the file cannot grow without bound", async () => {
-    writeText(CURRENT, oversized("a"))
-    failNext("moveFile", CURRENT, new Error("move failed"))
+  it('drops an oversized log it cannot move, so the file cannot grow without bound', async () => {
+    writeText(CURRENT, oversized('a'));
+    failNext('moveFile', CURRENT, new Error('move failed'));
 
-    await launch().startSdkLogger()
-    sdkWrites("fresh")
+    await launch().startSdkLogger();
+    sdkWrites('fresh');
 
-    expect(readText(CURRENT)).toBe("fresh\n")
+    expect(readText(CURRENT)).toBe('fresh\n');
     expect(mockRecordErrorOnce).toHaveBeenCalledWith(
-      "sdk-log-rotate",
-      expect.objectContaining({ message: "move failed" }),
+      'sdk-log-rotate',
+      expect.objectContaining({ message: 'move failed' }),
       { expected: true },
-    )
-  })
+    );
+  });
 
-  it("still opens the file when the rotation fallback fails too", async () => {
-    writeText(CURRENT, oversized("a"))
-    failNext("moveFile", CURRENT)
-    failNext("unlink", CURRENT, new Error("unlink failed"))
+  it('still opens the file when the rotation fallback fails too', async () => {
+    writeText(CURRENT, oversized('a'));
+    failNext('moveFile', CURRENT);
+    failNext('unlink', CURRENT, new Error('unlink failed'));
 
-    await launch().startSdkLogger()
-    sdkWrites("fresh")
+    await launch().startSdkLogger();
+    sdkWrites('fresh');
 
-    expect(readText(CURRENT)?.endsWith("fresh\n")).toBe(true)
+    expect(readText(CURRENT)?.endsWith('fresh\n')).toBe(true);
     expect(mockRecordErrorOnce).toHaveBeenLastCalledWith(
-      "sdk-log-rotate",
-      expect.objectContaining({ message: "unlink failed" }),
+      'sdk-log-rotate',
+      expect.objectContaining({ message: 'unlink failed' }),
       { expected: true },
-    )
-  })
+    );
+  });
 
-  it("logs without a file when the directory cannot be created", async () => {
-    failNext("mkdir", DIR, new Error("read-only"))
+  it('logs without a file when the directory cannot be created', async () => {
+    failNext('mkdir', DIR, new Error('read-only'));
 
-    await launch().startSdkLogger()
-    sdkWrites("nowhere")
+    await launch().startSdkLogger();
+    sdkWrites('nowhere');
 
-    expect(loggerStarts()).toBe(1)
-    expect(hasPath(CURRENT)).toBe(false)
+    expect(loggerStarts()).toBe(1);
+    expect(hasPath(CURRENT)).toBe(false);
     expect(mockRecordErrorOnce).toHaveBeenCalledWith(
-      "sdk-log-mkdir",
-      expect.objectContaining({ message: "read-only" }),
+      'sdk-log-mkdir',
+      expect.objectContaining({ message: 'read-only' }),
       { expected: true },
-    )
-  })
+    );
+  });
 
-  it("does not retry when it already started without a file", async () => {
-    failNext("mkdir", DIR)
-    failNext("initLogging", "", new Error("already initialised"))
+  it('does not retry when it already started without a file', async () => {
+    failNext('mkdir', DIR);
+    failNext('initLogging', '', new Error('already initialised'));
 
-    await expect(launch().startSdkLogger()).resolves.toBeUndefined()
+    await expect(launch().startSdkLogger()).resolves.toBeUndefined();
 
-    expect(loggerStarts()).toBe(0)
-    expect(mockRecordErrorOnce).not.toHaveBeenCalledWith(
-      "sdk-log-file-init",
-      expect.anything(),
-    )
-  })
+    expect(loggerStarts()).toBe(0);
+    expect(mockRecordErrorOnce).not.toHaveBeenCalledWith('sdk-log-file-init', expect.anything());
+  });
 
-  it("retries without a file, and records it once, when the file cannot be opened", async () => {
-    failNext("initLogging", DIR, new Error("Permission denied"))
+  it('retries without a file, and records it once, when the file cannot be opened', async () => {
+    failNext('initLogging', DIR, new Error('Permission denied'));
 
-    await launch().startSdkLogger()
+    await launch().startSdkLogger();
 
-    expect(loggerStarts()).toBe(1)
+    expect(loggerStarts()).toBe(1);
     expect(mockRecordErrorOnce).toHaveBeenCalledWith(
-      "sdk-log-file-init",
-      expect.objectContaining({ message: "Permission denied" }),
-    )
-  })
+      'sdk-log-file-init',
+      expect.objectContaining({ message: 'Permission denied' }),
+    );
+  });
 
-  it("stays silent when the retry fails too, since the file was not the cause", async () => {
-    failNext("initLogging", DIR)
-    failNext("initLogging", "")
+  it('stays silent when the retry fails too, since the file was not the cause', async () => {
+    failNext('initLogging', DIR);
+    failNext('initLogging', '');
 
-    await expect(launch().startSdkLogger()).resolves.toBeUndefined()
+    await expect(launch().startSdkLogger()).resolves.toBeUndefined();
 
-    expect(loggerStarts()).toBe(0)
-    expect(mockRecordErrorOnce).not.toHaveBeenCalled()
-  })
-})
+    expect(loggerStarts()).toBe(0);
+    expect(mockRecordErrorOnce).not.toHaveBeenCalled();
+  });
+});
 
-describe("resetSdkLogs", () => {
+describe('resetSdkLogs', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    resetDisk()
-  })
+    jest.clearAllMocks();
+    resetDisk();
+  });
 
-  it("removes the logs, exports and its flag at once when no logger holds the file", async () => {
-    makeDir(DIR)
-    makeDir(EXPORTS)
-    writeText(CURRENT, "wallet A\n")
-    writeText(PREVIOUS, "wallet A older\n")
-    writeText(`${EXPORTS}/blink-wallet-logs-x.txt`, "wallet A export")
-    const logs = launch()
+  it('removes the logs, exports and its flag at once when no logger holds the file', async () => {
+    makeDir(DIR);
+    makeDir(EXPORTS);
+    writeText(CURRENT, 'wallet A\n');
+    writeText(PREVIOUS, 'wallet A older\n');
+    writeText(`${EXPORTS}/blink-wallet-logs-x.txt`, 'wallet A export');
+    const logs = launch();
 
-    await logs.resetSdkLogs()
+    await logs.resetSdkLogs();
 
-    expect([CURRENT, PREVIOUS, EXPORTS, FLAG].some(hasPath)).toBe(false)
-    await expect(logs.readSdkLogResetByte()).resolves.toBeUndefined()
-  })
+    expect([CURRENT, PREVIOUS, EXPORTS, FLAG].some(hasPath)).toBe(false);
+    await expect(logs.readSdkLogResetByte()).resolves.toBeUndefined();
+  });
 
-  it("leaves its flag for the next launch when it cannot finish the removal", async () => {
-    makeDir(DIR)
-    writeText(CURRENT, "wallet A\n")
-    failNext("unlink", CURRENT, new Error("busy"))
+  it('leaves its flag for the next launch when it cannot finish the removal', async () => {
+    makeDir(DIR);
+    writeText(CURRENT, 'wallet A\n');
+    failNext('unlink', CURRENT, new Error('busy'));
 
-    await launch().resetSdkLogs()
+    await launch().resetSdkLogs();
 
-    expect(hasPath(FLAG)).toBe(true)
+    expect(hasPath(FLAG)).toBe(true);
     expect(mockRecordErrorOnce).toHaveBeenCalledWith(
-      "sdk-log-reset",
-      expect.objectContaining({ message: "busy" }),
+      'sdk-log-reset',
+      expect.objectContaining({ message: 'busy' }),
       { expected: true },
-    )
-  })
+    );
+  });
 
-  it("cuts off a file the running logger holds instead of orphaning it", async () => {
-    writeText(PREVIOUS, "wallet A older\n")
-    const logs = launch()
-    await logs.startSdkLogger()
-    sdkWrites("wallet A")
+  it('cuts off a file the running logger holds instead of orphaning it', async () => {
+    writeText(PREVIOUS, 'wallet A older\n');
+    const logs = launch();
+    await logs.startSdkLogger();
+    sdkWrites('wallet A');
 
-    await logs.resetSdkLogs()
-    sdkWrites("wallet B")
+    await logs.resetSdkLogs();
+    sdkWrites('wallet B');
 
-    expect(hasPath(PREVIOUS)).toBe(false)
-    expect(hasPath(FLAG)).toBe(true)
-    expect(readText(CURRENT)).toBe("wallet A\nwallet B\n")
-    await expect(logs.readSdkLogResetByte()).resolves.toBe("wallet A\n".length)
-  })
+    expect(hasPath(PREVIOUS)).toBe(false);
+    expect(hasPath(FLAG)).toBe(true);
+    expect(readText(CURRENT)).toBe('wallet A\nwallet B\n');
+    await expect(logs.readSdkLogResetByte()).resolves.toBe('wallet A\n'.length);
+  });
 
   it("keeps the live file when sdk.log.1 can't be removed, leaving it to the next launch", async () => {
-    writeText(PREVIOUS, "wallet A older\n")
-    const logs = launch()
-    await logs.startSdkLogger()
-    sdkWrites("wallet A")
-    failNext("unlink", PREVIOUS, new Error("busy"))
+    writeText(PREVIOUS, 'wallet A older\n');
+    const logs = launch();
+    await logs.startSdkLogger();
+    sdkWrites('wallet A');
+    failNext('unlink', PREVIOUS, new Error('busy'));
 
-    await logs.resetSdkLogs()
-    sdkWrites("wallet B")
+    await logs.resetSdkLogs();
+    sdkWrites('wallet B');
 
-    expect(readText(CURRENT)).toBe("wallet A\nwallet B\n")
-    expect(hasPath(FLAG)).toBe(true)
+    expect(readText(CURRENT)).toBe('wallet A\nwallet B\n');
+    expect(hasPath(FLAG)).toBe(true);
     expect(mockRecordErrorOnce).toHaveBeenCalledWith(
-      "sdk-log-reset",
-      expect.objectContaining({ message: "busy" }),
+      'sdk-log-reset',
+      expect.objectContaining({ message: 'busy' }),
       { expected: true },
-    )
-  })
+    );
+  });
 
-  it("removes the logs now when the flag cannot be written", async () => {
-    writeText(PREVIOUS, "wallet A older\n")
-    const logs = launch()
-    await logs.startSdkLogger()
-    sdkWrites("wallet A")
-    failNext("writeFile", FLAG, new Error("disk full"))
+  it('removes the logs now when the flag cannot be written', async () => {
+    writeText(PREVIOUS, 'wallet A older\n');
+    const logs = launch();
+    await logs.startSdkLogger();
+    sdkWrites('wallet A');
+    failNext('writeFile', FLAG, new Error('disk full'));
 
-    await logs.resetSdkLogs()
+    await logs.resetSdkLogs();
 
-    expect([CURRENT, PREVIOUS, FLAG].some(hasPath)).toBe(false)
+    expect([CURRENT, PREVIOUS, FLAG].some(hasPath)).toBe(false);
     expect(mockRecordErrorOnce).toHaveBeenCalledWith(
-      "sdk-log-reset-flag",
-      expect.objectContaining({ message: "disk full" }),
+      'sdk-log-reset-flag',
+      expect.objectContaining({ message: 'disk full' }),
       { expected: true },
-    )
-  })
+    );
+  });
 
-  it("never removes the file a logger starting alongside it opens", async () => {
-    writeText(CURRENT, "wallet A\n")
-    const logs = launch()
+  it('never removes the file a logger starting alongside it opens', async () => {
+    writeText(CURRENT, 'wallet A\n');
+    const logs = launch();
 
     // a reset that begins just before the logger starts (#4351 review 3, finding 3)
-    const resetting = logs.resetSdkLogs()
-    const starting = logs.startSdkLogger()
-    await Promise.all([resetting, starting])
-    sdkWrites("wallet B")
+    const resetting = logs.resetSdkLogs();
+    const starting = logs.startSdkLogger();
+    await Promise.all([resetting, starting]);
+    sdkWrites('wallet B');
 
-    expect(readText(CURRENT)).toBe("wallet B\n")
-    expect(hasPath(FLAG)).toBe(false)
-  })
+    expect(readText(CURRENT)).toBe('wallet B\n');
+    expect(hasPath(FLAG)).toBe(false);
+  });
 
-  it("never removes the file when it lands while the logger is already starting", async () => {
-    writeText(CURRENT, "wallet A\n")
-    const logs = launch()
+  it('never removes the file when it lands while the logger is already starting', async () => {
+    writeText(CURRENT, 'wallet A\n');
+    const logs = launch();
 
-    const starting = logs.startSdkLogger()
-    const resetting = logs.resetSdkLogs()
-    await Promise.all([starting, resetting])
-    sdkWrites("wallet B")
+    const starting = logs.startSdkLogger();
+    const resetting = logs.resetSdkLogs();
+    await Promise.all([starting, resetting]);
+    sdkWrites('wallet B');
 
-    expect(readText(CURRENT)?.endsWith("wallet B\n")).toBe(true)
-    const exportable = readText(CURRENT)!.slice((await logs.readSdkLogResetByte()) ?? 0)
-    expect(exportable).not.toContain("wallet A")
-  })
+    expect(readText(CURRENT)?.endsWith('wallet B\n')).toBe(true);
+    const exportable = readText(CURRENT)!.slice((await logs.readSdkLogResetByte()) ?? 0);
+    expect(exportable).not.toContain('wallet A');
+  });
 
-  it("refuses, and exports nothing old, when it can neither flag the reset nor remove the logs", async () => {
-    const logs = launch()
-    await logs.startSdkLogger()
-    sdkWrites("wallet A")
-    failNext("writeFile", FLAG, new Error("disk full"))
-    failNext("unlink", CURRENT, new Error("busy"))
+  it('refuses, and exports nothing old, when it can neither flag the reset nor remove the logs', async () => {
+    const logs = launch();
+    await logs.startSdkLogger();
+    sdkWrites('wallet A');
+    failNext('writeFile', FLAG, new Error('disk full'));
+    failNext('unlink', CURRENT, new Error('busy'));
 
-    await expect(logs.resetSdkLogs()).rejects.toThrow(
-      "neither marked for reset nor removed",
-    )
+    await expect(logs.resetSdkLogs()).rejects.toThrow('neither marked for reset nor removed');
 
-    await expect(logs.readSdkLogResetByte()).resolves.toBe(Number.POSITIVE_INFINITY)
+    await expect(logs.readSdkLogResetByte()).resolves.toBe(Number.POSITIVE_INFINITY);
     expect(mockRecordErrorOnce).toHaveBeenCalledWith(
-      "sdk-log-reset-flag",
-      expect.objectContaining({ message: "disk full" }),
+      'sdk-log-reset-flag',
+      expect.objectContaining({ message: 'disk full' }),
       { expected: true },
-    )
-  })
+    );
+  });
 
-  it("is not undone by a later launch-reset call in the same process (a remounted root)", async () => {
-    const logs = launch()
-    await logs.startSdkLogger()
-    sdkWrites("wallet A")
-    await logs.resetSdkLogs()
+  it('is not undone by a later launch-reset call in the same process (a remounted root)', async () => {
+    const logs = launch();
+    await logs.startSdkLogger();
+    sdkWrites('wallet A');
+    await logs.resetSdkLogs();
 
-    await logs.finishPendingSdkLogReset()
-    sdkWrites("wallet B")
+    await logs.finishPendingSdkLogReset();
+    sdkWrites('wallet B');
 
-    expect(readText(CURRENT)).toBe("wallet A\nwallet B\n")
-    expect(hasPath(FLAG)).toBe(true)
-  })
+    expect(readText(CURRENT)).toBe('wallet A\nwallet B\n');
+    expect(hasPath(FLAG)).toBe(true);
+  });
 
   it("reads nothing more this session when the deleted wallet's SDK didn't go idle in time", async () => {
-    const logs = launch()
-    await logs.startSdkLogger()
-    sdkWrites("wallet A")
+    const logs = launch();
+    await logs.startSdkLogger();
+    sdkWrites('wallet A');
 
-    await logs.resetSdkLogs({ readNothingThisSession: true })
-    sdkWrites("wallet A still writing")
+    await logs.resetSdkLogs({ readNothingThisSession: true });
+    sdkWrites('wallet A still writing');
 
-    expect(hasPath(FLAG)).toBe(true)
-    await expect(logs.readSdkLogResetByte()).resolves.toBe(Number.POSITIVE_INFINITY)
-  })
+    expect(hasPath(FLAG)).toBe(true);
+    await expect(logs.readSdkLogResetByte()).resolves.toBe(Number.POSITIVE_INFINITY);
+  });
 
-  it("keeps a read-nothing cut through a later ordinary reset", async () => {
-    const logs = launch()
-    await logs.startSdkLogger()
-    sdkWrites("wallet A")
+  it('keeps a read-nothing cut through a later ordinary reset', async () => {
+    const logs = launch();
+    await logs.startSdkLogger();
+    sdkWrites('wallet A');
     // wallet A's SDK didn't go idle in time; then wallet B is deleted normally (#4351 review 4, finding 2)
-    await logs.resetSdkLogs({ readNothingThisSession: true })
-    sdkWrites("wallet A still writing")
+    await logs.resetSdkLogs({ readNothingThisSession: true });
+    sdkWrites('wallet A still writing');
 
-    await logs.resetSdkLogs()
-    sdkWrites("wallet A writing later still")
+    await logs.resetSdkLogs();
+    sdkWrites('wallet A writing later still');
 
-    await expect(logs.readSdkLogResetByte()).resolves.toBe(Number.POSITIVE_INFINITY)
-  })
+    await expect(logs.readSdkLogResetByte()).resolves.toBe(Number.POSITIVE_INFINITY);
+  });
 
-  it("moves an ordinary cut later on a second reset, never earlier", async () => {
-    const logs = launch()
-    await logs.startSdkLogger()
-    sdkWrites("wallet A")
-    await logs.resetSdkLogs()
-    sdkWrites("wallet B")
+  it('moves an ordinary cut later on a second reset, never earlier', async () => {
+    const logs = launch();
+    await logs.startSdkLogger();
+    sdkWrites('wallet A');
+    await logs.resetSdkLogs();
+    sdkWrites('wallet B');
 
-    await logs.resetSdkLogs()
+    await logs.resetSdkLogs();
 
-    await expect(logs.readSdkLogResetByte()).resolves.toBe("wallet A\nwallet B\n".length)
-  })
+    await expect(logs.readSdkLogResetByte()).resolves.toBe('wallet A\nwallet B\n'.length);
+  });
 
-  it("reads nothing more this session either when no logger held the file", async () => {
-    makeDir(DIR)
-    writeText(CURRENT, "wallet A\n")
-    const logs = launch()
+  it('reads nothing more this session either when no logger held the file', async () => {
+    makeDir(DIR);
+    writeText(CURRENT, 'wallet A\n');
+    const logs = launch();
 
-    await logs.resetSdkLogs({ readNothingThisSession: true })
+    await logs.resetSdkLogs({ readNothingThisSession: true });
 
-    expect([CURRENT, FLAG].some(hasPath)).toBe(false)
-    await expect(logs.readSdkLogResetByte()).resolves.toBe(Number.POSITIVE_INFINITY)
-  })
+    expect([CURRENT, FLAG].some(hasPath)).toBe(false);
+    await expect(logs.readSdkLogResetByte()).resolves.toBe(Number.POSITIVE_INFINITY);
+  });
 
-  it("does nothing lasting when there are no logs", async () => {
-    await launch().resetSdkLogs()
+  it('does nothing lasting when there are no logs', async () => {
+    await launch().resetSdkLogs();
 
-    expect([CURRENT, PREVIOUS, FLAG].some(hasPath)).toBe(false)
-    expect(mockRecordErrorOnce).not.toHaveBeenCalled()
-  })
-})
+    expect([CURRENT, PREVIOUS, FLAG].some(hasPath)).toBe(false);
+    expect(mockRecordErrorOnce).not.toHaveBeenCalled();
+  });
+});
 
-describe("the next launch after a reset", () => {
+describe('the next launch after a reset', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    resetDisk()
-  })
+    jest.clearAllMocks();
+    resetDisk();
+  });
 
   const resetWhileLogging = async (afterReset: string[] = []) => {
-    writeText(PREVIOUS, "wallet A older\n")
-    const logs = launch()
-    await logs.startSdkLogger()
-    sdkWrites("wallet A paid 1000 sats")
-    await logs.resetSdkLogs()
-    afterReset.forEach(sdkWrites)
-    endProcess()
-  }
+    writeText(PREVIOUS, 'wallet A older\n');
+    const logs = launch();
+    await logs.startSdkLogger();
+    sdkWrites('wallet A paid 1000 sats');
+    await logs.resetSdkLogs();
+    afterReset.forEach(sdkWrites);
+    endProcess();
+  };
 
-  it("removes the logs and the flag at launch even if no wallet connects", async () => {
-    await resetWhileLogging(["wallet B restored"])
+  it('removes the logs and the flag at launch even if no wallet connects', async () => {
+    await resetWhileLogging(['wallet B restored']);
 
-    await launch().finishPendingSdkLogReset()
+    await launch().finishPendingSdkLogReset();
 
-    expect([CURRENT, PREVIOUS, FLAG].some(hasPath)).toBe(false)
-    expect(loggerStarts()).toBe(1)
-  })
+    expect([CURRENT, PREVIOUS, FLAG].some(hasPath)).toBe(false);
+    expect(loggerStarts()).toBe(1);
+  });
 
-  it("finishes the reset before the logger opens the file again", async () => {
-    await resetWhileLogging(["wallet B restored"])
+  it('finishes the reset before the logger opens the file again', async () => {
+    await resetWhileLogging(['wallet B restored']);
 
-    await launch().startSdkLogger()
-    sdkWrites("next session")
+    await launch().startSdkLogger();
+    sdkWrites('next session');
 
-    expect(readText(CURRENT)).toBe("next session\n")
-    expect(hasPath(FLAG)).toBe(false)
-  })
+    expect(readText(CURRENT)).toBe('next session\n');
+    expect(hasPath(FLAG)).toBe(false);
+  });
 
-  it("runs the launch reset once, however many callers ask for it", async () => {
-    await resetWhileLogging()
-    const logs = launch()
+  it('runs the launch reset once, however many callers ask for it', async () => {
+    await resetWhileLogging();
+    const logs = launch();
 
-    await Promise.all([logs.finishPendingSdkLogReset(), logs.startSdkLogger()])
-    sdkWrites("next session")
-    await logs.finishPendingSdkLogReset()
+    await Promise.all([logs.finishPendingSdkLogReset(), logs.startSdkLogger()]);
+    sdkWrites('next session');
+    await logs.finishPendingSdkLogReset();
 
-    expect(readText(CURRENT)).toBe("next session\n")
-  })
+    expect(readText(CURRENT)).toBe('next session\n');
+  });
 
-  it("reads nothing while an earlier reset is unfinished", async () => {
-    await resetWhileLogging(["wallet B restored"])
+  it('reads nothing while an earlier reset is unfinished', async () => {
+    await resetWhileLogging(['wallet B restored']);
 
-    await expect(launch().readSdkLogResetByte()).resolves.toBe(Number.POSITIVE_INFINITY)
-  })
+    await expect(launch().readSdkLogResetByte()).resolves.toBe(Number.POSITIVE_INFINITY);
+  });
 
-  it("counts a flag by its existence, so a torn write still resets everything", async () => {
-    await resetWhileLogging(["wallet B restored"])
-    writeText(FLAG, "")
+  it('counts a flag by its existence, so a torn write still resets everything', async () => {
+    await resetWhileLogging(['wallet B restored']);
+    writeText(FLAG, '');
 
-    await launch().finishPendingSdkLogReset()
+    await launch().finishPendingSdkLogReset();
 
-    expect([CURRENT, PREVIOUS, FLAG].some(hasPath)).toBe(false)
-  })
+    expect([CURRENT, PREVIOUS, FLAG].some(hasPath)).toBe(false);
+  });
 
   it("logs without a file, keeping the flag, when the reset can't finish", async () => {
-    await resetWhileLogging()
-    failNext("unlink", CURRENT, new Error("busy"))
+    await resetWhileLogging();
+    failNext('unlink', CURRENT, new Error('busy'));
 
-    await launch().startSdkLogger()
-    sdkWrites("nowhere")
+    await launch().startSdkLogger();
+    sdkWrites('nowhere');
 
-    expect(readText(CURRENT)).toBe("wallet A paid 1000 sats\n")
-    expect(hasPath(FLAG)).toBe(true)
+    expect(readText(CURRENT)).toBe('wallet A paid 1000 sats\n');
+    expect(hasPath(FLAG)).toBe(true);
     expect(mockRecordErrorOnce).toHaveBeenCalledWith(
-      "sdk-log-reset",
-      expect.objectContaining({ message: "busy" }),
+      'sdk-log-reset',
+      expect.objectContaining({ message: 'busy' }),
       { expected: true },
-    )
-  })
-})
+    );
+  });
+});

@@ -1,14 +1,14 @@
-import * as React from "react"
-import { View } from "react-native"
+import * as React from 'react';
+import { View } from 'react-native';
 
-import { GaloyInfo } from "@app/components/atomic/galoy-info"
-import { MenuSelect, MenuSelectItem } from "@app/components/menu-select"
-import { useEffectiveTheme } from "@app/hooks/use-effective-theme"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { type ThemePreference } from "@app/store/persistent-state/theme-preference"
-import { makeStyles } from "@rn-vui/themed"
+import { GaloyInfo } from '@app/components/atomic/galoy-info';
+import { MenuSelect, MenuSelectItem } from '@app/components/menu-select';
+import { useEffectiveTheme } from '@app/hooks/use-effective-theme';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { type ThemePreference } from '@app/store/persistent-state/theme-preference';
+import { makeStyles } from '@rn-vui/themed';
 
-import { Screen } from "../../components/screen"
+import { Screen } from '../../components/screen';
 
 const useStyles = makeStyles(() => ({
   container: {
@@ -17,35 +17,32 @@ const useStyles = makeStyles(() => ({
   info: {
     marginTop: 20,
   },
-}))
+}));
 
 export const ThemeScreen: React.FC = () => {
-  const { theme, setTheme } = useEffectiveTheme()
+  const { theme, setTheme } = useEffectiveTheme();
 
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
 
   const Themes: { id: ThemePreference; text: string }[] = [
     {
-      id: "system",
+      id: 'system',
       text: LL.ThemeScreen.system(),
     },
     {
-      id: "light",
+      id: 'light',
       text: LL.ThemeScreen.light(),
     },
     {
-      id: "dark",
+      id: 'dark',
       text: LL.ThemeScreen.dark(),
     },
-  ]
+  ];
 
   return (
     <Screen style={styles.container} preset="scroll">
-      <MenuSelect
-        value={theme}
-        onChange={async (value) => setTheme(value as ThemePreference)}
-      >
+      <MenuSelect value={theme} onChange={async (value) => setTheme(value as ThemePreference)}>
         {Themes.map(({ id, text }) => (
           <MenuSelectItem key={id} value={id}>
             {text}
@@ -56,5 +53,5 @@ export const ThemeScreen: React.FC = () => {
         <GaloyInfo>{LL.ThemeScreen.info()}</GaloyInfo>
       </View>
     </Screen>
-  )
-}
+  );
+};

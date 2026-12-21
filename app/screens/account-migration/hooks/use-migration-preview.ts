@@ -1,8 +1,8 @@
-import { gql } from "@apollo/client"
+import { gql } from '@apollo/client';
 
-import { MigrationQuery, useMigrationQuery } from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { AccountMigrationPreview } from "@app/types/migration"
+import { MigrationQuery, useMigrationQuery } from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { AccountMigrationPreview } from '@app/types/migration';
 
 gql`
   query migration {
@@ -15,31 +15,29 @@ gql`
       }
     }
   }
-`
+`;
 
 /** Maps the GraphQL migration node to the domain preview, dropping transport-only fields. */
-const toMigrationPreview = (
-  node: MigrationQuery["migration"],
-): AccountMigrationPreview | null => {
-  if (!node) return null
+const toMigrationPreview = (node: MigrationQuery['migration']): AccountMigrationPreview | null => {
+  if (!node) return null;
 
-  const { preview } = node
+  const { preview } = node;
 
   return {
     balanceSats: preview.balanceSats,
     feeSats: preview.feeSats,
     feeCoveredByBlink: preview.feeCoveredByBlink,
     receiveSats: preview.receiveSats,
-  }
-}
+  };
+};
 
 type UseMigrationPreview = {
-  preview: AccountMigrationPreview | null
-  loading: boolean
-  isSkipped: boolean
-  hasConnectionIssue: boolean
-  refetch: () => Promise<unknown>
-}
+  preview: AccountMigrationPreview | null;
+  loading: boolean;
+  isSkipped: boolean;
+  hasConnectionIssue: boolean;
+  refetch: () => Promise<unknown>;
+};
 
 /**
  * The server-computed migration preview (top-level `Query.migration`): the balance being
@@ -53,8 +51,8 @@ type UseMigrationPreview = {
  * server saying this account has no migration, and no amount of retrying changes that.
  */
 export const useMigrationPreview = (): UseMigrationPreview => {
-  const isAuthed = useIsAuthed()
-  const isSkipped = !isAuthed
+  const isAuthed = useIsAuthed();
+  const isSkipped = !isAuthed;
 
   /**
    * no-cache for the same reason as the wind-down status: `migration` is an
@@ -66,9 +64,9 @@ export const useMigrationPreview = (): UseMigrationPreview => {
    */
   const { data, loading, error, refetch } = useMigrationQuery({
     skip: isSkipped,
-    fetchPolicy: "no-cache",
+    fetchPolicy: 'no-cache',
     notifyOnNetworkStatusChange: true,
-  })
+  });
 
   return {
     preview: toMigrationPreview(data?.migration),
@@ -76,5 +74,5 @@ export const useMigrationPreview = (): UseMigrationPreview => {
     isSkipped,
     hasConnectionIssue: Boolean(error?.networkError),
     refetch,
-  }
-}
+  };
+};

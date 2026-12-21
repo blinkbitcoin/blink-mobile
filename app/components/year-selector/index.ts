@@ -1,1 +1,1 @@
-export * from "./year-selector"
+export * from './year-selector';

@@ -1,27 +1,27 @@
-import { useEffect, useState } from "react"
-import { ApolloClient, useApolloClient } from "@apollo/client"
+import { useEffect, useState } from 'react';
+import { ApolloClient, useApolloClient } from '@apollo/client';
 
-import { SettingsScreenDocument } from "@app/graphql/generated"
+import { SettingsScreenDocument } from '@app/graphql/generated';
 
 export const FreshAccountRead = {
-  Idle: "idle",
-  Pending: "pending",
-  Confirmed: "confirmed",
-  Failed: "failed",
-} as const
+  Idle: 'idle',
+  Pending: 'pending',
+  Confirmed: 'confirmed',
+  Failed: 'failed',
+} as const;
 
-export type FreshAccountRead = (typeof FreshAccountRead)[keyof typeof FreshAccountRead]
+export type FreshAccountRead = (typeof FreshAccountRead)[keyof typeof FreshAccountRead];
 
 type ReadState = {
   /** The client the status belongs to: a change of account replaces the client. */
-  client: ApolloClient<object> | null
-  status: FreshAccountRead
-}
+  client: ApolloClient<object> | null;
+  status: FreshAccountRead;
+};
 
-const IDLE: ReadState = { client: null, status: FreshAccountRead.Idle }
+const IDLE: ReadState = { client: null, status: FreshAccountRead.Idle };
 
 /** How long the read may stay out before it counts as failed. */
-const FRESH_READ_TIMEOUT_MS = 10_000
+const FRESH_READ_TIMEOUT_MS = 10_000;
 
 /**
  * The session's read of the account from the network, apart from the cache the screens
@@ -39,39 +39,36 @@ const FRESH_READ_TIMEOUT_MS = 10_000
  * decides.
  */
 export const useFreshAccountRead = (isEnabled: boolean): FreshAccountRead => {
-  const client = useApolloClient()
-  const [read, setRead] = useState<ReadState>(IDLE)
+  const client = useApolloClient();
+  const [read, setRead] = useState<ReadState>(IDLE);
 
   useEffect(() => {
     if (!isEnabled) {
-      setRead(IDLE)
-      return
+      setRead(IDLE);
+      return;
     }
-    let isCurrent = true
+    let isCurrent = true;
     const settle = (status: FreshAccountRead) => {
-      if (!isCurrent) return
-      isCurrent = false
-      setRead({ client, status })
-    }
-    const timeout = setTimeout(
-      () => settle(FreshAccountRead.Failed),
-      FRESH_READ_TIMEOUT_MS,
-    )
-    setRead({ client, status: FreshAccountRead.Pending })
+      if (!isCurrent) return;
+      isCurrent = false;
+      setRead({ client, status });
+    };
+    const timeout = setTimeout(() => settle(FreshAccountRead.Failed), FRESH_READ_TIMEOUT_MS);
+    setRead({ client, status: FreshAccountRead.Pending });
     client
-      .query({ query: SettingsScreenDocument, fetchPolicy: "network-only" })
+      .query({ query: SettingsScreenDocument, fetchPolicy: 'network-only' })
       .then(() => settle(FreshAccountRead.Confirmed))
       .catch(() => settle(FreshAccountRead.Failed))
-      .finally(() => clearTimeout(timeout))
+      .finally(() => clearTimeout(timeout));
     return () => {
-      isCurrent = false
-      clearTimeout(timeout)
-    }
-  }, [client, isEnabled])
+      isCurrent = false;
+      clearTimeout(timeout);
+    };
+  }, [client, isEnabled]);
 
-  if (!isEnabled) return FreshAccountRead.Idle
+  if (!isEnabled) return FreshAccountRead.Idle;
   /** Until this client's read reports, the read is still out: a status left by an
    *  earlier session or by another account's client says nothing about this one. */
-  const isReadOfClient = read.client === client
-  return isReadOfClient ? read.status : FreshAccountRead.Pending
-}
+  const isReadOfClient = read.client === client;
+  return isReadOfClient ? read.status : FreshAccountRead.Pending;
+};

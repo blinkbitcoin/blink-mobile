@@ -1,8 +1,8 @@
-import { initLogging } from "@breeztech/breez-sdk-spark-react-native"
-import RNFS from "react-native-fs"
+import { initLogging } from '@breeztech/breez-sdk-spark-react-native';
+import RNFS from 'react-native-fs';
 
-import { SDK_LOG_ROTATE_BYTES, sdkLogDir, sdkLogExportDir } from "../config"
-import { createSdkLogListener, recordErrorOnce } from "../logging"
+import { SDK_LOG_ROTATE_BYTES, sdkLogDir, sdkLogExportDir } from '../config';
+import { createSdkLogListener, recordErrorOnce } from '../logging';
 
 /**
  * The one owner of the SDK log's lifecycle. The SDK installs its logger once per process
@@ -16,24 +16,23 @@ import { createSdkLogListener, recordErrorOnce } from "../logging"
  */
 
 /** The name the SDK's file sink appends to inside the directory passed to initLogging. */
-export const SDK_LOG_FILE = "sdk.log"
-export const SDK_LOG_FILE_PREVIOUS = "sdk.log.1"
+export const SDK_LOG_FILE = 'sdk.log';
+export const SDK_LOG_FILE_PREVIOUS = 'sdk.log.1';
 /** Present while a reset is pending. Only its existence counts, so a write torn by a
  *  crash can't make it keep anything. */
-export const SDK_LOG_RESET_FLAG = "sdk.log.reset"
+export const SDK_LOG_RESET_FLAG = 'sdk.log.reset';
 
-const toError = (err: unknown): Error =>
-  err instanceof Error ? err : new Error(String(err))
+const toError = (err: unknown): Error => (err instanceof Error ? err : new Error(String(err)));
 
 const pathsIn = (dir: string) => ({
   current: `${dir}/${SDK_LOG_FILE}`,
   previous: `${dir}/${SDK_LOG_FILE_PREVIOUS}`,
   flag: `${dir}/${SDK_LOG_RESET_FLAG}`,
-})
+});
 
 const unlinkIfExists = async (path: string): Promise<void> => {
-  if (await RNFS.exists(path)) await RNFS.unlink(path)
-}
+  if (await RNFS.exists(path)) await RNFS.unlink(path);
+};
 
 /**
  * Starting the logger, a reset and building an export run one at a time. Interleaved,
@@ -41,18 +40,18 @@ const unlinkIfExists = async (path: string): Promise<void> => {
  * that began as the logger started could remove the file the logger had just opened.
  * Sharing the built file happens outside: a share sheet can stay open indefinitely.
  */
-let lockTail: Promise<unknown> = Promise.resolve()
+let lockTail: Promise<unknown> = Promise.resolve();
 
 export const withSdkLogLock = <T>(step: () => Promise<T>): Promise<T> => {
-  const run = lockTail.then(step, step)
-  lockTail = run.catch(() => undefined)
-  return run
-}
+  const run = lockTail.then(step, step);
+  lockTail = run.catch(() => undefined);
+  return run;
+};
 
 /** Set once initLogging has opened `sdk.log`; it can't be removed in this process after. */
-let isLogFileOpen = false
+let isLogFileOpen = false;
 /** Where resets in this process cut `sdk.log` off; exports read past it. */
-let resetAtByte: number | undefined
+let resetAtByte: number | undefined;
 
 /**
  * Only ever moves the cut later. A reset that had to read nothing more (infinity) because
@@ -60,20 +59,20 @@ let resetAtByte: number | undefined
  * must not reopen what that SDK writes afterwards.
  */
 const raiseResetAtByte = (byte: number): void => {
-  resetAtByte = Math.max(resetAtByte ?? Number.NEGATIVE_INFINITY, byte)
-}
+  resetAtByte = Math.max(resetAtByte ?? Number.NEGATIVE_INFINITY, byte);
+};
 
 /** Removes the logs, then the flag: a stop part-way leaves the flag for the next try. */
 const finishReset = async (dir: string): Promise<void> => {
-  const { current, previous, flag } = pathsIn(dir)
-  if (!(await RNFS.exists(flag))) return
-  await unlinkIfExists(sdkLogExportDir())
-  await unlinkIfExists(current)
-  await unlinkIfExists(previous)
-  await RNFS.unlink(flag)
-}
+  const { current, previous, flag } = pathsIn(dir);
+  if (!(await RNFS.exists(flag))) return;
+  await unlinkIfExists(sdkLogExportDir());
+  await unlinkIfExists(current);
+  await unlinkIfExists(previous);
+  await RNFS.unlink(flag);
+};
 
-let launchReset: Promise<void> | undefined
+let launchReset: Promise<void> | undefined;
 
 /**
  * Finishes a reset an earlier process left pending, once per launch. Called from app start
@@ -83,32 +82,32 @@ let launchReset: Promise<void> | undefined
 export const finishPendingSdkLogReset = (): Promise<void> => {
   if (!launchReset) {
     launchReset = withSdkLogLock(() => finishReset(sdkLogDir())).catch((err) =>
-      recordErrorOnce("sdk-log-reset", toError(err), { expected: true }),
-    )
+      recordErrorOnce('sdk-log-reset', toError(err), { expected: true }),
+    );
   }
-  return launchReset
-}
+  return launchReset;
+};
 
 /**
  * Launch, before initLogging, is the only moment `sdk.log` can be moved aside. Unlink the
  * previous generation first: RNFS moveFile does not overwrite on iOS.
  */
 const rotateIfOversized = async (dir: string): Promise<void> => {
-  const { current, previous } = pathsIn(dir)
-  if (!(await RNFS.exists(current))) return
-  const { size } = await RNFS.stat(current)
-  if (size <= SDK_LOG_ROTATE_BYTES) return
+  const { current, previous } = pathsIn(dir);
+  if (!(await RNFS.exists(current))) return;
+  const { size } = await RNFS.stat(current);
+  if (size <= SDK_LOG_ROTATE_BYTES) return;
 
   try {
-    await unlinkIfExists(previous)
-    await RNFS.moveFile(current, previous)
+    await unlinkIfExists(previous);
+    await RNFS.moveFile(current, previous);
   } catch (err) {
     /** A rotation that keeps failing must not let the file grow without bound; losing
      *  this file is the lesser cost. Nothing has it open yet, so unlinking is safe. */
-    recordErrorOnce("sdk-log-rotate", toError(err), { expected: true })
-    await RNFS.unlink(current)
+    recordErrorOnce('sdk-log-rotate', toError(err), { expected: true });
+    await RNFS.unlink(current);
   }
-}
+};
 
 /**
  * Creates the log directory and rotates an oversized log. Resolves undefined when the
@@ -116,21 +115,21 @@ const rotateIfOversized = async (dir: string): Promise<void> => {
  * file rather than append to logs that are due for removal; it never rejects.
  */
 const prepareSdkLogDir = async (): Promise<string | undefined> => {
-  const dir = sdkLogDir()
+  const dir = sdkLogDir();
   try {
-    await RNFS.mkdir(dir)
-    if (await RNFS.exists(pathsIn(dir).flag)) return undefined
+    await RNFS.mkdir(dir);
+    if (await RNFS.exists(pathsIn(dir).flag)) return undefined;
   } catch (err) {
-    recordErrorOnce("sdk-log-mkdir", toError(err), { expected: true })
-    return undefined
+    recordErrorOnce('sdk-log-mkdir', toError(err), { expected: true });
+    return undefined;
   }
   try {
-    await rotateIfOversized(dir)
+    await rotateIfOversized(dir);
   } catch (err) {
-    recordErrorOnce("sdk-log-rotate", toError(err), { expected: true })
+    recordErrorOnce('sdk-log-rotate', toError(err), { expected: true });
   }
-  return dir
-}
+  return dir;
+};
 
 /**
  * A file that cannot be opened makes initLogging fail before it installs anything, the
@@ -139,75 +138,73 @@ const prepareSdkLogDir = async (): Promise<string | undefined> => {
  */
 const openLogger = async (): Promise<void> => {
   // prepareSdkLogDir does not reject; the catch keeps a future change from failing connects
-  const logDir = await prepareSdkLogDir().catch(() => undefined)
+  const logDir = await prepareSdkLogDir().catch(() => undefined);
   try {
-    initLogging(logDir, createSdkLogListener(), undefined)
-    isLogFileOpen = logDir !== undefined
+    initLogging(logDir, createSdkLogListener(), undefined);
+    isLogFileOpen = logDir !== undefined;
   } catch (err) {
     // initLogging can fail if called after SDK state changes; non-fatal
-    if (logDir === undefined) return
+    if (logDir === undefined) return;
     try {
-      initLogging(undefined, createSdkLogListener(), undefined)
-      recordErrorOnce("sdk-log-file-init", toError(err))
+      initLogging(undefined, createSdkLogListener(), undefined);
+      recordErrorOnce('sdk-log-file-init', toError(err));
     } catch {
       // the retry failing too means the file was never the problem; non-fatal
     }
   }
-}
+};
 
 const startLogging = async (): Promise<void> => {
   // neither rejects; the catches keep a future change from failing connects
-  await finishPendingSdkLogReset().catch(() => undefined)
-  await withSdkLogLock(openLogger).catch(() => undefined)
-}
+  await finishPendingSdkLogReset().catch(() => undefined);
+  await withSdkLogLock(openLogger).catch(() => undefined);
+};
 
 /** Holds the promise rather than a flag: two connects racing (an account switch) must
  *  share one initLogging call, and the flag would only be set after the first await. */
-let loggingStarted: Promise<void> | undefined
+let loggingStarted: Promise<void> | undefined;
 
 /** Starts the SDK logger once per process, writing to `sdk.log` when it can. */
 export const startSdkLogger = (): Promise<void> => {
-  if (!loggingStarted) loggingStarted = startLogging()
-  return loggingStarted
-}
+  if (!loggingStarted) loggingStarted = startLogging();
+  return loggingStarted;
+};
 
 type ResetOptions = {
   /** The deleted wallet may still be writing (its SDK didn't go idle in time): exports
    *  read nothing for the rest of the session rather than anything past the cut. */
-  readNothingThisSession?: boolean
-}
+  readNothingThisSession?: boolean;
+};
 
-const resetLogs = async ({
-  readNothingThisSession = false,
-}: ResetOptions): Promise<void> => {
-  const dir = sdkLogDir()
-  const { current, previous, flag } = pathsIn(dir)
-  if (readNothingThisSession) raiseResetAtByte(Number.POSITIVE_INFINITY)
+const resetLogs = async ({ readNothingThisSession = false }: ResetOptions): Promise<void> => {
+  const dir = sdkLogDir();
+  const { current, previous, flag } = pathsIn(dir);
+  if (readNothingThisSession) raiseResetAtByte(Number.POSITIVE_INFINITY);
 
   try {
-    await RNFS.mkdir(dir)
-    await RNFS.writeFile(flag, "", "utf8")
+    await RNFS.mkdir(dir);
+    await RNFS.writeFile(flag, '', 'utf8');
   } catch (err) {
-    recordErrorOnce("sdk-log-reset-flag", toError(err), { expected: true })
+    recordErrorOnce('sdk-log-reset-flag', toError(err), { expected: true });
     /** With no flag on disk the next launch can't finish the reset, so remove the logs
      *  now; a running logger then writes where no export reads until the next launch.
      *  If they can't be removed either, read nothing from before the reset for the rest
      *  of the session and refuse, so the wallet isn't deleted with its history kept. */
     const removals = await Promise.allSettled(
       [sdkLogExportDir(), current, previous].map(unlinkIfExists),
-    )
-    if (removals.some(({ status }) => status === "rejected")) {
-      raiseResetAtByte(Number.POSITIVE_INFINITY)
-      throw new Error("SDK logs could be neither marked for reset nor removed")
+    );
+    if (removals.some(({ status }) => status === 'rejected')) {
+      raiseResetAtByte(Number.POSITIVE_INFINITY);
+      throw new Error('SDK logs could be neither marked for reset nor removed');
     }
-    return
+    return;
   }
 
   if (!isLogFileOpen) {
     await finishReset(dir).catch((err) =>
-      recordErrorOnce("sdk-log-reset", toError(err), { expected: true }),
-    )
-    return
+      recordErrorOnce('sdk-log-reset', toError(err), { expected: true }),
+    );
+    return;
   }
 
   /** The logger holds `sdk.log`: keep it, cut it off here, and leave it to the next
@@ -219,13 +216,13 @@ const resetLogs = async ({
       : await RNFS.stat(current)
           .then(({ size }) => size)
           .catch(() => Number.POSITIVE_INFINITY),
-  )
+  );
   for (const path of [previous, sdkLogExportDir()]) {
     await unlinkIfExists(path).catch((err) =>
-      recordErrorOnce("sdk-log-reset", toError(err), { expected: true }),
-    )
+      recordErrorOnce('sdk-log-reset', toError(err), { expected: true }),
+    );
   }
-}
+};
 
 /**
  * Resets the logs when any self-custodial wallet is deleted: they hold its payment
@@ -236,7 +233,7 @@ const resetLogs = async ({
  * done, and then the wallet must not be deleted.
  */
 export const resetSdkLogs = (options: ResetOptions = {}): Promise<void> =>
-  withSdkLogLock(() => resetLogs(options))
+  withSdkLogLock(() => resetLogs(options));
 
 /**
  * Where an export of `sdk.log` must start, and whether `sdk.log.1` is off limits:
@@ -244,8 +241,6 @@ export const resetSdkLogs = (options: ResetOptions = {}): Promise<void> =>
  * infinity, so nothing is read, when an earlier process's reset hasn't finished yet.
  */
 export const readSdkLogResetByte = async (): Promise<number | undefined> => {
-  if (resetAtByte !== undefined) return resetAtByte
-  return (await RNFS.exists(pathsIn(sdkLogDir()).flag))
-    ? Number.POSITIVE_INFINITY
-    : undefined
-}
+  if (resetAtByte !== undefined) return resetAtByte;
+  return (await RNFS.exists(pathsIn(sdkLogDir()).flag)) ? Number.POSITIVE_INFINITY : undefined;
+};

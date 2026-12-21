@@ -3,26 +3,21 @@ import {
   LNURLPaySuccessAction,
   requestInvoiceWithServiceParams,
   Satoshis,
-} from "lnurl-pay"
+} from 'lnurl-pay';
 
-import { PaymentSendResult, WalletCurrency } from "@app/graphql/generated"
-import { toWalletAmount } from "@app/types/amounts"
-import { reportError } from "@app/utils/error-logging"
-import { fetchLnurlPayJson } from "@app/utils/lnurl-fetch"
+import { PaymentSendResult, WalletCurrency } from '@app/graphql/generated';
+import { toWalletAmount } from '@app/types/amounts';
+import { reportError } from '@app/utils/error-logging';
+import { fetchLnurlPayJson } from '@app/utils/lnurl-fetch';
 
 import {
   classifySendAllErrors,
   SEND_ALL_REFUSED_CODES,
   sendAllError,
   SendAllErrorCode,
-} from "../send-all-error"
+} from '../send-all-error';
 
-import {
-  GetFee,
-  GetFeeParams,
-  IdempotencyKeyRef,
-  SendPaymentMutation,
-} from "./index.types"
+import { GetFee, GetFeeParams, IdempotencyKeyRef, SendPaymentMutation } from './index.types';
 
 /**
  * A custodial Lightning send-all (blink-wip#2048 SA8): the whole Bitcoin wallet balance,
@@ -31,64 +26,64 @@ import {
  */
 export type SendAllQuote = {
   /** What the recipient gets, in sats. */
-  amount: number
+  amount: number;
   /** The balance less `amount`, in sats. */
-  fee: number
+  fee: number;
   /** The invoice the send pays: the quoted one, or LNURL invoice #2. */
-  paymentRequest: string
-  successAction?: LNURLPaySuccessAction
-}
+  paymentRequest: string;
+  successAction?: LNURLPaySuccessAction;
+};
 
 /** The quote review stands on, for the send to pass back. Cleared at each new quote. */
 export type SendAllQuoteRef = {
-  current?: SendAllQuote
+  current?: SendAllQuote;
   /** The newest quote asked for. Only it may write `current`: an older one that answers
    *  after it was never on screen, and must not be sent. */
-  latest?: object
+  latest?: object;
   /** The invoice the last send paid, to check the ledger by after a 409. */
-  sentPaymentRequest?: string
+  sentPaymentRequest?: string;
   /** That invoice's success action, for the completed screen after a 409. */
-  sentSuccessAction?: LNURLPaySuccessAction
-}
+  sentSuccessAction?: LNURLPaySuccessAction;
+};
 
 /** Starts a quote: clears the one on record and returns the write for this quote, which
  *  does nothing once a newer quote has started. */
 const startQuote = (quoteRef: SendAllQuoteRef) => {
-  const token = {}
-  quoteRef.latest = token
-  quoteRef.current = undefined
+  const token = {};
+  quoteRef.latest = token;
+  quoteRef.current = undefined;
   return (quote: SendAllQuote): SendAllQuote => {
-    if (quoteRef.latest === token) quoteRef.current = quote
-    return quote
-  }
-}
+    if (quoteRef.latest === token) quoteRef.current = quote;
+    return quote;
+  };
+};
 
 type ProbeResult =
   | { amount: number; fee: number; errors?: undefined }
   | {
-      amount?: undefined
-      fee?: undefined
-      errors?: ReturnType<typeof classifySendAllErrors>
-    }
+      amount?: undefined;
+      fee?: undefined;
+      errors?: ReturnType<typeof classifySendAllErrors>;
+    };
 
 const probeSendAll = async ({
   getFeeFns,
   walletId,
   paymentRequest,
 }: {
-  getFeeFns: GetFeeParams
-  walletId: string
-  paymentRequest: string
+  getFeeFns: GetFeeParams;
+  walletId: string;
+  paymentRequest: string;
 }): Promise<ProbeResult> => {
   const { data } = await getFeeFns.lnInvoiceSendAllFeeProbe({
     variables: { input: { walletId, paymentRequest } },
-  })
-  const payload = data?.lnInvoiceSendAllFeeProbe
-  const errors = classifySendAllErrors(payload?.errors)
-  if (errors?.length) return { errors }
-  if (typeof payload?.amount !== "number" || typeof payload?.fee !== "number") return {}
-  return { amount: payload.amount, fee: payload.fee }
-}
+  });
+  const payload = data?.lnInvoiceSendAllFeeProbe;
+  const errors = classifySendAllErrors(payload?.errors);
+  if (errors?.length) return { errors };
+  if (typeof payload?.amount !== 'number' || typeof payload?.fee !== 'number') return {};
+  return { amount: payload.amount, fee: payload.fee };
+};
 
 const quoteResult = <T extends WalletCurrency>(
   quote: SendAllQuote,
@@ -98,7 +93,7 @@ const quoteResult = <T extends WalletCurrency>(
     amount: quote.amount,
     currency: WalletCurrency.Btc as T,
   }),
-})
+});
 
 /** The quote for an invoice with no amount: the invoice itself is probed and paid. */
 export const createInvoiceSendAllGetFee =
@@ -107,32 +102,30 @@ export const createInvoiceSendAllGetFee =
     paymentRequest,
     quoteRef,
   }: {
-    walletId: string
-    paymentRequest: string
-    quoteRef: SendAllQuoteRef
+    walletId: string;
+    paymentRequest: string;
+    quoteRef: SendAllQuoteRef;
   }): GetFee<T> =>
   async (getFeeFns) => {
-    const record = startQuote(quoteRef)
-    const probe = await probeSendAll({ getFeeFns, walletId, paymentRequest })
-    if (probe.amount === undefined) return { errors: probe.errors }
+    const record = startQuote(quoteRef);
+    const probe = await probeSendAll({ getFeeFns, walletId, paymentRequest });
+    if (probe.amount === undefined) return { errors: probe.errors };
 
-    return quoteResult<T>(
-      record({ amount: probe.amount, fee: probe.fee, paymentRequest }),
-    )
-  }
+    return quoteResult<T>(record({ amount: probe.amount, fee: probe.fee, paymentRequest }));
+  };
 
 type LnurlInvoice =
   | { invoice: string; successAction?: LNURLPaySuccessAction; error?: undefined }
-  | { error: SendAllErrorCode; invoice?: undefined }
+  | { error: SendAllErrorCode; invoice?: undefined };
 
 const fetchLnurlInvoice = async ({
   lnurlParams,
   sats,
   comment,
 }: {
-  lnurlParams: LnUrlPayServiceResponse
-  sats: number
-  comment?: string
+  lnurlParams: LnUrlPayServiceResponse;
+  sats: number;
+  comment?: string;
 }): Promise<LnurlInvoice> => {
   try {
     const result = await requestInvoiceWithServiceParams({
@@ -140,14 +133,14 @@ const fetchLnurlInvoice = async ({
       tokens: sats as Satoshis,
       ...(comment ? { comment } : {}),
       fetchGet: fetchLnurlPayJson,
-    })
-    if (!result.hasValidAmount) return { error: SendAllErrorCode.LnurlWrongAmount }
-    return { invoice: result.invoice, successAction: result.successAction }
+    });
+    if (!result.hasValidAmount) return { error: SendAllErrorCode.LnurlWrongAmount };
+    return { invoice: result.invoice, successAction: result.successAction };
   } catch (error) {
-    reportError("send-bitcoin-send-all", error)
-    return { error: SendAllErrorCode.LnurlUnreachable }
+    reportError('send-bitcoin-send-all', error);
+    return { error: SendAllErrorCode.LnurlUnreachable };
   }
-}
+};
 
 /**
  * The quote for an LNURL or Lightning address, which answers with invoices that carry an
@@ -163,38 +156,38 @@ export const createLnurlSendAllGetFee =
     comment,
     quoteRef,
   }: {
-    walletId: string
-    lnurlParams: LnUrlPayServiceResponse
+    walletId: string;
+    lnurlParams: LnUrlPayServiceResponse;
     /** The balance the slider read, used only when the live one can't be read. */
-    balanceSats: number
-    comment?: string
-    quoteRef: SendAllQuoteRef
+    balanceSats: number;
+    comment?: string;
+    quoteRef: SendAllQuoteRef;
   }): GetFee<T> =>
   async (getFeeFns) => {
-    const record = startQuote(quoteRef)
-    const liveBalanceSats = (await getFeeFns.walletBalanceSats(walletId)) ?? balanceSats
+    const record = startQuote(quoteRef);
+    const liveBalanceSats = (await getFeeFns.walletBalanceSats(walletId)) ?? balanceSats;
     if (liveBalanceSats <= 0) {
-      return { errors: [sendAllError(SendAllErrorCode.InsufficientBalance)] }
+      return { errors: [sendAllError(SendAllErrorCode.InsufficientBalance)] };
     }
     if (lnurlParams.max && liveBalanceSats > lnurlParams.max) {
-      return { errors: [sendAllError(SendAllErrorCode.AboveMaximum)] }
+      return { errors: [sendAllError(SendAllErrorCode.AboveMaximum)] };
     }
 
-    const first = await fetchLnurlInvoice({ lnurlParams, sats: liveBalanceSats })
-    if (first.error) return { errors: [sendAllError(first.error)] }
+    const first = await fetchLnurlInvoice({ lnurlParams, sats: liveBalanceSats });
+    if (first.error) return { errors: [sendAllError(first.error)] };
 
     const probe = await probeSendAll({
       getFeeFns,
       walletId,
       paymentRequest: first.invoice,
-    })
-    if (probe.amount === undefined) return { errors: probe.errors }
+    });
+    if (probe.amount === undefined) return { errors: probe.errors };
     if (lnurlParams.min && probe.amount < lnurlParams.min) {
-      return { errors: [sendAllError(SendAllErrorCode.BelowMinimum)] }
+      return { errors: [sendAllError(SendAllErrorCode.BelowMinimum)] };
     }
 
-    const second = await fetchLnurlInvoice({ lnurlParams, sats: probe.amount, comment })
-    if (second.error) return { errors: [sendAllError(second.error)] }
+    const second = await fetchLnurlInvoice({ lnurlParams, sats: probe.amount, comment });
+    if (second.error) return { errors: [sendAllError(second.error)] };
 
     return quoteResult<T>(
       record({
@@ -203,8 +196,8 @@ export const createLnurlSendAllGetFee =
         paymentRequest: second.invoice,
         successAction: second.successAction,
       }),
-    )
-  }
+    );
+  };
 
 /**
  * The send for the quote on record. An invoice with no amount passes the quoted amount;
@@ -218,25 +211,25 @@ export const createSendAllMutation =
     idempotencyKeyRef,
     isAmountInInvoice,
   }: {
-    walletId: string
-    memo?: string
-    quoteRef: SendAllQuoteRef
-    idempotencyKeyRef: IdempotencyKeyRef
-    isAmountInInvoice: boolean
+    walletId: string;
+    memo?: string;
+    quoteRef: SendAllQuoteRef;
+    idempotencyKeyRef: IdempotencyKeyRef;
+    isAmountInInvoice: boolean;
   }): SendPaymentMutation =>
   async ({ lnInvoicePaymentSendAll }) => {
-    const quote = quoteRef.current
+    const quote = quoteRef.current;
     if (!quote) {
       // Nothing went out under the key, so the next attempt mints its own.
-      idempotencyKeyRef.current = undefined
+      idempotencyKeyRef.current = undefined;
       return {
         status: PaymentSendResult.Failure,
         errors: [sendAllError(SendAllErrorCode.RequoteRequired)],
-      }
+      };
     }
 
-    quoteRef.sentPaymentRequest = quote.paymentRequest
-    quoteRef.sentSuccessAction = quote.successAction
+    quoteRef.sentPaymentRequest = quote.paymentRequest;
+    quoteRef.sentSuccessAction = quote.successAction;
     const { data } = await lnInvoicePaymentSendAll({
       variables: {
         input: {
@@ -247,27 +240,27 @@ export const createSendAllMutation =
           memo,
         },
       },
-    })
-    const payload = data?.lnInvoicePaymentSendAll
-    const errors = classifySendAllErrors(payload?.errors)
+    });
+    const payload = data?.lnInvoicePaymentSendAll;
+    const errors = classifySendAllErrors(payload?.errors);
     // Core refused it by its code, so nothing went out under the key; core answers a used
     // key with a 409, so the next attempt mints its own.
     if (errors?.some(({ message }) => SEND_ALL_REFUSED_CODES.has(message))) {
-      idempotencyKeyRef.current = undefined
+      idempotencyKeyRef.current = undefined;
     }
 
-    const settlementVia = payload?.transaction?.settlementVia
+    const settlementVia = payload?.transaction?.settlementVia;
     return {
       status: payload?.status,
       errors,
       transaction: payload?.transaction,
       extraInfo: {
         preimage:
-          settlementVia?.__typename === "SettlementViaLn" ||
-          settlementVia?.__typename === "SettlementViaIntraLedger"
+          settlementVia?.__typename === 'SettlementViaLn' ||
+          settlementVia?.__typename === 'SettlementViaIntraLedger'
             ? settlementVia.preImage
             : undefined,
         successAction: quote.successAction,
       },
-    }
-  }
+    };
+  };

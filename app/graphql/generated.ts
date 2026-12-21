@@ -8,97 +8,101 @@ export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
 export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
-export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = {
+  [_ in K]?: never;
+};
+export type Incremental<T> =
+  | T
+  | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 export type Omit<T, K extends keyof T> = Pick<T, Exclude<keyof T, K>>;
 export type RequireFields<T, K extends keyof T> = Omit<T, K> & { [P in K]-?: NonNullable<T[P]> };
 const defaultOptions = {} as const;
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
+  ID: { input: string; output: string };
+  String: { input: string; output: string };
+  Boolean: { input: boolean; output: boolean };
+  Int: { input: number; output: number };
+  Float: { input: number; output: number };
   /** An Opaque Bearer token */
-  AuthToken: { input: string; output: string; }
+  AuthToken: { input: string; output: string };
   /** (Positive) Cent amount (1/100 of a dollar) */
-  CentAmount: { input: number; output: number; }
+  CentAmount: { input: number; output: number };
   /** An alias name that a user can set for a wallet (with which they have transactions) */
-  ContactAlias: { input: string; output: string; }
+  ContactAlias: { input: string; output: string };
   /** A display name that a user can assign to a contact */
-  ContactDisplayName: { input: string; output: string; }
+  ContactDisplayName: { input: string; output: string };
   /** Unique handle used to identify a contact (e.g., username or lnAddress) */
-  ContactHandle: { input: string; output: string; }
+  ContactHandle: { input: string; output: string };
   /** Unique identifier of a contact */
-  ContactId: { input: string; output: string; }
+  ContactId: { input: string; output: string };
   /** A CCA2 country code (ex US, FR, etc) */
-  CountryCode: { input: string; output: string; }
+  CountryCode: { input: string; output: string };
   /**
    * Implement the DateTime<Utc> scalar
    *
    * The input/output is a string in RFC3339 format.
    */
-  DateTime: { input: string; output: string; }
+  DateTime: { input: string; output: string };
   /** Display currency of an account */
-  DisplayCurrency: { input: string; output: string; }
+  DisplayCurrency: { input: string; output: string };
   /** Email address */
-  EmailAddress: { input: string; output: string; }
+  EmailAddress: { input: string; output: string };
   /** An id to be passed between registrationInitiate and registrationValidate for confirming email */
-  EmailRegistrationId: { input: string; output: string; }
-  EndpointId: { input: string; output: string; }
+  EmailRegistrationId: { input: string; output: string };
+  EndpointId: { input: string; output: string };
   /** Url that will be fetched on events for the account */
-  EndpointUrl: { input: string; output: string; }
+  EndpointUrl: { input: string; output: string };
   /** Feedback shared with our user */
-  Feedback: { input: string; output: string; }
+  Feedback: { input: string; output: string };
   /** Hex-encoded string of 32 bytes */
-  Hex32Bytes: { input: string; output: string; }
-  Language: { input: string; output: string; }
-  LeaderboardName: { input: string; output: string; }
-  LnPaymentPreImage: { input: string; output: string; }
+  Hex32Bytes: { input: string; output: string };
+  Language: { input: string; output: string };
+  LeaderboardName: { input: string; output: string };
+  LnPaymentPreImage: { input: string; output: string };
   /** BOLT11 lightning invoice payment request with the amount included */
-  LnPaymentRequest: { input: string; output: string; }
-  LnPaymentSecret: { input: string; output: string; }
+  LnPaymentRequest: { input: string; output: string };
+  LnPaymentSecret: { input: string; output: string };
   /** Text field in a lightning payment transaction */
-  Memo: { input: string; output: string; }
+  Memo: { input: string; output: string };
   /** (Positive) amount of minutes */
-  Minutes: { input: string; output: string; }
-  NotificationCategory: { input: string; output: string; }
+  Minutes: { input: string; output: string };
+  NotificationCategory: { input: string; output: string };
   /** An address for an on-chain bitcoin destination */
-  OnChainAddress: { input: string; output: string; }
-  OnChainTxHash: { input: string; output: string; }
+  OnChainAddress: { input: string; output: string };
+  OnChainTxHash: { input: string; output: string };
   /** An authentication code valid for a single use */
-  OneTimeAuthCode: { input: string; output: string; }
-  PaymentHash: { input: string; output: string; }
+  OneTimeAuthCode: { input: string; output: string };
+  PaymentHash: { input: string; output: string };
   /** Phone number which includes country code */
-  Phone: { input: string; output: string; }
+  Phone: { input: string; output: string };
   /** Non-fractional signed whole numeric value between -(2^53) + 1 and 2^53 - 1 */
-  SafeInt: { input: number; output: number; }
+  SafeInt: { input: number; output: number };
   /** (Positive) Satoshi amount */
-  SatAmount: { input: number; output: number; }
+  SatAmount: { input: number; output: number };
   /** (Positive) amount of seconds */
-  Seconds: { input: number; output: number; }
+  Seconds: { input: number; output: number };
   /** An amount (of a currency) that can be negative (e.g. in a transaction) */
-  SignedAmount: { input: number; output: number; }
+  SignedAmount: { input: number; output: number };
   /** A string amount (of a currency) that can be negative (e.g. in a transaction) */
-  SignedDisplayMajorAmount: { input: string; output: string; }
+  SignedDisplayMajorAmount: { input: string; output: string };
   /** Nonce provided by Telegram Passport to validate the login/upgrade flow */
-  TelegramPassportNonce: { input: string; output: string; }
+  TelegramPassportNonce: { input: string; output: string };
   /** Timestamp field, serialized as Unix time (the number of seconds since the Unix epoch) */
-  Timestamp: { input: number; output: number; }
+  Timestamp: { input: number; output: number };
   /** A time-based one-time password */
-  TotpCode: { input: string; output: string; }
+  TotpCode: { input: string; output: string };
   /** An id to be passed between set and verify for confirming totp */
-  TotpRegistrationId: { input: string; output: string; }
+  TotpRegistrationId: { input: string; output: string };
   /** A secret to generate time-based one-time password */
-  TotpSecret: { input: string; output: string; }
+  TotpSecret: { input: string; output: string };
   /** An external reference id that can be optionally added for transactions. */
-  TxExternalId: { input: string; output: string; }
+  TxExternalId: { input: string; output: string };
   /** Unique identifier of a user */
-  Username: { input: string; output: string; }
+  Username: { input: string; output: string };
   /** Unique identifier of a wallet */
-  WalletId: { input: string; output: string; }
-  _FieldSet: { input: string; output: string; }
+  WalletId: { input: string; output: string };
+  _FieldSet: { input: string; output: string };
 };
 
 export type Account = {
@@ -123,11 +127,9 @@ export type Account = {
   readonly wallets: ReadonlyArray<Wallet>;
 };
 
-
 export type AccountCsvTransactionsArgs = {
   walletIds: ReadonlyArray<Scalars['WalletId']['input']>;
 };
-
 
 export type AccountInvoicesArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
@@ -137,11 +139,9 @@ export type AccountInvoicesArgs = {
   walletIds?: InputMaybe<ReadonlyArray<InputMaybe<Scalars['WalletId']['input']>>>;
 };
 
-
 export type AccountPendingIncomingTransactionsArgs = {
   walletIds?: InputMaybe<ReadonlyArray<InputMaybe<Scalars['WalletId']['input']>>>;
 };
-
 
 export type AccountTransactionsArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
@@ -150,7 +150,6 @@ export type AccountTransactionsArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
   walletIds?: InputMaybe<ReadonlyArray<InputMaybe<Scalars['WalletId']['input']>>>;
 };
-
 
 export type AccountWalletByIdArgs = {
   walletId: Scalars['WalletId']['input'];
@@ -184,10 +183,10 @@ export const AccountLevel = {
   One: 'ONE',
   Three: 'THREE',
   Two: 'TWO',
-  Zero: 'ZERO'
+  Zero: 'ZERO',
 } as const;
 
-export type AccountLevel = typeof AccountLevel[keyof typeof AccountLevel];
+export type AccountLevel = (typeof AccountLevel)[keyof typeof AccountLevel];
 /** Daily transaction limits enforced for a given account level. */
 export type AccountLevelLimits = {
   readonly __typename: 'AccountLevelLimits';
@@ -355,10 +354,10 @@ export const ApplicationStatus = {
   NeedsInformation: 'NEEDS_INFORMATION',
   NeedsVerification: 'NEEDS_VERIFICATION',
   NotStarted: 'NOT_STARTED',
-  Pending: 'PENDING'
+  Pending: 'PENDING',
 } as const;
 
-export type ApplicationStatus = typeof ApplicationStatus[keyof typeof ApplicationStatus];
+export type ApplicationStatus = (typeof ApplicationStatus)[keyof typeof ApplicationStatus];
 export type AuthTokenPayload = {
   readonly __typename: 'AuthTokenPayload';
   readonly authToken?: Maybe<Scalars['AuthToken']['output']>;
@@ -394,12 +393,10 @@ export type BtcWallet = Wallet & {
   readonly walletCurrency: WalletCurrency;
 };
 
-
 /** A wallet belonging to an account which contains a BTC balance and a list of transactions. */
 export type BtcWalletInvoiceByPaymentHashArgs = {
   paymentHash: Scalars['PaymentHash']['input'];
 };
-
 
 /** A wallet belonging to an account which contains a BTC balance and a list of transactions. */
 export type BtcWalletInvoicesArgs = {
@@ -409,18 +406,15 @@ export type BtcWalletInvoicesArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 /** A wallet belonging to an account which contains a BTC balance and a list of transactions. */
 export type BtcWalletPendingIncomingTransactionsByAddressArgs = {
   address: Scalars['OnChainAddress']['input'];
 };
 
-
 /** A wallet belonging to an account which contains a BTC balance and a list of transactions. */
 export type BtcWalletTransactionByIdArgs = {
   transactionId: Scalars['ID']['input'];
 };
-
 
 /** A wallet belonging to an account which contains a BTC balance and a list of transactions. */
 export type BtcWalletTransactionsArgs = {
@@ -429,7 +423,6 @@ export type BtcWalletTransactionsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   last?: InputMaybe<Scalars['Int']['input']>;
 };
-
 
 /** A wallet belonging to an account which contains a BTC balance and a list of transactions. */
 export type BtcWalletTransactionsByAddressArgs = {
@@ -440,12 +433,10 @@ export type BtcWalletTransactionsByAddressArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 /** A wallet belonging to an account which contains a BTC balance and a list of transactions. */
 export type BtcWalletTransactionsByPaymentHashArgs = {
   paymentHash: Scalars['PaymentHash']['input'];
 };
-
 
 /** A wallet belonging to an account which contains a BTC balance and a list of transactions. */
 export type BtcWalletTransactionsByPaymentRequestArgs = {
@@ -600,10 +591,10 @@ export const CardActivationStep = {
   /** Setting the card's PIN. */
   Pin: 'PIN',
   /** The first top-up of the Card Balance. */
-  TopUp: 'TOP_UP'
+  TopUp: 'TOP_UP',
 } as const;
 
-export type CardActivationStep = typeof CardActivationStep[keyof typeof CardActivationStep];
+export type CardActivationStep = (typeof CardActivationStep)[keyof typeof CardActivationStep];
 export type CardActivationStepUpdateInput = {
   readonly step: CardActivationStep;
 };
@@ -678,16 +669,18 @@ export const CardCollateralDepositIntentStatus = {
   /** Waiting for the member's payment. */
   Pending: 'PENDING',
   /** The payment arrived and the Card Balance is being credited. */
-  Processing: 'PROCESSING'
+  Processing: 'PROCESSING',
 } as const;
 
-export type CardCollateralDepositIntentStatus = typeof CardCollateralDepositIntentStatus[keyof typeof CardCollateralDepositIntentStatus];
+export type CardCollateralDepositIntentStatus =
+  (typeof CardCollateralDepositIntentStatus)[keyof typeof CardCollateralDepositIntentStatus];
 export const CardCollateralDepositMethod = {
   Lightning: 'LIGHTNING',
-  Onchain: 'ONCHAIN'
+  Onchain: 'ONCHAIN',
 } as const;
 
-export type CardCollateralDepositMethod = typeof CardCollateralDepositMethod[keyof typeof CardCollateralDepositMethod];
+export type CardCollateralDepositMethod =
+  (typeof CardCollateralDepositMethod)[keyof typeof CardCollateralDepositMethod];
 /**
  * A payment to a deposit's invoice or address after the deposit stopped
  * waiting for one: after it expired, after a newer invoice replaced it, or
@@ -710,10 +703,11 @@ export const CardCollateralLateCreditStatus = {
   /** The Card Balance is being credited. */
   Crediting: 'CREDITING',
   /** Crediting the Card Balance failed; it needs a look from support. */
-  Failed: 'FAILED'
+  Failed: 'FAILED',
 } as const;
 
-export type CardCollateralLateCreditStatus = typeof CardCollateralLateCreditStatus[keyof typeof CardCollateralLateCreditStatus];
+export type CardCollateralLateCreditStatus =
+  (typeof CardCollateralLateCreditStatus)[keyof typeof CardCollateralLateCreditStatus];
 export type CardConsumerApplicationCreateInput = {
   readonly accountPurpose: Scalars['String']['input'];
   readonly annualSalary: Scalars['String']['input'];
@@ -789,16 +783,16 @@ export const CardDeclineReason = {
   LimitExceeded: 'LIMIT_EXCEEDED',
   /** Any other reason. */
   Other: 'OTHER',
-  SuspectedFraud: 'SUSPECTED_FRAUD'
+  SuspectedFraud: 'SUSPECTED_FRAUD',
 } as const;
 
-export type CardDeclineReason = typeof CardDeclineReason[keyof typeof CardDeclineReason];
+export type CardDeclineReason = (typeof CardDeclineReason)[keyof typeof CardDeclineReason];
 /** How the new card travels to the member. Courier is the one way today. */
 export const CardDeliveryOption = {
-  Courier: 'COURIER'
+  Courier: 'COURIER',
 } as const;
 
-export type CardDeliveryOption = typeof CardDeliveryOption[keyof typeof CardDeliveryOption];
+export type CardDeliveryOption = (typeof CardDeliveryOption)[keyof typeof CardDeliveryOption];
 export type CardHolder = {
   readonly __typename: 'CardHolder';
   /**
@@ -839,10 +833,10 @@ export const CardPaymentMethod = {
   Online: 'ONLINE',
   /** A method outside this list. */
   Other: 'OTHER',
-  Swipe: 'SWIPE'
+  Swipe: 'SWIPE',
 } as const;
 
-export type CardPaymentMethod = typeof CardPaymentMethod[keyof typeof CardPaymentMethod];
+export type CardPaymentMethod = (typeof CardPaymentMethod)[keyof typeof CardPaymentMethod];
 export type CardPinUpdateInput = {
   readonly cardId: Scalars['ID']['input'];
   readonly encryptedPin: Scalars['String']['input'];
@@ -927,10 +921,11 @@ export type CardReplacementDispatchInput = {
 export const CardReplacementReason = {
   Damaged: 'DAMAGED',
   Lost: 'LOST',
-  Stolen: 'STOLEN'
+  Stolen: 'STOLEN',
 } as const;
 
-export type CardReplacementReason = typeof CardReplacementReason[keyof typeof CardReplacementReason];
+export type CardReplacementReason =
+  (typeof CardReplacementReason)[keyof typeof CardReplacementReason];
 /** Where a replacement request stands. */
 export const CardReplacementStatus = {
   /**
@@ -956,10 +951,11 @@ export const CardReplacementStatus = {
    * Kept with what the member chose, not paid yet. A refused payment
    * leaves it here.
    */
-  Requested: 'REQUESTED'
+  Requested: 'REQUESTED',
 } as const;
 
-export type CardReplacementStatus = typeof CardReplacementStatus[keyof typeof CardReplacementStatus];
+export type CardReplacementStatus =
+  (typeof CardReplacementStatus)[keyof typeof CardReplacementStatus];
 export type CardSecretsEncrypted = {
   readonly __typename: 'CardSecretsEncrypted';
   readonly encryptedCvc: EncryptedData;
@@ -1023,10 +1019,10 @@ export const CardStatus = {
   Failed: 'FAILED',
   Locked: 'LOCKED',
   NotActivated: 'NOT_ACTIVATED',
-  Requested: 'REQUESTED'
+  Requested: 'REQUESTED',
 } as const;
 
-export type CardStatus = typeof CardStatus[keyof typeof CardStatus];
+export type CardStatus = (typeof CardStatus)[keyof typeof CardStatus];
 export type CardTransaction = {
   readonly __typename: 'CardTransaction';
   /**
@@ -1089,10 +1085,10 @@ export type CardTransactionPageInfo = {
 
 export const CardType = {
   Physical: 'PHYSICAL',
-  Virtual: 'VIRTUAL'
+  Virtual: 'VIRTUAL',
 } as const;
 
-export type CardType = typeof CardType[keyof typeof CardType];
+export type CardType = (typeof CardType)[keyof typeof CardType];
 export type CardUpdateInput = {
   readonly billingAddress?: InputMaybe<AddressInput>;
   readonly cardId: Scalars['ID']['input'];
@@ -1161,11 +1157,9 @@ export type ConsumerAccount = Account & {
   readonly welcomeProfile?: Maybe<WelcomeProfile>;
 };
 
-
 export type ConsumerAccountCsvTransactionsArgs = {
   walletIds: ReadonlyArray<Scalars['WalletId']['input']>;
 };
-
 
 export type ConsumerAccountInvoicesArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
@@ -1175,11 +1169,9 @@ export type ConsumerAccountInvoicesArgs = {
   walletIds?: InputMaybe<ReadonlyArray<InputMaybe<Scalars['WalletId']['input']>>>;
 };
 
-
 export type ConsumerAccountPendingIncomingTransactionsArgs = {
   walletIds?: InputMaybe<ReadonlyArray<InputMaybe<Scalars['WalletId']['input']>>>;
 };
-
 
 export type ConsumerAccountTransactionsArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
@@ -1188,7 +1180,6 @@ export type ConsumerAccountTransactionsArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
   walletIds?: InputMaybe<ReadonlyArray<InputMaybe<Scalars['WalletId']['input']>>>;
 };
-
 
 export type ConsumerAccountWalletByIdArgs = {
   walletId: Scalars['WalletId']['input'];
@@ -1235,10 +1226,10 @@ export type ContactPayload = {
 
 export const ContactType = {
   Intraledger: 'INTRALEDGER',
-  Lnaddress: 'LNADDRESS'
+  Lnaddress: 'LNADDRESS',
 } as const;
 
-export type ContactType = typeof ContactType[keyof typeof ContactType];
+export type ContactType = (typeof ContactType)[keyof typeof ContactType];
 export type Coordinates = {
   readonly __typename: 'Coordinates';
   readonly latitude: Scalars['Float']['output'];
@@ -1322,10 +1313,10 @@ export type Error = {
 
 export const ExchangeCurrencyUnit = {
   Btcsat: 'BTCSAT',
-  Usdcent: 'USDCENT'
+  Usdcent: 'USDCENT',
 } as const;
 
-export type ExchangeCurrencyUnit = typeof ExchangeCurrencyUnit[keyof typeof ExchangeCurrencyUnit];
+export type ExchangeCurrencyUnit = (typeof ExchangeCurrencyUnit)[keyof typeof ExchangeCurrencyUnit];
 export type FeedbackSubmitInput = {
   readonly feedback: Scalars['Feedback']['input'];
 };
@@ -1417,10 +1408,10 @@ export const Icon = {
   User: 'USER',
   Video: 'VIDEO',
   Warning: 'WARNING',
-  WarningWithBackground: 'WARNING_WITH_BACKGROUND'
+  WarningWithBackground: 'WARNING_WITH_BACKGROUND',
 } as const;
 
-export type Icon = typeof Icon[keyof typeof Icon];
+export type Icon = (typeof Icon)[keyof typeof Icon];
 export type InactivityFeeInformation = {
   readonly __typename: 'InactivityFeeInformation';
   /** first date the inactivity fee applies */
@@ -1519,10 +1510,10 @@ export type InvoiceEdge = {
 export const InvoicePaymentStatus = {
   Expired: 'EXPIRED',
   Paid: 'PAID',
-  Pending: 'PENDING'
+  Pending: 'PENDING',
 } as const;
 
-export type InvoicePaymentStatus = typeof InvoicePaymentStatus[keyof typeof InvoicePaymentStatus];
+export type InvoicePaymentStatus = (typeof InvoicePaymentStatus)[keyof typeof InvoicePaymentStatus];
 export type KycFlowStartInput = {
   readonly firstName?: InputMaybe<Scalars['String']['input']>;
   readonly lastName?: InputMaybe<Scalars['String']['input']>;
@@ -1531,10 +1522,10 @@ export type KycFlowStartInput = {
 
 export const KycFlowType = {
   Card: 'CARD',
-  UpgradeLevelTwo: 'UPGRADE_LEVEL_TWO'
+  UpgradeLevelTwo: 'UPGRADE_LEVEL_TWO',
 } as const;
 
-export type KycFlowType = typeof KycFlowType[keyof typeof KycFlowType];
+export type KycFlowType = (typeof KycFlowType)[keyof typeof KycFlowType];
 export type Leader = {
   readonly __typename: 'Leader';
   readonly name?: Maybe<Scalars['LeaderboardName']['output']>;
@@ -1552,10 +1543,10 @@ export const LimitTimeWindow = {
   Annual: 'ANNUAL',
   Daily: 'DAILY',
   Monthly: 'MONTHLY',
-  Weekly: 'WEEKLY'
+  Weekly: 'WEEKLY',
 } as const;
 
-export type LimitTimeWindow = typeof LimitTimeWindow[keyof typeof LimitTimeWindow];
+export type LimitTimeWindow = (typeof LimitTimeWindow)[keyof typeof LimitTimeWindow];
 export type LnAddressPaymentSendInput = {
   /** Amount in satoshis. */
   readonly amount: Scalars['SatAmount']['input'];
@@ -1901,10 +1892,11 @@ export const MigrationLnAddressTransferStatus = {
   AlreadyTransferred: 'ALREADY_TRANSFERRED',
   Failed: 'FAILED',
   SkippedNotRegistered: 'SKIPPED_NOT_REGISTERED',
-  Transferred: 'TRANSFERRED'
+  Transferred: 'TRANSFERRED',
 } as const;
 
-export type MigrationLnAddressTransferStatus = typeof MigrationLnAddressTransferStatus[keyof typeof MigrationLnAddressTransferStatus];
+export type MigrationLnAddressTransferStatus =
+  (typeof MigrationLnAddressTransferStatus)[keyof typeof MigrationLnAddressTransferStatus];
 export type MigrationPayload = {
   readonly __typename: 'MigrationPayload';
   readonly errors: ReadonlyArray<Error>;
@@ -1916,10 +1908,10 @@ export const MigrationStatus = {
   Failed: 'FAILED',
   InProgress: 'IN_PROGRESS',
   NotStarted: 'NOT_STARTED',
-  Transferring: 'TRANSFERRING'
+  Transferring: 'TRANSFERRING',
 } as const;
 
-export type MigrationStatus = typeof MigrationStatus[keyof typeof MigrationStatus];
+export type MigrationStatus = (typeof MigrationStatus)[keyof typeof MigrationStatus];
 export type MobileVersions = {
   readonly __typename: 'MobileVersions';
   readonly currentSupported: Scalars['Int']['output'];
@@ -2151,401 +2143,321 @@ export type Mutation = {
   readonly userUpdateUsername: UserUpdateUsernamePayload;
 };
 
-
 export type MutationAccountDisableNotificationCategoryArgs = {
   input: AccountDisableNotificationCategoryInput;
 };
-
 
 export type MutationAccountDisableNotificationChannelArgs = {
   input: AccountDisableNotificationChannelInput;
 };
 
-
 export type MutationAccountEnableNotificationCategoryArgs = {
   input: AccountEnableNotificationCategoryInput;
 };
-
 
 export type MutationAccountEnableNotificationChannelArgs = {
   input: AccountEnableNotificationChannelInput;
 };
 
-
 export type MutationAccountUpdateDefaultWalletIdArgs = {
   input: AccountUpdateDefaultWalletIdInput;
 };
-
 
 export type MutationAccountUpdateDisplayCurrencyArgs = {
   input: AccountUpdateDisplayCurrencyInput;
 };
 
-
 export type MutationApiKeyCreateArgs = {
   input: ApiKeyCreateInput;
 };
-
 
 export type MutationApiKeyRemoveLimitArgs = {
   input: ApiKeyRemoveLimitInput;
 };
 
-
 export type MutationApiKeyRevokeArgs = {
   input: ApiKeyRevokeInput;
 };
-
 
 export type MutationApiKeySetLimitArgs = {
   input: ApiKeySetLimitInput;
 };
 
-
 export type MutationBtcMapPlaceSubmitArgs = {
   input: BtcMapPlaceSubmitInput;
 };
-
 
 export type MutationCallbackEndpointAddArgs = {
   input: CallbackEndpointAddInput;
 };
 
-
 export type MutationCallbackEndpointDeleteArgs = {
   input: CallbackEndpointDeleteInput;
 };
-
 
 export type MutationCaptchaRequestAuthCodeArgs = {
   input: CaptchaRequestAuthCodeInput;
 };
 
-
 export type MutationCardActivationStepUpdateArgs = {
   input: CardActivationStepUpdateInput;
 };
-
 
 export type MutationCardCollateralDepositIntentCreateArgs = {
   input: CardCollateralDepositIntentCreateInput;
 };
 
-
 export type MutationCardConsumerApplicationCreateArgs = {
   input: CardConsumerApplicationCreateInput;
 };
-
 
 export type MutationCardConsumerApplicationManualCreateArgs = {
   input: CardConsumerApplicationManualCreateInput;
 };
 
-
 export type MutationCardConsumerApplicationUpdateArgs = {
   input: CardConsumerApplicationUpdateInput;
 };
-
 
 export type MutationCardCreateArgs = {
   input: CardCreateInput;
 };
 
-
 export type MutationCardPinUpdateArgs = {
   input: CardPinUpdateInput;
 };
-
 
 export type MutationCardReplaceArgs = {
   input: CardReplaceInput;
 };
 
-
 export type MutationCardReplacementCancelArgs = {
   input: CardReplacementCancelInput;
 };
-
 
 export type MutationCardReplacementDispatchArgs = {
   input: CardReplacementDispatchInput;
 };
 
-
 export type MutationCardSpendingLimitRemoveArgs = {
   input: CardSpendingLimitRemoveInput;
 };
-
 
 export type MutationCardSpendingLimitSetArgs = {
   input: CardSpendingLimitSetInput;
 };
 
-
 export type MutationCardSpendingToggleSetArgs = {
   input: CardSpendingToggleSetInput;
 };
-
 
 export type MutationCardUpdateArgs = {
   input: CardUpdateInput;
 };
 
-
 export type MutationCardWalletAddConfirmArgs = {
   input: CardWalletAddConfirmInput;
 };
-
 
 export type MutationContactCreateArgs = {
   input: ContactCreateInput;
 };
 
-
 export type MutationDeviceNotificationTokenCreateArgs = {
   input: DeviceNotificationTokenCreateInput;
 };
-
 
 export type MutationFeedbackSubmitArgs = {
   input: FeedbackSubmitInput;
 };
 
-
 export type MutationIntraLedgerPaymentSendArgs = {
   input: IntraLedgerPaymentSendInput;
 };
-
 
 export type MutationIntraLedgerUsdPaymentSendArgs = {
   input: IntraLedgerUsdPaymentSendInput;
 };
 
-
 export type MutationKycFlowStartArgs = {
   input?: InputMaybe<KycFlowStartInput>;
 };
-
 
 export type MutationLnAddressPaymentSendArgs = {
   input: LnAddressPaymentSendInput;
 };
 
-
 export type MutationLnInvoiceCancelArgs = {
   input: LnInvoiceCancelInput;
 };
-
 
 export type MutationLnInvoiceCreateArgs = {
   input: LnInvoiceCreateInput;
 };
 
-
 export type MutationLnInvoiceCreateOnBehalfOfRecipientArgs = {
   input: LnInvoiceCreateOnBehalfOfRecipientInput;
 };
-
 
 export type MutationLnInvoiceFeeProbeArgs = {
   input: LnInvoiceFeeProbeInput;
 };
 
-
 export type MutationLnInvoicePaymentSendArgs = {
   input: LnInvoicePaymentInput;
 };
-
 
 export type MutationLnInvoicePaymentSendAllArgs = {
   input: LnInvoicePaymentSendAllInput;
 };
 
-
 export type MutationLnInvoiceSendAllFeeProbeArgs = {
   input: LnInvoiceSendAllFeeProbeInput;
 };
-
 
 export type MutationLnNoAmountInvoiceCreateArgs = {
   input: LnNoAmountInvoiceCreateInput;
 };
 
-
 export type MutationLnNoAmountInvoiceCreateOnBehalfOfRecipientArgs = {
   input: LnNoAmountInvoiceCreateOnBehalfOfRecipientInput;
 };
-
 
 export type MutationLnNoAmountInvoiceFeeProbeArgs = {
   input: LnNoAmountInvoiceFeeProbeInput;
 };
 
-
 export type MutationLnNoAmountInvoicePaymentSendArgs = {
   input: LnNoAmountInvoicePaymentInput;
 };
-
 
 export type MutationLnNoAmountUsdInvoiceFeeProbeArgs = {
   input: LnNoAmountUsdInvoiceFeeProbeInput;
 };
 
-
 export type MutationLnNoAmountUsdInvoicePaymentSendArgs = {
   input: LnNoAmountUsdInvoicePaymentInput;
 };
-
 
 export type MutationLnUsdInvoiceBtcDenominatedCreateOnBehalfOfRecipientArgs = {
   input: LnUsdInvoiceBtcDenominatedCreateOnBehalfOfRecipientInput;
 };
 
-
 export type MutationLnUsdInvoiceCreateArgs = {
   input: LnUsdInvoiceCreateInput;
 };
-
 
 export type MutationLnUsdInvoiceCreateOnBehalfOfRecipientArgs = {
   input: LnUsdInvoiceCreateOnBehalfOfRecipientInput;
 };
 
-
 export type MutationLnUsdInvoiceFeeProbeArgs = {
   input: LnUsdInvoiceFeeProbeInput;
 };
-
 
 export type MutationLnurlPaymentSendArgs = {
   input: LnurlPaymentSendInput;
 };
 
-
 export type MutationMerchantMapSuggestArgs = {
   input: MerchantMapSuggestInput;
 };
-
 
 export type MutationMigrationCommitArgs = {
   input: MigrationCommitInput;
 };
 
-
 export type MutationMigrationLnAddressTransferArgs = {
   input: MigrationLnAddressTransferInput;
 };
-
 
 export type MutationOnChainAddressCreateArgs = {
   input: OnChainAddressCreateInput;
 };
 
-
 export type MutationOnChainAddressCurrentArgs = {
   input: OnChainAddressCurrentInput;
 };
-
 
 export type MutationOnChainPaymentSendArgs = {
   input: OnChainPaymentSendInput;
 };
 
-
 export type MutationOnChainPaymentSendAllArgs = {
   input: OnChainPaymentSendAllInput;
 };
-
 
 export type MutationOnChainUsdPaymentSendArgs = {
   input: OnChainUsdPaymentSendInput;
 };
 
-
 export type MutationOnChainUsdPaymentSendAsBtcDenominatedArgs = {
   input: OnChainUsdPaymentSendAsBtcDenominatedInput;
 };
-
 
 export type MutationOnboardingFlowStartArgs = {
   input: OnboardingFlowStartInput;
 };
 
-
 export type MutationQuizClaimArgs = {
   input: QuizClaimInput;
 };
-
 
 export type MutationStatefulNotificationAcknowledgeArgs = {
   input: StatefulNotificationAcknowledgeInput;
 };
 
-
 export type MutationSupportChatMessageAddArgs = {
   input: SupportChatMessageAddInput;
 };
-
 
 export type MutationUserContactUpdateAliasArgs = {
   input: UserContactUpdateAliasInput;
 };
 
-
 export type MutationUserEmailRegistrationInitiateArgs = {
   input: UserEmailRegistrationInitiateInput;
 };
-
 
 export type MutationUserEmailRegistrationValidateArgs = {
   input: UserEmailRegistrationValidateInput;
 };
 
-
 export type MutationUserLoginArgs = {
   input: UserLoginInput;
 };
-
 
 export type MutationUserLoginUpgradeArgs = {
   input: UserLoginUpgradeInput;
 };
 
-
 export type MutationUserLoginUpgradeTelegramArgs = {
   input: UserLoginUpgradeTelegramInput;
 };
-
 
 export type MutationUserLogoutArgs = {
   input?: InputMaybe<UserLogoutInput>;
 };
 
-
 export type MutationUserPhoneRegistrationInitiateArgs = {
   input: UserPhoneRegistrationInitiateInput;
 };
-
 
 export type MutationUserPhoneRegistrationValidateArgs = {
   input: UserPhoneRegistrationValidateInput;
 };
 
-
 export type MutationUserTotpDeleteArgs = {
   input?: InputMaybe<UserTotpDeleteInput>;
 };
-
 
 export type MutationUserTotpRegistrationValidateArgs = {
   input: UserTotpRegistrationValidateInput;
 };
 
-
 export type MutationUserUpdateLanguageArgs = {
   input: UserUpdateLanguageInput;
 };
-
 
 export type MutationUserUpdateUsernameArgs = {
   input: UserUpdateUsernameInput;
@@ -2562,17 +2474,17 @@ export const Network = {
   Mainnet: 'mainnet',
   Regtest: 'regtest',
   Signet: 'signet',
-  Testnet: 'testnet'
+  Testnet: 'testnet',
 } as const;
 
-export type Network = typeof Network[keyof typeof Network];
+export type Network = (typeof Network)[keyof typeof Network];
 export type NotificationAction = OpenDeepLinkAction | OpenExternalLinkAction;
 
 export const NotificationChannel = {
-  Push: 'PUSH'
+  Push: 'PUSH',
 } as const;
 
-export type NotificationChannel = typeof NotificationChannel[keyof typeof NotificationChannel];
+export type NotificationChannel = (typeof NotificationChannel)[keyof typeof NotificationChannel];
 export type NotificationChannelSettings = {
   readonly __typename: 'NotificationChannelSettings';
   readonly disabledCategories: ReadonlyArray<Scalars['NotificationCategory']['output']>;
@@ -2677,10 +2589,10 @@ export const OnboardingStatus = {
   Error: 'ERROR',
   NotStarted: 'NOT_STARTED',
   Processing: 'PROCESSING',
-  Review: 'REVIEW'
+  Review: 'REVIEW',
 } as const;
 
-export type OnboardingStatus = typeof OnboardingStatus[keyof typeof OnboardingStatus];
+export type OnboardingStatus = (typeof OnboardingStatus)[keyof typeof OnboardingStatus];
 export type OneDayAccountLimit = AccountLimit & {
   readonly __typename: 'OneDayAccountLimit';
   /** The rolling time interval value in seconds for the current 24 hour period. */
@@ -2727,17 +2639,17 @@ export const PaymentSendResult = {
   AlreadyPaid: 'ALREADY_PAID',
   Failure: 'FAILURE',
   Pending: 'PENDING',
-  Success: 'SUCCESS'
+  Success: 'SUCCESS',
 } as const;
 
-export type PaymentSendResult = typeof PaymentSendResult[keyof typeof PaymentSendResult];
+export type PaymentSendResult = (typeof PaymentSendResult)[keyof typeof PaymentSendResult];
 export const PayoutSpeed = {
   Fast: 'FAST',
   Medium: 'MEDIUM',
-  Slow: 'SLOW'
+  Slow: 'SLOW',
 } as const;
 
-export type PayoutSpeed = typeof PayoutSpeed[keyof typeof PayoutSpeed];
+export type PayoutSpeed = (typeof PayoutSpeed)[keyof typeof PayoutSpeed];
 export type PayoutSpeeds = {
   readonly __typename: 'PayoutSpeeds';
   readonly description: Scalars['String']['output'];
@@ -2748,10 +2660,10 @@ export type PayoutSpeeds = {
 export const PhoneCodeChannelType = {
   Sms: 'SMS',
   Telegram: 'TELEGRAM',
-  Whatsapp: 'WHATSAPP'
+  Whatsapp: 'WHATSAPP',
 } as const;
 
-export type PhoneCodeChannelType = typeof PhoneCodeChannelType[keyof typeof PhoneCodeChannelType];
+export type PhoneCodeChannelType = (typeof PhoneCodeChannelType)[keyof typeof PhoneCodeChannelType];
 /** Price amount expressed in base/offset. To calculate, use: `base / 10^offset` */
 export type Price = {
   readonly __typename: 'Price';
@@ -2767,10 +2679,10 @@ export const PriceGraphRange = {
   OneDay: 'ONE_DAY',
   OneMonth: 'ONE_MONTH',
   OneWeek: 'ONE_WEEK',
-  OneYear: 'ONE_YEAR'
+  OneYear: 'ONE_YEAR',
 } as const;
 
-export type PriceGraphRange = typeof PriceGraphRange[keyof typeof PriceGraphRange];
+export type PriceGraphRange = (typeof PriceGraphRange)[keyof typeof PriceGraphRange];
 export type PriceInput = {
   readonly amount: Scalars['SatAmount']['input'];
   readonly amountCurrencyUnit: ExchangeCurrencyUnit;
@@ -2914,43 +2826,35 @@ export type Query = {
   readonly windDown?: Maybe<AccountWindDown>;
 };
 
-
 export type QueryAccountDefaultWalletArgs = {
   username: Scalars['Username']['input'];
   walletCurrency?: InputMaybe<WalletCurrency>;
 };
 
-
 export type QueryBtcPriceListArgs = {
   range: PriceGraphRange;
 };
-
 
 export type QueryCardBalanceArgs = {
   cardId: Scalars['ID']['input'];
 };
 
-
 export type QueryCardCollateralDepositIntentArgs = {
   intentId: Scalars['ID']['input'];
 };
-
 
 export type QueryCardHolderArgs = {
   cardId: Scalars['ID']['input'];
 };
 
-
 export type QueryCardProvisioningDataArgs = {
   cardId: Scalars['ID']['input'];
 };
-
 
 export type QueryCardSecretsEncryptedArgs = {
   cardId: Scalars['ID']['input'];
   sessionId: Scalars['String']['input'];
 };
-
 
 export type QueryCardTransactionsPaginatedArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
@@ -2958,27 +2862,22 @@ export type QueryCardTransactionsPaginatedArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 export type QueryCurrencyConversionEstimationArgs = {
   amount: Scalars['Float']['input'];
   currency: Scalars['DisplayCurrency']['input'];
 };
 
-
 export type QueryLnInvoicePaymentStatusArgs = {
   input: LnInvoicePaymentStatusInput;
 };
-
 
 export type QueryLnInvoicePaymentStatusByHashArgs = {
   input: LnInvoicePaymentStatusByHashInput;
 };
 
-
 export type QueryLnInvoicePaymentStatusByPaymentRequestArgs = {
   input: LnInvoicePaymentStatusByPaymentRequestInput;
 };
-
 
 export type QueryOnChainTxFeeArgs = {
   address: Scalars['OnChainAddress']['input'];
@@ -2987,14 +2886,12 @@ export type QueryOnChainTxFeeArgs = {
   walletId: Scalars['WalletId']['input'];
 };
 
-
 export type QueryOnChainUsdTxFeeArgs = {
   address: Scalars['OnChainAddress']['input'];
   amount: Scalars['CentAmount']['input'];
   speed?: PayoutSpeed;
   walletId: Scalars['WalletId']['input'];
 };
-
 
 export type QueryOnChainUsdTxFeeAsBtcDenominatedArgs = {
   address: Scalars['OnChainAddress']['input'];
@@ -3003,26 +2900,21 @@ export type QueryOnChainUsdTxFeeAsBtcDenominatedArgs = {
   walletId: Scalars['WalletId']['input'];
 };
 
-
 export type QueryRealtimePriceArgs = {
   currency?: InputMaybe<Scalars['DisplayCurrency']['input']>;
 };
-
 
 export type QueryTxLastSeenArgs = {
   accountId: Scalars['ID']['input'];
 };
 
-
 export type QueryUserDefaultWalletIdArgs = {
   username: Scalars['Username']['input'];
 };
 
-
 export type QueryUsernameAvailableArgs = {
   username: Scalars['Username']['input'];
 };
-
 
 export type QueryWelcomeLeaderboardArgs = {
   input: WelcomeLeaderboardInput;
@@ -3094,10 +2986,10 @@ export type SatAmountPayload = {
 export const Scope = {
   Read: 'READ',
   Receive: 'RECEIVE',
-  Write: 'WRITE'
+  Write: 'WRITE',
 } as const;
 
-export type Scope = typeof Scope[keyof typeof Scope];
+export type Scope = (typeof Scope)[keyof typeof Scope];
 export type SettlementVia = SettlementViaIntraLedger | SettlementViaLn | SettlementViaOnChain;
 
 export type SettlementViaIntraLedger = {
@@ -3166,10 +3058,10 @@ export const SpendingCategory = {
   Contactless: 'CONTACTLESS',
   Online: 'ONLINE',
   /** Every card payment, ATM withdrawals included. */
-  Spending: 'SPENDING'
+  Spending: 'SPENDING',
 } as const;
 
-export type SpendingCategory = typeof SpendingCategory[keyof typeof SpendingCategory];
+export type SpendingCategory = (typeof SpendingCategory)[keyof typeof SpendingCategory];
 export type SpendingLimit = {
   readonly __typename: 'SpendingLimit';
   readonly category: SpendingCategory;
@@ -3188,10 +3080,10 @@ export type SpendingLimitStatus = {
 
 export const SpendingPeriod = {
   Daily: 'DAILY',
-  Monthly: 'MONTHLY'
+  Monthly: 'MONTHLY',
 } as const;
 
-export type SpendingPeriod = typeof SpendingPeriod[keyof typeof SpendingPeriod];
+export type SpendingPeriod = (typeof SpendingPeriod)[keyof typeof SpendingPeriod];
 export type SpendingToggle = {
   readonly __typename: 'SpendingToggle';
   readonly category: SpendingCategory;
@@ -3270,26 +3162,21 @@ export type Subscription = {
   readonly realtimePrice: RealtimePricePayload;
 };
 
-
 export type SubscriptionLnInvoicePaymentStatusArgs = {
   input: LnInvoicePaymentStatusInput;
 };
-
 
 export type SubscriptionLnInvoicePaymentStatusByHashArgs = {
   input: LnInvoicePaymentStatusByHashInput;
 };
 
-
 export type SubscriptionLnInvoicePaymentStatusByPaymentRequestArgs = {
   input: LnInvoicePaymentStatusByPaymentRequestInput;
 };
 
-
 export type SubscriptionPriceArgs = {
   input: PriceInput;
 };
-
 
 export type SubscriptionRealtimePriceArgs = {
   input: RealtimePriceInput;
@@ -3321,10 +3208,10 @@ export type SupportMessage = {
 
 export const SupportRole = {
   Assistant: 'ASSISTANT',
-  User: 'USER'
+  User: 'USER',
 } as const;
 
-export type SupportRole = typeof SupportRole[keyof typeof SupportRole];
+export type SupportRole = (typeof SupportRole)[keyof typeof SupportRole];
 /**
  * Give details about an individual transaction.
  * Galoy have a smart routing system which is automatically
@@ -3380,16 +3267,16 @@ export const TransactionStatus = {
   Pending: 'PENDING',
   Refunded: 'REFUNDED',
   Reversed: 'REVERSED',
-  Unknown: 'UNKNOWN'
+  Unknown: 'UNKNOWN',
 } as const;
 
-export type TransactionStatus = typeof TransactionStatus[keyof typeof TransactionStatus];
+export type TransactionStatus = (typeof TransactionStatus)[keyof typeof TransactionStatus];
 export const TxDirection = {
   Receive: 'RECEIVE',
-  Send: 'SEND'
+  Send: 'SEND',
 } as const;
 
-export type TxDirection = typeof TxDirection[keyof typeof TxDirection];
+export type TxDirection = (typeof TxDirection)[keyof typeof TxDirection];
 export type TxLastSeen = {
   readonly __typename: 'TxLastSeen';
   readonly accountId: Scalars['ID']['output'];
@@ -3403,17 +3290,17 @@ export const TxNotificationType = {
   LigtningReceipt: 'LigtningReceipt',
   OnchainPayment: 'OnchainPayment',
   OnchainReceipt: 'OnchainReceipt',
-  OnchainReceiptPending: 'OnchainReceiptPending'
+  OnchainReceiptPending: 'OnchainReceiptPending',
 } as const;
 
-export type TxNotificationType = typeof TxNotificationType[keyof typeof TxNotificationType];
+export type TxNotificationType = (typeof TxNotificationType)[keyof typeof TxNotificationType];
 export const TxStatus = {
   Failure: 'FAILURE',
   Pending: 'PENDING',
-  Success: 'SUCCESS'
+  Success: 'SUCCESS',
 } as const;
 
-export type TxStatus = typeof TxStatus[keyof typeof TxStatus];
+export type TxStatus = (typeof TxStatus)[keyof typeof TxStatus];
 export type UpgradePayload = {
   readonly __typename: 'UpgradePayload';
   readonly authToken?: Maybe<Scalars['AuthToken']['output']>;
@@ -3442,12 +3329,10 @@ export type UsdWallet = Wallet & {
   readonly walletCurrency: WalletCurrency;
 };
 
-
 /** A wallet belonging to an account which contains a USD balance and a list of transactions. */
 export type UsdWalletInvoiceByPaymentHashArgs = {
   paymentHash: Scalars['PaymentHash']['input'];
 };
-
 
 /** A wallet belonging to an account which contains a USD balance and a list of transactions. */
 export type UsdWalletInvoicesArgs = {
@@ -3457,18 +3342,15 @@ export type UsdWalletInvoicesArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 /** A wallet belonging to an account which contains a USD balance and a list of transactions. */
 export type UsdWalletPendingIncomingTransactionsByAddressArgs = {
   address: Scalars['OnChainAddress']['input'];
 };
 
-
 /** A wallet belonging to an account which contains a USD balance and a list of transactions. */
 export type UsdWalletTransactionByIdArgs = {
   transactionId: Scalars['ID']['input'];
 };
-
 
 /** A wallet belonging to an account which contains a USD balance and a list of transactions. */
 export type UsdWalletTransactionsArgs = {
@@ -3477,7 +3359,6 @@ export type UsdWalletTransactionsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   last?: InputMaybe<Scalars['Int']['input']>;
 };
-
 
 /** A wallet belonging to an account which contains a USD balance and a list of transactions. */
 export type UsdWalletTransactionsByAddressArgs = {
@@ -3488,12 +3369,10 @@ export type UsdWalletTransactionsByAddressArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 /** A wallet belonging to an account which contains a USD balance and a list of transactions. */
 export type UsdWalletTransactionsByPaymentHashArgs = {
   paymentHash: Scalars['PaymentHash']['input'];
 };
-
 
 /** A wallet belonging to an account which contains a USD balance and a list of transactions. */
 export type UsdWalletTransactionsByPaymentRequestArgs = {
@@ -3541,23 +3420,19 @@ export type User = {
   readonly username?: Maybe<Scalars['Username']['output']>;
 };
 
-
 export type UserContactByUsernameArgs = {
   username: Scalars['Username']['input'];
 };
-
 
 export type UserStatefulNotificationsArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
   first: Scalars['Int']['input'];
 };
 
-
 export type UserStatefulNotificationsWithoutBulletinEnabledArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
   first: Scalars['Int']['input'];
 };
-
 
 export type UserUnacknowledgedStatefulNotificationsWithBulletinEnabledArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
@@ -3583,7 +3458,6 @@ export type UserContact = {
    */
   readonly username: Scalars['Username']['output'];
 };
-
 
 export type UserContactTransactionsArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
@@ -3765,12 +3639,10 @@ export type Wallet = {
   readonly walletCurrency: WalletCurrency;
 };
 
-
 /** A generic wallet which stores value in one of our supported currencies. */
 export type WalletInvoiceByPaymentHashArgs = {
   paymentHash: Scalars['PaymentHash']['input'];
 };
-
 
 /** A generic wallet which stores value in one of our supported currencies. */
 export type WalletInvoicesArgs = {
@@ -3780,18 +3652,15 @@ export type WalletInvoicesArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 /** A generic wallet which stores value in one of our supported currencies. */
 export type WalletPendingIncomingTransactionsByAddressArgs = {
   address: Scalars['OnChainAddress']['input'];
 };
 
-
 /** A generic wallet which stores value in one of our supported currencies. */
 export type WalletTransactionByIdArgs = {
   transactionId: Scalars['ID']['input'];
 };
-
 
 /** A generic wallet which stores value in one of our supported currencies. */
 export type WalletTransactionsArgs = {
@@ -3800,7 +3669,6 @@ export type WalletTransactionsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   last?: InputMaybe<Scalars['Int']['input']>;
 };
-
 
 /** A generic wallet which stores value in one of our supported currencies. */
 export type WalletTransactionsByAddressArgs = {
@@ -3811,12 +3679,10 @@ export type WalletTransactionsByAddressArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 /** A generic wallet which stores value in one of our supported currencies. */
 export type WalletTransactionsByPaymentHashArgs = {
   paymentHash: Scalars['PaymentHash']['input'];
 };
-
 
 /** A generic wallet which stores value in one of our supported currencies. */
 export type WalletTransactionsByPaymentRequestArgs = {
@@ -3825,10 +3691,10 @@ export type WalletTransactionsByPaymentRequestArgs = {
 
 export const WalletCurrency = {
   Btc: 'BTC',
-  Usd: 'USD'
+  Usd: 'USD',
 } as const;
 
-export type WalletCurrency = typeof WalletCurrency[keyof typeof WalletCurrency];
+export type WalletCurrency = (typeof WalletCurrency)[keyof typeof WalletCurrency];
 export type WelcomeLeaderboardInput = {
   readonly range: WelcomeRange;
 };
@@ -3848,112 +3714,326 @@ export type WelcomeProfile = {
 
 export const WelcomeRange = {
   AllTime: 'AllTime',
-  ThisMonth: 'ThisMonth'
+  ThisMonth: 'ThisMonth',
 } as const;
 
-export type WelcomeRange = typeof WelcomeRange[keyof typeof WelcomeRange];
+export type WelcomeRange = (typeof WelcomeRange)[keyof typeof WelcomeRange];
 export const WindDownReason = {
   LevelZero: 'LEVEL_ZERO',
-  Region: 'REGION'
+  Region: 'REGION',
 } as const;
 
-export type WindDownReason = typeof WindDownReason[keyof typeof WindDownReason];
+export type WindDownReason = (typeof WindDownReason)[keyof typeof WindDownReason];
 export const WindDownStatus = {
   GatedClosed: 'GATED_CLOSED',
   PreCutoff: 'PRE_CUTOFF',
-  ReceiveDisabled: 'RECEIVE_DISABLED'
+  ReceiveDisabled: 'RECEIVE_DISABLED',
 } as const;
 
-export type WindDownStatus = typeof WindDownStatus[keyof typeof WindDownStatus];
+export type WindDownStatus = (typeof WindDownStatus)[keyof typeof WindDownStatus];
 export type BtcMapPlaceSubmitMutationVariables = Exact<{
   input: BtcMapPlaceSubmitInput;
 }>;
 
+export type BtcMapPlaceSubmitMutation = {
+  readonly __typename: 'Mutation';
+  readonly btcMapPlaceSubmit: {
+    readonly __typename: 'BtcMapPlacePayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly place?: { readonly __typename: 'BtcMapPlace'; readonly id: string } | null;
+  };
+};
 
-export type BtcMapPlaceSubmitMutation = { readonly __typename: 'Mutation', readonly btcMapPlaceSubmit: { readonly __typename: 'BtcMapPlacePayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly place?: { readonly __typename: 'BtcMapPlace', readonly id: string } | null } };
+export type MobileUpdateQueryVariables = Exact<{ [key: string]: never }>;
 
-export type MobileUpdateQueryVariables = Exact<{ [key: string]: never; }>;
+export type MobileUpdateQuery = {
+  readonly __typename: 'Query';
+  readonly mobileVersions?: ReadonlyArray<{
+    readonly __typename: 'MobileVersions';
+    readonly platform: string;
+    readonly currentSupported: number;
+    readonly minSupported: number;
+  } | null> | null;
+};
 
+export type InviteQueryVariables = Exact<{ [key: string]: never }>;
 
-export type MobileUpdateQuery = { readonly __typename: 'Query', readonly mobileVersions?: ReadonlyArray<{ readonly __typename: 'MobileVersions', readonly platform: string, readonly currentSupported: number, readonly minSupported: number } | null> | null };
-
-export type InviteQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type InviteQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly username?: string | null } | null };
+export type InviteQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly username?: string | null;
+  } | null;
+};
 
 export type BtcPriceListQueryVariables = Exact<{
   range: PriceGraphRange;
 }>;
 
+export type BtcPriceListQuery = {
+  readonly __typename: 'Query';
+  readonly btcPriceList?: ReadonlyArray<{
+    readonly __typename: 'PricePoint';
+    readonly timestamp: number;
+    readonly price: {
+      readonly __typename: 'Price';
+      readonly base: number;
+      readonly offset: number;
+      readonly currencyUnit: string;
+    };
+  } | null> | null;
+};
 
-export type BtcPriceListQuery = { readonly __typename: 'Query', readonly btcPriceList?: ReadonlyArray<{ readonly __typename: 'PricePoint', readonly timestamp: number, readonly price: { readonly __typename: 'Price', readonly base: number, readonly offset: number, readonly currencyUnit: string } } | null> | null };
+export type SetDefaultAccountModalQueryVariables = Exact<{ [key: string]: never }>;
 
-export type SetDefaultAccountModalQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type SetDefaultAccountModalQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly defaultWalletId: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency } | { readonly __typename: 'UsdWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency }> } } | null };
+export type SetDefaultAccountModalQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly defaultWalletId: string;
+      readonly wallets: ReadonlyArray<
+        | {
+            readonly __typename: 'BTCWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+        | {
+            readonly __typename: 'UsdWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+      >;
+    };
+  } | null;
+};
 
 export type UserUpdateUsernameMutationVariables = Exact<{
   input: UserUpdateUsernameInput;
 }>;
 
+export type UserUpdateUsernameMutation = {
+  readonly __typename: 'Mutation';
+  readonly userUpdateUsername: {
+    readonly __typename: 'UserUpdateUsernamePayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly code?: string | null;
+    }>;
+    readonly user?: {
+      readonly __typename: 'User';
+      readonly id: string;
+      readonly username?: string | null;
+    } | null;
+  };
+};
 
-export type UserUpdateUsernameMutation = { readonly __typename: 'Mutation', readonly userUpdateUsername: { readonly __typename: 'UserUpdateUsernamePayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly code?: string | null }>, readonly user?: { readonly __typename: 'User', readonly id: string, readonly username?: string | null } | null } };
+export type MyUserIdQueryVariables = Exact<{ [key: string]: never }>;
 
-export type MyUserIdQueryVariables = Exact<{ [key: string]: never; }>;
+export type MyUserIdQuery = {
+  readonly __typename: 'Query';
+  readonly me?: { readonly __typename: 'User'; readonly id: string } | null;
+};
 
+export type WalletOverviewScreenQueryVariables = Exact<{ [key: string]: never }>;
 
-export type MyUserIdQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string } | null };
-
-export type WalletOverviewScreenQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type WalletOverviewScreenQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency } | { readonly __typename: 'UsdWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency }> } } | null };
+export type WalletOverviewScreenQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly wallets: ReadonlyArray<
+        | {
+            readonly __typename: 'BTCWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+        | {
+            readonly __typename: 'UsdWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+      >;
+    };
+  } | null;
+};
 
 export type UserContactUpdateAliasMutationVariables = Exact<{
   input: UserContactUpdateAliasInput;
 }>;
 
-
-export type UserContactUpdateAliasMutation = { readonly __typename: 'Mutation', readonly userContactUpdateAlias: { readonly __typename: 'UserContactUpdateAliasPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly contact?: { readonly __typename: 'UserContact', readonly alias?: string | null, readonly id: string } | null } };
+export type UserContactUpdateAliasMutation = {
+  readonly __typename: 'Mutation';
+  readonly userContactUpdateAlias: {
+    readonly __typename: 'UserContactUpdateAliasPayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly contact?: {
+      readonly __typename: 'UserContact';
+      readonly alias?: string | null;
+      readonly id: string;
+    } | null;
+  };
+};
 
 export type ExportCsvSettingQueryVariables = Exact<{
   walletIds: ReadonlyArray<Scalars['WalletId']['input']> | Scalars['WalletId']['input'];
 }>;
 
+export type ExportCsvSettingQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly csvTransactions: string;
+    };
+  } | null;
+};
 
-export type ExportCsvSettingQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly csvTransactions: string } } | null };
+export type CustodialRestrictionsQueryVariables = Exact<{ [key: string]: never }>;
 
-export type CustodialRestrictionsQueryVariables = Exact<{ [key: string]: never; }>;
+export type CustodialRestrictionsQuery = {
+  readonly __typename: 'Query';
+  readonly custodialRestrictions: {
+    readonly __typename: 'CustodialRestrictions';
+    readonly dollarBalance: boolean;
+    readonly transfer: boolean;
+  };
+};
 
+export type SendAttemptAccountQueryVariables = Exact<{ [key: string]: never }>;
 
-export type CustodialRestrictionsQuery = { readonly __typename: 'Query', readonly custodialRestrictions: { readonly __typename: 'CustodialRestrictions', readonly dollarBalance: boolean, readonly transfer: boolean } };
+export type SendAttemptAccountQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: { readonly __typename: 'ConsumerAccount'; readonly id: string };
+  } | null;
+};
 
-export type SendAttemptAccountQueryVariables = Exact<{ [key: string]: never; }>;
+export type SendAttemptNetworkQueryVariables = Exact<{ [key: string]: never }>;
 
+export type SendAttemptNetworkQuery = {
+  readonly __typename: 'Query';
+  readonly globals?: { readonly __typename: 'Globals'; readonly network: Network } | null;
+};
 
-export type SendAttemptAccountQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string } } | null };
+export type SendAttemptKnownTransactionsQueryVariables = Exact<{ [key: string]: never }>;
 
-export type SendAttemptNetworkQueryVariables = Exact<{ [key: string]: never; }>;
+export type SendAttemptKnownTransactionsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly transactions?: {
+        readonly __typename: 'TransactionConnection';
+        readonly edges?: ReadonlyArray<{
+          readonly __typename: 'TransactionEdge';
+          readonly node: {
+            readonly __typename: 'Transaction';
+            readonly id: string;
+            readonly createdAt: number;
+          };
+        }> | null;
+      } | null;
+    };
+  } | null;
+};
 
-
-export type SendAttemptNetworkQuery = { readonly __typename: 'Query', readonly globals?: { readonly __typename: 'Globals', readonly network: Network } | null };
-
-export type SendAttemptKnownTransactionsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type SendAttemptKnownTransactionsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly transactions?: { readonly __typename: 'TransactionConnection', readonly edges?: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly createdAt: number } }> | null } | null } } | null };
-
-export type SendAttemptTransactionFragment = { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly createdAt: number, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn' } | { readonly __typename: 'InitiationViaOnChain' } };
+export type SendAttemptTransactionFragment = {
+  readonly __typename: 'Transaction';
+  readonly id: string;
+  readonly status: TxStatus;
+  readonly direction: TxDirection;
+  readonly createdAt: number;
+  readonly initiationVia:
+    | {
+        readonly __typename: 'InitiationViaIntraLedger';
+        readonly counterPartyWalletId?: string | null;
+        readonly counterPartyUsername?: string | null;
+      }
+    | { readonly __typename: 'InitiationViaLn' }
+    | { readonly __typename: 'InitiationViaOnChain' };
+};
 
 export type SendAttemptByPaymentHashQueryVariables = Exact<{
   walletId: Scalars['WalletId']['input'];
   paymentHash: Scalars['PaymentHash']['input'];
 }>;
 
-
-export type SendAttemptByPaymentHashQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly walletById: { readonly __typename: 'BTCWallet', readonly id: string, readonly transactionsByPaymentHash: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly createdAt: number, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn' } | { readonly __typename: 'InitiationViaOnChain' } }> } | { readonly __typename: 'UsdWallet', readonly id: string, readonly transactionsByPaymentHash: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly createdAt: number, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn' } | { readonly __typename: 'InitiationViaOnChain' } }> } } } | null };
+export type SendAttemptByPaymentHashQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly walletById:
+        | {
+            readonly __typename: 'BTCWallet';
+            readonly id: string;
+            readonly transactionsByPaymentHash: ReadonlyArray<{
+              readonly __typename: 'Transaction';
+              readonly id: string;
+              readonly status: TxStatus;
+              readonly direction: TxDirection;
+              readonly createdAt: number;
+              readonly initiationVia:
+                | {
+                    readonly __typename: 'InitiationViaIntraLedger';
+                    readonly counterPartyWalletId?: string | null;
+                    readonly counterPartyUsername?: string | null;
+                  }
+                | { readonly __typename: 'InitiationViaLn' }
+                | { readonly __typename: 'InitiationViaOnChain' };
+            }>;
+          }
+        | {
+            readonly __typename: 'UsdWallet';
+            readonly id: string;
+            readonly transactionsByPaymentHash: ReadonlyArray<{
+              readonly __typename: 'Transaction';
+              readonly id: string;
+              readonly status: TxStatus;
+              readonly direction: TxDirection;
+              readonly createdAt: number;
+              readonly initiationVia:
+                | {
+                    readonly __typename: 'InitiationViaIntraLedger';
+                    readonly counterPartyWalletId?: string | null;
+                    readonly counterPartyUsername?: string | null;
+                  }
+                | { readonly __typename: 'InitiationViaLn' }
+                | { readonly __typename: 'InitiationViaOnChain' };
+            }>;
+          };
+    };
+  } | null;
+};
 
 export type SendAttemptsToAddressQueryVariables = Exact<{
   walletId: Scalars['WalletId']['input'];
@@ -3962,254 +4042,989 @@ export type SendAttemptsToAddressQueryVariables = Exact<{
   after?: InputMaybe<Scalars['String']['input']>;
 }>;
 
-
-export type SendAttemptsToAddressQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly walletById: { readonly __typename: 'BTCWallet', readonly id: string, readonly transactionsByAddress?: { readonly __typename: 'TransactionConnection', readonly pageInfo: { readonly __typename: 'PageInfo', readonly hasNextPage: boolean, readonly endCursor?: string | null }, readonly edges?: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly createdAt: number, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn' } | { readonly __typename: 'InitiationViaOnChain' } } }> | null } | null } | { readonly __typename: 'UsdWallet', readonly id: string, readonly transactionsByAddress?: { readonly __typename: 'TransactionConnection', readonly pageInfo: { readonly __typename: 'PageInfo', readonly hasNextPage: boolean, readonly endCursor?: string | null }, readonly edges?: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly createdAt: number, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn' } | { readonly __typename: 'InitiationViaOnChain' } } }> | null } | null } } } | null };
+export type SendAttemptsToAddressQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly walletById:
+        | {
+            readonly __typename: 'BTCWallet';
+            readonly id: string;
+            readonly transactionsByAddress?: {
+              readonly __typename: 'TransactionConnection';
+              readonly pageInfo: {
+                readonly __typename: 'PageInfo';
+                readonly hasNextPage: boolean;
+                readonly endCursor?: string | null;
+              };
+              readonly edges?: ReadonlyArray<{
+                readonly __typename: 'TransactionEdge';
+                readonly node: {
+                  readonly __typename: 'Transaction';
+                  readonly id: string;
+                  readonly status: TxStatus;
+                  readonly direction: TxDirection;
+                  readonly createdAt: number;
+                  readonly initiationVia:
+                    | {
+                        readonly __typename: 'InitiationViaIntraLedger';
+                        readonly counterPartyWalletId?: string | null;
+                        readonly counterPartyUsername?: string | null;
+                      }
+                    | { readonly __typename: 'InitiationViaLn' }
+                    | { readonly __typename: 'InitiationViaOnChain' };
+                };
+              }> | null;
+            } | null;
+          }
+        | {
+            readonly __typename: 'UsdWallet';
+            readonly id: string;
+            readonly transactionsByAddress?: {
+              readonly __typename: 'TransactionConnection';
+              readonly pageInfo: {
+                readonly __typename: 'PageInfo';
+                readonly hasNextPage: boolean;
+                readonly endCursor?: string | null;
+              };
+              readonly edges?: ReadonlyArray<{
+                readonly __typename: 'TransactionEdge';
+                readonly node: {
+                  readonly __typename: 'Transaction';
+                  readonly id: string;
+                  readonly status: TxStatus;
+                  readonly direction: TxDirection;
+                  readonly createdAt: number;
+                  readonly initiationVia:
+                    | {
+                        readonly __typename: 'InitiationViaIntraLedger';
+                        readonly counterPartyWalletId?: string | null;
+                        readonly counterPartyUsername?: string | null;
+                      }
+                    | { readonly __typename: 'InitiationViaLn' }
+                    | { readonly __typename: 'InitiationViaOnChain' };
+                };
+              }> | null;
+            } | null;
+          };
+    };
+  } | null;
+};
 
 export type SendAttemptsFromWalletQueryVariables = Exact<{
-  walletIds?: InputMaybe<ReadonlyArray<Scalars['WalletId']['input']> | Scalars['WalletId']['input']>;
+  walletIds?: InputMaybe<
+    ReadonlyArray<Scalars['WalletId']['input']> | Scalars['WalletId']['input']
+  >;
   first?: InputMaybe<Scalars['Int']['input']>;
   after?: InputMaybe<Scalars['String']['input']>;
 }>;
 
+export type SendAttemptsFromWalletQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly transactions?: {
+        readonly __typename: 'TransactionConnection';
+        readonly pageInfo: {
+          readonly __typename: 'PageInfo';
+          readonly hasNextPage: boolean;
+          readonly endCursor?: string | null;
+        };
+        readonly edges?: ReadonlyArray<{
+          readonly __typename: 'TransactionEdge';
+          readonly node: {
+            readonly __typename: 'Transaction';
+            readonly id: string;
+            readonly status: TxStatus;
+            readonly direction: TxDirection;
+            readonly createdAt: number;
+            readonly initiationVia:
+              | {
+                  readonly __typename: 'InitiationViaIntraLedger';
+                  readonly counterPartyWalletId?: string | null;
+                  readonly counterPartyUsername?: string | null;
+                }
+              | { readonly __typename: 'InitiationViaLn' }
+              | { readonly __typename: 'InitiationViaOnChain' };
+          };
+        }> | null;
+      } | null;
+    };
+  } | null;
+};
 
-export type SendAttemptsFromWalletQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly transactions?: { readonly __typename: 'TransactionConnection', readonly pageInfo: { readonly __typename: 'PageInfo', readonly hasNextPage: boolean, readonly endCursor?: string | null }, readonly edges?: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly createdAt: number, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn' } | { readonly __typename: 'InitiationViaOnChain' } } }> | null } | null } } | null };
+export type AnalyticsQueryVariables = Exact<{ [key: string]: never }>;
 
-export type AnalyticsQueryVariables = Exact<{ [key: string]: never; }>;
+export type AnalyticsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly username?: string | null;
+    readonly id: string;
+  } | null;
+  readonly globals?: { readonly __typename: 'Globals'; readonly network: Network } | null;
+};
 
+export type RealtimePriceQueryVariables = Exact<{ [key: string]: never }>;
 
-export type AnalyticsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly username?: string | null, readonly id: string } | null, readonly globals?: { readonly __typename: 'Globals', readonly network: Network } | null };
-
-export type RealtimePriceQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type RealtimePriceQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly realtimePrice: { readonly __typename: 'RealtimePrice', readonly denominatorCurrency: string, readonly id: string, readonly timestamp: number, readonly btcSatPrice: { readonly __typename: 'PriceOfOneSatInMinorUnit', readonly base: number, readonly offset: number }, readonly usdCentPrice: { readonly __typename: 'PriceOfOneUsdCentInMinorUnit', readonly base: number, readonly offset: number } } } } | null };
+export type RealtimePriceQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly realtimePrice: {
+        readonly __typename: 'RealtimePrice';
+        readonly denominatorCurrency: string;
+        readonly id: string;
+        readonly timestamp: number;
+        readonly btcSatPrice: {
+          readonly __typename: 'PriceOfOneSatInMinorUnit';
+          readonly base: number;
+          readonly offset: number;
+        };
+        readonly usdCentPrice: {
+          readonly __typename: 'PriceOfOneUsdCentInMinorUnit';
+          readonly base: number;
+          readonly offset: number;
+        };
+      };
+    };
+  } | null;
+};
 
 export type RealtimePriceUnauthedQueryVariables = Exact<{
   currency?: InputMaybe<Scalars['DisplayCurrency']['input']>;
 }>;
 
+export type RealtimePriceUnauthedQuery = {
+  readonly __typename: 'Query';
+  readonly realtimePrice: {
+    readonly __typename: 'RealtimePrice';
+    readonly denominatorCurrency: string;
+    readonly id: string;
+    readonly timestamp: number;
+    readonly btcSatPrice: {
+      readonly __typename: 'PriceOfOneSatInMinorUnit';
+      readonly base: number;
+      readonly offset: number;
+    };
+    readonly usdCentPrice: {
+      readonly __typename: 'PriceOfOneUsdCentInMinorUnit';
+      readonly base: number;
+      readonly offset: number;
+    };
+  };
+};
 
-export type RealtimePriceUnauthedQuery = { readonly __typename: 'Query', readonly realtimePrice: { readonly __typename: 'RealtimePrice', readonly denominatorCurrency: string, readonly id: string, readonly timestamp: number, readonly btcSatPrice: { readonly __typename: 'PriceOfOneSatInMinorUnit', readonly base: number, readonly offset: number }, readonly usdCentPrice: { readonly __typename: 'PriceOfOneUsdCentInMinorUnit', readonly base: number, readonly offset: number } } };
+export type HideBalanceQueryVariables = Exact<{ [key: string]: never }>;
 
-export type HideBalanceQueryVariables = Exact<{ [key: string]: never; }>;
+export type HideBalanceQuery = { readonly __typename: 'Query'; readonly hideBalance: boolean };
 
+export type BetaQueryVariables = Exact<{ [key: string]: never }>;
 
-export type HideBalanceQuery = { readonly __typename: 'Query', readonly hideBalance: boolean };
+export type BetaQuery = { readonly __typename: 'Query'; readonly beta: boolean };
 
-export type BetaQueryVariables = Exact<{ [key: string]: never; }>;
+export type CountryCodeQueryVariables = Exact<{ [key: string]: never }>;
 
+export type CountryCodeQuery = { readonly __typename: 'Query'; readonly countryCode: string };
 
-export type BetaQuery = { readonly __typename: 'Query', readonly beta: boolean };
+export type RegionQueryVariables = Exact<{ [key: string]: never }>;
 
-export type CountryCodeQueryVariables = Exact<{ [key: string]: never; }>;
+export type RegionQuery = {
+  readonly __typename: 'Query';
+  readonly region?: {
+    readonly __typename: 'Region';
+    readonly latitude: number;
+    readonly longitude: number;
+    readonly latitudeDelta: number;
+    readonly longitudeDelta: number;
+  } | null;
+};
 
+export type IntroducingCirclesModalShownQueryVariables = Exact<{ [key: string]: never }>;
 
-export type CountryCodeQuery = { readonly __typename: 'Query', readonly countryCode: string };
+export type IntroducingCirclesModalShownQuery = {
+  readonly __typename: 'Query';
+  readonly introducingCirclesModalShown: boolean;
+};
 
-export type RegionQueryVariables = Exact<{ [key: string]: never; }>;
+export type InnerCircleValueQueryVariables = Exact<{ [key: string]: never }>;
 
+export type InnerCircleValueQuery = {
+  readonly __typename: 'Query';
+  readonly innerCircleValue: number;
+};
 
-export type RegionQuery = { readonly __typename: 'Query', readonly region?: { readonly __typename: 'Region', readonly latitude: number, readonly longitude: number, readonly latitudeDelta: number, readonly longitudeDelta: number } | null };
+export type UpgradeModalLastShownAtQueryVariables = Exact<{ [key: string]: never }>;
 
-export type IntroducingCirclesModalShownQueryVariables = Exact<{ [key: string]: never; }>;
+export type UpgradeModalLastShownAtQuery = {
+  readonly __typename: 'Query';
+  readonly upgradeModalLastShownAt?: string | null;
+};
 
+export type DeviceSessionCountQueryVariables = Exact<{ [key: string]: never }>;
 
-export type IntroducingCirclesModalShownQuery = { readonly __typename: 'Query', readonly introducingCirclesModalShown: boolean };
+export type DeviceSessionCountQuery = {
+  readonly __typename: 'Query';
+  readonly deviceSessionCount: number;
+};
 
-export type InnerCircleValueQueryVariables = Exact<{ [key: string]: never; }>;
+export type PreferredAmountCurrencyQueryVariables = Exact<{ [key: string]: never }>;
 
-
-export type InnerCircleValueQuery = { readonly __typename: 'Query', readonly innerCircleValue: number };
-
-export type UpgradeModalLastShownAtQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type UpgradeModalLastShownAtQuery = { readonly __typename: 'Query', readonly upgradeModalLastShownAt?: string | null };
-
-export type DeviceSessionCountQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type DeviceSessionCountQuery = { readonly __typename: 'Query', readonly deviceSessionCount: number };
-
-export type PreferredAmountCurrencyQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type PreferredAmountCurrencyQuery = { readonly __typename: 'Query', readonly preferredAmountCurrency?: string | null };
+export type PreferredAmountCurrencyQuery = {
+  readonly __typename: 'Query';
+  readonly preferredAmountCurrency?: string | null;
+};
 
 export type TxLastSeenQueryVariables = Exact<{
   accountId: Scalars['ID']['input'];
 }>;
 
+export type TxLastSeenQuery = {
+  readonly __typename: 'Query';
+  readonly txLastSeen: {
+    readonly __typename: 'TxLastSeen';
+    readonly accountId: string;
+    readonly btcId: string;
+    readonly usdId: string;
+  };
+};
 
-export type TxLastSeenQuery = { readonly __typename: 'Query', readonly txLastSeen: { readonly __typename: 'TxLastSeen', readonly accountId: string, readonly btcId: string, readonly usdId: string } };
+export type TransactionFragment = {
+  readonly __typename: 'Transaction';
+  readonly id: string;
+  readonly status: TxStatus;
+  readonly direction: TxDirection;
+  readonly memo?: string | null;
+  readonly createdAt: number;
+  readonly settlementAmount: number;
+  readonly settlementFee: number;
+  readonly settlementDisplayFee: string;
+  readonly settlementCurrency: WalletCurrency;
+  readonly settlementDisplayAmount: string;
+  readonly settlementDisplayCurrency: string;
+  readonly settlementPrice: {
+    readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit';
+    readonly base: number;
+    readonly offset: number;
+    readonly currencyUnit: string;
+    readonly formattedAmount: string;
+  };
+  readonly initiationVia:
+    | {
+        readonly __typename: 'InitiationViaIntraLedger';
+        readonly counterPartyWalletId?: string | null;
+        readonly counterPartyUsername?: string | null;
+      }
+    | {
+        readonly __typename: 'InitiationViaLn';
+        readonly paymentHash: string;
+        readonly paymentRequest: string;
+      }
+    | { readonly __typename: 'InitiationViaOnChain'; readonly address: string };
+  readonly settlementVia:
+    | {
+        readonly __typename: 'SettlementViaIntraLedger';
+        readonly counterPartyWalletId?: string | null;
+        readonly counterPartyUsername?: string | null;
+        readonly preImage?: string | null;
+      }
+    | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+    | {
+        readonly __typename: 'SettlementViaOnChain';
+        readonly transactionHash?: string | null;
+        readonly arrivalInMempoolEstimatedAt?: number | null;
+      };
+};
 
-export type TransactionFragment = { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } };
+export type TransactionListFragment = {
+  readonly __typename: 'TransactionConnection';
+  readonly pageInfo: {
+    readonly __typename: 'PageInfo';
+    readonly hasNextPage: boolean;
+    readonly hasPreviousPage: boolean;
+    readonly startCursor?: string | null;
+    readonly endCursor?: string | null;
+  };
+  readonly edges?: ReadonlyArray<{
+    readonly __typename: 'TransactionEdge';
+    readonly cursor: string;
+    readonly node: {
+      readonly __typename: 'Transaction';
+      readonly id: string;
+      readonly status: TxStatus;
+      readonly direction: TxDirection;
+      readonly memo?: string | null;
+      readonly createdAt: number;
+      readonly settlementAmount: number;
+      readonly settlementFee: number;
+      readonly settlementDisplayFee: string;
+      readonly settlementCurrency: WalletCurrency;
+      readonly settlementDisplayAmount: string;
+      readonly settlementDisplayCurrency: string;
+      readonly settlementPrice: {
+        readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit';
+        readonly base: number;
+        readonly offset: number;
+        readonly currencyUnit: string;
+        readonly formattedAmount: string;
+      };
+      readonly initiationVia:
+        | {
+            readonly __typename: 'InitiationViaIntraLedger';
+            readonly counterPartyWalletId?: string | null;
+            readonly counterPartyUsername?: string | null;
+          }
+        | {
+            readonly __typename: 'InitiationViaLn';
+            readonly paymentHash: string;
+            readonly paymentRequest: string;
+          }
+        | { readonly __typename: 'InitiationViaOnChain'; readonly address: string };
+      readonly settlementVia:
+        | {
+            readonly __typename: 'SettlementViaIntraLedger';
+            readonly counterPartyWalletId?: string | null;
+            readonly counterPartyUsername?: string | null;
+            readonly preImage?: string | null;
+          }
+        | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+        | {
+            readonly __typename: 'SettlementViaOnChain';
+            readonly transactionHash?: string | null;
+            readonly arrivalInMempoolEstimatedAt?: number | null;
+          };
+    };
+  }> | null;
+};
 
-export type TransactionListFragment = { readonly __typename: 'TransactionConnection', readonly pageInfo: { readonly __typename: 'PageInfo', readonly hasNextPage: boolean, readonly hasPreviousPage: boolean, readonly startCursor?: string | null, readonly endCursor?: string | null }, readonly edges?: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly cursor: string, readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } } }> | null };
+export type NetworkQueryVariables = Exact<{ [key: string]: never }>;
 
-export type NetworkQueryVariables = Exact<{ [key: string]: never; }>;
+export type NetworkQuery = {
+  readonly __typename: 'Query';
+  readonly globals?: { readonly __typename: 'Globals'; readonly network: Network } | null;
+};
 
+export type LevelQueryVariables = Exact<{ [key: string]: never }>;
 
-export type NetworkQuery = { readonly __typename: 'Query', readonly globals?: { readonly __typename: 'Globals', readonly network: Network } | null };
+export type LevelQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly level: AccountLevel;
+    };
+  } | null;
+};
 
-export type LevelQueryVariables = Exact<{ [key: string]: never; }>;
+export type CardCollateralBalanceQueryVariables = Exact<{ [key: string]: never }>;
 
+export type CardCollateralBalanceQuery = {
+  readonly __typename: 'Query';
+  readonly cardCollateralBalance: {
+    readonly __typename: 'CardCollateralBalance';
+    readonly availableSats: number;
+    readonly pendingSats: number;
+  };
+};
 
-export type LevelQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly level: AccountLevel } } | null };
+export type CardQueryVariables = Exact<{ [key: string]: never }>;
 
-export type CardCollateralBalanceQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type CardCollateralBalanceQuery = { readonly __typename: 'Query', readonly cardCollateralBalance: { readonly __typename: 'CardCollateralBalance', readonly availableSats: number, readonly pendingSats: number } };
-
-export type CardQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type CardQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly lastFour: string, readonly cardType: CardType, readonly status: CardStatus, readonly createdAt: string, readonly dailyLimitCents?: number | null, readonly monthlyLimitCents?: number | null }>, readonly cardConsumerApplications: ReadonlyArray<{ readonly __typename: 'ConsumerApplication', readonly id: string, readonly applicationStatus: ApplicationStatus }> } } | null };
+export type CardQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly cards: ReadonlyArray<{
+        readonly __typename: 'Card';
+        readonly id: string;
+        readonly lastFour: string;
+        readonly cardType: CardType;
+        readonly status: CardStatus;
+        readonly createdAt: string;
+        readonly dailyLimitCents?: number | null;
+        readonly monthlyLimitCents?: number | null;
+      }>;
+      readonly cardConsumerApplications: ReadonlyArray<{
+        readonly __typename: 'ConsumerApplication';
+        readonly id: string;
+        readonly applicationStatus: ApplicationStatus;
+      }>;
+    };
+  } | null;
+};
 
 export type CardHolderQueryVariables = Exact<{
   cardId: Scalars['ID']['input'];
 }>;
 
+export type CardHolderQuery = {
+  readonly __typename: 'Query';
+  readonly cardHolder: {
+    readonly __typename: 'CardHolder';
+    readonly firstName: string;
+    readonly lastName: string;
+  };
+};
 
-export type CardHolderQuery = { readonly __typename: 'Query', readonly cardHolder: { readonly __typename: 'CardHolder', readonly firstName: string, readonly lastName: string } };
+export type DisplayCurrencyQueryVariables = Exact<{ [key: string]: never }>;
 
-export type DisplayCurrencyQueryVariables = Exact<{ [key: string]: never; }>;
+export type DisplayCurrencyQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly displayCurrency: string;
+    };
+  } | null;
+};
 
+export type CurrencyListQueryVariables = Exact<{ [key: string]: never }>;
 
-export type DisplayCurrencyQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly displayCurrency: string } } | null };
+export type CurrencyListQuery = {
+  readonly __typename: 'Query';
+  readonly currencyList: ReadonlyArray<{
+    readonly __typename: 'Currency';
+    readonly id: string;
+    readonly flag: string;
+    readonly name: string;
+    readonly symbol: string;
+    readonly fractionDigits: number;
+  }>;
+};
 
-export type CurrencyListQueryVariables = Exact<{ [key: string]: never; }>;
+export type UserEmailDeleteMutationVariables = Exact<{ [key: string]: never }>;
 
-
-export type CurrencyListQuery = { readonly __typename: 'Query', readonly currencyList: ReadonlyArray<{ readonly __typename: 'Currency', readonly id: string, readonly flag: string, readonly name: string, readonly symbol: string, readonly fractionDigits: number }> };
-
-export type UserEmailDeleteMutationVariables = Exact<{ [key: string]: never; }>;
-
-
-export type UserEmailDeleteMutation = { readonly __typename: 'Mutation', readonly userEmailDelete: { readonly __typename: 'UserEmailDeletePayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly me?: { readonly __typename: 'User', readonly id: string, readonly phone?: string | null, readonly totpEnabled: boolean, readonly email?: { readonly __typename: 'Email', readonly address?: string | null, readonly verified?: boolean | null } | null } | null } };
+export type UserEmailDeleteMutation = {
+  readonly __typename: 'Mutation';
+  readonly userEmailDelete: {
+    readonly __typename: 'UserEmailDeletePayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly me?: {
+      readonly __typename: 'User';
+      readonly id: string;
+      readonly phone?: string | null;
+      readonly totpEnabled: boolean;
+      readonly email?: {
+        readonly __typename: 'Email';
+        readonly address?: string | null;
+        readonly verified?: boolean | null;
+      } | null;
+    } | null;
+  };
+};
 
 export type UserEmailRegistrationInitiateMutationVariables = Exact<{
   input: UserEmailRegistrationInitiateInput;
 }>;
 
+export type UserEmailRegistrationInitiateMutation = {
+  readonly __typename: 'Mutation';
+  readonly userEmailRegistrationInitiate: {
+    readonly __typename: 'UserEmailRegistrationInitiatePayload';
+    readonly emailRegistrationId?: string | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+    readonly me?: {
+      readonly __typename: 'User';
+      readonly id: string;
+      readonly email?: {
+        readonly __typename: 'Email';
+        readonly address?: string | null;
+        readonly verified?: boolean | null;
+      } | null;
+    } | null;
+  };
+};
 
-export type UserEmailRegistrationInitiateMutation = { readonly __typename: 'Mutation', readonly userEmailRegistrationInitiate: { readonly __typename: 'UserEmailRegistrationInitiatePayload', readonly emailRegistrationId?: string | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }>, readonly me?: { readonly __typename: 'User', readonly id: string, readonly email?: { readonly __typename: 'Email', readonly address?: string | null, readonly verified?: boolean | null } | null } | null } };
+export type CaptchaCreateChallengeMutationVariables = Exact<{ [key: string]: never }>;
 
-export type CaptchaCreateChallengeMutationVariables = Exact<{ [key: string]: never; }>;
-
-
-export type CaptchaCreateChallengeMutation = { readonly __typename: 'Mutation', readonly captchaCreateChallenge: { readonly __typename: 'CaptchaCreateChallengePayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly result?: { readonly __typename: 'CaptchaCreateChallengeResult', readonly id: string, readonly challengeCode: string, readonly newCaptcha: boolean, readonly failbackMode: boolean } | null } };
+export type CaptchaCreateChallengeMutation = {
+  readonly __typename: 'Mutation';
+  readonly captchaCreateChallenge: {
+    readonly __typename: 'CaptchaCreateChallengePayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly result?: {
+      readonly __typename: 'CaptchaCreateChallengeResult';
+      readonly id: string;
+      readonly challengeCode: string;
+      readonly newCaptcha: boolean;
+      readonly failbackMode: boolean;
+    } | null;
+  };
+};
 
 export type KycFlowStartMutationVariables = Exact<{
   input: KycFlowStartInput;
 }>;
 
+export type KycFlowStartMutation = {
+  readonly __typename: 'Mutation';
+  readonly kycFlowStart: {
+    readonly __typename: 'OnboardingFlowStartResult';
+    readonly workflowRunId: string;
+    readonly tokenWeb: string;
+  };
+};
 
-export type KycFlowStartMutation = { readonly __typename: 'Mutation', readonly kycFlowStart: { readonly __typename: 'OnboardingFlowStartResult', readonly workflowRunId: string, readonly tokenWeb: string } };
+export type AccountLimitsByLevelQueryVariables = Exact<{ [key: string]: never }>;
 
-export type AccountLimitsByLevelQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type AccountLimitsByLevelQuery = { readonly __typename: 'Query', readonly globals?: { readonly __typename: 'Globals', readonly accountLimitsByLevel: ReadonlyArray<{ readonly __typename: 'AccountLevelLimits', readonly level: AccountLevel, readonly withdrawal: number }> } | null };
+export type AccountLimitsByLevelQuery = {
+  readonly __typename: 'Query';
+  readonly globals?: {
+    readonly __typename: 'Globals';
+    readonly accountLimitsByLevel: ReadonlyArray<{
+      readonly __typename: 'AccountLevelLimits';
+      readonly level: AccountLevel;
+      readonly withdrawal: number;
+    }>;
+  } | null;
+};
 
 export type UserLogoutMutationVariables = Exact<{
   input: UserLogoutInput;
 }>;
 
+export type UserLogoutMutation = {
+  readonly __typename: 'Mutation';
+  readonly userLogout: { readonly __typename: 'SuccessPayload'; readonly success?: boolean | null };
+};
 
-export type UserLogoutMutation = { readonly __typename: 'Mutation', readonly userLogout: { readonly __typename: 'SuccessPayload', readonly success?: boolean | null } };
+export type RegionCheckQueryVariables = Exact<{ [key: string]: never }>;
 
-export type RegionCheckQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type RegionCheckQuery = { readonly __typename: 'Query', readonly regionCheck: { readonly __typename: 'RegionCheck', readonly countryCode?: string | null, readonly custodialCreationAllowed: boolean, readonly restricted: boolean } };
+export type RegionCheckQuery = {
+  readonly __typename: 'Query';
+  readonly regionCheck: {
+    readonly __typename: 'RegionCheck';
+    readonly countryCode?: string | null;
+    readonly custodialCreationAllowed: boolean;
+    readonly restricted: boolean;
+  };
+};
 
 export type TransactionOwnershipProbeQueryVariables = Exact<{
   first?: InputMaybe<Scalars['Int']['input']>;
 }>;
 
-
-export type TransactionOwnershipProbeQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly id: string } | { readonly __typename: 'UsdWallet', readonly id: string }>, readonly pendingIncomingTransactions: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string }>, readonly transactions?: { readonly __typename: 'TransactionConnection', readonly edges?: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly node: { readonly __typename: 'Transaction', readonly id: string } }> | null } | null } } | null };
+export type TransactionOwnershipProbeQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly wallets: ReadonlyArray<
+        | { readonly __typename: 'BTCWallet'; readonly id: string }
+        | { readonly __typename: 'UsdWallet'; readonly id: string }
+      >;
+      readonly pendingIncomingTransactions: ReadonlyArray<{
+        readonly __typename: 'Transaction';
+        readonly id: string;
+      }>;
+      readonly transactions?: {
+        readonly __typename: 'TransactionConnection';
+        readonly edges?: ReadonlyArray<{
+          readonly __typename: 'TransactionEdge';
+          readonly node: { readonly __typename: 'Transaction'; readonly id: string };
+        }> | null;
+      } | null;
+    };
+  } | null;
+};
 
 export type TransactionByIdForWalletQueryVariables = Exact<{
   walletId: Scalars['WalletId']['input'];
   txId: Scalars['ID']['input'];
 }>;
 
+export type TransactionByIdForWalletQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly walletById:
+        | {
+            readonly __typename: 'BTCWallet';
+            readonly id: string;
+            readonly transactionById: {
+              readonly __typename: 'Transaction';
+              readonly id: string;
+              readonly status: TxStatus;
+              readonly direction: TxDirection;
+              readonly memo?: string | null;
+              readonly createdAt: number;
+              readonly settlementAmount: number;
+              readonly settlementFee: number;
+              readonly settlementDisplayFee: string;
+              readonly settlementCurrency: WalletCurrency;
+              readonly settlementDisplayAmount: string;
+              readonly settlementDisplayCurrency: string;
+              readonly settlementPrice: {
+                readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit';
+                readonly base: number;
+                readonly offset: number;
+                readonly currencyUnit: string;
+                readonly formattedAmount: string;
+              };
+              readonly initiationVia:
+                | {
+                    readonly __typename: 'InitiationViaIntraLedger';
+                    readonly counterPartyWalletId?: string | null;
+                    readonly counterPartyUsername?: string | null;
+                  }
+                | {
+                    readonly __typename: 'InitiationViaLn';
+                    readonly paymentHash: string;
+                    readonly paymentRequest: string;
+                  }
+                | { readonly __typename: 'InitiationViaOnChain'; readonly address: string };
+              readonly settlementVia:
+                | {
+                    readonly __typename: 'SettlementViaIntraLedger';
+                    readonly counterPartyWalletId?: string | null;
+                    readonly counterPartyUsername?: string | null;
+                    readonly preImage?: string | null;
+                  }
+                | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+                | {
+                    readonly __typename: 'SettlementViaOnChain';
+                    readonly transactionHash?: string | null;
+                    readonly arrivalInMempoolEstimatedAt?: number | null;
+                  };
+            };
+          }
+        | {
+            readonly __typename: 'UsdWallet';
+            readonly id: string;
+            readonly transactionById: {
+              readonly __typename: 'Transaction';
+              readonly id: string;
+              readonly status: TxStatus;
+              readonly direction: TxDirection;
+              readonly memo?: string | null;
+              readonly createdAt: number;
+              readonly settlementAmount: number;
+              readonly settlementFee: number;
+              readonly settlementDisplayFee: string;
+              readonly settlementCurrency: WalletCurrency;
+              readonly settlementDisplayAmount: string;
+              readonly settlementDisplayCurrency: string;
+              readonly settlementPrice: {
+                readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit';
+                readonly base: number;
+                readonly offset: number;
+                readonly currencyUnit: string;
+                readonly formattedAmount: string;
+              };
+              readonly initiationVia:
+                | {
+                    readonly __typename: 'InitiationViaIntraLedger';
+                    readonly counterPartyWalletId?: string | null;
+                    readonly counterPartyUsername?: string | null;
+                  }
+                | {
+                    readonly __typename: 'InitiationViaLn';
+                    readonly paymentHash: string;
+                    readonly paymentRequest: string;
+                  }
+                | { readonly __typename: 'InitiationViaOnChain'; readonly address: string };
+              readonly settlementVia:
+                | {
+                    readonly __typename: 'SettlementViaIntraLedger';
+                    readonly counterPartyWalletId?: string | null;
+                    readonly counterPartyUsername?: string | null;
+                    readonly preImage?: string | null;
+                  }
+                | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+                | {
+                    readonly __typename: 'SettlementViaOnChain';
+                    readonly transactionHash?: string | null;
+                    readonly arrivalInMempoolEstimatedAt?: number | null;
+                  };
+            };
+          };
+    };
+  } | null;
+};
 
-export type TransactionByIdForWalletQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly walletById: { readonly __typename: 'BTCWallet', readonly id: string, readonly transactionById: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } } } | { readonly __typename: 'UsdWallet', readonly id: string, readonly transactionById: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } } } } } | null };
+export type GetUsernamesQueryVariables = Exact<{ [key: string]: never }>;
 
-export type GetUsernamesQueryVariables = Exact<{ [key: string]: never; }>;
+export type GetUsernamesQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly phone?: string | null;
+    readonly username?: string | null;
+    readonly defaultAccount: { readonly __typename: 'ConsumerAccount'; readonly id: string };
+    readonly email?: { readonly __typename: 'Email'; readonly address?: string | null } | null;
+  } | null;
+};
 
+export type MigrationApiKeysQueryVariables = Exact<{ [key: string]: never }>;
 
-export type GetUsernamesQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly phone?: string | null, readonly username?: string | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string }, readonly email?: { readonly __typename: 'Email', readonly address?: string | null } | null } | null };
+export type MigrationApiKeysQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly apiKeys: ReadonlyArray<{
+      readonly __typename: 'ApiKey';
+      readonly id: string;
+      readonly revoked: boolean;
+      readonly expired: boolean;
+    }>;
+  } | null;
+};
 
-export type MigrationApiKeysQueryVariables = Exact<{ [key: string]: never; }>;
+export type MigrationOwnerQueryVariables = Exact<{ [key: string]: never }>;
 
+export type MigrationOwnerQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: { readonly __typename: 'ConsumerAccount'; readonly id: string };
+  } | null;
+};
 
-export type MigrationApiKeysQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly apiKeys: ReadonlyArray<{ readonly __typename: 'ApiKey', readonly id: string, readonly revoked: boolean, readonly expired: boolean }> } | null };
+export type MigrationPendingDepositsQueryVariables = Exact<{ [key: string]: never }>;
 
-export type MigrationOwnerQueryVariables = Exact<{ [key: string]: never; }>;
+export type MigrationPendingDepositsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly pendingIncomingTransactions: ReadonlyArray<{
+        readonly __typename: 'Transaction';
+        readonly id: string;
+        readonly status: TxStatus;
+        readonly direction: TxDirection;
+        readonly memo?: string | null;
+        readonly createdAt: number;
+        readonly settlementAmount: number;
+        readonly settlementFee: number;
+        readonly settlementDisplayFee: string;
+        readonly settlementCurrency: WalletCurrency;
+        readonly settlementDisplayAmount: string;
+        readonly settlementDisplayCurrency: string;
+        readonly settlementPrice: {
+          readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit';
+          readonly base: number;
+          readonly offset: number;
+          readonly currencyUnit: string;
+          readonly formattedAmount: string;
+        };
+        readonly initiationVia:
+          | {
+              readonly __typename: 'InitiationViaIntraLedger';
+              readonly counterPartyWalletId?: string | null;
+              readonly counterPartyUsername?: string | null;
+            }
+          | {
+              readonly __typename: 'InitiationViaLn';
+              readonly paymentHash: string;
+              readonly paymentRequest: string;
+            }
+          | { readonly __typename: 'InitiationViaOnChain'; readonly address: string };
+        readonly settlementVia:
+          | {
+              readonly __typename: 'SettlementViaIntraLedger';
+              readonly counterPartyWalletId?: string | null;
+              readonly counterPartyUsername?: string | null;
+              readonly preImage?: string | null;
+            }
+          | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+          | {
+              readonly __typename: 'SettlementViaOnChain';
+              readonly transactionHash?: string | null;
+              readonly arrivalInMempoolEstimatedAt?: number | null;
+            };
+      }>;
+    };
+  } | null;
+};
 
+export type MigrationStartMutationVariables = Exact<{ [key: string]: never }>;
 
-export type MigrationOwnerQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string } } | null };
+export type MigrationStartMutation = {
+  readonly __typename: 'Mutation';
+  readonly migrationStart: {
+    readonly __typename: 'MigrationPayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+    readonly migration?: {
+      readonly __typename: 'AccountMigration';
+      readonly status: MigrationStatus;
+    } | null;
+  };
+};
 
-export type MigrationPendingDepositsQueryVariables = Exact<{ [key: string]: never; }>;
+export type MigrationTransactionsPresenceQueryVariables = Exact<{ [key: string]: never }>;
 
-
-export type MigrationPendingDepositsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly pendingIncomingTransactions: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } }> } } | null };
-
-export type MigrationStartMutationVariables = Exact<{ [key: string]: never; }>;
-
-
-export type MigrationStartMutation = { readonly __typename: 'Mutation', readonly migrationStart: { readonly __typename: 'MigrationPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }>, readonly migration?: { readonly __typename: 'AccountMigration', readonly status: MigrationStatus } | null } };
-
-export type MigrationTransactionsPresenceQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type MigrationTransactionsPresenceQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly transactions?: { readonly __typename: 'TransactionConnection', readonly edges?: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly cursor: string }> | null } | null } } | null };
+export type MigrationTransactionsPresenceQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly transactions?: {
+        readonly __typename: 'TransactionConnection';
+        readonly edges?: ReadonlyArray<{
+          readonly __typename: 'TransactionEdge';
+          readonly cursor: string;
+        }> | null;
+      } | null;
+    };
+  } | null;
+};
 
 export type MigrationLnAddressTransferMutationVariables = Exact<{
   input: MigrationLnAddressTransferInput;
 }>;
 
+export type MigrationLnAddressTransferMutation = {
+  readonly __typename: 'Mutation';
+  readonly migrationLnAddressTransfer: {
+    readonly __typename: 'MigrationLnAddressTransferPayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+    readonly results: ReadonlyArray<{
+      readonly __typename: 'MigrationLnAddressTransferResult';
+      readonly identifier: string;
+      readonly lightningAddress?: string | null;
+      readonly status: MigrationLnAddressTransferStatus;
+    }>;
+  };
+};
 
-export type MigrationLnAddressTransferMutation = { readonly __typename: 'Mutation', readonly migrationLnAddressTransfer: { readonly __typename: 'MigrationLnAddressTransferPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }>, readonly results: ReadonlyArray<{ readonly __typename: 'MigrationLnAddressTransferResult', readonly identifier: string, readonly lightningAddress?: string | null, readonly status: MigrationLnAddressTransferStatus }> } };
+export type MigrationQueryVariables = Exact<{ [key: string]: never }>;
 
-export type MigrationQueryVariables = Exact<{ [key: string]: never; }>;
+export type MigrationQuery = {
+  readonly __typename: 'Query';
+  readonly migration?: {
+    readonly __typename: 'AccountMigration';
+    readonly preview: {
+      readonly __typename: 'AccountMigrationPreview';
+      readonly balanceSats: number;
+      readonly feeSats: number;
+      readonly feeCoveredByBlink: boolean;
+      readonly receiveSats: number;
+    };
+  } | null;
+};
 
+export type MigrationStatusQueryVariables = Exact<{ [key: string]: never }>;
 
-export type MigrationQuery = { readonly __typename: 'Query', readonly migration?: { readonly __typename: 'AccountMigration', readonly preview: { readonly __typename: 'AccountMigrationPreview', readonly balanceSats: number, readonly feeSats: number, readonly feeCoveredByBlink: boolean, readonly receiveSats: number } } | null };
+export type MigrationStatusQuery = {
+  readonly __typename: 'Query';
+  readonly migration?: {
+    readonly __typename: 'AccountMigration';
+    readonly status: MigrationStatus;
+  } | null;
+};
 
-export type MigrationStatusQueryVariables = Exact<{ [key: string]: never; }>;
+export type MigrationSupportDetailsQueryVariables = Exact<{ [key: string]: never }>;
 
-
-export type MigrationStatusQuery = { readonly __typename: 'Query', readonly migration?: { readonly __typename: 'AccountMigration', readonly status: MigrationStatus } | null };
-
-export type MigrationSupportDetailsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type MigrationSupportDetailsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly phone?: string | null, readonly username?: string | null, readonly email?: { readonly __typename: 'Email', readonly address?: string | null } | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string } } | null };
+export type MigrationSupportDetailsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly phone?: string | null;
+    readonly username?: string | null;
+    readonly email?: { readonly __typename: 'Email'; readonly address?: string | null } | null;
+    readonly defaultAccount: { readonly __typename: 'ConsumerAccount'; readonly id: string };
+  } | null;
+};
 
 export type MigrationCommitMutationVariables = Exact<{
   input: MigrationCommitInput;
 }>;
 
+export type MigrationCommitMutation = {
+  readonly __typename: 'Mutation';
+  readonly migrationCommit: {
+    readonly __typename: 'MigrationPayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+  };
+};
 
-export type MigrationCommitMutation = { readonly __typename: 'Mutation', readonly migrationCommit: { readonly __typename: 'MigrationPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }> } };
+export type WindDownQueryVariables = Exact<{ [key: string]: never }>;
 
-export type WindDownQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type WindDownQuery = { readonly __typename: 'Query', readonly windDown?: { readonly __typename: 'AccountWindDown', readonly status: WindDownStatus, readonly reason: WindDownReason, readonly receiveDisabledAt: number, readonly finalDeadline: number, readonly gateArmsAt: number, readonly timezone: string } | null };
+export type WindDownQuery = {
+  readonly __typename: 'Query';
+  readonly windDown?: {
+    readonly __typename: 'AccountWindDown';
+    readonly status: WindDownStatus;
+    readonly reason: WindDownReason;
+    readonly receiveDisabledAt: number;
+    readonly finalDeadline: number;
+    readonly gateArmsAt: number;
+    readonly timezone: string;
+  } | null;
+};
 
 export type CardUpdateMutationVariables = Exact<{
   input: CardUpdateInput;
 }>;
 
-
-export type CardUpdateMutation = { readonly __typename: 'Mutation', readonly cardUpdate: { readonly __typename: 'Card', readonly id: string, readonly status: CardStatus } };
+export type CardUpdateMutation = {
+  readonly __typename: 'Mutation';
+  readonly cardUpdate: {
+    readonly __typename: 'Card';
+    readonly id: string;
+    readonly status: CardStatus;
+  };
+};
 
 export type CardTransactionsPaginatedQueryVariables = Exact<{
   cardId: Scalars['ID']['input'];
@@ -4217,205 +5032,818 @@ export type CardTransactionsPaginatedQueryVariables = Exact<{
   after?: InputMaybe<Scalars['String']['input']>;
 }>;
 
+export type CardTransactionsPaginatedQuery = {
+  readonly __typename: 'Query';
+  readonly cardTransactionsPaginated: {
+    readonly __typename: 'CardTransactionConnection';
+    readonly edges: ReadonlyArray<{
+      readonly __typename: 'CardTransactionEdge';
+      readonly cursor: string;
+      readonly node: {
+        readonly __typename: 'CardTransaction';
+        readonly cardId: string;
+        readonly id: string;
+        readonly amount: number;
+        readonly currency: string;
+        readonly merchantName: string;
+        readonly merchantCategory?: string | null;
+        readonly enrichedMerchantCategory?: string | null;
+        readonly merchantCategoryCode?: string | null;
+        readonly merchantCity?: string | null;
+        readonly merchantCountry?: string | null;
+        readonly status: TransactionStatus;
+        readonly createdAt: string;
+        readonly satsAmount?: number | null;
+        readonly btcRate?: number | null;
+        readonly cardLastFour?: string | null;
+        readonly paymentMethod?: CardPaymentMethod | null;
+        readonly declineReason?: CardDeclineReason | null;
+      };
+    }>;
+    readonly pageInfo: {
+      readonly __typename: 'CardTransactionPageInfo';
+      readonly endCursor?: string | null;
+      readonly hasNextPage: boolean;
+      readonly hasPreviousPage: boolean;
+      readonly startCursor?: string | null;
+    };
+  };
+};
 
-export type CardTransactionsPaginatedQuery = { readonly __typename: 'Query', readonly cardTransactionsPaginated: { readonly __typename: 'CardTransactionConnection', readonly edges: ReadonlyArray<{ readonly __typename: 'CardTransactionEdge', readonly cursor: string, readonly node: { readonly __typename: 'CardTransaction', readonly cardId: string, readonly id: string, readonly amount: number, readonly currency: string, readonly merchantName: string, readonly merchantCategory?: string | null, readonly enrichedMerchantCategory?: string | null, readonly merchantCategoryCode?: string | null, readonly merchantCity?: string | null, readonly merchantCountry?: string | null, readonly status: TransactionStatus, readonly createdAt: string, readonly satsAmount?: number | null, readonly btcRate?: number | null, readonly cardLastFour?: string | null, readonly paymentMethod?: CardPaymentMethod | null, readonly declineReason?: CardDeclineReason | null } }>, readonly pageInfo: { readonly __typename: 'CardTransactionPageInfo', readonly endCursor?: string | null, readonly hasNextPage: boolean, readonly hasPreviousPage: boolean, readonly startCursor?: string | null } } };
+export type CardSpendingControlsFragment = {
+  readonly __typename: 'Card';
+  readonly id: string;
+  readonly spendingLimits: ReadonlyArray<{
+    readonly __typename: 'SpendingLimit';
+    readonly category: SpendingCategory;
+    readonly period: SpendingPeriod;
+    readonly limitCents: number;
+  }>;
+  readonly spendingToggles: ReadonlyArray<{
+    readonly __typename: 'SpendingToggle';
+    readonly category: SpendingCategory;
+    readonly enabled: boolean;
+  }>;
+};
 
-export type CardSpendingControlsFragment = { readonly __typename: 'Card', readonly id: string, readonly spendingLimits: ReadonlyArray<{ readonly __typename: 'SpendingLimit', readonly category: SpendingCategory, readonly period: SpendingPeriod, readonly limitCents: number }>, readonly spendingToggles: ReadonlyArray<{ readonly __typename: 'SpendingToggle', readonly category: SpendingCategory, readonly enabled: boolean }> };
+export type CardSpendingControlsQueryVariables = Exact<{ [key: string]: never }>;
 
-export type CardSpendingControlsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type CardSpendingControlsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly spendingLimits: ReadonlyArray<{ readonly __typename: 'SpendingLimit', readonly category: SpendingCategory, readonly period: SpendingPeriod, readonly limitCents: number }>, readonly spendingToggles: ReadonlyArray<{ readonly __typename: 'SpendingToggle', readonly category: SpendingCategory, readonly enabled: boolean }> }> } } | null };
+export type CardSpendingControlsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly cards: ReadonlyArray<{
+        readonly __typename: 'Card';
+        readonly id: string;
+        readonly spendingLimits: ReadonlyArray<{
+          readonly __typename: 'SpendingLimit';
+          readonly category: SpendingCategory;
+          readonly period: SpendingPeriod;
+          readonly limitCents: number;
+        }>;
+        readonly spendingToggles: ReadonlyArray<{
+          readonly __typename: 'SpendingToggle';
+          readonly category: SpendingCategory;
+          readonly enabled: boolean;
+        }>;
+      }>;
+    };
+  } | null;
+};
 
 export type CardSpendingLimitSetMutationVariables = Exact<{
   input: CardSpendingLimitSetInput;
 }>;
 
-
-export type CardSpendingLimitSetMutation = { readonly __typename: 'Mutation', readonly cardSpendingLimitSet: { readonly __typename: 'CardSpendingLimitSetPayload', readonly limit: { readonly __typename: 'SpendingLimit', readonly category: SpendingCategory, readonly period: SpendingPeriod, readonly limitCents: number } } };
+export type CardSpendingLimitSetMutation = {
+  readonly __typename: 'Mutation';
+  readonly cardSpendingLimitSet: {
+    readonly __typename: 'CardSpendingLimitSetPayload';
+    readonly limit: {
+      readonly __typename: 'SpendingLimit';
+      readonly category: SpendingCategory;
+      readonly period: SpendingPeriod;
+      readonly limitCents: number;
+    };
+  };
+};
 
 export type CardSpendingLimitRemoveMutationVariables = Exact<{
   input: CardSpendingLimitRemoveInput;
 }>;
 
-
-export type CardSpendingLimitRemoveMutation = { readonly __typename: 'Mutation', readonly cardSpendingLimitRemove: { readonly __typename: 'CardSpendingLimitRemovePayload', readonly removedLimit: { readonly __typename: 'SpendingLimit', readonly category: SpendingCategory, readonly period: SpendingPeriod, readonly limitCents: number } } };
+export type CardSpendingLimitRemoveMutation = {
+  readonly __typename: 'Mutation';
+  readonly cardSpendingLimitRemove: {
+    readonly __typename: 'CardSpendingLimitRemovePayload';
+    readonly removedLimit: {
+      readonly __typename: 'SpendingLimit';
+      readonly category: SpendingCategory;
+      readonly period: SpendingPeriod;
+      readonly limitCents: number;
+    };
+  };
+};
 
 export type CardSpendingToggleSetMutationVariables = Exact<{
   input: CardSpendingToggleSetInput;
 }>;
 
-
-export type CardSpendingToggleSetMutation = { readonly __typename: 'Mutation', readonly cardSpendingToggleSet: { readonly __typename: 'CardSpendingToggleSetPayload', readonly toggle: { readonly __typename: 'SpendingToggle', readonly category: SpendingCategory, readonly enabled: boolean } } };
+export type CardSpendingToggleSetMutation = {
+  readonly __typename: 'Mutation';
+  readonly cardSpendingToggleSet: {
+    readonly __typename: 'CardSpendingToggleSetPayload';
+    readonly toggle: {
+      readonly __typename: 'SpendingToggle';
+      readonly category: SpendingCategory;
+      readonly enabled: boolean;
+    };
+  };
+};
 
 export type CardUpdateLimitsMutationVariables = Exact<{
   input: CardUpdateInput;
 }>;
 
-
-export type CardUpdateLimitsMutation = { readonly __typename: 'Mutation', readonly cardUpdate: { readonly __typename: 'Card', readonly id: string, readonly dailyLimitCents?: number | null, readonly monthlyLimitCents?: number | null } };
+export type CardUpdateLimitsMutation = {
+  readonly __typename: 'Mutation';
+  readonly cardUpdate: {
+    readonly __typename: 'Card';
+    readonly id: string;
+    readonly dailyLimitCents?: number | null;
+    readonly monthlyLimitCents?: number | null;
+  };
+};
 
 export type CardHolderKycQueryVariables = Exact<{
   cardId: Scalars['ID']['input'];
 }>;
 
+export type CardHolderKycQuery = {
+  readonly __typename: 'Query';
+  readonly cardHolder: {
+    readonly __typename: 'CardHolder';
+    readonly dateOfBirth?: string | null;
+    readonly address?: {
+      readonly __typename: 'CardholderAddress';
+      readonly line1: string;
+      readonly line2?: string | null;
+      readonly city: string;
+      readonly region: string;
+      readonly postalCode: string;
+      readonly countryCode: string;
+    } | null;
+  };
+};
 
-export type CardHolderKycQuery = { readonly __typename: 'Query', readonly cardHolder: { readonly __typename: 'CardHolder', readonly dateOfBirth?: string | null, readonly address?: { readonly __typename: 'CardholderAddress', readonly line1: string, readonly line2?: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly countryCode: string } | null } };
+export type PersonalDetailsQueryVariables = Exact<{ [key: string]: never }>;
 
-export type PersonalDetailsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type PersonalDetailsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly phone?: string | null, readonly email?: { readonly __typename: 'Email', readonly address?: string | null } | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly firstName?: string | null, readonly lastName?: string | null, readonly onboardingStatus?: OnboardingStatus | null, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly shippingAddress?: { readonly __typename: 'ShippingAddress', readonly firstName?: string | null, readonly lastName?: string | null, readonly line1: string, readonly line2?: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly country?: string | null, readonly countryCode: string, readonly phoneNumber?: string | null } | null }> } } | null };
+export type PersonalDetailsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly phone?: string | null;
+    readonly email?: { readonly __typename: 'Email'; readonly address?: string | null } | null;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly firstName?: string | null;
+      readonly lastName?: string | null;
+      readonly onboardingStatus?: OnboardingStatus | null;
+      readonly cards: ReadonlyArray<{
+        readonly __typename: 'Card';
+        readonly id: string;
+        readonly shippingAddress?: {
+          readonly __typename: 'ShippingAddress';
+          readonly firstName?: string | null;
+          readonly lastName?: string | null;
+          readonly line1: string;
+          readonly line2?: string | null;
+          readonly city: string;
+          readonly region: string;
+          readonly postalCode: string;
+          readonly country?: string | null;
+          readonly countryCode: string;
+          readonly phoneNumber?: string | null;
+        } | null;
+      }>;
+    };
+  } | null;
+};
 
 export type CardCloseMutationVariables = Exact<{
   input: CardUpdateInput;
 }>;
 
+export type CardCloseMutation = {
+  readonly __typename: 'Mutation';
+  readonly cardUpdate: {
+    readonly __typename: 'Card';
+    readonly id: string;
+    readonly status: CardStatus;
+  };
+};
 
-export type CardCloseMutation = { readonly __typename: 'Mutation', readonly cardUpdate: { readonly __typename: 'Card', readonly id: string, readonly status: CardStatus } };
+export type CardTransactionDetailsFragment = {
+  readonly __typename: 'CardTransaction';
+  readonly id: string;
+  readonly amount: number;
+  readonly currency: string;
+  readonly merchantName: string;
+  readonly merchantCategory?: string | null;
+  readonly enrichedMerchantCategory?: string | null;
+  readonly merchantCategoryCode?: string | null;
+  readonly merchantCity?: string | null;
+  readonly merchantCountry?: string | null;
+  readonly status: TransactionStatus;
+  readonly createdAt: string;
+};
 
-export type CardTransactionDetailsFragment = { readonly __typename: 'CardTransaction', readonly id: string, readonly amount: number, readonly currency: string, readonly merchantName: string, readonly merchantCategory?: string | null, readonly enrichedMerchantCategory?: string | null, readonly merchantCategoryCode?: string | null, readonly merchantCity?: string | null, readonly merchantCountry?: string | null, readonly status: TransactionStatus, readonly createdAt: string };
+export type CardTransactionEnrichmentFragment = {
+  readonly __typename: 'CardTransaction';
+  readonly satsAmount?: number | null;
+  readonly btcRate?: number | null;
+  readonly cardLastFour?: string | null;
+  readonly paymentMethod?: CardPaymentMethod | null;
+  readonly declineReason?: CardDeclineReason | null;
+};
 
-export type CardTransactionEnrichmentFragment = { readonly __typename: 'CardTransaction', readonly satsAmount?: number | null, readonly btcRate?: number | null, readonly cardLastFour?: string | null, readonly paymentMethod?: CardPaymentMethod | null, readonly declineReason?: CardDeclineReason | null };
+export type CardEncryptionPublicKeyQueryVariables = Exact<{ [key: string]: never }>;
 
-export type CardEncryptionPublicKeyQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type CardEncryptionPublicKeyQuery = { readonly __typename: 'Query', readonly cardEncryptionPublicKey: string };
+export type CardEncryptionPublicKeyQuery = {
+  readonly __typename: 'Query';
+  readonly cardEncryptionPublicKey: string;
+};
 
 export type CardSecretsEncryptedQueryVariables = Exact<{
   cardId: Scalars['ID']['input'];
   sessionId: Scalars['String']['input'];
 }>;
 
+export type CardSecretsEncryptedQuery = {
+  readonly __typename: 'Query';
+  readonly cardSecretsEncrypted: {
+    readonly __typename: 'CardSecretsEncrypted';
+    readonly expirationMonth?: string | null;
+    readonly expirationYear?: string | null;
+    readonly encryptedPan: {
+      readonly __typename: 'EncryptedData';
+      readonly iv: string;
+      readonly data: string;
+    };
+    readonly encryptedCvc: {
+      readonly __typename: 'EncryptedData';
+      readonly iv: string;
+      readonly data: string;
+    };
+  };
+};
 
-export type CardSecretsEncryptedQuery = { readonly __typename: 'Query', readonly cardSecretsEncrypted: { readonly __typename: 'CardSecretsEncrypted', readonly expirationMonth?: string | null, readonly expirationYear?: string | null, readonly encryptedPan: { readonly __typename: 'EncryptedData', readonly iv: string, readonly data: string }, readonly encryptedCvc: { readonly __typename: 'EncryptedData', readonly iv: string, readonly data: string } } };
+export type CardApplicationStatusQueryVariables = Exact<{ [key: string]: never }>;
 
-export type CardApplicationStatusQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type CardApplicationStatusQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cardConsumerApplications: ReadonlyArray<{ readonly __typename: 'ConsumerApplication', readonly id: string, readonly applicationStatus: ApplicationStatus }> } } | null };
+export type CardApplicationStatusQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly cardConsumerApplications: ReadonlyArray<{
+        readonly __typename: 'ConsumerApplication';
+        readonly id: string;
+        readonly applicationStatus: ApplicationStatus;
+      }>;
+    };
+  } | null;
+};
 
 export type CardConsumerApplicationCreateMutationVariables = Exact<{
   input: CardConsumerApplicationCreateInput;
 }>;
 
+export type CardConsumerApplicationCreateMutation = {
+  readonly __typename: 'Mutation';
+  readonly cardConsumerApplicationCreate: {
+    readonly __typename: 'ConsumerApplication';
+    readonly id: string;
+    readonly applicationStatus: ApplicationStatus;
+  };
+};
 
-export type CardConsumerApplicationCreateMutation = { readonly __typename: 'Mutation', readonly cardConsumerApplicationCreate: { readonly __typename: 'ConsumerApplication', readonly id: string, readonly applicationStatus: ApplicationStatus } };
+export type CardKycStatusQueryVariables = Exact<{ [key: string]: never }>;
 
-export type CardKycStatusQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type CardKycStatusQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly onboardingStatus?: OnboardingStatus | null, readonly flowType?: KycFlowType | null } } | null };
+export type CardKycStatusQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly onboardingStatus?: OnboardingStatus | null;
+      readonly flowType?: KycFlowType | null;
+    };
+  } | null;
+};
 
 export type LnInvoiceCreateOnBehalfOfRecipientMutationVariables = Exact<{
   input: LnInvoiceCreateOnBehalfOfRecipientInput;
 }>;
 
-
-export type LnInvoiceCreateOnBehalfOfRecipientMutation = { readonly __typename: 'Mutation', readonly lnInvoiceCreateOnBehalfOfRecipient: { readonly __typename: 'LnInvoicePayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly invoice?: { readonly __typename: 'LnInvoice', readonly paymentRequest: string } | null } };
+export type LnInvoiceCreateOnBehalfOfRecipientMutation = {
+  readonly __typename: 'Mutation';
+  readonly lnInvoiceCreateOnBehalfOfRecipient: {
+    readonly __typename: 'LnInvoicePayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly invoice?: { readonly __typename: 'LnInvoice'; readonly paymentRequest: string } | null;
+  };
+};
 
 export type CardCreateMutationVariables = Exact<{
   input: CardCreateInput;
 }>;
 
-
-export type CardCreateMutation = { readonly __typename: 'Mutation', readonly cardCreate: { readonly __typename: 'Card', readonly id: string, readonly lastFour: string, readonly cardType: CardType, readonly status: CardStatus } };
+export type CardCreateMutation = {
+  readonly __typename: 'Mutation';
+  readonly cardCreate: {
+    readonly __typename: 'Card';
+    readonly id: string;
+    readonly lastFour: string;
+    readonly cardType: CardType;
+    readonly status: CardStatus;
+  };
+};
 
 export type CardPinUpdateMutationVariables = Exact<{
   input: CardPinUpdateInput;
 }>;
 
-
-export type CardPinUpdateMutation = { readonly __typename: 'Mutation', readonly cardPinUpdate: boolean };
+export type CardPinUpdateMutation = {
+  readonly __typename: 'Mutation';
+  readonly cardPinUpdate: boolean;
+};
 
 export type CardReplaceMutationVariables = Exact<{
   input: CardReplaceInput;
 }>;
 
+export type CardReplaceMutation = {
+  readonly __typename: 'Mutation';
+  readonly cardReplace: { readonly __typename: 'CardReplacement'; readonly id: string };
+};
 
-export type CardReplaceMutation = { readonly __typename: 'Mutation', readonly cardReplace: { readonly __typename: 'CardReplacement', readonly id: string } };
+export type ConversionScreenQueryVariables = Exact<{ [key: string]: never }>;
 
-export type ConversionScreenQueryVariables = Exact<{ [key: string]: never; }>;
+export type ConversionScreenQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly wallets: ReadonlyArray<
+        | {
+            readonly __typename: 'BTCWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+        | {
+            readonly __typename: 'UsdWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+      >;
+    };
+  } | null;
+};
 
+export type DebugScreenQueryVariables = Exact<{ [key: string]: never }>;
 
-export type ConversionScreenQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency } | { readonly __typename: 'UsdWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency }> } } | null };
+export type DebugScreenQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: { readonly __typename: 'ConsumerAccount'; readonly id: string };
+  } | null;
+};
 
-export type DebugScreenQueryVariables = Exact<{ [key: string]: never; }>;
+export type MyQuizQuestionsQueryVariables = Exact<{ [key: string]: never }>;
 
-
-export type DebugScreenQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string } } | null };
-
-export type MyQuizQuestionsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type MyQuizQuestionsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly quiz: ReadonlyArray<{ readonly __typename: 'Quiz', readonly id: string, readonly amount: number, readonly completed: boolean, readonly notBefore?: number | null }> } } | null };
+export type MyQuizQuestionsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly quiz: ReadonlyArray<{
+        readonly __typename: 'Quiz';
+        readonly id: string;
+        readonly amount: number;
+        readonly completed: boolean;
+        readonly notBefore?: number | null;
+      }>;
+    };
+  } | null;
+};
 
 export type QuizClaimMutationVariables = Exact<{
   input: QuizClaimInput;
 }>;
 
-
-export type QuizClaimMutation = { readonly __typename: 'Mutation', readonly quizClaim: { readonly __typename: 'QuizClaimPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }>, readonly quizzes: ReadonlyArray<{ readonly __typename: 'Quiz', readonly id: string, readonly amount: number, readonly completed: boolean, readonly notBefore?: number | null }> } };
+export type QuizClaimMutation = {
+  readonly __typename: 'Mutation';
+  readonly quizClaim: {
+    readonly __typename: 'QuizClaimPayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+    readonly quizzes: ReadonlyArray<{
+      readonly __typename: 'Quiz';
+      readonly id: string;
+      readonly amount: number;
+      readonly completed: boolean;
+      readonly notBefore?: number | null;
+    }>;
+  };
+};
 
 export type UserEmailRegistrationValidateMutationVariables = Exact<{
   input: UserEmailRegistrationValidateInput;
 }>;
 
+export type UserEmailRegistrationValidateMutation = {
+  readonly __typename: 'Mutation';
+  readonly userEmailRegistrationValidate: {
+    readonly __typename: 'UserEmailRegistrationValidatePayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly me?: {
+      readonly __typename: 'User';
+      readonly id: string;
+      readonly email?: {
+        readonly __typename: 'Email';
+        readonly address?: string | null;
+        readonly verified?: boolean | null;
+      } | null;
+    } | null;
+  };
+};
 
-export type UserEmailRegistrationValidateMutation = { readonly __typename: 'Mutation', readonly userEmailRegistrationValidate: { readonly __typename: 'UserEmailRegistrationValidatePayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly me?: { readonly __typename: 'User', readonly id: string, readonly email?: { readonly __typename: 'Email', readonly address?: string | null, readonly verified?: boolean | null } | null } | null } };
+export type FullOnboardingScreenQueryVariables = Exact<{ [key: string]: never }>;
 
-export type FullOnboardingScreenQueryVariables = Exact<{ [key: string]: never; }>;
+export type FullOnboardingScreenQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly onboardingStatus?: OnboardingStatus | null;
+    };
+  } | null;
+};
 
+export type AddressScreenQueryVariables = Exact<{ [key: string]: never }>;
 
-export type FullOnboardingScreenQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly onboardingStatus?: OnboardingStatus | null } } | null };
+export type AddressScreenQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly username?: string | null;
+  } | null;
+};
 
-export type AddressScreenQueryVariables = Exact<{ [key: string]: never; }>;
+export type HomeAuthedQueryVariables = Exact<{ [key: string]: never }>;
 
+export type HomeAuthedQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly language: string;
+    readonly username?: string | null;
+    readonly phone?: string | null;
+    readonly email?: {
+      readonly __typename: 'Email';
+      readonly address?: string | null;
+      readonly verified?: boolean | null;
+    } | null;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly level: AccountLevel;
+      readonly defaultWalletId: string;
+      readonly pendingIncomingTransactions: ReadonlyArray<{
+        readonly __typename: 'Transaction';
+        readonly id: string;
+        readonly status: TxStatus;
+        readonly direction: TxDirection;
+        readonly memo?: string | null;
+        readonly createdAt: number;
+        readonly settlementAmount: number;
+        readonly settlementFee: number;
+        readonly settlementDisplayFee: string;
+        readonly settlementCurrency: WalletCurrency;
+        readonly settlementDisplayAmount: string;
+        readonly settlementDisplayCurrency: string;
+        readonly settlementPrice: {
+          readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit';
+          readonly base: number;
+          readonly offset: number;
+          readonly currencyUnit: string;
+          readonly formattedAmount: string;
+        };
+        readonly initiationVia:
+          | {
+              readonly __typename: 'InitiationViaIntraLedger';
+              readonly counterPartyWalletId?: string | null;
+              readonly counterPartyUsername?: string | null;
+            }
+          | {
+              readonly __typename: 'InitiationViaLn';
+              readonly paymentHash: string;
+              readonly paymentRequest: string;
+            }
+          | { readonly __typename: 'InitiationViaOnChain'; readonly address: string };
+        readonly settlementVia:
+          | {
+              readonly __typename: 'SettlementViaIntraLedger';
+              readonly counterPartyWalletId?: string | null;
+              readonly counterPartyUsername?: string | null;
+              readonly preImage?: string | null;
+            }
+          | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+          | {
+              readonly __typename: 'SettlementViaOnChain';
+              readonly transactionHash?: string | null;
+              readonly arrivalInMempoolEstimatedAt?: number | null;
+            };
+      }>;
+      readonly transactions?: {
+        readonly __typename: 'TransactionConnection';
+        readonly pageInfo: {
+          readonly __typename: 'PageInfo';
+          readonly hasNextPage: boolean;
+          readonly hasPreviousPage: boolean;
+          readonly startCursor?: string | null;
+          readonly endCursor?: string | null;
+        };
+        readonly edges?: ReadonlyArray<{
+          readonly __typename: 'TransactionEdge';
+          readonly cursor: string;
+          readonly node: {
+            readonly __typename: 'Transaction';
+            readonly id: string;
+            readonly status: TxStatus;
+            readonly direction: TxDirection;
+            readonly memo?: string | null;
+            readonly createdAt: number;
+            readonly settlementAmount: number;
+            readonly settlementFee: number;
+            readonly settlementDisplayFee: string;
+            readonly settlementCurrency: WalletCurrency;
+            readonly settlementDisplayAmount: string;
+            readonly settlementDisplayCurrency: string;
+            readonly settlementPrice: {
+              readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit';
+              readonly base: number;
+              readonly offset: number;
+              readonly currencyUnit: string;
+              readonly formattedAmount: string;
+            };
+            readonly initiationVia:
+              | {
+                  readonly __typename: 'InitiationViaIntraLedger';
+                  readonly counterPartyWalletId?: string | null;
+                  readonly counterPartyUsername?: string | null;
+                }
+              | {
+                  readonly __typename: 'InitiationViaLn';
+                  readonly paymentHash: string;
+                  readonly paymentRequest: string;
+                }
+              | { readonly __typename: 'InitiationViaOnChain'; readonly address: string };
+            readonly settlementVia:
+              | {
+                  readonly __typename: 'SettlementViaIntraLedger';
+                  readonly counterPartyWalletId?: string | null;
+                  readonly counterPartyUsername?: string | null;
+                  readonly preImage?: string | null;
+                }
+              | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+              | {
+                  readonly __typename: 'SettlementViaOnChain';
+                  readonly transactionHash?: string | null;
+                  readonly arrivalInMempoolEstimatedAt?: number | null;
+                };
+          };
+        }> | null;
+      } | null;
+      readonly wallets: ReadonlyArray<
+        | {
+            readonly __typename: 'BTCWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+        | {
+            readonly __typename: 'UsdWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+      >;
+    };
+  } | null;
+};
 
-export type AddressScreenQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly username?: string | null } | null };
+export type HomeUnauthedQueryVariables = Exact<{ [key: string]: never }>;
 
-export type HomeAuthedQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type HomeAuthedQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly language: string, readonly username?: string | null, readonly phone?: string | null, readonly email?: { readonly __typename: 'Email', readonly address?: string | null, readonly verified?: boolean | null } | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly level: AccountLevel, readonly defaultWalletId: string, readonly pendingIncomingTransactions: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } }>, readonly transactions?: { readonly __typename: 'TransactionConnection', readonly pageInfo: { readonly __typename: 'PageInfo', readonly hasNextPage: boolean, readonly hasPreviousPage: boolean, readonly startCursor?: string | null, readonly endCursor?: string | null }, readonly edges?: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly cursor: string, readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } } }> | null } | null, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency } | { readonly __typename: 'UsdWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency }> } } | null };
-
-export type HomeUnauthedQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type HomeUnauthedQuery = { readonly __typename: 'Query', readonly globals?: { readonly __typename: 'Globals', readonly network: Network } | null, readonly currencyList: ReadonlyArray<{ readonly __typename: 'Currency', readonly id: string, readonly flag: string, readonly name: string, readonly symbol: string, readonly fractionDigits: number }> };
+export type HomeUnauthedQuery = {
+  readonly __typename: 'Query';
+  readonly globals?: { readonly __typename: 'Globals'; readonly network: Network } | null;
+  readonly currencyList: ReadonlyArray<{
+    readonly __typename: 'Currency';
+    readonly id: string;
+    readonly flag: string;
+    readonly name: string;
+    readonly symbol: string;
+    readonly fractionDigits: number;
+  }>;
+};
 
 export type BulletinsQueryVariables = Exact<{
   first: Scalars['Int']['input'];
   after?: InputMaybe<Scalars['String']['input']>;
 }>;
 
-
-export type BulletinsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly unacknowledgedStatefulNotificationsWithBulletinEnabled: { readonly __typename: 'StatefulNotificationConnection', readonly pageInfo: { readonly __typename: 'PageInfo', readonly endCursor?: string | null, readonly hasNextPage: boolean, readonly hasPreviousPage: boolean, readonly startCursor?: string | null }, readonly edges: ReadonlyArray<{ readonly __typename: 'StatefulNotificationEdge', readonly cursor: string, readonly node: { readonly __typename: 'StatefulNotification', readonly id: string, readonly title: string, readonly body: string, readonly createdAt: number, readonly acknowledgedAt?: number | null, readonly bulletinEnabled: boolean, readonly dismissible: boolean, readonly icon?: Icon | null, readonly action?: { readonly __typename: 'OpenDeepLinkAction', readonly deepLink: string, readonly label?: string | null } | { readonly __typename: 'OpenExternalLinkAction', readonly url: string, readonly label?: string | null } | null } }> } } | null };
+export type BulletinsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly unacknowledgedStatefulNotificationsWithBulletinEnabled: {
+      readonly __typename: 'StatefulNotificationConnection';
+      readonly pageInfo: {
+        readonly __typename: 'PageInfo';
+        readonly endCursor?: string | null;
+        readonly hasNextPage: boolean;
+        readonly hasPreviousPage: boolean;
+        readonly startCursor?: string | null;
+      };
+      readonly edges: ReadonlyArray<{
+        readonly __typename: 'StatefulNotificationEdge';
+        readonly cursor: string;
+        readonly node: {
+          readonly __typename: 'StatefulNotification';
+          readonly id: string;
+          readonly title: string;
+          readonly body: string;
+          readonly createdAt: number;
+          readonly acknowledgedAt?: number | null;
+          readonly bulletinEnabled: boolean;
+          readonly dismissible: boolean;
+          readonly icon?: Icon | null;
+          readonly action?:
+            | {
+                readonly __typename: 'OpenDeepLinkAction';
+                readonly deepLink: string;
+                readonly label?: string | null;
+              }
+            | {
+                readonly __typename: 'OpenExternalLinkAction';
+                readonly url: string;
+                readonly label?: string | null;
+              }
+            | null;
+        };
+      }>;
+    };
+  } | null;
+};
 
 export type StatefulNotificationAcknowledgeMutationVariables = Exact<{
   input: StatefulNotificationAcknowledgeInput;
 }>;
 
-
-export type StatefulNotificationAcknowledgeMutation = { readonly __typename: 'Mutation', readonly statefulNotificationAcknowledge: { readonly __typename: 'StatefulNotificationAcknowledgePayload', readonly notification: { readonly __typename: 'StatefulNotification', readonly acknowledgedAt?: number | null } } };
+export type StatefulNotificationAcknowledgeMutation = {
+  readonly __typename: 'Mutation';
+  readonly statefulNotificationAcknowledge: {
+    readonly __typename: 'StatefulNotificationAcknowledgePayload';
+    readonly notification: {
+      readonly __typename: 'StatefulNotification';
+      readonly acknowledgedAt?: number | null;
+    };
+  };
+};
 
 export type StatefulNotificationsQueryVariables = Exact<{
   after?: InputMaybe<Scalars['String']['input']>;
 }>;
 
+export type StatefulNotificationsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly statefulNotificationsWithoutBulletinEnabled: {
+      readonly __typename: 'StatefulNotificationConnection';
+      readonly nodes: ReadonlyArray<{
+        readonly __typename: 'StatefulNotification';
+        readonly id: string;
+        readonly title: string;
+        readonly body: string;
+        readonly createdAt: number;
+        readonly acknowledgedAt?: number | null;
+        readonly bulletinEnabled: boolean;
+        readonly icon?: Icon | null;
+        readonly action?:
+          | {
+              readonly __typename: 'OpenDeepLinkAction';
+              readonly deepLink: string;
+              readonly label?: string | null;
+            }
+          | {
+              readonly __typename: 'OpenExternalLinkAction';
+              readonly url: string;
+              readonly label?: string | null;
+            }
+          | null;
+      }>;
+      readonly pageInfo: {
+        readonly __typename: 'PageInfo';
+        readonly endCursor?: string | null;
+        readonly hasNextPage: boolean;
+        readonly hasPreviousPage: boolean;
+        readonly startCursor?: string | null;
+      };
+    };
+  } | null;
+};
 
-export type StatefulNotificationsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly statefulNotificationsWithoutBulletinEnabled: { readonly __typename: 'StatefulNotificationConnection', readonly nodes: ReadonlyArray<{ readonly __typename: 'StatefulNotification', readonly id: string, readonly title: string, readonly body: string, readonly createdAt: number, readonly acknowledgedAt?: number | null, readonly bulletinEnabled: boolean, readonly icon?: Icon | null, readonly action?: { readonly __typename: 'OpenDeepLinkAction', readonly deepLink: string, readonly label?: string | null } | { readonly __typename: 'OpenExternalLinkAction', readonly url: string, readonly label?: string | null } | null }>, readonly pageInfo: { readonly __typename: 'PageInfo', readonly endCursor?: string | null, readonly hasNextPage: boolean, readonly hasPreviousPage: boolean, readonly startCursor?: string | null } } } | null };
+export type CirclesQueryVariables = Exact<{ [key: string]: never }>;
 
-export type CirclesQueryVariables = Exact<{ [key: string]: never; }>;
+export type CirclesQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly username?: string | null;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly welcomeProfile?: {
+        readonly __typename: 'WelcomeProfile';
+        readonly allTimePoints: number;
+        readonly allTimeRank: number;
+        readonly innerCircleAllTimeCount: number;
+        readonly innerCircleThisMonthCount: number;
+        readonly outerCircleAllTimeCount: number;
+        readonly outerCircleThisMonthCount: number;
+        readonly thisMonthPoints: number;
+        readonly thisMonthRank: number;
+      } | null;
+    };
+  } | null;
+};
 
+export type ContactsQueryVariables = Exact<{ [key: string]: never }>;
 
-export type CirclesQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly username?: string | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly welcomeProfile?: { readonly __typename: 'WelcomeProfile', readonly allTimePoints: number, readonly allTimeRank: number, readonly innerCircleAllTimeCount: number, readonly innerCircleThisMonthCount: number, readonly outerCircleAllTimeCount: number, readonly outerCircleThisMonthCount: number, readonly thisMonthPoints: number, readonly thisMonthRank: number } | null } } | null };
-
-export type ContactsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type ContactsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly contacts: ReadonlyArray<{ readonly __typename: 'UserContact', readonly id: string, readonly handle: string, readonly username: string, readonly alias?: string | null, readonly transactionsCount: number }> } | null };
+export type ContactsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly contacts: ReadonlyArray<{
+      readonly __typename: 'UserContact';
+      readonly id: string;
+      readonly handle: string;
+      readonly username: string;
+      readonly alias?: string | null;
+      readonly transactionsCount: number;
+    }>;
+  } | null;
+};
 
 export type TransactionListForContactQueryVariables = Exact<{
   username: Scalars['Username']['input'];
@@ -4425,103 +5853,532 @@ export type TransactionListForContactQueryVariables = Exact<{
   before?: InputMaybe<Scalars['String']['input']>;
 }>;
 
+export type TransactionListForContactQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly contactByUsername: {
+      readonly __typename: 'UserContact';
+      readonly transactions?: {
+        readonly __typename: 'TransactionConnection';
+        readonly pageInfo: {
+          readonly __typename: 'PageInfo';
+          readonly hasNextPage: boolean;
+          readonly hasPreviousPage: boolean;
+          readonly startCursor?: string | null;
+          readonly endCursor?: string | null;
+        };
+        readonly edges?: ReadonlyArray<{
+          readonly __typename: 'TransactionEdge';
+          readonly cursor: string;
+          readonly node: {
+            readonly __typename: 'Transaction';
+            readonly id: string;
+            readonly status: TxStatus;
+            readonly direction: TxDirection;
+            readonly memo?: string | null;
+            readonly createdAt: number;
+            readonly settlementAmount: number;
+            readonly settlementFee: number;
+            readonly settlementDisplayFee: string;
+            readonly settlementCurrency: WalletCurrency;
+            readonly settlementDisplayAmount: string;
+            readonly settlementDisplayCurrency: string;
+            readonly settlementPrice: {
+              readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit';
+              readonly base: number;
+              readonly offset: number;
+              readonly currencyUnit: string;
+              readonly formattedAmount: string;
+            };
+            readonly initiationVia:
+              | {
+                  readonly __typename: 'InitiationViaIntraLedger';
+                  readonly counterPartyWalletId?: string | null;
+                  readonly counterPartyUsername?: string | null;
+                }
+              | {
+                  readonly __typename: 'InitiationViaLn';
+                  readonly paymentHash: string;
+                  readonly paymentRequest: string;
+                }
+              | { readonly __typename: 'InitiationViaOnChain'; readonly address: string };
+            readonly settlementVia:
+              | {
+                  readonly __typename: 'SettlementViaIntraLedger';
+                  readonly counterPartyWalletId?: string | null;
+                  readonly counterPartyUsername?: string | null;
+                  readonly preImage?: string | null;
+                }
+              | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+              | {
+                  readonly __typename: 'SettlementViaOnChain';
+                  readonly transactionHash?: string | null;
+                  readonly arrivalInMempoolEstimatedAt?: number | null;
+                };
+          };
+        }> | null;
+      } | null;
+    };
+  } | null;
+};
 
-export type TransactionListForContactQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly contactByUsername: { readonly __typename: 'UserContact', readonly transactions?: { readonly __typename: 'TransactionConnection', readonly pageInfo: { readonly __typename: 'PageInfo', readonly hasNextPage: boolean, readonly hasPreviousPage: boolean, readonly startCursor?: string | null, readonly endCursor?: string | null }, readonly edges?: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly cursor: string, readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } } }> | null } | null } } | null };
+export type ContactsCardQueryVariables = Exact<{ [key: string]: never }>;
 
-export type ContactsCardQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type ContactsCardQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly contacts: ReadonlyArray<{ readonly __typename: 'UserContact', readonly id: string, readonly handle: string, readonly username: string, readonly alias?: string | null, readonly transactionsCount: number }> } | null };
+export type ContactsCardQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly contacts: ReadonlyArray<{
+      readonly __typename: 'UserContact';
+      readonly id: string;
+      readonly handle: string;
+      readonly username: string;
+      readonly alias?: string | null;
+      readonly transactionsCount: number;
+    }>;
+  } | null;
+};
 
 export type UserLoginMutationVariables = Exact<{
   input: UserLoginInput;
 }>;
 
-
-export type UserLoginMutation = { readonly __typename: 'Mutation', readonly userLogin: { readonly __typename: 'AuthTokenPayload', readonly authToken?: string | null, readonly totpRequired?: boolean | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }> } };
+export type UserLoginMutation = {
+  readonly __typename: 'Mutation';
+  readonly userLogin: {
+    readonly __typename: 'AuthTokenPayload';
+    readonly authToken?: string | null;
+    readonly totpRequired?: boolean | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+  };
+};
 
 export type UserLoginUpgradeMutationVariables = Exact<{
   input: UserLoginUpgradeInput;
 }>;
 
-
-export type UserLoginUpgradeMutation = { readonly __typename: 'Mutation', readonly userLoginUpgrade: { readonly __typename: 'UpgradePayload', readonly success: boolean, readonly authToken?: string | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }> } };
+export type UserLoginUpgradeMutation = {
+  readonly __typename: 'Mutation';
+  readonly userLoginUpgrade: {
+    readonly __typename: 'UpgradePayload';
+    readonly success: boolean;
+    readonly authToken?: string | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+  };
+};
 
 export type UserPhoneRegistrationValidateMutationVariables = Exact<{
   input: UserPhoneRegistrationValidateInput;
 }>;
 
-
-export type UserPhoneRegistrationValidateMutation = { readonly __typename: 'Mutation', readonly userPhoneRegistrationValidate: { readonly __typename: 'UserPhoneRegistrationValidatePayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }>, readonly me?: { readonly __typename: 'User', readonly id: string, readonly phone?: string | null, readonly email?: { readonly __typename: 'Email', readonly address?: string | null, readonly verified?: boolean | null } | null } | null } };
+export type UserPhoneRegistrationValidateMutation = {
+  readonly __typename: 'Mutation';
+  readonly userPhoneRegistrationValidate: {
+    readonly __typename: 'UserPhoneRegistrationValidatePayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+    readonly me?: {
+      readonly __typename: 'User';
+      readonly id: string;
+      readonly phone?: string | null;
+      readonly email?: {
+        readonly __typename: 'Email';
+        readonly address?: string | null;
+        readonly verified?: boolean | null;
+      } | null;
+    } | null;
+  };
+};
 
 export type CaptchaRequestAuthCodeMutationVariables = Exact<{
   input: CaptchaRequestAuthCodeInput;
 }>;
 
+export type CaptchaRequestAuthCodeMutation = {
+  readonly __typename: 'Mutation';
+  readonly captchaRequestAuthCode: {
+    readonly __typename: 'SuccessPayload';
+    readonly success?: boolean | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+  };
+};
 
-export type CaptchaRequestAuthCodeMutation = { readonly __typename: 'Mutation', readonly captchaRequestAuthCode: { readonly __typename: 'SuccessPayload', readonly success?: boolean | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }> } };
+export type SupportedCountriesQueryVariables = Exact<{ [key: string]: never }>;
 
-export type SupportedCountriesQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type SupportedCountriesQuery = { readonly __typename: 'Query', readonly globals?: { readonly __typename: 'Globals', readonly supportedCountries: ReadonlyArray<{ readonly __typename: 'Country', readonly id: string, readonly supportedAuthChannels: ReadonlyArray<PhoneCodeChannelType> }> } | null };
+export type SupportedCountriesQuery = {
+  readonly __typename: 'Query';
+  readonly globals?: {
+    readonly __typename: 'Globals';
+    readonly supportedCountries: ReadonlyArray<{
+      readonly __typename: 'Country';
+      readonly id: string;
+      readonly supportedAuthChannels: ReadonlyArray<PhoneCodeChannelType>;
+    }>;
+  } | null;
+};
 
 export type UserPhoneRegistrationInitiateMutationVariables = Exact<{
   input: UserPhoneRegistrationInitiateInput;
 }>;
 
+export type UserPhoneRegistrationInitiateMutation = {
+  readonly __typename: 'Mutation';
+  readonly userPhoneRegistrationInitiate: {
+    readonly __typename: 'SuccessPayload';
+    readonly success?: boolean | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+  };
+};
 
-export type UserPhoneRegistrationInitiateMutation = { readonly __typename: 'Mutation', readonly userPhoneRegistrationInitiate: { readonly __typename: 'SuccessPayload', readonly success?: boolean | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }> } };
+export type PriceHistoryScreenQueryVariables = Exact<{ [key: string]: never }>;
 
-export type PriceHistoryScreenQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type PriceHistoryScreenQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string } } | null };
+export type PriceHistoryScreenQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: { readonly __typename: 'ConsumerAccount'; readonly id: string };
+  } | null;
+};
 
 export type OnChainAddressCurrentMutationVariables = Exact<{
   input: OnChainAddressCurrentInput;
 }>;
 
-
-export type OnChainAddressCurrentMutation = { readonly __typename: 'Mutation', readonly onChainAddressCurrent: { readonly __typename: 'OnChainAddressPayload', readonly address?: string | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }> } };
+export type OnChainAddressCurrentMutation = {
+  readonly __typename: 'Mutation';
+  readonly onChainAddressCurrent: {
+    readonly __typename: 'OnChainAddressPayload';
+    readonly address?: string | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+  };
+};
 
 export type OnChainAddressCreateMutationVariables = Exact<{
   input: OnChainAddressCreateInput;
 }>;
 
-
-export type OnChainAddressCreateMutation = { readonly __typename: 'Mutation', readonly onChainAddressCreate: { readonly __typename: 'OnChainAddressPayload', readonly address?: string | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }> } };
+export type OnChainAddressCreateMutation = {
+  readonly __typename: 'Mutation';
+  readonly onChainAddressCreate: {
+    readonly __typename: 'OnChainAddressPayload';
+    readonly address?: string | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+  };
+};
 
 export type LnNoAmountInvoiceCreateMutationVariables = Exact<{
   input: LnNoAmountInvoiceCreateInput;
 }>;
 
-
-export type LnNoAmountInvoiceCreateMutation = { readonly __typename: 'Mutation', readonly lnNoAmountInvoiceCreate: { readonly __typename: 'LnNoAmountInvoicePayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly invoice?: { readonly __typename: 'LnNoAmountInvoice', readonly createdAt: number, readonly paymentHash: string, readonly paymentRequest: string, readonly paymentStatus: InvoicePaymentStatus, readonly externalId: string } | null } };
+export type LnNoAmountInvoiceCreateMutation = {
+  readonly __typename: 'Mutation';
+  readonly lnNoAmountInvoiceCreate: {
+    readonly __typename: 'LnNoAmountInvoicePayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly invoice?: {
+      readonly __typename: 'LnNoAmountInvoice';
+      readonly createdAt: number;
+      readonly paymentHash: string;
+      readonly paymentRequest: string;
+      readonly paymentStatus: InvoicePaymentStatus;
+      readonly externalId: string;
+    } | null;
+  };
+};
 
 export type LnInvoiceCreateMutationVariables = Exact<{
   input: LnInvoiceCreateInput;
 }>;
 
-
-export type LnInvoiceCreateMutation = { readonly __typename: 'Mutation', readonly lnInvoiceCreate: { readonly __typename: 'LnInvoicePayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly invoice?: { readonly __typename: 'LnInvoice', readonly createdAt: number, readonly paymentHash: string, readonly paymentRequest: string, readonly paymentStatus: InvoicePaymentStatus, readonly externalId: string, readonly satoshis: number } | null } };
+export type LnInvoiceCreateMutation = {
+  readonly __typename: 'Mutation';
+  readonly lnInvoiceCreate: {
+    readonly __typename: 'LnInvoicePayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly invoice?: {
+      readonly __typename: 'LnInvoice';
+      readonly createdAt: number;
+      readonly paymentHash: string;
+      readonly paymentRequest: string;
+      readonly paymentStatus: InvoicePaymentStatus;
+      readonly externalId: string;
+      readonly satoshis: number;
+    } | null;
+  };
+};
 
 export type LnUsdInvoiceCreateMutationVariables = Exact<{
   input: LnUsdInvoiceCreateInput;
 }>;
 
+export type LnUsdInvoiceCreateMutation = {
+  readonly __typename: 'Mutation';
+  readonly lnUsdInvoiceCreate: {
+    readonly __typename: 'LnInvoicePayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly invoice?: {
+      readonly __typename: 'LnInvoice';
+      readonly createdAt: number;
+      readonly paymentHash: string;
+      readonly paymentRequest: string;
+      readonly paymentStatus: InvoicePaymentStatus;
+      readonly externalId: string;
+      readonly satoshis: number;
+    } | null;
+  };
+};
 
-export type LnUsdInvoiceCreateMutation = { readonly __typename: 'Mutation', readonly lnUsdInvoiceCreate: { readonly __typename: 'LnInvoicePayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly invoice?: { readonly __typename: 'LnInvoice', readonly createdAt: number, readonly paymentHash: string, readonly paymentRequest: string, readonly paymentStatus: InvoicePaymentStatus, readonly externalId: string, readonly satoshis: number } | null } };
+export type PaymentRequestQueryVariables = Exact<{ [key: string]: never }>;
 
-export type PaymentRequestQueryVariables = Exact<{ [key: string]: never; }>;
+export type PaymentRequestQuery = {
+  readonly __typename: 'Query';
+  readonly globals?: {
+    readonly __typename: 'Globals';
+    readonly network: Network;
+    readonly feesInformation: {
+      readonly __typename: 'FeesInformation';
+      readonly deposit: {
+        readonly __typename: 'DepositFeesInformation';
+        readonly minBankFee: string;
+        readonly minBankFeeThreshold: string;
+        readonly tiers: ReadonlyArray<{
+          readonly __typename: 'DepositFeeTier';
+          readonly maxAmount?: string | null;
+          readonly amount: string;
+        }>;
+      };
+    };
+  } | null;
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly username?: string | null;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly defaultWalletId: string;
+      readonly wallets: ReadonlyArray<
+        | {
+            readonly __typename: 'BTCWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+        | {
+            readonly __typename: 'UsdWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+      >;
+    };
+  } | null;
+};
 
+export type MyLnUpdatesSubscriptionVariables = Exact<{ [key: string]: never }>;
 
-export type PaymentRequestQuery = { readonly __typename: 'Query', readonly globals?: { readonly __typename: 'Globals', readonly network: Network, readonly feesInformation: { readonly __typename: 'FeesInformation', readonly deposit: { readonly __typename: 'DepositFeesInformation', readonly minBankFee: string, readonly minBankFeeThreshold: string, readonly tiers: ReadonlyArray<{ readonly __typename: 'DepositFeeTier', readonly maxAmount?: string | null, readonly amount: string }> } } } | null, readonly me?: { readonly __typename: 'User', readonly id: string, readonly username?: string | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly defaultWalletId: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency } | { readonly __typename: 'UsdWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency }> } } | null };
-
-export type MyLnUpdatesSubscriptionVariables = Exact<{ [key: string]: never; }>;
-
-
-export type MyLnUpdatesSubscription = { readonly __typename: 'Subscription', readonly myUpdates: { readonly __typename: 'MyUpdatesPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly update?: { readonly __typename: 'IntraLedgerUpdate', readonly txNotificationType: TxNotificationType, readonly transaction: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } } } | { readonly __typename: 'LnUpdate', readonly status: InvoicePaymentStatus, readonly transaction: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } } } | { readonly __typename: 'OnChainUpdate', readonly txNotificationType: TxNotificationType, readonly transaction: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } } } | { readonly __typename: 'Price' } | { readonly __typename: 'RealtimePrice' } | null } };
+export type MyLnUpdatesSubscription = {
+  readonly __typename: 'Subscription';
+  readonly myUpdates: {
+    readonly __typename: 'MyUpdatesPayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly update?:
+      | {
+          readonly __typename: 'IntraLedgerUpdate';
+          readonly txNotificationType: TxNotificationType;
+          readonly transaction: {
+            readonly __typename: 'Transaction';
+            readonly id: string;
+            readonly status: TxStatus;
+            readonly direction: TxDirection;
+            readonly memo?: string | null;
+            readonly createdAt: number;
+            readonly settlementAmount: number;
+            readonly settlementFee: number;
+            readonly settlementDisplayFee: string;
+            readonly settlementCurrency: WalletCurrency;
+            readonly settlementDisplayAmount: string;
+            readonly settlementDisplayCurrency: string;
+            readonly settlementPrice: {
+              readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit';
+              readonly base: number;
+              readonly offset: number;
+              readonly currencyUnit: string;
+              readonly formattedAmount: string;
+            };
+            readonly initiationVia:
+              | {
+                  readonly __typename: 'InitiationViaIntraLedger';
+                  readonly counterPartyWalletId?: string | null;
+                  readonly counterPartyUsername?: string | null;
+                }
+              | {
+                  readonly __typename: 'InitiationViaLn';
+                  readonly paymentHash: string;
+                  readonly paymentRequest: string;
+                }
+              | { readonly __typename: 'InitiationViaOnChain'; readonly address: string };
+            readonly settlementVia:
+              | {
+                  readonly __typename: 'SettlementViaIntraLedger';
+                  readonly counterPartyWalletId?: string | null;
+                  readonly counterPartyUsername?: string | null;
+                  readonly preImage?: string | null;
+                }
+              | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+              | {
+                  readonly __typename: 'SettlementViaOnChain';
+                  readonly transactionHash?: string | null;
+                  readonly arrivalInMempoolEstimatedAt?: number | null;
+                };
+          };
+        }
+      | {
+          readonly __typename: 'LnUpdate';
+          readonly status: InvoicePaymentStatus;
+          readonly transaction: {
+            readonly __typename: 'Transaction';
+            readonly id: string;
+            readonly status: TxStatus;
+            readonly direction: TxDirection;
+            readonly memo?: string | null;
+            readonly createdAt: number;
+            readonly settlementAmount: number;
+            readonly settlementFee: number;
+            readonly settlementDisplayFee: string;
+            readonly settlementCurrency: WalletCurrency;
+            readonly settlementDisplayAmount: string;
+            readonly settlementDisplayCurrency: string;
+            readonly settlementPrice: {
+              readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit';
+              readonly base: number;
+              readonly offset: number;
+              readonly currencyUnit: string;
+              readonly formattedAmount: string;
+            };
+            readonly initiationVia:
+              | {
+                  readonly __typename: 'InitiationViaIntraLedger';
+                  readonly counterPartyWalletId?: string | null;
+                  readonly counterPartyUsername?: string | null;
+                }
+              | {
+                  readonly __typename: 'InitiationViaLn';
+                  readonly paymentHash: string;
+                  readonly paymentRequest: string;
+                }
+              | { readonly __typename: 'InitiationViaOnChain'; readonly address: string };
+            readonly settlementVia:
+              | {
+                  readonly __typename: 'SettlementViaIntraLedger';
+                  readonly counterPartyWalletId?: string | null;
+                  readonly counterPartyUsername?: string | null;
+                  readonly preImage?: string | null;
+                }
+              | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+              | {
+                  readonly __typename: 'SettlementViaOnChain';
+                  readonly transactionHash?: string | null;
+                  readonly arrivalInMempoolEstimatedAt?: number | null;
+                };
+          };
+        }
+      | {
+          readonly __typename: 'OnChainUpdate';
+          readonly txNotificationType: TxNotificationType;
+          readonly transaction: {
+            readonly __typename: 'Transaction';
+            readonly id: string;
+            readonly status: TxStatus;
+            readonly direction: TxDirection;
+            readonly memo?: string | null;
+            readonly createdAt: number;
+            readonly settlementAmount: number;
+            readonly settlementFee: number;
+            readonly settlementDisplayFee: string;
+            readonly settlementCurrency: WalletCurrency;
+            readonly settlementDisplayAmount: string;
+            readonly settlementDisplayCurrency: string;
+            readonly settlementPrice: {
+              readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit';
+              readonly base: number;
+              readonly offset: number;
+              readonly currencyUnit: string;
+              readonly formattedAmount: string;
+            };
+            readonly initiationVia:
+              | {
+                  readonly __typename: 'InitiationViaIntraLedger';
+                  readonly counterPartyWalletId?: string | null;
+                  readonly counterPartyUsername?: string | null;
+                }
+              | {
+                  readonly __typename: 'InitiationViaLn';
+                  readonly paymentHash: string;
+                  readonly paymentRequest: string;
+                }
+              | { readonly __typename: 'InitiationViaOnChain'; readonly address: string };
+            readonly settlementVia:
+              | {
+                  readonly __typename: 'SettlementViaIntraLedger';
+                  readonly counterPartyWalletId?: string | null;
+                  readonly counterPartyUsername?: string | null;
+                  readonly preImage?: string | null;
+                }
+              | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+              | {
+                  readonly __typename: 'SettlementViaOnChain';
+                  readonly transactionHash?: string | null;
+                  readonly arrivalInMempoolEstimatedAt?: number | null;
+                };
+          };
+        }
+      | { readonly __typename: 'Price' }
+      | { readonly __typename: 'RealtimePrice' }
+      | null;
+  };
+};
 
 export type OnChainTxFeeBySpeedQueryVariables = Exact<{
   walletId: Scalars['WalletId']['input'];
@@ -4529,8 +6386,12 @@ export type OnChainTxFeeBySpeedQueryVariables = Exact<{
   amount: Scalars['SatAmount']['input'];
 }>;
 
-
-export type OnChainTxFeeBySpeedQuery = { readonly __typename: 'Query', readonly fast: { readonly __typename: 'OnChainTxFee', readonly amount: number }, readonly medium: { readonly __typename: 'OnChainTxFee', readonly amount: number }, readonly slow: { readonly __typename: 'OnChainTxFee', readonly amount: number } };
+export type OnChainTxFeeBySpeedQuery = {
+  readonly __typename: 'Query';
+  readonly fast: { readonly __typename: 'OnChainTxFee'; readonly amount: number };
+  readonly medium: { readonly __typename: 'OnChainTxFee'; readonly amount: number };
+  readonly slow: { readonly __typename: 'OnChainTxFee'; readonly amount: number };
+};
 
 export type OnChainUsdTxFeeBySpeedQueryVariables = Exact<{
   walletId: Scalars['WalletId']['input'];
@@ -4538,8 +6399,12 @@ export type OnChainUsdTxFeeBySpeedQueryVariables = Exact<{
   amount: Scalars['CentAmount']['input'];
 }>;
 
-
-export type OnChainUsdTxFeeBySpeedQuery = { readonly __typename: 'Query', readonly fast: { readonly __typename: 'OnChainUsdTxFee', readonly amount: number }, readonly medium: { readonly __typename: 'OnChainUsdTxFee', readonly amount: number }, readonly slow: { readonly __typename: 'OnChainUsdTxFee', readonly amount: number } };
+export type OnChainUsdTxFeeBySpeedQuery = {
+  readonly __typename: 'Query';
+  readonly fast: { readonly __typename: 'OnChainUsdTxFee'; readonly amount: number };
+  readonly medium: { readonly __typename: 'OnChainUsdTxFee'; readonly amount: number };
+  readonly slow: { readonly __typename: 'OnChainUsdTxFee'; readonly amount: number };
+};
 
 export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables = Exact<{
   walletId: Scalars['WalletId']['input'];
@@ -4547,81 +6412,260 @@ export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables = Exact<{
   amount: Scalars['SatAmount']['input'];
 }>;
 
+export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery = {
+  readonly __typename: 'Query';
+  readonly fast: { readonly __typename: 'OnChainUsdTxFee'; readonly amount: number };
+  readonly medium: { readonly __typename: 'OnChainUsdTxFee'; readonly amount: number };
+  readonly slow: { readonly __typename: 'OnChainUsdTxFee'; readonly amount: number };
+};
 
-export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery = { readonly __typename: 'Query', readonly fast: { readonly __typename: 'OnChainUsdTxFee', readonly amount: number }, readonly medium: { readonly __typename: 'OnChainUsdTxFee', readonly amount: number }, readonly slow: { readonly __typename: 'OnChainUsdTxFee', readonly amount: number } };
+export type ScanningQrCodeScreenQueryVariables = Exact<{ [key: string]: never }>;
 
-export type ScanningQrCodeScreenQueryVariables = Exact<{ [key: string]: never; }>;
+export type ScanningQrCodeScreenQuery = {
+  readonly __typename: 'Query';
+  readonly globals?: { readonly __typename: 'Globals'; readonly network: Network } | null;
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly wallets: ReadonlyArray<
+        | { readonly __typename: 'BTCWallet'; readonly id: string }
+        | { readonly __typename: 'UsdWallet'; readonly id: string }
+      >;
+    };
+    readonly contacts: ReadonlyArray<{
+      readonly __typename: 'UserContact';
+      readonly id: string;
+      readonly handle: string;
+      readonly username: string;
+    }>;
+  } | null;
+};
 
+export type SendBitcoinConfirmationScreenQueryVariables = Exact<{ [key: string]: never }>;
 
-export type ScanningQrCodeScreenQuery = { readonly __typename: 'Query', readonly globals?: { readonly __typename: 'Globals', readonly network: Network } | null, readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly id: string } | { readonly __typename: 'UsdWallet', readonly id: string }> }, readonly contacts: ReadonlyArray<{ readonly __typename: 'UserContact', readonly id: string, readonly handle: string, readonly username: string }> } | null };
+export type SendBitcoinConfirmationScreenQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly wallets: ReadonlyArray<
+        | {
+            readonly __typename: 'BTCWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+        | {
+            readonly __typename: 'UsdWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+      >;
+    };
+  } | null;
+};
 
-export type SendBitcoinConfirmationScreenQueryVariables = Exact<{ [key: string]: never; }>;
+export type SendBitcoinDestinationQueryVariables = Exact<{ [key: string]: never }>;
 
-
-export type SendBitcoinConfirmationScreenQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency } | { readonly __typename: 'UsdWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency }> } } | null };
-
-export type SendBitcoinDestinationQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type SendBitcoinDestinationQuery = { readonly __typename: 'Query', readonly globals?: { readonly __typename: 'Globals', readonly network: Network } | null, readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly id: string } | { readonly __typename: 'UsdWallet', readonly id: string }> }, readonly contacts: ReadonlyArray<{ readonly __typename: 'UserContact', readonly id: string, readonly handle: string, readonly username: string, readonly alias?: string | null, readonly transactionsCount: number }> } | null };
+export type SendBitcoinDestinationQuery = {
+  readonly __typename: 'Query';
+  readonly globals?: { readonly __typename: 'Globals'; readonly network: Network } | null;
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly wallets: ReadonlyArray<
+        | { readonly __typename: 'BTCWallet'; readonly id: string }
+        | { readonly __typename: 'UsdWallet'; readonly id: string }
+      >;
+    };
+    readonly contacts: ReadonlyArray<{
+      readonly __typename: 'UserContact';
+      readonly id: string;
+      readonly handle: string;
+      readonly username: string;
+      readonly alias?: string | null;
+      readonly transactionsCount: number;
+    }>;
+  } | null;
+};
 
 export type AccountDefaultWalletQueryVariables = Exact<{
   walletCurrency?: InputMaybe<WalletCurrency>;
   username: Scalars['Username']['input'];
 }>;
 
+export type AccountDefaultWalletQuery = {
+  readonly __typename: 'Query';
+  readonly accountDefaultWallet: { readonly __typename: 'PublicWallet'; readonly id: string };
+};
 
-export type AccountDefaultWalletQuery = { readonly __typename: 'Query', readonly accountDefaultWallet: { readonly __typename: 'PublicWallet', readonly id: string } };
+export type SendBitcoinDetailsScreenQueryVariables = Exact<{ [key: string]: never }>;
 
-export type SendBitcoinDetailsScreenQueryVariables = Exact<{ [key: string]: never; }>;
+export type SendBitcoinDetailsScreenQuery = {
+  readonly __typename: 'Query';
+  readonly globals?: { readonly __typename: 'Globals'; readonly network: Network } | null;
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly defaultWalletId: string;
+      readonly wallets: ReadonlyArray<
+        | {
+            readonly __typename: 'BTCWallet';
+            readonly id: string;
+            readonly walletCurrency: WalletCurrency;
+            readonly balance: number;
+          }
+        | {
+            readonly __typename: 'UsdWallet';
+            readonly id: string;
+            readonly walletCurrency: WalletCurrency;
+            readonly balance: number;
+          }
+      >;
+    };
+  } | null;
+};
 
+export type SendBitcoinWithdrawalLimitsQueryVariables = Exact<{ [key: string]: never }>;
 
-export type SendBitcoinDetailsScreenQuery = { readonly __typename: 'Query', readonly globals?: { readonly __typename: 'Globals', readonly network: Network } | null, readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly defaultWalletId: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly id: string, readonly walletCurrency: WalletCurrency, readonly balance: number } | { readonly __typename: 'UsdWallet', readonly id: string, readonly walletCurrency: WalletCurrency, readonly balance: number }> } } | null };
+export type SendBitcoinWithdrawalLimitsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly limits: {
+        readonly __typename: 'AccountLimits';
+        readonly withdrawal: ReadonlyArray<{
+          readonly __typename: 'OneDayAccountLimit';
+          readonly totalLimit: number;
+          readonly remainingLimit?: number | null;
+          readonly interval?: number | null;
+        }>;
+      };
+    };
+  } | null;
+};
 
-export type SendBitcoinWithdrawalLimitsQueryVariables = Exact<{ [key: string]: never; }>;
+export type SendBitcoinInternalLimitsQueryVariables = Exact<{ [key: string]: never }>;
 
-
-export type SendBitcoinWithdrawalLimitsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly limits: { readonly __typename: 'AccountLimits', readonly withdrawal: ReadonlyArray<{ readonly __typename: 'OneDayAccountLimit', readonly totalLimit: number, readonly remainingLimit?: number | null, readonly interval?: number | null }> } } } | null };
-
-export type SendBitcoinInternalLimitsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type SendBitcoinInternalLimitsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly limits: { readonly __typename: 'AccountLimits', readonly internalSend: ReadonlyArray<{ readonly __typename: 'OneDayAccountLimit', readonly totalLimit: number, readonly remainingLimit?: number | null, readonly interval?: number | null }> } } } | null };
+export type SendBitcoinInternalLimitsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly limits: {
+        readonly __typename: 'AccountLimits';
+        readonly internalSend: ReadonlyArray<{
+          readonly __typename: 'OneDayAccountLimit';
+          readonly totalLimit: number;
+          readonly remainingLimit?: number | null;
+          readonly interval?: number | null;
+        }>;
+      };
+    };
+  } | null;
+};
 
 export type LnNoAmountInvoiceFeeProbeMutationVariables = Exact<{
   input: LnNoAmountInvoiceFeeProbeInput;
 }>;
 
-
-export type LnNoAmountInvoiceFeeProbeMutation = { readonly __typename: 'Mutation', readonly lnNoAmountInvoiceFeeProbe: { readonly __typename: 'SatAmountPayload', readonly amount?: number | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }> } };
+export type LnNoAmountInvoiceFeeProbeMutation = {
+  readonly __typename: 'Mutation';
+  readonly lnNoAmountInvoiceFeeProbe: {
+    readonly __typename: 'SatAmountPayload';
+    readonly amount?: number | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+  };
+};
 
 export type LnInvoiceFeeProbeMutationVariables = Exact<{
   input: LnInvoiceFeeProbeInput;
 }>;
 
-
-export type LnInvoiceFeeProbeMutation = { readonly __typename: 'Mutation', readonly lnInvoiceFeeProbe: { readonly __typename: 'SatAmountPayload', readonly amount?: number | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }> } };
+export type LnInvoiceFeeProbeMutation = {
+  readonly __typename: 'Mutation';
+  readonly lnInvoiceFeeProbe: {
+    readonly __typename: 'SatAmountPayload';
+    readonly amount?: number | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+  };
+};
 
 export type LnUsdInvoiceFeeProbeMutationVariables = Exact<{
   input: LnUsdInvoiceFeeProbeInput;
 }>;
 
-
-export type LnUsdInvoiceFeeProbeMutation = { readonly __typename: 'Mutation', readonly lnUsdInvoiceFeeProbe: { readonly __typename: 'SatAmountPayload', readonly amount?: number | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }> } };
+export type LnUsdInvoiceFeeProbeMutation = {
+  readonly __typename: 'Mutation';
+  readonly lnUsdInvoiceFeeProbe: {
+    readonly __typename: 'SatAmountPayload';
+    readonly amount?: number | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+  };
+};
 
 export type LnInvoiceSendAllFeeProbeMutationVariables = Exact<{
   input: LnInvoiceSendAllFeeProbeInput;
 }>;
 
-
-export type LnInvoiceSendAllFeeProbeMutation = { readonly __typename: 'Mutation', readonly lnInvoiceSendAllFeeProbe: { readonly __typename: 'LnInvoiceSendAllFeeProbePayload', readonly amount?: number | null, readonly fee?: number | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }> } };
+export type LnInvoiceSendAllFeeProbeMutation = {
+  readonly __typename: 'Mutation';
+  readonly lnInvoiceSendAllFeeProbe: {
+    readonly __typename: 'LnInvoiceSendAllFeeProbePayload';
+    readonly amount?: number | null;
+    readonly fee?: number | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+  };
+};
 
 export type LnNoAmountUsdInvoiceFeeProbeMutationVariables = Exact<{
   input: LnNoAmountUsdInvoiceFeeProbeInput;
 }>;
 
-
-export type LnNoAmountUsdInvoiceFeeProbeMutation = { readonly __typename: 'Mutation', readonly lnNoAmountUsdInvoiceFeeProbe: { readonly __typename: 'CentAmountPayload', readonly amount?: number | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }> } };
+export type LnNoAmountUsdInvoiceFeeProbeMutation = {
+  readonly __typename: 'Mutation';
+  readonly lnNoAmountUsdInvoiceFeeProbe: {
+    readonly __typename: 'CentAmountPayload';
+    readonly amount?: number | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+  };
+};
 
 export type OnChainTxFeeQueryVariables = Exact<{
   walletId: Scalars['WalletId']['input'];
@@ -4630,8 +6674,10 @@ export type OnChainTxFeeQueryVariables = Exact<{
   speed: PayoutSpeed;
 }>;
 
-
-export type OnChainTxFeeQuery = { readonly __typename: 'Query', readonly onChainTxFee: { readonly __typename: 'OnChainTxFee', readonly amount: number } };
+export type OnChainTxFeeQuery = {
+  readonly __typename: 'Query';
+  readonly onChainTxFee: { readonly __typename: 'OnChainTxFee'; readonly amount: number };
+};
 
 export type OnChainUsdTxFeeQueryVariables = Exact<{
   walletId: Scalars['WalletId']['input'];
@@ -4640,8 +6686,10 @@ export type OnChainUsdTxFeeQueryVariables = Exact<{
   speed: PayoutSpeed;
 }>;
 
-
-export type OnChainUsdTxFeeQuery = { readonly __typename: 'Query', readonly onChainUsdTxFee: { readonly __typename: 'OnChainUsdTxFee', readonly amount: number } };
+export type OnChainUsdTxFeeQuery = {
+  readonly __typename: 'Query';
+  readonly onChainUsdTxFee: { readonly __typename: 'OnChainUsdTxFee'; readonly amount: number };
+};
 
 export type OnChainUsdTxFeeAsBtcDenominatedQueryVariables = Exact<{
   walletId: Scalars['WalletId']['input'];
@@ -4650,260 +6698,997 @@ export type OnChainUsdTxFeeAsBtcDenominatedQueryVariables = Exact<{
   speed: PayoutSpeed;
 }>;
 
-
-export type OnChainUsdTxFeeAsBtcDenominatedQuery = { readonly __typename: 'Query', readonly onChainUsdTxFeeAsBtcDenominated: { readonly __typename: 'OnChainUsdTxFee', readonly amount: number } };
+export type OnChainUsdTxFeeAsBtcDenominatedQuery = {
+  readonly __typename: 'Query';
+  readonly onChainUsdTxFeeAsBtcDenominated: {
+    readonly __typename: 'OnChainUsdTxFee';
+    readonly amount: number;
+  };
+};
 
 export type ContactCreateMutationVariables = Exact<{
   input: ContactCreateInput;
 }>;
 
-
-export type ContactCreateMutation = { readonly __typename: 'Mutation', readonly contactCreate: { readonly __typename: 'ContactPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly contact?: { readonly __typename: 'Contact', readonly id: string } | null } };
+export type ContactCreateMutation = {
+  readonly __typename: 'Mutation';
+  readonly contactCreate: {
+    readonly __typename: 'ContactPayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly contact?: { readonly __typename: 'Contact'; readonly id: string } | null;
+  };
+};
 
 export type IntraLedgerPaymentSendMutationVariables = Exact<{
   input: IntraLedgerPaymentSendInput;
 }>;
 
-
-export type IntraLedgerPaymentSendMutation = { readonly __typename: 'Mutation', readonly intraLedgerPaymentSend: { readonly __typename: 'PaymentSendPayload', readonly status?: PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly transaction?: { readonly __typename: 'Transaction', readonly createdAt: number } | null } };
+export type IntraLedgerPaymentSendMutation = {
+  readonly __typename: 'Mutation';
+  readonly intraLedgerPaymentSend: {
+    readonly __typename: 'PaymentSendPayload';
+    readonly status?: PaymentSendResult | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly transaction?: {
+      readonly __typename: 'Transaction';
+      readonly createdAt: number;
+    } | null;
+  };
+};
 
 export type IntraLedgerUsdPaymentSendMutationVariables = Exact<{
   input: IntraLedgerUsdPaymentSendInput;
 }>;
 
-
-export type IntraLedgerUsdPaymentSendMutation = { readonly __typename: 'Mutation', readonly intraLedgerUsdPaymentSend: { readonly __typename: 'PaymentSendPayload', readonly status?: PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly transaction?: { readonly __typename: 'Transaction', readonly createdAt: number } | null } };
+export type IntraLedgerUsdPaymentSendMutation = {
+  readonly __typename: 'Mutation';
+  readonly intraLedgerUsdPaymentSend: {
+    readonly __typename: 'PaymentSendPayload';
+    readonly status?: PaymentSendResult | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly transaction?: {
+      readonly __typename: 'Transaction';
+      readonly createdAt: number;
+    } | null;
+  };
+};
 
 export type LnNoAmountInvoicePaymentSendMutationVariables = Exact<{
   input: LnNoAmountInvoicePaymentInput;
 }>;
 
-
-export type LnNoAmountInvoicePaymentSendMutation = { readonly __typename: 'Mutation', readonly lnNoAmountInvoicePaymentSend: { readonly __typename: 'PaymentSendPayload', readonly status?: PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly transaction?: { readonly __typename: 'Transaction', readonly createdAt: number } | null } };
+export type LnNoAmountInvoicePaymentSendMutation = {
+  readonly __typename: 'Mutation';
+  readonly lnNoAmountInvoicePaymentSend: {
+    readonly __typename: 'PaymentSendPayload';
+    readonly status?: PaymentSendResult | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly transaction?: {
+      readonly __typename: 'Transaction';
+      readonly createdAt: number;
+    } | null;
+  };
+};
 
 export type LnInvoicePaymentSendMutationVariables = Exact<{
   input: LnInvoicePaymentInput;
 }>;
 
-
-export type LnInvoicePaymentSendMutation = { readonly __typename: 'Mutation', readonly lnInvoicePaymentSend: { readonly __typename: 'PaymentSendPayload', readonly status?: PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly transaction?: { readonly __typename: 'Transaction', readonly createdAt: number, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain' } } | null } };
+export type LnInvoicePaymentSendMutation = {
+  readonly __typename: 'Mutation';
+  readonly lnInvoicePaymentSend: {
+    readonly __typename: 'PaymentSendPayload';
+    readonly status?: PaymentSendResult | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly transaction?: {
+      readonly __typename: 'Transaction';
+      readonly createdAt: number;
+      readonly settlementVia:
+        | { readonly __typename: 'SettlementViaIntraLedger'; readonly preImage?: string | null }
+        | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+        | { readonly __typename: 'SettlementViaOnChain' };
+    } | null;
+  };
+};
 
 export type LnInvoicePaymentSendAllMutationVariables = Exact<{
   input: LnInvoicePaymentSendAllInput;
 }>;
 
-
-export type LnInvoicePaymentSendAllMutation = { readonly __typename: 'Mutation', readonly lnInvoicePaymentSendAll: { readonly __typename: 'PaymentSendPayload', readonly status?: PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }>, readonly transaction?: { readonly __typename: 'Transaction', readonly createdAt: number, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain' } } | null } };
+export type LnInvoicePaymentSendAllMutation = {
+  readonly __typename: 'Mutation';
+  readonly lnInvoicePaymentSendAll: {
+    readonly __typename: 'PaymentSendPayload';
+    readonly status?: PaymentSendResult | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+    readonly transaction?: {
+      readonly __typename: 'Transaction';
+      readonly createdAt: number;
+      readonly settlementVia:
+        | { readonly __typename: 'SettlementViaIntraLedger'; readonly preImage?: string | null }
+        | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+        | { readonly __typename: 'SettlementViaOnChain' };
+    } | null;
+  };
+};
 
 export type LnNoAmountUsdInvoicePaymentSendMutationVariables = Exact<{
   input: LnNoAmountUsdInvoicePaymentInput;
 }>;
 
-
-export type LnNoAmountUsdInvoicePaymentSendMutation = { readonly __typename: 'Mutation', readonly lnNoAmountUsdInvoicePaymentSend: { readonly __typename: 'PaymentSendPayload', readonly status?: PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly transaction?: { readonly __typename: 'Transaction', readonly createdAt: number } | null } };
+export type LnNoAmountUsdInvoicePaymentSendMutation = {
+  readonly __typename: 'Mutation';
+  readonly lnNoAmountUsdInvoicePaymentSend: {
+    readonly __typename: 'PaymentSendPayload';
+    readonly status?: PaymentSendResult | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly transaction?: {
+      readonly __typename: 'Transaction';
+      readonly createdAt: number;
+    } | null;
+  };
+};
 
 export type OnChainPaymentSendMutationVariables = Exact<{
   input: OnChainPaymentSendInput;
 }>;
 
-
-export type OnChainPaymentSendMutation = { readonly __typename: 'Mutation', readonly onChainPaymentSend: { readonly __typename: 'PaymentSendPayload', readonly status?: PaymentSendResult | null, readonly transaction?: { readonly __typename: 'Transaction', readonly createdAt: number, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger' } | { readonly __typename: 'SettlementViaLn' } | { readonly __typename: 'SettlementViaOnChain', readonly arrivalInMempoolEstimatedAt?: number | null } } | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }> } };
+export type OnChainPaymentSendMutation = {
+  readonly __typename: 'Mutation';
+  readonly onChainPaymentSend: {
+    readonly __typename: 'PaymentSendPayload';
+    readonly status?: PaymentSendResult | null;
+    readonly transaction?: {
+      readonly __typename: 'Transaction';
+      readonly createdAt: number;
+      readonly settlementVia:
+        | { readonly __typename: 'SettlementViaIntraLedger' }
+        | { readonly __typename: 'SettlementViaLn' }
+        | {
+            readonly __typename: 'SettlementViaOnChain';
+            readonly arrivalInMempoolEstimatedAt?: number | null;
+          };
+    } | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+  };
+};
 
 export type OnChainPaymentSendAllMutationVariables = Exact<{
   input: OnChainPaymentSendAllInput;
 }>;
 
-
-export type OnChainPaymentSendAllMutation = { readonly __typename: 'Mutation', readonly onChainPaymentSendAll: { readonly __typename: 'PaymentSendPayload', readonly status?: PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly transaction?: { readonly __typename: 'Transaction', readonly createdAt: number } | null } };
+export type OnChainPaymentSendAllMutation = {
+  readonly __typename: 'Mutation';
+  readonly onChainPaymentSendAll: {
+    readonly __typename: 'PaymentSendPayload';
+    readonly status?: PaymentSendResult | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly transaction?: {
+      readonly __typename: 'Transaction';
+      readonly createdAt: number;
+    } | null;
+  };
+};
 
 export type OnChainUsdPaymentSendMutationVariables = Exact<{
   input: OnChainUsdPaymentSendInput;
 }>;
 
-
-export type OnChainUsdPaymentSendMutation = { readonly __typename: 'Mutation', readonly onChainUsdPaymentSend: { readonly __typename: 'PaymentSendPayload', readonly status?: PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly transaction?: { readonly __typename: 'Transaction', readonly createdAt: number } | null } };
+export type OnChainUsdPaymentSendMutation = {
+  readonly __typename: 'Mutation';
+  readonly onChainUsdPaymentSend: {
+    readonly __typename: 'PaymentSendPayload';
+    readonly status?: PaymentSendResult | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly transaction?: {
+      readonly __typename: 'Transaction';
+      readonly createdAt: number;
+    } | null;
+  };
+};
 
 export type OnChainUsdPaymentSendAsBtcDenominatedMutationVariables = Exact<{
   input: OnChainUsdPaymentSendAsBtcDenominatedInput;
 }>;
 
+export type OnChainUsdPaymentSendAsBtcDenominatedMutation = {
+  readonly __typename: 'Mutation';
+  readonly onChainUsdPaymentSendAsBtcDenominated: {
+    readonly __typename: 'PaymentSendPayload';
+    readonly status?: PaymentSendResult | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly transaction?: {
+      readonly __typename: 'Transaction';
+      readonly createdAt: number;
+    } | null;
+  };
+};
 
-export type OnChainUsdPaymentSendAsBtcDenominatedMutation = { readonly __typename: 'Mutation', readonly onChainUsdPaymentSendAsBtcDenominated: { readonly __typename: 'PaymentSendPayload', readonly status?: PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly transaction?: { readonly __typename: 'Transaction', readonly createdAt: number } | null } };
+export type AccountDeleteMutationVariables = Exact<{ [key: string]: never }>;
 
-export type AccountDeleteMutationVariables = Exact<{ [key: string]: never; }>;
+export type AccountDeleteMutation = {
+  readonly __typename: 'Mutation';
+  readonly accountDelete: {
+    readonly __typename: 'AccountDeletePayload';
+    readonly success: boolean;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+  };
+};
 
+export type UserPhoneDeleteMutationVariables = Exact<{ [key: string]: never }>;
 
-export type AccountDeleteMutation = { readonly __typename: 'Mutation', readonly accountDelete: { readonly __typename: 'AccountDeletePayload', readonly success: boolean, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }> } };
+export type UserPhoneDeleteMutation = {
+  readonly __typename: 'Mutation';
+  readonly userPhoneDelete: {
+    readonly __typename: 'UserPhoneDeletePayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly me?: {
+      readonly __typename: 'User';
+      readonly id: string;
+      readonly phone?: string | null;
+      readonly totpEnabled: boolean;
+      readonly email?: {
+        readonly __typename: 'Email';
+        readonly address?: string | null;
+        readonly verified?: boolean | null;
+      } | null;
+    } | null;
+  };
+};
 
-export type UserPhoneDeleteMutationVariables = Exact<{ [key: string]: never; }>;
+export type WarningSecureAccountQueryVariables = Exact<{ [key: string]: never }>;
 
+export type WarningSecureAccountQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly level: AccountLevel;
+      readonly id: string;
+      readonly wallets: ReadonlyArray<
+        | {
+            readonly __typename: 'BTCWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+        | {
+            readonly __typename: 'UsdWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+      >;
+    };
+  } | null;
+};
 
-export type UserPhoneDeleteMutation = { readonly __typename: 'Mutation', readonly userPhoneDelete: { readonly __typename: 'UserPhoneDeletePayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly me?: { readonly __typename: 'User', readonly id: string, readonly phone?: string | null, readonly totpEnabled: boolean, readonly email?: { readonly __typename: 'Email', readonly address?: string | null, readonly verified?: boolean | null } | null } | null } };
+export type ApiKeysQueryVariables = Exact<{ [key: string]: never }>;
 
-export type WarningSecureAccountQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type WarningSecureAccountQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly level: AccountLevel, readonly id: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency } | { readonly __typename: 'UsdWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency }> } } | null };
-
-export type ApiKeysQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type ApiKeysQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly apiKeys: ReadonlyArray<{ readonly __typename: 'ApiKey', readonly id: string, readonly name: string, readonly createdAt: number, readonly revoked: boolean, readonly expired: boolean, readonly lastUsedAt?: number | null, readonly expiresAt?: number | null, readonly scopes: ReadonlyArray<Scope>, readonly readOnly: boolean }> } | null };
+export type ApiKeysQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly apiKeys: ReadonlyArray<{
+      readonly __typename: 'ApiKey';
+      readonly id: string;
+      readonly name: string;
+      readonly createdAt: number;
+      readonly revoked: boolean;
+      readonly expired: boolean;
+      readonly lastUsedAt?: number | null;
+      readonly expiresAt?: number | null;
+      readonly scopes: ReadonlyArray<Scope>;
+      readonly readOnly: boolean;
+    }>;
+  } | null;
+};
 
 export type ApiKeyCreateMutationVariables = Exact<{
   input: ApiKeyCreateInput;
 }>;
 
-
-export type ApiKeyCreateMutation = { readonly __typename: 'Mutation', readonly apiKeyCreate: { readonly __typename: 'ApiKeyCreatePayload', readonly apiKeySecret: string, readonly apiKey: { readonly __typename: 'ApiKey', readonly id: string, readonly name: string, readonly createdAt: number, readonly revoked: boolean, readonly expired: boolean, readonly lastUsedAt?: number | null, readonly expiresAt?: number | null, readonly scopes: ReadonlyArray<Scope>, readonly readOnly: boolean } } };
+export type ApiKeyCreateMutation = {
+  readonly __typename: 'Mutation';
+  readonly apiKeyCreate: {
+    readonly __typename: 'ApiKeyCreatePayload';
+    readonly apiKeySecret: string;
+    readonly apiKey: {
+      readonly __typename: 'ApiKey';
+      readonly id: string;
+      readonly name: string;
+      readonly createdAt: number;
+      readonly revoked: boolean;
+      readonly expired: boolean;
+      readonly lastUsedAt?: number | null;
+      readonly expiresAt?: number | null;
+      readonly scopes: ReadonlyArray<Scope>;
+      readonly readOnly: boolean;
+    };
+  };
+};
 
 export type ApiKeyRevokeMutationVariables = Exact<{
   input: ApiKeyRevokeInput;
 }>;
 
-
-export type ApiKeyRevokeMutation = { readonly __typename: 'Mutation', readonly apiKeyRevoke: { readonly __typename: 'ApiKeyRevokePayload', readonly apiKey: { readonly __typename: 'ApiKey', readonly id: string, readonly name: string, readonly createdAt: number, readonly revoked: boolean, readonly expired: boolean, readonly lastUsedAt?: number | null, readonly expiresAt?: number | null, readonly scopes: ReadonlyArray<Scope>, readonly readOnly: boolean } } };
+export type ApiKeyRevokeMutation = {
+  readonly __typename: 'Mutation';
+  readonly apiKeyRevoke: {
+    readonly __typename: 'ApiKeyRevokePayload';
+    readonly apiKey: {
+      readonly __typename: 'ApiKey';
+      readonly id: string;
+      readonly name: string;
+      readonly createdAt: number;
+      readonly revoked: boolean;
+      readonly expired: boolean;
+      readonly lastUsedAt?: number | null;
+      readonly expiresAt?: number | null;
+      readonly scopes: ReadonlyArray<Scope>;
+      readonly readOnly: boolean;
+    };
+  };
+};
 
 export type AccountUpdateDefaultWalletIdMutationVariables = Exact<{
   input: AccountUpdateDefaultWalletIdInput;
 }>;
 
+export type AccountUpdateDefaultWalletIdMutation = {
+  readonly __typename: 'Mutation';
+  readonly accountUpdateDefaultWalletId: {
+    readonly __typename: 'AccountUpdateDefaultWalletIdPayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly account?: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly defaultWalletId: string;
+    } | null;
+  };
+};
 
-export type AccountUpdateDefaultWalletIdMutation = { readonly __typename: 'Mutation', readonly accountUpdateDefaultWalletId: { readonly __typename: 'AccountUpdateDefaultWalletIdPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly account?: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly defaultWalletId: string } | null } };
+export type SetDefaultWalletScreenQueryVariables = Exact<{ [key: string]: never }>;
 
-export type SetDefaultWalletScreenQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type SetDefaultWalletScreenQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly defaultWalletId: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency } | { readonly __typename: 'UsdWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency }> } } | null };
+export type SetDefaultWalletScreenQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly defaultWalletId: string;
+      readonly wallets: ReadonlyArray<
+        | {
+            readonly __typename: 'BTCWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+        | {
+            readonly __typename: 'UsdWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+      >;
+    };
+  } | null;
+};
 
 export type AccountUpdateDisplayCurrencyMutationVariables = Exact<{
   input: AccountUpdateDisplayCurrencyInput;
 }>;
 
+export type AccountUpdateDisplayCurrencyMutation = {
+  readonly __typename: 'Mutation';
+  readonly accountUpdateDisplayCurrency: {
+    readonly __typename: 'AccountUpdateDisplayCurrencyPayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly account?: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly displayCurrency: string;
+    } | null;
+  };
+};
 
-export type AccountUpdateDisplayCurrencyMutation = { readonly __typename: 'Mutation', readonly accountUpdateDisplayCurrency: { readonly __typename: 'AccountUpdateDisplayCurrencyPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly account?: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly displayCurrency: string } | null } };
+export type FeeRatesQueryVariables = Exact<{ [key: string]: never }>;
 
-export type FeeRatesQueryVariables = Exact<{ [key: string]: never; }>;
+export type FeeRatesQuery = {
+  readonly __typename: 'Query';
+  readonly globals?: {
+    readonly __typename: 'Globals';
+    readonly feesInformation: {
+      readonly __typename: 'FeesInformation';
+      readonly deposit: {
+        readonly __typename: 'DepositFeesInformation';
+        readonly minBankFee: string;
+        readonly minBankFeeThreshold: string;
+        readonly tiers: ReadonlyArray<{
+          readonly __typename: 'DepositFeeTier';
+          readonly maxAmount?: string | null;
+          readonly amount: string;
+        }>;
+      };
+      readonly inactivityFee: {
+        readonly __typename: 'InactivityFeeInformation';
+        readonly usdCentsPerMonth: number;
+      };
+    };
+  } | null;
+};
 
+export type LanguageQueryVariables = Exact<{ [key: string]: never }>;
 
-export type FeeRatesQuery = { readonly __typename: 'Query', readonly globals?: { readonly __typename: 'Globals', readonly feesInformation: { readonly __typename: 'FeesInformation', readonly deposit: { readonly __typename: 'DepositFeesInformation', readonly minBankFee: string, readonly minBankFeeThreshold: string, readonly tiers: ReadonlyArray<{ readonly __typename: 'DepositFeeTier', readonly maxAmount?: string | null, readonly amount: string }> }, readonly inactivityFee: { readonly __typename: 'InactivityFeeInformation', readonly usdCentsPerMonth: number } } } | null };
-
-export type LanguageQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type LanguageQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly language: string } | null };
+export type LanguageQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly language: string;
+  } | null;
+};
 
 export type UserUpdateLanguageMutationVariables = Exact<{
   input: UserUpdateLanguageInput;
 }>;
 
+export type UserUpdateLanguageMutation = {
+  readonly __typename: 'Mutation';
+  readonly userUpdateLanguage: {
+    readonly __typename: 'UserUpdateLanguagePayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly user?: {
+      readonly __typename: 'User';
+      readonly id: string;
+      readonly language: string;
+    } | null;
+  };
+};
 
-export type UserUpdateLanguageMutation = { readonly __typename: 'Mutation', readonly userUpdateLanguage: { readonly __typename: 'UserUpdateLanguagePayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly user?: { readonly __typename: 'User', readonly id: string, readonly language: string } | null } };
+export type NotificationSettingsQueryVariables = Exact<{ [key: string]: never }>;
 
-export type NotificationSettingsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type NotificationSettingsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly notificationSettings: { readonly __typename: 'NotificationSettings', readonly push: { readonly __typename: 'NotificationChannelSettings', readonly enabled: boolean, readonly disabledCategories: ReadonlyArray<string> } } } } | null };
+export type NotificationSettingsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly notificationSettings: {
+        readonly __typename: 'NotificationSettings';
+        readonly push: {
+          readonly __typename: 'NotificationChannelSettings';
+          readonly enabled: boolean;
+          readonly disabledCategories: ReadonlyArray<string>;
+        };
+      };
+    };
+  } | null;
+};
 
 export type AccountEnableNotificationChannelMutationVariables = Exact<{
   input: AccountEnableNotificationChannelInput;
 }>;
 
-
-export type AccountEnableNotificationChannelMutation = { readonly __typename: 'Mutation', readonly accountEnableNotificationChannel: { readonly __typename: 'AccountUpdateNotificationSettingsPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly account?: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly notificationSettings: { readonly __typename: 'NotificationSettings', readonly push: { readonly __typename: 'NotificationChannelSettings', readonly enabled: boolean, readonly disabledCategories: ReadonlyArray<string> } } } | null } };
+export type AccountEnableNotificationChannelMutation = {
+  readonly __typename: 'Mutation';
+  readonly accountEnableNotificationChannel: {
+    readonly __typename: 'AccountUpdateNotificationSettingsPayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly account?: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly notificationSettings: {
+        readonly __typename: 'NotificationSettings';
+        readonly push: {
+          readonly __typename: 'NotificationChannelSettings';
+          readonly enabled: boolean;
+          readonly disabledCategories: ReadonlyArray<string>;
+        };
+      };
+    } | null;
+  };
+};
 
 export type AccountDisableNotificationChannelMutationVariables = Exact<{
   input: AccountDisableNotificationChannelInput;
 }>;
 
-
-export type AccountDisableNotificationChannelMutation = { readonly __typename: 'Mutation', readonly accountDisableNotificationChannel: { readonly __typename: 'AccountUpdateNotificationSettingsPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly account?: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly notificationSettings: { readonly __typename: 'NotificationSettings', readonly push: { readonly __typename: 'NotificationChannelSettings', readonly enabled: boolean, readonly disabledCategories: ReadonlyArray<string> } } } | null } };
+export type AccountDisableNotificationChannelMutation = {
+  readonly __typename: 'Mutation';
+  readonly accountDisableNotificationChannel: {
+    readonly __typename: 'AccountUpdateNotificationSettingsPayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly account?: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly notificationSettings: {
+        readonly __typename: 'NotificationSettings';
+        readonly push: {
+          readonly __typename: 'NotificationChannelSettings';
+          readonly enabled: boolean;
+          readonly disabledCategories: ReadonlyArray<string>;
+        };
+      };
+    } | null;
+  };
+};
 
 export type AccountEnableNotificationCategoryMutationVariables = Exact<{
   input: AccountEnableNotificationCategoryInput;
 }>;
 
-
-export type AccountEnableNotificationCategoryMutation = { readonly __typename: 'Mutation', readonly accountEnableNotificationCategory: { readonly __typename: 'AccountUpdateNotificationSettingsPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly account?: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly notificationSettings: { readonly __typename: 'NotificationSettings', readonly push: { readonly __typename: 'NotificationChannelSettings', readonly enabled: boolean, readonly disabledCategories: ReadonlyArray<string> } } } | null } };
+export type AccountEnableNotificationCategoryMutation = {
+  readonly __typename: 'Mutation';
+  readonly accountEnableNotificationCategory: {
+    readonly __typename: 'AccountUpdateNotificationSettingsPayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly account?: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly notificationSettings: {
+        readonly __typename: 'NotificationSettings';
+        readonly push: {
+          readonly __typename: 'NotificationChannelSettings';
+          readonly enabled: boolean;
+          readonly disabledCategories: ReadonlyArray<string>;
+        };
+      };
+    } | null;
+  };
+};
 
 export type AccountDisableNotificationCategoryMutationVariables = Exact<{
   input: AccountDisableNotificationCategoryInput;
 }>;
 
+export type AccountDisableNotificationCategoryMutation = {
+  readonly __typename: 'Mutation';
+  readonly accountDisableNotificationCategory: {
+    readonly __typename: 'AccountUpdateNotificationSettingsPayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly account?: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly notificationSettings: {
+        readonly __typename: 'NotificationSettings';
+        readonly push: {
+          readonly __typename: 'NotificationChannelSettings';
+          readonly enabled: boolean;
+          readonly disabledCategories: ReadonlyArray<string>;
+        };
+      };
+    } | null;
+  };
+};
 
-export type AccountDisableNotificationCategoryMutation = { readonly __typename: 'Mutation', readonly accountDisableNotificationCategory: { readonly __typename: 'AccountUpdateNotificationSettingsPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly account?: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly notificationSettings: { readonly __typename: 'NotificationSettings', readonly push: { readonly __typename: 'NotificationChannelSettings', readonly enabled: boolean, readonly disabledCategories: ReadonlyArray<string> } } } | null } };
+export type UnacknowledgedNotificationCountQueryVariables = Exact<{ [key: string]: never }>;
 
-export type UnacknowledgedNotificationCountQueryVariables = Exact<{ [key: string]: never; }>;
+export type UnacknowledgedNotificationCountQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly unacknowledgedStatefulNotificationsWithoutBulletinEnabledCount: number;
+  } | null;
+};
 
+export type SettingsScreenQueryVariables = Exact<{ [key: string]: never }>;
 
-export type UnacknowledgedNotificationCountQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly unacknowledgedStatefulNotificationsWithoutBulletinEnabledCount: number } | null };
+export type SettingsScreenQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly username?: string | null;
+    readonly language: string;
+    readonly totpEnabled: boolean;
+    readonly phone?: string | null;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly defaultWalletId: string;
+      readonly wallets: ReadonlyArray<
+        | {
+            readonly __typename: 'BTCWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+        | {
+            readonly __typename: 'UsdWallet';
+            readonly id: string;
+            readonly balance: number;
+            readonly walletCurrency: WalletCurrency;
+          }
+      >;
+    };
+    readonly email?: {
+      readonly __typename: 'Email';
+      readonly address?: string | null;
+      readonly verified?: boolean | null;
+    } | null;
+  } | null;
+};
 
-export type SettingsScreenQueryVariables = Exact<{ [key: string]: never; }>;
+export type AccountLimitsQueryVariables = Exact<{ [key: string]: never }>;
 
-
-export type SettingsScreenQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly username?: string | null, readonly language: string, readonly totpEnabled: boolean, readonly phone?: string | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly defaultWalletId: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency } | { readonly __typename: 'UsdWallet', readonly id: string, readonly balance: number, readonly walletCurrency: WalletCurrency }> }, readonly email?: { readonly __typename: 'Email', readonly address?: string | null, readonly verified?: boolean | null } | null } | null };
-
-export type AccountLimitsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type AccountLimitsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly limits: { readonly __typename: 'AccountLimits', readonly withdrawal: ReadonlyArray<{ readonly __typename: 'OneDayAccountLimit', readonly totalLimit: number, readonly remainingLimit?: number | null, readonly interval?: number | null }>, readonly internalSend: ReadonlyArray<{ readonly __typename: 'OneDayAccountLimit', readonly totalLimit: number, readonly remainingLimit?: number | null, readonly interval?: number | null }>, readonly convert: ReadonlyArray<{ readonly __typename: 'OneDayAccountLimit', readonly totalLimit: number, readonly remainingLimit?: number | null, readonly interval?: number | null }> } } } | null };
+export type AccountLimitsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly limits: {
+        readonly __typename: 'AccountLimits';
+        readonly withdrawal: ReadonlyArray<{
+          readonly __typename: 'OneDayAccountLimit';
+          readonly totalLimit: number;
+          readonly remainingLimit?: number | null;
+          readonly interval?: number | null;
+        }>;
+        readonly internalSend: ReadonlyArray<{
+          readonly __typename: 'OneDayAccountLimit';
+          readonly totalLimit: number;
+          readonly remainingLimit?: number | null;
+          readonly interval?: number | null;
+        }>;
+        readonly convert: ReadonlyArray<{
+          readonly __typename: 'OneDayAccountLimit';
+          readonly totalLimit: number;
+          readonly remainingLimit?: number | null;
+          readonly interval?: number | null;
+        }>;
+      };
+    };
+  } | null;
+};
 
 export type UserLoginUpgradeTelegramMutationVariables = Exact<{
   input: UserLoginUpgradeTelegramInput;
 }>;
 
-
-export type UserLoginUpgradeTelegramMutation = { readonly __typename: 'Mutation', readonly userLoginUpgradeTelegram: { readonly __typename: 'UpgradePayload', readonly success: boolean, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }> } };
+export type UserLoginUpgradeTelegramMutation = {
+  readonly __typename: 'Mutation';
+  readonly userLoginUpgradeTelegram: {
+    readonly __typename: 'UpgradePayload';
+    readonly success: boolean;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+  };
+};
 
 export type UserTotpDeleteMutationVariables = Exact<{
   input?: InputMaybe<UserTotpDeleteInput>;
 }>;
 
+export type UserTotpDeleteMutation = {
+  readonly __typename: 'Mutation';
+  readonly userTotpDelete: {
+    readonly __typename: 'UserTotpDeletePayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+      readonly code?: string | null;
+    }>;
+    readonly me?: {
+      readonly __typename: 'User';
+      readonly id: string;
+      readonly phone?: string | null;
+      readonly totpEnabled: boolean;
+      readonly email?: {
+        readonly __typename: 'Email';
+        readonly address?: string | null;
+        readonly verified?: boolean | null;
+      } | null;
+    } | null;
+  };
+};
 
-export type UserTotpDeleteMutation = { readonly __typename: 'Mutation', readonly userTotpDelete: { readonly __typename: 'UserTotpDeletePayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }>, readonly me?: { readonly __typename: 'User', readonly id: string, readonly phone?: string | null, readonly totpEnabled: boolean, readonly email?: { readonly __typename: 'Email', readonly address?: string | null, readonly verified?: boolean | null } | null } | null } };
+export type TotpRegistrationScreenQueryVariables = Exact<{ [key: string]: never }>;
 
-export type TotpRegistrationScreenQueryVariables = Exact<{ [key: string]: never; }>;
+export type TotpRegistrationScreenQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly username?: string | null;
+  } | null;
+};
 
+export type UserTotpRegistrationInitiateMutationVariables = Exact<{ [key: string]: never }>;
 
-export type TotpRegistrationScreenQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly username?: string | null } | null };
-
-export type UserTotpRegistrationInitiateMutationVariables = Exact<{ [key: string]: never; }>;
-
-
-export type UserTotpRegistrationInitiateMutation = { readonly __typename: 'Mutation', readonly userTotpRegistrationInitiate: { readonly __typename: 'UserTotpRegistrationInitiatePayload', readonly totpRegistrationId?: string | null, readonly totpSecret?: string | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }> } };
+export type UserTotpRegistrationInitiateMutation = {
+  readonly __typename: 'Mutation';
+  readonly userTotpRegistrationInitiate: {
+    readonly __typename: 'UserTotpRegistrationInitiatePayload';
+    readonly totpRegistrationId?: string | null;
+    readonly totpSecret?: string | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+  };
+};
 
 export type UserTotpRegistrationValidateMutationVariables = Exact<{
   input: UserTotpRegistrationValidateInput;
 }>;
 
+export type UserTotpRegistrationValidateMutation = {
+  readonly __typename: 'Mutation';
+  readonly userTotpRegistrationValidate: {
+    readonly __typename: 'UserTotpRegistrationValidatePayload';
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+    readonly me?: {
+      readonly __typename: 'User';
+      readonly id: string;
+      readonly totpEnabled: boolean;
+      readonly phone?: string | null;
+      readonly email?: {
+        readonly __typename: 'Email';
+        readonly address?: string | null;
+        readonly verified?: boolean | null;
+      } | null;
+    } | null;
+  };
+};
 
-export type UserTotpRegistrationValidateMutation = { readonly __typename: 'Mutation', readonly userTotpRegistrationValidate: { readonly __typename: 'UserTotpRegistrationValidatePayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly me?: { readonly __typename: 'User', readonly id: string, readonly totpEnabled: boolean, readonly phone?: string | null, readonly email?: { readonly __typename: 'Email', readonly address?: string | null, readonly verified?: boolean | null } | null } | null } };
+export type TotpRegistrationStateQueryVariables = Exact<{ [key: string]: never }>;
 
-export type TotpRegistrationStateQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type TotpRegistrationStateQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly totpEnabled: boolean } | null };
+export type TotpRegistrationStateQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly totpEnabled: boolean;
+  } | null;
+};
 
 export type TransactionListForDefaultAccountQueryVariables = Exact<{
   first?: InputMaybe<Scalars['Int']['input']>;
   after?: InputMaybe<Scalars['String']['input']>;
-  walletIds?: InputMaybe<ReadonlyArray<Scalars['WalletId']['input']> | Scalars['WalletId']['input']>;
+  walletIds?: InputMaybe<
+    ReadonlyArray<Scalars['WalletId']['input']> | Scalars['WalletId']['input']
+  >;
 }>;
 
-
-export type TransactionListForDefaultAccountQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly pendingIncomingTransactions: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } }>, readonly transactions?: { readonly __typename: 'TransactionConnection', readonly pageInfo: { readonly __typename: 'PageInfo', readonly hasNextPage: boolean, readonly hasPreviousPage: boolean, readonly startCursor?: string | null, readonly endCursor?: string | null }, readonly edges?: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly cursor: string, readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } } }> | null } | null } } | null };
+export type TransactionListForDefaultAccountQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly pendingIncomingTransactions: ReadonlyArray<{
+        readonly __typename: 'Transaction';
+        readonly id: string;
+        readonly status: TxStatus;
+        readonly direction: TxDirection;
+        readonly memo?: string | null;
+        readonly createdAt: number;
+        readonly settlementAmount: number;
+        readonly settlementFee: number;
+        readonly settlementDisplayFee: string;
+        readonly settlementCurrency: WalletCurrency;
+        readonly settlementDisplayAmount: string;
+        readonly settlementDisplayCurrency: string;
+        readonly settlementPrice: {
+          readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit';
+          readonly base: number;
+          readonly offset: number;
+          readonly currencyUnit: string;
+          readonly formattedAmount: string;
+        };
+        readonly initiationVia:
+          | {
+              readonly __typename: 'InitiationViaIntraLedger';
+              readonly counterPartyWalletId?: string | null;
+              readonly counterPartyUsername?: string | null;
+            }
+          | {
+              readonly __typename: 'InitiationViaLn';
+              readonly paymentHash: string;
+              readonly paymentRequest: string;
+            }
+          | { readonly __typename: 'InitiationViaOnChain'; readonly address: string };
+        readonly settlementVia:
+          | {
+              readonly __typename: 'SettlementViaIntraLedger';
+              readonly counterPartyWalletId?: string | null;
+              readonly counterPartyUsername?: string | null;
+              readonly preImage?: string | null;
+            }
+          | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+          | {
+              readonly __typename: 'SettlementViaOnChain';
+              readonly transactionHash?: string | null;
+              readonly arrivalInMempoolEstimatedAt?: number | null;
+            };
+      }>;
+      readonly transactions?: {
+        readonly __typename: 'TransactionConnection';
+        readonly pageInfo: {
+          readonly __typename: 'PageInfo';
+          readonly hasNextPage: boolean;
+          readonly hasPreviousPage: boolean;
+          readonly startCursor?: string | null;
+          readonly endCursor?: string | null;
+        };
+        readonly edges?: ReadonlyArray<{
+          readonly __typename: 'TransactionEdge';
+          readonly cursor: string;
+          readonly node: {
+            readonly __typename: 'Transaction';
+            readonly id: string;
+            readonly status: TxStatus;
+            readonly direction: TxDirection;
+            readonly memo?: string | null;
+            readonly createdAt: number;
+            readonly settlementAmount: number;
+            readonly settlementFee: number;
+            readonly settlementDisplayFee: string;
+            readonly settlementCurrency: WalletCurrency;
+            readonly settlementDisplayAmount: string;
+            readonly settlementDisplayCurrency: string;
+            readonly settlementPrice: {
+              readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit';
+              readonly base: number;
+              readonly offset: number;
+              readonly currencyUnit: string;
+              readonly formattedAmount: string;
+            };
+            readonly initiationVia:
+              | {
+                  readonly __typename: 'InitiationViaIntraLedger';
+                  readonly counterPartyWalletId?: string | null;
+                  readonly counterPartyUsername?: string | null;
+                }
+              | {
+                  readonly __typename: 'InitiationViaLn';
+                  readonly paymentHash: string;
+                  readonly paymentRequest: string;
+                }
+              | { readonly __typename: 'InitiationViaOnChain'; readonly address: string };
+            readonly settlementVia:
+              | {
+                  readonly __typename: 'SettlementViaIntraLedger';
+                  readonly counterPartyWalletId?: string | null;
+                  readonly counterPartyUsername?: string | null;
+                  readonly preImage?: string | null;
+                }
+              | { readonly __typename: 'SettlementViaLn'; readonly preImage?: string | null }
+              | {
+                  readonly __typename: 'SettlementViaOnChain';
+                  readonly transactionHash?: string | null;
+                  readonly arrivalInMempoolEstimatedAt?: number | null;
+                };
+          };
+        }> | null;
+      } | null;
+    };
+  } | null;
+};
 
 export type DeviceNotificationTokenCreateMutationVariables = Exact<{
   input: DeviceNotificationTokenCreateInput;
 }>;
 
+export type DeviceNotificationTokenCreateMutation = {
+  readonly __typename: 'Mutation';
+  readonly deviceNotificationTokenCreate: {
+    readonly __typename: 'SuccessPayload';
+    readonly success?: boolean | null;
+    readonly errors: ReadonlyArray<{
+      readonly __typename: 'GraphQLApplicationError';
+      readonly message: string;
+    }>;
+  };
+};
 
-export type DeviceNotificationTokenCreateMutation = { readonly __typename: 'Mutation', readonly deviceNotificationTokenCreate: { readonly __typename: 'SuccessPayload', readonly success?: boolean | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }> } };
+export type WalletsQueryVariables = Exact<{ [key: string]: never }>;
 
-export type WalletsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type WalletsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly walletCurrency: WalletCurrency, readonly id: string } | { readonly __typename: 'UsdWallet', readonly walletCurrency: WalletCurrency, readonly id: string }> } } | null };
+export type WalletsQuery = {
+  readonly __typename: 'Query';
+  readonly me?: {
+    readonly __typename: 'User';
+    readonly id: string;
+    readonly defaultAccount: {
+      readonly __typename: 'ConsumerAccount';
+      readonly id: string;
+      readonly wallets: ReadonlyArray<
+        | {
+            readonly __typename: 'BTCWallet';
+            readonly walletCurrency: WalletCurrency;
+            readonly id: string;
+          }
+        | {
+            readonly __typename: 'UsdWallet';
+            readonly walletCurrency: WalletCurrency;
+            readonly id: string;
+          }
+      >;
+    };
+  } | null;
+};
 
 export const SendAttemptTransactionFragmentDoc = gql`
     fragment SendAttemptTransaction on Transaction {
@@ -5034,7 +7819,10 @@ export const BtcMapPlaceSubmitDocument = gql`
   }
 }
     `;
-export type BtcMapPlaceSubmitMutationFn = Apollo.MutationFunction<BtcMapPlaceSubmitMutation, BtcMapPlaceSubmitMutationVariables>;
+export type BtcMapPlaceSubmitMutationFn = Apollo.MutationFunction<
+  BtcMapPlaceSubmitMutation,
+  BtcMapPlaceSubmitMutationVariables
+>;
 
 /**
  * __useBtcMapPlaceSubmitMutation__
@@ -5053,13 +7841,24 @@ export type BtcMapPlaceSubmitMutationFn = Apollo.MutationFunction<BtcMapPlaceSub
  *   },
  * });
  */
-export function useBtcMapPlaceSubmitMutation(baseOptions?: Apollo.MutationHookOptions<BtcMapPlaceSubmitMutation, BtcMapPlaceSubmitMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<BtcMapPlaceSubmitMutation, BtcMapPlaceSubmitMutationVariables>(BtcMapPlaceSubmitDocument, options);
-      }
+export function useBtcMapPlaceSubmitMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    BtcMapPlaceSubmitMutation,
+    BtcMapPlaceSubmitMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<BtcMapPlaceSubmitMutation, BtcMapPlaceSubmitMutationVariables>(
+    BtcMapPlaceSubmitDocument,
+    options,
+  );
+}
 export type BtcMapPlaceSubmitMutationHookResult = ReturnType<typeof useBtcMapPlaceSubmitMutation>;
 export type BtcMapPlaceSubmitMutationResult = Apollo.MutationResult<BtcMapPlaceSubmitMutation>;
-export type BtcMapPlaceSubmitMutationOptions = Apollo.BaseMutationOptions<BtcMapPlaceSubmitMutation, BtcMapPlaceSubmitMutationVariables>;
+export type BtcMapPlaceSubmitMutationOptions = Apollo.BaseMutationOptions<
+  BtcMapPlaceSubmitMutation,
+  BtcMapPlaceSubmitMutationVariables
+>;
 export const MobileUpdateDocument = gql`
     query mobileUpdate {
   mobileVersions {
@@ -5085,22 +7884,40 @@ export const MobileUpdateDocument = gql`
  *   },
  * });
  */
-export function useMobileUpdateQuery(baseOptions?: Apollo.QueryHookOptions<MobileUpdateQuery, MobileUpdateQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MobileUpdateQuery, MobileUpdateQueryVariables>(MobileUpdateDocument, options);
-      }
-export function useMobileUpdateLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MobileUpdateQuery, MobileUpdateQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MobileUpdateQuery, MobileUpdateQueryVariables>(MobileUpdateDocument, options);
-        }
-export function useMobileUpdateSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MobileUpdateQuery, MobileUpdateQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MobileUpdateQuery, MobileUpdateQueryVariables>(MobileUpdateDocument, options);
-        }
+export function useMobileUpdateQuery(
+  baseOptions?: Apollo.QueryHookOptions<MobileUpdateQuery, MobileUpdateQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<MobileUpdateQuery, MobileUpdateQueryVariables>(
+    MobileUpdateDocument,
+    options,
+  );
+}
+export function useMobileUpdateLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<MobileUpdateQuery, MobileUpdateQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<MobileUpdateQuery, MobileUpdateQueryVariables>(
+    MobileUpdateDocument,
+    options,
+  );
+}
+export function useMobileUpdateSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<MobileUpdateQuery, MobileUpdateQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<MobileUpdateQuery, MobileUpdateQueryVariables>(
+    MobileUpdateDocument,
+    options,
+  );
+}
 export type MobileUpdateQueryHookResult = ReturnType<typeof useMobileUpdateQuery>;
 export type MobileUpdateLazyQueryHookResult = ReturnType<typeof useMobileUpdateLazyQuery>;
 export type MobileUpdateSuspenseQueryHookResult = ReturnType<typeof useMobileUpdateSuspenseQuery>;
-export type MobileUpdateQueryResult = Apollo.QueryResult<MobileUpdateQuery, MobileUpdateQueryVariables>;
+export type MobileUpdateQueryResult = Apollo.QueryResult<
+  MobileUpdateQuery,
+  MobileUpdateQueryVariables
+>;
 export const InviteDocument = gql`
     query invite {
   me {
@@ -5125,18 +7942,24 @@ export const InviteDocument = gql`
  *   },
  * });
  */
-export function useInviteQuery(baseOptions?: Apollo.QueryHookOptions<InviteQuery, InviteQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<InviteQuery, InviteQueryVariables>(InviteDocument, options);
-      }
-export function useInviteLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<InviteQuery, InviteQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<InviteQuery, InviteQueryVariables>(InviteDocument, options);
-        }
-export function useInviteSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<InviteQuery, InviteQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<InviteQuery, InviteQueryVariables>(InviteDocument, options);
-        }
+export function useInviteQuery(
+  baseOptions?: Apollo.QueryHookOptions<InviteQuery, InviteQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<InviteQuery, InviteQueryVariables>(InviteDocument, options);
+}
+export function useInviteLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<InviteQuery, InviteQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<InviteQuery, InviteQueryVariables>(InviteDocument, options);
+}
+export function useInviteSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<InviteQuery, InviteQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<InviteQuery, InviteQueryVariables>(InviteDocument, options);
+}
 export type InviteQueryHookResult = ReturnType<typeof useInviteQuery>;
 export type InviteLazyQueryHookResult = ReturnType<typeof useInviteLazyQuery>;
 export type InviteSuspenseQueryHookResult = ReturnType<typeof useInviteSuspenseQuery>;
@@ -5170,22 +7993,41 @@ export const BtcPriceListDocument = gql`
  *   },
  * });
  */
-export function useBtcPriceListQuery(baseOptions: Apollo.QueryHookOptions<BtcPriceListQuery, BtcPriceListQueryVariables> & ({ variables: BtcPriceListQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<BtcPriceListQuery, BtcPriceListQueryVariables>(BtcPriceListDocument, options);
-      }
-export function useBtcPriceListLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<BtcPriceListQuery, BtcPriceListQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<BtcPriceListQuery, BtcPriceListQueryVariables>(BtcPriceListDocument, options);
-        }
-export function useBtcPriceListSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<BtcPriceListQuery, BtcPriceListQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<BtcPriceListQuery, BtcPriceListQueryVariables>(BtcPriceListDocument, options);
-        }
+export function useBtcPriceListQuery(
+  baseOptions: Apollo.QueryHookOptions<BtcPriceListQuery, BtcPriceListQueryVariables> &
+    ({ variables: BtcPriceListQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<BtcPriceListQuery, BtcPriceListQueryVariables>(
+    BtcPriceListDocument,
+    options,
+  );
+}
+export function useBtcPriceListLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<BtcPriceListQuery, BtcPriceListQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<BtcPriceListQuery, BtcPriceListQueryVariables>(
+    BtcPriceListDocument,
+    options,
+  );
+}
+export function useBtcPriceListSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<BtcPriceListQuery, BtcPriceListQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<BtcPriceListQuery, BtcPriceListQueryVariables>(
+    BtcPriceListDocument,
+    options,
+  );
+}
 export type BtcPriceListQueryHookResult = ReturnType<typeof useBtcPriceListQuery>;
 export type BtcPriceListLazyQueryHookResult = ReturnType<typeof useBtcPriceListLazyQuery>;
 export type BtcPriceListSuspenseQueryHookResult = ReturnType<typeof useBtcPriceListSuspenseQuery>;
-export type BtcPriceListQueryResult = Apollo.QueryResult<BtcPriceListQuery, BtcPriceListQueryVariables>;
+export type BtcPriceListQueryResult = Apollo.QueryResult<
+  BtcPriceListQuery,
+  BtcPriceListQueryVariables
+>;
 export const SetDefaultAccountModalDocument = gql`
     query setDefaultAccountModal {
   me {
@@ -5218,22 +8060,55 @@ export const SetDefaultAccountModalDocument = gql`
  *   },
  * });
  */
-export function useSetDefaultAccountModalQuery(baseOptions?: Apollo.QueryHookOptions<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>(SetDefaultAccountModalDocument, options);
-      }
-export function useSetDefaultAccountModalLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>(SetDefaultAccountModalDocument, options);
-        }
-export function useSetDefaultAccountModalSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>(SetDefaultAccountModalDocument, options);
-        }
-export type SetDefaultAccountModalQueryHookResult = ReturnType<typeof useSetDefaultAccountModalQuery>;
-export type SetDefaultAccountModalLazyQueryHookResult = ReturnType<typeof useSetDefaultAccountModalLazyQuery>;
-export type SetDefaultAccountModalSuspenseQueryHookResult = ReturnType<typeof useSetDefaultAccountModalSuspenseQuery>;
-export type SetDefaultAccountModalQueryResult = Apollo.QueryResult<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>;
+export function useSetDefaultAccountModalQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    SetDefaultAccountModalQuery,
+    SetDefaultAccountModalQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>(
+    SetDefaultAccountModalDocument,
+    options,
+  );
+}
+export function useSetDefaultAccountModalLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    SetDefaultAccountModalQuery,
+    SetDefaultAccountModalQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>(
+    SetDefaultAccountModalDocument,
+    options,
+  );
+}
+export function useSetDefaultAccountModalSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    SetDefaultAccountModalQuery,
+    SetDefaultAccountModalQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>(
+    SetDefaultAccountModalDocument,
+    options,
+  );
+}
+export type SetDefaultAccountModalQueryHookResult = ReturnType<
+  typeof useSetDefaultAccountModalQuery
+>;
+export type SetDefaultAccountModalLazyQueryHookResult = ReturnType<
+  typeof useSetDefaultAccountModalLazyQuery
+>;
+export type SetDefaultAccountModalSuspenseQueryHookResult = ReturnType<
+  typeof useSetDefaultAccountModalSuspenseQuery
+>;
+export type SetDefaultAccountModalQueryResult = Apollo.QueryResult<
+  SetDefaultAccountModalQuery,
+  SetDefaultAccountModalQueryVariables
+>;
 export const UserUpdateUsernameDocument = gql`
     mutation userUpdateUsername($input: UserUpdateUsernameInput!) {
   userUpdateUsername(input: $input) {
@@ -5247,7 +8122,10 @@ export const UserUpdateUsernameDocument = gql`
   }
 }
     `;
-export type UserUpdateUsernameMutationFn = Apollo.MutationFunction<UserUpdateUsernameMutation, UserUpdateUsernameMutationVariables>;
+export type UserUpdateUsernameMutationFn = Apollo.MutationFunction<
+  UserUpdateUsernameMutation,
+  UserUpdateUsernameMutationVariables
+>;
 
 /**
  * __useUserUpdateUsernameMutation__
@@ -5266,13 +8144,24 @@ export type UserUpdateUsernameMutationFn = Apollo.MutationFunction<UserUpdateUse
  *   },
  * });
  */
-export function useUserUpdateUsernameMutation(baseOptions?: Apollo.MutationHookOptions<UserUpdateUsernameMutation, UserUpdateUsernameMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserUpdateUsernameMutation, UserUpdateUsernameMutationVariables>(UserUpdateUsernameDocument, options);
-      }
+export function useUserUpdateUsernameMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UserUpdateUsernameMutation,
+    UserUpdateUsernameMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<UserUpdateUsernameMutation, UserUpdateUsernameMutationVariables>(
+    UserUpdateUsernameDocument,
+    options,
+  );
+}
 export type UserUpdateUsernameMutationHookResult = ReturnType<typeof useUserUpdateUsernameMutation>;
 export type UserUpdateUsernameMutationResult = Apollo.MutationResult<UserUpdateUsernameMutation>;
-export type UserUpdateUsernameMutationOptions = Apollo.BaseMutationOptions<UserUpdateUsernameMutation, UserUpdateUsernameMutationVariables>;
+export type UserUpdateUsernameMutationOptions = Apollo.BaseMutationOptions<
+  UserUpdateUsernameMutation,
+  UserUpdateUsernameMutationVariables
+>;
 export const MyUserIdDocument = gql`
     query myUserId {
   me {
@@ -5296,18 +8185,24 @@ export const MyUserIdDocument = gql`
  *   },
  * });
  */
-export function useMyUserIdQuery(baseOptions?: Apollo.QueryHookOptions<MyUserIdQuery, MyUserIdQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MyUserIdQuery, MyUserIdQueryVariables>(MyUserIdDocument, options);
-      }
-export function useMyUserIdLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MyUserIdQuery, MyUserIdQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MyUserIdQuery, MyUserIdQueryVariables>(MyUserIdDocument, options);
-        }
-export function useMyUserIdSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MyUserIdQuery, MyUserIdQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MyUserIdQuery, MyUserIdQueryVariables>(MyUserIdDocument, options);
-        }
+export function useMyUserIdQuery(
+  baseOptions?: Apollo.QueryHookOptions<MyUserIdQuery, MyUserIdQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<MyUserIdQuery, MyUserIdQueryVariables>(MyUserIdDocument, options);
+}
+export function useMyUserIdLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<MyUserIdQuery, MyUserIdQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<MyUserIdQuery, MyUserIdQueryVariables>(MyUserIdDocument, options);
+}
+export function useMyUserIdSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<MyUserIdQuery, MyUserIdQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<MyUserIdQuery, MyUserIdQueryVariables>(MyUserIdDocument, options);
+}
 export type MyUserIdQueryHookResult = ReturnType<typeof useMyUserIdQuery>;
 export type MyUserIdLazyQueryHookResult = ReturnType<typeof useMyUserIdLazyQuery>;
 export type MyUserIdSuspenseQueryHookResult = ReturnType<typeof useMyUserIdSuspenseQuery>;
@@ -5343,22 +8238,53 @@ export const WalletOverviewScreenDocument = gql`
  *   },
  * });
  */
-export function useWalletOverviewScreenQuery(baseOptions?: Apollo.QueryHookOptions<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>(WalletOverviewScreenDocument, options);
-      }
-export function useWalletOverviewScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>(WalletOverviewScreenDocument, options);
-        }
-export function useWalletOverviewScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>(WalletOverviewScreenDocument, options);
-        }
+export function useWalletOverviewScreenQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    WalletOverviewScreenQuery,
+    WalletOverviewScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>(
+    WalletOverviewScreenDocument,
+    options,
+  );
+}
+export function useWalletOverviewScreenLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    WalletOverviewScreenQuery,
+    WalletOverviewScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>(
+    WalletOverviewScreenDocument,
+    options,
+  );
+}
+export function useWalletOverviewScreenSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    WalletOverviewScreenQuery,
+    WalletOverviewScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>(
+    WalletOverviewScreenDocument,
+    options,
+  );
+}
 export type WalletOverviewScreenQueryHookResult = ReturnType<typeof useWalletOverviewScreenQuery>;
-export type WalletOverviewScreenLazyQueryHookResult = ReturnType<typeof useWalletOverviewScreenLazyQuery>;
-export type WalletOverviewScreenSuspenseQueryHookResult = ReturnType<typeof useWalletOverviewScreenSuspenseQuery>;
-export type WalletOverviewScreenQueryResult = Apollo.QueryResult<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>;
+export type WalletOverviewScreenLazyQueryHookResult = ReturnType<
+  typeof useWalletOverviewScreenLazyQuery
+>;
+export type WalletOverviewScreenSuspenseQueryHookResult = ReturnType<
+  typeof useWalletOverviewScreenSuspenseQuery
+>;
+export type WalletOverviewScreenQueryResult = Apollo.QueryResult<
+  WalletOverviewScreenQuery,
+  WalletOverviewScreenQueryVariables
+>;
 export const UserContactUpdateAliasDocument = gql`
     mutation userContactUpdateAlias($input: UserContactUpdateAliasInput!) {
   userContactUpdateAlias(input: $input) {
@@ -5372,7 +8298,10 @@ export const UserContactUpdateAliasDocument = gql`
   }
 }
     `;
-export type UserContactUpdateAliasMutationFn = Apollo.MutationFunction<UserContactUpdateAliasMutation, UserContactUpdateAliasMutationVariables>;
+export type UserContactUpdateAliasMutationFn = Apollo.MutationFunction<
+  UserContactUpdateAliasMutation,
+  UserContactUpdateAliasMutationVariables
+>;
 
 /**
  * __useUserContactUpdateAliasMutation__
@@ -5391,13 +8320,27 @@ export type UserContactUpdateAliasMutationFn = Apollo.MutationFunction<UserConta
  *   },
  * });
  */
-export function useUserContactUpdateAliasMutation(baseOptions?: Apollo.MutationHookOptions<UserContactUpdateAliasMutation, UserContactUpdateAliasMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserContactUpdateAliasMutation, UserContactUpdateAliasMutationVariables>(UserContactUpdateAliasDocument, options);
-      }
-export type UserContactUpdateAliasMutationHookResult = ReturnType<typeof useUserContactUpdateAliasMutation>;
-export type UserContactUpdateAliasMutationResult = Apollo.MutationResult<UserContactUpdateAliasMutation>;
-export type UserContactUpdateAliasMutationOptions = Apollo.BaseMutationOptions<UserContactUpdateAliasMutation, UserContactUpdateAliasMutationVariables>;
+export function useUserContactUpdateAliasMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UserContactUpdateAliasMutation,
+    UserContactUpdateAliasMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    UserContactUpdateAliasMutation,
+    UserContactUpdateAliasMutationVariables
+  >(UserContactUpdateAliasDocument, options);
+}
+export type UserContactUpdateAliasMutationHookResult = ReturnType<
+  typeof useUserContactUpdateAliasMutation
+>;
+export type UserContactUpdateAliasMutationResult =
+  Apollo.MutationResult<UserContactUpdateAliasMutation>;
+export type UserContactUpdateAliasMutationOptions = Apollo.BaseMutationOptions<
+  UserContactUpdateAliasMutation,
+  UserContactUpdateAliasMutationVariables
+>;
 export const ExportCsvSettingDocument = gql`
     query ExportCsvSetting($walletIds: [WalletId!]!) {
   me {
@@ -5426,22 +8369,46 @@ export const ExportCsvSettingDocument = gql`
  *   },
  * });
  */
-export function useExportCsvSettingQuery(baseOptions: Apollo.QueryHookOptions<ExportCsvSettingQuery, ExportCsvSettingQueryVariables> & ({ variables: ExportCsvSettingQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>(ExportCsvSettingDocument, options);
-      }
-export function useExportCsvSettingLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>(ExportCsvSettingDocument, options);
-        }
-export function useExportCsvSettingSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>(ExportCsvSettingDocument, options);
-        }
+export function useExportCsvSettingQuery(
+  baseOptions: Apollo.QueryHookOptions<ExportCsvSettingQuery, ExportCsvSettingQueryVariables> &
+    ({ variables: ExportCsvSettingQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>(
+    ExportCsvSettingDocument,
+    options,
+  );
+}
+export function useExportCsvSettingLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>(
+    ExportCsvSettingDocument,
+    options,
+  );
+}
+export function useExportCsvSettingSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    ExportCsvSettingQuery,
+    ExportCsvSettingQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>(
+    ExportCsvSettingDocument,
+    options,
+  );
+}
 export type ExportCsvSettingQueryHookResult = ReturnType<typeof useExportCsvSettingQuery>;
 export type ExportCsvSettingLazyQueryHookResult = ReturnType<typeof useExportCsvSettingLazyQuery>;
-export type ExportCsvSettingSuspenseQueryHookResult = ReturnType<typeof useExportCsvSettingSuspenseQuery>;
-export type ExportCsvSettingQueryResult = Apollo.QueryResult<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>;
+export type ExportCsvSettingSuspenseQueryHookResult = ReturnType<
+  typeof useExportCsvSettingSuspenseQuery
+>;
+export type ExportCsvSettingQueryResult = Apollo.QueryResult<
+  ExportCsvSettingQuery,
+  ExportCsvSettingQueryVariables
+>;
 export const CustodialRestrictionsDocument = gql`
     query custodialRestrictions {
   custodialRestrictions {
@@ -5466,22 +8433,53 @@ export const CustodialRestrictionsDocument = gql`
  *   },
  * });
  */
-export function useCustodialRestrictionsQuery(baseOptions?: Apollo.QueryHookOptions<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>(CustodialRestrictionsDocument, options);
-      }
-export function useCustodialRestrictionsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>(CustodialRestrictionsDocument, options);
-        }
-export function useCustodialRestrictionsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>(CustodialRestrictionsDocument, options);
-        }
+export function useCustodialRestrictionsQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    CustodialRestrictionsQuery,
+    CustodialRestrictionsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>(
+    CustodialRestrictionsDocument,
+    options,
+  );
+}
+export function useCustodialRestrictionsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    CustodialRestrictionsQuery,
+    CustodialRestrictionsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>(
+    CustodialRestrictionsDocument,
+    options,
+  );
+}
+export function useCustodialRestrictionsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    CustodialRestrictionsQuery,
+    CustodialRestrictionsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>(
+    CustodialRestrictionsDocument,
+    options,
+  );
+}
 export type CustodialRestrictionsQueryHookResult = ReturnType<typeof useCustodialRestrictionsQuery>;
-export type CustodialRestrictionsLazyQueryHookResult = ReturnType<typeof useCustodialRestrictionsLazyQuery>;
-export type CustodialRestrictionsSuspenseQueryHookResult = ReturnType<typeof useCustodialRestrictionsSuspenseQuery>;
-export type CustodialRestrictionsQueryResult = Apollo.QueryResult<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>;
+export type CustodialRestrictionsLazyQueryHookResult = ReturnType<
+  typeof useCustodialRestrictionsLazyQuery
+>;
+export type CustodialRestrictionsSuspenseQueryHookResult = ReturnType<
+  typeof useCustodialRestrictionsSuspenseQuery
+>;
+export type CustodialRestrictionsQueryResult = Apollo.QueryResult<
+  CustodialRestrictionsQuery,
+  CustodialRestrictionsQueryVariables
+>;
 export const SendAttemptAccountDocument = gql`
     query sendAttemptAccount {
   me {
@@ -5508,22 +8506,50 @@ export const SendAttemptAccountDocument = gql`
  *   },
  * });
  */
-export function useSendAttemptAccountQuery(baseOptions?: Apollo.QueryHookOptions<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>(SendAttemptAccountDocument, options);
-      }
-export function useSendAttemptAccountLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>(SendAttemptAccountDocument, options);
-        }
-export function useSendAttemptAccountSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>(SendAttemptAccountDocument, options);
-        }
+export function useSendAttemptAccountQuery(
+  baseOptions?: Apollo.QueryHookOptions<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>(
+    SendAttemptAccountDocument,
+    options,
+  );
+}
+export function useSendAttemptAccountLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    SendAttemptAccountQuery,
+    SendAttemptAccountQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>(
+    SendAttemptAccountDocument,
+    options,
+  );
+}
+export function useSendAttemptAccountSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    SendAttemptAccountQuery,
+    SendAttemptAccountQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>(
+    SendAttemptAccountDocument,
+    options,
+  );
+}
 export type SendAttemptAccountQueryHookResult = ReturnType<typeof useSendAttemptAccountQuery>;
-export type SendAttemptAccountLazyQueryHookResult = ReturnType<typeof useSendAttemptAccountLazyQuery>;
-export type SendAttemptAccountSuspenseQueryHookResult = ReturnType<typeof useSendAttemptAccountSuspenseQuery>;
-export type SendAttemptAccountQueryResult = Apollo.QueryResult<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>;
+export type SendAttemptAccountLazyQueryHookResult = ReturnType<
+  typeof useSendAttemptAccountLazyQuery
+>;
+export type SendAttemptAccountSuspenseQueryHookResult = ReturnType<
+  typeof useSendAttemptAccountSuspenseQuery
+>;
+export type SendAttemptAccountQueryResult = Apollo.QueryResult<
+  SendAttemptAccountQuery,
+  SendAttemptAccountQueryVariables
+>;
 export const SendAttemptNetworkDocument = gql`
     query sendAttemptNetwork {
   globals {
@@ -5547,22 +8573,50 @@ export const SendAttemptNetworkDocument = gql`
  *   },
  * });
  */
-export function useSendAttemptNetworkQuery(baseOptions?: Apollo.QueryHookOptions<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>(SendAttemptNetworkDocument, options);
-      }
-export function useSendAttemptNetworkLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>(SendAttemptNetworkDocument, options);
-        }
-export function useSendAttemptNetworkSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>(SendAttemptNetworkDocument, options);
-        }
+export function useSendAttemptNetworkQuery(
+  baseOptions?: Apollo.QueryHookOptions<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>(
+    SendAttemptNetworkDocument,
+    options,
+  );
+}
+export function useSendAttemptNetworkLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    SendAttemptNetworkQuery,
+    SendAttemptNetworkQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>(
+    SendAttemptNetworkDocument,
+    options,
+  );
+}
+export function useSendAttemptNetworkSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    SendAttemptNetworkQuery,
+    SendAttemptNetworkQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>(
+    SendAttemptNetworkDocument,
+    options,
+  );
+}
 export type SendAttemptNetworkQueryHookResult = ReturnType<typeof useSendAttemptNetworkQuery>;
-export type SendAttemptNetworkLazyQueryHookResult = ReturnType<typeof useSendAttemptNetworkLazyQuery>;
-export type SendAttemptNetworkSuspenseQueryHookResult = ReturnType<typeof useSendAttemptNetworkSuspenseQuery>;
-export type SendAttemptNetworkQueryResult = Apollo.QueryResult<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>;
+export type SendAttemptNetworkLazyQueryHookResult = ReturnType<
+  typeof useSendAttemptNetworkLazyQuery
+>;
+export type SendAttemptNetworkSuspenseQueryHookResult = ReturnType<
+  typeof useSendAttemptNetworkSuspenseQuery
+>;
+export type SendAttemptNetworkQueryResult = Apollo.QueryResult<
+  SendAttemptNetworkQuery,
+  SendAttemptNetworkQueryVariables
+>;
 export const SendAttemptKnownTransactionsDocument = gql`
     query sendAttemptKnownTransactions {
   me {
@@ -5597,22 +8651,55 @@ export const SendAttemptKnownTransactionsDocument = gql`
  *   },
  * });
  */
-export function useSendAttemptKnownTransactionsQuery(baseOptions?: Apollo.QueryHookOptions<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>(SendAttemptKnownTransactionsDocument, options);
-      }
-export function useSendAttemptKnownTransactionsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>(SendAttemptKnownTransactionsDocument, options);
-        }
-export function useSendAttemptKnownTransactionsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>(SendAttemptKnownTransactionsDocument, options);
-        }
-export type SendAttemptKnownTransactionsQueryHookResult = ReturnType<typeof useSendAttemptKnownTransactionsQuery>;
-export type SendAttemptKnownTransactionsLazyQueryHookResult = ReturnType<typeof useSendAttemptKnownTransactionsLazyQuery>;
-export type SendAttemptKnownTransactionsSuspenseQueryHookResult = ReturnType<typeof useSendAttemptKnownTransactionsSuspenseQuery>;
-export type SendAttemptKnownTransactionsQueryResult = Apollo.QueryResult<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>;
+export function useSendAttemptKnownTransactionsQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    SendAttemptKnownTransactionsQuery,
+    SendAttemptKnownTransactionsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<
+    SendAttemptKnownTransactionsQuery,
+    SendAttemptKnownTransactionsQueryVariables
+  >(SendAttemptKnownTransactionsDocument, options);
+}
+export function useSendAttemptKnownTransactionsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    SendAttemptKnownTransactionsQuery,
+    SendAttemptKnownTransactionsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<
+    SendAttemptKnownTransactionsQuery,
+    SendAttemptKnownTransactionsQueryVariables
+  >(SendAttemptKnownTransactionsDocument, options);
+}
+export function useSendAttemptKnownTransactionsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    SendAttemptKnownTransactionsQuery,
+    SendAttemptKnownTransactionsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    SendAttemptKnownTransactionsQuery,
+    SendAttemptKnownTransactionsQueryVariables
+  >(SendAttemptKnownTransactionsDocument, options);
+}
+export type SendAttemptKnownTransactionsQueryHookResult = ReturnType<
+  typeof useSendAttemptKnownTransactionsQuery
+>;
+export type SendAttemptKnownTransactionsLazyQueryHookResult = ReturnType<
+  typeof useSendAttemptKnownTransactionsLazyQuery
+>;
+export type SendAttemptKnownTransactionsSuspenseQueryHookResult = ReturnType<
+  typeof useSendAttemptKnownTransactionsSuspenseQuery
+>;
+export type SendAttemptKnownTransactionsQueryResult = Apollo.QueryResult<
+  SendAttemptKnownTransactionsQuery,
+  SendAttemptKnownTransactionsQueryVariables
+>;
 export const SendAttemptByPaymentHashDocument = gql`
     query sendAttemptByPaymentHash($walletId: WalletId!, $paymentHash: PaymentHash!) {
   me {
@@ -5647,22 +8734,56 @@ export const SendAttemptByPaymentHashDocument = gql`
  *   },
  * });
  */
-export function useSendAttemptByPaymentHashQuery(baseOptions: Apollo.QueryHookOptions<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables> & ({ variables: SendAttemptByPaymentHashQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>(SendAttemptByPaymentHashDocument, options);
-      }
-export function useSendAttemptByPaymentHashLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>(SendAttemptByPaymentHashDocument, options);
-        }
-export function useSendAttemptByPaymentHashSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>(SendAttemptByPaymentHashDocument, options);
-        }
-export type SendAttemptByPaymentHashQueryHookResult = ReturnType<typeof useSendAttemptByPaymentHashQuery>;
-export type SendAttemptByPaymentHashLazyQueryHookResult = ReturnType<typeof useSendAttemptByPaymentHashLazyQuery>;
-export type SendAttemptByPaymentHashSuspenseQueryHookResult = ReturnType<typeof useSendAttemptByPaymentHashSuspenseQuery>;
-export type SendAttemptByPaymentHashQueryResult = Apollo.QueryResult<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>;
+export function useSendAttemptByPaymentHashQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    SendAttemptByPaymentHashQuery,
+    SendAttemptByPaymentHashQueryVariables
+  > &
+    ({ variables: SendAttemptByPaymentHashQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>(
+    SendAttemptByPaymentHashDocument,
+    options,
+  );
+}
+export function useSendAttemptByPaymentHashLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    SendAttemptByPaymentHashQuery,
+    SendAttemptByPaymentHashQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>(
+    SendAttemptByPaymentHashDocument,
+    options,
+  );
+}
+export function useSendAttemptByPaymentHashSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    SendAttemptByPaymentHashQuery,
+    SendAttemptByPaymentHashQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    SendAttemptByPaymentHashQuery,
+    SendAttemptByPaymentHashQueryVariables
+  >(SendAttemptByPaymentHashDocument, options);
+}
+export type SendAttemptByPaymentHashQueryHookResult = ReturnType<
+  typeof useSendAttemptByPaymentHashQuery
+>;
+export type SendAttemptByPaymentHashLazyQueryHookResult = ReturnType<
+  typeof useSendAttemptByPaymentHashLazyQuery
+>;
+export type SendAttemptByPaymentHashSuspenseQueryHookResult = ReturnType<
+  typeof useSendAttemptByPaymentHashSuspenseQuery
+>;
+export type SendAttemptByPaymentHashQueryResult = Apollo.QueryResult<
+  SendAttemptByPaymentHashQuery,
+  SendAttemptByPaymentHashQueryVariables
+>;
 export const SendAttemptsToAddressDocument = gql`
     query sendAttemptsToAddress($walletId: WalletId!, $address: OnChainAddress!, $first: Int, $after: String) {
   me {
@@ -5707,22 +8828,54 @@ export const SendAttemptsToAddressDocument = gql`
  *   },
  * });
  */
-export function useSendAttemptsToAddressQuery(baseOptions: Apollo.QueryHookOptions<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables> & ({ variables: SendAttemptsToAddressQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>(SendAttemptsToAddressDocument, options);
-      }
-export function useSendAttemptsToAddressLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>(SendAttemptsToAddressDocument, options);
-        }
-export function useSendAttemptsToAddressSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>(SendAttemptsToAddressDocument, options);
-        }
+export function useSendAttemptsToAddressQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    SendAttemptsToAddressQuery,
+    SendAttemptsToAddressQueryVariables
+  > &
+    ({ variables: SendAttemptsToAddressQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>(
+    SendAttemptsToAddressDocument,
+    options,
+  );
+}
+export function useSendAttemptsToAddressLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    SendAttemptsToAddressQuery,
+    SendAttemptsToAddressQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>(
+    SendAttemptsToAddressDocument,
+    options,
+  );
+}
+export function useSendAttemptsToAddressSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    SendAttemptsToAddressQuery,
+    SendAttemptsToAddressQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>(
+    SendAttemptsToAddressDocument,
+    options,
+  );
+}
 export type SendAttemptsToAddressQueryHookResult = ReturnType<typeof useSendAttemptsToAddressQuery>;
-export type SendAttemptsToAddressLazyQueryHookResult = ReturnType<typeof useSendAttemptsToAddressLazyQuery>;
-export type SendAttemptsToAddressSuspenseQueryHookResult = ReturnType<typeof useSendAttemptsToAddressSuspenseQuery>;
-export type SendAttemptsToAddressQueryResult = Apollo.QueryResult<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>;
+export type SendAttemptsToAddressLazyQueryHookResult = ReturnType<
+  typeof useSendAttemptsToAddressLazyQuery
+>;
+export type SendAttemptsToAddressSuspenseQueryHookResult = ReturnType<
+  typeof useSendAttemptsToAddressSuspenseQuery
+>;
+export type SendAttemptsToAddressQueryResult = Apollo.QueryResult<
+  SendAttemptsToAddressQuery,
+  SendAttemptsToAddressQueryVariables
+>;
 export const SendAttemptsFromWalletDocument = gql`
     query sendAttemptsFromWallet($walletIds: [WalletId!], $first: Int, $after: String) {
   me {
@@ -5763,22 +8916,55 @@ export const SendAttemptsFromWalletDocument = gql`
  *   },
  * });
  */
-export function useSendAttemptsFromWalletQuery(baseOptions?: Apollo.QueryHookOptions<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>(SendAttemptsFromWalletDocument, options);
-      }
-export function useSendAttemptsFromWalletLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>(SendAttemptsFromWalletDocument, options);
-        }
-export function useSendAttemptsFromWalletSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>(SendAttemptsFromWalletDocument, options);
-        }
-export type SendAttemptsFromWalletQueryHookResult = ReturnType<typeof useSendAttemptsFromWalletQuery>;
-export type SendAttemptsFromWalletLazyQueryHookResult = ReturnType<typeof useSendAttemptsFromWalletLazyQuery>;
-export type SendAttemptsFromWalletSuspenseQueryHookResult = ReturnType<typeof useSendAttemptsFromWalletSuspenseQuery>;
-export type SendAttemptsFromWalletQueryResult = Apollo.QueryResult<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>;
+export function useSendAttemptsFromWalletQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    SendAttemptsFromWalletQuery,
+    SendAttemptsFromWalletQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>(
+    SendAttemptsFromWalletDocument,
+    options,
+  );
+}
+export function useSendAttemptsFromWalletLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    SendAttemptsFromWalletQuery,
+    SendAttemptsFromWalletQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>(
+    SendAttemptsFromWalletDocument,
+    options,
+  );
+}
+export function useSendAttemptsFromWalletSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    SendAttemptsFromWalletQuery,
+    SendAttemptsFromWalletQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>(
+    SendAttemptsFromWalletDocument,
+    options,
+  );
+}
+export type SendAttemptsFromWalletQueryHookResult = ReturnType<
+  typeof useSendAttemptsFromWalletQuery
+>;
+export type SendAttemptsFromWalletLazyQueryHookResult = ReturnType<
+  typeof useSendAttemptsFromWalletLazyQuery
+>;
+export type SendAttemptsFromWalletSuspenseQueryHookResult = ReturnType<
+  typeof useSendAttemptsFromWalletSuspenseQuery
+>;
+export type SendAttemptsFromWalletQueryResult = Apollo.QueryResult<
+  SendAttemptsFromWalletQuery,
+  SendAttemptsFromWalletQueryVariables
+>;
 export const AnalyticsDocument = gql`
     query analytics {
   me {
@@ -5806,18 +8992,27 @@ export const AnalyticsDocument = gql`
  *   },
  * });
  */
-export function useAnalyticsQuery(baseOptions?: Apollo.QueryHookOptions<AnalyticsQuery, AnalyticsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<AnalyticsQuery, AnalyticsQueryVariables>(AnalyticsDocument, options);
-      }
-export function useAnalyticsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<AnalyticsQuery, AnalyticsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<AnalyticsQuery, AnalyticsQueryVariables>(AnalyticsDocument, options);
-        }
-export function useAnalyticsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<AnalyticsQuery, AnalyticsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<AnalyticsQuery, AnalyticsQueryVariables>(AnalyticsDocument, options);
-        }
+export function useAnalyticsQuery(
+  baseOptions?: Apollo.QueryHookOptions<AnalyticsQuery, AnalyticsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<AnalyticsQuery, AnalyticsQueryVariables>(AnalyticsDocument, options);
+}
+export function useAnalyticsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<AnalyticsQuery, AnalyticsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<AnalyticsQuery, AnalyticsQueryVariables>(AnalyticsDocument, options);
+}
+export function useAnalyticsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<AnalyticsQuery, AnalyticsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<AnalyticsQuery, AnalyticsQueryVariables>(
+    AnalyticsDocument,
+    options,
+  );
+}
 export type AnalyticsQueryHookResult = ReturnType<typeof useAnalyticsQuery>;
 export type AnalyticsLazyQueryHookResult = ReturnType<typeof useAnalyticsLazyQuery>;
 export type AnalyticsSuspenseQueryHookResult = ReturnType<typeof useAnalyticsSuspenseQuery>;
@@ -5861,22 +9056,40 @@ export const RealtimePriceDocument = gql`
  *   },
  * });
  */
-export function useRealtimePriceQuery(baseOptions?: Apollo.QueryHookOptions<RealtimePriceQuery, RealtimePriceQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<RealtimePriceQuery, RealtimePriceQueryVariables>(RealtimePriceDocument, options);
-      }
-export function useRealtimePriceLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<RealtimePriceQuery, RealtimePriceQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<RealtimePriceQuery, RealtimePriceQueryVariables>(RealtimePriceDocument, options);
-        }
-export function useRealtimePriceSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<RealtimePriceQuery, RealtimePriceQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<RealtimePriceQuery, RealtimePriceQueryVariables>(RealtimePriceDocument, options);
-        }
+export function useRealtimePriceQuery(
+  baseOptions?: Apollo.QueryHookOptions<RealtimePriceQuery, RealtimePriceQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<RealtimePriceQuery, RealtimePriceQueryVariables>(
+    RealtimePriceDocument,
+    options,
+  );
+}
+export function useRealtimePriceLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<RealtimePriceQuery, RealtimePriceQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<RealtimePriceQuery, RealtimePriceQueryVariables>(
+    RealtimePriceDocument,
+    options,
+  );
+}
+export function useRealtimePriceSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<RealtimePriceQuery, RealtimePriceQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<RealtimePriceQuery, RealtimePriceQueryVariables>(
+    RealtimePriceDocument,
+    options,
+  );
+}
 export type RealtimePriceQueryHookResult = ReturnType<typeof useRealtimePriceQuery>;
 export type RealtimePriceLazyQueryHookResult = ReturnType<typeof useRealtimePriceLazyQuery>;
 export type RealtimePriceSuspenseQueryHookResult = ReturnType<typeof useRealtimePriceSuspenseQuery>;
-export type RealtimePriceQueryResult = Apollo.QueryResult<RealtimePriceQuery, RealtimePriceQueryVariables>;
+export type RealtimePriceQueryResult = Apollo.QueryResult<
+  RealtimePriceQuery,
+  RealtimePriceQueryVariables
+>;
 export const RealtimePriceUnauthedDocument = gql`
     query realtimePriceUnauthed($currency: DisplayCurrency) {
   realtimePrice(currency: $currency) {
@@ -5911,22 +9124,53 @@ export const RealtimePriceUnauthedDocument = gql`
  *   },
  * });
  */
-export function useRealtimePriceUnauthedQuery(baseOptions?: Apollo.QueryHookOptions<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>(RealtimePriceUnauthedDocument, options);
-      }
-export function useRealtimePriceUnauthedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>(RealtimePriceUnauthedDocument, options);
-        }
-export function useRealtimePriceUnauthedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>(RealtimePriceUnauthedDocument, options);
-        }
+export function useRealtimePriceUnauthedQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    RealtimePriceUnauthedQuery,
+    RealtimePriceUnauthedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>(
+    RealtimePriceUnauthedDocument,
+    options,
+  );
+}
+export function useRealtimePriceUnauthedLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    RealtimePriceUnauthedQuery,
+    RealtimePriceUnauthedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>(
+    RealtimePriceUnauthedDocument,
+    options,
+  );
+}
+export function useRealtimePriceUnauthedSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    RealtimePriceUnauthedQuery,
+    RealtimePriceUnauthedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>(
+    RealtimePriceUnauthedDocument,
+    options,
+  );
+}
 export type RealtimePriceUnauthedQueryHookResult = ReturnType<typeof useRealtimePriceUnauthedQuery>;
-export type RealtimePriceUnauthedLazyQueryHookResult = ReturnType<typeof useRealtimePriceUnauthedLazyQuery>;
-export type RealtimePriceUnauthedSuspenseQueryHookResult = ReturnType<typeof useRealtimePriceUnauthedSuspenseQuery>;
-export type RealtimePriceUnauthedQueryResult = Apollo.QueryResult<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>;
+export type RealtimePriceUnauthedLazyQueryHookResult = ReturnType<
+  typeof useRealtimePriceUnauthedLazyQuery
+>;
+export type RealtimePriceUnauthedSuspenseQueryHookResult = ReturnType<
+  typeof useRealtimePriceUnauthedSuspenseQuery
+>;
+export type RealtimePriceUnauthedQueryResult = Apollo.QueryResult<
+  RealtimePriceUnauthedQuery,
+  RealtimePriceUnauthedQueryVariables
+>;
 export const HideBalanceDocument = gql`
     query hideBalance {
   hideBalance @client
@@ -5948,22 +9192,37 @@ export const HideBalanceDocument = gql`
  *   },
  * });
  */
-export function useHideBalanceQuery(baseOptions?: Apollo.QueryHookOptions<HideBalanceQuery, HideBalanceQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<HideBalanceQuery, HideBalanceQueryVariables>(HideBalanceDocument, options);
-      }
-export function useHideBalanceLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<HideBalanceQuery, HideBalanceQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<HideBalanceQuery, HideBalanceQueryVariables>(HideBalanceDocument, options);
-        }
-export function useHideBalanceSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<HideBalanceQuery, HideBalanceQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<HideBalanceQuery, HideBalanceQueryVariables>(HideBalanceDocument, options);
-        }
+export function useHideBalanceQuery(
+  baseOptions?: Apollo.QueryHookOptions<HideBalanceQuery, HideBalanceQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<HideBalanceQuery, HideBalanceQueryVariables>(HideBalanceDocument, options);
+}
+export function useHideBalanceLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<HideBalanceQuery, HideBalanceQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<HideBalanceQuery, HideBalanceQueryVariables>(
+    HideBalanceDocument,
+    options,
+  );
+}
+export function useHideBalanceSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<HideBalanceQuery, HideBalanceQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<HideBalanceQuery, HideBalanceQueryVariables>(
+    HideBalanceDocument,
+    options,
+  );
+}
 export type HideBalanceQueryHookResult = ReturnType<typeof useHideBalanceQuery>;
 export type HideBalanceLazyQueryHookResult = ReturnType<typeof useHideBalanceLazyQuery>;
 export type HideBalanceSuspenseQueryHookResult = ReturnType<typeof useHideBalanceSuspenseQuery>;
-export type HideBalanceQueryResult = Apollo.QueryResult<HideBalanceQuery, HideBalanceQueryVariables>;
+export type HideBalanceQueryResult = Apollo.QueryResult<
+  HideBalanceQuery,
+  HideBalanceQueryVariables
+>;
 export const BetaDocument = gql`
     query beta {
   beta @client
@@ -5986,17 +9245,21 @@ export const BetaDocument = gql`
  * });
  */
 export function useBetaQuery(baseOptions?: Apollo.QueryHookOptions<BetaQuery, BetaQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<BetaQuery, BetaQueryVariables>(BetaDocument, options);
-      }
-export function useBetaLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<BetaQuery, BetaQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<BetaQuery, BetaQueryVariables>(BetaDocument, options);
-        }
-export function useBetaSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<BetaQuery, BetaQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<BetaQuery, BetaQueryVariables>(BetaDocument, options);
-        }
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<BetaQuery, BetaQueryVariables>(BetaDocument, options);
+}
+export function useBetaLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<BetaQuery, BetaQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<BetaQuery, BetaQueryVariables>(BetaDocument, options);
+}
+export function useBetaSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<BetaQuery, BetaQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<BetaQuery, BetaQueryVariables>(BetaDocument, options);
+}
 export type BetaQueryHookResult = ReturnType<typeof useBetaQuery>;
 export type BetaLazyQueryHookResult = ReturnType<typeof useBetaLazyQuery>;
 export type BetaSuspenseQueryHookResult = ReturnType<typeof useBetaSuspenseQuery>;
@@ -6022,22 +9285,37 @@ export const CountryCodeDocument = gql`
  *   },
  * });
  */
-export function useCountryCodeQuery(baseOptions?: Apollo.QueryHookOptions<CountryCodeQuery, CountryCodeQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CountryCodeQuery, CountryCodeQueryVariables>(CountryCodeDocument, options);
-      }
-export function useCountryCodeLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CountryCodeQuery, CountryCodeQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CountryCodeQuery, CountryCodeQueryVariables>(CountryCodeDocument, options);
-        }
-export function useCountryCodeSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CountryCodeQuery, CountryCodeQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CountryCodeQuery, CountryCodeQueryVariables>(CountryCodeDocument, options);
-        }
+export function useCountryCodeQuery(
+  baseOptions?: Apollo.QueryHookOptions<CountryCodeQuery, CountryCodeQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<CountryCodeQuery, CountryCodeQueryVariables>(CountryCodeDocument, options);
+}
+export function useCountryCodeLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<CountryCodeQuery, CountryCodeQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<CountryCodeQuery, CountryCodeQueryVariables>(
+    CountryCodeDocument,
+    options,
+  );
+}
+export function useCountryCodeSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<CountryCodeQuery, CountryCodeQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<CountryCodeQuery, CountryCodeQueryVariables>(
+    CountryCodeDocument,
+    options,
+  );
+}
 export type CountryCodeQueryHookResult = ReturnType<typeof useCountryCodeQuery>;
 export type CountryCodeLazyQueryHookResult = ReturnType<typeof useCountryCodeLazyQuery>;
 export type CountryCodeSuspenseQueryHookResult = ReturnType<typeof useCountryCodeSuspenseQuery>;
-export type CountryCodeQueryResult = Apollo.QueryResult<CountryCodeQuery, CountryCodeQueryVariables>;
+export type CountryCodeQueryResult = Apollo.QueryResult<
+  CountryCodeQuery,
+  CountryCodeQueryVariables
+>;
 export const RegionDocument = gql`
     query region {
   region @client {
@@ -6064,18 +9342,24 @@ export const RegionDocument = gql`
  *   },
  * });
  */
-export function useRegionQuery(baseOptions?: Apollo.QueryHookOptions<RegionQuery, RegionQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<RegionQuery, RegionQueryVariables>(RegionDocument, options);
-      }
-export function useRegionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<RegionQuery, RegionQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<RegionQuery, RegionQueryVariables>(RegionDocument, options);
-        }
-export function useRegionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<RegionQuery, RegionQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<RegionQuery, RegionQueryVariables>(RegionDocument, options);
-        }
+export function useRegionQuery(
+  baseOptions?: Apollo.QueryHookOptions<RegionQuery, RegionQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<RegionQuery, RegionQueryVariables>(RegionDocument, options);
+}
+export function useRegionLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<RegionQuery, RegionQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<RegionQuery, RegionQueryVariables>(RegionDocument, options);
+}
+export function useRegionSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<RegionQuery, RegionQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<RegionQuery, RegionQueryVariables>(RegionDocument, options);
+}
 export type RegionQueryHookResult = ReturnType<typeof useRegionQuery>;
 export type RegionLazyQueryHookResult = ReturnType<typeof useRegionLazyQuery>;
 export type RegionSuspenseQueryHookResult = ReturnType<typeof useRegionSuspenseQuery>;
@@ -6101,22 +9385,55 @@ export const IntroducingCirclesModalShownDocument = gql`
  *   },
  * });
  */
-export function useIntroducingCirclesModalShownQuery(baseOptions?: Apollo.QueryHookOptions<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>(IntroducingCirclesModalShownDocument, options);
-      }
-export function useIntroducingCirclesModalShownLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>(IntroducingCirclesModalShownDocument, options);
-        }
-export function useIntroducingCirclesModalShownSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>(IntroducingCirclesModalShownDocument, options);
-        }
-export type IntroducingCirclesModalShownQueryHookResult = ReturnType<typeof useIntroducingCirclesModalShownQuery>;
-export type IntroducingCirclesModalShownLazyQueryHookResult = ReturnType<typeof useIntroducingCirclesModalShownLazyQuery>;
-export type IntroducingCirclesModalShownSuspenseQueryHookResult = ReturnType<typeof useIntroducingCirclesModalShownSuspenseQuery>;
-export type IntroducingCirclesModalShownQueryResult = Apollo.QueryResult<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>;
+export function useIntroducingCirclesModalShownQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    IntroducingCirclesModalShownQuery,
+    IntroducingCirclesModalShownQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<
+    IntroducingCirclesModalShownQuery,
+    IntroducingCirclesModalShownQueryVariables
+  >(IntroducingCirclesModalShownDocument, options);
+}
+export function useIntroducingCirclesModalShownLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    IntroducingCirclesModalShownQuery,
+    IntroducingCirclesModalShownQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<
+    IntroducingCirclesModalShownQuery,
+    IntroducingCirclesModalShownQueryVariables
+  >(IntroducingCirclesModalShownDocument, options);
+}
+export function useIntroducingCirclesModalShownSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    IntroducingCirclesModalShownQuery,
+    IntroducingCirclesModalShownQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    IntroducingCirclesModalShownQuery,
+    IntroducingCirclesModalShownQueryVariables
+  >(IntroducingCirclesModalShownDocument, options);
+}
+export type IntroducingCirclesModalShownQueryHookResult = ReturnType<
+  typeof useIntroducingCirclesModalShownQuery
+>;
+export type IntroducingCirclesModalShownLazyQueryHookResult = ReturnType<
+  typeof useIntroducingCirclesModalShownLazyQuery
+>;
+export type IntroducingCirclesModalShownSuspenseQueryHookResult = ReturnType<
+  typeof useIntroducingCirclesModalShownSuspenseQuery
+>;
+export type IntroducingCirclesModalShownQueryResult = Apollo.QueryResult<
+  IntroducingCirclesModalShownQuery,
+  IntroducingCirclesModalShownQueryVariables
+>;
 export const InnerCircleValueDocument = gql`
     query innerCircleValue {
   innerCircleValue @client
@@ -6138,22 +9455,45 @@ export const InnerCircleValueDocument = gql`
  *   },
  * });
  */
-export function useInnerCircleValueQuery(baseOptions?: Apollo.QueryHookOptions<InnerCircleValueQuery, InnerCircleValueQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<InnerCircleValueQuery, InnerCircleValueQueryVariables>(InnerCircleValueDocument, options);
-      }
-export function useInnerCircleValueLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<InnerCircleValueQuery, InnerCircleValueQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<InnerCircleValueQuery, InnerCircleValueQueryVariables>(InnerCircleValueDocument, options);
-        }
-export function useInnerCircleValueSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<InnerCircleValueQuery, InnerCircleValueQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<InnerCircleValueQuery, InnerCircleValueQueryVariables>(InnerCircleValueDocument, options);
-        }
+export function useInnerCircleValueQuery(
+  baseOptions?: Apollo.QueryHookOptions<InnerCircleValueQuery, InnerCircleValueQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<InnerCircleValueQuery, InnerCircleValueQueryVariables>(
+    InnerCircleValueDocument,
+    options,
+  );
+}
+export function useInnerCircleValueLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<InnerCircleValueQuery, InnerCircleValueQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<InnerCircleValueQuery, InnerCircleValueQueryVariables>(
+    InnerCircleValueDocument,
+    options,
+  );
+}
+export function useInnerCircleValueSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    InnerCircleValueQuery,
+    InnerCircleValueQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<InnerCircleValueQuery, InnerCircleValueQueryVariables>(
+    InnerCircleValueDocument,
+    options,
+  );
+}
 export type InnerCircleValueQueryHookResult = ReturnType<typeof useInnerCircleValueQuery>;
 export type InnerCircleValueLazyQueryHookResult = ReturnType<typeof useInnerCircleValueLazyQuery>;
-export type InnerCircleValueSuspenseQueryHookResult = ReturnType<typeof useInnerCircleValueSuspenseQuery>;
-export type InnerCircleValueQueryResult = Apollo.QueryResult<InnerCircleValueQuery, InnerCircleValueQueryVariables>;
+export type InnerCircleValueSuspenseQueryHookResult = ReturnType<
+  typeof useInnerCircleValueSuspenseQuery
+>;
+export type InnerCircleValueQueryResult = Apollo.QueryResult<
+  InnerCircleValueQuery,
+  InnerCircleValueQueryVariables
+>;
 export const UpgradeModalLastShownAtDocument = gql`
     query upgradeModalLastShownAt {
   upgradeModalLastShownAt @client
@@ -6175,22 +9515,55 @@ export const UpgradeModalLastShownAtDocument = gql`
  *   },
  * });
  */
-export function useUpgradeModalLastShownAtQuery(baseOptions?: Apollo.QueryHookOptions<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>(UpgradeModalLastShownAtDocument, options);
-      }
-export function useUpgradeModalLastShownAtLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>(UpgradeModalLastShownAtDocument, options);
-        }
-export function useUpgradeModalLastShownAtSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>(UpgradeModalLastShownAtDocument, options);
-        }
-export type UpgradeModalLastShownAtQueryHookResult = ReturnType<typeof useUpgradeModalLastShownAtQuery>;
-export type UpgradeModalLastShownAtLazyQueryHookResult = ReturnType<typeof useUpgradeModalLastShownAtLazyQuery>;
-export type UpgradeModalLastShownAtSuspenseQueryHookResult = ReturnType<typeof useUpgradeModalLastShownAtSuspenseQuery>;
-export type UpgradeModalLastShownAtQueryResult = Apollo.QueryResult<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>;
+export function useUpgradeModalLastShownAtQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    UpgradeModalLastShownAtQuery,
+    UpgradeModalLastShownAtQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>(
+    UpgradeModalLastShownAtDocument,
+    options,
+  );
+}
+export function useUpgradeModalLastShownAtLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    UpgradeModalLastShownAtQuery,
+    UpgradeModalLastShownAtQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>(
+    UpgradeModalLastShownAtDocument,
+    options,
+  );
+}
+export function useUpgradeModalLastShownAtSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    UpgradeModalLastShownAtQuery,
+    UpgradeModalLastShownAtQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    UpgradeModalLastShownAtQuery,
+    UpgradeModalLastShownAtQueryVariables
+  >(UpgradeModalLastShownAtDocument, options);
+}
+export type UpgradeModalLastShownAtQueryHookResult = ReturnType<
+  typeof useUpgradeModalLastShownAtQuery
+>;
+export type UpgradeModalLastShownAtLazyQueryHookResult = ReturnType<
+  typeof useUpgradeModalLastShownAtLazyQuery
+>;
+export type UpgradeModalLastShownAtSuspenseQueryHookResult = ReturnType<
+  typeof useUpgradeModalLastShownAtSuspenseQuery
+>;
+export type UpgradeModalLastShownAtQueryResult = Apollo.QueryResult<
+  UpgradeModalLastShownAtQuery,
+  UpgradeModalLastShownAtQueryVariables
+>;
 export const DeviceSessionCountDocument = gql`
     query deviceSessionCount {
   deviceSessionCount @client
@@ -6212,22 +9585,50 @@ export const DeviceSessionCountDocument = gql`
  *   },
  * });
  */
-export function useDeviceSessionCountQuery(baseOptions?: Apollo.QueryHookOptions<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>(DeviceSessionCountDocument, options);
-      }
-export function useDeviceSessionCountLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>(DeviceSessionCountDocument, options);
-        }
-export function useDeviceSessionCountSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>(DeviceSessionCountDocument, options);
-        }
+export function useDeviceSessionCountQuery(
+  baseOptions?: Apollo.QueryHookOptions<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>(
+    DeviceSessionCountDocument,
+    options,
+  );
+}
+export function useDeviceSessionCountLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    DeviceSessionCountQuery,
+    DeviceSessionCountQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>(
+    DeviceSessionCountDocument,
+    options,
+  );
+}
+export function useDeviceSessionCountSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    DeviceSessionCountQuery,
+    DeviceSessionCountQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>(
+    DeviceSessionCountDocument,
+    options,
+  );
+}
 export type DeviceSessionCountQueryHookResult = ReturnType<typeof useDeviceSessionCountQuery>;
-export type DeviceSessionCountLazyQueryHookResult = ReturnType<typeof useDeviceSessionCountLazyQuery>;
-export type DeviceSessionCountSuspenseQueryHookResult = ReturnType<typeof useDeviceSessionCountSuspenseQuery>;
-export type DeviceSessionCountQueryResult = Apollo.QueryResult<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>;
+export type DeviceSessionCountLazyQueryHookResult = ReturnType<
+  typeof useDeviceSessionCountLazyQuery
+>;
+export type DeviceSessionCountSuspenseQueryHookResult = ReturnType<
+  typeof useDeviceSessionCountSuspenseQuery
+>;
+export type DeviceSessionCountQueryResult = Apollo.QueryResult<
+  DeviceSessionCountQuery,
+  DeviceSessionCountQueryVariables
+>;
 export const PreferredAmountCurrencyDocument = gql`
     query preferredAmountCurrency {
   preferredAmountCurrency @client
@@ -6249,22 +9650,55 @@ export const PreferredAmountCurrencyDocument = gql`
  *   },
  * });
  */
-export function usePreferredAmountCurrencyQuery(baseOptions?: Apollo.QueryHookOptions<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>(PreferredAmountCurrencyDocument, options);
-      }
-export function usePreferredAmountCurrencyLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>(PreferredAmountCurrencyDocument, options);
-        }
-export function usePreferredAmountCurrencySuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>(PreferredAmountCurrencyDocument, options);
-        }
-export type PreferredAmountCurrencyQueryHookResult = ReturnType<typeof usePreferredAmountCurrencyQuery>;
-export type PreferredAmountCurrencyLazyQueryHookResult = ReturnType<typeof usePreferredAmountCurrencyLazyQuery>;
-export type PreferredAmountCurrencySuspenseQueryHookResult = ReturnType<typeof usePreferredAmountCurrencySuspenseQuery>;
-export type PreferredAmountCurrencyQueryResult = Apollo.QueryResult<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>;
+export function usePreferredAmountCurrencyQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    PreferredAmountCurrencyQuery,
+    PreferredAmountCurrencyQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>(
+    PreferredAmountCurrencyDocument,
+    options,
+  );
+}
+export function usePreferredAmountCurrencyLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    PreferredAmountCurrencyQuery,
+    PreferredAmountCurrencyQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>(
+    PreferredAmountCurrencyDocument,
+    options,
+  );
+}
+export function usePreferredAmountCurrencySuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    PreferredAmountCurrencyQuery,
+    PreferredAmountCurrencyQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    PreferredAmountCurrencyQuery,
+    PreferredAmountCurrencyQueryVariables
+  >(PreferredAmountCurrencyDocument, options);
+}
+export type PreferredAmountCurrencyQueryHookResult = ReturnType<
+  typeof usePreferredAmountCurrencyQuery
+>;
+export type PreferredAmountCurrencyLazyQueryHookResult = ReturnType<
+  typeof usePreferredAmountCurrencyLazyQuery
+>;
+export type PreferredAmountCurrencySuspenseQueryHookResult = ReturnType<
+  typeof usePreferredAmountCurrencySuspenseQuery
+>;
+export type PreferredAmountCurrencyQueryResult = Apollo.QueryResult<
+  PreferredAmountCurrencyQuery,
+  PreferredAmountCurrencyQueryVariables
+>;
 export const TxLastSeenDocument = gql`
     query txLastSeen($accountId: ID!) {
   txLastSeen(accountId: $accountId) @client {
@@ -6291,18 +9725,31 @@ export const TxLastSeenDocument = gql`
  *   },
  * });
  */
-export function useTxLastSeenQuery(baseOptions: Apollo.QueryHookOptions<TxLastSeenQuery, TxLastSeenQueryVariables> & ({ variables: TxLastSeenQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TxLastSeenQuery, TxLastSeenQueryVariables>(TxLastSeenDocument, options);
-      }
-export function useTxLastSeenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TxLastSeenQuery, TxLastSeenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TxLastSeenQuery, TxLastSeenQueryVariables>(TxLastSeenDocument, options);
-        }
-export function useTxLastSeenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TxLastSeenQuery, TxLastSeenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TxLastSeenQuery, TxLastSeenQueryVariables>(TxLastSeenDocument, options);
-        }
+export function useTxLastSeenQuery(
+  baseOptions: Apollo.QueryHookOptions<TxLastSeenQuery, TxLastSeenQueryVariables> &
+    ({ variables: TxLastSeenQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<TxLastSeenQuery, TxLastSeenQueryVariables>(TxLastSeenDocument, options);
+}
+export function useTxLastSeenLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<TxLastSeenQuery, TxLastSeenQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<TxLastSeenQuery, TxLastSeenQueryVariables>(
+    TxLastSeenDocument,
+    options,
+  );
+}
+export function useTxLastSeenSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<TxLastSeenQuery, TxLastSeenQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<TxLastSeenQuery, TxLastSeenQueryVariables>(
+    TxLastSeenDocument,
+    options,
+  );
+}
 export type TxLastSeenQueryHookResult = ReturnType<typeof useTxLastSeenQuery>;
 export type TxLastSeenLazyQueryHookResult = ReturnType<typeof useTxLastSeenLazyQuery>;
 export type TxLastSeenSuspenseQueryHookResult = ReturnType<typeof useTxLastSeenSuspenseQuery>;
@@ -6330,18 +9777,24 @@ export const NetworkDocument = gql`
  *   },
  * });
  */
-export function useNetworkQuery(baseOptions?: Apollo.QueryHookOptions<NetworkQuery, NetworkQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<NetworkQuery, NetworkQueryVariables>(NetworkDocument, options);
-      }
-export function useNetworkLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<NetworkQuery, NetworkQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<NetworkQuery, NetworkQueryVariables>(NetworkDocument, options);
-        }
-export function useNetworkSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<NetworkQuery, NetworkQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<NetworkQuery, NetworkQueryVariables>(NetworkDocument, options);
-        }
+export function useNetworkQuery(
+  baseOptions?: Apollo.QueryHookOptions<NetworkQuery, NetworkQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<NetworkQuery, NetworkQueryVariables>(NetworkDocument, options);
+}
+export function useNetworkLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<NetworkQuery, NetworkQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<NetworkQuery, NetworkQueryVariables>(NetworkDocument, options);
+}
+export function useNetworkSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<NetworkQuery, NetworkQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<NetworkQuery, NetworkQueryVariables>(NetworkDocument, options);
+}
 export type NetworkQueryHookResult = ReturnType<typeof useNetworkQuery>;
 export type NetworkLazyQueryHookResult = ReturnType<typeof useNetworkLazyQuery>;
 export type NetworkSuspenseQueryHookResult = ReturnType<typeof useNetworkSuspenseQuery>;
@@ -6373,18 +9826,24 @@ export const LevelDocument = gql`
  *   },
  * });
  */
-export function useLevelQuery(baseOptions?: Apollo.QueryHookOptions<LevelQuery, LevelQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<LevelQuery, LevelQueryVariables>(LevelDocument, options);
-      }
-export function useLevelLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<LevelQuery, LevelQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<LevelQuery, LevelQueryVariables>(LevelDocument, options);
-        }
-export function useLevelSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<LevelQuery, LevelQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<LevelQuery, LevelQueryVariables>(LevelDocument, options);
-        }
+export function useLevelQuery(
+  baseOptions?: Apollo.QueryHookOptions<LevelQuery, LevelQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<LevelQuery, LevelQueryVariables>(LevelDocument, options);
+}
+export function useLevelLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<LevelQuery, LevelQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<LevelQuery, LevelQueryVariables>(LevelDocument, options);
+}
+export function useLevelSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<LevelQuery, LevelQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<LevelQuery, LevelQueryVariables>(LevelDocument, options);
+}
 export type LevelQueryHookResult = ReturnType<typeof useLevelQuery>;
 export type LevelLazyQueryHookResult = ReturnType<typeof useLevelLazyQuery>;
 export type LevelSuspenseQueryHookResult = ReturnType<typeof useLevelSuspenseQuery>;
@@ -6413,22 +9872,53 @@ export const CardCollateralBalanceDocument = gql`
  *   },
  * });
  */
-export function useCardCollateralBalanceQuery(baseOptions?: Apollo.QueryHookOptions<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>(CardCollateralBalanceDocument, options);
-      }
-export function useCardCollateralBalanceLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>(CardCollateralBalanceDocument, options);
-        }
-export function useCardCollateralBalanceSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>(CardCollateralBalanceDocument, options);
-        }
+export function useCardCollateralBalanceQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    CardCollateralBalanceQuery,
+    CardCollateralBalanceQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>(
+    CardCollateralBalanceDocument,
+    options,
+  );
+}
+export function useCardCollateralBalanceLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    CardCollateralBalanceQuery,
+    CardCollateralBalanceQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>(
+    CardCollateralBalanceDocument,
+    options,
+  );
+}
+export function useCardCollateralBalanceSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    CardCollateralBalanceQuery,
+    CardCollateralBalanceQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>(
+    CardCollateralBalanceDocument,
+    options,
+  );
+}
 export type CardCollateralBalanceQueryHookResult = ReturnType<typeof useCardCollateralBalanceQuery>;
-export type CardCollateralBalanceLazyQueryHookResult = ReturnType<typeof useCardCollateralBalanceLazyQuery>;
-export type CardCollateralBalanceSuspenseQueryHookResult = ReturnType<typeof useCardCollateralBalanceSuspenseQuery>;
-export type CardCollateralBalanceQueryResult = Apollo.QueryResult<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>;
+export type CardCollateralBalanceLazyQueryHookResult = ReturnType<
+  typeof useCardCollateralBalanceLazyQuery
+>;
+export type CardCollateralBalanceSuspenseQueryHookResult = ReturnType<
+  typeof useCardCollateralBalanceSuspenseQuery
+>;
+export type CardCollateralBalanceQueryResult = Apollo.QueryResult<
+  CardCollateralBalanceQuery,
+  CardCollateralBalanceQueryVariables
+>;
 export const CardDocument = gql`
     query card {
   me {
@@ -6471,17 +9961,21 @@ export const CardDocument = gql`
  * });
  */
 export function useCardQuery(baseOptions?: Apollo.QueryHookOptions<CardQuery, CardQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardQuery, CardQueryVariables>(CardDocument, options);
-      }
-export function useCardLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardQuery, CardQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardQuery, CardQueryVariables>(CardDocument, options);
-        }
-export function useCardSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardQuery, CardQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardQuery, CardQueryVariables>(CardDocument, options);
-        }
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<CardQuery, CardQueryVariables>(CardDocument, options);
+}
+export function useCardLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<CardQuery, CardQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<CardQuery, CardQueryVariables>(CardDocument, options);
+}
+export function useCardSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<CardQuery, CardQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<CardQuery, CardQueryVariables>(CardDocument, options);
+}
 export type CardQueryHookResult = ReturnType<typeof useCardQuery>;
 export type CardLazyQueryHookResult = ReturnType<typeof useCardLazyQuery>;
 export type CardSuspenseQueryHookResult = ReturnType<typeof useCardSuspenseQuery>;
@@ -6511,18 +10005,31 @@ export const CardHolderDocument = gql`
  *   },
  * });
  */
-export function useCardHolderQuery(baseOptions: Apollo.QueryHookOptions<CardHolderQuery, CardHolderQueryVariables> & ({ variables: CardHolderQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardHolderQuery, CardHolderQueryVariables>(CardHolderDocument, options);
-      }
-export function useCardHolderLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardHolderQuery, CardHolderQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardHolderQuery, CardHolderQueryVariables>(CardHolderDocument, options);
-        }
-export function useCardHolderSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardHolderQuery, CardHolderQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardHolderQuery, CardHolderQueryVariables>(CardHolderDocument, options);
-        }
+export function useCardHolderQuery(
+  baseOptions: Apollo.QueryHookOptions<CardHolderQuery, CardHolderQueryVariables> &
+    ({ variables: CardHolderQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<CardHolderQuery, CardHolderQueryVariables>(CardHolderDocument, options);
+}
+export function useCardHolderLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<CardHolderQuery, CardHolderQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<CardHolderQuery, CardHolderQueryVariables>(
+    CardHolderDocument,
+    options,
+  );
+}
+export function useCardHolderSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<CardHolderQuery, CardHolderQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<CardHolderQuery, CardHolderQueryVariables>(
+    CardHolderDocument,
+    options,
+  );
+}
 export type CardHolderQueryHookResult = ReturnType<typeof useCardHolderQuery>;
 export type CardHolderLazyQueryHookResult = ReturnType<typeof useCardHolderLazyQuery>;
 export type CardHolderSuspenseQueryHookResult = ReturnType<typeof useCardHolderSuspenseQuery>;
@@ -6554,22 +10061,45 @@ export const DisplayCurrencyDocument = gql`
  *   },
  * });
  */
-export function useDisplayCurrencyQuery(baseOptions?: Apollo.QueryHookOptions<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>(DisplayCurrencyDocument, options);
-      }
-export function useDisplayCurrencyLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>(DisplayCurrencyDocument, options);
-        }
-export function useDisplayCurrencySuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>(DisplayCurrencyDocument, options);
-        }
+export function useDisplayCurrencyQuery(
+  baseOptions?: Apollo.QueryHookOptions<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>(
+    DisplayCurrencyDocument,
+    options,
+  );
+}
+export function useDisplayCurrencyLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>(
+    DisplayCurrencyDocument,
+    options,
+  );
+}
+export function useDisplayCurrencySuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    DisplayCurrencyQuery,
+    DisplayCurrencyQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>(
+    DisplayCurrencyDocument,
+    options,
+  );
+}
 export type DisplayCurrencyQueryHookResult = ReturnType<typeof useDisplayCurrencyQuery>;
 export type DisplayCurrencyLazyQueryHookResult = ReturnType<typeof useDisplayCurrencyLazyQuery>;
-export type DisplayCurrencySuspenseQueryHookResult = ReturnType<typeof useDisplayCurrencySuspenseQuery>;
-export type DisplayCurrencyQueryResult = Apollo.QueryResult<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>;
+export type DisplayCurrencySuspenseQueryHookResult = ReturnType<
+  typeof useDisplayCurrencySuspenseQuery
+>;
+export type DisplayCurrencyQueryResult = Apollo.QueryResult<
+  DisplayCurrencyQuery,
+  DisplayCurrencyQueryVariables
+>;
 export const CurrencyListDocument = gql`
     query currencyList {
   currencyList {
@@ -6598,22 +10128,40 @@ export const CurrencyListDocument = gql`
  *   },
  * });
  */
-export function useCurrencyListQuery(baseOptions?: Apollo.QueryHookOptions<CurrencyListQuery, CurrencyListQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CurrencyListQuery, CurrencyListQueryVariables>(CurrencyListDocument, options);
-      }
-export function useCurrencyListLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CurrencyListQuery, CurrencyListQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CurrencyListQuery, CurrencyListQueryVariables>(CurrencyListDocument, options);
-        }
-export function useCurrencyListSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CurrencyListQuery, CurrencyListQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CurrencyListQuery, CurrencyListQueryVariables>(CurrencyListDocument, options);
-        }
+export function useCurrencyListQuery(
+  baseOptions?: Apollo.QueryHookOptions<CurrencyListQuery, CurrencyListQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<CurrencyListQuery, CurrencyListQueryVariables>(
+    CurrencyListDocument,
+    options,
+  );
+}
+export function useCurrencyListLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<CurrencyListQuery, CurrencyListQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<CurrencyListQuery, CurrencyListQueryVariables>(
+    CurrencyListDocument,
+    options,
+  );
+}
+export function useCurrencyListSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<CurrencyListQuery, CurrencyListQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<CurrencyListQuery, CurrencyListQueryVariables>(
+    CurrencyListDocument,
+    options,
+  );
+}
 export type CurrencyListQueryHookResult = ReturnType<typeof useCurrencyListQuery>;
 export type CurrencyListLazyQueryHookResult = ReturnType<typeof useCurrencyListLazyQuery>;
 export type CurrencyListSuspenseQueryHookResult = ReturnType<typeof useCurrencyListSuspenseQuery>;
-export type CurrencyListQueryResult = Apollo.QueryResult<CurrencyListQuery, CurrencyListQueryVariables>;
+export type CurrencyListQueryResult = Apollo.QueryResult<
+  CurrencyListQuery,
+  CurrencyListQueryVariables
+>;
 export const UserEmailDeleteDocument = gql`
     mutation userEmailDelete {
   userEmailDelete {
@@ -6632,7 +10180,10 @@ export const UserEmailDeleteDocument = gql`
   }
 }
     `;
-export type UserEmailDeleteMutationFn = Apollo.MutationFunction<UserEmailDeleteMutation, UserEmailDeleteMutationVariables>;
+export type UserEmailDeleteMutationFn = Apollo.MutationFunction<
+  UserEmailDeleteMutation,
+  UserEmailDeleteMutationVariables
+>;
 
 /**
  * __useUserEmailDeleteMutation__
@@ -6650,13 +10201,24 @@ export type UserEmailDeleteMutationFn = Apollo.MutationFunction<UserEmailDeleteM
  *   },
  * });
  */
-export function useUserEmailDeleteMutation(baseOptions?: Apollo.MutationHookOptions<UserEmailDeleteMutation, UserEmailDeleteMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserEmailDeleteMutation, UserEmailDeleteMutationVariables>(UserEmailDeleteDocument, options);
-      }
+export function useUserEmailDeleteMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UserEmailDeleteMutation,
+    UserEmailDeleteMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<UserEmailDeleteMutation, UserEmailDeleteMutationVariables>(
+    UserEmailDeleteDocument,
+    options,
+  );
+}
 export type UserEmailDeleteMutationHookResult = ReturnType<typeof useUserEmailDeleteMutation>;
 export type UserEmailDeleteMutationResult = Apollo.MutationResult<UserEmailDeleteMutation>;
-export type UserEmailDeleteMutationOptions = Apollo.BaseMutationOptions<UserEmailDeleteMutation, UserEmailDeleteMutationVariables>;
+export type UserEmailDeleteMutationOptions = Apollo.BaseMutationOptions<
+  UserEmailDeleteMutation,
+  UserEmailDeleteMutationVariables
+>;
 export const UserEmailRegistrationInitiateDocument = gql`
     mutation userEmailRegistrationInitiate($input: UserEmailRegistrationInitiateInput!) {
   userEmailRegistrationInitiate(input: $input) {
@@ -6675,7 +10237,10 @@ export const UserEmailRegistrationInitiateDocument = gql`
   }
 }
     `;
-export type UserEmailRegistrationInitiateMutationFn = Apollo.MutationFunction<UserEmailRegistrationInitiateMutation, UserEmailRegistrationInitiateMutationVariables>;
+export type UserEmailRegistrationInitiateMutationFn = Apollo.MutationFunction<
+  UserEmailRegistrationInitiateMutation,
+  UserEmailRegistrationInitiateMutationVariables
+>;
 
 /**
  * __useUserEmailRegistrationInitiateMutation__
@@ -6694,13 +10259,27 @@ export type UserEmailRegistrationInitiateMutationFn = Apollo.MutationFunction<Us
  *   },
  * });
  */
-export function useUserEmailRegistrationInitiateMutation(baseOptions?: Apollo.MutationHookOptions<UserEmailRegistrationInitiateMutation, UserEmailRegistrationInitiateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserEmailRegistrationInitiateMutation, UserEmailRegistrationInitiateMutationVariables>(UserEmailRegistrationInitiateDocument, options);
-      }
-export type UserEmailRegistrationInitiateMutationHookResult = ReturnType<typeof useUserEmailRegistrationInitiateMutation>;
-export type UserEmailRegistrationInitiateMutationResult = Apollo.MutationResult<UserEmailRegistrationInitiateMutation>;
-export type UserEmailRegistrationInitiateMutationOptions = Apollo.BaseMutationOptions<UserEmailRegistrationInitiateMutation, UserEmailRegistrationInitiateMutationVariables>;
+export function useUserEmailRegistrationInitiateMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UserEmailRegistrationInitiateMutation,
+    UserEmailRegistrationInitiateMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    UserEmailRegistrationInitiateMutation,
+    UserEmailRegistrationInitiateMutationVariables
+  >(UserEmailRegistrationInitiateDocument, options);
+}
+export type UserEmailRegistrationInitiateMutationHookResult = ReturnType<
+  typeof useUserEmailRegistrationInitiateMutation
+>;
+export type UserEmailRegistrationInitiateMutationResult =
+  Apollo.MutationResult<UserEmailRegistrationInitiateMutation>;
+export type UserEmailRegistrationInitiateMutationOptions = Apollo.BaseMutationOptions<
+  UserEmailRegistrationInitiateMutation,
+  UserEmailRegistrationInitiateMutationVariables
+>;
 export const CaptchaCreateChallengeDocument = gql`
     mutation captchaCreateChallenge {
   captchaCreateChallenge {
@@ -6716,7 +10295,10 @@ export const CaptchaCreateChallengeDocument = gql`
   }
 }
     `;
-export type CaptchaCreateChallengeMutationFn = Apollo.MutationFunction<CaptchaCreateChallengeMutation, CaptchaCreateChallengeMutationVariables>;
+export type CaptchaCreateChallengeMutationFn = Apollo.MutationFunction<
+  CaptchaCreateChallengeMutation,
+  CaptchaCreateChallengeMutationVariables
+>;
 
 /**
  * __useCaptchaCreateChallengeMutation__
@@ -6734,13 +10316,27 @@ export type CaptchaCreateChallengeMutationFn = Apollo.MutationFunction<CaptchaCr
  *   },
  * });
  */
-export function useCaptchaCreateChallengeMutation(baseOptions?: Apollo.MutationHookOptions<CaptchaCreateChallengeMutation, CaptchaCreateChallengeMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CaptchaCreateChallengeMutation, CaptchaCreateChallengeMutationVariables>(CaptchaCreateChallengeDocument, options);
-      }
-export type CaptchaCreateChallengeMutationHookResult = ReturnType<typeof useCaptchaCreateChallengeMutation>;
-export type CaptchaCreateChallengeMutationResult = Apollo.MutationResult<CaptchaCreateChallengeMutation>;
-export type CaptchaCreateChallengeMutationOptions = Apollo.BaseMutationOptions<CaptchaCreateChallengeMutation, CaptchaCreateChallengeMutationVariables>;
+export function useCaptchaCreateChallengeMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    CaptchaCreateChallengeMutation,
+    CaptchaCreateChallengeMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    CaptchaCreateChallengeMutation,
+    CaptchaCreateChallengeMutationVariables
+  >(CaptchaCreateChallengeDocument, options);
+}
+export type CaptchaCreateChallengeMutationHookResult = ReturnType<
+  typeof useCaptchaCreateChallengeMutation
+>;
+export type CaptchaCreateChallengeMutationResult =
+  Apollo.MutationResult<CaptchaCreateChallengeMutation>;
+export type CaptchaCreateChallengeMutationOptions = Apollo.BaseMutationOptions<
+  CaptchaCreateChallengeMutation,
+  CaptchaCreateChallengeMutationVariables
+>;
 export const KycFlowStartDocument = gql`
     mutation kycFlowStart($input: KycFlowStartInput!) {
   kycFlowStart(input: $input) {
@@ -6749,7 +10345,10 @@ export const KycFlowStartDocument = gql`
   }
 }
     `;
-export type KycFlowStartMutationFn = Apollo.MutationFunction<KycFlowStartMutation, KycFlowStartMutationVariables>;
+export type KycFlowStartMutationFn = Apollo.MutationFunction<
+  KycFlowStartMutation,
+  KycFlowStartMutationVariables
+>;
 
 /**
  * __useKycFlowStartMutation__
@@ -6768,13 +10367,21 @@ export type KycFlowStartMutationFn = Apollo.MutationFunction<KycFlowStartMutatio
  *   },
  * });
  */
-export function useKycFlowStartMutation(baseOptions?: Apollo.MutationHookOptions<KycFlowStartMutation, KycFlowStartMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<KycFlowStartMutation, KycFlowStartMutationVariables>(KycFlowStartDocument, options);
-      }
+export function useKycFlowStartMutation(
+  baseOptions?: Apollo.MutationHookOptions<KycFlowStartMutation, KycFlowStartMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<KycFlowStartMutation, KycFlowStartMutationVariables>(
+    KycFlowStartDocument,
+    options,
+  );
+}
 export type KycFlowStartMutationHookResult = ReturnType<typeof useKycFlowStartMutation>;
 export type KycFlowStartMutationResult = Apollo.MutationResult<KycFlowStartMutation>;
-export type KycFlowStartMutationOptions = Apollo.BaseMutationOptions<KycFlowStartMutation, KycFlowStartMutationVariables>;
+export type KycFlowStartMutationOptions = Apollo.BaseMutationOptions<
+  KycFlowStartMutation,
+  KycFlowStartMutationVariables
+>;
 export const AccountLimitsByLevelDocument = gql`
     query accountLimitsByLevel {
   globals {
@@ -6801,22 +10408,53 @@ export const AccountLimitsByLevelDocument = gql`
  *   },
  * });
  */
-export function useAccountLimitsByLevelQuery(baseOptions?: Apollo.QueryHookOptions<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>(AccountLimitsByLevelDocument, options);
-      }
-export function useAccountLimitsByLevelLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>(AccountLimitsByLevelDocument, options);
-        }
-export function useAccountLimitsByLevelSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>(AccountLimitsByLevelDocument, options);
-        }
+export function useAccountLimitsByLevelQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    AccountLimitsByLevelQuery,
+    AccountLimitsByLevelQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>(
+    AccountLimitsByLevelDocument,
+    options,
+  );
+}
+export function useAccountLimitsByLevelLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    AccountLimitsByLevelQuery,
+    AccountLimitsByLevelQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>(
+    AccountLimitsByLevelDocument,
+    options,
+  );
+}
+export function useAccountLimitsByLevelSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    AccountLimitsByLevelQuery,
+    AccountLimitsByLevelQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>(
+    AccountLimitsByLevelDocument,
+    options,
+  );
+}
 export type AccountLimitsByLevelQueryHookResult = ReturnType<typeof useAccountLimitsByLevelQuery>;
-export type AccountLimitsByLevelLazyQueryHookResult = ReturnType<typeof useAccountLimitsByLevelLazyQuery>;
-export type AccountLimitsByLevelSuspenseQueryHookResult = ReturnType<typeof useAccountLimitsByLevelSuspenseQuery>;
-export type AccountLimitsByLevelQueryResult = Apollo.QueryResult<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>;
+export type AccountLimitsByLevelLazyQueryHookResult = ReturnType<
+  typeof useAccountLimitsByLevelLazyQuery
+>;
+export type AccountLimitsByLevelSuspenseQueryHookResult = ReturnType<
+  typeof useAccountLimitsByLevelSuspenseQuery
+>;
+export type AccountLimitsByLevelQueryResult = Apollo.QueryResult<
+  AccountLimitsByLevelQuery,
+  AccountLimitsByLevelQueryVariables
+>;
 export const UserLogoutDocument = gql`
     mutation userLogout($input: UserLogoutInput!) {
   userLogout(input: $input) {
@@ -6824,7 +10462,10 @@ export const UserLogoutDocument = gql`
   }
 }
     `;
-export type UserLogoutMutationFn = Apollo.MutationFunction<UserLogoutMutation, UserLogoutMutationVariables>;
+export type UserLogoutMutationFn = Apollo.MutationFunction<
+  UserLogoutMutation,
+  UserLogoutMutationVariables
+>;
 
 /**
  * __useUserLogoutMutation__
@@ -6843,13 +10484,21 @@ export type UserLogoutMutationFn = Apollo.MutationFunction<UserLogoutMutation, U
  *   },
  * });
  */
-export function useUserLogoutMutation(baseOptions?: Apollo.MutationHookOptions<UserLogoutMutation, UserLogoutMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserLogoutMutation, UserLogoutMutationVariables>(UserLogoutDocument, options);
-      }
+export function useUserLogoutMutation(
+  baseOptions?: Apollo.MutationHookOptions<UserLogoutMutation, UserLogoutMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<UserLogoutMutation, UserLogoutMutationVariables>(
+    UserLogoutDocument,
+    options,
+  );
+}
 export type UserLogoutMutationHookResult = ReturnType<typeof useUserLogoutMutation>;
 export type UserLogoutMutationResult = Apollo.MutationResult<UserLogoutMutation>;
-export type UserLogoutMutationOptions = Apollo.BaseMutationOptions<UserLogoutMutation, UserLogoutMutationVariables>;
+export type UserLogoutMutationOptions = Apollo.BaseMutationOptions<
+  UserLogoutMutation,
+  UserLogoutMutationVariables
+>;
 export const RegionCheckDocument = gql`
     query regionCheck {
   regionCheck {
@@ -6875,22 +10524,37 @@ export const RegionCheckDocument = gql`
  *   },
  * });
  */
-export function useRegionCheckQuery(baseOptions?: Apollo.QueryHookOptions<RegionCheckQuery, RegionCheckQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<RegionCheckQuery, RegionCheckQueryVariables>(RegionCheckDocument, options);
-      }
-export function useRegionCheckLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<RegionCheckQuery, RegionCheckQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<RegionCheckQuery, RegionCheckQueryVariables>(RegionCheckDocument, options);
-        }
-export function useRegionCheckSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<RegionCheckQuery, RegionCheckQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<RegionCheckQuery, RegionCheckQueryVariables>(RegionCheckDocument, options);
-        }
+export function useRegionCheckQuery(
+  baseOptions?: Apollo.QueryHookOptions<RegionCheckQuery, RegionCheckQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<RegionCheckQuery, RegionCheckQueryVariables>(RegionCheckDocument, options);
+}
+export function useRegionCheckLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<RegionCheckQuery, RegionCheckQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<RegionCheckQuery, RegionCheckQueryVariables>(
+    RegionCheckDocument,
+    options,
+  );
+}
+export function useRegionCheckSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<RegionCheckQuery, RegionCheckQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<RegionCheckQuery, RegionCheckQueryVariables>(
+    RegionCheckDocument,
+    options,
+  );
+}
 export type RegionCheckQueryHookResult = ReturnType<typeof useRegionCheckQuery>;
 export type RegionCheckLazyQueryHookResult = ReturnType<typeof useRegionCheckLazyQuery>;
 export type RegionCheckSuspenseQueryHookResult = ReturnType<typeof useRegionCheckSuspenseQuery>;
-export type RegionCheckQueryResult = Apollo.QueryResult<RegionCheckQuery, RegionCheckQueryVariables>;
+export type RegionCheckQueryResult = Apollo.QueryResult<
+  RegionCheckQuery,
+  RegionCheckQueryVariables
+>;
 export const TransactionOwnershipProbeDocument = gql`
     query transactionOwnershipProbe($first: Int) {
   me {
@@ -6931,22 +10595,55 @@ export const TransactionOwnershipProbeDocument = gql`
  *   },
  * });
  */
-export function useTransactionOwnershipProbeQuery(baseOptions?: Apollo.QueryHookOptions<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>(TransactionOwnershipProbeDocument, options);
-      }
-export function useTransactionOwnershipProbeLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>(TransactionOwnershipProbeDocument, options);
-        }
-export function useTransactionOwnershipProbeSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>(TransactionOwnershipProbeDocument, options);
-        }
-export type TransactionOwnershipProbeQueryHookResult = ReturnType<typeof useTransactionOwnershipProbeQuery>;
-export type TransactionOwnershipProbeLazyQueryHookResult = ReturnType<typeof useTransactionOwnershipProbeLazyQuery>;
-export type TransactionOwnershipProbeSuspenseQueryHookResult = ReturnType<typeof useTransactionOwnershipProbeSuspenseQuery>;
-export type TransactionOwnershipProbeQueryResult = Apollo.QueryResult<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>;
+export function useTransactionOwnershipProbeQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    TransactionOwnershipProbeQuery,
+    TransactionOwnershipProbeQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>(
+    TransactionOwnershipProbeDocument,
+    options,
+  );
+}
+export function useTransactionOwnershipProbeLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    TransactionOwnershipProbeQuery,
+    TransactionOwnershipProbeQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<
+    TransactionOwnershipProbeQuery,
+    TransactionOwnershipProbeQueryVariables
+  >(TransactionOwnershipProbeDocument, options);
+}
+export function useTransactionOwnershipProbeSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    TransactionOwnershipProbeQuery,
+    TransactionOwnershipProbeQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    TransactionOwnershipProbeQuery,
+    TransactionOwnershipProbeQueryVariables
+  >(TransactionOwnershipProbeDocument, options);
+}
+export type TransactionOwnershipProbeQueryHookResult = ReturnType<
+  typeof useTransactionOwnershipProbeQuery
+>;
+export type TransactionOwnershipProbeLazyQueryHookResult = ReturnType<
+  typeof useTransactionOwnershipProbeLazyQuery
+>;
+export type TransactionOwnershipProbeSuspenseQueryHookResult = ReturnType<
+  typeof useTransactionOwnershipProbeSuspenseQuery
+>;
+export type TransactionOwnershipProbeQueryResult = Apollo.QueryResult<
+  TransactionOwnershipProbeQuery,
+  TransactionOwnershipProbeQueryVariables
+>;
 export const TransactionByIdForWalletDocument = gql`
     query transactionByIdForWallet($walletId: WalletId!, $txId: ID!) {
   me {
@@ -6981,22 +10678,56 @@ export const TransactionByIdForWalletDocument = gql`
  *   },
  * });
  */
-export function useTransactionByIdForWalletQuery(baseOptions: Apollo.QueryHookOptions<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables> & ({ variables: TransactionByIdForWalletQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>(TransactionByIdForWalletDocument, options);
-      }
-export function useTransactionByIdForWalletLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>(TransactionByIdForWalletDocument, options);
-        }
-export function useTransactionByIdForWalletSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>(TransactionByIdForWalletDocument, options);
-        }
-export type TransactionByIdForWalletQueryHookResult = ReturnType<typeof useTransactionByIdForWalletQuery>;
-export type TransactionByIdForWalletLazyQueryHookResult = ReturnType<typeof useTransactionByIdForWalletLazyQuery>;
-export type TransactionByIdForWalletSuspenseQueryHookResult = ReturnType<typeof useTransactionByIdForWalletSuspenseQuery>;
-export type TransactionByIdForWalletQueryResult = Apollo.QueryResult<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>;
+export function useTransactionByIdForWalletQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    TransactionByIdForWalletQuery,
+    TransactionByIdForWalletQueryVariables
+  > &
+    ({ variables: TransactionByIdForWalletQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>(
+    TransactionByIdForWalletDocument,
+    options,
+  );
+}
+export function useTransactionByIdForWalletLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    TransactionByIdForWalletQuery,
+    TransactionByIdForWalletQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>(
+    TransactionByIdForWalletDocument,
+    options,
+  );
+}
+export function useTransactionByIdForWalletSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    TransactionByIdForWalletQuery,
+    TransactionByIdForWalletQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    TransactionByIdForWalletQuery,
+    TransactionByIdForWalletQueryVariables
+  >(TransactionByIdForWalletDocument, options);
+}
+export type TransactionByIdForWalletQueryHookResult = ReturnType<
+  typeof useTransactionByIdForWalletQuery
+>;
+export type TransactionByIdForWalletLazyQueryHookResult = ReturnType<
+  typeof useTransactionByIdForWalletLazyQuery
+>;
+export type TransactionByIdForWalletSuspenseQueryHookResult = ReturnType<
+  typeof useTransactionByIdForWalletSuspenseQuery
+>;
+export type TransactionByIdForWalletQueryResult = Apollo.QueryResult<
+  TransactionByIdForWalletQuery,
+  TransactionByIdForWalletQueryVariables
+>;
 export const GetUsernamesDocument = gql`
     query getUsernames {
   me {
@@ -7028,22 +10759,40 @@ export const GetUsernamesDocument = gql`
  *   },
  * });
  */
-export function useGetUsernamesQuery(baseOptions?: Apollo.QueryHookOptions<GetUsernamesQuery, GetUsernamesQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<GetUsernamesQuery, GetUsernamesQueryVariables>(GetUsernamesDocument, options);
-      }
-export function useGetUsernamesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetUsernamesQuery, GetUsernamesQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<GetUsernamesQuery, GetUsernamesQueryVariables>(GetUsernamesDocument, options);
-        }
-export function useGetUsernamesSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetUsernamesQuery, GetUsernamesQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<GetUsernamesQuery, GetUsernamesQueryVariables>(GetUsernamesDocument, options);
-        }
+export function useGetUsernamesQuery(
+  baseOptions?: Apollo.QueryHookOptions<GetUsernamesQuery, GetUsernamesQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<GetUsernamesQuery, GetUsernamesQueryVariables>(
+    GetUsernamesDocument,
+    options,
+  );
+}
+export function useGetUsernamesLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<GetUsernamesQuery, GetUsernamesQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<GetUsernamesQuery, GetUsernamesQueryVariables>(
+    GetUsernamesDocument,
+    options,
+  );
+}
+export function useGetUsernamesSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<GetUsernamesQuery, GetUsernamesQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<GetUsernamesQuery, GetUsernamesQueryVariables>(
+    GetUsernamesDocument,
+    options,
+  );
+}
 export type GetUsernamesQueryHookResult = ReturnType<typeof useGetUsernamesQuery>;
 export type GetUsernamesLazyQueryHookResult = ReturnType<typeof useGetUsernamesLazyQuery>;
 export type GetUsernamesSuspenseQueryHookResult = ReturnType<typeof useGetUsernamesSuspenseQuery>;
-export type GetUsernamesQueryResult = Apollo.QueryResult<GetUsernamesQuery, GetUsernamesQueryVariables>;
+export type GetUsernamesQueryResult = Apollo.QueryResult<
+  GetUsernamesQuery,
+  GetUsernamesQueryVariables
+>;
 export const MigrationApiKeysDocument = gql`
     query migrationApiKeys {
   me {
@@ -7072,22 +10821,45 @@ export const MigrationApiKeysDocument = gql`
  *   },
  * });
  */
-export function useMigrationApiKeysQuery(baseOptions?: Apollo.QueryHookOptions<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>(MigrationApiKeysDocument, options);
-      }
-export function useMigrationApiKeysLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>(MigrationApiKeysDocument, options);
-        }
-export function useMigrationApiKeysSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>(MigrationApiKeysDocument, options);
-        }
+export function useMigrationApiKeysQuery(
+  baseOptions?: Apollo.QueryHookOptions<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>(
+    MigrationApiKeysDocument,
+    options,
+  );
+}
+export function useMigrationApiKeysLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>(
+    MigrationApiKeysDocument,
+    options,
+  );
+}
+export function useMigrationApiKeysSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    MigrationApiKeysQuery,
+    MigrationApiKeysQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>(
+    MigrationApiKeysDocument,
+    options,
+  );
+}
 export type MigrationApiKeysQueryHookResult = ReturnType<typeof useMigrationApiKeysQuery>;
 export type MigrationApiKeysLazyQueryHookResult = ReturnType<typeof useMigrationApiKeysLazyQuery>;
-export type MigrationApiKeysSuspenseQueryHookResult = ReturnType<typeof useMigrationApiKeysSuspenseQuery>;
-export type MigrationApiKeysQueryResult = Apollo.QueryResult<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>;
+export type MigrationApiKeysSuspenseQueryHookResult = ReturnType<
+  typeof useMigrationApiKeysSuspenseQuery
+>;
+export type MigrationApiKeysQueryResult = Apollo.QueryResult<
+  MigrationApiKeysQuery,
+  MigrationApiKeysQueryVariables
+>;
 export const MigrationOwnerDocument = gql`
     query migrationOwner {
   me {
@@ -7114,22 +10886,42 @@ export const MigrationOwnerDocument = gql`
  *   },
  * });
  */
-export function useMigrationOwnerQuery(baseOptions?: Apollo.QueryHookOptions<MigrationOwnerQuery, MigrationOwnerQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MigrationOwnerQuery, MigrationOwnerQueryVariables>(MigrationOwnerDocument, options);
-      }
-export function useMigrationOwnerLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MigrationOwnerQuery, MigrationOwnerQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MigrationOwnerQuery, MigrationOwnerQueryVariables>(MigrationOwnerDocument, options);
-        }
-export function useMigrationOwnerSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationOwnerQuery, MigrationOwnerQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MigrationOwnerQuery, MigrationOwnerQueryVariables>(MigrationOwnerDocument, options);
-        }
+export function useMigrationOwnerQuery(
+  baseOptions?: Apollo.QueryHookOptions<MigrationOwnerQuery, MigrationOwnerQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<MigrationOwnerQuery, MigrationOwnerQueryVariables>(
+    MigrationOwnerDocument,
+    options,
+  );
+}
+export function useMigrationOwnerLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<MigrationOwnerQuery, MigrationOwnerQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<MigrationOwnerQuery, MigrationOwnerQueryVariables>(
+    MigrationOwnerDocument,
+    options,
+  );
+}
+export function useMigrationOwnerSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationOwnerQuery, MigrationOwnerQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<MigrationOwnerQuery, MigrationOwnerQueryVariables>(
+    MigrationOwnerDocument,
+    options,
+  );
+}
 export type MigrationOwnerQueryHookResult = ReturnType<typeof useMigrationOwnerQuery>;
 export type MigrationOwnerLazyQueryHookResult = ReturnType<typeof useMigrationOwnerLazyQuery>;
-export type MigrationOwnerSuspenseQueryHookResult = ReturnType<typeof useMigrationOwnerSuspenseQuery>;
-export type MigrationOwnerQueryResult = Apollo.QueryResult<MigrationOwnerQuery, MigrationOwnerQueryVariables>;
+export type MigrationOwnerSuspenseQueryHookResult = ReturnType<
+  typeof useMigrationOwnerSuspenseQuery
+>;
+export type MigrationOwnerQueryResult = Apollo.QueryResult<
+  MigrationOwnerQuery,
+  MigrationOwnerQueryVariables
+>;
 export const MigrationPendingDepositsDocument = gql`
     query migrationPendingDeposits {
   me {
@@ -7159,22 +10951,55 @@ export const MigrationPendingDepositsDocument = gql`
  *   },
  * });
  */
-export function useMigrationPendingDepositsQuery(baseOptions?: Apollo.QueryHookOptions<MigrationPendingDepositsQuery, MigrationPendingDepositsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MigrationPendingDepositsQuery, MigrationPendingDepositsQueryVariables>(MigrationPendingDepositsDocument, options);
-      }
-export function useMigrationPendingDepositsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MigrationPendingDepositsQuery, MigrationPendingDepositsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MigrationPendingDepositsQuery, MigrationPendingDepositsQueryVariables>(MigrationPendingDepositsDocument, options);
-        }
-export function useMigrationPendingDepositsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationPendingDepositsQuery, MigrationPendingDepositsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MigrationPendingDepositsQuery, MigrationPendingDepositsQueryVariables>(MigrationPendingDepositsDocument, options);
-        }
-export type MigrationPendingDepositsQueryHookResult = ReturnType<typeof useMigrationPendingDepositsQuery>;
-export type MigrationPendingDepositsLazyQueryHookResult = ReturnType<typeof useMigrationPendingDepositsLazyQuery>;
-export type MigrationPendingDepositsSuspenseQueryHookResult = ReturnType<typeof useMigrationPendingDepositsSuspenseQuery>;
-export type MigrationPendingDepositsQueryResult = Apollo.QueryResult<MigrationPendingDepositsQuery, MigrationPendingDepositsQueryVariables>;
+export function useMigrationPendingDepositsQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    MigrationPendingDepositsQuery,
+    MigrationPendingDepositsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<MigrationPendingDepositsQuery, MigrationPendingDepositsQueryVariables>(
+    MigrationPendingDepositsDocument,
+    options,
+  );
+}
+export function useMigrationPendingDepositsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    MigrationPendingDepositsQuery,
+    MigrationPendingDepositsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<MigrationPendingDepositsQuery, MigrationPendingDepositsQueryVariables>(
+    MigrationPendingDepositsDocument,
+    options,
+  );
+}
+export function useMigrationPendingDepositsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    MigrationPendingDepositsQuery,
+    MigrationPendingDepositsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    MigrationPendingDepositsQuery,
+    MigrationPendingDepositsQueryVariables
+  >(MigrationPendingDepositsDocument, options);
+}
+export type MigrationPendingDepositsQueryHookResult = ReturnType<
+  typeof useMigrationPendingDepositsQuery
+>;
+export type MigrationPendingDepositsLazyQueryHookResult = ReturnType<
+  typeof useMigrationPendingDepositsLazyQuery
+>;
+export type MigrationPendingDepositsSuspenseQueryHookResult = ReturnType<
+  typeof useMigrationPendingDepositsSuspenseQuery
+>;
+export type MigrationPendingDepositsQueryResult = Apollo.QueryResult<
+  MigrationPendingDepositsQuery,
+  MigrationPendingDepositsQueryVariables
+>;
 export const MigrationStartDocument = gql`
     mutation migrationStart {
   migrationStart {
@@ -7188,7 +11013,10 @@ export const MigrationStartDocument = gql`
   }
 }
     `;
-export type MigrationStartMutationFn = Apollo.MutationFunction<MigrationStartMutation, MigrationStartMutationVariables>;
+export type MigrationStartMutationFn = Apollo.MutationFunction<
+  MigrationStartMutation,
+  MigrationStartMutationVariables
+>;
 
 /**
  * __useMigrationStartMutation__
@@ -7206,13 +11034,21 @@ export type MigrationStartMutationFn = Apollo.MutationFunction<MigrationStartMut
  *   },
  * });
  */
-export function useMigrationStartMutation(baseOptions?: Apollo.MutationHookOptions<MigrationStartMutation, MigrationStartMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<MigrationStartMutation, MigrationStartMutationVariables>(MigrationStartDocument, options);
-      }
+export function useMigrationStartMutation(
+  baseOptions?: Apollo.MutationHookOptions<MigrationStartMutation, MigrationStartMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<MigrationStartMutation, MigrationStartMutationVariables>(
+    MigrationStartDocument,
+    options,
+  );
+}
 export type MigrationStartMutationHookResult = ReturnType<typeof useMigrationStartMutation>;
 export type MigrationStartMutationResult = Apollo.MutationResult<MigrationStartMutation>;
-export type MigrationStartMutationOptions = Apollo.BaseMutationOptions<MigrationStartMutation, MigrationStartMutationVariables>;
+export type MigrationStartMutationOptions = Apollo.BaseMutationOptions<
+  MigrationStartMutation,
+  MigrationStartMutationVariables
+>;
 export const MigrationTransactionsPresenceDocument = gql`
     query migrationTransactionsPresence {
   me {
@@ -7244,22 +11080,55 @@ export const MigrationTransactionsPresenceDocument = gql`
  *   },
  * });
  */
-export function useMigrationTransactionsPresenceQuery(baseOptions?: Apollo.QueryHookOptions<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>(MigrationTransactionsPresenceDocument, options);
-      }
-export function useMigrationTransactionsPresenceLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>(MigrationTransactionsPresenceDocument, options);
-        }
-export function useMigrationTransactionsPresenceSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>(MigrationTransactionsPresenceDocument, options);
-        }
-export type MigrationTransactionsPresenceQueryHookResult = ReturnType<typeof useMigrationTransactionsPresenceQuery>;
-export type MigrationTransactionsPresenceLazyQueryHookResult = ReturnType<typeof useMigrationTransactionsPresenceLazyQuery>;
-export type MigrationTransactionsPresenceSuspenseQueryHookResult = ReturnType<typeof useMigrationTransactionsPresenceSuspenseQuery>;
-export type MigrationTransactionsPresenceQueryResult = Apollo.QueryResult<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>;
+export function useMigrationTransactionsPresenceQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    MigrationTransactionsPresenceQuery,
+    MigrationTransactionsPresenceQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<
+    MigrationTransactionsPresenceQuery,
+    MigrationTransactionsPresenceQueryVariables
+  >(MigrationTransactionsPresenceDocument, options);
+}
+export function useMigrationTransactionsPresenceLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    MigrationTransactionsPresenceQuery,
+    MigrationTransactionsPresenceQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<
+    MigrationTransactionsPresenceQuery,
+    MigrationTransactionsPresenceQueryVariables
+  >(MigrationTransactionsPresenceDocument, options);
+}
+export function useMigrationTransactionsPresenceSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    MigrationTransactionsPresenceQuery,
+    MigrationTransactionsPresenceQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    MigrationTransactionsPresenceQuery,
+    MigrationTransactionsPresenceQueryVariables
+  >(MigrationTransactionsPresenceDocument, options);
+}
+export type MigrationTransactionsPresenceQueryHookResult = ReturnType<
+  typeof useMigrationTransactionsPresenceQuery
+>;
+export type MigrationTransactionsPresenceLazyQueryHookResult = ReturnType<
+  typeof useMigrationTransactionsPresenceLazyQuery
+>;
+export type MigrationTransactionsPresenceSuspenseQueryHookResult = ReturnType<
+  typeof useMigrationTransactionsPresenceSuspenseQuery
+>;
+export type MigrationTransactionsPresenceQueryResult = Apollo.QueryResult<
+  MigrationTransactionsPresenceQuery,
+  MigrationTransactionsPresenceQueryVariables
+>;
 export const MigrationLnAddressTransferDocument = gql`
     mutation migrationLnAddressTransfer($input: MigrationLnAddressTransferInput!) {
   migrationLnAddressTransfer(input: $input) {
@@ -7275,7 +11144,10 @@ export const MigrationLnAddressTransferDocument = gql`
   }
 }
     `;
-export type MigrationLnAddressTransferMutationFn = Apollo.MutationFunction<MigrationLnAddressTransferMutation, MigrationLnAddressTransferMutationVariables>;
+export type MigrationLnAddressTransferMutationFn = Apollo.MutationFunction<
+  MigrationLnAddressTransferMutation,
+  MigrationLnAddressTransferMutationVariables
+>;
 
 /**
  * __useMigrationLnAddressTransferMutation__
@@ -7294,13 +11166,27 @@ export type MigrationLnAddressTransferMutationFn = Apollo.MutationFunction<Migra
  *   },
  * });
  */
-export function useMigrationLnAddressTransferMutation(baseOptions?: Apollo.MutationHookOptions<MigrationLnAddressTransferMutation, MigrationLnAddressTransferMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<MigrationLnAddressTransferMutation, MigrationLnAddressTransferMutationVariables>(MigrationLnAddressTransferDocument, options);
-      }
-export type MigrationLnAddressTransferMutationHookResult = ReturnType<typeof useMigrationLnAddressTransferMutation>;
-export type MigrationLnAddressTransferMutationResult = Apollo.MutationResult<MigrationLnAddressTransferMutation>;
-export type MigrationLnAddressTransferMutationOptions = Apollo.BaseMutationOptions<MigrationLnAddressTransferMutation, MigrationLnAddressTransferMutationVariables>;
+export function useMigrationLnAddressTransferMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    MigrationLnAddressTransferMutation,
+    MigrationLnAddressTransferMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    MigrationLnAddressTransferMutation,
+    MigrationLnAddressTransferMutationVariables
+  >(MigrationLnAddressTransferDocument, options);
+}
+export type MigrationLnAddressTransferMutationHookResult = ReturnType<
+  typeof useMigrationLnAddressTransferMutation
+>;
+export type MigrationLnAddressTransferMutationResult =
+  Apollo.MutationResult<MigrationLnAddressTransferMutation>;
+export type MigrationLnAddressTransferMutationOptions = Apollo.BaseMutationOptions<
+  MigrationLnAddressTransferMutation,
+  MigrationLnAddressTransferMutationVariables
+>;
 export const MigrationDocument = gql`
     query migration {
   migration {
@@ -7329,18 +11215,27 @@ export const MigrationDocument = gql`
  *   },
  * });
  */
-export function useMigrationQuery(baseOptions?: Apollo.QueryHookOptions<MigrationQuery, MigrationQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MigrationQuery, MigrationQueryVariables>(MigrationDocument, options);
-      }
-export function useMigrationLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MigrationQuery, MigrationQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MigrationQuery, MigrationQueryVariables>(MigrationDocument, options);
-        }
-export function useMigrationSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationQuery, MigrationQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MigrationQuery, MigrationQueryVariables>(MigrationDocument, options);
-        }
+export function useMigrationQuery(
+  baseOptions?: Apollo.QueryHookOptions<MigrationQuery, MigrationQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<MigrationQuery, MigrationQueryVariables>(MigrationDocument, options);
+}
+export function useMigrationLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<MigrationQuery, MigrationQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<MigrationQuery, MigrationQueryVariables>(MigrationDocument, options);
+}
+export function useMigrationSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationQuery, MigrationQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<MigrationQuery, MigrationQueryVariables>(
+    MigrationDocument,
+    options,
+  );
+}
 export type MigrationQueryHookResult = ReturnType<typeof useMigrationQuery>;
 export type MigrationLazyQueryHookResult = ReturnType<typeof useMigrationLazyQuery>;
 export type MigrationSuspenseQueryHookResult = ReturnType<typeof useMigrationSuspenseQuery>;
@@ -7368,22 +11263,45 @@ export const MigrationStatusDocument = gql`
  *   },
  * });
  */
-export function useMigrationStatusQuery(baseOptions?: Apollo.QueryHookOptions<MigrationStatusQuery, MigrationStatusQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MigrationStatusQuery, MigrationStatusQueryVariables>(MigrationStatusDocument, options);
-      }
-export function useMigrationStatusLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MigrationStatusQuery, MigrationStatusQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MigrationStatusQuery, MigrationStatusQueryVariables>(MigrationStatusDocument, options);
-        }
-export function useMigrationStatusSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationStatusQuery, MigrationStatusQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MigrationStatusQuery, MigrationStatusQueryVariables>(MigrationStatusDocument, options);
-        }
+export function useMigrationStatusQuery(
+  baseOptions?: Apollo.QueryHookOptions<MigrationStatusQuery, MigrationStatusQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<MigrationStatusQuery, MigrationStatusQueryVariables>(
+    MigrationStatusDocument,
+    options,
+  );
+}
+export function useMigrationStatusLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<MigrationStatusQuery, MigrationStatusQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<MigrationStatusQuery, MigrationStatusQueryVariables>(
+    MigrationStatusDocument,
+    options,
+  );
+}
+export function useMigrationStatusSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    MigrationStatusQuery,
+    MigrationStatusQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<MigrationStatusQuery, MigrationStatusQueryVariables>(
+    MigrationStatusDocument,
+    options,
+  );
+}
 export type MigrationStatusQueryHookResult = ReturnType<typeof useMigrationStatusQuery>;
 export type MigrationStatusLazyQueryHookResult = ReturnType<typeof useMigrationStatusLazyQuery>;
-export type MigrationStatusSuspenseQueryHookResult = ReturnType<typeof useMigrationStatusSuspenseQuery>;
-export type MigrationStatusQueryResult = Apollo.QueryResult<MigrationStatusQuery, MigrationStatusQueryVariables>;
+export type MigrationStatusSuspenseQueryHookResult = ReturnType<
+  typeof useMigrationStatusSuspenseQuery
+>;
+export type MigrationStatusQueryResult = Apollo.QueryResult<
+  MigrationStatusQuery,
+  MigrationStatusQueryVariables
+>;
 export const MigrationSupportDetailsDocument = gql`
     query migrationSupportDetails {
   me {
@@ -7415,22 +11333,55 @@ export const MigrationSupportDetailsDocument = gql`
  *   },
  * });
  */
-export function useMigrationSupportDetailsQuery(baseOptions?: Apollo.QueryHookOptions<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>(MigrationSupportDetailsDocument, options);
-      }
-export function useMigrationSupportDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>(MigrationSupportDetailsDocument, options);
-        }
-export function useMigrationSupportDetailsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>(MigrationSupportDetailsDocument, options);
-        }
-export type MigrationSupportDetailsQueryHookResult = ReturnType<typeof useMigrationSupportDetailsQuery>;
-export type MigrationSupportDetailsLazyQueryHookResult = ReturnType<typeof useMigrationSupportDetailsLazyQuery>;
-export type MigrationSupportDetailsSuspenseQueryHookResult = ReturnType<typeof useMigrationSupportDetailsSuspenseQuery>;
-export type MigrationSupportDetailsQueryResult = Apollo.QueryResult<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>;
+export function useMigrationSupportDetailsQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    MigrationSupportDetailsQuery,
+    MigrationSupportDetailsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>(
+    MigrationSupportDetailsDocument,
+    options,
+  );
+}
+export function useMigrationSupportDetailsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    MigrationSupportDetailsQuery,
+    MigrationSupportDetailsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>(
+    MigrationSupportDetailsDocument,
+    options,
+  );
+}
+export function useMigrationSupportDetailsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    MigrationSupportDetailsQuery,
+    MigrationSupportDetailsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    MigrationSupportDetailsQuery,
+    MigrationSupportDetailsQueryVariables
+  >(MigrationSupportDetailsDocument, options);
+}
+export type MigrationSupportDetailsQueryHookResult = ReturnType<
+  typeof useMigrationSupportDetailsQuery
+>;
+export type MigrationSupportDetailsLazyQueryHookResult = ReturnType<
+  typeof useMigrationSupportDetailsLazyQuery
+>;
+export type MigrationSupportDetailsSuspenseQueryHookResult = ReturnType<
+  typeof useMigrationSupportDetailsSuspenseQuery
+>;
+export type MigrationSupportDetailsQueryResult = Apollo.QueryResult<
+  MigrationSupportDetailsQuery,
+  MigrationSupportDetailsQueryVariables
+>;
 export const MigrationCommitDocument = gql`
     mutation migrationCommit($input: MigrationCommitInput!) {
   migrationCommit(input: $input) {
@@ -7441,7 +11392,10 @@ export const MigrationCommitDocument = gql`
   }
 }
     `;
-export type MigrationCommitMutationFn = Apollo.MutationFunction<MigrationCommitMutation, MigrationCommitMutationVariables>;
+export type MigrationCommitMutationFn = Apollo.MutationFunction<
+  MigrationCommitMutation,
+  MigrationCommitMutationVariables
+>;
 
 /**
  * __useMigrationCommitMutation__
@@ -7460,13 +11414,24 @@ export type MigrationCommitMutationFn = Apollo.MutationFunction<MigrationCommitM
  *   },
  * });
  */
-export function useMigrationCommitMutation(baseOptions?: Apollo.MutationHookOptions<MigrationCommitMutation, MigrationCommitMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<MigrationCommitMutation, MigrationCommitMutationVariables>(MigrationCommitDocument, options);
-      }
+export function useMigrationCommitMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    MigrationCommitMutation,
+    MigrationCommitMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<MigrationCommitMutation, MigrationCommitMutationVariables>(
+    MigrationCommitDocument,
+    options,
+  );
+}
 export type MigrationCommitMutationHookResult = ReturnType<typeof useMigrationCommitMutation>;
 export type MigrationCommitMutationResult = Apollo.MutationResult<MigrationCommitMutation>;
-export type MigrationCommitMutationOptions = Apollo.BaseMutationOptions<MigrationCommitMutation, MigrationCommitMutationVariables>;
+export type MigrationCommitMutationOptions = Apollo.BaseMutationOptions<
+  MigrationCommitMutation,
+  MigrationCommitMutationVariables
+>;
 export const WindDownDocument = gql`
     query windDown {
   windDown {
@@ -7495,18 +11460,24 @@ export const WindDownDocument = gql`
  *   },
  * });
  */
-export function useWindDownQuery(baseOptions?: Apollo.QueryHookOptions<WindDownQuery, WindDownQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<WindDownQuery, WindDownQueryVariables>(WindDownDocument, options);
-      }
-export function useWindDownLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<WindDownQuery, WindDownQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<WindDownQuery, WindDownQueryVariables>(WindDownDocument, options);
-        }
-export function useWindDownSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<WindDownQuery, WindDownQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<WindDownQuery, WindDownQueryVariables>(WindDownDocument, options);
-        }
+export function useWindDownQuery(
+  baseOptions?: Apollo.QueryHookOptions<WindDownQuery, WindDownQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<WindDownQuery, WindDownQueryVariables>(WindDownDocument, options);
+}
+export function useWindDownLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<WindDownQuery, WindDownQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<WindDownQuery, WindDownQueryVariables>(WindDownDocument, options);
+}
+export function useWindDownSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<WindDownQuery, WindDownQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<WindDownQuery, WindDownQueryVariables>(WindDownDocument, options);
+}
 export type WindDownQueryHookResult = ReturnType<typeof useWindDownQuery>;
 export type WindDownLazyQueryHookResult = ReturnType<typeof useWindDownLazyQuery>;
 export type WindDownSuspenseQueryHookResult = ReturnType<typeof useWindDownSuspenseQuery>;
@@ -7519,7 +11490,10 @@ export const CardUpdateDocument = gql`
   }
 }
     `;
-export type CardUpdateMutationFn = Apollo.MutationFunction<CardUpdateMutation, CardUpdateMutationVariables>;
+export type CardUpdateMutationFn = Apollo.MutationFunction<
+  CardUpdateMutation,
+  CardUpdateMutationVariables
+>;
 
 /**
  * __useCardUpdateMutation__
@@ -7538,13 +11512,21 @@ export type CardUpdateMutationFn = Apollo.MutationFunction<CardUpdateMutation, C
  *   },
  * });
  */
-export function useCardUpdateMutation(baseOptions?: Apollo.MutationHookOptions<CardUpdateMutation, CardUpdateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardUpdateMutation, CardUpdateMutationVariables>(CardUpdateDocument, options);
-      }
+export function useCardUpdateMutation(
+  baseOptions?: Apollo.MutationHookOptions<CardUpdateMutation, CardUpdateMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<CardUpdateMutation, CardUpdateMutationVariables>(
+    CardUpdateDocument,
+    options,
+  );
+}
 export type CardUpdateMutationHookResult = ReturnType<typeof useCardUpdateMutation>;
 export type CardUpdateMutationResult = Apollo.MutationResult<CardUpdateMutation>;
-export type CardUpdateMutationOptions = Apollo.BaseMutationOptions<CardUpdateMutation, CardUpdateMutationVariables>;
+export type CardUpdateMutationOptions = Apollo.BaseMutationOptions<
+  CardUpdateMutation,
+  CardUpdateMutationVariables
+>;
 export const CardTransactionsPaginatedDocument = gql`
     query cardTransactionsPaginated($cardId: ID!, $first: Int!, $after: String) {
   cardTransactionsPaginated(cardId: $cardId, first: $first, after: $after) {
@@ -7585,22 +11567,56 @@ ${CardTransactionEnrichmentFragmentDoc}`;
  *   },
  * });
  */
-export function useCardTransactionsPaginatedQuery(baseOptions: Apollo.QueryHookOptions<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables> & ({ variables: CardTransactionsPaginatedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>(CardTransactionsPaginatedDocument, options);
-      }
-export function useCardTransactionsPaginatedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>(CardTransactionsPaginatedDocument, options);
-        }
-export function useCardTransactionsPaginatedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>(CardTransactionsPaginatedDocument, options);
-        }
-export type CardTransactionsPaginatedQueryHookResult = ReturnType<typeof useCardTransactionsPaginatedQuery>;
-export type CardTransactionsPaginatedLazyQueryHookResult = ReturnType<typeof useCardTransactionsPaginatedLazyQuery>;
-export type CardTransactionsPaginatedSuspenseQueryHookResult = ReturnType<typeof useCardTransactionsPaginatedSuspenseQuery>;
-export type CardTransactionsPaginatedQueryResult = Apollo.QueryResult<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>;
+export function useCardTransactionsPaginatedQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    CardTransactionsPaginatedQuery,
+    CardTransactionsPaginatedQueryVariables
+  > &
+    ({ variables: CardTransactionsPaginatedQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>(
+    CardTransactionsPaginatedDocument,
+    options,
+  );
+}
+export function useCardTransactionsPaginatedLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    CardTransactionsPaginatedQuery,
+    CardTransactionsPaginatedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<
+    CardTransactionsPaginatedQuery,
+    CardTransactionsPaginatedQueryVariables
+  >(CardTransactionsPaginatedDocument, options);
+}
+export function useCardTransactionsPaginatedSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    CardTransactionsPaginatedQuery,
+    CardTransactionsPaginatedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    CardTransactionsPaginatedQuery,
+    CardTransactionsPaginatedQueryVariables
+  >(CardTransactionsPaginatedDocument, options);
+}
+export type CardTransactionsPaginatedQueryHookResult = ReturnType<
+  typeof useCardTransactionsPaginatedQuery
+>;
+export type CardTransactionsPaginatedLazyQueryHookResult = ReturnType<
+  typeof useCardTransactionsPaginatedLazyQuery
+>;
+export type CardTransactionsPaginatedSuspenseQueryHookResult = ReturnType<
+  typeof useCardTransactionsPaginatedSuspenseQuery
+>;
+export type CardTransactionsPaginatedQueryResult = Apollo.QueryResult<
+  CardTransactionsPaginatedQuery,
+  CardTransactionsPaginatedQueryVariables
+>;
 export const CardSpendingControlsDocument = gql`
     query cardSpendingControls {
   me {
@@ -7632,22 +11648,53 @@ export const CardSpendingControlsDocument = gql`
  *   },
  * });
  */
-export function useCardSpendingControlsQuery(baseOptions?: Apollo.QueryHookOptions<CardSpendingControlsQuery, CardSpendingControlsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardSpendingControlsQuery, CardSpendingControlsQueryVariables>(CardSpendingControlsDocument, options);
-      }
-export function useCardSpendingControlsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardSpendingControlsQuery, CardSpendingControlsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardSpendingControlsQuery, CardSpendingControlsQueryVariables>(CardSpendingControlsDocument, options);
-        }
-export function useCardSpendingControlsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardSpendingControlsQuery, CardSpendingControlsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardSpendingControlsQuery, CardSpendingControlsQueryVariables>(CardSpendingControlsDocument, options);
-        }
+export function useCardSpendingControlsQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    CardSpendingControlsQuery,
+    CardSpendingControlsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<CardSpendingControlsQuery, CardSpendingControlsQueryVariables>(
+    CardSpendingControlsDocument,
+    options,
+  );
+}
+export function useCardSpendingControlsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    CardSpendingControlsQuery,
+    CardSpendingControlsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<CardSpendingControlsQuery, CardSpendingControlsQueryVariables>(
+    CardSpendingControlsDocument,
+    options,
+  );
+}
+export function useCardSpendingControlsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    CardSpendingControlsQuery,
+    CardSpendingControlsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<CardSpendingControlsQuery, CardSpendingControlsQueryVariables>(
+    CardSpendingControlsDocument,
+    options,
+  );
+}
 export type CardSpendingControlsQueryHookResult = ReturnType<typeof useCardSpendingControlsQuery>;
-export type CardSpendingControlsLazyQueryHookResult = ReturnType<typeof useCardSpendingControlsLazyQuery>;
-export type CardSpendingControlsSuspenseQueryHookResult = ReturnType<typeof useCardSpendingControlsSuspenseQuery>;
-export type CardSpendingControlsQueryResult = Apollo.QueryResult<CardSpendingControlsQuery, CardSpendingControlsQueryVariables>;
+export type CardSpendingControlsLazyQueryHookResult = ReturnType<
+  typeof useCardSpendingControlsLazyQuery
+>;
+export type CardSpendingControlsSuspenseQueryHookResult = ReturnType<
+  typeof useCardSpendingControlsSuspenseQuery
+>;
+export type CardSpendingControlsQueryResult = Apollo.QueryResult<
+  CardSpendingControlsQuery,
+  CardSpendingControlsQueryVariables
+>;
 export const CardSpendingLimitSetDocument = gql`
     mutation cardSpendingLimitSet($input: CardSpendingLimitSetInput!) {
   cardSpendingLimitSet(input: $input) {
@@ -7659,7 +11706,10 @@ export const CardSpendingLimitSetDocument = gql`
   }
 }
     `;
-export type CardSpendingLimitSetMutationFn = Apollo.MutationFunction<CardSpendingLimitSetMutation, CardSpendingLimitSetMutationVariables>;
+export type CardSpendingLimitSetMutationFn = Apollo.MutationFunction<
+  CardSpendingLimitSetMutation,
+  CardSpendingLimitSetMutationVariables
+>;
 
 /**
  * __useCardSpendingLimitSetMutation__
@@ -7678,13 +11728,27 @@ export type CardSpendingLimitSetMutationFn = Apollo.MutationFunction<CardSpendin
  *   },
  * });
  */
-export function useCardSpendingLimitSetMutation(baseOptions?: Apollo.MutationHookOptions<CardSpendingLimitSetMutation, CardSpendingLimitSetMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardSpendingLimitSetMutation, CardSpendingLimitSetMutationVariables>(CardSpendingLimitSetDocument, options);
-      }
-export type CardSpendingLimitSetMutationHookResult = ReturnType<typeof useCardSpendingLimitSetMutation>;
-export type CardSpendingLimitSetMutationResult = Apollo.MutationResult<CardSpendingLimitSetMutation>;
-export type CardSpendingLimitSetMutationOptions = Apollo.BaseMutationOptions<CardSpendingLimitSetMutation, CardSpendingLimitSetMutationVariables>;
+export function useCardSpendingLimitSetMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    CardSpendingLimitSetMutation,
+    CardSpendingLimitSetMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<CardSpendingLimitSetMutation, CardSpendingLimitSetMutationVariables>(
+    CardSpendingLimitSetDocument,
+    options,
+  );
+}
+export type CardSpendingLimitSetMutationHookResult = ReturnType<
+  typeof useCardSpendingLimitSetMutation
+>;
+export type CardSpendingLimitSetMutationResult =
+  Apollo.MutationResult<CardSpendingLimitSetMutation>;
+export type CardSpendingLimitSetMutationOptions = Apollo.BaseMutationOptions<
+  CardSpendingLimitSetMutation,
+  CardSpendingLimitSetMutationVariables
+>;
 export const CardSpendingLimitRemoveDocument = gql`
     mutation cardSpendingLimitRemove($input: CardSpendingLimitRemoveInput!) {
   cardSpendingLimitRemove(input: $input) {
@@ -7696,7 +11760,10 @@ export const CardSpendingLimitRemoveDocument = gql`
   }
 }
     `;
-export type CardSpendingLimitRemoveMutationFn = Apollo.MutationFunction<CardSpendingLimitRemoveMutation, CardSpendingLimitRemoveMutationVariables>;
+export type CardSpendingLimitRemoveMutationFn = Apollo.MutationFunction<
+  CardSpendingLimitRemoveMutation,
+  CardSpendingLimitRemoveMutationVariables
+>;
 
 /**
  * __useCardSpendingLimitRemoveMutation__
@@ -7715,13 +11782,27 @@ export type CardSpendingLimitRemoveMutationFn = Apollo.MutationFunction<CardSpen
  *   },
  * });
  */
-export function useCardSpendingLimitRemoveMutation(baseOptions?: Apollo.MutationHookOptions<CardSpendingLimitRemoveMutation, CardSpendingLimitRemoveMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardSpendingLimitRemoveMutation, CardSpendingLimitRemoveMutationVariables>(CardSpendingLimitRemoveDocument, options);
-      }
-export type CardSpendingLimitRemoveMutationHookResult = ReturnType<typeof useCardSpendingLimitRemoveMutation>;
-export type CardSpendingLimitRemoveMutationResult = Apollo.MutationResult<CardSpendingLimitRemoveMutation>;
-export type CardSpendingLimitRemoveMutationOptions = Apollo.BaseMutationOptions<CardSpendingLimitRemoveMutation, CardSpendingLimitRemoveMutationVariables>;
+export function useCardSpendingLimitRemoveMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    CardSpendingLimitRemoveMutation,
+    CardSpendingLimitRemoveMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    CardSpendingLimitRemoveMutation,
+    CardSpendingLimitRemoveMutationVariables
+  >(CardSpendingLimitRemoveDocument, options);
+}
+export type CardSpendingLimitRemoveMutationHookResult = ReturnType<
+  typeof useCardSpendingLimitRemoveMutation
+>;
+export type CardSpendingLimitRemoveMutationResult =
+  Apollo.MutationResult<CardSpendingLimitRemoveMutation>;
+export type CardSpendingLimitRemoveMutationOptions = Apollo.BaseMutationOptions<
+  CardSpendingLimitRemoveMutation,
+  CardSpendingLimitRemoveMutationVariables
+>;
 export const CardSpendingToggleSetDocument = gql`
     mutation cardSpendingToggleSet($input: CardSpendingToggleSetInput!) {
   cardSpendingToggleSet(input: $input) {
@@ -7732,7 +11813,10 @@ export const CardSpendingToggleSetDocument = gql`
   }
 }
     `;
-export type CardSpendingToggleSetMutationFn = Apollo.MutationFunction<CardSpendingToggleSetMutation, CardSpendingToggleSetMutationVariables>;
+export type CardSpendingToggleSetMutationFn = Apollo.MutationFunction<
+  CardSpendingToggleSetMutation,
+  CardSpendingToggleSetMutationVariables
+>;
 
 /**
  * __useCardSpendingToggleSetMutation__
@@ -7751,13 +11835,27 @@ export type CardSpendingToggleSetMutationFn = Apollo.MutationFunction<CardSpendi
  *   },
  * });
  */
-export function useCardSpendingToggleSetMutation(baseOptions?: Apollo.MutationHookOptions<CardSpendingToggleSetMutation, CardSpendingToggleSetMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardSpendingToggleSetMutation, CardSpendingToggleSetMutationVariables>(CardSpendingToggleSetDocument, options);
-      }
-export type CardSpendingToggleSetMutationHookResult = ReturnType<typeof useCardSpendingToggleSetMutation>;
-export type CardSpendingToggleSetMutationResult = Apollo.MutationResult<CardSpendingToggleSetMutation>;
-export type CardSpendingToggleSetMutationOptions = Apollo.BaseMutationOptions<CardSpendingToggleSetMutation, CardSpendingToggleSetMutationVariables>;
+export function useCardSpendingToggleSetMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    CardSpendingToggleSetMutation,
+    CardSpendingToggleSetMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<CardSpendingToggleSetMutation, CardSpendingToggleSetMutationVariables>(
+    CardSpendingToggleSetDocument,
+    options,
+  );
+}
+export type CardSpendingToggleSetMutationHookResult = ReturnType<
+  typeof useCardSpendingToggleSetMutation
+>;
+export type CardSpendingToggleSetMutationResult =
+  Apollo.MutationResult<CardSpendingToggleSetMutation>;
+export type CardSpendingToggleSetMutationOptions = Apollo.BaseMutationOptions<
+  CardSpendingToggleSetMutation,
+  CardSpendingToggleSetMutationVariables
+>;
 export const CardUpdateLimitsDocument = gql`
     mutation cardUpdateLimits($input: CardUpdateInput!) {
   cardUpdate(input: $input) {
@@ -7767,7 +11865,10 @@ export const CardUpdateLimitsDocument = gql`
   }
 }
     `;
-export type CardUpdateLimitsMutationFn = Apollo.MutationFunction<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>;
+export type CardUpdateLimitsMutationFn = Apollo.MutationFunction<
+  CardUpdateLimitsMutation,
+  CardUpdateLimitsMutationVariables
+>;
 
 /**
  * __useCardUpdateLimitsMutation__
@@ -7786,13 +11887,24 @@ export type CardUpdateLimitsMutationFn = Apollo.MutationFunction<CardUpdateLimit
  *   },
  * });
  */
-export function useCardUpdateLimitsMutation(baseOptions?: Apollo.MutationHookOptions<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>(CardUpdateLimitsDocument, options);
-      }
+export function useCardUpdateLimitsMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    CardUpdateLimitsMutation,
+    CardUpdateLimitsMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>(
+    CardUpdateLimitsDocument,
+    options,
+  );
+}
 export type CardUpdateLimitsMutationHookResult = ReturnType<typeof useCardUpdateLimitsMutation>;
 export type CardUpdateLimitsMutationResult = Apollo.MutationResult<CardUpdateLimitsMutation>;
-export type CardUpdateLimitsMutationOptions = Apollo.BaseMutationOptions<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>;
+export type CardUpdateLimitsMutationOptions = Apollo.BaseMutationOptions<
+  CardUpdateLimitsMutation,
+  CardUpdateLimitsMutationVariables
+>;
 export const CardHolderKycDocument = gql`
     query cardHolderKyc($cardId: ID!) {
   cardHolder(cardId: $cardId) {
@@ -7825,22 +11937,41 @@ export const CardHolderKycDocument = gql`
  *   },
  * });
  */
-export function useCardHolderKycQuery(baseOptions: Apollo.QueryHookOptions<CardHolderKycQuery, CardHolderKycQueryVariables> & ({ variables: CardHolderKycQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardHolderKycQuery, CardHolderKycQueryVariables>(CardHolderKycDocument, options);
-      }
-export function useCardHolderKycLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardHolderKycQuery, CardHolderKycQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardHolderKycQuery, CardHolderKycQueryVariables>(CardHolderKycDocument, options);
-        }
-export function useCardHolderKycSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardHolderKycQuery, CardHolderKycQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardHolderKycQuery, CardHolderKycQueryVariables>(CardHolderKycDocument, options);
-        }
+export function useCardHolderKycQuery(
+  baseOptions: Apollo.QueryHookOptions<CardHolderKycQuery, CardHolderKycQueryVariables> &
+    ({ variables: CardHolderKycQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<CardHolderKycQuery, CardHolderKycQueryVariables>(
+    CardHolderKycDocument,
+    options,
+  );
+}
+export function useCardHolderKycLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<CardHolderKycQuery, CardHolderKycQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<CardHolderKycQuery, CardHolderKycQueryVariables>(
+    CardHolderKycDocument,
+    options,
+  );
+}
+export function useCardHolderKycSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<CardHolderKycQuery, CardHolderKycQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<CardHolderKycQuery, CardHolderKycQueryVariables>(
+    CardHolderKycDocument,
+    options,
+  );
+}
 export type CardHolderKycQueryHookResult = ReturnType<typeof useCardHolderKycQuery>;
 export type CardHolderKycLazyQueryHookResult = ReturnType<typeof useCardHolderKycLazyQuery>;
 export type CardHolderKycSuspenseQueryHookResult = ReturnType<typeof useCardHolderKycSuspenseQuery>;
-export type CardHolderKycQueryResult = Apollo.QueryResult<CardHolderKycQuery, CardHolderKycQueryVariables>;
+export type CardHolderKycQueryResult = Apollo.QueryResult<
+  CardHolderKycQuery,
+  CardHolderKycQueryVariables
+>;
 export const PersonalDetailsDocument = gql`
     query personalDetails {
   me {
@@ -7891,22 +12022,45 @@ export const PersonalDetailsDocument = gql`
  *   },
  * });
  */
-export function usePersonalDetailsQuery(baseOptions?: Apollo.QueryHookOptions<PersonalDetailsQuery, PersonalDetailsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<PersonalDetailsQuery, PersonalDetailsQueryVariables>(PersonalDetailsDocument, options);
-      }
-export function usePersonalDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<PersonalDetailsQuery, PersonalDetailsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<PersonalDetailsQuery, PersonalDetailsQueryVariables>(PersonalDetailsDocument, options);
-        }
-export function usePersonalDetailsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<PersonalDetailsQuery, PersonalDetailsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<PersonalDetailsQuery, PersonalDetailsQueryVariables>(PersonalDetailsDocument, options);
-        }
+export function usePersonalDetailsQuery(
+  baseOptions?: Apollo.QueryHookOptions<PersonalDetailsQuery, PersonalDetailsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<PersonalDetailsQuery, PersonalDetailsQueryVariables>(
+    PersonalDetailsDocument,
+    options,
+  );
+}
+export function usePersonalDetailsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<PersonalDetailsQuery, PersonalDetailsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<PersonalDetailsQuery, PersonalDetailsQueryVariables>(
+    PersonalDetailsDocument,
+    options,
+  );
+}
+export function usePersonalDetailsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    PersonalDetailsQuery,
+    PersonalDetailsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<PersonalDetailsQuery, PersonalDetailsQueryVariables>(
+    PersonalDetailsDocument,
+    options,
+  );
+}
 export type PersonalDetailsQueryHookResult = ReturnType<typeof usePersonalDetailsQuery>;
 export type PersonalDetailsLazyQueryHookResult = ReturnType<typeof usePersonalDetailsLazyQuery>;
-export type PersonalDetailsSuspenseQueryHookResult = ReturnType<typeof usePersonalDetailsSuspenseQuery>;
-export type PersonalDetailsQueryResult = Apollo.QueryResult<PersonalDetailsQuery, PersonalDetailsQueryVariables>;
+export type PersonalDetailsSuspenseQueryHookResult = ReturnType<
+  typeof usePersonalDetailsSuspenseQuery
+>;
+export type PersonalDetailsQueryResult = Apollo.QueryResult<
+  PersonalDetailsQuery,
+  PersonalDetailsQueryVariables
+>;
 export const CardCloseDocument = gql`
     mutation cardClose($input: CardUpdateInput!) {
   cardUpdate(input: $input) {
@@ -7915,7 +12069,10 @@ export const CardCloseDocument = gql`
   }
 }
     `;
-export type CardCloseMutationFn = Apollo.MutationFunction<CardCloseMutation, CardCloseMutationVariables>;
+export type CardCloseMutationFn = Apollo.MutationFunction<
+  CardCloseMutation,
+  CardCloseMutationVariables
+>;
 
 /**
  * __useCardCloseMutation__
@@ -7934,13 +12091,21 @@ export type CardCloseMutationFn = Apollo.MutationFunction<CardCloseMutation, Car
  *   },
  * });
  */
-export function useCardCloseMutation(baseOptions?: Apollo.MutationHookOptions<CardCloseMutation, CardCloseMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardCloseMutation, CardCloseMutationVariables>(CardCloseDocument, options);
-      }
+export function useCardCloseMutation(
+  baseOptions?: Apollo.MutationHookOptions<CardCloseMutation, CardCloseMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<CardCloseMutation, CardCloseMutationVariables>(
+    CardCloseDocument,
+    options,
+  );
+}
 export type CardCloseMutationHookResult = ReturnType<typeof useCardCloseMutation>;
 export type CardCloseMutationResult = Apollo.MutationResult<CardCloseMutation>;
-export type CardCloseMutationOptions = Apollo.BaseMutationOptions<CardCloseMutation, CardCloseMutationVariables>;
+export type CardCloseMutationOptions = Apollo.BaseMutationOptions<
+  CardCloseMutation,
+  CardCloseMutationVariables
+>;
 export const CardEncryptionPublicKeyDocument = gql`
     query cardEncryptionPublicKey {
   cardEncryptionPublicKey
@@ -7962,22 +12127,55 @@ export const CardEncryptionPublicKeyDocument = gql`
  *   },
  * });
  */
-export function useCardEncryptionPublicKeyQuery(baseOptions?: Apollo.QueryHookOptions<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>(CardEncryptionPublicKeyDocument, options);
-      }
-export function useCardEncryptionPublicKeyLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>(CardEncryptionPublicKeyDocument, options);
-        }
-export function useCardEncryptionPublicKeySuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>(CardEncryptionPublicKeyDocument, options);
-        }
-export type CardEncryptionPublicKeyQueryHookResult = ReturnType<typeof useCardEncryptionPublicKeyQuery>;
-export type CardEncryptionPublicKeyLazyQueryHookResult = ReturnType<typeof useCardEncryptionPublicKeyLazyQuery>;
-export type CardEncryptionPublicKeySuspenseQueryHookResult = ReturnType<typeof useCardEncryptionPublicKeySuspenseQuery>;
-export type CardEncryptionPublicKeyQueryResult = Apollo.QueryResult<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>;
+export function useCardEncryptionPublicKeyQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    CardEncryptionPublicKeyQuery,
+    CardEncryptionPublicKeyQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>(
+    CardEncryptionPublicKeyDocument,
+    options,
+  );
+}
+export function useCardEncryptionPublicKeyLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    CardEncryptionPublicKeyQuery,
+    CardEncryptionPublicKeyQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>(
+    CardEncryptionPublicKeyDocument,
+    options,
+  );
+}
+export function useCardEncryptionPublicKeySuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    CardEncryptionPublicKeyQuery,
+    CardEncryptionPublicKeyQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    CardEncryptionPublicKeyQuery,
+    CardEncryptionPublicKeyQueryVariables
+  >(CardEncryptionPublicKeyDocument, options);
+}
+export type CardEncryptionPublicKeyQueryHookResult = ReturnType<
+  typeof useCardEncryptionPublicKeyQuery
+>;
+export type CardEncryptionPublicKeyLazyQueryHookResult = ReturnType<
+  typeof useCardEncryptionPublicKeyLazyQuery
+>;
+export type CardEncryptionPublicKeySuspenseQueryHookResult = ReturnType<
+  typeof useCardEncryptionPublicKeySuspenseQuery
+>;
+export type CardEncryptionPublicKeyQueryResult = Apollo.QueryResult<
+  CardEncryptionPublicKeyQuery,
+  CardEncryptionPublicKeyQueryVariables
+>;
 export const CardSecretsEncryptedDocument = gql`
     query cardSecretsEncrypted($cardId: ID!, $sessionId: String!) {
   cardSecretsEncrypted(cardId: $cardId, sessionId: $sessionId) {
@@ -8012,22 +12210,54 @@ export const CardSecretsEncryptedDocument = gql`
  *   },
  * });
  */
-export function useCardSecretsEncryptedQuery(baseOptions: Apollo.QueryHookOptions<CardSecretsEncryptedQuery, CardSecretsEncryptedQueryVariables> & ({ variables: CardSecretsEncryptedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardSecretsEncryptedQuery, CardSecretsEncryptedQueryVariables>(CardSecretsEncryptedDocument, options);
-      }
-export function useCardSecretsEncryptedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardSecretsEncryptedQuery, CardSecretsEncryptedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardSecretsEncryptedQuery, CardSecretsEncryptedQueryVariables>(CardSecretsEncryptedDocument, options);
-        }
-export function useCardSecretsEncryptedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardSecretsEncryptedQuery, CardSecretsEncryptedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardSecretsEncryptedQuery, CardSecretsEncryptedQueryVariables>(CardSecretsEncryptedDocument, options);
-        }
+export function useCardSecretsEncryptedQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    CardSecretsEncryptedQuery,
+    CardSecretsEncryptedQueryVariables
+  > &
+    ({ variables: CardSecretsEncryptedQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<CardSecretsEncryptedQuery, CardSecretsEncryptedQueryVariables>(
+    CardSecretsEncryptedDocument,
+    options,
+  );
+}
+export function useCardSecretsEncryptedLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    CardSecretsEncryptedQuery,
+    CardSecretsEncryptedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<CardSecretsEncryptedQuery, CardSecretsEncryptedQueryVariables>(
+    CardSecretsEncryptedDocument,
+    options,
+  );
+}
+export function useCardSecretsEncryptedSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    CardSecretsEncryptedQuery,
+    CardSecretsEncryptedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<CardSecretsEncryptedQuery, CardSecretsEncryptedQueryVariables>(
+    CardSecretsEncryptedDocument,
+    options,
+  );
+}
 export type CardSecretsEncryptedQueryHookResult = ReturnType<typeof useCardSecretsEncryptedQuery>;
-export type CardSecretsEncryptedLazyQueryHookResult = ReturnType<typeof useCardSecretsEncryptedLazyQuery>;
-export type CardSecretsEncryptedSuspenseQueryHookResult = ReturnType<typeof useCardSecretsEncryptedSuspenseQuery>;
-export type CardSecretsEncryptedQueryResult = Apollo.QueryResult<CardSecretsEncryptedQuery, CardSecretsEncryptedQueryVariables>;
+export type CardSecretsEncryptedLazyQueryHookResult = ReturnType<
+  typeof useCardSecretsEncryptedLazyQuery
+>;
+export type CardSecretsEncryptedSuspenseQueryHookResult = ReturnType<
+  typeof useCardSecretsEncryptedSuspenseQuery
+>;
+export type CardSecretsEncryptedQueryResult = Apollo.QueryResult<
+  CardSecretsEncryptedQuery,
+  CardSecretsEncryptedQueryVariables
+>;
 export const CardApplicationStatusDocument = gql`
     query cardApplicationStatus {
   me {
@@ -8060,22 +12290,53 @@ export const CardApplicationStatusDocument = gql`
  *   },
  * });
  */
-export function useCardApplicationStatusQuery(baseOptions?: Apollo.QueryHookOptions<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>(CardApplicationStatusDocument, options);
-      }
-export function useCardApplicationStatusLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>(CardApplicationStatusDocument, options);
-        }
-export function useCardApplicationStatusSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>(CardApplicationStatusDocument, options);
-        }
+export function useCardApplicationStatusQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    CardApplicationStatusQuery,
+    CardApplicationStatusQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>(
+    CardApplicationStatusDocument,
+    options,
+  );
+}
+export function useCardApplicationStatusLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    CardApplicationStatusQuery,
+    CardApplicationStatusQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>(
+    CardApplicationStatusDocument,
+    options,
+  );
+}
+export function useCardApplicationStatusSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    CardApplicationStatusQuery,
+    CardApplicationStatusQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>(
+    CardApplicationStatusDocument,
+    options,
+  );
+}
 export type CardApplicationStatusQueryHookResult = ReturnType<typeof useCardApplicationStatusQuery>;
-export type CardApplicationStatusLazyQueryHookResult = ReturnType<typeof useCardApplicationStatusLazyQuery>;
-export type CardApplicationStatusSuspenseQueryHookResult = ReturnType<typeof useCardApplicationStatusSuspenseQuery>;
-export type CardApplicationStatusQueryResult = Apollo.QueryResult<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>;
+export type CardApplicationStatusLazyQueryHookResult = ReturnType<
+  typeof useCardApplicationStatusLazyQuery
+>;
+export type CardApplicationStatusSuspenseQueryHookResult = ReturnType<
+  typeof useCardApplicationStatusSuspenseQuery
+>;
+export type CardApplicationStatusQueryResult = Apollo.QueryResult<
+  CardApplicationStatusQuery,
+  CardApplicationStatusQueryVariables
+>;
 export const CardConsumerApplicationCreateDocument = gql`
     mutation cardConsumerApplicationCreate($input: CardConsumerApplicationCreateInput!) {
   cardConsumerApplicationCreate(input: $input) {
@@ -8084,7 +12345,10 @@ export const CardConsumerApplicationCreateDocument = gql`
   }
 }
     `;
-export type CardConsumerApplicationCreateMutationFn = Apollo.MutationFunction<CardConsumerApplicationCreateMutation, CardConsumerApplicationCreateMutationVariables>;
+export type CardConsumerApplicationCreateMutationFn = Apollo.MutationFunction<
+  CardConsumerApplicationCreateMutation,
+  CardConsumerApplicationCreateMutationVariables
+>;
 
 /**
  * __useCardConsumerApplicationCreateMutation__
@@ -8103,13 +12367,27 @@ export type CardConsumerApplicationCreateMutationFn = Apollo.MutationFunction<Ca
  *   },
  * });
  */
-export function useCardConsumerApplicationCreateMutation(baseOptions?: Apollo.MutationHookOptions<CardConsumerApplicationCreateMutation, CardConsumerApplicationCreateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardConsumerApplicationCreateMutation, CardConsumerApplicationCreateMutationVariables>(CardConsumerApplicationCreateDocument, options);
-      }
-export type CardConsumerApplicationCreateMutationHookResult = ReturnType<typeof useCardConsumerApplicationCreateMutation>;
-export type CardConsumerApplicationCreateMutationResult = Apollo.MutationResult<CardConsumerApplicationCreateMutation>;
-export type CardConsumerApplicationCreateMutationOptions = Apollo.BaseMutationOptions<CardConsumerApplicationCreateMutation, CardConsumerApplicationCreateMutationVariables>;
+export function useCardConsumerApplicationCreateMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    CardConsumerApplicationCreateMutation,
+    CardConsumerApplicationCreateMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    CardConsumerApplicationCreateMutation,
+    CardConsumerApplicationCreateMutationVariables
+  >(CardConsumerApplicationCreateDocument, options);
+}
+export type CardConsumerApplicationCreateMutationHookResult = ReturnType<
+  typeof useCardConsumerApplicationCreateMutation
+>;
+export type CardConsumerApplicationCreateMutationResult =
+  Apollo.MutationResult<CardConsumerApplicationCreateMutation>;
+export type CardConsumerApplicationCreateMutationOptions = Apollo.BaseMutationOptions<
+  CardConsumerApplicationCreateMutation,
+  CardConsumerApplicationCreateMutationVariables
+>;
 export const CardKycStatusDocument = gql`
     query cardKycStatus {
   me {
@@ -8140,22 +12418,40 @@ export const CardKycStatusDocument = gql`
  *   },
  * });
  */
-export function useCardKycStatusQuery(baseOptions?: Apollo.QueryHookOptions<CardKycStatusQuery, CardKycStatusQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardKycStatusQuery, CardKycStatusQueryVariables>(CardKycStatusDocument, options);
-      }
-export function useCardKycStatusLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardKycStatusQuery, CardKycStatusQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardKycStatusQuery, CardKycStatusQueryVariables>(CardKycStatusDocument, options);
-        }
-export function useCardKycStatusSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardKycStatusQuery, CardKycStatusQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardKycStatusQuery, CardKycStatusQueryVariables>(CardKycStatusDocument, options);
-        }
+export function useCardKycStatusQuery(
+  baseOptions?: Apollo.QueryHookOptions<CardKycStatusQuery, CardKycStatusQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<CardKycStatusQuery, CardKycStatusQueryVariables>(
+    CardKycStatusDocument,
+    options,
+  );
+}
+export function useCardKycStatusLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<CardKycStatusQuery, CardKycStatusQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<CardKycStatusQuery, CardKycStatusQueryVariables>(
+    CardKycStatusDocument,
+    options,
+  );
+}
+export function useCardKycStatusSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<CardKycStatusQuery, CardKycStatusQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<CardKycStatusQuery, CardKycStatusQueryVariables>(
+    CardKycStatusDocument,
+    options,
+  );
+}
 export type CardKycStatusQueryHookResult = ReturnType<typeof useCardKycStatusQuery>;
 export type CardKycStatusLazyQueryHookResult = ReturnType<typeof useCardKycStatusLazyQuery>;
 export type CardKycStatusSuspenseQueryHookResult = ReturnType<typeof useCardKycStatusSuspenseQuery>;
-export type CardKycStatusQueryResult = Apollo.QueryResult<CardKycStatusQuery, CardKycStatusQueryVariables>;
+export type CardKycStatusQueryResult = Apollo.QueryResult<
+  CardKycStatusQuery,
+  CardKycStatusQueryVariables
+>;
 export const LnInvoiceCreateOnBehalfOfRecipientDocument = gql`
     mutation lnInvoiceCreateOnBehalfOfRecipient($input: LnInvoiceCreateOnBehalfOfRecipientInput!) {
   lnInvoiceCreateOnBehalfOfRecipient(input: $input) {
@@ -8168,7 +12464,10 @@ export const LnInvoiceCreateOnBehalfOfRecipientDocument = gql`
   }
 }
     `;
-export type LnInvoiceCreateOnBehalfOfRecipientMutationFn = Apollo.MutationFunction<LnInvoiceCreateOnBehalfOfRecipientMutation, LnInvoiceCreateOnBehalfOfRecipientMutationVariables>;
+export type LnInvoiceCreateOnBehalfOfRecipientMutationFn = Apollo.MutationFunction<
+  LnInvoiceCreateOnBehalfOfRecipientMutation,
+  LnInvoiceCreateOnBehalfOfRecipientMutationVariables
+>;
 
 /**
  * __useLnInvoiceCreateOnBehalfOfRecipientMutation__
@@ -8187,13 +12486,27 @@ export type LnInvoiceCreateOnBehalfOfRecipientMutationFn = Apollo.MutationFuncti
  *   },
  * });
  */
-export function useLnInvoiceCreateOnBehalfOfRecipientMutation(baseOptions?: Apollo.MutationHookOptions<LnInvoiceCreateOnBehalfOfRecipientMutation, LnInvoiceCreateOnBehalfOfRecipientMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnInvoiceCreateOnBehalfOfRecipientMutation, LnInvoiceCreateOnBehalfOfRecipientMutationVariables>(LnInvoiceCreateOnBehalfOfRecipientDocument, options);
-      }
-export type LnInvoiceCreateOnBehalfOfRecipientMutationHookResult = ReturnType<typeof useLnInvoiceCreateOnBehalfOfRecipientMutation>;
-export type LnInvoiceCreateOnBehalfOfRecipientMutationResult = Apollo.MutationResult<LnInvoiceCreateOnBehalfOfRecipientMutation>;
-export type LnInvoiceCreateOnBehalfOfRecipientMutationOptions = Apollo.BaseMutationOptions<LnInvoiceCreateOnBehalfOfRecipientMutation, LnInvoiceCreateOnBehalfOfRecipientMutationVariables>;
+export function useLnInvoiceCreateOnBehalfOfRecipientMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    LnInvoiceCreateOnBehalfOfRecipientMutation,
+    LnInvoiceCreateOnBehalfOfRecipientMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    LnInvoiceCreateOnBehalfOfRecipientMutation,
+    LnInvoiceCreateOnBehalfOfRecipientMutationVariables
+  >(LnInvoiceCreateOnBehalfOfRecipientDocument, options);
+}
+export type LnInvoiceCreateOnBehalfOfRecipientMutationHookResult = ReturnType<
+  typeof useLnInvoiceCreateOnBehalfOfRecipientMutation
+>;
+export type LnInvoiceCreateOnBehalfOfRecipientMutationResult =
+  Apollo.MutationResult<LnInvoiceCreateOnBehalfOfRecipientMutation>;
+export type LnInvoiceCreateOnBehalfOfRecipientMutationOptions = Apollo.BaseMutationOptions<
+  LnInvoiceCreateOnBehalfOfRecipientMutation,
+  LnInvoiceCreateOnBehalfOfRecipientMutationVariables
+>;
 export const CardCreateDocument = gql`
     mutation cardCreate($input: CardCreateInput!) {
   cardCreate(input: $input) {
@@ -8204,7 +12517,10 @@ export const CardCreateDocument = gql`
   }
 }
     `;
-export type CardCreateMutationFn = Apollo.MutationFunction<CardCreateMutation, CardCreateMutationVariables>;
+export type CardCreateMutationFn = Apollo.MutationFunction<
+  CardCreateMutation,
+  CardCreateMutationVariables
+>;
 
 /**
  * __useCardCreateMutation__
@@ -8223,19 +12539,30 @@ export type CardCreateMutationFn = Apollo.MutationFunction<CardCreateMutation, C
  *   },
  * });
  */
-export function useCardCreateMutation(baseOptions?: Apollo.MutationHookOptions<CardCreateMutation, CardCreateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardCreateMutation, CardCreateMutationVariables>(CardCreateDocument, options);
-      }
+export function useCardCreateMutation(
+  baseOptions?: Apollo.MutationHookOptions<CardCreateMutation, CardCreateMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<CardCreateMutation, CardCreateMutationVariables>(
+    CardCreateDocument,
+    options,
+  );
+}
 export type CardCreateMutationHookResult = ReturnType<typeof useCardCreateMutation>;
 export type CardCreateMutationResult = Apollo.MutationResult<CardCreateMutation>;
-export type CardCreateMutationOptions = Apollo.BaseMutationOptions<CardCreateMutation, CardCreateMutationVariables>;
+export type CardCreateMutationOptions = Apollo.BaseMutationOptions<
+  CardCreateMutation,
+  CardCreateMutationVariables
+>;
 export const CardPinUpdateDocument = gql`
     mutation cardPinUpdate($input: CardPinUpdateInput!) {
   cardPinUpdate(input: $input)
 }
     `;
-export type CardPinUpdateMutationFn = Apollo.MutationFunction<CardPinUpdateMutation, CardPinUpdateMutationVariables>;
+export type CardPinUpdateMutationFn = Apollo.MutationFunction<
+  CardPinUpdateMutation,
+  CardPinUpdateMutationVariables
+>;
 
 /**
  * __useCardPinUpdateMutation__
@@ -8254,13 +12581,21 @@ export type CardPinUpdateMutationFn = Apollo.MutationFunction<CardPinUpdateMutat
  *   },
  * });
  */
-export function useCardPinUpdateMutation(baseOptions?: Apollo.MutationHookOptions<CardPinUpdateMutation, CardPinUpdateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardPinUpdateMutation, CardPinUpdateMutationVariables>(CardPinUpdateDocument, options);
-      }
+export function useCardPinUpdateMutation(
+  baseOptions?: Apollo.MutationHookOptions<CardPinUpdateMutation, CardPinUpdateMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<CardPinUpdateMutation, CardPinUpdateMutationVariables>(
+    CardPinUpdateDocument,
+    options,
+  );
+}
 export type CardPinUpdateMutationHookResult = ReturnType<typeof useCardPinUpdateMutation>;
 export type CardPinUpdateMutationResult = Apollo.MutationResult<CardPinUpdateMutation>;
-export type CardPinUpdateMutationOptions = Apollo.BaseMutationOptions<CardPinUpdateMutation, CardPinUpdateMutationVariables>;
+export type CardPinUpdateMutationOptions = Apollo.BaseMutationOptions<
+  CardPinUpdateMutation,
+  CardPinUpdateMutationVariables
+>;
 export const CardReplaceDocument = gql`
     mutation cardReplace($input: CardReplaceInput!) {
   cardReplace(input: $input) {
@@ -8268,7 +12603,10 @@ export const CardReplaceDocument = gql`
   }
 }
     `;
-export type CardReplaceMutationFn = Apollo.MutationFunction<CardReplaceMutation, CardReplaceMutationVariables>;
+export type CardReplaceMutationFn = Apollo.MutationFunction<
+  CardReplaceMutation,
+  CardReplaceMutationVariables
+>;
 
 /**
  * __useCardReplaceMutation__
@@ -8287,13 +12625,21 @@ export type CardReplaceMutationFn = Apollo.MutationFunction<CardReplaceMutation,
  *   },
  * });
  */
-export function useCardReplaceMutation(baseOptions?: Apollo.MutationHookOptions<CardReplaceMutation, CardReplaceMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardReplaceMutation, CardReplaceMutationVariables>(CardReplaceDocument, options);
-      }
+export function useCardReplaceMutation(
+  baseOptions?: Apollo.MutationHookOptions<CardReplaceMutation, CardReplaceMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<CardReplaceMutation, CardReplaceMutationVariables>(
+    CardReplaceDocument,
+    options,
+  );
+}
 export type CardReplaceMutationHookResult = ReturnType<typeof useCardReplaceMutation>;
 export type CardReplaceMutationResult = Apollo.MutationResult<CardReplaceMutation>;
-export type CardReplaceMutationOptions = Apollo.BaseMutationOptions<CardReplaceMutation, CardReplaceMutationVariables>;
+export type CardReplaceMutationOptions = Apollo.BaseMutationOptions<
+  CardReplaceMutation,
+  CardReplaceMutationVariables
+>;
 export const ConversionScreenDocument = gql`
     query conversionScreen {
   me {
@@ -8325,22 +12671,45 @@ export const ConversionScreenDocument = gql`
  *   },
  * });
  */
-export function useConversionScreenQuery(baseOptions?: Apollo.QueryHookOptions<ConversionScreenQuery, ConversionScreenQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<ConversionScreenQuery, ConversionScreenQueryVariables>(ConversionScreenDocument, options);
-      }
-export function useConversionScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<ConversionScreenQuery, ConversionScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<ConversionScreenQuery, ConversionScreenQueryVariables>(ConversionScreenDocument, options);
-        }
-export function useConversionScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<ConversionScreenQuery, ConversionScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<ConversionScreenQuery, ConversionScreenQueryVariables>(ConversionScreenDocument, options);
-        }
+export function useConversionScreenQuery(
+  baseOptions?: Apollo.QueryHookOptions<ConversionScreenQuery, ConversionScreenQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<ConversionScreenQuery, ConversionScreenQueryVariables>(
+    ConversionScreenDocument,
+    options,
+  );
+}
+export function useConversionScreenLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<ConversionScreenQuery, ConversionScreenQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<ConversionScreenQuery, ConversionScreenQueryVariables>(
+    ConversionScreenDocument,
+    options,
+  );
+}
+export function useConversionScreenSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    ConversionScreenQuery,
+    ConversionScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<ConversionScreenQuery, ConversionScreenQueryVariables>(
+    ConversionScreenDocument,
+    options,
+  );
+}
 export type ConversionScreenQueryHookResult = ReturnType<typeof useConversionScreenQuery>;
 export type ConversionScreenLazyQueryHookResult = ReturnType<typeof useConversionScreenLazyQuery>;
-export type ConversionScreenSuspenseQueryHookResult = ReturnType<typeof useConversionScreenSuspenseQuery>;
-export type ConversionScreenQueryResult = Apollo.QueryResult<ConversionScreenQuery, ConversionScreenQueryVariables>;
+export type ConversionScreenSuspenseQueryHookResult = ReturnType<
+  typeof useConversionScreenSuspenseQuery
+>;
+export type ConversionScreenQueryResult = Apollo.QueryResult<
+  ConversionScreenQuery,
+  ConversionScreenQueryVariables
+>;
 export const DebugScreenDocument = gql`
     query debugScreen {
   me {
@@ -8367,22 +12736,37 @@ export const DebugScreenDocument = gql`
  *   },
  * });
  */
-export function useDebugScreenQuery(baseOptions?: Apollo.QueryHookOptions<DebugScreenQuery, DebugScreenQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<DebugScreenQuery, DebugScreenQueryVariables>(DebugScreenDocument, options);
-      }
-export function useDebugScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<DebugScreenQuery, DebugScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<DebugScreenQuery, DebugScreenQueryVariables>(DebugScreenDocument, options);
-        }
-export function useDebugScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<DebugScreenQuery, DebugScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<DebugScreenQuery, DebugScreenQueryVariables>(DebugScreenDocument, options);
-        }
+export function useDebugScreenQuery(
+  baseOptions?: Apollo.QueryHookOptions<DebugScreenQuery, DebugScreenQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<DebugScreenQuery, DebugScreenQueryVariables>(DebugScreenDocument, options);
+}
+export function useDebugScreenLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<DebugScreenQuery, DebugScreenQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<DebugScreenQuery, DebugScreenQueryVariables>(
+    DebugScreenDocument,
+    options,
+  );
+}
+export function useDebugScreenSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<DebugScreenQuery, DebugScreenQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<DebugScreenQuery, DebugScreenQueryVariables>(
+    DebugScreenDocument,
+    options,
+  );
+}
 export type DebugScreenQueryHookResult = ReturnType<typeof useDebugScreenQuery>;
 export type DebugScreenLazyQueryHookResult = ReturnType<typeof useDebugScreenLazyQuery>;
 export type DebugScreenSuspenseQueryHookResult = ReturnType<typeof useDebugScreenSuspenseQuery>;
-export type DebugScreenQueryResult = Apollo.QueryResult<DebugScreenQuery, DebugScreenQueryVariables>;
+export type DebugScreenQueryResult = Apollo.QueryResult<
+  DebugScreenQuery,
+  DebugScreenQueryVariables
+>;
 export const MyQuizQuestionsDocument = gql`
     query myQuizQuestions {
   me {
@@ -8417,22 +12801,45 @@ export const MyQuizQuestionsDocument = gql`
  *   },
  * });
  */
-export function useMyQuizQuestionsQuery(baseOptions?: Apollo.QueryHookOptions<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>(MyQuizQuestionsDocument, options);
-      }
-export function useMyQuizQuestionsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>(MyQuizQuestionsDocument, options);
-        }
-export function useMyQuizQuestionsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>(MyQuizQuestionsDocument, options);
-        }
+export function useMyQuizQuestionsQuery(
+  baseOptions?: Apollo.QueryHookOptions<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>(
+    MyQuizQuestionsDocument,
+    options,
+  );
+}
+export function useMyQuizQuestionsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>(
+    MyQuizQuestionsDocument,
+    options,
+  );
+}
+export function useMyQuizQuestionsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    MyQuizQuestionsQuery,
+    MyQuizQuestionsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>(
+    MyQuizQuestionsDocument,
+    options,
+  );
+}
 export type MyQuizQuestionsQueryHookResult = ReturnType<typeof useMyQuizQuestionsQuery>;
 export type MyQuizQuestionsLazyQueryHookResult = ReturnType<typeof useMyQuizQuestionsLazyQuery>;
-export type MyQuizQuestionsSuspenseQueryHookResult = ReturnType<typeof useMyQuizQuestionsSuspenseQuery>;
-export type MyQuizQuestionsQueryResult = Apollo.QueryResult<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>;
+export type MyQuizQuestionsSuspenseQueryHookResult = ReturnType<
+  typeof useMyQuizQuestionsSuspenseQuery
+>;
+export type MyQuizQuestionsQueryResult = Apollo.QueryResult<
+  MyQuizQuestionsQuery,
+  MyQuizQuestionsQueryVariables
+>;
 export const QuizClaimDocument = gql`
     mutation quizClaim($input: QuizClaimInput!) {
   quizClaim(input: $input) {
@@ -8449,7 +12856,10 @@ export const QuizClaimDocument = gql`
   }
 }
     `;
-export type QuizClaimMutationFn = Apollo.MutationFunction<QuizClaimMutation, QuizClaimMutationVariables>;
+export type QuizClaimMutationFn = Apollo.MutationFunction<
+  QuizClaimMutation,
+  QuizClaimMutationVariables
+>;
 
 /**
  * __useQuizClaimMutation__
@@ -8468,13 +12878,21 @@ export type QuizClaimMutationFn = Apollo.MutationFunction<QuizClaimMutation, Qui
  *   },
  * });
  */
-export function useQuizClaimMutation(baseOptions?: Apollo.MutationHookOptions<QuizClaimMutation, QuizClaimMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<QuizClaimMutation, QuizClaimMutationVariables>(QuizClaimDocument, options);
-      }
+export function useQuizClaimMutation(
+  baseOptions?: Apollo.MutationHookOptions<QuizClaimMutation, QuizClaimMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<QuizClaimMutation, QuizClaimMutationVariables>(
+    QuizClaimDocument,
+    options,
+  );
+}
 export type QuizClaimMutationHookResult = ReturnType<typeof useQuizClaimMutation>;
 export type QuizClaimMutationResult = Apollo.MutationResult<QuizClaimMutation>;
-export type QuizClaimMutationOptions = Apollo.BaseMutationOptions<QuizClaimMutation, QuizClaimMutationVariables>;
+export type QuizClaimMutationOptions = Apollo.BaseMutationOptions<
+  QuizClaimMutation,
+  QuizClaimMutationVariables
+>;
 export const UserEmailRegistrationValidateDocument = gql`
     mutation userEmailRegistrationValidate($input: UserEmailRegistrationValidateInput!) {
   userEmailRegistrationValidate(input: $input) {
@@ -8491,7 +12909,10 @@ export const UserEmailRegistrationValidateDocument = gql`
   }
 }
     `;
-export type UserEmailRegistrationValidateMutationFn = Apollo.MutationFunction<UserEmailRegistrationValidateMutation, UserEmailRegistrationValidateMutationVariables>;
+export type UserEmailRegistrationValidateMutationFn = Apollo.MutationFunction<
+  UserEmailRegistrationValidateMutation,
+  UserEmailRegistrationValidateMutationVariables
+>;
 
 /**
  * __useUserEmailRegistrationValidateMutation__
@@ -8510,13 +12931,27 @@ export type UserEmailRegistrationValidateMutationFn = Apollo.MutationFunction<Us
  *   },
  * });
  */
-export function useUserEmailRegistrationValidateMutation(baseOptions?: Apollo.MutationHookOptions<UserEmailRegistrationValidateMutation, UserEmailRegistrationValidateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserEmailRegistrationValidateMutation, UserEmailRegistrationValidateMutationVariables>(UserEmailRegistrationValidateDocument, options);
-      }
-export type UserEmailRegistrationValidateMutationHookResult = ReturnType<typeof useUserEmailRegistrationValidateMutation>;
-export type UserEmailRegistrationValidateMutationResult = Apollo.MutationResult<UserEmailRegistrationValidateMutation>;
-export type UserEmailRegistrationValidateMutationOptions = Apollo.BaseMutationOptions<UserEmailRegistrationValidateMutation, UserEmailRegistrationValidateMutationVariables>;
+export function useUserEmailRegistrationValidateMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UserEmailRegistrationValidateMutation,
+    UserEmailRegistrationValidateMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    UserEmailRegistrationValidateMutation,
+    UserEmailRegistrationValidateMutationVariables
+  >(UserEmailRegistrationValidateDocument, options);
+}
+export type UserEmailRegistrationValidateMutationHookResult = ReturnType<
+  typeof useUserEmailRegistrationValidateMutation
+>;
+export type UserEmailRegistrationValidateMutationResult =
+  Apollo.MutationResult<UserEmailRegistrationValidateMutation>;
+export type UserEmailRegistrationValidateMutationOptions = Apollo.BaseMutationOptions<
+  UserEmailRegistrationValidateMutation,
+  UserEmailRegistrationValidateMutationVariables
+>;
 export const FullOnboardingScreenDocument = gql`
     query fullOnboardingScreen {
   me {
@@ -8546,22 +12981,53 @@ export const FullOnboardingScreenDocument = gql`
  *   },
  * });
  */
-export function useFullOnboardingScreenQuery(baseOptions?: Apollo.QueryHookOptions<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>(FullOnboardingScreenDocument, options);
-      }
-export function useFullOnboardingScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>(FullOnboardingScreenDocument, options);
-        }
-export function useFullOnboardingScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>(FullOnboardingScreenDocument, options);
-        }
+export function useFullOnboardingScreenQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    FullOnboardingScreenQuery,
+    FullOnboardingScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>(
+    FullOnboardingScreenDocument,
+    options,
+  );
+}
+export function useFullOnboardingScreenLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    FullOnboardingScreenQuery,
+    FullOnboardingScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>(
+    FullOnboardingScreenDocument,
+    options,
+  );
+}
+export function useFullOnboardingScreenSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    FullOnboardingScreenQuery,
+    FullOnboardingScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>(
+    FullOnboardingScreenDocument,
+    options,
+  );
+}
 export type FullOnboardingScreenQueryHookResult = ReturnType<typeof useFullOnboardingScreenQuery>;
-export type FullOnboardingScreenLazyQueryHookResult = ReturnType<typeof useFullOnboardingScreenLazyQuery>;
-export type FullOnboardingScreenSuspenseQueryHookResult = ReturnType<typeof useFullOnboardingScreenSuspenseQuery>;
-export type FullOnboardingScreenQueryResult = Apollo.QueryResult<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>;
+export type FullOnboardingScreenLazyQueryHookResult = ReturnType<
+  typeof useFullOnboardingScreenLazyQuery
+>;
+export type FullOnboardingScreenSuspenseQueryHookResult = ReturnType<
+  typeof useFullOnboardingScreenSuspenseQuery
+>;
+export type FullOnboardingScreenQueryResult = Apollo.QueryResult<
+  FullOnboardingScreenQuery,
+  FullOnboardingScreenQueryVariables
+>;
 export const AddressScreenDocument = gql`
     query addressScreen {
   me {
@@ -8586,22 +13052,40 @@ export const AddressScreenDocument = gql`
  *   },
  * });
  */
-export function useAddressScreenQuery(baseOptions?: Apollo.QueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<AddressScreenQuery, AddressScreenQueryVariables>(AddressScreenDocument, options);
-      }
-export function useAddressScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<AddressScreenQuery, AddressScreenQueryVariables>(AddressScreenDocument, options);
-        }
-export function useAddressScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<AddressScreenQuery, AddressScreenQueryVariables>(AddressScreenDocument, options);
-        }
+export function useAddressScreenQuery(
+  baseOptions?: Apollo.QueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<AddressScreenQuery, AddressScreenQueryVariables>(
+    AddressScreenDocument,
+    options,
+  );
+}
+export function useAddressScreenLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<AddressScreenQuery, AddressScreenQueryVariables>(
+    AddressScreenDocument,
+    options,
+  );
+}
+export function useAddressScreenSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<AddressScreenQuery, AddressScreenQueryVariables>(
+    AddressScreenDocument,
+    options,
+  );
+}
 export type AddressScreenQueryHookResult = ReturnType<typeof useAddressScreenQuery>;
 export type AddressScreenLazyQueryHookResult = ReturnType<typeof useAddressScreenLazyQuery>;
 export type AddressScreenSuspenseQueryHookResult = ReturnType<typeof useAddressScreenSuspenseQuery>;
-export type AddressScreenQueryResult = Apollo.QueryResult<AddressScreenQuery, AddressScreenQueryVariables>;
+export type AddressScreenQueryResult = Apollo.QueryResult<
+  AddressScreenQuery,
+  AddressScreenQueryVariables
+>;
 export const HomeAuthedDocument = gql`
     query homeAuthed {
   me {
@@ -8649,18 +13133,30 @@ ${TransactionListFragmentDoc}`;
  *   },
  * });
  */
-export function useHomeAuthedQuery(baseOptions?: Apollo.QueryHookOptions<HomeAuthedQuery, HomeAuthedQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<HomeAuthedQuery, HomeAuthedQueryVariables>(HomeAuthedDocument, options);
-      }
-export function useHomeAuthedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<HomeAuthedQuery, HomeAuthedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<HomeAuthedQuery, HomeAuthedQueryVariables>(HomeAuthedDocument, options);
-        }
-export function useHomeAuthedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<HomeAuthedQuery, HomeAuthedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<HomeAuthedQuery, HomeAuthedQueryVariables>(HomeAuthedDocument, options);
-        }
+export function useHomeAuthedQuery(
+  baseOptions?: Apollo.QueryHookOptions<HomeAuthedQuery, HomeAuthedQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<HomeAuthedQuery, HomeAuthedQueryVariables>(HomeAuthedDocument, options);
+}
+export function useHomeAuthedLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<HomeAuthedQuery, HomeAuthedQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<HomeAuthedQuery, HomeAuthedQueryVariables>(
+    HomeAuthedDocument,
+    options,
+  );
+}
+export function useHomeAuthedSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<HomeAuthedQuery, HomeAuthedQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<HomeAuthedQuery, HomeAuthedQueryVariables>(
+    HomeAuthedDocument,
+    options,
+  );
+}
 export type HomeAuthedQueryHookResult = ReturnType<typeof useHomeAuthedQuery>;
 export type HomeAuthedLazyQueryHookResult = ReturnType<typeof useHomeAuthedLazyQuery>;
 export type HomeAuthedSuspenseQueryHookResult = ReturnType<typeof useHomeAuthedSuspenseQuery>;
@@ -8695,22 +13191,40 @@ export const HomeUnauthedDocument = gql`
  *   },
  * });
  */
-export function useHomeUnauthedQuery(baseOptions?: Apollo.QueryHookOptions<HomeUnauthedQuery, HomeUnauthedQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<HomeUnauthedQuery, HomeUnauthedQueryVariables>(HomeUnauthedDocument, options);
-      }
-export function useHomeUnauthedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<HomeUnauthedQuery, HomeUnauthedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<HomeUnauthedQuery, HomeUnauthedQueryVariables>(HomeUnauthedDocument, options);
-        }
-export function useHomeUnauthedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<HomeUnauthedQuery, HomeUnauthedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<HomeUnauthedQuery, HomeUnauthedQueryVariables>(HomeUnauthedDocument, options);
-        }
+export function useHomeUnauthedQuery(
+  baseOptions?: Apollo.QueryHookOptions<HomeUnauthedQuery, HomeUnauthedQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<HomeUnauthedQuery, HomeUnauthedQueryVariables>(
+    HomeUnauthedDocument,
+    options,
+  );
+}
+export function useHomeUnauthedLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<HomeUnauthedQuery, HomeUnauthedQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<HomeUnauthedQuery, HomeUnauthedQueryVariables>(
+    HomeUnauthedDocument,
+    options,
+  );
+}
+export function useHomeUnauthedSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<HomeUnauthedQuery, HomeUnauthedQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<HomeUnauthedQuery, HomeUnauthedQueryVariables>(
+    HomeUnauthedDocument,
+    options,
+  );
+}
 export type HomeUnauthedQueryHookResult = ReturnType<typeof useHomeUnauthedQuery>;
 export type HomeUnauthedLazyQueryHookResult = ReturnType<typeof useHomeUnauthedLazyQuery>;
 export type HomeUnauthedSuspenseQueryHookResult = ReturnType<typeof useHomeUnauthedSuspenseQuery>;
-export type HomeUnauthedQueryResult = Apollo.QueryResult<HomeUnauthedQuery, HomeUnauthedQueryVariables>;
+export type HomeUnauthedQueryResult = Apollo.QueryResult<
+  HomeUnauthedQuery,
+  HomeUnauthedQueryVariables
+>;
 export const BulletinsDocument = gql`
     query Bulletins($first: Int!, $after: String) {
   me {
@@ -8770,18 +13284,28 @@ export const BulletinsDocument = gql`
  *   },
  * });
  */
-export function useBulletinsQuery(baseOptions: Apollo.QueryHookOptions<BulletinsQuery, BulletinsQueryVariables> & ({ variables: BulletinsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<BulletinsQuery, BulletinsQueryVariables>(BulletinsDocument, options);
-      }
-export function useBulletinsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<BulletinsQuery, BulletinsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<BulletinsQuery, BulletinsQueryVariables>(BulletinsDocument, options);
-        }
-export function useBulletinsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<BulletinsQuery, BulletinsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<BulletinsQuery, BulletinsQueryVariables>(BulletinsDocument, options);
-        }
+export function useBulletinsQuery(
+  baseOptions: Apollo.QueryHookOptions<BulletinsQuery, BulletinsQueryVariables> &
+    ({ variables: BulletinsQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<BulletinsQuery, BulletinsQueryVariables>(BulletinsDocument, options);
+}
+export function useBulletinsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<BulletinsQuery, BulletinsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<BulletinsQuery, BulletinsQueryVariables>(BulletinsDocument, options);
+}
+export function useBulletinsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<BulletinsQuery, BulletinsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<BulletinsQuery, BulletinsQueryVariables>(
+    BulletinsDocument,
+    options,
+  );
+}
 export type BulletinsQueryHookResult = ReturnType<typeof useBulletinsQuery>;
 export type BulletinsLazyQueryHookResult = ReturnType<typeof useBulletinsLazyQuery>;
 export type BulletinsSuspenseQueryHookResult = ReturnType<typeof useBulletinsSuspenseQuery>;
@@ -8795,7 +13319,10 @@ export const StatefulNotificationAcknowledgeDocument = gql`
   }
 }
     `;
-export type StatefulNotificationAcknowledgeMutationFn = Apollo.MutationFunction<StatefulNotificationAcknowledgeMutation, StatefulNotificationAcknowledgeMutationVariables>;
+export type StatefulNotificationAcknowledgeMutationFn = Apollo.MutationFunction<
+  StatefulNotificationAcknowledgeMutation,
+  StatefulNotificationAcknowledgeMutationVariables
+>;
 
 /**
  * __useStatefulNotificationAcknowledgeMutation__
@@ -8814,13 +13341,27 @@ export type StatefulNotificationAcknowledgeMutationFn = Apollo.MutationFunction<
  *   },
  * });
  */
-export function useStatefulNotificationAcknowledgeMutation(baseOptions?: Apollo.MutationHookOptions<StatefulNotificationAcknowledgeMutation, StatefulNotificationAcknowledgeMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<StatefulNotificationAcknowledgeMutation, StatefulNotificationAcknowledgeMutationVariables>(StatefulNotificationAcknowledgeDocument, options);
-      }
-export type StatefulNotificationAcknowledgeMutationHookResult = ReturnType<typeof useStatefulNotificationAcknowledgeMutation>;
-export type StatefulNotificationAcknowledgeMutationResult = Apollo.MutationResult<StatefulNotificationAcknowledgeMutation>;
-export type StatefulNotificationAcknowledgeMutationOptions = Apollo.BaseMutationOptions<StatefulNotificationAcknowledgeMutation, StatefulNotificationAcknowledgeMutationVariables>;
+export function useStatefulNotificationAcknowledgeMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    StatefulNotificationAcknowledgeMutation,
+    StatefulNotificationAcknowledgeMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    StatefulNotificationAcknowledgeMutation,
+    StatefulNotificationAcknowledgeMutationVariables
+  >(StatefulNotificationAcknowledgeDocument, options);
+}
+export type StatefulNotificationAcknowledgeMutationHookResult = ReturnType<
+  typeof useStatefulNotificationAcknowledgeMutation
+>;
+export type StatefulNotificationAcknowledgeMutationResult =
+  Apollo.MutationResult<StatefulNotificationAcknowledgeMutation>;
+export type StatefulNotificationAcknowledgeMutationOptions = Apollo.BaseMutationOptions<
+  StatefulNotificationAcknowledgeMutation,
+  StatefulNotificationAcknowledgeMutationVariables
+>;
 export const StatefulNotificationsDocument = gql`
     query StatefulNotifications($after: String) {
   me {
@@ -8871,22 +13412,53 @@ export const StatefulNotificationsDocument = gql`
  *   },
  * });
  */
-export function useStatefulNotificationsQuery(baseOptions?: Apollo.QueryHookOptions<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>(StatefulNotificationsDocument, options);
-      }
-export function useStatefulNotificationsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>(StatefulNotificationsDocument, options);
-        }
-export function useStatefulNotificationsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>(StatefulNotificationsDocument, options);
-        }
+export function useStatefulNotificationsQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    StatefulNotificationsQuery,
+    StatefulNotificationsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>(
+    StatefulNotificationsDocument,
+    options,
+  );
+}
+export function useStatefulNotificationsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    StatefulNotificationsQuery,
+    StatefulNotificationsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>(
+    StatefulNotificationsDocument,
+    options,
+  );
+}
+export function useStatefulNotificationsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    StatefulNotificationsQuery,
+    StatefulNotificationsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>(
+    StatefulNotificationsDocument,
+    options,
+  );
+}
 export type StatefulNotificationsQueryHookResult = ReturnType<typeof useStatefulNotificationsQuery>;
-export type StatefulNotificationsLazyQueryHookResult = ReturnType<typeof useStatefulNotificationsLazyQuery>;
-export type StatefulNotificationsSuspenseQueryHookResult = ReturnType<typeof useStatefulNotificationsSuspenseQuery>;
-export type StatefulNotificationsQueryResult = Apollo.QueryResult<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>;
+export type StatefulNotificationsLazyQueryHookResult = ReturnType<
+  typeof useStatefulNotificationsLazyQuery
+>;
+export type StatefulNotificationsSuspenseQueryHookResult = ReturnType<
+  typeof useStatefulNotificationsSuspenseQuery
+>;
+export type StatefulNotificationsQueryResult = Apollo.QueryResult<
+  StatefulNotificationsQuery,
+  StatefulNotificationsQueryVariables
+>;
 export const CirclesDocument = gql`
     query Circles {
   me {
@@ -8926,18 +13498,24 @@ export const CirclesDocument = gql`
  *   },
  * });
  */
-export function useCirclesQuery(baseOptions?: Apollo.QueryHookOptions<CirclesQuery, CirclesQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CirclesQuery, CirclesQueryVariables>(CirclesDocument, options);
-      }
-export function useCirclesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CirclesQuery, CirclesQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CirclesQuery, CirclesQueryVariables>(CirclesDocument, options);
-        }
-export function useCirclesSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CirclesQuery, CirclesQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CirclesQuery, CirclesQueryVariables>(CirclesDocument, options);
-        }
+export function useCirclesQuery(
+  baseOptions?: Apollo.QueryHookOptions<CirclesQuery, CirclesQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<CirclesQuery, CirclesQueryVariables>(CirclesDocument, options);
+}
+export function useCirclesLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<CirclesQuery, CirclesQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<CirclesQuery, CirclesQueryVariables>(CirclesDocument, options);
+}
+export function useCirclesSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<CirclesQuery, CirclesQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<CirclesQuery, CirclesQueryVariables>(CirclesDocument, options);
+}
 export type CirclesQueryHookResult = ReturnType<typeof useCirclesQuery>;
 export type CirclesLazyQueryHookResult = ReturnType<typeof useCirclesLazyQuery>;
 export type CirclesSuspenseQueryHookResult = ReturnType<typeof useCirclesSuspenseQuery>;
@@ -8972,18 +13550,24 @@ export const ContactsDocument = gql`
  *   },
  * });
  */
-export function useContactsQuery(baseOptions?: Apollo.QueryHookOptions<ContactsQuery, ContactsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<ContactsQuery, ContactsQueryVariables>(ContactsDocument, options);
-      }
-export function useContactsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<ContactsQuery, ContactsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<ContactsQuery, ContactsQueryVariables>(ContactsDocument, options);
-        }
-export function useContactsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<ContactsQuery, ContactsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<ContactsQuery, ContactsQueryVariables>(ContactsDocument, options);
-        }
+export function useContactsQuery(
+  baseOptions?: Apollo.QueryHookOptions<ContactsQuery, ContactsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<ContactsQuery, ContactsQueryVariables>(ContactsDocument, options);
+}
+export function useContactsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<ContactsQuery, ContactsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<ContactsQuery, ContactsQueryVariables>(ContactsDocument, options);
+}
+export function useContactsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<ContactsQuery, ContactsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<ContactsQuery, ContactsQueryVariables>(ContactsDocument, options);
+}
 export type ContactsQueryHookResult = ReturnType<typeof useContactsQuery>;
 export type ContactsLazyQueryHookResult = ReturnType<typeof useContactsLazyQuery>;
 export type ContactsSuspenseQueryHookResult = ReturnType<typeof useContactsSuspenseQuery>;
@@ -9021,22 +13605,56 @@ export const TransactionListForContactDocument = gql`
  *   },
  * });
  */
-export function useTransactionListForContactQuery(baseOptions: Apollo.QueryHookOptions<TransactionListForContactQuery, TransactionListForContactQueryVariables> & ({ variables: TransactionListForContactQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TransactionListForContactQuery, TransactionListForContactQueryVariables>(TransactionListForContactDocument, options);
-      }
-export function useTransactionListForContactLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TransactionListForContactQuery, TransactionListForContactQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TransactionListForContactQuery, TransactionListForContactQueryVariables>(TransactionListForContactDocument, options);
-        }
-export function useTransactionListForContactSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TransactionListForContactQuery, TransactionListForContactQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TransactionListForContactQuery, TransactionListForContactQueryVariables>(TransactionListForContactDocument, options);
-        }
-export type TransactionListForContactQueryHookResult = ReturnType<typeof useTransactionListForContactQuery>;
-export type TransactionListForContactLazyQueryHookResult = ReturnType<typeof useTransactionListForContactLazyQuery>;
-export type TransactionListForContactSuspenseQueryHookResult = ReturnType<typeof useTransactionListForContactSuspenseQuery>;
-export type TransactionListForContactQueryResult = Apollo.QueryResult<TransactionListForContactQuery, TransactionListForContactQueryVariables>;
+export function useTransactionListForContactQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    TransactionListForContactQuery,
+    TransactionListForContactQueryVariables
+  > &
+    ({ variables: TransactionListForContactQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<TransactionListForContactQuery, TransactionListForContactQueryVariables>(
+    TransactionListForContactDocument,
+    options,
+  );
+}
+export function useTransactionListForContactLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    TransactionListForContactQuery,
+    TransactionListForContactQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<
+    TransactionListForContactQuery,
+    TransactionListForContactQueryVariables
+  >(TransactionListForContactDocument, options);
+}
+export function useTransactionListForContactSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    TransactionListForContactQuery,
+    TransactionListForContactQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    TransactionListForContactQuery,
+    TransactionListForContactQueryVariables
+  >(TransactionListForContactDocument, options);
+}
+export type TransactionListForContactQueryHookResult = ReturnType<
+  typeof useTransactionListForContactQuery
+>;
+export type TransactionListForContactLazyQueryHookResult = ReturnType<
+  typeof useTransactionListForContactLazyQuery
+>;
+export type TransactionListForContactSuspenseQueryHookResult = ReturnType<
+  typeof useTransactionListForContactSuspenseQuery
+>;
+export type TransactionListForContactQueryResult = Apollo.QueryResult<
+  TransactionListForContactQuery,
+  TransactionListForContactQueryVariables
+>;
 export const ContactsCardDocument = gql`
     query ContactsCard {
   me {
@@ -9067,22 +13685,40 @@ export const ContactsCardDocument = gql`
  *   },
  * });
  */
-export function useContactsCardQuery(baseOptions?: Apollo.QueryHookOptions<ContactsCardQuery, ContactsCardQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<ContactsCardQuery, ContactsCardQueryVariables>(ContactsCardDocument, options);
-      }
-export function useContactsCardLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<ContactsCardQuery, ContactsCardQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<ContactsCardQuery, ContactsCardQueryVariables>(ContactsCardDocument, options);
-        }
-export function useContactsCardSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<ContactsCardQuery, ContactsCardQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<ContactsCardQuery, ContactsCardQueryVariables>(ContactsCardDocument, options);
-        }
+export function useContactsCardQuery(
+  baseOptions?: Apollo.QueryHookOptions<ContactsCardQuery, ContactsCardQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<ContactsCardQuery, ContactsCardQueryVariables>(
+    ContactsCardDocument,
+    options,
+  );
+}
+export function useContactsCardLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<ContactsCardQuery, ContactsCardQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<ContactsCardQuery, ContactsCardQueryVariables>(
+    ContactsCardDocument,
+    options,
+  );
+}
+export function useContactsCardSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<ContactsCardQuery, ContactsCardQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<ContactsCardQuery, ContactsCardQueryVariables>(
+    ContactsCardDocument,
+    options,
+  );
+}
 export type ContactsCardQueryHookResult = ReturnType<typeof useContactsCardQuery>;
 export type ContactsCardLazyQueryHookResult = ReturnType<typeof useContactsCardLazyQuery>;
 export type ContactsCardSuspenseQueryHookResult = ReturnType<typeof useContactsCardSuspenseQuery>;
-export type ContactsCardQueryResult = Apollo.QueryResult<ContactsCardQuery, ContactsCardQueryVariables>;
+export type ContactsCardQueryResult = Apollo.QueryResult<
+  ContactsCardQuery,
+  ContactsCardQueryVariables
+>;
 export const UserLoginDocument = gql`
     mutation userLogin($input: UserLoginInput!) {
   userLogin(input: $input) {
@@ -9095,7 +13731,10 @@ export const UserLoginDocument = gql`
   }
 }
     `;
-export type UserLoginMutationFn = Apollo.MutationFunction<UserLoginMutation, UserLoginMutationVariables>;
+export type UserLoginMutationFn = Apollo.MutationFunction<
+  UserLoginMutation,
+  UserLoginMutationVariables
+>;
 
 /**
  * __useUserLoginMutation__
@@ -9114,13 +13753,21 @@ export type UserLoginMutationFn = Apollo.MutationFunction<UserLoginMutation, Use
  *   },
  * });
  */
-export function useUserLoginMutation(baseOptions?: Apollo.MutationHookOptions<UserLoginMutation, UserLoginMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserLoginMutation, UserLoginMutationVariables>(UserLoginDocument, options);
-      }
+export function useUserLoginMutation(
+  baseOptions?: Apollo.MutationHookOptions<UserLoginMutation, UserLoginMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<UserLoginMutation, UserLoginMutationVariables>(
+    UserLoginDocument,
+    options,
+  );
+}
 export type UserLoginMutationHookResult = ReturnType<typeof useUserLoginMutation>;
 export type UserLoginMutationResult = Apollo.MutationResult<UserLoginMutation>;
-export type UserLoginMutationOptions = Apollo.BaseMutationOptions<UserLoginMutation, UserLoginMutationVariables>;
+export type UserLoginMutationOptions = Apollo.BaseMutationOptions<
+  UserLoginMutation,
+  UserLoginMutationVariables
+>;
 export const UserLoginUpgradeDocument = gql`
     mutation userLoginUpgrade($input: UserLoginUpgradeInput!) {
   userLoginUpgrade(input: $input) {
@@ -9133,7 +13780,10 @@ export const UserLoginUpgradeDocument = gql`
   }
 }
     `;
-export type UserLoginUpgradeMutationFn = Apollo.MutationFunction<UserLoginUpgradeMutation, UserLoginUpgradeMutationVariables>;
+export type UserLoginUpgradeMutationFn = Apollo.MutationFunction<
+  UserLoginUpgradeMutation,
+  UserLoginUpgradeMutationVariables
+>;
 
 /**
  * __useUserLoginUpgradeMutation__
@@ -9152,13 +13802,24 @@ export type UserLoginUpgradeMutationFn = Apollo.MutationFunction<UserLoginUpgrad
  *   },
  * });
  */
-export function useUserLoginUpgradeMutation(baseOptions?: Apollo.MutationHookOptions<UserLoginUpgradeMutation, UserLoginUpgradeMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserLoginUpgradeMutation, UserLoginUpgradeMutationVariables>(UserLoginUpgradeDocument, options);
-      }
+export function useUserLoginUpgradeMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UserLoginUpgradeMutation,
+    UserLoginUpgradeMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<UserLoginUpgradeMutation, UserLoginUpgradeMutationVariables>(
+    UserLoginUpgradeDocument,
+    options,
+  );
+}
 export type UserLoginUpgradeMutationHookResult = ReturnType<typeof useUserLoginUpgradeMutation>;
 export type UserLoginUpgradeMutationResult = Apollo.MutationResult<UserLoginUpgradeMutation>;
-export type UserLoginUpgradeMutationOptions = Apollo.BaseMutationOptions<UserLoginUpgradeMutation, UserLoginUpgradeMutationVariables>;
+export type UserLoginUpgradeMutationOptions = Apollo.BaseMutationOptions<
+  UserLoginUpgradeMutation,
+  UserLoginUpgradeMutationVariables
+>;
 export const UserPhoneRegistrationValidateDocument = gql`
     mutation userPhoneRegistrationValidate($input: UserPhoneRegistrationValidateInput!) {
   userPhoneRegistrationValidate(input: $input) {
@@ -9177,7 +13838,10 @@ export const UserPhoneRegistrationValidateDocument = gql`
   }
 }
     `;
-export type UserPhoneRegistrationValidateMutationFn = Apollo.MutationFunction<UserPhoneRegistrationValidateMutation, UserPhoneRegistrationValidateMutationVariables>;
+export type UserPhoneRegistrationValidateMutationFn = Apollo.MutationFunction<
+  UserPhoneRegistrationValidateMutation,
+  UserPhoneRegistrationValidateMutationVariables
+>;
 
 /**
  * __useUserPhoneRegistrationValidateMutation__
@@ -9196,13 +13860,27 @@ export type UserPhoneRegistrationValidateMutationFn = Apollo.MutationFunction<Us
  *   },
  * });
  */
-export function useUserPhoneRegistrationValidateMutation(baseOptions?: Apollo.MutationHookOptions<UserPhoneRegistrationValidateMutation, UserPhoneRegistrationValidateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserPhoneRegistrationValidateMutation, UserPhoneRegistrationValidateMutationVariables>(UserPhoneRegistrationValidateDocument, options);
-      }
-export type UserPhoneRegistrationValidateMutationHookResult = ReturnType<typeof useUserPhoneRegistrationValidateMutation>;
-export type UserPhoneRegistrationValidateMutationResult = Apollo.MutationResult<UserPhoneRegistrationValidateMutation>;
-export type UserPhoneRegistrationValidateMutationOptions = Apollo.BaseMutationOptions<UserPhoneRegistrationValidateMutation, UserPhoneRegistrationValidateMutationVariables>;
+export function useUserPhoneRegistrationValidateMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UserPhoneRegistrationValidateMutation,
+    UserPhoneRegistrationValidateMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    UserPhoneRegistrationValidateMutation,
+    UserPhoneRegistrationValidateMutationVariables
+  >(UserPhoneRegistrationValidateDocument, options);
+}
+export type UserPhoneRegistrationValidateMutationHookResult = ReturnType<
+  typeof useUserPhoneRegistrationValidateMutation
+>;
+export type UserPhoneRegistrationValidateMutationResult =
+  Apollo.MutationResult<UserPhoneRegistrationValidateMutation>;
+export type UserPhoneRegistrationValidateMutationOptions = Apollo.BaseMutationOptions<
+  UserPhoneRegistrationValidateMutation,
+  UserPhoneRegistrationValidateMutationVariables
+>;
 export const CaptchaRequestAuthCodeDocument = gql`
     mutation captchaRequestAuthCode($input: CaptchaRequestAuthCodeInput!) {
   captchaRequestAuthCode(input: $input) {
@@ -9214,7 +13892,10 @@ export const CaptchaRequestAuthCodeDocument = gql`
   }
 }
     `;
-export type CaptchaRequestAuthCodeMutationFn = Apollo.MutationFunction<CaptchaRequestAuthCodeMutation, CaptchaRequestAuthCodeMutationVariables>;
+export type CaptchaRequestAuthCodeMutationFn = Apollo.MutationFunction<
+  CaptchaRequestAuthCodeMutation,
+  CaptchaRequestAuthCodeMutationVariables
+>;
 
 /**
  * __useCaptchaRequestAuthCodeMutation__
@@ -9233,13 +13914,27 @@ export type CaptchaRequestAuthCodeMutationFn = Apollo.MutationFunction<CaptchaRe
  *   },
  * });
  */
-export function useCaptchaRequestAuthCodeMutation(baseOptions?: Apollo.MutationHookOptions<CaptchaRequestAuthCodeMutation, CaptchaRequestAuthCodeMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CaptchaRequestAuthCodeMutation, CaptchaRequestAuthCodeMutationVariables>(CaptchaRequestAuthCodeDocument, options);
-      }
-export type CaptchaRequestAuthCodeMutationHookResult = ReturnType<typeof useCaptchaRequestAuthCodeMutation>;
-export type CaptchaRequestAuthCodeMutationResult = Apollo.MutationResult<CaptchaRequestAuthCodeMutation>;
-export type CaptchaRequestAuthCodeMutationOptions = Apollo.BaseMutationOptions<CaptchaRequestAuthCodeMutation, CaptchaRequestAuthCodeMutationVariables>;
+export function useCaptchaRequestAuthCodeMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    CaptchaRequestAuthCodeMutation,
+    CaptchaRequestAuthCodeMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    CaptchaRequestAuthCodeMutation,
+    CaptchaRequestAuthCodeMutationVariables
+  >(CaptchaRequestAuthCodeDocument, options);
+}
+export type CaptchaRequestAuthCodeMutationHookResult = ReturnType<
+  typeof useCaptchaRequestAuthCodeMutation
+>;
+export type CaptchaRequestAuthCodeMutationResult =
+  Apollo.MutationResult<CaptchaRequestAuthCodeMutation>;
+export type CaptchaRequestAuthCodeMutationOptions = Apollo.BaseMutationOptions<
+  CaptchaRequestAuthCodeMutation,
+  CaptchaRequestAuthCodeMutationVariables
+>;
 export const SupportedCountriesDocument = gql`
     query supportedCountries {
   globals {
@@ -9266,22 +13961,50 @@ export const SupportedCountriesDocument = gql`
  *   },
  * });
  */
-export function useSupportedCountriesQuery(baseOptions?: Apollo.QueryHookOptions<SupportedCountriesQuery, SupportedCountriesQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SupportedCountriesQuery, SupportedCountriesQueryVariables>(SupportedCountriesDocument, options);
-      }
-export function useSupportedCountriesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SupportedCountriesQuery, SupportedCountriesQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SupportedCountriesQuery, SupportedCountriesQueryVariables>(SupportedCountriesDocument, options);
-        }
-export function useSupportedCountriesSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SupportedCountriesQuery, SupportedCountriesQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SupportedCountriesQuery, SupportedCountriesQueryVariables>(SupportedCountriesDocument, options);
-        }
+export function useSupportedCountriesQuery(
+  baseOptions?: Apollo.QueryHookOptions<SupportedCountriesQuery, SupportedCountriesQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<SupportedCountriesQuery, SupportedCountriesQueryVariables>(
+    SupportedCountriesDocument,
+    options,
+  );
+}
+export function useSupportedCountriesLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    SupportedCountriesQuery,
+    SupportedCountriesQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<SupportedCountriesQuery, SupportedCountriesQueryVariables>(
+    SupportedCountriesDocument,
+    options,
+  );
+}
+export function useSupportedCountriesSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    SupportedCountriesQuery,
+    SupportedCountriesQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<SupportedCountriesQuery, SupportedCountriesQueryVariables>(
+    SupportedCountriesDocument,
+    options,
+  );
+}
 export type SupportedCountriesQueryHookResult = ReturnType<typeof useSupportedCountriesQuery>;
-export type SupportedCountriesLazyQueryHookResult = ReturnType<typeof useSupportedCountriesLazyQuery>;
-export type SupportedCountriesSuspenseQueryHookResult = ReturnType<typeof useSupportedCountriesSuspenseQuery>;
-export type SupportedCountriesQueryResult = Apollo.QueryResult<SupportedCountriesQuery, SupportedCountriesQueryVariables>;
+export type SupportedCountriesLazyQueryHookResult = ReturnType<
+  typeof useSupportedCountriesLazyQuery
+>;
+export type SupportedCountriesSuspenseQueryHookResult = ReturnType<
+  typeof useSupportedCountriesSuspenseQuery
+>;
+export type SupportedCountriesQueryResult = Apollo.QueryResult<
+  SupportedCountriesQuery,
+  SupportedCountriesQueryVariables
+>;
 export const UserPhoneRegistrationInitiateDocument = gql`
     mutation userPhoneRegistrationInitiate($input: UserPhoneRegistrationInitiateInput!) {
   userPhoneRegistrationInitiate(input: $input) {
@@ -9292,7 +14015,10 @@ export const UserPhoneRegistrationInitiateDocument = gql`
   }
 }
     `;
-export type UserPhoneRegistrationInitiateMutationFn = Apollo.MutationFunction<UserPhoneRegistrationInitiateMutation, UserPhoneRegistrationInitiateMutationVariables>;
+export type UserPhoneRegistrationInitiateMutationFn = Apollo.MutationFunction<
+  UserPhoneRegistrationInitiateMutation,
+  UserPhoneRegistrationInitiateMutationVariables
+>;
 
 /**
  * __useUserPhoneRegistrationInitiateMutation__
@@ -9311,13 +14037,27 @@ export type UserPhoneRegistrationInitiateMutationFn = Apollo.MutationFunction<Us
  *   },
  * });
  */
-export function useUserPhoneRegistrationInitiateMutation(baseOptions?: Apollo.MutationHookOptions<UserPhoneRegistrationInitiateMutation, UserPhoneRegistrationInitiateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserPhoneRegistrationInitiateMutation, UserPhoneRegistrationInitiateMutationVariables>(UserPhoneRegistrationInitiateDocument, options);
-      }
-export type UserPhoneRegistrationInitiateMutationHookResult = ReturnType<typeof useUserPhoneRegistrationInitiateMutation>;
-export type UserPhoneRegistrationInitiateMutationResult = Apollo.MutationResult<UserPhoneRegistrationInitiateMutation>;
-export type UserPhoneRegistrationInitiateMutationOptions = Apollo.BaseMutationOptions<UserPhoneRegistrationInitiateMutation, UserPhoneRegistrationInitiateMutationVariables>;
+export function useUserPhoneRegistrationInitiateMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UserPhoneRegistrationInitiateMutation,
+    UserPhoneRegistrationInitiateMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    UserPhoneRegistrationInitiateMutation,
+    UserPhoneRegistrationInitiateMutationVariables
+  >(UserPhoneRegistrationInitiateDocument, options);
+}
+export type UserPhoneRegistrationInitiateMutationHookResult = ReturnType<
+  typeof useUserPhoneRegistrationInitiateMutation
+>;
+export type UserPhoneRegistrationInitiateMutationResult =
+  Apollo.MutationResult<UserPhoneRegistrationInitiateMutation>;
+export type UserPhoneRegistrationInitiateMutationOptions = Apollo.BaseMutationOptions<
+  UserPhoneRegistrationInitiateMutation,
+  UserPhoneRegistrationInitiateMutationVariables
+>;
 export const PriceHistoryScreenDocument = gql`
     query priceHistoryScreen {
   me {
@@ -9344,22 +14084,50 @@ export const PriceHistoryScreenDocument = gql`
  *   },
  * });
  */
-export function usePriceHistoryScreenQuery(baseOptions?: Apollo.QueryHookOptions<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>(PriceHistoryScreenDocument, options);
-      }
-export function usePriceHistoryScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>(PriceHistoryScreenDocument, options);
-        }
-export function usePriceHistoryScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>(PriceHistoryScreenDocument, options);
-        }
+export function usePriceHistoryScreenQuery(
+  baseOptions?: Apollo.QueryHookOptions<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>(
+    PriceHistoryScreenDocument,
+    options,
+  );
+}
+export function usePriceHistoryScreenLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    PriceHistoryScreenQuery,
+    PriceHistoryScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>(
+    PriceHistoryScreenDocument,
+    options,
+  );
+}
+export function usePriceHistoryScreenSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    PriceHistoryScreenQuery,
+    PriceHistoryScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>(
+    PriceHistoryScreenDocument,
+    options,
+  );
+}
 export type PriceHistoryScreenQueryHookResult = ReturnType<typeof usePriceHistoryScreenQuery>;
-export type PriceHistoryScreenLazyQueryHookResult = ReturnType<typeof usePriceHistoryScreenLazyQuery>;
-export type PriceHistoryScreenSuspenseQueryHookResult = ReturnType<typeof usePriceHistoryScreenSuspenseQuery>;
-export type PriceHistoryScreenQueryResult = Apollo.QueryResult<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>;
+export type PriceHistoryScreenLazyQueryHookResult = ReturnType<
+  typeof usePriceHistoryScreenLazyQuery
+>;
+export type PriceHistoryScreenSuspenseQueryHookResult = ReturnType<
+  typeof usePriceHistoryScreenSuspenseQuery
+>;
+export type PriceHistoryScreenQueryResult = Apollo.QueryResult<
+  PriceHistoryScreenQuery,
+  PriceHistoryScreenQueryVariables
+>;
 export const OnChainAddressCurrentDocument = gql`
     mutation onChainAddressCurrent($input: OnChainAddressCurrentInput!) {
   onChainAddressCurrent(input: $input) {
@@ -9370,7 +14138,10 @@ export const OnChainAddressCurrentDocument = gql`
   }
 }
     `;
-export type OnChainAddressCurrentMutationFn = Apollo.MutationFunction<OnChainAddressCurrentMutation, OnChainAddressCurrentMutationVariables>;
+export type OnChainAddressCurrentMutationFn = Apollo.MutationFunction<
+  OnChainAddressCurrentMutation,
+  OnChainAddressCurrentMutationVariables
+>;
 
 /**
  * __useOnChainAddressCurrentMutation__
@@ -9389,13 +14160,27 @@ export type OnChainAddressCurrentMutationFn = Apollo.MutationFunction<OnChainAdd
  *   },
  * });
  */
-export function useOnChainAddressCurrentMutation(baseOptions?: Apollo.MutationHookOptions<OnChainAddressCurrentMutation, OnChainAddressCurrentMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<OnChainAddressCurrentMutation, OnChainAddressCurrentMutationVariables>(OnChainAddressCurrentDocument, options);
-      }
-export type OnChainAddressCurrentMutationHookResult = ReturnType<typeof useOnChainAddressCurrentMutation>;
-export type OnChainAddressCurrentMutationResult = Apollo.MutationResult<OnChainAddressCurrentMutation>;
-export type OnChainAddressCurrentMutationOptions = Apollo.BaseMutationOptions<OnChainAddressCurrentMutation, OnChainAddressCurrentMutationVariables>;
+export function useOnChainAddressCurrentMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    OnChainAddressCurrentMutation,
+    OnChainAddressCurrentMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<OnChainAddressCurrentMutation, OnChainAddressCurrentMutationVariables>(
+    OnChainAddressCurrentDocument,
+    options,
+  );
+}
+export type OnChainAddressCurrentMutationHookResult = ReturnType<
+  typeof useOnChainAddressCurrentMutation
+>;
+export type OnChainAddressCurrentMutationResult =
+  Apollo.MutationResult<OnChainAddressCurrentMutation>;
+export type OnChainAddressCurrentMutationOptions = Apollo.BaseMutationOptions<
+  OnChainAddressCurrentMutation,
+  OnChainAddressCurrentMutationVariables
+>;
 export const OnChainAddressCreateDocument = gql`
     mutation onChainAddressCreate($input: OnChainAddressCreateInput!) {
   onChainAddressCreate(input: $input) {
@@ -9407,7 +14192,10 @@ export const OnChainAddressCreateDocument = gql`
   }
 }
     `;
-export type OnChainAddressCreateMutationFn = Apollo.MutationFunction<OnChainAddressCreateMutation, OnChainAddressCreateMutationVariables>;
+export type OnChainAddressCreateMutationFn = Apollo.MutationFunction<
+  OnChainAddressCreateMutation,
+  OnChainAddressCreateMutationVariables
+>;
 
 /**
  * __useOnChainAddressCreateMutation__
@@ -9426,13 +14214,27 @@ export type OnChainAddressCreateMutationFn = Apollo.MutationFunction<OnChainAddr
  *   },
  * });
  */
-export function useOnChainAddressCreateMutation(baseOptions?: Apollo.MutationHookOptions<OnChainAddressCreateMutation, OnChainAddressCreateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<OnChainAddressCreateMutation, OnChainAddressCreateMutationVariables>(OnChainAddressCreateDocument, options);
-      }
-export type OnChainAddressCreateMutationHookResult = ReturnType<typeof useOnChainAddressCreateMutation>;
-export type OnChainAddressCreateMutationResult = Apollo.MutationResult<OnChainAddressCreateMutation>;
-export type OnChainAddressCreateMutationOptions = Apollo.BaseMutationOptions<OnChainAddressCreateMutation, OnChainAddressCreateMutationVariables>;
+export function useOnChainAddressCreateMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    OnChainAddressCreateMutation,
+    OnChainAddressCreateMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<OnChainAddressCreateMutation, OnChainAddressCreateMutationVariables>(
+    OnChainAddressCreateDocument,
+    options,
+  );
+}
+export type OnChainAddressCreateMutationHookResult = ReturnType<
+  typeof useOnChainAddressCreateMutation
+>;
+export type OnChainAddressCreateMutationResult =
+  Apollo.MutationResult<OnChainAddressCreateMutation>;
+export type OnChainAddressCreateMutationOptions = Apollo.BaseMutationOptions<
+  OnChainAddressCreateMutation,
+  OnChainAddressCreateMutationVariables
+>;
 export const LnNoAmountInvoiceCreateDocument = gql`
     mutation lnNoAmountInvoiceCreate($input: LnNoAmountInvoiceCreateInput!) {
   lnNoAmountInvoiceCreate(input: $input) {
@@ -9449,7 +14251,10 @@ export const LnNoAmountInvoiceCreateDocument = gql`
   }
 }
     `;
-export type LnNoAmountInvoiceCreateMutationFn = Apollo.MutationFunction<LnNoAmountInvoiceCreateMutation, LnNoAmountInvoiceCreateMutationVariables>;
+export type LnNoAmountInvoiceCreateMutationFn = Apollo.MutationFunction<
+  LnNoAmountInvoiceCreateMutation,
+  LnNoAmountInvoiceCreateMutationVariables
+>;
 
 /**
  * __useLnNoAmountInvoiceCreateMutation__
@@ -9468,13 +14273,27 @@ export type LnNoAmountInvoiceCreateMutationFn = Apollo.MutationFunction<LnNoAmou
  *   },
  * });
  */
-export function useLnNoAmountInvoiceCreateMutation(baseOptions?: Apollo.MutationHookOptions<LnNoAmountInvoiceCreateMutation, LnNoAmountInvoiceCreateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnNoAmountInvoiceCreateMutation, LnNoAmountInvoiceCreateMutationVariables>(LnNoAmountInvoiceCreateDocument, options);
-      }
-export type LnNoAmountInvoiceCreateMutationHookResult = ReturnType<typeof useLnNoAmountInvoiceCreateMutation>;
-export type LnNoAmountInvoiceCreateMutationResult = Apollo.MutationResult<LnNoAmountInvoiceCreateMutation>;
-export type LnNoAmountInvoiceCreateMutationOptions = Apollo.BaseMutationOptions<LnNoAmountInvoiceCreateMutation, LnNoAmountInvoiceCreateMutationVariables>;
+export function useLnNoAmountInvoiceCreateMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    LnNoAmountInvoiceCreateMutation,
+    LnNoAmountInvoiceCreateMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    LnNoAmountInvoiceCreateMutation,
+    LnNoAmountInvoiceCreateMutationVariables
+  >(LnNoAmountInvoiceCreateDocument, options);
+}
+export type LnNoAmountInvoiceCreateMutationHookResult = ReturnType<
+  typeof useLnNoAmountInvoiceCreateMutation
+>;
+export type LnNoAmountInvoiceCreateMutationResult =
+  Apollo.MutationResult<LnNoAmountInvoiceCreateMutation>;
+export type LnNoAmountInvoiceCreateMutationOptions = Apollo.BaseMutationOptions<
+  LnNoAmountInvoiceCreateMutation,
+  LnNoAmountInvoiceCreateMutationVariables
+>;
 export const LnInvoiceCreateDocument = gql`
     mutation lnInvoiceCreate($input: LnInvoiceCreateInput!) {
   lnInvoiceCreate(input: $input) {
@@ -9492,7 +14311,10 @@ export const LnInvoiceCreateDocument = gql`
   }
 }
     `;
-export type LnInvoiceCreateMutationFn = Apollo.MutationFunction<LnInvoiceCreateMutation, LnInvoiceCreateMutationVariables>;
+export type LnInvoiceCreateMutationFn = Apollo.MutationFunction<
+  LnInvoiceCreateMutation,
+  LnInvoiceCreateMutationVariables
+>;
 
 /**
  * __useLnInvoiceCreateMutation__
@@ -9511,13 +14333,24 @@ export type LnInvoiceCreateMutationFn = Apollo.MutationFunction<LnInvoiceCreateM
  *   },
  * });
  */
-export function useLnInvoiceCreateMutation(baseOptions?: Apollo.MutationHookOptions<LnInvoiceCreateMutation, LnInvoiceCreateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnInvoiceCreateMutation, LnInvoiceCreateMutationVariables>(LnInvoiceCreateDocument, options);
-      }
+export function useLnInvoiceCreateMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    LnInvoiceCreateMutation,
+    LnInvoiceCreateMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<LnInvoiceCreateMutation, LnInvoiceCreateMutationVariables>(
+    LnInvoiceCreateDocument,
+    options,
+  );
+}
 export type LnInvoiceCreateMutationHookResult = ReturnType<typeof useLnInvoiceCreateMutation>;
 export type LnInvoiceCreateMutationResult = Apollo.MutationResult<LnInvoiceCreateMutation>;
-export type LnInvoiceCreateMutationOptions = Apollo.BaseMutationOptions<LnInvoiceCreateMutation, LnInvoiceCreateMutationVariables>;
+export type LnInvoiceCreateMutationOptions = Apollo.BaseMutationOptions<
+  LnInvoiceCreateMutation,
+  LnInvoiceCreateMutationVariables
+>;
 export const LnUsdInvoiceCreateDocument = gql`
     mutation lnUsdInvoiceCreate($input: LnUsdInvoiceCreateInput!) {
   lnUsdInvoiceCreate(input: $input) {
@@ -9535,7 +14368,10 @@ export const LnUsdInvoiceCreateDocument = gql`
   }
 }
     `;
-export type LnUsdInvoiceCreateMutationFn = Apollo.MutationFunction<LnUsdInvoiceCreateMutation, LnUsdInvoiceCreateMutationVariables>;
+export type LnUsdInvoiceCreateMutationFn = Apollo.MutationFunction<
+  LnUsdInvoiceCreateMutation,
+  LnUsdInvoiceCreateMutationVariables
+>;
 
 /**
  * __useLnUsdInvoiceCreateMutation__
@@ -9554,13 +14390,24 @@ export type LnUsdInvoiceCreateMutationFn = Apollo.MutationFunction<LnUsdInvoiceC
  *   },
  * });
  */
-export function useLnUsdInvoiceCreateMutation(baseOptions?: Apollo.MutationHookOptions<LnUsdInvoiceCreateMutation, LnUsdInvoiceCreateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnUsdInvoiceCreateMutation, LnUsdInvoiceCreateMutationVariables>(LnUsdInvoiceCreateDocument, options);
-      }
+export function useLnUsdInvoiceCreateMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    LnUsdInvoiceCreateMutation,
+    LnUsdInvoiceCreateMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<LnUsdInvoiceCreateMutation, LnUsdInvoiceCreateMutationVariables>(
+    LnUsdInvoiceCreateDocument,
+    options,
+  );
+}
 export type LnUsdInvoiceCreateMutationHookResult = ReturnType<typeof useLnUsdInvoiceCreateMutation>;
 export type LnUsdInvoiceCreateMutationResult = Apollo.MutationResult<LnUsdInvoiceCreateMutation>;
-export type LnUsdInvoiceCreateMutationOptions = Apollo.BaseMutationOptions<LnUsdInvoiceCreateMutation, LnUsdInvoiceCreateMutationVariables>;
+export type LnUsdInvoiceCreateMutationOptions = Apollo.BaseMutationOptions<
+  LnUsdInvoiceCreateMutation,
+  LnUsdInvoiceCreateMutationVariables
+>;
 export const PaymentRequestDocument = gql`
     query paymentRequest {
   globals {
@@ -9607,22 +14454,42 @@ export const PaymentRequestDocument = gql`
  *   },
  * });
  */
-export function usePaymentRequestQuery(baseOptions?: Apollo.QueryHookOptions<PaymentRequestQuery, PaymentRequestQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<PaymentRequestQuery, PaymentRequestQueryVariables>(PaymentRequestDocument, options);
-      }
-export function usePaymentRequestLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<PaymentRequestQuery, PaymentRequestQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<PaymentRequestQuery, PaymentRequestQueryVariables>(PaymentRequestDocument, options);
-        }
-export function usePaymentRequestSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<PaymentRequestQuery, PaymentRequestQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<PaymentRequestQuery, PaymentRequestQueryVariables>(PaymentRequestDocument, options);
-        }
+export function usePaymentRequestQuery(
+  baseOptions?: Apollo.QueryHookOptions<PaymentRequestQuery, PaymentRequestQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<PaymentRequestQuery, PaymentRequestQueryVariables>(
+    PaymentRequestDocument,
+    options,
+  );
+}
+export function usePaymentRequestLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<PaymentRequestQuery, PaymentRequestQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<PaymentRequestQuery, PaymentRequestQueryVariables>(
+    PaymentRequestDocument,
+    options,
+  );
+}
+export function usePaymentRequestSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<PaymentRequestQuery, PaymentRequestQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<PaymentRequestQuery, PaymentRequestQueryVariables>(
+    PaymentRequestDocument,
+    options,
+  );
+}
 export type PaymentRequestQueryHookResult = ReturnType<typeof usePaymentRequestQuery>;
 export type PaymentRequestLazyQueryHookResult = ReturnType<typeof usePaymentRequestLazyQuery>;
-export type PaymentRequestSuspenseQueryHookResult = ReturnType<typeof usePaymentRequestSuspenseQuery>;
-export type PaymentRequestQueryResult = Apollo.QueryResult<PaymentRequestQuery, PaymentRequestQueryVariables>;
+export type PaymentRequestSuspenseQueryHookResult = ReturnType<
+  typeof usePaymentRequestSuspenseQuery
+>;
+export type PaymentRequestQueryResult = Apollo.QueryResult<
+  PaymentRequestQuery,
+  PaymentRequestQueryVariables
+>;
 export const MyLnUpdatesDocument = gql`
     subscription myLnUpdates {
   myUpdates {
@@ -9668,10 +14535,18 @@ export const MyLnUpdatesDocument = gql`
  *   },
  * });
  */
-export function useMyLnUpdatesSubscription(baseOptions?: Apollo.SubscriptionHookOptions<MyLnUpdatesSubscription, MyLnUpdatesSubscriptionVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useSubscription<MyLnUpdatesSubscription, MyLnUpdatesSubscriptionVariables>(MyLnUpdatesDocument, options);
-      }
+export function useMyLnUpdatesSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    MyLnUpdatesSubscription,
+    MyLnUpdatesSubscriptionVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSubscription<MyLnUpdatesSubscription, MyLnUpdatesSubscriptionVariables>(
+    MyLnUpdatesDocument,
+    options,
+  );
+}
 export type MyLnUpdatesSubscriptionHookResult = ReturnType<typeof useMyLnUpdatesSubscription>;
 export type MyLnUpdatesSubscriptionResult = Apollo.SubscriptionResult<MyLnUpdatesSubscription>;
 export const OnChainTxFeeBySpeedDocument = gql`
@@ -9721,22 +14596,54 @@ export const OnChainTxFeeBySpeedDocument = gql`
  *   },
  * });
  */
-export function useOnChainTxFeeBySpeedQuery(baseOptions: Apollo.QueryHookOptions<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables> & ({ variables: OnChainTxFeeBySpeedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>(OnChainTxFeeBySpeedDocument, options);
-      }
-export function useOnChainTxFeeBySpeedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>(OnChainTxFeeBySpeedDocument, options);
-        }
-export function useOnChainTxFeeBySpeedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>(OnChainTxFeeBySpeedDocument, options);
-        }
+export function useOnChainTxFeeBySpeedQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    OnChainTxFeeBySpeedQuery,
+    OnChainTxFeeBySpeedQueryVariables
+  > &
+    ({ variables: OnChainTxFeeBySpeedQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>(
+    OnChainTxFeeBySpeedDocument,
+    options,
+  );
+}
+export function useOnChainTxFeeBySpeedLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    OnChainTxFeeBySpeedQuery,
+    OnChainTxFeeBySpeedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>(
+    OnChainTxFeeBySpeedDocument,
+    options,
+  );
+}
+export function useOnChainTxFeeBySpeedSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    OnChainTxFeeBySpeedQuery,
+    OnChainTxFeeBySpeedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>(
+    OnChainTxFeeBySpeedDocument,
+    options,
+  );
+}
 export type OnChainTxFeeBySpeedQueryHookResult = ReturnType<typeof useOnChainTxFeeBySpeedQuery>;
-export type OnChainTxFeeBySpeedLazyQueryHookResult = ReturnType<typeof useOnChainTxFeeBySpeedLazyQuery>;
-export type OnChainTxFeeBySpeedSuspenseQueryHookResult = ReturnType<typeof useOnChainTxFeeBySpeedSuspenseQuery>;
-export type OnChainTxFeeBySpeedQueryResult = Apollo.QueryResult<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>;
+export type OnChainTxFeeBySpeedLazyQueryHookResult = ReturnType<
+  typeof useOnChainTxFeeBySpeedLazyQuery
+>;
+export type OnChainTxFeeBySpeedSuspenseQueryHookResult = ReturnType<
+  typeof useOnChainTxFeeBySpeedSuspenseQuery
+>;
+export type OnChainTxFeeBySpeedQueryResult = Apollo.QueryResult<
+  OnChainTxFeeBySpeedQuery,
+  OnChainTxFeeBySpeedQueryVariables
+>;
 export const OnChainUsdTxFeeBySpeedDocument = gql`
     query onChainUsdTxFeeBySpeed($walletId: WalletId!, $address: OnChainAddress!, $amount: CentAmount!) {
   fast: onChainUsdTxFee(
@@ -9784,22 +14691,56 @@ export const OnChainUsdTxFeeBySpeedDocument = gql`
  *   },
  * });
  */
-export function useOnChainUsdTxFeeBySpeedQuery(baseOptions: Apollo.QueryHookOptions<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables> & ({ variables: OnChainUsdTxFeeBySpeedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>(OnChainUsdTxFeeBySpeedDocument, options);
-      }
-export function useOnChainUsdTxFeeBySpeedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>(OnChainUsdTxFeeBySpeedDocument, options);
-        }
-export function useOnChainUsdTxFeeBySpeedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>(OnChainUsdTxFeeBySpeedDocument, options);
-        }
-export type OnChainUsdTxFeeBySpeedQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeBySpeedQuery>;
-export type OnChainUsdTxFeeBySpeedLazyQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeBySpeedLazyQuery>;
-export type OnChainUsdTxFeeBySpeedSuspenseQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeBySpeedSuspenseQuery>;
-export type OnChainUsdTxFeeBySpeedQueryResult = Apollo.QueryResult<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>;
+export function useOnChainUsdTxFeeBySpeedQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    OnChainUsdTxFeeBySpeedQuery,
+    OnChainUsdTxFeeBySpeedQueryVariables
+  > &
+    ({ variables: OnChainUsdTxFeeBySpeedQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>(
+    OnChainUsdTxFeeBySpeedDocument,
+    options,
+  );
+}
+export function useOnChainUsdTxFeeBySpeedLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    OnChainUsdTxFeeBySpeedQuery,
+    OnChainUsdTxFeeBySpeedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>(
+    OnChainUsdTxFeeBySpeedDocument,
+    options,
+  );
+}
+export function useOnChainUsdTxFeeBySpeedSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    OnChainUsdTxFeeBySpeedQuery,
+    OnChainUsdTxFeeBySpeedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>(
+    OnChainUsdTxFeeBySpeedDocument,
+    options,
+  );
+}
+export type OnChainUsdTxFeeBySpeedQueryHookResult = ReturnType<
+  typeof useOnChainUsdTxFeeBySpeedQuery
+>;
+export type OnChainUsdTxFeeBySpeedLazyQueryHookResult = ReturnType<
+  typeof useOnChainUsdTxFeeBySpeedLazyQuery
+>;
+export type OnChainUsdTxFeeBySpeedSuspenseQueryHookResult = ReturnType<
+  typeof useOnChainUsdTxFeeBySpeedSuspenseQuery
+>;
+export type OnChainUsdTxFeeBySpeedQueryResult = Apollo.QueryResult<
+  OnChainUsdTxFeeBySpeedQuery,
+  OnChainUsdTxFeeBySpeedQueryVariables
+>;
 export const OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument = gql`
     query onChainUsdTxFeeAsBtcDenominatedBySpeed($walletId: WalletId!, $address: OnChainAddress!, $amount: SatAmount!) {
   fast: onChainUsdTxFeeAsBtcDenominated(
@@ -9847,22 +14788,59 @@ export const OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument = gql`
  *   },
  * });
  */
-export function useOnChainUsdTxFeeAsBtcDenominatedBySpeedQuery(baseOptions: Apollo.QueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables> & ({ variables: OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument, options);
-      }
-export function useOnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument, options);
-        }
-export function useOnChainUsdTxFeeAsBtcDenominatedBySpeedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument, options);
-        }
-export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedBySpeedQuery>;
-export type OnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQuery>;
-export type OnChainUsdTxFeeAsBtcDenominatedBySpeedSuspenseQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedBySpeedSuspenseQuery>;
-export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryResult = Apollo.QueryResult<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>;
+export function useOnChainUsdTxFeeAsBtcDenominatedBySpeedQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery,
+    OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables
+  > &
+    (
+      | { variables: OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables; skip?: boolean }
+      | { skip: boolean }
+    ),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<
+    OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery,
+    OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables
+  >(OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument, options);
+}
+export function useOnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery,
+    OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<
+    OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery,
+    OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables
+  >(OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument, options);
+}
+export function useOnChainUsdTxFeeAsBtcDenominatedBySpeedSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery,
+    OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery,
+    OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables
+  >(OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument, options);
+}
+export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryHookResult = ReturnType<
+  typeof useOnChainUsdTxFeeAsBtcDenominatedBySpeedQuery
+>;
+export type OnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQueryHookResult = ReturnType<
+  typeof useOnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQuery
+>;
+export type OnChainUsdTxFeeAsBtcDenominatedBySpeedSuspenseQueryHookResult = ReturnType<
+  typeof useOnChainUsdTxFeeAsBtcDenominatedBySpeedSuspenseQuery
+>;
+export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryResult = Apollo.QueryResult<
+  OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery,
+  OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables
+>;
 export const ScanningQrCodeScreenDocument = gql`
     query scanningQRCodeScreen {
   globals {
@@ -9900,22 +14878,53 @@ export const ScanningQrCodeScreenDocument = gql`
  *   },
  * });
  */
-export function useScanningQrCodeScreenQuery(baseOptions?: Apollo.QueryHookOptions<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>(ScanningQrCodeScreenDocument, options);
-      }
-export function useScanningQrCodeScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>(ScanningQrCodeScreenDocument, options);
-        }
-export function useScanningQrCodeScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>(ScanningQrCodeScreenDocument, options);
-        }
+export function useScanningQrCodeScreenQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    ScanningQrCodeScreenQuery,
+    ScanningQrCodeScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>(
+    ScanningQrCodeScreenDocument,
+    options,
+  );
+}
+export function useScanningQrCodeScreenLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    ScanningQrCodeScreenQuery,
+    ScanningQrCodeScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>(
+    ScanningQrCodeScreenDocument,
+    options,
+  );
+}
+export function useScanningQrCodeScreenSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    ScanningQrCodeScreenQuery,
+    ScanningQrCodeScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>(
+    ScanningQrCodeScreenDocument,
+    options,
+  );
+}
 export type ScanningQrCodeScreenQueryHookResult = ReturnType<typeof useScanningQrCodeScreenQuery>;
-export type ScanningQrCodeScreenLazyQueryHookResult = ReturnType<typeof useScanningQrCodeScreenLazyQuery>;
-export type ScanningQrCodeScreenSuspenseQueryHookResult = ReturnType<typeof useScanningQrCodeScreenSuspenseQuery>;
-export type ScanningQrCodeScreenQueryResult = Apollo.QueryResult<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>;
+export type ScanningQrCodeScreenLazyQueryHookResult = ReturnType<
+  typeof useScanningQrCodeScreenLazyQuery
+>;
+export type ScanningQrCodeScreenSuspenseQueryHookResult = ReturnType<
+  typeof useScanningQrCodeScreenSuspenseQuery
+>;
+export type ScanningQrCodeScreenQueryResult = Apollo.QueryResult<
+  ScanningQrCodeScreenQuery,
+  ScanningQrCodeScreenQueryVariables
+>;
 export const SendBitcoinConfirmationScreenDocument = gql`
     query sendBitcoinConfirmationScreen {
   me {
@@ -9947,22 +14956,55 @@ export const SendBitcoinConfirmationScreenDocument = gql`
  *   },
  * });
  */
-export function useSendBitcoinConfirmationScreenQuery(baseOptions?: Apollo.QueryHookOptions<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>(SendBitcoinConfirmationScreenDocument, options);
-      }
-export function useSendBitcoinConfirmationScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>(SendBitcoinConfirmationScreenDocument, options);
-        }
-export function useSendBitcoinConfirmationScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>(SendBitcoinConfirmationScreenDocument, options);
-        }
-export type SendBitcoinConfirmationScreenQueryHookResult = ReturnType<typeof useSendBitcoinConfirmationScreenQuery>;
-export type SendBitcoinConfirmationScreenLazyQueryHookResult = ReturnType<typeof useSendBitcoinConfirmationScreenLazyQuery>;
-export type SendBitcoinConfirmationScreenSuspenseQueryHookResult = ReturnType<typeof useSendBitcoinConfirmationScreenSuspenseQuery>;
-export type SendBitcoinConfirmationScreenQueryResult = Apollo.QueryResult<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>;
+export function useSendBitcoinConfirmationScreenQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    SendBitcoinConfirmationScreenQuery,
+    SendBitcoinConfirmationScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<
+    SendBitcoinConfirmationScreenQuery,
+    SendBitcoinConfirmationScreenQueryVariables
+  >(SendBitcoinConfirmationScreenDocument, options);
+}
+export function useSendBitcoinConfirmationScreenLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    SendBitcoinConfirmationScreenQuery,
+    SendBitcoinConfirmationScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<
+    SendBitcoinConfirmationScreenQuery,
+    SendBitcoinConfirmationScreenQueryVariables
+  >(SendBitcoinConfirmationScreenDocument, options);
+}
+export function useSendBitcoinConfirmationScreenSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    SendBitcoinConfirmationScreenQuery,
+    SendBitcoinConfirmationScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    SendBitcoinConfirmationScreenQuery,
+    SendBitcoinConfirmationScreenQueryVariables
+  >(SendBitcoinConfirmationScreenDocument, options);
+}
+export type SendBitcoinConfirmationScreenQueryHookResult = ReturnType<
+  typeof useSendBitcoinConfirmationScreenQuery
+>;
+export type SendBitcoinConfirmationScreenLazyQueryHookResult = ReturnType<
+  typeof useSendBitcoinConfirmationScreenLazyQuery
+>;
+export type SendBitcoinConfirmationScreenSuspenseQueryHookResult = ReturnType<
+  typeof useSendBitcoinConfirmationScreenSuspenseQuery
+>;
+export type SendBitcoinConfirmationScreenQueryResult = Apollo.QueryResult<
+  SendBitcoinConfirmationScreenQuery,
+  SendBitcoinConfirmationScreenQueryVariables
+>;
 export const SendBitcoinDestinationDocument = gql`
     query sendBitcoinDestination {
   globals {
@@ -10002,22 +15044,55 @@ export const SendBitcoinDestinationDocument = gql`
  *   },
  * });
  */
-export function useSendBitcoinDestinationQuery(baseOptions?: Apollo.QueryHookOptions<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>(SendBitcoinDestinationDocument, options);
-      }
-export function useSendBitcoinDestinationLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>(SendBitcoinDestinationDocument, options);
-        }
-export function useSendBitcoinDestinationSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>(SendBitcoinDestinationDocument, options);
-        }
-export type SendBitcoinDestinationQueryHookResult = ReturnType<typeof useSendBitcoinDestinationQuery>;
-export type SendBitcoinDestinationLazyQueryHookResult = ReturnType<typeof useSendBitcoinDestinationLazyQuery>;
-export type SendBitcoinDestinationSuspenseQueryHookResult = ReturnType<typeof useSendBitcoinDestinationSuspenseQuery>;
-export type SendBitcoinDestinationQueryResult = Apollo.QueryResult<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>;
+export function useSendBitcoinDestinationQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    SendBitcoinDestinationQuery,
+    SendBitcoinDestinationQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>(
+    SendBitcoinDestinationDocument,
+    options,
+  );
+}
+export function useSendBitcoinDestinationLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    SendBitcoinDestinationQuery,
+    SendBitcoinDestinationQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>(
+    SendBitcoinDestinationDocument,
+    options,
+  );
+}
+export function useSendBitcoinDestinationSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    SendBitcoinDestinationQuery,
+    SendBitcoinDestinationQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>(
+    SendBitcoinDestinationDocument,
+    options,
+  );
+}
+export type SendBitcoinDestinationQueryHookResult = ReturnType<
+  typeof useSendBitcoinDestinationQuery
+>;
+export type SendBitcoinDestinationLazyQueryHookResult = ReturnType<
+  typeof useSendBitcoinDestinationLazyQuery
+>;
+export type SendBitcoinDestinationSuspenseQueryHookResult = ReturnType<
+  typeof useSendBitcoinDestinationSuspenseQuery
+>;
+export type SendBitcoinDestinationQueryResult = Apollo.QueryResult<
+  SendBitcoinDestinationQuery,
+  SendBitcoinDestinationQueryVariables
+>;
 export const AccountDefaultWalletDocument = gql`
     query accountDefaultWallet($walletCurrency: WalletCurrency, $username: Username!) {
   accountDefaultWallet(walletCurrency: $walletCurrency, username: $username) {
@@ -10043,22 +15118,54 @@ export const AccountDefaultWalletDocument = gql`
  *   },
  * });
  */
-export function useAccountDefaultWalletQuery(baseOptions: Apollo.QueryHookOptions<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables> & ({ variables: AccountDefaultWalletQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>(AccountDefaultWalletDocument, options);
-      }
-export function useAccountDefaultWalletLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>(AccountDefaultWalletDocument, options);
-        }
-export function useAccountDefaultWalletSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>(AccountDefaultWalletDocument, options);
-        }
+export function useAccountDefaultWalletQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    AccountDefaultWalletQuery,
+    AccountDefaultWalletQueryVariables
+  > &
+    ({ variables: AccountDefaultWalletQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>(
+    AccountDefaultWalletDocument,
+    options,
+  );
+}
+export function useAccountDefaultWalletLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    AccountDefaultWalletQuery,
+    AccountDefaultWalletQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>(
+    AccountDefaultWalletDocument,
+    options,
+  );
+}
+export function useAccountDefaultWalletSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    AccountDefaultWalletQuery,
+    AccountDefaultWalletQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>(
+    AccountDefaultWalletDocument,
+    options,
+  );
+}
 export type AccountDefaultWalletQueryHookResult = ReturnType<typeof useAccountDefaultWalletQuery>;
-export type AccountDefaultWalletLazyQueryHookResult = ReturnType<typeof useAccountDefaultWalletLazyQuery>;
-export type AccountDefaultWalletSuspenseQueryHookResult = ReturnType<typeof useAccountDefaultWalletSuspenseQuery>;
-export type AccountDefaultWalletQueryResult = Apollo.QueryResult<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>;
+export type AccountDefaultWalletLazyQueryHookResult = ReturnType<
+  typeof useAccountDefaultWalletLazyQuery
+>;
+export type AccountDefaultWalletSuspenseQueryHookResult = ReturnType<
+  typeof useAccountDefaultWalletSuspenseQuery
+>;
+export type AccountDefaultWalletQueryResult = Apollo.QueryResult<
+  AccountDefaultWalletQuery,
+  AccountDefaultWalletQueryVariables
+>;
 export const SendBitcoinDetailsScreenDocument = gql`
     query sendBitcoinDetailsScreen {
   globals {
@@ -10094,22 +15201,55 @@ export const SendBitcoinDetailsScreenDocument = gql`
  *   },
  * });
  */
-export function useSendBitcoinDetailsScreenQuery(baseOptions?: Apollo.QueryHookOptions<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>(SendBitcoinDetailsScreenDocument, options);
-      }
-export function useSendBitcoinDetailsScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>(SendBitcoinDetailsScreenDocument, options);
-        }
-export function useSendBitcoinDetailsScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>(SendBitcoinDetailsScreenDocument, options);
-        }
-export type SendBitcoinDetailsScreenQueryHookResult = ReturnType<typeof useSendBitcoinDetailsScreenQuery>;
-export type SendBitcoinDetailsScreenLazyQueryHookResult = ReturnType<typeof useSendBitcoinDetailsScreenLazyQuery>;
-export type SendBitcoinDetailsScreenSuspenseQueryHookResult = ReturnType<typeof useSendBitcoinDetailsScreenSuspenseQuery>;
-export type SendBitcoinDetailsScreenQueryResult = Apollo.QueryResult<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>;
+export function useSendBitcoinDetailsScreenQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    SendBitcoinDetailsScreenQuery,
+    SendBitcoinDetailsScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>(
+    SendBitcoinDetailsScreenDocument,
+    options,
+  );
+}
+export function useSendBitcoinDetailsScreenLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    SendBitcoinDetailsScreenQuery,
+    SendBitcoinDetailsScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>(
+    SendBitcoinDetailsScreenDocument,
+    options,
+  );
+}
+export function useSendBitcoinDetailsScreenSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    SendBitcoinDetailsScreenQuery,
+    SendBitcoinDetailsScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    SendBitcoinDetailsScreenQuery,
+    SendBitcoinDetailsScreenQueryVariables
+  >(SendBitcoinDetailsScreenDocument, options);
+}
+export type SendBitcoinDetailsScreenQueryHookResult = ReturnType<
+  typeof useSendBitcoinDetailsScreenQuery
+>;
+export type SendBitcoinDetailsScreenLazyQueryHookResult = ReturnType<
+  typeof useSendBitcoinDetailsScreenLazyQuery
+>;
+export type SendBitcoinDetailsScreenSuspenseQueryHookResult = ReturnType<
+  typeof useSendBitcoinDetailsScreenSuspenseQuery
+>;
+export type SendBitcoinDetailsScreenQueryResult = Apollo.QueryResult<
+  SendBitcoinDetailsScreenQuery,
+  SendBitcoinDetailsScreenQueryVariables
+>;
 export const SendBitcoinWithdrawalLimitsDocument = gql`
     query sendBitcoinWithdrawalLimits {
   me {
@@ -10143,22 +15283,55 @@ export const SendBitcoinWithdrawalLimitsDocument = gql`
  *   },
  * });
  */
-export function useSendBitcoinWithdrawalLimitsQuery(baseOptions?: Apollo.QueryHookOptions<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>(SendBitcoinWithdrawalLimitsDocument, options);
-      }
-export function useSendBitcoinWithdrawalLimitsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>(SendBitcoinWithdrawalLimitsDocument, options);
-        }
-export function useSendBitcoinWithdrawalLimitsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>(SendBitcoinWithdrawalLimitsDocument, options);
-        }
-export type SendBitcoinWithdrawalLimitsQueryHookResult = ReturnType<typeof useSendBitcoinWithdrawalLimitsQuery>;
-export type SendBitcoinWithdrawalLimitsLazyQueryHookResult = ReturnType<typeof useSendBitcoinWithdrawalLimitsLazyQuery>;
-export type SendBitcoinWithdrawalLimitsSuspenseQueryHookResult = ReturnType<typeof useSendBitcoinWithdrawalLimitsSuspenseQuery>;
-export type SendBitcoinWithdrawalLimitsQueryResult = Apollo.QueryResult<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>;
+export function useSendBitcoinWithdrawalLimitsQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    SendBitcoinWithdrawalLimitsQuery,
+    SendBitcoinWithdrawalLimitsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<
+    SendBitcoinWithdrawalLimitsQuery,
+    SendBitcoinWithdrawalLimitsQueryVariables
+  >(SendBitcoinWithdrawalLimitsDocument, options);
+}
+export function useSendBitcoinWithdrawalLimitsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    SendBitcoinWithdrawalLimitsQuery,
+    SendBitcoinWithdrawalLimitsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<
+    SendBitcoinWithdrawalLimitsQuery,
+    SendBitcoinWithdrawalLimitsQueryVariables
+  >(SendBitcoinWithdrawalLimitsDocument, options);
+}
+export function useSendBitcoinWithdrawalLimitsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    SendBitcoinWithdrawalLimitsQuery,
+    SendBitcoinWithdrawalLimitsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    SendBitcoinWithdrawalLimitsQuery,
+    SendBitcoinWithdrawalLimitsQueryVariables
+  >(SendBitcoinWithdrawalLimitsDocument, options);
+}
+export type SendBitcoinWithdrawalLimitsQueryHookResult = ReturnType<
+  typeof useSendBitcoinWithdrawalLimitsQuery
+>;
+export type SendBitcoinWithdrawalLimitsLazyQueryHookResult = ReturnType<
+  typeof useSendBitcoinWithdrawalLimitsLazyQuery
+>;
+export type SendBitcoinWithdrawalLimitsSuspenseQueryHookResult = ReturnType<
+  typeof useSendBitcoinWithdrawalLimitsSuspenseQuery
+>;
+export type SendBitcoinWithdrawalLimitsQueryResult = Apollo.QueryResult<
+  SendBitcoinWithdrawalLimitsQuery,
+  SendBitcoinWithdrawalLimitsQueryVariables
+>;
 export const SendBitcoinInternalLimitsDocument = gql`
     query sendBitcoinInternalLimits {
   me {
@@ -10192,22 +15365,55 @@ export const SendBitcoinInternalLimitsDocument = gql`
  *   },
  * });
  */
-export function useSendBitcoinInternalLimitsQuery(baseOptions?: Apollo.QueryHookOptions<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>(SendBitcoinInternalLimitsDocument, options);
-      }
-export function useSendBitcoinInternalLimitsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>(SendBitcoinInternalLimitsDocument, options);
-        }
-export function useSendBitcoinInternalLimitsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>(SendBitcoinInternalLimitsDocument, options);
-        }
-export type SendBitcoinInternalLimitsQueryHookResult = ReturnType<typeof useSendBitcoinInternalLimitsQuery>;
-export type SendBitcoinInternalLimitsLazyQueryHookResult = ReturnType<typeof useSendBitcoinInternalLimitsLazyQuery>;
-export type SendBitcoinInternalLimitsSuspenseQueryHookResult = ReturnType<typeof useSendBitcoinInternalLimitsSuspenseQuery>;
-export type SendBitcoinInternalLimitsQueryResult = Apollo.QueryResult<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>;
+export function useSendBitcoinInternalLimitsQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    SendBitcoinInternalLimitsQuery,
+    SendBitcoinInternalLimitsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>(
+    SendBitcoinInternalLimitsDocument,
+    options,
+  );
+}
+export function useSendBitcoinInternalLimitsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    SendBitcoinInternalLimitsQuery,
+    SendBitcoinInternalLimitsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<
+    SendBitcoinInternalLimitsQuery,
+    SendBitcoinInternalLimitsQueryVariables
+  >(SendBitcoinInternalLimitsDocument, options);
+}
+export function useSendBitcoinInternalLimitsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    SendBitcoinInternalLimitsQuery,
+    SendBitcoinInternalLimitsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    SendBitcoinInternalLimitsQuery,
+    SendBitcoinInternalLimitsQueryVariables
+  >(SendBitcoinInternalLimitsDocument, options);
+}
+export type SendBitcoinInternalLimitsQueryHookResult = ReturnType<
+  typeof useSendBitcoinInternalLimitsQuery
+>;
+export type SendBitcoinInternalLimitsLazyQueryHookResult = ReturnType<
+  typeof useSendBitcoinInternalLimitsLazyQuery
+>;
+export type SendBitcoinInternalLimitsSuspenseQueryHookResult = ReturnType<
+  typeof useSendBitcoinInternalLimitsSuspenseQuery
+>;
+export type SendBitcoinInternalLimitsQueryResult = Apollo.QueryResult<
+  SendBitcoinInternalLimitsQuery,
+  SendBitcoinInternalLimitsQueryVariables
+>;
 export const LnNoAmountInvoiceFeeProbeDocument = gql`
     mutation lnNoAmountInvoiceFeeProbe($input: LnNoAmountInvoiceFeeProbeInput!) {
   lnNoAmountInvoiceFeeProbe(input: $input) {
@@ -10218,7 +15424,10 @@ export const LnNoAmountInvoiceFeeProbeDocument = gql`
   }
 }
     `;
-export type LnNoAmountInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnNoAmountInvoiceFeeProbeMutation, LnNoAmountInvoiceFeeProbeMutationVariables>;
+export type LnNoAmountInvoiceFeeProbeMutationFn = Apollo.MutationFunction<
+  LnNoAmountInvoiceFeeProbeMutation,
+  LnNoAmountInvoiceFeeProbeMutationVariables
+>;
 
 /**
  * __useLnNoAmountInvoiceFeeProbeMutation__
@@ -10237,13 +15446,27 @@ export type LnNoAmountInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnNoAm
  *   },
  * });
  */
-export function useLnNoAmountInvoiceFeeProbeMutation(baseOptions?: Apollo.MutationHookOptions<LnNoAmountInvoiceFeeProbeMutation, LnNoAmountInvoiceFeeProbeMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnNoAmountInvoiceFeeProbeMutation, LnNoAmountInvoiceFeeProbeMutationVariables>(LnNoAmountInvoiceFeeProbeDocument, options);
-      }
-export type LnNoAmountInvoiceFeeProbeMutationHookResult = ReturnType<typeof useLnNoAmountInvoiceFeeProbeMutation>;
-export type LnNoAmountInvoiceFeeProbeMutationResult = Apollo.MutationResult<LnNoAmountInvoiceFeeProbeMutation>;
-export type LnNoAmountInvoiceFeeProbeMutationOptions = Apollo.BaseMutationOptions<LnNoAmountInvoiceFeeProbeMutation, LnNoAmountInvoiceFeeProbeMutationVariables>;
+export function useLnNoAmountInvoiceFeeProbeMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    LnNoAmountInvoiceFeeProbeMutation,
+    LnNoAmountInvoiceFeeProbeMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    LnNoAmountInvoiceFeeProbeMutation,
+    LnNoAmountInvoiceFeeProbeMutationVariables
+  >(LnNoAmountInvoiceFeeProbeDocument, options);
+}
+export type LnNoAmountInvoiceFeeProbeMutationHookResult = ReturnType<
+  typeof useLnNoAmountInvoiceFeeProbeMutation
+>;
+export type LnNoAmountInvoiceFeeProbeMutationResult =
+  Apollo.MutationResult<LnNoAmountInvoiceFeeProbeMutation>;
+export type LnNoAmountInvoiceFeeProbeMutationOptions = Apollo.BaseMutationOptions<
+  LnNoAmountInvoiceFeeProbeMutation,
+  LnNoAmountInvoiceFeeProbeMutationVariables
+>;
 export const LnInvoiceFeeProbeDocument = gql`
     mutation lnInvoiceFeeProbe($input: LnInvoiceFeeProbeInput!) {
   lnInvoiceFeeProbe(input: $input) {
@@ -10254,7 +15477,10 @@ export const LnInvoiceFeeProbeDocument = gql`
   }
 }
     `;
-export type LnInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnInvoiceFeeProbeMutation, LnInvoiceFeeProbeMutationVariables>;
+export type LnInvoiceFeeProbeMutationFn = Apollo.MutationFunction<
+  LnInvoiceFeeProbeMutation,
+  LnInvoiceFeeProbeMutationVariables
+>;
 
 /**
  * __useLnInvoiceFeeProbeMutation__
@@ -10273,13 +15499,24 @@ export type LnInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnInvoiceFeePr
  *   },
  * });
  */
-export function useLnInvoiceFeeProbeMutation(baseOptions?: Apollo.MutationHookOptions<LnInvoiceFeeProbeMutation, LnInvoiceFeeProbeMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnInvoiceFeeProbeMutation, LnInvoiceFeeProbeMutationVariables>(LnInvoiceFeeProbeDocument, options);
-      }
+export function useLnInvoiceFeeProbeMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    LnInvoiceFeeProbeMutation,
+    LnInvoiceFeeProbeMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<LnInvoiceFeeProbeMutation, LnInvoiceFeeProbeMutationVariables>(
+    LnInvoiceFeeProbeDocument,
+    options,
+  );
+}
 export type LnInvoiceFeeProbeMutationHookResult = ReturnType<typeof useLnInvoiceFeeProbeMutation>;
 export type LnInvoiceFeeProbeMutationResult = Apollo.MutationResult<LnInvoiceFeeProbeMutation>;
-export type LnInvoiceFeeProbeMutationOptions = Apollo.BaseMutationOptions<LnInvoiceFeeProbeMutation, LnInvoiceFeeProbeMutationVariables>;
+export type LnInvoiceFeeProbeMutationOptions = Apollo.BaseMutationOptions<
+  LnInvoiceFeeProbeMutation,
+  LnInvoiceFeeProbeMutationVariables
+>;
 export const LnUsdInvoiceFeeProbeDocument = gql`
     mutation lnUsdInvoiceFeeProbe($input: LnUsdInvoiceFeeProbeInput!) {
   lnUsdInvoiceFeeProbe(input: $input) {
@@ -10290,7 +15527,10 @@ export const LnUsdInvoiceFeeProbeDocument = gql`
   }
 }
     `;
-export type LnUsdInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnUsdInvoiceFeeProbeMutation, LnUsdInvoiceFeeProbeMutationVariables>;
+export type LnUsdInvoiceFeeProbeMutationFn = Apollo.MutationFunction<
+  LnUsdInvoiceFeeProbeMutation,
+  LnUsdInvoiceFeeProbeMutationVariables
+>;
 
 /**
  * __useLnUsdInvoiceFeeProbeMutation__
@@ -10309,13 +15549,27 @@ export type LnUsdInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnUsdInvoic
  *   },
  * });
  */
-export function useLnUsdInvoiceFeeProbeMutation(baseOptions?: Apollo.MutationHookOptions<LnUsdInvoiceFeeProbeMutation, LnUsdInvoiceFeeProbeMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnUsdInvoiceFeeProbeMutation, LnUsdInvoiceFeeProbeMutationVariables>(LnUsdInvoiceFeeProbeDocument, options);
-      }
-export type LnUsdInvoiceFeeProbeMutationHookResult = ReturnType<typeof useLnUsdInvoiceFeeProbeMutation>;
-export type LnUsdInvoiceFeeProbeMutationResult = Apollo.MutationResult<LnUsdInvoiceFeeProbeMutation>;
-export type LnUsdInvoiceFeeProbeMutationOptions = Apollo.BaseMutationOptions<LnUsdInvoiceFeeProbeMutation, LnUsdInvoiceFeeProbeMutationVariables>;
+export function useLnUsdInvoiceFeeProbeMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    LnUsdInvoiceFeeProbeMutation,
+    LnUsdInvoiceFeeProbeMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<LnUsdInvoiceFeeProbeMutation, LnUsdInvoiceFeeProbeMutationVariables>(
+    LnUsdInvoiceFeeProbeDocument,
+    options,
+  );
+}
+export type LnUsdInvoiceFeeProbeMutationHookResult = ReturnType<
+  typeof useLnUsdInvoiceFeeProbeMutation
+>;
+export type LnUsdInvoiceFeeProbeMutationResult =
+  Apollo.MutationResult<LnUsdInvoiceFeeProbeMutation>;
+export type LnUsdInvoiceFeeProbeMutationOptions = Apollo.BaseMutationOptions<
+  LnUsdInvoiceFeeProbeMutation,
+  LnUsdInvoiceFeeProbeMutationVariables
+>;
 export const LnInvoiceSendAllFeeProbeDocument = gql`
     mutation lnInvoiceSendAllFeeProbe($input: LnInvoiceSendAllFeeProbeInput!) {
   lnInvoiceSendAllFeeProbe(input: $input) {
@@ -10328,7 +15582,10 @@ export const LnInvoiceSendAllFeeProbeDocument = gql`
   }
 }
     `;
-export type LnInvoiceSendAllFeeProbeMutationFn = Apollo.MutationFunction<LnInvoiceSendAllFeeProbeMutation, LnInvoiceSendAllFeeProbeMutationVariables>;
+export type LnInvoiceSendAllFeeProbeMutationFn = Apollo.MutationFunction<
+  LnInvoiceSendAllFeeProbeMutation,
+  LnInvoiceSendAllFeeProbeMutationVariables
+>;
 
 /**
  * __useLnInvoiceSendAllFeeProbeMutation__
@@ -10347,13 +15604,27 @@ export type LnInvoiceSendAllFeeProbeMutationFn = Apollo.MutationFunction<LnInvoi
  *   },
  * });
  */
-export function useLnInvoiceSendAllFeeProbeMutation(baseOptions?: Apollo.MutationHookOptions<LnInvoiceSendAllFeeProbeMutation, LnInvoiceSendAllFeeProbeMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnInvoiceSendAllFeeProbeMutation, LnInvoiceSendAllFeeProbeMutationVariables>(LnInvoiceSendAllFeeProbeDocument, options);
-      }
-export type LnInvoiceSendAllFeeProbeMutationHookResult = ReturnType<typeof useLnInvoiceSendAllFeeProbeMutation>;
-export type LnInvoiceSendAllFeeProbeMutationResult = Apollo.MutationResult<LnInvoiceSendAllFeeProbeMutation>;
-export type LnInvoiceSendAllFeeProbeMutationOptions = Apollo.BaseMutationOptions<LnInvoiceSendAllFeeProbeMutation, LnInvoiceSendAllFeeProbeMutationVariables>;
+export function useLnInvoiceSendAllFeeProbeMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    LnInvoiceSendAllFeeProbeMutation,
+    LnInvoiceSendAllFeeProbeMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    LnInvoiceSendAllFeeProbeMutation,
+    LnInvoiceSendAllFeeProbeMutationVariables
+  >(LnInvoiceSendAllFeeProbeDocument, options);
+}
+export type LnInvoiceSendAllFeeProbeMutationHookResult = ReturnType<
+  typeof useLnInvoiceSendAllFeeProbeMutation
+>;
+export type LnInvoiceSendAllFeeProbeMutationResult =
+  Apollo.MutationResult<LnInvoiceSendAllFeeProbeMutation>;
+export type LnInvoiceSendAllFeeProbeMutationOptions = Apollo.BaseMutationOptions<
+  LnInvoiceSendAllFeeProbeMutation,
+  LnInvoiceSendAllFeeProbeMutationVariables
+>;
 export const LnNoAmountUsdInvoiceFeeProbeDocument = gql`
     mutation lnNoAmountUsdInvoiceFeeProbe($input: LnNoAmountUsdInvoiceFeeProbeInput!) {
   lnNoAmountUsdInvoiceFeeProbe(input: $input) {
@@ -10364,7 +15635,10 @@ export const LnNoAmountUsdInvoiceFeeProbeDocument = gql`
   }
 }
     `;
-export type LnNoAmountUsdInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnNoAmountUsdInvoiceFeeProbeMutation, LnNoAmountUsdInvoiceFeeProbeMutationVariables>;
+export type LnNoAmountUsdInvoiceFeeProbeMutationFn = Apollo.MutationFunction<
+  LnNoAmountUsdInvoiceFeeProbeMutation,
+  LnNoAmountUsdInvoiceFeeProbeMutationVariables
+>;
 
 /**
  * __useLnNoAmountUsdInvoiceFeeProbeMutation__
@@ -10383,13 +15657,27 @@ export type LnNoAmountUsdInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnN
  *   },
  * });
  */
-export function useLnNoAmountUsdInvoiceFeeProbeMutation(baseOptions?: Apollo.MutationHookOptions<LnNoAmountUsdInvoiceFeeProbeMutation, LnNoAmountUsdInvoiceFeeProbeMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnNoAmountUsdInvoiceFeeProbeMutation, LnNoAmountUsdInvoiceFeeProbeMutationVariables>(LnNoAmountUsdInvoiceFeeProbeDocument, options);
-      }
-export type LnNoAmountUsdInvoiceFeeProbeMutationHookResult = ReturnType<typeof useLnNoAmountUsdInvoiceFeeProbeMutation>;
-export type LnNoAmountUsdInvoiceFeeProbeMutationResult = Apollo.MutationResult<LnNoAmountUsdInvoiceFeeProbeMutation>;
-export type LnNoAmountUsdInvoiceFeeProbeMutationOptions = Apollo.BaseMutationOptions<LnNoAmountUsdInvoiceFeeProbeMutation, LnNoAmountUsdInvoiceFeeProbeMutationVariables>;
+export function useLnNoAmountUsdInvoiceFeeProbeMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    LnNoAmountUsdInvoiceFeeProbeMutation,
+    LnNoAmountUsdInvoiceFeeProbeMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    LnNoAmountUsdInvoiceFeeProbeMutation,
+    LnNoAmountUsdInvoiceFeeProbeMutationVariables
+  >(LnNoAmountUsdInvoiceFeeProbeDocument, options);
+}
+export type LnNoAmountUsdInvoiceFeeProbeMutationHookResult = ReturnType<
+  typeof useLnNoAmountUsdInvoiceFeeProbeMutation
+>;
+export type LnNoAmountUsdInvoiceFeeProbeMutationResult =
+  Apollo.MutationResult<LnNoAmountUsdInvoiceFeeProbeMutation>;
+export type LnNoAmountUsdInvoiceFeeProbeMutationOptions = Apollo.BaseMutationOptions<
+  LnNoAmountUsdInvoiceFeeProbeMutation,
+  LnNoAmountUsdInvoiceFeeProbeMutationVariables
+>;
 export const OnChainTxFeeDocument = gql`
     query onChainTxFee($walletId: WalletId!, $address: OnChainAddress!, $amount: SatAmount!, $speed: PayoutSpeed!) {
   onChainTxFee(
@@ -10422,22 +15710,41 @@ export const OnChainTxFeeDocument = gql`
  *   },
  * });
  */
-export function useOnChainTxFeeQuery(baseOptions: Apollo.QueryHookOptions<OnChainTxFeeQuery, OnChainTxFeeQueryVariables> & ({ variables: OnChainTxFeeQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>(OnChainTxFeeDocument, options);
-      }
-export function useOnChainTxFeeLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>(OnChainTxFeeDocument, options);
-        }
-export function useOnChainTxFeeSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>(OnChainTxFeeDocument, options);
-        }
+export function useOnChainTxFeeQuery(
+  baseOptions: Apollo.QueryHookOptions<OnChainTxFeeQuery, OnChainTxFeeQueryVariables> &
+    ({ variables: OnChainTxFeeQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>(
+    OnChainTxFeeDocument,
+    options,
+  );
+}
+export function useOnChainTxFeeLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>(
+    OnChainTxFeeDocument,
+    options,
+  );
+}
+export function useOnChainTxFeeSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>(
+    OnChainTxFeeDocument,
+    options,
+  );
+}
 export type OnChainTxFeeQueryHookResult = ReturnType<typeof useOnChainTxFeeQuery>;
 export type OnChainTxFeeLazyQueryHookResult = ReturnType<typeof useOnChainTxFeeLazyQuery>;
 export type OnChainTxFeeSuspenseQueryHookResult = ReturnType<typeof useOnChainTxFeeSuspenseQuery>;
-export type OnChainTxFeeQueryResult = Apollo.QueryResult<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>;
+export type OnChainTxFeeQueryResult = Apollo.QueryResult<
+  OnChainTxFeeQuery,
+  OnChainTxFeeQueryVariables
+>;
 export const OnChainUsdTxFeeDocument = gql`
     query onChainUsdTxFee($walletId: WalletId!, $address: OnChainAddress!, $amount: CentAmount!, $speed: PayoutSpeed!) {
   onChainUsdTxFee(
@@ -10470,22 +15777,46 @@ export const OnChainUsdTxFeeDocument = gql`
  *   },
  * });
  */
-export function useOnChainUsdTxFeeQuery(baseOptions: Apollo.QueryHookOptions<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables> & ({ variables: OnChainUsdTxFeeQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>(OnChainUsdTxFeeDocument, options);
-      }
-export function useOnChainUsdTxFeeLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>(OnChainUsdTxFeeDocument, options);
-        }
-export function useOnChainUsdTxFeeSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>(OnChainUsdTxFeeDocument, options);
-        }
+export function useOnChainUsdTxFeeQuery(
+  baseOptions: Apollo.QueryHookOptions<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables> &
+    ({ variables: OnChainUsdTxFeeQueryVariables; skip?: boolean } | { skip: boolean }),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>(
+    OnChainUsdTxFeeDocument,
+    options,
+  );
+}
+export function useOnChainUsdTxFeeLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>(
+    OnChainUsdTxFeeDocument,
+    options,
+  );
+}
+export function useOnChainUsdTxFeeSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    OnChainUsdTxFeeQuery,
+    OnChainUsdTxFeeQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>(
+    OnChainUsdTxFeeDocument,
+    options,
+  );
+}
 export type OnChainUsdTxFeeQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeQuery>;
 export type OnChainUsdTxFeeLazyQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeLazyQuery>;
-export type OnChainUsdTxFeeSuspenseQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeSuspenseQuery>;
-export type OnChainUsdTxFeeQueryResult = Apollo.QueryResult<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>;
+export type OnChainUsdTxFeeSuspenseQueryHookResult = ReturnType<
+  typeof useOnChainUsdTxFeeSuspenseQuery
+>;
+export type OnChainUsdTxFeeQueryResult = Apollo.QueryResult<
+  OnChainUsdTxFeeQuery,
+  OnChainUsdTxFeeQueryVariables
+>;
 export const OnChainUsdTxFeeAsBtcDenominatedDocument = gql`
     query onChainUsdTxFeeAsBtcDenominated($walletId: WalletId!, $address: OnChainAddress!, $amount: SatAmount!, $speed: PayoutSpeed!) {
   onChainUsdTxFeeAsBtcDenominated(
@@ -10518,22 +15849,59 @@ export const OnChainUsdTxFeeAsBtcDenominatedDocument = gql`
  *   },
  * });
  */
-export function useOnChainUsdTxFeeAsBtcDenominatedQuery(baseOptions: Apollo.QueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables> & ({ variables: OnChainUsdTxFeeAsBtcDenominatedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedDocument, options);
-      }
-export function useOnChainUsdTxFeeAsBtcDenominatedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedDocument, options);
-        }
-export function useOnChainUsdTxFeeAsBtcDenominatedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedDocument, options);
-        }
-export type OnChainUsdTxFeeAsBtcDenominatedQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedQuery>;
-export type OnChainUsdTxFeeAsBtcDenominatedLazyQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedLazyQuery>;
-export type OnChainUsdTxFeeAsBtcDenominatedSuspenseQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedSuspenseQuery>;
-export type OnChainUsdTxFeeAsBtcDenominatedQueryResult = Apollo.QueryResult<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>;
+export function useOnChainUsdTxFeeAsBtcDenominatedQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    OnChainUsdTxFeeAsBtcDenominatedQuery,
+    OnChainUsdTxFeeAsBtcDenominatedQueryVariables
+  > &
+    (
+      | { variables: OnChainUsdTxFeeAsBtcDenominatedQueryVariables; skip?: boolean }
+      | { skip: boolean }
+    ),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<
+    OnChainUsdTxFeeAsBtcDenominatedQuery,
+    OnChainUsdTxFeeAsBtcDenominatedQueryVariables
+  >(OnChainUsdTxFeeAsBtcDenominatedDocument, options);
+}
+export function useOnChainUsdTxFeeAsBtcDenominatedLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    OnChainUsdTxFeeAsBtcDenominatedQuery,
+    OnChainUsdTxFeeAsBtcDenominatedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<
+    OnChainUsdTxFeeAsBtcDenominatedQuery,
+    OnChainUsdTxFeeAsBtcDenominatedQueryVariables
+  >(OnChainUsdTxFeeAsBtcDenominatedDocument, options);
+}
+export function useOnChainUsdTxFeeAsBtcDenominatedSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    OnChainUsdTxFeeAsBtcDenominatedQuery,
+    OnChainUsdTxFeeAsBtcDenominatedQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    OnChainUsdTxFeeAsBtcDenominatedQuery,
+    OnChainUsdTxFeeAsBtcDenominatedQueryVariables
+  >(OnChainUsdTxFeeAsBtcDenominatedDocument, options);
+}
+export type OnChainUsdTxFeeAsBtcDenominatedQueryHookResult = ReturnType<
+  typeof useOnChainUsdTxFeeAsBtcDenominatedQuery
+>;
+export type OnChainUsdTxFeeAsBtcDenominatedLazyQueryHookResult = ReturnType<
+  typeof useOnChainUsdTxFeeAsBtcDenominatedLazyQuery
+>;
+export type OnChainUsdTxFeeAsBtcDenominatedSuspenseQueryHookResult = ReturnType<
+  typeof useOnChainUsdTxFeeAsBtcDenominatedSuspenseQuery
+>;
+export type OnChainUsdTxFeeAsBtcDenominatedQueryResult = Apollo.QueryResult<
+  OnChainUsdTxFeeAsBtcDenominatedQuery,
+  OnChainUsdTxFeeAsBtcDenominatedQueryVariables
+>;
 export const ContactCreateDocument = gql`
     mutation contactCreate($input: ContactCreateInput!) {
   contactCreate(input: $input) {
@@ -10546,7 +15914,10 @@ export const ContactCreateDocument = gql`
   }
 }
     `;
-export type ContactCreateMutationFn = Apollo.MutationFunction<ContactCreateMutation, ContactCreateMutationVariables>;
+export type ContactCreateMutationFn = Apollo.MutationFunction<
+  ContactCreateMutation,
+  ContactCreateMutationVariables
+>;
 
 /**
  * __useContactCreateMutation__
@@ -10565,13 +15936,21 @@ export type ContactCreateMutationFn = Apollo.MutationFunction<ContactCreateMutat
  *   },
  * });
  */
-export function useContactCreateMutation(baseOptions?: Apollo.MutationHookOptions<ContactCreateMutation, ContactCreateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<ContactCreateMutation, ContactCreateMutationVariables>(ContactCreateDocument, options);
-      }
+export function useContactCreateMutation(
+  baseOptions?: Apollo.MutationHookOptions<ContactCreateMutation, ContactCreateMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<ContactCreateMutation, ContactCreateMutationVariables>(
+    ContactCreateDocument,
+    options,
+  );
+}
 export type ContactCreateMutationHookResult = ReturnType<typeof useContactCreateMutation>;
 export type ContactCreateMutationResult = Apollo.MutationResult<ContactCreateMutation>;
-export type ContactCreateMutationOptions = Apollo.BaseMutationOptions<ContactCreateMutation, ContactCreateMutationVariables>;
+export type ContactCreateMutationOptions = Apollo.BaseMutationOptions<
+  ContactCreateMutation,
+  ContactCreateMutationVariables
+>;
 export const IntraLedgerPaymentSendDocument = gql`
     mutation intraLedgerPaymentSend($input: IntraLedgerPaymentSendInput!) {
   intraLedgerPaymentSend(input: $input) {
@@ -10585,7 +15964,10 @@ export const IntraLedgerPaymentSendDocument = gql`
   }
 }
     `;
-export type IntraLedgerPaymentSendMutationFn = Apollo.MutationFunction<IntraLedgerPaymentSendMutation, IntraLedgerPaymentSendMutationVariables>;
+export type IntraLedgerPaymentSendMutationFn = Apollo.MutationFunction<
+  IntraLedgerPaymentSendMutation,
+  IntraLedgerPaymentSendMutationVariables
+>;
 
 /**
  * __useIntraLedgerPaymentSendMutation__
@@ -10604,13 +15986,27 @@ export type IntraLedgerPaymentSendMutationFn = Apollo.MutationFunction<IntraLedg
  *   },
  * });
  */
-export function useIntraLedgerPaymentSendMutation(baseOptions?: Apollo.MutationHookOptions<IntraLedgerPaymentSendMutation, IntraLedgerPaymentSendMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<IntraLedgerPaymentSendMutation, IntraLedgerPaymentSendMutationVariables>(IntraLedgerPaymentSendDocument, options);
-      }
-export type IntraLedgerPaymentSendMutationHookResult = ReturnType<typeof useIntraLedgerPaymentSendMutation>;
-export type IntraLedgerPaymentSendMutationResult = Apollo.MutationResult<IntraLedgerPaymentSendMutation>;
-export type IntraLedgerPaymentSendMutationOptions = Apollo.BaseMutationOptions<IntraLedgerPaymentSendMutation, IntraLedgerPaymentSendMutationVariables>;
+export function useIntraLedgerPaymentSendMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    IntraLedgerPaymentSendMutation,
+    IntraLedgerPaymentSendMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    IntraLedgerPaymentSendMutation,
+    IntraLedgerPaymentSendMutationVariables
+  >(IntraLedgerPaymentSendDocument, options);
+}
+export type IntraLedgerPaymentSendMutationHookResult = ReturnType<
+  typeof useIntraLedgerPaymentSendMutation
+>;
+export type IntraLedgerPaymentSendMutationResult =
+  Apollo.MutationResult<IntraLedgerPaymentSendMutation>;
+export type IntraLedgerPaymentSendMutationOptions = Apollo.BaseMutationOptions<
+  IntraLedgerPaymentSendMutation,
+  IntraLedgerPaymentSendMutationVariables
+>;
 export const IntraLedgerUsdPaymentSendDocument = gql`
     mutation intraLedgerUsdPaymentSend($input: IntraLedgerUsdPaymentSendInput!) {
   intraLedgerUsdPaymentSend(input: $input) {
@@ -10624,7 +16020,10 @@ export const IntraLedgerUsdPaymentSendDocument = gql`
   }
 }
     `;
-export type IntraLedgerUsdPaymentSendMutationFn = Apollo.MutationFunction<IntraLedgerUsdPaymentSendMutation, IntraLedgerUsdPaymentSendMutationVariables>;
+export type IntraLedgerUsdPaymentSendMutationFn = Apollo.MutationFunction<
+  IntraLedgerUsdPaymentSendMutation,
+  IntraLedgerUsdPaymentSendMutationVariables
+>;
 
 /**
  * __useIntraLedgerUsdPaymentSendMutation__
@@ -10643,13 +16042,27 @@ export type IntraLedgerUsdPaymentSendMutationFn = Apollo.MutationFunction<IntraL
  *   },
  * });
  */
-export function useIntraLedgerUsdPaymentSendMutation(baseOptions?: Apollo.MutationHookOptions<IntraLedgerUsdPaymentSendMutation, IntraLedgerUsdPaymentSendMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<IntraLedgerUsdPaymentSendMutation, IntraLedgerUsdPaymentSendMutationVariables>(IntraLedgerUsdPaymentSendDocument, options);
-      }
-export type IntraLedgerUsdPaymentSendMutationHookResult = ReturnType<typeof useIntraLedgerUsdPaymentSendMutation>;
-export type IntraLedgerUsdPaymentSendMutationResult = Apollo.MutationResult<IntraLedgerUsdPaymentSendMutation>;
-export type IntraLedgerUsdPaymentSendMutationOptions = Apollo.BaseMutationOptions<IntraLedgerUsdPaymentSendMutation, IntraLedgerUsdPaymentSendMutationVariables>;
+export function useIntraLedgerUsdPaymentSendMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    IntraLedgerUsdPaymentSendMutation,
+    IntraLedgerUsdPaymentSendMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    IntraLedgerUsdPaymentSendMutation,
+    IntraLedgerUsdPaymentSendMutationVariables
+  >(IntraLedgerUsdPaymentSendDocument, options);
+}
+export type IntraLedgerUsdPaymentSendMutationHookResult = ReturnType<
+  typeof useIntraLedgerUsdPaymentSendMutation
+>;
+export type IntraLedgerUsdPaymentSendMutationResult =
+  Apollo.MutationResult<IntraLedgerUsdPaymentSendMutation>;
+export type IntraLedgerUsdPaymentSendMutationOptions = Apollo.BaseMutationOptions<
+  IntraLedgerUsdPaymentSendMutation,
+  IntraLedgerUsdPaymentSendMutationVariables
+>;
 export const LnNoAmountInvoicePaymentSendDocument = gql`
     mutation lnNoAmountInvoicePaymentSend($input: LnNoAmountInvoicePaymentInput!) {
   lnNoAmountInvoicePaymentSend(input: $input) {
@@ -10663,7 +16076,10 @@ export const LnNoAmountInvoicePaymentSendDocument = gql`
   }
 }
     `;
-export type LnNoAmountInvoicePaymentSendMutationFn = Apollo.MutationFunction<LnNoAmountInvoicePaymentSendMutation, LnNoAmountInvoicePaymentSendMutationVariables>;
+export type LnNoAmountInvoicePaymentSendMutationFn = Apollo.MutationFunction<
+  LnNoAmountInvoicePaymentSendMutation,
+  LnNoAmountInvoicePaymentSendMutationVariables
+>;
 
 /**
  * __useLnNoAmountInvoicePaymentSendMutation__
@@ -10682,13 +16098,27 @@ export type LnNoAmountInvoicePaymentSendMutationFn = Apollo.MutationFunction<LnN
  *   },
  * });
  */
-export function useLnNoAmountInvoicePaymentSendMutation(baseOptions?: Apollo.MutationHookOptions<LnNoAmountInvoicePaymentSendMutation, LnNoAmountInvoicePaymentSendMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnNoAmountInvoicePaymentSendMutation, LnNoAmountInvoicePaymentSendMutationVariables>(LnNoAmountInvoicePaymentSendDocument, options);
-      }
-export type LnNoAmountInvoicePaymentSendMutationHookResult = ReturnType<typeof useLnNoAmountInvoicePaymentSendMutation>;
-export type LnNoAmountInvoicePaymentSendMutationResult = Apollo.MutationResult<LnNoAmountInvoicePaymentSendMutation>;
-export type LnNoAmountInvoicePaymentSendMutationOptions = Apollo.BaseMutationOptions<LnNoAmountInvoicePaymentSendMutation, LnNoAmountInvoicePaymentSendMutationVariables>;
+export function useLnNoAmountInvoicePaymentSendMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    LnNoAmountInvoicePaymentSendMutation,
+    LnNoAmountInvoicePaymentSendMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    LnNoAmountInvoicePaymentSendMutation,
+    LnNoAmountInvoicePaymentSendMutationVariables
+  >(LnNoAmountInvoicePaymentSendDocument, options);
+}
+export type LnNoAmountInvoicePaymentSendMutationHookResult = ReturnType<
+  typeof useLnNoAmountInvoicePaymentSendMutation
+>;
+export type LnNoAmountInvoicePaymentSendMutationResult =
+  Apollo.MutationResult<LnNoAmountInvoicePaymentSendMutation>;
+export type LnNoAmountInvoicePaymentSendMutationOptions = Apollo.BaseMutationOptions<
+  LnNoAmountInvoicePaymentSendMutation,
+  LnNoAmountInvoicePaymentSendMutationVariables
+>;
 export const LnInvoicePaymentSendDocument = gql`
     mutation lnInvoicePaymentSend($input: LnInvoicePaymentInput!) {
   lnInvoicePaymentSend(input: $input) {
@@ -10710,7 +16140,10 @@ export const LnInvoicePaymentSendDocument = gql`
   }
 }
     `;
-export type LnInvoicePaymentSendMutationFn = Apollo.MutationFunction<LnInvoicePaymentSendMutation, LnInvoicePaymentSendMutationVariables>;
+export type LnInvoicePaymentSendMutationFn = Apollo.MutationFunction<
+  LnInvoicePaymentSendMutation,
+  LnInvoicePaymentSendMutationVariables
+>;
 
 /**
  * __useLnInvoicePaymentSendMutation__
@@ -10729,13 +16162,27 @@ export type LnInvoicePaymentSendMutationFn = Apollo.MutationFunction<LnInvoicePa
  *   },
  * });
  */
-export function useLnInvoicePaymentSendMutation(baseOptions?: Apollo.MutationHookOptions<LnInvoicePaymentSendMutation, LnInvoicePaymentSendMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnInvoicePaymentSendMutation, LnInvoicePaymentSendMutationVariables>(LnInvoicePaymentSendDocument, options);
-      }
-export type LnInvoicePaymentSendMutationHookResult = ReturnType<typeof useLnInvoicePaymentSendMutation>;
-export type LnInvoicePaymentSendMutationResult = Apollo.MutationResult<LnInvoicePaymentSendMutation>;
-export type LnInvoicePaymentSendMutationOptions = Apollo.BaseMutationOptions<LnInvoicePaymentSendMutation, LnInvoicePaymentSendMutationVariables>;
+export function useLnInvoicePaymentSendMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    LnInvoicePaymentSendMutation,
+    LnInvoicePaymentSendMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<LnInvoicePaymentSendMutation, LnInvoicePaymentSendMutationVariables>(
+    LnInvoicePaymentSendDocument,
+    options,
+  );
+}
+export type LnInvoicePaymentSendMutationHookResult = ReturnType<
+  typeof useLnInvoicePaymentSendMutation
+>;
+export type LnInvoicePaymentSendMutationResult =
+  Apollo.MutationResult<LnInvoicePaymentSendMutation>;
+export type LnInvoicePaymentSendMutationOptions = Apollo.BaseMutationOptions<
+  LnInvoicePaymentSendMutation,
+  LnInvoicePaymentSendMutationVariables
+>;
 export const LnInvoicePaymentSendAllDocument = gql`
     mutation lnInvoicePaymentSendAll($input: LnInvoicePaymentSendAllInput!) {
   lnInvoicePaymentSendAll(input: $input) {
@@ -10758,7 +16205,10 @@ export const LnInvoicePaymentSendAllDocument = gql`
   }
 }
     `;
-export type LnInvoicePaymentSendAllMutationFn = Apollo.MutationFunction<LnInvoicePaymentSendAllMutation, LnInvoicePaymentSendAllMutationVariables>;
+export type LnInvoicePaymentSendAllMutationFn = Apollo.MutationFunction<
+  LnInvoicePaymentSendAllMutation,
+  LnInvoicePaymentSendAllMutationVariables
+>;
 
 /**
  * __useLnInvoicePaymentSendAllMutation__
@@ -10777,13 +16227,27 @@ export type LnInvoicePaymentSendAllMutationFn = Apollo.MutationFunction<LnInvoic
  *   },
  * });
  */
-export function useLnInvoicePaymentSendAllMutation(baseOptions?: Apollo.MutationHookOptions<LnInvoicePaymentSendAllMutation, LnInvoicePaymentSendAllMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnInvoicePaymentSendAllMutation, LnInvoicePaymentSendAllMutationVariables>(LnInvoicePaymentSendAllDocument, options);
-      }
-export type LnInvoicePaymentSendAllMutationHookResult = ReturnType<typeof useLnInvoicePaymentSendAllMutation>;
-export type LnInvoicePaymentSendAllMutationResult = Apollo.MutationResult<LnInvoicePaymentSendAllMutation>;
-export type LnInvoicePaymentSendAllMutationOptions = Apollo.BaseMutationOptions<LnInvoicePaymentSendAllMutation, LnInvoicePaymentSendAllMutationVariables>;
+export function useLnInvoicePaymentSendAllMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    LnInvoicePaymentSendAllMutation,
+    LnInvoicePaymentSendAllMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    LnInvoicePaymentSendAllMutation,
+    LnInvoicePaymentSendAllMutationVariables
+  >(LnInvoicePaymentSendAllDocument, options);
+}
+export type LnInvoicePaymentSendAllMutationHookResult = ReturnType<
+  typeof useLnInvoicePaymentSendAllMutation
+>;
+export type LnInvoicePaymentSendAllMutationResult =
+  Apollo.MutationResult<LnInvoicePaymentSendAllMutation>;
+export type LnInvoicePaymentSendAllMutationOptions = Apollo.BaseMutationOptions<
+  LnInvoicePaymentSendAllMutation,
+  LnInvoicePaymentSendAllMutationVariables
+>;
 export const LnNoAmountUsdInvoicePaymentSendDocument = gql`
     mutation lnNoAmountUsdInvoicePaymentSend($input: LnNoAmountUsdInvoicePaymentInput!) {
   lnNoAmountUsdInvoicePaymentSend(input: $input) {
@@ -10797,7 +16261,10 @@ export const LnNoAmountUsdInvoicePaymentSendDocument = gql`
   }
 }
     `;
-export type LnNoAmountUsdInvoicePaymentSendMutationFn = Apollo.MutationFunction<LnNoAmountUsdInvoicePaymentSendMutation, LnNoAmountUsdInvoicePaymentSendMutationVariables>;
+export type LnNoAmountUsdInvoicePaymentSendMutationFn = Apollo.MutationFunction<
+  LnNoAmountUsdInvoicePaymentSendMutation,
+  LnNoAmountUsdInvoicePaymentSendMutationVariables
+>;
 
 /**
  * __useLnNoAmountUsdInvoicePaymentSendMutation__
@@ -10816,13 +16283,27 @@ export type LnNoAmountUsdInvoicePaymentSendMutationFn = Apollo.MutationFunction<
  *   },
  * });
  */
-export function useLnNoAmountUsdInvoicePaymentSendMutation(baseOptions?: Apollo.MutationHookOptions<LnNoAmountUsdInvoicePaymentSendMutation, LnNoAmountUsdInvoicePaymentSendMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnNoAmountUsdInvoicePaymentSendMutation, LnNoAmountUsdInvoicePaymentSendMutationVariables>(LnNoAmountUsdInvoicePaymentSendDocument, options);
-      }
-export type LnNoAmountUsdInvoicePaymentSendMutationHookResult = ReturnType<typeof useLnNoAmountUsdInvoicePaymentSendMutation>;
-export type LnNoAmountUsdInvoicePaymentSendMutationResult = Apollo.MutationResult<LnNoAmountUsdInvoicePaymentSendMutation>;
-export type LnNoAmountUsdInvoicePaymentSendMutationOptions = Apollo.BaseMutationOptions<LnNoAmountUsdInvoicePaymentSendMutation, LnNoAmountUsdInvoicePaymentSendMutationVariables>;
+export function useLnNoAmountUsdInvoicePaymentSendMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    LnNoAmountUsdInvoicePaymentSendMutation,
+    LnNoAmountUsdInvoicePaymentSendMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    LnNoAmountUsdInvoicePaymentSendMutation,
+    LnNoAmountUsdInvoicePaymentSendMutationVariables
+  >(LnNoAmountUsdInvoicePaymentSendDocument, options);
+}
+export type LnNoAmountUsdInvoicePaymentSendMutationHookResult = ReturnType<
+  typeof useLnNoAmountUsdInvoicePaymentSendMutation
+>;
+export type LnNoAmountUsdInvoicePaymentSendMutationResult =
+  Apollo.MutationResult<LnNoAmountUsdInvoicePaymentSendMutation>;
+export type LnNoAmountUsdInvoicePaymentSendMutationOptions = Apollo.BaseMutationOptions<
+  LnNoAmountUsdInvoicePaymentSendMutation,
+  LnNoAmountUsdInvoicePaymentSendMutationVariables
+>;
 export const OnChainPaymentSendDocument = gql`
     mutation onChainPaymentSend($input: OnChainPaymentSendInput!) {
   onChainPaymentSend(input: $input) {
@@ -10841,7 +16322,10 @@ export const OnChainPaymentSendDocument = gql`
   }
 }
     `;
-export type OnChainPaymentSendMutationFn = Apollo.MutationFunction<OnChainPaymentSendMutation, OnChainPaymentSendMutationVariables>;
+export type OnChainPaymentSendMutationFn = Apollo.MutationFunction<
+  OnChainPaymentSendMutation,
+  OnChainPaymentSendMutationVariables
+>;
 
 /**
  * __useOnChainPaymentSendMutation__
@@ -10860,13 +16344,24 @@ export type OnChainPaymentSendMutationFn = Apollo.MutationFunction<OnChainPaymen
  *   },
  * });
  */
-export function useOnChainPaymentSendMutation(baseOptions?: Apollo.MutationHookOptions<OnChainPaymentSendMutation, OnChainPaymentSendMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<OnChainPaymentSendMutation, OnChainPaymentSendMutationVariables>(OnChainPaymentSendDocument, options);
-      }
+export function useOnChainPaymentSendMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    OnChainPaymentSendMutation,
+    OnChainPaymentSendMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<OnChainPaymentSendMutation, OnChainPaymentSendMutationVariables>(
+    OnChainPaymentSendDocument,
+    options,
+  );
+}
 export type OnChainPaymentSendMutationHookResult = ReturnType<typeof useOnChainPaymentSendMutation>;
 export type OnChainPaymentSendMutationResult = Apollo.MutationResult<OnChainPaymentSendMutation>;
-export type OnChainPaymentSendMutationOptions = Apollo.BaseMutationOptions<OnChainPaymentSendMutation, OnChainPaymentSendMutationVariables>;
+export type OnChainPaymentSendMutationOptions = Apollo.BaseMutationOptions<
+  OnChainPaymentSendMutation,
+  OnChainPaymentSendMutationVariables
+>;
 export const OnChainPaymentSendAllDocument = gql`
     mutation onChainPaymentSendAll($input: OnChainPaymentSendAllInput!) {
   onChainPaymentSendAll(input: $input) {
@@ -10880,7 +16375,10 @@ export const OnChainPaymentSendAllDocument = gql`
   }
 }
     `;
-export type OnChainPaymentSendAllMutationFn = Apollo.MutationFunction<OnChainPaymentSendAllMutation, OnChainPaymentSendAllMutationVariables>;
+export type OnChainPaymentSendAllMutationFn = Apollo.MutationFunction<
+  OnChainPaymentSendAllMutation,
+  OnChainPaymentSendAllMutationVariables
+>;
 
 /**
  * __useOnChainPaymentSendAllMutation__
@@ -10899,13 +16397,27 @@ export type OnChainPaymentSendAllMutationFn = Apollo.MutationFunction<OnChainPay
  *   },
  * });
  */
-export function useOnChainPaymentSendAllMutation(baseOptions?: Apollo.MutationHookOptions<OnChainPaymentSendAllMutation, OnChainPaymentSendAllMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<OnChainPaymentSendAllMutation, OnChainPaymentSendAllMutationVariables>(OnChainPaymentSendAllDocument, options);
-      }
-export type OnChainPaymentSendAllMutationHookResult = ReturnType<typeof useOnChainPaymentSendAllMutation>;
-export type OnChainPaymentSendAllMutationResult = Apollo.MutationResult<OnChainPaymentSendAllMutation>;
-export type OnChainPaymentSendAllMutationOptions = Apollo.BaseMutationOptions<OnChainPaymentSendAllMutation, OnChainPaymentSendAllMutationVariables>;
+export function useOnChainPaymentSendAllMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    OnChainPaymentSendAllMutation,
+    OnChainPaymentSendAllMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<OnChainPaymentSendAllMutation, OnChainPaymentSendAllMutationVariables>(
+    OnChainPaymentSendAllDocument,
+    options,
+  );
+}
+export type OnChainPaymentSendAllMutationHookResult = ReturnType<
+  typeof useOnChainPaymentSendAllMutation
+>;
+export type OnChainPaymentSendAllMutationResult =
+  Apollo.MutationResult<OnChainPaymentSendAllMutation>;
+export type OnChainPaymentSendAllMutationOptions = Apollo.BaseMutationOptions<
+  OnChainPaymentSendAllMutation,
+  OnChainPaymentSendAllMutationVariables
+>;
 export const OnChainUsdPaymentSendDocument = gql`
     mutation onChainUsdPaymentSend($input: OnChainUsdPaymentSendInput!) {
   onChainUsdPaymentSend(input: $input) {
@@ -10919,7 +16431,10 @@ export const OnChainUsdPaymentSendDocument = gql`
   }
 }
     `;
-export type OnChainUsdPaymentSendMutationFn = Apollo.MutationFunction<OnChainUsdPaymentSendMutation, OnChainUsdPaymentSendMutationVariables>;
+export type OnChainUsdPaymentSendMutationFn = Apollo.MutationFunction<
+  OnChainUsdPaymentSendMutation,
+  OnChainUsdPaymentSendMutationVariables
+>;
 
 /**
  * __useOnChainUsdPaymentSendMutation__
@@ -10938,13 +16453,27 @@ export type OnChainUsdPaymentSendMutationFn = Apollo.MutationFunction<OnChainUsd
  *   },
  * });
  */
-export function useOnChainUsdPaymentSendMutation(baseOptions?: Apollo.MutationHookOptions<OnChainUsdPaymentSendMutation, OnChainUsdPaymentSendMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<OnChainUsdPaymentSendMutation, OnChainUsdPaymentSendMutationVariables>(OnChainUsdPaymentSendDocument, options);
-      }
-export type OnChainUsdPaymentSendMutationHookResult = ReturnType<typeof useOnChainUsdPaymentSendMutation>;
-export type OnChainUsdPaymentSendMutationResult = Apollo.MutationResult<OnChainUsdPaymentSendMutation>;
-export type OnChainUsdPaymentSendMutationOptions = Apollo.BaseMutationOptions<OnChainUsdPaymentSendMutation, OnChainUsdPaymentSendMutationVariables>;
+export function useOnChainUsdPaymentSendMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    OnChainUsdPaymentSendMutation,
+    OnChainUsdPaymentSendMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<OnChainUsdPaymentSendMutation, OnChainUsdPaymentSendMutationVariables>(
+    OnChainUsdPaymentSendDocument,
+    options,
+  );
+}
+export type OnChainUsdPaymentSendMutationHookResult = ReturnType<
+  typeof useOnChainUsdPaymentSendMutation
+>;
+export type OnChainUsdPaymentSendMutationResult =
+  Apollo.MutationResult<OnChainUsdPaymentSendMutation>;
+export type OnChainUsdPaymentSendMutationOptions = Apollo.BaseMutationOptions<
+  OnChainUsdPaymentSendMutation,
+  OnChainUsdPaymentSendMutationVariables
+>;
 export const OnChainUsdPaymentSendAsBtcDenominatedDocument = gql`
     mutation onChainUsdPaymentSendAsBtcDenominated($input: OnChainUsdPaymentSendAsBtcDenominatedInput!) {
   onChainUsdPaymentSendAsBtcDenominated(input: $input) {
@@ -10958,7 +16487,10 @@ export const OnChainUsdPaymentSendAsBtcDenominatedDocument = gql`
   }
 }
     `;
-export type OnChainUsdPaymentSendAsBtcDenominatedMutationFn = Apollo.MutationFunction<OnChainUsdPaymentSendAsBtcDenominatedMutation, OnChainUsdPaymentSendAsBtcDenominatedMutationVariables>;
+export type OnChainUsdPaymentSendAsBtcDenominatedMutationFn = Apollo.MutationFunction<
+  OnChainUsdPaymentSendAsBtcDenominatedMutation,
+  OnChainUsdPaymentSendAsBtcDenominatedMutationVariables
+>;
 
 /**
  * __useOnChainUsdPaymentSendAsBtcDenominatedMutation__
@@ -10977,13 +16509,27 @@ export type OnChainUsdPaymentSendAsBtcDenominatedMutationFn = Apollo.MutationFun
  *   },
  * });
  */
-export function useOnChainUsdPaymentSendAsBtcDenominatedMutation(baseOptions?: Apollo.MutationHookOptions<OnChainUsdPaymentSendAsBtcDenominatedMutation, OnChainUsdPaymentSendAsBtcDenominatedMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<OnChainUsdPaymentSendAsBtcDenominatedMutation, OnChainUsdPaymentSendAsBtcDenominatedMutationVariables>(OnChainUsdPaymentSendAsBtcDenominatedDocument, options);
-      }
-export type OnChainUsdPaymentSendAsBtcDenominatedMutationHookResult = ReturnType<typeof useOnChainUsdPaymentSendAsBtcDenominatedMutation>;
-export type OnChainUsdPaymentSendAsBtcDenominatedMutationResult = Apollo.MutationResult<OnChainUsdPaymentSendAsBtcDenominatedMutation>;
-export type OnChainUsdPaymentSendAsBtcDenominatedMutationOptions = Apollo.BaseMutationOptions<OnChainUsdPaymentSendAsBtcDenominatedMutation, OnChainUsdPaymentSendAsBtcDenominatedMutationVariables>;
+export function useOnChainUsdPaymentSendAsBtcDenominatedMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    OnChainUsdPaymentSendAsBtcDenominatedMutation,
+    OnChainUsdPaymentSendAsBtcDenominatedMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    OnChainUsdPaymentSendAsBtcDenominatedMutation,
+    OnChainUsdPaymentSendAsBtcDenominatedMutationVariables
+  >(OnChainUsdPaymentSendAsBtcDenominatedDocument, options);
+}
+export type OnChainUsdPaymentSendAsBtcDenominatedMutationHookResult = ReturnType<
+  typeof useOnChainUsdPaymentSendAsBtcDenominatedMutation
+>;
+export type OnChainUsdPaymentSendAsBtcDenominatedMutationResult =
+  Apollo.MutationResult<OnChainUsdPaymentSendAsBtcDenominatedMutation>;
+export type OnChainUsdPaymentSendAsBtcDenominatedMutationOptions = Apollo.BaseMutationOptions<
+  OnChainUsdPaymentSendAsBtcDenominatedMutation,
+  OnChainUsdPaymentSendAsBtcDenominatedMutationVariables
+>;
 export const AccountDeleteDocument = gql`
     mutation accountDelete {
   accountDelete {
@@ -10995,7 +16541,10 @@ export const AccountDeleteDocument = gql`
   }
 }
     `;
-export type AccountDeleteMutationFn = Apollo.MutationFunction<AccountDeleteMutation, AccountDeleteMutationVariables>;
+export type AccountDeleteMutationFn = Apollo.MutationFunction<
+  AccountDeleteMutation,
+  AccountDeleteMutationVariables
+>;
 
 /**
  * __useAccountDeleteMutation__
@@ -11013,13 +16562,21 @@ export type AccountDeleteMutationFn = Apollo.MutationFunction<AccountDeleteMutat
  *   },
  * });
  */
-export function useAccountDeleteMutation(baseOptions?: Apollo.MutationHookOptions<AccountDeleteMutation, AccountDeleteMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<AccountDeleteMutation, AccountDeleteMutationVariables>(AccountDeleteDocument, options);
-      }
+export function useAccountDeleteMutation(
+  baseOptions?: Apollo.MutationHookOptions<AccountDeleteMutation, AccountDeleteMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<AccountDeleteMutation, AccountDeleteMutationVariables>(
+    AccountDeleteDocument,
+    options,
+  );
+}
 export type AccountDeleteMutationHookResult = ReturnType<typeof useAccountDeleteMutation>;
 export type AccountDeleteMutationResult = Apollo.MutationResult<AccountDeleteMutation>;
-export type AccountDeleteMutationOptions = Apollo.BaseMutationOptions<AccountDeleteMutation, AccountDeleteMutationVariables>;
+export type AccountDeleteMutationOptions = Apollo.BaseMutationOptions<
+  AccountDeleteMutation,
+  AccountDeleteMutationVariables
+>;
 export const UserPhoneDeleteDocument = gql`
     mutation userPhoneDelete {
   userPhoneDelete {
@@ -11038,7 +16595,10 @@ export const UserPhoneDeleteDocument = gql`
   }
 }
     `;
-export type UserPhoneDeleteMutationFn = Apollo.MutationFunction<UserPhoneDeleteMutation, UserPhoneDeleteMutationVariables>;
+export type UserPhoneDeleteMutationFn = Apollo.MutationFunction<
+  UserPhoneDeleteMutation,
+  UserPhoneDeleteMutationVariables
+>;
 
 /**
  * __useUserPhoneDeleteMutation__
@@ -11056,13 +16616,24 @@ export type UserPhoneDeleteMutationFn = Apollo.MutationFunction<UserPhoneDeleteM
  *   },
  * });
  */
-export function useUserPhoneDeleteMutation(baseOptions?: Apollo.MutationHookOptions<UserPhoneDeleteMutation, UserPhoneDeleteMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserPhoneDeleteMutation, UserPhoneDeleteMutationVariables>(UserPhoneDeleteDocument, options);
-      }
+export function useUserPhoneDeleteMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UserPhoneDeleteMutation,
+    UserPhoneDeleteMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<UserPhoneDeleteMutation, UserPhoneDeleteMutationVariables>(
+    UserPhoneDeleteDocument,
+    options,
+  );
+}
 export type UserPhoneDeleteMutationHookResult = ReturnType<typeof useUserPhoneDeleteMutation>;
 export type UserPhoneDeleteMutationResult = Apollo.MutationResult<UserPhoneDeleteMutation>;
-export type UserPhoneDeleteMutationOptions = Apollo.BaseMutationOptions<UserPhoneDeleteMutation, UserPhoneDeleteMutationVariables>;
+export type UserPhoneDeleteMutationOptions = Apollo.BaseMutationOptions<
+  UserPhoneDeleteMutation,
+  UserPhoneDeleteMutationVariables
+>;
 export const WarningSecureAccountDocument = gql`
     query warningSecureAccount {
   me {
@@ -11095,22 +16666,53 @@ export const WarningSecureAccountDocument = gql`
  *   },
  * });
  */
-export function useWarningSecureAccountQuery(baseOptions?: Apollo.QueryHookOptions<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>(WarningSecureAccountDocument, options);
-      }
-export function useWarningSecureAccountLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>(WarningSecureAccountDocument, options);
-        }
-export function useWarningSecureAccountSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>(WarningSecureAccountDocument, options);
-        }
+export function useWarningSecureAccountQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    WarningSecureAccountQuery,
+    WarningSecureAccountQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>(
+    WarningSecureAccountDocument,
+    options,
+  );
+}
+export function useWarningSecureAccountLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    WarningSecureAccountQuery,
+    WarningSecureAccountQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>(
+    WarningSecureAccountDocument,
+    options,
+  );
+}
+export function useWarningSecureAccountSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    WarningSecureAccountQuery,
+    WarningSecureAccountQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>(
+    WarningSecureAccountDocument,
+    options,
+  );
+}
 export type WarningSecureAccountQueryHookResult = ReturnType<typeof useWarningSecureAccountQuery>;
-export type WarningSecureAccountLazyQueryHookResult = ReturnType<typeof useWarningSecureAccountLazyQuery>;
-export type WarningSecureAccountSuspenseQueryHookResult = ReturnType<typeof useWarningSecureAccountSuspenseQuery>;
-export type WarningSecureAccountQueryResult = Apollo.QueryResult<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>;
+export type WarningSecureAccountLazyQueryHookResult = ReturnType<
+  typeof useWarningSecureAccountLazyQuery
+>;
+export type WarningSecureAccountSuspenseQueryHookResult = ReturnType<
+  typeof useWarningSecureAccountSuspenseQuery
+>;
+export type WarningSecureAccountQueryResult = Apollo.QueryResult<
+  WarningSecureAccountQuery,
+  WarningSecureAccountQueryVariables
+>;
 export const ApiKeysDocument = gql`
     query apiKeys {
   me {
@@ -11145,18 +16747,24 @@ export const ApiKeysDocument = gql`
  *   },
  * });
  */
-export function useApiKeysQuery(baseOptions?: Apollo.QueryHookOptions<ApiKeysQuery, ApiKeysQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<ApiKeysQuery, ApiKeysQueryVariables>(ApiKeysDocument, options);
-      }
-export function useApiKeysLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<ApiKeysQuery, ApiKeysQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<ApiKeysQuery, ApiKeysQueryVariables>(ApiKeysDocument, options);
-        }
-export function useApiKeysSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<ApiKeysQuery, ApiKeysQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<ApiKeysQuery, ApiKeysQueryVariables>(ApiKeysDocument, options);
-        }
+export function useApiKeysQuery(
+  baseOptions?: Apollo.QueryHookOptions<ApiKeysQuery, ApiKeysQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<ApiKeysQuery, ApiKeysQueryVariables>(ApiKeysDocument, options);
+}
+export function useApiKeysLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<ApiKeysQuery, ApiKeysQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<ApiKeysQuery, ApiKeysQueryVariables>(ApiKeysDocument, options);
+}
+export function useApiKeysSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<ApiKeysQuery, ApiKeysQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<ApiKeysQuery, ApiKeysQueryVariables>(ApiKeysDocument, options);
+}
 export type ApiKeysQueryHookResult = ReturnType<typeof useApiKeysQuery>;
 export type ApiKeysLazyQueryHookResult = ReturnType<typeof useApiKeysLazyQuery>;
 export type ApiKeysSuspenseQueryHookResult = ReturnType<typeof useApiKeysSuspenseQuery>;
@@ -11179,7 +16787,10 @@ export const ApiKeyCreateDocument = gql`
   }
 }
     `;
-export type ApiKeyCreateMutationFn = Apollo.MutationFunction<ApiKeyCreateMutation, ApiKeyCreateMutationVariables>;
+export type ApiKeyCreateMutationFn = Apollo.MutationFunction<
+  ApiKeyCreateMutation,
+  ApiKeyCreateMutationVariables
+>;
 
 /**
  * __useApiKeyCreateMutation__
@@ -11198,13 +16809,21 @@ export type ApiKeyCreateMutationFn = Apollo.MutationFunction<ApiKeyCreateMutatio
  *   },
  * });
  */
-export function useApiKeyCreateMutation(baseOptions?: Apollo.MutationHookOptions<ApiKeyCreateMutation, ApiKeyCreateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<ApiKeyCreateMutation, ApiKeyCreateMutationVariables>(ApiKeyCreateDocument, options);
-      }
+export function useApiKeyCreateMutation(
+  baseOptions?: Apollo.MutationHookOptions<ApiKeyCreateMutation, ApiKeyCreateMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<ApiKeyCreateMutation, ApiKeyCreateMutationVariables>(
+    ApiKeyCreateDocument,
+    options,
+  );
+}
 export type ApiKeyCreateMutationHookResult = ReturnType<typeof useApiKeyCreateMutation>;
 export type ApiKeyCreateMutationResult = Apollo.MutationResult<ApiKeyCreateMutation>;
-export type ApiKeyCreateMutationOptions = Apollo.BaseMutationOptions<ApiKeyCreateMutation, ApiKeyCreateMutationVariables>;
+export type ApiKeyCreateMutationOptions = Apollo.BaseMutationOptions<
+  ApiKeyCreateMutation,
+  ApiKeyCreateMutationVariables
+>;
 export const ApiKeyRevokeDocument = gql`
     mutation apiKeyRevoke($input: ApiKeyRevokeInput!) {
   apiKeyRevoke(input: $input) {
@@ -11222,7 +16841,10 @@ export const ApiKeyRevokeDocument = gql`
   }
 }
     `;
-export type ApiKeyRevokeMutationFn = Apollo.MutationFunction<ApiKeyRevokeMutation, ApiKeyRevokeMutationVariables>;
+export type ApiKeyRevokeMutationFn = Apollo.MutationFunction<
+  ApiKeyRevokeMutation,
+  ApiKeyRevokeMutationVariables
+>;
 
 /**
  * __useApiKeyRevokeMutation__
@@ -11241,13 +16863,21 @@ export type ApiKeyRevokeMutationFn = Apollo.MutationFunction<ApiKeyRevokeMutatio
  *   },
  * });
  */
-export function useApiKeyRevokeMutation(baseOptions?: Apollo.MutationHookOptions<ApiKeyRevokeMutation, ApiKeyRevokeMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<ApiKeyRevokeMutation, ApiKeyRevokeMutationVariables>(ApiKeyRevokeDocument, options);
-      }
+export function useApiKeyRevokeMutation(
+  baseOptions?: Apollo.MutationHookOptions<ApiKeyRevokeMutation, ApiKeyRevokeMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<ApiKeyRevokeMutation, ApiKeyRevokeMutationVariables>(
+    ApiKeyRevokeDocument,
+    options,
+  );
+}
 export type ApiKeyRevokeMutationHookResult = ReturnType<typeof useApiKeyRevokeMutation>;
 export type ApiKeyRevokeMutationResult = Apollo.MutationResult<ApiKeyRevokeMutation>;
-export type ApiKeyRevokeMutationOptions = Apollo.BaseMutationOptions<ApiKeyRevokeMutation, ApiKeyRevokeMutationVariables>;
+export type ApiKeyRevokeMutationOptions = Apollo.BaseMutationOptions<
+  ApiKeyRevokeMutation,
+  ApiKeyRevokeMutationVariables
+>;
 export const AccountUpdateDefaultWalletIdDocument = gql`
     mutation accountUpdateDefaultWalletId($input: AccountUpdateDefaultWalletIdInput!) {
   accountUpdateDefaultWalletId(input: $input) {
@@ -11261,7 +16891,10 @@ export const AccountUpdateDefaultWalletIdDocument = gql`
   }
 }
     `;
-export type AccountUpdateDefaultWalletIdMutationFn = Apollo.MutationFunction<AccountUpdateDefaultWalletIdMutation, AccountUpdateDefaultWalletIdMutationVariables>;
+export type AccountUpdateDefaultWalletIdMutationFn = Apollo.MutationFunction<
+  AccountUpdateDefaultWalletIdMutation,
+  AccountUpdateDefaultWalletIdMutationVariables
+>;
 
 /**
  * __useAccountUpdateDefaultWalletIdMutation__
@@ -11280,13 +16913,27 @@ export type AccountUpdateDefaultWalletIdMutationFn = Apollo.MutationFunction<Acc
  *   },
  * });
  */
-export function useAccountUpdateDefaultWalletIdMutation(baseOptions?: Apollo.MutationHookOptions<AccountUpdateDefaultWalletIdMutation, AccountUpdateDefaultWalletIdMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<AccountUpdateDefaultWalletIdMutation, AccountUpdateDefaultWalletIdMutationVariables>(AccountUpdateDefaultWalletIdDocument, options);
-      }
-export type AccountUpdateDefaultWalletIdMutationHookResult = ReturnType<typeof useAccountUpdateDefaultWalletIdMutation>;
-export type AccountUpdateDefaultWalletIdMutationResult = Apollo.MutationResult<AccountUpdateDefaultWalletIdMutation>;
-export type AccountUpdateDefaultWalletIdMutationOptions = Apollo.BaseMutationOptions<AccountUpdateDefaultWalletIdMutation, AccountUpdateDefaultWalletIdMutationVariables>;
+export function useAccountUpdateDefaultWalletIdMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    AccountUpdateDefaultWalletIdMutation,
+    AccountUpdateDefaultWalletIdMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    AccountUpdateDefaultWalletIdMutation,
+    AccountUpdateDefaultWalletIdMutationVariables
+  >(AccountUpdateDefaultWalletIdDocument, options);
+}
+export type AccountUpdateDefaultWalletIdMutationHookResult = ReturnType<
+  typeof useAccountUpdateDefaultWalletIdMutation
+>;
+export type AccountUpdateDefaultWalletIdMutationResult =
+  Apollo.MutationResult<AccountUpdateDefaultWalletIdMutation>;
+export type AccountUpdateDefaultWalletIdMutationOptions = Apollo.BaseMutationOptions<
+  AccountUpdateDefaultWalletIdMutation,
+  AccountUpdateDefaultWalletIdMutationVariables
+>;
 export const SetDefaultWalletScreenDocument = gql`
     query setDefaultWalletScreen {
   me {
@@ -11319,22 +16966,55 @@ export const SetDefaultWalletScreenDocument = gql`
  *   },
  * });
  */
-export function useSetDefaultWalletScreenQuery(baseOptions?: Apollo.QueryHookOptions<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>(SetDefaultWalletScreenDocument, options);
-      }
-export function useSetDefaultWalletScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>(SetDefaultWalletScreenDocument, options);
-        }
-export function useSetDefaultWalletScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>(SetDefaultWalletScreenDocument, options);
-        }
-export type SetDefaultWalletScreenQueryHookResult = ReturnType<typeof useSetDefaultWalletScreenQuery>;
-export type SetDefaultWalletScreenLazyQueryHookResult = ReturnType<typeof useSetDefaultWalletScreenLazyQuery>;
-export type SetDefaultWalletScreenSuspenseQueryHookResult = ReturnType<typeof useSetDefaultWalletScreenSuspenseQuery>;
-export type SetDefaultWalletScreenQueryResult = Apollo.QueryResult<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>;
+export function useSetDefaultWalletScreenQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    SetDefaultWalletScreenQuery,
+    SetDefaultWalletScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>(
+    SetDefaultWalletScreenDocument,
+    options,
+  );
+}
+export function useSetDefaultWalletScreenLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    SetDefaultWalletScreenQuery,
+    SetDefaultWalletScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>(
+    SetDefaultWalletScreenDocument,
+    options,
+  );
+}
+export function useSetDefaultWalletScreenSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    SetDefaultWalletScreenQuery,
+    SetDefaultWalletScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>(
+    SetDefaultWalletScreenDocument,
+    options,
+  );
+}
+export type SetDefaultWalletScreenQueryHookResult = ReturnType<
+  typeof useSetDefaultWalletScreenQuery
+>;
+export type SetDefaultWalletScreenLazyQueryHookResult = ReturnType<
+  typeof useSetDefaultWalletScreenLazyQuery
+>;
+export type SetDefaultWalletScreenSuspenseQueryHookResult = ReturnType<
+  typeof useSetDefaultWalletScreenSuspenseQuery
+>;
+export type SetDefaultWalletScreenQueryResult = Apollo.QueryResult<
+  SetDefaultWalletScreenQuery,
+  SetDefaultWalletScreenQueryVariables
+>;
 export const AccountUpdateDisplayCurrencyDocument = gql`
     mutation accountUpdateDisplayCurrency($input: AccountUpdateDisplayCurrencyInput!) {
   accountUpdateDisplayCurrency(input: $input) {
@@ -11348,7 +17028,10 @@ export const AccountUpdateDisplayCurrencyDocument = gql`
   }
 }
     `;
-export type AccountUpdateDisplayCurrencyMutationFn = Apollo.MutationFunction<AccountUpdateDisplayCurrencyMutation, AccountUpdateDisplayCurrencyMutationVariables>;
+export type AccountUpdateDisplayCurrencyMutationFn = Apollo.MutationFunction<
+  AccountUpdateDisplayCurrencyMutation,
+  AccountUpdateDisplayCurrencyMutationVariables
+>;
 
 /**
  * __useAccountUpdateDisplayCurrencyMutation__
@@ -11367,13 +17050,27 @@ export type AccountUpdateDisplayCurrencyMutationFn = Apollo.MutationFunction<Acc
  *   },
  * });
  */
-export function useAccountUpdateDisplayCurrencyMutation(baseOptions?: Apollo.MutationHookOptions<AccountUpdateDisplayCurrencyMutation, AccountUpdateDisplayCurrencyMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<AccountUpdateDisplayCurrencyMutation, AccountUpdateDisplayCurrencyMutationVariables>(AccountUpdateDisplayCurrencyDocument, options);
-      }
-export type AccountUpdateDisplayCurrencyMutationHookResult = ReturnType<typeof useAccountUpdateDisplayCurrencyMutation>;
-export type AccountUpdateDisplayCurrencyMutationResult = Apollo.MutationResult<AccountUpdateDisplayCurrencyMutation>;
-export type AccountUpdateDisplayCurrencyMutationOptions = Apollo.BaseMutationOptions<AccountUpdateDisplayCurrencyMutation, AccountUpdateDisplayCurrencyMutationVariables>;
+export function useAccountUpdateDisplayCurrencyMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    AccountUpdateDisplayCurrencyMutation,
+    AccountUpdateDisplayCurrencyMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    AccountUpdateDisplayCurrencyMutation,
+    AccountUpdateDisplayCurrencyMutationVariables
+  >(AccountUpdateDisplayCurrencyDocument, options);
+}
+export type AccountUpdateDisplayCurrencyMutationHookResult = ReturnType<
+  typeof useAccountUpdateDisplayCurrencyMutation
+>;
+export type AccountUpdateDisplayCurrencyMutationResult =
+  Apollo.MutationResult<AccountUpdateDisplayCurrencyMutation>;
+export type AccountUpdateDisplayCurrencyMutationOptions = Apollo.BaseMutationOptions<
+  AccountUpdateDisplayCurrencyMutation,
+  AccountUpdateDisplayCurrencyMutationVariables
+>;
 export const FeeRatesDocument = gql`
     query feeRates {
   globals {
@@ -11409,18 +17106,24 @@ export const FeeRatesDocument = gql`
  *   },
  * });
  */
-export function useFeeRatesQuery(baseOptions?: Apollo.QueryHookOptions<FeeRatesQuery, FeeRatesQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<FeeRatesQuery, FeeRatesQueryVariables>(FeeRatesDocument, options);
-      }
-export function useFeeRatesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<FeeRatesQuery, FeeRatesQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<FeeRatesQuery, FeeRatesQueryVariables>(FeeRatesDocument, options);
-        }
-export function useFeeRatesSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<FeeRatesQuery, FeeRatesQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<FeeRatesQuery, FeeRatesQueryVariables>(FeeRatesDocument, options);
-        }
+export function useFeeRatesQuery(
+  baseOptions?: Apollo.QueryHookOptions<FeeRatesQuery, FeeRatesQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<FeeRatesQuery, FeeRatesQueryVariables>(FeeRatesDocument, options);
+}
+export function useFeeRatesLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<FeeRatesQuery, FeeRatesQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<FeeRatesQuery, FeeRatesQueryVariables>(FeeRatesDocument, options);
+}
+export function useFeeRatesSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<FeeRatesQuery, FeeRatesQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<FeeRatesQuery, FeeRatesQueryVariables>(FeeRatesDocument, options);
+}
 export type FeeRatesQueryHookResult = ReturnType<typeof useFeeRatesQuery>;
 export type FeeRatesLazyQueryHookResult = ReturnType<typeof useFeeRatesLazyQuery>;
 export type FeeRatesSuspenseQueryHookResult = ReturnType<typeof useFeeRatesSuspenseQuery>;
@@ -11449,18 +17152,24 @@ export const LanguageDocument = gql`
  *   },
  * });
  */
-export function useLanguageQuery(baseOptions?: Apollo.QueryHookOptions<LanguageQuery, LanguageQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<LanguageQuery, LanguageQueryVariables>(LanguageDocument, options);
-      }
-export function useLanguageLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<LanguageQuery, LanguageQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<LanguageQuery, LanguageQueryVariables>(LanguageDocument, options);
-        }
-export function useLanguageSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<LanguageQuery, LanguageQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<LanguageQuery, LanguageQueryVariables>(LanguageDocument, options);
-        }
+export function useLanguageQuery(
+  baseOptions?: Apollo.QueryHookOptions<LanguageQuery, LanguageQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<LanguageQuery, LanguageQueryVariables>(LanguageDocument, options);
+}
+export function useLanguageLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<LanguageQuery, LanguageQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<LanguageQuery, LanguageQueryVariables>(LanguageDocument, options);
+}
+export function useLanguageSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<LanguageQuery, LanguageQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<LanguageQuery, LanguageQueryVariables>(LanguageDocument, options);
+}
 export type LanguageQueryHookResult = ReturnType<typeof useLanguageQuery>;
 export type LanguageLazyQueryHookResult = ReturnType<typeof useLanguageLazyQuery>;
 export type LanguageSuspenseQueryHookResult = ReturnType<typeof useLanguageSuspenseQuery>;
@@ -11478,7 +17187,10 @@ export const UserUpdateLanguageDocument = gql`
   }
 }
     `;
-export type UserUpdateLanguageMutationFn = Apollo.MutationFunction<UserUpdateLanguageMutation, UserUpdateLanguageMutationVariables>;
+export type UserUpdateLanguageMutationFn = Apollo.MutationFunction<
+  UserUpdateLanguageMutation,
+  UserUpdateLanguageMutationVariables
+>;
 
 /**
  * __useUserUpdateLanguageMutation__
@@ -11497,13 +17209,24 @@ export type UserUpdateLanguageMutationFn = Apollo.MutationFunction<UserUpdateLan
  *   },
  * });
  */
-export function useUserUpdateLanguageMutation(baseOptions?: Apollo.MutationHookOptions<UserUpdateLanguageMutation, UserUpdateLanguageMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserUpdateLanguageMutation, UserUpdateLanguageMutationVariables>(UserUpdateLanguageDocument, options);
-      }
+export function useUserUpdateLanguageMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UserUpdateLanguageMutation,
+    UserUpdateLanguageMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<UserUpdateLanguageMutation, UserUpdateLanguageMutationVariables>(
+    UserUpdateLanguageDocument,
+    options,
+  );
+}
 export type UserUpdateLanguageMutationHookResult = ReturnType<typeof useUserUpdateLanguageMutation>;
 export type UserUpdateLanguageMutationResult = Apollo.MutationResult<UserUpdateLanguageMutation>;
-export type UserUpdateLanguageMutationOptions = Apollo.BaseMutationOptions<UserUpdateLanguageMutation, UserUpdateLanguageMutationVariables>;
+export type UserUpdateLanguageMutationOptions = Apollo.BaseMutationOptions<
+  UserUpdateLanguageMutation,
+  UserUpdateLanguageMutationVariables
+>;
 export const NotificationSettingsDocument = gql`
     query notificationSettings {
   me {
@@ -11536,22 +17259,53 @@ export const NotificationSettingsDocument = gql`
  *   },
  * });
  */
-export function useNotificationSettingsQuery(baseOptions?: Apollo.QueryHookOptions<NotificationSettingsQuery, NotificationSettingsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<NotificationSettingsQuery, NotificationSettingsQueryVariables>(NotificationSettingsDocument, options);
-      }
-export function useNotificationSettingsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<NotificationSettingsQuery, NotificationSettingsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<NotificationSettingsQuery, NotificationSettingsQueryVariables>(NotificationSettingsDocument, options);
-        }
-export function useNotificationSettingsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<NotificationSettingsQuery, NotificationSettingsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<NotificationSettingsQuery, NotificationSettingsQueryVariables>(NotificationSettingsDocument, options);
-        }
+export function useNotificationSettingsQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    NotificationSettingsQuery,
+    NotificationSettingsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<NotificationSettingsQuery, NotificationSettingsQueryVariables>(
+    NotificationSettingsDocument,
+    options,
+  );
+}
+export function useNotificationSettingsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    NotificationSettingsQuery,
+    NotificationSettingsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<NotificationSettingsQuery, NotificationSettingsQueryVariables>(
+    NotificationSettingsDocument,
+    options,
+  );
+}
+export function useNotificationSettingsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    NotificationSettingsQuery,
+    NotificationSettingsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<NotificationSettingsQuery, NotificationSettingsQueryVariables>(
+    NotificationSettingsDocument,
+    options,
+  );
+}
 export type NotificationSettingsQueryHookResult = ReturnType<typeof useNotificationSettingsQuery>;
-export type NotificationSettingsLazyQueryHookResult = ReturnType<typeof useNotificationSettingsLazyQuery>;
-export type NotificationSettingsSuspenseQueryHookResult = ReturnType<typeof useNotificationSettingsSuspenseQuery>;
-export type NotificationSettingsQueryResult = Apollo.QueryResult<NotificationSettingsQuery, NotificationSettingsQueryVariables>;
+export type NotificationSettingsLazyQueryHookResult = ReturnType<
+  typeof useNotificationSettingsLazyQuery
+>;
+export type NotificationSettingsSuspenseQueryHookResult = ReturnType<
+  typeof useNotificationSettingsSuspenseQuery
+>;
+export type NotificationSettingsQueryResult = Apollo.QueryResult<
+  NotificationSettingsQuery,
+  NotificationSettingsQueryVariables
+>;
 export const AccountEnableNotificationChannelDocument = gql`
     mutation accountEnableNotificationChannel($input: AccountEnableNotificationChannelInput!) {
   accountEnableNotificationChannel(input: $input) {
@@ -11570,7 +17324,10 @@ export const AccountEnableNotificationChannelDocument = gql`
   }
 }
     `;
-export type AccountEnableNotificationChannelMutationFn = Apollo.MutationFunction<AccountEnableNotificationChannelMutation, AccountEnableNotificationChannelMutationVariables>;
+export type AccountEnableNotificationChannelMutationFn = Apollo.MutationFunction<
+  AccountEnableNotificationChannelMutation,
+  AccountEnableNotificationChannelMutationVariables
+>;
 
 /**
  * __useAccountEnableNotificationChannelMutation__
@@ -11589,13 +17346,27 @@ export type AccountEnableNotificationChannelMutationFn = Apollo.MutationFunction
  *   },
  * });
  */
-export function useAccountEnableNotificationChannelMutation(baseOptions?: Apollo.MutationHookOptions<AccountEnableNotificationChannelMutation, AccountEnableNotificationChannelMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<AccountEnableNotificationChannelMutation, AccountEnableNotificationChannelMutationVariables>(AccountEnableNotificationChannelDocument, options);
-      }
-export type AccountEnableNotificationChannelMutationHookResult = ReturnType<typeof useAccountEnableNotificationChannelMutation>;
-export type AccountEnableNotificationChannelMutationResult = Apollo.MutationResult<AccountEnableNotificationChannelMutation>;
-export type AccountEnableNotificationChannelMutationOptions = Apollo.BaseMutationOptions<AccountEnableNotificationChannelMutation, AccountEnableNotificationChannelMutationVariables>;
+export function useAccountEnableNotificationChannelMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    AccountEnableNotificationChannelMutation,
+    AccountEnableNotificationChannelMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    AccountEnableNotificationChannelMutation,
+    AccountEnableNotificationChannelMutationVariables
+  >(AccountEnableNotificationChannelDocument, options);
+}
+export type AccountEnableNotificationChannelMutationHookResult = ReturnType<
+  typeof useAccountEnableNotificationChannelMutation
+>;
+export type AccountEnableNotificationChannelMutationResult =
+  Apollo.MutationResult<AccountEnableNotificationChannelMutation>;
+export type AccountEnableNotificationChannelMutationOptions = Apollo.BaseMutationOptions<
+  AccountEnableNotificationChannelMutation,
+  AccountEnableNotificationChannelMutationVariables
+>;
 export const AccountDisableNotificationChannelDocument = gql`
     mutation accountDisableNotificationChannel($input: AccountDisableNotificationChannelInput!) {
   accountDisableNotificationChannel(input: $input) {
@@ -11614,7 +17385,10 @@ export const AccountDisableNotificationChannelDocument = gql`
   }
 }
     `;
-export type AccountDisableNotificationChannelMutationFn = Apollo.MutationFunction<AccountDisableNotificationChannelMutation, AccountDisableNotificationChannelMutationVariables>;
+export type AccountDisableNotificationChannelMutationFn = Apollo.MutationFunction<
+  AccountDisableNotificationChannelMutation,
+  AccountDisableNotificationChannelMutationVariables
+>;
 
 /**
  * __useAccountDisableNotificationChannelMutation__
@@ -11633,13 +17407,27 @@ export type AccountDisableNotificationChannelMutationFn = Apollo.MutationFunctio
  *   },
  * });
  */
-export function useAccountDisableNotificationChannelMutation(baseOptions?: Apollo.MutationHookOptions<AccountDisableNotificationChannelMutation, AccountDisableNotificationChannelMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<AccountDisableNotificationChannelMutation, AccountDisableNotificationChannelMutationVariables>(AccountDisableNotificationChannelDocument, options);
-      }
-export type AccountDisableNotificationChannelMutationHookResult = ReturnType<typeof useAccountDisableNotificationChannelMutation>;
-export type AccountDisableNotificationChannelMutationResult = Apollo.MutationResult<AccountDisableNotificationChannelMutation>;
-export type AccountDisableNotificationChannelMutationOptions = Apollo.BaseMutationOptions<AccountDisableNotificationChannelMutation, AccountDisableNotificationChannelMutationVariables>;
+export function useAccountDisableNotificationChannelMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    AccountDisableNotificationChannelMutation,
+    AccountDisableNotificationChannelMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    AccountDisableNotificationChannelMutation,
+    AccountDisableNotificationChannelMutationVariables
+  >(AccountDisableNotificationChannelDocument, options);
+}
+export type AccountDisableNotificationChannelMutationHookResult = ReturnType<
+  typeof useAccountDisableNotificationChannelMutation
+>;
+export type AccountDisableNotificationChannelMutationResult =
+  Apollo.MutationResult<AccountDisableNotificationChannelMutation>;
+export type AccountDisableNotificationChannelMutationOptions = Apollo.BaseMutationOptions<
+  AccountDisableNotificationChannelMutation,
+  AccountDisableNotificationChannelMutationVariables
+>;
 export const AccountEnableNotificationCategoryDocument = gql`
     mutation accountEnableNotificationCategory($input: AccountEnableNotificationCategoryInput!) {
   accountEnableNotificationCategory(input: $input) {
@@ -11658,7 +17446,10 @@ export const AccountEnableNotificationCategoryDocument = gql`
   }
 }
     `;
-export type AccountEnableNotificationCategoryMutationFn = Apollo.MutationFunction<AccountEnableNotificationCategoryMutation, AccountEnableNotificationCategoryMutationVariables>;
+export type AccountEnableNotificationCategoryMutationFn = Apollo.MutationFunction<
+  AccountEnableNotificationCategoryMutation,
+  AccountEnableNotificationCategoryMutationVariables
+>;
 
 /**
  * __useAccountEnableNotificationCategoryMutation__
@@ -11677,13 +17468,27 @@ export type AccountEnableNotificationCategoryMutationFn = Apollo.MutationFunctio
  *   },
  * });
  */
-export function useAccountEnableNotificationCategoryMutation(baseOptions?: Apollo.MutationHookOptions<AccountEnableNotificationCategoryMutation, AccountEnableNotificationCategoryMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<AccountEnableNotificationCategoryMutation, AccountEnableNotificationCategoryMutationVariables>(AccountEnableNotificationCategoryDocument, options);
-      }
-export type AccountEnableNotificationCategoryMutationHookResult = ReturnType<typeof useAccountEnableNotificationCategoryMutation>;
-export type AccountEnableNotificationCategoryMutationResult = Apollo.MutationResult<AccountEnableNotificationCategoryMutation>;
-export type AccountEnableNotificationCategoryMutationOptions = Apollo.BaseMutationOptions<AccountEnableNotificationCategoryMutation, AccountEnableNotificationCategoryMutationVariables>;
+export function useAccountEnableNotificationCategoryMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    AccountEnableNotificationCategoryMutation,
+    AccountEnableNotificationCategoryMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    AccountEnableNotificationCategoryMutation,
+    AccountEnableNotificationCategoryMutationVariables
+  >(AccountEnableNotificationCategoryDocument, options);
+}
+export type AccountEnableNotificationCategoryMutationHookResult = ReturnType<
+  typeof useAccountEnableNotificationCategoryMutation
+>;
+export type AccountEnableNotificationCategoryMutationResult =
+  Apollo.MutationResult<AccountEnableNotificationCategoryMutation>;
+export type AccountEnableNotificationCategoryMutationOptions = Apollo.BaseMutationOptions<
+  AccountEnableNotificationCategoryMutation,
+  AccountEnableNotificationCategoryMutationVariables
+>;
 export const AccountDisableNotificationCategoryDocument = gql`
     mutation accountDisableNotificationCategory($input: AccountDisableNotificationCategoryInput!) {
   accountDisableNotificationCategory(input: $input) {
@@ -11702,7 +17507,10 @@ export const AccountDisableNotificationCategoryDocument = gql`
   }
 }
     `;
-export type AccountDisableNotificationCategoryMutationFn = Apollo.MutationFunction<AccountDisableNotificationCategoryMutation, AccountDisableNotificationCategoryMutationVariables>;
+export type AccountDisableNotificationCategoryMutationFn = Apollo.MutationFunction<
+  AccountDisableNotificationCategoryMutation,
+  AccountDisableNotificationCategoryMutationVariables
+>;
 
 /**
  * __useAccountDisableNotificationCategoryMutation__
@@ -11721,13 +17529,27 @@ export type AccountDisableNotificationCategoryMutationFn = Apollo.MutationFuncti
  *   },
  * });
  */
-export function useAccountDisableNotificationCategoryMutation(baseOptions?: Apollo.MutationHookOptions<AccountDisableNotificationCategoryMutation, AccountDisableNotificationCategoryMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<AccountDisableNotificationCategoryMutation, AccountDisableNotificationCategoryMutationVariables>(AccountDisableNotificationCategoryDocument, options);
-      }
-export type AccountDisableNotificationCategoryMutationHookResult = ReturnType<typeof useAccountDisableNotificationCategoryMutation>;
-export type AccountDisableNotificationCategoryMutationResult = Apollo.MutationResult<AccountDisableNotificationCategoryMutation>;
-export type AccountDisableNotificationCategoryMutationOptions = Apollo.BaseMutationOptions<AccountDisableNotificationCategoryMutation, AccountDisableNotificationCategoryMutationVariables>;
+export function useAccountDisableNotificationCategoryMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    AccountDisableNotificationCategoryMutation,
+    AccountDisableNotificationCategoryMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    AccountDisableNotificationCategoryMutation,
+    AccountDisableNotificationCategoryMutationVariables
+  >(AccountDisableNotificationCategoryDocument, options);
+}
+export type AccountDisableNotificationCategoryMutationHookResult = ReturnType<
+  typeof useAccountDisableNotificationCategoryMutation
+>;
+export type AccountDisableNotificationCategoryMutationResult =
+  Apollo.MutationResult<AccountDisableNotificationCategoryMutation>;
+export type AccountDisableNotificationCategoryMutationOptions = Apollo.BaseMutationOptions<
+  AccountDisableNotificationCategoryMutation,
+  AccountDisableNotificationCategoryMutationVariables
+>;
 export const UnacknowledgedNotificationCountDocument = gql`
     query UnacknowledgedNotificationCount {
   me {
@@ -11752,22 +17574,55 @@ export const UnacknowledgedNotificationCountDocument = gql`
  *   },
  * });
  */
-export function useUnacknowledgedNotificationCountQuery(baseOptions?: Apollo.QueryHookOptions<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>(UnacknowledgedNotificationCountDocument, options);
-      }
-export function useUnacknowledgedNotificationCountLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>(UnacknowledgedNotificationCountDocument, options);
-        }
-export function useUnacknowledgedNotificationCountSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>(UnacknowledgedNotificationCountDocument, options);
-        }
-export type UnacknowledgedNotificationCountQueryHookResult = ReturnType<typeof useUnacknowledgedNotificationCountQuery>;
-export type UnacknowledgedNotificationCountLazyQueryHookResult = ReturnType<typeof useUnacknowledgedNotificationCountLazyQuery>;
-export type UnacknowledgedNotificationCountSuspenseQueryHookResult = ReturnType<typeof useUnacknowledgedNotificationCountSuspenseQuery>;
-export type UnacknowledgedNotificationCountQueryResult = Apollo.QueryResult<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>;
+export function useUnacknowledgedNotificationCountQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    UnacknowledgedNotificationCountQuery,
+    UnacknowledgedNotificationCountQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<
+    UnacknowledgedNotificationCountQuery,
+    UnacknowledgedNotificationCountQueryVariables
+  >(UnacknowledgedNotificationCountDocument, options);
+}
+export function useUnacknowledgedNotificationCountLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    UnacknowledgedNotificationCountQuery,
+    UnacknowledgedNotificationCountQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<
+    UnacknowledgedNotificationCountQuery,
+    UnacknowledgedNotificationCountQueryVariables
+  >(UnacknowledgedNotificationCountDocument, options);
+}
+export function useUnacknowledgedNotificationCountSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    UnacknowledgedNotificationCountQuery,
+    UnacknowledgedNotificationCountQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    UnacknowledgedNotificationCountQuery,
+    UnacknowledgedNotificationCountQueryVariables
+  >(UnacknowledgedNotificationCountDocument, options);
+}
+export type UnacknowledgedNotificationCountQueryHookResult = ReturnType<
+  typeof useUnacknowledgedNotificationCountQuery
+>;
+export type UnacknowledgedNotificationCountLazyQueryHookResult = ReturnType<
+  typeof useUnacknowledgedNotificationCountLazyQuery
+>;
+export type UnacknowledgedNotificationCountSuspenseQueryHookResult = ReturnType<
+  typeof useUnacknowledgedNotificationCountSuspenseQuery
+>;
+export type UnacknowledgedNotificationCountQueryResult = Apollo.QueryResult<
+  UnacknowledgedNotificationCountQuery,
+  UnacknowledgedNotificationCountQueryVariables
+>;
 export const SettingsScreenDocument = gql`
     query SettingsScreen {
   me {
@@ -11808,22 +17663,42 @@ export const SettingsScreenDocument = gql`
  *   },
  * });
  */
-export function useSettingsScreenQuery(baseOptions?: Apollo.QueryHookOptions<SettingsScreenQuery, SettingsScreenQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SettingsScreenQuery, SettingsScreenQueryVariables>(SettingsScreenDocument, options);
-      }
-export function useSettingsScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SettingsScreenQuery, SettingsScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SettingsScreenQuery, SettingsScreenQueryVariables>(SettingsScreenDocument, options);
-        }
-export function useSettingsScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SettingsScreenQuery, SettingsScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SettingsScreenQuery, SettingsScreenQueryVariables>(SettingsScreenDocument, options);
-        }
+export function useSettingsScreenQuery(
+  baseOptions?: Apollo.QueryHookOptions<SettingsScreenQuery, SettingsScreenQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<SettingsScreenQuery, SettingsScreenQueryVariables>(
+    SettingsScreenDocument,
+    options,
+  );
+}
+export function useSettingsScreenLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<SettingsScreenQuery, SettingsScreenQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<SettingsScreenQuery, SettingsScreenQueryVariables>(
+    SettingsScreenDocument,
+    options,
+  );
+}
+export function useSettingsScreenSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<SettingsScreenQuery, SettingsScreenQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<SettingsScreenQuery, SettingsScreenQueryVariables>(
+    SettingsScreenDocument,
+    options,
+  );
+}
 export type SettingsScreenQueryHookResult = ReturnType<typeof useSettingsScreenQuery>;
 export type SettingsScreenLazyQueryHookResult = ReturnType<typeof useSettingsScreenLazyQuery>;
-export type SettingsScreenSuspenseQueryHookResult = ReturnType<typeof useSettingsScreenSuspenseQuery>;
-export type SettingsScreenQueryResult = Apollo.QueryResult<SettingsScreenQuery, SettingsScreenQueryVariables>;
+export type SettingsScreenSuspenseQueryHookResult = ReturnType<
+  typeof useSettingsScreenSuspenseQuery
+>;
+export type SettingsScreenQueryResult = Apollo.QueryResult<
+  SettingsScreenQuery,
+  SettingsScreenQueryVariables
+>;
 export const AccountLimitsDocument = gql`
     query accountLimits {
   me {
@@ -11867,22 +17742,40 @@ export const AccountLimitsDocument = gql`
  *   },
  * });
  */
-export function useAccountLimitsQuery(baseOptions?: Apollo.QueryHookOptions<AccountLimitsQuery, AccountLimitsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<AccountLimitsQuery, AccountLimitsQueryVariables>(AccountLimitsDocument, options);
-      }
-export function useAccountLimitsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<AccountLimitsQuery, AccountLimitsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<AccountLimitsQuery, AccountLimitsQueryVariables>(AccountLimitsDocument, options);
-        }
-export function useAccountLimitsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<AccountLimitsQuery, AccountLimitsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<AccountLimitsQuery, AccountLimitsQueryVariables>(AccountLimitsDocument, options);
-        }
+export function useAccountLimitsQuery(
+  baseOptions?: Apollo.QueryHookOptions<AccountLimitsQuery, AccountLimitsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<AccountLimitsQuery, AccountLimitsQueryVariables>(
+    AccountLimitsDocument,
+    options,
+  );
+}
+export function useAccountLimitsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<AccountLimitsQuery, AccountLimitsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<AccountLimitsQuery, AccountLimitsQueryVariables>(
+    AccountLimitsDocument,
+    options,
+  );
+}
+export function useAccountLimitsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<AccountLimitsQuery, AccountLimitsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<AccountLimitsQuery, AccountLimitsQueryVariables>(
+    AccountLimitsDocument,
+    options,
+  );
+}
 export type AccountLimitsQueryHookResult = ReturnType<typeof useAccountLimitsQuery>;
 export type AccountLimitsLazyQueryHookResult = ReturnType<typeof useAccountLimitsLazyQuery>;
 export type AccountLimitsSuspenseQueryHookResult = ReturnType<typeof useAccountLimitsSuspenseQuery>;
-export type AccountLimitsQueryResult = Apollo.QueryResult<AccountLimitsQuery, AccountLimitsQueryVariables>;
+export type AccountLimitsQueryResult = Apollo.QueryResult<
+  AccountLimitsQuery,
+  AccountLimitsQueryVariables
+>;
 export const UserLoginUpgradeTelegramDocument = gql`
     mutation userLoginUpgradeTelegram($input: UserLoginUpgradeTelegramInput!) {
   userLoginUpgradeTelegram(input: $input) {
@@ -11894,7 +17787,10 @@ export const UserLoginUpgradeTelegramDocument = gql`
   }
 }
     `;
-export type UserLoginUpgradeTelegramMutationFn = Apollo.MutationFunction<UserLoginUpgradeTelegramMutation, UserLoginUpgradeTelegramMutationVariables>;
+export type UserLoginUpgradeTelegramMutationFn = Apollo.MutationFunction<
+  UserLoginUpgradeTelegramMutation,
+  UserLoginUpgradeTelegramMutationVariables
+>;
 
 /**
  * __useUserLoginUpgradeTelegramMutation__
@@ -11913,13 +17809,27 @@ export type UserLoginUpgradeTelegramMutationFn = Apollo.MutationFunction<UserLog
  *   },
  * });
  */
-export function useUserLoginUpgradeTelegramMutation(baseOptions?: Apollo.MutationHookOptions<UserLoginUpgradeTelegramMutation, UserLoginUpgradeTelegramMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserLoginUpgradeTelegramMutation, UserLoginUpgradeTelegramMutationVariables>(UserLoginUpgradeTelegramDocument, options);
-      }
-export type UserLoginUpgradeTelegramMutationHookResult = ReturnType<typeof useUserLoginUpgradeTelegramMutation>;
-export type UserLoginUpgradeTelegramMutationResult = Apollo.MutationResult<UserLoginUpgradeTelegramMutation>;
-export type UserLoginUpgradeTelegramMutationOptions = Apollo.BaseMutationOptions<UserLoginUpgradeTelegramMutation, UserLoginUpgradeTelegramMutationVariables>;
+export function useUserLoginUpgradeTelegramMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UserLoginUpgradeTelegramMutation,
+    UserLoginUpgradeTelegramMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    UserLoginUpgradeTelegramMutation,
+    UserLoginUpgradeTelegramMutationVariables
+  >(UserLoginUpgradeTelegramDocument, options);
+}
+export type UserLoginUpgradeTelegramMutationHookResult = ReturnType<
+  typeof useUserLoginUpgradeTelegramMutation
+>;
+export type UserLoginUpgradeTelegramMutationResult =
+  Apollo.MutationResult<UserLoginUpgradeTelegramMutation>;
+export type UserLoginUpgradeTelegramMutationOptions = Apollo.BaseMutationOptions<
+  UserLoginUpgradeTelegramMutation,
+  UserLoginUpgradeTelegramMutationVariables
+>;
 export const UserTotpDeleteDocument = gql`
     mutation userTotpDelete($input: UserTotpDeleteInput) {
   userTotpDelete(input: $input) {
@@ -11939,7 +17849,10 @@ export const UserTotpDeleteDocument = gql`
   }
 }
     `;
-export type UserTotpDeleteMutationFn = Apollo.MutationFunction<UserTotpDeleteMutation, UserTotpDeleteMutationVariables>;
+export type UserTotpDeleteMutationFn = Apollo.MutationFunction<
+  UserTotpDeleteMutation,
+  UserTotpDeleteMutationVariables
+>;
 
 /**
  * __useUserTotpDeleteMutation__
@@ -11958,13 +17871,21 @@ export type UserTotpDeleteMutationFn = Apollo.MutationFunction<UserTotpDeleteMut
  *   },
  * });
  */
-export function useUserTotpDeleteMutation(baseOptions?: Apollo.MutationHookOptions<UserTotpDeleteMutation, UserTotpDeleteMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserTotpDeleteMutation, UserTotpDeleteMutationVariables>(UserTotpDeleteDocument, options);
-      }
+export function useUserTotpDeleteMutation(
+  baseOptions?: Apollo.MutationHookOptions<UserTotpDeleteMutation, UserTotpDeleteMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<UserTotpDeleteMutation, UserTotpDeleteMutationVariables>(
+    UserTotpDeleteDocument,
+    options,
+  );
+}
 export type UserTotpDeleteMutationHookResult = ReturnType<typeof useUserTotpDeleteMutation>;
 export type UserTotpDeleteMutationResult = Apollo.MutationResult<UserTotpDeleteMutation>;
-export type UserTotpDeleteMutationOptions = Apollo.BaseMutationOptions<UserTotpDeleteMutation, UserTotpDeleteMutationVariables>;
+export type UserTotpDeleteMutationOptions = Apollo.BaseMutationOptions<
+  UserTotpDeleteMutation,
+  UserTotpDeleteMutationVariables
+>;
 export const TotpRegistrationScreenDocument = gql`
     query totpRegistrationScreen {
   me {
@@ -11989,22 +17910,55 @@ export const TotpRegistrationScreenDocument = gql`
  *   },
  * });
  */
-export function useTotpRegistrationScreenQuery(baseOptions?: Apollo.QueryHookOptions<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>(TotpRegistrationScreenDocument, options);
-      }
-export function useTotpRegistrationScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>(TotpRegistrationScreenDocument, options);
-        }
-export function useTotpRegistrationScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>(TotpRegistrationScreenDocument, options);
-        }
-export type TotpRegistrationScreenQueryHookResult = ReturnType<typeof useTotpRegistrationScreenQuery>;
-export type TotpRegistrationScreenLazyQueryHookResult = ReturnType<typeof useTotpRegistrationScreenLazyQuery>;
-export type TotpRegistrationScreenSuspenseQueryHookResult = ReturnType<typeof useTotpRegistrationScreenSuspenseQuery>;
-export type TotpRegistrationScreenQueryResult = Apollo.QueryResult<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>;
+export function useTotpRegistrationScreenQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    TotpRegistrationScreenQuery,
+    TotpRegistrationScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>(
+    TotpRegistrationScreenDocument,
+    options,
+  );
+}
+export function useTotpRegistrationScreenLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    TotpRegistrationScreenQuery,
+    TotpRegistrationScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>(
+    TotpRegistrationScreenDocument,
+    options,
+  );
+}
+export function useTotpRegistrationScreenSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    TotpRegistrationScreenQuery,
+    TotpRegistrationScreenQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>(
+    TotpRegistrationScreenDocument,
+    options,
+  );
+}
+export type TotpRegistrationScreenQueryHookResult = ReturnType<
+  typeof useTotpRegistrationScreenQuery
+>;
+export type TotpRegistrationScreenLazyQueryHookResult = ReturnType<
+  typeof useTotpRegistrationScreenLazyQuery
+>;
+export type TotpRegistrationScreenSuspenseQueryHookResult = ReturnType<
+  typeof useTotpRegistrationScreenSuspenseQuery
+>;
+export type TotpRegistrationScreenQueryResult = Apollo.QueryResult<
+  TotpRegistrationScreenQuery,
+  TotpRegistrationScreenQueryVariables
+>;
 export const UserTotpRegistrationInitiateDocument = gql`
     mutation userTotpRegistrationInitiate {
   userTotpRegistrationInitiate {
@@ -12016,7 +17970,10 @@ export const UserTotpRegistrationInitiateDocument = gql`
   }
 }
     `;
-export type UserTotpRegistrationInitiateMutationFn = Apollo.MutationFunction<UserTotpRegistrationInitiateMutation, UserTotpRegistrationInitiateMutationVariables>;
+export type UserTotpRegistrationInitiateMutationFn = Apollo.MutationFunction<
+  UserTotpRegistrationInitiateMutation,
+  UserTotpRegistrationInitiateMutationVariables
+>;
 
 /**
  * __useUserTotpRegistrationInitiateMutation__
@@ -12034,13 +17991,27 @@ export type UserTotpRegistrationInitiateMutationFn = Apollo.MutationFunction<Use
  *   },
  * });
  */
-export function useUserTotpRegistrationInitiateMutation(baseOptions?: Apollo.MutationHookOptions<UserTotpRegistrationInitiateMutation, UserTotpRegistrationInitiateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserTotpRegistrationInitiateMutation, UserTotpRegistrationInitiateMutationVariables>(UserTotpRegistrationInitiateDocument, options);
-      }
-export type UserTotpRegistrationInitiateMutationHookResult = ReturnType<typeof useUserTotpRegistrationInitiateMutation>;
-export type UserTotpRegistrationInitiateMutationResult = Apollo.MutationResult<UserTotpRegistrationInitiateMutation>;
-export type UserTotpRegistrationInitiateMutationOptions = Apollo.BaseMutationOptions<UserTotpRegistrationInitiateMutation, UserTotpRegistrationInitiateMutationVariables>;
+export function useUserTotpRegistrationInitiateMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UserTotpRegistrationInitiateMutation,
+    UserTotpRegistrationInitiateMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    UserTotpRegistrationInitiateMutation,
+    UserTotpRegistrationInitiateMutationVariables
+  >(UserTotpRegistrationInitiateDocument, options);
+}
+export type UserTotpRegistrationInitiateMutationHookResult = ReturnType<
+  typeof useUserTotpRegistrationInitiateMutation
+>;
+export type UserTotpRegistrationInitiateMutationResult =
+  Apollo.MutationResult<UserTotpRegistrationInitiateMutation>;
+export type UserTotpRegistrationInitiateMutationOptions = Apollo.BaseMutationOptions<
+  UserTotpRegistrationInitiateMutation,
+  UserTotpRegistrationInitiateMutationVariables
+>;
 export const UserTotpRegistrationValidateDocument = gql`
     mutation userTotpRegistrationValidate($input: UserTotpRegistrationValidateInput!) {
   userTotpRegistrationValidate(input: $input) {
@@ -12059,7 +18030,10 @@ export const UserTotpRegistrationValidateDocument = gql`
   }
 }
     `;
-export type UserTotpRegistrationValidateMutationFn = Apollo.MutationFunction<UserTotpRegistrationValidateMutation, UserTotpRegistrationValidateMutationVariables>;
+export type UserTotpRegistrationValidateMutationFn = Apollo.MutationFunction<
+  UserTotpRegistrationValidateMutation,
+  UserTotpRegistrationValidateMutationVariables
+>;
 
 /**
  * __useUserTotpRegistrationValidateMutation__
@@ -12078,13 +18052,27 @@ export type UserTotpRegistrationValidateMutationFn = Apollo.MutationFunction<Use
  *   },
  * });
  */
-export function useUserTotpRegistrationValidateMutation(baseOptions?: Apollo.MutationHookOptions<UserTotpRegistrationValidateMutation, UserTotpRegistrationValidateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserTotpRegistrationValidateMutation, UserTotpRegistrationValidateMutationVariables>(UserTotpRegistrationValidateDocument, options);
-      }
-export type UserTotpRegistrationValidateMutationHookResult = ReturnType<typeof useUserTotpRegistrationValidateMutation>;
-export type UserTotpRegistrationValidateMutationResult = Apollo.MutationResult<UserTotpRegistrationValidateMutation>;
-export type UserTotpRegistrationValidateMutationOptions = Apollo.BaseMutationOptions<UserTotpRegistrationValidateMutation, UserTotpRegistrationValidateMutationVariables>;
+export function useUserTotpRegistrationValidateMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UserTotpRegistrationValidateMutation,
+    UserTotpRegistrationValidateMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    UserTotpRegistrationValidateMutation,
+    UserTotpRegistrationValidateMutationVariables
+  >(UserTotpRegistrationValidateDocument, options);
+}
+export type UserTotpRegistrationValidateMutationHookResult = ReturnType<
+  typeof useUserTotpRegistrationValidateMutation
+>;
+export type UserTotpRegistrationValidateMutationResult =
+  Apollo.MutationResult<UserTotpRegistrationValidateMutation>;
+export type UserTotpRegistrationValidateMutationOptions = Apollo.BaseMutationOptions<
+  UserTotpRegistrationValidateMutation,
+  UserTotpRegistrationValidateMutationVariables
+>;
 export const TotpRegistrationStateDocument = gql`
     query totpRegistrationState {
   me {
@@ -12109,22 +18097,53 @@ export const TotpRegistrationStateDocument = gql`
  *   },
  * });
  */
-export function useTotpRegistrationStateQuery(baseOptions?: Apollo.QueryHookOptions<TotpRegistrationStateQuery, TotpRegistrationStateQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TotpRegistrationStateQuery, TotpRegistrationStateQueryVariables>(TotpRegistrationStateDocument, options);
-      }
-export function useTotpRegistrationStateLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TotpRegistrationStateQuery, TotpRegistrationStateQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TotpRegistrationStateQuery, TotpRegistrationStateQueryVariables>(TotpRegistrationStateDocument, options);
-        }
-export function useTotpRegistrationStateSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TotpRegistrationStateQuery, TotpRegistrationStateQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TotpRegistrationStateQuery, TotpRegistrationStateQueryVariables>(TotpRegistrationStateDocument, options);
-        }
+export function useTotpRegistrationStateQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    TotpRegistrationStateQuery,
+    TotpRegistrationStateQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<TotpRegistrationStateQuery, TotpRegistrationStateQueryVariables>(
+    TotpRegistrationStateDocument,
+    options,
+  );
+}
+export function useTotpRegistrationStateLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    TotpRegistrationStateQuery,
+    TotpRegistrationStateQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<TotpRegistrationStateQuery, TotpRegistrationStateQueryVariables>(
+    TotpRegistrationStateDocument,
+    options,
+  );
+}
+export function useTotpRegistrationStateSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    TotpRegistrationStateQuery,
+    TotpRegistrationStateQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<TotpRegistrationStateQuery, TotpRegistrationStateQueryVariables>(
+    TotpRegistrationStateDocument,
+    options,
+  );
+}
 export type TotpRegistrationStateQueryHookResult = ReturnType<typeof useTotpRegistrationStateQuery>;
-export type TotpRegistrationStateLazyQueryHookResult = ReturnType<typeof useTotpRegistrationStateLazyQuery>;
-export type TotpRegistrationStateSuspenseQueryHookResult = ReturnType<typeof useTotpRegistrationStateSuspenseQuery>;
-export type TotpRegistrationStateQueryResult = Apollo.QueryResult<TotpRegistrationStateQuery, TotpRegistrationStateQueryVariables>;
+export type TotpRegistrationStateLazyQueryHookResult = ReturnType<
+  typeof useTotpRegistrationStateLazyQuery
+>;
+export type TotpRegistrationStateSuspenseQueryHookResult = ReturnType<
+  typeof useTotpRegistrationStateSuspenseQuery
+>;
+export type TotpRegistrationStateQueryResult = Apollo.QueryResult<
+  TotpRegistrationStateQuery,
+  TotpRegistrationStateQueryVariables
+>;
 export const TransactionListForDefaultAccountDocument = gql`
     query transactionListForDefaultAccount($first: Int, $after: String, $walletIds: [WalletId!]) {
   me {
@@ -12161,22 +18180,55 @@ ${TransactionListFragmentDoc}`;
  *   },
  * });
  */
-export function useTransactionListForDefaultAccountQuery(baseOptions?: Apollo.QueryHookOptions<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>(TransactionListForDefaultAccountDocument, options);
-      }
-export function useTransactionListForDefaultAccountLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>(TransactionListForDefaultAccountDocument, options);
-        }
-export function useTransactionListForDefaultAccountSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>(TransactionListForDefaultAccountDocument, options);
-        }
-export type TransactionListForDefaultAccountQueryHookResult = ReturnType<typeof useTransactionListForDefaultAccountQuery>;
-export type TransactionListForDefaultAccountLazyQueryHookResult = ReturnType<typeof useTransactionListForDefaultAccountLazyQuery>;
-export type TransactionListForDefaultAccountSuspenseQueryHookResult = ReturnType<typeof useTransactionListForDefaultAccountSuspenseQuery>;
-export type TransactionListForDefaultAccountQueryResult = Apollo.QueryResult<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>;
+export function useTransactionListForDefaultAccountQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    TransactionListForDefaultAccountQuery,
+    TransactionListForDefaultAccountQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<
+    TransactionListForDefaultAccountQuery,
+    TransactionListForDefaultAccountQueryVariables
+  >(TransactionListForDefaultAccountDocument, options);
+}
+export function useTransactionListForDefaultAccountLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    TransactionListForDefaultAccountQuery,
+    TransactionListForDefaultAccountQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<
+    TransactionListForDefaultAccountQuery,
+    TransactionListForDefaultAccountQueryVariables
+  >(TransactionListForDefaultAccountDocument, options);
+}
+export function useTransactionListForDefaultAccountSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    TransactionListForDefaultAccountQuery,
+    TransactionListForDefaultAccountQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    TransactionListForDefaultAccountQuery,
+    TransactionListForDefaultAccountQueryVariables
+  >(TransactionListForDefaultAccountDocument, options);
+}
+export type TransactionListForDefaultAccountQueryHookResult = ReturnType<
+  typeof useTransactionListForDefaultAccountQuery
+>;
+export type TransactionListForDefaultAccountLazyQueryHookResult = ReturnType<
+  typeof useTransactionListForDefaultAccountLazyQuery
+>;
+export type TransactionListForDefaultAccountSuspenseQueryHookResult = ReturnType<
+  typeof useTransactionListForDefaultAccountSuspenseQuery
+>;
+export type TransactionListForDefaultAccountQueryResult = Apollo.QueryResult<
+  TransactionListForDefaultAccountQuery,
+  TransactionListForDefaultAccountQueryVariables
+>;
 export const DeviceNotificationTokenCreateDocument = gql`
     mutation deviceNotificationTokenCreate($input: DeviceNotificationTokenCreateInput!) {
   deviceNotificationTokenCreate(input: $input) {
@@ -12187,7 +18239,10 @@ export const DeviceNotificationTokenCreateDocument = gql`
   }
 }
     `;
-export type DeviceNotificationTokenCreateMutationFn = Apollo.MutationFunction<DeviceNotificationTokenCreateMutation, DeviceNotificationTokenCreateMutationVariables>;
+export type DeviceNotificationTokenCreateMutationFn = Apollo.MutationFunction<
+  DeviceNotificationTokenCreateMutation,
+  DeviceNotificationTokenCreateMutationVariables
+>;
 
 /**
  * __useDeviceNotificationTokenCreateMutation__
@@ -12206,13 +18261,27 @@ export type DeviceNotificationTokenCreateMutationFn = Apollo.MutationFunction<De
  *   },
  * });
  */
-export function useDeviceNotificationTokenCreateMutation(baseOptions?: Apollo.MutationHookOptions<DeviceNotificationTokenCreateMutation, DeviceNotificationTokenCreateMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<DeviceNotificationTokenCreateMutation, DeviceNotificationTokenCreateMutationVariables>(DeviceNotificationTokenCreateDocument, options);
-      }
-export type DeviceNotificationTokenCreateMutationHookResult = ReturnType<typeof useDeviceNotificationTokenCreateMutation>;
-export type DeviceNotificationTokenCreateMutationResult = Apollo.MutationResult<DeviceNotificationTokenCreateMutation>;
-export type DeviceNotificationTokenCreateMutationOptions = Apollo.BaseMutationOptions<DeviceNotificationTokenCreateMutation, DeviceNotificationTokenCreateMutationVariables>;
+export function useDeviceNotificationTokenCreateMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    DeviceNotificationTokenCreateMutation,
+    DeviceNotificationTokenCreateMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    DeviceNotificationTokenCreateMutation,
+    DeviceNotificationTokenCreateMutationVariables
+  >(DeviceNotificationTokenCreateDocument, options);
+}
+export type DeviceNotificationTokenCreateMutationHookResult = ReturnType<
+  typeof useDeviceNotificationTokenCreateMutation
+>;
+export type DeviceNotificationTokenCreateMutationResult =
+  Apollo.MutationResult<DeviceNotificationTokenCreateMutation>;
+export type DeviceNotificationTokenCreateMutationOptions = Apollo.BaseMutationOptions<
+  DeviceNotificationTokenCreateMutation,
+  DeviceNotificationTokenCreateMutationVariables
+>;
 export const WalletsDocument = gql`
     query wallets {
   me {
@@ -12243,54 +18312,66 @@ export const WalletsDocument = gql`
  *   },
  * });
  */
-export function useWalletsQuery(baseOptions?: Apollo.QueryHookOptions<WalletsQuery, WalletsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<WalletsQuery, WalletsQueryVariables>(WalletsDocument, options);
-      }
-export function useWalletsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<WalletsQuery, WalletsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<WalletsQuery, WalletsQueryVariables>(WalletsDocument, options);
-        }
-export function useWalletsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<WalletsQuery, WalletsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<WalletsQuery, WalletsQueryVariables>(WalletsDocument, options);
-        }
+export function useWalletsQuery(
+  baseOptions?: Apollo.QueryHookOptions<WalletsQuery, WalletsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<WalletsQuery, WalletsQueryVariables>(WalletsDocument, options);
+}
+export function useWalletsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<WalletsQuery, WalletsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<WalletsQuery, WalletsQueryVariables>(WalletsDocument, options);
+}
+export function useWalletsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<WalletsQuery, WalletsQueryVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<WalletsQuery, WalletsQueryVariables>(WalletsDocument, options);
+}
 export type WalletsQueryHookResult = ReturnType<typeof useWalletsQuery>;
 export type WalletsLazyQueryHookResult = ReturnType<typeof useWalletsLazyQuery>;
 export type WalletsSuspenseQueryHookResult = ReturnType<typeof useWalletsSuspenseQuery>;
 export type WalletsQueryResult = Apollo.QueryResult<WalletsQuery, WalletsQueryVariables>;
 
-
 export type ResolverTypeWrapper<T> = Promise<T> | T;
-
 
 export type ResolverWithResolve<TResult, TParent, TContext, TArgs> = {
   resolve: ResolverFn<TResult, TParent, TContext, TArgs>;
 };
-export type Resolver<TResult, TParent = {}, TContext = {}, TArgs = {}> = ResolverFn<TResult, TParent, TContext, TArgs> | ResolverWithResolve<TResult, TParent, TContext, TArgs>;
+export type Resolver<TResult, TParent = {}, TContext = {}, TArgs = {}> =
+  | ResolverFn<TResult, TParent, TContext, TArgs>
+  | ResolverWithResolve<TResult, TParent, TContext, TArgs>;
 
 export type ResolverFn<TResult, TParent, TContext, TArgs> = (
   parent: TParent,
   args: TArgs,
   context: TContext,
-  info: GraphQLResolveInfo
+  info: GraphQLResolveInfo,
 ) => Promise<TResult> | TResult;
 
 export type SubscriptionSubscribeFn<TResult, TParent, TContext, TArgs> = (
   parent: TParent,
   args: TArgs,
   context: TContext,
-  info: GraphQLResolveInfo
+  info: GraphQLResolveInfo,
 ) => AsyncIterable<TResult> | Promise<AsyncIterable<TResult>>;
 
 export type SubscriptionResolveFn<TResult, TParent, TContext, TArgs> = (
   parent: TParent,
   args: TArgs,
   context: TContext,
-  info: GraphQLResolveInfo
+  info: GraphQLResolveInfo,
 ) => TResult | Promise<TResult>;
 
-export interface SubscriptionSubscriberObject<TResult, TKey extends string, TParent, TContext, TArgs> {
+export interface SubscriptionSubscriberObject<
+  TResult,
+  TKey extends string,
+  TParent,
+  TContext,
+  TArgs,
+> {
   subscribe: SubscriptionSubscribeFn<{ [key in TKey]: TResult }, TParent, TContext, TArgs>;
   resolve?: SubscriptionResolveFn<TResult, { [key in TKey]: TResult }, TContext, TArgs>;
 }
@@ -12304,17 +18385,27 @@ export type SubscriptionObject<TResult, TKey extends string, TParent, TContext, 
   | SubscriptionSubscriberObject<TResult, TKey, TParent, TContext, TArgs>
   | SubscriptionResolverObject<TResult, TParent, TContext, TArgs>;
 
-export type SubscriptionResolver<TResult, TKey extends string, TParent = {}, TContext = {}, TArgs = {}> =
+export type SubscriptionResolver<
+  TResult,
+  TKey extends string,
+  TParent = {},
+  TContext = {},
+  TArgs = {},
+> =
   | ((...args: any[]) => SubscriptionObject<TResult, TKey, TParent, TContext, TArgs>)
   | SubscriptionObject<TResult, TKey, TParent, TContext, TArgs>;
 
 export type TypeResolveFn<TTypes, TParent = {}, TContext = {}> = (
   parent: TParent,
   context: TContext,
-  info: GraphQLResolveInfo
+  info: GraphQLResolveInfo,
 ) => Maybe<TTypes> | Promise<Maybe<TTypes>>;
 
-export type IsTypeOfResolverFn<T = {}, TContext = {}> = (obj: T, context: TContext, info: GraphQLResolveInfo) => boolean | Promise<boolean>;
+export type IsTypeOfResolverFn<T = {}, TContext = {}> = (
+  obj: T,
+  context: TContext,
+  info: GraphQLResolveInfo,
+) => boolean | Promise<boolean>;
 
 export type NextResolverFn<T> = () => Promise<T>;
 
@@ -12323,25 +18414,28 @@ export type DirectiveResolverFn<TResult = {}, TParent = {}, TContext = {}, TArgs
   parent: TParent,
   args: TArgs,
   context: TContext,
-  info: GraphQLResolveInfo
+  info: GraphQLResolveInfo,
 ) => TResult | Promise<TResult>;
 
 /** Mapping of union types */
 export type ResolversUnionTypes<RefType extends Record<string, unknown>> = {
-  InitiationVia: ( InitiationViaIntraLedger ) | ( InitiationViaLn ) | ( InitiationViaOnChain );
-  NotificationAction: ( OpenDeepLinkAction ) | ( OpenExternalLinkAction );
-  SettlementVia: ( SettlementViaIntraLedger ) | ( SettlementViaLn ) | ( SettlementViaOnChain );
-  UserUpdate: ( IntraLedgerUpdate ) | ( LnUpdate ) | ( OnChainUpdate ) | ( Price ) | ( RealtimePrice );
+  InitiationVia: InitiationViaIntraLedger | InitiationViaLn | InitiationViaOnChain;
+  NotificationAction: OpenDeepLinkAction | OpenExternalLinkAction;
+  SettlementVia: SettlementViaIntraLedger | SettlementViaLn | SettlementViaOnChain;
+  UserUpdate: IntraLedgerUpdate | LnUpdate | OnChainUpdate | Price | RealtimePrice;
 };
 
 /** Mapping of interface types */
 export type ResolversInterfaceTypes<RefType extends Record<string, unknown>> = {
-  Account: ( ConsumerAccount );
-  AccountLimit: ( OneDayAccountLimit );
-  Error: ( GraphQlApplicationError );
-  Invoice: ( LnInvoice ) | ( LnNoAmountInvoice );
-  PriceInterface: ( PriceOfOneSatInMinorUnit ) | ( PriceOfOneSettlementMinorUnitInDisplayMinorUnit ) | ( PriceOfOneUsdCentInMinorUnit );
-  Wallet: ( BtcWallet ) | ( UsdWallet );
+  Account: ConsumerAccount;
+  AccountLimit: OneDayAccountLimit;
+  Error: GraphQlApplicationError;
+  Invoice: LnInvoice | LnNoAmountInvoice;
+  PriceInterface:
+    | PriceOfOneSatInMinorUnit
+    | PriceOfOneSettlementMinorUnitInDisplayMinorUnit
+    | PriceOfOneUsdCentInMinorUnit;
+  Wallet: BtcWallet | UsdWallet;
 };
 
 /** Mapping between all available schema types and the resolvers types */
@@ -12549,9 +18643,13 @@ export type ResolversTypes = {
   Minutes: ResolverTypeWrapper<Scalars['Minutes']['output']>;
   MobileVersions: ResolverTypeWrapper<MobileVersions>;
   Mutation: ResolverTypeWrapper<{}>;
-  MyUpdatesPayload: ResolverTypeWrapper<Omit<MyUpdatesPayload, 'update'> & { update?: Maybe<ResolversTypes['UserUpdate']> }>;
+  MyUpdatesPayload: ResolverTypeWrapper<
+    Omit<MyUpdatesPayload, 'update'> & { update?: Maybe<ResolversTypes['UserUpdate']> }
+  >;
   Network: Network;
-  NotificationAction: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['NotificationAction']>;
+  NotificationAction: ResolverTypeWrapper<
+    ResolversUnionTypes<ResolversTypes>['NotificationAction']
+  >;
   NotificationCategory: ResolverTypeWrapper<Scalars['NotificationCategory']['output']>;
   NotificationChannel: NotificationChannel;
   NotificationChannelSettings: ResolverTypeWrapper<NotificationChannelSettings>;
@@ -12621,7 +18719,9 @@ export type ResolversTypes = {
   SpendingPeriod: SpendingPeriod;
   SpendingToggle: ResolverTypeWrapper<SpendingToggle>;
   SpendingWindow: ResolverTypeWrapper<SpendingWindow>;
-  StatefulNotification: ResolverTypeWrapper<Omit<StatefulNotification, 'action'> & { action?: Maybe<ResolversTypes['NotificationAction']> }>;
+  StatefulNotification: ResolverTypeWrapper<
+    Omit<StatefulNotification, 'action'> & { action?: Maybe<ResolversTypes['NotificationAction']> }
+  >;
   StatefulNotificationAcknowledgeInput: StatefulNotificationAcknowledgeInput;
   StatefulNotificationAcknowledgePayload: ResolverTypeWrapper<StatefulNotificationAcknowledgePayload>;
   StatefulNotificationConnection: ResolverTypeWrapper<StatefulNotificationConnection>;
@@ -12637,7 +18737,12 @@ export type ResolversTypes = {
   TotpCode: ResolverTypeWrapper<Scalars['TotpCode']['output']>;
   TotpRegistrationId: ResolverTypeWrapper<Scalars['TotpRegistrationId']['output']>;
   TotpSecret: ResolverTypeWrapper<Scalars['TotpSecret']['output']>;
-  Transaction: ResolverTypeWrapper<Omit<Transaction, 'initiationVia' | 'settlementVia'> & { initiationVia: ResolversTypes['InitiationVia'], settlementVia: ResolversTypes['SettlementVia'] }>;
+  Transaction: ResolverTypeWrapper<
+    Omit<Transaction, 'initiationVia' | 'settlementVia'> & {
+      initiationVia: ResolversTypes['InitiationVia'];
+      settlementVia: ResolversTypes['SettlementVia'];
+    }
+  >;
   TransactionConnection: ResolverTypeWrapper<TransactionConnection>;
   TransactionEdge: ResolverTypeWrapper<TransactionEdge>;
   TransactionStatus: TransactionStatus;
@@ -12870,7 +18975,9 @@ export type ResolversParentTypes = {
   Minutes: Scalars['Minutes']['output'];
   MobileVersions: MobileVersions;
   Mutation: {};
-  MyUpdatesPayload: Omit<MyUpdatesPayload, 'update'> & { update?: Maybe<ResolversParentTypes['UserUpdate']> };
+  MyUpdatesPayload: Omit<MyUpdatesPayload, 'update'> & {
+    update?: Maybe<ResolversParentTypes['UserUpdate']>;
+  };
   NotificationAction: ResolversUnionTypes<ResolversParentTypes>['NotificationAction'];
   NotificationCategory: Scalars['NotificationCategory']['output'];
   NotificationChannelSettings: NotificationChannelSettings;
@@ -12932,7 +19039,9 @@ export type ResolversParentTypes = {
   SpendingLimitStatus: SpendingLimitStatus;
   SpendingToggle: SpendingToggle;
   SpendingWindow: SpendingWindow;
-  StatefulNotification: Omit<StatefulNotification, 'action'> & { action?: Maybe<ResolversParentTypes['NotificationAction']> };
+  StatefulNotification: Omit<StatefulNotification, 'action'> & {
+    action?: Maybe<ResolversParentTypes['NotificationAction']>;
+  };
   StatefulNotificationAcknowledgeInput: StatefulNotificationAcknowledgeInput;
   StatefulNotificationAcknowledgePayload: StatefulNotificationAcknowledgePayload;
   StatefulNotificationConnection: StatefulNotificationConnection;
@@ -12947,7 +19056,10 @@ export type ResolversParentTypes = {
   TotpCode: Scalars['TotpCode']['output'];
   TotpRegistrationId: Scalars['TotpRegistrationId']['output'];
   TotpSecret: Scalars['TotpSecret']['output'];
-  Transaction: Omit<Transaction, 'initiationVia' | 'settlementVia'> & { initiationVia: ResolversParentTypes['InitiationVia'], settlementVia: ResolversParentTypes['SettlementVia'] };
+  Transaction: Omit<Transaction, 'initiationVia' | 'settlementVia'> & {
+    initiationVia: ResolversParentTypes['InitiationVia'];
+    settlementVia: ResolversParentTypes['SettlementVia'];
+  };
   TransactionConnection: TransactionConnection;
   TransactionEdge: TransactionEdge;
   TxExternalId: Scalars['TxExternalId']['output'];
@@ -12993,37 +19105,82 @@ export type DeferDirectiveArgs = {
   label?: Maybe<Scalars['String']['input']>;
 };
 
-export type DeferDirectiveResolver<Result, Parent, ContextType = any, Args = DeferDirectiveArgs> = DirectiveResolverFn<Result, Parent, ContextType, Args>;
+export type DeferDirectiveResolver<
+  Result,
+  Parent,
+  ContextType = any,
+  Args = DeferDirectiveArgs,
+> = DirectiveResolverFn<Result, Parent, ContextType, Args>;
 
-export type AccountResolvers<ContextType = any, ParentType extends ResolversParentTypes['Account'] = ResolversParentTypes['Account']> = {
+export type AccountResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Account'] = ResolversParentTypes['Account'],
+> = {
   __resolveType: TypeResolveFn<'ConsumerAccount', ParentType, ContextType>;
   btcWallet?: Resolver<Maybe<ResolversTypes['BTCWallet']>, ParentType, ContextType>;
-  callbackEndpoints?: Resolver<ReadonlyArray<ResolversTypes['CallbackEndpoint']>, ParentType, ContextType>;
+  callbackEndpoints?: Resolver<
+    ReadonlyArray<ResolversTypes['CallbackEndpoint']>,
+    ParentType,
+    ContextType
+  >;
   callbackPortalUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  csvTransactions?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<AccountCsvTransactionsArgs, 'walletIds'>>;
+  csvTransactions?: Resolver<
+    ResolversTypes['String'],
+    ParentType,
+    ContextType,
+    RequireFields<AccountCsvTransactionsArgs, 'walletIds'>
+  >;
   defaultWallet?: Resolver<ResolversTypes['PublicWallet'], ParentType, ContextType>;
   defaultWalletId?: Resolver<ResolversTypes['WalletId'], ParentType, ContextType>;
   displayCurrency?: Resolver<ResolversTypes['DisplayCurrency'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  invoices?: Resolver<Maybe<ResolversTypes['InvoiceConnection']>, ParentType, ContextType, Partial<AccountInvoicesArgs>>;
+  invoices?: Resolver<
+    Maybe<ResolversTypes['InvoiceConnection']>,
+    ParentType,
+    ContextType,
+    Partial<AccountInvoicesArgs>
+  >;
   level?: Resolver<ResolversTypes['AccountLevel'], ParentType, ContextType>;
   limits?: Resolver<ResolversTypes['AccountLimits'], ParentType, ContextType>;
   notificationSettings?: Resolver<ResolversTypes['NotificationSettings'], ParentType, ContextType>;
-  pendingIncomingTransactions?: Resolver<ReadonlyArray<ResolversTypes['Transaction']>, ParentType, ContextType, Partial<AccountPendingIncomingTransactionsArgs>>;
+  pendingIncomingTransactions?: Resolver<
+    ReadonlyArray<ResolversTypes['Transaction']>,
+    ParentType,
+    ContextType,
+    Partial<AccountPendingIncomingTransactionsArgs>
+  >;
   realtimePrice?: Resolver<ResolversTypes['RealtimePrice'], ParentType, ContextType>;
-  transactions?: Resolver<Maybe<ResolversTypes['TransactionConnection']>, ParentType, ContextType, Partial<AccountTransactionsArgs>>;
+  transactions?: Resolver<
+    Maybe<ResolversTypes['TransactionConnection']>,
+    ParentType,
+    ContextType,
+    Partial<AccountTransactionsArgs>
+  >;
   usdWallet?: Resolver<Maybe<ResolversTypes['UsdWallet']>, ParentType, ContextType>;
-  walletById?: Resolver<ResolversTypes['Wallet'], ParentType, ContextType, RequireFields<AccountWalletByIdArgs, 'walletId'>>;
+  walletById?: Resolver<
+    ResolversTypes['Wallet'],
+    ParentType,
+    ContextType,
+    RequireFields<AccountWalletByIdArgs, 'walletId'>
+  >;
   wallets?: Resolver<ReadonlyArray<ResolversTypes['Wallet']>, ParentType, ContextType>;
 };
 
-export type AccountDeletePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['AccountDeletePayload'] = ResolversParentTypes['AccountDeletePayload']> = {
+export type AccountDeletePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['AccountDeletePayload'] = ResolversParentTypes['AccountDeletePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   success?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type AccountLevelLimitsResolvers<ContextType = any, ParentType extends ResolversParentTypes['AccountLevelLimits'] = ResolversParentTypes['AccountLevelLimits']> = {
+export type AccountLevelLimitsResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['AccountLevelLimits'] = ResolversParentTypes['AccountLevelLimits'],
+> = {
   convert?: Resolver<ResolversTypes['CentAmount'], ParentType, ContextType>;
   internalSend?: Resolver<ResolversTypes['CentAmount'], ParentType, ContextType>;
   interval?: Resolver<ResolversTypes['Seconds'], ParentType, ContextType>;
@@ -13032,28 +19189,42 @@ export type AccountLevelLimitsResolvers<ContextType = any, ParentType extends Re
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type AccountLimitResolvers<ContextType = any, ParentType extends ResolversParentTypes['AccountLimit'] = ResolversParentTypes['AccountLimit']> = {
+export type AccountLimitResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['AccountLimit'] = ResolversParentTypes['AccountLimit'],
+> = {
   __resolveType: TypeResolveFn<'OneDayAccountLimit', ParentType, ContextType>;
   interval?: Resolver<Maybe<ResolversTypes['Seconds']>, ParentType, ContextType>;
   remainingLimit?: Resolver<Maybe<ResolversTypes['CentAmount']>, ParentType, ContextType>;
   totalLimit?: Resolver<ResolversTypes['CentAmount'], ParentType, ContextType>;
 };
 
-export type AccountLimitsResolvers<ContextType = any, ParentType extends ResolversParentTypes['AccountLimits'] = ResolversParentTypes['AccountLimits']> = {
+export type AccountLimitsResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['AccountLimits'] = ResolversParentTypes['AccountLimits'],
+> = {
   convert?: Resolver<ReadonlyArray<ResolversTypes['AccountLimit']>, ParentType, ContextType>;
   internalSend?: Resolver<ReadonlyArray<ResolversTypes['AccountLimit']>, ParentType, ContextType>;
   withdrawal?: Resolver<ReadonlyArray<ResolversTypes['AccountLimit']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type AccountMigrationResolvers<ContextType = any, ParentType extends ResolversParentTypes['AccountMigration'] = ResolversParentTypes['AccountMigration']> = {
+export type AccountMigrationResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['AccountMigration'] = ResolversParentTypes['AccountMigration'],
+> = {
   preview?: Resolver<ResolversTypes['AccountMigrationPreview'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['MigrationStatus'], ParentType, ContextType>;
   transferPaymentHash?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type AccountMigrationPreviewResolvers<ContextType = any, ParentType extends ResolversParentTypes['AccountMigrationPreview'] = ResolversParentTypes['AccountMigrationPreview']> = {
+export type AccountMigrationPreviewResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['AccountMigrationPreview'] = ResolversParentTypes['AccountMigrationPreview'],
+> = {
   balanceSats?: Resolver<ResolversTypes['SatAmount'], ParentType, ContextType>;
   feeCoveredByBlink?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   feeSats?: Resolver<ResolversTypes['SatAmount'], ParentType, ContextType>;
@@ -13061,25 +19232,41 @@ export type AccountMigrationPreviewResolvers<ContextType = any, ParentType exten
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type AccountUpdateDefaultWalletIdPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['AccountUpdateDefaultWalletIdPayload'] = ResolversParentTypes['AccountUpdateDefaultWalletIdPayload']> = {
+export type AccountUpdateDefaultWalletIdPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['AccountUpdateDefaultWalletIdPayload'] = ResolversParentTypes['AccountUpdateDefaultWalletIdPayload'],
+> = {
   account?: Resolver<Maybe<ResolversTypes['ConsumerAccount']>, ParentType, ContextType>;
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type AccountUpdateDisplayCurrencyPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['AccountUpdateDisplayCurrencyPayload'] = ResolversParentTypes['AccountUpdateDisplayCurrencyPayload']> = {
+export type AccountUpdateDisplayCurrencyPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['AccountUpdateDisplayCurrencyPayload'] = ResolversParentTypes['AccountUpdateDisplayCurrencyPayload'],
+> = {
   account?: Resolver<Maybe<ResolversTypes['ConsumerAccount']>, ParentType, ContextType>;
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type AccountUpdateNotificationSettingsPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['AccountUpdateNotificationSettingsPayload'] = ResolversParentTypes['AccountUpdateNotificationSettingsPayload']> = {
+export type AccountUpdateNotificationSettingsPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['AccountUpdateNotificationSettingsPayload'] = ResolversParentTypes['AccountUpdateNotificationSettingsPayload'],
+> = {
   account?: Resolver<Maybe<ResolversTypes['ConsumerAccount']>, ParentType, ContextType>;
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type AccountWindDownResolvers<ContextType = any, ParentType extends ResolversParentTypes['AccountWindDown'] = ResolversParentTypes['AccountWindDown']> = {
+export type AccountWindDownResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['AccountWindDown'] = ResolversParentTypes['AccountWindDown'],
+> = {
   finalDeadline?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   gateArmsAt?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   reason?: Resolver<ResolversTypes['WindDownReason'], ParentType, ContextType>;
@@ -13089,7 +19276,10 @@ export type AccountWindDownResolvers<ContextType = any, ParentType extends Resol
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type ApiKeyResolvers<ContextType = any, ParentType extends ResolversParentTypes['ApiKey'] = ResolversParentTypes['ApiKey']> = {
+export type ApiKeyResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['ApiKey'] = ResolversParentTypes['ApiKey'],
+> = {
   createdAt?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   expired?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   expiresAt?: Resolver<Maybe<ResolversTypes['Timestamp']>, ParentType, ContextType>;
@@ -13103,13 +19293,20 @@ export type ApiKeyResolvers<ContextType = any, ParentType extends ResolversParen
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type ApiKeyCreatePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['ApiKeyCreatePayload'] = ResolversParentTypes['ApiKeyCreatePayload']> = {
+export type ApiKeyCreatePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['ApiKeyCreatePayload'] = ResolversParentTypes['ApiKeyCreatePayload'],
+> = {
   apiKey?: Resolver<ResolversTypes['ApiKey'], ParentType, ContextType>;
   apiKeySecret?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type ApiKeyLimitsResolvers<ContextType = any, ParentType extends ResolversParentTypes['ApiKeyLimits'] = ResolversParentTypes['ApiKeyLimits']> = {
+export type ApiKeyLimitsResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['ApiKeyLimits'] = ResolversParentTypes['ApiKeyLimits'],
+> = {
   annualLimitSats?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   annualSpentSats?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   dailyLimitSats?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
@@ -13121,94 +19318,187 @@ export type ApiKeyLimitsResolvers<ContextType = any, ParentType extends Resolver
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type ApiKeyRevokePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['ApiKeyRevokePayload'] = ResolversParentTypes['ApiKeyRevokePayload']> = {
+export type ApiKeyRevokePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['ApiKeyRevokePayload'] = ResolversParentTypes['ApiKeyRevokePayload'],
+> = {
   apiKey?: Resolver<ResolversTypes['ApiKey'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type ApiKeySetLimitPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['ApiKeySetLimitPayload'] = ResolversParentTypes['ApiKeySetLimitPayload']> = {
+export type ApiKeySetLimitPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['ApiKeySetLimitPayload'] = ResolversParentTypes['ApiKeySetLimitPayload'],
+> = {
   apiKey?: Resolver<ResolversTypes['ApiKey'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface AuthTokenScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['AuthToken'], any> {
+export interface AuthTokenScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['AuthToken'], any> {
   name: 'AuthToken';
 }
 
-export type AuthTokenPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['AuthTokenPayload'] = ResolversParentTypes['AuthTokenPayload']> = {
+export type AuthTokenPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['AuthTokenPayload'] = ResolversParentTypes['AuthTokenPayload'],
+> = {
   authToken?: Resolver<Maybe<ResolversTypes['AuthToken']>, ParentType, ContextType>;
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   totpRequired?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type AuthorizationResolvers<ContextType = any, ParentType extends ResolversParentTypes['Authorization'] = ResolversParentTypes['Authorization']> = {
+export type AuthorizationResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Authorization'] = ResolversParentTypes['Authorization'],
+> = {
   scopes?: Resolver<ReadonlyArray<ResolversTypes['Scope']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type BtcWalletResolvers<ContextType = any, ParentType extends ResolversParentTypes['BTCWallet'] = ResolversParentTypes['BTCWallet']> = {
+export type BtcWalletResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['BTCWallet'] = ResolversParentTypes['BTCWallet'],
+> = {
   accountId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   balance?: Resolver<ResolversTypes['SignedAmount'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  invoiceByPaymentHash?: Resolver<ResolversTypes['Invoice'], ParentType, ContextType, RequireFields<BtcWalletInvoiceByPaymentHashArgs, 'paymentHash'>>;
-  invoices?: Resolver<Maybe<ResolversTypes['InvoiceConnection']>, ParentType, ContextType, Partial<BtcWalletInvoicesArgs>>;
+  invoiceByPaymentHash?: Resolver<
+    ResolversTypes['Invoice'],
+    ParentType,
+    ContextType,
+    RequireFields<BtcWalletInvoiceByPaymentHashArgs, 'paymentHash'>
+  >;
+  invoices?: Resolver<
+    Maybe<ResolversTypes['InvoiceConnection']>,
+    ParentType,
+    ContextType,
+    Partial<BtcWalletInvoicesArgs>
+  >;
   pendingIncomingBalance?: Resolver<ResolversTypes['SignedAmount'], ParentType, ContextType>;
-  pendingIncomingTransactions?: Resolver<ReadonlyArray<ResolversTypes['Transaction']>, ParentType, ContextType>;
-  pendingIncomingTransactionsByAddress?: Resolver<ReadonlyArray<ResolversTypes['Transaction']>, ParentType, ContextType, RequireFields<BtcWalletPendingIncomingTransactionsByAddressArgs, 'address'>>;
-  transactionById?: Resolver<ResolversTypes['Transaction'], ParentType, ContextType, RequireFields<BtcWalletTransactionByIdArgs, 'transactionId'>>;
-  transactions?: Resolver<Maybe<ResolversTypes['TransactionConnection']>, ParentType, ContextType, Partial<BtcWalletTransactionsArgs>>;
-  transactionsByAddress?: Resolver<Maybe<ResolversTypes['TransactionConnection']>, ParentType, ContextType, RequireFields<BtcWalletTransactionsByAddressArgs, 'address'>>;
-  transactionsByPaymentHash?: Resolver<ReadonlyArray<ResolversTypes['Transaction']>, ParentType, ContextType, RequireFields<BtcWalletTransactionsByPaymentHashArgs, 'paymentHash'>>;
-  transactionsByPaymentRequest?: Resolver<ReadonlyArray<ResolversTypes['Transaction']>, ParentType, ContextType, RequireFields<BtcWalletTransactionsByPaymentRequestArgs, 'paymentRequest'>>;
+  pendingIncomingTransactions?: Resolver<
+    ReadonlyArray<ResolversTypes['Transaction']>,
+    ParentType,
+    ContextType
+  >;
+  pendingIncomingTransactionsByAddress?: Resolver<
+    ReadonlyArray<ResolversTypes['Transaction']>,
+    ParentType,
+    ContextType,
+    RequireFields<BtcWalletPendingIncomingTransactionsByAddressArgs, 'address'>
+  >;
+  transactionById?: Resolver<
+    ResolversTypes['Transaction'],
+    ParentType,
+    ContextType,
+    RequireFields<BtcWalletTransactionByIdArgs, 'transactionId'>
+  >;
+  transactions?: Resolver<
+    Maybe<ResolversTypes['TransactionConnection']>,
+    ParentType,
+    ContextType,
+    Partial<BtcWalletTransactionsArgs>
+  >;
+  transactionsByAddress?: Resolver<
+    Maybe<ResolversTypes['TransactionConnection']>,
+    ParentType,
+    ContextType,
+    RequireFields<BtcWalletTransactionsByAddressArgs, 'address'>
+  >;
+  transactionsByPaymentHash?: Resolver<
+    ReadonlyArray<ResolversTypes['Transaction']>,
+    ParentType,
+    ContextType,
+    RequireFields<BtcWalletTransactionsByPaymentHashArgs, 'paymentHash'>
+  >;
+  transactionsByPaymentRequest?: Resolver<
+    ReadonlyArray<ResolversTypes['Transaction']>,
+    ParentType,
+    ContextType,
+    RequireFields<BtcWalletTransactionsByPaymentRequestArgs, 'paymentRequest'>
+  >;
   walletCurrency?: Resolver<ResolversTypes['WalletCurrency'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type BlockInfoResolvers<ContextType = any, ParentType extends ResolversParentTypes['BlockInfo'] = ResolversParentTypes['BlockInfo']> = {
+export type BlockInfoResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['BlockInfo'] = ResolversParentTypes['BlockInfo'],
+> = {
   blockHash?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   blockHeight?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type BtcMapPlaceResolvers<ContextType = any, ParentType extends ResolversParentTypes['BtcMapPlace'] = ResolversParentTypes['BtcMapPlace']> = {
+export type BtcMapPlaceResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['BtcMapPlace'] = ResolversParentTypes['BtcMapPlace'],
+> = {
   externalId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   origin?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type BtcMapPlacePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['BtcMapPlacePayload'] = ResolversParentTypes['BtcMapPlacePayload']> = {
+export type BtcMapPlacePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['BtcMapPlacePayload'] = ResolversParentTypes['BtcMapPlacePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   place?: Resolver<Maybe<ResolversTypes['BtcMapPlace']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type BuildInformationResolvers<ContextType = any, ParentType extends ResolversParentTypes['BuildInformation'] = ResolversParentTypes['BuildInformation']> = {
+export type BuildInformationResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['BuildInformation'] = ResolversParentTypes['BuildInformation'],
+> = {
   commitHash?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   helmRevision?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CallbackEndpointResolvers<ContextType = any, ParentType extends ResolversParentTypes['CallbackEndpoint'] = ResolversParentTypes['CallbackEndpoint']> = {
+export type CallbackEndpointResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CallbackEndpoint'] = ResolversParentTypes['CallbackEndpoint'],
+> = {
   id?: Resolver<ResolversTypes['EndpointId'], ParentType, ContextType>;
   url?: Resolver<ResolversTypes['EndpointUrl'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CallbackEndpointAddPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['CallbackEndpointAddPayload'] = ResolversParentTypes['CallbackEndpointAddPayload']> = {
+export type CallbackEndpointAddPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CallbackEndpointAddPayload'] = ResolversParentTypes['CallbackEndpointAddPayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   id?: Resolver<Maybe<ResolversTypes['EndpointId']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CaptchaCreateChallengePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['CaptchaCreateChallengePayload'] = ResolversParentTypes['CaptchaCreateChallengePayload']> = {
+export type CaptchaCreateChallengePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CaptchaCreateChallengePayload'] = ResolversParentTypes['CaptchaCreateChallengePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   result?: Resolver<Maybe<ResolversTypes['CaptchaCreateChallengeResult']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CaptchaCreateChallengeResultResolvers<ContextType = any, ParentType extends ResolversParentTypes['CaptchaCreateChallengeResult'] = ResolversParentTypes['CaptchaCreateChallengeResult']> = {
+export type CaptchaCreateChallengeResultResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CaptchaCreateChallengeResult'] = ResolversParentTypes['CaptchaCreateChallengeResult'],
+> = {
   challengeCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   failbackMode?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -13216,7 +19506,10 @@ export type CaptchaCreateChallengeResultResolvers<ContextType = any, ParentType 
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardResolvers<ContextType = any, ParentType extends ResolversParentTypes['Card'] = ResolversParentTypes['Card']> = {
+export type CardResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Card'] = ResolversParentTypes['Card'],
+> = {
   cardType?: Resolver<ResolversTypes['CardType'], ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   dailyLimitCents?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
@@ -13227,46 +19520,81 @@ export type CardResolvers<ContextType = any, ParentType extends ResolversParentT
   pinSetAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   shippingAddress?: Resolver<Maybe<ResolversTypes['ShippingAddress']>, ParentType, ContextType>;
   spendingControls?: Resolver<ResolversTypes['CardSpendingControls'], ParentType, ContextType>;
-  spendingLimitStatus?: Resolver<ReadonlyArray<ResolversTypes['SpendingLimitStatus']>, ParentType, ContextType>;
-  spendingLimits?: Resolver<ReadonlyArray<ResolversTypes['SpendingLimit']>, ParentType, ContextType>;
-  spendingToggles?: Resolver<ReadonlyArray<ResolversTypes['SpendingToggle']>, ParentType, ContextType>;
+  spendingLimitStatus?: Resolver<
+    ReadonlyArray<ResolversTypes['SpendingLimitStatus']>,
+    ParentType,
+    ContextType
+  >;
+  spendingLimits?: Resolver<
+    ReadonlyArray<ResolversTypes['SpendingLimit']>,
+    ParentType,
+    ContextType
+  >;
+  spendingToggles?: Resolver<
+    ReadonlyArray<ResolversTypes['SpendingToggle']>,
+    ParentType,
+    ContextType
+  >;
   status?: Resolver<ResolversTypes['CardStatus'], ParentType, ContextType>;
   walletAddedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardActivationResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardActivation'] = ResolversParentTypes['CardActivation']> = {
+export type CardActivationResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardActivation'] = ResolversParentTypes['CardActivation'],
+> = {
   setupCompletedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   step?: Resolver<ResolversTypes['CardActivationStep'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardBalanceResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardBalance'] = ResolversParentTypes['CardBalance']> = {
+export type CardBalanceResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['CardBalance'] = ResolversParentTypes['CardBalance'],
+> = {
   available?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   pending?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   posted?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardCollateralBalanceResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardCollateralBalance'] = ResolversParentTypes['CardCollateralBalance']> = {
+export type CardCollateralBalanceResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardCollateralBalance'] = ResolversParentTypes['CardCollateralBalance'],
+> = {
   availableSats?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   pendingSats?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   settledSats?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardCollateralDepositIntentResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardCollateralDepositIntent'] = ResolversParentTypes['CardCollateralDepositIntent']> = {
+export type CardCollateralDepositIntentResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardCollateralDepositIntent'] = ResolversParentTypes['CardCollateralDepositIntent'],
+> = {
   creditedSats?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   declaredAmountSats?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   expiresAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  lateCredits?: Resolver<ReadonlyArray<ResolversTypes['CardCollateralLateCredit']>, ParentType, ContextType>;
+  lateCredits?: Resolver<
+    ReadonlyArray<ResolversTypes['CardCollateralLateCredit']>,
+    ParentType,
+    ContextType
+  >;
   method?: Resolver<ResolversTypes['CardCollateralDepositMethod'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['CardCollateralDepositIntentStatus'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardCollateralDepositIntentCreatePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardCollateralDepositIntentCreatePayload'] = ResolversParentTypes['CardCollateralDepositIntentCreatePayload']> = {
+export type CardCollateralDepositIntentCreatePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardCollateralDepositIntentCreatePayload'] = ResolversParentTypes['CardCollateralDepositIntentCreatePayload'],
+> = {
   destination?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   expiresAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   intentId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -13274,14 +19602,21 @@ export type CardCollateralDepositIntentCreatePayloadResolvers<ContextType = any,
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardCollateralLateCreditResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardCollateralLateCredit'] = ResolversParentTypes['CardCollateralLateCredit']> = {
+export type CardCollateralLateCreditResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardCollateralLateCredit'] = ResolversParentTypes['CardCollateralLateCredit'],
+> = {
   amountSats?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   creditedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['CardCollateralLateCreditStatus'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardHolderResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardHolder'] = ResolversParentTypes['CardHolder']> = {
+export type CardHolderResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['CardHolder'] = ResolversParentTypes['CardHolder'],
+> = {
   address?: Resolver<Maybe<ResolversTypes['CardholderAddress']>, ParentType, ContextType>;
   dateOfBirth?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   firstName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -13289,7 +19624,10 @@ export type CardHolderResolvers<ContextType = any, ParentType extends ResolversP
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardMerchantResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardMerchant'] = ResolversParentTypes['CardMerchant']> = {
+export type CardMerchantResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['CardMerchant'] = ResolversParentTypes['CardMerchant'],
+> = {
   brandName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   category?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   categoryGroup?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -13306,7 +19644,11 @@ export type CardMerchantResolvers<ContextType = any, ParentType extends Resolver
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardProvisioningDataResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardProvisioningData'] = ResolversParentTypes['CardProvisioningData']> = {
+export type CardProvisioningDataResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardProvisioningData'] = ResolversParentTypes['CardProvisioningData'],
+> = {
   cardSecret?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   cardholderAddress?: Resolver<Maybe<ResolversTypes['CardholderAddress']>, ParentType, ContextType>;
   displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -13314,7 +19656,11 @@ export type CardProvisioningDataResolvers<ContextType = any, ParentType extends 
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardReplacementResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardReplacement'] = ResolversParentTypes['CardReplacement']> = {
+export type CardReplacementResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardReplacement'] = ResolversParentTypes['CardReplacement'],
+> = {
   cardId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   deliveryOption?: Resolver<Maybe<ResolversTypes['CardDeliveryOption']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -13326,7 +19672,11 @@ export type CardReplacementResolvers<ContextType = any, ParentType extends Resol
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardSecretsEncryptedResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardSecretsEncrypted'] = ResolversParentTypes['CardSecretsEncrypted']> = {
+export type CardSecretsEncryptedResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardSecretsEncrypted'] = ResolversParentTypes['CardSecretsEncrypted'],
+> = {
   encryptedCvc?: Resolver<ResolversTypes['EncryptedData'], ParentType, ContextType>;
   encryptedPan?: Resolver<ResolversTypes['EncryptedData'], ParentType, ContextType>;
   expirationMonth?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -13334,31 +19684,63 @@ export type CardSecretsEncryptedResolvers<ContextType = any, ParentType extends 
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardSpendingControlsResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardSpendingControls'] = ResolversParentTypes['CardSpendingControls']> = {
+export type CardSpendingControlsResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardSpendingControls'] = ResolversParentTypes['CardSpendingControls'],
+> = {
   toggles?: Resolver<ReadonlyArray<ResolversTypes['SpendingToggle']>, ParentType, ContextType>;
   windows?: Resolver<ReadonlyArray<ResolversTypes['SpendingWindow']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardSpendingLimitRemovePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardSpendingLimitRemovePayload'] = ResolversParentTypes['CardSpendingLimitRemovePayload']> = {
+export type CardSpendingLimitRemovePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardSpendingLimitRemovePayload'] = ResolversParentTypes['CardSpendingLimitRemovePayload'],
+> = {
   removedLimit?: Resolver<ResolversTypes['SpendingLimit'], ParentType, ContextType>;
-  statuses?: Resolver<ReadonlyArray<ResolversTypes['SpendingLimitStatus']>, ParentType, ContextType>;
+  statuses?: Resolver<
+    ReadonlyArray<ResolversTypes['SpendingLimitStatus']>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardSpendingLimitSetPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardSpendingLimitSetPayload'] = ResolversParentTypes['CardSpendingLimitSetPayload']> = {
+export type CardSpendingLimitSetPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardSpendingLimitSetPayload'] = ResolversParentTypes['CardSpendingLimitSetPayload'],
+> = {
   limit?: Resolver<ResolversTypes['SpendingLimit'], ParentType, ContextType>;
-  statuses?: Resolver<ReadonlyArray<ResolversTypes['SpendingLimitStatus']>, ParentType, ContextType>;
+  statuses?: Resolver<
+    ReadonlyArray<ResolversTypes['SpendingLimitStatus']>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardSpendingToggleSetPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardSpendingToggleSetPayload'] = ResolversParentTypes['CardSpendingToggleSetPayload']> = {
-  statuses?: Resolver<ReadonlyArray<ResolversTypes['SpendingLimitStatus']>, ParentType, ContextType>;
+export type CardSpendingToggleSetPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardSpendingToggleSetPayload'] = ResolversParentTypes['CardSpendingToggleSetPayload'],
+> = {
+  statuses?: Resolver<
+    ReadonlyArray<ResolversTypes['SpendingLimitStatus']>,
+    ParentType,
+    ContextType
+  >;
   toggle?: Resolver<ResolversTypes['SpendingToggle'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardTransactionResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardTransaction'] = ResolversParentTypes['CardTransaction']> = {
+export type CardTransactionResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardTransaction'] = ResolversParentTypes['CardTransaction'],
+> = {
   amount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   btcRate?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   cardId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -13383,19 +19765,31 @@ export type CardTransactionResolvers<ContextType = any, ParentType extends Resol
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardTransactionConnectionResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardTransactionConnection'] = ResolversParentTypes['CardTransactionConnection']> = {
+export type CardTransactionConnectionResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardTransactionConnection'] = ResolversParentTypes['CardTransactionConnection'],
+> = {
   edges?: Resolver<ReadonlyArray<ResolversTypes['CardTransactionEdge']>, ParentType, ContextType>;
   pageInfo?: Resolver<ResolversTypes['CardTransactionPageInfo'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardTransactionEdgeResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardTransactionEdge'] = ResolversParentTypes['CardTransactionEdge']> = {
+export type CardTransactionEdgeResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardTransactionEdge'] = ResolversParentTypes['CardTransactionEdge'],
+> = {
   cursor?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   node?: Resolver<ResolversTypes['CardTransaction'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardTransactionPageInfoResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardTransactionPageInfo'] = ResolversParentTypes['CardTransactionPageInfo']> = {
+export type CardTransactionPageInfoResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardTransactionPageInfo'] = ResolversParentTypes['CardTransactionPageInfo'],
+> = {
   endCursor?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   hasNextPage?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   hasPreviousPage?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -13403,7 +19797,11 @@ export type CardTransactionPageInfoResolvers<ContextType = any, ParentType exten
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardholderAddressResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardholderAddress'] = ResolversParentTypes['CardholderAddress']> = {
+export type CardholderAddressResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CardholderAddress'] = ResolversParentTypes['CardholderAddress'],
+> = {
   city?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   countryCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   line1?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -13415,48 +19813,94 @@ export type CardholderAddressResolvers<ContextType = any, ParentType extends Res
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface CentAmountScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['CentAmount'], any> {
+export interface CentAmountScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['CentAmount'], any> {
   name: 'CentAmount';
 }
 
-export type CentAmountPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['CentAmountPayload'] = ResolversParentTypes['CentAmountPayload']> = {
+export type CentAmountPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CentAmountPayload'] = ResolversParentTypes['CentAmountPayload'],
+> = {
   amount?: Resolver<Maybe<ResolversTypes['CentAmount']>, ParentType, ContextType>;
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type ConsumerAccountResolvers<ContextType = any, ParentType extends ResolversParentTypes['ConsumerAccount'] = ResolversParentTypes['ConsumerAccount']> = {
+export type ConsumerAccountResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['ConsumerAccount'] = ResolversParentTypes['ConsumerAccount'],
+> = {
   btcWallet?: Resolver<Maybe<ResolversTypes['BTCWallet']>, ParentType, ContextType>;
-  callbackEndpoints?: Resolver<ReadonlyArray<ResolversTypes['CallbackEndpoint']>, ParentType, ContextType>;
+  callbackEndpoints?: Resolver<
+    ReadonlyArray<ResolversTypes['CallbackEndpoint']>,
+    ParentType,
+    ContextType
+  >;
   callbackPortalUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   cardActivation?: Resolver<Maybe<ResolversTypes['CardActivation']>, ParentType, ContextType>;
-  cardConsumerApplications?: Resolver<ReadonlyArray<ResolversTypes['ConsumerApplication']>, ParentType, ContextType>;
+  cardConsumerApplications?: Resolver<
+    ReadonlyArray<ResolversTypes['ConsumerApplication']>,
+    ParentType,
+    ContextType
+  >;
   cards?: Resolver<ReadonlyArray<ResolversTypes['Card']>, ParentType, ContextType>;
-  csvTransactions?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<ConsumerAccountCsvTransactionsArgs, 'walletIds'>>;
+  csvTransactions?: Resolver<
+    ResolversTypes['String'],
+    ParentType,
+    ContextType,
+    RequireFields<ConsumerAccountCsvTransactionsArgs, 'walletIds'>
+  >;
   defaultWallet?: Resolver<ResolversTypes['PublicWallet'], ParentType, ContextType>;
   defaultWalletId?: Resolver<ResolversTypes['WalletId'], ParentType, ContextType>;
   displayCurrency?: Resolver<ResolversTypes['DisplayCurrency'], ParentType, ContextType>;
   firstName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   flowType?: Resolver<Maybe<ResolversTypes['KycFlowType']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  invoices?: Resolver<Maybe<ResolversTypes['InvoiceConnection']>, ParentType, ContextType, Partial<ConsumerAccountInvoicesArgs>>;
+  invoices?: Resolver<
+    Maybe<ResolversTypes['InvoiceConnection']>,
+    ParentType,
+    ContextType,
+    Partial<ConsumerAccountInvoicesArgs>
+  >;
   lastName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   level?: Resolver<ResolversTypes['AccountLevel'], ParentType, ContextType>;
   limits?: Resolver<ResolversTypes['AccountLimits'], ParentType, ContextType>;
   notificationSettings?: Resolver<ResolversTypes['NotificationSettings'], ParentType, ContextType>;
   onboardingStatus?: Resolver<Maybe<ResolversTypes['OnboardingStatus']>, ParentType, ContextType>;
-  pendingIncomingTransactions?: Resolver<ReadonlyArray<ResolversTypes['Transaction']>, ParentType, ContextType, Partial<ConsumerAccountPendingIncomingTransactionsArgs>>;
+  pendingIncomingTransactions?: Resolver<
+    ReadonlyArray<ResolversTypes['Transaction']>,
+    ParentType,
+    ContextType,
+    Partial<ConsumerAccountPendingIncomingTransactionsArgs>
+  >;
   quiz?: Resolver<ReadonlyArray<ResolversTypes['Quiz']>, ParentType, ContextType>;
   realtimePrice?: Resolver<ResolversTypes['RealtimePrice'], ParentType, ContextType>;
-  transactions?: Resolver<Maybe<ResolversTypes['TransactionConnection']>, ParentType, ContextType, Partial<ConsumerAccountTransactionsArgs>>;
+  transactions?: Resolver<
+    Maybe<ResolversTypes['TransactionConnection']>,
+    ParentType,
+    ContextType,
+    Partial<ConsumerAccountTransactionsArgs>
+  >;
   usdWallet?: Resolver<Maybe<ResolversTypes['UsdWallet']>, ParentType, ContextType>;
-  walletById?: Resolver<ResolversTypes['Wallet'], ParentType, ContextType, RequireFields<ConsumerAccountWalletByIdArgs, 'walletId'>>;
+  walletById?: Resolver<
+    ResolversTypes['Wallet'],
+    ParentType,
+    ContextType,
+    RequireFields<ConsumerAccountWalletByIdArgs, 'walletId'>
+  >;
   wallets?: Resolver<ReadonlyArray<ResolversTypes['Wallet']>, ParentType, ContextType>;
   welcomeProfile?: Resolver<Maybe<ResolversTypes['WelcomeProfile']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type ConsumerApplicationResolvers<ContextType = any, ParentType extends ResolversParentTypes['ConsumerApplication'] = ResolversParentTypes['ConsumerApplication']> = {
+export type ConsumerApplicationResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['ConsumerApplication'] = ResolversParentTypes['ConsumerApplication'],
+> = {
   applicationCompletionLink?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   applicationReason?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   applicationStatus?: Resolver<ResolversTypes['ApplicationStatus'], ParentType, ContextType>;
@@ -13466,7 +19910,10 @@ export type ConsumerApplicationResolvers<ContextType = any, ParentType extends R
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type ContactResolvers<ContextType = any, ParentType extends ResolversParentTypes['Contact'] = ResolversParentTypes['Contact']> = {
+export type ContactResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Contact'] = ResolversParentTypes['Contact'],
+> = {
   createdAt?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   displayName?: Resolver<Maybe<ResolversTypes['ContactDisplayName']>, ParentType, ContextType>;
   handle?: Resolver<ResolversTypes['ContactHandle'], ParentType, ContextType>;
@@ -13477,45 +19924,67 @@ export type ContactResolvers<ContextType = any, ParentType extends ResolversPare
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface ContactAliasScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['ContactAlias'], any> {
+export interface ContactAliasScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['ContactAlias'], any> {
   name: 'ContactAlias';
 }
 
-export interface ContactDisplayNameScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['ContactDisplayName'], any> {
+export interface ContactDisplayNameScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['ContactDisplayName'], any> {
   name: 'ContactDisplayName';
 }
 
-export interface ContactHandleScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['ContactHandle'], any> {
+export interface ContactHandleScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['ContactHandle'], any> {
   name: 'ContactHandle';
 }
 
-export interface ContactIdScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['ContactId'], any> {
+export interface ContactIdScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['ContactId'], any> {
   name: 'ContactId';
 }
 
-export type ContactPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['ContactPayload'] = ResolversParentTypes['ContactPayload']> = {
+export type ContactPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['ContactPayload'] = ResolversParentTypes['ContactPayload'],
+> = {
   contact?: Resolver<Maybe<ResolversTypes['Contact']>, ParentType, ContextType>;
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CoordinatesResolvers<ContextType = any, ParentType extends ResolversParentTypes['Coordinates'] = ResolversParentTypes['Coordinates']> = {
+export type CoordinatesResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Coordinates'] = ResolversParentTypes['Coordinates'],
+> = {
   latitude?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   longitude?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CountryResolvers<ContextType = any, ParentType extends ResolversParentTypes['Country'] = ResolversParentTypes['Country']> = {
+export type CountryResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Country'] = ResolversParentTypes['Country'],
+> = {
   id?: Resolver<ResolversTypes['CountryCode'], ParentType, ContextType>;
-  supportedAuthChannels?: Resolver<ReadonlyArray<ResolversTypes['PhoneCodeChannelType']>, ParentType, ContextType>;
+  supportedAuthChannels?: Resolver<
+    ReadonlyArray<ResolversTypes['PhoneCodeChannelType']>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface CountryCodeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['CountryCode'], any> {
+export interface CountryCodeScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['CountryCode'], any> {
   name: 'CountryCode';
 }
 
-export type CurrencyResolvers<ContextType = any, ParentType extends ResolversParentTypes['Currency'] = ResolversParentTypes['Currency']> = {
+export type CurrencyResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Currency'] = ResolversParentTypes['Currency'],
+> = {
   flag?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   fractionDigits?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -13524,7 +19993,11 @@ export type CurrencyResolvers<ContextType = any, ParentType extends ResolversPar
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CurrencyConversionEstimationResolvers<ContextType = any, ParentType extends ResolversParentTypes['CurrencyConversionEstimation'] = ResolversParentTypes['CurrencyConversionEstimation']> = {
+export type CurrencyConversionEstimationResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CurrencyConversionEstimation'] = ResolversParentTypes['CurrencyConversionEstimation'],
+> = {
   btcSatAmount?: Resolver<ResolversTypes['SatAmount'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   timestamp?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
@@ -13532,23 +20005,36 @@ export type CurrencyConversionEstimationResolvers<ContextType = any, ParentType 
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CustodialRestrictionsResolvers<ContextType = any, ParentType extends ResolversParentTypes['CustodialRestrictions'] = ResolversParentTypes['CustodialRestrictions']> = {
+export type CustodialRestrictionsResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['CustodialRestrictions'] = ResolversParentTypes['CustodialRestrictions'],
+> = {
   dollarBalance?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   transfer?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['DateTime'], any> {
+export interface DateTimeScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['DateTime'], any> {
   name: 'DateTime';
 }
 
-export type DepositFeeTierResolvers<ContextType = any, ParentType extends ResolversParentTypes['DepositFeeTier'] = ResolversParentTypes['DepositFeeTier']> = {
+export type DepositFeeTierResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['DepositFeeTier'] = ResolversParentTypes['DepositFeeTier'],
+> = {
   amount?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   maxAmount?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type DepositFeesInformationResolvers<ContextType = any, ParentType extends ResolversParentTypes['DepositFeesInformation'] = ResolversParentTypes['DepositFeesInformation']> = {
+export type DepositFeesInformationResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['DepositFeesInformation'] = ResolversParentTypes['DepositFeesInformation'],
+> = {
   minBankFee?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   minBankFeeThreshold?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   ratio?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -13556,107 +20042,169 @@ export type DepositFeesInformationResolvers<ContextType = any, ParentType extend
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface DisplayCurrencyScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['DisplayCurrency'], any> {
+export interface DisplayCurrencyScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['DisplayCurrency'], any> {
   name: 'DisplayCurrency';
 }
 
-export type EmailResolvers<ContextType = any, ParentType extends ResolversParentTypes['Email'] = ResolversParentTypes['Email']> = {
+export type EmailResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Email'] = ResolversParentTypes['Email'],
+> = {
   address?: Resolver<Maybe<ResolversTypes['EmailAddress']>, ParentType, ContextType>;
   verified?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface EmailAddressScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['EmailAddress'], any> {
+export interface EmailAddressScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['EmailAddress'], any> {
   name: 'EmailAddress';
 }
 
-export interface EmailRegistrationIdScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['EmailRegistrationId'], any> {
+export interface EmailRegistrationIdScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['EmailRegistrationId'], any> {
   name: 'EmailRegistrationId';
 }
 
-export type EncryptedDataResolvers<ContextType = any, ParentType extends ResolversParentTypes['EncryptedData'] = ResolversParentTypes['EncryptedData']> = {
+export type EncryptedDataResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['EncryptedData'] = ResolversParentTypes['EncryptedData'],
+> = {
   data?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   iv?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface EndpointIdScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['EndpointId'], any> {
+export interface EndpointIdScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['EndpointId'], any> {
   name: 'EndpointId';
 }
 
-export interface EndpointUrlScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['EndpointUrl'], any> {
+export interface EndpointUrlScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['EndpointUrl'], any> {
   name: 'EndpointUrl';
 }
 
-export type ErrorResolvers<ContextType = any, ParentType extends ResolversParentTypes['Error'] = ResolversParentTypes['Error']> = {
+export type ErrorResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Error'] = ResolversParentTypes['Error'],
+> = {
   __resolveType: TypeResolveFn<'GraphQLApplicationError', ParentType, ContextType>;
   code?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   message?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   path?: Resolver<Maybe<ReadonlyArray<Maybe<ResolversTypes['String']>>>, ParentType, ContextType>;
 };
 
-export interface FeedbackScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['Feedback'], any> {
+export interface FeedbackScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['Feedback'], any> {
   name: 'Feedback';
 }
 
-export type FeesInformationResolvers<ContextType = any, ParentType extends ResolversParentTypes['FeesInformation'] = ResolversParentTypes['FeesInformation']> = {
+export type FeesInformationResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['FeesInformation'] = ResolversParentTypes['FeesInformation'],
+> = {
   deposit?: Resolver<ResolversTypes['DepositFeesInformation'], ParentType, ContextType>;
   inactivityFee?: Resolver<ResolversTypes['InactivityFeeInformation'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type GlobalsResolvers<ContextType = any, ParentType extends ResolversParentTypes['Globals'] = ResolversParentTypes['Globals']> = {
-  accountLimitsByLevel?: Resolver<ReadonlyArray<ResolversTypes['AccountLevelLimits']>, ParentType, ContextType>;
+export type GlobalsResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Globals'] = ResolversParentTypes['Globals'],
+> = {
+  accountLimitsByLevel?: Resolver<
+    ReadonlyArray<ResolversTypes['AccountLevelLimits']>,
+    ParentType,
+    ContextType
+  >;
   blockInfo?: Resolver<Maybe<ResolversTypes['BlockInfo']>, ParentType, ContextType>;
   buildInformation?: Resolver<ResolversTypes['BuildInformation'], ParentType, ContextType>;
   feesInformation?: Resolver<ResolversTypes['FeesInformation'], ParentType, ContextType>;
   lightningAddressDomain?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  lightningAddressDomainAliases?: Resolver<ReadonlyArray<ResolversTypes['String']>, ParentType, ContextType>;
+  lightningAddressDomainAliases?: Resolver<
+    ReadonlyArray<ResolversTypes['String']>,
+    ParentType,
+    ContextType
+  >;
   network?: Resolver<ResolversTypes['Network'], ParentType, ContextType>;
   nodesIds?: Resolver<ReadonlyArray<ResolversTypes['String']>, ParentType, ContextType>;
   supportedCountries?: Resolver<ReadonlyArray<ResolversTypes['Country']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type GraphQlApplicationErrorResolvers<ContextType = any, ParentType extends ResolversParentTypes['GraphQLApplicationError'] = ResolversParentTypes['GraphQLApplicationError']> = {
+export type GraphQlApplicationErrorResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['GraphQLApplicationError'] = ResolversParentTypes['GraphQLApplicationError'],
+> = {
   code?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   message?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   path?: Resolver<Maybe<ReadonlyArray<Maybe<ResolversTypes['String']>>>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface Hex32BytesScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['Hex32Bytes'], any> {
+export interface Hex32BytesScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['Hex32Bytes'], any> {
   name: 'Hex32Bytes';
 }
 
-export type InactivityFeeInformationResolvers<ContextType = any, ParentType extends ResolversParentTypes['InactivityFeeInformation'] = ResolversParentTypes['InactivityFeeInformation']> = {
+export type InactivityFeeInformationResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['InactivityFeeInformation'] = ResolversParentTypes['InactivityFeeInformation'],
+> = {
   effectiveFrom?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   usdCentsPerMonth?: Resolver<ResolversTypes['CentAmount'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type InitiationViaResolvers<ContextType = any, ParentType extends ResolversParentTypes['InitiationVia'] = ResolversParentTypes['InitiationVia']> = {
-  __resolveType: TypeResolveFn<'InitiationViaIntraLedger' | 'InitiationViaLn' | 'InitiationViaOnChain', ParentType, ContextType>;
+export type InitiationViaResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['InitiationVia'] = ResolversParentTypes['InitiationVia'],
+> = {
+  __resolveType: TypeResolveFn<
+    'InitiationViaIntraLedger' | 'InitiationViaLn' | 'InitiationViaOnChain',
+    ParentType,
+    ContextType
+  >;
 };
 
-export type InitiationViaIntraLedgerResolvers<ContextType = any, ParentType extends ResolversParentTypes['InitiationViaIntraLedger'] = ResolversParentTypes['InitiationViaIntraLedger']> = {
+export type InitiationViaIntraLedgerResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['InitiationViaIntraLedger'] = ResolversParentTypes['InitiationViaIntraLedger'],
+> = {
   counterPartyUsername?: Resolver<Maybe<ResolversTypes['Username']>, ParentType, ContextType>;
   counterPartyWalletId?: Resolver<Maybe<ResolversTypes['WalletId']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type InitiationViaLnResolvers<ContextType = any, ParentType extends ResolversParentTypes['InitiationViaLn'] = ResolversParentTypes['InitiationViaLn']> = {
+export type InitiationViaLnResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['InitiationViaLn'] = ResolversParentTypes['InitiationViaLn'],
+> = {
   paymentHash?: Resolver<ResolversTypes['PaymentHash'], ParentType, ContextType>;
   paymentRequest?: Resolver<ResolversTypes['LnPaymentRequest'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type InitiationViaOnChainResolvers<ContextType = any, ParentType extends ResolversParentTypes['InitiationViaOnChain'] = ResolversParentTypes['InitiationViaOnChain']> = {
+export type InitiationViaOnChainResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['InitiationViaOnChain'] = ResolversParentTypes['InitiationViaOnChain'],
+> = {
   address?: Resolver<ResolversTypes['OnChainAddress'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type IntraLedgerUpdateResolvers<ContextType = any, ParentType extends ResolversParentTypes['IntraLedgerUpdate'] = ResolversParentTypes['IntraLedgerUpdate']> = {
+export type IntraLedgerUpdateResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['IntraLedgerUpdate'] = ResolversParentTypes['IntraLedgerUpdate'],
+> = {
   amount?: Resolver<ResolversTypes['SatAmount'], ParentType, ContextType>;
   displayCurrencyPerSat?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   transaction?: Resolver<ResolversTypes['Transaction'], ParentType, ContextType>;
@@ -13666,7 +20214,10 @@ export type IntraLedgerUpdateResolvers<ContextType = any, ParentType extends Res
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type InvoiceResolvers<ContextType = any, ParentType extends ResolversParentTypes['Invoice'] = ResolversParentTypes['Invoice']> = {
+export type InvoiceResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Invoice'] = ResolversParentTypes['Invoice'],
+> = {
   __resolveType: TypeResolveFn<'LnInvoice' | 'LnNoAmountInvoice', ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   externalId?: Resolver<ResolversTypes['TxExternalId'], ParentType, ContextType>;
@@ -13676,40 +20227,58 @@ export type InvoiceResolvers<ContextType = any, ParentType extends ResolversPare
   paymentStatus?: Resolver<ResolversTypes['InvoicePaymentStatus'], ParentType, ContextType>;
 };
 
-export type InvoiceConnectionResolvers<ContextType = any, ParentType extends ResolversParentTypes['InvoiceConnection'] = ResolversParentTypes['InvoiceConnection']> = {
+export type InvoiceConnectionResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['InvoiceConnection'] = ResolversParentTypes['InvoiceConnection'],
+> = {
   edges?: Resolver<Maybe<ReadonlyArray<ResolversTypes['InvoiceEdge']>>, ParentType, ContextType>;
   pageInfo?: Resolver<ResolversTypes['PageInfo'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type InvoiceEdgeResolvers<ContextType = any, ParentType extends ResolversParentTypes['InvoiceEdge'] = ResolversParentTypes['InvoiceEdge']> = {
+export type InvoiceEdgeResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['InvoiceEdge'] = ResolversParentTypes['InvoiceEdge'],
+> = {
   cursor?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   node?: Resolver<ResolversTypes['Invoice'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface LanguageScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['Language'], any> {
+export interface LanguageScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['Language'], any> {
   name: 'Language';
 }
 
-export type LeaderResolvers<ContextType = any, ParentType extends ResolversParentTypes['Leader'] = ResolversParentTypes['Leader']> = {
+export type LeaderResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Leader'] = ResolversParentTypes['Leader'],
+> = {
   name?: Resolver<Maybe<ResolversTypes['LeaderboardName']>, ParentType, ContextType>;
   points?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   rank?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type LeaderboardResolvers<ContextType = any, ParentType extends ResolversParentTypes['Leaderboard'] = ResolversParentTypes['Leaderboard']> = {
+export type LeaderboardResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Leaderboard'] = ResolversParentTypes['Leaderboard'],
+> = {
   leaders?: Resolver<ReadonlyArray<ResolversTypes['Leader']>, ParentType, ContextType>;
   range?: Resolver<ResolversTypes['WelcomeRange'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface LeaderboardNameScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['LeaderboardName'], any> {
+export interface LeaderboardNameScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['LeaderboardName'], any> {
   name: 'LeaderboardName';
 }
 
-export type LnInvoiceResolvers<ContextType = any, ParentType extends ResolversParentTypes['LnInvoice'] = ResolversParentTypes['LnInvoice']> = {
+export type LnInvoiceResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['LnInvoice'] = ResolversParentTypes['LnInvoice'],
+> = {
   createdAt?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   externalId?: Resolver<ResolversTypes['TxExternalId'], ParentType, ContextType>;
   paymentHash?: Resolver<ResolversTypes['PaymentHash'], ParentType, ContextType>;
@@ -13720,13 +20289,21 @@ export type LnInvoiceResolvers<ContextType = any, ParentType extends ResolversPa
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type LnInvoicePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['LnInvoicePayload'] = ResolversParentTypes['LnInvoicePayload']> = {
+export type LnInvoicePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['LnInvoicePayload'] = ResolversParentTypes['LnInvoicePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   invoice?: Resolver<Maybe<ResolversTypes['LnInvoice']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type LnInvoicePaymentStatusResolvers<ContextType = any, ParentType extends ResolversParentTypes['LnInvoicePaymentStatus'] = ResolversParentTypes['LnInvoicePaymentStatus']> = {
+export type LnInvoicePaymentStatusResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['LnInvoicePaymentStatus'] = ResolversParentTypes['LnInvoicePaymentStatus'],
+> = {
   paymentHash?: Resolver<Maybe<ResolversTypes['PaymentHash']>, ParentType, ContextType>;
   paymentPreimage?: Resolver<Maybe<ResolversTypes['LnPaymentPreImage']>, ParentType, ContextType>;
   paymentRequest?: Resolver<Maybe<ResolversTypes['LnPaymentRequest']>, ParentType, ContextType>;
@@ -13734,7 +20311,11 @@ export type LnInvoicePaymentStatusResolvers<ContextType = any, ParentType extend
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type LnInvoicePaymentStatusPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['LnInvoicePaymentStatusPayload'] = ResolversParentTypes['LnInvoicePaymentStatusPayload']> = {
+export type LnInvoicePaymentStatusPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['LnInvoicePaymentStatusPayload'] = ResolversParentTypes['LnInvoicePaymentStatusPayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   paymentHash?: Resolver<Maybe<ResolversTypes['PaymentHash']>, ParentType, ContextType>;
   paymentPreimage?: Resolver<Maybe<ResolversTypes['LnPaymentPreImage']>, ParentType, ContextType>;
@@ -13743,14 +20324,22 @@ export type LnInvoicePaymentStatusPayloadResolvers<ContextType = any, ParentType
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type LnInvoiceSendAllFeeProbePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['LnInvoiceSendAllFeeProbePayload'] = ResolversParentTypes['LnInvoiceSendAllFeeProbePayload']> = {
+export type LnInvoiceSendAllFeeProbePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['LnInvoiceSendAllFeeProbePayload'] = ResolversParentTypes['LnInvoiceSendAllFeeProbePayload'],
+> = {
   amount?: Resolver<Maybe<ResolversTypes['SatAmount']>, ParentType, ContextType>;
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   fee?: Resolver<Maybe<ResolversTypes['SatAmount']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type LnNoAmountInvoiceResolvers<ContextType = any, ParentType extends ResolversParentTypes['LnNoAmountInvoice'] = ResolversParentTypes['LnNoAmountInvoice']> = {
+export type LnNoAmountInvoiceResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['LnNoAmountInvoice'] = ResolversParentTypes['LnNoAmountInvoice'],
+> = {
   createdAt?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   externalId?: Resolver<ResolversTypes['TxExternalId'], ParentType, ContextType>;
   paymentHash?: Resolver<ResolversTypes['PaymentHash'], ParentType, ContextType>;
@@ -13760,25 +20349,35 @@ export type LnNoAmountInvoiceResolvers<ContextType = any, ParentType extends Res
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type LnNoAmountInvoicePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['LnNoAmountInvoicePayload'] = ResolversParentTypes['LnNoAmountInvoicePayload']> = {
+export type LnNoAmountInvoicePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['LnNoAmountInvoicePayload'] = ResolversParentTypes['LnNoAmountInvoicePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   invoice?: Resolver<Maybe<ResolversTypes['LnNoAmountInvoice']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface LnPaymentPreImageScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['LnPaymentPreImage'], any> {
+export interface LnPaymentPreImageScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['LnPaymentPreImage'], any> {
   name: 'LnPaymentPreImage';
 }
 
-export interface LnPaymentRequestScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['LnPaymentRequest'], any> {
+export interface LnPaymentRequestScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['LnPaymentRequest'], any> {
   name: 'LnPaymentRequest';
 }
 
-export interface LnPaymentSecretScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['LnPaymentSecret'], any> {
+export interface LnPaymentSecretScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['LnPaymentSecret'], any> {
   name: 'LnPaymentSecret';
 }
 
-export type LnUpdateResolvers<ContextType = any, ParentType extends ResolversParentTypes['LnUpdate'] = ResolversParentTypes['LnUpdate']> = {
+export type LnUpdateResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['LnUpdate'] = ResolversParentTypes['LnUpdate'],
+> = {
   paymentHash?: Resolver<ResolversTypes['PaymentHash'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['InvoicePaymentStatus'], ParentType, ContextType>;
   transaction?: Resolver<ResolversTypes['Transaction'], ParentType, ContextType>;
@@ -13786,13 +20385,19 @@ export type LnUpdateResolvers<ContextType = any, ParentType extends ResolversPar
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type MapInfoResolvers<ContextType = any, ParentType extends ResolversParentTypes['MapInfo'] = ResolversParentTypes['MapInfo']> = {
+export type MapInfoResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['MapInfo'] = ResolversParentTypes['MapInfo'],
+> = {
   coordinates?: Resolver<ResolversTypes['Coordinates'], ParentType, ContextType>;
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type MapMarkerResolvers<ContextType = any, ParentType extends ResolversParentTypes['MapMarker'] = ResolversParentTypes['MapMarker']> = {
+export type MapMarkerResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['MapMarker'] = ResolversParentTypes['MapMarker'],
+> = {
   mapInfo?: Resolver<ResolversTypes['MapInfo'], ParentType, ContextType>;
   username?: Resolver<ResolversTypes['Username'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
@@ -13802,7 +20407,10 @@ export interface MemoScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes
   name: 'Memo';
 }
 
-export type MerchantResolvers<ContextType = any, ParentType extends ResolversParentTypes['Merchant'] = ResolversParentTypes['Merchant']> = {
+export type MerchantResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Merchant'] = ResolversParentTypes['Merchant'],
+> = {
   coordinates?: Resolver<ResolversTypes['Coordinates'], ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -13812,179 +20420,652 @@ export type MerchantResolvers<ContextType = any, ParentType extends ResolversPar
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type MerchantPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['MerchantPayload'] = ResolversParentTypes['MerchantPayload']> = {
+export type MerchantPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['MerchantPayload'] = ResolversParentTypes['MerchantPayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   merchant?: Resolver<Maybe<ResolversTypes['Merchant']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type MigrationLnAddressTransferPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['MigrationLnAddressTransferPayload'] = ResolversParentTypes['MigrationLnAddressTransferPayload']> = {
+export type MigrationLnAddressTransferPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['MigrationLnAddressTransferPayload'] = ResolversParentTypes['MigrationLnAddressTransferPayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
-  results?: Resolver<ReadonlyArray<ResolversTypes['MigrationLnAddressTransferResult']>, ParentType, ContextType>;
+  results?: Resolver<
+    ReadonlyArray<ResolversTypes['MigrationLnAddressTransferResult']>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type MigrationLnAddressTransferResultResolvers<ContextType = any, ParentType extends ResolversParentTypes['MigrationLnAddressTransferResult'] = ResolversParentTypes['MigrationLnAddressTransferResult']> = {
+export type MigrationLnAddressTransferResultResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['MigrationLnAddressTransferResult'] = ResolversParentTypes['MigrationLnAddressTransferResult'],
+> = {
   identifier?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   lightningAddress?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['MigrationLnAddressTransferStatus'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type MigrationPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['MigrationPayload'] = ResolversParentTypes['MigrationPayload']> = {
+export type MigrationPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['MigrationPayload'] = ResolversParentTypes['MigrationPayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   migration?: Resolver<Maybe<ResolversTypes['AccountMigration']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface MinutesScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['Minutes'], any> {
+export interface MinutesScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['Minutes'], any> {
   name: 'Minutes';
 }
 
-export type MobileVersionsResolvers<ContextType = any, ParentType extends ResolversParentTypes['MobileVersions'] = ResolversParentTypes['MobileVersions']> = {
+export type MobileVersionsResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['MobileVersions'] = ResolversParentTypes['MobileVersions'],
+> = {
   currentSupported?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   minSupported?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   platform?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type MutationResolvers<ContextType = any, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
+export type MutationResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation'],
+> = {
   accountDelete?: Resolver<ResolversTypes['AccountDeletePayload'], ParentType, ContextType>;
-  accountDisableNotificationCategory?: Resolver<ResolversTypes['AccountUpdateNotificationSettingsPayload'], ParentType, ContextType, RequireFields<MutationAccountDisableNotificationCategoryArgs, 'input'>>;
-  accountDisableNotificationChannel?: Resolver<ResolversTypes['AccountUpdateNotificationSettingsPayload'], ParentType, ContextType, RequireFields<MutationAccountDisableNotificationChannelArgs, 'input'>>;
-  accountEnableNotificationCategory?: Resolver<ResolversTypes['AccountUpdateNotificationSettingsPayload'], ParentType, ContextType, RequireFields<MutationAccountEnableNotificationCategoryArgs, 'input'>>;
-  accountEnableNotificationChannel?: Resolver<ResolversTypes['AccountUpdateNotificationSettingsPayload'], ParentType, ContextType, RequireFields<MutationAccountEnableNotificationChannelArgs, 'input'>>;
-  accountUpdateDefaultWalletId?: Resolver<ResolversTypes['AccountUpdateDefaultWalletIdPayload'], ParentType, ContextType, RequireFields<MutationAccountUpdateDefaultWalletIdArgs, 'input'>>;
-  accountUpdateDisplayCurrency?: Resolver<ResolversTypes['AccountUpdateDisplayCurrencyPayload'], ParentType, ContextType, RequireFields<MutationAccountUpdateDisplayCurrencyArgs, 'input'>>;
-  apiKeyCreate?: Resolver<ResolversTypes['ApiKeyCreatePayload'], ParentType, ContextType, RequireFields<MutationApiKeyCreateArgs, 'input'>>;
-  apiKeyRemoveLimit?: Resolver<ResolversTypes['ApiKeySetLimitPayload'], ParentType, ContextType, RequireFields<MutationApiKeyRemoveLimitArgs, 'input'>>;
-  apiKeyRevoke?: Resolver<ResolversTypes['ApiKeyRevokePayload'], ParentType, ContextType, RequireFields<MutationApiKeyRevokeArgs, 'input'>>;
-  apiKeySetLimit?: Resolver<ResolversTypes['ApiKeySetLimitPayload'], ParentType, ContextType, RequireFields<MutationApiKeySetLimitArgs, 'input'>>;
-  btcMapPlaceSubmit?: Resolver<ResolversTypes['BtcMapPlacePayload'], ParentType, ContextType, RequireFields<MutationBtcMapPlaceSubmitArgs, 'input'>>;
-  callbackEndpointAdd?: Resolver<ResolversTypes['CallbackEndpointAddPayload'], ParentType, ContextType, RequireFields<MutationCallbackEndpointAddArgs, 'input'>>;
-  callbackEndpointDelete?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, RequireFields<MutationCallbackEndpointDeleteArgs, 'input'>>;
-  captchaCreateChallenge?: Resolver<ResolversTypes['CaptchaCreateChallengePayload'], ParentType, ContextType>;
-  captchaRequestAuthCode?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, RequireFields<MutationCaptchaRequestAuthCodeArgs, 'input'>>;
+  accountDisableNotificationCategory?: Resolver<
+    ResolversTypes['AccountUpdateNotificationSettingsPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationAccountDisableNotificationCategoryArgs, 'input'>
+  >;
+  accountDisableNotificationChannel?: Resolver<
+    ResolversTypes['AccountUpdateNotificationSettingsPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationAccountDisableNotificationChannelArgs, 'input'>
+  >;
+  accountEnableNotificationCategory?: Resolver<
+    ResolversTypes['AccountUpdateNotificationSettingsPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationAccountEnableNotificationCategoryArgs, 'input'>
+  >;
+  accountEnableNotificationChannel?: Resolver<
+    ResolversTypes['AccountUpdateNotificationSettingsPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationAccountEnableNotificationChannelArgs, 'input'>
+  >;
+  accountUpdateDefaultWalletId?: Resolver<
+    ResolversTypes['AccountUpdateDefaultWalletIdPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationAccountUpdateDefaultWalletIdArgs, 'input'>
+  >;
+  accountUpdateDisplayCurrency?: Resolver<
+    ResolversTypes['AccountUpdateDisplayCurrencyPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationAccountUpdateDisplayCurrencyArgs, 'input'>
+  >;
+  apiKeyCreate?: Resolver<
+    ResolversTypes['ApiKeyCreatePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationApiKeyCreateArgs, 'input'>
+  >;
+  apiKeyRemoveLimit?: Resolver<
+    ResolversTypes['ApiKeySetLimitPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationApiKeyRemoveLimitArgs, 'input'>
+  >;
+  apiKeyRevoke?: Resolver<
+    ResolversTypes['ApiKeyRevokePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationApiKeyRevokeArgs, 'input'>
+  >;
+  apiKeySetLimit?: Resolver<
+    ResolversTypes['ApiKeySetLimitPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationApiKeySetLimitArgs, 'input'>
+  >;
+  btcMapPlaceSubmit?: Resolver<
+    ResolversTypes['BtcMapPlacePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationBtcMapPlaceSubmitArgs, 'input'>
+  >;
+  callbackEndpointAdd?: Resolver<
+    ResolversTypes['CallbackEndpointAddPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCallbackEndpointAddArgs, 'input'>
+  >;
+  callbackEndpointDelete?: Resolver<
+    ResolversTypes['SuccessPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCallbackEndpointDeleteArgs, 'input'>
+  >;
+  captchaCreateChallenge?: Resolver<
+    ResolversTypes['CaptchaCreateChallengePayload'],
+    ParentType,
+    ContextType
+  >;
+  captchaRequestAuthCode?: Resolver<
+    ResolversTypes['SuccessPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCaptchaRequestAuthCodeArgs, 'input'>
+  >;
   cardActivationComplete?: Resolver<ResolversTypes['CardActivation'], ParentType, ContextType>;
-  cardActivationStepUpdate?: Resolver<ResolversTypes['CardActivation'], ParentType, ContextType, RequireFields<MutationCardActivationStepUpdateArgs, 'input'>>;
-  cardCollateralDepositIntentCreate?: Resolver<ResolversTypes['CardCollateralDepositIntentCreatePayload'], ParentType, ContextType, RequireFields<MutationCardCollateralDepositIntentCreateArgs, 'input'>>;
-  cardConsumerApplicationCreate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationCreateArgs, 'input'>>;
-  cardConsumerApplicationManualCreate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationManualCreateArgs, 'input'>>;
-  cardConsumerApplicationUpdate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationUpdateArgs, 'input'>>;
-  cardCreate?: Resolver<ResolversTypes['Card'], ParentType, ContextType, RequireFields<MutationCardCreateArgs, 'input'>>;
-  cardPinUpdate?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCardPinUpdateArgs, 'input'>>;
-  cardReplace?: Resolver<ResolversTypes['CardReplacement'], ParentType, ContextType, RequireFields<MutationCardReplaceArgs, 'input'>>;
-  cardReplacementCancel?: Resolver<ResolversTypes['CardReplacement'], ParentType, ContextType, RequireFields<MutationCardReplacementCancelArgs, 'input'>>;
-  cardReplacementDispatch?: Resolver<ResolversTypes['CardReplacement'], ParentType, ContextType, RequireFields<MutationCardReplacementDispatchArgs, 'input'>>;
-  cardSpendingLimitRemove?: Resolver<ResolversTypes['CardSpendingLimitRemovePayload'], ParentType, ContextType, RequireFields<MutationCardSpendingLimitRemoveArgs, 'input'>>;
-  cardSpendingLimitSet?: Resolver<ResolversTypes['CardSpendingLimitSetPayload'], ParentType, ContextType, RequireFields<MutationCardSpendingLimitSetArgs, 'input'>>;
-  cardSpendingToggleSet?: Resolver<ResolversTypes['CardSpendingToggleSetPayload'], ParentType, ContextType, RequireFields<MutationCardSpendingToggleSetArgs, 'input'>>;
-  cardUpdate?: Resolver<ResolversTypes['Card'], ParentType, ContextType, RequireFields<MutationCardUpdateArgs, 'input'>>;
-  cardWalletAddConfirm?: Resolver<ResolversTypes['Card'], ParentType, ContextType, RequireFields<MutationCardWalletAddConfirmArgs, 'input'>>;
-  contactCreate?: Resolver<ResolversTypes['ContactPayload'], ParentType, ContextType, RequireFields<MutationContactCreateArgs, 'input'>>;
-  deviceNotificationTokenCreate?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, RequireFields<MutationDeviceNotificationTokenCreateArgs, 'input'>>;
-  feedbackSubmit?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, RequireFields<MutationFeedbackSubmitArgs, 'input'>>;
-  intraLedgerPaymentSend?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationIntraLedgerPaymentSendArgs, 'input'>>;
-  intraLedgerUsdPaymentSend?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationIntraLedgerUsdPaymentSendArgs, 'input'>>;
-  kycFlowStart?: Resolver<ResolversTypes['OnboardingFlowStartResult'], ParentType, ContextType, Partial<MutationKycFlowStartArgs>>;
-  lnAddressPaymentSend?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationLnAddressPaymentSendArgs, 'input'>>;
-  lnInvoiceCancel?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, RequireFields<MutationLnInvoiceCancelArgs, 'input'>>;
-  lnInvoiceCreate?: Resolver<ResolversTypes['LnInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnInvoiceCreateArgs, 'input'>>;
-  lnInvoiceCreateOnBehalfOfRecipient?: Resolver<ResolversTypes['LnInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnInvoiceCreateOnBehalfOfRecipientArgs, 'input'>>;
-  lnInvoiceFeeProbe?: Resolver<ResolversTypes['SatAmountPayload'], ParentType, ContextType, RequireFields<MutationLnInvoiceFeeProbeArgs, 'input'>>;
-  lnInvoicePaymentSend?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationLnInvoicePaymentSendArgs, 'input'>>;
-  lnInvoicePaymentSendAll?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationLnInvoicePaymentSendAllArgs, 'input'>>;
-  lnInvoiceSendAllFeeProbe?: Resolver<ResolversTypes['LnInvoiceSendAllFeeProbePayload'], ParentType, ContextType, RequireFields<MutationLnInvoiceSendAllFeeProbeArgs, 'input'>>;
-  lnNoAmountInvoiceCreate?: Resolver<ResolversTypes['LnNoAmountInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountInvoiceCreateArgs, 'input'>>;
-  lnNoAmountInvoiceCreateOnBehalfOfRecipient?: Resolver<ResolversTypes['LnNoAmountInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountInvoiceCreateOnBehalfOfRecipientArgs, 'input'>>;
-  lnNoAmountInvoiceFeeProbe?: Resolver<ResolversTypes['SatAmountPayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountInvoiceFeeProbeArgs, 'input'>>;
-  lnNoAmountInvoicePaymentSend?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountInvoicePaymentSendArgs, 'input'>>;
-  lnNoAmountUsdInvoiceFeeProbe?: Resolver<ResolversTypes['CentAmountPayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountUsdInvoiceFeeProbeArgs, 'input'>>;
-  lnNoAmountUsdInvoicePaymentSend?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountUsdInvoicePaymentSendArgs, 'input'>>;
-  lnUsdInvoiceBtcDenominatedCreateOnBehalfOfRecipient?: Resolver<ResolversTypes['LnInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnUsdInvoiceBtcDenominatedCreateOnBehalfOfRecipientArgs, 'input'>>;
-  lnUsdInvoiceCreate?: Resolver<ResolversTypes['LnInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnUsdInvoiceCreateArgs, 'input'>>;
-  lnUsdInvoiceCreateOnBehalfOfRecipient?: Resolver<ResolversTypes['LnInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnUsdInvoiceCreateOnBehalfOfRecipientArgs, 'input'>>;
-  lnUsdInvoiceFeeProbe?: Resolver<ResolversTypes['SatAmountPayload'], ParentType, ContextType, RequireFields<MutationLnUsdInvoiceFeeProbeArgs, 'input'>>;
-  lnurlPaymentSend?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationLnurlPaymentSendArgs, 'input'>>;
-  merchantMapSuggest?: Resolver<ResolversTypes['MerchantPayload'], ParentType, ContextType, RequireFields<MutationMerchantMapSuggestArgs, 'input'>>;
-  migrationCommit?: Resolver<ResolversTypes['MigrationPayload'], ParentType, ContextType, RequireFields<MutationMigrationCommitArgs, 'input'>>;
-  migrationLnAddressTransfer?: Resolver<ResolversTypes['MigrationLnAddressTransferPayload'], ParentType, ContextType, RequireFields<MutationMigrationLnAddressTransferArgs, 'input'>>;
+  cardActivationStepUpdate?: Resolver<
+    ResolversTypes['CardActivation'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardActivationStepUpdateArgs, 'input'>
+  >;
+  cardCollateralDepositIntentCreate?: Resolver<
+    ResolversTypes['CardCollateralDepositIntentCreatePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardCollateralDepositIntentCreateArgs, 'input'>
+  >;
+  cardConsumerApplicationCreate?: Resolver<
+    ResolversTypes['ConsumerApplication'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardConsumerApplicationCreateArgs, 'input'>
+  >;
+  cardConsumerApplicationManualCreate?: Resolver<
+    ResolversTypes['ConsumerApplication'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardConsumerApplicationManualCreateArgs, 'input'>
+  >;
+  cardConsumerApplicationUpdate?: Resolver<
+    ResolversTypes['ConsumerApplication'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardConsumerApplicationUpdateArgs, 'input'>
+  >;
+  cardCreate?: Resolver<
+    ResolversTypes['Card'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardCreateArgs, 'input'>
+  >;
+  cardPinUpdate?: Resolver<
+    ResolversTypes['Boolean'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardPinUpdateArgs, 'input'>
+  >;
+  cardReplace?: Resolver<
+    ResolversTypes['CardReplacement'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardReplaceArgs, 'input'>
+  >;
+  cardReplacementCancel?: Resolver<
+    ResolversTypes['CardReplacement'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardReplacementCancelArgs, 'input'>
+  >;
+  cardReplacementDispatch?: Resolver<
+    ResolversTypes['CardReplacement'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardReplacementDispatchArgs, 'input'>
+  >;
+  cardSpendingLimitRemove?: Resolver<
+    ResolversTypes['CardSpendingLimitRemovePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardSpendingLimitRemoveArgs, 'input'>
+  >;
+  cardSpendingLimitSet?: Resolver<
+    ResolversTypes['CardSpendingLimitSetPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardSpendingLimitSetArgs, 'input'>
+  >;
+  cardSpendingToggleSet?: Resolver<
+    ResolversTypes['CardSpendingToggleSetPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardSpendingToggleSetArgs, 'input'>
+  >;
+  cardUpdate?: Resolver<
+    ResolversTypes['Card'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardUpdateArgs, 'input'>
+  >;
+  cardWalletAddConfirm?: Resolver<
+    ResolversTypes['Card'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCardWalletAddConfirmArgs, 'input'>
+  >;
+  contactCreate?: Resolver<
+    ResolversTypes['ContactPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationContactCreateArgs, 'input'>
+  >;
+  deviceNotificationTokenCreate?: Resolver<
+    ResolversTypes['SuccessPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationDeviceNotificationTokenCreateArgs, 'input'>
+  >;
+  feedbackSubmit?: Resolver<
+    ResolversTypes['SuccessPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationFeedbackSubmitArgs, 'input'>
+  >;
+  intraLedgerPaymentSend?: Resolver<
+    ResolversTypes['PaymentSendPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationIntraLedgerPaymentSendArgs, 'input'>
+  >;
+  intraLedgerUsdPaymentSend?: Resolver<
+    ResolversTypes['PaymentSendPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationIntraLedgerUsdPaymentSendArgs, 'input'>
+  >;
+  kycFlowStart?: Resolver<
+    ResolversTypes['OnboardingFlowStartResult'],
+    ParentType,
+    ContextType,
+    Partial<MutationKycFlowStartArgs>
+  >;
+  lnAddressPaymentSend?: Resolver<
+    ResolversTypes['PaymentSendPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnAddressPaymentSendArgs, 'input'>
+  >;
+  lnInvoiceCancel?: Resolver<
+    ResolversTypes['SuccessPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnInvoiceCancelArgs, 'input'>
+  >;
+  lnInvoiceCreate?: Resolver<
+    ResolversTypes['LnInvoicePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnInvoiceCreateArgs, 'input'>
+  >;
+  lnInvoiceCreateOnBehalfOfRecipient?: Resolver<
+    ResolversTypes['LnInvoicePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnInvoiceCreateOnBehalfOfRecipientArgs, 'input'>
+  >;
+  lnInvoiceFeeProbe?: Resolver<
+    ResolversTypes['SatAmountPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnInvoiceFeeProbeArgs, 'input'>
+  >;
+  lnInvoicePaymentSend?: Resolver<
+    ResolversTypes['PaymentSendPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnInvoicePaymentSendArgs, 'input'>
+  >;
+  lnInvoicePaymentSendAll?: Resolver<
+    ResolversTypes['PaymentSendPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnInvoicePaymentSendAllArgs, 'input'>
+  >;
+  lnInvoiceSendAllFeeProbe?: Resolver<
+    ResolversTypes['LnInvoiceSendAllFeeProbePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnInvoiceSendAllFeeProbeArgs, 'input'>
+  >;
+  lnNoAmountInvoiceCreate?: Resolver<
+    ResolversTypes['LnNoAmountInvoicePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnNoAmountInvoiceCreateArgs, 'input'>
+  >;
+  lnNoAmountInvoiceCreateOnBehalfOfRecipient?: Resolver<
+    ResolversTypes['LnNoAmountInvoicePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnNoAmountInvoiceCreateOnBehalfOfRecipientArgs, 'input'>
+  >;
+  lnNoAmountInvoiceFeeProbe?: Resolver<
+    ResolversTypes['SatAmountPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnNoAmountInvoiceFeeProbeArgs, 'input'>
+  >;
+  lnNoAmountInvoicePaymentSend?: Resolver<
+    ResolversTypes['PaymentSendPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnNoAmountInvoicePaymentSendArgs, 'input'>
+  >;
+  lnNoAmountUsdInvoiceFeeProbe?: Resolver<
+    ResolversTypes['CentAmountPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnNoAmountUsdInvoiceFeeProbeArgs, 'input'>
+  >;
+  lnNoAmountUsdInvoicePaymentSend?: Resolver<
+    ResolversTypes['PaymentSendPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnNoAmountUsdInvoicePaymentSendArgs, 'input'>
+  >;
+  lnUsdInvoiceBtcDenominatedCreateOnBehalfOfRecipient?: Resolver<
+    ResolversTypes['LnInvoicePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnUsdInvoiceBtcDenominatedCreateOnBehalfOfRecipientArgs, 'input'>
+  >;
+  lnUsdInvoiceCreate?: Resolver<
+    ResolversTypes['LnInvoicePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnUsdInvoiceCreateArgs, 'input'>
+  >;
+  lnUsdInvoiceCreateOnBehalfOfRecipient?: Resolver<
+    ResolversTypes['LnInvoicePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnUsdInvoiceCreateOnBehalfOfRecipientArgs, 'input'>
+  >;
+  lnUsdInvoiceFeeProbe?: Resolver<
+    ResolversTypes['SatAmountPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnUsdInvoiceFeeProbeArgs, 'input'>
+  >;
+  lnurlPaymentSend?: Resolver<
+    ResolversTypes['PaymentSendPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationLnurlPaymentSendArgs, 'input'>
+  >;
+  merchantMapSuggest?: Resolver<
+    ResolversTypes['MerchantPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationMerchantMapSuggestArgs, 'input'>
+  >;
+  migrationCommit?: Resolver<
+    ResolversTypes['MigrationPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationMigrationCommitArgs, 'input'>
+  >;
+  migrationLnAddressTransfer?: Resolver<
+    ResolversTypes['MigrationLnAddressTransferPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationMigrationLnAddressTransferArgs, 'input'>
+  >;
   migrationStart?: Resolver<ResolversTypes['MigrationPayload'], ParentType, ContextType>;
-  onChainAddressCreate?: Resolver<ResolversTypes['OnChainAddressPayload'], ParentType, ContextType, RequireFields<MutationOnChainAddressCreateArgs, 'input'>>;
-  onChainAddressCurrent?: Resolver<ResolversTypes['OnChainAddressPayload'], ParentType, ContextType, RequireFields<MutationOnChainAddressCurrentArgs, 'input'>>;
-  onChainPaymentSend?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationOnChainPaymentSendArgs, 'input'>>;
-  onChainPaymentSendAll?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationOnChainPaymentSendAllArgs, 'input'>>;
-  onChainUsdPaymentSend?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationOnChainUsdPaymentSendArgs, 'input'>>;
-  onChainUsdPaymentSendAsBtcDenominated?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationOnChainUsdPaymentSendAsBtcDenominatedArgs, 'input'>>;
-  onboardingFlowStart?: Resolver<ResolversTypes['OnboardingFlowStartResult'], ParentType, ContextType, RequireFields<MutationOnboardingFlowStartArgs, 'input'>>;
-  quizClaim?: Resolver<ResolversTypes['QuizClaimPayload'], ParentType, ContextType, RequireFields<MutationQuizClaimArgs, 'input'>>;
-  statefulNotificationAcknowledge?: Resolver<ResolversTypes['StatefulNotificationAcknowledgePayload'], ParentType, ContextType, RequireFields<MutationStatefulNotificationAcknowledgeArgs, 'input'>>;
-  supportChatMessageAdd?: Resolver<ResolversTypes['SupportChatMessageAddPayload'], ParentType, ContextType, RequireFields<MutationSupportChatMessageAddArgs, 'input'>>;
+  onChainAddressCreate?: Resolver<
+    ResolversTypes['OnChainAddressPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationOnChainAddressCreateArgs, 'input'>
+  >;
+  onChainAddressCurrent?: Resolver<
+    ResolversTypes['OnChainAddressPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationOnChainAddressCurrentArgs, 'input'>
+  >;
+  onChainPaymentSend?: Resolver<
+    ResolversTypes['PaymentSendPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationOnChainPaymentSendArgs, 'input'>
+  >;
+  onChainPaymentSendAll?: Resolver<
+    ResolversTypes['PaymentSendPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationOnChainPaymentSendAllArgs, 'input'>
+  >;
+  onChainUsdPaymentSend?: Resolver<
+    ResolversTypes['PaymentSendPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationOnChainUsdPaymentSendArgs, 'input'>
+  >;
+  onChainUsdPaymentSendAsBtcDenominated?: Resolver<
+    ResolversTypes['PaymentSendPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationOnChainUsdPaymentSendAsBtcDenominatedArgs, 'input'>
+  >;
+  onboardingFlowStart?: Resolver<
+    ResolversTypes['OnboardingFlowStartResult'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationOnboardingFlowStartArgs, 'input'>
+  >;
+  quizClaim?: Resolver<
+    ResolversTypes['QuizClaimPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationQuizClaimArgs, 'input'>
+  >;
+  statefulNotificationAcknowledge?: Resolver<
+    ResolversTypes['StatefulNotificationAcknowledgePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationStatefulNotificationAcknowledgeArgs, 'input'>
+  >;
+  supportChatMessageAdd?: Resolver<
+    ResolversTypes['SupportChatMessageAddPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationSupportChatMessageAddArgs, 'input'>
+  >;
   supportChatReset?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType>;
-  userContactUpdateAlias?: Resolver<ResolversTypes['UserContactUpdateAliasPayload'], ParentType, ContextType, RequireFields<MutationUserContactUpdateAliasArgs, 'input'>>;
+  userContactUpdateAlias?: Resolver<
+    ResolversTypes['UserContactUpdateAliasPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUserContactUpdateAliasArgs, 'input'>
+  >;
   userEmailDelete?: Resolver<ResolversTypes['UserEmailDeletePayload'], ParentType, ContextType>;
-  userEmailRegistrationInitiate?: Resolver<ResolversTypes['UserEmailRegistrationInitiatePayload'], ParentType, ContextType, RequireFields<MutationUserEmailRegistrationInitiateArgs, 'input'>>;
-  userEmailRegistrationValidate?: Resolver<ResolversTypes['UserEmailRegistrationValidatePayload'], ParentType, ContextType, RequireFields<MutationUserEmailRegistrationValidateArgs, 'input'>>;
-  userLogin?: Resolver<ResolversTypes['AuthTokenPayload'], ParentType, ContextType, RequireFields<MutationUserLoginArgs, 'input'>>;
-  userLoginUpgrade?: Resolver<ResolversTypes['UpgradePayload'], ParentType, ContextType, RequireFields<MutationUserLoginUpgradeArgs, 'input'>>;
-  userLoginUpgradeTelegram?: Resolver<ResolversTypes['UpgradePayload'], ParentType, ContextType, RequireFields<MutationUserLoginUpgradeTelegramArgs, 'input'>>;
-  userLogout?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, Partial<MutationUserLogoutArgs>>;
+  userEmailRegistrationInitiate?: Resolver<
+    ResolversTypes['UserEmailRegistrationInitiatePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUserEmailRegistrationInitiateArgs, 'input'>
+  >;
+  userEmailRegistrationValidate?: Resolver<
+    ResolversTypes['UserEmailRegistrationValidatePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUserEmailRegistrationValidateArgs, 'input'>
+  >;
+  userLogin?: Resolver<
+    ResolversTypes['AuthTokenPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUserLoginArgs, 'input'>
+  >;
+  userLoginUpgrade?: Resolver<
+    ResolversTypes['UpgradePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUserLoginUpgradeArgs, 'input'>
+  >;
+  userLoginUpgradeTelegram?: Resolver<
+    ResolversTypes['UpgradePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUserLoginUpgradeTelegramArgs, 'input'>
+  >;
+  userLogout?: Resolver<
+    ResolversTypes['SuccessPayload'],
+    ParentType,
+    ContextType,
+    Partial<MutationUserLogoutArgs>
+  >;
   userPhoneDelete?: Resolver<ResolversTypes['UserPhoneDeletePayload'], ParentType, ContextType>;
-  userPhoneRegistrationInitiate?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, RequireFields<MutationUserPhoneRegistrationInitiateArgs, 'input'>>;
-  userPhoneRegistrationValidate?: Resolver<ResolversTypes['UserPhoneRegistrationValidatePayload'], ParentType, ContextType, RequireFields<MutationUserPhoneRegistrationValidateArgs, 'input'>>;
-  userTotpDelete?: Resolver<ResolversTypes['UserTotpDeletePayload'], ParentType, ContextType, Partial<MutationUserTotpDeleteArgs>>;
-  userTotpRegistrationInitiate?: Resolver<ResolversTypes['UserTotpRegistrationInitiatePayload'], ParentType, ContextType>;
-  userTotpRegistrationValidate?: Resolver<ResolversTypes['UserTotpRegistrationValidatePayload'], ParentType, ContextType, RequireFields<MutationUserTotpRegistrationValidateArgs, 'input'>>;
-  userUpdateLanguage?: Resolver<ResolversTypes['UserUpdateLanguagePayload'], ParentType, ContextType, RequireFields<MutationUserUpdateLanguageArgs, 'input'>>;
-  userUpdateUsername?: Resolver<ResolversTypes['UserUpdateUsernamePayload'], ParentType, ContextType, RequireFields<MutationUserUpdateUsernameArgs, 'input'>>;
+  userPhoneRegistrationInitiate?: Resolver<
+    ResolversTypes['SuccessPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUserPhoneRegistrationInitiateArgs, 'input'>
+  >;
+  userPhoneRegistrationValidate?: Resolver<
+    ResolversTypes['UserPhoneRegistrationValidatePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUserPhoneRegistrationValidateArgs, 'input'>
+  >;
+  userTotpDelete?: Resolver<
+    ResolversTypes['UserTotpDeletePayload'],
+    ParentType,
+    ContextType,
+    Partial<MutationUserTotpDeleteArgs>
+  >;
+  userTotpRegistrationInitiate?: Resolver<
+    ResolversTypes['UserTotpRegistrationInitiatePayload'],
+    ParentType,
+    ContextType
+  >;
+  userTotpRegistrationValidate?: Resolver<
+    ResolversTypes['UserTotpRegistrationValidatePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUserTotpRegistrationValidateArgs, 'input'>
+  >;
+  userUpdateLanguage?: Resolver<
+    ResolversTypes['UserUpdateLanguagePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUserUpdateLanguageArgs, 'input'>
+  >;
+  userUpdateUsername?: Resolver<
+    ResolversTypes['UserUpdateUsernamePayload'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUserUpdateUsernameArgs, 'input'>
+  >;
 };
 
-export type MyUpdatesPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyUpdatesPayload'] = ResolversParentTypes['MyUpdatesPayload']> = {
+export type MyUpdatesPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['MyUpdatesPayload'] = ResolversParentTypes['MyUpdatesPayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   update?: Resolver<Maybe<ResolversTypes['UserUpdate']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type NotificationActionResolvers<ContextType = any, ParentType extends ResolversParentTypes['NotificationAction'] = ResolversParentTypes['NotificationAction']> = {
-  __resolveType: TypeResolveFn<'OpenDeepLinkAction' | 'OpenExternalLinkAction', ParentType, ContextType>;
+export type NotificationActionResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['NotificationAction'] = ResolversParentTypes['NotificationAction'],
+> = {
+  __resolveType: TypeResolveFn<
+    'OpenDeepLinkAction' | 'OpenExternalLinkAction',
+    ParentType,
+    ContextType
+  >;
 };
 
-export interface NotificationCategoryScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['NotificationCategory'], any> {
+export interface NotificationCategoryScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['NotificationCategory'], any> {
   name: 'NotificationCategory';
 }
 
-export type NotificationChannelSettingsResolvers<ContextType = any, ParentType extends ResolversParentTypes['NotificationChannelSettings'] = ResolversParentTypes['NotificationChannelSettings']> = {
-  disabledCategories?: Resolver<ReadonlyArray<ResolversTypes['NotificationCategory']>, ParentType, ContextType>;
+export type NotificationChannelSettingsResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['NotificationChannelSettings'] = ResolversParentTypes['NotificationChannelSettings'],
+> = {
+  disabledCategories?: Resolver<
+    ReadonlyArray<ResolversTypes['NotificationCategory']>,
+    ParentType,
+    ContextType
+  >;
   enabled?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type NotificationSettingsResolvers<ContextType = any, ParentType extends ResolversParentTypes['NotificationSettings'] = ResolversParentTypes['NotificationSettings']> = {
+export type NotificationSettingsResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['NotificationSettings'] = ResolversParentTypes['NotificationSettings'],
+> = {
   push?: Resolver<ResolversTypes['NotificationChannelSettings'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface OnChainAddressScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['OnChainAddress'], any> {
+export interface OnChainAddressScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['OnChainAddress'], any> {
   name: 'OnChainAddress';
 }
 
-export type OnChainAddressPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['OnChainAddressPayload'] = ResolversParentTypes['OnChainAddressPayload']> = {
+export type OnChainAddressPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['OnChainAddressPayload'] = ResolversParentTypes['OnChainAddressPayload'],
+> = {
   address?: Resolver<Maybe<ResolversTypes['OnChainAddress']>, ParentType, ContextType>;
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type OnChainTxFeeResolvers<ContextType = any, ParentType extends ResolversParentTypes['OnChainTxFee'] = ResolversParentTypes['OnChainTxFee']> = {
+export type OnChainTxFeeResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['OnChainTxFee'] = ResolversParentTypes['OnChainTxFee'],
+> = {
   amount?: Resolver<ResolversTypes['SatAmount'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface OnChainTxHashScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['OnChainTxHash'], any> {
+export interface OnChainTxHashScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['OnChainTxHash'], any> {
   name: 'OnChainTxHash';
 }
 
-export type OnChainUpdateResolvers<ContextType = any, ParentType extends ResolversParentTypes['OnChainUpdate'] = ResolversParentTypes['OnChainUpdate']> = {
+export type OnChainUpdateResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['OnChainUpdate'] = ResolversParentTypes['OnChainUpdate'],
+> = {
   amount?: Resolver<ResolversTypes['SatAmount'], ParentType, ContextType>;
   displayCurrencyPerSat?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   transaction?: Resolver<ResolversTypes['Transaction'], ParentType, ContextType>;
@@ -13995,12 +21076,20 @@ export type OnChainUpdateResolvers<ContextType = any, ParentType extends Resolve
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type OnChainUsdTxFeeResolvers<ContextType = any, ParentType extends ResolversParentTypes['OnChainUsdTxFee'] = ResolversParentTypes['OnChainUsdTxFee']> = {
+export type OnChainUsdTxFeeResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['OnChainUsdTxFee'] = ResolversParentTypes['OnChainUsdTxFee'],
+> = {
   amount?: Resolver<ResolversTypes['CentAmount'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type OnboardingFlowStartResultResolvers<ContextType = any, ParentType extends ResolversParentTypes['OnboardingFlowStartResult'] = ResolversParentTypes['OnboardingFlowStartResult']> = {
+export type OnboardingFlowStartResultResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['OnboardingFlowStartResult'] = ResolversParentTypes['OnboardingFlowStartResult'],
+> = {
   tokenAndroid?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   tokenIos?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   tokenWeb?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -14008,30 +21097,46 @@ export type OnboardingFlowStartResultResolvers<ContextType = any, ParentType ext
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type OneDayAccountLimitResolvers<ContextType = any, ParentType extends ResolversParentTypes['OneDayAccountLimit'] = ResolversParentTypes['OneDayAccountLimit']> = {
+export type OneDayAccountLimitResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['OneDayAccountLimit'] = ResolversParentTypes['OneDayAccountLimit'],
+> = {
   interval?: Resolver<Maybe<ResolversTypes['Seconds']>, ParentType, ContextType>;
   remainingLimit?: Resolver<Maybe<ResolversTypes['CentAmount']>, ParentType, ContextType>;
   totalLimit?: Resolver<ResolversTypes['CentAmount'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface OneTimeAuthCodeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['OneTimeAuthCode'], any> {
+export interface OneTimeAuthCodeScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['OneTimeAuthCode'], any> {
   name: 'OneTimeAuthCode';
 }
 
-export type OpenDeepLinkActionResolvers<ContextType = any, ParentType extends ResolversParentTypes['OpenDeepLinkAction'] = ResolversParentTypes['OpenDeepLinkAction']> = {
+export type OpenDeepLinkActionResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['OpenDeepLinkAction'] = ResolversParentTypes['OpenDeepLinkAction'],
+> = {
   deepLink?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   label?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type OpenExternalLinkActionResolvers<ContextType = any, ParentType extends ResolversParentTypes['OpenExternalLinkAction'] = ResolversParentTypes['OpenExternalLinkAction']> = {
+export type OpenExternalLinkActionResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['OpenExternalLinkAction'] = ResolversParentTypes['OpenExternalLinkAction'],
+> = {
   label?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PageInfoResolvers<ContextType = any, ParentType extends ResolversParentTypes['PageInfo'] = ResolversParentTypes['PageInfo']> = {
+export type PageInfoResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['PageInfo'] = ResolversParentTypes['PageInfo'],
+> = {
   endCursor?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   hasNextPage?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   hasPreviousPage?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -14039,18 +21144,26 @@ export type PageInfoResolvers<ContextType = any, ParentType extends ResolversPar
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface PaymentHashScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['PaymentHash'], any> {
+export interface PaymentHashScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['PaymentHash'], any> {
   name: 'PaymentHash';
 }
 
-export type PaymentSendPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['PaymentSendPayload'] = ResolversParentTypes['PaymentSendPayload']> = {
+export type PaymentSendPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['PaymentSendPayload'] = ResolversParentTypes['PaymentSendPayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   status?: Resolver<Maybe<ResolversTypes['PaymentSendResult']>, ParentType, ContextType>;
   transaction?: Resolver<Maybe<ResolversTypes['Transaction']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PayoutSpeedsResolvers<ContextType = any, ParentType extends ResolversParentTypes['PayoutSpeeds'] = ResolversParentTypes['PayoutSpeeds']> = {
+export type PayoutSpeedsResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['PayoutSpeeds'] = ResolversParentTypes['PayoutSpeeds'],
+> = {
   description?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   speed?: Resolver<ResolversTypes['PayoutSpeed'], ParentType, ContextType>;
@@ -14061,7 +21174,10 @@ export interface PhoneScalarConfig extends GraphQLScalarTypeConfig<ResolversType
   name: 'Phone';
 }
 
-export type PriceResolvers<ContextType = any, ParentType extends ResolversParentTypes['Price'] = ResolversParentTypes['Price']> = {
+export type PriceResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Price'] = ResolversParentTypes['Price'],
+> = {
   base?: Resolver<ResolversTypes['SafeInt'], ParentType, ContextType>;
   currencyUnit?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   formattedAmount?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -14069,21 +21185,39 @@ export type PriceResolvers<ContextType = any, ParentType extends ResolversParent
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PriceInterfaceResolvers<ContextType = any, ParentType extends ResolversParentTypes['PriceInterface'] = ResolversParentTypes['PriceInterface']> = {
-  __resolveType: TypeResolveFn<'PriceOfOneSatInMinorUnit' | 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit' | 'PriceOfOneUsdCentInMinorUnit', ParentType, ContextType>;
+export type PriceInterfaceResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['PriceInterface'] = ResolversParentTypes['PriceInterface'],
+> = {
+  __resolveType: TypeResolveFn<
+    | 'PriceOfOneSatInMinorUnit'
+    | 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit'
+    | 'PriceOfOneUsdCentInMinorUnit',
+    ParentType,
+    ContextType
+  >;
   base?: Resolver<ResolversTypes['SafeInt'], ParentType, ContextType>;
   currencyUnit?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   offset?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 
-export type PriceOfOneSatInMinorUnitResolvers<ContextType = any, ParentType extends ResolversParentTypes['PriceOfOneSatInMinorUnit'] = ResolversParentTypes['PriceOfOneSatInMinorUnit']> = {
+export type PriceOfOneSatInMinorUnitResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['PriceOfOneSatInMinorUnit'] = ResolversParentTypes['PriceOfOneSatInMinorUnit'],
+> = {
   base?: Resolver<ResolversTypes['SafeInt'], ParentType, ContextType>;
   currencyUnit?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   offset?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PriceOfOneSettlementMinorUnitInDisplayMinorUnitResolvers<ContextType = any, ParentType extends ResolversParentTypes['PriceOfOneSettlementMinorUnitInDisplayMinorUnit'] = ResolversParentTypes['PriceOfOneSettlementMinorUnitInDisplayMinorUnit']> = {
+export type PriceOfOneSettlementMinorUnitInDisplayMinorUnitResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['PriceOfOneSettlementMinorUnitInDisplayMinorUnit'] = ResolversParentTypes['PriceOfOneSettlementMinorUnitInDisplayMinorUnit'],
+> = {
   base?: Resolver<ResolversTypes['SafeInt'], ParentType, ContextType>;
   currencyUnit?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   formattedAmount?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -14091,79 +21225,217 @@ export type PriceOfOneSettlementMinorUnitInDisplayMinorUnitResolvers<ContextType
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PriceOfOneUsdCentInMinorUnitResolvers<ContextType = any, ParentType extends ResolversParentTypes['PriceOfOneUsdCentInMinorUnit'] = ResolversParentTypes['PriceOfOneUsdCentInMinorUnit']> = {
+export type PriceOfOneUsdCentInMinorUnitResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['PriceOfOneUsdCentInMinorUnit'] = ResolversParentTypes['PriceOfOneUsdCentInMinorUnit'],
+> = {
   base?: Resolver<ResolversTypes['SafeInt'], ParentType, ContextType>;
   currencyUnit?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   offset?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PricePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['PricePayload'] = ResolversParentTypes['PricePayload']> = {
+export type PricePayloadResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['PricePayload'] = ResolversParentTypes['PricePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   price?: Resolver<Maybe<ResolversTypes['Price']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PricePointResolvers<ContextType = any, ParentType extends ResolversParentTypes['PricePoint'] = ResolversParentTypes['PricePoint']> = {
+export type PricePointResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['PricePoint'] = ResolversParentTypes['PricePoint'],
+> = {
   price?: Resolver<ResolversTypes['Price'], ParentType, ContextType>;
   timestamp?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PublicWalletResolvers<ContextType = any, ParentType extends ResolversParentTypes['PublicWallet'] = ResolversParentTypes['PublicWallet']> = {
+export type PublicWalletResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['PublicWallet'] = ResolversParentTypes['PublicWallet'],
+> = {
   currency?: Resolver<ResolversTypes['WalletCurrency'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   walletCurrency?: Resolver<ResolversTypes['WalletCurrency'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type QueryResolvers<ContextType = any, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
-  accountDefaultWallet?: Resolver<ResolversTypes['PublicWallet'], ParentType, ContextType, RequireFields<QueryAccountDefaultWalletArgs, 'username'>>;
+export type QueryResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query'],
+> = {
+  accountDefaultWallet?: Resolver<
+    ResolversTypes['PublicWallet'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryAccountDefaultWalletArgs, 'username'>
+  >;
   authorization?: Resolver<ResolversTypes['Authorization'], ParentType, ContextType>;
   beta?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  btcPriceList?: Resolver<Maybe<ReadonlyArray<Maybe<ResolversTypes['PricePoint']>>>, ParentType, ContextType, RequireFields<QueryBtcPriceListArgs, 'range'>>;
-  businessMapMarkers?: Resolver<ReadonlyArray<ResolversTypes['MapMarker']>, ParentType, ContextType>;
-  cardBalance?: Resolver<ResolversTypes['CardBalance'], ParentType, ContextType, RequireFields<QueryCardBalanceArgs, 'cardId'>>;
-  cardCollateralBalance?: Resolver<ResolversTypes['CardCollateralBalance'], ParentType, ContextType>;
-  cardCollateralDepositIntent?: Resolver<Maybe<ResolversTypes['CardCollateralDepositIntent']>, ParentType, ContextType, RequireFields<QueryCardCollateralDepositIntentArgs, 'intentId'>>;
+  btcPriceList?: Resolver<
+    Maybe<ReadonlyArray<Maybe<ResolversTypes['PricePoint']>>>,
+    ParentType,
+    ContextType,
+    RequireFields<QueryBtcPriceListArgs, 'range'>
+  >;
+  businessMapMarkers?: Resolver<
+    ReadonlyArray<ResolversTypes['MapMarker']>,
+    ParentType,
+    ContextType
+  >;
+  cardBalance?: Resolver<
+    ResolversTypes['CardBalance'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryCardBalanceArgs, 'cardId'>
+  >;
+  cardCollateralBalance?: Resolver<
+    ResolversTypes['CardCollateralBalance'],
+    ParentType,
+    ContextType
+  >;
+  cardCollateralDepositIntent?: Resolver<
+    Maybe<ResolversTypes['CardCollateralDepositIntent']>,
+    ParentType,
+    ContextType,
+    RequireFields<QueryCardCollateralDepositIntentArgs, 'intentId'>
+  >;
   cardEncryptionPublicKey?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  cardHolder?: Resolver<ResolversTypes['CardHolder'], ParentType, ContextType, RequireFields<QueryCardHolderArgs, 'cardId'>>;
-  cardProvisioningData?: Resolver<ResolversTypes['CardProvisioningData'], ParentType, ContextType, RequireFields<QueryCardProvisioningDataArgs, 'cardId'>>;
-  cardSecretsEncrypted?: Resolver<ResolversTypes['CardSecretsEncrypted'], ParentType, ContextType, RequireFields<QueryCardSecretsEncryptedArgs, 'cardId' | 'sessionId'>>;
-  cardTransactionsPaginated?: Resolver<ResolversTypes['CardTransactionConnection'], ParentType, ContextType, RequireFields<QueryCardTransactionsPaginatedArgs, 'cardId' | 'first'>>;
+  cardHolder?: Resolver<
+    ResolversTypes['CardHolder'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryCardHolderArgs, 'cardId'>
+  >;
+  cardProvisioningData?: Resolver<
+    ResolversTypes['CardProvisioningData'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryCardProvisioningDataArgs, 'cardId'>
+  >;
+  cardSecretsEncrypted?: Resolver<
+    ResolversTypes['CardSecretsEncrypted'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryCardSecretsEncryptedArgs, 'cardId' | 'sessionId'>
+  >;
+  cardTransactionsPaginated?: Resolver<
+    ResolversTypes['CardTransactionConnection'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryCardTransactionsPaginatedArgs, 'cardId' | 'first'>
+  >;
   countryCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  currencyConversionEstimation?: Resolver<ResolversTypes['CurrencyConversionEstimation'], ParentType, ContextType, RequireFields<QueryCurrencyConversionEstimationArgs, 'amount' | 'currency'>>;
+  currencyConversionEstimation?: Resolver<
+    ResolversTypes['CurrencyConversionEstimation'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryCurrencyConversionEstimationArgs, 'amount' | 'currency'>
+  >;
   currencyList?: Resolver<ReadonlyArray<ResolversTypes['Currency']>, ParentType, ContextType>;
-  custodialRestrictions?: Resolver<ResolversTypes['CustodialRestrictions'], ParentType, ContextType>;
+  custodialRestrictions?: Resolver<
+    ResolversTypes['CustodialRestrictions'],
+    ParentType,
+    ContextType
+  >;
   deviceSessionCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   globals?: Resolver<Maybe<ResolversTypes['Globals']>, ParentType, ContextType>;
   hideBalance?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   innerCircleValue?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   introducingCirclesModalShown?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  lnInvoicePaymentStatus?: Resolver<ResolversTypes['LnInvoicePaymentStatusPayload'], ParentType, ContextType, RequireFields<QueryLnInvoicePaymentStatusArgs, 'input'>>;
-  lnInvoicePaymentStatusByHash?: Resolver<ResolversTypes['LnInvoicePaymentStatus'], ParentType, ContextType, RequireFields<QueryLnInvoicePaymentStatusByHashArgs, 'input'>>;
-  lnInvoicePaymentStatusByPaymentRequest?: Resolver<ResolversTypes['LnInvoicePaymentStatus'], ParentType, ContextType, RequireFields<QueryLnInvoicePaymentStatusByPaymentRequestArgs, 'input'>>;
+  lnInvoicePaymentStatus?: Resolver<
+    ResolversTypes['LnInvoicePaymentStatusPayload'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryLnInvoicePaymentStatusArgs, 'input'>
+  >;
+  lnInvoicePaymentStatusByHash?: Resolver<
+    ResolversTypes['LnInvoicePaymentStatus'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryLnInvoicePaymentStatusByHashArgs, 'input'>
+  >;
+  lnInvoicePaymentStatusByPaymentRequest?: Resolver<
+    ResolversTypes['LnInvoicePaymentStatus'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryLnInvoicePaymentStatusByPaymentRequestArgs, 'input'>
+  >;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   migration?: Resolver<Maybe<ResolversTypes['AccountMigration']>, ParentType, ContextType>;
-  mobileVersions?: Resolver<Maybe<ReadonlyArray<Maybe<ResolversTypes['MobileVersions']>>>, ParentType, ContextType>;
-  onChainTxFee?: Resolver<ResolversTypes['OnChainTxFee'], ParentType, ContextType, RequireFields<QueryOnChainTxFeeArgs, 'address' | 'amount' | 'speed' | 'walletId'>>;
-  onChainUsdTxFee?: Resolver<ResolversTypes['OnChainUsdTxFee'], ParentType, ContextType, RequireFields<QueryOnChainUsdTxFeeArgs, 'address' | 'amount' | 'speed' | 'walletId'>>;
-  onChainUsdTxFeeAsBtcDenominated?: Resolver<ResolversTypes['OnChainUsdTxFee'], ParentType, ContextType, RequireFields<QueryOnChainUsdTxFeeAsBtcDenominatedArgs, 'address' | 'amount' | 'speed' | 'walletId'>>;
+  mobileVersions?: Resolver<
+    Maybe<ReadonlyArray<Maybe<ResolversTypes['MobileVersions']>>>,
+    ParentType,
+    ContextType
+  >;
+  onChainTxFee?: Resolver<
+    ResolversTypes['OnChainTxFee'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryOnChainTxFeeArgs, 'address' | 'amount' | 'speed' | 'walletId'>
+  >;
+  onChainUsdTxFee?: Resolver<
+    ResolversTypes['OnChainUsdTxFee'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryOnChainUsdTxFeeArgs, 'address' | 'amount' | 'speed' | 'walletId'>
+  >;
+  onChainUsdTxFeeAsBtcDenominated?: Resolver<
+    ResolversTypes['OnChainUsdTxFee'],
+    ParentType,
+    ContextType,
+    RequireFields<
+      QueryOnChainUsdTxFeeAsBtcDenominatedArgs,
+      'address' | 'amount' | 'speed' | 'walletId'
+    >
+  >;
   payoutSpeeds?: Resolver<ReadonlyArray<ResolversTypes['PayoutSpeeds']>, ParentType, ContextType>;
   preferredAmountCurrency?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   price?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  realtimePrice?: Resolver<ResolversTypes['RealtimePrice'], ParentType, ContextType, RequireFields<QueryRealtimePriceArgs, 'currency'>>;
+  realtimePrice?: Resolver<
+    ResolversTypes['RealtimePrice'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryRealtimePriceArgs, 'currency'>
+  >;
   region?: Resolver<Maybe<ResolversTypes['Region']>, ParentType, ContextType>;
   regionCheck?: Resolver<ResolversTypes['RegionCheck'], ParentType, ContextType>;
-  txLastSeen?: Resolver<ResolversTypes['TxLastSeen'], ParentType, ContextType, RequireFields<QueryTxLastSeenArgs, 'accountId'>>;
+  txLastSeen?: Resolver<
+    ResolversTypes['TxLastSeen'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryTxLastSeenArgs, 'accountId'>
+  >;
   upgradeModalLastShownAt?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  userDefaultWalletId?: Resolver<ResolversTypes['WalletId'], ParentType, ContextType, RequireFields<QueryUserDefaultWalletIdArgs, 'username'>>;
-  usernameAvailable?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<QueryUsernameAvailableArgs, 'username'>>;
-  welcomeLeaderboard?: Resolver<ResolversTypes['Leaderboard'], ParentType, ContextType, RequireFields<QueryWelcomeLeaderboardArgs, 'input'>>;
+  userDefaultWalletId?: Resolver<
+    ResolversTypes['WalletId'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryUserDefaultWalletIdArgs, 'username'>
+  >;
+  usernameAvailable?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<QueryUsernameAvailableArgs, 'username'>
+  >;
+  welcomeLeaderboard?: Resolver<
+    ResolversTypes['Leaderboard'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryWelcomeLeaderboardArgs, 'input'>
+  >;
   windDown?: Resolver<Maybe<ResolversTypes['AccountWindDown']>, ParentType, ContextType>;
 };
 
-export type QuizResolvers<ContextType = any, ParentType extends ResolversParentTypes['Quiz'] = ResolversParentTypes['Quiz']> = {
+export type QuizResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Quiz'] = ResolversParentTypes['Quiz'],
+> = {
   amount?: Resolver<ResolversTypes['SatAmount'], ParentType, ContextType>;
   completed?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -14171,13 +21443,20 @@ export type QuizResolvers<ContextType = any, ParentType extends ResolversParentT
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type QuizClaimPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['QuizClaimPayload'] = ResolversParentTypes['QuizClaimPayload']> = {
+export type QuizClaimPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['QuizClaimPayload'] = ResolversParentTypes['QuizClaimPayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   quizzes?: Resolver<ReadonlyArray<ResolversTypes['Quiz']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type RealtimePriceResolvers<ContextType = any, ParentType extends ResolversParentTypes['RealtimePrice'] = ResolversParentTypes['RealtimePrice']> = {
+export type RealtimePriceResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['RealtimePrice'] = ResolversParentTypes['RealtimePrice'],
+> = {
   btcSatPrice?: Resolver<ResolversTypes['PriceOfOneSatInMinorUnit'], ParentType, ContextType>;
   denominatorCurrency?: Resolver<ResolversTypes['DisplayCurrency'], ParentType, ContextType>;
   denominatorCurrencyDetails?: Resolver<ResolversTypes['Currency'], ParentType, ContextType>;
@@ -14187,13 +21466,20 @@ export type RealtimePriceResolvers<ContextType = any, ParentType extends Resolve
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type RealtimePricePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['RealtimePricePayload'] = ResolversParentTypes['RealtimePricePayload']> = {
+export type RealtimePricePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['RealtimePricePayload'] = ResolversParentTypes['RealtimePricePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   realtimePrice?: Resolver<Maybe<ResolversTypes['RealtimePrice']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type RegionResolvers<ContextType = any, ParentType extends ResolversParentTypes['Region'] = ResolversParentTypes['Region']> = {
+export type RegionResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Region'] = ResolversParentTypes['Region'],
+> = {
   latitude?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   latitudeDelta?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   longitude?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
@@ -14201,56 +21487,93 @@ export type RegionResolvers<ContextType = any, ParentType extends ResolversParen
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type RegionCheckResolvers<ContextType = any, ParentType extends ResolversParentTypes['RegionCheck'] = ResolversParentTypes['RegionCheck']> = {
+export type RegionCheckResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['RegionCheck'] = ResolversParentTypes['RegionCheck'],
+> = {
   countryCode?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   custodialCreationAllowed?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   restricted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface SafeIntScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['SafeInt'], any> {
+export interface SafeIntScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['SafeInt'], any> {
   name: 'SafeInt';
 }
 
-export interface SatAmountScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['SatAmount'], any> {
+export interface SatAmountScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['SatAmount'], any> {
   name: 'SatAmount';
 }
 
-export type SatAmountPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['SatAmountPayload'] = ResolversParentTypes['SatAmountPayload']> = {
+export type SatAmountPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['SatAmountPayload'] = ResolversParentTypes['SatAmountPayload'],
+> = {
   amount?: Resolver<Maybe<ResolversTypes['SatAmount']>, ParentType, ContextType>;
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface SecondsScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['Seconds'], any> {
+export interface SecondsScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['Seconds'], any> {
   name: 'Seconds';
 }
 
-export type SettlementViaResolvers<ContextType = any, ParentType extends ResolversParentTypes['SettlementVia'] = ResolversParentTypes['SettlementVia']> = {
-  __resolveType: TypeResolveFn<'SettlementViaIntraLedger' | 'SettlementViaLn' | 'SettlementViaOnChain', ParentType, ContextType>;
+export type SettlementViaResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['SettlementVia'] = ResolversParentTypes['SettlementVia'],
+> = {
+  __resolveType: TypeResolveFn<
+    'SettlementViaIntraLedger' | 'SettlementViaLn' | 'SettlementViaOnChain',
+    ParentType,
+    ContextType
+  >;
 };
 
-export type SettlementViaIntraLedgerResolvers<ContextType = any, ParentType extends ResolversParentTypes['SettlementViaIntraLedger'] = ResolversParentTypes['SettlementViaIntraLedger']> = {
+export type SettlementViaIntraLedgerResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['SettlementViaIntraLedger'] = ResolversParentTypes['SettlementViaIntraLedger'],
+> = {
   counterPartyUsername?: Resolver<Maybe<ResolversTypes['Username']>, ParentType, ContextType>;
   counterPartyWalletId?: Resolver<Maybe<ResolversTypes['WalletId']>, ParentType, ContextType>;
   preImage?: Resolver<Maybe<ResolversTypes['LnPaymentPreImage']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SettlementViaLnResolvers<ContextType = any, ParentType extends ResolversParentTypes['SettlementViaLn'] = ResolversParentTypes['SettlementViaLn']> = {
+export type SettlementViaLnResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['SettlementViaLn'] = ResolversParentTypes['SettlementViaLn'],
+> = {
   paymentSecret?: Resolver<Maybe<ResolversTypes['LnPaymentSecret']>, ParentType, ContextType>;
   preImage?: Resolver<Maybe<ResolversTypes['LnPaymentPreImage']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SettlementViaOnChainResolvers<ContextType = any, ParentType extends ResolversParentTypes['SettlementViaOnChain'] = ResolversParentTypes['SettlementViaOnChain']> = {
-  arrivalInMempoolEstimatedAt?: Resolver<Maybe<ResolversTypes['Timestamp']>, ParentType, ContextType>;
+export type SettlementViaOnChainResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['SettlementViaOnChain'] = ResolversParentTypes['SettlementViaOnChain'],
+> = {
+  arrivalInMempoolEstimatedAt?: Resolver<
+    Maybe<ResolversTypes['Timestamp']>,
+    ParentType,
+    ContextType
+  >;
   transactionHash?: Resolver<Maybe<ResolversTypes['OnChainTxHash']>, ParentType, ContextType>;
   vout?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type ShippingAddressResolvers<ContextType = any, ParentType extends ResolversParentTypes['ShippingAddress'] = ResolversParentTypes['ShippingAddress']> = {
+export type ShippingAddressResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['ShippingAddress'] = ResolversParentTypes['ShippingAddress'],
+> = {
   city?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   country?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   countryCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -14264,22 +21587,31 @@ export type ShippingAddressResolvers<ContextType = any, ParentType extends Resol
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface SignedAmountScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['SignedAmount'], any> {
+export interface SignedAmountScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['SignedAmount'], any> {
   name: 'SignedAmount';
 }
 
-export interface SignedDisplayMajorAmountScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['SignedDisplayMajorAmount'], any> {
+export interface SignedDisplayMajorAmountScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['SignedDisplayMajorAmount'], any> {
   name: 'SignedDisplayMajorAmount';
 }
 
-export type SpendingLimitResolvers<ContextType = any, ParentType extends ResolversParentTypes['SpendingLimit'] = ResolversParentTypes['SpendingLimit']> = {
+export type SpendingLimitResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['SpendingLimit'] = ResolversParentTypes['SpendingLimit'],
+> = {
   category?: Resolver<ResolversTypes['SpendingCategory'], ParentType, ContextType>;
   limitCents?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   period?: Resolver<ResolversTypes['SpendingPeriod'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SpendingLimitStatusResolvers<ContextType = any, ParentType extends ResolversParentTypes['SpendingLimitStatus'] = ResolversParentTypes['SpendingLimitStatus']> = {
+export type SpendingLimitStatusResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['SpendingLimitStatus'] = ResolversParentTypes['SpendingLimitStatus'],
+> = {
   category?: Resolver<ResolversTypes['SpendingCategory'], ParentType, ContextType>;
   limitCents?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   period?: Resolver<ResolversTypes['SpendingPeriod'], ParentType, ContextType>;
@@ -14288,13 +21620,21 @@ export type SpendingLimitStatusResolvers<ContextType = any, ParentType extends R
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SpendingToggleResolvers<ContextType = any, ParentType extends ResolversParentTypes['SpendingToggle'] = ResolversParentTypes['SpendingToggle']> = {
+export type SpendingToggleResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['SpendingToggle'] = ResolversParentTypes['SpendingToggle'],
+> = {
   category?: Resolver<ResolversTypes['SpendingCategory'], ParentType, ContextType>;
   enabled?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SpendingWindowResolvers<ContextType = any, ParentType extends ResolversParentTypes['SpendingWindow'] = ResolversParentTypes['SpendingWindow']> = {
+export type SpendingWindowResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['SpendingWindow'] = ResolversParentTypes['SpendingWindow'],
+> = {
   category?: Resolver<ResolversTypes['SpendingCategory'], ParentType, ContextType>;
   limitCents?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   maximumCents?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
@@ -14304,7 +21644,11 @@ export type SpendingWindowResolvers<ContextType = any, ParentType extends Resolv
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type StatefulNotificationResolvers<ContextType = any, ParentType extends ResolversParentTypes['StatefulNotification'] = ResolversParentTypes['StatefulNotification']> = {
+export type StatefulNotificationResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['StatefulNotification'] = ResolversParentTypes['StatefulNotification'],
+> = {
   acknowledgedAt?: Resolver<Maybe<ResolversTypes['Timestamp']>, ParentType, ContextType>;
   action?: Resolver<Maybe<ResolversTypes['NotificationAction']>, ParentType, ContextType>;
   body?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -14319,46 +21663,116 @@ export type StatefulNotificationResolvers<ContextType = any, ParentType extends 
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type StatefulNotificationAcknowledgePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['StatefulNotificationAcknowledgePayload'] = ResolversParentTypes['StatefulNotificationAcknowledgePayload']> = {
+export type StatefulNotificationAcknowledgePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['StatefulNotificationAcknowledgePayload'] = ResolversParentTypes['StatefulNotificationAcknowledgePayload'],
+> = {
   notification?: Resolver<ResolversTypes['StatefulNotification'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type StatefulNotificationConnectionResolvers<ContextType = any, ParentType extends ResolversParentTypes['StatefulNotificationConnection'] = ResolversParentTypes['StatefulNotificationConnection']> = {
-  edges?: Resolver<ReadonlyArray<ResolversTypes['StatefulNotificationEdge']>, ParentType, ContextType>;
+export type StatefulNotificationConnectionResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['StatefulNotificationConnection'] = ResolversParentTypes['StatefulNotificationConnection'],
+> = {
+  edges?: Resolver<
+    ReadonlyArray<ResolversTypes['StatefulNotificationEdge']>,
+    ParentType,
+    ContextType
+  >;
   nodes?: Resolver<ReadonlyArray<ResolversTypes['StatefulNotification']>, ParentType, ContextType>;
   pageInfo?: Resolver<ResolversTypes['PageInfo'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type StatefulNotificationEdgeResolvers<ContextType = any, ParentType extends ResolversParentTypes['StatefulNotificationEdge'] = ResolversParentTypes['StatefulNotificationEdge']> = {
+export type StatefulNotificationEdgeResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['StatefulNotificationEdge'] = ResolversParentTypes['StatefulNotificationEdge'],
+> = {
   cursor?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   node?: Resolver<ResolversTypes['StatefulNotification'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SubscriptionResolvers<ContextType = any, ParentType extends ResolversParentTypes['Subscription'] = ResolversParentTypes['Subscription']> = {
-  lnInvoicePaymentStatus?: SubscriptionResolver<ResolversTypes['LnInvoicePaymentStatusPayload'], "lnInvoicePaymentStatus", ParentType, ContextType, RequireFields<SubscriptionLnInvoicePaymentStatusArgs, 'input'>>;
-  lnInvoicePaymentStatusByHash?: SubscriptionResolver<ResolversTypes['LnInvoicePaymentStatusPayload'], "lnInvoicePaymentStatusByHash", ParentType, ContextType, RequireFields<SubscriptionLnInvoicePaymentStatusByHashArgs, 'input'>>;
-  lnInvoicePaymentStatusByPaymentRequest?: SubscriptionResolver<ResolversTypes['LnInvoicePaymentStatusPayload'], "lnInvoicePaymentStatusByPaymentRequest", ParentType, ContextType, RequireFields<SubscriptionLnInvoicePaymentStatusByPaymentRequestArgs, 'input'>>;
-  myUpdates?: SubscriptionResolver<ResolversTypes['MyUpdatesPayload'], "myUpdates", ParentType, ContextType>;
-  price?: SubscriptionResolver<ResolversTypes['PricePayload'], "price", ParentType, ContextType, RequireFields<SubscriptionPriceArgs, 'input'>>;
-  realtimePrice?: SubscriptionResolver<ResolversTypes['RealtimePricePayload'], "realtimePrice", ParentType, ContextType, RequireFields<SubscriptionRealtimePriceArgs, 'input'>>;
+export type SubscriptionResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Subscription'] = ResolversParentTypes['Subscription'],
+> = {
+  lnInvoicePaymentStatus?: SubscriptionResolver<
+    ResolversTypes['LnInvoicePaymentStatusPayload'],
+    'lnInvoicePaymentStatus',
+    ParentType,
+    ContextType,
+    RequireFields<SubscriptionLnInvoicePaymentStatusArgs, 'input'>
+  >;
+  lnInvoicePaymentStatusByHash?: SubscriptionResolver<
+    ResolversTypes['LnInvoicePaymentStatusPayload'],
+    'lnInvoicePaymentStatusByHash',
+    ParentType,
+    ContextType,
+    RequireFields<SubscriptionLnInvoicePaymentStatusByHashArgs, 'input'>
+  >;
+  lnInvoicePaymentStatusByPaymentRequest?: SubscriptionResolver<
+    ResolversTypes['LnInvoicePaymentStatusPayload'],
+    'lnInvoicePaymentStatusByPaymentRequest',
+    ParentType,
+    ContextType,
+    RequireFields<SubscriptionLnInvoicePaymentStatusByPaymentRequestArgs, 'input'>
+  >;
+  myUpdates?: SubscriptionResolver<
+    ResolversTypes['MyUpdatesPayload'],
+    'myUpdates',
+    ParentType,
+    ContextType
+  >;
+  price?: SubscriptionResolver<
+    ResolversTypes['PricePayload'],
+    'price',
+    ParentType,
+    ContextType,
+    RequireFields<SubscriptionPriceArgs, 'input'>
+  >;
+  realtimePrice?: SubscriptionResolver<
+    ResolversTypes['RealtimePricePayload'],
+    'realtimePrice',
+    ParentType,
+    ContextType,
+    RequireFields<SubscriptionRealtimePriceArgs, 'input'>
+  >;
 };
 
-export type SuccessPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['SuccessPayload'] = ResolversParentTypes['SuccessPayload']> = {
+export type SuccessPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['SuccessPayload'] = ResolversParentTypes['SuccessPayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   success?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SupportChatMessageAddPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['SupportChatMessageAddPayload'] = ResolversParentTypes['SupportChatMessageAddPayload']> = {
+export type SupportChatMessageAddPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['SupportChatMessageAddPayload'] = ResolversParentTypes['SupportChatMessageAddPayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
-  supportMessage?: Resolver<Maybe<ReadonlyArray<Maybe<ResolversTypes['SupportMessage']>>>, ParentType, ContextType>;
+  supportMessage?: Resolver<
+    Maybe<ReadonlyArray<Maybe<ResolversTypes['SupportMessage']>>>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SupportMessageResolvers<ContextType = any, ParentType extends ResolversParentTypes['SupportMessage'] = ResolversParentTypes['SupportMessage']> = {
+export type SupportMessageResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['SupportMessage'] = ResolversParentTypes['SupportMessage'],
+> = {
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   message?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   role?: Resolver<ResolversTypes['SupportRole'], ParentType, ContextType>;
@@ -14366,27 +21780,35 @@ export type SupportMessageResolvers<ContextType = any, ParentType extends Resolv
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface TelegramPassportNonceScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['TelegramPassportNonce'], any> {
+export interface TelegramPassportNonceScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['TelegramPassportNonce'], any> {
   name: 'TelegramPassportNonce';
 }
 
-export interface TimestampScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['Timestamp'], any> {
+export interface TimestampScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['Timestamp'], any> {
   name: 'Timestamp';
 }
 
-export interface TotpCodeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['TotpCode'], any> {
+export interface TotpCodeScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['TotpCode'], any> {
   name: 'TotpCode';
 }
 
-export interface TotpRegistrationIdScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['TotpRegistrationId'], any> {
+export interface TotpRegistrationIdScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['TotpRegistrationId'], any> {
   name: 'TotpRegistrationId';
 }
 
-export interface TotpSecretScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['TotpSecret'], any> {
+export interface TotpSecretScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['TotpSecret'], any> {
   name: 'TotpSecret';
 }
 
-export type TransactionResolvers<ContextType = any, ParentType extends ResolversParentTypes['Transaction'] = ResolversParentTypes['Transaction']> = {
+export type TransactionResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Transaction'] = ResolversParentTypes['Transaction'],
+> = {
   createdAt?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   direction?: Resolver<ResolversTypes['TxDirection'], ParentType, ContextType>;
   externalId?: Resolver<Maybe<ResolversTypes['TxExternalId']>, ParentType, ContextType>;
@@ -14395,67 +21817,154 @@ export type TransactionResolvers<ContextType = any, ParentType extends Resolvers
   memo?: Resolver<Maybe<ResolversTypes['Memo']>, ParentType, ContextType>;
   settlementAmount?: Resolver<ResolversTypes['SignedAmount'], ParentType, ContextType>;
   settlementCurrency?: Resolver<ResolversTypes['WalletCurrency'], ParentType, ContextType>;
-  settlementDisplayAmount?: Resolver<ResolversTypes['SignedDisplayMajorAmount'], ParentType, ContextType>;
+  settlementDisplayAmount?: Resolver<
+    ResolversTypes['SignedDisplayMajorAmount'],
+    ParentType,
+    ContextType
+  >;
   settlementDisplayCurrency?: Resolver<ResolversTypes['DisplayCurrency'], ParentType, ContextType>;
-  settlementDisplayFee?: Resolver<ResolversTypes['SignedDisplayMajorAmount'], ParentType, ContextType>;
+  settlementDisplayFee?: Resolver<
+    ResolversTypes['SignedDisplayMajorAmount'],
+    ParentType,
+    ContextType
+  >;
   settlementFee?: Resolver<ResolversTypes['SignedAmount'], ParentType, ContextType>;
-  settlementPrice?: Resolver<ResolversTypes['PriceOfOneSettlementMinorUnitInDisplayMinorUnit'], ParentType, ContextType>;
+  settlementPrice?: Resolver<
+    ResolversTypes['PriceOfOneSettlementMinorUnitInDisplayMinorUnit'],
+    ParentType,
+    ContextType
+  >;
   settlementVia?: Resolver<ResolversTypes['SettlementVia'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['TxStatus'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type TransactionConnectionResolvers<ContextType = any, ParentType extends ResolversParentTypes['TransactionConnection'] = ResolversParentTypes['TransactionConnection']> = {
-  edges?: Resolver<Maybe<ReadonlyArray<ResolversTypes['TransactionEdge']>>, ParentType, ContextType>;
+export type TransactionConnectionResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['TransactionConnection'] = ResolversParentTypes['TransactionConnection'],
+> = {
+  edges?: Resolver<
+    Maybe<ReadonlyArray<ResolversTypes['TransactionEdge']>>,
+    ParentType,
+    ContextType
+  >;
   pageInfo?: Resolver<ResolversTypes['PageInfo'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type TransactionEdgeResolvers<ContextType = any, ParentType extends ResolversParentTypes['TransactionEdge'] = ResolversParentTypes['TransactionEdge']> = {
+export type TransactionEdgeResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['TransactionEdge'] = ResolversParentTypes['TransactionEdge'],
+> = {
   cursor?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   node?: Resolver<ResolversTypes['Transaction'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface TxExternalIdScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['TxExternalId'], any> {
+export interface TxExternalIdScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['TxExternalId'], any> {
   name: 'TxExternalId';
 }
 
-export type TxLastSeenResolvers<ContextType = any, ParentType extends ResolversParentTypes['TxLastSeen'] = ResolversParentTypes['TxLastSeen']> = {
+export type TxLastSeenResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['TxLastSeen'] = ResolversParentTypes['TxLastSeen'],
+> = {
   accountId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   btcId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   usdId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UpgradePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['UpgradePayload'] = ResolversParentTypes['UpgradePayload']> = {
+export type UpgradePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['UpgradePayload'] = ResolversParentTypes['UpgradePayload'],
+> = {
   authToken?: Resolver<Maybe<ResolversTypes['AuthToken']>, ParentType, ContextType>;
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   success?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UsdWalletResolvers<ContextType = any, ParentType extends ResolversParentTypes['UsdWallet'] = ResolversParentTypes['UsdWallet']> = {
+export type UsdWalletResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['UsdWallet'] = ResolversParentTypes['UsdWallet'],
+> = {
   accountId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   balance?: Resolver<ResolversTypes['SignedAmount'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  invoiceByPaymentHash?: Resolver<ResolversTypes['Invoice'], ParentType, ContextType, RequireFields<UsdWalletInvoiceByPaymentHashArgs, 'paymentHash'>>;
-  invoices?: Resolver<Maybe<ResolversTypes['InvoiceConnection']>, ParentType, ContextType, Partial<UsdWalletInvoicesArgs>>;
+  invoiceByPaymentHash?: Resolver<
+    ResolversTypes['Invoice'],
+    ParentType,
+    ContextType,
+    RequireFields<UsdWalletInvoiceByPaymentHashArgs, 'paymentHash'>
+  >;
+  invoices?: Resolver<
+    Maybe<ResolversTypes['InvoiceConnection']>,
+    ParentType,
+    ContextType,
+    Partial<UsdWalletInvoicesArgs>
+  >;
   pendingIncomingBalance?: Resolver<ResolversTypes['SignedAmount'], ParentType, ContextType>;
-  pendingIncomingTransactions?: Resolver<ReadonlyArray<ResolversTypes['Transaction']>, ParentType, ContextType>;
-  pendingIncomingTransactionsByAddress?: Resolver<ReadonlyArray<ResolversTypes['Transaction']>, ParentType, ContextType, RequireFields<UsdWalletPendingIncomingTransactionsByAddressArgs, 'address'>>;
-  transactionById?: Resolver<ResolversTypes['Transaction'], ParentType, ContextType, RequireFields<UsdWalletTransactionByIdArgs, 'transactionId'>>;
-  transactions?: Resolver<Maybe<ResolversTypes['TransactionConnection']>, ParentType, ContextType, Partial<UsdWalletTransactionsArgs>>;
-  transactionsByAddress?: Resolver<Maybe<ResolversTypes['TransactionConnection']>, ParentType, ContextType, RequireFields<UsdWalletTransactionsByAddressArgs, 'address'>>;
-  transactionsByPaymentHash?: Resolver<ReadonlyArray<ResolversTypes['Transaction']>, ParentType, ContextType, RequireFields<UsdWalletTransactionsByPaymentHashArgs, 'paymentHash'>>;
-  transactionsByPaymentRequest?: Resolver<ReadonlyArray<ResolversTypes['Transaction']>, ParentType, ContextType, RequireFields<UsdWalletTransactionsByPaymentRequestArgs, 'paymentRequest'>>;
+  pendingIncomingTransactions?: Resolver<
+    ReadonlyArray<ResolversTypes['Transaction']>,
+    ParentType,
+    ContextType
+  >;
+  pendingIncomingTransactionsByAddress?: Resolver<
+    ReadonlyArray<ResolversTypes['Transaction']>,
+    ParentType,
+    ContextType,
+    RequireFields<UsdWalletPendingIncomingTransactionsByAddressArgs, 'address'>
+  >;
+  transactionById?: Resolver<
+    ResolversTypes['Transaction'],
+    ParentType,
+    ContextType,
+    RequireFields<UsdWalletTransactionByIdArgs, 'transactionId'>
+  >;
+  transactions?: Resolver<
+    Maybe<ResolversTypes['TransactionConnection']>,
+    ParentType,
+    ContextType,
+    Partial<UsdWalletTransactionsArgs>
+  >;
+  transactionsByAddress?: Resolver<
+    Maybe<ResolversTypes['TransactionConnection']>,
+    ParentType,
+    ContextType,
+    RequireFields<UsdWalletTransactionsByAddressArgs, 'address'>
+  >;
+  transactionsByPaymentHash?: Resolver<
+    ReadonlyArray<ResolversTypes['Transaction']>,
+    ParentType,
+    ContextType,
+    RequireFields<UsdWalletTransactionsByPaymentHashArgs, 'paymentHash'>
+  >;
+  transactionsByPaymentRequest?: Resolver<
+    ReadonlyArray<ResolversTypes['Transaction']>,
+    ParentType,
+    ContextType,
+    RequireFields<UsdWalletTransactionsByPaymentRequestArgs, 'paymentRequest'>
+  >;
   walletCurrency?: Resolver<ResolversTypes['WalletCurrency'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserResolvers<ContextType = any, ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']> = {
+export type UserResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User'],
+> = {
   apiKeys?: Resolver<ReadonlyArray<ResolversTypes['ApiKey']>, ParentType, ContextType>;
-  contactByUsername?: Resolver<ResolversTypes['UserContact'], ParentType, ContextType, RequireFields<UserContactByUsernameArgs, 'username'>>;
+  contactByUsername?: Resolver<
+    ResolversTypes['UserContact'],
+    ParentType,
+    ContextType,
+    RequireFields<UserContactByUsernameArgs, 'username'>
+  >;
   contacts?: Resolver<ReadonlyArray<ResolversTypes['UserContact']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   defaultAccount?: Resolver<ResolversTypes['Account'], ParentType, ContextType>;
@@ -14463,125 +21972,264 @@ export type UserResolvers<ContextType = any, ParentType extends ResolversParentT
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   language?: Resolver<ResolversTypes['Language'], ParentType, ContextType>;
   phone?: Resolver<Maybe<ResolversTypes['Phone']>, ParentType, ContextType>;
-  statefulNotifications?: Resolver<ResolversTypes['StatefulNotificationConnection'], ParentType, ContextType, RequireFields<UserStatefulNotificationsArgs, 'first'>>;
-  statefulNotificationsWithoutBulletinEnabled?: Resolver<ResolversTypes['StatefulNotificationConnection'], ParentType, ContextType, RequireFields<UserStatefulNotificationsWithoutBulletinEnabledArgs, 'first'>>;
+  statefulNotifications?: Resolver<
+    ResolversTypes['StatefulNotificationConnection'],
+    ParentType,
+    ContextType,
+    RequireFields<UserStatefulNotificationsArgs, 'first'>
+  >;
+  statefulNotificationsWithoutBulletinEnabled?: Resolver<
+    ResolversTypes['StatefulNotificationConnection'],
+    ParentType,
+    ContextType,
+    RequireFields<UserStatefulNotificationsWithoutBulletinEnabledArgs, 'first'>
+  >;
   supportChat?: Resolver<ReadonlyArray<ResolversTypes['SupportMessage']>, ParentType, ContextType>;
   totpEnabled?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  unacknowledgedStatefulNotificationsWithBulletinEnabled?: Resolver<ResolversTypes['StatefulNotificationConnection'], ParentType, ContextType, RequireFields<UserUnacknowledgedStatefulNotificationsWithBulletinEnabledArgs, 'first'>>;
-  unacknowledgedStatefulNotificationsWithoutBulletinEnabledCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  unacknowledgedStatefulNotificationsWithBulletinEnabled?: Resolver<
+    ResolversTypes['StatefulNotificationConnection'],
+    ParentType,
+    ContextType,
+    RequireFields<UserUnacknowledgedStatefulNotificationsWithBulletinEnabledArgs, 'first'>
+  >;
+  unacknowledgedStatefulNotificationsWithoutBulletinEnabledCount?: Resolver<
+    ResolversTypes['Int'],
+    ParentType,
+    ContextType
+  >;
   username?: Resolver<Maybe<ResolversTypes['Username']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserContactResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserContact'] = ResolversParentTypes['UserContact']> = {
+export type UserContactResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['UserContact'] = ResolversParentTypes['UserContact'],
+> = {
   alias?: Resolver<Maybe<ResolversTypes['ContactAlias']>, ParentType, ContextType>;
   handle?: Resolver<ResolversTypes['ContactHandle'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ContactHandle'], ParentType, ContextType>;
-  transactions?: Resolver<Maybe<ResolversTypes['TransactionConnection']>, ParentType, ContextType, Partial<UserContactTransactionsArgs>>;
+  transactions?: Resolver<
+    Maybe<ResolversTypes['TransactionConnection']>,
+    ParentType,
+    ContextType,
+    Partial<UserContactTransactionsArgs>
+  >;
   transactionsCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   username?: Resolver<ResolversTypes['Username'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserContactUpdateAliasPayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserContactUpdateAliasPayload'] = ResolversParentTypes['UserContactUpdateAliasPayload']> = {
+export type UserContactUpdateAliasPayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['UserContactUpdateAliasPayload'] = ResolversParentTypes['UserContactUpdateAliasPayload'],
+> = {
   contact?: Resolver<Maybe<ResolversTypes['UserContact']>, ParentType, ContextType>;
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserEmailDeletePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserEmailDeletePayload'] = ResolversParentTypes['UserEmailDeletePayload']> = {
+export type UserEmailDeletePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['UserEmailDeletePayload'] = ResolversParentTypes['UserEmailDeletePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserEmailRegistrationInitiatePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserEmailRegistrationInitiatePayload'] = ResolversParentTypes['UserEmailRegistrationInitiatePayload']> = {
-  emailRegistrationId?: Resolver<Maybe<ResolversTypes['EmailRegistrationId']>, ParentType, ContextType>;
+export type UserEmailRegistrationInitiatePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['UserEmailRegistrationInitiatePayload'] = ResolversParentTypes['UserEmailRegistrationInitiatePayload'],
+> = {
+  emailRegistrationId?: Resolver<
+    Maybe<ResolversTypes['EmailRegistrationId']>,
+    ParentType,
+    ContextType
+  >;
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserEmailRegistrationValidatePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserEmailRegistrationValidatePayload'] = ResolversParentTypes['UserEmailRegistrationValidatePayload']> = {
+export type UserEmailRegistrationValidatePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['UserEmailRegistrationValidatePayload'] = ResolversParentTypes['UserEmailRegistrationValidatePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserPhoneDeletePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserPhoneDeletePayload'] = ResolversParentTypes['UserPhoneDeletePayload']> = {
+export type UserPhoneDeletePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['UserPhoneDeletePayload'] = ResolversParentTypes['UserPhoneDeletePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserPhoneRegistrationValidatePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserPhoneRegistrationValidatePayload'] = ResolversParentTypes['UserPhoneRegistrationValidatePayload']> = {
+export type UserPhoneRegistrationValidatePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['UserPhoneRegistrationValidatePayload'] = ResolversParentTypes['UserPhoneRegistrationValidatePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserTotpDeletePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserTotpDeletePayload'] = ResolversParentTypes['UserTotpDeletePayload']> = {
+export type UserTotpDeletePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['UserTotpDeletePayload'] = ResolversParentTypes['UserTotpDeletePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserTotpRegistrationInitiatePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserTotpRegistrationInitiatePayload'] = ResolversParentTypes['UserTotpRegistrationInitiatePayload']> = {
+export type UserTotpRegistrationInitiatePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['UserTotpRegistrationInitiatePayload'] = ResolversParentTypes['UserTotpRegistrationInitiatePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
-  totpRegistrationId?: Resolver<Maybe<ResolversTypes['TotpRegistrationId']>, ParentType, ContextType>;
+  totpRegistrationId?: Resolver<
+    Maybe<ResolversTypes['TotpRegistrationId']>,
+    ParentType,
+    ContextType
+  >;
   totpSecret?: Resolver<Maybe<ResolversTypes['TotpSecret']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserTotpRegistrationValidatePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserTotpRegistrationValidatePayload'] = ResolversParentTypes['UserTotpRegistrationValidatePayload']> = {
+export type UserTotpRegistrationValidatePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['UserTotpRegistrationValidatePayload'] = ResolversParentTypes['UserTotpRegistrationValidatePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserUpdateResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserUpdate'] = ResolversParentTypes['UserUpdate']> = {
-  __resolveType: TypeResolveFn<'IntraLedgerUpdate' | 'LnUpdate' | 'OnChainUpdate' | 'Price' | 'RealtimePrice', ParentType, ContextType>;
+export type UserUpdateResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['UserUpdate'] = ResolversParentTypes['UserUpdate'],
+> = {
+  __resolveType: TypeResolveFn<
+    'IntraLedgerUpdate' | 'LnUpdate' | 'OnChainUpdate' | 'Price' | 'RealtimePrice',
+    ParentType,
+    ContextType
+  >;
 };
 
-export type UserUpdateLanguagePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserUpdateLanguagePayload'] = ResolversParentTypes['UserUpdateLanguagePayload']> = {
+export type UserUpdateLanguagePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['UserUpdateLanguagePayload'] = ResolversParentTypes['UserUpdateLanguagePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserUpdateUsernamePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserUpdateUsernamePayload'] = ResolversParentTypes['UserUpdateUsernamePayload']> = {
+export type UserUpdateUsernamePayloadResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['UserUpdateUsernamePayload'] = ResolversParentTypes['UserUpdateUsernamePayload'],
+> = {
   errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
   user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface UsernameScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['Username'], any> {
+export interface UsernameScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['Username'], any> {
   name: 'Username';
 }
 
-export type WalletResolvers<ContextType = any, ParentType extends ResolversParentTypes['Wallet'] = ResolversParentTypes['Wallet']> = {
+export type WalletResolvers<
+  ContextType = any,
+  ParentType extends ResolversParentTypes['Wallet'] = ResolversParentTypes['Wallet'],
+> = {
   __resolveType: TypeResolveFn<'BTCWallet' | 'UsdWallet', ParentType, ContextType>;
   accountId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   balance?: Resolver<ResolversTypes['SignedAmount'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  invoiceByPaymentHash?: Resolver<ResolversTypes['Invoice'], ParentType, ContextType, RequireFields<WalletInvoiceByPaymentHashArgs, 'paymentHash'>>;
-  invoices?: Resolver<Maybe<ResolversTypes['InvoiceConnection']>, ParentType, ContextType, Partial<WalletInvoicesArgs>>;
+  invoiceByPaymentHash?: Resolver<
+    ResolversTypes['Invoice'],
+    ParentType,
+    ContextType,
+    RequireFields<WalletInvoiceByPaymentHashArgs, 'paymentHash'>
+  >;
+  invoices?: Resolver<
+    Maybe<ResolversTypes['InvoiceConnection']>,
+    ParentType,
+    ContextType,
+    Partial<WalletInvoicesArgs>
+  >;
   pendingIncomingBalance?: Resolver<ResolversTypes['SignedAmount'], ParentType, ContextType>;
-  pendingIncomingTransactions?: Resolver<ReadonlyArray<ResolversTypes['Transaction']>, ParentType, ContextType>;
-  pendingIncomingTransactionsByAddress?: Resolver<ReadonlyArray<ResolversTypes['Transaction']>, ParentType, ContextType, RequireFields<WalletPendingIncomingTransactionsByAddressArgs, 'address'>>;
-  transactionById?: Resolver<ResolversTypes['Transaction'], ParentType, ContextType, RequireFields<WalletTransactionByIdArgs, 'transactionId'>>;
-  transactions?: Resolver<Maybe<ResolversTypes['TransactionConnection']>, ParentType, ContextType, Partial<WalletTransactionsArgs>>;
-  transactionsByAddress?: Resolver<Maybe<ResolversTypes['TransactionConnection']>, ParentType, ContextType, RequireFields<WalletTransactionsByAddressArgs, 'address'>>;
-  transactionsByPaymentHash?: Resolver<ReadonlyArray<ResolversTypes['Transaction']>, ParentType, ContextType, RequireFields<WalletTransactionsByPaymentHashArgs, 'paymentHash'>>;
-  transactionsByPaymentRequest?: Resolver<ReadonlyArray<ResolversTypes['Transaction']>, ParentType, ContextType, RequireFields<WalletTransactionsByPaymentRequestArgs, 'paymentRequest'>>;
+  pendingIncomingTransactions?: Resolver<
+    ReadonlyArray<ResolversTypes['Transaction']>,
+    ParentType,
+    ContextType
+  >;
+  pendingIncomingTransactionsByAddress?: Resolver<
+    ReadonlyArray<ResolversTypes['Transaction']>,
+    ParentType,
+    ContextType,
+    RequireFields<WalletPendingIncomingTransactionsByAddressArgs, 'address'>
+  >;
+  transactionById?: Resolver<
+    ResolversTypes['Transaction'],
+    ParentType,
+    ContextType,
+    RequireFields<WalletTransactionByIdArgs, 'transactionId'>
+  >;
+  transactions?: Resolver<
+    Maybe<ResolversTypes['TransactionConnection']>,
+    ParentType,
+    ContextType,
+    Partial<WalletTransactionsArgs>
+  >;
+  transactionsByAddress?: Resolver<
+    Maybe<ResolversTypes['TransactionConnection']>,
+    ParentType,
+    ContextType,
+    RequireFields<WalletTransactionsByAddressArgs, 'address'>
+  >;
+  transactionsByPaymentHash?: Resolver<
+    ReadonlyArray<ResolversTypes['Transaction']>,
+    ParentType,
+    ContextType,
+    RequireFields<WalletTransactionsByPaymentHashArgs, 'paymentHash'>
+  >;
+  transactionsByPaymentRequest?: Resolver<
+    ReadonlyArray<ResolversTypes['Transaction']>,
+    ParentType,
+    ContextType,
+    RequireFields<WalletTransactionsByPaymentRequestArgs, 'paymentRequest'>
+  >;
   walletCurrency?: Resolver<ResolversTypes['WalletCurrency'], ParentType, ContextType>;
 };
 
-export interface WalletIdScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['WalletId'], any> {
+export interface WalletIdScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['WalletId'], any> {
   name: 'WalletId';
 }
 
-export type WelcomeProfileResolvers<ContextType = any, ParentType extends ResolversParentTypes['WelcomeProfile'] = ResolversParentTypes['WelcomeProfile']> = {
+export type WelcomeProfileResolvers<
+  ContextType = any,
+  ParentType extends
+    ResolversParentTypes['WelcomeProfile'] = ResolversParentTypes['WelcomeProfile'],
+> = {
   allTimePoints?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   allTimeRank?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   innerCircleAllTimeCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;

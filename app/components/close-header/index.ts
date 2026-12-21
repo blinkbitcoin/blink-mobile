@@ -1,1 +1,1 @@
-export * from "./close-header"
+export * from './close-header';

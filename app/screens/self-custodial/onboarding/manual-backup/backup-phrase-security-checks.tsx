@@ -1,33 +1,33 @@
-import React, { useState } from "react"
-import { View } from "react-native"
+import React, { useState } from 'react';
+import { View } from 'react-native';
 
-import { makeStyles, useTheme } from "@rn-vui/themed"
+import { makeStyles, useTheme } from '@rn-vui/themed';
 
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { IconHero } from "@app/components/icon-hero"
-import { RevealedCheckboxList } from "@app/components/revealed-checkbox-list"
-import { Screen } from "@app/components/screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { IconHero } from '@app/components/icon-hero';
+import { RevealedCheckboxList } from '@app/components/revealed-checkbox-list';
+import { Screen } from '@app/components/screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { testProps } from '@app/utils/testProps';
 
 type Props = {
-  onContinue: () => void
-}
+  onContinue: () => void;
+};
 
 export const BackupPhraseSecurityChecks: React.FC<Props> = ({ onContinue }) => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const [areAllChecked, setAreAllChecked] = useState(false)
+  const [areAllChecked, setAreAllChecked] = useState(false);
 
   const checkLabels = [
     LL.BackupScreen.ManualBackup.Alerts.check1(),
     LL.BackupScreen.ManualBackup.Alerts.check2(),
     LL.BackupScreen.ManualBackup.Alerts.check3(),
-  ]
+  ];
 
   return (
     <Screen preset="fixed">
@@ -50,18 +50,18 @@ export const BackupPhraseSecurityChecks: React.FC<Props> = ({ onContinue }) => {
             title={LL.common.continue()}
             disabled={!areAllChecked}
             onPress={onContinue}
-            {...testProps("backup-alerts-continue")}
+            {...testProps('backup-alerts-continue')}
           />
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   container: {
     flex: 1,
-    justifyContent: "space-between",
+    justifyContent: 'space-between',
   },
   content: {
     flex: 1,
@@ -72,4 +72,4 @@ const useStyles = makeStyles(() => ({
     paddingBottom: 20,
     paddingTop: 10,
   },
-}))
+}));

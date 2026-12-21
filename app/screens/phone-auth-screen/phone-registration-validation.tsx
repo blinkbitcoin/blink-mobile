@@ -1,39 +1,36 @@
-import * as React from "react"
-import { useCallback, useEffect, useState } from "react"
-import { ActivityIndicator, Alert, View } from "react-native"
+import * as React from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, View } from 'react-native';
 
-import { gql } from "@apollo/client"
-import { radius } from "@app/rne-theme/radius"
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { GaloyInfo } from "@app/components/atomic/galoy-info"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
+import { gql } from '@apollo/client';
+import { radius } from '@app/rne-theme/radius';
+import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { GaloyInfo } from '@app/components/atomic/galoy-info';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
 import {
   PhoneCodeChannelType,
   useUserPhoneRegistrationValidateMutation,
-} from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { logAddPhoneAttempt, logValidateAuthCodeFailure } from "@app/utils/analytics"
-import { reportError } from "@app/utils/error-logging"
-import { RouteProp, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { Input, Text, makeStyles, useTheme } from "@rn-vui/themed"
-import { useSaveSessionProfile } from "@app/hooks/use-save-session-profile"
-import { useLoginMethods } from "@app/screens/settings-screen/account/login-methods-hook"
-import {
-  LoginMethodAddition,
-  TotpStepUpErrorCode,
-} from "@app/types/two-factor-enforcement"
+} from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { logAddPhoneAttempt, logValidateAuthCodeFailure } from '@app/utils/analytics';
+import { reportError } from '@app/utils/error-logging';
+import { RouteProp, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Input, Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
+import { useLoginMethods } from '@app/screens/settings-screen/account/login-methods-hook';
+import { LoginMethodAddition, TotpStepUpErrorCode } from '@app/types/two-factor-enforcement';
 
-import { Screen } from "../../components/screen"
-import type { RootStackParamList } from "../../navigation/stack-param-lists"
-import { parseTimer } from "../../utils/timer"
+import { Screen } from '../../components/screen';
+import type { RootStackParamList } from '../../navigation/stack-param-lists';
+import { parseTimer } from '../../utils/timer';
 import {
   mapGqlErrorsToValidatePhoneCodeErrors,
   mapValidatePhoneCodeErrorsToMessage,
   ValidatePhoneCodeErrors,
   ValidatePhoneCodeErrorsType,
-} from "./phone-registration-validation-errors"
-import { PhoneCodeChannelToFriendlyName } from "./request-phone-code-login"
+} from './phone-registration-validation-errors';
+import { PhoneCodeChannelToFriendlyName } from './request-phone-code-login';
 
 gql`
   mutation userPhoneRegistrationValidate($input: UserPhoneRegistrationValidateInput!) {
@@ -52,130 +49,128 @@ gql`
       }
     }
   }
-`
+`;
 
 type PhoneRegistrationValidateScreenProps = {
-  route: RouteProp<RootStackParamList, "phoneRegistrationValidate">
-}
+  route: RouteProp<RootStackParamList, 'phoneRegistrationValidate'>;
+};
 
 const ValidatePhoneCodeStatus = {
-  WaitingForCode: "WaitingForCode",
-  LoadingAuthResult: "LoadingAuthResult",
-  ReadyToRegenerate: "ReadyToRegenerate",
-  Success: "Success",
-}
+  WaitingForCode: 'WaitingForCode',
+  LoadingAuthResult: 'LoadingAuthResult',
+  ReadyToRegenerate: 'ReadyToRegenerate',
+  Success: 'Success',
+};
 
 type ValidatePhoneCodeStatusType =
-  (typeof ValidatePhoneCodeStatus)[keyof typeof ValidatePhoneCodeStatus]
+  (typeof ValidatePhoneCodeStatus)[keyof typeof ValidatePhoneCodeStatus];
 
-export const PhoneRegistrationValidateScreen: React.FC<
-  PhoneRegistrationValidateScreenProps
-> = ({ route }) => {
-  const styles = useStyles()
+export const PhoneRegistrationValidateScreen: React.FC<PhoneRegistrationValidateScreenProps> = ({
+  route,
+}) => {
+  const styles = useStyles();
   const navigation =
-    useNavigation<
-      NativeStackNavigationProp<RootStackParamList, "phoneRegistrationValidate">
-    >()
+    useNavigation<NativeStackNavigationProp<RootStackParamList, 'phoneRegistrationValidate'>>();
 
   const [status, setStatus] = useState<ValidatePhoneCodeStatusType>(
     ValidatePhoneCodeStatus.WaitingForCode,
-  )
+  );
   const [error, setError] = useState<
     | {
-        type: ValidatePhoneCodeErrorsType
-        msg?: string
+        type: ValidatePhoneCodeErrorsType;
+        msg?: string;
       }
     | undefined
-  >()
+  >();
 
-  const { LL } = useI18nContext()
-  const { updateCurrentProfile } = useSaveSessionProfile()
+  const { LL } = useI18nContext();
+  const { updateCurrentProfile } = useSaveSessionProfile();
 
-  const [phoneValidate] = useUserPhoneRegistrationValidateMutation()
+  const [phoneValidate] = useUserPhoneRegistrationValidateMutation();
   /** With an authenticator, the server asks for its code with the SMS one. */
-  const { hasAuthenticator } = useLoginMethods()
+  const { hasAuthenticator } = useLoginMethods();
 
-  const [code, _setCode] = useState("")
+  const [code, _setCode] = useState('');
   // The field autofocuses on mount, so start focused: no resting fill flashes first.
-  const [isFieldFocused, setIsFieldFocused] = useState(true)
+  const [isFieldFocused, setIsFieldFocused] = useState(true);
   // Wait 2.5 minutes before allowing another code request
-  const [secondsRemaining, setSecondsRemaining] = useState<number>(150)
-  const { phone, channel } = route.params
+  const [secondsRemaining, setSecondsRemaining] = useState<number>(150);
+  const { phone, channel } = route.params;
 
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   /** The SMS code goes on with the authenticator's, sent together on the next screen.
    *  The field is cleared, as a code that comes back here was refused. */
   const askForAuthenticatorCode = useCallback(
     (smsCode: string) => {
-      _setCode("")
-      setStatus(ValidatePhoneCodeStatus.WaitingForCode)
-      navigation.navigate("loginMethodCode", {
+      _setCode('');
+      setStatus(ValidatePhoneCodeStatus.WaitingForCode);
+      navigation.navigate('loginMethodCode', {
         addition: LoginMethodAddition.Phone,
         phone,
         smsCode,
-      })
+      });
     },
     [navigation, phone],
-  )
+  );
 
   const send = useCallback(
     async (code: string) => {
       if (status === ValidatePhoneCodeStatus.LoadingAuthResult) {
-        return
+        return;
       }
       if (hasAuthenticator) {
-        askForAuthenticatorCode(code)
-        return
+        askForAuthenticatorCode(code);
+        return;
       }
 
       try {
-        setStatus(ValidatePhoneCodeStatus.LoadingAuthResult)
-        logAddPhoneAttempt()
+        setStatus(ValidatePhoneCodeStatus.LoadingAuthResult);
+        logAddPhoneAttempt();
         const { data } = await phoneValidate({
           variables: { input: { phone, code } },
-        })
+        });
 
-        const errors = data?.userPhoneRegistrationValidate?.errors || []
+        const errors = data?.userPhoneRegistrationValidate?.errors || [];
         /** An authenticator added on another device since the account was last read:
          *  the SMS code is not spent by this refusal. */
-        const isCodeRequired = errors[0]?.code === TotpStepUpErrorCode.CodeRequired
+        const isCodeRequired = errors[0]?.code === TotpStepUpErrorCode.CodeRequired;
         if (isCodeRequired) {
-          askForAuthenticatorCode(code)
-          return
+          askForAuthenticatorCode(code);
+          return;
         }
 
-        const error = mapGqlErrorsToValidatePhoneCodeErrors(errors)
+        const error = mapGqlErrorsToValidatePhoneCodeErrors(errors);
 
         if (error) {
-          console.error(error, "error validating phone code")
+          console.error(error, 'error validating phone code');
           logValidateAuthCodeFailure({
             error: error.type,
-          })
+          });
 
-          setError(error)
-          _setCode("")
-          setStatus(ValidatePhoneCodeStatus.ReadyToRegenerate)
+          setError(error);
+          _setCode('');
+          setStatus(ValidatePhoneCodeStatus.ReadyToRegenerate);
         } else {
-          await updateCurrentProfile()
-          setStatus(ValidatePhoneCodeStatus.Success)
+          await updateCurrentProfile();
+          setStatus(ValidatePhoneCodeStatus.Success);
           Alert.alert(LL.PhoneRegistrationValidateScreen.successTitle(), undefined, [
             {
               text: LL.common.ok(),
               onPress: () => navigation.pop(2),
             },
-          ])
+          ]);
         }
       } catch (err) {
         if (err instanceof Error) {
-          reportError("phone-registration-validation", err)
-          console.debug({ err })
+          reportError('phone-registration-validation', err);
+          console.debug({ err });
         }
-        setError({ type: ValidatePhoneCodeErrors.UnknownError })
-        _setCode("")
-        setStatus(ValidatePhoneCodeStatus.ReadyToRegenerate)
+        setError({ type: ValidatePhoneCodeErrors.UnknownError });
+        _setCode('');
+        setStatus(ValidatePhoneCodeStatus.ReadyToRegenerate);
       }
     },
     [
@@ -189,33 +184,33 @@ export const PhoneRegistrationValidateScreen: React.FC<
       LL,
       updateCurrentProfile,
     ],
-  )
+  );
 
   const setCode = (code: string) => {
     if (code.length > 6) {
-      return
+      return;
     }
 
-    setError(undefined)
-    _setCode(code)
+    setError(undefined);
+    _setCode(code);
     if (code.length === 6) {
-      send(code)
+      send(code);
     }
-  }
+  };
 
   useEffect(() => {
     const timerId = setTimeout(() => {
       if (secondsRemaining > 0) {
-        setSecondsRemaining(secondsRemaining - 1)
+        setSecondsRemaining(secondsRemaining - 1);
       } else if (status === ValidatePhoneCodeStatus.WaitingForCode) {
-        setStatus(ValidatePhoneCodeStatus.ReadyToRegenerate)
+        setStatus(ValidatePhoneCodeStatus.ReadyToRegenerate);
       }
-    }, 1000)
-    return () => clearTimeout(timerId)
-  }, [secondsRemaining, status])
+    }, 1000);
+    return () => clearTimeout(timerId);
+  }, [secondsRemaining, status]);
 
-  const errorMessage = error && mapValidatePhoneCodeErrorsToMessage(error, LL)
-  let extraInfoContent = undefined
+  const errorMessage = error && mapValidatePhoneCodeErrorsToMessage(error, LL);
+  let extraInfoContent = undefined;
   switch (status) {
     case ValidatePhoneCodeStatus.ReadyToRegenerate:
       extraInfoContent = (
@@ -243,17 +238,13 @@ export const PhoneRegistrationValidateScreen: React.FC<
             onPress={() => navigation.goBack()}
           />
         </>
-      )
-      break
+      );
+      break;
     case ValidatePhoneCodeStatus.LoadingAuthResult:
       extraInfoContent = (
-        <ActivityIndicator
-          style={styles.activityIndicator}
-          size="large"
-          color={colors.accent}
-        />
-      )
-      break
+        <ActivityIndicator style={styles.activityIndicator} size="large" color={colors.accent} />
+      );
+      break;
     case ValidatePhoneCodeStatus.WaitingForCode:
       extraInfoContent = (
         <View style={styles.timerRow}>
@@ -261,8 +252,8 @@ export const PhoneRegistrationValidateScreen: React.FC<
             {LL.PhoneLoginValidationScreen.sendAgain()} {parseTimer(secondsRemaining)}
           </Text>
         </View>
-      )
-      break
+      );
+      break;
   }
 
   return (
@@ -285,10 +276,7 @@ export const PhoneRegistrationValidateScreen: React.FC<
         <Input
           placeholder="000000"
           containerStyle={styles.inputComponentContainerStyle}
-          inputContainerStyle={[
-            styles.inputContainerStyle,
-            isFieldFocused && styles.fieldFocused,
-          ]}
+          inputContainerStyle={[styles.inputContainerStyle, isFieldFocused && styles.fieldFocused]}
           onFocus={() => setIsFieldFocused(true)}
           onBlur={() => setIsFieldFocused(false)}
           inputStyle={styles.inputStyle}
@@ -296,15 +284,15 @@ export const PhoneRegistrationValidateScreen: React.FC<
           onChangeText={setCode}
           renderErrorMessage={false}
           autoFocus={true}
-          textContentType={"oneTimeCode"}
+          textContentType={'oneTimeCode'}
           keyboardType="numeric"
         />
 
         <View style={styles.extraInfoContainer}>{extraInfoContent}</View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   screenStyle: {
@@ -321,28 +309,28 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
   },
   sendAgainButtonRow: {
-    flexDirection: "row",
-    justifyContent: "center",
+    flexDirection: 'row',
+    justifyContent: 'center',
     paddingHorizontal: 25,
-    textAlign: "center",
+    textAlign: 'center',
   },
   textContainer: {
     marginBottom: 20,
   },
   timerRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    textAlign: "center",
+    flexDirection: 'row',
+    justifyContent: 'center',
+    textAlign: 'center',
   },
   marginBottom: {
     marginBottom: 10,
   },
   inputComponentContainerStyle: {
-    flexDirection: "row",
+    flexDirection: 'row',
     marginBottom: 20,
     paddingLeft: 0,
     paddingRight: 0,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   inputContainerStyle: {
     minWidth: 160,
@@ -359,6 +347,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   inputStyle: {
     fontSize: 24,
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));

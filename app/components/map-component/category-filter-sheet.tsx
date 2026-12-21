@@ -1,24 +1,24 @@
-import React from "react"
-import { Pressable, View } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import React from 'react';
+import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PLACE_CATEGORIES, PlaceCategory } from "@app/btcmap"
-import { Switch } from "@app/components/atomic/switch"
-import { BottomSheet } from "@app/components/bottom-sheet"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { fonts } from "@app/rne-theme/fonts"
-import { Text, makeStyles } from "@rn-vui/themed"
+import { PLACE_CATEGORIES, PlaceCategory } from '@app/btcmap';
+import { Switch } from '@app/components/atomic/switch';
+import { BottomSheet } from '@app/components/bottom-sheet';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { Text, makeStyles } from '@rn-vui/themed';
 
 // Tall enough that the list reads as a list, short enough that the map it is
 // filtering stays visible behind it.
-const SHEET_RATIO = 0.6
+const SHEET_RATIO = 0.6;
 
 type Props = {
-  isVisible: boolean
-  selected: ReadonlySet<PlaceCategory>
-  onChange: (categories: ReadonlySet<PlaceCategory>) => void
-  onClose: () => void
-}
+  isVisible: boolean;
+  selected: ReadonlySet<PlaceCategory>;
+  onChange: (categories: ReadonlySet<PlaceCategory>) => void;
+  onClose: () => void;
+};
 
 /**
  * The category filter.
@@ -37,17 +37,17 @@ export const CategoryFilterSheet: React.FC<Props> = ({
   onChange,
   onClose,
 }) => {
-  const { LL } = useI18nContext()
-  const insets = useSafeAreaInsets()
-  const styles = useStyles({ bottomInset: insets.bottom })
+  const { LL } = useI18nContext();
+  const insets = useSafeAreaInsets();
+  const styles = useStyles({ bottomInset: insets.bottom });
 
   const toggle = (category: PlaceCategory) => {
-    const next = new Set(selected)
-    if (!next.delete(category)) next.add(category)
-    onChange(next)
-  }
+    const next = new Set(selected);
+    if (!next.delete(category)) next.add(category);
+    onChange(next);
+  };
 
-  const areAllSelected = selected.size === PLACE_CATEGORIES.length
+  const areAllSelected = selected.size === PLACE_CATEGORIES.length;
 
   return (
     <BottomSheet
@@ -62,9 +62,7 @@ export const CategoryFilterSheet: React.FC<Props> = ({
           <Text style={styles.title}>{LL.MapScreen.categories()}</Text>
           <Pressable
             testID="toggle-all-categories"
-            onPress={() =>
-              onChange(areAllSelected ? new Set() : new Set(PLACE_CATEGORIES))
-            }
+            onPress={() => onChange(areAllSelected ? new Set() : new Set(PLACE_CATEGORIES))}
             accessibilityRole="button"
             hitSlop={8}
           >
@@ -87,14 +85,14 @@ export const CategoryFilterSheet: React.FC<Props> = ({
         </View>
       ))}
     </BottomSheet>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number }) => ({
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 12,
   },
@@ -113,9 +111,9 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     paddingBottom: bottomInset + 16,
   },
   row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     columnGap: 16,
     minHeight: 56,
     borderBottomWidth: 1,
@@ -126,4 +124,4 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     fontSize: 16,
     color: colors.textOnBackground,
   },
-}))
+}));

@@ -1,1 +1,1 @@
-export { BackupNudgeModal } from "./backup-nudge-modal"
+export { BackupNudgeModal } from './backup-nudge-modal';

@@ -1,19 +1,19 @@
-import * as React from "react"
-import { Linking, Platform, Pressable, View } from "react-native"
-import DeviceInfo from "react-native-device-info"
-import ReactNativeModal from "react-native-modal"
+import * as React from 'react';
+import { Linking, Platform, Pressable, View } from 'react-native';
+import DeviceInfo from 'react-native-device-info';
+import ReactNativeModal from 'react-native-modal';
 
-import { gql } from "@apollo/client"
-import { VersionComponent } from "@app/components/version"
-import { APP_STORE_LINK, PLAY_STORE_LINK } from "@app/config"
-import { useMobileUpdateQuery } from "@app/graphql/generated"
-import { useActiveWallet } from "@app/hooks/use-active-wallet"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+import { gql } from '@apollo/client';
+import { VersionComponent } from '@app/components/version';
+import { APP_STORE_LINK, PLAY_STORE_LINK } from '@app/config';
+import { useMobileUpdateQuery } from '@app/graphql/generated';
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { Text, makeStyles, useTheme } from '@rn-vui/themed';
 
-import { isIos } from "../../utils/helper"
-import { GaloyPrimaryButton } from "../atomic/galoy-primary-button"
-import { isUpdateAvailableOrRequired } from "./app-update.logic"
+import { isIos } from '../../utils/helper';
+import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
+import { isUpdateAvailableOrRequired } from './app-update.logic';
 
 gql`
   query mobileUpdate {
@@ -23,27 +23,27 @@ gql`
       minSupported
     }
   }
-`
+`;
 
 const useStyles = makeStyles(() => ({
   bottom: {
-    alignItems: "center",
+    alignItems: 'center',
   },
 
   lightningText: {
     fontSize: 20,
     marginBottom: 12,
-    textAlign: "center",
+    textAlign: 'center',
   },
 
-  versionComponent: { flex: 1, justifyContent: "flex-end", marginVertical: 48 },
-  main: { flex: 5, justifyContent: "center" },
+  versionComponent: { flex: 1, justifyContent: 'flex-end', marginVertical: 48 },
+  main: { flex: 5, justifyContent: 'center' },
   button: { marginVertical: 12 },
-}))
+}));
 
 export const AppUpdate: React.FC = () => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
 
   /**
    * The minimum supported build is a property of the Blink backend the app talks to, so
@@ -51,34 +51,34 @@ export const AppUpdate: React.FC = () => {
    * self-custodial home mount from firing a `no-cache` request whose answer it would
    * not act on.
    */
-  const { isSelfCustodial } = useActiveWallet()
+  const { isSelfCustodial } = useActiveWallet();
   const { data } = useMobileUpdateQuery({
     skip: isSelfCustodial,
-    fetchPolicy: "no-cache",
-  })
+    fetchPolicy: 'no-cache',
+  });
 
-  const buildNumber = Number(DeviceInfo.getBuildNumber())
-  const mobileVersions = data?.mobileVersions
+  const buildNumber = Number(DeviceInfo.getBuildNumber());
+  const mobileVersions = data?.mobileVersions;
 
   const { available, required } = isUpdateAvailableOrRequired({
     buildNumber,
     mobileVersions,
     OS: Platform.OS,
-  })
+  });
 
   const openInStore = async () => {
     if (isIos) {
-      Linking.openURL(APP_STORE_LINK)
+      Linking.openURL(APP_STORE_LINK);
     } else {
       // TODO: differentiate between PlayStore and Huawei AppGallery
-      Linking.openURL(PLAY_STORE_LINK)
+      Linking.openURL(PLAY_STORE_LINK);
     }
-  }
+  };
 
   const linkUpgrade = () =>
     openInStore().catch((err) => {
-      console.log({ err }, "error app link on link")
-    })
+      console.log({ err }, 'error app link on link');
+    });
 
   if (available) {
     return (
@@ -87,26 +87,26 @@ export const AppUpdate: React.FC = () => {
           <Text style={styles.lightningText}>{LL.HomeScreen.updateAvailable()}</Text>
         </Pressable>
       </View>
-    )
+    );
   }
 
-  return <AppUpdateModal isVisible={required} linkUpgrade={linkUpgrade} />
-}
+  return <AppUpdateModal isVisible={required} linkUpgrade={linkUpgrade} />;
+};
 
 export const AppUpdateModal = ({
   linkUpgrade,
   isVisible,
 }: {
-  linkUpgrade: () => void
-  isVisible: boolean
+  linkUpgrade: () => void;
+  isVisible: boolean;
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
-  const styles = useStyles()
+  const styles = useStyles();
 
   return (
     <ReactNativeModal
@@ -127,5 +127,5 @@ export const AppUpdateModal = ({
         <VersionComponent />
       </View>
     </ReactNativeModal>
-  )
-}
+  );
+};

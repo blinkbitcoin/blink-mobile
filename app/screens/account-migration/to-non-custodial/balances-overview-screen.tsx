@@ -1,66 +1,63 @@
-import React, { useCallback, useEffect, useRef, useState } from "react"
-import { ActivityIndicator, ScrollView, View } from "react-native"
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import {
   RouteProp,
   useFocusEffect,
   useIsFocused,
   useNavigation,
   useRoute,
-} from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+} from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
-import { DollarBalanceMigrationModal } from "@app/components/dollar-balance-migration-modal"
-import { IconHero } from "@app/components/icon-hero"
-import { RichText } from "@app/components/rich-text"
-import { Screen } from "@app/components/screen"
-import { WarningBanner } from "@app/components/warning-banner"
-import { MigrationStatus } from "@app/graphql/generated"
-import { useContactSupport } from "@app/hooks/use-contact-support"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { TranslationFunctions } from "@app/i18n/i18n-types"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { BalancePairCard } from "@app/screens/account-migration/balance-pair-card"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { DollarBalanceMigrationModal } from '@app/components/dollar-balance-migration-modal';
+import { IconHero } from '@app/components/icon-hero';
+import { RichText } from '@app/components/rich-text';
+import { Screen } from '@app/components/screen';
+import { WarningBanner } from '@app/components/warning-banner';
+import { MigrationStatus } from '@app/graphql/generated';
+import { useContactSupport } from '@app/hooks/use-contact-support';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { TranslationFunctions } from '@app/i18n/i18n-types';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { BalancePairCard } from '@app/screens/account-migration/balance-pair-card';
 import {
   MigrationCheckpoint,
   useMigrationBalancesPreview,
   useMigrationCheckpoint,
   useHardwareBackGuard,
-} from "@app/screens/account-migration/hooks"
-import { useCustodialOwnerId } from "@app/screens/account-migration/hooks/use-custodial-owner-id"
-import { armMigrationConversion } from "@app/screens/conversion-flow/drain-conversion"
-import { useMigrationLnAddressTransfer } from "@app/screens/account-migration/hooks/use-migration-ln-address-transfer"
-import { useMigrationStatus } from "@app/screens/account-migration/hooks/use-migration-status"
-import { usePendingDepositHold } from "@app/screens/account-migration/hooks/use-pending-deposit-hold"
-import { PendingDepositModal } from "@app/screens/account-migration/pending-deposit-modal"
-import { resolveServerFlow } from "@app/screens/account-migration/utils/server-migration-flow"
+} from '@app/screens/account-migration/hooks';
+import { useCustodialOwnerId } from '@app/screens/account-migration/hooks/use-custodial-owner-id';
+import { armMigrationConversion } from '@app/screens/conversion-flow/drain-conversion';
+import { useMigrationLnAddressTransfer } from '@app/screens/account-migration/hooks/use-migration-ln-address-transfer';
+import { useMigrationStatus } from '@app/screens/account-migration/hooks/use-migration-status';
+import { usePendingDepositHold } from '@app/screens/account-migration/hooks/use-pending-deposit-hold';
+import { PendingDepositModal } from '@app/screens/account-migration/pending-deposit-modal';
+import { resolveServerFlow } from '@app/screens/account-migration/utils/server-migration-flow';
 import {
   MigrationLnAddressOutcome,
   MigrationSupportOrigin,
   MigrationSupportReason,
   ServerMigrationFlow,
-} from "@app/types/migration"
-import { reportError } from "@app/utils/error-logging"
-import {
-  StorageFailure,
-  type StorageWriteResult,
-} from "@app/utils/storage/storage-failure"
-import { testProps } from "@app/utils/testProps"
+} from '@app/types/migration';
+import { reportError } from '@app/utils/error-logging';
+import { StorageFailure, type StorageWriteResult } from '@app/utils/storage/storage-failure';
+import { testProps } from '@app/utils/testProps';
 
 type RetryMessageInput = {
-  LL: TranslationFunctions
-  hasNetworkFailure: boolean
+  LL: TranslationFunctions;
+  hasNetworkFailure: boolean;
   /** A server-backed read failed other than on the network (a GraphQL or an auth error). */
-  hasServerDataError: boolean
+  hasServerDataError: boolean;
   /** The kind the checkpoint read failed with, null when that read is not what failed. */
-  checkpointReadFailure: StorageFailure | null
+  checkpointReadFailure: StorageFailure | null;
   /** The kind the commit-point write failed with, null when it did not fail at the store. */
-  commitPointWriteFailure: StorageFailure | null
-}
+  commitPointWriteFailure: StorageFailure | null;
+};
 
 /**
  * The line above the retry names the device only when the device is all that failed: any
@@ -87,21 +84,21 @@ const resolveRetryMessage = ({
   checkpointReadFailure,
   commitPointWriteFailure,
 }: RetryMessageInput): string => {
-  const { storageUnavailable } = LL.AccountMigration
-  if (hasNetworkFailure) return LL.errors.network.connection()
-  if (hasServerDataError) return LL.errors.generic()
+  const { storageUnavailable } = LL.AccountMigration;
+  if (hasNetworkFailure) return LL.errors.network.connection();
+  if (hasServerDataError) return LL.errors.generic();
 
-  const isWriteOutOfSpace = commitPointWriteFailure === StorageFailure.OutOfSpace
-  if (isWriteOutOfSpace) return storageUnavailable.notSavedOutOfSpaceBody()
+  const isWriteOutOfSpace = commitPointWriteFailure === StorageFailure.OutOfSpace;
+  if (isWriteOutOfSpace) return storageUnavailable.notSavedOutOfSpaceBody();
 
-  const isReadOutOfSpace = checkpointReadFailure === StorageFailure.OutOfSpace
-  if (isReadOutOfSpace) return storageUnavailable.outOfSpaceBody()
+  const isReadOutOfSpace = checkpointReadFailure === StorageFailure.OutOfSpace;
+  if (isReadOutOfSpace) return storageUnavailable.outOfSpaceBody();
 
-  if (checkpointReadFailure !== null) return storageUnavailable.unreadableBody()
-  if (commitPointWriteFailure !== null) return storageUnavailable.notSavedBody()
+  if (checkpointReadFailure !== null) return storageUnavailable.unreadableBody();
+  if (commitPointWriteFailure !== null) return storageUnavailable.notSavedBody();
 
-  return LL.errors.network.connection()
-}
+  return LL.errors.network.connection();
+};
 
 /**
  * The migration commit screen: the current and resulting balances plus the network fee,
@@ -109,15 +106,15 @@ const resolveRetryMessage = ({
  * declares the migration started; Approve then commits the transfer on the next screen.
  */
 export const MigrationBalancesOverviewScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const LLOverview = LL.AccountMigration.balancesOverview
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const LLOverview = LL.AccountMigration.balancesOverview;
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { params: routeParams } =
-    useRoute<RouteProp<RootStackParamList, "accountMigrationBalancesOverview">>()
+    useRoute<RouteProp<RootStackParamList, 'accountMigrationBalancesOverview'>>();
 
   const {
     checkpoint: storedCheckpoint,
@@ -129,19 +126,19 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
     storageFailure: checkpointStorageFailure,
     refetch: refetchCheckpoint,
     saveCheckpoint,
-  } = useMigrationCheckpoint()
+  } = useMigrationCheckpoint();
   /** The commit screen must never present unknown balances as zeros: until the preview
    *  is ready, its area holds a spinner and Approve stays off. */
   const preview = useMigrationBalancesPreview({
     provisionedAccountId: selfCustodialAccountId,
     isProvisionedAccountLoading: checkpointLoading,
-  })
-  const { openSupport } = useContactSupport()
-  const isFocused = useIsFocused()
+  });
+  const { openSupport } = useContactSupport();
+  const isFocused = useIsFocused();
 
   /** The commit point has no return path: the gesture is disabled on the
    *  route, and the hardware back is swallowed here. */
-  useHardwareBackGuard()
+  useHardwareBackGuard();
 
   /** A migration the server already reports as FAILED skips arming and the re-point and
    *  hands straight over to support. */
@@ -149,34 +146,34 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
     status: migrationStatus,
     error: migrationStatusError,
     refetch: refetchMigrationStatus,
-  } = useMigrationStatus()
-  const isMigrationFailed = migrationStatus === MigrationStatus.Failed
+  } = useMigrationStatus();
+  const isMigrationFailed = migrationStatus === MigrationStatus.Failed;
   /** Read through the lock's own rule, so this screen and the routing never disagree on
    *  what counts as the server's answer: a stale phase under a failed re-read is none. */
-  const hasMigrationStatusError = Boolean(migrationStatusError)
-  const serverFlow = resolveServerFlow(migrationStatus, hasMigrationStatusError)
+  const hasMigrationStatusError = Boolean(migrationStatusError);
+  const serverFlow = resolveServerFlow(migrationStatus, hasMigrationStatusError);
   /** A phase this build does not know is an answer, but not one to start a run on: the
    *  start waits on it like on no answer, and the handover below takes the user to support. */
-  const isServerFlowUnrecognised = serverFlow === ServerMigrationFlow.Unrecognised
-  const isServerFlowUnanswered = serverFlow === ServerMigrationFlow.Unanswered
+  const isServerFlowUnrecognised = serverFlow === ServerMigrationFlow.Unrecognised;
+  const isServerFlowUnanswered = serverFlow === ServerMigrationFlow.Unanswered;
   /**
    * The start waits for this instance's first answer, not for every later read to be
    * current. Once a phase has answered, the save that may replace the figure is already
    * queued ahead of the start, and a re-read that fails afterwards must not flip the
    * start's skip: that cancels an accepted start in flight, and nothing fires it again.
    */
-  const [hasPhaseAnswered, setHasPhaseAnswered] = useState(false)
-  const isPhaseAnswered = !isServerFlowUnanswered && !isServerFlowUnrecognised
+  const [hasPhaseAnswered, setHasPhaseAnswered] = useState(false);
+  const isPhaseAnswered = !isServerFlowUnanswered && !isServerFlowUnrecognised;
   useEffect(() => {
-    if (isPhaseAnswered) setHasPhaseAnswered(true)
-  }, [isPhaseAnswered])
-  const isPhaseAwaited = !isPhaseAnswered && !hasPhaseAnswered
+    if (isPhaseAnswered) setHasPhaseAnswered(true);
+  }, [isPhaseAnswered]);
+  const isPhaseAwaited = !isPhaseAnswered && !hasPhaseAnswered;
 
   /** Until the server starts a run, the figure is the preview's latest word rather than the
    *  first one saved: converting dollars from this screen changes the bitcoin it will send.
    *  An unanswered read keeps the stored figure, which is only the safe side of the two
    *  because the start above waits for the answer. */
-  const isServerFlowNotStarted = serverFlow === ServerMigrationFlow.NotStarted
+  const isServerFlowNotStarted = serverFlow === ServerMigrationFlow.NotStarted;
   /**
    * Kept once this visit has seen it. The start then goes out from here, so the run the
    * server reports afterwards is this screen's own and its figure is still the preview's:
@@ -185,18 +182,16 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
    * Nothing drains before that write lands (Approve waits on it), and once the record
    * holds the accepted start the flag no longer moves the figure.
    */
-  const [hasSeenUnstartedFlow, setHasSeenUnstartedFlow] = useState(false)
+  const [hasSeenUnstartedFlow, setHasSeenUnstartedFlow] = useState(false);
   useEffect(() => {
-    if (isServerFlowNotStarted) setHasSeenUnstartedFlow(true)
-  }, [isServerFlowNotStarted])
-  const isServerFlowUnstarted = isServerFlowNotStarted || hasSeenUnstartedFlow
-  const serverFlowUnstarted = isServerFlowUnstarted ? true : undefined
+    if (isServerFlowNotStarted) setHasSeenUnstartedFlow(true);
+  }, [isServerFlowNotStarted]);
+  const isServerFlowUnstarted = isServerFlowNotStarted || hasSeenUnstartedFlow;
+  const serverFlowUnstarted = isServerFlowUnstarted ? true : undefined;
   /** The figure the latest save carrying the flag recorded in this visit, so the disk holds
    *  the preview's figure rather than one stored before a dollar conversion. Null until one
    *  has landed. */
-  const [unstartedFigureRecorded, setUnstartedFigureRecorded] = useState<number | null>(
-    null,
-  )
+  const [unstartedFigureRecorded, setUnstartedFigureRecorded] = useState<number | null>(null);
   /** While the server reports the run not started, the start waits for that save as well
    *  as for the answer: an accepted start makes the stored figure the run's, and a save
    *  that never landed (no owner yet, or a full disk) would leave the old one to be bound,
@@ -204,31 +199,30 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
    *  the save of the figure on screen now, not any earlier one: the figures are read again
    *  once a deposit clears, and the start must not bind the reading from before it. */
   const isUnstartedFigureRecorded =
-    unstartedFigureRecorded !== null &&
-    unstartedFigureRecorded === preview.expectedReceiveSats
-  const isUnstartedFigureAwaited = isServerFlowUnstarted && !isUnstartedFigureRecorded
+    unstartedFigureRecorded !== null && unstartedFigureRecorded === preview.expectedReceiveSats;
+  const isUnstartedFigureAwaited = isServerFlowUnstarted && !isUnstartedFigureRecorded;
 
   /** Read once at mount, and again each time the user comes back to this instance (from
    *  the support screen it hands over to): a read that failed at mount would otherwise
    *  never answer, and the start waits on it. A dollar conversion does not come back here:
    *  it re-enters through the entry screen onto a fresh instance, whose own mount reads. */
-  const wasFocusedRef = useRef(isFocused)
+  const wasFocusedRef = useRef(isFocused);
   useEffect(() => {
-    const isReturning = isFocused && !wasFocusedRef.current
-    wasFocusedRef.current = isFocused
-    if (isReturning) refetchMigrationStatus().catch(() => undefined)
-  }, [isFocused, refetchMigrationStatus])
+    const isReturning = isFocused && !wasFocusedRef.current;
+    wasFocusedRef.current = isFocused;
+    if (isReturning) refetchMigrationStatus().catch(() => undefined);
+  }, [isFocused, refetchMigrationStatus]);
 
   /** A remaining dollar balance goes to the in-app conversion first: the backend refuses a
    *  non-empty USD wallet and never converts it, so it is emptied before the start arms. */
-  const hasDollarBalance = preview.hasDollarBalance
+  const hasDollarBalance = preview.hasDollarBalance;
   const goToDollarTransfer = useCallback(() => {
-    armMigrationConversion()
-    navigation.navigate("conversionDetails")
-  }, [navigation])
+    armMigrationConversion();
+    navigation.navigate('conversionDetails');
+  }, [navigation]);
   const leaveFlow = useCallback(() => {
-    navigation.reset({ index: 0, routes: [{ name: "Primary" }] })
-  }, [navigation])
+    navigation.reset({ index: 0, routes: [{ name: 'Primary' }] });
+  }, [navigation]);
 
   /**
    * Landing here WITH figures declares the migration started server-side, which is what
@@ -251,7 +245,7 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
     hasDollarBalance ||
     isPhaseAwaited ||
     isServerFlowUnrecognised ||
-    isUnstartedFigureAwaited
+    isUnstartedFigureAwaited;
   /** A deposit still confirming holds the start too, see usePendingDepositHold. */
   const depositHold = usePendingDepositHold({
     isStartHeld: isMigrationStartHeld,
@@ -261,19 +255,18 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
     isCommitRefusedForDeposit: routeParams?.isDepositRefused === true,
     isServerFlowNotStarted,
     leaveFlow,
-  })
+  });
   /** Taken once: a later refusal sets it again, which has to read as a change. */
   useEffect(() => {
-    if (routeParams?.isDepositRefused)
-      navigation.setParams({ isDepositRefused: undefined })
-  }, [routeParams?.isDepositRefused, navigation])
+    if (routeParams?.isDepositRefused) navigation.setParams({ isDepositRefused: undefined });
+  }, [routeParams?.isDepositRefused, navigation]);
   const {
     migrationStart,
     figureRefreshes,
     receiveFigureRefreshed,
     isRefreshedFigureAwaited,
     recordRefreshedFigure,
-  } = depositHold
+  } = depositHold;
 
   const {
     ownerId,
@@ -281,31 +274,28 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
     isSkipped: isOwnerIdSkipped,
     hasError: hasOwnerIdError,
     refetch: refetchOwnerId,
-  } = useCustodialOwnerId()
+  } = useCustodialOwnerId();
 
   /** The re-point runs here, only once the start is confirmed so a rejected start never
    *  moves the address irreversibly. It needs the custodial session the completion swap
    *  discards, so this is the last place it can fire, and Approve waits on it. */
-  const isLnRepointBlocked = !preview.isReady || !migrationStart.isStarted
+  const isLnRepointBlocked = !preview.isReady || !migrationStart.isStarted;
   const { outcome: lnAddressOutcome, retry: retryLnAddressTransfer } =
     useMigrationLnAddressTransfer({
       custodialAccountId: ownerId,
       selfCustodialAccountId,
       skip: isLnRepointBlocked,
-    })
+    });
 
   /** Each kind earns a different answer below, so each is named where it is read rather
    *  than compared inline: the address moved, the server refused it, the device has no key
    *  for the account, the proof could not be built, or the network dropped the attempt. */
-  const isLnAddressTransferred =
-    lnAddressOutcome === MigrationLnAddressOutcome.Transferred
-  const isLnAddressRejected = lnAddressOutcome === MigrationLnAddressOutcome.Rejected
-  const isLnAddressAccountMissing =
-    lnAddressOutcome === MigrationLnAddressOutcome.AccountMissing
-  const isLnAddressProofFailed =
-    lnAddressOutcome === MigrationLnAddressOutcome.ProofFailed
+  const isLnAddressTransferred = lnAddressOutcome === MigrationLnAddressOutcome.Transferred;
+  const isLnAddressRejected = lnAddressOutcome === MigrationLnAddressOutcome.Rejected;
+  const isLnAddressAccountMissing = lnAddressOutcome === MigrationLnAddressOutcome.AccountMissing;
+  const isLnAddressProofFailed = lnAddressOutcome === MigrationLnAddressOutcome.ProofFailed;
   const hasLnAddressConnectionIssue =
-    lnAddressOutcome === MigrationLnAddressOutcome.ConnectionIssue
+    lnAddressOutcome === MigrationLnAddressOutcome.ConnectionIssue;
 
   /** The checkpoint only remembers which screen to resume on — plus the preview's
    *  receive figure, which the transfer's receive gate needs and which is knowable only
@@ -313,26 +303,25 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
    *  background instance (this screen stays mounted under the completion screen) never
    *  re-saves the checkpoint the migration just cleared, and on ready figures so it is
    *  never recorded before the commit point exists. */
-  const expectedReceiveSats = preview.expectedReceiveSats
+  const expectedReceiveSats = preview.expectedReceiveSats;
   /**
    * Watched, not fired and forgotten: the write refuses when the prior record cannot be
    * read, and this is the one step that cannot be taken back. Approving without it leaves
    * a drained account whose device remembers neither the commit point nor the figure the
    * receive gate waits on, so the button holds until the record lands.
    */
-  const [isStepRecorded, setIsStepRecorded] = useState(false)
-  const [isStartConfirmationRecorded, setIsStartConfirmationRecorded] = useState(false)
+  const [isStepRecorded, setIsStepRecorded] = useState(false);
+  const [isStartConfirmationRecorded, setIsStartConfirmationRecorded] = useState(false);
   /** The latest attempt's answer, kept whole so the retry below can say why it is there:
    *  a store that refused is not a connection that dropped. Null until the first attempt. */
-  const [lastCommitPointWrite, setLastCommitPointWrite] =
-    useState<StorageWriteResult | null>(null)
-  const latestCommitPointWriteRef = useRef(0)
-  const hasReportedOwnerlessWriteRef = useRef(false)
+  const [lastCommitPointWrite, setLastCommitPointWrite] = useState<StorageWriteResult | null>(null);
+  const latestCommitPointWriteRef = useRef(0);
+  const hasReportedOwnerlessWriteRef = useRef(false);
   /** The step is recorded as soon as the figures are ready, which can be before the server
    *  accepts the start (it waits on an emptied dollar balance, and can fail). The accepted
    *  start is written with it once it lands, the one thing that later tells a flow support
    *  cleared from one that never started, since the server reads not started for both. */
-  const startConfirmation = migrationStart.isStarted ? true : undefined
+  const startConfirmation = migrationStart.isStarted ? true : undefined;
   /** What this focus already recorded: the figure, whether the write carried the accepted
    *  start and whether it said the server had not started the run, since a change to any
    *  of them is a new record to write. A landed write updates the very state that
@@ -345,48 +334,48 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
     serverFlowUnstarted === true,
     receiveFigureRefreshed === true,
     figureRefreshes,
-  ].join(":")
-  const recordedWriteKeyRef = useRef<string | null>(null)
+  ].join(':');
+  const recordedWriteKeyRef = useRef<string | null>(null);
   const recordCommitPoint = useCallback(async (): Promise<void> => {
-    if (expectedReceiveSats === null) return
-    latestCommitPointWriteRef.current += 1
-    const writeId = latestCommitPointWriteRef.current
+    if (expectedReceiveSats === null) return;
+    latestCommitPointWriteRef.current += 1;
+    const writeId = latestCommitPointWriteRef.current;
     const writeResult = await saveCheckpoint(MigrationCheckpoint.BalancesOverview, {
       expectedReceiveSats,
       isStartConfirmed: startConfirmation,
       isServerFlowUnstarted: serverFlowUnstarted,
       isReceiveFigureRefreshed: receiveFigureRefreshed,
-    })
+    });
     /** Latched, never unlatched: this runs again on every focus, figure change and retry,
      *  and a later failure cannot un-record a write that already landed. The confirmation
      *  latches apart, since a write without it can land first. */
-    setIsStepRecorded((wasRecorded) => wasRecorded || writeResult.isSaved)
+    setIsStepRecorded((wasRecorded) => wasRecorded || writeResult.isSaved);
     if (startConfirmation) {
-      setIsStartConfirmationRecorded((wasRecorded) => wasRecorded || writeResult.isSaved)
+      setIsStartConfirmationRecorded((wasRecorded) => wasRecorded || writeResult.isSaved);
     }
-    if (writeResult.isSaved) recordedWriteKeyRef.current = commitPointWriteKey
-    const isUnstartedFigureLanded = writeResult.isSaved && serverFlowUnstarted === true
-    if (isUnstartedFigureLanded) setUnstartedFigureRecorded(expectedReceiveSats)
-    const isRefreshedFigureLanded = writeResult.isSaved && receiveFigureRefreshed === true
-    if (isRefreshedFigureLanded) recordRefreshedFigure(figureRefreshes)
+    if (writeResult.isSaved) recordedWriteKeyRef.current = commitPointWriteKey;
+    const isUnstartedFigureLanded = writeResult.isSaved && serverFlowUnstarted === true;
+    if (isUnstartedFigureLanded) setUnstartedFigureRecorded(expectedReceiveSats);
+    const isRefreshedFigureLanded = writeResult.isSaved && receiveFigureRefreshed === true;
+    if (isRefreshedFigureLanded) recordRefreshedFigure(figureRefreshes);
     /** saveCheckpoint already reported a store that refused. One turned away for want of
      *  an owner never reached the store and reported nothing; it repeats on every focus
      *  and retry while the owner lookup is down, so it is reported once for as long as the
      *  screen is mounted, by the same rule as the handover below: one failure is one event,
      *  however many times the user comes back to it. */
-    const isRefusedWithoutOwner = !writeResult.isSaved && writeResult.failure === null
+    const isRefusedWithoutOwner = !writeResult.isSaved && writeResult.failure === null;
     if (isRefusedWithoutOwner && !hasReportedOwnerlessWriteRef.current) {
-      hasReportedOwnerlessWriteRef.current = true
+      hasReportedOwnerlessWriteRef.current = true;
       reportError(
-        "Migration commit point",
-        new Error("Migration checkpoint save refused without an owner"),
-      )
+        'Migration commit point',
+        new Error('Migration checkpoint save refused without an owner'),
+      );
     }
     /** The store takes its writes in turn, but a refusal for want of an owner answers at
      *  once, ahead of a write still queued. Only the latest one issued speaks for the store
      *  now, so an older answer that lands late never puts a stale reason above the retry. */
-    const isLatestWrite = writeId === latestCommitPointWriteRef.current
-    if (isLatestWrite) setLastCommitPointWrite(writeResult)
+    const isLatestWrite = writeId === latestCommitPointWriteRef.current;
+    if (isLatestWrite) setLastCommitPointWrite(writeResult);
   }, [
     expectedReceiveSats,
     startConfirmation,
@@ -396,14 +385,12 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
     recordRefreshedFigure,
     commitPointWriteKey,
     saveCheckpoint,
-  ])
-  const hasCommitPointWriteFailed = lastCommitPointWrite?.isSaved === false
+  ]);
+  const hasCommitPointWriteFailed = lastCommitPointWrite?.isSaved === false;
   /** The commit point and the accepted start are one record, not two: once the server has
    *  taken the start, a step written without it is the record a support-cleared flow is
    *  later mistaken for a fresh one by, so only the write carrying it counts. */
-  const isCommitPointRecorded = startConfirmation
-    ? isStartConfirmationRecorded
-    : isStepRecorded
+  const isCommitPointRecorded = startConfirmation ? isStartConfirmationRecorded : isStepRecorded;
   /**
    * A resumed commit point is already on disk, and the write this screen issues cannot
    * change what Approve depends on: the step is already this one and the figure is
@@ -414,25 +401,25 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
    * server has taken the start, the stored record counts only if it carries it, by the
    * same rule as the latch.
    */
-  const isStoredStartCurrent = !startConfirmation || storedIsStartConfirmed
+  const isStoredStartCurrent = !startConfirmation || storedIsStartConfirmed;
   const isCommitPointOnDisk =
     storedCheckpoint === MigrationCheckpoint.BalancesOverview &&
     storedExpectedReceiveSats !== null &&
-    isStoredStartCurrent
-  const isCommitPointHeld = isCommitPointOnDisk || isCommitPointRecorded
+    isStoredStartCurrent;
+  const isCommitPointHeld = isCommitPointOnDisk || isCommitPointRecorded;
 
   /** Still re-fires on a new saveCheckpoint after a write that did NOT land: an owner
    *  that resolves late is what heals a write refused for want of one. */
   useEffect(() => {
     if (!isFocused) {
-      recordedWriteKeyRef.current = null
-      return
+      recordedWriteKeyRef.current = null;
+      return;
     }
-    if (checkpointLoading) return
-    const isAlreadyRecorded = recordedWriteKeyRef.current === commitPointWriteKey
-    if (isAlreadyRecorded) return
-    recordCommitPoint()
-  }, [isFocused, checkpointLoading, commitPointWriteKey, recordCommitPoint])
+    if (checkpointLoading) return;
+    const isAlreadyRecorded = recordedWriteKeyRef.current === commitPointWriteKey;
+    if (isAlreadyRecorded) return;
+    recordCommitPoint();
+  }, [isFocused, checkpointLoading, commitPointWriteKey, recordCommitPoint]);
 
   /**
    * The ways this screen ends without an Approve to offer, as one value: the preview settled
@@ -448,19 +435,17 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
    * transient skip); the always-present contact-support button is its escape. Null means
    * none of them.
    */
-  const startFailureReason = migrationStart.isRejected
-    ? MigrationSupportReason.StartRefused
-    : null
+  const startFailureReason = migrationStart.isRejected ? MigrationSupportReason.StartRefused : null;
   /** The two re-point outcomes that still hand over, both of them failures of the device
    *  rather than of the address: a missing device key is the same cause the commit reports,
    *  and a proof that could not be built breaks the commit the same way, since it signs the
    *  same proof through the same SDK chain. */
   const lnAddressMissingReason = isLnAddressAccountMissing
     ? MigrationSupportReason.SelfCustodialAccountMissing
-    : null
+    : null;
   const lnAddressProofFailureReason = isLnAddressProofFailed
     ? MigrationSupportReason.LnAddressTransferFailed
-    : null
+    : null;
 
   /**
    * The re-point is done as far as the commit is concerned: the address either moved or was
@@ -474,7 +459,7 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
    * the address is parked on the pubkey of the attempt that failed, which the user no longer
    * holds, and the lnurl server will refuse to move it again.
    */
-  const isLnAddressSettled = isLnAddressTransferred || isLnAddressRejected
+  const isLnAddressSettled = isLnAddressTransferred || isLnAddressRejected;
 
   /**
    * The re-point fires for neither id, and reports nothing when it does not fire, so an id
@@ -484,10 +469,10 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
    * id still loading behind a preview or a start in flight is never mistaken for a missing
    * one.
    */
-  const isCustodialOwnerMissing = !ownerId && !isOwnerIdLoading
+  const isCustodialOwnerMissing = !ownerId && !isOwnerIdLoading;
   const settledMissingIdReason = isCustodialOwnerMissing
     ? MigrationSupportReason.CustodialOwnerMissing
-    : null
+    : null;
 
   /**
    * The provisioned account is held to a softer standard than the owner, and offered the
@@ -498,7 +483,7 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
    * the retry costs a user who really has no account nothing but a press, where a handover
    * would cost one whose lookup merely dropped their migration.
    */
-  const isProvisionedAccountMissing = !selfCustodialAccountId && !checkpointLoading
+  const isProvisionedAccountMissing = !selfCustodialAccountId && !checkpointLoading;
   /**
    * The owner is judged missing only on an answer. A query that never ran (the session
    * ended, or the active account is no longer the custodial one) and one that failed both
@@ -506,25 +491,23 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
    * owner would hand a user to support over an expired token or a lost request, in the one
    * step they cannot take back. The preview's own skip guard exists for exactly this.
    */
-  const isOwnerIdUnanswered = isOwnerIdSkipped || hasOwnerIdError
+  const isOwnerIdUnanswered = isOwnerIdSkipped || hasOwnerIdError;
   /** And only while the re-point still needs them. Once the address has moved the ids have
    *  done their work, and the session that carried them is about to be discarded by the
    *  completion swap: judging them past that point would hand a finished re-point to
    *  support. */
-  const areTransferIdsNeeded = !isLnAddressSettled
+  const areTransferIdsNeeded = !isLnAddressSettled;
   const isMissingOwnerJudgeable =
-    !isLnRepointBlocked && !isOwnerIdUnanswered && areTransferIdsNeeded
-  const missingOwnerFailureReason = isMissingOwnerJudgeable
-    ? settledMissingIdReason
-    : null
+    !isLnRepointBlocked && !isOwnerIdUnanswered && areTransferIdsNeeded;
+  const missingOwnerFailureReason = isMissingOwnerJudgeable ? settledMissingIdReason : null;
 
   /** A migration already failed server-side leads the handover: nothing else on this screen
    *  matters once the phase is FAILED. */
-  const failedReason = isMigrationFailed ? MigrationSupportReason.TransferFailed : null
+  const failedReason = isMigrationFailed ? MigrationSupportReason.TransferFailed : null;
   /** Asking again only gets the same unknown phase back, so this ends here like a failure. */
   const unrecognisedPhaseReason = isServerFlowUnrecognised
     ? MigrationSupportReason.StatusUnrecognised
-    : null
+    : null;
   const handoverReason =
     failedReason ??
     unrecognisedPhaseReason ??
@@ -532,9 +515,9 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
     lnAddressMissingReason ??
     lnAddressProofFailureReason ??
     missingOwnerFailureReason ??
-    preview.unavailableReason
+    preview.unavailableReason;
 
-  const hasReportedHandoverRef = useRef(false)
+  const hasReportedHandoverRef = useRef(false);
 
   /**
    * Reported once but routed on every focus. Backing out of the support screen returns
@@ -545,31 +528,31 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
    */
   useFocusEffect(
     useCallback(() => {
-      if (!handoverReason) return
+      if (!handoverReason) return;
 
       if (!hasReportedHandoverRef.current) {
-        hasReportedHandoverRef.current = true
-        reportError("Migration handed over to support", new Error(handoverReason))
+        hasReportedHandoverRef.current = true;
+        reportError('Migration handed over to support', new Error(handoverReason));
       }
 
-      navigation.navigate("accountMigrationContactSupport", {
+      navigation.navigate('accountMigrationContactSupport', {
         reason: handoverReason,
         origin: MigrationSupportOrigin.Commit,
-      })
+      });
     }, [handoverReason, navigation]),
-  )
+  );
 
   /** Read when the check before Approve answers: the screen may have lost focus, or a
    *  guard may have turned Approve off, while the check was out. */
-  const canStillApproveRef = useRef(false)
+  const canStillApproveRef = useRef(false);
 
-  const { checkBeforeApprove } = depositHold
+  const { checkBeforeApprove } = depositHold;
   const handleApprove = useCallback(async () => {
-    const isClear = await checkBeforeApprove()
-    const canStillApprove = isClear && canStillApproveRef.current
-    if (!canStillApprove) return
-    navigation.navigate("accountMigrationTransferringFunds", { isDepositChecked: true })
-  }, [checkBeforeApprove, navigation])
+    const isClear = await checkBeforeApprove();
+    const canStillApprove = isClear && canStillApproveRef.current;
+    if (!canStillApprove) return;
+    navigation.navigate('accountMigrationTransferringFunds', { isDepositChecked: true });
+  }, [checkBeforeApprove, navigation]);
 
   /** Either source losing the network earns the same retry, and it refreshes both:
    *  figures without a started migration are as useless as the reverse. */
@@ -578,16 +561,15 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
    *  would hide a commit the user is ready to make behind an error about nothing. The
    *  checkpoint read is the device's store, not the network, so it is kept apart from the
    *  owner lookup: an id missing because that read failed is the store's failure too. */
-  const hasCheckpointReadFailure = areTransferIdsNeeded && hasCheckpointError
-  const isProvisionedAccountUnresolved =
-    isProvisionedAccountMissing && !hasCheckpointError
+  const hasCheckpointReadFailure = areTransferIdsNeeded && hasCheckpointError;
+  const isProvisionedAccountUnresolved = isProvisionedAccountMissing && !hasCheckpointError;
   const hasIdLookupFailure =
-    areTransferIdsNeeded && (hasOwnerIdError || isProvisionedAccountUnresolved)
+    areTransferIdsNeeded && (hasOwnerIdError || isProvisionedAccountUnresolved);
   /** The start waits on the phase read, so a read that fails would otherwise leave Approve
    *  off with nothing to tap. Only while the start is still waiting on it: once a phase has
    *  answered it holds nothing back, and a retry over it would hide the Approve the user is
    *  ready to press. */
-  const hasStatusReadFailure = hasMigrationStatusError && isPhaseAwaited
+  const hasStatusReadFailure = hasMigrationStatusError && isPhaseAwaited;
   /** A refused commit-point write joins the retry rather than leaving the Approve it
    *  holds off dead: this screen swallows the hardware back, so a disabled button with
    *  nothing beside it is the one dead end it must never present. */
@@ -595,9 +577,8 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
    *  the save carrying the new figure: that save is what has failed, and nothing else on
    *  screen would send it again. */
   const isCommitPointStillNeeded =
-    !isCommitPointHeld || isUnstartedFigureAwaited || isRefreshedFigureAwaited
-  const isCommitPointWriteRetryable =
-    hasCommitPointWriteFailed && isCommitPointStillNeeded
+    !isCommitPointHeld || isUnstartedFigureAwaited || isRefreshedFigureAwaited;
+  const isCommitPointWriteRetryable = hasCommitPointWriteFailed && isCommitPointStillNeeded;
   const hasNetworkFailure =
     preview.isRetryable ||
     migrationStart.hasConnectionIssue ||
@@ -605,28 +586,28 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
     hasIdLookupFailure ||
     hasStatusReadFailure ||
     depositHold.hasCheckNetworkFailure ||
-    depositHold.hasFigureRefreshFailed
+    depositHold.hasFigureRefreshFailed;
   const isRetryable =
     hasNetworkFailure ||
     depositHold.hasCheckServerError ||
     hasCheckpointReadFailure ||
-    isCommitPointWriteRetryable
+    isCommitPointWriteRetryable;
 
-  const checkpointReadFailure = hasCheckpointReadFailure ? checkpointStorageFailure : null
+  const checkpointReadFailure = hasCheckpointReadFailure ? checkpointStorageFailure : null;
   const commitPointWriteFailure = isCommitPointWriteRetryable
-    ? lastCommitPointWrite?.failure ?? null
-    : null
+    ? (lastCommitPointWrite?.failure ?? null)
+    : null;
   const retryMessage = resolveRetryMessage({
     LL,
     hasNetworkFailure,
     hasServerDataError: depositHold.hasCheckServerError,
     checkpointReadFailure,
     commitPointWriteFailure,
-  })
+  });
 
-  const { retry: retryPreview } = preview
-  const { retry: retryMigrationStart } = migrationStart
-  const { checkAgain: checkPendingDepositsAgain, retryFigureRefresh } = depositHold
+  const { retry: retryPreview } = preview;
+  const { retry: retryMigrationStart } = migrationStart;
+  const { checkAgain: checkPendingDepositsAgain, retryFigureRefresh } = depositHold;
 
   /** The owner and the checkpoint join the shared retry because the re-point cannot fire
    *  without the ids they carry: refreshing everything else around a lookup that failed
@@ -635,17 +616,15 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
   const handleRetry = useCallback(() => {
     /** A reading after a deposit that failed is asked again through the hold, which reads
      *  both sources itself, so the figures are not fetched twice for one tap. */
-    const retryFigures = depositHold.hasFigureRefreshFailed
-      ? retryFigureRefresh
-      : retryPreview
-    retryFigures()
-    retryMigrationStart()
-    retryLnAddressTransfer()
-    recordCommitPoint()
-    refetchOwnerId().catch(() => undefined)
-    refetchCheckpoint().catch(() => undefined)
-    refetchMigrationStatus().catch(() => undefined)
-    checkPendingDepositsAgain()
+    const retryFigures = depositHold.hasFigureRefreshFailed ? retryFigureRefresh : retryPreview;
+    retryFigures();
+    retryMigrationStart();
+    retryLnAddressTransfer();
+    recordCommitPoint();
+    refetchOwnerId().catch(() => undefined);
+    refetchCheckpoint().catch(() => undefined);
+    refetchMigrationStatus().catch(() => undefined);
+    checkPendingDepositsAgain();
   }, [
     recordCommitPoint,
     refetchMigrationStatus,
@@ -657,7 +636,7 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
     refetchOwnerId,
     refetchCheckpoint,
     checkPendingDepositsAgain,
-  ])
+  ]);
 
   /** Approve commits against a server-side flow, so it stays off until the server has
    *  confirmed one exists and the lightning address has moved, not merely until the
@@ -671,12 +650,12 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
     !isLnAddressSettled ||
     !isCommitPointHeld ||
     depositHold.isBlocking ||
-    isRefreshedFigureAwaited
+    isRefreshedFigureAwaited;
 
-  const canApprove = isFocused && !isApproveDisabled
+  const canApprove = isFocused && !isApproveDisabled;
   useEffect(() => {
-    canStillApproveRef.current = canApprove
-  }, [canApprove])
+    canStillApproveRef.current = canApprove;
+  }, [canApprove]);
 
   return (
     <Screen preset="fixed" headerShown={false}>
@@ -722,7 +701,7 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
              *  because the banner's own flex text already fills the content width under this
              *  body's centring (checked on device at both string lengths). */}
             {isLnAddressRejected ? (
-              <View {...testProps("migration-balances-overview-ln-address-warning")}>
+              <View {...testProps('migration-balances-overview-ln-address-warning')}>
                 <WarningBanner>{LLOverview.lnAddressNotMoved()}</WarningBanner>
               </View>
             ) : null}
@@ -733,7 +712,7 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
               <ActivityIndicator
                 size="large"
                 color={colors.accent}
-                {...testProps("migration-balances-overview-loading")}
+                {...testProps('migration-balances-overview-loading')}
               />
             )}
           </View>
@@ -748,7 +727,7 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
             <GaloyPrimaryButton
               title={LLOverview.retryCta()}
               onPress={handleRetry}
-              {...testProps("migration-balances-overview-retry")}
+              {...testProps('migration-balances-overview-retry')}
             />
           ) : (
             <GaloyPrimaryButton
@@ -756,13 +735,13 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
               onPress={handleApprove}
               loading={depositHold.isRecheckRunning}
               disabled={isApproveDisabled}
-              {...testProps("migration-balances-overview-approve")}
+              {...testProps('migration-balances-overview-approve')}
             />
           )}
           <GaloySecondaryButton
             title={LLOverview.contactSupportCta()}
             onPress={openSupport}
-            {...testProps("migration-balances-overview-contact-support")}
+            {...testProps('migration-balances-overview-contact-support')}
           />
         </View>
       </View>
@@ -785,8 +764,8 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
         />
       ) : null}
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -797,14 +776,14 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   loadingContainer: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   retryReason: {
     fontSize: 16,
     lineHeight: 24,
     color: colors.error,
-    textAlign: "center",
+    textAlign: 'center',
     paddingHorizontal: 20,
   },
   body: {
@@ -812,21 +791,21 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 20,
-    alignItems: "center",
+    alignItems: 'center',
   },
   networkFee: {
     fontSize: 14,
     lineHeight: 20,
     color: colors.textOnBackground,
-    textAlign: "center",
+    textAlign: 'center',
   },
   arrowCircle: {
     width: 40,
     height: 40,
     borderRadius: 20,
     backgroundColor: colors.neutral,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   buttonsContainer: {
     gap: 10,
@@ -834,4 +813,4 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingBottom: 20,
     paddingTop: 10,
   },
-}))
+}));

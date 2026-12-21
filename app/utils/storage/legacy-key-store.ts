@@ -1,8 +1,8 @@
-import { Platform } from "react-native"
-import * as Keychain from "react-native-keychain"
-import RNSecureKeyStore, { ACCESSIBLE } from "react-native-secure-key-store"
+import { Platform } from 'react-native';
+import * as Keychain from 'react-native-keychain';
+import RNSecureKeyStore, { ACCESSIBLE } from 'react-native-secure-key-store';
 
-import type { SecureRead } from "./secure-store"
+import type { SecureRead } from './secure-store';
 
 /**
  * The module that owns the uninstall guard below, so that a legacy touch cannot
@@ -47,13 +47,13 @@ import type { SecureRead } from "./secure-store"
  * key (RNSecureKeyStoreModule#get, and ios/RNSecureKeyStore.m `get:` through the
  * patch). Every other code means the read itself went wrong.
  */
-const KEY_NOT_FOUND_CODE = "404"
+const KEY_NOT_FOUND_CODE = '404';
 
 const isKeyNotFound = (err: unknown): boolean =>
-  typeof err === "object" &&
+  typeof err === 'object' &&
   err !== null &&
-  "code" in err &&
-  String((err as { code: unknown }).code) === KEY_NOT_FOUND_CODE
+  'code' in err &&
+  String((err as { code: unknown }).code) === KEY_NOT_FOUND_CODE;
 
 /**
  * Re-arms the uninstall guard immediately before every legacy touch.
@@ -80,31 +80,31 @@ const isKeyNotFound = (err: unknown): boolean =>
  * else, and has no such wipe to disarm.
  */
 const disableUninstallReset = (): void => {
-  if (Platform.OS !== "ios") return
+  if (Platform.OS !== 'ios') return;
   try {
-    RNSecureKeyStore.setResetOnAppUninstallTo(false)
+    RNSecureKeyStore.setResetOnAppUninstallTo(false);
   } catch {
     // A fire-and-forget void bridge method. A failure here must not stop the
     // operation it precedes.
   }
-}
+};
 
 /**
  * An empty stored value reads as absent, matching the new store so that a slot
  * cannot change meaning by migrating.
  */
 export const legacyRead = async (key: string): Promise<SecureRead> => {
-  disableUninstallReset()
+  disableUninstallReset();
   try {
-    const value: unknown = await RNSecureKeyStore.get(key)
-    const hasValue = typeof value === "string" && value.length > 0
-    if (!hasValue) return { status: "absent" }
-    return { status: "found", value }
+    const value: unknown = await RNSecureKeyStore.get(key);
+    const hasValue = typeof value === 'string' && value.length > 0;
+    if (!hasValue) return { status: 'absent' };
+    return { status: 'found', value };
   } catch (err) {
-    if (isKeyNotFound(err)) return { status: "absent" }
-    return { status: "failed", err }
+    if (isKeyNotFound(err)) return { status: 'absent' };
+    return { status: 'failed', err };
   }
-}
+};
 
 /**
  * False covers both a failed erase and a key that was never there: iOS `remove:`
@@ -118,22 +118,22 @@ export const legacyRead = async (key: string): Promise<SecureRead> => {
  */
 export const legacyErase = async (key: string): Promise<boolean> => {
   try {
-    await RNSecureKeyStore.remove(key)
-    return true
+    await RNSecureKeyStore.remove(key);
+    return true;
   } catch {
-    return false
+    return false;
   }
-}
+};
 
 /** Read back by both stores as absent, so a blanked key holds nothing either will serve. */
-const BLANK = ""
+const BLANK = '';
 
 /**
  * Always passed, though the typings call it optional: the iOS `set:` takes it as a fixed
  * argument, and a call without it crashes the native side instead of rejecting. This
  * device-only class keeps a blank the tidy-up delete leaves behind out of every backup.
  */
-const BLANK_OPTIONS = { accessible: ACCESSIBLE.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY }
+const BLANK_OPTIONS = { accessible: ACCESSIBLE.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
 
 /**
  * Overwrites a key with nothing: the erase the iOS module can prove where `remove:` cannot.
@@ -148,14 +148,14 @@ const BLANK_OPTIONS = { accessible: ACCESSIBLE.AFTER_FIRST_UNLOCK_THIS_DEVICE_ON
  * Guarded like the read: `set:` reaches the reinstall wipe.
  */
 export const legacyBlank = async (key: string): Promise<boolean> => {
-  disableUninstallReset()
+  disableUninstallReset();
   try {
-    await RNSecureKeyStore.set(key, BLANK, BLANK_OPTIONS)
-    return true
+    await RNSecureKeyStore.set(key, BLANK, BLANK_OPTIONS);
+    return true;
   } catch {
-    return false
+    return false;
   }
-}
+};
 
 /**
  * The service every legacy item carries: `serviceName` in
@@ -164,7 +164,7 @@ export const legacyBlank = async (key: string): Promise<boolean> => {
  * exceptions — which is what makes a single scoped delete reach the whole
  * store and nothing outside it.
  */
-const LEGACY_SERVICE = "RNSecureKeyStoreKeyChain"
+const LEGACY_SERVICE = 'RNSecureKeyStoreKeyChain';
 
 /**
  * Erases every item the legacy store holds, without naming any of them.
@@ -191,10 +191,10 @@ const LEGACY_SERVICE = "RNSecureKeyStoreKeyChain"
  * nothing survives for this to reach.
  */
 export const eraseEntireLegacyStore = async (): Promise<boolean> => {
-  if (Platform.OS !== "ios") return true
+  if (Platform.OS !== 'ios') return true;
   try {
-    return await Keychain.resetGenericPassword({ service: LEGACY_SERVICE })
+    return await Keychain.resetGenericPassword({ service: LEGACY_SERVICE });
   } catch {
-    return false
+    return false;
   }
-}
+};

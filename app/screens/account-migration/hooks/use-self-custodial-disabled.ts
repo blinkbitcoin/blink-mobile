@@ -1,4 +1,4 @@
-import { useFeatureFlags } from "@app/config/feature-flags-context"
+import { useFeatureFlags } from '@app/config/feature-flags-context';
 
 /**
  * The emergency kill-switch over every entry into the migration: once the remote config
@@ -10,8 +10,7 @@ import { useFeatureFlags } from "@app/config/feature-flags-context"
  * default the console may already have switched off.
  */
 export const useSelfCustodialDisabled = (): boolean => {
-  const { nonCustodialEnabled, remoteConfigReady, isNonCustodialFlagSettled } =
-    useFeatureFlags()
-  const isEnabledByConsole = isNonCustodialFlagSettled && nonCustodialEnabled
-  return remoteConfigReady && !isEnabledByConsole
-}
+  const { nonCustodialEnabled, remoteConfigReady, isNonCustodialFlagSettled } = useFeatureFlags();
+  const isEnabledByConsole = isNonCustodialFlagSettled && nonCustodialEnabled;
+  return remoteConfigReady && !isEnabledByConsole;
+};

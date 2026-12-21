@@ -1,6 +1,6 @@
-import { renderHook, act } from "@testing-library/react-native"
-import React from "react"
-import Crypto from "react-native-quick-crypto"
+import { renderHook, act } from '@testing-library/react-native';
+import React from 'react';
+import Crypto from 'react-native-quick-crypto';
 
 import {
   ApolloClient,
@@ -9,9 +9,9 @@ import {
   InMemoryCache,
   Observable,
   Operation,
-} from "@apollo/client"
-import { hasIdempotencyKey } from "@app/graphql/retry-policy"
-import { useSendPayment } from "@app/screens/send-bitcoin-screen/use-send-payment"
+} from '@apollo/client';
+import { hasIdempotencyKey } from '@app/graphql/retry-policy';
+import { useSendPayment } from '@app/screens/send-bitcoin-screen/use-send-payment';
 
 /**
  * The rest of the send-payment specs assert the options object handed to the mutate
@@ -25,74 +25,72 @@ import { useSendPayment } from "@app/screens/send-bitcoin-screen/use-send-paymen
 
 /** The send guard picks its account from the account registry, which is no part of what
  *  this spec pins: a custodial account sending a payment the guard has no attempt for. */
-jest.mock("@app/hooks/use-is-self-custodial-account", () => ({
+jest.mock('@app/hooks/use-is-self-custodial-account', () => ({
   useIsSelfCustodialAccount: () => false,
-}))
+}));
 
-const KEY = "11111111-1111-4111-8111-111111111111"
+const KEY = '11111111-1111-4111-8111-111111111111';
 
-const captured: Operation[] = []
+const captured: Operation[] = [];
 
 const capturingLink = new ApolloLink((operation) => {
-  captured.push(operation)
+  captured.push(operation);
   return Observable.of({
     data: {
       lnInvoicePaymentSend: {
-        __typename: "PaymentSendPayload",
-        status: "SUCCESS",
+        __typename: 'PaymentSendPayload',
+        status: 'SUCCESS',
         errors: [],
       },
     },
-  })
-})
+  });
+});
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
-  <ApolloProvider
-    client={new ApolloClient({ link: capturingLink, cache: new InMemoryCache() })}
-  >
+  <ApolloProvider client={new ApolloClient({ link: capturingLink, cache: new InMemoryCache() })}>
     {children}
   </ApolloProvider>
-)
+);
 
-describe("useSendPayment — idempotency header on the wire", () => {
+describe('useSendPayment — idempotency header on the wire', () => {
   beforeEach(() => {
-    captured.length = 0
-    ;(Crypto.randomUUID as jest.Mock).mockReset()
-    ;(Crypto.randomUUID as jest.Mock).mockReturnValue(KEY)
-  })
+    captured.length = 0;
+    (Crypto.randomUUID as jest.Mock).mockReset();
+    (Crypto.randomUUID as jest.Mock).mockReturnValue(KEY);
+  });
 
-  it("carries the key into the operation context, where the retry gate reads it", async () => {
+  it('carries the key into the operation context, where the retry gate reads it', async () => {
     const sendPaymentMutation = async (fns: {
-      lnInvoicePaymentSend: (options: unknown) => Promise<unknown>
+      lnInvoicePaymentSend: (options: unknown) => Promise<unknown>;
     }) => {
       await fns.lnInvoicePaymentSend({
-        variables: { input: { walletId: "w", paymentRequest: "lnbc1", memo: null } },
-      })
-      return { status: undefined }
-    }
+        variables: { input: { walletId: 'w', paymentRequest: 'lnbc1', memo: null } },
+      });
+      return { status: undefined };
+    };
 
     const { result } = renderHook(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       () => useSendPayment(sendPaymentMutation as any, {}),
       { wrapper },
-    )
+    );
 
     await act(async () => {
-      await result.current.sendPayment?.()
-    })
+      await result.current.sendPayment?.();
+    });
 
     // refetchQueries can put the HomeAuthed refetch on the same link.
-    const payment = captured.find((op) => op.operationName === "lnInvoicePaymentSend")
-    expect(payment).toBeDefined()
-    expect(payment?.getContext().headers).toMatchObject({ "X-Idempotency-Key": KEY })
+    const payment = captured.find((op) => op.operationName === 'lnInvoicePaymentSend');
+    expect(payment).toBeDefined();
+    expect(payment?.getContext().headers).toMatchObject({ 'X-Idempotency-Key': KEY });
     // The real predicate that stops RetryLink resending money-moving operations.
-    expect(hasIdempotencyKey(payment as Operation)).toBe(true)
+    expect(hasIdempotencyKey(payment as Operation)).toBe(true);
 
     // The refetch must NOT carry the key: it is a query, and a stray idempotency header
     // would switch off its transport retries too.
-    const refetch = captured.find((op) => op.operationName !== "lnInvoicePaymentSend")
+    const refetch = captured.find((op) => op.operationName !== 'lnInvoicePaymentSend');
     if (refetch) {
-      expect(hasIdempotencyKey(refetch)).toBe(false)
+      expect(hasIdempotencyKey(refetch)).toBe(false);
     }
-  })
-})
+  });
+});

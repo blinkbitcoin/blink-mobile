@@ -1,23 +1,23 @@
-import React from "react"
-import { Pressable } from "react-native"
-import { useTheme } from "@rn-vui/themed"
+import React from 'react';
+import { Pressable } from 'react-native';
+import { useTheme } from '@rn-vui/themed';
 
-import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
+import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
 
-import { OptionRow } from "./option-row"
+import { OptionRow } from './option-row';
 
 type SelectableOptionRowProps = {
-  icon: IconNamesType
-  iconColor: string
-  title: string
-  subtitle: string
-  value?: string
-  valueColor?: string
-  isSelected: boolean
+  icon: IconNamesType;
+  iconColor: string;
+  title: string;
+  subtitle: string;
+  value?: string;
+  valueColor?: string;
+  isSelected: boolean;
   /** Left out for an option shown but not offered. */
-  onPress?: () => void
-  isDisabled?: boolean
-}
+  onPress?: () => void;
+  isDisabled?: boolean;
+};
 
 export const SelectableOptionRow: React.FC<SelectableOptionRowProps> = ({
   icon,
@@ -32,12 +32,12 @@ export const SelectableOptionRow: React.FC<SelectableOptionRowProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const caretColor = isDisabled ? colors.textDisabled : colors.accent
+  const caretColor = isDisabled ? colors.textDisabled : colors.accent;
   /** Left unset when enabled: Pressable adds any `disabled` it gets to the
    *  accessibility state, and an enabled option should announce only its selection. */
-  const pressableDisabled = isDisabled ? true : undefined
+  const pressableDisabled = isDisabled ? true : undefined;
 
   return (
     <Pressable
@@ -59,5 +59,5 @@ export const SelectableOptionRow: React.FC<SelectableOptionRowProps> = ({
         <GaloyIcon name="caret-right" size={16} color={caretColor} />
       </OptionRow>
     </Pressable>
-  )
-}
+  );
+};

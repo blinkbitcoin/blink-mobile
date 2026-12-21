@@ -1,1 +1,1 @@
-export * from "./numeric-keypad"
+export * from './numeric-keypad';

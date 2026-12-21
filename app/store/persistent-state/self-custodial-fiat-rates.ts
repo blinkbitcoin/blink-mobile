@@ -1,14 +1,14 @@
-import { type FiatRate } from "@app/types/price"
+import { type FiatRate } from '@app/types/price';
 
-import { PersistentState } from "./state-migrations"
+import { PersistentState } from './state-migrations';
 
 /** The persisted shape. It lives with the code that reads and writes it rather than
  *  with the domain types, because the timestamp is a property of this device's copy. */
 export type StoredFiatRates = {
-  rates: FiatRate[]
+  rates: FiatRate[];
   /** Unix milliseconds, from the device clock at the moment the feed was read. */
-  fetchedAt: number
-}
+  fetchedAt: number;
+};
 
 /**
  * The last fiat feed the SDK served, kept so a cold start with no connectivity can still
@@ -25,22 +25,21 @@ export type StoredFiatRates = {
 
 /** Guards against a feed large enough to slow the persistent-state write, which happens
  *  on every state change. The SDK serves on the order of 100 currencies. */
-const MAX_STORED_RATES = 500
+const MAX_STORED_RATES = 500;
 
-export const getSelfCustodialFiatRates = (
-  state: PersistentState,
-): StoredFiatRates | undefined => state.selfCustodialFiatRates
+export const getSelfCustodialFiatRates = (state: PersistentState): StoredFiatRates | undefined =>
+  state.selfCustodialFiatRates;
 
 export const withSelfCustodialFiatRates = (
   state: PersistentState,
   rates: StoredFiatRates,
 ): PersistentState => {
-  if (rates.rates.length === 0) return state
+  if (rates.rates.length === 0) return state;
   return {
     ...state,
     selfCustodialFiatRates: {
       rates: rates.rates.slice(0, MAX_STORED_RATES),
       fetchedAt: rates.fetchedAt,
     },
-  }
-}
+  };
+};

@@ -1,14 +1,7 @@
-import React from "react"
-import {
-  ActivityIndicator,
-  FlatList,
-  Modal,
-  Pressable,
-  TextInput,
-  View,
-} from "react-native"
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import React from 'react';
+import { ActivityIndicator, FlatList, Modal, Pressable, TextInput, View } from 'react-native';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   BtcMapNamedPlace,
@@ -18,34 +11,34 @@ import {
   displayDistance,
   searchPlaces,
   useBtcMapPlaceSearch,
-} from "@app/btcmap"
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { fonts } from "@app/rne-theme/fonts"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+} from '@app/btcmap';
+import { radius } from '@app/rne-theme/radius';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { Text, makeStyles, useTheme } from '@rn-vui/themed';
 
 // Long enough that a common word still reaches past the shop next door, short
 // enough that the list stays scannable and the rows stay cheap to draw.
-const MAX_RESULTS = 40
+const MAX_RESULTS = 40;
 
 type Props = {
-  isVisible: boolean
+  isVisible: boolean;
   /** The middle of what the user is looking at, i.e. the area to search. */
-  center: LatLng
+  center: LatLng;
   /** Where the phone thinks it is, when it has been allowed to say. */
-  userLocation?: LatLng
-  viewportRadiusKm: number
-  categories: ReadonlySet<PlaceCategory>
-  onSelect: (place: BtcMapNamedPlace) => void
-  onClose: () => void
+  userLocation?: LatLng;
+  viewportRadiusKm: number;
+  categories: ReadonlySet<PlaceCategory>;
+  onSelect: (place: BtcMapNamedPlace) => void;
+  onClose: () => void;
   /**
    * Fired once the modal has actually finished dismissing — iOS only, which is
    * the one platform that needs to know: presenting another modal any earlier
    * is silently dropped there.
    */
-  onDismiss?: () => void
-}
+  onDismiss?: () => void;
+};
 
 /**
  * Search over the places around the current view.
@@ -72,25 +65,25 @@ export const PlaceSearchModal: React.FC<Props> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL, locale } = useI18nContext()
-  const insets = useSafeAreaInsets()
-  const styles = useStyles({ topInset: insets.top, bottomInset: insets.bottom })
+  } = useTheme();
+  const { LL, locale } = useI18nContext();
+  const insets = useSafeAreaInsets();
+  const styles = useStyles({ topInset: insets.top, bottomInset: insets.bottom });
 
-  const [query, setQuery] = React.useState("")
-  const inputRef = React.useRef<TextInput>(null)
+  const [query, setQuery] = React.useState('');
+  const inputRef = React.useRef<TextInput>(null);
 
   const { places, isLoading, hasError, retry } = useBtcMapPlaceSearch({
     center,
     viewportRadiusKm,
     enabled: isVisible,
-  })
+  });
 
   // Closing leaves the last search on screen for the length of the dismiss
   // animation, so the reset waits for the next opening instead.
   React.useEffect(() => {
-    if (isVisible) setQuery("")
-  }, [isVisible])
+    if (isVisible) setQuery('');
+  }, [isVisible]);
 
   const results = React.useMemo(
     () =>
@@ -102,21 +95,21 @@ export const PlaceSearchModal: React.FC<Props> = ({
         limit: MAX_RESULTS,
       }),
     [places, query, userLocation, center, categories],
-  )
+  );
 
   const distanceLabel = (km: number) => {
-    const { unit, value } = displayDistance(km)
-    const distance = value.toLocaleString(locale)
-    return unit === "m"
+    const { unit, value } = displayDistance(km);
+    const distance = value.toLocaleString(locale);
+    return unit === 'm'
       ? LL.MapScreen.metersAway({ distance })
-      : LL.MapScreen.kilometersAway({ distance })
-  }
+      : LL.MapScreen.kilometersAway({ distance });
+  };
 
   const renderResult = ({ item }: { item: PlaceSearchResult }) => {
     // A distance is only a distance from somewhere. Without the phone's own
     // position the number would be measured from the middle of the map, which
     // is not what "away" means to the person reading it.
-    const subtitle = userLocation ? distanceLabel(item.distanceKm) : item.place.address
+    const subtitle = userLocation ? distanceLabel(item.distanceKm) : item.place.address;
 
     return (
       <Pressable
@@ -137,8 +130,8 @@ export const PlaceSearchModal: React.FC<Props> = ({
           )}
         </View>
       </Pressable>
-    )
-  }
+    );
+  };
 
   // Only ever one of these is worth showing, and an empty list under a spinner
   // reads as "nothing here" before the answer has arrived.
@@ -148,7 +141,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
         <View style={styles.notice}>
           <ActivityIndicator size="small" color={colors.accent} />
         </View>
-      )
+      );
     }
 
     if (hasError) {
@@ -158,7 +151,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
           <Text style={styles.noticeText}>{LL.MapScreen.searchError()}</Text>
           <Text style={styles.retry}>{LL.common.tryAgain()}</Text>
         </Pressable>
-      )
+      );
     }
 
     return (
@@ -166,8 +159,8 @@ export const PlaceSearchModal: React.FC<Props> = ({
         <GaloyIcon name="info" size={16} color={colors.textMuted} />
         <Text style={styles.noticeText}>{LL.MapScreen.nothingToShow()}</Text>
       </View>
-    )
-  }
+    );
+  };
 
   return (
     <Modal
@@ -202,7 +195,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
               whatever has been typed, and failing that the search itself. */}
           <Pressable
             testID="clear-place-search"
-            onPress={() => (query ? setQuery("") : onClose())}
+            onPress={() => (query ? setQuery('') : onClose())}
             accessibilityRole="button"
             accessibilityLabel={query ? LL.MapScreen.clearSearch() : LL.common.close()}
             hitSlop={12}
@@ -223,10 +216,10 @@ export const PlaceSearchModal: React.FC<Props> = ({
         />
       </View>
     </Modal>
-  )
-}
+  );
+};
 
-type StyleProps = { topInset: number; bottomInset: number }
+type StyleProps = { topInset: number; bottomInset: number };
 
 const useStyles = makeStyles(({ colors }, { topInset, bottomInset }: StyleProps) => ({
   screen: {
@@ -235,8 +228,8 @@ const useStyles = makeStyles(({ colors }, { topInset, bottomInset }: StyleProps)
     paddingTop: topInset + 8,
   },
   field: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 10,
     marginHorizontal: 16,
     paddingHorizontal: 16,
@@ -256,8 +249,8 @@ const useStyles = makeStyles(({ colors }, { topInset, bottomInset }: StyleProps)
     paddingBottom: bottomInset + 16,
   },
   row: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 14,
     paddingHorizontal: 20,
     paddingVertical: 12,
@@ -278,9 +271,9 @@ const useStyles = makeStyles(({ colors }, { topInset, bottomInset }: StyleProps)
     color: colors.textMuted,
   },
   notice: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     columnGap: 8,
     paddingHorizontal: 20,
     paddingVertical: 28,
@@ -294,4 +287,4 @@ const useStyles = makeStyles(({ colors }, { topInset, bottomInset }: StyleProps)
     fontFamily: fonts.bold,
     color: colors.accent,
   },
-}))
+}));

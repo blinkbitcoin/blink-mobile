@@ -1,19 +1,19 @@
-import React from "react"
+import React from 'react';
 
-import { fireEvent, render } from "@testing-library/react-native"
+import { fireEvent, render } from '@testing-library/react-native';
 
-import { CloudBackupPicker } from "@app/screens/self-custodial/onboarding/restore/cloud-backup-picker"
-import type { CloudBackupEntry } from "@app/screens/self-custodial/onboarding/restore/hooks/use-cloud-restore"
+import { CloudBackupPicker } from '@app/screens/self-custodial/onboarding/restore/cloud-backup-picker';
+import type { CloudBackupEntry } from '@app/screens/self-custodial/onboarding/restore/hooks/use-cloud-restore';
 
-import { ContextForScreen } from "../../../../../__tests__/screens/helper"
-import { flushEffects } from "../../../../../__tests__/helpers/flush-effects"
+import { ContextForScreen } from '../../../../../__tests__/screens/helper';
+import { flushEffects } from '../../../../../__tests__/helpers/flush-effects';
 
 type BuildEntryArgs = {
-  fileId: string
-  walletIdentifier: string
-  lightningAddress?: string
-  createdAt?: number
-}
+  fileId: string;
+  walletIdentifier: string;
+  lightningAddress?: string;
+  createdAt?: number;
+};
 
 const buildEntry = ({
   fileId,
@@ -29,140 +29,136 @@ const buildEntry = ({
     createdAt,
     encrypted: false,
   },
-})
+});
 
-describe("CloudBackupPicker", () => {
-  it("renders walletIdentifier as the only line when no lightning address is set", async () => {
-    const entries = [buildEntry({ fileId: "file-1", walletIdentifier: "pubkey-1" })]
-    const onSelect = jest.fn()
+describe('CloudBackupPicker', () => {
+  it('renders walletIdentifier as the only line when no lightning address is set', async () => {
+    const entries = [buildEntry({ fileId: 'file-1', walletIdentifier: 'pubkey-1' })];
+    const onSelect = jest.fn();
 
     const { getByText, queryAllByText } = render(
       <ContextForScreen>
         <CloudBackupPicker entries={entries} onSelect={onSelect} />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(getByText("pubkey-1")).toBeTruthy()
-    expect(queryAllByText("pubkey-1")).toHaveLength(1)
-  })
+    expect(getByText('pubkey-1')).toBeTruthy();
+    expect(queryAllByText('pubkey-1')).toHaveLength(1);
+  });
 
-  it("renders lightning address as the title and identifier as subtitle when present", async () => {
+  it('renders lightning address as the title and identifier as subtitle when present', async () => {
     const entries = [
       buildEntry({
-        fileId: "file-1",
-        walletIdentifier: "pubkey-1",
-        lightningAddress: "alice@blink.sv",
+        fileId: 'file-1',
+        walletIdentifier: 'pubkey-1',
+        lightningAddress: 'alice@blink.sv',
       }),
-    ]
-    const onSelect = jest.fn()
+    ];
+    const onSelect = jest.fn();
 
     const { getByText } = render(
       <ContextForScreen>
         <CloudBackupPicker entries={entries} onSelect={onSelect} />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(getByText("alice@blink.sv")).toBeTruthy()
-    expect(getByText("pubkey-1")).toBeTruthy()
-  })
+    expect(getByText('alice@blink.sv')).toBeTruthy();
+    expect(getByText('pubkey-1')).toBeTruthy();
+  });
 
-  it("renders one row per entry", async () => {
+  it('renders one row per entry', async () => {
     const entries = [
       buildEntry({
-        fileId: "file-1",
-        walletIdentifier: "pubkey-1",
-        lightningAddress: "alice@blink.sv",
+        fileId: 'file-1',
+        walletIdentifier: 'pubkey-1',
+        lightningAddress: 'alice@blink.sv',
       }),
-      buildEntry({ fileId: "file-2", walletIdentifier: "pubkey-2" }),
+      buildEntry({ fileId: 'file-2', walletIdentifier: 'pubkey-2' }),
       buildEntry({
-        fileId: "file-3",
-        walletIdentifier: "pubkey-3",
-        lightningAddress: "carol@blink.sv",
+        fileId: 'file-3',
+        walletIdentifier: 'pubkey-3',
+        lightningAddress: 'carol@blink.sv',
       }),
-    ]
-    const onSelect = jest.fn()
+    ];
+    const onSelect = jest.fn();
 
     const { getByTestId } = render(
       <ContextForScreen>
         <CloudBackupPicker entries={entries} onSelect={onSelect} />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(getByTestId("cloud-backup-entry-file-1")).toBeTruthy()
-    expect(getByTestId("cloud-backup-entry-file-2")).toBeTruthy()
-    expect(getByTestId("cloud-backup-entry-file-3")).toBeTruthy()
-  })
+    expect(getByTestId('cloud-backup-entry-file-1')).toBeTruthy();
+    expect(getByTestId('cloud-backup-entry-file-2')).toBeTruthy();
+    expect(getByTestId('cloud-backup-entry-file-3')).toBeTruthy();
+  });
 
-  it("invokes onSelect with the chosen entry when a row is pressed", async () => {
+  it('invokes onSelect with the chosen entry when a row is pressed', async () => {
     const entries = [
       buildEntry({
-        fileId: "file-1",
-        walletIdentifier: "pubkey-1",
-        lightningAddress: "alice@blink.sv",
+        fileId: 'file-1',
+        walletIdentifier: 'pubkey-1',
+        lightningAddress: 'alice@blink.sv',
       }),
-      buildEntry({ fileId: "file-2", walletIdentifier: "pubkey-2" }),
-    ]
-    const onSelect = jest.fn()
+      buildEntry({ fileId: 'file-2', walletIdentifier: 'pubkey-2' }),
+    ];
+    const onSelect = jest.fn();
 
     const { getByTestId } = render(
       <ContextForScreen>
         <CloudBackupPicker entries={entries} onSelect={onSelect} />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    fireEvent.press(getByTestId("cloud-backup-entry-file-2"))
+    fireEvent.press(getByTestId('cloud-backup-entry-file-2'));
 
-    expect(onSelect).toHaveBeenCalledTimes(1)
-    expect(onSelect).toHaveBeenCalledWith(entries[1])
-  })
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith(entries[1]);
+  });
 
-  it("renders no rows when entries is empty", async () => {
-    const onSelect = jest.fn()
+  it('renders no rows when entries is empty', async () => {
+    const onSelect = jest.fn();
 
     const { queryByTestId } = render(
       <ContextForScreen>
         <CloudBackupPicker entries={[]} onSelect={onSelect} />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(queryByTestId(/^cloud-backup-entry-/)).toBeNull()
-  })
+    expect(queryByTestId(/^cloud-backup-entry-/)).toBeNull();
+  });
 
-  it("renders the formatted createdAt date when present", async () => {
-    const createdAt = new Date("2026-03-15T10:00:00Z").getTime()
-    const entries = [
-      buildEntry({ fileId: "file-1", walletIdentifier: "pubkey-1", createdAt }),
-    ]
-    const formattedDate = new Date(createdAt).toLocaleDateString()
+  it('renders the formatted createdAt date when present', async () => {
+    const createdAt = new Date('2026-03-15T10:00:00Z').getTime();
+    const entries = [buildEntry({ fileId: 'file-1', walletIdentifier: 'pubkey-1', createdAt })];
+    const formattedDate = new Date(createdAt).toLocaleDateString();
 
     const { getByText } = render(
       <ContextForScreen>
         <CloudBackupPicker entries={entries} onSelect={jest.fn()} />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(getByText(new RegExp(formattedDate.replace(/\//g, "\\/")))).toBeTruthy()
-  })
+    expect(getByText(new RegExp(formattedDate.replace(/\//g, '\\/')))).toBeTruthy();
+  });
 
-  it("hides the createdAt row when the timestamp is 0 (legacy backup)", async () => {
-    const entries = [
-      buildEntry({ fileId: "file-1", walletIdentifier: "pubkey-1", createdAt: 0 }),
-    ]
-    const legacyFormatted = new Date(0).toLocaleDateString()
+  it('hides the createdAt row when the timestamp is 0 (legacy backup)', async () => {
+    const entries = [buildEntry({ fileId: 'file-1', walletIdentifier: 'pubkey-1', createdAt: 0 })];
+    const legacyFormatted = new Date(0).toLocaleDateString();
 
     const { queryByText } = render(
       <ContextForScreen>
         <CloudBackupPicker entries={entries} onSelect={jest.fn()} />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(queryByText(new RegExp(legacyFormatted.replace(/\//g, "\\/")))).toBeNull()
-  })
-})
+    expect(queryByText(new RegExp(legacyFormatted.replace(/\//g, '\\/')))).toBeNull();
+  });
+});

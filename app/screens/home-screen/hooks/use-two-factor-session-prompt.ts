@@ -1,34 +1,34 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState } from 'react';
 
-import { useIsFocused } from "@react-navigation/native"
+import { useIsFocused } from '@react-navigation/native';
 
-import { useTwoFactorEnforcement } from "@app/custodial/providers/two-factor-enforcement"
+import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import {
   TwoFactorPrompt,
   TwoFactorSessionPrompt,
   TwoFactorTier,
-} from "@app/types/two-factor-enforcement"
-import { logTwoFactorPromptShown } from "@app/utils/analytics"
+} from '@app/types/two-factor-enforcement';
+import { logTwoFactorPromptShown } from '@app/utils/analytics';
 
 type TwoFactorSessionPromptOptions = {
   /** Another home modal is up or may still arrive: the session start waits for it,
    *  since two native modals cannot present at once. */
-  isBlocked: boolean
-}
+  isBlocked: boolean;
+};
 
 type TwoFactorSessionPromptState = {
-  isModalOpen: boolean
+  isModalOpen: boolean;
   /** The tier the open modal was raised for, so its dismissal is charged to that tier
    *  even if the balance moves while it is up. */
-  promptTier: TwoFactorTier
-}
+  promptTier: TwoFactorTier;
+};
 
 type ModalState = {
-  isOpen: boolean
-  tier: TwoFactorTier
-}
+  isOpen: boolean;
+  tier: TwoFactorTier;
+};
 
-const CLOSED: ModalState = { isOpen: false, tier: TwoFactorTier.None }
+const CLOSED: ModalState = { isOpen: false, tier: TwoFactorTier.None };
 
 /**
  * Takes the session start from the home, and only while it is focused: a prompt must
@@ -46,40 +46,40 @@ const CLOSED: ModalState = { isOpen: false, tier: TwoFactorTier.None }
 export const useTwoFactorSessionPrompt = ({
   isBlocked,
 }: TwoFactorSessionPromptOptions): TwoFactorSessionPromptState => {
-  const isFocused = useIsFocused()
+  const isFocused = useIsFocused();
   const {
     isSessionStartPending,
     isProtectionGateActive,
     sessionPrompt,
     unmetTier,
     consumeSessionStart,
-  } = useTwoFactorEnforcement()
-  const [modal, setModal] = useState<ModalState>(CLOSED)
+  } = useTwoFactorEnforcement();
+  const [modal, setModal] = useState<ModalState>(CLOSED);
 
-  const isStartDue = isFocused && !isBlocked && isSessionStartPending
-  const isStartForHome = isStartDue && !isProtectionGateActive && !modal.isOpen
+  const isStartDue = isFocused && !isBlocked && isSessionStartPending;
+  const isStartForHome = isStartDue && !isProtectionGateActive && !modal.isOpen;
 
   /** The modal is logged as shown when it is raised, not when it is visible: it is
    *  hidden and shown again with the home's focus while it stays up. */
   useEffect(() => {
-    if (!isStartForHome) return
+    if (!isStartForHome) return;
     if (sessionPrompt === TwoFactorSessionPrompt.SessionModal) {
-      setModal({ isOpen: true, tier: unmetTier })
-      logTwoFactorPromptShown({ tier: unmetTier, prompt: TwoFactorPrompt.SessionModal })
-      return
+      setModal({ isOpen: true, tier: unmetTier });
+      logTwoFactorPromptShown({ tier: unmetTier, prompt: TwoFactorPrompt.SessionModal });
+      return;
     }
-    consumeSessionStart()
-  }, [isStartForHome, sessionPrompt, unmetTier, consumeSessionStart])
+    consumeSessionStart();
+  }, [isStartForHome, sessionPrompt, unmetTier, consumeSessionStart]);
 
   /** The modal was raised for the start as read at session start, and has nothing left
    *  to ask once that start is taken, or once a fresher read says the modal no longer
    *  applies: the effect above then takes the start, or the navigator does. */
-  const isStartTaken = !isSessionStartPending
-  const isModalOutgrown = sessionPrompt !== TwoFactorSessionPrompt.SessionModal
-  const isModalStale = modal.isOpen && (isStartTaken || isModalOutgrown)
+  const isStartTaken = !isSessionStartPending;
+  const isModalOutgrown = sessionPrompt !== TwoFactorSessionPrompt.SessionModal;
+  const isModalStale = modal.isOpen && (isStartTaken || isModalOutgrown);
   useEffect(() => {
-    if (isModalStale) setModal(CLOSED)
-  }, [isModalStale])
+    if (isModalStale) setModal(CLOSED);
+  }, [isModalStale]);
 
-  return { isModalOpen: modal.isOpen, promptTier: modal.tier }
-}
+  return { isModalOpen: modal.isOpen, promptTier: modal.tier };
+};

@@ -1,91 +1,91 @@
-import { WalletCurrency } from "@app/graphql/generated"
-import { CurrencyInfo } from "@app/hooks/use-display-currency"
-import { WalletOrDisplayCurrency } from "@app/types/amounts"
+import { WalletCurrency } from '@app/graphql/generated';
+import { CurrencyInfo } from '@app/hooks/use-display-currency';
+import { WalletOrDisplayCurrency } from '@app/types/amounts';
 
 export type NumberPadNumber = {
-  majorAmount: string
-  minorAmount: string
-  hasDecimal: boolean
-}
+  majorAmount: string;
+  minorAmount: string;
+  hasDecimal: boolean;
+};
 
 export type NumberPadReducerState = {
-  numberPadNumber: NumberPadNumber
-  numberOfDecimalsAllowed: number
-  currency: WalletOrDisplayCurrency
-}
+  numberPadNumber: NumberPadNumber;
+  numberOfDecimalsAllowed: number;
+  currency: WalletOrDisplayCurrency;
+};
 
 export const NumberPadReducerActionType = {
-  SetAmount: "SetAmount",
-  HandleKeyPress: "HandleKeyPress",
-  ClearAmount: "ClearAmount",
-  HandlePaste: "HandlePaste",
-} as const
+  SetAmount: 'SetAmount',
+  HandleKeyPress: 'HandleKeyPress',
+  ClearAmount: 'ClearAmount',
+  HandlePaste: 'HandlePaste',
+} as const;
 
 export type NumberPadReducerAction =
   | {
-      action: typeof NumberPadReducerActionType.SetAmount
+      action: typeof NumberPadReducerActionType.SetAmount;
       payload: {
-        numberPadNumber: NumberPadNumber
-        numberOfDecimalsAllowed: number
-        currency: WalletOrDisplayCurrency
-      }
+        numberPadNumber: NumberPadNumber;
+        numberOfDecimalsAllowed: number;
+        currency: WalletOrDisplayCurrency;
+      };
     }
   | {
-      action: typeof NumberPadReducerActionType.HandleKeyPress
+      action: typeof NumberPadReducerActionType.HandleKeyPress;
       payload: {
-        key: Key
-      }
+        key: Key;
+      };
     }
   | {
-      action: typeof NumberPadReducerActionType.ClearAmount
+      action: typeof NumberPadReducerActionType.ClearAmount;
     }
   | {
-      action: typeof NumberPadReducerActionType.HandlePaste
+      action: typeof NumberPadReducerActionType.HandlePaste;
       payload: {
-        keys: number
-      }
-    }
+        keys: number;
+      };
+    };
 
 export const Key = {
-  Backspace: "⌫",
-  0: "0",
-  1: "1",
-  2: "2",
-  3: "3",
-  4: "4",
-  5: "5",
-  6: "6",
-  7: "7",
-  8: "8",
-  9: "9",
-  Decimal: ".",
-} as const
+  Backspace: '⌫',
+  0: '0',
+  1: '1',
+  2: '2',
+  3: '3',
+  4: '4',
+  5: '5',
+  6: '6',
+  7: '7',
+  8: '8',
+  9: '9',
+  Decimal: '.',
+} as const;
 
-export type Key = (typeof Key)[keyof typeof Key]
+export type Key = (typeof Key)[keyof typeof Key];
 
 export type NumberPadReducerActionType =
-  (typeof NumberPadReducerActionType)[keyof typeof NumberPadReducerActionType]
+  (typeof NumberPadReducerActionType)[keyof typeof NumberPadReducerActionType];
 
 export const parseStringToNumberPad = (value: string): NumberPadNumber => {
-  const trimmed = value.trim()
-  const match = /^(\d*)(?:\.(\d*))?$/.exec(trimmed)
+  const trimmed = value.trim();
+  const match = /^(\d*)(?:\.(\d*))?$/.exec(trimmed);
 
-  if (!match) return { majorAmount: "", minorAmount: "", hasDecimal: false }
+  if (!match) return { majorAmount: '', minorAmount: '', hasDecimal: false };
 
   return {
-    majorAmount: match[1] || "",
-    minorAmount: match[2] || "",
-    hasDecimal: trimmed.includes("."),
-  }
-}
+    majorAmount: match[1] || '',
+    minorAmount: match[2] || '',
+    hasDecimal: trimmed.includes('.'),
+  };
+};
 
 export const numberPadToString = (numberPadNumber: NumberPadNumber): string => {
-  const { majorAmount, minorAmount, hasDecimal } = numberPadNumber
+  const { majorAmount, minorAmount, hasDecimal } = numberPadNumber;
   if (hasDecimal) {
-    return `${majorAmount || "0"}.${minorAmount}`
+    return `${majorAmount || '0'}.${minorAmount}`;
   }
-  return majorAmount || "0"
-}
+  return majorAmount || '0';
+};
 
 export const formatNumberPadNumber = ({
   numberPadNumber,
@@ -93,34 +93,32 @@ export const formatNumberPadNumber = ({
   currencyInfo,
   noSuffix = false,
 }: {
-  numberPadNumber: NumberPadNumber
-  currency: WalletOrDisplayCurrency
-  currencyInfo: Record<WalletOrDisplayCurrency, CurrencyInfo>
-  noSuffix?: boolean
+  numberPadNumber: NumberPadNumber;
+  currency: WalletOrDisplayCurrency;
+  currencyInfo: Record<WalletOrDisplayCurrency, CurrencyInfo>;
+  noSuffix?: boolean;
 }) => {
-  const { majorAmount, minorAmount, hasDecimal } = numberPadNumber
+  const { majorAmount, minorAmount, hasDecimal } = numberPadNumber;
   const currencyCode =
-    currency === WalletCurrency.Btc && !noSuffix
-      ? currencyInfo[currency].currencyCode
-      : undefined
+    currency === WalletCurrency.Btc && !noSuffix ? currencyInfo[currency].currencyCode : undefined;
 
-  if (!majorAmount && !minorAmount && !hasDecimal && !currencyCode) return ""
+  if (!majorAmount && !minorAmount && !hasDecimal && !currencyCode) return '';
 
-  const major = Number(majorAmount || "0").toLocaleString()
-  const suffix = currencyCode ? ` ${currencyCode}` : ""
-  return hasDecimal ? `${major}.${minorAmount}${suffix}` : `${major}${suffix}`
-}
+  const major = Number(majorAmount || '0').toLocaleString();
+  const suffix = currencyCode ? ` ${currencyCode}` : '';
+  return hasDecimal ? `${major}.${minorAmount}${suffix}` : `${major}${suffix}`;
+};
 
 export const getDisabledKeys = ({
   numberPadNumber,
   numberOfDecimalsAllowed,
 }: NumberPadReducerState): ReadonlySet<Key> => {
-  const { majorAmount, minorAmount, hasDecimal } = numberPadNumber
-  const keys = new Set<Key>()
-  if (!majorAmount && !minorAmount && !hasDecimal) keys.add(Key.Backspace)
-  if (numberOfDecimalsAllowed === 0 || hasDecimal) keys.add(Key.Decimal)
-  return keys
-}
+  const { majorAmount, minorAmount, hasDecimal } = numberPadNumber;
+  const keys = new Set<Key>();
+  if (!majorAmount && !minorAmount && !hasDecimal) keys.add(Key.Backspace);
+  if (numberOfDecimalsAllowed === 0 || hasDecimal) keys.add(Key.Decimal);
+  return keys;
+};
 
 /**
  * Whether a key press would change the amount. The reducer hands back the very same
@@ -132,7 +130,7 @@ export const isKeyAccepted = (state: NumberPadReducerState, key: Key): boolean =
   numberPadReducer(state, {
     action: NumberPadReducerActionType.HandleKeyPress,
     payload: { key },
-  }) !== state
+  }) !== state;
 
 export const numberPadReducer = (
   state: NumberPadReducerState,
@@ -141,25 +139,25 @@ export const numberPadReducer = (
   const {
     numberPadNumber: { majorAmount, minorAmount, hasDecimal },
     numberOfDecimalsAllowed,
-  } = state
+  } = state;
 
   switch (action.action) {
     case NumberPadReducerActionType.SetAmount:
-      return action.payload
+      return action.payload;
     case NumberPadReducerActionType.HandlePaste: {
-      const num = action.payload.keys
+      const num = action.payload.keys;
       const formatted: string =
-        num % 1 === 0 ? num.toString() : num.toFixed(numberOfDecimalsAllowed)
-      const splitByDecimal = formatted.split(".")
+        num % 1 === 0 ? num.toString() : num.toFixed(numberOfDecimalsAllowed);
+      const splitByDecimal = formatted.split('.');
 
       return {
         ...state,
         numberPadNumber: {
           majorAmount: splitByDecimal[0],
           hasDecimal: splitByDecimal.length > 1,
-          minorAmount: splitByDecimal[1] ?? "",
+          minorAmount: splitByDecimal[1] ?? '',
         },
-      }
+      };
     }
     case NumberPadReducerActionType.HandleKeyPress:
       if (action.payload.key === Key.Backspace) {
@@ -171,7 +169,7 @@ export const numberPadReducer = (
               hasDecimal,
               minorAmount: minorAmount.slice(0, -1),
             },
-          }
+          };
         }
 
         if (hasDecimal) {
@@ -182,10 +180,10 @@ export const numberPadReducer = (
               hasDecimal: false,
               minorAmount,
             },
-          }
+          };
         }
 
-        if (!majorAmount) return state
+        if (!majorAmount) return state;
 
         return {
           ...state,
@@ -194,7 +192,7 @@ export const numberPadReducer = (
             hasDecimal,
             minorAmount,
           },
-        }
+        };
       }
 
       if (action.payload.key === Key.Decimal) {
@@ -206,9 +204,9 @@ export const numberPadReducer = (
               minorAmount,
               hasDecimal: true,
             },
-          }
+          };
         }
-        return state
+        return state;
       }
 
       if (hasDecimal && minorAmount.length < numberOfDecimalsAllowed) {
@@ -219,11 +217,11 @@ export const numberPadReducer = (
             hasDecimal,
             minorAmount: minorAmount + action.payload.key,
           },
-        }
+        };
       }
 
       if (hasDecimal && minorAmount.length >= numberOfDecimalsAllowed) {
-        return state
+        return state;
       }
 
       return {
@@ -233,18 +231,18 @@ export const numberPadReducer = (
           minorAmount,
           hasDecimal,
         },
-      }
+      };
     case NumberPadReducerActionType.ClearAmount:
       return {
         ...state,
         numberPadNumber: {
-          majorAmount: "",
-          minorAmount: "",
+          majorAmount: '',
+          minorAmount: '',
           hasDecimal: false,
         },
-      }
+      };
 
     default:
-      return state
+      return state;
   }
-}
+};

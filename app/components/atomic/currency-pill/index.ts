@@ -1,2 +1,2 @@
-export * from "./currency-pill"
-export * from "./use-equal-pill-width"
+export * from './currency-pill';
+export * from './use-equal-pill-width';

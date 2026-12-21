@@ -1,25 +1,22 @@
-import {
-  AccountDefaultWalletLazyQueryHookResult,
-  WalletCurrency,
-} from "@app/graphql/generated"
-import { ZeroBtcMoneyAmount } from "@app/types/amounts"
-import { IntraledgerPaymentDestination } from "@blinkbitcoin/blink-client"
+import { AccountDefaultWalletLazyQueryHookResult, WalletCurrency } from '@app/graphql/generated';
+import { ZeroBtcMoneyAmount } from '@app/types/amounts';
+import { IntraledgerPaymentDestination } from '@blinkbitcoin/blink-client';
 
-import { createIntraledgerPaymentDetails } from "../payment-details"
+import { createIntraledgerPaymentDetails } from '../payment-details';
 import {
   CreatePaymentDetailParams,
   DestinationDirection,
   InvalidDestinationReason,
   ParseDestinationResult,
   PaymentDestination,
-} from "./index.types"
+} from './index.types';
 
 export type ResolveIntraledgerDestinationParams = {
-  parsedIntraledgerDestination: IntraledgerPaymentDestination
-  accountDefaultWalletQuery: AccountDefaultWalletLazyQueryHookResult[0]
-  myWalletIds: string[]
-  flag?: string
-}
+  parsedIntraledgerDestination: IntraledgerPaymentDestination;
+  accountDefaultWalletQuery: AccountDefaultWalletLazyQueryHookResult[0];
+  myWalletIds: string[];
+  flag?: string;
+};
 
 export const resolveIntraledgerDestination = async ({
   parsedIntraledgerDestination,
@@ -27,28 +24,28 @@ export const resolveIntraledgerDestination = async ({
   myWalletIds,
   flag,
 }: ResolveIntraledgerDestinationParams): Promise<ParseDestinationResult> => {
-  const { valid, handle } = parsedIntraledgerDestination
+  const { valid, handle } = parsedIntraledgerDestination;
 
   if (!valid) {
     return {
       valid: false,
       invalidReason: InvalidDestinationReason.WrongDomain,
       invalidPaymentDestination: parsedIntraledgerDestination,
-    }
+    };
   }
 
   const lookup = await getUserWalletId({
     username: handle,
     accountDefaultWalletQuery,
     flag,
-  })
+  });
 
   if (lookup.status === UserWalletLookup.Unverifiable) {
     return {
       valid: false,
       invalidReason: InvalidDestinationReason.DestinationUnverifiable,
       invalidPaymentDestination: parsedIntraledgerDestination,
-    } as const
+    } as const;
   }
 
   if (lookup.status === UserWalletLookup.NotFound) {
@@ -56,29 +53,29 @@ export const resolveIntraledgerDestination = async ({
       valid: false,
       invalidReason: InvalidDestinationReason.UsernameDoesNotExist,
       invalidPaymentDestination: parsedIntraledgerDestination,
-    } as const
+    } as const;
   }
 
-  const handleWalletId = lookup.walletId
+  const handleWalletId = lookup.walletId;
 
   if (myWalletIds.includes(handleWalletId)) {
     return {
       valid: false,
       invalidReason: InvalidDestinationReason.SelfPayment,
       invalidPaymentDestination: parsedIntraledgerDestination,
-    } as const
+    } as const;
   }
 
   return createIntraLedgerDestination({
     parsedIntraledgerDestination,
     walletId: handleWalletId,
-  })
-}
+  });
+};
 
 export type CreateIntraLedgerDestinationParams = {
-  parsedIntraledgerDestination: IntraledgerPaymentDestination
-  walletId: string
-}
+  parsedIntraledgerDestination: IntraledgerPaymentDestination;
+  walletId: string;
+};
 
 export const createIntraLedgerDestination = (
   params: CreateIntraLedgerDestinationParams,
@@ -86,7 +83,7 @@ export const createIntraLedgerDestination = (
   const {
     parsedIntraledgerDestination: { handle },
     walletId,
-  } = params
+  } = params;
 
   const createPaymentDetail = <T extends WalletCurrency>({
     convertMoneyAmount,
@@ -98,31 +95,31 @@ export const createIntraLedgerDestination = (
       sendingWalletDescriptor,
       convertMoneyAmount,
       unitOfAccountAmount: ZeroBtcMoneyAmount,
-    })
-  }
+    });
+  };
 
   return {
     valid: true,
     createPaymentDetail,
     destinationDirection: DestinationDirection.Send,
     validDestination: { ...params.parsedIntraledgerDestination, walletId, valid: true },
-  }
-}
+  };
+};
 
 export const UserWalletLookup = {
-  Found: "found",
+  Found: 'found',
   /** The backend answered, and holds no account under this name. */
-  NotFound: "not-found",
+  NotFound: 'not-found',
   /** The backend did not answer. Says nothing about whether the name exists. */
-  Unverifiable: "unverifiable",
-} as const
+  Unverifiable: 'unverifiable',
+} as const;
 
-export type UserWalletLookup = (typeof UserWalletLookup)[keyof typeof UserWalletLookup]
+export type UserWalletLookup = (typeof UserWalletLookup)[keyof typeof UserWalletLookup];
 
 type UserWalletLookupResult =
   | { status: typeof UserWalletLookup.Found; walletId: string }
   | { status: typeof UserWalletLookup.NotFound }
-  | { status: typeof UserWalletLookup.Unverifiable }
+  | { status: typeof UserWalletLookup.Unverifiable };
 
 /**
  * A query that failed at the transport resolves with no data and an error, and so does
@@ -141,23 +138,23 @@ const getUserWalletId = async ({
   username,
   accountDefaultWalletQuery,
 }: {
-  flag: string | undefined
-  username: string
-  accountDefaultWalletQuery: AccountDefaultWalletLazyQueryHookResult[0]
+  flag: string | undefined;
+  username: string;
+  accountDefaultWalletQuery: AccountDefaultWalletLazyQueryHookResult[0];
 }): Promise<UserWalletLookupResult> => {
   try {
     const { data, error } = await accountDefaultWalletQuery({
       variables:
-        flag?.toUpperCase() === "USD"
+        flag?.toUpperCase() === 'USD'
           ? { username, walletCurrency: WalletCurrency.Usd }
           : { username },
-    })
+    });
 
-    const walletId = data?.accountDefaultWallet?.id
-    if (walletId) return { status: UserWalletLookup.Found, walletId }
-    if (error?.networkError) return { status: UserWalletLookup.Unverifiable }
-    return { status: UserWalletLookup.NotFound }
+    const walletId = data?.accountDefaultWallet?.id;
+    if (walletId) return { status: UserWalletLookup.Found, walletId };
+    if (error?.networkError) return { status: UserWalletLookup.Unverifiable };
+    return { status: UserWalletLookup.NotFound };
   } catch {
-    return { status: UserWalletLookup.Unverifiable }
+    return { status: UserWalletLookup.Unverifiable };
   }
-}
+};
