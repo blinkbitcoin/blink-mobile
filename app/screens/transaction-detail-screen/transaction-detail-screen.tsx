@@ -51,6 +51,7 @@ import {
   messageOf,
   receiptContentOf,
   shareUnavailableMessage,
+  showsMessage,
 } from "./transaction-receipt-content"
 
 type RowProps = {
@@ -430,8 +431,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     ? LL.TransactionDetailScreen.depositFee()
     : LL.TransactionDetailScreen.sendFee()
   const showFee = !isReceive || settlementFee !== 0
-  // On-chain payments carry no message from the other side, only the note to self
-  const showMessage = settlementVia.__typename !== "SettlementViaOnChain"
+  const showMessage = showsMessage(settlementVia)
 
   const handleCopyToClipboard = ({
     content,

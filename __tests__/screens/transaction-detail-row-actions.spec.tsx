@@ -264,15 +264,6 @@ describe("TransactionDetailScreen row actions", () => {
 
       expect(queryByTestId("bitcoin-address")).toBeNull()
     })
-
-    it("has no message row: on-chain carries only the note to self", () => {
-      const { queryByTestId, queryByText } = renderScreenWithTx(
-        broadcastedOnChainTx(ONCHAIN_TX_HASH),
-      )
-
-      expect(queryByTestId("message")).toBeNull()
-      expect(queryByText("some description")).toBeNull()
-    })
   })
 
   describe("self-custodial onchain transaction", () => {

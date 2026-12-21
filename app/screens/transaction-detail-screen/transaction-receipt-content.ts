@@ -13,6 +13,15 @@ import { ellipsizeMiddle } from "@app/utils/helper"
  */
 export const messageOf = (memo?: string | null): string => memo?.trim() ?? ""
 
+/**
+ * Product ruling: an on-chain payment shows no message, on the screen or on the shared
+ * receipt, even when the custodial send flow sent one as its memo. The send flow will ask
+ * for a note to self there instead (blink-wip#2774).
+ */
+export const showsMessage = (
+  settlementVia: SettlementVia | DeepPartialObject<SettlementVia>,
+): boolean => settlementVia.__typename !== "SettlementViaOnChain"
+
 /** Only a settled payment has a receipt to share; pending and failed ones don't. */
 export const canShareReceipt = (status?: TxStatus | null): boolean =>
   status === TxStatus.Success
@@ -110,5 +119,5 @@ export const receiptContentOf = ({
   counterParty: receiptCounterParty(initiationVia, counterParty),
   createdAt,
   paymentType: receiptPaymentType(settlementVia, selfCustodialPaymentType),
-  note: messageOf(memo) || undefined,
+  note: (showsMessage(settlementVia) && messageOf(memo)) || undefined,
 })

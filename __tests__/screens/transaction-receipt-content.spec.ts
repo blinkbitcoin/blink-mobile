@@ -5,6 +5,7 @@ import {
   shareUnavailableMessage,
   messageOf,
   receiptContentOf,
+  showsMessage,
 } from "@app/screens/transaction-detail-screen/transaction-receipt-content"
 import { PaymentType } from "@app/types/transaction"
 
@@ -36,6 +37,14 @@ describe("messageOf", () => {
     expect(messageOf(null)).toBe("")
     expect(messageOf(undefined)).toBe("")
     expect(messageOf("   ")).toBe("")
+  })
+})
+
+describe("showsMessage", () => {
+  it("is false only on chain", () => {
+    expect(showsMessage(onChain)).toBe(false)
+    expect(showsMessage(lightning)).toBe(true)
+    expect(showsMessage(intraLedger)).toBe(true)
   })
 })
 
@@ -200,5 +209,16 @@ describe("receiptContentOf", () => {
     expect(content("Coffee")).toBe("Coffee")
     expect(content(null)).toBeUndefined()
     expect(content("  ")).toBeUndefined()
+  })
+
+  it("leaves the memo off an on-chain receipt, as the screen leaves out its Message row", () => {
+    expect(
+      receiptContentOf({
+        ...base,
+        memo: "Rent",
+        isReceive: false,
+        settlementVia: onChain,
+      }).note,
+    ).toBeUndefined()
   })
 })
