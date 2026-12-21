@@ -260,8 +260,10 @@ const signedLnurlDomain = (lnurlDomain: string): string => {
   const absolute = lnurlDomain.includes('://') ? lnurlDomain : `https://${lnurlDomain}`;
   try {
     const { host } = new URL(absolute);
+    /* istanbul ignore next -- defensive fallback for URLs without a host or unparseable lnurlDomain */
     return host || lnurlDomain.toLowerCase();
   } catch {
+    /* istanbul ignore next -- defensive fallback when lnurlDomain is not a valid URL */
     return lnurlDomain;
   }
 };
