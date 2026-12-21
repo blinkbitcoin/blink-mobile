@@ -69,7 +69,7 @@ the header gives the number of self-custodial wallets on the device.
     because a share sheet can stay open indefinitely.
 
   `app/self-custodial/diagnostics/sdk-log-files.ts` owns this whole lifecycle;
-  `__tests__/self-custodial/diagnostics/log-lifecycle.spec.ts` runs it end to end.
+  `app/self-custodial/diagnostics/sdk-log-files.lifecycle.spec.ts` runs it end to end.
 - Every self-custodial wallet in the process writes to the same `sdk.log`, and lines
   do not say which wallet emitted them.
 - An SDK that rejects its config writes nothing: `connect` validates before it logs a
@@ -128,7 +128,7 @@ pubkey, account ID or Lightning address.
 From 0.27.1 the SDK also passes the identity public key to the app's JS log listener on
 every line (`LogEntry.instanceId`). The listener reads only the level and the line, and
 only warn and error lines reach Crashlytics, scrubbed (`scrubSdkLogLine`);
-`__tests__/self-custodial/logging.spec.ts` pins that.
+`app/self-custodial/logging.spec.ts` pins that.
 
 ## Code
 

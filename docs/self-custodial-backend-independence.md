@@ -430,7 +430,7 @@ the suite green is not covered.
 
 The one seam that needed a test of its own is the provider-to-hook wiring under
 the exact conditions this work exists for:
-[cold-start-offline.spec.tsx](../__tests__/self-custodial/price/cold-start-offline.spec.tsx)
+[fiat-rates.cold-start-offline.integration.spec.tsx](../app/self-custodial/providers/fiat-rates.cold-start-offline.integration.spec.tsx)
 mounts the real fiat provider around the real `usePriceConversion`, with every
 backend query dead _and_ the SDK's fiat feed rejecting, and asserts that a
 balance still converts off the persisted feed — that a failed refresh does not
@@ -620,8 +620,8 @@ returns nothing about price or currency, and the suite is unchanged.
 
 **Landed.** Both screens are clean; the suite is unchanged at 9,435. The specs
 moved with the code they cover, which is the part worth noting: the freshness
-rules are now `__tests__/types/price.spec.ts` and the `realtimePrice`
-translation `__tests__/custodial/adapters/price.spec.ts`, so neither is filed
+rules are now `app/types/price.spec.ts` and the `realtimePrice`
+translation `app/custodial/adapters/price.spec.ts`, so neither is filed
 under a module that does not own it.
 
 What remains in `app/hooks/` is two _function_ imports — `toPriceRates` from the
@@ -762,9 +762,9 @@ better than a reworded claim:
 
 - The logic left the hook. Selection, staleness and the denominator guard are
   now pure functions with specs that mock nothing at all —
-  `__tests__/types/price-source.spec.ts`,
-  `__tests__/self-custodial/adapters/price.spec.ts`,
-  `__tests__/custodial/adapters/price-source.spec.ts`, 21 tests between them.
+  `app/types/price.price-source.spec.ts`,
+  `app/self-custodial/adapters/price.spec.ts`,
+  `app/custodial/adapters/price.price-source.spec.ts`, 21 tests between them.
 - The hook spec's fake is now typed against `SelfCustodialFeed`, a declared
   input, rather than against whatever the provider happened to return.
 
