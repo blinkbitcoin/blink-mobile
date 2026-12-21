@@ -1,189 +1,63 @@
-# E2E Testing using Detox
+# E2E Testing
 
-The detox tests uses the local backend. Hence, make sure you have run `make tilt-up` and set everything up using our [dev docs](./dev.md).
-Keep `yarn start` running in the background.
+End-to-end tests are [Maestro](https://maestro.mobile.dev) flows in `.maestro/`, run by
+[blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/shared-workflows)' `test-e2e.yml`
+(the `E2E` job in `.github/workflows/ci.yml`). The launch, the suite run, the retry and the
+forensics are the shared tooling's (`node_modules/@blinkbitcoin/app-tooling/e2e/`); this
+repository holds only the flows.
 
-### Testing on Android
+## What runs
 
-Run an emulator or use `make emulator` to get it up.
-Then, run:
+- **Platform:** Android, on every PR and push to `main` that changes app code (a test-only or
+  docs-only change skips it). iOS stays off: the simulator build is x86_64 only, because
+  GT3Captcha (Geetest v3) ships no arm64 simulator slice.
+- **Build:** the debug build (`app-debug.apk`; ABI splits are off for debug builds), loading
+  its bundle from Metro.
+- **Backend:** staging for the logged-out flows, and the local backend
+  ([Local backend](./local-backend.md)) for the logged-in ones: the job's setup hook
+  (`dev/bin/e2e-setup.sh`) starts it before the suite, and the teardown hook keeps its logs
+  with the forensics and stops it. A debug build starts a fresh install on staging
+  (`defaultBlinkInstanceId` in `app/store/persistent-state/state-migrations.ts`), so E2E never
+  sends traffic to production. App Check answers 403 on an emulator, as it does in development.
+- **Flows** (`.maestro/flows/`, in the order `.maestro/config.yaml` pins):
+  - `00-launch`: cold start through the boot splash to the get-started screen.
+  - `phone-login-country`: phone login as far as the country picker: open it, search, pick a
+    country. Nothing is submitted.
+  - `local-phone-login`: switches the app to the local backend on the developer screen (three
+    taps on the logo), then logs in with a phone number and lands on the home screen.
 
-```
-yarn e2e:build android.emu.debug
-yarn e2e:test android.emu.debug
-```
+## Writing a flow
 
-### Testing on iOS
+- Add it to `flowsOrder` in `.maestro/config.yaml`; each flow starts where the previous one
+  left the app.
+- Find elements the way a person does: by their visible text, or by their accessibility
+  label when there is no text (an icon button). Not by `testID`: a flow that taps something no
+  one can see or name proves less about the app. The suite runs in English, against staging,
+  so write the text staging shows (a button can differ between backends: staging's
+  "Continue" is production's "Choose method").
+- Flows that log in or move money are not written yet. They are meant to run against the
+  local backend ([Local backend](./local-backend.md)): any phone number logs in there, no
+  captcha or SMS, and regtest funds are free.
 
-Make sure you are on a Mac. Run:
+## Running locally
 
-```
-yarn e2e:build ios.sim.debug
-yarn e2e:test ios.sim.debug
-```
+Inside the Nix shell, which provides Maestro and the Android tools, with an emulator running
+and Metro up (`pnpm start`):
 
-### TMUX one liner
-
-Remove the make emulator line if you don't want to run on android emulator.
-
-```
-tmux new-session \; \
-  send-keys 'make tilt-up' C-m \; \
-  split-window -h \; \
-  send-keys 'yarn start' C-m \; \
-  split-window -v \; \
-  send-keys 'make emulator' C-m \; \
-  select-pane -t 0 \; \
-  split-window -v \; \
-  select-pane -t 3
-```
-
-# E2E Testing using Appium (Legacy)
-
-```mermaid
-  flowchart TD;
-      A[E2E Test]-->B{Cloud CI or Local?};
-      B -- Cloud --> C[Browserstack]
-      B -- Local --> D[Appium]
-      C -- Test On --> E[Cloud Device]
-      D -- Test On --> G[Local Simulator/Emulator/Phone]
-```
-
-## We use appium v2
-
-install with:
-
-```
-npm install -g appium@next
-appium driver install uiautomator2
-appium driver install xcuitest
+```bash
+cd android && ./gradlew :app:assembleDebug && cd ..   # android/app/build/outputs/apk/debug/app-debug.apk
+make test-e2e-android
 ```
 
-verify install is correct:
+Start Metro with `pnpm start`, which runs it on this checkout's port.
 
-`appium --version` should show v2
-
-Note: appium can only be (officially) install with npm, not yarn.
-`npm -g install npm` can be handy if you have an old npm version.
-
-## To Test locally with Appium and Webdriver:
-
-1. run the debug version of the app `yarn android` or `yarn ios`
-2. In a new terminal run `yarn start:appium`
-3. In a new terminal run `yarn test:e2e:android` or `yarn test:e2e:ios`
-
-## To Test with Browserstack (cloud devices):
-
-\*\* this will eventually be integrated into CI, but for now you can test locally if you have
-access to browserstack.com
-
-```
-export BROWSERSTACK_USER=YOURUSER
-export BROWSERSTACK_ACCESS_KEY=YOURKEY
-export BROWSERSTACK_APP_ID=bs://YOURAPPID
-```
-
-run `yarn test:browserstack:android`
-
-## To Test Locally
-
-### Getting the Name of an Android or IOS device
-
-There is a script in `bin/get-testing-device.sh` that will automatically get the name of the android or ios device and set the env vars `TEST_DEVICE_ANDROID` and `TEST_DEVICE_IOS`
-
-You can also manually set the environment variable for the test device like this:
-
-Android
-
-```
-TEST_DEVICE_ANDROID="Pixel 3 API 29" yarn test:e2e:android
-TEST_APK_PATH="./android/app/build/outputs/apk/debug/app-universal-debug.apk"
-```
-
-IOS
-
-```
-TEST_DEVICE_IOS="iPhone 13" yarn test:e2e:ios
-```
-
-Here are the other env variables you need to set
-
-```
-GALOY_TEST_TOKENS={YOUR_TOKEN}
-GALOY_TOKEN_2={SECOND_WALLET_TOKEN}
-MAILSLURP_API_KEY={MAILSLURP_API_KEY}
-E2E_DEVICE={ios or android}
-```
-
-to simplify your workflow, you can put those env variables in a .env and use [direnv](https://direnv.net/)
-
-## Running Specific Tests without Clearing State
-
-If you would like to run specific tests without clearing any state in the application, you can use the following command.
-
-```
-yarn test-ios [test-name]
-```
-
-## Troubleshooting
-
-If you have any issues with appium then run `yarn appium-doctor`
-
-## Finding Elements
-
-Appium uses `Accessibility Labels` to locate components, such as buttons.
-
-```ts
-// This is used for E2E tests to apply id's to a <Component/>
-// Usage:
-//  <Button {...testProps("testID")} />
-export const testProps = (testID: string) => {
-  return {
-    testID,
-    accessible: true,
-    accessibilityLabel: testID,
-  };
-};
-```
-
-You can install `appium inspector` https://github.com/appium/appium-inspector to find elements in the GUI. It can be configured by setting the `remote path` to `/wd/hub` and then using the `Desired Capabilities JSON representation`, example below. (make sure to input your simulator or android emulator settings):
-
-ios
-
-```
-{
-  "platformName": "iOS",
-  "appium:deviceName": "iPhone 13",
-  "appium:bundleId": "io.galoy.bitcoinbeach",
-  "appium:automationName": "XCUITest"
-}
-```
-
-android
-
-```
-{
-  "platformName": "Android",
-  "appium:app": "/path/to/code/blink-mobile/android/app/build/outputs/apk/debug/app-universal-debug.apk",
-  "appium:deviceName": "generic_x86",
-  "appium:automationName": "UiAutomator2"
-}
-```
-
-ios on browserstack - choose 'select cloud providers' then 'browserstack'
-
-```
-{
-  "appium:deviceName": "iPhone 13",
-  "appium:automationName": "XCUITest",
-  "appium:platformVersion": "15.1",
-  "appium:app": "bs://{YOUR_BROWSERSTACK_ID_FROM_CIRCLE_CI}"
-}
-```
-
-## Develop locally
-
-To disable state reset between tests, you can set the `NO_RESET` env variable to `true`
-
-```
-```
+The script installs the APK, launches the app and runs the suite, once more on a failure.
+It runs on this checkout's own ports (`pnpm exec ports`), so two checkouts can run their
+suites side by side on two emulators; the APK keeps Metro's default port, and the launch
+points it at this checkout's Metro.
+Reports, the screen recording and logcat land in `.maestro/output/` (gitignored). The run
+clears the app's data first, as CI starts from a fresh install, and only a debug build's
+(`dev/bin/clear-dev-app.sh`): debug builds share `com.galoyapp` with the Play Store app, so
+on a phone that holds the real app it stops instead. Then the suite begins on staging,
+and `local-phone-login` switches to the local backend, which the setup hook starts
+(`dev/bin/e2e-setup.sh`).
