@@ -26,6 +26,72 @@ repository holds only the flows.
   - `local-phone-login`: switches the app to the local backend on the developer screen (three
     taps on the logo), then logs in with a phone number and lands on the home screen.
 
+The flows generated from the user stories live in `.maestro/stories/`: `pnpm stories:compile`
+writes them, and they are separate from this smoke suite (`@blinkbitcoin/story-contract`).
+Their steps reach a screen through the app map, `user-stories/adapter/app-map.json`, which
+`pnpm stories:app-map` generates from `app/navigation/` and the English strings, with the
+hand-written `app-map.overrides.json` on top; `make ci` fails when it is stale, so a change to
+the navigators, a screen's title or a control's label means running it again.
+
+Each story flow starts in a fresh account made for it on the local backend, which its
+account flow logs the app in to by handing the developer screen the account's session token
+(`@blinkbitcoin/story-contract` fixtures). With `make backend-up` and Metro
+running, `pnpm stories:fixtures` serves the fixtures that make those accounts
+(`user-stories/adapter/fixtures`) and prints its URL. `pnpm stories:run` with
+`STORY_FIXTURES_URL=<url>` then runs every ready story flow on the attached device and
+reports each green or red (`user-stories/reports/run.json`).
+
+Story flows start from a clean app (`launchApp: clearState`). On Android that also erases
+where the debug app finds Metro, which `pnpm connect:android` set, so the app falls back to
+Metro's default port. Run the stack on the CI ports when running story flows locally:
+`APP_PORT_BASE=8080` for `make backend-up`, `pnpm start` and `pnpm stories:fixtures`.
+
+### Non-custodial stories need a build with the Breez key
+
+A non-custodial wallet runs on the Breez SDK, and the app is built with its key
+(`react-native-config`, read at build time). The story contract counts on it
+(`available: ['credentials:breez']` in `user-stories/story-contract.config.mts`), so a
+non-custodial flow run on a build without it fails. Keep the key in the git-ignored
+`.env.local` (`export BREEZ_API_KEY=…`, as `.env.local.example` lists it), then build the
+debug app from a file holding that line alone, so nothing else in `.env.local` is compiled in:
+
+```bash
+grep '^export BREEZ_API_KEY=' .env.local | sed 's/^export //' > /tmp/breez.env
+(cd android && ENVFILE=/tmp/breez.env ./gradlew :app:assembleDebug); rm /tmp/breez.env
+```
+
+A non-custodial variant's account flow (`user-stories/adapter/fixtures/account.yaml`) makes the
+wallet through the app's own screens, in the mode the fixture says (Enhanced by default). It
+runs on Breez's regtest network, which needs the emulator online; the Dollar balance is not
+available there, and the wallet starts empty.
+
+### The kind of account a story runs in
+
+Every story in blink-stories carries `@custodial`, `@non-custodial`, `@any` or `@logged-out`
+above its Feature line, or on each Scenario when they differ (blink-stories `structure.md`).
+The tag decides the account each flow starts in: `@any` runs once in each kind. A story
+without a tag is invalid and gets no flow until it is tagged upstream; the kind is never
+guessed here (`user-stories/story-contract.config.mts`, `namespaces`).
+
+### E2E coverage of the stories
+
+What app code the story flows reach, and what none does
+(`@blinkbitcoin/story-contract` coverage):
+
+1. `STORY_COVERAGE=1 APP_PORT_BASE=8080 pnpm start --reset-cache`: Metro instruments the files
+   Jest's coverage counts, and the app sends its counters to the fixture service. No other
+   bundle has any of it.
+2. `APP_PORT_BASE=8080 pnpm stories:fixtures --coverage`: the fixtures, and the coverage
+   service, which clears what an earlier run collected.
+3. `STORY_FIXTURES_URL=<url> pnpm stories:run --coverage`: the flows say which story runs, and
+   where their setup (the developer-screen login) and their steps begin and end, so only
+   what each story's own steps run counts; what only setup ran is marked "setup only".
+4. `pnpm test:coverage` (Jest's report, to compare with), then `pnpm stories:coverage`: the
+   reports in `coverage-e2e/` (`stories.json` by story) and
+   `user-stories/reports/e2e-gaps.md`, what no story reaches, beside Jest's coverage and
+   knip's findings. The product owner records a verdict on each gap in
+   `user-stories/coverage-decisions.json`: `needs-story`, `delete` or `keep: <reason>`.
+
 ## Writing a flow
 
 - Add it to `flowsOrder` in `.maestro/config.yaml`; each flow starts where the previous one
