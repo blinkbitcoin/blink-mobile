@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "amountIn": "Գումարը {currency: string}-ով",
+    "clear": "Մաքրել",
+    "copyInviteLink": "Պատճենել հրավերի հղումը",
+    "hideBalance": "Թաքցնել մնացորդը",
+    "hidePassword": "Թաքցնել գաղտնաբառը",
+    "loading": "Բեռնվում է",
+    "mapPlace": "Բիթքոյն ընդունող վայր",
+    "moreInfo": "Լրացուցիչ տեղեկություններ",
+    "openInBrowser": "Բացել դիտարկիչում",
+    "showBalance": "Ցույց տալ մնացորդը",
+    "showPassword": "Ցույց տալ գաղտնաբառը",
+    "swapAccounts": "Փոխանակել հաշիվները",
     "deleteKey": "Ջնջել",
     "swapCurrencyHint": "Փոխում է արժույթը, որով մուտքագրում եք գումարը",
     "switchToWallet": "Անցնել {wallet: string}-ին",

@@ -1,6 +1,7 @@
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -11,7 +12,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 
 import { CredentialError, useCredentialBackup } from '../hooks';
@@ -55,6 +56,23 @@ export const RestoreMethodScreen: React.FC = () => {
   const { read, loading: credentialLoading } = useCredentialBackup();
   const { requestRestore } = useRestoreWallet();
   const cloudProvider = getCloudProviderName(LL);
+  const triggeredOutageRef = useRef(false);
+
+  useEffect(() => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (!triggeredOutageRef.current && __DEV__) {
+      const scenario = getDevScenario();
+      if (scenario === 'account:restore-outage') {
+        triggeredOutageRef.current = true;
+        navigation.navigate('selfCustodialOperatorUnreachable');
+      } else if (scenario === 'account:restore-fail') {
+        triggeredOutageRef.current = true;
+        requestRestore(
+          'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
+        ).catch(() => {});
+      }
+    }
+  }, [navigation, requestRestore]);
 
   /** read() itself can reject (native module failure); this handler is wired straight to
    *  onPress, so a rejection here would be unhandled — catch, report, and toast. */

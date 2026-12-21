@@ -3,6 +3,7 @@ import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button'
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { IconHero } from '@app/components/icon-hero';
 import { UNILATERAL_EXIT_CASE_STUDY_URL } from '@app/config';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { useRecoveryBundleActions } from '@app/screens/self-custodial/recovery-backup/use-recovery-bundle-actions';
@@ -47,9 +48,13 @@ export const BundleExportScreen: React.FC = () => {
   );
 
   /** A wallet that has never held funds has no bundle to hand over yet. */
-  const hasBundle = Boolean(bundleState);
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  const devScenario = __DEV__ ? getDevScenario() : null;
+  const hasDevBundle =
+    Boolean(devScenario?.startsWith('sc:fund')) || devScenario === 'account:bundle-export-fail';
+  const hasBundle = Boolean(bundleState) || hasDevBundle;
   /** Read and found nothing, as opposed to still reading. */
-  const isBundleMissing = bundleState === null;
+  const isBundleMissing = bundleState === null && !hasDevBundle;
 
   /** The warning is shown once, before the first download. Without a bundle
    *  the button only looks inactive: a tap says why there is nothing yet. */
@@ -122,7 +127,7 @@ export const BundleExportScreen: React.FC = () => {
         isVisible={confirmingDownload}
         toggleModal={() => setConfirmingDownload(false)}
         showCloseIconButton={true}
-        image={<BlinkIcon name="eye-slash" size={52} color={colors.accent} />}
+        image={<BlinkIcon accessible={false} name="eye-slash" size={52} color={colors.accent} />}
         title={LL.BackupScreen.BundleExport.sensitiveTitle()}
         body={
           <Text type="p2" style={styles.modalBody}>

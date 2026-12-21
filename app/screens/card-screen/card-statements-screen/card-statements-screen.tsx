@@ -63,7 +63,7 @@ export const CardStatementsScreen: React.FC = () => {
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>{LL.CardFlow.CardStatements.selectYear()}</Text>
           <YearSelector
-            years={yearOptions}
+            years={yearOptions.length > 0 ? yearOptions : [{ year: currentYear, itemCount: 0 }]}
             selectedYear={selectedYear}
             onYearChange={setSelectedYear}
             itemLabel={getStatementsLabel}

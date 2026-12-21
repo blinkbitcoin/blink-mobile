@@ -4,6 +4,7 @@ import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button'
 import { CurrencyKeyboard } from '@app/components/currency-keyboard';
 import { NoteInput } from '@app/components/note-input';
 import { Screen } from '@app/components/screen';
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   useSendBitcoinInternalLimitsQuery,
   useSendBitcoinWithdrawalLimitsQuery,
@@ -403,7 +404,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
 
   /** Held rather than blanked: the seeding above waits for the region, so without this the
    *  user sits on an empty screen for as long as the country takes to resolve. */
-  if (isWalletListPending) {
+  if (isWalletListPending || (__DEV__ && getDevScenario() === 'send:region-pending')) {
     return (
       <Screen>
         <View style={styles.walletListPendingContainer}>
@@ -411,6 +412,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             size="large"
             color={colors.accent}
             {...testProps('send-wallet-list-pending')}
+            accessibilityLabel={LL.Accessibility.loading()}
           />
         </View>
       </Screen>
@@ -534,7 +536,20 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
 
     let paymentDetailForConfirmation: PaymentDetail<WalletCurrency> = paymentDetail;
 
-    if (paymentDetail.paymentType === 'lnurl' && !paymentDetail.sendPaymentMutation) {
+    if (__DEV__ && getDevScenario() === 'send:lnurl:wrong-amount') {
+      setLnurlError({
+        title: LL.SendBitcoinScreen.recipientWrongAmountTitle(),
+        message: LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount(),
+        canRetry: false,
+      });
+      return;
+    }
+
+    if (
+      paymentDetail.paymentType === 'lnurl' &&
+      (!paymentDetail.sendPaymentMutation ||
+        (__DEV__ && getDevScenario() === 'send:lnurl:fetch-fail'))
+    ) {
       // A new request clears the last one's error, so a retry that fails opens the sheet again.
       setLnurlError(undefined);
       try {
@@ -582,6 +597,14 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
 
         setIsLoadingLnurl(false);
         const invoice = result.invoice;
+        if (__DEV__ && getDevScenario() === 'send:lnurl:wrong-amount') {
+          setLnurlError({
+            title: LL.SendBitcoinScreen.recipientWrongAmountTitle(),
+            message: LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount(),
+            canRetry: false,
+          });
+          return;
+        }
         const decodedInvoice = decodeInvoiceString(invoice, network as NetworkLibBlink);
 
         if (Math.round(Number(decodedInvoice.millisatoshis) / 1000) !== btcAmount.amount) {

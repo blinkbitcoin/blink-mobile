@@ -8,12 +8,41 @@ import {
 import { Screen } from '@app/components/screen';
 import { BLINK_INSTANCES, possibleBlinkInstanceNames, SPARK_EXPLORER_TX_URL } from '@app/config';
 import {
+  BTCMAP_FIXTURE_MODES,
+  BtcMapFixtureMode,
+  setBtcMapFixtureMode,
+  useBtcMapFixtureMode,
+} from '@app/config/btcmap-fixture';
+import {
+  CIRCLES_FIXTURE_MODES,
+  CirclesFixtureMode,
+  setCirclesFixtureMode,
+  useCirclesFixtureMode,
+} from '@app/config/circles-fixture';
+import { setDevScenario, useDevScenario } from '@app/config/dev-scenario';
+import {
+  FAKE_DEVICE_WALLET_MODES,
+  FakeDeviceWalletMode,
+  setFakeDeviceWalletMode,
+  useFakeDeviceWalletMode,
+} from '@app/config/fake-device-wallet';
+import {
   type FeatureFlagOverrides,
   FLAG_OVERRIDES,
   FlagOverride,
   setFeatureFlagOverride,
   useFeatureFlagOverrides,
 } from '@app/config/feature-flag-overrides';
+import {
+  setNonCustodialLightningAddressOverride,
+  useNonCustodialLightningAddressOverride,
+} from '@app/config/non-custodial-username-override';
+import {
+  SANCTIONED_REGION_MODES,
+  SanctionedRegionMode,
+  setSanctionedRegionMode,
+  useSanctionedRegionMode,
+} from '@app/config/sanctioned-region-override';
 import {
   SEND_FAULT_MODES,
   SendFaultMode,
@@ -36,8 +65,9 @@ import { useAppConfig } from '@app/hooks/use-app-config';
 import { cancelPendingClipboardClear } from '@app/hooks/use-clipboard';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { SeedContactsControls } from '@app/self-custodial/components/seed-contacts-controls';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { useNavigation } from '@react-navigation/native';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button, makeStyles, Text } from '@rn-vui/themed';
 import * as React from 'react';
@@ -81,7 +111,8 @@ export const DeveloperScreen: React.FC = () => {
   const { logout } = useLogout();
   const { saveProfile } = useSaveSessionProfile();
 
-  const { navigate } = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { navigate } = navigation;
   const testBulletins = useTestBulletins();
 
   const { appConfig, saveTokenAndInstance } = useAppConfig();
@@ -91,6 +122,10 @@ export const DeveloperScreen: React.FC = () => {
   const flagOverrides = useFeatureFlagOverrides();
   const sendFaultMode = useSendFaultMode();
   const canInjectSendFaults = isSendFaultInjectionAvailable(appConfig.blinkInstance.id);
+  const fakeDeviceWalletMode = useFakeDeviceWalletMode();
+  const btcMapFixtureMode = useBtcMapFixtureMode();
+  const sanctionedRegionMode = useSanctionedRegionMode();
+  const circlesFixtureMode = useCirclesFixtureMode();
 
   const { data: dataLevel } = useLevelQuery({ fetchPolicy: 'cache-only' });
   const level = String(dataLevel?.me?.defaultAccount?.level);
@@ -267,8 +302,118 @@ export const DeveloperScreen: React.FC = () => {
 
   return (
     <Screen>
-      <ScrollView {...testProps('developer-screen-scroll-view')}>
+      <ScrollView
+        {...testProps('developer-screen-scroll-view')}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.screenContainer}>
+          <Button
+            {...testProps('Save Changes')}
+            title="Save changes"
+            style={styles.button}
+            onPress={handleSave}
+            disabled={!changesHaveBeenMade}
+          />
+          {__DEV__ && (
+            <DevScenarioControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
+          )}
+          {__DEV__ && (
+            <FeatureFlagOverrideControls
+              overrides={flagOverrides}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          {__DEV__ && (
+            <Button
+              title="Open logged-out tabs"
+              containerStyle={styles.button}
+              onPress={() =>
+                navigation.dispatch(
+                  CommonActions.reset({ index: 0, routes: [{ name: 'Primary' }] }),
+                )
+              }
+              {...testProps('Open logged-out tabs')}
+            />
+          )}
+          <Text style={styles.textHeader}>Update Environment</Text>
+          {possibleBlinkInstanceNames.map((instanceName) => (
+            <Button
+              key={instanceName}
+              title={instanceName}
+              onPress={() => {
+                setNewBlinkInstance(instanceName);
+              }}
+              {...testProps(`${instanceName} button`)}
+              buttonStyle={
+                instanceName === newBlinkInstance
+                  ? styles.selectedInstanceButton
+                  : styles.notSelectedInstanceButton
+              }
+              titleStyle={
+                instanceName === newBlinkInstance
+                  ? styles.selectedInstanceButton
+                  : styles.notSelectedInstanceButton
+              }
+              containerStyle={
+                instanceName === newBlinkInstance
+                  ? styles.selectedInstanceButton
+                  : styles.notSelectedInstanceButton
+              }
+              {...testProps(`${instanceName} Button`)}
+            />
+          ))}
+          <BlinkInput
+            {...testProps('Input access token')}
+            label="Access Token"
+            placeholder={'Access token'}
+            value={newToken}
+            secureTextEntry={true}
+            onChangeText={setNewToken}
+            selectTextOnFocus
+          />
+          {__DEV__ && (
+            <BtcMapFixtureControls
+              mode={btcMapFixtureMode}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          {__DEV__ && (
+            <SimulatedOutageControls
+              outage={simulatedOutage}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          {__DEV__ && (
+            <SanctionedRegionControls
+              mode={sanctionedRegionMode}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          {__DEV__ && (
+            <SeedContactsControls buttonStyle={styles.button} headerStyle={styles.textHeader} />
+          )}
+          {__DEV__ && (
+            <NonCustodialUsernameControls
+              buttonStyle={styles.button}
+              headerStyle={styles.textHeader}
+            />
+          )}
           <Button
             title="Log out"
             containerStyle={styles.button}
@@ -339,29 +484,19 @@ export const DeveloperScreen: React.FC = () => {
               })
             }
           />
-          {__DEV__ && (
-            <FeatureFlagOverrideControls
-              overrides={flagOverrides}
-              buttonStyles={{
-                selected: styles.selectedInstanceButton,
-                notSelected: styles.notSelectedInstanceButton,
-              }}
-              headerStyle={styles.textHeader}
-            />
-          )}
-          {__DEV__ && (
-            <SimulatedOutageControls
-              outage={simulatedOutage}
-              buttonStyles={{
-                selected: styles.selectedInstanceButton,
-                notSelected: styles.notSelectedInstanceButton,
-              }}
-              headerStyle={styles.textHeader}
-            />
-          )}
           {canInjectSendFaults && (
             <SendFaultControls
               mode={sendFaultMode}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          {__DEV__ && (
+            <FakeDeviceWalletControls
+              mode={fakeDeviceWalletMode}
               buttonStyles={{
                 selected: styles.selectedInstanceButton,
                 notSelected: styles.notSelectedInstanceButton,
@@ -434,49 +569,6 @@ export const DeveloperScreen: React.FC = () => {
             <Text selectable>LN Address Hostname: {appConfig.blinkInstance.lnAddressHostname}</Text>
             <Text selectable>USD per 1 sat: {usdPerSat ? `$${usdPerSat}` : 'No price data'}</Text>
             <Text>Hermes: {String(Boolean(usingHermes))}</Text>
-            <Button
-              {...testProps('Save Changes')}
-              title="Save changes"
-              style={styles.button}
-              onPress={handleSave}
-              disabled={!changesHaveBeenMade}
-            />
-            <Text style={styles.textHeader}>Update Environment</Text>
-            {possibleBlinkInstanceNames.map((instanceName) => (
-              <Button
-                key={instanceName}
-                title={instanceName}
-                onPress={() => {
-                  setNewBlinkInstance(instanceName);
-                }}
-                {...testProps(`${instanceName} button`)}
-                buttonStyle={
-                  instanceName === newBlinkInstance
-                    ? styles.selectedInstanceButton
-                    : styles.notSelectedInstanceButton
-                }
-                titleStyle={
-                  instanceName === newBlinkInstance
-                    ? styles.selectedInstanceButton
-                    : styles.notSelectedInstanceButton
-                }
-                containerStyle={
-                  instanceName === newBlinkInstance
-                    ? styles.selectedInstanceButton
-                    : styles.notSelectedInstanceButton
-                }
-                {...testProps(`${instanceName} Button`)}
-              />
-            ))}
-            <BlinkInput
-              {...testProps('Input access token')}
-              label="Access Token"
-              placeholder={'Access token'}
-              value={newToken}
-              secureTextEntry={true}
-              onChangeText={setNewToken}
-              selectTextOnFocus
-            />
             <Button
               {...testProps('Copy access token')}
               title="Copy access token"
@@ -565,6 +657,16 @@ export const DeveloperScreen: React.FC = () => {
               </>
             )}
             <Text selectable>{appCheckToken}</Text>
+            {__DEV__ && (
+              <CirclesFixtureControls
+                mode={circlesFixtureMode}
+                buttonStyles={{
+                  selected: styles.selectedInstanceButton,
+                  notSelected: styles.notSelectedInstanceButton,
+                }}
+                headerStyle={styles.textHeader}
+              />
+            )}
           </View>
         </View>
       </ScrollView>
@@ -591,6 +693,7 @@ const OVERRIDABLE_FLAGS: readonly {
 }[] = [
   { key: 'nonCustodialEnabled', label: 'nonCustodialEnabled' },
   { key: 'stableBalanceEnabled', label: 'stableBalanceEnabled' },
+  { key: 'restrictedRegion', label: 'restrictedRegion' },
 ];
 
 const FLAG_OVERRIDE_LABELS: Record<FlagOverride, string> = {
@@ -618,21 +721,23 @@ const FeatureFlagOverrideControls: React.FC<{
     {OVERRIDABLE_FLAGS.map(({ key, label }) => (
       <View key={key}>
         <Text>{label}</Text>
-        {FLAG_OVERRIDES.map((override) => {
-          const isSelected = overrides[key] === override;
-          const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
-          return (
-            <Button
-              key={override}
-              title={FLAG_OVERRIDE_LABELS[override]}
-              onPress={() => setFeatureFlagOverride({ [key]: override })}
-              {...testProps(`flag ${key} ${override}`)}
-              buttonStyle={style}
-              titleStyle={style}
-              containerStyle={style}
-            />
-          );
-        })}
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          {FLAG_OVERRIDES.map((override) => {
+            const isSelected = overrides[key] === override;
+            const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
+            return (
+              <Button
+                key={override}
+                title={FLAG_OVERRIDE_LABELS[override]}
+                onPress={() => setFeatureFlagOverride({ [key]: override })}
+                {...testProps(`flag ${key} ${override}`)}
+                buttonStyle={style}
+                titleStyle={style}
+                containerStyle={[style, { flex: 1 }]}
+              />
+            );
+          })}
+        </View>
       </View>
     ))}
   </View>
@@ -716,6 +821,214 @@ const SendFaultControls: React.FC<{
           title={SEND_FAULT_MODE_LABELS[option]}
           onPress={() => setSendFaultMode(option)}
           {...testProps(`send fault ${option}`)}
+          buttonStyle={style}
+          titleStyle={style}
+          containerStyle={style}
+        />
+      );
+    })}
+  </View>
+);
+
+const FAKE_DEVICE_WALLET_MODE_LABELS: Record<FakeDeviceWalletMode, string> = {
+  [FakeDeviceWalletMode.Off]: 'Off (real SDK)',
+  [FakeDeviceWalletMode.Adds]: 'Card is added',
+  [FakeDeviceWalletMode.Cancels]: 'User cancels',
+  [FakeDeviceWalletMode.Fails]: 'Wallet fails',
+};
+
+/**
+ * Stands in for Apple Pay / Google Pay and the MeaWallet SDK, so the add-to-wallet screens
+ * can be tried without MeaWallet access, a signed build or the backend's card secret. Dev
+ * builds only; held in memory, so a relaunch turns it off.
+ */
+const FakeDeviceWalletControls: React.FC<{
+  mode: FakeDeviceWalletMode;
+  buttonStyles: OutageButtonStyles;
+  headerStyle: StyleProp<TextStyle>;
+}> = ({ mode, buttonStyles, headerStyle }) => (
+  <View>
+    <Text style={headerStyle}>Fake device wallet (add to wallet)</Text>
+    {FAKE_DEVICE_WALLET_MODES.map((option) => {
+      const isSelected = mode === option;
+      const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
+      return (
+        <Button
+          key={option}
+          title={FAKE_DEVICE_WALLET_MODE_LABELS[option]}
+          onPress={() => setFakeDeviceWalletMode(option)}
+          {...testProps(`fake device wallet ${option}`)}
+          buttonStyle={style}
+          titleStyle={style}
+          containerStyle={style}
+        />
+      );
+    })}
+  </View>
+);
+
+const BTCMAP_FIXTURE_LABELS: Record<BtcMapFixtureMode, string> = {
+  [BtcMapFixtureMode.Off]: 'Off',
+  [BtcMapFixtureMode.On]: 'On',
+};
+
+const BtcMapFixtureControls: React.FC<{
+  mode: BtcMapFixtureMode;
+  buttonStyles: OutageButtonStyles;
+  headerStyle: StyleProp<TextStyle>;
+}> = ({ mode, buttonStyles, headerStyle }) => (
+  <View>
+    <Text style={headerStyle}>BTC Map fixture</Text>
+    <View style={{ flexDirection: 'row', gap: 6 }}>
+      {BTCMAP_FIXTURE_MODES.map((option) => {
+        const isSelected = mode === option;
+        const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
+        return (
+          <Button
+            key={option}
+            title={BTCMAP_FIXTURE_LABELS[option]}
+            onPress={() => setBtcMapFixtureMode(option)}
+            {...testProps(`btcmap fixture ${option}`)}
+            buttonStyle={style}
+            titleStyle={style}
+            containerStyle={[style, { flex: 1 }]}
+          />
+        );
+      })}
+    </View>
+  </View>
+);
+
+const DevScenarioControls: React.FC<{
+  buttonStyle: StyleProp<ViewStyle>;
+  headerStyle: StyleProp<TextStyle>;
+}> = ({ buttonStyle, headerStyle }) => {
+  const client = useApolloClient();
+  const current = useDevScenario();
+  const [value, setValue] = React.useState('');
+
+  const applyScenario = React.useCallback(
+    (nextValue: string) => {
+      setDevScenario(nextValue.trim() || null);
+      void client.refetchQueries({ include: ['homeAuthed', 'Bulletins'] }).catch(() => {});
+    },
+    [client],
+  );
+
+  return (
+    <View>
+      <Text style={headerStyle}>Dev scenario</Text>
+      <BlinkInput
+        value={value}
+        onChangeText={setValue}
+        placeholder={current ?? 'scenario-key'}
+        autoCapitalize="none"
+        autoCorrect={false}
+        returnKeyType="done"
+        onSubmitEditing={() => applyScenario(value)}
+        {...testProps('Input dev scenario')}
+      />
+      <Button
+        title="Apply dev scenario"
+        containerStyle={buttonStyle}
+        onPress={() => applyScenario(value)}
+        {...testProps('Apply dev scenario')}
+      />
+    </View>
+  );
+};
+
+const NonCustodialUsernameControls: React.FC<{
+  buttonStyle: StyleProp<ViewStyle>;
+  headerStyle: StyleProp<TextStyle>;
+}> = ({ buttonStyle, headerStyle }) => {
+  const current = useNonCustodialLightningAddressOverride();
+  const [value, setValue] = React.useState('');
+
+  return (
+    <View>
+      <Text style={headerStyle}>Non-custodial Lightning address</Text>
+      <BlinkInput
+        value={value}
+        onChangeText={setValue}
+        placeholder={current ?? 'maria'}
+        autoCapitalize="none"
+        autoCorrect={false}
+        {...testProps('Input non-custodial username')}
+      />
+      <Button
+        title="Set non-custodial username"
+        containerStyle={buttonStyle}
+        onPress={() => {
+          const trimmed = value.trim();
+          setNonCustodialLightningAddressOverride(
+            trimmed ? (trimmed.includes('@') ? trimmed : `${trimmed}@blink.sv`) : null,
+          );
+        }}
+        {...testProps('Set non-custodial username')}
+      />
+    </View>
+  );
+};
+
+const SANCTIONED_REGION_LABELS: Record<SanctionedRegionMode, string> = {
+  [SanctionedRegionMode.Off]: 'Off',
+  [SanctionedRegionMode.On]: 'On',
+};
+
+const CIRCLES_FIXTURE_LABELS: Record<CirclesFixtureMode, string> = {
+  [CirclesFixtureMode.Off]: 'Off',
+  [CirclesFixtureMode.Active]: 'Active',
+  [CirclesFixtureMode.Quiet]: 'Quiet',
+};
+
+const CirclesFixtureControls: React.FC<{
+  mode: CirclesFixtureMode;
+  buttonStyles: OutageButtonStyles;
+  headerStyle: StyleProp<TextStyle>;
+}> = ({ mode, buttonStyles, headerStyle }) => {
+  const client = useApolloClient();
+  return (
+    <View>
+      <Text style={headerStyle}>Circles fixture</Text>
+      {CIRCLES_FIXTURE_MODES.map((option) => {
+        const isSelected = mode === option;
+        const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
+        return (
+          <Button
+            key={option}
+            title={CIRCLES_FIXTURE_LABELS[option]}
+            onPress={() => {
+              setCirclesFixtureMode(option);
+              void client.refetchQueries({ include: ['Circles'] }).catch(() => {});
+            }}
+            {...testProps(`circles fixture ${option}`)}
+            buttonStyle={style}
+            titleStyle={style}
+            containerStyle={style}
+          />
+        );
+      })}
+    </View>
+  );
+};
+
+const SanctionedRegionControls: React.FC<{
+  mode: SanctionedRegionMode;
+  buttonStyles: OutageButtonStyles;
+  headerStyle: StyleProp<TextStyle>;
+}> = ({ mode, buttonStyles, headerStyle }) => (
+  <View>
+    <Text style={headerStyle}>Sanctioned region</Text>
+    {SANCTIONED_REGION_MODES.map((option) => {
+      const isSelected = mode === option;
+      const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected;
+      return (
+        <Button
+          key={option}
+          title={SANCTIONED_REGION_LABELS[option]}
+          onPress={() => setSanctionedRegionMode(option)}
+          {...testProps(`sanctioned region ${option}`)}
           buttonStyle={style}
           titleStyle={style}
           containerStyle={style}

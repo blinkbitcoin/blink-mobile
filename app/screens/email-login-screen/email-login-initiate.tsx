@@ -1,5 +1,6 @@
 import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -79,6 +80,14 @@ export const EmailLoginInitiateScreen: React.FC = () => {
   const submit = async () => {
     if (!validator.isEmail(emailInput)) {
       setErrorMessage(LL.EmailLoginInitiateScreen.invalidEmail());
+      return;
+    }
+
+    if (__DEV__ && getDevScenario() === 'onboarding:email-login-ok') {
+      navigation.navigate('emailLoginValidate', {
+        emailLoginId: 'fixture-email-login-1',
+        email: emailInput,
+      });
       return;
     }
 

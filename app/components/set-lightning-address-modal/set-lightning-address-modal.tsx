@@ -198,6 +198,7 @@ export const SetLightningAddressModalUI = ({
       toggleModal={toggleModal}
       isVisible={isVisible}
       primaryButtonTitle={LL.SetAddressModal.setLightningAddress()}
+      primaryButtonAccessibilityLabel={`${LL.SetAddressModal.setLightningAddress()} button`}
       primaryButtonLoading={loading}
       primaryButtonOnPress={setLightningAddress}
       primaryButtonDisabled={!lnAddress}

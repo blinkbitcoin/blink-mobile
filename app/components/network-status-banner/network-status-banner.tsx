@@ -21,7 +21,7 @@ export const NetworkStatusBanner: React.FC = () => {
 
   return (
     <View style={styles.container} {...testProps('network-status-banner-degraded')}>
-      <BlinkIcon name="warning" size={16} color={colors.warning} />
+      <BlinkIcon accessible={false} name="warning" size={16} color={colors.warning} />
       <Text style={styles.text}>{LL.NetworkStatus.degradedBanner()}</Text>
     </View>
   );

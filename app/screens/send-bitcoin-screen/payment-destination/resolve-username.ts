@@ -49,5 +49,15 @@ export const resolveUsername = async (
   resolveLnAddress: (rawInput: string) => Promise<ParseDestinationResult>,
 ): Promise<ParseDestinationResult> => {
   const handle = intraledgerHandle(result);
-  return handle ? resolveLnAddress(getLightningAddress(lnAddressHostname, handle)) : result;
+  if (!handle) return result;
+  const lnurlResult = await resolveLnAddress(getLightningAddress(lnAddressHostname, handle));
+  if (
+    !lnurlResult.valid &&
+    lnurlResult.invalidReason === InvalidDestinationReason.LnurlUnsupported &&
+    !result.valid &&
+    result.invalidReason === InvalidDestinationReason.DestinationUnverifiable
+  ) {
+    return lnurlResult;
+  }
+  return !lnurlResult.valid && !result.valid ? result : lnurlResult;
 };

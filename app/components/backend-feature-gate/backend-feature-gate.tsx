@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { BlinkServicesStatus, useBlinkServicesStatus } from '@app/graphql/blink-services-status';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
@@ -25,7 +26,8 @@ export const BackendFeatureGate: React.FC<BackendFeatureGateProps> = ({
   const { LL } = useI18nContext();
   const isAuthed = useIsAuthed();
   const { isSelfCustodial } = useActiveWallet();
-  const hasCustodialAccount = useHasCustodialAccount();
+  const hasCustodialAccount =
+    useHasCustodialAccount() || (__DEV__ && getDevScenario() === 'account:saved-custodial');
   const servicesStatus = useBlinkServicesStatus();
 
   /**

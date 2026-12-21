@@ -67,6 +67,7 @@ const EnhancedModePromptModal: React.FC<PromptModalProps> = ({ onDismiss }) => {
       showCloseIconButton={true}
       image={
         <BlinkIcon
+          accessible={false}
           name="warning"
           size={52}
           color={colors.accent}

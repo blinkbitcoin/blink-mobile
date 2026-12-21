@@ -37,8 +37,17 @@ export const CardProcessingScreen: React.FC = () => {
 
   return (
     <BusyStateScreen
-      icon1={<BlinkIcon name="clock" size={CHIP_GLYPH_SIZE} color={colors.success} />}
-      icon2={<BlinkIcon name="card" size={CHIP_GLYPH_SIZE} color={colors.textOnBackground} />}
+      icon1={
+        <BlinkIcon accessible={false} name="clock" size={CHIP_GLYPH_SIZE} color={colors.success} />
+      }
+      icon2={
+        <BlinkIcon
+          accessible={false}
+          name="card"
+          size={CHIP_GLYPH_SIZE}
+          color={colors.textOnBackground}
+        />
+      }
       title={LL.CardFlow.Onboarding.CardProcessing.title()}
       body={LL.CardFlow.Onboarding.CardProcessing.subtitle()}
       completion={{ kind: 'pending', done: isWaitOver }}

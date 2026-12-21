@@ -83,6 +83,7 @@ export const CloseCardModal: React.FC<CloseCardModalProps> = ({
       primaryButtonLoading={loading}
       secondaryButtonTitle={LL.common.cancel()}
       secondaryButtonOnPress={handleClose}
+      showToast
     />
   );
 };

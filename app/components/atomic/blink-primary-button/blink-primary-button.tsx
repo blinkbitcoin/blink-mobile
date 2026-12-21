@@ -18,9 +18,12 @@ export const BlinkPrimaryButton: FC<BlinkPrimaryButtonProps> = ({ pressableRef, 
   // RNE hands its unknown props to the touchable, which passes this one on as its ref.
   const touchableProps = pressableRef ? { hostRef: pressableRef } : {};
 
+  const a11yName =
+    props.accessibilityLabel ?? (typeof props.title === 'string' ? props.title : undefined);
+
   return (
     <Button
-      {...(typeof props.title === 'string' ? labelledTestProps(props.title) : {})}
+      {...(a11yName ? labelledTestProps(a11yName) : {})}
       activeOpacity={0.85}
       TouchableComponent={TouchableHighlight}
       // The library hardcodes a white spinner for solid buttons. In dark theme

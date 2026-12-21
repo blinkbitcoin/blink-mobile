@@ -121,7 +121,7 @@ import {
   XCircleIcon,
   XIcon,
 } from 'phosphor-react-native';
-import { type StyleProp, View, type ViewStyle } from 'react-native';
+import { type AccessibilityProps, type StyleProp, View, type ViewStyle } from 'react-native';
 
 // ── Size presets ────────────────────────────────────────────────────────────
 
@@ -289,7 +289,33 @@ type BlinkIconProps = {
   opacity?: number;
   containerSize?: number;
   weight?: IconWeight;
-} & IconSizeProps;
+} & IconSizeProps &
+  IconAccessibilityProps;
+
+/**
+ * An icon that means something on its own (a status, a logo) takes an
+ * `accessibilityLabel`; one beside text that already says it is decorative:
+ * `accessible={false}`. The a11y/accessible-name lint rule asks for one or the other.
+ */
+type IconAccessibilityProps = Pick<
+  AccessibilityProps,
+  'accessible' | 'accessibilityLabel' | 'importantForAccessibility'
+>;
+
+/** A labelled icon is an image a screen reader stops on; any other is left as it was. */
+const iconAccessibility = ({
+  accessible,
+  accessibilityLabel,
+  importantForAccessibility,
+}: IconAccessibilityProps): AccessibilityProps =>
+  accessibilityLabel
+    ? {
+        accessible: accessible ?? true,
+        accessibilityLabel,
+        accessibilityRole: 'image',
+        importantForAccessibility,
+      }
+    : { accessible, importantForAccessibility };
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -325,6 +351,9 @@ export const BlinkIcon = ({
   opacity,
   containerSize,
   weight = 'regular',
+  accessible,
+  accessibilityLabel,
+  importantForAccessibility,
 }: BlinkIconProps) => {
   const {
     theme: { colors },
@@ -333,6 +362,8 @@ export const BlinkIcon = ({
   const resolvedSize =
     size ?? (sizeVariant ? ICON_SIZES[sizeVariant] : undefined) ?? Math.max(width, height);
   const resolvedColor = color || colors.textOnBackground;
+
+  const a11y = iconAccessibility({ accessible, accessibilityLabel, importantForAccessibility });
 
   const styles = useStyles({
     backgroundColor,
@@ -351,7 +382,7 @@ export const BlinkIcon = ({
     const PhosphorIcon = phosphorIconMap[name as keyof typeof phosphorIconMap];
     if (backgroundColor) {
       return (
-        <View collapsable={false} style={[style, styles.iconContainerStyle]}>
+        <View collapsable={false} style={[style, styles.iconContainerStyle]} {...a11y}>
           <PhosphorIcon
             size={resolvedSize}
             color={resolvedColor}
@@ -368,6 +399,7 @@ export const BlinkIcon = ({
         weight={weight}
         style={[style, { opacity: opacity || 1 }]}
         testID={`icon-${name}`}
+        {...a11y}
       />
     );
   }
@@ -385,7 +417,7 @@ export const BlinkIcon = ({
   const SvgIcon = customSvgMap[name as keyof typeof customSvgMap];
   if (backgroundColor) {
     return (
-      <View collapsable={false} style={[style, styles.iconContainerStyle]}>
+      <View collapsable={false} style={[style, styles.iconContainerStyle]} {...a11y}>
         <SvgIcon
           width={resolvedSize}
           height={resolvedSize}
@@ -407,6 +439,7 @@ export const BlinkIcon = ({
       color={resolvedColor}
       style={style}
       testID={`icon-${name}`}
+      {...a11y}
     />
   );
 };

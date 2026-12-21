@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "amountIn": "Số tiền theo {currency: string}",
+    "clear": "Xóa",
+    "copyInviteLink": "Sao chép liên kết mời",
+    "hideBalance": "Ẩn số dư",
+    "hidePassword": "Ẩn mật khẩu",
+    "loading": "Đang tải",
+    "mapPlace": "Nơi chấp nhận bitcoin",
+    "moreInfo": "Thêm thông tin",
+    "openInBrowser": "Mở trong trình duyệt",
+    "showBalance": "Hiện số dư",
+    "showPassword": "Hiện mật khẩu",
+    "swapAccounts": "Hoán đổi tài khoản",
     "deleteKey": "Xóa",
     "swapCurrencyHint": "Chuyển đơn vị tiền tệ bạn dùng để nhập số tiền",
     "switchToWallet": "Chuyển sang {wallet: string}",

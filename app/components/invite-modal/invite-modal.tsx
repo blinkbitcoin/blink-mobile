@@ -114,7 +114,10 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
               />
             </View>
           </View>
-          <PressableCard onPress={handleCopyToClipboard}>
+          <PressableCard
+            onPress={handleCopyToClipboard}
+            accessibilityLabel={LL.Accessibility.copyInviteLink()}
+          >
             <View style={styles.qrCard}>
               <QRCode
                 size={getQrSize()}

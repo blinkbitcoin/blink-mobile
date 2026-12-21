@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Nastavit částku"
   },
   "Accessibility": {
+    "amountIn": "Částka v {currency: string}",
+    "clear": "Vymazat",
+    "copyInviteLink": "Kopírovat odkaz na pozvánku",
+    "hideBalance": "Skrýt zůstatek",
+    "hidePassword": "Skrýt heslo",
+    "loading": "Načítání",
+    "mapPlace": "Místo, které přijímá bitcoin",
+    "moreInfo": "Více informací",
+    "openInBrowser": "Otevřít v prohlížeči",
+    "showBalance": "Zobrazit zůstatek",
+    "showPassword": "Zobrazit heslo",
+    "swapAccounts": "Prohodit účty",
     "deleteKey": "Smazat",
     "swapCurrencyHint": "Přepne měnu, ve které zadáváte částku",
     "switchToWallet": "Přepnout na {wallet: string}",

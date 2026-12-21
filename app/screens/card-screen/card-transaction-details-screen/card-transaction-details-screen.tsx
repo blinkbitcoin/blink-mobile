@@ -251,6 +251,7 @@ const TransactionHero: React.FC<TransactionHeroProps> = ({ transaction, formatte
     <View style={styles.heroContainer}>
       <View style={styles.iconContainer}>
         <BlinkIcon
+          accessible={false}
           name={merchantIcon(transaction.merchantCategoryCode)}
           size={34}
           color={colors.accent}

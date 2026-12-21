@@ -3,6 +3,7 @@ import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { PhoneInput, type PhoneInputInfo } from '@app/components/phone-input';
 import { Screen } from '@app/components/screen';
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   type UserContact,
   useAccountDefaultWalletLazyQuery,
@@ -582,11 +583,43 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     }
   }, [route.params?.scanPressed, handleScanPress]);
 
+  const EXPIRED_FIXTURE_INVOICE =
+    'lnbcrt10u1p04uyqqpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypsdqvv4u8q6tjv4jqxqzpucqpf2z5lhuevq3d5lfjslgnfzr4377m5qxp0s66ltk7j96n65nxz4xkspvsjse4ywgnxlfr6ex0ymze2r23yht0g08z5l0sjmml2ukqcmxsqjl0lae';
+  const FRACTIONAL_FIXTURE_INVOICE =
+    'lnbcrt10005n1p4jy3shpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqyzqdqsveexzcm5d9hkuctvxqxfvcqcqcqpfmmygmt43akpdfpjedhcr3q3g9hf2et9ze9k7k3pzqpurunwtn5c3wnps6vvgscsqex3d6x2yns5mgj54u84t36klhchpdch8l4x7gagpr0hrvd';
+  const OVER_BALANCE_FIXTURE_INVOICE =
+    'lnbcrt5m1p4j9n9jpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdpqfamx2u3qvfskcctwvdjjqenf0p682un9xqxfvcqcqcqpf8djlfmlxd5dmqsr25ph6hlygjtjf05jqeapjnfslq0r95zdhkl0kzjr4haaf48dd9vxcuf367ekwss6eepzs75sxy9dujp7jzersqyqpjzgtck';
+
+  const readClipboardWithDevScenario = async (): Promise<string> => {
+    if (__DEV__) {
+      const scenario = getDevScenario();
+      if (scenario === 'send:clipboard:error') throw new Error('Clipboard unavailable');
+      if (scenario === 'send:clipboard:invalid') return 'not-a-valid-destination';
+      if (scenario === 'send:clipboard:invalid-amount')
+        return 'bitcoin:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080?amount=-5';
+      if (scenario === 'send:clipboard:expired') return EXPIRED_FIXTURE_INVOICE;
+      if (scenario === 'send:clipboard:fractional') return FRACTIONAL_FIXTURE_INVOICE;
+      if (scenario === 'send:clipboard:over-balance') return OVER_BALANCE_FIXTURE_INVOICE;
+      if (scenario === 'send:lnurl:no-comment') return 'alice@example.com';
+      if (
+        scenario?.startsWith('send:fee-') ||
+        scenario?.startsWith('send:onchain-fee:') ||
+        scenario?.startsWith('send:outcome:') ||
+        scenario?.startsWith('send:payment-') ||
+        scenario === 'send:own-address' ||
+        scenario === 'send:conversion-min-unknown'
+      )
+        return 'bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080';
+      if (scenario?.startsWith('send:clipboard:')) return scenario.slice('send:clipboard:'.length);
+    }
+    return Clipboard.getString();
+  };
+
   const handlePaste = useCallback(async () => {
     if (destinationState.destinationState === DestinationState.Validating) return;
     onFocusedInput(InputType.Search);
     try {
-      const clipboard = (await Clipboard.getString()).trim();
+      const clipboard = (await readClipboardWithDevScenario()).trim();
       updateMatchingContacts(clipboard);
       dispatchDestinationStateAction({
         type: SendBitcoinActions.SetUnparsedPastedDestination,
@@ -755,7 +788,11 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
             clearIcon={false}
           />
           {destinationState.unparsedDestination && activeInput === InputType.Search ? (
-            <TouchableOpacity onPress={resetInput} style={styles.iconContainer}>
+            <TouchableOpacity
+              onPress={resetInput}
+              style={styles.iconContainer}
+              accessibilityLabel={LL.Accessibility.clear()}
+            >
               <BlinkIcon name="close" size={24} color={styles.icon.color} />
             </TouchableOpacity>
           ) : (
@@ -1017,7 +1054,7 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
         <PhoneInput
           rightIcon={
             rawPhoneNumber && activeInput === InputType.Phone ? (
-              <TouchableOpacity onPress={resetInput}>
+              <TouchableOpacity onPress={resetInput} accessibilityLabel={LL.Accessibility.clear()}>
                 <BlinkIcon name="close" size={24} color={colors.accent} />
               </TouchableOpacity>
             ) : (

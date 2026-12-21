@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useFeatureFlags } from '@app/config/feature-flags-context';
 
 /**
@@ -10,7 +11,9 @@ import { useFeatureFlags } from '@app/config/feature-flags-context';
  * default the console may already have switched off.
  */
 export const useSelfCustodialDisabled = (): boolean => {
+  const devScenario = useDevScenario();
   const { nonCustodialEnabled, remoteConfigReady, isNonCustodialFlagSettled } = useFeatureFlags();
+  if (__DEV__ && devScenario === 'migration:disabled') return true;
   const isEnabledByConsole = isNonCustodialFlagSettled && nonCustodialEnabled;
   return remoteConfigReady && !isEnabledByConsole;
 };

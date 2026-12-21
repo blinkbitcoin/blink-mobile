@@ -28,6 +28,22 @@ const renderBadge = (props: React.ComponentProps<typeof SuccessBadge> = {}) =>
   );
 
 describe('SuccessBadge', () => {
+  /** The drawing runs for about a second on Reanimated's timers, and each frame writes the
+   *  animated props onto the Path stand-ins, which can't take them. On real timers that
+   *  frame outlived the test, and under a loaded full run it could land after the file's
+   *  environment was torn down and fail the suite. Fake timers, with the badge unmounted
+   *  and its pending frames dropped before each test ends, leave nothing running. These
+   *  tests read the drawing's resting props, not its motion. */
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(async () => {
+    await screen.unmount();
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
   it('draws the seal and the check in the success green by default', async () => {
     await renderBadge();
 
@@ -66,7 +82,6 @@ describe('SuccessBadge', () => {
 
   /** Sent shown at its end, after the lock screen cut its play off, has nothing to draw. */
   it('mounts fully drawn when asked to, and stays so', async () => {
-    jest.useFakeTimers();
     await renderBadge({ isDrawn: true, delay: 150 });
 
     const offsets = () => paths().map((path) => path.props.strokeDashoffset);
@@ -74,6 +89,5 @@ describe('SuccessBadge', () => {
 
     await act(() => jest.advanceTimersByTime(2000));
     expect(offsets()).toEqual([0, 0]);
-    jest.useRealTimers();
   });
 });

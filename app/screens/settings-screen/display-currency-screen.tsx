@@ -9,7 +9,7 @@ import { labelledTestProps } from '@app/utils/testProps';
 import { makeStyles, SearchBar, Text } from '@rn-vui/themed';
 import * as React from 'react';
 import { useCallback } from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Keyboard, TouchableOpacity, View } from 'react-native';
 import { Screen } from '../../components/screen';
 
 gql`
@@ -101,12 +101,13 @@ export const DisplayCurrencyScreen: React.FC = () => {
 
   const handleCurrencyChange = async (currencyId: string) => {
     if (loading) return;
+    Keyboard.dismiss();
     await setDisplayCurrency(currencyId);
     setNewCurrency(currencyId);
   };
 
   return (
-    <Screen preset="scroll">
+    <Screen preset="scroll" keyboardShouldPersistTaps="handled">
       <SearchBar
         {...labelledTestProps(LL.common.search())}
         placeholder={LL.common.search()}
@@ -121,7 +122,7 @@ export const DisplayCurrencyScreen: React.FC = () => {
         rightIconContainerStyle={styles.searchBarRightIconStyle}
         searchIcon={<BlinkIcon name="magnifying-glass" size={24} />}
         clearIcon={
-          <TouchableOpacity onPress={reset}>
+          <TouchableOpacity onPress={reset} accessibilityLabel={LL.Accessibility.clear()}>
             <BlinkIcon name="close" size={24} />
           </TouchableOpacity>
         }

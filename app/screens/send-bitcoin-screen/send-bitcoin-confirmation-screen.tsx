@@ -9,6 +9,7 @@ import { ErrorMsgBottomSheet } from '@app/components/error-msg-bottom-sheet';
 import { HeaderBackButtonWithTheme } from '@app/components/header-back-control/header-back-control';
 import { Screen } from '@app/components/screen';
 import { SuccessGlow } from '@app/components/success-glow';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { type Transaction, WalletCurrency } from '@app/graphql/generated';
 import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { isIdempotencyConflict } from '@app/graphql/is-idempotency-conflict';
@@ -630,7 +631,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     isAwaitingIncludedFee ||
     isFeeOverAmount ||
     feeUnavailable ||
-    dustNotEvaluable;
+    dustNotEvaluable ||
+    (__DEV__ && getDevScenario() === 'send:conversion-min-unknown');
 
   const isLightningRecommended = (() => {
     const ratioFeeToAmount = 50; // 2%

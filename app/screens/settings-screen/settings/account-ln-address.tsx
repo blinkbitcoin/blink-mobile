@@ -85,7 +85,7 @@ const LightningAddressRow: React.FC<LightningAddressRowProps> = ({
         leftBlinkIcon="lightning-address"
         rightIcon={
           isAddressCopyable ? (
-            <BlinkIcon name="copy-paste" size={20} color={colors.accent} />
+            <BlinkIcon accessible={false} name="copy-paste" size={20} color={colors.accent} />
           ) : undefined
         }
         action={handleAction}

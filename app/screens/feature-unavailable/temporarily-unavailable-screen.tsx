@@ -16,7 +16,7 @@ export const TemporarilyUnavailableScreen: React.FC = () => {
   return (
     <Screen preset="fixed" headerShown={false}>
       <View style={styles.container} {...testProps('temporarily-unavailable-screen')}>
-        <BlinkIcon name="warning" size={64} color={colors.warning} />
+        <BlinkIcon accessible={false} name="warning" size={64} color={colors.warning} />
         <Text type="h1" style={styles.title}>
           {LL.FeatureUnavailable.SelfCustodial.title()}
         </Text>

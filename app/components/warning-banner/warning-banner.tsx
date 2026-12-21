@@ -25,7 +25,7 @@ export const WarningBanner: React.FC<WarningBannerProps> = ({
 
   return (
     <View style={styles.container}>
-      <BlinkIcon name="warning" size={18} color={colors.warning} />
+      <BlinkIcon accessible={false} name="warning" size={18} color={colors.warning} />
       <Text type="p3" style={styles.text} numberOfLines={numberOfLines} ellipsizeMode="tail">
         {children}
       </Text>

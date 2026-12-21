@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
 import { RestrictedRegionScreen } from '@app/custodial/components/restricted-region-screen';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
@@ -136,14 +137,23 @@ export const RestrictedRegionProvider: React.FC<React.PropsWithChildren> = ({ ch
   const presentRestrictedRegionModal = useCallback(() => setIsModalVisible(true), []);
   const dismissModal = useCallback(() => setIsModalVisible(false), []);
 
+  const devScenario = useDevScenario();
+  const isDevRegionPending = __DEV__ && devScenario === 'convert:region-pending';
+
   const contextValue = useMemo(
     () => ({
       isRestrictedRegion,
-      isRestrictedRegionEvaluationPending: isEvaluationPending,
+      isRestrictedRegionEvaluationPending: isEvaluationPending || isDevRegionPending,
       isRestrictedRegionModalVisible: isModalVisible,
       presentRestrictedRegionModal,
     }),
-    [isRestrictedRegion, isEvaluationPending, isModalVisible, presentRestrictedRegionModal],
+    [
+      isRestrictedRegion,
+      isEvaluationPending,
+      isDevRegionPending,
+      isModalVisible,
+      presentRestrictedRegionModal,
+    ],
   );
 
   return (

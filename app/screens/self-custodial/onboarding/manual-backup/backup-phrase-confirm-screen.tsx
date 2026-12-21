@@ -7,6 +7,7 @@ import {
 import { Screen } from '@app/components/screen';
 import { ScreenSecurityGate } from '@app/components/screen-security-gate';
 import { SuggestionBar } from '@app/components/suggestion-bar';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useMigrationCheckpoint } from '@app/screens/account-migration/hooks';
@@ -75,6 +76,19 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
     clearFocusRequest();
   }, [focusRequest, clearFocusRequest]);
 
+  useEffect(() => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (
+      __DEV__ &&
+      (getDevScenario() === 'account:manual-backup-ok' ||
+        getDevScenario() === 'account:manual-backup-first')
+    ) {
+      const timer = setTimeout(onComplete, 3500);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [onComplete]);
+
   return (
     <Screen preset="fixed" keyboardShouldPersistTaps="handled">
       <View style={styles.container}>
@@ -106,7 +120,7 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
           <View style={styles.errorContainer}>
             {anyWrong && (
               <>
-                <BlinkIcon name="warning" size={14} color={colors.error} />
+                <BlinkIcon accessible={false} name="warning" size={14} color={colors.error} />
                 <Text style={styles.errorText}>
                   {LL.BackupScreen.ManualBackup.Confirm.incorrectWord()}
                 </Text>

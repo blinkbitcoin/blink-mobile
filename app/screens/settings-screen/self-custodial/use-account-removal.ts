@@ -1,4 +1,5 @@
 import { CONTACT_EMAIL_ADDRESS } from '@app/config';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useLogoutAndRoute } from '@app/hooks/use-logout-and-route';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -100,7 +101,10 @@ export const useAccountRemoval = (): UseAccountRemovalResult => {
 
     const { identifier } = removal;
     setAccountIsBeingDeleted(true, identifier);
-    const { removed, outcome } = await deleteWallet(removal.accountId);
+    const { removed, outcome } =
+      __DEV__ && getDevScenario() === 'account:delete-sc-empty'
+        ? { removed: true, outcome: 'remained' as DeleteAccountOutcome }
+        : await deleteWallet(removal.accountId);
 
     /** A failure that switched nothing leaves this screen accurate, so the user stays and
      *  can retry. Otherwise the active account has already moved, even when the removal
