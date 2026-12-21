@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   classifySdkFeeError,
   ETA_MINUTES,
@@ -54,6 +55,9 @@ export const useRecommendedFeeTiers = (
     if (!sdk || !enabled) return;
 
     try {
+      if (__DEV__ && getDevScenario() === 'sc:unclaimed:fee-rates-fail') {
+        throw new Error('network error');
+      }
       const rates = await getRecommendedFees(sdk);
       if (token !== requestTokenRef.current) return;
 

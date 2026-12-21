@@ -25,6 +25,7 @@ export const FeatureRow: React.FC<FeatureRowProps> = ({ icon, title, subtitle, b
   return (
     <View style={styles.row}>
       <BlinkIcon
+        accessible={false}
         name={icon}
         color={colors.textOnBackground}
         backgroundColor={colors.neutral}

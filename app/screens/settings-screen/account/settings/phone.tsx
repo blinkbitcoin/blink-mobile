@@ -83,7 +83,7 @@ export const PhoneSetting: React.FC = () => {
       rightIcon={
         phoneVerified ? (
           emailVerified ? (
-            <BlinkIcon name="close" size={20} color={colors.error} />
+            <BlinkIcon accessible={false} name="close" size={20} color={colors.error} />
           ) : null
         ) : (
           'caret-right'

@@ -51,7 +51,7 @@ export const CardTransactionItem: React.FC<CardTransactionItemProps> = ({
   const content = (
     <>
       <View style={styles.iconContainer}>
-        <BlinkIcon name={icon} size={20} color={colors.accent} />
+        <BlinkIcon accessible={false} name={icon} size={20} color={colors.accent} />
       </View>
       <View style={styles.detailsColumn}>
         <Text type="p3" bold numberOfLines={1} style={styles.merchantName}>

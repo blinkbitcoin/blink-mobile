@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Tetapkan amaun"
   },
   "Accessibility": {
+    "amountIn": "Jumlah dalam {currency: string}",
+    "clear": "Kosongkan",
+    "copyInviteLink": "Salin pautan jemputan",
+    "hideBalance": "Sembunyikan baki",
+    "hidePassword": "Sembunyikan kata laluan",
+    "loading": "Memuatkan",
+    "mapPlace": "Tempat yang menerima bitcoin",
+    "moreInfo": "Maklumat lanjut",
+    "openInBrowser": "Buka dalam pelayar",
+    "showBalance": "Tunjukkan baki",
+    "showPassword": "Tunjukkan kata laluan",
+    "swapAccounts": "Tukar akaun",
     "deleteKey": "Padam",
     "swapCurrencyHint": "Menukar mata wang untuk menaip amaun",
     "switchToWallet": "Tukar kepada {wallet: string}",

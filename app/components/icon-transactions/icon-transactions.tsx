@@ -24,11 +24,11 @@ export const IconTransaction: React.FC<Props> = ({
 
   switch (walletCurrency) {
     case WalletCurrency.Btc:
-      if (onChain && pending) return <OnchainIcon color={colors.textDisabled} />;
-      if (onChain && !pending) return <OnchainIcon color={colors.accent} />;
-      return <LightningIcon color={colors.accent} />;
+      if (onChain && pending) return <OnchainIcon accessible={false} color={colors.textDisabled} />;
+      if (onChain && !pending) return <OnchainIcon accessible={false} color={colors.accent} />;
+      return <LightningIcon accessible={false} color={colors.accent} />;
     case WalletCurrency.Usd:
-      return <DollarIcon color={colors.accent} />;
+      return <DollarIcon accessible={false} color={colors.accent} />;
     default:
       return <View />;
   }

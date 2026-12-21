@@ -13,6 +13,7 @@ import { RetryLink } from '@apollo/client/link/retry';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { ApolloProvider } from '@apollo/client/react';
 import { getMainDefinition } from '@apollo/client/utilities';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useAppConfig } from '@app/hooks';
 import { AccountRegistryProvider } from '@app/hooks/use-account-registry';
 import { useEffectiveLanguage } from '@app/hooks/use-effective-language';
@@ -27,7 +28,6 @@ import jsSha256 from 'js-sha256';
 import type React from 'react';
 import { type PropsWithChildren, useCallback, useEffect, useRef, useState } from 'react';
 import { getReadableVersion } from 'react-native-device-info';
-
 import { isIos } from '../utils/helper';
 import { AnalyticsContainer } from './analytics';
 import {
@@ -36,6 +36,8 @@ import {
 } from './blink-services-status';
 import { createCache } from './cache';
 import { createPersistedCache, type PersistedCache } from './cache-persistence';
+import { circlesFixtureLinksFor } from './circles-fixture-link';
+import { devScenarioLinksFor } from './dev-scenario-link';
 import { useRealtimePriceQuery } from './generated';
 import { HideAmountContainer } from './hide-amount-component';
 import { useApolloRebuildLifecycle } from './hooks/use-apollo-rebuild-lifecycle';
@@ -248,6 +250,8 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
       /** Dev builds against staging only: breaks custodial sends on the developer
        *  screen's say, to try a lost outcome on a real backend. */
       const sendFaultLinks = sendFaultInjectionLinksFor(appConfig.blinkInstance.id);
+      const circlesFixtureLinks = circlesFixtureLinksFor(appConfig.blinkInstance.id);
+      const devScenarioLinks = devScenarioLinksFor(appConfig.blinkInstance.id);
 
       const link = ApolloLink.split(
         ({ query }) => {
@@ -265,6 +269,8 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
           authLink,
           retry401ErrorLink,
           ...sendFaultLinks,
+          ...circlesFixtureLinks,
+          ...devScenarioLinks,
           persistedQueryLink,
           httpLink,
         ]),
@@ -320,6 +326,18 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
       persistedCache?.retire();
     };
   }, [effectiveToken, appConfig.blinkInstance, clearNetworkError, registerActiveClient]);
+
+  const devScenario = useDevScenario();
+  useEffect(() => {
+    if (!__DEV__ || !apolloClient || !devScenario) return;
+    try {
+      apolloClient.client
+        .refetchQueries({ include: ['SettingsScreen', 'HomeAuthed'] })
+        .catch(() => {});
+    } catch {
+      // Ignore refetch errors on client-only queries in dev.
+    }
+  }, [apolloClient, devScenario]);
 
   // Before we show the app, we have to wait for our state to be ready.
   // In the meantime, don't render anything. This will be the background

@@ -378,6 +378,8 @@ describe('SwitchAccount', () => {
       ...expectedProfiles,
       {
         ...expectedProfiles[0],
+        accountId: 'a292afc7-ef8e-5a00-b288-cad1eb5360fc',
+        userId: '80df9822-efe0-419c-b864-c9efa99872eb',
         identifier: 'Other',
         selected: false,
         token: 'mock-token-2',

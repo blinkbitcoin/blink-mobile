@@ -39,7 +39,7 @@ export const ConvertToBtcModalUI: React.FC<Props> = ({
     <CustomModal
       isVisible={isVisible}
       toggleModal={toggleModal}
-      image={<BlinkIcon name="warning" size={80} color={colors.accent} />}
+      image={<BlinkIcon accessible={false} name="warning" size={80} color={colors.accent} />}
       title={LL.ConvertDollarToBitcoinModal.title()}
       titleMaxWidth="100%"
       body={

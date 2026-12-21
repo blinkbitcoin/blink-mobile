@@ -65,7 +65,7 @@ export const ErrorScreen = ({ error, resetError }: { error: Error; resetError: (
   return (
     <Screen preset="scroll" style={styles.screenStyle}>
       <View style={styles.imageContainer}>
-        <HoneyBadgerShovel />
+        <HoneyBadgerShovel accessible={false} />
       </View>
       <Text type="p1">{LL.errors.fatalError()}</Text>
       <BlinkPrimaryButton

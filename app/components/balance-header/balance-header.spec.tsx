@@ -25,6 +25,10 @@ jest.mock('@app/i18n/i18n-react', () => ({
       SelfCustodialStaleRate: {
         satsOnly: () => 'Showing sats — no exchange rate available',
       },
+      Accessibility: {
+        balanceHidden: () => 'Balance hidden',
+        loading: () => 'Loading',
+      },
     },
   }),
 }));

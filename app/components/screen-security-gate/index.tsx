@@ -1,6 +1,7 @@
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { Screen } from '@app/components/screen';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useScreenSecurity } from '@app/hooks/use-screen-security';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
@@ -66,7 +67,9 @@ const GatedContent: React.FC<GatedContentProps> = ({
   onBack,
   failOpen,
 }) => {
-  const state = useScreenSecurity();
+  const rawState = useScreenSecurity();
+  const devScenario = useDevScenario();
+  const state = __DEV__ && devScenario === 'security:screen-capture-fail' ? 'failed' : rawState;
   const isActive = state === 'active';
 
   React.useEffect(() => {

@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useAppConfig } from '@app/hooks/use-app-config';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -38,6 +39,12 @@ export const useExportSdkLogs = () => {
   const [loading, setLoading] = useState(false);
 
   const exportLogs = async (): Promise<ExportLogsOutcome> => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (__DEV__) {
+      const scenario = getDevScenario();
+      if (scenario === 'settings:logs-empty') return ExportLogsOutcome.NoLogs;
+      if (scenario === 'settings:logs-error') throw new Error('Failed to export logs');
+    }
     setLoading(true);
     let path: string | null;
     try {

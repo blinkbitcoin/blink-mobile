@@ -108,7 +108,13 @@ export const SuccessBadge: React.FC<SuccessBadgeProps> = ({
 
   return (
     <Animated.View style={[{ width: size, height: size }, popStyle]}>
-      <Svg width={size} height={size} viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`} fill="none">
+      <Svg
+        accessible={false}
+        width={size}
+        height={size}
+        viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
+        fill="none"
+      >
         <AnimatedPath
           d={BADGE_PATH}
           stroke={stroke}

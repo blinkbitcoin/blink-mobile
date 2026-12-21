@@ -47,11 +47,11 @@ export const Item: React.FC<ItemProps> = ({
 
   return (
     <ListItem {...props} key={value} bottomDivider onPress={onPress}>
-      <View style={styles.iconContainer}>
+      <View key="icon" style={styles.iconContainer}>
         {showActivityIndicator && <ActivityIndicator />}
         {selected && <BlinkIcon name="check-circle" size={18} color={colors.success} />}
       </View>
-      <ListItem.Title {...(testPropId ? labelledTestProps(testPropId) : {})}>
+      <ListItem.Title key="title" {...(testPropId ? labelledTestProps(testPropId) : {})}>
         {children}
       </ListItem.Title>
     </ListItem>

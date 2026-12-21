@@ -19,6 +19,7 @@ import { BlinkThemeProvider } from './components/blink-theme-provider';
 import { BlinkToast } from './components/blink-toast';
 import { NotificationsProvider } from './components/notifications/index';
 import { PushNotificationComponent } from './components/push-notification';
+import { hydrateDevScenario } from './config/dev-scenario';
 import { hydrateFeatureFlagOverrides } from './config/feature-flag-overrides';
 import { FeatureFlagContextProvider } from './config/feature-flags-context';
 import { hydrateSimulatedOutage } from './config/simulated-outage';
@@ -72,6 +73,7 @@ if (__DEV__) {
 // Developer-only, and a no-op in a release build. Started here rather than in an effect
 // so a simulated outage is already in memory by the time the Apollo client is built,
 // which is what makes a reload reproduce a cold start with the backend already down.
+hydrateDevScenario();
 hydrateSimulatedOutage();
 hydrateFeatureFlagOverrides();
 

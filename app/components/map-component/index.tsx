@@ -10,6 +10,7 @@ import {
   useSubmitBtcMapPlace,
 } from '@app/btcmap';
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { getDevScenario, useDevScenario } from '@app/config/dev-scenario';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { updateMapLastCoords } from '@app/graphql/client-only-query';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
@@ -126,8 +127,12 @@ export default function MapComponent({
   // level-two custodial account behind it. `__DEV__` is inlined to false in
   // release bundles, so this cannot open the button in a shipped app. The
   // backend still refuses a submission the account is not entitled to make.
+  const isStrictGateScenario =
+    __DEV__ &&
+    (getDevScenario() === 'map:places-disabled' || getDevScenario() === 'map:enforce-add-gate');
   const canAddPlace =
-    __DEV__ || (isAuthed && !isSelfCustodialAccount && isAtLeastLevelTwo && btcMapPlacesEnabled);
+    (__DEV__ && !isStrictGateScenario) ||
+    (isAuthed && !isSelfCustodialAccount && isAtLeastLevelTwo && btcMapPlacesEnabled);
 
   const mapViewRef = React.useRef<MapView>(null);
   const openSettingsModalRef = React.useRef<OpenSettingsElement>(null);
@@ -247,6 +252,7 @@ export default function MapComponent({
     [places, labelNames, region, viewport],
   );
 
+  const devScenario = useDevScenario();
   // toggle modal from inside modal component instead of here in the parent
   const toggleModal = React.useCallback(() => openSettingsModalRef.current?.toggleVisibility(), []);
 
@@ -263,6 +269,14 @@ export default function MapComponent({
   };
 
   const centerOnUser = async () => {
+    if (__DEV__ && getDevScenario() === 'map:location-blocked') {
+      respondToBlocked(RESULTS.BLOCKED);
+      return;
+    }
+    if (__DEV__ && getDevScenario() === 'map:location-error') {
+      alertOnLocationError();
+      return;
+    }
     getUserRegion(async (userRegion) => {
       if (userRegion) {
         setCoords({
@@ -279,6 +293,17 @@ export default function MapComponent({
   };
 
   const requestLocationPermission = async () => {
+    if (__DEV__) {
+      const scenario = getDevScenario();
+      if (scenario === 'map:location-blocked') {
+        respondToBlocked(RESULTS.BLOCKED);
+        return;
+      }
+      if (scenario === 'map:location-error') {
+        alertOnLocationError();
+        return;
+      }
+    }
     try {
       const status = await request(
         LOCATION_PERMISSION,
@@ -605,7 +630,8 @@ export default function MapComponent({
             crosshair still asking to be moved would be moving nothing. */}
         {isAddingPlace && !pinnedLocation && <PlaceLocator />}
 
-        {isLoading && !allPlaces.length && (
+        {((isLoading && !allPlaces.length) ||
+          (__DEV__ && devScenario === 'map:places-pending')) && (
           <View style={styles.statusPill}>
             <ActivityIndicator size="small" color={colors.accent} />
             <Text style={styles.statusText}>{LL.MapScreen.loadingPlaces()}</Text>

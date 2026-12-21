@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
@@ -54,6 +55,10 @@ export const useCreateDeviceAccount = () => {
       try {
         setLoading(true);
         setHasError(false);
+
+        if (__DEV__ && getDevScenario() === 'onboarding:device-account-fail') {
+          throw new Error('Device account creation failed');
+        }
 
         const { username, password } = await getOrCreateCredentials();
         const auth = Buffer.from(`${username}:${password}`, 'utf8').toString('base64');

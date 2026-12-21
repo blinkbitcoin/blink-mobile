@@ -26,7 +26,9 @@ export const AccountStaticQR: React.FC = () => {
       title={LL.SettingsScreen.staticQr()}
       subtitleShorter={true}
       leftBlinkIcon={<QrCodeIcon size={20} color={colors.textOnBackground} />}
-      rightIcon={<BlinkIcon name="arrow-square-out" size={20} color={colors.accent} />}
+      rightIcon={
+        <BlinkIcon accessible={false} name="arrow-square-out" size={20} color={colors.accent} />
+      }
       action={() => {
         Linking.openURL(qrUrl);
       }}

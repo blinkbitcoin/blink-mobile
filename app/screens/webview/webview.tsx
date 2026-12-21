@@ -97,7 +97,11 @@ export const WebViewScreen: React.FC<Props> = ({ route }) => {
   React.useEffect(() => {
     navigation.setOptions({
       ...headerLeftNoGlass(() => (
-        <TouchableOpacity style={styles.iconContainer} onPress={handleBackPress}>
+        <TouchableOpacity
+          style={styles.iconContainer}
+          onPress={handleBackPress}
+          accessibilityLabel={LL.common.back()}
+        >
           <BlinkIcon name="caret-left" size={20} color={colors.textOnBackground} />
         </TouchableOpacity>
       )),

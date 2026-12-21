@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Stel bedrag "
   },
   "Accessibility": {
+    "amountIn": "Bedrag in {currency: string}",
+    "clear": "Vee uit",
+    "copyInviteLink": "Kopieer uitnodigingskakel",
+    "hideBalance": "Versteek saldo",
+    "hidePassword": "Versteek wagwoord",
+    "loading": "Laai tans",
+    "mapPlace": "Plek wat bitcoin aanvaar",
+    "moreInfo": "Meer inligting",
+    "openInBrowser": "Maak oop in blaaier",
+    "showBalance": "Wys saldo",
+    "showPassword": "Wys wagwoord",
+    "swapAccounts": "Ruil rekeninge om",
     "deleteKey": "Vee uit",
     "swapCurrencyHint": "Wissel die geldeenheid waarin jy die bedrag tik",
     "switchToWallet": "Skakel oor na {wallet: string}",

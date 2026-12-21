@@ -21,6 +21,16 @@ export const resolveOnchainDestination = (
   parsedOnchainDestination: OnchainPaymentDestination,
 ): ParseDestinationResult => {
   if (parsedOnchainDestination.valid === true) {
+    if (
+      parsedOnchainDestination.amount !== undefined &&
+      (!Number.isFinite(parsedOnchainDestination.amount) || parsedOnchainDestination.amount < 0)
+    ) {
+      return {
+        valid: false,
+        invalidPaymentDestination: parsedOnchainDestination,
+        invalidReason: InvalidDestinationReason.InvalidAmount,
+      };
+    }
     return createOnchainDestination(parsedOnchainDestination);
   }
 

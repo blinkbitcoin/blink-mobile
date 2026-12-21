@@ -63,7 +63,9 @@ describe('AccountBtcpay', () => {
       size: number;
       color: string;
     }>;
+    // Decorative: the row's title names what it opens.
     expect(rightIcon.props).toEqual({
+      accessible: false,
       name: 'arrow-square-out',
       size: 20,
       color: theme.lightColors?.accent,

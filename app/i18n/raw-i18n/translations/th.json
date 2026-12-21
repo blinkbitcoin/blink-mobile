@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "amountIn": "จำนวนเงินใน {currency: string}",
+    "clear": "ล้าง",
+    "copyInviteLink": "คัดลอกลิงก์คำเชิญ",
+    "hideBalance": "ซ่อนยอดเงิน",
+    "hidePassword": "ซ่อนรหัสผ่าน",
+    "loading": "กำลังโหลด",
+    "mapPlace": "สถานที่ที่รับบิทคอยน์",
+    "moreInfo": "ข้อมูลเพิ่มเติม",
+    "openInBrowser": "เปิดในเบราว์เซอร์",
+    "showBalance": "แสดงยอดเงิน",
+    "showPassword": "แสดงรหัสผ่าน",
+    "swapAccounts": "สลับบัญชี",
     "deleteKey": "ลบ",
     "swapCurrencyHint": "สลับสกุลเงินที่คุณใช้พิมพ์จำนวน",
     "switchToWallet": "สลับไปใช้ {wallet: string}",

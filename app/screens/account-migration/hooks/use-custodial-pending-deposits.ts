@@ -1,4 +1,5 @@
 import { gql } from '@apollo/client';
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   type MigrationPendingDepositsQuery,
   type SettlementViaOnChain,
@@ -114,7 +115,13 @@ export const useCustodialPendingDeposits = ({
   /** Resolves with the fresh answer, so a caller about to act on it does not wait for a
    *  render. Never rejects: a request that failed, which the error state shows as well, or
    *  an answer without the list is Unknown, and each caller says what that means for it. */
+  const isDevPendingDeposit =
+    __DEV__ &&
+    (getDevScenario() === 'account:migration-pending-deposit' ||
+      getDevScenario() === 'account:migration-pending-deposit-gated');
+
   const check = useCallback(async (): Promise<PendingDepositCheck> => {
+    if (isDevPendingDeposit) return { status: PendingDepositCheckStatus.Pending };
     try {
       const { data: freshData } = await refetch();
       const freshTransactions = readPendingTransactions(freshData);
@@ -128,7 +135,7 @@ export const useCustodialPendingDeposits = ({
     } catch (err) {
       return { status: PendingDepositCheckStatus.Unknown, error: toError(err) };
     }
-  }, [refetch]);
+  }, [refetch, isDevPendingDeposit]);
 
   /** A check the user started (an OK, an Approve), apart from the ones the same query runs
    *  on its own (a mount, a focus, a retry), so a spinner shown for it only ever answers a
@@ -148,7 +155,7 @@ export const useCustodialPendingDeposits = ({
     return answer;
   }, [check, setIsRecheckAnsweredPending]);
 
-  const hasPendingDeposit = hasPendingOnChainReceive(pendingTransactions);
+  const hasPendingDeposit = isDevPendingDeposit || hasPendingOnChainReceive(pendingTransactions);
 
   /** Cleared however the deposit cleared (a check, a Home refetch), so a deposit sent later
    *  does not start out with an answer about this one. Adjusted during render, when the
@@ -161,10 +168,10 @@ export const useCustodialPendingDeposits = ({
 
   return {
     hasPendingDeposit,
-    loading,
-    isReady: !error && pendingTransactions !== undefined,
-    hasError: Boolean(error),
-    hasNetworkFailure: isNetworkFailure(error),
+    loading: isDevPendingDeposit ? false : loading,
+    isReady: isDevPendingDeposit || (!error && pendingTransactions !== undefined),
+    hasError: isDevPendingDeposit ? false : Boolean(error),
+    hasNetworkFailure: isDevPendingDeposit ? false : isNetworkFailure(error),
     check,
     recheck,
     isRecheckRunning: rechecksRunning > 0,

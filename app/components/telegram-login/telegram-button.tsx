@@ -11,7 +11,13 @@ export const TelegramLoginButton: FC<PropsWithChildren<ButtonProps>> = (props) =
   const styles = useStyles();
 
   const icon = (
-    <BlinkIcon name="telegram" size={26} color={styles.titleStyle.color} style={styles.iconStyle} />
+    <BlinkIcon
+      accessible={false}
+      name="telegram"
+      size={26}
+      color={styles.titleStyle.color}
+      style={styles.iconStyle}
+    />
   );
 
   return (

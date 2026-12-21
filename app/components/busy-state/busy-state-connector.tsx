@@ -70,7 +70,7 @@ export const BusyStateConnector: React.FC<BusyStateConnectorProps> = ({ progress
   return (
     <Animated.View style={[styles.window, windowStyle]}>
       <Animated.View style={[styles.strip, stripStyle]}>
-        <Svg width={STRIP_WIDTH} height={STRIP_HEIGHT}>
+        <Svg accessible={false} width={STRIP_WIDTH} height={STRIP_HEIGHT}>
           <Line
             x1={0}
             y1={STRIP_HEIGHT / 2}

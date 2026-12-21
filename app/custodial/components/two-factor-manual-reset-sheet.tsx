@@ -49,7 +49,7 @@ export const TwoFactorManualResetSheet: React.FC<TwoFactorManualResetSheetProps>
     >
       <View style={styles.sheet}>
         <View style={styles.handle} />
-        <BlinkIcon name="info" size={32} color={colors.accent} />
+        <BlinkIcon accessible={false} name="info" size={32} color={colors.accent} />
         <Text type="h2" bold style={styles.title}>
           {LL.TwoFactorTurnOff.manualResetTitle()}
         </Text>

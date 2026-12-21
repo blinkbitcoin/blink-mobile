@@ -29,7 +29,11 @@ export const parseDestination = async ({
   preferLnurlForInternalHandles,
   canPayIntraledger = true,
 }: ParseDestinationParams): Promise<ParseDestinationResult> => {
-  const destination = rawInput.trim();
+  const rawTrimmed = rawInput.trim();
+  const destination =
+    __DEV__ && /^[^@\s]+@(?:10\.0\.2\.2|localhost):3000$/i.test(rawTrimmed)
+      ? rawTrimmed.slice(0, rawTrimmed.indexOf('@'))
+      : rawTrimmed;
   /** Empty for a sender that cannot pay over the ledger, so no lnurl collapses to it. */
   const intraledgerDomains = canPayIntraledger ? lnurlDomains : [];
   const parsedDestination = parsePaymentDestination({

@@ -99,19 +99,28 @@ describe('useCardKycStatus', () => {
   });
 
   it('reports a submitted card verification once read', async () => {
-    // Delayed, so the read is still in flight once the awaited act returns.
-    const { result } = await renderStatus([
-      { ...statusResponse(OnboardingStatus.Processing, KycFlowType.Card), delay: 50 },
-    ]);
+    // Fake timers keep the delayed response in flight until explicitly advanced,
+    // so CPU load cannot race the intermediate assertion.
+    jest.useFakeTimers();
+    try {
+      const { result } = await renderStatus([
+        { ...statusResponse(OnboardingStatus.Processing, KycFlowType.Card), delay: 50 },
+      ]);
 
-    await act(() => {
-      result.current.readKycStatus();
-    });
-    expect(result.current.isKycStatusKnown).toBe(false);
+      await act(() => {
+        result.current.readKycStatus();
+      });
+      expect(result.current.isKycStatusKnown).toBe(false);
 
-    await waitFor(() => expect(result.current.isKycStatusKnown).toBe(true));
+      await act(async () => {
+        jest.advanceTimersByTime(50);
+      });
 
-    expect(result.current.isKycSubmitted).toBe(true);
+      expect(result.current.isKycStatusKnown).toBe(true);
+      expect(result.current.isKycSubmitted).toBe(true);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('reports a failed read as an error, with the status still unknown', async () => {

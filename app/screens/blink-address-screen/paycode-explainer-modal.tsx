@@ -57,7 +57,7 @@ export const PayCodeExplainerModal = ({ modalVisible, toggleModal }: SetAddressM
           <Text type="h1" bold>
             {LL.BlinkAddressScreen.howToUseYourPaycode()}
           </Text>
-          <TouchableOpacity onPress={toggleModal}>
+          <TouchableOpacity onPress={toggleModal} accessibilityLabel={LL.common.close()}>
             <BlinkIcon name="close" size={32} color={colors.textOnBackground} />
           </TouchableOpacity>
         </View>

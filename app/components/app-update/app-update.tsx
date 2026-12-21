@@ -1,11 +1,12 @@
 import { gql } from '@apollo/client';
 import { VersionComponent } from '@app/components/version';
 import { APP_STORE_LINK, PLAY_STORE_LINK } from '@app/config';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useMobileUpdateQuery } from '@app/graphql/generated';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-import type * as React from 'react';
+import * as React from 'react';
 import { Linking, Platform, Pressable, View } from 'react-native';
 import { getBuildNumber } from 'react-native-device-info';
 import Modal from 'react-native-modal';
@@ -51,10 +52,17 @@ export const AppUpdate: React.FC = () => {
    * not act on.
    */
   const { isSelfCustodial } = useActiveWallet();
-  const { data } = useMobileUpdateQuery({
+  const devScenario = useDevScenario();
+  const { data, refetch } = useMobileUpdateQuery({
     skip: isSelfCustodial,
     fetchPolicy: 'no-cache',
   });
+
+  React.useEffect(() => {
+    if (__DEV__ && !isSelfCustodial && devScenario?.startsWith('home:update')) {
+      void refetch();
+    }
+  }, [devScenario, isSelfCustodial, refetch]);
 
   const buildNumber = Number(getBuildNumber());
   const mobileVersions = data?.mobileVersions;

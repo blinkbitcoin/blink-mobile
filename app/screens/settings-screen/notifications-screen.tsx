@@ -22,7 +22,7 @@ import {
 import { logIncomingTransactionSplashOptedOut } from '@app/utils/analytics';
 import { ListItem, makeStyles, Text } from '@rn-vui/themed';
 import * as React from 'react';
-import { TextInput } from 'react-native';
+import { Keyboard, TextInput, type TextInputInstance } from 'react-native';
 import { SettingsGroup } from './group';
 
 gql`
@@ -242,7 +242,7 @@ const NotificationRow: React.FC<NotificationRowProps> = ({
   const styles = useStyles();
   return (
     <ListItem containerStyle={styles.listItemContainer}>
-      <BlinkIcon name={CategoryIcons[category]} size={24} />
+      <BlinkIcon accessible={false} name={CategoryIcons[category]} size={24} />
       <ListItem.Content>
         <ListItem.Title>
           <Text type="p2">{title}</Text>
@@ -251,6 +251,7 @@ const NotificationRow: React.FC<NotificationRowProps> = ({
       <Switch
         value={enabled}
         onValueChange={(value) => onToggle(category, value, NotificationChannel.Push)}
+        accessibilityLabel={title}
       />
     </ListItem>
   );
@@ -263,7 +264,7 @@ export const SplashToggleRow: React.FC = () => {
 
   return (
     <ListItem containerStyle={styles.listItemContainer}>
-      <BlinkIcon name="receive" size={24} />
+      <BlinkIcon accessible={false} name="receive" size={24} />
       <ListItem.Content>
         <ListItem.Title>
           <Text type="p2">{LL.NotificationSettingsScreen.incomingTransactionSplash()}</Text>
@@ -276,6 +277,7 @@ export const SplashToggleRow: React.FC = () => {
           toastSplashSetting({ enabled: value, LL });
           if (!value) logIncomingTransactionSplashOptedOut({ source: 'settings' });
         }}
+        accessibilityLabel={LL.NotificationSettingsScreen.incomingTransactionSplash()}
       />
     </ListItem>
   );
@@ -336,6 +338,13 @@ export const SplashMinimumRow: React.FC = () => {
     setDraft(String(minSats));
   };
 
+  const inputRef = React.useRef<TextInputInstance>(null);
+
+  React.useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidHide', () => inputRef.current?.blur());
+    return () => sub.remove();
+  }, []);
+
   if (!enabled) return null;
 
   return (
@@ -346,6 +355,7 @@ export const SplashMinimumRow: React.FC = () => {
         </ListItem.Title>
       </ListItem.Content>
       <TextInput
+        ref={inputRef}
         style={styles.minimumInput}
         value={draft}
         onChangeText={setDraft}

@@ -31,7 +31,7 @@ export const PhoneLnAddress: React.FC = () => {
       loading={loading}
       title={lnAddress}
       leftBlinkIcon="phone"
-      rightIcon={<BlinkIcon name="copy-paste" size={20} color={colors.accent} />}
+      rightIcon={<BlinkIcon accessible={false} name="copy-paste" size={20} color={colors.accent} />}
       action={() =>
         copyToClipboard({
           content: lnAddress,

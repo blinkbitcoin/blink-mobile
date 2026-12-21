@@ -41,6 +41,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
           loadError: () => 'Could not load account info',
         },
       },
+      Accessibility: { copy: () => 'Copy' },
     },
   }),
 }));
@@ -102,6 +103,14 @@ describe('AccountFields', () => {
     const { getByTestId } = await renderFields();
     await fireEvent.press(getByTestId('account-info-identity-copy'));
     expect(mockCopyToClipboard).toHaveBeenCalledWith({ content: 'abc-pubkey' });
+  });
+
+  it('names each copy button, so a screen reader or an E2E flow can find it', async () => {
+    const { getAllByLabelText, getByTestId } = await renderFields();
+    expect(getAllByLabelText('Copy')).toEqual([
+      getByTestId('account-info-identity-copy'),
+      getByTestId('account-info-lightning-address-copy'),
+    ]);
   });
 
   it('copies the lightning address when the LN copy button is pressed', async () => {

@@ -1,4 +1,5 @@
 import { gql } from '@apollo/client';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useCardSecretsEncryptedLazyQuery } from '@app/graphql/generated';
 import { decryptAesGcm, encryptRsaOaep, generateRandomHexKey } from '@app/utils/crypto';
 import { recordAppError, toError } from '@app/utils/error-reporting';
@@ -116,6 +117,16 @@ export const useCardSecrets = () => {
       };
 
       setHasFailed(false);
+      const devScenario = __DEV__ ? getDevScenario() : null;
+      if (devScenario?.startsWith('card:') && devScenario !== 'card:secrets-error') {
+        const result: CardSecrets = {
+          pan: '4242424242424242',
+          cvc: '123',
+          expiry: devScenario === 'card:no-expiry' ? null : '2029-03',
+        };
+        setSecrets(result);
+        return result;
+      }
       try {
         const result = await withTimeout(
           readSecrets(),

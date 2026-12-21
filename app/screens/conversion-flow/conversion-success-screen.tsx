@@ -1,4 +1,5 @@
 import { SUCCESS_SHORT_HOLD_MS, SuccessScreen } from '@app/components/success-screen';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { ChooseExperienceEntry, type RootStackParamList } from '@app/navigation/stack-param-lists';
 import { DrainConversionReturn } from '@app/screens/conversion-flow/drain-conversion';
@@ -48,7 +49,7 @@ export const ConversionSuccessScreen = () => {
   return (
     <SuccessScreen
       title={LL.ConversionSuccessScreen.message()}
-      holdMs={SUCCESS_SHORT_HOLD_MS}
+      holdMs={__DEV__ && getDevScenario() === 'convert:success' ? 6000 : SUCCESS_SHORT_HOLD_MS}
       /** The conversion hook already buzzed as the conversion succeeded. */
       withHaptic={false}
       onHoldEnd={continueAfterSuccess}

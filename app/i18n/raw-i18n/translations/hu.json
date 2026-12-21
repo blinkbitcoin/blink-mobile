@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Összeg beállítása"
   },
   "Accessibility": {
+    "amountIn": "Összeg ebben: {currency: string}",
+    "clear": "Törlés",
+    "copyInviteLink": "Meghívó link másolása",
+    "hideBalance": "Egyenleg elrejtése",
+    "hidePassword": "Jelszó elrejtése",
+    "loading": "Betöltés",
+    "mapPlace": "Bitcoint elfogadó hely",
+    "moreInfo": "További információ",
+    "openInBrowser": "Megnyitás böngészőben",
+    "showBalance": "Egyenleg megjelenítése",
+    "showPassword": "Jelszó megjelenítése",
+    "swapAccounts": "Számlák felcserélése",
     "deleteKey": "Törlés",
     "swapCurrencyHint": "Átváltja a pénznemet, amelyben az összeget megadja",
     "switchToWallet": "Váltás erre: {wallet: string}",

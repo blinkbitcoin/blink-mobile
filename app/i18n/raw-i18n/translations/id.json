@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Tetapkan jumlah"
   },
   "Accessibility": {
+    "amountIn": "Jumlah dalam {currency: string}",
+    "clear": "Hapus",
+    "copyInviteLink": "Salin tautan undangan",
+    "hideBalance": "Sembunyikan saldo",
+    "hidePassword": "Sembunyikan kata sandi",
+    "loading": "Memuat",
+    "mapPlace": "Tempat yang menerima bitcoin",
+    "moreInfo": "Informasi lebih lanjut",
+    "openInBrowser": "Buka di browser",
+    "showBalance": "Tampilkan saldo",
+    "showPassword": "Tampilkan kata sandi",
+    "swapAccounts": "Tukar akun",
     "deleteKey": "Hapus",
     "swapCurrencyHint": "Mengganti mata uang untuk mengetik jumlah",
     "switchToWallet": "Beralih ke {wallet: string}",

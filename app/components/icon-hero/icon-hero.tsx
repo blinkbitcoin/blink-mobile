@@ -66,7 +66,7 @@ export const IconHero: React.FC<IconHeroProps> = ({
           style={[styles.iconContainer, hasIconBackground && styles.iconBackground, iconFrameStyle]}
         >
           {typeof icon === 'string' ? (
-            <BlinkIcon name={icon} size={iconSize} color={iconColor} />
+            <BlinkIcon accessible={false} name={icon} size={iconSize} color={iconColor} />
           ) : (
             icon
           )}

@@ -37,7 +37,7 @@ export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
 
   if (loading) {
     return (
-      <TouchableOpacity style={styles.loadingButtonContainer}>
+      <TouchableOpacity style={styles.loadingButtonContainer} accessible={false}>
         <ActivityIndicator size="small" color={colors.accent} />
       </TouchableOpacity>
     );
@@ -49,7 +49,7 @@ export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
         <View style={styles.contentRow}>
           {icon && (
             <View style={styles.leftIconContainer}>
-              <BlinkIcon name={icon} color={colors.accent} size={24} />
+              <BlinkIcon accessible={false} name={icon} color={colors.accent} size={24} />
             </View>
           )}
           <View style={styles.textColumn}>

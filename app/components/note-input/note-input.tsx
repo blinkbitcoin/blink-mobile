@@ -81,6 +81,7 @@ export const NoteInput: React.FC<NoteInputProps> = ({
           }}
           value={value}
           editable={editable}
+          accessibilityState={{ disabled: editable === false }}
           selectTextOnFocus
           maxLength={500}
           ref={textInputRef}

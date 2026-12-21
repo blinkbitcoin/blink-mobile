@@ -45,7 +45,7 @@ jest.mock('@app/hooks/use-app-config', () => ({
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
-      common: { error: () => 'Error', ok: () => 'OK' },
+      common: { error: () => 'Error', ok: () => 'OK', back: () => 'Back' },
       BlinkAddressScreen: { somethingWentWrong: () => 'Something went wrong' },
     },
   }),

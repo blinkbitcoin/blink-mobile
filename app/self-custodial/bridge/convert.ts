@@ -1,5 +1,6 @@
 /* eslint-disable camelcase */
 
+import { getDevScenario } from '@app/config/dev-scenario';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import {
   ConvertAmountAdjustment,
@@ -31,8 +32,7 @@ import {
   ReceivePaymentRequest,
   SendPaymentRequest,
 } from '@breeztech/breez-sdk-spark-react-native';
-
-import { MAX_SLIPPAGE_BPS, requireSparkTokenIdentifier } from '../config';
+import { hasDevSparkTokenScenario, MAX_SLIPPAGE_BPS, requireSparkTokenIdentifier } from '../config';
 import {
   measureIn,
   measurementGeneration,
@@ -360,12 +360,14 @@ const ALREADY_CONVERTED_MESSAGE = 'Already converted';
  *  bitcoin for one to it. */
 const directionDeliveredBy = (payment: Payment): ConvertDirection | undefined => {
   const { details } = payment;
-  /* istanbul ignore if -- defensive guard for payments without details */
+  /* istanbul ignore if -- every delivery told apart here first settled an attempt, which
+     takes a token or Spark payment (isRecordedAs); a payment without details, or of
+     another kind, is given no way */
   if (!details) return undefined;
   if (PaymentDetails.Token.instanceOf(details)) return ConvertDirection.BtcToUsd;
-  /* istanbul ignore else -- unreachable for recorded conversion deliveries */
+  /* istanbul ignore else -- unreachable for the same reason */
   if (PaymentDetails.Spark.instanceOf(details)) return ConvertDirection.UsdToBtc;
-  /* istanbul ignore next -- unreachable for recorded conversion deliveries */
+  /* istanbul ignore next -- unreachable for the same reason */
   return undefined;
 };
 
@@ -543,7 +545,9 @@ const settledByLook = (
   if (settled === undefined) return nothingSettled;
   const isThisAttempt = settled === lost.expectedDeliveries.length - 1;
   const isPaidInOtherwise = isThisAttempt && !isThisConversion(payment);
-  /* istanbul ignore if -- defensive guard for another conversion settling */
+  /* istanbul ignore if -- the only look settles after this conversion threw, so its last
+     attempt is this one, expected as this quote delivers: what matched it is this quote's
+     delivery. Kept should a look ever settle another conversion's attempts. */
   if (isPaidInOtherwise) return nothingSettled;
   const left = withoutAttempt(lost, settled, payment);
   const canBeAnotherAttempts =
@@ -1010,9 +1014,85 @@ const toConvertQuote = (
   };
 };
 
+let convertErrorOnceUsed = false;
+let lastConvertQuoteScenario: string | null | undefined;
+
 export const createGetConversionQuote =
   (sdk: BreezSdkInterface): GetConversionQuoteAdapter =>
   async (params) => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (__DEV__) {
+      const scenario = getDevScenario();
+      if (scenario !== lastConvertQuoteScenario) {
+        lastConvertQuoteScenario = scenario;
+        convertErrorOnceUsed = false;
+      }
+      if (scenario === 'convert:success' || scenario?.startsWith('sc:fund')) {
+        return {
+          feeAmount: toUsdMoneyAmount(5),
+          toAmount: params.toAmount,
+          execute: async () => ({ status: PaymentResultStatus.Success }),
+        };
+      }
+      if (scenario === 'convert:quote-pending') return new Promise(() => {});
+      if (scenario === 'convert:quote-error') throw new Error('Conversion quote failed');
+      if (scenario === 'convert:quote-error-once') {
+        if (!convertErrorOnceUsed) {
+          convertErrorOnceUsed = true;
+          throw new Error('Conversion quote failed');
+        }
+        return {
+          feeAmount: toUsdMoneyAmount(5),
+          toAmount: params.toAmount,
+          execute: async () => ({ status: PaymentResultStatus.Success }),
+        };
+      }
+      if (scenario === 'convert:quote-dust') {
+        return {
+          feeAmount: toUsdMoneyAmount(5),
+          toAmount: params.toAmount,
+          amountAdjustment: ConvertAmountAdjustment.IncreasedToAvoidDust,
+          execute: async () => ({ status: PaymentResultStatus.Success }),
+        };
+      }
+      if (scenario === 'convert:outcome-unknown') {
+        return {
+          feeAmount: toUsdMoneyAmount(5),
+          toAmount: params.toAmount,
+          execute: async () => failed(OUTCOME_UNKNOWN_MESSAGE, ConvertErrorCode.OutcomeUnknown),
+        };
+      }
+      if (scenario === 'convert:earlier-pending') {
+        return {
+          feeAmount: toUsdMoneyAmount(5),
+          toAmount: params.toAmount,
+          execute: async () =>
+            failed('Earlier conversion pending', ConvertErrorCode.EarlierConversionPending),
+        };
+      }
+      if (scenario === 'convert:earlier-found') {
+        return {
+          feeAmount: toUsdMoneyAmount(5),
+          toAmount: params.toAmount,
+          execute: async () =>
+            failed('Earlier conversion found', ConvertErrorCode.EarlierConversionFound),
+        };
+      }
+      if (scenario === 'convert:already-converted') {
+        return {
+          feeAmount: toUsdMoneyAmount(5),
+          toAmount: params.toAmount,
+          execute: async () => failed('Already converted', ConvertErrorCode.AlreadyConverted),
+        };
+      }
+      if (scenario && hasDevSparkTokenScenario?.(scenario)) {
+        return {
+          feeAmount: toUsdMoneyAmount(2),
+          toAmount: params.toAmount,
+          execute: async () => ({ status: PaymentResultStatus.Success }),
+        };
+      }
+    }
     const startedIn = measurementGeneration();
     try {
       const context = await withTimeout(

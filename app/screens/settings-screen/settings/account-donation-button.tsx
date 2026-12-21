@@ -22,7 +22,9 @@ export const AccountDonationButton: React.FC = () => {
       loading={loading}
       title={LL.SettingsScreen.donationButton()}
       leftBlinkIcon="donation-button"
-      rightIcon={<BlinkIcon name="arrow-square-out" size={20} color={colors.accent} />}
+      rightIcon={
+        <BlinkIcon accessible={false} name="arrow-square-out" size={20} color={colors.accent} />
+      }
       action={() => {
         Linking.openURL(getDonationButtonUrl(username));
       }}

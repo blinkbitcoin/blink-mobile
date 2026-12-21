@@ -36,12 +36,14 @@ import { UnseenTxAmountBadge, useUnseenTxBadgeState } from '@app/components/unse
 import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
 import { UsdConvertToBtcModal } from '@app/components/usd-convert-to-btc-modal';
 import WalletOverview from '@app/components/wallet-overview/wallet-overview';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
 import { TwoFactorNudgeCard } from '@app/custodial/components/two-factor-nudge-card';
 import { TwoFactorReminderBulletin } from '@app/custodial/components/two-factor-reminder-bulletin';
 import { TwoFactorSessionModal } from '@app/custodial/components/two-factor-session-modal';
 import { useCustodialRestrictions } from '@app/custodial/providers/restrictions';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
+import { isDevScenarioAvailable } from '@app/graphql/dev-scenario-link';
 import {
   AccountLevel,
   useBulletinsQuery,
@@ -227,7 +229,6 @@ export const HomeScreen: React.FC = () => {
   const isAuthed = useIsAuthed();
   const activeWallet = useActiveWallet();
   const { isSelfCustodial } = activeWallet;
-  useSelfCustodialNetworkMismatchToast();
   const {
     refreshWallets: refreshSelfCustodialWallets,
     isStableBalanceActive,
@@ -262,6 +263,7 @@ export const HomeScreen: React.FC = () => {
   } = useAppConfig();
 
   const isFocused = useIsFocused();
+  useSelfCustodialNetworkMismatchToast(isFocused);
 
   const {
     data: dataAuthed,
@@ -345,7 +347,10 @@ export const HomeScreen: React.FC = () => {
    * every instance; then drop `isCardBackendAvailable` from the gate below.
    * Ref PR #3899.
    */
-  const isCardBackendAvailable = blinkInstanceId === 'Staging';
+  const devScenario = useDevScenario();
+  const isCardBackendAvailable =
+    blinkInstanceId === 'Staging' ||
+    (isDevScenarioAvailable(blinkInstanceId) && (devScenario?.startsWith('card:') ?? false));
   /** The card belongs to the custodial account, so a self-custodial session leaves it
    *  out like the other custodial queries above, rather than adding another account's
    *  card to its own total. */
@@ -460,11 +465,15 @@ export const HomeScreen: React.FC = () => {
     transactionEdges: transactionsEdges,
   });
 
+  const isDevUnseenTx = __DEV__ && devScenario === 'home:unseen-tx' && isFocused;
+  const effectiveUnseenAmountText = isDevUnseenTx ? '+$2.00' : unseenAmountText;
   /** Both amount badges live in the same slot under the balance: the unseen-tx
    *  one takes it while it is on screen, the pending row holds it otherwise. */
-  const showUnseenBadge = isOutgoing
-    ? showOutgoingBadge
-    : showIncomingBadge && Boolean(unseenAmountText);
+  const showUnseenBadge = isDevUnseenTx
+    ? true
+    : isOutgoing
+      ? showOutgoingBadge
+      : showIncomingBadge && Boolean(unseenAmountText);
 
   /** Hidden amounts hide this one too: the slot sits directly under the balance the
    *  placeholder replaced, so showing the deposit here would spell out the very figure
@@ -474,8 +483,9 @@ export const HomeScreen: React.FC = () => {
 
   const badgeSlotContent = useBadgeSlotContent({
     showUnseenBadge,
-    unseenKey: latestUnseenTxId,
+    unseenKey: isDevUnseenTx ? 'dev-unseen-tx' : latestUnseenTxId,
     hasPendingAmount,
+    holdMs: isDevUnseenTx ? 60_000 : undefined,
   });
 
   const [modalVisible, setModalVisible] = React.useState(false);
@@ -745,13 +755,16 @@ export const HomeScreen: React.FC = () => {
       return;
     }
 
+    const isDefaultBalanceScenario =
+      isDevScenarioAvailable(blinkInstanceId) && devScenario === 'home:default-balance-modal';
     if (
       !isSelfCustodial &&
       !isDollarBalanceRestricted &&
       target === 'receiveBitcoin' &&
       !defaultAccountModalShown &&
-      numberOfTxs >= TransactionCountToTriggerSetDefaultAccountModal &&
-      blinkInstanceId === 'Main'
+      (numberOfTxs >= TransactionCountToTriggerSetDefaultAccountModal ||
+        isDefaultBalanceScenario) &&
+      (blinkInstanceId === 'Main' || isDefaultBalanceScenario)
     ) {
       toggleSetDefaultAccountModal();
       return;
@@ -837,8 +850,13 @@ export const HomeScreen: React.FC = () => {
   /** Disabled while the region resolves so a fast tap cannot reach the gated flow before
    *  the verdict lands; the explanation waits, since it would be wrong for a user who
    *  turns out to be ungated. A sanctioned region disables it outright. */
-  const isTransferDisabled = isDollarBalanceGated || isRestrictedRegion || isRegionPending;
-  const onTransferDisabledPress = isRegionPending ? undefined : onGatedDollarTap;
+  const isTransferDisabled =
+    isDollarBalanceGated ||
+    isRestrictedRegion ||
+    isRegionPending ||
+    isRestrictedRegionEvaluationPending;
+  const onTransferDisabledPress =
+    isRegionPending || isRestrictedRegionEvaluationPending ? undefined : onGatedDollarTap;
 
   /** A gated transfer must not hide the button while something else already disables it:
    *  the disabled button is the user's entry point to the explanation (WalletOverview
@@ -876,12 +894,18 @@ export const HomeScreen: React.FC = () => {
       <View style={styles.flex}>
         {/* React Native's Pressable: a modal is its own window on Android, outside
             the gesture-handler root app.tsx sets up. */}
-        <Pressable onPress={() => setModalVisible(false)}>
+        <Pressable onPress={() => setModalVisible(false)} accessibilityLabel={LL.common.close()}>
           <View style={styles.cover} />
         </Pressable>
       </View>
       <View style={styles.viewModal}>
-        <BlinkIcon name="minus" size={64} color={colors.textDisabled} style={styles.icon} />
+        <BlinkIcon
+          accessible={false}
+          name="minus"
+          size={64}
+          color={colors.textDisabled}
+          style={styles.icon}
+        />
         <Text type="h1">{LL.common.needWallet()}</Text>
         <View style={styles.openWalletContainer}>
           <BlinkPrimaryButton
@@ -990,8 +1014,8 @@ export const HomeScreen: React.FC = () => {
       <View style={styles.badgeSlot}>
         {badgeSlotContent === 'unseen' ? (
           <UnseenTxAmountBadge
-            key={latestUnseenTxId}
-            amountText={unseenAmountText ?? ''}
+            key={isDevUnseenTx ? 'dev-unseen-tx' : latestUnseenTxId}
+            amountText={effectiveUnseenAmountText ?? ''}
             visible={showUnseenBadge}
             onPress={handleUnseenBadgePress}
             isOutgoing={isOutgoing}
@@ -1028,6 +1052,7 @@ export const HomeScreen: React.FC = () => {
         />
         {homeErrorMessage && <BlinkErrorBox errorMessage={homeErrorMessage} />}
         {shownCardFailureMessage && <BlinkErrorBox errorMessage={shownCardFailureMessage} />}
+        {isSelfCustodial && <UnclaimedDepositBanner deposits={deposits} />}
         <View style={styles.listItemsContainer}>
           {buttons.map((item) => (
             <React.Fragment key={item.icon}>
@@ -1050,7 +1075,6 @@ export const HomeScreen: React.FC = () => {
             </React.Fragment>
           ))}
         </View>
-        {isSelfCustodial && <UnclaimedDepositBanner deposits={deposits} />}
         <NetworkStatusBanner />
         {shouldShowBanner && <BackupNudgeBanner onDismiss={dismissBanner} />}
         {shouldShowTwoFactorNudgeCard && <TwoFactorNudgeCard />}
@@ -1089,7 +1113,11 @@ export const HomeScreen: React.FC = () => {
           }}
         />
       </ScrollView>
-      <SlideUpHandle bottomOffset={15} onAction={() => navigation.navigate('transactionHistory')} />
+      <SlideUpHandle
+        bottomOffset={15}
+        onAction={() => navigation.navigate('transactionHistory')}
+        accessibilityLabel={LL.TransactionScreen.transactionHistoryTitle()}
+      />
       <BackupNudgeModal isVisible={shouldShowModal && isFocused} onClose={dismissModal} />
       <TwoFactorSessionModal
         isVisible={isTwoFactorModalVisible}

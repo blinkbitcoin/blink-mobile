@@ -1,4 +1,5 @@
 import type { SubscriptionOfferCardProps } from '@app/components/card-screen/subscription-offer-card';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
@@ -18,6 +19,9 @@ export type SubscriptionOffer = SubscriptionOfferCardProps & {
 export const useSubscriptionOffer = (): SubscriptionOffer => {
   const { LL, locale } = useI18nContext();
   const { cardSubscriptionPriceUsd } = useRemoteConfig();
+  const devScenario = useDevScenario();
+  const effectivePriceUsd =
+    __DEV__ && devScenario === 'card:paid-subscription' ? 29 : cardSubscriptionPriceUsd;
   const { formatCurrency, formatMoneyAmount } = useDisplayCurrency();
 
   return React.useMemo(() => {
@@ -25,7 +29,7 @@ export const useSubscriptionOffer = (): SubscriptionOffer => {
     const formatUsd = (amount: number) =>
       formatCurrency({ amountInMajorUnits: amount, currency: WalletCurrency.Usd });
 
-    if (cardSubscriptionPriceUsd === 0) {
+    if (effectivePriceUsd === 0) {
       const zeroAmount = formatMoneyAmount({
         moneyAmount: toUsdMoneyAmount(0),
         noFractionDigits: true,
@@ -50,7 +54,7 @@ export const useSubscriptionOffer = (): SubscriptionOffer => {
     return {
       isFree: false,
       title: copy.cardTitle(),
-      price: formatUsd(cardSubscriptionPriceUsd),
+      price: formatUsd(effectivePriceUsd),
       priceTone: 'accent',
       caption: copy.perYear(),
       rows: [
@@ -66,5 +70,5 @@ export const useSubscriptionOffer = (): SubscriptionOffer => {
         },
       ],
     };
-  }, [LL, cardSubscriptionPriceUsd, formatCurrency, formatMoneyAmount, locale]);
+  }, [LL, effectivePriceUsd, formatCurrency, formatMoneyAmount, locale]);
 };

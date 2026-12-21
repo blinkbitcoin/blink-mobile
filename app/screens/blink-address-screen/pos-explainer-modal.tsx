@@ -57,7 +57,7 @@ export const PosExplainerModal = ({ modalVisible, toggleModal }: SetAddressModal
           <Text type="h1" bold>
             {LL.BlinkAddressScreen.howToUseYourCashRegister()}
           </Text>
-          <TouchableOpacity onPress={toggleModal}>
+          <TouchableOpacity onPress={toggleModal} accessibilityLabel={LL.common.close()}>
             <BlinkIcon name="close" size={32} color={colors.textOnBackground} />
           </TouchableOpacity>
         </View>

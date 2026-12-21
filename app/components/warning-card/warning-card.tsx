@@ -34,7 +34,7 @@ export const WarningCard: React.FC<React.PropsWithChildren<WarningCardProps>> = 
     <View style={styles.content}>
       {title ? (
         <View style={styles.titleBox}>
-          <BlinkIcon name="warning" size={16} color={colors.warning} />
+          <BlinkIcon accessible={false} name="warning" size={16} color={colors.warning} />
           <Text color={colors.warning} style={styles.titleText}>
             {title}
           </Text>
@@ -42,7 +42,9 @@ export const WarningCard: React.FC<React.PropsWithChildren<WarningCardProps>> = 
       ) : null}
       {children ? (
         <View style={styles.row}>
-          {!title && <BlinkIcon name="warning" size={18} color={colors.warning} />}
+          {!title && (
+            <BlinkIcon accessible={false} name="warning" size={18} color={colors.warning} />
+          )}
           <Text type="p3" style={styles.body} numberOfLines={numberOfLines} ellipsizeMode="tail">
             {children}
           </Text>

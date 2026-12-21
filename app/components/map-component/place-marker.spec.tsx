@@ -91,6 +91,12 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({
+    LL: { Accessibility: { mapPlace: () => 'Place that accepts bitcoin' } },
+  }),
+}));
+
 describe('PlaceMarker', () => {
   it("sits its tip on the place's coordinate, keyed by the place's id", async () => {
     await renderMarker();

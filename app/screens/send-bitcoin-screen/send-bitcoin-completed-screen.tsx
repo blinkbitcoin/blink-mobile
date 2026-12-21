@@ -8,6 +8,7 @@ import { Screen } from '@app/components/screen';
 import { SuccessActionComponent } from '@app/components/success-action';
 import { SuccessActionTag } from '@app/components/success-action/success-action';
 import { CompletedTextAnimation, SuccessIconAnimation } from '@app/components/success-animation';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useSettingsScreenQuery } from '@app/graphql/generated';
 import { useScreenshot } from '@app/hooks';
@@ -111,9 +112,9 @@ const SuccessIconComponent: React.FC<{
   const getStatusIcon = () => {
     switch (status) {
       case 'SUCCESS':
-        return <BlinkIcon name="payment-success" size={100} />;
+        return <BlinkIcon accessible={false} name="payment-success" size={100} />;
       case 'QUEUED':
-        return <BlinkIcon name="payment-pending" size={100} />;
+        return <BlinkIcon accessible={false} name="payment-pending" size={100} />;
     }
   };
 
@@ -299,7 +300,9 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
   const usernameTitle = data?.me?.username || LL.common.blinkUser();
   const successActionMessage = useSuccessMessage(successAction, preimage);
   /** The Note shows the LNURL success action if present, otherwise the payment memo. */
-  const noteMessage = successActionMessage || note?.trim() || '';
+  const devNote =
+    __DEV__ && getDevScenario() === 'send:outcome:success-note' ? 'Thanks, order 42' : '';
+  const noteMessage = successActionMessage || note?.trim() || devNote;
   const Logo = mode === 'dark' ? LogoDarkMode : LogoLightMode;
 
   const { isTakingScreenshot, captureAndShare } = useScreenshot(viewRef);

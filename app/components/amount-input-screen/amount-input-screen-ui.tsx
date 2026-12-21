@@ -129,6 +129,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
       <View>
         <View style={styles.errorRow}>
           <BlinkIcon
+            accessible={false}
             name="warning"
             size={14}
             color={hasError ? theme.colors.error : 'transparent'}

@@ -13,15 +13,12 @@
 //                           Any other use needs an `oxlint-disable-next-line
 //                           color-tokens/no-static -- <why it must not invert>` comment.
 
-/** The deprecated names that have a semantic token to move to (themed.d.ts marks each
- *  one `@deprecated`). blue5 is deprecated too, but has no replacement until design rules
- *  on it; main only warns on it, and oxlint runs with --deny-warnings here, so it is left
- *  out. The other legacy blues (_blue, _lightBlue, _sky) now have their static* tokens. */
+/** Every deprecated name themed.d.ts marks `@deprecated`, as main's list has them. blue5
+ *  has no replacement until design rules on it, so its existing uses carry an
+ *  `oxlint-disable-next-line color-tokens/no-legacy` comment saying so, and a new use fails
+ *  like any other. The other legacy blues (_blue, _lightBlue, _sky) have static* tokens. */
 export const LEGACY_NAME =
-  /^(white|black|primary|grey[0-7]|red|error9|backdropWhite|backdropWhiter|_(white|black|lightGrey|lighterGrey|lightBlue|darkGrey|cardPill|blue|orange|sky|green|primary1|primary2|warningLight))$/;
-
-/** The deprecated blue with no semantic token yet. */
-export const LEGACY_BLUES = ['blue5'];
+  /^(white|black|primary|grey[0-7]|red|error9|blue5|backdropWhite|backdropWhiter|_(white|black|lightGrey|lighterGrey|lightBlue|darkGrey|cardPill|blue|orange|sky|green|primary1|primary2|warningLight))$/;
 
 /** The static* tokens: the static* keys of colors.ts, one for one. */
 export const STATIC_NAMES = [

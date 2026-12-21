@@ -34,7 +34,7 @@ export const RevokeApiKeyModal: React.FC<Props> = ({ apiKey, revoking, onClose, 
       dismissable={!revoking}
       showCloseIconButton={true}
       closeIconButtonAccessibilityLabel={LL.common.close()}
-      image={<BlinkIcon name="info" size={52} color={colors.accent} />}
+      image={<BlinkIcon accessible={false} name="info" size={52} color={colors.accent} />}
       title={LL.ApiScreen.revokeTitle()}
       body={
         <Text style={styles.body}>

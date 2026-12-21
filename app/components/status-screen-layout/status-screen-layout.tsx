@@ -29,7 +29,7 @@ export const StatusScreenLayout: React.FC<StatusScreenLayoutProps> = ({
     <View style={styles.container}>
       <View style={styles.content}>
         <View style={styles.iconCircle}>
-          <BlinkIcon name={icon} size={iconSize} color={iconColor} />
+          <BlinkIcon accessible={false} name={icon} size={iconSize} color={iconColor} />
         </View>
         {children}
       </View>

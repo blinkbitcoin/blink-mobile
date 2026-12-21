@@ -25,6 +25,7 @@ import { BlinkInfo } from '@app/components/atomic/blink-info';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { BottomSheet } from '@app/components/bottom-sheet';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { recordAppError, toError } from '@app/utils/error-reporting';
@@ -148,7 +149,12 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
   // on a merchant's site does not strand the user in Safari. tel:, mailto: and
   // lightning: have to reach the OS instead — InAppBrowser cannot open them.
   const openUrl = (url: string) => {
-    const open = isWebUrl(url) ? openExternalUrl(url) : Linking.openURL(url);
+    const open =
+      __DEV__ && getDevScenario() === 'map:unopenable-link'
+        ? Promise.reject(new Error('No handler for link'))
+        : isWebUrl(url)
+          ? openExternalUrl(url)
+          : Linking.openURL(url);
     open.catch(() => toastShow({ message: LL.MapScreen.cannotOpenLink(), LL }));
   };
 
@@ -310,6 +316,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
             {Boolean(details) && (
               <View style={styles.verification}>
                 <BlinkIcon
+                  accessible={false}
                   name={verification === VerificationState.Verified ? 'check-circle' : 'warning'}
                   size={14}
                   color={
@@ -444,6 +451,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   requiresAppLink: {
     // Restated rather than inherited: the themed Text falls back to black, not
     // to the surrounding BlinkInfo tint.
+    // oxlint-disable-next-line color-tokens/no-legacy -- blue5 has no replacement token yet (design to decide); move it over once it has one
     color: colors.blue5,
     fontFamily: fonts.bold,
     textDecorationLine: 'underline',

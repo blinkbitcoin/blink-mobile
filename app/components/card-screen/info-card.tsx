@@ -48,7 +48,7 @@ export const InfoCard: React.FC<InfoCardProps> = ({
   const styles = useStyles({ titleColor: resolvedTitleColor, isLg, bulletSpacing });
 
   const renderIcon = () => {
-    return <BlinkIcon name={icon} size={16} color={resolvedIconColor} />;
+    return <BlinkIcon accessible={false} name={icon} size={16} color={resolvedIconColor} />;
   };
 
   const renderBulletItems = () => {

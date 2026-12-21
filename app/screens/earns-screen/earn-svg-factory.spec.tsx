@@ -165,7 +165,8 @@ describe('SVGs', () => {
     const element = SVGs({ name, width: 120 }) as SvgElement;
 
     expect(element.type).toBe(file);
-    expect(element.props).toEqual({ width: 120 });
+    // Decorative: the card's title says what the illustration shows.
+    expect(element.props).toEqual({ width: 120, accessible: false });
   });
 
   it.each(themedIllustrationByQuizId)(
@@ -176,7 +177,7 @@ describe('SVGs', () => {
 
       const darkElement = SVGs({ name, width: 80, theme: 'dark' }) as SvgElement;
       expect(darkElement.type).toBe(dark);
-      expect(darkElement.props).toEqual({ width: 80 });
+      expect(darkElement.props).toEqual({ width: 80, accessible: false });
     },
   );
 

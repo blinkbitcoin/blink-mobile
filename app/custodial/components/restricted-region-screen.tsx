@@ -56,6 +56,7 @@ export const RestrictedRegionScreen: React.FC = () => {
           <View style={styles.headerSpacer} />
           <View style={styles.hero}>
             <BlinkIcon
+              accessible={false}
               name="warning"
               size={32}
               color={colors.accent}

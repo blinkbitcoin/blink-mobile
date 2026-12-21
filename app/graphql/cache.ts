@@ -44,8 +44,10 @@ gql`
 export const createCache = () =>
   new InMemoryCache({
     possibleTypes: {
-      // TODO: add other possible types
       Account: ['ConsumerAccount'],
+      InitiationVia: ['InitiationViaIntraLedger', 'InitiationViaLn', 'InitiationViaOnChain'],
+      SettlementVia: ['SettlementViaIntraLedger', 'SettlementViaLn', 'SettlementViaOnChain'],
+      UserUpdate: ['IntraLedgerUpdate', 'LnUpdate', 'OnChainUpdate', 'Price', 'RealtimePrice'],
     },
     typePolicies: {
       Globals: {

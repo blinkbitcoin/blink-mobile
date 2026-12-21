@@ -1,5 +1,6 @@
 import type { LatLng } from '@app/btcmap';
 import MapComponent from '@app/components/map-component';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useRegionQuery } from '@app/graphql/generated';
 import useDeviceLocation from '@app/hooks/use-device-location';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -46,6 +47,8 @@ Geolocation.setRNConfiguration({
 export const MapScreen: React.FC = () => {
   const { countryCode, loading } = useDeviceLocation();
   const { data: lastRegion, error: lastRegionError } = useRegionQuery();
+  const devScenario = useDevScenario();
+  const isDevRegionError = __DEV__ && devScenario === 'map:region-error';
   const { LL } = useI18nContext();
   const { width, height } = useWindowDimensions();
   const longitudeDelta = longitudeDeltaFor(width, height);
@@ -80,13 +83,13 @@ export const MapScreen: React.FC = () => {
   }, [LL]);
 
   React.useEffect(() => {
-    if (lastRegionError) {
+    if (lastRegionError || isDevRegionError) {
       // oxlint-disable-next-line react/set-state-in-effect -- re-applies the fallback each time the error or the alert callback changes, alongside the Alert side effect; moving it into render changes when it re-applies (and loops while LL is unstable)
       setInitializing(false);
       setInitialLocation(EL_ZONTE_COORDS);
       alertOnLocationError();
     }
-  }, [lastRegionError, alertOnLocationError]);
+  }, [lastRegionError, isDevRegionError, alertOnLocationError]);
 
   /** Picks the starting region once, the first time everything it depends on is known;
    *  set during render rather than in an effect so no frame commits without it. */

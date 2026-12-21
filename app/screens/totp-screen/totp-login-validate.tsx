@@ -1,4 +1,5 @@
 import { CodeInput } from '@app/components/code-input';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -35,6 +36,15 @@ export const TotpLoginValidateScreen: React.FC<Props> = ({ route }) => {
     async (code: string) => {
       try {
         setLoading(true);
+        if (__DEV__ && getDevScenario() === 'onboarding:phone-2fa') {
+          if (code === '000000') {
+            saveProfile(authToken);
+            navigation.reset({ routes: [{ name: 'Primary' }] });
+            return null;
+          }
+          setErrorMessage(LL.errors.generic());
+          return null;
+        }
 
         const url = `${authUrl}/auth/totp/validate`;
 
@@ -84,7 +94,7 @@ export const TotpLoginValidateScreen: React.FC<Props> = ({ route }) => {
         setLoading(false);
       }
     },
-    [authToken, navigation, authUrl, saveProfile],
+    [authToken, navigation, authUrl, saveProfile, LL.errors],
   );
 
   const header = LL.TotpLoginValidateScreen.content();

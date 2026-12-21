@@ -78,7 +78,7 @@ export const OnboardingLayout: React.FC<OnboardingLayoutProps> = ({
 
         {iconName && (
           <View style={styles.iconWrapper}>
-            <BlinkIcon name={iconName} color={colors.accent} size={110} />
+            <BlinkIcon accessible={false} name={iconName} color={colors.accent} size={110} />
           </View>
         )}
 

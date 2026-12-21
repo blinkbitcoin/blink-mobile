@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { WalletCurrency } from '@app/graphql/generated';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
@@ -742,6 +743,18 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
   }, [autoConvertMinSats, convertMoneyAmount, formatMoneyAmount]);
 
   const autoConvertStatus = useAutoConvertStatus(paymentRequest);
+  const devScenario = useDevScenario();
+
+  useEffect(() => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (__DEV__ && devScenario === 'receive:paid' && requestState !== PaymentRequestState.Paid) {
+      const timer = setTimeout(() => {
+        setRequestState(PaymentRequestState.Paid);
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [devScenario, requestState]);
 
   useEffect(() => {
     if (requestState !== PaymentRequestState.Created) return;

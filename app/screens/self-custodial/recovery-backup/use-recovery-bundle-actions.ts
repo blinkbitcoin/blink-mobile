@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { networkLabelFor } from '@app/self-custodial/config';
@@ -125,7 +126,16 @@ export const useRecoveryBundleActions = (): RecoveryBundleActions => {
     if (sharing) return false;
     setSharing(true);
     try {
-      const json = await loadBundleForExport();
+      /* istanbul ignore next -- __DEV__ E2E scenario hook */
+      if (__DEV__ && getDevScenario() === 'account:bundle-export-fail') {
+        throw new Error('Bundle export failed');
+      }
+      const json =
+        (await loadBundleForExport()) ??
+        /* istanbul ignore next -- __DEV__ E2E scenario hook */
+        (__DEV__ && getDevScenario()?.startsWith('sc:fund')
+          ? JSON.stringify({ version: 1, devFixture: true }, null, 2)
+          : null);
       if (!json) return false;
       // `useInternalStorage` is honored by the Android native module
       // (ShareIntent.java) but missing from the lib's ShareOptions type.

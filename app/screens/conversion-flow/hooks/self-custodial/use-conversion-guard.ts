@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import type { WalletCurrency } from '@app/graphql/generated';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import { toWalletMoneyAmount } from '@app/types/amounts';
@@ -7,6 +8,12 @@ import { useMemo } from 'react';
 import { buildConvertParams } from '../../build-convert-params';
 
 import { useConversionQuote } from '../use-conversion-quote';
+
+const CONFIRMATION_QUOTE_DEV_SCENARIOS = new Set([
+  'convert:quote-pending',
+  'convert:quote-error',
+  'convert:quote-error-once',
+]);
 
 export type UseSelfCustodialConversionGuardParams = {
   fromCurrency: WalletCurrency | undefined;
@@ -32,6 +39,7 @@ export const useSelfCustodialConversionGuard = ({
   const quoteParams = useMemo(() => {
     if (!enabled || !convertMoneyAmount || !fromCurrency) return null;
     if (amountInSourceCurrency <= 0) return null;
+    if (__DEV__ && CONFIRMATION_QUOTE_DEV_SCENARIOS.has(getDevScenario() ?? '')) return null;
     const primary = toWalletMoneyAmount(amountInSourceCurrency, fromCurrency);
     return buildConvertParams(primary, fromCurrency, convertMoneyAmount);
   }, [enabled, convertMoneyAmount, amountInSourceCurrency, fromCurrency]);

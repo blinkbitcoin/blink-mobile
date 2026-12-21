@@ -82,7 +82,7 @@ export const SectionCompleted: React.FC<Props> = ({ route }) => {
       />
       <View style={styles.container}>
         <View style={styles.divider} />
-        <BadgerShovelBitcoin />
+        <BadgerShovelBitcoin accessible={false} />
         <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.headerSection}>
           {LL.EarnScreen.sectionsCompleted()}
         </Text>

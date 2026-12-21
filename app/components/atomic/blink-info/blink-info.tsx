@@ -25,6 +25,7 @@ export const BlinkInfo: React.FC<BlinkInfoProps> = ({ children, isWarning }) => 
         <Text
           style={styles.textContainer}
           type={'p3'}
+          // oxlint-disable-next-line color-tokens/no-legacy -- blue5 has no replacement token yet (design to decide); move it over once it has one
           color={isWarning ? colors.warning : colors.blue5}
         >
           {children}
@@ -57,6 +58,7 @@ const useStyles = makeStyles(({ colors }, props: StyleProps) => ({
     width: 3,
     borderTopLeftRadius: 3,
     borderBottomLeftRadius: 3,
+    // oxlint-disable-next-line color-tokens/no-legacy -- blue5 has no replacement token yet (design to decide); move it over once it has one
     backgroundColor: props.isWarning ? colors.warning : colors.blue5,
     height: '100%',
   },

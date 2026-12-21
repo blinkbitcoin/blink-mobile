@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Tap to set amount"
   },
   "Accessibility": {
+    "amountIn": "Isixa nge-{currency: string}",
+    "clear": "Sula",
+    "copyInviteLink": "Khuphela ikhonkco lesimemo",
+    "hideBalance": "Fihla ibhalansi",
+    "hidePassword": "Fihla iphasiwedi",
+    "loading": "Iyalayisha",
+    "mapPlace": "Indawo eyamkela i-bitcoin",
+    "moreInfo": "Ulwazi olungakumbi",
+    "openInBrowser": "Vula kwibhrawuza",
+    "showBalance": "Bonisa ibhalansi",
+    "showPassword": "Bonisa iphasiwedi",
+    "swapAccounts": "Tshintshanisa iiakhawunti",
     "deleteKey": "Cima",
     "swapCurrencyHint": "Itshintsha imali obhala ngayo isixa",
     "switchToWallet": "Tshintshela kwi-{wallet: string}",

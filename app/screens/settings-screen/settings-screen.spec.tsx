@@ -419,6 +419,7 @@ describe('Settings Screen', () => {
     });
 
     const headerButton = getHeaderButton(header);
+    expect(within(header).getByLabelText('Notifications')).toBe(headerButton);
     await fireEvent.press(headerButton);
     expect(mockNavigate).toHaveBeenCalledWith('notificationHistory');
 
