@@ -49,7 +49,7 @@ export const TrialAccountLimitsModal: React.FC<TrialAccountLimitsModalProps> = (
     <CustomModal
       isVisible={isVisible}
       toggleModal={closeModal}
-      image={<BlinkIcon name="upgrade" color={colors.accent} size={100} />}
+      image={<BlinkIcon accessible={false} name="upgrade" color={colors.accent} size={100} />}
       title={LL.GetStartedScreen.trialAccountLimits.modalTitle()}
       titleFontSize={21}
       body={

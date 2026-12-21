@@ -85,7 +85,13 @@ export const PendingHourglass: React.FC<PendingHourglassProps> = ({ size, color 
 
   return (
     <Animated.View style={[{ width: size, height: size }, turnStyle]}>
-      <Svg width={size} height={size} viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`} fill="none">
+      <Svg
+        accessible={false}
+        width={size}
+        height={size}
+        viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
+        fill="none"
+      >
         <Defs>
           <ClipPath id="pending-hourglass-top">
             <Path d={TOP_CHAMBER} />

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { RuleTester } from 'oxlint/plugins-dev';
-import plugin, { LEGACY_BLUES, LEGACY_NAME, STATIC_NAMES } from './oxlint-color-tokens.mts';
+import plugin, { LEGACY_NAME, STATIC_NAMES } from './oxlint-color-tokens.mts';
 
 // Main pins its ESLint guard by what ESLint reports on small fixtures
 // (app/rne-theme/__tests__/colors-lint.spec.ts there); these are the same cases, run
@@ -66,7 +66,6 @@ tester.run('no-legacy', legacy, {
     'for (const { grey2 } of list) use(grey2)',
     'function f({ grey2 }) { return grey2 }',
     // No replacement yet, so not flagged here (oxlint runs with --deny-warnings).
-    ...LEGACY_BLUES.map((key) => `const c = colors.${key}`),
   ],
   invalid: [
     'const c = colors.grey2',
@@ -80,6 +79,7 @@ tester.run('no-legacy', legacy, {
     'const { theme: { colors: { grey2 } } } = useTheme()',
     'makeStyles(({ colors: { grey2 } }) => ({ a: { color: grey2 } }))',
     'let grey2; ({ grey2 } = colors)',
+    'const c = colors.blue5',
   ].map((code) => ({ code, errors: 1 })),
 });
 
@@ -99,10 +99,8 @@ describe('legacy color token names', () => {
     for (const key of deprecatedKeys) assert.ok(paletteKeys.includes(key), key);
   });
 
-  it('flags every legacy name but blue5, which has no replacement yet', () => {
-    for (const key of deprecatedKeys) {
-      assert.equal(LEGACY_NAME.test(key), !LEGACY_BLUES.includes(key), key);
-    }
+  it('flags every legacy name, blue5 included', () => {
+    for (const key of deprecatedKeys) assert.equal(LEGACY_NAME.test(key), true, key);
   });
 
   it('flags no current token', () => {

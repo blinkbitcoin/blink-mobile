@@ -58,6 +58,7 @@ export const BlinkErrorBox: React.FC<BlinkErrorBoxProps> = ({
       >
         {!noIcon && (
           <BlinkIcon
+            accessible={false}
             name={centered ? 'warning' : 'info'}
             size={16}
             color={lineColor}
@@ -79,7 +80,7 @@ export const BlinkErrorBox: React.FC<BlinkErrorBoxProps> = ({
 
   return (
     <View style={styles.container}>
-      {!noIcon && <BlinkIcon name="warning" size={14} color={color} />}
+      {!noIcon && <BlinkIcon accessible={false} name="warning" size={14} color={color} />}
       <Text style={styles.textContainer} type={'p3'} color={color}>
         {errorMessage}
       </Text>

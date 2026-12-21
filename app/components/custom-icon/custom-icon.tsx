@@ -19,31 +19,31 @@ export const CustomIcon = ({
   size?: number;
 }) => {
   if (name === 'custom-receive-bitcoin') {
-    return <ReceiveBitcoinIcon color={color} />;
+    return <ReceiveBitcoinIcon accessible={false} color={color} />;
   }
   if (name === 'custom-info-icon') {
-    return <InfoIcon color={color} />;
+    return <InfoIcon accessible={false} color={color} />;
   }
   if (name === 'custom-copy-icon') {
-    return <CopyIcon color={color} />;
+    return <CopyIcon accessible={false} color={color} />;
   }
   if (name === 'custom-share-icon') {
-    return <ShareIcon color={color} />;
+    return <ShareIcon accessible={false} color={color} />;
   }
   if (name === 'custom-error-icon') {
-    return <ErrorIcon color={color} />;
+    return <ErrorIcon accessible={false} color={color} />;
   }
   if (name === 'custom-merchant-icon') {
-    return <MerchantIcon color={color} />;
+    return <MerchantIcon accessible={false} color={color} />;
   }
   if (name === 'custom-chevron-down-icon') {
-    return <ChevronDownIcon color={color} />;
+    return <ChevronDownIcon accessible={false} color={color} />;
   }
   if (name === 'custom-web-link-icon') {
-    return <WebLink color={color} />;
+    return <WebLink accessible={false} color={color} />;
   }
   if (name === 'nfc') {
-    return <NFCIcon color={color} width={size} height={size} />;
+    return <NFCIcon accessible={false} color={color} width={size} height={size} />;
   }
   return <View />;
 };

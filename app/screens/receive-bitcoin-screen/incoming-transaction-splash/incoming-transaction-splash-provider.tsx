@@ -1,4 +1,10 @@
-import { WalletCurrency } from '@app/graphql/generated';
+import { useDevScenario } from '@app/config/dev-scenario';
+import {
+  type TransactionFragment,
+  TxDirection,
+  TxStatus,
+  WalletCurrency,
+} from '@app/graphql/generated';
 import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { useHideBalanceSetting } from '@app/hooks/use-hide-balance-setting';
 import { IncomingTransactionSplashContext } from '@app/hooks/use-incoming-transaction-splash';
@@ -23,7 +29,7 @@ import {
 import { AppState, Keyboard } from 'react-native';
 import { decideSplash } from './decide-splash';
 import { IncomingTransactionSplashOverlay } from './incoming-transaction-splash-overlay';
-import type { SplashCandidate } from './types';
+import { type SplashCandidate, SplashPaymentType } from './types';
 import { toastSplashSetting, useSplashSettings } from './use-splash-settings';
 
 export type ShownSplash = SplashCandidate & {
@@ -33,8 +39,97 @@ export type ShownSplash = SplashCandidate & {
   amountHidden: boolean;
 };
 
+const buildDevSplashCandidates = (scenario: string): SplashCandidate[] | null => {
+  if (!__DEV__ || !scenario.startsWith('receive:splash')) return null;
+  const nowSec = Math.floor(Date.now() / 1000);
+  const makeTx = (
+    id: string,
+    opts?: {
+      sats?: number;
+      displayAmount?: number;
+      memo?: string | null;
+      status?: TxStatus;
+      createdAt?: number;
+    },
+  ): TransactionFragment => ({
+    __typename: 'Transaction',
+    id,
+    direction: TxDirection.Receive,
+    status: opts?.status ?? TxStatus.Success,
+    memo: opts?.memo ?? null,
+    createdAt: opts?.createdAt ?? nowSec,
+    settlementAmount: opts?.sats ?? 5000,
+    settlementFee: 0,
+    settlementDisplayFee: '0',
+    settlementCurrency: WalletCurrency.Btc,
+    settlementDisplayAmount: (opts?.displayAmount ?? 5).toFixed(2),
+    settlementDisplayCurrency: 'USD',
+    settlementPrice: {
+      __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit',
+      base: 100000,
+      offset: 6,
+      currencyUnit: 'USDCENT',
+      formattedAmount: '0.1',
+    },
+    initiationVia: {
+      __typename: 'InitiationViaLn',
+      paymentHash: `hash-${id}`,
+      paymentRequest: 'lnbc50u1p0fixture',
+    },
+    settlementVia: {
+      __typename: 'SettlementViaLn',
+      preImage: null,
+    },
+  });
+
+  if (scenario === 'receive:splash:note') {
+    return [
+      {
+        transaction: makeTx('dev-splash-note', { memo: 'Coffee' }),
+        paymentType: SplashPaymentType.Lightning,
+      },
+    ];
+  }
+  if (scenario === 'receive:splash:onchain') {
+    return [
+      {
+        transaction: makeTx('dev-splash-onchain', { status: TxStatus.Pending }),
+        paymentType: SplashPaymentType.Onchain,
+      },
+    ];
+  }
+  if (scenario === 'receive:splash:two') {
+    return [
+      { transaction: makeTx('dev-splash-1'), paymentType: SplashPaymentType.Lightning },
+      {
+        transaction: makeTx('dev-splash-2', { sats: 2500, displayAmount: 2.5 }),
+        paymentType: SplashPaymentType.Lightning,
+      },
+    ];
+  }
+  if (scenario === 'receive:splash:small') {
+    return [
+      {
+        transaction: makeTx('dev-splash-small', { sats: 50, displayAmount: 0.05 }),
+        paymentType: SplashPaymentType.Lightning,
+      },
+    ];
+  }
+  if (scenario === 'receive:splash:old') {
+    return [
+      {
+        transaction: makeTx('dev-splash-old', { createdAt: nowSec - 60 }),
+        paymentType: SplashPaymentType.Lightning,
+        createdAtIsSettlement: true,
+      },
+    ];
+  }
+  return [{ transaction: makeTx('dev-splash-ln'), paymentType: SplashPaymentType.Lightning }];
+};
+
 export const IncomingTransactionSplashProvider: React.FC<PropsWithChildren> = ({ children }) => {
   const [shown, setShown] = useState<ShownSplash | null>(null);
+  const devScenario = useDevScenario();
 
   const { LL } = useI18nContext();
   const settings = useSplashSettings();
@@ -173,6 +268,35 @@ export const IncomingTransactionSplashProvider: React.FC<PropsWithChildren> = ({
     },
     [accept],
   );
+
+  useEffect(() => {
+    if (!__DEV__ || !devScenario?.startsWith('receive:splash')) return;
+    const targetRoute =
+      devScenario === 'receive:splash:send'
+        ? 'sendBitcoinDestination'
+        : devScenario === 'receive:splash:receive'
+          ? 'receiveBitcoin'
+          : 'Home';
+    const waitForReturn = devScenario === 'receive:splash:after-settings';
+    let leftHome = !waitForReturn;
+    let fired = false;
+    const timer = setInterval(() => {
+      if (fired) return;
+      const route = navigationRef.isReady() ? navigationRef.getCurrentRoute()?.name : undefined;
+      if (!leftHome) {
+        if (route === 'security' || route === 'notificationSettingsScreen') {
+          leftHome = true;
+        }
+        return;
+      }
+      if (route !== targetRoute) return;
+      fired = true;
+      clearInterval(timer);
+      const candidates = buildDevSplashCandidates(devScenario);
+      if (candidates) showSplashes(candidates);
+    }, 500);
+    return () => clearInterval(timer);
+  }, [devScenario, showSplashes]);
 
   const refresh = useCallback((candidate: SplashCandidate) => {
     setShown((current) =>

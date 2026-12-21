@@ -892,6 +892,24 @@ const generateHomeMock = ({
                   id: SHARED_ACCOUNT_ID,
                   level,
                   defaultWalletId: 'btc-wallet',
+                  realtimePrice: {
+                    __typename: 'RealtimePrice',
+                    id: 'realtime-price-id',
+                    timestamp: 1677184189,
+                    denominatorCurrency: 'USD',
+                    btcSatPrice: {
+                      __typename: 'PriceOfOneSat',
+                      base: 100000,
+                      offset: 6,
+                      currencyUnit: 'USDCENT',
+                    },
+                    usdCentPrice: {
+                      __typename: 'PriceOfOneUsdCent',
+                      base: 100000000,
+                      offset: 6,
+                      currencyUnit: 'USDCENT',
+                    },
+                  },
                   wallets: [
                     {
                       __typename: 'BTCWallet',

@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
 import { FreshAccountRead, useFreshAccountRead } from '@app/custodial/hooks/use-fresh-account-read';
 import { useSettingsScreenQuery, WalletCurrency } from '@app/graphql/generated';
@@ -8,7 +9,7 @@ import { useMigrateNowRemedy } from '@app/screens/account-migration/hooks/use-mi
 import {
   TwoFactorPrompt,
   type TwoFactorPromptOrigin,
-  type TwoFactorReminderReason,
+  TwoFactorReminderReason,
   TwoFactorSessionPrompt,
   TwoFactorTier,
 } from '@app/types/two-factor-enforcement';
@@ -439,25 +440,55 @@ export const TwoFactorEnforcementProvider: React.FC<React.PropsWithChildren> = (
     });
   }, [reminderBulletinReason, registerDismissal]);
 
+  const devScenario = useDevScenario();
+  const isDevMandatory = __DEV__ && devScenario === 'settings:totp-mandatory';
+  const isDevBanner = __DEV__ && devScenario === 'settings:totp-required';
+  const isDevNudge = __DEV__ && devScenario === 'security:totp-nudge';
+  const isDevReminder = __DEV__ && devScenario === 'security:totp-reminder';
+  const isDevSessionModal = __DEV__ && devScenario === 'security:totp-session-modal';
+  const isDevLastClose = __DEV__ && devScenario === 'security:totp-last-close';
+  const isDevModal = isDevSessionModal || isDevLastClose;
+
+  const devTier =
+    isDevMandatory || isDevModal
+      ? TwoFactorTier.Enforced
+      : isDevReminder || isDevBanner
+        ? TwoFactorTier.Recommended
+        : isDevNudge
+          ? TwoFactorTier.Suggested
+          : null;
+
   const contextValue = useMemo(
     () => ({
-      tier,
-      unmetTier,
-      isEnforced,
+      tier: devTier ?? tier,
+      unmetTier: devTier ?? unmetTier,
+      isEnforced: isDevMandatory || isDevModal ? true : isEnforced,
       hasAuthenticator,
       enforcedCurrency: record.enforcedCurrency,
       enforcedThreshold: record.enforcedThreshold,
       isHoldingEnforcedThreshold: isHoldingEnforcedThreshold(record, wallets),
-      remainingDismissals: dismissalsLeft,
+      remainingDismissals: isDevSessionModal ? 2 : isDevLastClose ? 1 : dismissalsLeft,
       isCustodyExitOffered,
       isCustodyExitOff,
-      sessionPrompt,
-      isSessionStartPending,
+      sessionPrompt: isDevMandatory
+        ? TwoFactorSessionPrompt.ProtectionRequired
+        : isDevModal
+          ? TwoFactorSessionPrompt.SessionModal
+          : sessionPrompt,
+      isSessionStartPending: isDevMandatory || isDevModal ? true : isSessionStartPending,
       isPreparingSessionStart,
-      isProtectionGateActive,
-      shouldShowNudgeCard,
-      reminderBulletinReason,
-      shouldShowSettingsBanner,
+      isProtectionGateActive: isDevMandatory ? true : isProtectionGateActive,
+      shouldShowNudgeCard: isDevNudge ? true : shouldShowNudgeCard,
+      reminderBulletinReason:
+        devScenario === 'security:totp-reminder-dismissed'
+          ? null
+          : isDevReminder
+            ? TwoFactorReminderReason.FirstSessions
+            : reminderBulletinReason,
+      shouldShowSettingsBanner:
+        isDevBanner || isDevNudge || isDevReminder || isDevModal || isDevMandatory
+          ? true
+          : shouldShowSettingsBanner,
       markPromptShown,
       dismissNudgeCard,
       dismissReminderBulletin,
@@ -465,6 +496,15 @@ export const TwoFactorEnforcementProvider: React.FC<React.PropsWithChildren> = (
       registerDismissal,
     }),
     [
+      devScenario,
+      devTier,
+      isDevMandatory,
+      isDevBanner,
+      isDevNudge,
+      isDevReminder,
+      isDevSessionModal,
+      isDevLastClose,
+      isDevModal,
       tier,
       unmetTier,
       isEnforced,

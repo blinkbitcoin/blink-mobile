@@ -1,4 +1,5 @@
 import { gql } from '@apollo/client';
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   HomeAuthedDocument,
   PaymentSendResult,
@@ -16,6 +17,7 @@ import {
 } from '@app/graphql/generated';
 import { getErrorMessages } from '@app/graphql/utils';
 import { useSendAttemptGuard } from '@app/hooks/use-send-attempt-guard';
+import { SelfCustodialErrorCode } from '@app/types/sdk-error-code';
 import {
   type FoundPayment,
   type GuardedSend,
@@ -23,7 +25,7 @@ import {
   type SendAttemptGuard,
 } from '@app/types/send-attempt';
 import { reportError } from '@app/utils/error-logging';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import Crypto from 'react-native-quick-crypto';
 
 import type {
@@ -31,6 +33,7 @@ import type {
   PaymentSendExtraInfo,
   SendPaymentMutation,
 } from './payment-details/index.types';
+import { SendAllErrorCode } from './send-all-error';
 import { type SendAttemptDraft, SendAttemptRefusal } from './send-attempt';
 
 export type PaymentSendCompletedStatus = 'SUCCESS' | 'PENDING';
@@ -369,6 +372,7 @@ export const useSendPayment = (
 
   // Sticky: money may have moved, so the caller must stop trusting its balance snapshot.
   const [hasAttemptedSend, setHasAttemptedSend] = useState(false);
+  const devUnknownAttemptedRef = useRef(false);
   /**
    * Whether a further attempt is barred. Kept apart from hasAttemptedSend because the two
    * answer different questions: a send that failed or threw must be retryable (same key,
@@ -453,6 +457,141 @@ export const useSendPayment = (
           };
 
           try {
+            if (__DEV__) {
+              const scenario = getDevScenario();
+              if (scenario === 'send:outcome:already-paid') {
+                return { status: PaymentSendResult.AlreadyPaid };
+              }
+              if (scenario === 'send:outcome:fail') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SelfCustodialErrorCode.NetworkError,
+                };
+              }
+              if (scenario === 'send:outcome:insufficient-funds') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SelfCustodialErrorCode.InsufficientFunds,
+                };
+              }
+              if (scenario === 'send:outcome:unknown') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SelfCustodialErrorCode.OutcomeUnknown,
+                  extraInfo: { checkHistory: true, sendAnyway: () => {} },
+                };
+              }
+              if (scenario === 'send:outcome:earlier-found') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SendAttemptRefusal.EarlierPaymentFound,
+                  extraInfo: { earlierPaymentId: 'tx-earlier-1' },
+                };
+              }
+              if (scenario === 'send:outcome:requote-balance') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SendAllErrorCode.RequoteRequired,
+                };
+              }
+              if (scenario === 'send:outcome:requote-fee') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SendAllErrorCode.InvalidFee,
+                };
+              }
+              if (scenario === 'send:outcome:send-all-disabled') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SendAllErrorCode.Disabled,
+                };
+              }
+              if (scenario === 'send:outcome:payee-cap') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SendAllErrorCode.InvoiceAmountTooLow,
+                };
+              }
+              if (scenario === 'send:outcome:too-small') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SendAllErrorCode.InsufficientBalance,
+                };
+              }
+              if (scenario === 'send:outcome:quote-moved') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SelfCustodialErrorCode.QuoteMoved,
+                };
+              }
+              if (scenario === 'send:outcome:converted-not-sent') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SelfCustodialErrorCode.ConvertedNotSent,
+                };
+              }
+              if (scenario === 'send:outcome:converted-reverting') {
+                setSendLocked(false);
+                return {
+                  status: PaymentSendResult.Failure,
+                  errorsMessage: SelfCustodialErrorCode.ConvertedNotSentConvertingBack,
+                };
+              }
+              if (scenario === 'send:outcome:success-note') {
+                return {
+                  status: PaymentSendResult.Success,
+                  transaction: {
+                    id: 'fixture-tx-note',
+                    memo: 'Thanks, order 42',
+                  } as Partial<Transaction>,
+                };
+              }
+              if (scenario === 'send:outcome:success') {
+                return {
+                  status: PaymentSendResult.Success,
+                  transaction: {
+                    createdAt: Math.floor(Date.now() / 1000),
+                  } as Partial<Transaction>,
+                };
+              }
+              if (scenario === 'send:outcome:queued') {
+                return {
+                  status: PaymentSendResult.Pending,
+                  extraInfo: {
+                    arrivalAtMempoolEstimate: Math.floor(Date.now() / 1000) + 600,
+                  },
+                };
+              }
+              if (scenario === 'send:payment-status-pending') {
+                return { status: PaymentSendResult.Pending };
+              }
+              if (scenario === 'send:payment-pending') {
+                return await new Promise<SendPaymentOutcome>(() => {});
+              }
+              if (scenario === 'send:outcome:unknown-then-sent') {
+                if (!devUnknownAttemptedRef.current) {
+                  devUnknownAttemptedRef.current = true;
+                  setSendLocked(false);
+                  return {
+                    status: PaymentSendResult.Failure,
+                    errorsMessage: SelfCustodialErrorCode.OutcomeUnknown,
+                    extraInfo: { checkHistory: true, sendAnyway: () => {} },
+                  };
+                }
+                return { status: PaymentSendResult.Success };
+              }
+            }
             const outcome = outcomeOf(
               await sendGuarded({ guardSend, draftAttempt, idempotencyKey, dispatch }),
             );

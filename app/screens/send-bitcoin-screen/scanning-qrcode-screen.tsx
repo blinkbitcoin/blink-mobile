@@ -1,6 +1,7 @@
 import { gql } from '@apollo/client';
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useAccountDefaultWalletLazyQuery, useRealtimePriceQuery } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
@@ -96,7 +97,10 @@ export const ScanningQRCodeScreen: React.FC = () => {
     theme: { colors },
   } = useTheme();
 
-  const [pending, setPending] = React.useState(false);
+  const devScenario = useDevScenario();
+  const [pending, setPending] = React.useState(
+    () => __DEV__ && devScenario === 'send:scan:processing',
+  );
   const [scannedCache, setScannedCache] = React.useState(new Set<string>());
   const [hasPermission, setHasPermission] = React.useState(false);
   const [isCameraUnavailable, setIsCameraUnavailable] = React.useState(false);
@@ -145,6 +149,15 @@ export const ScanningQRCodeScreen: React.FC = () => {
     };
     checkPermission();
   }, []);
+
+  React.useEffect(() => {
+    if (!__DEV__ || devScenario !== 'send:scan:service-error') return;
+    Alert.alert(
+      LL.ScanningQRCodeScreen.unresolvedTitle(),
+      LL.ScanningQRCodeScreen.unresolvedContent({ found: 'lnurl1dev' }),
+      [{ text: LL.common.ok() }],
+    );
+  }, [devScenario, LL]);
 
   const loadInBrowser = (url: string) => {
     Linking.openURL(url).catch((err) => Alert.alert(err.toString()));

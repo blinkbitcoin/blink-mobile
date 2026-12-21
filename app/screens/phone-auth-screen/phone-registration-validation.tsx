@@ -287,6 +287,7 @@ export const PhoneRegistrationValidateScreen: React.FC<PhoneRegistrationValidate
           autoFocus={true}
           textContentType={'oneTimeCode'}
           keyboardType="numeric"
+          accessibilityLabel={LL.PhoneLoginValidationScreen.placeholder()}
         />
 
         <View style={styles.extraInfoContainer}>{extraInfoContent}</View>

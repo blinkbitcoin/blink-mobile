@@ -7,7 +7,7 @@ import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { groupTitleGap } from '@app/rne-theme/tokens';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   type KeyboardTypeOptions,
@@ -144,17 +144,22 @@ export const InputField: React.FC<InputFieldProps> = ({
   const isError = Boolean(validationError) || error;
 
   const rightIconElement = rightIcon ? (
-    <BlinkIcon name={rightIcon} size={20} color={colors.accent} />
+    <BlinkIcon accessible={false} name={rightIcon} size={20} color={colors.accent} />
   ) : null;
+
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   if (isEditable) {
     const displayValue = formatDisplay && !isFocused ? formatDisplay(internalValue) : internalValue;
 
     return (
       <View style={styles.container} testID={testID}>
-        <Text style={styles.label}>{label}</Text>
+        <Text style={styles.label} onPress={disabled ? undefined : () => inputRef.current?.focus()}>
+          {label}
+        </Text>
         <View style={[styles.valueContainer, disabled && styles.valueContainerDisabled]}>
           <TextInput
+            ref={inputRef}
             maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             style={[styles.value, styles.editableInput]}
             value={displayValue}
@@ -183,7 +188,14 @@ export const InputField: React.FC<InputFieldProps> = ({
           <View style={[styles.helperTextContainer, styles.helperSpacing]}>
             {displayHelperText ? (
               <View style={styles.helperTextRow}>
-                {isError && <BlinkIcon name="warning-circle" size={12} color={colors.error} />}
+                {isError && (
+                  <BlinkIcon
+                    accessible={false}
+                    name="warning-circle"
+                    size={12}
+                    color={colors.error}
+                  />
+                )}
                 <Text style={[styles.helperText, isError && styles.helperTextError]}>
                   {displayHelperText}
                 </Text>

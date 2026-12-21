@@ -1,4 +1,5 @@
 import { gql } from '@apollo/client';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useWindDownQuery, type WindDownQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import type { WindDown } from '@app/types/wind-down';
@@ -72,6 +73,7 @@ const WindDownStatusContext = createContext<WindDownStatusValue>(NO_WIND_DOWN);
  */
 export const WindDownStatusProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
   const isAuthed = useIsAuthed();
+  const devScenario = useDevScenario();
 
   /**
    * no-cache, never cache-first: windDown is an argument-less top-level field that would be
@@ -91,6 +93,11 @@ export const WindDownStatusProvider: React.FC<React.PropsWithChildren> = ({ chil
     if (!isAuthed) return;
     refetch().catch(() => {});
   }, [isAuthed, refetch]);
+
+  useEffect(() => {
+    if (!__DEV__ || !isAuthed || !devScenario?.startsWith('account:wind-down:')) return;
+    refetch().catch(() => {});
+  }, [devScenario, isAuthed, refetch]);
 
   const [isAnswerWaitedOut, setIsAnswerWaitedOut] = useState(false);
   /** A read that is no longer out has nothing waited out: reset while rendering. */

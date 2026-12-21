@@ -26,6 +26,7 @@ export const BlinkSecondaryButton: FunctionComponent<BlinkSecondaryButtonProps> 
 
   const icon = iconName ? (
     <BlinkIcon
+      accessible={false}
       name={iconName}
       size={18}
       color={grey ? colors.textDisabled : colors.accent}

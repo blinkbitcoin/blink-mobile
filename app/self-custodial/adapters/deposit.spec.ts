@@ -1,6 +1,7 @@
 import {
   createClaimDeposit,
   createListPendingDeposits,
+  getDevScenarioDeposits,
   parseDepositId,
 } from '@app/self-custodial/adapters/deposit';
 import { DepositClaimDeferral, DepositErrorReason } from '@app/types/payment';
@@ -21,6 +22,7 @@ describe('createListPendingDeposits', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('returns mapped deposits', async () => {
+    expect(getDevScenarioDeposits()).toBeNull();
     mockListDeposits.mockResolvedValue([
       {
         txid: 'abc',

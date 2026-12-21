@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Vælg beløb"
   },
   "Accessibility": {
+    "amountIn": "Beløb i {currency: string}",
+    "clear": "Ryd",
+    "copyInviteLink": "Kopiér invitationslink",
+    "hideBalance": "Skjul saldo",
+    "hidePassword": "Skjul adgangskode",
+    "loading": "Indlæser",
+    "mapPlace": "Sted, der accepterer bitcoin",
+    "moreInfo": "Flere oplysninger",
+    "openInBrowser": "Åbn i browser",
+    "showBalance": "Vis saldo",
+    "showPassword": "Vis adgangskode",
+    "swapAccounts": "Byt konti",
     "deleteKey": "Slet",
     "swapCurrencyHint": "Skifter den valuta, du skriver beløbet i",
     "switchToWallet": "Skift til {wallet: string}",

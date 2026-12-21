@@ -22,12 +22,15 @@ type SlideUpHandleProps = {
   onAction: () => void;
   bottomOffset?: number;
   disabled?: boolean;
+  /** What the handle opens, for a screen reader and for E2E flows: it has no text. */
+  accessibilityLabel: string;
 };
 
 const SlideUpHandle: React.FC<SlideUpHandleProps> = ({
   onAction,
   bottomOffset = 20,
   disabled = false,
+  accessibilityLabel,
 }) => {
   const {
     theme: { colors },
@@ -114,6 +117,8 @@ const SlideUpHandle: React.FC<SlideUpHandleProps> = ({
               onAction();
             }}
             style={styles.iconPressable}
+            accessibilityRole="button"
+            accessibilityLabel={accessibilityLabel}
           >
             {({ pressed }) => (
               <Animated.View

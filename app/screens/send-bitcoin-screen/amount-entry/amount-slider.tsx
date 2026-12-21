@@ -223,7 +223,9 @@ export const AmountSlider: React.FC<AmountSliderProps> = ({
           testID={AMOUNT_SLIDER_TEST_ID}
           accessible
           accessibilityRole="adjustable"
-          accessibilityLabel={LL.SendBitcoinScreen.slideToSelectAmount()}
+          accessibilityLabel={
+            showHint ? LL.SendBitcoinScreen.slideToSelectAmount() : LL.SendBitcoinScreen.amount()
+          }
           accessibilityValue={{ min: 0, max: 100, now: sharePercent }}
           accessibilityState={{ disabled }}
           accessibilityActions={ACCESSIBILITY_ACTIONS}

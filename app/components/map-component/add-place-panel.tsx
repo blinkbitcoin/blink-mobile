@@ -241,7 +241,7 @@ export const AddPlacePanel: React.FC<Props> = ({ location, onSubmit, onClose, on
         <>
           {error && step === 'category' ? (
             <View style={styles.error} accessibilityLiveRegion="polite">
-              <BlinkIcon name="warning-circle" size={14} color={colors.error} />
+              <BlinkIcon accessible={false} name="warning-circle" size={14} color={colors.error} />
               <Text testID="place-submission-error" style={styles.errorText}>
                 {error}
               </Text>
@@ -280,11 +280,11 @@ export const AddPlacePanel: React.FC<Props> = ({ location, onSubmit, onClose, on
               is on screen. The pencil says the row can still change — moving
               the map changes it. */}
             <View style={styles.locationRow}>
-              <BlinkIcon name="map-pin" size={16} color={colors.textSecondary} />
+              <BlinkIcon accessible={false} name="map-pin" size={16} color={colors.textSecondary} />
               <Text testID="place-coordinates" style={styles.coordinates} numberOfLines={1}>
                 {formatCoordinates(location)}
               </Text>
-              <BlinkIcon name="pencil" size={16} color={colors.accent} />
+              <BlinkIcon accessible={false} name="pencil" size={16} color={colors.accent} />
             </View>
           </View>
 
@@ -304,7 +304,7 @@ export const AddPlacePanel: React.FC<Props> = ({ location, onSubmit, onClose, on
                 returnKeyType="done"
                 accessibilityLabel={LL.MapScreen.placeName()}
               />
-              <BlinkIcon name="pencil" size={16} color={colors.accent} />
+              <BlinkIcon accessible={false} name="pencil" size={16} color={colors.accent} />
             </View>
           </View>
         </>
@@ -357,7 +357,7 @@ export const AddPlacePanel: React.FC<Props> = ({ location, onSubmit, onClose, on
             what keeps "I added my shop and it isn't there" from being a
             surprise. */}
           <View style={styles.note}>
-            <BlinkIcon name="info" size={16} color={colors.textSecondary} />
+            <BlinkIcon accessible={false} name="info" size={16} color={colors.textSecondary} />
             <Text style={styles.noteText}>{LL.MapScreen.placeReviewNote()}</Text>
           </View>
         </>

@@ -10,10 +10,13 @@ import { TransactionDate } from '@app/components/transaction-date';
 import { useDescriptionDisplay } from '@app/components/transaction-item';
 import type { DeepPartialObject } from '@app/components/transaction-item/index.types';
 import { WalletSummary } from '@app/components/wallet-summary';
+import { useDevScenario } from '@app/config/dev-scenario';
 import {
   type SettlementVia,
   type TransactionFragment,
   TransactionFragmentDoc,
+  TxDirection,
+  TxStatus,
   useHomeAuthedQuery,
   useTransactionListForDefaultAccountLazyQuery,
   WalletCurrency,
@@ -152,7 +155,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const viewInLightningDecoder = (invoice: string): Promise<void> =>
     Linking.openURL(`https://dev.blink.sv/decode?invoice=${invoice}`);
 
-  const { data: tx } = useFragment<TransactionFragment>({
+  const { data: rawTx } = useFragment<TransactionFragment>({
     fragment: TransactionFragmentDoc,
     fragmentName: 'Transaction',
     from: {
@@ -160,6 +163,43 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
       id: txid,
     },
   });
+
+  const tx = React.useMemo<TransactionFragment>(() => {
+    if (rawTx?.direction) return rawTx as TransactionFragment;
+    if (__DEV__ && txid.startsWith('dev-splash')) {
+      return {
+        __typename: 'Transaction',
+        id: txid,
+        direction: TxDirection.Receive,
+        status: TxStatus.Success,
+        createdAt: 1_765_000_000,
+        memo: null,
+        settlementAmount: 1000,
+        settlementCurrency: WalletCurrency.Btc,
+        settlementDisplayAmount: '1.00',
+        settlementDisplayCurrency: 'USD',
+        settlementDisplayFee: '0.00',
+        settlementFee: 0,
+        settlementPrice: {
+          __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit',
+          base: 100000,
+          offset: 6,
+          currencyUnit: 'USDCENT',
+          formattedAmount: '0.10',
+        },
+        initiationVia: {
+          __typename: 'InitiationViaLn',
+          paymentHash: 'dev-splash-hash',
+          paymentRequest: '',
+        },
+        settlementVia: {
+          __typename: 'SettlementViaLn',
+          preImage: null,
+        },
+      } as TransactionFragment;
+    }
+    return rawTx as TransactionFragment;
+  }, [rawTx, txid]);
 
   const [refetch] = useTransactionListForDefaultAccountLazyQuery({
     fetchPolicy: 'network-only',
@@ -187,11 +227,20 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const selfCustodialFragments = useSelfCustodialTransactionFragments(selfCustodialTransactions);
 
   const hasTxData = Boolean(tx) && Object.keys(tx).length > 0;
-  const { status: resolveStatus, retry: retryResolve } = useResolveTransactionAccount({
+  const devScenario = useDevScenario();
+  const { status: rawResolveStatus, retry: retryResolve } = useResolveTransactionAccount({
     txid,
     hasTx: hasTxData || Boolean(selfCustodialPaymentType),
     recipientUserId: route.params.recipientUserId,
   });
+  const resolveStatus =
+    __DEV__ && devScenario === 'tx:resolve:finding'
+      ? 'resolving'
+      : __DEV__ && devScenario === 'tx:resolve:not-found'
+        ? 'notFound'
+        : __DEV__ && devScenario === 'tx:resolve:error'
+          ? 'error'
+          : rawResolveStatus;
 
   const description = useDescriptionDisplay({
     tx,

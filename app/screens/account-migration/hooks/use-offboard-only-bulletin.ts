@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { isBlockedCountry, usePhoneCountryCode } from '@app/hooks/use-device-location';
@@ -36,7 +37,9 @@ export const useOffboardOnlyBulletin = (): OffboardOnlyBulletin => {
 
   const phoneCountry = usePhoneCountryCode();
   const { offboardOnlyCountries } = useRemoteConfig();
-  const inOffboardCountry = isBlockedCountry(phoneCountry, offboardOnlyCountries);
+  const inOffboardCountry =
+    (__DEV__ && getDevScenario() === 'account:wind-down:offboard-pre-cutoff') ||
+    isBlockedCountry(phoneCountry, offboardOnlyCountries);
 
   const balances = useCustodialWalletBalances({
     skip: !isCustodial || !inOffboardCountry || !hasWindDown,

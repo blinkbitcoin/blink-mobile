@@ -32,7 +32,7 @@ export const DeleteAccountHasFundsModal: React.FC<Props> = ({ isVisible, onClose
       isVisible={isVisible}
       toggleModal={onClose}
       showCloseIconButton={true}
-      image={<BlinkIcon name="warning" size={48} color={colors.warning} />}
+      image={<BlinkIcon accessible={false} name="warning" size={48} color={colors.warning} />}
       title={LL.SelfCustodialDelete.hasFundsWarningTitle()}
       body={
         <View style={styles.body}>

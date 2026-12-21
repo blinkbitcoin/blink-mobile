@@ -38,7 +38,12 @@ export const StatementItem: React.FC<StatementItemProps> = ({
 
   return (
     <View style={styles.container}>
-      <BlinkIcon name="document-outline" size={18} color={colors.textOnBackground} />
+      <BlinkIcon
+        accessible={false}
+        name="document-outline"
+        size={18}
+        color={colors.textOnBackground}
+      />
       <View style={styles.content}>
         <Text style={styles.title}>{title}</Text>
         {subtitle1 && <Text style={styles.subtitle1}>{subtitle1}</Text>}

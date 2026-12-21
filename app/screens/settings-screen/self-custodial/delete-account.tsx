@@ -1,4 +1,5 @@
 import { InfoCard } from '@app/components/card-screen';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { isRegtestNetwork } from '@app/self-custodial/config';
@@ -31,7 +32,9 @@ export const DeleteAccount: React.FC = () => {
   const [warningVisible, setWarningVisible] = useState(false);
 
   const handleDeletePress = () => {
-    if (!isRegtestNetwork(network) && hasFunds(wallets)) {
+    const enforceFundsCheck =
+      !isRegtestNetwork(network) || (__DEV__ && Boolean(getDevScenario()?.startsWith('sc:fund')));
+    if (enforceFundsCheck && hasFunds(wallets)) {
       setWarningVisible(true);
       return;
     }
