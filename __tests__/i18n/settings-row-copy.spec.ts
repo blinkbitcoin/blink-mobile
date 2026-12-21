@@ -1,6 +1,5 @@
-import fs from 'fs';
-import path from 'path';
-
+import fs from 'node:fs';
+import path from 'node:path';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 

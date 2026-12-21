@@ -1,19 +1,48 @@
-import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
 import { WalletCurrency } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { TwoFactorProtectionRequiredScreen } from '@app/screens/two-factor-enforcement';
 import { TwoFactorPrompt, TwoFactorTier } from '@app/types/two-factor-enforcement';
-
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 loadLocale('en');
 const LL = i18nObject('en');
+
+/** Test Renderer exposes host elements only, so each real button renders inside a probe
+ *  that records the props it was last given. */
+type ButtonProps = { title?: string; loading?: boolean; disabled?: boolean };
+const mockPrimaryButtonProps = jest.fn();
+jest.mock('@app/components/atomic/blink-primary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/blink-primary-button');
+  const { createElement } = jest.requireActual('react');
+  return {
+    ...actual,
+    BlinkPrimaryButton: (props: Record<string, unknown>) => {
+      mockPrimaryButtonProps(props);
+      return createElement(actual.BlinkPrimaryButton, props);
+    },
+  };
+});
+const mockSecondaryButtonProps = jest.fn();
+jest.mock('@app/components/atomic/blink-secondary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/blink-secondary-button');
+  const { createElement } = jest.requireActual('react');
+  return {
+    ...actual,
+    BlinkSecondaryButton: (props: Record<string, unknown>) => {
+      mockSecondaryButtonProps(props);
+      return createElement(actual.BlinkSecondaryButton, props);
+    },
+  };
+});
+const primaryButton = (): { props: ButtonProps } => ({
+  props: mockPrimaryButtonProps.mock.lastCall?.[0],
+});
+const secondaryButton = (): { props: ButtonProps } => ({
+  props: mockSecondaryButtonProps.mock.lastCall?.[0],
+});
 
 const mockNavigate = jest.fn();
 
@@ -50,7 +79,7 @@ jest.mock('@app/utils/analytics', () => ({
 }));
 
 const renderScreen = async () => {
-  const rendered = render(
+  const rendered = await render(
     <ContextForScreen>
       <TwoFactorProtectionRequiredScreen />
     </ContextForScreen>,
@@ -59,8 +88,8 @@ const renderScreen = async () => {
   return rendered;
 };
 
-const rerenderScreen = async (rendered: ReturnType<typeof render>) => {
-  rendered.rerender(
+const rerenderScreen = async (rendered: Awaited<ReturnType<typeof render>>) => {
+  await rendered.rerender(
     <ContextForScreen>
       <TwoFactorProtectionRequiredScreen />
     </ContextForScreen>,
@@ -120,14 +149,8 @@ describe('TwoFactorProtectionRequiredScreen', () => {
   it('offers the authenticator first and leaving custody second', async () => {
     await renderScreen();
 
-    // eslint-disable-next-line camelcase
-    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.title).toBe(
-      LL.TwoFactorEnforcement.setAuthenticator(),
-    );
-    // eslint-disable-next-line camelcase
-    expect(screen.UNSAFE_getByType(GaloySecondaryButton).props.title).toBe(
-      LL.AccountMigration.moveToNonCustodial(),
-    );
+    expect(primaryButton().props.title).toBe(LL.TwoFactorEnforcement.setAuthenticator());
+    expect(secondaryButton().props.title).toBe(LL.AccountMigration.moveToNonCustodial());
   });
 
   /** The tier stays once reached; a balance the account no longer holds is not stated. */
@@ -176,7 +199,7 @@ describe('TwoFactorProtectionRequiredScreen', () => {
   it('opens the authenticator onboarding, telling it the blocking screen opened it', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByTestId('two-factor-protection-authenticator'));
+    await fireEvent.press(screen.getByTestId('two-factor-protection-authenticator'));
 
     expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationIntro', {
       origin: { prompt: TwoFactorPrompt.ProtectionRequiredScreen },
@@ -187,7 +210,7 @@ describe('TwoFactorProtectionRequiredScreen', () => {
   it('opens the standard migration from Move to non-custodial and logs the choice', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByTestId('two-factor-protection-move'));
+    await fireEvent.press(screen.getByTestId('two-factor-protection-move'));
 
     expect(mockLogTwoFactorNonCustodialChosen).toHaveBeenCalledWith({
       tier: TwoFactorTier.Enforced,

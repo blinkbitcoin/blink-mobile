@@ -1,0 +1,192 @@
+diff --git a/README.md b/README.md
+index 42ff1943f5ca1e7f2109269752178f2f90464e5f..de9d646d831e46c26579c0cc747e2eef428bbb68 100644
+--- a/README.md
++++ b/README.md
+@@ -1,5 +1,13 @@
+ # React Native Fingerprint Scanner
+ 
++# Looking for Maintainers
++
++This project is no longer actively maintained by the previous maintainers.
++If you would like to propose a PR we can merge it though, it needs your effort to continue!
++
++----
++
++
+ [![React Native Version](https://img.shields.io/badge/react--native-latest-blue.svg?style=flat-square)](http://facebook.github.io/react-native/releases)
+ [![Version](https://img.shields.io/npm/v/react-native-fingerprint-scanner.svg)](https://www.npmjs.com/package/react-native-fingerprint-scanner)
+ [![NPM](https://img.shields.io/npm/dm/react-native-fingerprint-scanner.svg)](https://www.npmjs.com/package/react-native-fingerprint-scanner)
+diff --git a/android/build.gradle b/android/build.gradle
+index eaf3829614f86d94fcec5be42e9ec8e80e4a5d8d..6ae1aa71f21669037864495fdc584b839962a46a 100644
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -9,7 +9,7 @@ buildscript {
+     if (project == rootProject) {
+         repositories {
+             google()
+-            jcenter()
++            maven { url 'https://jitpack.io' }
+         }
+ 
+         dependencies {
+@@ -37,17 +37,17 @@ android {
+ 
+ repositories {
+     mavenCentral()
+-    jcenter()
++    maven { url 'https://jitpack.io' }
+ }
+ 
+ dependencies {
+     implementation 'com.facebook.react:react-native:+'
+     // androidx:biometric now supports fingerprint back to Android v23
+-    implementation "androidx.biometric:biometric:1.0.1"
++    implementation "androidx.biometric:biometric:1.1.0"
+ 
+     // retain fingerprintScanner lib for compat with Android v16-23 device-specific drivers (Samsung & MeiZu)
+     // 1.2.3 is the minimum version compatible with androidx.
+     // See https://github.com/uccmawei/FingerprintIdentify/issues/74
+     // (translation https://translate.google.com/translate?sl=zh-CN&tl=en&u=https://github.com/uccmawei/FingerprintIdentify/issues/74)
+-    implementation "com.wei.android.lib:fingerprintidentify:${safeExtGet("fingerprintidentify", "1.2.6")}"
++    implementation "com.github.uccmawei:fingerprintidentify:${safeExtGet("fingerprintidentify", "1.2.6")}"
+ }
+diff --git a/android/src/main/java/com/hieuvp/fingerprint/ReactNativeFingerprintScannerModule.java b/android/src/main/java/com/hieuvp/fingerprint/ReactNativeFingerprintScannerModule.java
+index fd3a6f6cbfbb7a49bd0f2702224fab118b4d90f3..9692705e0cf7ffa8015204884b2aa33145a8a336 100644
+--- a/android/src/main/java/com/hieuvp/fingerprint/ReactNativeFingerprintScannerModule.java
++++ b/android/src/main/java/com/hieuvp/fingerprint/ReactNativeFingerprintScannerModule.java
+@@ -2,6 +2,7 @@ package com.hieuvp.fingerprint;
+ 
+ import android.os.Build;
+ import androidx.annotation.NonNull;
++import androidx.annotation.VisibleForTesting;
+ import androidx.biometric.BiometricPrompt;
+ import androidx.biometric.BiometricManager;
+ import androidx.biometric.BiometricPrompt.AuthenticationCallback;
+@@ -105,15 +106,20 @@ public class ReactNativeFingerprintScannerModule
+ 
+         AuthCallback authCallback = new AuthCallback(promise);
+         Executor executor = Executors.newSingleThreadExecutor();
+-        biometricPrompt = new BiometricPrompt(
+-            fragmentActivity,
+-            executor,
+-            authCallback
+-        );
++        biometricPrompt = createBiometricPrompt(fragmentActivity, executor, authCallback);
+ 
+         return biometricPrompt;
+     }
+ 
++    @VisibleForTesting
++    protected BiometricPrompt createBiometricPrompt(
++        final FragmentActivity fragmentActivity,
++        final Executor executor,
++        final AuthenticationCallback callback
++    ) {
++        return new BiometricPrompt(fragmentActivity, executor, callback);
++    }
++
+     private void biometricAuthenticate(final String title, final String subtitle, final String description, final String cancelButton, final Promise promise) {
+         UiThreadUtil.runOnUiThread(
+             new Runnable() {
+@@ -121,7 +127,14 @@ public class ReactNativeFingerprintScannerModule
+                 public void run() {
+                     FragmentActivity fragmentActivity = (FragmentActivity) mReactContext.getCurrentActivity();
+ 
+-                    if(fragmentActivity == null) return;
++                    // BiometricPrompt drops a call it cannot show without ever answering
++                    // it, once the activity's state is saved, so JS would wait forever.
++                    // SystemCancel is what the caller hears if the system takes the prompt
++                    // away after it opens, and every caller already handles it.
++                    if (fragmentActivity == null || fragmentActivity.getSupportFragmentManager().isStateSaved()) {
++                        promise.reject("SystemCancel", TYPE_BIOMETRICS);
++                        return;
++                    }
+ 
+                     BiometricPrompt bioPrompt = getBiometricPrompt(fragmentActivity, promise);
+ 
+@@ -216,6 +229,30 @@ public class ReactNativeFingerprintScannerModule
+             mFingerprintIdentify = null;
+         }
+ 
++        // cancelAuthentication walks the FragmentManager's store, which only the main
++        // thread may touch: JS calls land on the native modules queue, and from there
++        // the walk throws ConcurrentModificationException if a fragment commits under
++        // it, which is what happens every time a prompt closes.
++        //
++        // Not runOnUiThread alone, because that always posts: onHostDestroy has to
++        // cancel before the activity finishes going away, not after.
++        if (UiThreadUtil.isOnUiThread()) {
++            releaseBiometricPrompt();
++            return;
++        }
++        UiThreadUtil.runOnUiThread(
++            new Runnable() {
++                @Override
++                public void run() {
++                    releaseBiometricPrompt();
++                }
++            });
++    }
++
++    // biometricPrompt is confined to the main thread, like the authenticate that sets
++    // it. Posting from the one native modules queue keeps JS's release/authenticate
++    // order, and a second release finds null.
++    private void releaseBiometricPrompt() {
+         // consistent across legacy and current API
+         if (biometricPrompt != null) {
+             biometricPrompt.cancelAuthentication();  // if release called from eg React
+diff --git a/package-lock.json b/package-lock.json
+deleted file mode 100644
+index f5e194e546940843f57210bba10e95ef6bb9a28a..0000000000000000000000000000000000000000
+diff --git a/react-native.config.js b/react-native.config.js
+index 5f794ab74d96db258cc0c4ba8823b14bcd9aa166..c36ba55b05ec4a90daac93ff0518863acc6a3ae9 100644
+--- a/react-native.config.js
++++ b/react-native.config.js
+@@ -4,8 +4,5 @@ module.exports = {
+       ios: {},
+       android: {},
+     },
+-    assets: [],
+-    // hooks are considered anti-pattern, please avoid them
+-    hooks: {},
+   },
+ };
+diff --git a/src/authenticate.js b/src/authenticate.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b1bfa4d4eee6e4c6ebb633d36afd83f8826363c
+--- /dev/null
++++ b/src/authenticate.js
+@@ -0,0 +1,7 @@
++import { Platform } from 'react-native';
++
++export default () => {
++  return new Promise((_, reject) => {
++    reject(new Error(`react-native-fingerprint-scanner is not available for ${Platform.OS}`))
++  });
++}
+diff --git a/src/isSensorAvailable.js b/src/isSensorAvailable.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b1bfa4d4eee6e4c6ebb633d36afd83f8826363c
+--- /dev/null
++++ b/src/isSensorAvailable.js
+@@ -0,0 +1,7 @@
++import { Platform } from 'react-native';
++
++export default () => {
++  return new Promise((_, reject) => {
++    reject(new Error(`react-native-fingerprint-scanner is not available for ${Platform.OS}`))
++  });
++}
+diff --git a/src/release.js b/src/release.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b1bfa4d4eee6e4c6ebb633d36afd83f8826363c
+--- /dev/null
++++ b/src/release.js
+@@ -0,0 +1,7 @@
++import { Platform } from 'react-native';
++
++export default () => {
++  return new Promise((_, reject) => {
++    reject(new Error(`react-native-fingerprint-scanner is not available for ${Platform.OS}`))
++  });
++}

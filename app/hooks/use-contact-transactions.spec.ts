@@ -1,6 +1,5 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { useContactTransactions } from '@app/hooks/use-contact-transactions';
+import { act, renderHook } from '@testing-library/react-native';
 
 import { flushEffects } from '../../__tests__/helpers/flush-effects';
 
@@ -32,7 +31,7 @@ const page = (ids: string[], nextCursor: string | null) => ({
 
 const IDENTIFIER = 'alice@blink.sv';
 
-const renderContactTransactions = (isEnabled = true, identifier = IDENTIFIER) =>
+const renderContactTransactions = async (isEnabled = true, identifier = IDENTIFIER) =>
   renderHook(
     ({ id, enabled }: { id: string; enabled: boolean }) => useContactTransactions(id, enabled),
     { initialProps: { id: identifier, enabled: isEnabled } },
@@ -41,7 +40,7 @@ const renderContactTransactions = (isEnabled = true, identifier = IDENTIFIER) =>
 /** Loads a first page and leaves a cursor pointing at the next one. */
 const renderWithFirstPage = async () => {
   mockGetTransactions.mockResolvedValueOnce(page(['tx-1'], '20'));
-  const rendered = renderContactTransactions();
+  const rendered = await renderContactTransactions();
   await flushEffects();
   return rendered;
 };
@@ -57,7 +56,7 @@ describe('useContactTransactions', () => {
   it("loads the first page for the contact's payment identifier", async () => {
     mockGetTransactions.mockResolvedValue(page(['tx-1'], null));
 
-    const { result } = renderContactTransactions();
+    const { result } = await renderContactTransactions();
     await flushEffects();
 
     expect(mockGetTransactions).toHaveBeenCalledWith(IDENTIFIER);
@@ -66,7 +65,7 @@ describe('useContactTransactions', () => {
   });
 
   it('stays out of the way when it is not the active source', async () => {
-    const { result } = renderContactTransactions(false);
+    const { result } = await renderContactTransactions(false);
     await flushEffects();
 
     expect(mockGetTransactions).not.toHaveBeenCalled();
@@ -77,7 +76,7 @@ describe('useContactTransactions', () => {
     mockContactsLoading.mockReturnValue(true);
     mockGetTransactions.mockResolvedValue(page(['tx-1'], null));
 
-    const { result } = renderContactTransactions();
+    const { result } = await renderContactTransactions();
     await flushEffects();
 
     expect(mockGetTransactions).toHaveBeenCalledWith(IDENTIFIER);
@@ -87,13 +86,13 @@ describe('useContactTransactions', () => {
   it('re-reads when the adapter reconnects and hands over a new reader', async () => {
     mockGetTransactions.mockResolvedValue(page([], null));
 
-    const { rerender } = renderContactTransactions();
+    const { rerender } = await renderContactTransactions();
     await flushEffects();
     expect(mockGetTransactions).toHaveBeenCalledTimes(1);
 
     const reconnectedGetTransactions = jest.fn().mockResolvedValue(page(['tx-1'], null));
     mockContactAdapter.getTransactions = reconnectedGetTransactions;
-    rerender({ id: IDENTIFIER, enabled: true });
+    await rerender({ id: IDENTIFIER, enabled: true });
     await flushEffects();
 
     expect(reconnectedGetTransactions).toHaveBeenCalledWith(IDENTIFIER);
@@ -106,7 +105,7 @@ describe('useContactTransactions', () => {
         .mockResolvedValueOnce(page([], '40'))
         .mockResolvedValueOnce(page(['tx-1'], null));
 
-      const { result } = renderContactTransactions();
+      const { result } = await renderContactTransactions();
       await flushEffects();
 
       expect(mockGetTransactions).toHaveBeenCalledTimes(3);
@@ -118,7 +117,7 @@ describe('useContactTransactions', () => {
       mockGetTransactions.mockResolvedValueOnce(page([], '20'));
       mockGetTransactions.mockReturnValue(new Promise(() => {}));
 
-      const { result } = renderContactTransactions();
+      const { result } = await renderContactTransactions();
       await flushEffects();
 
       expect(result.current.isLoading).toBe(true);
@@ -129,7 +128,7 @@ describe('useContactTransactions', () => {
         .mockResolvedValueOnce(page([], '20'))
         .mockResolvedValueOnce(page([], null));
 
-      const { result } = renderContactTransactions();
+      const { result } = await renderContactTransactions();
       await flushEffects();
 
       expect(mockGetTransactions).toHaveBeenCalledTimes(2);
@@ -141,7 +140,7 @@ describe('useContactTransactions', () => {
       mockGetTransactions.mockResolvedValueOnce(page([], '20'));
       mockGetTransactions.mockRejectedValue(new Error('sdk unavailable'));
 
-      const { result } = renderContactTransactions();
+      const { result } = await renderContactTransactions();
       await flushEffects();
 
       expect(result.current.hasError).toBe(true);
@@ -151,7 +150,7 @@ describe('useContactTransactions', () => {
   it('reports a failed first page through hasError', async () => {
     mockGetTransactions.mockRejectedValue(new Error('sdk unavailable'));
 
-    const { result } = renderContactTransactions();
+    const { result } = await renderContactTransactions();
     await flushEffects();
 
     expect(result.current.hasError).toBe(true);
@@ -162,7 +161,7 @@ describe('useContactTransactions', () => {
     expect(result.current.transactions).toEqual([{ id: 'tx-1' }]);
 
     mockGetTransactions.mockReturnValue(new Promise(() => {}));
-    rerender({ id: 'bob@blink.sv', enabled: true });
+    await rerender({ id: 'bob@blink.sv', enabled: true });
 
     expect(result.current.transactions).toEqual([]);
     expect(result.current.isLoading).toBe(true);
@@ -194,7 +193,7 @@ describe('useContactTransactions', () => {
 
     it('does nothing once the history is exhausted', async () => {
       mockGetTransactions.mockResolvedValue(page(['tx-1'], null));
-      const { result } = renderContactTransactions();
+      const { result } = await renderContactTransactions();
       await flushEffects();
       mockGetTransactions.mockClear();
 
@@ -246,13 +245,13 @@ describe('useContactTransactions', () => {
           resolveStalePage = resolve;
         }),
       );
-      act(() => {
+      await act(() => {
         result.current.loadMore();
       });
 
       /** Re-reading the first page invalidates the cursor the in-flight call was using. */
       mockGetTransactions.mockResolvedValueOnce(page(['tx-9'], '20'));
-      rerender({ id: 'bob@blink.sv', enabled: true });
+      await rerender({ id: 'bob@blink.sv', enabled: true });
       await flushEffects();
 
       await act(async () => {
@@ -266,12 +265,12 @@ describe('useContactTransactions', () => {
       const { result, rerender } = await renderWithFirstPage();
 
       mockGetTransactions.mockReturnValueOnce(new Promise(() => {}));
-      act(() => {
+      await act(() => {
         result.current.loadMore();
       });
 
       mockGetTransactions.mockResolvedValueOnce(page(['tx-9'], '20'));
-      rerender({ id: 'bob@blink.sv', enabled: true });
+      await rerender({ id: 'bob@blink.sv', enabled: true });
       await flushEffects();
 
       mockGetTransactions.mockResolvedValueOnce(page(['tx-10'], null));
@@ -292,11 +291,11 @@ describe('useContactTransactions', () => {
         }),
       );
 
-      const { result, rerender } = renderContactTransactions();
+      const { result, rerender } = await renderContactTransactions();
       await flushEffects();
 
       mockGetTransactions.mockResolvedValueOnce(page(['bob-tx'], null));
-      rerender({ id: 'bob@blink.sv', enabled: true });
+      await rerender({ id: 'bob@blink.sv', enabled: true });
       await flushEffects();
 
       await act(async () => {
@@ -314,11 +313,11 @@ describe('useContactTransactions', () => {
         }),
       );
 
-      const { result, rerender } = renderContactTransactions();
+      const { result, rerender } = await renderContactTransactions();
       await flushEffects();
 
       mockGetTransactions.mockReturnValueOnce(new Promise(() => {}));
-      rerender({ id: 'bob@blink.sv', enabled: true });
+      await rerender({ id: 'bob@blink.sv', enabled: true });
       await flushEffects();
 
       await act(async () => {
@@ -337,12 +336,12 @@ describe('useContactTransactions', () => {
           rejectStalePage = reject;
         }),
       );
-      act(() => {
+      await act(() => {
         result.current.loadMore();
       });
 
       mockGetTransactions.mockResolvedValueOnce(page(['bob-tx'], null));
-      rerender({ id: 'bob@blink.sv', enabled: true });
+      await rerender({ id: 'bob@blink.sv', enabled: true });
       await flushEffects();
 
       await act(async () => {
@@ -361,11 +360,11 @@ describe('useContactTransactions', () => {
         }),
       );
 
-      const { result, rerender } = renderContactTransactions();
+      const { result, rerender } = await renderContactTransactions();
       await flushEffects();
 
       mockGetTransactions.mockResolvedValueOnce(page(['bob-tx'], null));
-      rerender({ id: 'bob@blink.sv', enabled: true });
+      await rerender({ id: 'bob@blink.sv', enabled: true });
       await flushEffects();
 
       await act(async () => {
@@ -378,12 +377,12 @@ describe('useContactTransactions', () => {
     it('does not leave the replacing contact stuck loading', async () => {
       mockGetTransactions.mockReturnValueOnce(new Promise(() => {}));
 
-      const { result, rerender } = renderContactTransactions();
+      const { result, rerender } = await renderContactTransactions();
       await flushEffects();
       expect(result.current.isLoading).toBe(true);
 
       mockGetTransactions.mockResolvedValueOnce(page(['bob-tx'], null));
-      rerender({ id: 'bob@blink.sv', enabled: true });
+      await rerender({ id: 'bob@blink.sv', enabled: true });
       await flushEffects();
 
       expect(result.current.isLoading).toBe(false);

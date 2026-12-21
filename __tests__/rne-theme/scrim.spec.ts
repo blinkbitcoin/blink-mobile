@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { join, relative } from 'path';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 
 /**
  * The dark layer behind a modal or sheet is `colors.scrim`, defined once in
@@ -19,6 +19,8 @@ const BLACK_RGBA =
 const SCRIM_USE = /\bcolors\.scrim\b/g;
 const isComment = (line: string) => /^\s*(\/\/|\/?\*)/.test(line);
 const DEFINITION = join(APP_DIR, 'rne-theme', 'colors.ts');
+// Specs sit beside their modules here; one that pins a colour value is not a call site.
+const isSpec = (file: string) => /\.spec\.[jt]sx?$/.test(file);
 
 // The scrims blink-wip#1871 moved to the token, and how many in each file. A call site put
 // back to an inline rgba lowers a count, which the guard above alone would also catch, but
@@ -32,7 +34,7 @@ const sourceFiles = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return sourceFiles(path);
-    return /\.[jt]sx?$/.test(name) && !/\.(spec|test)\.[jt]sx?$/.test(name) ? [path] : [];
+    return /\.[jt]sx?$/.test(name) ? [path] : [];
   });
 
 describe('scrim', () => {
@@ -65,7 +67,7 @@ describe('scrim', () => {
 
   it('writes no black rgba outside app/rne-theme/colors.ts', () => {
     const offenders = sourceFiles(APP_DIR)
-      .filter((file) => file !== DEFINITION)
+      .filter((file) => file !== DEFINITION && !isSpec(file))
       .flatMap((file) =>
         readFileSync(file, 'utf8')
           .split('\n')

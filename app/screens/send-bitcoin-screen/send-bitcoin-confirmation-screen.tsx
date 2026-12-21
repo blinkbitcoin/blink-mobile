@@ -1,21 +1,15 @@
-import React, { useMemo, useState } from 'react';
-import { Platform, ScrollView, View } from 'react-native';
-import { PanGestureHandler } from 'react-native-gesture-handler';
-import Animated from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import { gql } from '@apollo/client';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
+import BlinkSliderButton from '@app/components/atomic/blink-slider-button/blink-slider-button';
 import { Chip } from '@app/components/atomic/chip';
-import { HeaderBackButtonWithTheme } from '@app/components/header-back-control/header-back-control';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
-import GaloySliderButton from '@app/components/atomic/galoy-slider-button/galoy-slider-button';
 import { InfoSection } from '@app/components/card-screen';
 import { ErrorMsgBottomSheet } from '@app/components/error-msg-bottom-sheet';
+import { HeaderBackButtonWithTheme } from '@app/components/header-back-control/header-back-control';
 import { Screen } from '@app/components/screen';
 import { SuccessGlow } from '@app/components/success-glow';
-import { Transaction, WalletCurrency } from '@app/graphql/generated';
+import { type Transaction, WalletCurrency } from '@app/graphql/generated';
 import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { isIdempotencyConflict } from '@app/graphql/is-idempotency-conflict';
 import { useClipboard, useDisplayCurrency } from '@app/hooks';
@@ -25,7 +19,9 @@ import { useInitialAccessibilityFocus } from '@app/hooks/use-initial-accessibili
 import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
 import { usePreferredAmountCurrency } from '@app/hooks/use-preferred-amount-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useSendDustWarning } from '@app/self-custodial/hooks';
+import { PreferredAmountCurrency } from '@app/store/persistent-state/preferred-amount-currency';
 import {
   addMoneyAmounts,
   DisplayCurrency,
@@ -38,15 +34,18 @@ import {
   ZeroBtcMoneyAmount,
   ZeroUsdMoneyAmount,
 } from '@app/types/amounts';
-import { PreferredAmountCurrency } from '@app/store/persistent-state/preferred-amount-currency';
-import { useSendDustWarning } from '@app/self-custodial/hooks';
+import type { FeeTierOption } from '@app/types/fee-tiers';
 import { logPaymentAttempt, logPaymentResult } from '@app/utils/analytics';
 import { reportError } from '@app/utils/error-logging';
 import { haptics } from '@app/utils/haptics';
-import { CommonActions, RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { CommonActions, type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
+import React, { useMemo, useState } from 'react';
+import { type HostInstance, Platform, ScrollView, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SendWalletSummary } from './amount-entry/send-wallet-summary';
 import {
   isAmountFixableError,
@@ -57,31 +56,30 @@ import {
   shouldRequote,
 } from './amount-fixable-error';
 import { feeTierLabels, formatEta } from './fee-tier-options';
-import { FeeTierOption } from '@app/types/fee-tiers';
-import { useGoHomeAfterSend, useHomeOnBackWhileSending } from './hooks/use-home-on-back-after-send';
 import {
   CUSTODIAL_PAYOUT_ETA_MINUTES,
   feeTierFromPayoutSpeed,
 } from './hooks/use-custodial-onchain-fee-tiers';
-import { useSendFailureCopy } from './hooks/use-send-failure-copy';
+import { useGoHomeAfterSend, useHomeOnBackWhileSending } from './hooks/use-home-on-back-after-send';
 import { ETA_MINUTES } from './hooks/use-onchain-fee-tiers';
+import { useReviewErrorSheet } from './hooks/use-review-error-sheet';
+import { useSendFailureCopy } from './hooks/use-send-failure-copy';
+import { useSendBalances } from './hooks/use-send-wallets';
+import type { PaymentDetailType, PaymentSendExtraInfo } from './payment-details/index.types';
+import { PaymentErrorActions } from './payment-error-actions';
 import { DollarSendSheets, useDollarSendSheets } from './review/dollar-send-sheets';
 import { ReviewHighFeeSheet } from './review/review-high-fee-sheet';
-import { useReviewDestination } from './review/use-review-destination';
-import { useSentTransition } from './review/use-sent-transition';
-import { useSettledSendHold } from './settled-send-hold';
-import { SendHero } from './send-hero';
-import { useSendBalances } from './hooks/use-send-wallets';
-import { useReviewErrorSheet } from './hooks/use-review-error-sheet';
-import { PaymentDetailType, PaymentSendExtraInfo } from './payment-details/index.types';
-import { useReviewFeeText } from './review/use-review-fee-text';
 import { usePaymentFailure } from './review/use-payment-failure';
+import { useReviewDestination } from './review/use-review-destination';
+import { useReviewFeeText } from './review/use-review-fee-text';
 import { useReviewQuote } from './review/use-review-quote';
+import { useSentTransition } from './review/use-sent-transition';
 import { useSettledAmountText } from './review/use-settled-amount-text';
-import { PaymentErrorActions } from './payment-error-actions';
 import { sendAttemptDraftOf } from './send-attempt';
-import { PaymentSendCompletedStatus, useSendPayment } from './use-send-payment';
+import { SendHero } from './send-hero';
+import { useSettledSendHold } from './settled-send-hold';
 import { useSaveLnAddressContact } from './use-save-lnaddress-contact';
+import { type PaymentSendCompletedStatus, useSendPayment } from './use-send-payment';
 
 gql`
   query sendBitcoinConfirmationScreen {
@@ -103,6 +101,10 @@ type Props = { route: RouteProp<RootStackParamList, 'sendBitcoinConfirmation'> }
 
 // eslint-disable-next-line max-lines-per-function -- review, the send and Sent share one component; splitting it solely to meet the line cap is a refactor of its own
 const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
+  // Catches horizontal drags around the slide-to-confirm button, so the screen's
+  // swipe-back cannot fire mid-slide (#3240). It needs no callbacks.
+  const sliderAreaPan = usePanGesture();
+
   const {
     theme: { colors },
   } = useTheme();
@@ -121,7 +123,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
 
   /** Screen reader focus starts on slide to send, the step review leads to; while the fee
    *  is still being worked out, the handle reads as calculating. */
-  const sliderHandleRef = React.useRef<View>(null);
+  const sliderHandleRef = React.useRef<HostInstance>(null);
   const isBalanceHidden = hideAmount && !isBalanceRevealed;
 
   const {
@@ -782,7 +784,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
               {...goneWhenSent}
             >
               {notice ? (
-                <GaloyErrorBox
+                <BlinkErrorBox
                   errorMessage={notice.message}
                   filled={false}
                   centered
@@ -799,7 +801,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
               ) : null}
               {isMaxFee ? (
                 <Text type="p3" style={styles.footnote}>
-                  {'*' + LL.SendBitcoinConfirmationScreen.maxFeeSelected()}
+                  {`*${LL.SendBitcoinConfirmationScreen.maxFeeSelected()}`}
                 </Text>
               ) : null}
               <PaymentErrorActions
@@ -837,14 +839,13 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
             />
           </Animated.View>
         </ScrollView>
-        {/* disable slide gestures in area around the slider button */}
-        <PanGestureHandler>
+        <GestureDetector gesture={sliderAreaPan}>
           <Animated.View
             style={[styles.sliderContainer, detailsStyle]}
             pointerEvents={isSent ? 'none' : 'auto'}
             {...goneWhenSent}
           >
-            <GaloySliderButton
+            <BlinkSliderButton
               isLoading={sendPaymentLoading}
               initialText={LL.SendBitcoinConfirmationScreen.slideToSend()}
               loadingText={LL.SendBitcoinConfirmationScreen.sendProgress.reviewing()}
@@ -860,7 +861,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
               disabled={isSliderDisabled}
             />
           </Animated.View>
-        </PanGestureHandler>
+        </GestureDetector>
         {isSent ? (
           <Animated.View
             style={[styles.sentActions, { bottom: bottomInset }, actionsStyle]}
@@ -869,11 +870,11 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
             accessibilityElementsHidden={!areActionsLive}
             importantForAccessibility={areActionsLive ? 'auto' : 'no-hide-descendants'}
           >
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={LL.SendBitcoinConfirmationScreen.receipt()}
               onPress={handleOpenReceipt}
             />
-            <GaloySecondaryButton title={LL.common.close()} onPress={handleClose} />
+            <BlinkSecondaryButton title={LL.common.close()} onPress={handleClose} />
           </Animated.View>
         ) : null}
       </View>

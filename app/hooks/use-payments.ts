@@ -1,5 +1,3 @@
-import { useMemo } from 'react';
-
 import {
   createCustodialClaimDeposit,
   createCustodialConvert,
@@ -17,18 +15,19 @@ import {
   createReceiveOnchain,
 } from '@app/self-custodial/bridge';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
-import {
-  type ClaimDepositAdapter,
-  type ConvertAdapter,
-  type GetConversionQuoteAdapter,
-  type GetFeeAdapter,
-  type ListPendingDepositsAdapter,
-  type LnurlWithdrawAdapter,
-  type ReceiveLightningAdapter,
-  type ReceiveOnchainAdapter,
-  type SendPaymentAdapter,
+import type {
+  ClaimDepositAdapter,
+  ConvertAdapter,
+  GetConversionQuoteAdapter,
+  GetFeeAdapter,
+  ListPendingDepositsAdapter,
+  LnurlWithdrawAdapter,
+  ReceiveLightningAdapter,
+  ReceiveOnchainAdapter,
+  SendPaymentAdapter,
 } from '@app/types/payment';
 import { AccountType } from '@app/types/wallet';
+import { useMemo } from 'react';
 
 import { useAccountRegistry } from './use-account-registry';
 

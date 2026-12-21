@@ -1,11 +1,10 @@
-import { ConvertErrorCode, PaymentResultStatus } from '@app/types/payment';
-
 import {
   executeAutoConvert,
   fetchAutoConvertMinSats,
   findRecentConversionId,
   waitForPaymentCompleted,
 } from '@app/self-custodial/auto-convert/executor';
+import { ConvertErrorCode, PaymentResultStatus } from '@app/types/payment';
 
 const mockGetConversionQuote = jest.fn();
 const mockFetchLimits = jest.fn();
@@ -437,7 +436,7 @@ describe('executeAutoConvert', () => {
    *  receive's before anything is quoted. */
   /** One that can still deliver does so within its window; one that turned up as another
    *  is settled, and the receive can go out at once. */
-  const waitsBehindEarlierConversion: Array<[string, string, number]> = [
+  const waitsBehindEarlierConversion: [string, string, number][] = [
     ['turns up as another one', ConvertErrorCode.EarlierConversionFound, 0],
     ['may still deliver', ConvertErrorCode.EarlierConversionPending, DELIVERY_WINDOW_MS],
   ];
@@ -651,6 +650,29 @@ describe('executeAutoConvert', () => {
 
     expect(outcome).toEqual({ status: 'converted' });
     expect(mockGetConversionQuote).toHaveBeenCalled();
+  });
+
+  it('skips plain payments and pending conversions when looking for a prior conversion', async () => {
+    mockGetConversionQuote.mockResolvedValue(successQuote());
+
+    const outcome = await executeAutoConvert(
+      sdkWith([
+        { id: 'plain-receive', timestamp: 2000n },
+        {
+          id: 'conv-pending',
+          conversionDetails: {
+            status: 'Pending',
+            conversions: [{ from: { amount: 5000n } }],
+          },
+          timestamp: 2000n,
+        },
+      ]),
+      baseParams,
+    );
+
+    expect(outcome).toEqual({ status: 'converted' });
+    expect(mockGetConversionQuote).toHaveBeenCalled();
+    expect(mockReportError).not.toHaveBeenCalled();
   });
 
   it('still detects an unclaimed prior conversion when other ids are claimed', async () => {

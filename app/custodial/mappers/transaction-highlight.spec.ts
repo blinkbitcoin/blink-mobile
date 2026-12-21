@@ -1,6 +1,5 @@
-import { WalletCurrency } from '@app/graphql/generated';
-
 import { shouldHighlightById } from '@app/custodial/mappers/transaction-highlight';
+import { WalletCurrency } from '@app/graphql/generated';
 
 const baseArgs = {
   txId: 'id-5',

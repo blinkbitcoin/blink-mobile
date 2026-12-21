@@ -1,8 +1,7 @@
-import { renderHook, act } from '@testing-library/react-native';
-
 import { useMigrationAccount } from '@app/screens/account-migration/hooks/use-migration-account';
 import { MigrationCheckpoint } from '@app/screens/account-migration/utils/migration-checkpoint-storage';
 import { StorageFailure, StorageWriteError } from '@app/utils/storage/storage-failure';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockSaveCheckpoint = jest.fn();
 const mockProvision = jest.fn();
@@ -119,7 +118,7 @@ describe('useMigrationAccount', () => {
 
   it('returns the already provisioned account without provisioning again', async () => {
     mockAccountId = 'sc-account-1';
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = null;
     await act(async () => {
@@ -132,7 +131,7 @@ describe('useMigrationAccount', () => {
   });
 
   it('provisions the account and checkpoints the terms step with its id', async () => {
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = null;
     await act(async () => {
@@ -147,7 +146,7 @@ describe('useMigrationAccount', () => {
 
   it('returns null while another provisioning run is in flight', async () => {
     mockGuardBlocked = true;
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = 'unset';
     await act(async () => {
@@ -165,7 +164,7 @@ describe('useMigrationAccount', () => {
       isSaved: false,
       failure: StorageFailure.Unknown,
     });
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = 'unset';
     await act(async () => {
@@ -185,7 +184,7 @@ describe('useMigrationAccount', () => {
       isSaved: false,
       failure: StorageFailure.Unknown,
     });
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     await act(async () => {
       await result.current.ensureAccount();
@@ -198,7 +197,7 @@ describe('useMigrationAccount', () => {
    *  reports it. */
   it('reports a checkpoint write refused without an owner', async () => {
     mockSaveCheckpoint.mockResolvedValue({ isSaved: false, failure: null });
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     await act(async () => {
       await result.current.ensureAccount();
@@ -216,7 +215,7 @@ describe('useMigrationAccount', () => {
       isSaved: false,
       failure: StorageFailure.OutOfSpace,
     });
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = 'unset';
     await act(async () => {
@@ -233,7 +232,7 @@ describe('useMigrationAccount', () => {
    *  blame and the generic copy stands. */
   it('keeps the generic copy when the checkpoint write carries no kind', async () => {
     mockSaveCheckpoint.mockResolvedValue({ isSaved: false, failure: null });
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     await act(async () => {
       await result.current.ensureAccount();
@@ -248,7 +247,7 @@ describe('useMigrationAccount', () => {
     mockSavePendingAccount.mockRejectedValue(
       new StorageWriteError(new Error('database or disk is full')),
     );
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = 'unset';
     await act(async () => {
@@ -264,7 +263,7 @@ describe('useMigrationAccount', () => {
 
   it('says the progress was not saved for any other pending-record write failure', async () => {
     mockSavePendingAccount.mockRejectedValue(new StorageWriteError(new Error('Database Error')));
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     await act(async () => {
       await result.current.ensureAccount();
@@ -280,7 +279,7 @@ describe('useMigrationAccount', () => {
    *  space on the screen where their wallet is created. */
   it('never reads a full disk into an error that did not come from storage', async () => {
     mockProvision.mockRejectedValue(new Error('key store out of space'));
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     await act(async () => {
       await result.current.ensureAccount();
@@ -293,7 +292,7 @@ describe('useMigrationAccount', () => {
 
   it('reports the error and returns null when provisioning fails', async () => {
     mockProvision.mockRejectedValue(new Error('provision failed'));
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = 'unset';
     await act(async () => {
@@ -307,7 +306,7 @@ describe('useMigrationAccount', () => {
 
   it('aborts provisioning with the failure toast when the pending-record save throws', async () => {
     mockSavePendingAccount.mockRejectedValue(new Error('record write failed'));
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = 'unset';
     await act(async () => {
@@ -320,7 +319,7 @@ describe('useMigrationAccount', () => {
   });
 
   it('records the freshly provisioned wallet as pending for reuse', async () => {
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     await act(async () => {
       await result.current.ensureAccount();
@@ -333,7 +332,7 @@ describe('useMigrationAccount', () => {
     mockPendingForActiveAccount = 'sc-pending-1';
     mockRegistryAccounts = [{ id: 'sc-pending-1' }];
 
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = null;
     await act(async () => {
@@ -352,7 +351,7 @@ describe('useMigrationAccount', () => {
     mockPendingForActiveAccount = 'sc-gone-1';
     mockRegistryAccounts = [];
 
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = null;
     await act(async () => {
@@ -370,7 +369,7 @@ describe('useMigrationAccount', () => {
     it('refuses to provision when the pending-wallet read failed', async () => {
       mockPendingReadError = true;
       mockPendingReadFailure = StorageFailure.Unknown;
-      const { result } = renderHook(() => useMigrationAccount());
+      const { result } = await renderHook(() => useMigrationAccount());
 
       let ensured: string | null = 'unset';
       await act(async () => {
@@ -392,7 +391,7 @@ describe('useMigrationAccount', () => {
       mockCheckpointReadFailure = StorageFailure.Unknown;
       mockPendingForActiveAccount = 'sc-pending-1';
       mockRegistryAccounts = [{ id: 'sc-pending-1' }];
-      const { result } = renderHook(() => useMigrationAccount());
+      const { result } = await renderHook(() => useMigrationAccount());
 
       let ensured: string | null = 'unset';
       await act(async () => {
@@ -410,7 +409,7 @@ describe('useMigrationAccount', () => {
     it('names a full device when the checkpoint read alone hit one', async () => {
       mockCheckpointReadError = true;
       mockCheckpointReadFailure = StorageFailure.OutOfSpace;
-      const { result } = renderHook(() => useMigrationAccount());
+      const { result } = await renderHook(() => useMigrationAccount());
 
       await act(async () => {
         await result.current.ensureAccount();
@@ -426,7 +425,7 @@ describe('useMigrationAccount', () => {
       mockCheckpointReadFailure = StorageFailure.Unknown;
       mockPendingReadError = true;
       mockPendingReadFailure = StorageFailure.OutOfSpace;
-      const { result } = renderHook(() => useMigrationAccount());
+      const { result } = await renderHook(() => useMigrationAccount());
 
       await act(async () => {
         await result.current.ensureAccount();
@@ -441,7 +440,7 @@ describe('useMigrationAccount', () => {
      *  stale error for as long as the user stays on the screen. */
     it('re-reads both sources so the next tap can go through', async () => {
       mockPendingReadError = true;
-      const { result } = renderHook(() => useMigrationAccount());
+      const { result } = await renderHook(() => useMigrationAccount());
 
       await act(async () => {
         await result.current.ensureAccount();
@@ -456,7 +455,7 @@ describe('useMigrationAccount', () => {
     it('still returns an account the checkpoint already holds', async () => {
       mockAccountId = 'sc-account-1';
       mockPendingReadError = true;
-      const { result } = renderHook(() => useMigrationAccount());
+      const { result } = await renderHook(() => useMigrationAccount());
 
       let ensured: string | null = null;
       await act(async () => {

@@ -1,25 +1,24 @@
-import { useCallback, useState } from 'react';
-import { Platform } from 'react-native';
-
 import { getCloudBackupFilename } from '@app/config/appinfo';
 import { useAppConfig } from '@app/hooks';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { logSelfCustodialBackupCompleted } from '@app/self-custodial/analytics';
 import { useSelfCustodialAccountInfo } from '@app/self-custodial/hooks/use-self-custodial-account-info';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import { BackupMethod } from '@app/self-custodial/providers/backup-state';
 import { syncExistingBundleToCloud } from '@app/self-custodial/recovery-bundle/refresh';
 import { CloudBackupErrorReason } from '@app/types/cloud-backup';
-import { reportError } from '@app/utils/error-logging';
 import {
-  buildBackupPayload,
   type BackupMetadata,
+  buildBackupPayload,
   parseBackupMetadata,
 } from '@app/utils/backup-payload';
 import { confirmDialog } from '@app/utils/confirm-dialog';
+import { reportError } from '@app/utils/error-logging';
 import { toastShow } from '@app/utils/toast';
+import { useCallback, useState } from 'react';
+import { Platform } from 'react-native';
 
 import { getCloudProviderName } from '../utils';
 
@@ -102,7 +101,7 @@ export const useCloudBackup = ({
       return;
     }
 
-    const filename = getCloudBackupFilename(appConfig.galoyInstance.name, identityPubkey);
+    const filename = getCloudBackupFilename(appConfig.blinkInstance.name, identityPubkey);
 
     const sessionResult = await startSession(filename);
     if (!sessionResult.success) {
@@ -187,7 +186,7 @@ export const useCloudBackup = ({
     resolveErrorMessage,
     completeBackup,
     LL,
-    appConfig.galoyInstance.name,
+    appConfig.blinkInstance.name,
     mnemonic,
     identityPubkey,
     identityPending,

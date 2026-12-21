@@ -1,16 +1,15 @@
-import * as React from 'react';
-import { ScrollView, View } from 'react-native';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { IconHero } from '@app/components/icon-hero';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { CloseHeader } from '@app/components/close-header';
+import { IconHero } from '@app/components/icon-hero';
 import { Screen } from '@app/components/screen';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { ScrollView, View } from 'react-native';
 
 import { formatUnitCount, formatUsdAmount, resolveInvestmentTerms } from './investment-terms';
 import { useInvestmentFunding, useInvestmentSats } from './use-investment-funding';
@@ -127,7 +126,7 @@ export const TransferInvestScreen: React.FC = () => {
         </View>
       </ScrollView>
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.CardFlow.Onboarding.TransferInvest.buttonText()}
           disabled={isContinueDisabled}
           loading={isRequesting}

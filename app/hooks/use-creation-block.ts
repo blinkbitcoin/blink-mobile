@@ -1,11 +1,9 @@
-import { useCallback, useState } from 'react';
-
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { CreationBlockReason } from '@app/types/account';
 import { decideCustodialEligibility } from '@app/utils/custodial-eligibility';
-
-import { AccountOption } from './use-account-type-options';
+import { useCallback, useState } from 'react';
 import { useAccountRegistry } from './use-account-registry';
+import { AccountOption } from './use-account-type-options';
 import { isBlockedCountry } from './use-device-location';
 import { useRegionCheckLazy } from './use-region-check';
 

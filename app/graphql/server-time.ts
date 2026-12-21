@@ -1,4 +1,5 @@
 import { ApolloLink } from '@apollo/client';
+import { map } from 'rxjs';
 
 import { recordBlinkServiceResponse } from './blink-services-status';
 
@@ -25,12 +26,14 @@ const recordServerTime = (dateHeader: string): void => {
  */
 export const createServerTimeLink = (): ApolloLink =>
   new ApolloLink((operation, forward) =>
-    forward(operation).map((result) => {
-      recordBlinkServiceResponse();
-      const dateHeader = operation.getContext().response?.headers?.get?.('date');
-      if (dateHeader) recordServerTime(dateHeader);
-      return result;
-    }),
+    forward(operation).pipe(
+      map((result) => {
+        recordBlinkServiceResponse();
+        const dateHeader = operation.getContext().response?.headers?.get?.('date');
+        if (dateHeader) recordServerTime(dateHeader);
+        return result;
+      }),
+    ),
   );
 
 /** The backend rejects a proof more than ten minutes off its own clock, so matching that

@@ -1,11 +1,7 @@
-import React from 'react';
-import { Alert, AlertButton, Text } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-
-import { MockedProvider } from '@apollo/client/testing';
+import { MockedProvider } from '@apollo/client/testing/react';
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { LAUNCH_ROUTE } from '@app/navigation/unlock-routes';
 import theme from '@app/rne-theme/theme';
 import { AuthenticationCheckScreen } from '@app/screens/authentication-screen/authentication-check-screen';
@@ -15,6 +11,9 @@ import { PersistentStateContext } from '@app/store/persistent-state';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type React from 'react';
+import { Alert, type AlertButton, Text } from 'react-native';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 
@@ -45,7 +44,7 @@ type Device = {
   hasBiometrics: boolean;
   attempts: number;
   lockedUntil: number;
-  walletIds: ReadonlyArray<string>;
+  walletIds: readonly string[];
   hasSession: boolean;
   isAppLocked: boolean;
 };
@@ -166,13 +165,15 @@ jest.mock('@app/utils/analytics', () => ({
   logLogout: jest.fn(),
 }));
 
-jest.mock('@react-native-firebase/messaging', () => () => ({
-  getToken: async () => '',
-}));
+jest.mock('@react-native-firebase/messaging', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getMessaging', () => ({
+    getToken: async () => '',
+  })),
+);
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
-  default: { multiRemove: async () => undefined },
+  default: { removeMany: async () => undefined },
 }));
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -183,8 +184,8 @@ const LandingScreen = () => <Text>landing screen</Text>;
 const persistentStateValue: NonNullable<React.ContextType<typeof PersistentStateContext>> = {
   persistentState: {
     schemaVersion: 24,
-    galoyInstance: { id: 'Main' },
-    galoyAuthToken: '',
+    blinkInstance: { id: 'Main' },
+    blinkAuthToken: '',
   },
   updateState: () => {},
   resetState: () => {},
@@ -194,7 +195,7 @@ const persistentStateValue: NonNullable<React.ContextType<typeof PersistentState
   },
 };
 
-const launchApp = () =>
+const launchApp = async () =>
   render(
     <ThemeProvider theme={theme}>
       <MockedProvider mocks={[]}>
@@ -220,7 +221,7 @@ const launchApp = () =>
 
 const enterPin = async (pin: string) => {
   for (const digit of pin.split('')) {
-    fireEvent.press(screen.getByText(digit));
+    await fireEvent.press(screen.getByText(digit));
   }
   await flushEffects();
 };
@@ -237,7 +238,7 @@ const wait = async (ms: number) => {
 /** Answers the most recent alert by pressing the button with this label. */
 const pressAlertButton = async (label: string) => {
   const alertCalls = jest.mocked(Alert.alert).mock.calls;
-  const buttons: ReadonlyArray<AlertButton> = alertCalls[alertCalls.length - 1]?.[2] ?? [];
+  const buttons: readonly AlertButton[] = alertCalls[alertCalls.length - 1]?.[2] ?? [];
   const button = buttons.find((candidate) => candidate.text === label);
   if (!button) throw new Error(`No alert button labelled ${label}`);
   await act(async () => {
@@ -293,7 +294,7 @@ describe('the spent PIN budget, from the keypad round to wherever the gate opens
     });
 
     it('ends the session and comes back to the same lock, shut, with nothing around it', async () => {
-      launchApp();
+      await launchApp();
       await flushEffects();
 
       await spendBudget();
@@ -308,14 +309,14 @@ describe('the spent PIN budget, from the keypad round to wherever the gate opens
        *  it: no dismiss control, and neither screen behind the gate. */
       expect(screen.getByText('Too many failed attempts.')).toBeTruthy();
       expect(screen.getByText('Try again in 00:59.')).toBeTruthy();
-      expect(screen.getByText('1')).toBeDisabled();
+      expect(screen.getByRole('button', { name: '1' })).toBeDisabled();
       expect(screen.queryByTestId('pinScreenDismiss')).toBeNull();
       expect(screen.queryByText('home screen')).toBeNull();
       expect(screen.queryByText('landing screen')).toBeNull();
     });
 
     it('refuses the guess that follows, and makes every round after it wait longer', async () => {
-      launchApp();
+      await launchApp();
       await flushEffects();
       await spendBudget();
 
@@ -345,7 +346,7 @@ describe('the spent PIN budget, from the keypad round to wherever the gate opens
     });
 
     it('refuses the correct PIN during the wait, and opens the stored wallet for it after', async () => {
-      launchApp();
+      await launchApp();
       await flushEffects();
       await spendBudget();
 
@@ -365,7 +366,7 @@ describe('the spent PIN budget, from the keypad round to wherever the gate opens
 
   describe('on a device that stores no wallet', () => {
     it('removes the lock with the session and lands on the landing screen', async () => {
-      launchApp();
+      await launchApp();
       await flushEffects();
 
       await spendBudget();
@@ -396,13 +397,13 @@ describe('the spent PIN budget, from the keypad round to wherever the gate opens
      *  lock screen offers is removing the wallets it is kept for. */
     it('offers removing the wallets instead of a logout when the prompt cannot be passed', async () => {
       mockDevice.hasBiometrics = true;
-      launchApp();
+      await launchApp();
       await flushEffects();
 
       expect(screen.getByText('Forgot PIN? Remove wallets')).toBeTruthy();
       expect(screen.queryByText('Log Out')).toBeNull();
 
-      fireEvent.press(screen.getByText('Forgot PIN? Remove wallets'));
+      await fireEvent.press(screen.getByText('Forgot PIN? Remove wallets'));
       await pressAlertButton('Remove wallets');
 
       /** The wallets went, so the lock had nothing left to guard and went with them. */
@@ -414,10 +415,10 @@ describe('the spent PIN budget, from the keypad round to wherever the gate opens
     });
 
     it('offers the same way out on the keypad, which had none', async () => {
-      launchApp();
+      await launchApp();
       await flushEffects();
 
-      fireEvent.press(screen.getByTestId('pinScreenForgotPin'));
+      await fireEvent.press(screen.getByTestId('pinScreenForgotPin'));
       await pressAlertButton('Remove wallets');
 
       expect(mockDevice.walletIds).toEqual([]);
@@ -426,10 +427,10 @@ describe('the spent PIN budget, from the keypad round to wherever the gate opens
     });
 
     it('leaves everything as it was when the owner backs out', async () => {
-      launchApp();
+      await launchApp();
       await flushEffects();
 
-      fireEvent.press(screen.getByTestId('pinScreenForgotPin'));
+      await fireEvent.press(screen.getByTestId('pinScreenForgotPin'));
       await pressAlertButton('Cancel');
 
       expect(mockDevice.walletIds).toEqual([STORED_WALLET_ID]);
@@ -446,7 +447,7 @@ describe('the spent PIN budget, from the keypad round to wherever the gate opens
     });
 
     it('asks for nothing and lands on the landing screen', async () => {
-      launchApp();
+      await launchApp();
       await flushEffects();
 
       expect(screen.getByText('landing screen')).toBeTruthy();
@@ -458,7 +459,7 @@ describe('the spent PIN budget, from the keypad round to wherever the gate opens
      *  takes the lock with it. */
     it('shows a lock screen with a way out when the PIN read fails', async () => {
       mockDevice.isPinReadFailing = true;
-      launchApp();
+      await launchApp();
       await flushEffects();
 
       expect(screen.getByText('Log Out')).toBeTruthy();

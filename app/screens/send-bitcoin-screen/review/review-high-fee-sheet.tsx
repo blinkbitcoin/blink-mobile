@@ -1,6 +1,5 @@
-import React from 'react';
-
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
+import type React from 'react';
 
 import { HighFeeSheet } from '../high-fee-sheet';
 import { isHighFee } from '../hooks/high-fee-alert';

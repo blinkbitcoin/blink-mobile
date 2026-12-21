@@ -1,15 +1,14 @@
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { useAppConfig } from '@app/hooks';
 import useLogout from '@app/hooks/use-logout';
 import { useReturnToGate } from '@app/hooks/use-return-to-gate';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useAuthenticationContext } from '@app/navigation/navigation-container-wrapper';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { reportError } from '@app/utils/error-logging';
-import { toastShow } from '@app/utils/toast';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { toastShow } from '@app/utils/toast';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 /**
  * Why this is not just `ProfileProps | undefined`: callers answer "no other

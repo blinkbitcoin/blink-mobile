@@ -1,6 +1,5 @@
-import { PaymentType, type ParsedPaymentDestination } from '@blinkbitcoin/blink-client';
-
 import { getLightningAddress } from '@app/utils/pay-links';
+import { type ParsedPaymentDestination, PaymentType } from '@blinkbitcoin/blink-client';
 
 import {
   InvalidDestinationReason,

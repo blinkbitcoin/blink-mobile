@@ -1,8 +1,7 @@
-import React from 'react';
-import { Text as ReactNativeText } from 'react-native';
-import { render } from '@testing-library/react-native';
-
 import { AmountInputScreenUI } from '@app/components/transfer-amount-input/amount-input-screen-ui';
+import { render } from '@testing-library/react-native';
+import type React from 'react';
+import { Text as ReactNativeText } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => ({
   Text: (props: React.ComponentProps<typeof ReactNativeText>) => <ReactNativeText {...props} />,
@@ -16,10 +15,10 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => {
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => {
     const ReactNative = jest.requireActual('react-native');
-    return <ReactNative.View testID="galoy-icon" />;
+    return <ReactNative.View testID="blink-icon" />;
   },
 }));
 
@@ -39,8 +38,8 @@ describe('AmountInputScreenUI', () => {
     jest.clearAllMocks();
   });
 
-  it('renders without error message', () => {
-    const { queryByText, getByTestId } = render(
+  it('renders without error message', async () => {
+    const { queryByText, getByTestId } = await render(
       <AmountInputScreenUI onKeyPress={mockOnKeyPress} />,
     );
 
@@ -48,23 +47,23 @@ describe('AmountInputScreenUI', () => {
     expect(getByTestId('currency-keyboard')).toBeTruthy();
   });
 
-  it('renders with error message', () => {
+  it('renders with error message', async () => {
     const errorMessage = 'Invalid amount';
-    const { getByText } = render(
+    const { getByText } = await render(
       <AmountInputScreenUI errorMessage={errorMessage} onKeyPress={mockOnKeyPress} />,
     );
 
     expect(getByText(errorMessage)).toBeTruthy();
   });
 
-  it('renders CurrencyKeyboard', () => {
-    const { getByTestId } = render(<AmountInputScreenUI onKeyPress={mockOnKeyPress} />);
+  it('renders CurrencyKeyboard', async () => {
+    const { getByTestId } = await render(<AmountInputScreenUI onKeyPress={mockOnKeyPress} />);
 
     expect(getByTestId('currency-keyboard')).toBeTruthy();
   });
 
-  it('passes the disabled flag through to the keyboard', () => {
-    render(<AmountInputScreenUI onKeyPress={mockOnKeyPress} disabled />);
+  it('passes the disabled flag through to the keyboard', async () => {
+    await render(<AmountInputScreenUI onKeyPress={mockOnKeyPress} disabled />);
 
     expect(mockCurrencyKeyboard).toHaveBeenCalledWith(expect.objectContaining({ disabled: true }));
   });

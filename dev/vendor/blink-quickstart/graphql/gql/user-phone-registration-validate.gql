@@ -1,0 +1,12 @@
+mutation userPhoneRegistrationValidate($input: UserPhoneRegistrationValidateInput!) {
+  userPhoneRegistrationValidate(input: $input) {
+    errors {
+      message
+      code
+    }
+    me {
+      id
+      phone
+    }
+  }
+}

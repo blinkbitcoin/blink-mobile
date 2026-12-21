@@ -1,9 +1,8 @@
-import React from 'react';
-import { ActivityIndicator, StyleProp, TouchableOpacity, ViewStyle } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { testProps } from '@app/utils/testProps';
 import { fonts } from '@app/rne-theme/fonts';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { ActivityIndicator, type StyleProp, TouchableOpacity, type ViewStyle } from 'react-native';
 
 export type ChipProps = {
   label: string;

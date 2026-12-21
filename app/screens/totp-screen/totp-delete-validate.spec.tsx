@@ -1,12 +1,10 @@
-import React from 'react';
-import { Alert } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { CommonActions, NavigationState } from '@react-navigation/native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { TotpDeleteValidateScreen } from '@app/screens/totp-screen/totp-delete-validate';
-
+import { CommonActions, type NavigationState } from '@react-navigation/native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
+import { networkFailure } from '../../../__tests__/helpers/apollo-errors';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -49,8 +47,7 @@ jest.mock('@app/graphql/generated', () => ({
 }));
 
 /** A request that may have reached the server, with no answer back. */
-const lostAnswer = () =>
-  Object.assign(new Error('network down'), { networkError: new Error('offline') });
+const lostAnswer = () => networkFailure('network down');
 
 /** The account as the server reads it back. */
 const accountRead = (totpEnabled: boolean) => ({ data: { me: { id: '1', totpEnabled } } });
@@ -101,7 +98,12 @@ jest.mock('@app/components/code-input', () => {
       mockCodeInput(props);
       return ReactActual.createElement(
         Pressable,
-        { testID: 'submit-code', onPress: () => props.send('123456') },
+        {
+          testID: 'submit-code',
+          onPress: () => {
+            props.send('123456');
+          },
+        },
         ReactActual.createElement(Text, null, props.header),
       );
     },
@@ -120,14 +122,14 @@ const refusal = (code: string) => answer({ errors: [{ message: 'refused', code }
 const lastCodeInput = () => mockCodeInput.mock.calls.at(-1)?.[0];
 
 const submitCode = async () => {
-  render(
+  await render(
     <ContextForScreen>
       <TotpDeleteValidateScreen />
     </ContextForScreen>,
   );
   await flushEffects();
   await act(async () => {
-    fireEvent.press(screen.getByTestId('submit-code'));
+    await fireEvent.press(screen.getByTestId('submit-code'));
   });
 };
 
@@ -209,7 +211,7 @@ describe('TotpDeleteValidateScreen', () => {
     mockTotpDelete.mockResolvedValue(refusal('TOTP_REMOVAL_BALANCE_TOO_HIGH'));
     await submitCode();
 
-    fireEvent.press(screen.getByText(LL.common.close()));
+    await fireEvent.press(screen.getByText(LL.common.close()));
 
     expect(screen.queryByText(LL.TwoFactorTurnOff.manualResetTitle())).toBeNull();
     expect(stackAfterLeaving().payload.routes).toEqual([STACK.routes[0], STACK.routes[2]]);
@@ -220,9 +222,9 @@ describe('TotpDeleteValidateScreen', () => {
     mockTotpDelete.mockResolvedValue(refusal('TOTP_REMOVAL_BALANCE_TOO_HIGH'));
     await submitCode();
 
-    act(() => {
-      fireEvent.press(screen.getByText(LL.common.close()));
-      fireEvent.press(screen.getByTestId('backdrop'));
+    await act(async () => {
+      await fireEvent.press(screen.getByText(LL.common.close()));
+      await fireEvent.press(screen.getByTestId('backdrop'));
     });
 
     const [[leaveFirst], [leaveSecond]] = mockDispatch.mock.calls;
@@ -325,7 +327,7 @@ describe('TotpDeleteValidateScreen', () => {
     await submitCode();
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('submit-code'));
+      await fireEvent.press(screen.getByTestId('submit-code'));
     });
 
     expect(mockTotpDelete).toHaveBeenCalledTimes(1);
@@ -344,7 +346,7 @@ describe('TotpDeleteValidateScreen', () => {
     /** The balance can cross the high tier while the screen is open, and drop again
      *  before the code is sent: the tier reached still holds. */
     it('sends no code once the tier reached blocks it after the screen opened', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <TotpDeleteValidateScreen />
         </ContextForScreen>,
@@ -352,13 +354,13 @@ describe('TotpDeleteValidateScreen', () => {
       await flushEffects();
 
       mockTurnOff.isTurnOffBlocked = true;
-      screen.rerender(
+      await screen.rerender(
         <ContextForScreen>
           <TotpDeleteValidateScreen />
         </ContextForScreen>,
       );
       await act(async () => {
-        fireEvent.press(screen.getByTestId('submit-code'));
+        await fireEvent.press(screen.getByTestId('submit-code'));
       });
 
       expect(mockTotpDelete).not.toHaveBeenCalled();
@@ -408,13 +410,13 @@ describe('TotpDeleteValidateScreen', () => {
       jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask', 'setImmediate'] });
       try {
         holdRequest();
-        render(
+        await render(
           <ContextForScreen>
             <TotpDeleteValidateScreen />
           </ContextForScreen>,
         );
         await act(async () => {
-          fireEvent.press(screen.getByTestId('submit-code'));
+          await fireEvent.press(screen.getByTestId('submit-code'));
         });
         expect(mockSetOptions).toHaveBeenLastCalledWith({ gestureEnabled: false });
 
@@ -434,7 +436,7 @@ describe('TotpDeleteValidateScreen', () => {
     it('does nothing with a removal that lands once the screen is gone', async () => {
       const settle = holdRequest();
       await submitCode();
-      screen.unmount();
+      await screen.unmount();
 
       await act(async () => settle(answer({ errors: [], me: { id: '1', totpEnabled: false } })));
 
@@ -447,7 +449,7 @@ describe('TotpDeleteValidateScreen', () => {
     it("leaves a new code screen alone when the old one's answer lands", async () => {
       const settleOld = holdRequest();
       await submitCode();
-      screen.unmount();
+      await screen.unmount();
 
       mockTotpDelete.mockReturnValue(new Promise(() => {}));
       await submitCode();
@@ -467,7 +469,7 @@ describe('TotpDeleteValidateScreen', () => {
       const preventDefault = jest.fn();
       mockBeforeRemove?.({ data: { action: { type: 'RESET' } }, preventDefault });
       expect(preventDefault).not.toHaveBeenCalled();
-      screen.unmount();
+      await screen.unmount();
 
       await act(async () => settle(answer({ errors: [], me: { id: '1', totpEnabled: false } })));
 
@@ -483,7 +485,7 @@ describe('TotpDeleteValidateScreen', () => {
         }),
       );
       await submitCode();
-      screen.unmount();
+      await screen.unmount();
 
       await act(async () => fail(new Error('rate limited')));
 

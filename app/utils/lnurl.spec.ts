@@ -1,6 +1,5 @@
-import { bech32 } from 'bech32';
-
 import { BareLnurlDecodeStatus, decodeBareLnurl, isHttpsUrl, lud17Url } from '@app/utils/lnurl';
+import { bech32 } from 'bech32';
 
 const encodeLnurl = (url: string): string =>
   bech32.encode('lnurl', bech32.toWords(Buffer.from(url, 'utf8')), 20000);

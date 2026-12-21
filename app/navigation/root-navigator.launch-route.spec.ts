@@ -1,5 +1,4 @@
-import { readFileSync } from 'fs';
-
+import { readFileSync } from 'node:fs';
 import { LAUNCH_ROUTE } from '@app/navigation/unlock-routes';
 
 /**

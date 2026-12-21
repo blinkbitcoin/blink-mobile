@@ -1,8 +1,7 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 import { AccountMode } from '@app/types/account';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockUpdateState = jest.fn();
 let mockPersistentState: PersistentState;
@@ -16,8 +15,8 @@ jest.mock('@app/store/persistent-state', () => ({
 
 const baseState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 describe('useSelfCustodialAccountMode', () => {
@@ -27,19 +26,19 @@ describe('useSelfCustodialAccountMode', () => {
   });
 
   describe('setAccountMode (write)', () => {
-    it('calls updateState with a functional updater, not a direct value', () => {
-      const { result } = renderHook(() => useSelfCustodialAccountMode());
+    it('calls updateState with a functional updater, not a direct value', async () => {
+      const { result } = await renderHook(() => useSelfCustodialAccountMode());
 
-      act(() => result.current.setAccountMode('self-custodial-1', AccountMode.Enhanced));
+      await act(() => result.current.setAccountMode('self-custodial-1', AccountMode.Enhanced));
 
       expect(mockUpdateState).toHaveBeenCalledTimes(1);
       expect(typeof mockUpdateState.mock.calls[0][0]).toBe('function');
     });
 
-    it('the captured updater writes the mode for the given account id', () => {
-      const { result } = renderHook(() => useSelfCustodialAccountMode());
+    it('the captured updater writes the mode for the given account id', async () => {
+      const { result } = await renderHook(() => useSelfCustodialAccountMode());
 
-      act(() => result.current.setAccountMode('self-custodial-1', AccountMode.Anon));
+      await act(() => result.current.setAccountMode('self-custodial-1', AccountMode.Anon));
 
       const updater = mockUpdateState.mock.calls[0][0];
       const next = updater(baseState);
@@ -49,10 +48,10 @@ describe('useSelfCustodialAccountMode', () => {
       });
     });
 
-    it('the captured updater returns a falsy value when prev is undefined (no write)', () => {
-      const { result } = renderHook(() => useSelfCustodialAccountMode());
+    it('the captured updater returns a falsy value when prev is undefined (no write)', async () => {
+      const { result } = await renderHook(() => useSelfCustodialAccountMode());
 
-      act(() => result.current.setAccountMode('self-custodial-1', AccountMode.Enhanced));
+      await act(() => result.current.setAccountMode('self-custodial-1', AccountMode.Enhanced));
 
       const updater = mockUpdateState.mock.calls[0][0];
 
@@ -61,36 +60,36 @@ describe('useSelfCustodialAccountMode', () => {
   });
 
   describe('accountMode (read)', () => {
-    it("returns the active self-custodial account's mode", () => {
+    it("returns the active self-custodial account's mode", async () => {
       mockPersistentState = {
         ...baseState,
         activeAccountId: 'self-custodial-1',
         selfCustodialAccountModeByAccountId: { 'self-custodial-1': AccountMode.Anon },
       };
 
-      const { result } = renderHook(() => useSelfCustodialAccountMode());
+      const { result } = await renderHook(() => useSelfCustodialAccountMode());
 
       expect(result.current.accountMode).toBe(AccountMode.Anon);
       expect(result.current.isAnonMode).toBe(true);
     });
 
-    it('reports a non-anon mode with isAnonMode false', () => {
+    it('reports a non-anon mode with isAnonMode false', async () => {
       mockPersistentState = {
         ...baseState,
         activeAccountId: 'self-custodial-1',
         selfCustodialAccountModeByAccountId: { 'self-custodial-1': AccountMode.Enhanced },
       };
 
-      const { result } = renderHook(() => useSelfCustodialAccountMode());
+      const { result } = await renderHook(() => useSelfCustodialAccountMode());
 
       expect(result.current.accountMode).toBe(AccountMode.Enhanced);
       expect(result.current.isAnonMode).toBe(false);
     });
 
-    it('returns null mode when the account has not chosen yet', () => {
+    it('returns null mode when the account has not chosen yet', async () => {
       mockPersistentState = { ...baseState, activeAccountId: 'self-custodial-1' };
 
-      const { result } = renderHook(() => useSelfCustodialAccountMode());
+      const { result } = await renderHook(() => useSelfCustodialAccountMode());
 
       expect(result.current.accountMode).toBeNull();
       expect(result.current.isAnonMode).toBe(false);
@@ -98,7 +97,7 @@ describe('useSelfCustodialAccountMode', () => {
   });
 
   describe('getModeFor (read by id)', () => {
-    it('returns the stored mode for any account id, active or not', () => {
+    it('returns the stored mode for any account id, active or not', async () => {
       mockPersistentState = {
         ...baseState,
         activeAccountId: 'self-custodial-1',
@@ -107,24 +106,24 @@ describe('useSelfCustodialAccountMode', () => {
         },
       };
 
-      const { result } = renderHook(() => useSelfCustodialAccountMode());
+      const { result } = await renderHook(() => useSelfCustodialAccountMode());
 
       expect(result.current.getModeFor('self-custodial-2')).toBe(AccountMode.Anon);
       expect(result.current.getModeFor('self-custodial-1')).toBeNull();
     });
 
-    it('returns null when nothing has been stored yet', () => {
-      const { result } = renderHook(() => useSelfCustodialAccountMode());
+    it('returns null when nothing has been stored yet', async () => {
+      const { result } = await renderHook(() => useSelfCustodialAccountMode());
 
       expect(result.current.getModeFor('self-custodial-1')).toBeNull();
     });
   });
 
   describe('setActiveAccountMode (switch)', () => {
-    it('the captured updater writes the mode for the active self-custodial account', () => {
-      const { result } = renderHook(() => useSelfCustodialAccountMode());
+    it('the captured updater writes the mode for the active self-custodial account', async () => {
+      const { result } = await renderHook(() => useSelfCustodialAccountMode());
 
-      act(() => result.current.setActiveAccountMode(AccountMode.Enhanced));
+      await act(() => result.current.setActiveAccountMode(AccountMode.Enhanced));
 
       const updater = mockUpdateState.mock.calls[0][0];
       const next = updater({ ...baseState, activeAccountId: 'self-custodial-1' });
@@ -134,10 +133,10 @@ describe('useSelfCustodialAccountMode', () => {
       });
     });
 
-    it('the captured updater leaves state untouched when no self-custodial account is active', () => {
-      const { result } = renderHook(() => useSelfCustodialAccountMode());
+    it('the captured updater leaves state untouched when no self-custodial account is active', async () => {
+      const { result } = await renderHook(() => useSelfCustodialAccountMode());
 
-      act(() => result.current.setActiveAccountMode(AccountMode.Enhanced));
+      await act(() => result.current.setActiveAccountMode(AccountMode.Enhanced));
 
       const updater = mockUpdateState.mock.calls[0][0];
       const custodialState = { ...baseState };
@@ -145,10 +144,10 @@ describe('useSelfCustodialAccountMode', () => {
       expect(updater(custodialState)).toBe(custodialState);
     });
 
-    it('the captured updater returns a falsy value when prev is undefined (no write)', () => {
-      const { result } = renderHook(() => useSelfCustodialAccountMode());
+    it('the captured updater returns a falsy value when prev is undefined (no write)', async () => {
+      const { result } = await renderHook(() => useSelfCustodialAccountMode());
 
-      act(() => result.current.setActiveAccountMode(AccountMode.Anon));
+      await act(() => result.current.setActiveAccountMode(AccountMode.Anon));
 
       const updater = mockUpdateState.mock.calls[0][0];
 

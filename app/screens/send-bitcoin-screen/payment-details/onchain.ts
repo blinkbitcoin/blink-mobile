@@ -1,24 +1,24 @@
 import { PayoutSpeed, WalletCurrency } from '@app/graphql/generated';
 import {
-  BtcMoneyAmount,
-  MoneyAmount,
-  WalletOrDisplayCurrency,
+  type BtcMoneyAmount,
+  type MoneyAmount,
   toWalletAmount,
+  type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 import type { SendAttemptTarget } from '@app/types/send-attempt';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 
 import {
-  ConvertMoneyAmount,
+  type BaseCreatePaymentDetailsParams,
+  type ConvertMoneyAmount,
+  type GetFee,
   OnchainFeeQuote,
-  PaymentDetail,
-  SetAmount,
-  SetSendingWalletDescriptor,
-  BaseCreatePaymentDetailsParams,
-  PaymentDetailSendPaymentGetFee,
-  PaymentDetailSetMemo,
-  SendPaymentMutation,
-  GetFee,
+  type PaymentDetail,
+  type PaymentDetailSendPaymentGetFee,
+  type PaymentDetailSetMemo,
+  type SendPaymentMutation,
+  type SetAmount,
+  type SetSendingWalletDescriptor,
 } from './index.types';
 
 /** A send to a bitcoin address is found among the wallet's sends to it. */

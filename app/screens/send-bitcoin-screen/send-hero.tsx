@@ -1,19 +1,5 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
-import Animated, {
-  Easing,
-  interpolate,
-  interpolateColor,
-  runOnJS,
-  SharedValue,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-
 import { useBounceInAnimation } from '@app/components/animations';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { HeaderBackExtentContext } from '@app/components/header-back-control/header-back-control';
 import { IconHero } from '@app/components/icon-hero';
 import { SUCCESS_BADGE_DURATION_MS, SuccessBadge } from '@app/components/success-badge';
@@ -22,6 +8,20 @@ import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { cappedFontScale, MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useContext, useEffect, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import Animated, {
+  Easing,
+  interpolate,
+  interpolateColor,
+  runOnJS,
+  type SharedValue,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 export const SEND_HERO_CAPTION_TEST_ID = 'send-hero-caption';
 export const SEND_HERO_PRIMARY_TEST_ID = 'send-hero-amount-primary';
@@ -402,7 +402,7 @@ export const SendHero: React.FC<SendHeroProps> = ({
   const icon = isMorphing ? (
     <View style={styles.iconStack}>
       <Animated.View style={sendingIconStyle}>
-        <GaloyIcon name="send" size={ICON_SIZE} color={colors.accent} />
+        <BlinkIcon name="send" size={ICON_SIZE} color={colors.accent} />
       </Animated.View>
       {isSent && sentPlay ? (
         <View style={styles.badgeOverlay}>

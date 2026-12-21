@@ -1,10 +1,9 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { AccountType } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type React from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 const BACKUP_STATE_KEY_PREFIX = 'backupState';
 
@@ -136,12 +135,17 @@ export const BackupStateProvider: React.FC<React.PropsWithChildren> = ({ childre
     activeAccount?.type === AccountType.SelfCustodial ? activeAccount.id : null;
 
   const [backupState, setBackupState] = useState<BackupState>(defaultState);
+  const [prevAccountId, setPrevAccountId] = useState(activeSelfCustodialAccountId);
+
+  /** Leaving the self-custodial account resets to the default state; done during render
+   *  (comparing to the previous account id) rather than in the load effect. */
+  if (prevAccountId !== activeSelfCustodialAccountId) {
+    setPrevAccountId(activeSelfCustodialAccountId);
+    if (!activeSelfCustodialAccountId) setBackupState(defaultState);
+  }
 
   useEffect(() => {
-    if (!activeSelfCustodialAccountId) {
-      setBackupState(defaultState);
-      return;
-    }
+    if (!activeSelfCustodialAccountId) return;
 
     let mounted = true;
     const accountId = activeSelfCustodialAccountId;
@@ -200,5 +204,5 @@ export const BackupStateProvider: React.FC<React.PropsWithChildren> = ({ childre
 
 export const useBackupState = (): BackupStateContextValue => useContext(BackupStateContext);
 
-export { BackupStatus, BackupMethod };
 export type { BackupState };
+export { BackupMethod, BackupStatus };

@@ -1,12 +1,10 @@
-import { CachePersistor } from 'apollo3-cache-persist';
-import { sha256 } from 'js-sha256';
-
-import { InMemoryCache, NormalizedCacheObject } from '@apollo/client';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import type { InMemoryCache } from '@apollo/client';
 import { CACHE_OWNER_KEY, SCHEMA_VERSION_KEY } from '@app/config';
 import { reportError } from '@app/utils/error-logging';
 import { loadString, removeOrThrow, saveString } from '@app/utils/storage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { CachePersistor } from 'apollo3-cache-persist';
+import { sha256 } from 'js-sha256';
 
 /** Where Apollo writes mutation results that have no id to normalize under. */
 const ROOT_MUTATION = 'ROOT_MUTATION';
@@ -98,7 +96,8 @@ const storeOwnerOf = async (token: string): Promise<boolean> => {
 };
 
 export type PersistedCache = {
-  readonly persistor: CachePersistor<NormalizedCacheObject>;
+  /** Apollo Client 4's cache is not generic, so the persistor's data type is not known. */
+  readonly persistor: CachePersistor<unknown>;
   /**
    * Restores the persisted cache into the session that wrote it, or clears it for this
    * one, and only then turns persistence on. Persistence stays off whenever it cannot be

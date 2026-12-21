@@ -1,6 +1,5 @@
-import { useCallback, useEffect } from 'react';
-
 import { StackActions, useNavigation } from '@react-navigation/native';
+import { useCallback, useEffect } from 'react';
 
 const BACKWARD_ACTIONS = ['GO_BACK', 'POP'];
 

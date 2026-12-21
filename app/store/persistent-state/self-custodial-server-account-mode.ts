@@ -1,7 +1,7 @@
 import { AccountMode } from '@app/types/account';
 
 import { withSelfCustodialAccountMode } from './self-custodial-account-mode';
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 /**
  * The mode the LNURL server last confirmed, kept beside the chosen mode rather than folded

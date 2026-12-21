@@ -1,13 +1,12 @@
-import * as React from 'react';
-import { View, TouchableOpacity } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
-import Modal from 'react-native-modal';
-import { LocalizedString } from 'typesafe-i18n';
-
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import Modal from 'react-native-modal';
+import type { LocalizedString } from 'typesafe-i18n';
 
 type ModalTooltipProps = {
   size?: number;
@@ -24,7 +23,7 @@ export const ModalTooltip: React.FC<ModalTooltipProps> = ({ size, type, title, t
   const { LL } = useI18nContext();
   const {
     appConfig: {
-      galoyInstance: { name: bankName },
+      blinkInstance: { name: bankName },
     },
   } = useAppConfig();
   const [isVisible, setIsVisible] = React.useState(false);
@@ -48,7 +47,7 @@ export const ModalTooltip: React.FC<ModalTooltipProps> = ({ size, type, title, t
   return (
     <>
       <TouchableOpacity onPress={toggleModal}>
-        <GaloyIcon
+        <BlinkIcon
           name={iconName}
           size={size ?? 24}
           color={type === 'info' ? colors.textOnBackground : colors.error}
@@ -65,7 +64,7 @@ export const ModalTooltip: React.FC<ModalTooltipProps> = ({ size, type, title, t
         <TouchableOpacity style={styles.fillerOpacity} onPress={toggleModal} />
         <View style={styles.modalCard}>
           <View style={styles.modalTitleContainer}>
-            <GaloyIcon name={iconName} size={24} style={styles.iconContainer} />
+            <BlinkIcon name={iconName} size={24} style={styles.iconContainer} />
             <Text type={'h1'}>{modalTitle}</Text>
           </View>
           <ScrollView>

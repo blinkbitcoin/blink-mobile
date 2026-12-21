@@ -1,6 +1,5 @@
-import { it } from '@jest/globals';
-import { spawn, spawnSync } from 'child_process';
-import { createHash } from 'crypto';
+import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   chmodSync,
   copyFileSync,
@@ -11,9 +10,10 @@ import {
   readFileSync,
   rmSync,
   writeFileSync,
-} from 'fs';
-import { tmpdir } from 'os';
-import { dirname, join } from 'path';
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { it } from '@jest/globals';
 
 const SCRIPT = join(__dirname, '..', '..', 'scripts', 'install-meawallet-mpp.sh');
 const PASSWORD = 'fake-registry-password';

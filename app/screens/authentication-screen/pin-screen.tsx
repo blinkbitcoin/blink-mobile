@@ -1,29 +1,26 @@
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Button } from '@rn-vui/base';
+import { makeStyles } from '@rn-vui/themed';
 import * as React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Text, TouchableOpacity, View } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button } from '@rn-vui/base';
-import { makeStyles } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { fonts } from '@app/rne-theme/fonts';
-
-import { useUnlockScreen } from './unlock-screen';
-import { useForgottenPinEscape } from './use-forgotten-pin-escape';
-import { usePinAttempts } from './use-pin-attempts';
-
 import { Screen } from '../../components/screen';
 import useLogout from '../../hooks/use-logout';
 import { useLogoutAndRoute } from '../../hooks/use-logout-and-route';
-import { RootStackParamList } from '../../navigation/stack-param-lists';
+import type { RootStackParamList } from '../../navigation/stack-param-lists';
 import { PinScreenPurpose } from '../../utils/enum';
 import { sleep } from '../../utils/sleep';
-import { parseTimer } from '../../utils/timer';
 import KeyStoreWrapper from '../../utils/storage/secureStorage';
+import { parseTimer } from '../../utils/timer';
+import { useUnlockScreen } from './unlock-screen';
+import { useForgottenPinEscape } from './use-forgotten-pin-escape';
+import { usePinAttempts } from './use-pin-attempts';
 
 type Props = {
   route: RouteProp<RootStackParamList, 'pin'>;
@@ -49,7 +46,7 @@ export const PinScreen: React.FC<Props> = ({ route }) => {
    *  from the AuthenticatePin branch. Hooks can't be conditional; don't try. */
   const { completeUnlock } = useUnlockScreen({ isResume });
   const { routeAfterLogout } = useLogoutAndRoute();
-  const { escape, confirmRemoveWallets } = useForgottenPinEscape();
+  const { escape: forgottenPinEscape, confirmRemoveWallets } = useForgottenPinEscape();
   const { LL } = useI18nContext();
   const isAuthenticate = screenPurpose === PinScreenPurpose.AuthenticatePin;
   const isChallenge = screenPurpose === PinScreenPurpose.ChallengePin;
@@ -254,7 +251,7 @@ export const PinScreen: React.FC<Props> = ({ route }) => {
   /** The app lock's only way out on a device that stores a wallet: a logout there keeps
    *  the lock and returns to this keypad. A device that stores none needs no button, since
    *  the spent budget's logout takes the lock with it. */
-  const isForgotPinOffered = isAuthenticate && escape === 'removeWallets';
+  const isForgotPinOffered = isAuthenticate && forgottenPinEscape === 'removeWallets';
 
   const circleComponentForDigit = (digit: number) => {
     return (
@@ -314,6 +311,7 @@ export const PinScreen: React.FC<Props> = ({ route }) => {
       <View style={styles.topSpacer} />
       <View style={styles.circles}>
         {Array.from({ length: PIN_LENGTH }, (_, digit) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of PIN positions, where the position is the identity and the list never reorders
           <React.Fragment key={digit}>{circleComponentForDigit(digit)}</React.Fragment>
         ))}
       </View>
@@ -359,7 +357,7 @@ export const PinScreen: React.FC<Props> = ({ route }) => {
               buttonStyle={styles.pinPadButton}
               disabled={attempts.isInputDisabled}
               disabledStyle={styles.pinPadButton}
-              icon={<GaloyIcon name="arrow-left" size={32} color="white" />}
+              icon={<BlinkIcon name="arrow-left" size={32} color="white" />}
               onPress={removeDigit}
             />
           </View>
@@ -393,7 +391,7 @@ export const PinScreen: React.FC<Props> = ({ route }) => {
         >
           {/* caret-left at 20, the same back affordance the webview header uses.
               Not arrow-left: that glyph is the backspace on this very keypad. */}
-          <GaloyIcon name="caret-left" size={20} color="white" />
+          <BlinkIcon name="caret-left" size={20} color="white" />
         </TouchableOpacity>
       ) : null}
     </Screen>

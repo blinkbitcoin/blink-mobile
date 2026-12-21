@@ -1,16 +1,15 @@
-import * as React from 'react';
-import { View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { DropdownComponent } from '@app/components/card-screen';
 import { StepLayout } from '@app/components/step-layout';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { groupTitleGap } from '@app/rne-theme/tokens';
-import { CardApplicationAnswers } from '@app/types/card-application';
+import type { CardApplicationAnswers } from '@app/types/card-application.types';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import * as React from 'react';
+import { View } from 'react-native';
 
 import {
   MOCK_ACCOUNT_PURPOSE_OPTIONS,
@@ -53,7 +52,7 @@ export const CardPersonalInformationScreen: React.FC = () => {
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={nextButtonTitle}
           onPress={handleNext}
           disabled={isNextDisabled}

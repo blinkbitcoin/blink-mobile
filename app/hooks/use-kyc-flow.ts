@@ -1,14 +1,13 @@
-import { useState, useCallback, useRef } from 'react';
-import { Alert } from 'react-native';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useTheme } from '@rn-vui/themed';
 import { gql } from '@apollo/client';
-
+import { type KycFlowType, useKycFlowStartMutation } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks/use-app-config';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { KycFlowType, useKycFlowStartMutation } from '@app/graphql/generated';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTheme } from '@rn-vui/themed';
+import { useCallback, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 
 gql`
   mutation kycFlowStart($input: KycFlowStartInput!) {
@@ -45,7 +44,7 @@ export const useKycFlow = ({ firstName, lastName, type, headerTitle }: UseKycFlo
   const [kycFlowStart] = useKycFlowStartMutation();
   const {
     appConfig: {
-      galoyInstance: { kycUrl },
+      blinkInstance: { kycUrl },
     },
   } = useAppConfig();
 
@@ -124,6 +123,7 @@ export const useKycFlow = ({ firstName, lastName, type, headerTitle }: UseKycFlo
           headerTitle: headerTitle ?? LL.UpgradeAccountModal.title(),
         });
       } catch (err) {
+        // biome-ignore lint/suspicious/noConsole: intentional error reporting for a failed KYC flow start
         console.error('error:', err);
         if (attempt.isAbandoned) return;
 
@@ -136,7 +136,7 @@ export const useKycFlow = ({ firstName, lastName, type, headerTitle }: UseKycFlo
 
         Alert.alert(
           LL.FullOnboarding.error(),
-          `${LL.GaloyAddressScreen.somethingWentWrong()}\n\n${message}`,
+          `${LL.BlinkAddressScreen.somethingWentWrong()}\n\n${message}`,
           [
             {
               text: LL.common.ok(),

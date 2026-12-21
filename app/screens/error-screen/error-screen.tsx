@@ -1,17 +1,16 @@
-import React, { useEffect } from 'react';
-import { Alert, View } from 'react-native';
-import { getReadableVersion } from 'react-native-device-info';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import ContactModal, { SupportChannels } from '@app/components/contact-modal/contact-modal';
 import { Screen } from '@app/components/screen';
 import { useAppConfig } from '@app/hooks';
 import useLogout from '@app/hooks/use-logout';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useAuthenticationContext } from '@app/navigation/navigation-container-wrapper';
-import { isIos } from '@app/utils/helper';
 import { recordAppError } from '@app/utils/error-reporting';
+import { isIos } from '@app/utils/helper';
 import { makeStyles, Text } from '@rn-vui/themed';
+import React, { useEffect } from 'react';
+import { Alert, View } from 'react-native';
+import { getReadableVersion } from 'react-native-device-info';
 
 import HoneyBadgerShovel from './honey-badger-shovel-01.svg';
 
@@ -21,7 +20,7 @@ export const ErrorScreen = ({ error, resetError }: { error: Error; resetError: (
   const { setAppLocked, setAppUnlocked } = useAuthenticationContext();
   const { LL } = useI18nContext();
   const { appConfig } = useAppConfig();
-  const { name: bankName } = appConfig.galoyInstance;
+  const { name: bankName } = appConfig.blinkInstance;
   const styles = useStyles();
 
   useEffect(() => recordAppError(error, { alwaysRecord: true }), [error]);
@@ -69,22 +68,22 @@ export const ErrorScreen = ({ error, resetError }: { error: Error; resetError: (
         <HoneyBadgerShovel />
       </View>
       <Text type="p1">{LL.errors.fatalError()}</Text>
-      <GaloyPrimaryButton
+      <BlinkPrimaryButton
         title={LL.errors.showError()}
         onPress={() => Alert.alert(LL.common.error(), String(error))}
         containerStyle={styles.buttonContainer}
       />
-      <GaloyPrimaryButton
+      <BlinkPrimaryButton
         title={LL.support.contactUs()}
         onPress={() => toggleIsContactModalVisible()}
         containerStyle={styles.buttonContainer}
       />
-      <GaloyPrimaryButton
+      <BlinkPrimaryButton
         title={LL.common.tryAgain()}
         onPress={() => resetError()}
         containerStyle={styles.buttonContainer}
       />
-      <GaloyPrimaryButton
+      <BlinkPrimaryButton
         title={LL.errors.clearAppData()}
         onPress={() => resetApp()}
         containerStyle={styles.buttonContainer}

@@ -1,14 +1,13 @@
-import React from 'react';
-import { View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { RichText } from '@app/components/rich-text';
 import { StepLayout } from '@app/components/step-layout';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { testProps } from '@app/utils/testProps';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 import { useTotpRegistrationFlow } from './hooks/use-totp-registration-flow';
 
@@ -29,7 +28,7 @@ export const AuthenticatorProtectedScreen: React.FC = () => {
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.AuthenticatorOnboarding.done()}
           onPress={leave}
           {...testProps('authenticator-protected-done')}

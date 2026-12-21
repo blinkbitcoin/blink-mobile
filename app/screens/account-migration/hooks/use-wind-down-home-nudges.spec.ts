@@ -1,7 +1,6 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useWindDownHomeNudges } from '@app/screens/account-migration/hooks/use-wind-down-home-nudges';
 import { WindDownReason, WindDownStatus } from '@app/types/wind-down';
+import { renderHook } from '@testing-library/react-native';
 
 const mockReopen = jest.fn();
 const mockMigrateNowPrompt = {
@@ -63,28 +62,28 @@ describe('useWindDownHomeNudges', () => {
     mockReceiveBlocked = false;
   });
 
-  it('bundles the migrate-now prompt, the reminder bulletin and the offboard bulletin from one call', () => {
-    const { result } = renderHook(() => useWindDownHomeNudges());
+  it('bundles the migrate-now prompt, the reminder bulletin and the offboard bulletin from one call', async () => {
+    const { result } = await renderHook(() => useWindDownHomeNudges());
 
     expect(result.current.migrateNowPrompt).toBe(mockMigrateNowPrompt);
     expect(result.current.reminderBulletin).toEqual(mockReminderBulletin);
     expect(result.current.offboardBulletin).toBe(mockOffboardBulletin);
   });
 
-  it('replaces the reminder bulletin with the offboard bulletin when both would show', () => {
+  it('replaces the reminder bulletin with the offboard bulletin when both would show', async () => {
     mockReminderBulletin.isVisible = true;
     mockOffboardBulletin = offboardBulletinWith(true);
 
-    const { result } = renderHook(() => useWindDownHomeNudges());
+    const { result } = await renderHook(() => useWindDownHomeNudges());
 
     expect(result.current.reminderBulletin.isVisible).toBe(false);
     expect(result.current.offboardBulletin.isVisible).toBe(true);
   });
 
-  it('leaves the reminder bulletin untouched when the offboard bulletin is hidden', () => {
+  it('leaves the reminder bulletin untouched when the offboard bulletin is hidden', async () => {
     mockReminderBulletin.isVisible = true;
 
-    const { result } = renderHook(() => useWindDownHomeNudges());
+    const { result } = await renderHook(() => useWindDownHomeNudges());
 
     expect(result.current.reminderBulletin.isVisible).toBe(true);
     expect(result.current.reminderBulletin.deadlineTimestamp).toBe(
@@ -92,30 +91,30 @@ describe('useWindDownHomeNudges', () => {
     );
   });
 
-  it('greys Receive whenever the wind-down blocks receiving', () => {
+  it('greys Receive whenever the wind-down blocks receiving', async () => {
     mockReceiveBlocked = true;
 
-    const { result } = renderHook(() => useWindDownHomeNudges());
+    const { result } = await renderHook(() => useWindDownHomeNudges());
 
     expect(result.current.receiveBlocked.isBlocked).toBe(true);
   });
 
-  it('reopens the migrate-now nudge on a blocked tap when the prompt can reopen', () => {
+  it('reopens the migrate-now nudge on a blocked tap when the prompt can reopen', async () => {
     mockReceiveBlocked = true;
     mockMigrateNowPrompt.canReopen = true;
 
-    const { result } = renderHook(() => useWindDownHomeNudges());
+    const { result } = await renderHook(() => useWindDownHomeNudges());
     result.current.receiveBlocked.onDisabledPress();
 
     expect(mockReopen).toHaveBeenCalledTimes(1);
     expect(mockToastShow).not.toHaveBeenCalled();
   });
 
-  it('explains with a toast on a blocked tap when the prompt cannot reopen', () => {
+  it('explains with a toast on a blocked tap when the prompt cannot reopen', async () => {
     mockReceiveBlocked = true;
     mockMigrateNowPrompt.canReopen = false;
 
-    const { result } = renderHook(() => useWindDownHomeNudges());
+    const { result } = await renderHook(() => useWindDownHomeNudges());
     result.current.receiveBlocked.onDisabledPress();
 
     expect(mockToastShow).toHaveBeenCalledTimes(1);

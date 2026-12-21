@@ -1,6 +1,7 @@
+import { usePhoneAddition } from '@app/custodial/hooks/use-phone-addition';
 import { renderHook } from '@testing-library/react-native';
 
-import { usePhoneAddition } from '@app/custodial/hooks/use-phone-addition';
+import { networkFailure } from '../../../__tests__/helpers/apollo-errors';
 
 const PHONE = '+50760000000';
 const SMS_CODE = '000000';
@@ -27,16 +28,15 @@ const phoneValidated = (errors: unknown[] = []) => ({
 });
 
 /** A request that may have reached the server, with no answer back. */
-const lostAnswer = () =>
-  Object.assign(new Error('network down'), { networkError: new Error('offline') });
+const lostAnswer = () => networkFailure('network down');
 
 /** The account as the server reads it back. */
 const accountRead = (phone: string | null, id = '1') => ({
   data: { me: { id, phone } },
 });
 
-const addPhone = () => {
-  const { result } = renderHook(() => usePhoneAddition());
+const addPhone = async () => {
+  const { result } = await renderHook(() => usePhoneAddition());
   return result.current.add({ phone: PHONE, smsCode: SMS_CODE, totpCode: TOTP_CODE });
 };
 

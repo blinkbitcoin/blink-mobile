@@ -1,11 +1,11 @@
-import React, { useCallback } from 'react';
-import { Pressable, View, StyleProp, ViewStyle } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { testProps } from '@app/utils/testProps';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback } from 'react';
+import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 
 export const NumericKey = {
   0: '0',
@@ -47,8 +47,8 @@ export const NumericKeypad: React.FC<NumericKeypadProps> = ({
 
   return (
     <View style={styles.container}>
-      {KEY_ROWS.map((row, rowIndex) => (
-        <View key={rowIndex} style={styles.keyRow}>
+      {KEY_ROWS.map((row) => (
+        <View key={row.join()} style={styles.keyRow}>
           {row.map((keyValue) => (
             <KeypadKey
               key={keyValue}
@@ -100,7 +100,7 @@ const KeypadKey: React.FC<KeypadKeyProps> = ({ keyValue, onPress, disabled }) =>
       {...testProps(`${KEY_TEST_ID_PREFIX}-${keyValue}`)}
     >
       {isBackspace ? (
-        <GaloyIcon name="back-space" size={28} color={iconColor} />
+        <BlinkIcon name="back-space" size={28} color={iconColor} />
       ) : (
         <Text style={textStyle}>{keyValue}</Text>
       )}

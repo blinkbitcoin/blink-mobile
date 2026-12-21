@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { EventSubscription, NativeEventEmitter, NativeModules } from 'react-native';
-
 import { gql } from '@apollo/client';
 import { useCaptchaCreateChallengeMutation } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { logStartCaptcha } from '@app/utils/analytics';
 import GeetestModule from '@blinkbitcoin/react-native-geetest-module';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { type EventSubscription, NativeEventEmitter, NativeModules } from 'react-native';
 
 type GeetestValidationData = {
   geetestChallenge: string;
@@ -37,6 +36,12 @@ gql`
     }
   }
 `;
+
+// The events GeetestModule emits, each with its single payload.
+type GeetestEvents = {
+  'GT3-->onDialogResult-->': [{ result: string }];
+  'GT3-->onFailed-->': [{ error: string }];
+};
 
 export const useGeetestCaptcha = (): GeetestCaptchaReturn => {
   const [geetestValidationData, setGeetesValidationData] = useState<GeetestValidationData | null>(
@@ -101,7 +106,7 @@ export const useGeetestCaptcha = (): GeetestCaptchaReturn => {
   useEffect(() => {
     GeetestModule.setUp();
 
-    const eventEmitter = new NativeEventEmitter(NativeModules.GeetestModule);
+    const eventEmitter = new NativeEventEmitter<GeetestEvents>(NativeModules.GeetestModule);
 
     onGeeTestDialogResultListener.current = eventEmitter.addListener(
       'GT3-->onDialogResult-->',

@@ -1,9 +1,8 @@
+import type { WalletCurrency } from '@app/graphql/generated';
 import { useCallback, useState } from 'react';
 
-import { WalletCurrency } from '@app/graphql/generated';
-
-import { ErrorMsgAction, useErrorMsgAction } from '../error-msg-action';
-import { PaymentDetail, PaymentSendExtraInfo } from '../payment-details/index.types';
+import { type ErrorMsgAction, useErrorMsgAction } from '../error-msg-action';
+import type { PaymentDetail, PaymentSendExtraInfo } from '../payment-details/index.types';
 
 type PaymentFailure = {
   message: string;

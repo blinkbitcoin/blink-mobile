@@ -1,6 +1,5 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
 import { reportError } from '@app/utils/error-logging';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { AutoConvertPairing, PendingAutoConvert } from './types';
 

@@ -1,12 +1,9 @@
-import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { SetupKeyBackupScreen } from '@app/screens/totp-screen';
-
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -55,7 +52,7 @@ jest.mock('@app/screens/totp-screen/hooks/use-setup-key-backup', () => ({
 }));
 
 const renderScreen = async () => {
-  render(
+  await render(
     <ContextForScreen>
       <SetupKeyBackupScreen />
     </ContextForScreen>,
@@ -101,7 +98,7 @@ describe('SetupKeyBackupScreen', () => {
   it('hands the key to a password manager from its row', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.saveToPasswordManager()));
+    await fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.saveToPasswordManager()));
 
     expect(mockSaveToPasswordManager).toHaveBeenCalledTimes(1);
   });
@@ -112,7 +109,7 @@ describe('SetupKeyBackupScreen', () => {
     await renderScreen();
 
     expect(screen.queryByText(LL.AuthenticatorOnboarding.saveToPasswordManager())).toBeNull();
-    fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.shareToPasswordManager()));
+    await fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.shareToPasswordManager()));
 
     expect(mockSaveToPasswordManager).toHaveBeenCalledTimes(1);
   });
@@ -120,7 +117,7 @@ describe('SetupKeyBackupScreen', () => {
   it('copies the key for a manual backup and reports it', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByTestId('setup-key-copy'));
+    await fireEvent.press(screen.getByTestId('setup-key-copy'));
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith(
       expect.objectContaining({ content: 'ABCDEFGHIJKL' }),
@@ -132,7 +129,7 @@ describe('SetupKeyBackupScreen', () => {
   it("puts the done screen in its place from I've saved it, whether or not an option was used", async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.savedIt()));
+    await fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.savedIt()));
 
     expect(mockReplace).toHaveBeenCalledWith('totpRegistrationDone');
   });

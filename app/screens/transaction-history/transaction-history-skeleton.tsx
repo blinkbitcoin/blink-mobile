@@ -1,7 +1,6 @@
-import * as React from 'react';
-import { View, useWindowDimensions } from 'react-native';
-import ContentLoader, { Rect } from 'react-content-loader/native';
 import { makeStyles } from '@rn-vui/themed';
+import ContentLoader, { Rect } from 'react-content-loader/native';
+import { useWindowDimensions, View } from 'react-native';
 
 const TransactionHistorySkeleton = () => {
   const styles = useStyles();

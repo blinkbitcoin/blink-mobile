@@ -1,4 +1,4 @@
-import { rateFreshness, RateFreshness, type PriceRates, type PriceSource } from '@app/types/price';
+import { type PriceRates, type PriceSource, RateFreshness, rateFreshness } from '@app/types/price';
 
 const MS_PER_SECOND = 1000;
 

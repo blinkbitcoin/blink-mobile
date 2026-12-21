@@ -1,14 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
 import { gql } from '@apollo/client';
 import {
   useOnChainAddressCreateMutation,
   useOnChainAddressCurrentMutation,
 } from '@app/graphql/generated';
 import { reportError } from '@app/utils/error-logging';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { getPaymentRequestFullUri } from '../payment/helpers';
-import { GetFullUriFn, Invoice } from '../payment/index.types';
+import { type GetFullUriFn, Invoice } from '../payment/index.types';
 import {
   NewOnchainAddressResult,
   type NewOnchainAddressResultType,
@@ -54,13 +53,6 @@ const initialState = (walletId: string | undefined): WalletAddressState => ({
   failed: false,
 });
 
-const isInitialState = (state: WalletAddressState, walletId: string | undefined) => {
-  const initial = initialState(walletId);
-  return (Object.keys(initial) as (keyof WalletAddressState)[]).every(
-    (key) => state[key] === initial[key],
-  );
-};
-
 type UseOnChainAddressOptions = {
   amount?: number;
   memo?: string;
@@ -82,12 +74,13 @@ export const useOnChainAddress = (
   // Only the latest fetch or create may write; a late answer may belong to another wallet.
   const generationRef = useRef(0);
 
+  // A new wallet starts from a clean slate, set here during render rather than from the
+  // fetch effect; the derivation above already reads it that way for this render.
+  if (state.walletId !== walletId) setState(initialState(walletId));
+
   useEffect(() => {
     generationRef.current += 1;
     const generation = generationRef.current;
-    // Kept as is when already reset: a fresh object would re-render, and with no wallet
-    // the effect can run again on every render.
-    setState((prev) => (isInitialState(prev, walletId) ? prev : initialState(walletId)));
     if (!walletId) return;
     const isCurrent = () => generation === generationRef.current;
     const update = (patch: Partial<WalletAddressState>) =>

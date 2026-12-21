@@ -1,28 +1,26 @@
-import * as React from 'react';
-import { useCallback, useMemo, useState } from 'react';
-import { View } from 'react-native';
-
-import { radius } from '@app/rne-theme/radius';
-import { useHideBalanceSetting } from '@app/hooks/use-hide-balance-setting';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import type { TranslationFunctions } from '@app/i18n/i18n-types';
-import { RouteProp, useFocusEffect } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, ListItem } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { Switch } from '@app/components/atomic/switch';
 import { SecurityScoreCard } from '@app/components/security-score-card';
 import { useEmailReverification } from '@app/hooks/use-email-reverification';
+import { useHideBalanceSetting } from '@app/hooks/use-hide-balance-setting';
 import { useSecurityScore } from '@app/hooks/use-security-score';
-import type { SecuritySignalKey } from '@app/types/security-score';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { radius } from '@app/rne-theme/radius';
+import type { SecuritySignalKey } from '@app/types/security-score.types';
+import { type RouteProp, useFocusEffect } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ListItem, makeStyles } from '@rn-vui/themed';
+import type * as React from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { View } from 'react-native';
 import { Screen } from '../../components/screen';
-import { useLoginMethods } from './account/login-methods-hook';
 import type { RootStackParamList } from '../../navigation/stack-param-lists';
 import BiometricWrapper, { type SensorAvailability } from '../../utils/biometricAuthentication';
 import { PinScreenPurpose } from '../../utils/enum';
 import KeyStoreWrapper from '../../utils/storage/secureStorage';
 import { toastShow } from '../../utils/toast';
-import { Switch } from '@app/components/atomic/switch';
+import { useLoginMethods } from './account/login-methods-hook';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'security'>;
@@ -196,7 +194,7 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
     <Screen style={styles.container} preset="scroll">
       <View style={styles.settingContainer}>
         <ListItem containerStyle={styles.listItemContainer}>
-          <GaloyIcon name="fingerprint" size={24} />
+          <BlinkIcon name="fingerprint" size={24} />
           <ListItem.Content>
             <ListItem.Title>{LL.SecurityScreen.biometricTitle()}</ListItem.Title>
             <ListItem.Subtitle style={styles.textContainer}>
@@ -213,7 +211,7 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
 
       <View style={styles.settingContainer}>
         <ListItem containerStyle={styles.listItemContainer}>
-          <GaloyIcon name="eye-slash" size={24} />
+          <BlinkIcon name="eye-slash" size={24} />
           <ListItem.Content>
             <ListItem.Title>{LL.SecurityScreen.hideBalanceTitle()}</ListItem.Title>
           </ListItem.Content>
@@ -227,7 +225,7 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
 
       <View style={styles.settingContainer}>
         <ListItem containerStyle={styles.listItemContainer}>
-          <GaloyIcon name="lock-closed" size={24} />
+          <BlinkIcon name="lock-closed" size={24} />
           <ListItem.Content>
             <ListItem.Title>{LL.SecurityScreen.pinTitle()}</ListItem.Title>
             <ListItem.Subtitle style={styles.textContainer}>

@@ -1,7 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { type ApolloError, gql } from '@apollo/client';
-
+import { CombinedGraphQLErrors, gql } from '@apollo/client';
 import {
   type OnChainTxFeeBySpeedQuery,
   type OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery,
@@ -11,9 +8,9 @@ import {
   useOnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQuery,
   useOnChainUsdTxFeeBySpeedLazyQuery,
 } from '@app/graphql/generated';
-
-import { buildZeroTiers, FeeTierOption, FeeUnit, type FeeTierInfo } from '@app/types/fee-tiers';
+import { buildZeroTiers, type FeeTierInfo, FeeTierOption, FeeUnit } from '@app/types/fee-tiers';
 import { reportError } from '@app/utils/error-logging';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { OnchainFeeQuote } from '../payment-details/index.types';
 
@@ -36,7 +33,7 @@ export const feeTierFromPayoutSpeed = (
 
 /**
  * Mirrors the broadcast windows the backend advertises for each payout queue
- * (`payoutSpeeds` displayNames in galoy-values): Priority ~10 minutes, Standard ~4 hours
+ * (`payoutSpeeds` displayNames in blink-values): Priority ~10 minutes, Standard ~4 hours
  * and Flexible ~24 hours. This app shows the third as Economy to match the Fee rates
  * screen (#4228). Standard moved off bria's half-hour queue in blink-deployments#10052,
  * so anything shorter now under-promises. Self-custodial sends broadcast straight from the
@@ -165,15 +162,16 @@ const FEE_UNIT_BY_QUOTE: Record<OnchainFeeQuote, FeeUnit> = {
  */
 const SELF_PAYMENT_ERROR_CODE = 'CANT_PAY_SELF';
 
-const isSelfPaymentRejection = (error: ApolloError | undefined): boolean =>
-  Boolean(
-    error?.graphQLErrors.some(({ extensions }) => extensions?.code === SELF_PAYMENT_ERROR_CODE),
-  );
+const isSelfPaymentRejection = (error: unknown): boolean =>
+  CombinedGraphQLErrors.is(error) &&
+  error.errors.some(({ extensions }) => extensions?.code === SELF_PAYMENT_ERROR_CODE);
 
 const EMPTY_TIERS = Object.freeze(buildZeroTiers(CUSTODIAL_PAYOUT_ETA_MINUTES, FeeUnit.Sats));
 
 /** Object.freeze stops at the record, so each tier is frozen in turn to match the promise. */
-Object.values(EMPTY_TIERS).forEach((tier) => Object.freeze(tier));
+for (const tier of Object.values(EMPTY_TIERS)) {
+  Object.freeze(tier);
+}
 
 /** The three queries differ only in the fee type they resolve to, so one mapper serves all. */
 type FeeBySpeedData =
@@ -279,7 +277,7 @@ export const useCustodialOnchainFeeTiers = ({
          * fresh non-fatal on every keystroke. A missing cause is left to be recorded, since
          * an empty response with nothing to explain it is a defect of its own.
          */
-        const isInputRejection = Boolean(error?.graphQLErrors.length);
+        const isInputRejection = CombinedGraphQLErrors.is(error) && error.errors.length > 0;
         failQuote(
           error ?? new Error('Missing on-chain fee data'),
           isInputRejection,
@@ -309,6 +307,7 @@ export const useCustodialOnchainFeeTiers = ({
   ]);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- retiring the quote and tiers marks the fee query this effect starts, and the rest is set only after its await; deriving the reset during render would drop the commit that still carries the previous tiers and change when the reset lands relative to the in-flight request token
     fetchFees();
   }, [fetchFees]);
 

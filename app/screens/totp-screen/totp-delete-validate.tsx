@@ -1,6 +1,3 @@
-import React, { useCallback, useState } from 'react';
-import { Alert } from 'react-native';
-
 import { gql } from '@apollo/client';
 import { CodeInput } from '@app/components/code-input';
 import { TwoFactorManualResetSheet } from '@app/custodial/components/two-factor-manual-reset-sheet';
@@ -15,10 +12,13 @@ import { useCodeCheckHold } from '@app/hooks/use-code-check-hold';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useIsMounted } from '@app/hooks/use-is-mounted';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { TotpStepUpErrorCode } from '@app/types/two-factor-enforcement';
 import { CommonActions, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
+import { useCallback, useState } from 'react';
+import { Alert } from 'react-native';
 
 gql`
   mutation userTotpDelete($input: UserTotpDeleteInput) {

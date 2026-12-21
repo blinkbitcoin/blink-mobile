@@ -1,21 +1,13 @@
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-
 import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
-import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { RestrictedRegionScreen } from '@app/custodial/components/restricted-region-screen';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { isBlockedCountry } from '@app/hooks/use-device-location';
 import { useRegionCheck } from '@app/hooks/use-region-check';
 import { bootSplashGate } from '@app/navigation/boot-splash-gate';
 import { RestrictedRegionModal } from '@app/self-custodial/components/restricted-region-modal';
 import { AccountType } from '@app/types/wallet';
+import type React from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 type RestrictedRegionContextType = {
   isRestrictedRegion: boolean;
@@ -119,21 +111,27 @@ export const RestrictedRegionProvider: React.FC<React.PropsWithChildren> = ({ ch
     bootSplashGate.release();
   }, [shouldHoldSplash]);
 
-  const [isModalVisible, setIsModalVisible] = useState(false);
-  const hasPresentedRef = useRef(false);
-
   /** Presents once per restricted session; a region that clears closes any stale modal
-   *  and re-arms the next restricted one. */
-  useEffect(() => {
+   *  and re-arms the next restricted one. Adjusted during render whenever the verdict
+   *  changes, so the modal state never lags a commit behind it. */
+  const shouldPresentOnMount = isRestrictedRegion && !isCustodialBlock;
+  const [isModalVisible, setIsModalVisible] = useState(shouldPresentOnMount);
+  const [hasPresented, setHasPresented] = useState(shouldPresentOnMount);
+  const [previousVerdict, setPreviousVerdict] = useState({ isRestrictedRegion, isCustodialBlock });
+
+  if (
+    previousVerdict.isRestrictedRegion !== isRestrictedRegion ||
+    previousVerdict.isCustodialBlock !== isCustodialBlock
+  ) {
+    setPreviousVerdict({ isRestrictedRegion, isCustodialBlock });
     if (!isRestrictedRegion) {
-      hasPresentedRef.current = false;
+      setHasPresented(false);
       setIsModalVisible(false);
-      return;
+    } else if (!isCustodialBlock && !hasPresented) {
+      setHasPresented(true);
+      setIsModalVisible(true);
     }
-    if (isCustodialBlock || hasPresentedRef.current) return;
-    hasPresentedRef.current = true;
-    setIsModalVisible(true);
-  }, [isRestrictedRegion, isCustodialBlock]);
+  }
 
   const presentRestrictedRegionModal = useCallback(() => setIsModalVisible(true), []);
   const dismissModal = useCallback(() => setIsModalVisible(false), []);

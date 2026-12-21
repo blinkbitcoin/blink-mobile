@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { gql } from '@apollo/client';
-
 import { useCardSecretsEncryptedLazyQuery } from '@app/graphql/generated';
 import { decryptAesGcm, encryptRsaOaep, generateRandomHexKey } from '@app/utils/crypto';
 import { recordAppError, toError } from '@app/utils/error-reporting';
 import { withTimeout } from '@app/utils/with-timeout';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useCardEncryption } from './use-card-encryption';
 
@@ -46,7 +45,9 @@ type CardSecrets = {
  * the failure of the other.
  */
 export const useCardSecrets = () => {
-  const { fetchPublicKey } = useCardEncryption();
+  /** From the server every time, so a retry after the key rotates does not keep
+   *  sealing the session with the stale key the persisted cache still holds. */
+  const { fetchPublicKey } = useCardEncryption({ fetchPolicy: 'network-only' });
   /** Kept out of the Apollo cache, which is persisted to disk: the encrypted card
    *  number and CVV have no reason to outlive the screen that asked for them. */
   const [fetchEncryptedSecrets] = useCardSecretsEncryptedLazyQuery({
@@ -81,11 +82,7 @@ export const useCardSecrets = () => {
       };
 
       const readSecrets = async (): Promise<CardSecrets> => {
-        /** From the server every time, so a retry after the key rotates does not keep
-         *  sealing the session with the stale key the persisted cache still holds. */
-        const { data: publicKeyData } = await fetchPublicKey({
-          fetchPolicy: 'network-only',
-        });
+        const { data: publicKeyData } = await fetchPublicKey();
         stopIfAbandoned();
         const publicKeyPem = publicKeyData?.cardEncryptionPublicKey;
         if (!publicKeyPem) throw new Error('Card encryption public key is missing');

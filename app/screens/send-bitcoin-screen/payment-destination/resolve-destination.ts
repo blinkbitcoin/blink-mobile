@@ -1,10 +1,8 @@
-import { type BreezSdkInterface, type Network } from '@breeztech/breez-sdk-spark-react-native';
-
-import { PaymentType } from '@blinkbitcoin/blink-client';
-
 import { parseSparkAddress } from '@app/self-custodial/bridge';
 import { wrapDestination } from '@app/self-custodial/payment-details/wrap-destination';
 import { isIssuedOnchainAddressOf } from '@app/self-custodial/storage/onchain-address';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import type { BreezSdkInterface, Network } from '@breeztech/breez-sdk-spark-react-native';
 
 import { parseDestination } from './index';
 import {
@@ -13,8 +11,8 @@ import {
   type ParseDestinationParams,
   type ParseDestinationResult,
 } from './index.types';
-import { resolveSparkDestination } from './spark';
 import { resolveUsername } from './resolve-username';
+import { resolveSparkDestination } from './spark';
 
 export type SparkSession = {
   sdk: BreezSdkInterface | null;

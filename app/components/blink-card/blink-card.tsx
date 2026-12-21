@@ -1,14 +1,13 @@
-import React from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import { BlurView } from '@react-native-community/blur';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon/blink-icon';
 import { useCardHolder } from '@app/hooks/use-card-holder';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { formatCardValidThruDisplay } from '@app/utils/date';
 import { formatCardDisplayNumber } from '@app/utils/helper';
+import { BlurView } from '@react-native-community/blur';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 const CARD_ASPECT_RATIO = 1.584;
 const CARD_MAX_WIDTH = 400;
@@ -53,8 +52,8 @@ export const BlinkCard: React.FC<BlinkCardProps> = ({
     <View style={[styles.cardWrapper, { width: cardWidth, height: cardHeight }]}>
       <View style={[styles.card, { width: cardWidth, height: cardHeight }]}>
         <View style={styles.topRow}>
-          <GaloyIcon name="blink-icon" width={98} height={30} color={colors.staticWhite} />
-          <GaloyIcon
+          <BlinkIcon name="blink-icon" width={98} height={30} color={colors.staticWhite} />
+          <BlinkIcon
             name="visa-platinum"
             width={69}
             height={35}
@@ -89,7 +88,7 @@ export const BlinkCard: React.FC<BlinkCardProps> = ({
           <View style={styles.frozenOverlay}>
             <View style={styles.lockCircle}>
               <View style={styles.lockCircleBackground} />
-              <GaloyIcon name="lock-closed" size={32} color={colors.error} />
+              <BlinkIcon name="lock-closed" size={32} color={colors.error} />
             </View>
             <Text style={styles.frozenTitle}>{LL.CardFlow.cardFrozenTitle()}</Text>
             <Text style={styles.frozenSubtitle}>{LL.CardFlow.cardFrozenSubtitle()}</Text>

@@ -1,19 +1,17 @@
-import React from 'react';
-import { Alert } from 'react-native';
-
 import { gql } from '@apollo/client';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useUserPhoneDeleteMutation } from '@app/graphql/generated';
+import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { toastShow } from '@app/utils/toast';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Alert } from 'react-native';
 import { SettingsRow } from '../../row';
 import { useLoginMethods } from '../login-methods-hook';
-import { useTheme } from '@rn-vui/themed';
-import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
 
 gql`
   mutation userPhoneDelete {
@@ -79,19 +77,20 @@ export const PhoneSetting: React.FC = () => {
     <SettingsRow
       loading={loading}
       title={phoneVerified ? phone || '' : LL.AccountScreen.tapToAddPhoneNumber()}
-      leftGaloyIcon="phone"
+      leftBlinkIcon="phone"
       action={phoneVerified ? null : () => navigate('phoneRegistrationInitiate')}
       spinner={phoneDeleteLoading}
       rightIcon={
         phoneVerified ? (
           emailVerified ? (
-            <GaloyIcon name="close" size={20} color={colors.error} />
+            <BlinkIcon name="close" size={20} color={colors.error} />
           ) : null
         ) : (
           'caret-right'
         )
       }
       rightIconAction={phoneVerified && emailVerified ? deletePhonePrompt : undefined}
+      rightIconLabel={LL.AccountScreen.removePhone()}
     />
   );
 };

@@ -1,32 +1,31 @@
-import React from 'react';
 import {
-  AccessibilityInfo,
-  Text as NativeText,
-  Pressable,
-  TextInput,
-  TextProps,
-  View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-
-import {
-  LatLng,
-  PLACE_NAME_MAX_LENGTH,
-  PlaceCategory,
-  PlaceSubmission,
-  SUBMITTABLE_PLACE_CATEGORIES,
   buildPlaceSubmission,
   formatCoordinates,
+  type LatLng,
+  PLACE_NAME_MAX_LENGTH,
+  type PlaceCategory,
+  type PlaceSubmission,
+  SUBMITTABLE_PLACE_CATEGORIES,
 } from '@app/btcmap';
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BottomSheet } from '@app/components/bottom-sheet';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { groupTitleGap } from '@app/rne-theme/tokens';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import React from 'react';
+import {
+  AccessibilityInfo,
+  type HostInstance,
+  Pressable,
+  TextInput,
+  type TextProps,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Phosphor draws its X at about 70% of the box, so 24 is what puts the glyph at
 // the 17.5 the design draws in its 20 frame.
@@ -106,7 +105,7 @@ export const AddPlacePanel: React.FC<Props> = ({ location, onSubmit, onClose, on
   // The first thing on whichever step is showing. The button that changed the
   // step is gone from the step it leads to, so a screen reader's focus has
   // nowhere to stay: it is put here instead, and the step reads from its top.
-  const stepStartRef = React.useRef<NativeText>(null);
+  const stepStartRef = React.useRef<HostInstance>(null);
   // A types-only gap: `@rn-vui/themed` declares Text's ref as a ref to its
   // props, and forwards the ref to the native Text, which is what the focus
   // call below takes.
@@ -221,7 +220,7 @@ export const AddPlacePanel: React.FC<Props> = ({ location, onSubmit, onClose, on
               {/* The foreground colour, not the accent: this reads as part of
                   the title row it sits in rather than as an action of its
                   own. White on the dark sheet, black on the light one. */}
-              <GaloyIcon name="arrow-left" size={20} color={colors.textOnBackground} />
+              <BlinkIcon name="arrow-left" size={20} color={colors.textOnBackground} />
             </Pressable>
           )}
           <Text style={styles.title} accessibilityRole="header">
@@ -234,7 +233,7 @@ export const AddPlacePanel: React.FC<Props> = ({ location, onSubmit, onClose, on
             accessibilityLabel={LL.common.close()}
             hitSlop={HEADER_ICON_HIT_SLOP.close}
           >
-            <GaloyIcon name="close" size={CLOSE_ICON_SIZE} color={colors.accent} />
+            <BlinkIcon name="close" size={CLOSE_ICON_SIZE} color={colors.accent} />
           </Pressable>
         </>
       }
@@ -242,14 +241,14 @@ export const AddPlacePanel: React.FC<Props> = ({ location, onSubmit, onClose, on
         <>
           {error && step === 'category' ? (
             <View style={styles.error} accessibilityLiveRegion="polite">
-              <GaloyIcon name="warning-circle" size={14} color={colors.error} />
+              <BlinkIcon name="warning-circle" size={14} color={colors.error} />
               <Text testID="place-submission-error" style={styles.errorText}>
                 {error}
               </Text>
             </View>
           ) : null}
           {step === 'details' ? (
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               testID="continue-place"
               title={LL.common.continue()}
               onPress={() => {
@@ -260,7 +259,7 @@ export const AddPlacePanel: React.FC<Props> = ({ location, onSubmit, onClose, on
               disabled={!canContinue}
             />
           ) : (
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               testID="submit-place"
               title={LL.MapScreen.submitPlaceRequest()}
               onPress={submit}
@@ -281,11 +280,11 @@ export const AddPlacePanel: React.FC<Props> = ({ location, onSubmit, onClose, on
               is on screen. The pencil says the row can still change — moving
               the map changes it. */}
             <View style={styles.locationRow}>
-              <GaloyIcon name="map-pin" size={16} color={colors.textSecondary} />
+              <BlinkIcon name="map-pin" size={16} color={colors.textSecondary} />
               <Text testID="place-coordinates" style={styles.coordinates} numberOfLines={1}>
                 {formatCoordinates(location)}
               </Text>
-              <GaloyIcon name="pencil" size={16} color={colors.accent} />
+              <BlinkIcon name="pencil" size={16} color={colors.accent} />
             </View>
           </View>
 
@@ -305,7 +304,7 @@ export const AddPlacePanel: React.FC<Props> = ({ location, onSubmit, onClose, on
                 returnKeyType="done"
                 accessibilityLabel={LL.MapScreen.placeName()}
               />
-              <GaloyIcon name="pencil" size={16} color={colors.accent} />
+              <BlinkIcon name="pencil" size={16} color={colors.accent} />
             </View>
           </View>
         </>
@@ -358,7 +357,7 @@ export const AddPlacePanel: React.FC<Props> = ({ location, onSubmit, onClose, on
             what keeps "I added my shop and it isn't there" from being a
             surprise. */}
           <View style={styles.note}>
-            <GaloyIcon name="info" size={16} color={colors.textSecondary} />
+            <BlinkIcon name="info" size={16} color={colors.textSecondary} />
             <Text style={styles.noteText}>{LL.MapScreen.placeReviewNote()}</Text>
           </View>
         </>
@@ -396,7 +395,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     color: colors.textSecondary,
   },
   // The two rows of the first step, on one measurement so they read as a pair,
-  // each ending in the design's pencil on `galoy-input`'s right-icon inset.
+  // each ending in the design's pencil on `blink-input`'s right-icon inset.
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',

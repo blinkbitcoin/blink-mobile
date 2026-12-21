@@ -1,18 +1,16 @@
-import React from 'react';
-import { ScrollView, View } from 'react-native';
-
-import { Divider, makeStyles, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { SettingItemRow } from '@app/components/card-screen';
 import { IconHero } from '@app/components/icon-hero';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { useMigrationNextStep } from '@app/screens/account-migration/hooks';
 import { StepLayout } from '@app/components/step-layout';
-import { testProps } from '@app/utils/testProps';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { useMigrationNextStep } from '@app/screens/account-migration/hooks';
+import { testProps } from '@app/utils/testProps';
+import { Divider, makeStyles, useTheme } from '@rn-vui/themed';
+import React from 'react';
+import { ScrollView, View } from 'react-native';
 
 const TOOLS_DIVIDER_WIDTH = 1;
 
@@ -62,7 +60,7 @@ export const MigrationMerchantToolsScreen: React.FC = () => {
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={merchantToolsLL.cta()}
           onPress={goToNextStep}
           loading={nextStepLoading}

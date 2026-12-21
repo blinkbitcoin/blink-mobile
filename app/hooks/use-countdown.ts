@@ -7,12 +7,15 @@ type UseCountdownReturn = {
 
 export const useCountdown = (expiresAt: Date | null): UseCountdownReturn => {
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+  const [prevExpiresAt, setPrevExpiresAt] = useState(expiresAt);
+
+  if (expiresAt !== prevExpiresAt) {
+    setPrevExpiresAt(expiresAt);
+    if (!expiresAt) setRemainingSeconds(null);
+  }
 
   useEffect(() => {
-    if (!expiresAt) {
-      setRemainingSeconds(null);
-      return;
-    }
+    if (!expiresAt) return;
 
     const tick = () => {
       const remaining = Math.floor((expiresAt.getTime() - Date.now()) / 1000);

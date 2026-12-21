@@ -1,6 +1,6 @@
 import { TxDirection } from '@app/graphql/generated';
 
-import { SplashCandidate, SplashSuppressReason } from './types';
+import { type SplashCandidate, SplashSuppressReason } from './types';
 
 /** How far before the app came to the foreground a Lightning or intraledger receive may
  *  have settled and still count as live: covers clock skew with the server. */
@@ -20,7 +20,7 @@ export const ALLOWED_ROUTES: ReadonlySet<string> = new Set([
   'receiveBitcoin',
 ]);
 
-export type SplashSkipReason =
+type SplashSkipReason =
   | 'outgoing'
   | 'already_seen'
   | 'not_foreground'
@@ -52,7 +52,7 @@ type DecideInput = {
  *  A self-custodial payment whose claim was seen live is exempt too: its createdAt is
  *  when its invoice was made, so leaving the app to pay it from another wallet would
  *  otherwise drop it. */
-export const settledBeforeForeground = (
+const settledBeforeForeground = (
   candidate: SplashCandidate,
   foregroundSinceMs: number,
   nowMs: number,

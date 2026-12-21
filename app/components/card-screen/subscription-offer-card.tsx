@@ -1,8 +1,7 @@
-import React from 'react';
-import { View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 export type OfferTone = 'default' | 'positive' | 'accent';
 

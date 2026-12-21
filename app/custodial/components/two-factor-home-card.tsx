@@ -1,12 +1,11 @@
-import React, { useCallback, useEffect } from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { NotificationCardUI } from '@app/components/notifications/notification-card-ui';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { TwoFactorPrompt, TwoFactorReminderReason } from '@app/types/two-factor-enforcement';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { TwoFactorPrompt, TwoFactorReminderReason } from '@app/types/two-factor-enforcement';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
+import { useCallback, useEffect } from 'react';
 
 /** Where a card's button goes: the setup, which offers both ways forward, or straight
  *  to the authenticator onboarding, for a card whose button names the authenticator. */

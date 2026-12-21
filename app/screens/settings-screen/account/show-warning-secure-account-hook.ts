@@ -4,11 +4,11 @@ import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
 import { usePriceConversion } from '@app/hooks';
 import {
-  ZeroUsdMoneyAmount,
   addMoneyAmounts,
   greaterThanOrEqualTo,
   toBtcMoneyAmount,
   toUsdMoneyAmount,
+  ZeroUsdMoneyAmount,
 } from '@app/types/amounts';
 
 gql`
@@ -48,8 +48,7 @@ export const useShowWarningSecureAccount = () => {
 
   const btcMoneyAmount = toBtcMoneyAmount(btcWallet?.balance);
 
-  const btcBalanceInUsd =
-    (convertMoneyAmount && convertMoneyAmount(btcMoneyAmount, 'USD')) || ZeroUsdMoneyAmount;
+  const btcBalanceInUsd = convertMoneyAmount?.(btcMoneyAmount, 'USD') || ZeroUsdMoneyAmount;
 
   const totalBalanceUsd = addMoneyAmounts({
     a: btcBalanceInUsd,

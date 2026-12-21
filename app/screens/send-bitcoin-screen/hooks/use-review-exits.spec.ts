@@ -1,9 +1,8 @@
-import { renderHook } from '@testing-library/react-native';
-import type { NavigationState } from '@react-navigation/native';
-
-import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { useReviewExits } from '@app/screens/send-bitcoin-screen/hooks/use-review-exits';
+import type { NavigationState } from '@react-navigation/native';
+import { renderHook } from '@testing-library/react-native';
 
 const mockDispatch = jest.fn();
 
@@ -21,7 +20,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
 loadLocale('en');
 const LL = i18nObject('en');
 
-const exits = () => renderHook(() => useReviewExits()).result.current;
+const exits = async () => (await renderHook(() => useReviewExits())).result.current;
 
 const HOME_TAB = expect.objectContaining({
   type: 'POP_TO',
@@ -39,8 +38,8 @@ const stackOf = (...names: string[]) =>
   }) as unknown as NavigationState;
 
 /** What `startOver` resets to, from the stack it was pressed on. */
-const startOverFrom = (state: NavigationState) => {
-  exits().startOver();
+const startOverFrom = async (state: NavigationState) => {
+  await (await exits()).startOver();
   const toAction = mockDispatch.mock.calls[0][0] as (s: NavigationState) => {
     payload: { routes: { name: string }[]; index: number };
   };
@@ -52,8 +51,8 @@ describe('useReviewExits', () => {
     mockDispatch.mockClear();
   });
 
-  it('goes back to amount entry with a fresh reset stamp on Change amount', () => {
-    exits().changeAmount();
+  it('goes back to amount entry with a fresh reset stamp on Change amount', async () => {
+    await (await exits()).changeAmount();
 
     const action = mockDispatch.mock.calls[0][0];
     expect(action.type).toBe('POP_TO');
@@ -62,8 +61,8 @@ describe('useReviewExits', () => {
     expect(action.payload.merge).toBe(true);
   });
 
-  it('replaces the send flow with a new destination screen on Try again', () => {
-    const { routes, index } = startOverFrom(
+  it('replaces the send flow with a new destination screen on Try again', async () => {
+    const { routes, index } = await startOverFrom(
       stackOf('Primary', 'sendBitcoinDestination', 'sendBitcoinDetails', 'sendBitcoinConfirmation'),
     );
 
@@ -71,16 +70,16 @@ describe('useReviewExits', () => {
     expect(index).toBe(1);
   });
 
-  it('starts a send reached by scanning on a destination screen it never had', () => {
-    const { routes } = startOverFrom(
+  it('starts a send reached by scanning on a destination screen it never had', async () => {
+    const { routes } = await startOverFrom(
       stackOf('Primary', 'scanningQRCode', 'sendBitcoinDetails', 'sendBitcoinConfirmation'),
     );
 
     expect(routes.map(({ name }) => name)).toEqual(['Primary', 'sendBitcoinDestination']);
   });
 
-  it('keeps the whole stack and adds a destination when no send screen is in it', () => {
-    const { routes, index } = startOverFrom(stackOf('Primary', 'settings'));
+  it('keeps the whole stack and adds a destination when no send screen is in it', async () => {
+    const { routes, index } = await startOverFrom(stackOf('Primary', 'settings'));
 
     expect(routes.map(({ name }) => name)).toEqual([
       'Primary',
@@ -91,14 +90,14 @@ describe('useReviewExits', () => {
   });
 
   /** The Home tab by name: `popToTop` would keep the tab the send started from. */
-  it('leaves the flow for the Home tab', () => {
-    exits().goHome();
+  it('leaves the flow for the Home tab', async () => {
+    await (await exits()).goHome();
 
     expect(mockDispatch.mock.calls[0][0]).toEqual(HOME_TAB);
   });
 
-  it('labels each sheet action and wires it to its exit', () => {
-    const { actionButton } = exits();
+  it('labels each sheet action and wires it to its exit', async () => {
+    const { actionButton } = await exits();
 
     expect(actionButton('changeAmount').primaryLabel).toBe(
       LL.SendBitcoinConfirmationScreen.changeAmount(),

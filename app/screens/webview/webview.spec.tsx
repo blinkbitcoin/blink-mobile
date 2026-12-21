@@ -1,15 +1,13 @@
-import React from 'react';
-import { it } from '@jest/globals';
-import { Alert } from 'react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
-import { render, waitFor } from '@testing-library/react-native';
-
-import { injectJs } from 'react-native-webln';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { WebViewScreen } from '@app/screens/webview/webview';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { it } from '@jest/globals';
+import { render, waitFor } from '@testing-library/react-native';
+import type React from 'react';
+import { Alert } from 'react-native';
+import { injectJs } from 'react-native-webln';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 type TestRoute = {
@@ -65,7 +63,7 @@ const getLogError = () => jest.requireMock('@app/utils/log-error').logError as j
 
 const loggedMessages = () => getLogError().mock.calls.map((call) => String(call[0]?.error ?? ''));
 
-// The test context pins the Main galoy instance:
+// The test context pins the Main blink instance:
 // kycUrl = https://kyc.blink.sv, fiatUrl = https://fiat.blink.sv
 const FIAT_URL = 'https://fiat.blink.sv?accountId=test';
 const KYC_URL = 'https://kyc.blink.sv/webflow?token=test&lang=en';
@@ -97,7 +95,7 @@ const mockRouteForMediaCapture: TestRoute = {
   },
 };
 
-const renderScreen = (route: TestRoute) =>
+const renderScreen = async (route: TestRoute) =>
   render(
     <ContextForScreen>
       <WebViewScreen route={route} />
@@ -105,7 +103,7 @@ const renderScreen = (route: TestRoute) =>
   );
 
 const getWebView = async (route: TestRoute) => {
-  const { getByTestId } = renderScreen(route);
+  const { getByTestId } = await renderScreen(route);
   await waitFor(() => expect(getByTestId('webview')).toBeTruthy());
   return getByTestId('webview');
 };
@@ -211,7 +209,7 @@ describe('WebViewScreen', () => {
 
       expect(alertSpy).toHaveBeenCalledWith(
         LL.common.error(),
-        LL.GaloyAddressScreen.somethingWentWrong(),
+        LL.BlinkAddressScreen.somethingWentWrong(),
       );
       expect(mockInjectJavaScript).not.toHaveBeenCalled();
     });
@@ -221,7 +219,7 @@ describe('WebViewScreen', () => {
     it('refuses an off-instance entry URL without mounting the WebView', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
 
-      const { queryByTestId } = renderScreen({
+      const { queryByTestId } = await renderScreen({
         ...mockRoute,
         params: { url: 'https://evil.example/phishing' },
       });
@@ -237,7 +235,7 @@ describe('WebViewScreen', () => {
     it('records which origin was refused and what was allowed', async () => {
       jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 
-      renderScreen({
+      await renderScreen({
         ...mockRoute,
         params: { url: 'https://evil.example/phishing' },
       });
@@ -253,7 +251,7 @@ describe('WebViewScreen', () => {
     it('refuses unparseable entry URLs', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
 
-      const { queryByTestId } = renderScreen({
+      const { queryByTestId } = await renderScreen({
         ...mockRoute,
         params: { url: 'about:blank' },
       });

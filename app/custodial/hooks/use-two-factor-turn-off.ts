@@ -1,8 +1,7 @@
-import { useCallback } from 'react';
-
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import { TwoFactorTier } from '@app/types/two-factor-enforcement';
 import { logTwoFactorDisableAttempted, logTwoFactorDisableBlocked } from '@app/utils/analytics';
+import { useCallback } from 'react';
 
 type TwoFactorTurnOff = {
   /** Whether the app refuses turning the authenticator off: the account reached the

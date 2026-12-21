@@ -1,17 +1,11 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Text } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-
-import { makeStyles, useTheme } from '@rn-vui/themed';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { Screen } from '@app/components/screen';
 import { StatusScreenLayout } from '@app/components/status-screen-layout';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { useCompleteMigration, useHardwareBackGuard } from '@app/screens/account-migration/hooks';
 import { useMigrationTransfer } from '@app/screens/account-migration/hooks/use-migration-transfer';
 import {
@@ -21,7 +15,12 @@ import {
 } from '@app/types/migration';
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
-import { fonts } from '@app/rne-theme/fonts';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Text } from 'react-native';
 
 export const MigrationTransferringFundsScreen: React.FC = () => {
   const { LL } = useI18nContext();
@@ -85,6 +84,7 @@ export const MigrationTransferringFundsScreen: React.FC = () => {
 
   /** A successful completion clears the checkpoint, so once one has run a missing
    *  provisioned account is the expected outcome, not the fault this screen watches for. */
+  // oxlint-disable-next-line react/refs -- the claim is made inside the completion effect so a dev remount cannot fire twice; mirroring it into state would need a synchronous setState in that effect and an extra render, and reading it here only picks up the claim on the next render, which is always before the checkpoint clear that follows the completion's await
   const hasAttemptedCompletion = firedAttemptRef.current >= 0;
   const hasProvisionedAccount = Boolean(migrationAccountId);
   const isAccountMissing = !migrationLoading && !hasProvisionedAccount && !hasAttemptedCompletion;
@@ -252,14 +252,14 @@ export const MigrationTransferringFundsScreen: React.FC = () => {
     : clockOrConnectionTestId;
 
   const recoverableFooter = (
-    <GaloyPrimaryButton title={retryTitle} onPress={retryRecoverable} {...testProps(retryTestId)} />
+    <BlinkPrimaryButton title={retryTitle} onPress={retryRecoverable} {...testProps(retryTestId)} />
   );
 
   /** Secondary, not primary: waiting stays the recommended path — the completion still
    *  fires the moment the receive lands, including while the support screen sits on top
    *  (this screen stays mounted beneath it, exactly like the failure handover). */
   const delayedFooter = (
-    <GaloySecondaryButton
+    <BlinkSecondaryButton
       title={LLMigration.transferDelayed.contactSupportCta()}
       onPress={goToDelayedSupport}
       {...testProps('migration-receive-delayed-contact-support')}
@@ -286,7 +286,7 @@ export const MigrationTransferringFundsScreen: React.FC = () => {
       <StatusScreenLayout
         icon="clock"
         iconColor={colors.warning}
-        // eslint-disable-next-line no-restricted-properties -- no themed warning tile token yet; the tile stays pale in dark mode
+        // oxlint-disable-next-line color-tokens/no-static -- no themed warning tile token yet; the tile stays pale in dark mode
         iconBackgroundColor={colors.staticWarningBackground}
         footer={screenFooter}
       >

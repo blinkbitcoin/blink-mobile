@@ -1,33 +1,33 @@
-import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-
-import { AnonModeConvertModal } from '@app/self-custodial/components/anon-mode-convert-modal';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { IconHero } from '@app/components/icon-hero';
-import { OptionCard, OptionCardGroup } from '@app/components/option-card-group';
+import { type OptionCard, OptionCardGroup } from '@app/components/option-card-group';
+import { WalletCurrency } from '@app/graphql/generated';
 import { AccountOption } from '@app/hooks/use-account-type-options';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useCreationBlock } from '@app/hooks/use-creation-block';
 import { useIsMounted } from '@app/hooks/use-is-mounted';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { WalletCurrency } from '@app/graphql/generated';
 import {
-  canGoBackFromChooseExperience,
   ChooseExperienceContinueRoute,
+  canGoBackFromChooseExperience,
   isBackwardAction,
-  RootStackParamList,
+  type RootStackParamList,
 } from '@app/navigation/stack-param-lists';
 import { armModeSelectionConversion } from '@app/screens/conversion-flow/drain-conversion';
+import { AnonModeConvertModal } from '@app/self-custodial/components/anon-mode-convert-modal';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { measureFor, ScEvent } from '@app/self-custodial/measurement';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
-import { AccountMode, CreationBlockReason } from '@app/types/account';
+import { AccountMode, type CreationBlockReason } from '@app/types/account';
 import { ActiveWalletStatus } from '@app/types/wallet';
-import { toastShow } from '@app/utils/toast';
 import { testProps } from '@app/utils/testProps';
+import { toastShow } from '@app/utils/toast';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { View } from 'react-native';
 
 import { OnboardingScreenLayout } from './layouts';
 
@@ -77,22 +77,32 @@ export const ChooseExperienceScreen: React.FC = () => {
 
   /** Tracked, not fired and forgotten: the drain conversion resets back here with
    *  `isWalletReady` already true on the pre-conversion balance, so Continue must wait
-   *  for the refresh. A failure releases it rather than stranding the screen. */
-  const [isRefreshingWallets, setIsRefreshingWallets] = useState(false);
+   *  for the refresh. A failure releases it rather than stranding the screen. Each change of
+   *  entry or refresh function yields a fresh request object, so every refresh the effect
+   *  starts has its own identity, and one is in flight until it is the settled one. */
+  const refreshRequest = useMemo(
+    () => ({ isSettingsEntry, refreshWallets }),
+    [isSettingsEntry, refreshWallets],
+  );
+  const [settledRefreshRequest, setSettledRefreshRequest] = useState<typeof refreshRequest | null>(
+    null,
+  );
+  const isRefreshingWallets =
+    refreshRequest.isSettingsEntry && settledRefreshRequest !== refreshRequest;
 
   useEffect(() => {
-    if (!isSettingsEntry) return;
+    if (!refreshRequest.isSettingsEntry) return;
     let isActive = true;
-    setIsRefreshingWallets(true);
-    refreshWallets()
+    refreshRequest
+      .refreshWallets()
       .catch(() => undefined)
       .finally(() => {
-        if (isActive) setIsRefreshingWallets(false);
+        if (isActive) setSettledRefreshRequest(refreshRequest);
       });
     return () => {
       isActive = false;
     };
-  }, [isSettingsEntry, refreshWallets]);
+  }, [refreshRequest]);
 
   const usdWallet = wallets.find((wallet) => wallet.walletCurrency === WalletCurrency.Usd);
   const hasDollarBalance = (usdWallet?.balance.amount ?? 0) > 0;
@@ -251,7 +261,7 @@ export const ChooseExperienceScreen: React.FC = () => {
   return (
     <OnboardingScreenLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LLScreen.continueButton()}
           onPress={handleContinue}
           disabled={isContinueWaiting}

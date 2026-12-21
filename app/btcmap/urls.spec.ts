@@ -1,3 +1,4 @@
+import type { BtcMapPlaceDetails } from '@app/btcmap/types';
 import {
   directionsUrls,
   hostOf,
@@ -9,7 +10,6 @@ import {
   telUrl,
   webUrl,
 } from '@app/btcmap/urls';
-import { BtcMapPlaceDetails } from '@app/btcmap/types';
 
 const details = (overrides: Partial<BtcMapPlaceDetails> = {}): BtcMapPlaceDetails => ({
   id: 42,

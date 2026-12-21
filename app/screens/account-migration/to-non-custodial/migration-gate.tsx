@@ -1,17 +1,24 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { DollarBalanceMigrationModal } from '@app/components/dollar-balance-migration-modal';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import {
+  useActiveApiKeys,
+  useCustodialWalletBalances,
+  useMigrationCheckpoint,
+} from '@app/screens/account-migration/hooks';
+import { useCustodialPendingDeposits } from '@app/screens/account-migration/hooks/use-custodial-pending-deposits';
+import { useCustodialWindDown } from '@app/screens/account-migration/hooks/use-custodial-wind-down';
+import { useMigrationLock } from '@app/screens/account-migration/hooks/use-migration-lock';
+import { useMigrationSupportEmail } from '@app/screens/account-migration/hooks/use-migration-support-email';
+import { useReusablePendingWallet } from '@app/screens/account-migration/hooks/use-reusable-pending-wallet';
+import { useSelfCustodialDisabled } from '@app/screens/account-migration/hooks/use-self-custodial-disabled';
+import { useStorageHandover } from '@app/screens/account-migration/hooks/use-storage-handover';
+import { PendingDepositModal } from '@app/screens/account-migration/pending-deposit-modal';
+import { armMigrationConversion } from '@app/screens/conversion-flow/drain-conversion';
 import { TemporarilyUnavailableScreen } from '@app/screens/feature-unavailable/temporarily-unavailable-screen';
 import {
   MigrationSupportOrigin,
@@ -20,26 +27,17 @@ import {
 } from '@app/types/migration';
 import { WindDownStatus } from '@app/types/wind-down';
 import { reportError } from '@app/utils/error-logging';
-import { testProps } from '@app/utils/testProps';
 import { StorageFailure } from '@app/utils/storage/storage-failure';
-
-import {
-  useActiveApiKeys,
-  useCustodialWalletBalances,
-  useMigrationCheckpoint,
-} from '@app/screens/account-migration/hooks';
-import { useCustodialPendingDeposits } from '@app/screens/account-migration/hooks/use-custodial-pending-deposits';
-import { useCustodialWindDown } from '@app/screens/account-migration/hooks/use-custodial-wind-down';
-import { useMigrationSupportEmail } from '@app/screens/account-migration/hooks/use-migration-support-email';
-import { useMigrationLock } from '@app/screens/account-migration/hooks/use-migration-lock';
-import { useReusablePendingWallet } from '@app/screens/account-migration/hooks/use-reusable-pending-wallet';
-import { useStorageHandover } from '@app/screens/account-migration/hooks/use-storage-handover';
-import { armMigrationConversion } from '@app/screens/conversion-flow/drain-conversion';
-import { useSelfCustodialDisabled } from '@app/screens/account-migration/hooks/use-self-custodial-disabled';
-import { PendingDepositModal } from '@app/screens/account-migration/pending-deposit-modal';
+import { testProps } from '@app/utils/testProps';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 import { MigrationApiServiceScreen } from './api-service-screen';
-import { MigrationMode, MigrationRequiredScreen } from './migration-required-screen';
+import { type MigrationMode, MigrationRequiredScreen } from './migration-required-screen';
 
 /**
  * The intro mode is the server wind-down phase, never a local guess: the closed account is
@@ -380,14 +378,14 @@ export const MigrationGate: React.FC = () => {
       <Screen preset="fixed" headerShown={false}>
         <View style={styles.errorContainer}>
           <View style={styles.messageContainer}>
-            <GaloyIcon name="warning" size={64} color={colors.warning} />
+            <BlinkIcon name="warning" size={64} color={colors.warning} />
             <Text type="p1" style={styles.messageText}>
               {gateErrorBody}
             </Text>
           </View>
 
           <View style={styles.buttonsContainer}>
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={LL.common.tryAgain()}
               onPress={retryGateData}
               loading={isRetrying}
@@ -395,7 +393,7 @@ export const MigrationGate: React.FC = () => {
               {...testProps('migration-gate-retry')}
             />
             {shouldOfferStorageHandover ? (
-              <GaloySecondaryButton
+              <BlinkSecondaryButton
                 title={LL.AccountMigration.storageUnavailable.contactSupportCta()}
                 onPress={goToStorageSupport}
                 {...testProps('migration-gate-storage-support')}

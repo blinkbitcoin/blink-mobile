@@ -1,8 +1,7 @@
-import React from 'react';
-import { act, render } from '@testing-library/react-native';
-import { AppStateStatus, Text } from 'react-native';
-
 import { FeatureFlagContextProvider, useFeatureFlags } from '@app/config/feature-flags-context';
+import { act, render } from '@testing-library/react-native';
+import type React from 'react';
+import { type AppStateStatus, Text } from 'react-native';
 
 import { flushEffects } from '../../__tests__/helpers/flush-effects';
 
@@ -13,9 +12,9 @@ const mockConsole = {
   nonCustodialEnabled: true,
   stableBalanceEnabled: false,
 };
-const mockFetchOutcomes: Array<'fail' | 'succeed'> = [];
+const mockFetchOutcomes: ('fail' | 'succeed')[] = [];
 const mockLevel = { current: 'NonAuth' };
-const mockAppStateListeners: Array<(state: AppStateStatus) => void> = [];
+const mockAppStateListeners: ((state: AppStateStatus) => void)[] = [];
 
 const mockFetchAndActivate = jest.fn(async () => {
   if (mockFetchOutcomes.shift() !== 'succeed') throw new Error('offline');
@@ -23,31 +22,34 @@ const mockFetchAndActivate = jest.fn(async () => {
   return true;
 });
 
-jest.mock('@react-native-firebase/remote-config', () => ({
-  __esModule: true,
-  default: () => ({
-    setDefaults: jest.fn(async () => undefined),
-    setConfigSettings: jest.fn(),
-    get fetchTimeMillis() {
-      return mockConsole.isActivated && mockConsole.reportsFetchTime ? 1 : -1;
-    },
-    getValue: (key: string) => {
-      const isStableBalanceKey = key === 'stableBalanceEnabled';
-      const isNonCustodialFromConsole =
-        mockConsole.isActivated && mockConsole.hasFlag && key === 'nonCustodialEnabled';
-      const isStableBalanceFromConsole = mockConsole.isActivated && isStableBalanceKey;
-      const isConsoleValue = isNonCustodialFromConsole || isStableBalanceFromConsole;
-      return {
-        getSource: () => (isConsoleValue ? 'remote' : 'static'),
-        asString: () => '',
-        asBoolean: () =>
-          isStableBalanceKey ? mockConsole.stableBalanceEnabled : mockConsole.nonCustodialEnabled,
-        asNumber: () => 0,
-      };
-    },
-    fetchAndActivate: () => mockFetchAndActivate(),
+jest.mock('@react-native-firebase/remote-config', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getRemoteConfig', {
+    __esModule: true,
+    default: () => ({
+      defaultConfig: {},
+      settings: {},
+      ensureInitialized: jest.fn(async () => undefined),
+      get fetchTimeMillis() {
+        return mockConsole.isActivated && mockConsole.reportsFetchTime ? 1 : -1;
+      },
+      getValue: (key: string) => {
+        const isStableBalanceKey = key === 'stableBalanceEnabled';
+        const isNonCustodialFromConsole =
+          mockConsole.isActivated && mockConsole.hasFlag && key === 'nonCustodialEnabled';
+        const isStableBalanceFromConsole = mockConsole.isActivated && isStableBalanceKey;
+        const isConsoleValue = isNonCustodialFromConsole || isStableBalanceFromConsole;
+        return {
+          getSource: () => (isConsoleValue ? 'remote' : 'static'),
+          asString: () => '',
+          asBoolean: () =>
+            isStableBalanceKey ? mockConsole.stableBalanceEnabled : mockConsole.nonCustodialEnabled,
+          asNumber: () => 0,
+        };
+      },
+      fetchAndActivate: () => mockFetchAndActivate(),
+    }),
   }),
-}));
+);
 
 jest.mock('react-native/Libraries/AppState/AppState', () => ({
   __esModule: true,
@@ -70,7 +72,7 @@ jest.mock('@app/graphql/level-context', () => ({
 }));
 
 jest.mock('@app/hooks/use-app-config', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { id: 'Main' } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { id: 'Main' } } }),
 }));
 
 jest.mock('@app/hooks/use-has-custodial-account', () => ({
@@ -91,6 +93,7 @@ const probeRenders = { count: 0 };
 const FlagsProbe: React.FC = () => {
   const { isNonCustodialFlagSettled, nonCustodialEnabled, stableBalanceEnabled } =
     useFeatureFlags();
+  // oxlint-disable-next-line react/immutability -- a test probe counting its own renders, which is what the no-re-render test asserts on
   probeRenders.count += 1;
   return (
     <>
@@ -101,23 +104,25 @@ const FlagsProbe: React.FC = () => {
   );
 };
 
-const renderProbe = () =>
+const renderProbe = async () =>
   render(
     <FeatureFlagContextProvider>
       <FlagsProbe />
     </FeatureFlagContextProvider>,
   );
 
-const shown = (view: ReturnType<typeof render>, testID: string): string =>
+const shown = (view: Awaited<ReturnType<typeof render>>, testID: string): string =>
   view.getByTestId(testID).props.children;
 
 const advanceToNextFetch = async (ms: number) => {
-  act(() => jest.advanceTimersByTime(ms));
+  await act(() => jest.advanceTimersByTime(ms));
   await flushEffects();
 };
 
 const changeAppState = async (state: AppStateStatus) => {
-  act(() => mockAppStateListeners.forEach((listener) => listener(state)));
+  await act(() => {
+    for (const listener of mockAppStateListeners) listener(state);
+  });
   await flushEffects();
 };
 
@@ -147,7 +152,7 @@ describe('remote config fetch retry', () => {
   it('offers self-custodial on a first launch that cannot reach Firebase', async () => {
     mockFetchOutcomes.push('fail');
 
-    const view = renderProbe();
+    const view = await renderProbe();
     await flushEffects();
 
     expect(mockLogError).toHaveBeenCalledWith(
@@ -162,7 +167,7 @@ describe('remote config fetch retry', () => {
       throw new Error('bridge');
     });
 
-    const view = renderProbe();
+    const view = await renderProbe();
     await flushEffects();
 
     expect(mockLogError).toHaveBeenCalledWith(
@@ -176,7 +181,7 @@ describe('remote config fetch retry', () => {
   it('asks again after a failed fetch, waiting twice as long each time', async () => {
     mockFetchOutcomes.push('fail', 'fail', 'fail');
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     expect(mockFetchAndActivate).toHaveBeenCalledTimes(1);
 
@@ -194,7 +199,7 @@ describe('remote config fetch retry', () => {
   it('never waits more than a minute between fetches', async () => {
     mockFetchOutcomes.push('fail', 'fail', 'fail', 'fail', 'fail', 'fail', 'fail');
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     for (const delayMs of [2_000, 4_000, 8_000, 16_000, 32_000]) {
       await advanceToNextFetch(delayMs);
@@ -210,7 +215,7 @@ describe('remote config fetch retry', () => {
   it('stops asking after about a quarter of an hour', async () => {
     mockFetchOutcomes.push(...Array<'fail'>(25).fill('fail'));
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     for (const delayMs of [2_000, 4_000, 8_000, 16_000, 32_000]) {
       await advanceToNextFetch(delayMs);
@@ -228,7 +233,7 @@ describe('remote config fetch retry', () => {
     mockConsole.nonCustodialEnabled = false;
     mockFetchOutcomes.push('fail', 'succeed');
 
-    const view = renderProbe();
+    const view = await renderProbe();
     await flushEffects();
     expect(shown(view, 'enabled')).toBe('true');
 
@@ -244,9 +249,9 @@ describe('remote config fetch retry', () => {
   it('stops asking once the provider unmounts', async () => {
     mockFetchOutcomes.push('fail', 'fail');
 
-    const view = renderProbe();
+    const view = await renderProbe();
     await flushEffects();
-    view.unmount();
+    await view.unmount();
 
     await advanceToNextFetch(60_000);
     expect(mockFetchAndActivate).toHaveBeenCalledTimes(1);
@@ -262,8 +267,8 @@ describe('remote config fetch retry', () => {
         }),
     );
 
-    const view = renderProbe();
-    view.unmount();
+    const view = await renderProbe();
+    await view.unmount();
     heldFetch.reject(new Error('offline'));
     await flushEffects();
 
@@ -274,7 +279,7 @@ describe('remote config fetch retry', () => {
   it('does not ask again when the first fetch lands', async () => {
     mockFetchOutcomes.push('succeed');
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
 
     await advanceToNextFetch(120_000);
@@ -285,7 +290,7 @@ describe('remote config fetch retry', () => {
     mockConsole.hasFlag = false;
     mockFetchOutcomes.push('succeed');
 
-    const view = renderProbe();
+    const view = await renderProbe();
     await flushEffects();
     expect(shown(view, 'settled')).toBe('false');
 
@@ -298,7 +303,7 @@ describe('remote config fetch retry', () => {
     mockConsole.stableBalanceEnabled = true;
     mockFetchOutcomes.push('succeed');
 
-    const view = renderProbe();
+    const view = await renderProbe();
     await flushEffects();
 
     expect(shown(view, 'stable')).toBe('true');
@@ -309,7 +314,7 @@ describe('remote config fetch retry', () => {
     mockConsole.stableBalanceEnabled = true;
     mockFetchOutcomes.push('succeed');
 
-    const view = renderProbe();
+    const view = await renderProbe();
     await flushEffects();
 
     expect(shown(view, 'enabled')).toBe('true');
@@ -319,7 +324,7 @@ describe('remote config fetch retry', () => {
   it('asks at once when the app returns to the foreground while still waiting', async () => {
     mockFetchOutcomes.push('fail', 'fail');
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     await returnToApp();
 
@@ -329,7 +334,7 @@ describe('remote config fetch retry', () => {
   it('does not ask again once a fetch made on return lands', async () => {
     mockFetchOutcomes.push('fail', 'succeed');
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     await returnToApp();
     expect(mockFetchAndActivate).toHaveBeenCalledTimes(2);
@@ -341,7 +346,7 @@ describe('remote config fetch retry', () => {
   it('does not start a second fetch when a retry falls due during one made on return', async () => {
     mockFetchOutcomes.push('fail');
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     mockFetchAndActivate.mockImplementationOnce(() => new Promise<boolean>(() => {}));
     await returnToApp();
@@ -354,7 +359,7 @@ describe('remote config fetch retry', () => {
   it('asks when the app returns from the background through an inactive moment', async () => {
     mockFetchOutcomes.push('fail', 'fail');
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     await changeAppState('background');
     await changeAppState('inactive');
@@ -367,7 +372,7 @@ describe('remote config fetch retry', () => {
     mockConsole.reportsFetchTime = false;
     mockFetchOutcomes.push('succeed');
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     await returnToApp();
 
@@ -377,7 +382,7 @@ describe('remote config fetch retry', () => {
   it('does not ask when the app leaves the background for anything but the foreground', async () => {
     mockFetchOutcomes.push('fail', 'fail');
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     await changeAppState('background');
     await changeAppState('unknown');
@@ -388,7 +393,7 @@ describe('remote config fetch retry', () => {
   it('does not ask when the app comes back from an inactive moment', async () => {
     mockFetchOutcomes.push('fail', 'fail');
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     await changeAppState('inactive');
     await changeAppState('active');
@@ -399,7 +404,7 @@ describe('remote config fetch retry', () => {
   it('asks once on return after the retries ran out, without restarting the waits', async () => {
     mockFetchOutcomes.push(...Array<'fail'>(25).fill('fail'));
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     for (const delayMs of [2_000, 4_000, 8_000, 16_000, 32_000]) {
       await advanceToNextFetch(delayMs);
@@ -420,7 +425,7 @@ describe('remote config fetch retry', () => {
   it('does not ask on return once the console has answered', async () => {
     mockFetchOutcomes.push('succeed');
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     await returnToApp();
 
@@ -430,7 +435,7 @@ describe('remote config fetch retry', () => {
   it('does not ask on return while a retry is in flight', async () => {
     mockFetchOutcomes.push('fail');
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     mockFetchAndActivate.mockImplementationOnce(() => new Promise<boolean>(() => {}));
     await advanceToNextFetch(2_000);
@@ -446,7 +451,7 @@ describe('remote config fetch retry', () => {
     mockConsole.hasFlag = false;
     mockFetchOutcomes.push('fail');
 
-    const view = renderProbe();
+    const view = await renderProbe();
     await flushEffects();
     expect(shown(view, 'settled')).toBe('false');
 
@@ -459,7 +464,7 @@ describe('remote config fetch retry', () => {
     mockConsole.isActivated = true;
     mockFetchOutcomes.push('fail');
 
-    const view = renderProbe();
+    const view = await renderProbe();
     await flushEffects();
     expect(shown(view, 'settled')).toBe('true');
 
@@ -470,7 +475,7 @@ describe('remote config fetch retry', () => {
   it('reports the failure once per launch, not on every retry', async () => {
     mockFetchOutcomes.push('fail', 'fail', 'fail');
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     await advanceToNextFetch(2_000);
     await advanceToNextFetch(4_000);
@@ -482,7 +487,7 @@ describe('remote config fetch retry', () => {
   it('does not re-render the tree on a retry that fails', async () => {
     mockFetchOutcomes.push('fail', 'fail');
 
-    renderProbe();
+    await renderProbe();
     await flushEffects();
     const rendersAfterFirstFetch = probeRenders.count;
 

@@ -1,11 +1,9 @@
-import * as React from 'react';
-import { StyleSheet } from 'react-native';
-import { render, screen } from '@testing-library/react-native';
-
-import { Text, ThemeProvider } from '@rn-vui/themed';
-
-import theme from '@app/rne-theme/theme';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import theme from '@app/rne-theme/theme';
+import { Text, ThemeProvider } from '@rn-vui/themed';
+import { render, screen } from '@testing-library/react-native';
+import type * as React from 'react';
+import { StyleSheet } from 'react-native';
 
 /**
  * The app has no text-size control of its own, so every screen follows the OS setting
@@ -17,8 +15,8 @@ const renderThemed = (children: React.ReactNode) =>
   render(<ThemeProvider theme={theme}>{children}</ThemeProvider>);
 
 describe('text scaling ceiling', () => {
-  it('caps how far the OS text size carries any themed text', () => {
-    renderThemed(<Text testID="subject">Balances</Text>);
+  it('caps how far the OS text size carries any themed text', async () => {
+    await renderThemed(<Text testID="subject">Balances</Text>);
 
     expect(screen.getByTestId('subject').props.maxFontSizeMultiplier).toBe(
       MAX_FONT_SIZE_MULTIPLIER,
@@ -28,8 +26,8 @@ describe('text scaling ceiling', () => {
   /** Every preset, since a screen picks one by role and none of them is exempt. */
   const presets = ['h1', 'h2', 'p1', 'p2', 'p3', 'p4'] as const;
   presets.forEach((type) => {
-    it(`caps the ${type} preset the same`, () => {
-      renderThemed(
+    it(`caps the ${type} preset the same`, async () => {
+      await renderThemed(
         <Text testID="subject" type={type}>
           Balances
         </Text>,
@@ -46,8 +44,8 @@ describe('text scaling ceiling', () => {
    * a stricter one, and a screen built to reflow may earn a looser one. The theme's props
    * are merged under the component's, so the component wins.
    */
-  it('yields to a component that sets its own ceiling', () => {
-    renderThemed(
+  it('yields to a component that sets its own ceiling', async () => {
+    await renderThemed(
       <Text testID="subject" maxFontSizeMultiplier={1}>
         Balances
       </Text>,
@@ -69,8 +67,8 @@ describe('text scaling ceiling', () => {
  * is what we hand native, at every OS scale.
  */
 describe('the line box is not pre-capped', () => {
-  const lineHeightOf = (): number => {
-    render(
+  const lineHeightOf = async (): Promise<number> => {
+    await render(
       <ThemeProvider theme={theme}>
         <Text testID="subject" type="p3">
           Bitcoin
@@ -80,7 +78,7 @@ describe('the line box is not pre-capped', () => {
     return StyleSheet.flatten(screen.getByTestId('subject').props.style).lineHeight;
   };
 
-  it('hands native the authored line height', () => {
-    expect(lineHeightOf()).toBe(18);
+  it('hands native the authored line height', async () => {
+    expect(await lineHeightOf()).toBe(18);
   });
 });

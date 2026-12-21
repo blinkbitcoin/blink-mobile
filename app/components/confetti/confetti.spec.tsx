@@ -1,10 +1,9 @@
-import React from 'react';
-import { act, render } from '@testing-library/react-native';
-import { ThemeProvider } from '@rn-vui/themed';
-
 import { Confetti } from '@app/components/confetti';
 import { light } from '@app/rne-theme/colors';
 import theme from '@app/rne-theme/theme';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, render } from '@testing-library/react-native';
+import type React from 'react';
 
 type CannonProps = {
   colors: string[];
@@ -50,8 +49,8 @@ describe('Confetti', () => {
     mockOriginProps.mockClear();
   });
 
-  it('fires one cannon from the bottom center with the default burst', () => {
-    renderConfetti();
+  it('fires one cannon from the bottom center with the default burst', async () => {
+    await renderConfetti();
 
     expect(mockOriginProps).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -68,8 +67,8 @@ describe('Confetti', () => {
     });
   });
 
-  it("paints the pieces in the theme's celebration colors by default", () => {
-    renderConfetti();
+  it("paints the pieces in the theme's celebration colors by default", async () => {
+    await renderConfetti();
 
     expect(lastCannonProps().colors).toEqual([
       light.success,
@@ -81,8 +80,8 @@ describe('Confetti', () => {
     ]);
   });
 
-  it('takes the count, speed, gravity and colors it is given', () => {
-    renderConfetti({
+  it('takes the count, speed, gravity and colors it is given', async () => {
+    await renderConfetti({
       count: 30,
       speed: 1.5,
       gravity: 2,
@@ -98,29 +97,29 @@ describe('Confetti', () => {
     });
   });
 
-  it('throws pieces of three shapes', () => {
-    const { getAllByTestId } = renderConfetti();
+  it('throws pieces of three shapes', async () => {
+    const { getAllByTestId } = await renderConfetti();
 
     expect(getAllByTestId('cannon-flake')).toHaveLength(3);
   });
 
   /** The library would only scale the burst down; the app turns it off. */
-  it('stays off entirely when the system asks to reduce motion', () => {
-    renderConfetti();
+  it('stays off entirely when the system asks to reduce motion', async () => {
+    await renderConfetti();
 
     expect(lastCannonProps().reduceMotion).toEqual({ mode: 'system', factor: 1 });
   });
 
-  it('never takes a touch', () => {
-    const { getByTestId } = renderConfetti();
+  it('never takes a touch', async () => {
+    const { getByTestId } = await renderConfetti();
 
     expect(getByTestId('confetti').props.pointerEvents).toBe('none');
   });
 
-  it('unmounts once the burst ends', () => {
-    const { queryByTestId } = renderConfetti();
+  it('unmounts once the burst ends', async () => {
+    const { queryByTestId } = await renderConfetti();
 
-    act(() => {
+    await act(() => {
       lastCannonProps().onAnimationEnd();
     });
 
@@ -128,11 +127,11 @@ describe('Confetti', () => {
   });
 
   /** A palette passed inline is a new array on every render; the burst keeps its colors. */
-  it('keeps its colors when it renders again', () => {
-    const view = renderConfetti({ colors: ['#111111'] });
+  it('keeps its colors when it renders again', async () => {
+    const view = await renderConfetti({ colors: ['#111111'] });
     const first = lastCannonProps().colors;
 
-    view.rerender(
+    await view.rerender(
       <ThemeProvider theme={theme}>
         <Confetti colors={['#333333']} />
       </ThemeProvider>,

@@ -1,27 +1,25 @@
-import React from 'react';
-import { Text } from 'react-native';
-import { render, screen } from '@testing-library/react-native';
-
 import { StatusScreenLayout } from '@app/components/status-screen-layout';
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import { render, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-const mockGaloyIcon = jest.fn();
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: { name: string; color?: string }) => {
-    mockGaloyIcon(props);
+const mockBlinkIcon = jest.fn();
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: { name: string; color?: string }) => {
+    mockBlinkIcon(props);
     const { Text } = jest.requireActual('react-native');
-    return <Text testID="galoy-icon">{props.name}</Text>;
+    return <Text testID="blink-icon">{props.name}</Text>;
   },
 }));
 
 beforeEach(() => {
-  mockGaloyIcon.mockClear();
+  mockBlinkIcon.mockClear();
 });
 
 describe('StatusScreenLayout', () => {
   it('renders icon and children', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <StatusScreenLayout icon="clock" iconBackgroundColor="#FFF9E5">
           <Text>Loading message</Text>
@@ -31,11 +29,11 @@ describe('StatusScreenLayout', () => {
     await flushEffects();
 
     expect(screen.getByText('Loading message')).toBeTruthy();
-    expect(screen.getByTestId('galoy-icon')).toBeTruthy();
+    expect(screen.getByTestId('blink-icon')).toBeTruthy();
   });
 
   it('renders without icon background when not provided', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <StatusScreenLayout icon="payment-success">
           <Text>Success</Text>
@@ -48,7 +46,7 @@ describe('StatusScreenLayout', () => {
   });
 
   it('renders footer when provided', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <StatusScreenLayout icon="clock" iconBackgroundColor="#FFF9E5" footer={<Text>Footer</Text>}>
           <Text>Content</Text>
@@ -61,7 +59,7 @@ describe('StatusScreenLayout', () => {
   });
 
   it('forwards iconColor to the icon', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <StatusScreenLayout icon="clock" iconColor="#F59E0B">
           <Text>Content</Text>
@@ -70,6 +68,6 @@ describe('StatusScreenLayout', () => {
     );
     await flushEffects();
 
-    expect(mockGaloyIcon).toHaveBeenCalledWith(expect.objectContaining({ color: '#F59E0B' }));
+    expect(mockBlinkIcon).toHaveBeenCalledWith(expect.objectContaining({ color: '#F59E0B' }));
   });
 });

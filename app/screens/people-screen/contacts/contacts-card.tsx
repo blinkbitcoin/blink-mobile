@@ -1,24 +1,27 @@
-import React, { useMemo } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-
 import { gql } from '@apollo/client';
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
-import { ContactsCardQuery, UserContact, useContactsCardQuery } from '@app/graphql/generated';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
+import {
+  type ContactsCardQuery,
+  type UserContact,
+  useContactsCardQuery,
+} from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useAppConfig } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { PeopleStackParamList, RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { PeopleStackParamList, RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { listContacts as bridgeListContacts } from '@app/self-custodial/bridge';
 import { sdkContactToUserContact } from '@app/self-custodial/mappers/contact';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { AccountType } from '@app/types/wallet';
 import { toastShow } from '@app/utils/toast';
-import { useAppConfig } from '@app/hooks';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text } from '@rn-vui/themed';
+import React, { useMemo } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 const RECENT_CONTACTS_LIMIT = 3;
 
@@ -45,11 +48,12 @@ const Contact = ({
   isSelfCustodial: boolean;
 }) => {
   const styles = useStyles();
+  const { LL } = useI18nContext();
   const navigation = useNavigation<NativeStackNavigationProp<PeopleStackParamList>>();
   const rootNavigation = navigation.getParent<NativeStackNavigationProp<RootStackParamList>>();
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 
@@ -60,7 +64,8 @@ const Contact = ({
   return (
     <View style={styles.contactContainer}>
       <Text type="p1">{displayHandle}</Text>
-      <GaloyIconButton
+      <BlinkIconButton
+        accessibilityLabel={LL.common.send()}
         onPress={() =>
           rootNavigation.navigate('sendBitcoinDestination', {
             username: contact.handle,
@@ -153,7 +158,7 @@ export const ContactsCard = () => {
               />
             ))}
           </View>
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.PeopleScreen.viewAllContacts()}
             onPress={() => navigation.navigate('allContacts')}
           />

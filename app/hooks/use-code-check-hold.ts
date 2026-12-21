@@ -1,8 +1,7 @@
-import { useEffect } from 'react';
+import { isBackwardAction, type RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { isBackwardAction, RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useEffect } from 'react';
 
 /** How long a code check may hold the user's ways back: a request that never settles
  *  must not keep them on the screen for good. */

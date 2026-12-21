@@ -1,10 +1,8 @@
-import * as React from 'react';
-
-import { RouteProp, useRoute } from '@react-navigation/native';
-
 import { MenuSelect, MenuSelectItem } from '@app/components/menu-select';
 import { Screen } from '@app/components/screen';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { type RouteProp, useRoute } from '@react-navigation/native';
+import * as React from 'react';
 
 type SelectionScreenRouteProp = RouteProp<RootStackParamList, 'selectionScreen'>;
 

@@ -1,16 +1,16 @@
-import React from 'react';
-import { StyleProp, TouchableOpacity, ViewStyle } from 'react-native';
+import { Text, useTheme } from '@rn-vui/themed';
 import {
-  CountryCode as PhoneNumberCountryCode,
   getCountryCallingCode,
+  type CountryCode as PhoneNumberCountryCode,
 } from 'libphonenumber-js/mobile';
+import type React from 'react';
+import { type StyleProp, TouchableOpacity, type ViewStyle } from 'react-native';
 import CountryPicker, {
-  CountryCode,
+  type CountryCode,
   DARK_THEME,
   DEFAULT_THEME,
   Flag,
 } from 'react-native-country-picker-modal';
-import { Text, useTheme } from '@rn-vui/themed';
 
 const FLAG_SIZE = 24;
 

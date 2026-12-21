@@ -1,5 +1,3 @@
-import { useCallback } from 'react';
-
 import { usePreferredAmountCurrencyQuery } from '@app/graphql/generated';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import {
@@ -7,6 +5,7 @@ import {
   PreferredAmountCurrency,
   withPreferredAmountCurrency,
 } from '@app/store/persistent-state/preferred-amount-currency';
+import { useCallback } from 'react';
 
 const isPreferredAmountCurrency = (
   value: string | null | undefined,

@@ -6,6 +6,7 @@ import {
   secureWrite,
   serverFor,
 } from '@app/utils/storage/secure-store';
+import { AUTH_TOKEN_KEYCHAIN_SLOT } from './stored-names';
 
 const mockGetInternetCredentials = jest.fn();
 const mockHasInternetCredentials = jest.fn();
@@ -52,7 +53,7 @@ describe('secure-store', () => {
     });
 
     it('never collides with BLINK_DOMAIN, whose items a slot delete would erase', () => {
-      const slots = ['PIN', 'galoyAuthToken', 'sessionProfiles', BLINK_DOMAIN];
+      const slots = ['PIN', AUTH_TOKEN_KEYCHAIN_SLOT, 'sessionProfiles', BLINK_DOMAIN];
 
       slots.forEach((slot) => {
         expect(serverFor(slot)).not.toBe(BLINK_DOMAIN);

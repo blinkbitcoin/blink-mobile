@@ -1,6 +1,6 @@
-import * as React from 'react';
-import { Dimensions, Text } from 'react-native';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import type * as React from 'react';
+import { Dimensions, Text } from 'react-native';
 
 import WhatIsFiat from './01-fiat-currency-01.svg';
 import LimitedSupply from './01-limited-supply-01.svg';

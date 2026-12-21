@@ -1,0 +1,23 @@
+# gitleaks configuration for the history scan shared-workflows runs (Checks /
+# Secrets) and `make check-secrets`. The default rules apply; this only skips
+# files that are not secrets. Individual reviewed findings are in .gitleaksignore.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Not secrets: vendored regtest fixtures, CocoaPods checksums, file hashes"
+paths = [
+  # blink core's quickstart, vendored by vendir: regtest TLS keys, local JWTs and a
+  # fake service account for the local backend only (docs/local-backend.md).
+  '''^dev/vendor/''',
+  # SPEC CHECKSUMS (sha1 of each podspec) read as generic API keys.
+  '''^ios/Podfile\.lock$''',
+  # Content hashes of a deleted tooling manifest.
+  '''^\.bmad/_cfg/files-manifest\.csv$''',
+]
+
+[[allowlists]]
+description = "Not secrets: the earn quiz's 'privateKey' section named next to its artwork file"
+regexTarget = "line"
+# Either quote style: the history has the line before and after Biome's single quotes.
+regexes = ['''\[["']privateKey["'], ["']302-03-private-key\.svg["']\]''']

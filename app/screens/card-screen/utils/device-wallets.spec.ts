@@ -1,9 +1,8 @@
-import { it } from '@jest/globals';
-import { Platform } from 'react-native';
-
-import { WalletAddResult, type CardProvisioningData } from '@app/screens/card-screen/types';
+import { type CardProvisioningData, WalletAddResult } from '@app/screens/card-screen/types';
 import { deviceWalletFor } from '@app/screens/card-screen/utils/device-wallets';
 import type { MeaWalletSdk } from '@app/screens/card-screen/utils/meawallet-sdk';
+import { it } from '@jest/globals';
+import { Platform } from 'react-native';
 
 const card = { cardId: 'card-1', lastFour: '4242' };
 const cardData = { type: 'SECRET' };

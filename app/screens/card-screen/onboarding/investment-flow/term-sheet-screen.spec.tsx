@@ -1,8 +1,6 @@
-import React from 'react';
-import { render, fireEvent, act } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { TermSheetScreen } from '@app/screens/card-screen/onboarding/investment-flow/term-sheet-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 jest.mock('@react-native-community/blur', () => ({
@@ -40,7 +38,7 @@ describe('TermSheetScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <TermSheetScreen />
       </ContextForScreen>,
@@ -52,7 +50,7 @@ describe('TermSheetScreen', () => {
   });
 
   it('displays equity section title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TermSheetScreen />
       </ContextForScreen>,
@@ -64,7 +62,7 @@ describe('TermSheetScreen', () => {
   });
 
   it('states the amount the investor chose, and what it buys', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TermSheetScreen />
       </ContextForScreen>,
@@ -81,7 +79,7 @@ describe('TermSheetScreen', () => {
   it('restates a different choice', async () => {
     mockRouteParams.current = { selectedAmountUsd: 1000 };
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TermSheetScreen />
       </ContextForScreen>,
@@ -95,7 +93,7 @@ describe('TermSheetScreen', () => {
 
   /** The round's valuation is the same whatever the investor puts in, so it stays put. */
   it('names the same valuation whatever the choice', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TermSheetScreen />
       </ContextForScreen>,
@@ -107,7 +105,7 @@ describe('TermSheetScreen', () => {
   });
 
   it('displays proceed to sign button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TermSheetScreen />
       </ContextForScreen>,
@@ -119,7 +117,7 @@ describe('TermSheetScreen', () => {
   });
 
   it('navigates to transfer invest screen on button press', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TermSheetScreen />
       </ContextForScreen>,
@@ -129,7 +127,7 @@ describe('TermSheetScreen', () => {
 
     const button = getByText('Proceed to Sign');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardOnboardingTransferInvestScreen', {

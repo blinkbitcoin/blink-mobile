@@ -1,7 +1,3 @@
-import React, { useRef, useState } from 'react';
-
-import { Text } from '@rn-vui/themed';
-
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -10,6 +6,9 @@ import { AccountType } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
+import { Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useRef, useState } from 'react';
 
 import { SettingsRow } from '../row';
 
@@ -55,7 +54,7 @@ const ExportLogsRow: React.FC = () => {
       <SettingsRow
         spinner={loading}
         title={LL.support.downloadLogs()}
-        leftGaloyIcon="document-outline"
+        leftBlinkIcon="document-outline"
         rightIcon={'download'}
         action={() => setIsDisclosureVisible(true)}
       />

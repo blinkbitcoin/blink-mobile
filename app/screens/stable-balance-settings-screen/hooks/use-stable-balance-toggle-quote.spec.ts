@@ -1,9 +1,8 @@
-import { renderHook, waitFor } from '@testing-library/react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { useStableBalanceToggleQuote } from '@app/screens/stable-balance-settings-screen/hooks/use-stable-balance-toggle-quote';
 import { DisplayCurrency, toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { ConvertDirection, PaymentResultStatus } from '@app/types/payment';
+import { renderHook, waitFor } from '@testing-library/react-native';
 
 const mockGetQuote = jest.fn();
 const mockConvertMoneyAmount = jest.fn();
@@ -23,13 +22,18 @@ jest.mock('@app/hooks/use-display-currency', () => ({
   }),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => {
-  const recordError = jest.fn();
-  return {
-    __esModule: true,
-    default: () => ({ recordError, log: jest.fn() }),
-  };
-});
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced(
+    'getCrashlytics',
+    (() => {
+      const recordError = jest.fn();
+      return {
+        __esModule: true,
+        default: () => ({ recordError, log: jest.fn() }),
+      };
+    })(),
+  ),
+);
 
 const makeQuote = () => ({
   feeAmount: toUsdMoneyAmount(5),
@@ -51,7 +55,7 @@ describe('useStableBalanceToggleQuote', () => {
   });
 
   it('stays idle when enabled is false', async () => {
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useStableBalanceToggleQuote({
         fromCurrency: WalletCurrency.Btc,
         sourceBalance: 5_000,
@@ -64,7 +68,7 @@ describe('useStableBalanceToggleQuote', () => {
   });
 
   it('stays idle when sourceBalance is zero (no conversion to simulate)', async () => {
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useStableBalanceToggleQuote({
         fromCurrency: WalletCurrency.Btc,
         sourceBalance: 0,
@@ -79,7 +83,7 @@ describe('useStableBalanceToggleQuote', () => {
   it('transitions to Ready and surfaces the formatted fee for BTC→USD', async () => {
     mockGetQuote.mockResolvedValue(makeQuote());
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useStableBalanceToggleQuote({
         fromCurrency: WalletCurrency.Btc,
         sourceBalance: 5_000,
@@ -103,7 +107,7 @@ describe('useStableBalanceToggleQuote', () => {
   it('passes USD→BTC direction when deactivating with a USD balance', async () => {
     mockGetQuote.mockResolvedValue(makeQuote());
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useStableBalanceToggleQuote({
         fromCurrency: WalletCurrency.Usd,
         sourceBalance: 500,
@@ -120,7 +124,7 @@ describe('useStableBalanceToggleQuote', () => {
   it('surfaces an error when the quote is null', async () => {
     mockGetQuote.mockResolvedValue(null);
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useStableBalanceToggleQuote({
         fromCurrency: WalletCurrency.Btc,
         sourceBalance: 5_000,
@@ -135,7 +139,7 @@ describe('useStableBalanceToggleQuote', () => {
   it('surfaces an error when the quote call rejects', async () => {
     mockGetQuote.mockRejectedValue(new Error('network down'));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useStableBalanceToggleQuote({
         fromCurrency: WalletCurrency.Btc,
         sourceBalance: 5_000,

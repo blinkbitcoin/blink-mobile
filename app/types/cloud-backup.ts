@@ -34,7 +34,7 @@ export type CloudBackupDownloadResult =
 export type CloudBackupListResult =
   | {
       success: true;
-      entries: ReadonlyArray<AppDataFileEntry>;
+      entries: readonly AppDataFileEntry[];
       accessToken: string;
     }
   | { success: false; reason: CloudBackupErrorReason };

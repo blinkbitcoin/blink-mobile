@@ -1,8 +1,7 @@
-import jsSha256 from 'js-sha256';
-
 import { DefaultAccountId } from '@app/types/wallet';
+import { sha256 } from 'js-sha256';
 
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 type ActiveAccountState = Pick<PersistentState, 'activeAccountId'>;
 
@@ -14,7 +13,7 @@ type ActiveAccountState = Pick<PersistentState, 'activeAccountId'>;
 export const resolveAccountKey = (state: ActiveAccountState): string =>
   state.activeAccountId ?? DefaultAccountId.Custodial;
 
-type SessionState = Pick<PersistentState, 'galoyAuthToken' | 'activeAccountId'>;
+type SessionState = Pick<PersistentState, 'blinkAuthToken' | 'activeAccountId'>;
 
 /**
  * Identifies the session the requests go out under: the token, as a digest so the
@@ -23,4 +22,4 @@ type SessionState = Pick<PersistentState, 'galoyAuthToken' | 'activeAccountId'>;
  * that must not cross a logout or a profile switch is keyed by this.
  */
 export const resolveSessionKey = (state: SessionState): string =>
-  `${jsSha256.sha256(state.galoyAuthToken)}:${resolveAccountKey(state)}`;
+  `${sha256(state.blinkAuthToken)}:${resolveAccountKey(state)}`;

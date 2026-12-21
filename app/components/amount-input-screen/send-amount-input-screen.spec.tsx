@@ -1,8 +1,6 @@
-import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
-
-import { WalletCurrency } from '@app/graphql/generated';
 import { AmountInputScreen } from '@app/components/amount-input-screen/amount-input-screen';
+import { WalletCurrency } from '@app/graphql/generated';
+import { fireEvent, render } from '@testing-library/react-native';
 
 const mockFormatMoneyAmount = jest.fn();
 const mockGetSecondaryAmount = jest.fn();
@@ -110,8 +108,8 @@ describe('AmountInputScreen', () => {
     mockPreferredCurrencyData.data = null;
   });
 
-  it('renders AmountInputScreenUI', () => {
-    const { getByTestId } = render(
+  it('renders AmountInputScreenUI', async () => {
+    const { getByTestId } = await render(
       <AmountInputScreen
         walletCurrency={WalletCurrency.Btc}
         convertMoneyAmount={mockConvertMoneyAmount}
@@ -121,8 +119,8 @@ describe('AmountInputScreen', () => {
     expect(getByTestId('amount-input-screen-ui')).toBeTruthy();
   });
 
-  it('uses zeroDisplayAmount when no initialAmount and no preference', () => {
-    const { getByTestId } = render(
+  it('uses zeroDisplayAmount when no initialAmount and no preference', async () => {
+    const { getByTestId } = await render(
       <AmountInputScreen
         walletCurrency={WalletCurrency.Btc}
         convertMoneyAmount={mockConvertMoneyAmount}
@@ -132,8 +130,8 @@ describe('AmountInputScreen', () => {
     expect(getByTestId('primary-code').props.children).toBe('USD');
   });
 
-  it('uses initialAmount when provided with non-zero amount', () => {
-    const { getByTestId } = render(
+  it('uses initialAmount when provided with non-zero amount', async () => {
+    const { getByTestId } = await render(
       <AmountInputScreen
         initialAmount={{ amount: 500, currency: WalletCurrency.Btc, currencyCode: 'SAT' }}
         walletCurrency={WalletCurrency.Btc}
@@ -144,10 +142,10 @@ describe('AmountInputScreen', () => {
     expect(getByTestId('primary-code').props.children).toBe('BTC');
   });
 
-  it('uses preferred currency from cache when no initial amount', () => {
+  it('uses preferred currency from cache when no initial amount', async () => {
     mockPreferredCurrencyData.data = { preferredAmountCurrency: 'display' };
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <AmountInputScreen
         walletCurrency={WalletCurrency.Btc}
         convertMoneyAmount={mockConvertMoneyAmount}
@@ -157,8 +155,8 @@ describe('AmountInputScreen', () => {
     expect(getByTestId('primary-code').props.children).toBe('USD');
   });
 
-  it('shows no error when amount is within bounds', () => {
-    const { getByTestId } = render(
+  it('shows no error when amount is within bounds', async () => {
+    const { getByTestId } = await render(
       <AmountInputScreen
         walletCurrency={WalletCurrency.Btc}
         convertMoneyAmount={mockConvertMoneyAmount}
@@ -168,8 +166,8 @@ describe('AmountInputScreen', () => {
     expect(getByTestId('error-message').props.children).toBe('');
   });
 
-  it('pillLabel shows currencyCode for DisplayCurrency', () => {
-    const { getByTestId } = render(
+  it('pillLabel shows currencyCode for DisplayCurrency', async () => {
+    const { getByTestId } = await render(
       <AmountInputScreen
         walletCurrency={WalletCurrency.Btc}
         convertMoneyAmount={mockConvertMoneyAmount}
@@ -179,8 +177,8 @@ describe('AmountInputScreen', () => {
     expect(getByTestId('primary-code').props.children).toBe('USD');
   });
 
-  it('pillLabel shows wallet currency string for BTC', () => {
-    const { getByTestId } = render(
+  it('pillLabel shows wallet currency string for BTC', async () => {
+    const { getByTestId } = await render(
       <AmountInputScreen
         initialAmount={{ amount: 100, currency: WalletCurrency.Btc, currencyCode: 'SAT' }}
         walletCurrency={WalletCurrency.Btc}
@@ -191,14 +189,14 @@ describe('AmountInputScreen', () => {
     expect(getByTestId('primary-code').props.children).toBe('BTC');
   });
 
-  it('passes secondary code when secondary amount exists', () => {
+  it('passes secondary code when secondary amount exists', async () => {
     mockGetSecondaryAmount.mockReturnValue({
       amount: 100,
       currency: WalletCurrency.Btc,
       currencyCode: 'SAT',
     });
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <AmountInputScreen
         walletCurrency={WalletCurrency.Btc}
         convertMoneyAmount={mockConvertMoneyAmount}
@@ -208,10 +206,10 @@ describe('AmountInputScreen', () => {
     expect(getByTestId('secondary-code').props.children).toBe('BTC');
   });
 
-  it('disables set amount when there is an error', () => {
+  it('disables set amount when there is an error', async () => {
     mockConvertMoneyAmount.mockImplementation((amount) => amount);
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <AmountInputScreen
         initialAmount={{
           amount: 99999,
@@ -228,11 +226,11 @@ describe('AmountInputScreen', () => {
     expect(getByTestId('set-amount-disabled').props.children).toBe('true');
   });
 
-  it('shows maxAmountExceeded error when amount exceeds maxAmount', () => {
+  it('shows maxAmountExceeded error when amount exceeds maxAmount', async () => {
     mockConvertMoneyAmount.mockImplementation((amount) => amount);
     mockFormatMoneyAmount.mockReturnValue('$1.00');
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <AmountInputScreen
         initialAmount={{
           amount: 99999,
@@ -249,11 +247,11 @@ describe('AmountInputScreen', () => {
     expect(getByTestId('error-message').props.children).toBe('Maximum amount exceeded: $1.00');
   });
 
-  it('shows exceedsAvailableBalance error when maxAmountIsBalance is true', () => {
+  it('shows exceedsAvailableBalance error when maxAmountIsBalance is true', async () => {
     mockConvertMoneyAmount.mockImplementation((amount) => amount);
     mockFormatMoneyAmount.mockReturnValue('100,000 SAT');
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <AmountInputScreen
         initialAmount={{
           amount: 99999,
@@ -274,25 +272,25 @@ describe('AmountInputScreen', () => {
   });
 
   describe('preferred currency', () => {
-    it('saves the swapped-to currency as soon as the currency is toggled', () => {
+    it('saves the swapped-to currency as soon as the currency is toggled', async () => {
       mockGetSecondaryAmount.mockReturnValue({
         amount: 0,
         currency: WalletCurrency.Btc,
         currencyCode: 'SAT',
       });
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <AmountInputScreen
           walletCurrency={WalletCurrency.Btc}
           convertMoneyAmount={mockConvertMoneyAmount}
         />,
       );
-      fireEvent.press(getByTestId('toggle-currency'));
+      await fireEvent.press(getByTestId('toggle-currency'));
 
       expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith('default');
     });
 
-    it('saves the display currency when toggled back to it', () => {
+    it('saves the display currency when toggled back to it', async () => {
       mockPreferredCurrencyData.data = { preferredAmountCurrency: 'default' };
       mockGetSecondaryAmount.mockReturnValue({
         amount: 0,
@@ -300,36 +298,36 @@ describe('AmountInputScreen', () => {
         currencyCode: 'USD',
       });
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <AmountInputScreen
           walletCurrency={WalletCurrency.Btc}
           convertMoneyAmount={mockConvertMoneyAmount}
         />,
       );
-      fireEvent.press(getByTestId('toggle-currency'));
+      await fireEvent.press(getByTestId('toggle-currency'));
 
       expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith('display');
     });
 
-    it('saves the currency the amount is set in', () => {
+    it('saves the currency the amount is set in', async () => {
       mockPreferredCurrencyData.data = { preferredAmountCurrency: 'default' };
       const setAmount = jest.fn();
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <AmountInputScreen
           walletCurrency={WalletCurrency.Btc}
           convertMoneyAmount={mockConvertMoneyAmount}
           setAmount={setAmount}
         />,
       );
-      fireEvent.press(getByTestId('set-amount'));
+      await fireEvent.press(getByTestId('set-amount'));
 
       expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith('default');
       expect(setAmount).toHaveBeenCalled();
     });
 
-    it('saves nothing until the user toggles or sets an amount', () => {
-      render(
+    it('saves nothing until the user toggles or sets an amount', async () => {
+      await render(
         <AmountInputScreen
           walletCurrency={WalletCurrency.Btc}
           convertMoneyAmount={mockConvertMoneyAmount}

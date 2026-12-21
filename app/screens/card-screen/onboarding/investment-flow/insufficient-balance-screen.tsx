@@ -1,16 +1,15 @@
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { CloseHeader } from '@app/components/close-header';
+import { IconHero } from '@app/components/icon-hero';
+import { Screen } from '@app/components/screen';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { type RouteProp, useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
-import { RouteProp, useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { WalletCurrency } from '@app/graphql/generated';
-import { IconHero } from '@app/components/icon-hero';
-import { CloseHeader } from '@app/components/close-header';
-import { Screen } from '@app/components/screen';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
 
 import { formatUsdAmount, resolveInvestmentTerms } from './investment-terms';
 import { useInvestmentFunding } from './use-investment-funding';
@@ -135,7 +134,7 @@ export const InsufficientBalanceScreen: React.FC = () => {
         </View>
       </ScrollView>
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={shortfall.actionTitle}
           disabled={isLoading}
           onPress={shortfall.onAction}

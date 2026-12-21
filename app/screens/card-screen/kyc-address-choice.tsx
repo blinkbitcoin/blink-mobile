@@ -1,14 +1,13 @@
-import React from 'react';
-import { View } from 'react-native';
-import { makeStyles, Text } from '@rn-vui/themed';
-
 import { MultiLineField } from '@app/components/card-screen';
 import { CheckboxRow } from '@app/components/checkbox-row';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { groupTitleGap } from '@app/rne-theme/tokens';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
-import { ShippingAddress } from './types';
+import type { ShippingAddress } from './types';
 import { addressToLines } from './utils';
 
 type KycAddressChoiceProps = {

@@ -2,7 +2,7 @@ import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction'
 import { ellipsizeMiddle } from '@app/utils/helper';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 
-import { PaymentDetailType } from './payment-details/index.types';
+import type { PaymentDetailType } from './payment-details/index.types';
 
 /** How the receipt prints a recipient. Addresses and handles wrap in full; an
  *  invoice or a bech32 LNURL can't be read by eye, so one over 50 characters is

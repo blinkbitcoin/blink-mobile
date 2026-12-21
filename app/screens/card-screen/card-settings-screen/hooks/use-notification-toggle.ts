@@ -1,6 +1,6 @@
 import {
   NotificationChannel,
-  NotificationSettings,
+  type NotificationSettings,
   useAccountDisableNotificationCategoryMutation,
   useAccountEnableNotificationCategoryMutation,
   useNotificationSettingsQuery,

@@ -1,8 +1,8 @@
 import {
+  type TransactionFragment,
   TxDirection,
   TxStatus,
   WalletCurrency,
-  type TransactionFragment,
 } from '@app/graphql/generated';
 import {
   DisplayCurrency,
@@ -10,10 +10,10 @@ import {
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 import {
+  type NormalizedTransaction,
+  PaymentType,
   TransactionDirection,
   TransactionStatus,
-  PaymentType,
-  type NormalizedTransaction,
 } from '@app/types/transaction';
 
 type ConvertFn = (

@@ -1,13 +1,13 @@
-import React, { useCallback, useEffect, useRef } from 'react';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useTheme } from '@rn-vui/themed';
-import { PaymentType } from '@blinkbitcoin/blink-client';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BusyStateScreen, CHIP_GLYPH_SIZE } from '@app/components/busy-state';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 /**
  * A send that came back pending (blink-wip#2127): a soft error for a payment that is
@@ -60,13 +60,13 @@ const SendBitcoinPendingScreen: React.FC = () => {
   return (
     <BusyStateScreen
       icon1={
-        <GaloyIcon
+        <BlinkIcon
           name={isOnchain ? 'chain' : 'lightning'}
           size={CHIP_GLYPH_SIZE}
           color={colors.success}
         />
       }
-      icon2={<GaloyIcon name="qr-code" size={CHIP_GLYPH_SIZE} color={colors.textOnBackground} />}
+      icon2={<BlinkIcon name="qr-code" size={CHIP_GLYPH_SIZE} color={colors.textOnBackground} />}
       title={LL.SendBitcoinScreen.pendingTitle()}
       body={LL.SendBitcoinScreen.pendingBody()}
       completion={{ kind: 'timed' }}

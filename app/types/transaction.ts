@@ -1,7 +1,7 @@
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 
-import { MoneyAmount } from './amounts';
-import { AccountType } from './wallet';
+import type { MoneyAmount } from './amounts';
+import type { AccountType } from './wallet';
 
 export const PaymentType = {
   Lightning: 'lightning',

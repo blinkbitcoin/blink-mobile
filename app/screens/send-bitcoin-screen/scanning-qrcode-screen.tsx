@@ -1,3 +1,22 @@
+import { gql } from '@apollo/client';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { useAccountDefaultWalletLazyQuery, useRealtimePriceQuery } from '@app/graphql/generated';
+import { useAppConfig } from '@app/hooks';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useScanContext } from '@app/hooks/use-scan-context';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
+import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
+import { logParseDestinationResult } from '@app/utils/analytics';
+import { reportError } from '@app/utils/error-logging';
+import { toError } from '@app/utils/error-reporting';
+import { testProps } from '@app/utils/testProps';
+import { toastShow } from '@app/utils/toast';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
 import {
   Alert,
@@ -8,40 +27,19 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { launchImageLibrary } from 'react-native-image-picker';
-import Svg, { Circle } from 'react-native-svg';
 import { Camera, CameraType } from 'react-native-camera-kit';
-import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
-import RNQRGenerator from 'rn-qr-generator';
+import { launchImageLibrary } from 'react-native-image-picker';
+import { check, PERMISSIONS, RESULTS, request } from 'react-native-permissions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { gql } from '@apollo/client';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { useAccountDefaultWalletLazyQuery, useRealtimePriceQuery } from '@app/graphql/generated';
-import { useAppConfig } from '@app/hooks';
-import { useDisplayCurrency } from '@app/hooks/use-display-currency';
-import { useScanContext } from '@app/hooks/use-scan-context';
-import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
-import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { logParseDestinationResult } from '@app/utils/analytics';
-import { reportError } from '@app/utils/error-logging';
-import { toError } from '@app/utils/error-reporting';
-import { toastShow } from '@app/utils/toast';
-import Clipboard from '@react-native-clipboard/clipboard';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import Svg, { Circle } from 'react-native-svg';
+import RNQRGenerator from 'rn-qr-generator';
 import { Screen } from '../../components/screen';
-import { RootStackParamList } from '../../navigation/stack-param-lists';
+import type { RootStackParamList } from '../../navigation/stack-param-lists';
 import {
   DestinationDirection,
   InvalidDestinationReason,
   isMerchantChoiceDestination,
 } from './payment-destination/index.types';
-import { testProps } from '@app/utils/testProps';
 
 import { resolveDestination } from './payment-destination/resolve-destination';
 
@@ -115,15 +113,19 @@ export const ScanningQRCodeScreen: React.FC = () => {
   const sparkNetwork = useSparkNetwork();
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 
-  React.useEffect(() => {
+  /** Forget what was scanned once the screen loses focus, so the same code can be scanned
+   *  again on return. Done during render by comparing with the previous focus state. */
+  const [prevIsFocused, setPrevIsFocused] = React.useState(isFocused);
+  if (isFocused !== prevIsFocused) {
+    setPrevIsFocused(isFocused);
     if (!isFocused) {
       setScannedCache(new Set<string>());
     }
-  }, [isFocused]);
+  }
 
   React.useEffect(() => {
     const checkPermission = async () => {
@@ -149,11 +151,11 @@ export const ScanningQRCodeScreen: React.FC = () => {
   };
 
   function isValidHttpUrl(input: string) {
-    let url;
+    let url: URL;
 
     try {
       url = new URL(input);
-    } catch (_) {
+    } catch {
       return false;
     }
 
@@ -412,6 +414,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
   };
 
   const onError = React.useCallback((event: { nativeEvent: { errorMessage: string } }) => {
+    // biome-ignore lint/suspicious/noConsole: intentional diagnostic for camera errors reported by the native module
     console.error(event.nativeEvent.errorMessage);
   }, []);
 
@@ -440,7 +443,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
           <Text type="h1" style={styles.permissionMissingText}>
             {LL.ScanningQRCodeScreen.permissionCamera()}
           </Text>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.ScanningQRCodeScreen.openSettings()}
             onPress={openSettings}
           />
@@ -473,21 +476,35 @@ export const ScanningQRCodeScreen: React.FC = () => {
         <View style={styles.rectangleContainer}>
           <View style={styles.rectangle} />
         </View>
-        <Pressable onPress={navigation.goBack}>
+        <Pressable
+          onPress={navigation.goBack}
+          accessibilityRole="button"
+          accessibilityLabel={LL.common.close()}
+        >
           <View style={[styles.close, closeInsetStyle]}>
             <Svg viewBox="0 0 100 100">
               <Circle cx={50} cy={50} r={50} fill={colors.staticWhite} opacity={0.5} />
             </Svg>
-            <GaloyIcon name="close" size={64} style={styles.iconClose} />
+            <BlinkIcon name="close" size={64} style={styles.iconClose} />
           </View>
         </Pressable>
         <View style={[styles.openGallery, bottomControlsInsetStyle]}>
-          <Pressable {...testProps('open-gallery')} disabled={pending} onPress={showImagePicker}>
-            <GaloyIcon name="image" size={64} color={colors.staticWhite} style={galleryIconStyle} />
+          <Pressable
+            {...testProps('open-gallery')}
+            accessibilityRole="button"
+            accessibilityLabel={LL.ScanningQRCodeScreen.openGallery()}
+            disabled={pending}
+            onPress={showImagePicker}
+          >
+            <BlinkIcon name="image" size={64} color={colors.staticWhite} style={galleryIconStyle} />
           </Pressable>
-          <Pressable onPress={handleInvoicePaste}>
+          <Pressable
+            onPress={handleInvoicePaste}
+            accessibilityRole="button"
+            accessibilityLabel={LL.common.paste()}
+          >
             {/* we could Paste from "FontAwesome" but as svg*/}
-            <GaloyIcon
+            <BlinkIcon
               name="clipboard"
               size={64}
               color={colors.staticWhite}

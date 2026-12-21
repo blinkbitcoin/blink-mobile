@@ -4,12 +4,12 @@ import {
   withoutPhoneLanguageSent,
   withPhoneLanguageSent,
 } from '@app/store/persistent-state/phone-language-sent';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 
 const baseState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 const withSent = (sent: Record<string, string>): PersistentState => ({

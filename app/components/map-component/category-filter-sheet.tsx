@@ -1,13 +1,12 @@
-import React from 'react';
-import { Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { PLACE_CATEGORIES, PlaceCategory } from '@app/btcmap';
+import { PLACE_CATEGORIES, type PlaceCategory } from '@app/btcmap';
 import { Switch } from '@app/components/atomic/switch';
 import { BottomSheet } from '@app/components/bottom-sheet';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
-import { Text, makeStyles } from '@rn-vui/themed';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Tall enough that the list reads as a list, short enough that the map it is
 // filtering stays visible behind it.

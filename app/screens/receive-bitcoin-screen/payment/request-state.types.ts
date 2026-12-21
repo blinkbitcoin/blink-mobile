@@ -1,9 +1,9 @@
-import { WalletCurrency } from '@app/graphql/generated';
-import { usePriceConversion } from '@app/hooks/use-price-conversion';
-import { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
-import { DepositFeesInformation } from '@app/utils/deposit-fees';
+import type { WalletCurrency } from '@app/graphql/generated';
+import type { usePriceConversion } from '@app/hooks/use-price-conversion';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import type { DepositFeesInformation } from '@app/utils/deposit-fees';
 
-import { InvoiceType, PaymentRequestStateType } from './index.types';
+import type { InvoiceType, PaymentRequestStateType } from './index.types';
 
 type UriParams = { uppercase?: boolean; prefix?: boolean };
 

@@ -1,9 +1,8 @@
-import React from 'react';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
 import { View } from 'react-native';
 
-import { makeStyles } from '@rn-vui/themed';
-
-import { GaloyIcon, IconNamesType } from '../atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 
 type StatusScreenLayoutProps = {
   icon: IconNamesType;
@@ -30,7 +29,7 @@ export const StatusScreenLayout: React.FC<StatusScreenLayoutProps> = ({
     <View style={styles.container}>
       <View style={styles.content}>
         <View style={styles.iconCircle}>
-          <GaloyIcon name={icon} size={iconSize} color={iconColor} />
+          <BlinkIcon name={icon} size={iconSize} color={iconColor} />
         </View>
         {children}
       </View>

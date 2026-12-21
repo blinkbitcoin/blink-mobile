@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
-
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useIsMounted } from '@app/hooks/use-is-mounted';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { toastShow } from '@app/utils/toast';
+import { useNavigation } from '@react-navigation/native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { WalletAddResult, type WalletCard } from '../types';
 import { addCardToWallet, canAddCardToWallet } from '../utils/wallet-provisioning';
@@ -12,7 +11,9 @@ import { addCardToWallet, canAddCardToWallet } from '../utils/wallet-provisionin
 export const useAddToWallet = (cardId: string | undefined, lastFour: string | undefined) => {
   const { LL } = useI18nContext();
   const navigation = useNavigation();
-  const [canAddToWallet, setCanAddToWallet] = useState(false);
+  /** The wallet's verdict, kept with the card it is about: a verdict for another card
+   *  reads as no, so switching cards hides the button until the new check answers. */
+  const [walletVerdict, setWalletVerdict] = useState<{ card: WalletCard; canAdd: boolean }>();
   const [isAdding, setIsAdding] = useState(false);
   const { run } = useInFlightGuard();
   const isMounted = useIsMounted();
@@ -23,10 +24,11 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
     return { cardId, lastFour };
   }, [cardId, lastFour]);
   const shownCardRef = useRef(walletCard);
+  const canAddToWallet =
+    walletCard !== undefined && walletVerdict?.card === walletCard && walletVerdict.canAdd;
 
   useEffect(() => {
     shownCardRef.current = walletCard;
-    setCanAddToWallet(false);
     if (!walletCard) return;
 
     let isCurrent = true;
@@ -34,7 +36,7 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
      *  failed check keeps it hidden. */
     const checkWallet = async () => {
       const canAdd = await canAddCardToWallet(walletCard).catch(() => false);
-      if (isCurrent) setCanAddToWallet(canAdd);
+      if (isCurrent) setWalletVerdict({ card: walletCard, canAdd });
     };
     checkWallet();
 
@@ -54,7 +56,7 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
       try {
         const result = await addCardToWallet(walletCard);
         const shouldStopOffering = result === WalletAddResult.Added && isStillShown();
-        if (shouldStopOffering) setCanAddToWallet(false);
+        if (shouldStopOffering) setWalletVerdict({ card: walletCard, canAdd: false });
       } catch {
         /** A screen left mounted under the one the user moved on to keeps its state, but
          *  does not raise its toast over that screen. */

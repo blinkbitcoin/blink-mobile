@@ -1,15 +1,14 @@
-import * as React from 'react';
-import { View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { SubscriptionOfferCard } from '@app/components/card-screen';
 import { CheckboxRow } from '@app/components/checkbox-row';
 import { StepLayout } from '@app/components/step-layout';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { View } from 'react-native';
 
 import { SUBSCRIPTION_RENEWAL_MONTHS, useSubscriptionOffer } from './use-subscription-offer';
 
@@ -69,7 +68,7 @@ export const CardSubscriptionScreen: React.FC = () => {
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.CardFlow.Onboarding.CardSubscription.acceptButton()}
           onPress={handleAccept}
           disabled={isAcceptDisabled}

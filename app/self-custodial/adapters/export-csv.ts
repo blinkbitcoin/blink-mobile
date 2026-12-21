@@ -1,7 +1,7 @@
 import {
-  PaymentStatus,
   type BreezSdkInterface,
   type Payment,
+  PaymentStatus,
 } from '@breeztech/breez-sdk-spark-react-native';
 
 import { getWalletInfo, listAllPayments } from '../bridge';

@@ -1,4 +1,4 @@
-import { BtcMapPlace } from './types';
+import type { BtcMapPlace } from './types';
 
 /**
  * BTC Map does not publish a category for a place — the only classification that
