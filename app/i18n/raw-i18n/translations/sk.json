@@ -37,7 +37,7 @@
     "discardSecretBody": "Toto je jediný raz, keď sa tajomstvo zobrazí. Ak teraz odídete, kľúč sa nedá obnoviť a budete musieť vytvoriť nový.",
     "done": "Hotovo"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Prijmite platbu pomocou:",
     "buttonTitle": "Nastavte svoju adresu",
     "yourLightningAddress": "Vaša Lightning adresa",
@@ -134,7 +134,11 @@
             "question": "Takže, čo presne je Bitcoin?",
             "text": "Bitcoin sú digitálne peniaze. \n\nJe možné ich okamžite a bezpečne posielať medzi dvoma ľuďmi na celom svete - bez potreby banky alebo inej finančnej inštitúcie.",
             "title": "Takže, čo presne je Bitcoin?",
-            "answers": ["Digitálne peniaze", "Videohra", "Nová kreslená postavička"],
+            "answers": [
+              "Digitálne peniaze",
+              "Videohra",
+              "Nová kreslená postavička"
+            ],
             "feedback": [
               "Správne. Práve ste získali 1 “sat”!",
               "Nesprávne, skúste to prosím znova.",
@@ -145,7 +149,11 @@
             "question": "Práve som získal “Sat\". Čo to je?",
             "text": "Jeden “sat\" je najmenšia jednotka bitcoinu. \n\nVšetci vieme, že jeden americký dolár sa dá rozdeliť na 100 centov. Podobne sa jeden bitcoin dá rozdeliť na 100 000 000 satov. \n\nNemusíte vlastniť celý bitcoin, aby ste ho mohli používať. Bitcoin môžete používať, či už máte 20 satov, 3000 satov - alebo 100 000 000 satov (čo, ako teraz viete, sa rovná jednému bitcoinu).",
             "title": "Práve som získal “Sat\". Čo to je?",
-            "answers": ["Najmenšia jednotka Bitcoinu", "Malý satelit", "Vesmírna mačka 🐱🚀"],
+            "answers": [
+              "Najmenšia jednotka Bitcoinu",
+              "Malý satelit",
+              "Vesmírna mačka 🐱🚀"
+            ],
             "feedback": [
               "Práve ste získali ďalšie dva saty!",
               "Možno... ale v tomto kontexte to nie je správna odpoveď 🙂",
@@ -156,7 +164,11 @@
             "question": "Kde sa bitcoiny nachádzajú?",
             "text": "Bitcoin je nová forma peňazí. Môže ju používať ktokoľvek, kedykoľvek - kdekoľvek na svete. \n\nNie je viazaný na konkrétnu vládu alebo región (ako americký dolár). Neexistujú ani žiadne papierové bankovky, kovové mince ani plastové karty. \n\nVšetko je 100% -ne digitálne. Bitcoin je sieť počítačov bežiacich na internete. \n\nSvoje bitcoiny môžete jednoducho spravovať pomocou softvéru vo vašom smartfóne alebo počítači!",
             "title": "Kde sa bitcoiny nachádzajú?",
-            "answers": ["Na internete", "Na Mesiaci", "Na federálnom bankovom účte"],
+            "answers": [
+              "Na internete",
+              "Na Mesiaci",
+              "Na federálnom bankovom účte"
+            ],
             "feedback": [
               "Správne. Práve ste získali ďalších 5 satov.",
               "Nesprávne. Teda... zatiaľ nie ;)",
@@ -487,7 +499,11 @@
             "question": "Aká bola hlavná úloha zberateľských predmetov v paleolitických spoločnostiach?",
             "text": "Zberateľské predmety slúžili ako predchodcovia peňazí, umožňovali obchod medzi rôznymi skupinami a uľahčovali prenos bohatstva medzi generáciami. Hoci neboli tak často používané ako moderné peniaze, stále slúžili ako uchovávateľ hodnoty a niekedy uľahčovali obchod.\n\nTieto primitívne formy peňazí mali nízku obehovú rýchlosť v porovnaní s modernými peniazmi, no ich hodnota pri každom prenose bola významná, čím umožňovali obchod.\n",
             "title": "Primitívne formy peňazí",
-            "answers": ["Na uchovávanie hodnoty", "Na zábavu", "Ako prostriedok výmeny"],
+            "answers": [
+              "Na uchovávanie hodnoty",
+              "Na zábavu",
+              "Ako prostriedok výmeny"
+            ],
             "feedback": [
               "Gratulujeme! Máte pravdu. Zberateľské predmety slúžili v paleolitických spoločnostiach ako uchovávateľ hodnoty, podobne ako dnes Bitcoin.",
               "Nesprávne, hoci mohli byť zábavné, mali praktickejší účel.",
@@ -623,7 +639,11 @@
             "question": "Ktorá z nasledujúcich možností NIE JE dobrým uchovávateľom hodnoty, pretože je ťažké ju ľahko rozdeliť na každodenné obchodovanie",
             "text": "Schopnosť rozdeliť tovar je dôležitou vlastnosťou, aby bol dobrým uchovávateľom hodnoty.\n\nPredstavte si, že máte 100 dolárovú bankovku a chcete si kúpiť balíček žuvačiek, ktorý stojí 10 centov. Úspech obchodu závisí od toho, či má predajca v danom momente k dispozícii 99,90 USD.\n\nV spoločnostiach, kde prevláda obchod, možnosť rozdeliť tovar na menšie množstvá umožňuje presnejšiu výmenu a môže uľahčiť používanie pri každodenných transakciách.\n\nBitcoin je v tomto ohľade obzvlášť užitočný, pretože ho možno rozdeliť až na stomilióntinu jednotky a prenášať v malých a presných množstvách.\n\nFiat meny sú zvyčajne deliteľné na drobné, ktoré majú malú kúpnu silu, vďaka čomu je fiat v praxi dostatočne deliteľný.\n\nZlato, hoci je fyzicky deliteľné, môže byť ťažké použiť v malom množstve na každodenný obchod.\n",
             "title": "Dobro sa musí dať ľahko rozdeliť",
-            "answers": ["Zlato", "Bitcoin", "Fiat mena"],
+            "answers": [
+              "Zlato",
+              "Bitcoin",
+              "Fiat mena"
+            ],
             "feedback": [
               "máš pravdu. Zlato je ťažké rozdeliť na malé množstvá pre každodenný obchod. Vedeli ste, že zlato sa používa ako uchovávateľ hodnoty už tisíce rokov vďaka svojej vzácnosti a trvanlivosti",
               "Prepáčte, ale nie je to celkom správne. Bitcoin je vysoko deliteľný na svoju základnú jednotku „satoshi“ a možno ho dokonca rozdeliť na milli-satoshi (1/1000 satoshi) na Lightning Network.",
@@ -634,7 +654,11 @@
             "question": "Čo je najdôležitejším atribútom uchovávateľa hodnoty",
             "text": "Dobrý uchovávateľ hodnoty by mal mať obmedzené zásoby alebo by mal byť vzácny.\n\nJe to preto, že nedostatok môže vytvárať hodnotu, pretože ľudia často túžia po vzácnych alebo ťažko dostupných veciach. Napríklad bitcoin je navrhnutý tak, aby mal maximálne 21 miliónov jednotiek, čo dáva každému vlastníkovi známe percento z celkovej možnej ponuky.\n\nNaproti tomu ponuka zlata sa môže potenciálne zvýšiť prostredníctvom nových metód ťažby a fiat meny sú často náchylné na infláciu, čo vedie k poklesu hodnoty v priebehu času.\n",
             "title": "Peňažný statok musí byť vzácny",
-            "answers": ["Vzácnosť", "Hojnosť", "Jednoduchosť výroby"],
+            "answers": [
+              "Vzácnosť",
+              "Hojnosť",
+              "Jednoduchosť výroby"
+            ],
             "feedback": [
               "Gratulujem! máš pravdu. Vedeli ste, že v obehu bude vždy maximálne 21 miliónov bitcoinov, čo z nich robí vzácne a hodnotné aktívum?",
               "Prepáčte, ale hojnosť nie je najdôležitejším atribútom uchovávateľa hodnoty. Viac šťastia nabudúce",
@@ -1215,7 +1239,11 @@
             "question": "Akú technológiu implementoval Satoshi na vyriešenie problémov centralizácie a dvojitých výdavkov",
             "text": "Na vyriešenie vyššie spomenutých problémov centralizácie a možných dvojitých výdavkov vynašiel Satoshi riešenie založené na decentralizovanej sieti uzlov.\n\nUzly sú počítače, ktoré sú navzájom v neustálom kontakte. To samo o sebe nie je nič nové. Samotný internet má podobnú infraštruktúru prepojených uzlov.\n\nVšetky bitcoinové uzly však uchovávajú kópiu účtovnej knihy všetkých transakcií v histórii bitcoinovej siete.\n\nTáto nová, decentralizovaná forma vedenia účtovníctva, nazývaná blockchain, bola prvýkrát úspešne implementovaná v Bitcoine a je mimoriadne odolná voči neoprávneným zásahom.\n",
             "title": "Peer-to-Peer sieť",
-            "answers": ["Blockchain", "Internet", "Decentralizovaná sieť uzlov"],
+            "answers": [
+              "Blockchain",
+              "Internet",
+              "Decentralizovaná sieť uzlov"
+            ],
             "feedback": [
               "Správne! Satoshi ako prvý úspešne implementoval blockchain – koncept, ktorý prvýkrát opísali v roku 1991 Stuart Haber a W. Scott Stornetta. Ide o decentralizovanú formu vedenia účtovníctva, ktorá je odolná voči neoprávneným zásahom a umožňuje používateľom vykonávať a overovať transakcie bez potreby ústredného orgánu.",
               "Nie. Internet je globálna sieť vzájomne prepojených počítačov, no nevynašiel ho Satoshi a nerieši problémy centralizácie a dvojitých výdavkov. Skúste to znova",
@@ -1381,7 +1409,11 @@
             "question": "Ako dlho trvá, kým sa platba v Lightning Network považuje za bezpečnú",
             "text": "V bitcoinovej sieti sa transakcie zoskupujú do blokov a približne každých 10 minút sa do blockchainu pridávajú nové bloky. Keď sa platba uskutoční pomocou bitcoínov, považuje sa za bezpečnú po potvrdení šiestimi blokmi alebo približne hodinou.\n\nNa Lightning Network nemusia platby čakať na potvrdenie blokovania, aby sa mohli považovať za bezpečné. Namiesto toho sú okamžité a dokončené naraz v priebehu niekoľkých sekúnd.\n\nVďaka tomu je možné použiť Lightning Network na maloobchodné transakcie, platby typu peer-to-peer alebo akúkoľvek inú situáciu, keď potrebujete okamžite uskutočniť platbu.\n",
             "title": "Okamžité platby",
-            "answers": ["Otázka niekoľkých sekúnd", "10 minút", "1 hodinu"],
+            "answers": [
+              "Otázka niekoľkých sekúnd",
+              "10 minút",
+              "1 hodinu"
+            ],
             "feedback": [
               "Správne! Vďaka tomu je Lightning Network skvelou voľbou pre situácie, keď potrebujete uskutočniť platbu okamžite, ako sú maloobchodné transakcie alebo platby typu peer-to-peer.",
               "Nesprávne! V bitcoinovej sieti sú transakcie zoskupené do blokov, ktoré sa pridávajú do blockchainu približne každých 10 minút. Na Lightning Network však platby nemusia čakať na potvrdenie blokovania, aby sa považovali za bezpečné. Skúste to znova",
@@ -1457,7 +1489,11 @@
             "question": "Ako sa menový kurz bitcoinu vyvíjal v priebehu času",
             "text": "V priebehu rokov bol bitcoin rôznymi ľuďmi často nazývaný bublinou. Zatiaľ čo jeho cena zaznamenala niekoľko významných poklesov, ktoré mohli zaručiť toto označenie, celkový trend bitcoinu bol neustále stúpajúci.\n\nKritici, ktorí vyhlasovali smrť bitcoinu po každom trhovom cykle, sa ukázali ako mylní, pretože rodiace sa digitálne peniaze naďalej prosperujú napriek ich predpovediam. Keďže týmto kritikom dochádzajú analógie, ktoré by sa dali použiť, ukázalo sa, že ich obvinenia sú nepodložené.\n",
             "title": "Je bitcoin bublina?",
-            "answers": ["Neustále stúpala", "Neustále klesala", "Išlo to hore a dole náhodne"],
+            "answers": [
+              "Neustále stúpala",
+              "Neustále klesala",
+              "Išlo to hore a dole náhodne"
+            ],
             "feedback": [
               "Výborne! Zdá sa, že máte dobrý prehľad o celkovom trende výmenného kurzu bitcoinu. Napriek určitým výkyvom neustále stúpa. Pokračujte v dobrej práci",
               "Prepáčte, nie je to celkom správne. Aj keď výmenný kurz bitcoinu mal určite svoje vzostupy a pády, celkový trend nebol trvalo klesajúci. Skúste to znova",
@@ -1483,7 +1519,11 @@
             "question": "Čo je podľa Parkera Lewisa jediná vec, ktorá kryje peniaze",
             "text": "Myšlienka zálohovaných peňazí je rozporuplná, keďže samotné zálohovanie by sa potom považovalo za peniaze. Časť hodnoty peňazí pochádza z ich vzácnosti. Bitcoin nemusí byť krytý niečím iným, čo je zriedkavé, pretože je ho zo svojej podstaty vzácne.\n\nBitcoin, ktorý je overiteľný a kontrolovateľný nezávislými prostriedkami, je bez rizika protistrany. Neexistuje žiadna tretia strana, ktorej treba dôverovať, že bude uchovávať a zabezpečovať komodity alebo aktíva. Ak niečo, je možné, že budúcnosť bude podporená bitcoinmi.\n\nAko povedal Parker Lewis: \"V konečnom dôsledku je bitcoin niečím krytý a je to jediná vec, ktorá podporuje akékoľvek peniaze: dôveryhodnosť jeho peňažných vlastností.\"",
             "title": "Mali by byť peniaze niečím kryté?",
-            "answers": ["Dôveryhodnosť jeho peňažných vlastností", "Vzácnosť", "Fialová farba"],
+            "answers": [
+              "Dôveryhodnosť jeho peňažných vlastností",
+              "Vzácnosť",
+              "Fialová farba"
+            ],
             "feedback": [
               "Na mieste! Podľa Parkera Lewisa je jedinou vecou, ​​ktorá podporuje akékoľvek peniaze, dôveryhodnosť ich peňažných vlastností",
               "To nie je celkom správne. Aj keď vzácnosť môže určite prispieť k hodnote peňazí, nie je to jediná vec, ktorá ju podporuje. Skúste to znova",
@@ -1559,7 +1599,11 @@
             "question": "Je správne tvrdiť, že vlastnosti bitcoinu viedli k celkovému nárastu trestnej činnosti",
             "text": "Bitcoin je neutrálny nástroj na výmenu hodnoty a nemá žiadne vlastné presvedčenia, názory ani hodnoty. Jeho význam je určený tým, ako sa používa. Nie je presné tvrdiť, že vlastnosti bitcoinu viedli k celkovému nárastu trestnej činnosti.\n\nKriminalita nevyplýva z prístupu k nástrojom, ale skôr z individuálnych okolností. Ak je bitcoin užitočný, môže ho použiť ktokoľvek, vrátane zločincov. Ak nie je užitočný, nemôže ho používať nikto, vrátane zločincov.\n\nAko uviedol Parker Lewis: \"Nástrojom používaným na uľahčenie zločinov nie je nič vlastné, čo by z nich robilo zločiny samy osebe. Napriek kriminálnemu použitiu nikto nevolá po zákaze ciest, internetu, pošty atď.\"\n",
             "title": "Bitcoin je pre zločincov",
-            "answers": ["Nie", "Áno", "Závisí to od individuálnych okolností"],
+            "answers": [
+              "Nie",
+              "Áno",
+              "Závisí to od individuálnych okolností"
+            ],
             "feedback": [
               "Výborne! Správne ste zistili, že nie je presné tvrdiť, že vlastnosti bitcoinu viedli k celkovému nárastu trestnej činnosti.",
               "Vidím, že ste fanúšikom senzačných titulkov a unáhlených záverov. Bohužiaľ to nie je založené na realite",
@@ -2044,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Logo Blink",
     "logInCreateAccount": "Prihlásiť sa / vytvoriť účet",
     "createAccount": "Vytvoriť nový účet",
     "exploreWallet": "Preskúmať peňaženku",
@@ -2254,6 +2299,7 @@
     "redeemAmountFrom": "Prijať {amountToRedeem: string} z {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Naskenovať QR kód z fotiek",
     "invalidContent": "Našli sme:\n\n{found: string}\n\nToto nie je platná bitcoinová adresa alebo Lightning faktúra",
     "expiredContent": "Zistili sme:\n\n{found: string}\n\nTáto faktúra už vypršala",
     "unresolvedContent": "Našli sme:\n\n{found: string}\n\nTento kód sa nepodarilo spracovať. Mohol vypršať alebo je služba dočasne nedostupná. Vyžiadajte si nový kód alebo to skúste neskôr.",
@@ -2728,7 +2774,9 @@
     "findingAccount": "Hľadá sa účet pre túto platbu...",
     "txNotFoundInAccounts": "Táto platba sa nenašla v žiadnom účte v tomto zariadení. Môže patriť k odhlásenému účtu.",
     "txLoadFailed": "Túto platbu sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova.",
-    "switchedForPayment": "Prepnuté na {identifier: string} na zobrazenie tejto platby"
+    "switchedForPayment": "Prepnuté na {identifier: string} na zobrazenie tejto platby",
+    "copy": "Kopírovať {entry: string}",
+    "openInBrowser": "Otvoriť {entry: string} v prehliadači"
   },
   "FeeRatesScreen": {
     "title": "Sadzby poplatkov",
@@ -4234,12 +4282,12 @@
     "title": "Toto je non-custodial účet",
     "body": "Ak sa chcete dozvedieť viac, prečítajte si náš blogový príspevok",
     "cta": "Čítať"
-  },
+    },
   "StaleCloudBundleBulletin": {
     "title": "Aktualizuj zálohu v cloude",
     "body": "Tvoj núdzový balík v {provider} je zastaraný. Znova zálohuj peňaženku, aby si ho aktualizoval.",
     "cta": "Znova zálohovať"
-  },
+    },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Zatiaľ nemáš núdzový balík. Vytvorí sa po tvojej prvej transakcii.",
     "exportFailed": "Núdzový balík sa nepodarilo stiahnuť."

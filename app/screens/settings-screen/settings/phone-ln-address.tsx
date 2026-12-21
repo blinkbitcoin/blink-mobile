@@ -36,7 +36,7 @@ export const PhoneLnAddress: React.FC = () => {
       action={() =>
         copyToClipboard({
           content: lnAddress,
-          message: LL.GaloyAddressScreen.copiedLightningAddressToClipboard(),
+          message: LL.BlinkAddressScreen.copiedLightningAddressToClipboard(),
         })
       }
     />
