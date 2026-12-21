@@ -60,7 +60,7 @@ export const MountainHeader = ({ amount, color, isAvailable }: Props) => {
         ) : null}
       </View>
       <View style={styles.mountainView}>
-        <Montain />
+        <Montain accessible={false} />
       </View>
     </View>
   );

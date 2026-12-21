@@ -1,6 +1,7 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BackendFeatureGate } from '@app/components/backend-feature-gate';
 import CustomModal from '@app/components/custom-modal/custom-modal';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
@@ -109,7 +110,7 @@ const Finish = ({ currSection, length, sectionsCount }: FinishProps) => {
       <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.finishText}>
         {LL.EarnScreen.finishText()}
       </Text>
-      {length % 2 ? <LeftFinish /> : <RightFinish />}
+      {length % 2 ? <LeftFinish accessible={false} /> : <RightFinish accessible={false} />}
     </>
   );
 };
@@ -125,28 +126,44 @@ const InBetweenTile: React.FC<IInBetweenTile> = ({
 
   if (currSection < position) {
     if (position === length - 1) {
-      return side === 'left' ? <LeftLastTodo /> : <RightLastTodo />;
+      return side === 'left' ? (
+        <LeftLastTodo accessible={false} />
+      ) : (
+        <RightLastTodo accessible={false} />
+      );
     }
 
-    return side === 'left' ? <LeftTodo /> : <RightTodo />;
+    return side === 'left' ? <LeftTodo accessible={false} /> : <RightTodo accessible={false} />;
   }
   if (currSection === position) {
     if (position === length - 1) {
       return (
         <>
           <View style={styles.position} />
-          {side === 'left' ? <LeftLastOngoing /> : <RightLastOngoing />}
+          {side === 'left' ? (
+            <LeftLastOngoing accessible={false} />
+          ) : (
+            <RightLastOngoing accessible={false} />
+          )}
         </>
       );
     }
 
     if (position === 0 && progress === 0) {
-      return <RightFirst />;
+      return <RightFirst accessible={false} />;
     }
 
-    return side === 'left' ? <LeftOngoing /> : <RightOngoing />;
+    return side === 'left' ? (
+      <LeftOngoing accessible={false} />
+    ) : (
+      <RightOngoing accessible={false} />
+    );
   }
-  return side === 'left' ? <LeftComplete /> : <RightComplete />;
+  return side === 'left' ? (
+    <LeftComplete accessible={false} />
+  ) : (
+    <RightComplete accessible={false} />
+  );
 };
 
 const BoxAdding: React.FC<IBoxAdding> = ({
@@ -273,6 +290,12 @@ const EarnMapScreenContent: React.FC = () => {
     }
   }
 
+  const devScenario = useDevScenario();
+  if (__DEV__ && devScenario === 'earn:all-completed') {
+    currSection = sectionsData.length;
+    progress = 1;
+  }
+
   const onPressSection = (section: EarnSectionType, nextSectionNotYetAvailable: boolean) => {
     if (nextSectionNotYetAvailable) {
       setSelectedSection(section);
@@ -368,7 +391,9 @@ const EarnMapScreenContent: React.FC = () => {
           {currSection === 0 ? (
             <View style={styles.bottomContainer}>
               <View style={styles.spacingBox}>
-                {progress === 0 && <BottomStart height={159} width={BADGER_WIDTH} />}
+                {progress === 0 && (
+                  <BottomStart accessible={false} height={159} width={BADGER_WIDTH} />
+                )}
               </View>
               <View style={styles.bottomSectionInner}>
                 <Text
@@ -489,7 +514,7 @@ export const EarnMapScreen: React.FC = () => {
   return (
     <BackendFeatureGate
       featureName={LL.BackendFeatureGate.featureEarn()}
-      icon={<BlinkIcon name="map" size={64} />}
+      icon={<BlinkIcon accessible={false} name="map" size={64} />}
     >
       <EarnMapScreenContent />
     </BackendFeatureGate>

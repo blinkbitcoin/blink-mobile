@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "amountIn": "Chanin {currency: string}-pi",
+    "clear": "Ch'uyanchay",
+    "copyInviteLink": "Minkakuy t'inkita kopiay",
+    "hideBalance": "Puchuq qullqita pakay",
+    "hidePassword": "Yaykuna simita pakay",
+    "loading": "Cargakuchkan",
+    "mapPlace": "Bitcoin chaskiq cheqas",
+    "moreInfo": "Astawan willakuy",
+    "openInBrowser": "Navegadorpi kichay",
+    "showBalance": "Puchuq qullqita rikuchiy",
+    "showPassword": "Yaykuna simita rikuchiy",
+    "swapAccounts": "Cuentakunata tikray",
     "deleteKey": "Pichay",
     "swapCurrencyHint": "Chaninta qillqanaykipaq qullqita tikran",
     "switchToWallet": "{wallet: string}-man tikray",

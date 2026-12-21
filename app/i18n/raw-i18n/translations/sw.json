@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Weka kiasi"
   },
   "Accessibility": {
+    "amountIn": "Kiasi kwa {currency: string}",
+    "clear": "Futa",
+    "copyInviteLink": "Nakili kiungo cha mwaliko",
+    "hideBalance": "Ficha salio",
+    "hidePassword": "Ficha nenosiri",
+    "loading": "Inapakia",
+    "mapPlace": "Mahali panapokubali bitcoin",
+    "moreInfo": "Maelezo zaidi",
+    "openInBrowser": "Fungua kwenye kivinjari",
+    "showBalance": "Onyesha salio",
+    "showPassword": "Onyesha nenosiri",
+    "swapAccounts": "Badilisha akaunti",
     "deleteKey": "Futa",
     "swapCurrencyHint": "Hubadilisha sarafu unayoandikia kiasi",
     "switchToWallet": "Badilisha kwenda {wallet: string}",

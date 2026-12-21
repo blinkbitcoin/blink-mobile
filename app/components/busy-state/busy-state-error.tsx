@@ -81,7 +81,14 @@ export const BusyStateErrorView: React.FC<{ error: BusyStateError }> = ({ error 
       <BusyStateBody
         pictogram={
           <BusyStateChip
-            icon={<BlinkIcon name="alert" size={CHIP_GLYPH_SIZE} color={colors.error} />}
+            icon={
+              <BlinkIcon
+                accessible={false}
+                name="alert"
+                size={CHIP_GLYPH_SIZE}
+                color={colors.error}
+              />
+            }
           />
         }
         title={title}

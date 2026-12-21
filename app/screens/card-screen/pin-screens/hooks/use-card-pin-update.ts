@@ -1,4 +1,5 @@
 import { gql } from '@apollo/client';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useCardPinUpdateMutation } from '@app/graphql/generated';
 import { getErrorMessages } from '@app/graphql/utils';
 import { useCardData } from '@app/hooks';
@@ -26,6 +27,15 @@ export const useCardPinUpdate = () => {
       if (!cardId) {
         toastShow({ message: LL.CardFlow.PinScreens.common.cardNotFound(), LL });
         return false;
+      }
+
+      const devScenario = __DEV__ ? getDevScenario() : null;
+      if (devScenario?.startsWith('card:')) {
+        if (devScenario === 'card:pin-error') {
+          toastShow({ message: LL.CardFlow.PinScreens.common.pinUpdateFailed(), LL });
+          return false;
+        }
+        return true;
       }
 
       try {

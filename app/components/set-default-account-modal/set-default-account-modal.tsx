@@ -175,7 +175,11 @@ export const SetDefaultAccountModalUI: React.FC<SetDefaultAccountModalUIProps> =
           <TouchableOpacity onPress={onPressBtcAccount}>
             <View style={styles.currencyButtonContainer}>
               {loadingBtcAccount ? (
-                <ActivityIndicator size="small" color={colors.accent} />
+                <ActivityIndicator
+                  size="small"
+                  color={colors.accent}
+                  accessibilityLabel={LL.Accessibility.loading()}
+                />
               ) : (
                 <>
                   <CurrencyPill
@@ -196,7 +200,11 @@ export const SetDefaultAccountModalUI: React.FC<SetDefaultAccountModalUIProps> =
           <TouchableOpacity onPress={onPressUsdAccount}>
             <View style={styles.currencyButtonContainer}>
               {loadingUsdAccount ? (
-                <ActivityIndicator size="small" color={colors.accent} />
+                <ActivityIndicator
+                  size="small"
+                  color={colors.accent}
+                  accessibilityLabel={LL.Accessibility.loading()}
+                />
               ) : (
                 <>
                   <CurrencyPill

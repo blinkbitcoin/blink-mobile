@@ -1,6 +1,7 @@
 import { CurrencyPill } from '@app/components/atomic/currency-pill';
 import { APPROXIMATE_PREFIX } from '@app/config';
 import type { WalletCurrency } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import type { InputRef } from '@app/types/themed-input.types';
 import type { IconNode } from '@rn-vui/base';
@@ -55,6 +56,7 @@ export const WalletAmountRow: React.FC<WalletAmountRowProps> = ({
     theme: { colors },
   } = useTheme();
   const styles = useStyles();
+  const { LL } = useI18nContext();
   return (
     <View style={[styles.row, isLocked && styles.disabledOpacity, containerStyle]}>
       <Input
@@ -106,7 +108,12 @@ export const WalletAmountRow: React.FC<WalletAmountRowProps> = ({
           )}
         </View>
       </View>
-      <TouchableOpacity style={styles.inputOverlay} activeOpacity={1} onPress={onOverlayPress} />
+      <TouchableOpacity
+        style={styles.inputOverlay}
+        activeOpacity={1}
+        onPress={onOverlayPress}
+        accessibilityLabel={LL.Accessibility.amountIn({ currency })}
+      />
     </View>
   );
 };

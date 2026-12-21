@@ -1,4 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useClipboard } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 
@@ -45,10 +46,12 @@ const CopyButton: React.FC<{ value: string; testID: string }> = ({ value, testID
     theme: { colors },
   } = useTheme();
   const { copyToClipboard } = useClipboard();
+  const { LL } = useI18nContext();
   return (
     <TouchableOpacity
       hitSlop={8}
       onPress={() => copyToClipboard({ content: value })}
+      accessibilityLabel={LL.Accessibility.copy()}
       {...testProps(testID)}
     >
       <BlinkIcon name="copy-paste" size={16} color={colors.accent} />
@@ -71,6 +74,7 @@ export const AccountFields: React.FC = () => {
   const { LL } = useI18nContext();
   const { identityPubkey, lightningAddress, loading, error } = useSelfCustodialAccountInfo();
   const { backupState } = useBackupState();
+  const devScenario = useDevScenario();
 
   if (loading) {
     return (
@@ -80,7 +84,7 @@ export const AccountFields: React.FC = () => {
     );
   }
 
-  if (error) {
+  if (error || (__DEV__ && devScenario === 'account:info-load-error')) {
     return (
       <Text style={styles.errorText} {...testProps('account-info-error')}>
         {LL.SettingsScreen.AccountInformation.loadError()}

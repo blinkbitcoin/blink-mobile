@@ -1,3 +1,5 @@
+import { getDevScenario } from '@app/config/dev-scenario';
+import { getSyntheticSelfCustodialTransactions } from '@app/graphql/dev-scenario-self-custodial';
 import type { NormalizedTransaction } from '@app/types/transaction';
 import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
@@ -29,7 +31,11 @@ export const fetchAndMapPayments = async (
   pageSize: number = TRANSACTIONS_PER_PAGE,
 ): Promise<PaymentsPage> => {
   const response = await listPayments(sdk, offset, pageSize);
-  const transactions = mapSelfCustodialTransactions(response.payments.filter(isShownInHistory));
+  const mapped = mapSelfCustodialTransactions(response.payments.filter(isShownInHistory));
+  const transactions =
+    __DEV__ && offset === 0 && mapped.length === 0
+      ? getSyntheticSelfCustodialTransactions(getDevScenario())
+      : mapped;
   return {
     transactions,
     rawCount: response.payments.length,

@@ -1,4 +1,5 @@
 import { CodeInput } from '@app/components/code-input';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -33,6 +34,11 @@ export const EmailLoginValidateScreen: React.FC<EmailLoginValidateScreenProps> =
 
   const send = useCallback(
     async (code: string) => {
+      if (__DEV__ && getDevScenario() === 'onboarding:email-login-ok') {
+        saveProfile('fixture-email-auth-token');
+        navigation.replace('Primary');
+        return;
+      }
       try {
         setLoading(true);
 

@@ -2,6 +2,7 @@ import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button'
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { Screen } from '@app/components/screen';
 import { StatusScreenLayout } from '@app/components/status-screen-layout';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
@@ -75,7 +76,14 @@ export const MigrationTransferringFundsScreen: React.FC = () => {
     });
   }, [navigation, custodialAccountId]);
 
-  const [isCloseUnavailable, setIsCloseUnavailable] = useState(false);
+  const devScenario = useDevScenario();
+  const isDevTransferScenario =
+    __DEV__ &&
+    ((devScenario?.startsWith('migration:transfer-') ?? false) ||
+      devScenario === 'migration:balances' ||
+      devScenario === 'migration:balances-complete');
+
+  const [isCloseUnavailableState, setIsCloseUnavailable] = useState(false);
   const [completionAttempt, setCompletionAttempt] = useState(0);
 
   /** Which completion attempt already went out, claimed before the call rather than after it
@@ -87,16 +95,20 @@ export const MigrationTransferringFundsScreen: React.FC = () => {
   // oxlint-disable-next-line react/refs -- the claim is made inside the completion effect so a dev remount cannot fire twice; mirroring it into state would need a synchronous setState in that effect and an extra render, and reading it here only picks up the claim on the next render, which is always before the checkpoint clear that follows the completion's await
   const hasAttemptedCompletion = firedAttemptRef.current >= 0;
   const hasProvisionedAccount = Boolean(migrationAccountId);
-  const isAccountMissing = !migrationLoading && !hasProvisionedAccount && !hasAttemptedCompletion;
+  const isAccountMissing =
+    !isDevTransferScenario &&
+    !migrationLoading &&
+    !hasProvisionedAccount &&
+    !hasAttemptedCompletion;
 
-  const isTransferSkipped = migrationLoading || isAccountMissing;
+  const isTransferSkipped = isDevTransferScenario || migrationLoading || isAccountMissing;
   const {
     isTransferred,
     isReceiveProven,
-    isReceiveDelayed,
+    isReceiveDelayed: hookIsReceiveDelayed,
     failureReason,
-    isClockOutOfSync,
-    hasConnectionIssue,
+    isClockOutOfSync: hookIsClockOutOfSync,
+    hasConnectionIssue: hookHasConnectionIssue,
     isDepositPending,
     retry,
   } = useMigrationTransfer({
@@ -106,6 +118,19 @@ export const MigrationTransferringFundsScreen: React.FC = () => {
     skip: isTransferSkipped,
     isDepositChecked,
   });
+
+  const isReceiveDelayed = isDevTransferScenario
+    ? devScenario === 'migration:transfer-delayed'
+    : hookIsReceiveDelayed;
+  const isClockOutOfSync = isDevTransferScenario
+    ? devScenario === 'migration:transfer-clock'
+    : hookIsClockOutOfSync;
+  const hasConnectionIssue = isDevTransferScenario
+    ? devScenario === 'migration:transfer-connection'
+    : hookHasConnectionIssue;
+  const isCloseUnavailable = isDevTransferScenario
+    ? devScenario === 'migration:transfer-close-retry'
+    : isCloseUnavailableState;
 
   useEffect(() => {
     if (!isAccountMissing) return;
@@ -130,6 +155,12 @@ export const MigrationTransferringFundsScreen: React.FC = () => {
       routes: [{ name: 'selfCustodialBackupSuccess', params: { reBackup: false } }],
     });
   }, [navigation]);
+
+  useEffect(() => {
+    if (!__DEV__ || devScenario !== 'migration:balances-complete') return;
+    const timer = setTimeout(resetToSuccess, 1500);
+    return () => clearTimeout(timer);
+  }, [devScenario, resetToSuccess]);
 
   /** Home sits underneath, never the success screen: success auto-navigates home a couple of
    *  seconds after its animation, from wherever it is mounted, and would take this handover

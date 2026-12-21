@@ -8,7 +8,7 @@ jest.mock('@rn-vui/themed', () => ({
   useTheme: () => ({
     theme: {
       colors: {
-        accent: 'accent',
+        accent: '#FFAA00',
         neutral: 'neutral',
         surfacePressed: 'surfacePressed',
       },
@@ -18,6 +18,10 @@ jest.mock('@rn-vui/themed', () => ({
     button: {},
     buttonDisabled: {},
   }),
+}));
+
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({ LL: { Accessibility: { swapAccounts: () => 'Swap accounts' } } }),
 }));
 
 describe('WalletToggleButton', () => {
@@ -67,6 +71,16 @@ describe('WalletToggleButton', () => {
 
     const button = getByTestId('toggle-button');
     await fireEvent.press(button);
+
+    expect(mockOnPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('is a button named for what it does, so a screen reader or an E2E flow can find it', async () => {
+    const { getByRole } = await render(
+      <WalletToggleButton loading={false} disabled={false} onPress={mockOnPress} />,
+    );
+
+    await fireEvent.press(getByRole('button', { name: 'Swap accounts' }));
 
     expect(mockOnPress).toHaveBeenCalledTimes(1);
   });

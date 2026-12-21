@@ -11,7 +11,12 @@ export const OptionIcon = ({ icon, isSelected }: { icon?: IconNamesType; isSelec
   if (icon) {
     return (
       <View style={styles.iconContainer}>
-        <BlinkIcon name={icon} size={24} color={isSelected ? colors.accent : colors.textDisabled} />
+        <BlinkIcon
+          accessible={false}
+          name={icon}
+          size={24}
+          color={isSelected ? colors.accent : colors.textDisabled}
+        />
       </View>
     );
   }

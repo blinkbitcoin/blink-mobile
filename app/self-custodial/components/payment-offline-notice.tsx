@@ -1,6 +1,7 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
+import { getDevScenario, setDevScenario } from '@app/config/dev-scenario';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { testProps } from '@app/utils/testProps';
@@ -31,6 +32,10 @@ export const PaymentOfflineNotice: React.FC = () => {
    * connected wallet, and refreshing is the right answer.
    */
   const handleRetry = () => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (__DEV__ && getDevScenario() === 'sc:offline') {
+      setDevScenario(null);
+    }
     if (sdk) {
       refreshWallets();
       return;
@@ -42,7 +47,7 @@ export const PaymentOfflineNotice: React.FC = () => {
     <Screen>
       <View style={styles.container} {...testProps('payment-offline-notice')}>
         <View style={styles.iconWrapper}>
-          <BlinkIcon name="warning" size={48} color={colors.warning} />
+          <BlinkIcon accessible={false} name="warning" size={48} color={colors.warning} />
         </View>
         <Text type="h2" style={styles.title}>
           {LL.SelfCustodialOffline.title()}

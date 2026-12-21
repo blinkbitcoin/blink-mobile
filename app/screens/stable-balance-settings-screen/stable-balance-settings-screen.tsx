@@ -11,7 +11,7 @@ import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import { useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useStableBalanceToggle, useStableBalanceToggleQuote } from './hooks';
 import { StableBalanceConfirmModal } from './stable-balance-confirm-modal';
 
@@ -98,7 +98,12 @@ export const StableBalanceSettingsScreen: React.FC = () => {
         <Text type="p1" style={styles.description}>
           {LL.StableBalance.settingsDescription()}
         </Text>
-        <View style={styles.row}>
+        <Pressable
+          style={styles.row}
+          onPress={() => {
+            if (!isToggleDisabled) handleToggle(!displayValue);
+          }}
+        >
           <View style={styles.rowLabel}>
             <Text type="p1" style={styles.rowTitle}>
               {LL.StableBalance.activationLabel()}
@@ -118,7 +123,7 @@ export const StableBalanceSettingsScreen: React.FC = () => {
             testID={SWITCH_TEST_ID}
             accessibilityLabel={LL.StableBalance.activationLabel()}
           />
-        </View>
+        </Pressable>
       </View>
       <StableBalanceConfirmModal
         isVisible={pendingDirection !== null}

@@ -301,7 +301,13 @@ const BusyBorder = ({ width, color }: { width: number; color: string }) => {
   }, [perimeter, reduceMotion]);
 
   return (
-    <Svg width={width} height={TRACK_HEIGHT} style={styles.border} pointerEvents="none">
+    <Svg
+      accessible={false}
+      width={width}
+      height={TRACK_HEIGHT}
+      style={styles.border}
+      pointerEvents="none"
+    >
       <AnimatedRect
         x={inset}
         y={inset}

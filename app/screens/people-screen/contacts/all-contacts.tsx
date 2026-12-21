@@ -178,7 +178,7 @@ export const AllContactsScreen: React.FC = () => {
         rightIconContainerStyle={styles.searchBarRightIconStyle}
         searchIcon={<BlinkIcon name="magnifying-glass" size={24} color={styles.icon.color} />}
         clearIcon={
-          <TouchableOpacity onPress={reset}>
+          <TouchableOpacity onPress={reset} accessibilityLabel={LL.Accessibility.clear()}>
             <BlinkIcon name="close" size={24} color={styles.icon.color} />
           </TouchableOpacity>
         }

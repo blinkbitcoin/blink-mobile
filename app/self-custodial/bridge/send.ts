@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { WalletCurrency } from '@app/graphql/generated';
 import { centsToTokenBaseUnits } from '@app/utils/amounts';
 import { toNumber } from '@app/utils/helper';
@@ -16,6 +17,7 @@ import {
   type PrepareLnurlPayResponse,
   PrepareSendPaymentRequest,
   type PrepareSendPaymentResponse,
+  SdkError,
   type SendOnchainSpeedFeeQuote,
   SendPaymentOptions,
   SendPaymentRequest,
@@ -35,6 +37,25 @@ export type OnchainFeeTiers = {
 export const extractOnchainFees = (
   prepared: PrepareSendPaymentResponse,
 ): OnchainFeeTiers | null => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (__DEV__) {
+    const scenario = getDevScenario();
+    if (
+      scenario?.startsWith('send:onchain-fee:') ||
+      scenario?.startsWith('send:outcome:') ||
+      scenario?.startsWith('send:payment-') ||
+      scenario === 'send:fee-max' ||
+      scenario === 'send:fee-error' ||
+      scenario === 'send:fee-insufficient' ||
+      scenario === 'send:fee-confirm-pending' ||
+      scenario === 'send:conversion-min-unknown'
+    ) {
+      const fee = scenario.startsWith('send:onchain-fee:')
+        ? Number(scenario.slice('send:onchain-fee:'.length)) || 500
+        : 10;
+      return { fast: fee, medium: fee, slow: fee };
+    }
+  }
   if (prepared.paymentMethod?.tag !== MethodTag.BitcoinAddress) return null;
 
   const quote = prepared.paymentMethod.inner.feeQuote;
@@ -106,8 +127,58 @@ export type PrepareSendOptions = {
   feePolicy?: FeePolicy;
 };
 
-export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions) =>
-  sdk.prepareSendPayment(
+export const prepareSend = (
+  sdk: BreezSdkInterface,
+  options: PrepareSendOptions,
+): Promise<PrepareSendPaymentResponse> => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (__DEV__) {
+    const scenario = getDevScenario();
+    if (scenario === 'send:fee-pending') {
+      return new Promise(() => {});
+    }
+    if (scenario === 'send:fee-network-error') {
+      return Promise.reject(new SdkError.NetworkError('Network error'));
+    }
+    if (scenario === 'send:fee-other-error') {
+      return Promise.reject(new Error('Fee estimation failed'));
+    }
+    if (
+      scenario?.startsWith('send:onchain-fee:') ||
+      scenario?.startsWith('send:outcome:') ||
+      scenario?.startsWith('send:payment-') ||
+      scenario === 'send:fee-max' ||
+      scenario === 'send:fee-error' ||
+      scenario === 'send:fee-insufficient' ||
+      scenario === 'send:fee-confirm-pending' ||
+      scenario === 'send:conversion-min-unknown'
+    ) {
+      const fee = BigInt(
+        scenario.startsWith('send:onchain-fee:')
+          ? Number(scenario.slice('send:onchain-fee:'.length)) || 500
+          : 10,
+      );
+      const speedQuote = { userFeeSat: fee, l1BroadcastFeeSat: BigInt(0) };
+      return Promise.resolve({
+        paymentMethod: {
+          tag: MethodTag.BitcoinAddress,
+          inner: {
+            address: { address: options.paymentRequest },
+            feeQuote: {
+              speedFast: speedQuote,
+              speedMedium: speedQuote,
+              speedSlow: speedQuote,
+              isEstimate: false,
+              expiresAt: BigInt(Math.floor(Date.now() / 1000) + 300),
+            },
+          },
+        },
+        amount: options.amount ?? BigInt(1000),
+        feePolicy: options.feePolicy ?? FeePolicy.FeesExcluded,
+      } as unknown as PrepareSendPaymentResponse);
+    }
+  }
+  return sdk.prepareSendPayment(
     PrepareSendPaymentRequest.create({
       /** Input is the parse-me variant of the 0.22 PaymentRequest enum; the CrossChain
        *  variant is deliberately unused (cross-chain sends stay disabled). */
@@ -118,6 +189,7 @@ export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions)
       feePolicy: options.feePolicy,
     }),
   );
+};
 
 /**
  * Convert a wallet-native amount into the unit the Spark SDK expects for send
@@ -168,14 +240,19 @@ export const executeSend = (
   sdk: BreezSdkInterface,
   prepareResponse: Awaited<ReturnType<typeof prepareSend>>,
   { confirmationSpeed, idempotencyKey }: ExecuteSendOptions = {},
-) =>
-  sdk.sendPayment(
+) => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (__DEV__ && getDevScenario() === 'send:payment-pending') {
+    return new Promise<Awaited<ReturnType<BreezSdkInterface['sendPayment']>>>(() => {});
+  }
+  return sdk.sendPayment(
     SendPaymentRequest.create({
       prepareResponse,
       options: buildSendOptions(prepareResponse, confirmationSpeed),
       idempotencyKey: hasTokenLeg(prepareResponse) ? undefined : idempotencyKey,
     }),
   );
+};
 
 const buildSendOptions = (
   prepared: PrepareSendPaymentResponse,
@@ -204,8 +281,25 @@ export type PrepareLnurlOptions = {
   feePolicy?: FeePolicy;
 };
 
-export const prepareLnurl = (sdk: BreezSdkInterface, options: PrepareLnurlOptions) =>
-  sdk.prepareLnurlPay(
+export const prepareLnurl = (sdk: BreezSdkInterface, options: PrepareLnurlOptions) => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (
+    __DEV__ &&
+    (getDevScenario()?.startsWith('sc:fund') ||
+      getDevScenario()?.startsWith('sc:both') ||
+      getDevScenario()?.startsWith('send:outcome:') ||
+      getDevScenario()?.startsWith('send:payment-') ||
+      getDevScenario() === 'send:lnurl:comment')
+  ) {
+    return Promise.resolve({
+      amountSats: options.amount,
+      feeSats: BigInt(1),
+      comment: options.comment,
+      payRequest: options.payRequest,
+      feePolicy: options.feePolicy ?? FeePolicy.FeesExcluded,
+    } as unknown as PrepareLnurlPayResponse);
+  }
+  return sdk.prepareLnurlPay(
     PrepareLnurlPayRequest.create({
       amount: options.amount,
       payRequest: options.payRequest,
@@ -215,6 +309,7 @@ export const prepareLnurl = (sdk: BreezSdkInterface, options: PrepareLnurlOption
       feePolicy: options.feePolicy,
     }),
   );
+};
 
 export const extractLnurlFee = (prepared: PrepareLnurlPayResponse): number =>
   toNumber(prepared.feeSats);
@@ -239,10 +334,32 @@ export const executeLnurl = (
   sdk: BreezSdkInterface,
   prepareResponse: PrepareLnurlPayResponse,
   idempotencyKey?: string,
-): Promise<LnurlPayResponse> =>
-  sdk.lnurlPay(
+): Promise<LnurlPayResponse> => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (
+    __DEV__ &&
+    (getDevScenario()?.startsWith('sc:fund') ||
+      getDevScenario()?.startsWith('sc:both') ||
+      getDevScenario()?.startsWith('send:outcome:') ||
+      getDevScenario()?.startsWith('send:payment-') ||
+      getDevScenario() === 'send:lnurl:comment')
+  ) {
+    const isPending = getDevScenario() === 'send:payment-status-pending';
+    return Promise.resolve({
+      payment: {
+        id: `sc-dev-lnurl-${Date.now()}`,
+        paymentType: 0,
+        status: isPending ? 1 : 0,
+        amount: prepareResponse.amountSats ?? BigInt(1000),
+        fees: prepareResponse.feeSats ?? BigInt(1),
+        timestamp: BigInt(Math.floor(Date.now() / 1000)),
+      },
+    } as unknown as LnurlPayResponse);
+  }
+  return sdk.lnurlPay(
     LnurlPayRequest.create({
       prepareResponse,
       idempotencyKey: hasTokenLeg(prepareResponse) ? undefined : idempotencyKey,
     }),
   );
+};

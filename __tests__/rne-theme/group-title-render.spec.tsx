@@ -39,6 +39,14 @@ const renderThemed = (ui: React.ReactElement) =>
 
 const Row: React.FC = () => <Text>Row</Text>;
 
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({
+    LL: {
+      Accessibility: { showPassword: () => 'Show password', hidePassword: () => 'Hide password' },
+    },
+  }),
+}));
+
 describe('group titles render textSecondary, 5px above their content', () => {
   describe('SettingsGroup', () => {
     it('draws the title in textSecondary, Source Sans 14/20, without a titleStyle', async () => {

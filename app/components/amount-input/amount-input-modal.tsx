@@ -68,8 +68,14 @@ export const AmountInputModal: React.FC<AmountInputModalProps> = ({
 
   return (
     <Modal visible={isOpen} animationType="slide" transparent onRequestClose={handleDismiss}>
-      <Pressable style={styles.overlay} onPress={handleDismiss}>
-        <Pressable style={styles.sheetContent} onPress={(e) => e.stopPropagation()}>
+      {/* The backdrop and the sheet's wrapper only catch touches. Left accessible, each
+          would group what it holds into one element and hide the sheet's controls. */}
+      <Pressable style={styles.overlay} onPress={handleDismiss} accessible={false}>
+        <Pressable
+          style={styles.sheetContent}
+          onPress={(e) => e.stopPropagation()}
+          accessible={false}
+        >
           <View style={styles.handleIndicator} />
           <AmountInputScreen
             initialAmount={moneyAmount}

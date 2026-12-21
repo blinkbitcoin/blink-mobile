@@ -59,7 +59,7 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
       <View style={styles.content}>
         <View style={styles.heroSection}>
           <View style={styles.iconContainer}>
-            <BlinkIcon name={iconName} size={34} color={resolvedIconColor} />
+            <BlinkIcon accessible={false} name={iconName} size={34} color={resolvedIconColor} />
           </View>
           <View style={styles.textContainer}>
             <Text style={styles.title}>{title}</Text>

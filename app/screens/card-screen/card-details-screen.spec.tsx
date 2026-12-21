@@ -745,8 +745,8 @@ describe('CardDetailsScreen', () => {
 
       const { headerRight } = mockSetOptions.mock.calls[0][0];
       const header = await render(<ContextForScreen>{headerRight()}</ContextForScreen>);
-      // The settings icon is the only thing in the header button; the press reaches its touchable
-      await fireEvent.press(header.getByTestId('icon-settings'));
+      // Found by its name, as a screen reader or an E2E flow finds it: the icon has no text
+      await fireEvent.press(header.getByLabelText('Card settings'));
 
       expect(mockNavigate).toHaveBeenCalledWith('cardSettingsScreen');
     });

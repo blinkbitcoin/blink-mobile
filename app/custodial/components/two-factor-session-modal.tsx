@@ -74,6 +74,7 @@ export const TwoFactorSessionModal: React.FC<TwoFactorSessionModalProps> = ({
       showCloseIconButton={true}
       image={
         <BlinkIcon
+          accessible={false}
           name="lock-closed"
           size={52}
           color={colors.accent}

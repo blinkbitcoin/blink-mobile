@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { CreationBlockReason } from '@app/types/account';
 import { decideCustodialEligibility } from '@app/utils/custodial-eligibility';
@@ -35,6 +36,12 @@ export const useCreationBlock = (): CreationBlock => {
 
   const checkBlockReason = useCallback(
     async (option: AccountOption): Promise<CreationBlockReason | null> => {
+      if (__DEV__) {
+        const scenario = getDevScenario();
+        if (scenario === 'onboarding:region-unknown') return CreationBlockReason.UnknownRegion;
+        if (scenario === 'onboarding:first-custodial-refused' && option === AccountOption.Custodial)
+          return CreationBlockReason.FirstCustodialSignup;
+      }
       setIsResolving(true);
       try {
         const { countryCode, custodialCreationAllowed } = await resolveRegionCheck();

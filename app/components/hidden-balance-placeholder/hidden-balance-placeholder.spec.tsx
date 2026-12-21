@@ -18,7 +18,17 @@ const getCircles = (result: Awaited<ReturnType<typeof render>>) =>
     (v) => v.type === 'View' && v.props.style && v.props.style.width !== undefined,
   );
 
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({ LL: { Accessibility: { balanceHidden: () => 'Balance hidden' } } }),
+}));
+
 describe('HiddenBalancePlaceholder', () => {
+  it('reads as one element saying the balance is hidden, not as four dots', async () => {
+    const { getByLabelText } = await render(<HiddenBalancePlaceholder size="small" />);
+
+    expect(getByLabelText('Balance hidden').props.accessible).toBe(true);
+  });
+
   describe('size="small"', () => {
     it('renders 4 circles', async () => {
       expect(getCircles(await render(<HiddenBalancePlaceholder size="small" />))).toHaveLength(4);

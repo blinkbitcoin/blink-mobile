@@ -173,11 +173,11 @@ describe('isSendFaultInjectionAvailable', () => {
     globals.__DEV__ = true;
   });
 
-  it('is available to a dev build talking to staging', () => {
-    expect(isSendFaultInjectionAvailable('Staging')).toBe(true);
+  it.each(['Staging', 'Local'])('is available to a dev build talking to %s', (instanceId) => {
+    expect(isSendFaultInjectionAvailable(instanceId)).toBe(true);
   });
 
-  it.each(['Main', 'Local', 'Custom'])('is never available against %s', (instanceId) => {
+  it.each(['Main', 'Custom'])('is never available against %s', (instanceId) => {
     expect(isSendFaultInjectionAvailable(instanceId)).toBe(false);
   });
 

@@ -1,4 +1,6 @@
 import { CodeInput } from '@app/components/code-input';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import theme from '@app/rne-theme/theme';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { ThemeProvider } from '@rn-vui/themed';
@@ -27,10 +29,14 @@ const navigationTheme = {
   colors: { ...DefaultTheme.colors, primary: '#0a0b0c' },
 };
 
+loadLocale('en');
+
 const Wrapper = ({ children }: React.PropsWithChildren) => (
-  <ThemeProvider theme={theme}>
-    <NavigationContainer theme={navigationTheme}>{children}</NavigationContainer>
-  </ThemeProvider>
+  <TypesafeI18n locale="en">
+    <ThemeProvider theme={theme}>
+      <NavigationContainer theme={navigationTheme}>{children}</NavigationContainer>
+    </ThemeProvider>
+  </TypesafeI18n>
 );
 
 const renderCodeInput = async (props: Partial<React.ComponentProps<typeof CodeInput>> = {}) => {

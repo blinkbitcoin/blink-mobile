@@ -8,20 +8,34 @@ import { waitForStableRender } from './wait-for-stable-render';
  * Renders "A", flips to "B" on the next timer turn, then back to "A" — the
  * A -> B -> A shape that makes `waitFor` on the final value return too early.
  */
-const Flipper = ({ flips }: { flips: number }) => {
+const Flipper = ({ flips, gate }: { flips: number; gate?: Promise<void> }) => {
   const [value, setValue] = React.useState('A');
   const [done, setDone] = React.useState(0);
 
   React.useEffect(() => {
     if (done >= flips) return undefined;
 
-    const timer = setTimeout(() => {
-      setValue((current) => (current === 'A' ? 'B' : 'A'));
-      setDone((current) => current + 1);
-    }, 0);
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      if (cancelled) return;
+      timer = setTimeout(() => {
+        setValue((current) => (current === 'A' ? 'B' : 'A'));
+        setDone((current) => current + 1);
+      }, 0);
+    };
 
-    return () => clearTimeout(timer);
-  }, [done, flips]);
+    if (done === 0 && gate) {
+      void gate.then(schedule);
+    } else {
+      schedule();
+    }
+
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) clearTimeout(timer);
+    };
+  }, [done, flips, gate]);
 
   return (
     <View>
@@ -84,7 +98,11 @@ describe('waitForStableRender', () => {
   });
 
   it('waits past an intermediate frame that carries the expected value', async () => {
-    const screen = await render(<Flipper flips={2} />);
+    let releaseFlips!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      releaseFlips = resolve;
+    });
+    const screen = await render(<Flipper flips={2} gate={gate} />);
 
     // The trap this helper exists for: the settled value is also the value of
     // the very first frame, so `waitFor` on it returns before the flip and the
@@ -96,6 +114,7 @@ describe('waitForStableRender', () => {
     // read off an unsettled tree.
     expect(Number(screen.getByTestId('flips-done').props.children)).toBeLessThan(2);
 
+    releaseFlips();
     await waitForStableRender(screen);
 
     expect(screen.getByTestId('value').props.children).toBe('A');

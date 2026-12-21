@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Estableix l'import"
   },
   "Accessibility": {
+    "amountIn": "Import en {currency: string}",
+    "clear": "Esborra",
+    "copyInviteLink": "Copia l'enllaç d'invitació",
+    "hideBalance": "Amaga el saldo",
+    "hidePassword": "Amaga la contrasenya",
+    "loading": "Carregant",
+    "mapPlace": "Lloc que accepta bitcoin",
+    "moreInfo": "Més informació",
+    "openInBrowser": "Obre al navegador",
+    "showBalance": "Mostra el saldo",
+    "showPassword": "Mostra la contrasenya",
+    "swapAccounts": "Intercanvia els comptes",
     "deleteKey": "Esborra",
     "swapCurrencyHint": "Canvia la moneda en què escrius l'import",
     "switchToWallet": "Canvia a {wallet: string}",

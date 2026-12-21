@@ -1,4 +1,5 @@
 import { gql } from '@apollo/client';
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   type GraphQlApplicationError,
   useLnInvoiceFeeProbeMutation,
@@ -10,11 +11,12 @@ import {
   useOnChainUsdTxFeeAsBtcDenominatedLazyQuery,
   useOnChainUsdTxFeeLazyQuery,
   useSendBitcoinConfirmationScreenLazyQuery,
-  type WalletCurrency,
+  WalletCurrency,
 } from '@app/graphql/generated';
 import type { SelfCustodialFeeResult } from '@app/self-custodial/payment-details/send-helpers';
 import type { WalletAmount } from '@app/types/amounts';
 import type { ConvertAmountAdjustment } from '@app/types/payment';
+import { SelfCustodialErrorCode } from '@app/types/sdk-error-code';
 import { reportError } from '@app/utils/error-logging';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -178,6 +180,38 @@ const useFee = <T extends WalletCurrency>(getFeeFn?: GetFee<T> | null, quoteRoun
     };
 
     const getFee = async () => {
+      if (__DEV__ && getDevScenario() === 'send:fee-confirm-pending') {
+        return setCurrentFee({ status: 'loading' });
+      }
+      if (__DEV__ && getDevScenario() === 'send:fee-max') {
+        return setCurrentFee({
+          status: 'error',
+          amount: { amount: 500, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
+        });
+      }
+      if (
+        __DEV__ &&
+        (getDevScenario() === 'send:fee-insufficient' ||
+          getDevScenario() === 'send:clipboard:over-balance')
+      ) {
+        return setCurrentFee({
+          status: 'error',
+          amount: undefined,
+          errors: [
+            {
+              __typename: 'GraphQLApplicationError',
+              message: SelfCustodialErrorCode.InsufficientFunds,
+            },
+          ],
+        });
+      }
+      if (__DEV__ && getDevScenario() === 'send:fee-error') {
+        return setCurrentFee({
+          status: 'error',
+          amount: undefined,
+        });
+      }
+
       setFee({
         status: 'loading',
       });

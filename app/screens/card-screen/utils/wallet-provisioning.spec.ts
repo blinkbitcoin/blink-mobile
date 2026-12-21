@@ -1,4 +1,10 @@
+import {
+  FakeDeviceWalletMode,
+  resetFakeDeviceWalletModeForTests,
+  setFakeDeviceWalletMode,
+} from '@app/config/fake-device-wallet';
 import { type CardProvisioningData, WalletAddResult } from '@app/screens/card-screen/types';
+import { FAKE_WALLET_SHEET_MS } from '@app/screens/card-screen/utils/fake-meawallet-sdk';
 import type { MeaWalletSdk } from '@app/screens/card-screen/utils/meawallet-sdk';
 import {
   addCardToWallet,
@@ -199,5 +205,57 @@ describe('addCardToWallet', () => {
 
       await expect(addCardToWallet(otherCard)).resolves.toBe(WalletAddResult.Added);
     });
+  });
+});
+
+describe('the developer stand-in for the device wallet', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    resetFakeDeviceWalletModeForTests();
+    /** As on a machine without MeaWallet access, and before the backend provisions cards. */
+    mockIsProvisioningAvailable = false;
+    mockGetMeaWalletSdk.mockResolvedValue(null);
+  });
+
+  afterEach(() => {
+    resetFakeDeviceWalletModeForTests();
+    jest.useRealTimers();
+  });
+
+  it('offers nothing while its switch is off', async () => {
+    await expect(canAddCardToWallet(card)).resolves.toBe(false);
+  });
+
+  it('offers the card with no SDK and no provisioning backend', async () => {
+    setFakeDeviceWalletMode(FakeDeviceWalletMode.Adds);
+
+    await expect(canAddCardToWallet(card)).resolves.toBe(true);
+    expect(mockGetMeaWalletSdk).not.toHaveBeenCalled();
+  });
+
+  it('adds the card without touching the real SDK or the backend', async () => {
+    jest.useFakeTimers();
+    setFakeDeviceWalletMode(FakeDeviceWalletMode.Adds);
+
+    const result = addCardToWallet(card);
+    await jest.advanceTimersByTimeAsync(FAKE_WALLET_SHEET_MS);
+
+    await expect(result).resolves.toBe(WalletAddResult.Added);
+    expect(mockGetMeaWalletSdk).not.toHaveBeenCalled();
+    expect(mockFetchProvisioningData).not.toHaveBeenCalled();
+  });
+
+  it('fails and reports the add the way a real wallet failure does', async () => {
+    jest.useFakeTimers();
+    setFakeDeviceWalletMode(FakeDeviceWalletMode.Fails);
+
+    const result = addCardToWallet(card);
+    const settled = result.catch((error: unknown) => error);
+    await jest.advanceTimersByTimeAsync(FAKE_WALLET_SHEET_MS);
+
+    await expect(settled).resolves.toEqual(
+      new Error('Fake device wallet: the wallet refused the card'),
+    );
+    expect(mockRecordAppError).toHaveBeenCalledTimes(1);
   });
 });

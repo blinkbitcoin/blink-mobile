@@ -1,5 +1,6 @@
 import { LNURL_DOMAINS } from '@app/config/appinfo';
 import type { BlinkInstanceName } from '@app/config/blink-instances';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { Network } from '@breeztech/breez-sdk-spark-react-native';
 import RNConfig from 'react-native-config';
 import { CachesDirectoryPath, DocumentDirectoryPath } from 'react-native-fs';
@@ -168,8 +169,28 @@ const requireMainnetTokenIdentifier = (): string => {
  * only, and from 0.32 the SDK converts on mainnet only (`UnavailableTokenConverter`), so
  * no other network carries a token, and its dollar surfaces stay closed.
  */
-export const sparkTokenIdentifierFor = (network: Network): string | null =>
-  network === Network.Mainnet ? requireMainnetTokenIdentifier() : null;
+/* istanbul ignore next -- __DEV__ E2E scenario hook */
+const DEV_REGTEST_SPARK_TOKEN = 'btknrt1devfixturetoken0000000000000000000000000000000000000000000';
+
+/* istanbul ignore next -- __DEV__ E2E scenario hook */
+export const hasDevSparkTokenScenario = (scenario: string | null): boolean =>
+  (scenario?.startsWith('sc:dollar') ?? false) ||
+  (scenario?.startsWith('sc:both') ?? false) ||
+  (scenario?.startsWith('sc:fund') ?? false) ||
+  (scenario?.startsWith('convert:') ?? false) ||
+  scenario === 'send:outcome:quote-moved' ||
+  scenario === 'send:outcome:converted-not-sent' ||
+  scenario === 'send:outcome:converted-reverting' ||
+  scenario === 'settings:stable-balance-fail';
+
+export const sparkTokenIdentifierFor = (network: Network): string | null => {
+  if (network === Network.Mainnet) return requireMainnetTokenIdentifier();
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (__DEV__ && hasDevSparkTokenScenario(getDevScenario())) {
+    return DEV_REGTEST_SPARK_TOKEN;
+  }
+  return null;
+};
 
 /** Never throws: a mainnet build without its token is the SDK connect's error to raise. */
 export const hasSparkTokenFor = (network: Network): boolean => {
@@ -199,7 +220,8 @@ export const sparkTokenIdentifier = (): string | null =>
 export const requireSparkTokenIdentifier = (): string => {
   const id = sparkTokenIdentifier();
   if (id === null) {
-    /* istanbul ignore next -- defensive fallback when sdkNetwork is unset */
+    /* istanbul ignore next -- with no SDK network yet the mainnet lookup above throws
+       before a null can come back; the fallback only narrows sdkNetwork's type */
     const label = sdkNetwork === null ? 'this network' : networkLabelFor(sdkNetwork);
     throw new Error(`No Spark token is configured for ${label}`);
   }
