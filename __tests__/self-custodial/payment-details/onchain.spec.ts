@@ -500,7 +500,7 @@ describe("createSelfCustodialOnchainPaymentDetails with a BIP-21 amount (#4504)"
     const lastRequest = () =>
       jest.mocked(createSendMutationOnchain).mock.lastCall?.[2].requestedAs
 
-    it("pays the same sats from Dollar, asked for as the QR's amount", () => {
+    it("pays the same sats from Dollar, asked for as the QR's amount", async () => {
       const onDollar = toDollar(
         createSelfCustodialOnchainPaymentDetails(
           fixedParams({ convertMoneyAmount, destinationSpecifiedMemo: "invoice 42" }),
@@ -514,6 +514,10 @@ describe("createSelfCustodialOnchainPaymentDetails with a BIP-21 amount (#4504)"
       expect(onDollar.isSendingMax).toBe(false)
       expect(onDollar.memo).toBe("invoice 42")
       expect(lastRequest()).toEqual({ entered: "BTC:50000", settlement: "USD:4500" })
+      /** The SDK is asked for the QR's sats, never the cents (#1602). */
+      const sendParams = jest.mocked(createSendMutationOnchain).mock.lastCall?.[0]
+      expect(sendParams?.amount).toBeUndefined()
+      expect(await sendParams?.readAmount?.()).toBe(BigInt(50000))
     })
 
     it("pays the same sats from Bitcoin again after a round trip", () => {

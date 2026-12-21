@@ -255,6 +255,7 @@ const mockSelfCustodialWallet = { sdk: { id: "sdk" } }
 jest.mock("@app/self-custodial/bridge", () => ({
   prepareSend: (...args: unknown[]) => mockPrepareSend(...args),
   extractOnchainFees: () => ({ fast: 300, medium: 200, slow: 100 }),
+  usdToBtcSendConversion: () => ({ conversionType: { tag: "ToBitcoin" } }),
   assertFeePolicyApplied: jest.requireActual("@app/self-custodial/bridge/send")
     .assertFeePolicyApplied,
 }))

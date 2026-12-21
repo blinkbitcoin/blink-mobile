@@ -60,6 +60,13 @@ jest.mock("@breeztech/breez-sdk-spark-react-native", () => {
       IncreasedToAvoidDust: "IncreasedToAvoidDust",
     },
     BitcoinNetwork: { Bitcoin: 0, Regtest: 4 },
+    ConversionType: {
+      FromBitcoin: jest.fn().mockImplementation(() => ({ tag: "FromBitcoin" })),
+      ToBitcoin: jest.fn().mockImplementation((inner: unknown) => ({
+        tag: "ToBitcoin",
+        inner,
+      })),
+    },
     FeePolicy: { FeesExcluded: 0, FeesIncluded: 1 },
     InputType_Tags: { SparkAddress: "SparkAddress" },
     Network: { Mainnet: 0, Regtest: 1 },
