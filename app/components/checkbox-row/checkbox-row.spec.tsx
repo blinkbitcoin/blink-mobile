@@ -1,13 +1,12 @@
-import React from 'react';
-import { StyleSheet, Text as RNText, View } from 'react-native';
-import { render, fireEvent, within } from '@testing-library/react-native';
-import type { ReactTestRendererJSON } from 'react-test-renderer';
-
 import { CheckboxRow } from '@app/components/checkbox-row';
+import { fireEvent, render, within } from '@testing-library/react-native';
+import type React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import type { JsonElement as ReactTestRendererJSON } from 'test-renderer';
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, ...props }: { name: string }) => (
-    <View {...props} testID={`galoy-icon-${name}`} />
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, ...props }: { name: string }) => (
+    <View {...props} testID={`blink-icon-${name}`} />
   ),
 }));
 
@@ -22,7 +21,7 @@ jest.mock('@rn-vui/themed', () => {
     textOnBackground: '#000000',
   };
   return {
-    Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
+    Text: (props: React.ComponentProps<typeof Text>) => <Text {...props} />,
     useTheme: () => ({ theme: { colors } }),
     makeStyles:
       (factory: (theme: { colors: typeof colors }, props: object) => object) => (props: object) =>
@@ -40,67 +39,67 @@ describe('CheckboxRow', () => {
   beforeEach(jest.clearAllMocks);
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<CheckboxRow {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<CheckboxRow {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays label', () => {
-      const { getByText } = render(<CheckboxRow {...defaultProps} />);
+    it('displays label', async () => {
+      const { getByText } = await render(<CheckboxRow {...defaultProps} />);
 
       expect(getByText('I agree to the terms and conditions')).toBeTruthy();
     });
 
-    it('has accessibility role checkbox', () => {
-      const { getByRole } = render(<CheckboxRow {...defaultProps} />);
+    it('has accessibility role checkbox', async () => {
+      const { getByRole } = await render(<CheckboxRow {...defaultProps} />);
 
       expect(getByRole('checkbox')).toBeTruthy();
     });
 
-    it('has correct accessibility state when unchecked', () => {
-      const { getByRole } = render(<CheckboxRow {...defaultProps} isChecked={false} />);
+    it('has correct accessibility state when unchecked', async () => {
+      const { getByRole } = await render(<CheckboxRow {...defaultProps} isChecked={false} />);
 
       const checkbox = getByRole('checkbox');
       expect(checkbox.props.accessibilityState).toEqual({ checked: false });
     });
 
-    it('has correct accessibility state when checked', () => {
-      const { getByRole } = render(<CheckboxRow {...defaultProps} isChecked={true} />);
+    it('has correct accessibility state when checked', async () => {
+      const { getByRole } = await render(<CheckboxRow {...defaultProps} isChecked={true} />);
 
       const checkbox = getByRole('checkbox');
       expect(checkbox.props.accessibilityState).toEqual({ checked: true });
     });
   });
 
-  it('draws the checkmark in textOnAccent, the role for content on an accent fill', () => {
-    const { getByTestId } = render(<CheckboxRow {...defaultProps} isChecked={true} />);
+  it('draws the checkmark in textOnAccent, the role for content on an accent fill', async () => {
+    const { getByTestId } = await render(<CheckboxRow {...defaultProps} isChecked={true} />);
 
-    expect(getByTestId('galoy-icon-check').props.color).toBe('textOnAccent');
+    expect(getByTestId('blink-icon-check').props.color).toBe('textOnAccent');
   });
 
   describe('interactions', () => {
-    it('calls onPress when pressed', () => {
-      const { getByRole } = render(<CheckboxRow {...defaultProps} />);
+    it('calls onPress when pressed', async () => {
+      const { getByRole } = await render(<CheckboxRow {...defaultProps} />);
 
-      fireEvent.press(getByRole('checkbox'));
+      await fireEvent.press(getByRole('checkbox'));
 
       expect(defaultProps.onPress).toHaveBeenCalledTimes(1);
     });
 
-    it('calls onPress on each press', () => {
-      const { getByRole } = render(<CheckboxRow {...defaultProps} />);
+    it('calls onPress on each press', async () => {
+      const { getByRole } = await render(<CheckboxRow {...defaultProps} />);
 
-      fireEvent.press(getByRole('checkbox'));
-      fireEvent.press(getByRole('checkbox'));
+      await fireEvent.press(getByRole('checkbox'));
+      await fireEvent.press(getByRole('checkbox'));
 
       expect(defaultProps.onPress).toHaveBeenCalledTimes(2);
     });
   });
 
   describe('centered prop', () => {
-    it('applies centered styles when centered is true', () => {
-      const { getByRole } = render(<CheckboxRow {...defaultProps} centered />);
+    it('applies centered styles when centered is true', async () => {
+      const { getByRole } = await render(<CheckboxRow {...defaultProps} centered />);
 
       const checkbox = getByRole('checkbox');
       const containerStyles = checkbox.props.style;
@@ -109,8 +108,8 @@ describe('CheckboxRow', () => {
       );
     });
 
-    it('does not apply centered styles by default', () => {
-      const { getByRole } = render(<CheckboxRow {...defaultProps} />);
+    it('does not apply centered styles by default', async () => {
+      const { getByRole } = await render(<CheckboxRow {...defaultProps} />);
 
       const checkbox = getByRole('checkbox');
       const containerStyles = checkbox.props.style;
@@ -120,10 +119,10 @@ describe('CheckboxRow', () => {
     });
   });
 
-  it('fades the row and ignores presses when disabled', () => {
-    const { getByRole } = render(<CheckboxRow {...defaultProps} disabled />);
+  it('fades the row and ignores presses when disabled', async () => {
+    const { getByRole } = await render(<CheckboxRow {...defaultProps} disabled />);
 
-    fireEvent.press(getByRole('checkbox'));
+    await fireEvent.press(getByRole('checkbox'));
 
     expect(StyleSheet.flatten(getByRole('checkbox').props.style)).toMatchObject({
       opacity: 0.5,
@@ -132,8 +131,8 @@ describe('CheckboxRow', () => {
   });
 
   describe('spacing', () => {
-    it('keeps 10 between the box and the label and a 20 line by default', () => {
-      const { getByRole, getByText } = render(<CheckboxRow {...defaultProps} />);
+    it('keeps 10 between the box and the label and a 20 line by default', async () => {
+      const { getByRole, getByText } = await render(<CheckboxRow {...defaultProps} />);
 
       expect(StyleSheet.flatten(getByRole('checkbox').props.style)).toMatchObject({
         gap: 10,
@@ -143,8 +142,8 @@ describe('CheckboxRow', () => {
       });
     });
 
-    it('takes the gap and the line height it is given', () => {
-      const { getByRole, getByText } = render(
+    it('takes the gap and the line height it is given', async () => {
+      const { getByRole, getByText } = await render(
         <CheckboxRow {...defaultProps} gap={14} labelLineHeight={16} />,
       );
 
@@ -162,7 +161,7 @@ describe('CheckboxRow', () => {
   describe('rich label', () => {
     const onLinkPress = jest.fn();
     /** The row is the rendered tree's root: the box and the label are its children. */
-    const rowOf = (tree: ReturnType<ReturnType<typeof render>['toJSON']>) =>
+    const rowOf = (tree: ReturnType<Awaited<ReturnType<typeof render>>['toJSON']>) =>
       tree as ReactTestRendererJSON;
     const renderRichRow = (props: { isChecked?: boolean; disabled?: boolean } = {}) =>
       render(
@@ -175,21 +174,21 @@ describe('CheckboxRow', () => {
           testID="fee-schedule-box"
         >
           I agree to the{' '}
-          <RNText accessibilityRole="link" onPress={onLinkPress}>
+          <Text accessibilityRole="link" onPress={onLinkPress}>
             Fee Schedule
-          </RNText>
+          </Text>
           {null}
         </CheckboxRow>,
       );
 
-    it('names the box after the words the label shows', () => {
-      const { getByRole } = renderRichRow();
+    it('names the box after the words the label shows', async () => {
+      const { getByRole } = await renderRichRow();
 
       expect(getByRole('checkbox', { name: 'I agree to the Fee Schedule' })).toBeTruthy();
     });
 
-    it("keeps a number the label shows in the box's name", () => {
-      const { getByRole } = render(
+    it("keeps a number the label shows in the box's name", async () => {
+      const { getByRole } = await render(
         <CheckboxRow isChecked={false} onPress={defaultProps.onPress}>
           I accept the {2} documents
         </CheckboxRow>,
@@ -198,8 +197,8 @@ describe('CheckboxRow', () => {
       expect(getByRole('checkbox', { name: 'I accept the 2 documents' })).toBeTruthy();
     });
 
-    it('sets the label beside the box, with each link as an element of its own', () => {
-      const { getByRole, getByText } = renderRichRow();
+    it('sets the label beside the box, with each link as an element of its own', async () => {
+      const { getByRole, getByText } = await renderRichRow();
 
       const checkbox = getByRole('checkbox');
       expect(within(checkbox).queryByRole('link')).toBeNull();
@@ -208,19 +207,19 @@ describe('CheckboxRow', () => {
       expect(getByText('I agree to the Fee Schedule')).toBeTruthy();
     });
 
-    it('opens a link without toggling the box', () => {
-      const { getByRole } = renderRichRow();
+    it('opens a link without toggling the box', async () => {
+      const { getByRole } = await renderRichRow();
 
-      fireEvent.press(getByRole('link', { name: 'Fee Schedule' }));
+      await fireEvent.press(getByRole('link', { name: 'Fee Schedule' }));
 
       expect(onLinkPress).toHaveBeenCalledTimes(1);
       expect(defaultProps.onPress).not.toHaveBeenCalled();
     });
 
-    it('toggles from the box, without opening a link', () => {
-      const { getByTestId } = renderRichRow();
+    it('toggles from the box, without opening a link', async () => {
+      const { getByTestId } = await renderRichRow();
 
-      fireEvent.press(getByTestId('fee-schedule-box'));
+      await fireEvent.press(getByTestId('fee-schedule-box'));
 
       expect(defaultProps.onPress).toHaveBeenCalledTimes(1);
       expect(onLinkPress).not.toHaveBeenCalled();
@@ -228,19 +227,19 @@ describe('CheckboxRow', () => {
 
     /** The box alone is a small target, so the prose beside it toggles too, as the
      *  whole row does on a plain label. */
-    it("toggles from the label's prose, without opening a link", () => {
-      const { getByText } = renderRichRow();
+    it("toggles from the label's prose, without opening a link", async () => {
+      const { getByText } = await renderRichRow();
 
       const prose = getByText('I agree to the Fee Schedule');
       expect(prose.props.onPress).toEqual(expect.any(Function));
-      fireEvent.press(prose);
+      await fireEvent.press(prose);
 
       expect(defaultProps.onPress).toHaveBeenCalledTimes(1);
       expect(onLinkPress).not.toHaveBeenCalled();
     });
 
-    it('reports whether the box is checked', () => {
-      const { getByRole } = renderRichRow({ isChecked: true });
+    it('reports whether the box is checked', async () => {
+      const { getByRole } = await renderRichRow({ isChecked: true });
 
       expect(getByRole('checkbox', { checked: true })).toBeTruthy();
       expect(getByRole('checkbox').props.accessibilityState).toEqual({
@@ -249,8 +248,8 @@ describe('CheckboxRow', () => {
       });
     });
 
-    it("keeps the row's spacing and the label's line height", () => {
-      const { toJSON, getByText } = renderRichRow();
+    it("keeps the row's spacing and the label's line height", async () => {
+      const { toJSON, getByText } = await renderRichRow();
 
       expect(StyleSheet.flatten(rowOf(toJSON()).props.style)).toMatchObject({ gap: 14 });
       expect(
@@ -260,10 +259,10 @@ describe('CheckboxRow', () => {
 
     /** The prose loses its press outright: a press on it would otherwise reach the row's
      *  own handler in the test renderer, which climbs past the native responder. */
-    it('fades the row and refuses the box and the prose when disabled', () => {
-      const { getByRole, getByText, toJSON } = renderRichRow({ disabled: true });
+    it('fades the row and refuses the box and the prose when disabled', async () => {
+      const { getByRole, getByText, toJSON } = await renderRichRow({ disabled: true });
 
-      fireEvent.press(getByRole('checkbox', { disabled: true }));
+      await fireEvent.press(getByRole('checkbox', { disabled: true }));
 
       expect(defaultProps.onPress).not.toHaveBeenCalled();
       expect(getByText('I agree to the Fee Schedule').props.onPress).toBeUndefined();
@@ -273,10 +272,10 @@ describe('CheckboxRow', () => {
     });
 
     /** The documents can still be read while the row waits. */
-    it('keeps the links open when disabled', () => {
-      const { getByRole } = renderRichRow({ disabled: true });
+    it('keeps the links open when disabled', async () => {
+      const { getByRole } = await renderRichRow({ disabled: true });
 
-      fireEvent.press(getByRole('link', { name: 'Fee Schedule' }));
+      await fireEvent.press(getByRole('link', { name: 'Fee Schedule' }));
 
       expect(onLinkPress).toHaveBeenCalledTimes(1);
       expect(defaultProps.onPress).not.toHaveBeenCalled();
@@ -284,11 +283,11 @@ describe('CheckboxRow', () => {
   });
 
   describe('edge cases', () => {
-    it('renders with long label text', () => {
+    it('renders with long label text', async () => {
       const longLabel =
         'This is a very long label text that should still render correctly even when it spans multiple lines in the component layout';
 
-      const { getByText } = render(<CheckboxRow {...defaultProps} label={longLabel} />);
+      const { getByText } = await render(<CheckboxRow {...defaultProps} label={longLabel} />);
 
       expect(getByText(longLabel)).toBeTruthy();
     });

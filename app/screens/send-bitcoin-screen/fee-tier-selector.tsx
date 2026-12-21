@@ -1,13 +1,12 @@
-import React, { useState } from 'react';
-import { TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
-import ReactNativeModal from 'react-native-modal';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { testProps } from '@app/utils/testProps';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
+import Modal from 'react-native-modal';
 
 type OptionItem<T extends string> = {
   id: T;
@@ -61,7 +60,7 @@ export const FeeTierSelector = <T extends string>({
         </View>
       </TouchableWithoutFeedback>
 
-      <ReactNativeModal
+      <Modal
         style={styles.modal}
         animationInTiming={200}
         animationOutTiming={200}
@@ -96,13 +95,13 @@ export const FeeTierSelector = <T extends string>({
                       <Text style={styles.optionDetail}>{option.detail}</Text>
                     )}
                   </View>
-                  {isSelected && <GaloyIcon name="check-circle" size={16} color={colors.success} />}
+                  {isSelected && <BlinkIcon name="check-circle" size={16} color={colors.success} />}
                 </View>
               </TouchableOpacity>
             );
           })}
         </View>
-      </ReactNativeModal>
+      </Modal>
     </View>
   );
 };

@@ -1,11 +1,3 @@
-import axios, { isAxiosError } from 'axios';
-import parsePhoneNumber, {
-  AsYouType,
-  CountryCode,
-  getCountryCallingCode,
-} from 'libphonenumber-js/mobile';
-import { useEffect, useMemo, useState } from 'react';
-
 import { gql } from '@apollo/client';
 import {
   PhoneCodeChannelType,
@@ -16,6 +8,14 @@ import { useAppConfig, useGeetestCaptcha } from '@app/hooks';
 import useDeviceLocation from '@app/hooks/use-device-location';
 import { logRequestAuthCode } from '@app/utils/analytics';
 import { isIos } from '@app/utils/helper';
+import axios, { isAxiosError } from 'axios';
+import {
+  AsYouType,
+  type CountryCode,
+  getCountryCallingCode,
+  parsePhoneNumberFromString,
+} from 'libphonenumber-js/mobile';
+import { useEffect, useMemo, useState } from 'react';
 
 import useAppCheckToken from '../get-started-screen/use-device-token';
 
@@ -106,7 +106,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
 
   const {
     appConfig: {
-      galoyInstance: { authUrl },
+      blinkInstance: { authUrl },
     },
   } = useAppConfig();
 
@@ -156,14 +156,22 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
       };
     }, [data?.globals, countryCode]);
 
+  /** The detected country is applied once, the first time detection settles, and only
+   *  when the user has not chosen one: typing before it settles (or the Local prefill)
+   *  must not lose it, a country picked meanwhile must not be overwritten, and a later
+   *  re-settle must not change it mid-flow. Adjusted during render. */
+  const [detectionApplied, setDetectionApplied] = useState(false);
+  if (!detectionApplied && !loadingDetectedCountryCode) {
+    setDetectionApplied(true);
+    if (detectedCountryCode && !countryCode) setCountryCode(detectedCountryCode);
+  }
+
   /** One-shot advance once detection settles, so a late re-settle cannot yank an
-   *  in-progress captcha or request back to the input step. */
-  useEffect(() => {
-    if (status !== RequestPhoneCodeStatus.LoadingCountryCode) return;
-    if (loadingDetectedCountryCode) return;
-    if (detectedCountryCode) setCountryCode(detectedCountryCode);
+   *  in-progress captcha or request back to the input step. Adjusted during
+   *  render: the status guard makes it fire once per LoadingCountryCode phase. */
+  if (status === RequestPhoneCodeStatus.LoadingCountryCode && !loadingDetectedCountryCode) {
     setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber);
-  }, [status, detectedCountryCode, loadingDetectedCountryCode]);
+  }
 
   // when phone number is submitted and either captcha is requested, or appcheck is used
   useEffect(() => {
@@ -190,7 +198,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
         } as const;
         resetValidationData();
         logRequestAuthCode({
-          instance: appConfig.galoyInstance.id,
+          instance: appConfig.blinkInstance.id,
           channel: phoneCodeChannel,
         });
 
@@ -205,13 +213,14 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
           setStatus(RequestPhoneCodeStatus.Error);
           const errors = data?.captchaRequestAuthCode.errors;
 
-          if (errors && errors.some((error) => error.code === 'TOO_MANY_REQUEST')) {
+          if (errors?.some((error) => error.code === 'TOO_MANY_REQUEST')) {
+            // biome-ignore lint/suspicious/noConsole: deliberate diagnostic for rate-limited requests, pinned by the spec
             console.log('Too many attempts');
             setError(ErrorType.TooManyAttemptsError);
           } else {
             setError(ErrorType.RequestCodeError);
           }
-        } catch (err) {
+        } catch {
           setStatus(RequestPhoneCodeStatus.Error);
           setError(ErrorType.RequestCodeError);
         }
@@ -224,7 +233,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
     const appCheckPath = async () => {
       try {
         await axios.post(
-          authUrl + '/auth/phone/code-appcheck',
+          `${authUrl}/auth/phone/code-appcheck`,
           {
             phone: validatedPhoneNumber,
             channel: phoneCodeChannel,
@@ -251,9 +260,10 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
     };
 
     const skipRequestPhoneCode =
-      appConfig.galoyInstance.name === 'Local' || appConfig.galoyInstance.name === 'Staging';
+      appConfig.blinkInstance.name === 'Local' || appConfig.blinkInstance.name === 'Staging';
 
     if (skipRequestPhoneCode) {
+      // oxlint-disable-next-line react/set-state-in-effect -- this effect drives the request state machine off the captcha SDK's results and the publicly settable status (setStatus(CompletingCaptchaOrAppcheck) must still resolve here); moving it into the submit handler would change that contract
       setStatus(RequestPhoneCodeStatus.SuccessRequestingCode);
     } else if (appCheckToken) {
       appCheckPath();
@@ -280,7 +290,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
       return;
     }
 
-    const parsedPhoneNumber = parsePhoneNumber(number, countryCode);
+    const parsedPhoneNumber = parsePhoneNumberFromString(number, countryCode);
     if (parsedPhoneNumber?.country) {
       setCountryCode(parsedPhoneNumber.country);
     }
@@ -298,7 +308,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
       return;
     }
 
-    const parsedPhoneNumber = parsePhoneNumber(rawPhoneNumber, countryCode);
+    const parsedPhoneNumber = parsePhoneNumberFromString(rawPhoneNumber, countryCode);
     phoneCodeChannel && setPhoneCodeChannel(phoneCodeChannel);
     if (parsedPhoneNumber?.isValid()) {
       if (
@@ -327,7 +337,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
     }
   };
 
-  let phoneInputInfo: PhoneInputInfo | undefined = undefined;
+  let phoneInputInfo: PhoneInputInfo | undefined;
   if (countryCode) {
     phoneInputInfo = {
       countryCode,

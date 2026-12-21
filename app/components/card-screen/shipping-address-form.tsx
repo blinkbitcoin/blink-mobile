@@ -1,19 +1,19 @@
-import React, { useEffect, useMemo } from 'react';
-import { View } from 'react-native';
-import { makeStyles } from '@rn-vui/themed';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { InputField, ValueStyle } from './input-field';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { getAllCountries, getCountryLabel, getRegionsByCountry } from '@app/utils/address-metadata';
-import { ShippingAddress } from '@app/screens/card-screen/types';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
 import {
   getPostalLabelKey,
   getStateLabelKey,
   validateAddress,
 } from '@app/screens/card-screen/utils';
+import { getAllCountries, getCountryLabel, getRegionsByCountry } from '@app/utils/address-metadata';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useMemo } from 'react';
+import { View } from 'react-native';
+import { InputField, ValueStyle } from './input-field';
 
 type ShippingAddressFormProps = {
   address: ShippingAddress;

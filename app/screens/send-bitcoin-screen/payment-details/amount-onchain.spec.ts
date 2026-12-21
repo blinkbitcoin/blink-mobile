@@ -1,9 +1,9 @@
 import { PayoutSpeed, WalletCurrency } from '@app/graphql/generated';
-import * as PaymentDetails from '@app/screens/send-bitcoin-screen/payment-details/onchain';
 import {
   type ConvertMoneyAmount,
   OnchainFeeQuote,
 } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import * as PaymentDetails from '@app/screens/send-bitcoin-screen/payment-details/onchain';
 
 import {
   btcSendingWalletDescriptor,

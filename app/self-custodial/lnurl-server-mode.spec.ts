@@ -1,11 +1,10 @@
-import { type BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-
 import {
   blinkSignedMessage,
   recoverLnurlServerMode,
   setLnurlServerMode,
 } from '@app/self-custodial/lnurl-server-mode';
 import { AccountMode } from '@app/types/account';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
 const mockGetWalletInfo = jest.fn();
 jest.mock('@app/self-custodial/bridge/wallet', () => ({

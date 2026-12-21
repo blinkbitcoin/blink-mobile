@@ -1,13 +1,13 @@
-import React, {
+import { insertBounded } from '@app/utils/bounded-collections';
+import type React from 'react';
+import {
   createContext,
-  PropsWithChildren,
+  type PropsWithChildren,
   useCallback,
   useContext,
   useMemo,
   useState,
 } from 'react';
-
-import { insertBounded } from '@app/utils/bounded-collections';
 
 const MAX_TRACKED_INVOICES = 100;
 

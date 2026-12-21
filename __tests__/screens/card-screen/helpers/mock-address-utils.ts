@@ -1,4 +1,4 @@
-import { ShippingAddress } from '@app/screens/card-screen/types';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
 
 const countryLabels: Record<string, string> = { US: 'United States', CA: 'Canada' };
 

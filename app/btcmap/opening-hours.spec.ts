@@ -152,4 +152,73 @@ describe('openingStateAt', () => {
     expect(openingStateAt('MO-FR 09:00-17:00', at(1, 12))).toBe(OpeningState.Open);
     expect(openingStateAt('mo-fr 09:00-17:00', at(1, 12))).toBe(OpeningState.Open);
   });
+
+  it('reads bare time ranges as applying every day', () => {
+    const hours = '09:00-17:00';
+    expect(openingStateAt(hours, at(0, 12))).toBe(OpeningState.Open);
+    expect(openingStateAt(hours, at(3, 12))).toBe(OpeningState.Open);
+    expect(openingStateAt(hours, at(3, 18))).toBe(OpeningState.Closed);
+  });
+
+  it('carries a bare overnight range into every next morning', () => {
+    const hours = '22:00-03:00';
+    expect(openingStateAt(hours, at(2, 23))).toBe(OpeningState.Open);
+    expect(openingStateAt(hours, at(2, 2))).toBe(OpeningState.Open);
+    expect(openingStateAt(hours, at(2, 12))).toBe(OpeningState.Closed);
+  });
+
+  it('reads a lone off or closed as shut every day', () => {
+    expect(openingStateAt('off', at(3, 12))).toBe(OpeningState.Closed);
+    expect(openingStateAt('Closed', at(3, 12))).toBe(OpeningState.Closed);
+  });
+
+  it('reads a per-day closed the same as off', () => {
+    expect(openingStateAt('Mo-Fr 09:00-17:00; We closed', at(3, 12))).toBe(OpeningState.Closed);
+  });
+
+  it('lets a comma-joined off rule close the day it names, and only that day', () => {
+    const hours = 'Mo-Fr 09:00-17:00, We off';
+    expect(openingStateAt(hours, at(3, 12))).toBe(OpeningState.Closed);
+    expect(openingStateAt(hours, at(2, 12))).toBe(OpeningState.Open);
+  });
+
+  it('does not let a comma-joined rule close a day it does not cover', () => {
+    const hours = 'Mo-Fr 09:00-17:00, Sa 10:00-12:00';
+    expect(openingStateAt(hours, at(2, 18))).toBe(OpeningState.Closed);
+    expect(openingStateAt(hours, at(6, 11))).toBe(OpeningState.Open);
+    expect(openingStateAt(hours, at(6, 13))).toBe(OpeningState.Closed);
+  });
+
+  it('reads a comma-joined 24/7 day as open all of that day', () => {
+    const hours = 'Mo-Fr 09:00-17:00, Sa 24/7';
+    expect(openingStateAt(hours, at(6, 3))).toBe(OpeningState.Open);
+    expect(openingStateAt(hours, at(0, 3))).toBe(OpeningState.Closed);
+  });
+
+  it('treats a whitespace-only spec as unknown', () => {
+    expect(openingStateAt('   ', at(3, 12))).toBe(OpeningState.Unknown);
+  });
+
+  it('treats a spec of nothing but separators as unknown', () => {
+    expect(openingStateAt(';', at(3, 12))).toBe(OpeningState.Unknown);
+    expect(openingStateAt(' ; , ; ', at(3, 12))).toBe(OpeningState.Unknown);
+  });
+
+  it('abstains when an opening time runs past midnight', () => {
+    expect(openingStateAt('Mo-Su 24:30-25:00', at(3, 12))).toBe(OpeningState.Unknown);
+  });
+
+  it("abstains when a later rule's hours are not a time range", () => {
+    expect(openingStateAt('Mo 09:00-17:00; Tu noon', at(1, 12))).toBe(OpeningState.Unknown);
+  });
+
+  it('tolerates spaces around 24/7', () => {
+    expect(openingStateAt('  24 / 7  ', at(3, 12))).toBe(OpeningState.Open);
+  });
+
+  it('reads a range that starts and ends at the same minute as open all day', () => {
+    // end <= start marks it as wrapping, so it covers the whole day plus no spill.
+    expect(openingStateAt('Mo-Su 08:00-08:00', at(3, 12))).toBe(OpeningState.Open);
+    expect(openingStateAt('Mo-Su 08:00-08:00', at(3, 7))).toBe(OpeningState.Open);
+  });
 });

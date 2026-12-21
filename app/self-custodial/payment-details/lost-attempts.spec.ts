@@ -1,16 +1,16 @@
 import {
   forgetLostAttemptsOf,
+  type LostAttempts,
+  type LostAttemptsStorage,
   lostAttemptsFor,
   lostAttemptsTo,
   OWN_CONVERSIONS,
-  scopeLostAttemptsTo,
   STORED_ATTEMPTS_READ_TIMEOUT_MS,
   STORED_ATTEMPTS_WRITE_AHEAD_TIMEOUT_MS,
   STORED_ATTEMPTS_WRITE_RETRY_DELAY_MS,
   STORED_ATTEMPTS_WRITE_RETRY_MAX_DELAY_MS,
+  scopeLostAttemptsTo,
   withoutSettled,
-  type LostAttempts,
-  type LostAttemptsStorage,
 } from '@app/self-custodial/payment-details/lost-attempts';
 
 const unresolvedSend = { idempotencyKey: undefined };
@@ -25,7 +25,8 @@ const remember = (destination: string, attempts: object) =>
 
 let connectedWallets = 0;
 beforeEach(() => {
-  scopeLostAttemptsTo(`wallet-${(connectedWallets += 1)}`);
+  connectedWallets += 1;
+  scopeLostAttemptsTo(`wallet-${connectedWallets}`);
 });
 
 describe('the lost-attempt store', () => {
@@ -47,7 +48,7 @@ describe('the lost-attempt store', () => {
 
   /** Another case can name another recipient: never one destination's payment taken for
    *  a send to the other. */
-  const otherRecipientInAnotherCase: ReadonlyArray<[string, string, string]> = [
+  const otherRecipientInAnotherCase: readonly [string, string, string][] = [
     ['a URL path', 'lnurlp://example.com/Alice', 'lnurlp://example.com/alice'],
     ['a URL path after a user', 'https://pay@example.com/Alice', 'https://pay@example.com/alice'],
     ['a Lightning address user', 'Alice@example.com', 'alice@example.com'],
@@ -259,7 +260,7 @@ const removeNothing = async () => undefined;
 
 /** What a wallet left in storage in an earlier app launch, and every save since. */
 const storageHolding = (stored: Record<string, Map<string, LostAttempts>> = {}) => {
-  const saves: Array<[string, Map<string, LostAttempts>]> = [];
+  const saves: [string, Map<string, LostAttempts>][] = [];
   const loads: string[] = [];
   const storage: LostAttemptsStorage = {
     load: async (walletId) => {
@@ -315,7 +316,7 @@ describe('lost attempts across app launches', () => {
 
   it("never stores this launch's attempts over an earlier launch's not read back yet", async () => {
     let answer: (stored: Map<string, LostAttempts>) => void = () => undefined;
-    const saves: Array<Map<string, LostAttempts>> = [];
+    const saves: Map<string, LostAttempts>[] = [];
     scopeLostAttemptsTo('wallet-launch-9', {
       load: () =>
         new Promise((resolve) => {
@@ -346,7 +347,7 @@ describe('lost attempts across app launches', () => {
    *  next change would start without it. */
   it('tries a failed write again at once on the next change, storing the latest state', async () => {
     jest.useFakeTimers();
-    const saves: Array<Map<string, LostAttempts>> = [];
+    const saves: Map<string, LostAttempts>[] = [];
     const save = jest
       .fn()
       .mockRejectedValueOnce(new Error('disk full'))
@@ -506,21 +507,21 @@ describe('lost attempts across app launches', () => {
   });
 
   it('has nothing to read back before any wallet connected', () => {
-    let fresh: typeof import('@app/self-custodial/payment-details/lost-attempts');
+    let fresh: typeof import('@app/self-custodial/payment-details/lost-attempts') | undefined;
     jest.isolateModules(() => {
       fresh = jest.requireActual('@app/self-custodial/payment-details/lost-attempts');
     });
 
-    expect(fresh!.lostAttemptsFor('sp1abc').isStoredRead()).toBe(true);
+    expect(fresh?.lostAttemptsFor('sp1abc').isStoredRead()).toBe(true);
   });
 
   it('runs a send asked for before any wallet connected, with nothing to wait for', async () => {
-    let fresh: typeof import('@app/self-custodial/payment-details/lost-attempts');
+    let fresh: typeof import('@app/self-custodial/payment-details/lost-attempts') | undefined;
     jest.isolateModules(() => {
       fresh = jest.requireActual('@app/self-custodial/payment-details/lost-attempts');
     });
 
-    await expect(fresh!.lostAttemptsFor('sp1abc').oneAtATime(async () => 'sent')).resolves.toBe(
+    await expect(fresh?.lostAttemptsFor('sp1abc').oneAtATime(async () => 'sent')).resolves.toBe(
       'sent',
     );
   });
@@ -548,7 +549,7 @@ describe('lost attempts across app launches', () => {
   });
 
   it('reads once more before writing when the read failed, and restores what it reads', async () => {
-    const saves: Array<Map<string, LostAttempts>> = [];
+    const saves: Map<string, LostAttempts>[] = [];
     const load = jest
       .fn()
       .mockRejectedValueOnce(new Error('io'))
@@ -888,12 +889,12 @@ describe('lost attempts across app launches', () => {
   });
 
   it('has nothing to read again before any wallet connected', async () => {
-    let fresh: typeof import('@app/self-custodial/payment-details/lost-attempts');
+    let fresh: typeof import('@app/self-custodial/payment-details/lost-attempts') | undefined;
     jest.isolateModules(() => {
       fresh = jest.requireActual('@app/self-custodial/payment-details/lost-attempts');
     });
 
-    await expect(fresh!.lostAttemptsFor('sp1abc').retryStorage()).resolves.toBeUndefined();
+    await expect(fresh?.lostAttemptsFor('sp1abc').retryStorage()).resolves.toBeUndefined();
   });
 });
 
@@ -1218,25 +1219,26 @@ describe('the attempt a send stores before it goes out', () => {
     });
     await nextTurn();
 
-    let nextLaunch: typeof import('@app/self-custodial/payment-details/lost-attempts');
+    let nextLaunch: typeof import('@app/self-custodial/payment-details/lost-attempts') | undefined;
     jest.isolateModules(() => {
       nextLaunch = jest.requireActual('@app/self-custodial/payment-details/lost-attempts');
     });
-    nextLaunch!.scopeLostAttemptsTo('wallet-ahead-8', storage);
-    const seen = await nextLaunch!
-      .lostAttemptsFor('sp1abc')
-      .oneAtATime(async () => nextLaunch!.lostAttemptsTo('sp1abc'));
+    nextLaunch?.scopeLostAttemptsTo('wallet-ahead-8', storage);
+    const seen = await nextLaunch
+      ?.lostAttemptsFor('sp1abc')
+      .oneAtATime(async () => nextLaunch?.lostAttemptsTo('sp1abc'));
 
     expect(seen).toEqual({ unresolvedSend });
   });
 
   it('stores nothing before any wallet connected, so the send does not go out', async () => {
-    let fresh: typeof import('@app/self-custodial/payment-details/lost-attempts');
+    let fresh: typeof import('@app/self-custodial/payment-details/lost-attempts') | undefined;
     jest.isolateModules(() => {
       fresh = jest.requireActual('@app/self-custodial/payment-details/lost-attempts');
     });
 
-    const ahead = fresh!.lostAttemptsFor('sp1abc').writeAhead(withUnresolved);
+    const ahead = fresh?.lostAttemptsFor('sp1abc').writeAhead(withUnresolved);
+    if (!ahead) throw new Error('the isolated module did not load');
     ahead.update(withUnresolved);
     ahead.end();
 

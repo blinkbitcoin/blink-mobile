@@ -1,8 +1,7 @@
-import * as React from 'react';
-import { Text as ReactNativeText } from 'react-native';
-import { fireEvent, render } from '@testing-library/react-native';
-
 import { UnseenTxAmountBadge } from '@app/components/unseen-tx-amount-badge';
+import { fireEvent, render } from '@testing-library/react-native';
+import type * as React from 'react';
+import { Text as ReactNativeText } from 'react-native';
 
 jest.mock('@app/components/animations', () => {
   return {
@@ -39,40 +38,50 @@ jest.mock('@rn-vui/themed', () => {
 });
 
 describe('UnseenTxAmountBadge', () => {
-  it('renders the amount text when visible', () => {
-    const { getByText } = render(<UnseenTxAmountBadge amountText={'+USD 5'} visible={true} />);
+  it('renders the amount text when visible', async () => {
+    const { getByText } = await render(
+      <UnseenTxAmountBadge amountText={'+USD 5'} visible={true} />,
+    );
 
     expect(getByText('+USD 5')).toBeTruthy();
   });
 
-  it('does not render text when not visible', () => {
-    const { queryByText } = render(<UnseenTxAmountBadge amountText={'+USD 5'} visible={false} />);
+  it('does not render text when not visible', async () => {
+    const { queryByText } = await render(
+      <UnseenTxAmountBadge amountText={'+USD 5'} visible={false} />,
+    );
 
     expect(queryByText('+USD 5')).toBeNull();
   });
 
-  it('calls onPress when pressed', () => {
+  it('calls onPress when pressed', async () => {
     const onPress = jest.fn();
 
-    const { getByLabelText } = render(
+    const { getByLabelText } = await render(
       <UnseenTxAmountBadge amountText={'+USD 5'} visible={true} onPress={onPress} />,
     );
 
-    fireEvent.press(getByLabelText('+USD 5'));
+    await fireEvent.press(getByLabelText('+USD 5'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('uses outgoing styling when isOutgoing is true', () => {
-    const { getByText: getByTextOutgoing } = render(
+  it('uses outgoing styling when isOutgoing is true', async () => {
+    const { getByText: getByTextOutgoing } = await render(
       <UnseenTxAmountBadge amountText={'-BTC 1'} visible={true} isOutgoing={true} />,
     );
 
     expect(getByTextOutgoing('-BTC 1')).toHaveStyle({ color: 'textMuted' });
 
-    const { getByText: getByTextIncoming } = render(
+    const { getByText: getByTextIncoming } = await render(
       <UnseenTxAmountBadge amountText={'+BTC 1'} visible={true} isOutgoing={false} />,
     );
 
     expect(getByTextIncoming('+BTC 1')).toHaveStyle({ color: 'green' });
+  });
+
+  it('is visible and incoming when only the amount is given', async () => {
+    const { getByText } = await render(<UnseenTxAmountBadge amountText={'+USD 7'} />);
+
+    expect(getByText('+USD 7')).toHaveStyle({ color: 'green' });
   });
 });

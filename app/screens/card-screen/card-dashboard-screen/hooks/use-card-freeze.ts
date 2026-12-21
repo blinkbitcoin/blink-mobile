@@ -1,10 +1,9 @@
-import { useCallback } from 'react';
 import { gql } from '@apollo/client';
-
 import { CardStatus, useCardUpdateMutation } from '@app/graphql/generated';
 import { getErrorMessages } from '@app/graphql/utils';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { toastShow } from '@app/utils/toast';
+import { useCallback } from 'react';
 
 gql`
   mutation cardUpdate($input: CardUpdateInput!) {
@@ -25,7 +24,7 @@ export const useCardFreeze = () => {
         currentStatus === CardStatus.Active ? CardStatus.Locked : CardStatus.Active;
 
       try {
-        const { data, errors } = await cardUpdateMutation({
+        const { data, error } = await cardUpdateMutation({
           variables: { input: { cardId, status: nextStatus } },
           optimisticResponse: {
             __typename: 'Mutation',
@@ -33,8 +32,8 @@ export const useCardFreeze = () => {
           },
         });
 
-        if (errors) {
-          toastShow({ message: getErrorMessages(errors), LL });
+        if (error) {
+          toastShow({ message: getErrorMessages(error), LL });
           return;
         }
 

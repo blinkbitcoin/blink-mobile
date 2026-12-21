@@ -1,12 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { OptionCard, OptionCardGroup } from '@app/components/option-card-group';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { type OptionCard, OptionCardGroup } from '@app/components/option-card-group';
 import { Screen } from '@app/components/screen';
 import {
   ACCOUNT_OPTION_TO_FLOW,
@@ -18,11 +11,18 @@ import { useIsMounted } from '@app/hooks/use-is-mounted';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import {
   ChooseExperienceContinueRoute,
-  RootStackParamList,
+  type RootStackParamList,
 } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { AccountTypeMode } from '@app/types/account';
 import { testProps } from '@app/utils/testProps';
-import { staticSurface } from '@app/rne-theme/surfaces';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { View } from 'react-native';
 
 import { PhoneLoginInitiateType } from '../phone-auth-screen';
 
@@ -41,9 +41,9 @@ export const AccountTypeSelectionScreen: React.FC = () => {
   const isMounted = useIsMounted();
   const [selected, setSelected] = useState<AccountOption | null>(defaultSelected);
 
-  useEffect(() => {
-    if (defaultSelected && !selected) setSelected(defaultSelected);
-  }, [defaultSelected, selected]);
+  /** The default can arrive after mount; adopt it during render, once, while nothing is
+   *  picked yet. A later change to the default leaves the adopted pick alone. */
+  if (defaultSelected && !selected) setSelected(defaultSelected);
 
   const handleContinue = async () => {
     if (!selected) return;
@@ -139,7 +139,7 @@ export const AccountTypeSelectionScreen: React.FC = () => {
         </View>
 
         <View style={styles.ctaContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={
               selected
                 ? LL.AccountTypeSelectionScreen.continueButton()

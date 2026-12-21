@@ -1,20 +1,19 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { Screen } from '@app/components/screen';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { toastShow } from '@app/utils/toast';
-
 import { useCardData } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { toastShow } from '@app/utils/toast';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { useShippingAddressData } from '../card-shipping-address-screen/hooks';
 import { SteppedCardLayout } from '../stepped-card-layout';
-import { ShippingAddress } from '../types';
-import { ShippingStep, ConfirmStep } from './steps';
-import { useCreateCard, useOrderCardFlow, Step } from './hooks';
+import type { ShippingAddress } from '../types';
+import { Step, useCreateCard, useOrderCardFlow } from './hooks';
+import { ConfirmStep, ShippingStep } from './steps';
 
 type StepConfig = {
   icon: 'delivery';

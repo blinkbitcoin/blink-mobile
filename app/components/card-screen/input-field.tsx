@@ -1,27 +1,27 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { groupTitleGap } from '@app/rne-theme/tokens';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  KeyboardTypeOptions,
+  type KeyboardTypeOptions,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { staticSurface } from '@app/rne-theme/surfaces';
-import { groupTitleGap } from '@app/rne-theme/tokens';
-import { fonts } from '@app/rne-theme/fonts';
 
 export const ValueStyle = {
   Bold: 'bold',
   Regular: 'regular',
 } as const;
 
-export type ValueStyleType = (typeof ValueStyle)[keyof typeof ValueStyle];
+type ValueStyleType = (typeof ValueStyle)[keyof typeof ValueStyle];
 
 const InputSize = {
   Default: 'default',
@@ -104,14 +104,17 @@ export const InputField: React.FC<InputFieldProps> = ({
   const [hasBlurred, setHasBlurred] = useState(false);
   const [hasTyped, setHasTyped] = useState(false);
 
-  const validateRef = useRef(validate);
-  validateRef.current = validate;
-
-  useEffect(() => {
+  const [syncedFrom, setSyncedFrom] = useState({ value, isFocused, disabled });
+  if (
+    syncedFrom.value !== value ||
+    syncedFrom.isFocused !== isFocused ||
+    syncedFrom.disabled !== disabled
+  ) {
+    setSyncedFrom({ value, isFocused, disabled });
     if (!isFocused && !disabled) {
       setInternalValue(value);
     }
-  }, [value, isFocused, disabled]);
+  }
 
   const validationError = useMemo(() => {
     if (!hasBlurred && !hasTyped) return undefined;
@@ -122,7 +125,7 @@ export const InputField: React.FC<InputFieldProps> = ({
     if (required && trimmed.length === 0) return LL.common.validation.required();
     if (minLength && trimmed.length > 0 && trimmed.length < minLength)
       return LL.common.validation.minChars({ min: minLength });
-    if (validateRef.current) return validateRef.current(trimmed);
+    if (validate) return validate(trimmed);
     return undefined;
   }, [
     hasBlurred,
@@ -133,6 +136,7 @@ export const InputField: React.FC<InputFieldProps> = ({
     value,
     required,
     minLength,
+    validate,
     LL,
   ]);
 
@@ -140,7 +144,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   const isError = Boolean(validationError) || error;
 
   const rightIconElement = rightIcon ? (
-    <GaloyIcon name={rightIcon} size={20} color={colors.accent} />
+    <BlinkIcon name={rightIcon} size={20} color={colors.accent} />
   ) : null;
 
   if (isEditable) {
@@ -179,7 +183,7 @@ export const InputField: React.FC<InputFieldProps> = ({
           <View style={[styles.helperTextContainer, styles.helperSpacing]}>
             {displayHelperText ? (
               <View style={styles.helperTextRow}>
-                {isError && <GaloyIcon name="warning-circle" size={12} color={colors.error} />}
+                {isError && <BlinkIcon name="warning-circle" size={12} color={colors.error} />}
                 <Text style={[styles.helperText, isError && styles.helperTextError]}>
                   {displayHelperText}
                 </Text>

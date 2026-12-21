@@ -1,0 +1,11 @@
+name: PR / Closed
+on:
+  pull_request:
+    types: [closed]
+permissions:
+  contents: write # required: pr-closed.yml's badges-cleanup job pushes the gh-pages branch
+  actions: write # required: pr-closed.yml's cancel job needs this to cancel runs
+jobs:
+  pr-closed:
+    name: Cleanup
+    uses: blinkbitcoin/shared-workflows/.github/workflows/pr-closed.yml@9d03433f3290787074317b2c2c72a254fc39e821 # v0.33.1

@@ -1,6 +1,5 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useAccountReadBack } from '@app/custodial/hooks/use-account-read-back';
+import { renderHook } from '@testing-library/react-native';
 
 const mockReadAccount = jest.fn();
 /** The account the settings hold, which a change is sent for. */
@@ -13,8 +12,8 @@ jest.mock('@app/graphql/generated', () => ({
 
 const ACCOUNT = { id: '1', phone: '+50760000000', email: null };
 
-const readBack = () => {
-  const { result } = renderHook(() => useAccountReadBack());
+const readBack = async () => {
+  const { result } = await renderHook(() => useAccountReadBack());
   return result.current.readBack(result.current.accountId);
 };
 

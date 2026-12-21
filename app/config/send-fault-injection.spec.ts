@@ -1,5 +1,3 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import {
   getSendFaultMode,
   resetSendFaultModeForTests,
@@ -8,6 +6,7 @@ import {
   setSendFaultMode,
   useSendFaultMode,
 } from '@app/config/send-fault-injection';
+import { act, renderHook } from '@testing-library/react-native';
 
 const globals = global as unknown as { __DEV__: boolean };
 
@@ -35,10 +34,10 @@ describe('send fault injection', () => {
     ]);
   });
 
-  it('breaks sends as the switch says, and tells the screen', () => {
-    const { result } = renderHook(() => useSendFaultMode());
+  it('breaks sends as the switch says, and tells the screen', async () => {
+    const { result } = await renderHook(() => useSendFaultMode());
 
-    act(() => setSendFaultMode(SendFaultMode.DropAnswer));
+    await act(() => setSendFaultMode(SendFaultMode.DropAnswer));
 
     expect(getSendFaultMode()).toBe(SendFaultMode.DropAnswer);
     expect(result.current).toBe(SendFaultMode.DropAnswer);

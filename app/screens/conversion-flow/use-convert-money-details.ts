@@ -1,9 +1,13 @@
-import React, { useCallback } from 'react';
+import type { ConvertInputType } from '@app/components/transfer-amount-input';
 
-import { Wallet } from '@app/graphql/generated';
+import type { Wallet } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
-import { ConvertInputType } from '@app/components/transfer-amount-input';
-import { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import {
+  DisplayCurrency,
+  type MoneyAmount,
+  type WalletOrDisplayCurrency,
+} from '@app/types/amounts';
+import React, { useCallback } from 'react';
 
 import { usePriceConversion } from '../../hooks/use-price-conversion';
 
@@ -13,7 +17,7 @@ type UseConvertMoneyDetailsParams = {
   initialFromWallet: WalletFragment;
   initialToWallet: WalletFragment;
 };
-export type TInputCurrency = (typeof ConvertInputType)[keyof typeof ConvertInputType];
+type TInputCurrency = (typeof ConvertInputType)[keyof typeof ConvertInputType];
 export interface InputField {
   id: TInputCurrency;
   currency: WalletOrDisplayCurrency;

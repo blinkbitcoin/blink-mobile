@@ -1,10 +1,8 @@
-import React from 'react';
-
-import { makeStyles, Text } from '@rn-vui/themed';
-
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { openExternalUrl } from '@app/utils/external';
+import { makeStyles, Text } from '@rn-vui/themed';
+import React from 'react';
 
 import { InfoBanner } from '../info-banner';
 

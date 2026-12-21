@@ -1,6 +1,7 @@
-import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { WalletCurrency } from '@app/graphql/generated';
-
+import { Invoice } from '@app/screens/receive-bitcoin-screen/payment/index.types';
+import { usePaymentRequest } from '@app/self-custodial/hooks/use-payment-request';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import {
   applyPaymentRequestDefaults,
@@ -9,7 +10,6 @@ import {
   mockSdk,
   usdWallet,
 } from '../../../__tests__/helpers/self-custodial-payment-request';
-import { usePaymentRequest } from '@app/self-custodial/hooks/use-payment-request';
 
 const mockReceiveLightning = jest.fn();
 const mockReceiveOnchain = jest.fn();
@@ -31,10 +31,12 @@ jest.mock('@app/self-custodial/bridge', () => ({
   createReceiveOnchain: () => mockReceiveOnchain,
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: mockRecordError, log: jest.fn() }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: mockRecordError, log: jest.fn() }),
+  }),
+);
 
 jest.mock('@app/self-custodial/auto-convert', () => ({
   addPendingAutoConvert: (...args: unknown[]) => mockAddPendingAutoConvert(...args),
@@ -115,14 +117,14 @@ describe('usePaymentRequest', () => {
     });
   });
 
-  it('returns null when sdk is unavailable', () => {
+  it('returns null when sdk is unavailable', async () => {
     mockSelfCustodialWallet.mockReturnValue({
       sdk: undefined,
       lastReceivedPaymentId: null,
       allTransactions: [],
     });
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     expect(result.current).toBeNull();
   });
@@ -130,14 +132,14 @@ describe('usePaymentRequest', () => {
   it('returns null when btcWallet is missing', async () => {
     mockActiveWallet.mockReturnValue({ wallets: [] });
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     expect(result.current).toBeNull();
     await flushEffects();
   });
 
   it('generates Lightning invoice on mount', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
@@ -147,7 +149,7 @@ describe('usePaymentRequest', () => {
   });
 
   it('returns wallet IDs', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
@@ -160,7 +162,7 @@ describe('usePaymentRequest', () => {
   it('sets error state when receive fails', async () => {
     mockReceiveLightning.mockResolvedValue({ errors: [{ message: 'fail' }] });
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Error');
@@ -170,7 +172,7 @@ describe('usePaymentRequest', () => {
   it('sets error state when the receive adapter throws', async () => {
     mockReceiveLightning.mockRejectedValue(new Error('network down'));
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Error');
@@ -180,7 +182,7 @@ describe('usePaymentRequest', () => {
   it('records the rejection to crashlytics when the receive adapter throws', async () => {
     mockReceiveLightning.mockRejectedValue(new Error('invoice generation boom'));
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Error');
@@ -194,7 +196,7 @@ describe('usePaymentRequest', () => {
   it('records the silent failure to crashlytics when the adapter resolves without an invoice', async () => {
     mockReceiveLightning.mockResolvedValue({} as unknown as { invoice: string });
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Error');
@@ -210,7 +212,7 @@ describe('usePaymentRequest', () => {
   it('records the silent failure to crashlytics when the adapter resolves with an empty invoice string', async () => {
     mockReceiveLightning.mockResolvedValue({ invoice: '' });
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Error');
@@ -229,14 +231,14 @@ describe('usePaymentRequest', () => {
       isReady: false,
     });
 
-    renderHook(() => usePaymentRequest());
+    await renderHook(() => usePaymentRequest());
 
     expect(mockReceiveLightning).not.toHaveBeenCalled();
     await flushEffects();
   });
 
   it('generates on-chain address on mount', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qtest...');
@@ -244,7 +246,7 @@ describe('usePaymentRequest', () => {
   });
 
   it('getFullUriFn returns raw lightning invoice without `lightning:` prefix even when prefix is requested', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
@@ -258,7 +260,7 @@ describe('usePaymentRequest', () => {
   });
 
   it('getFullUriFn returns raw invoice without prefix', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
@@ -272,7 +274,7 @@ describe('usePaymentRequest', () => {
   });
 
   it('getFullUriFn returns uppercased invoice when requested', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
@@ -283,7 +285,7 @@ describe('usePaymentRequest', () => {
   });
 
   it('getCopyableInvoiceFn returns payment request', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
@@ -293,18 +295,34 @@ describe('usePaymentRequest', () => {
     expect(invoice).toBe('lnbc1test...');
   });
 
+  it('keeps serving the Lightning invoice when switched to PayCode without a lightning address', async () => {
+    const { result } = await renderHook(() => usePaymentRequest());
+    await waitFor(() => {
+      expect(result.current?.state).toBe('Created');
+    });
+
+    await act(() => {
+      result.current?.setType(Invoice.PayCode);
+    });
+
+    expect(result.current?.type).toBe(Invoice.PayCode);
+    expect(result.current?.info?.data?.invoiceType).toBe(Invoice.PayCode);
+    expect(result.current?.info?.data?.getCopyableInvoiceFn()).toBe('lnbc1test...');
+    expect(mockReceiveLightning).toHaveBeenCalledTimes(1);
+  });
+
   it('setMemo updates memo from memoChangeText', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
 
-    act(() => {
+    await act(() => {
       result.current?.setMemoChangeText('test memo');
     });
 
-    act(() => {
+    await act(() => {
       result.current?.setMemo();
     });
 
@@ -313,13 +331,13 @@ describe('usePaymentRequest', () => {
   });
 
   it('setAmount updates unitOfAccountAmount', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
 
-    act(() => {
+    await act(() => {
       result.current?.setAmount({
         amount: 5000,
         currency: WalletCurrency.Btc,
@@ -332,7 +350,7 @@ describe('usePaymentRequest', () => {
   });
 
   it('transitions to Paid when a new payment arrives after invoice creation', async () => {
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
@@ -344,7 +362,7 @@ describe('usePaymentRequest', () => {
       lastReceivedPaymentId: 'payment-abc-123',
       allTransactions: [],
     });
-    rerender({});
+    await rerender({});
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Paid');
@@ -358,7 +376,7 @@ describe('usePaymentRequest', () => {
       allTransactions: [],
     });
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
@@ -368,7 +386,7 @@ describe('usePaymentRequest', () => {
   });
 
   it('full cycle: create → paid → re-enter → new invoice without re-triggering', async () => {
-    const { result, rerender, unmount } = renderHook(() => usePaymentRequest());
+    const { result, rerender, unmount } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
@@ -379,13 +397,13 @@ describe('usePaymentRequest', () => {
       lastReceivedPaymentId: 'payment-first',
       allTransactions: [],
     });
-    rerender({});
+    await rerender({});
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Paid');
     });
 
-    unmount();
+    await unmount();
 
     mockSelfCustodialWallet.mockReturnValue({
       sdk: mockSdk,
@@ -394,7 +412,7 @@ describe('usePaymentRequest', () => {
     });
     mockReceiveLightning.mockResolvedValue({ invoice: 'lnbc1second...' });
 
-    const { result: result2 } = renderHook(() => usePaymentRequest());
+    const { result: result2 } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result2.current?.state).toBe('Created');
@@ -404,7 +422,7 @@ describe('usePaymentRequest', () => {
   });
 
   it('has correct self-custodial-specific defaults', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
@@ -419,7 +437,7 @@ describe('usePaymentRequest', () => {
   });
 
   it('getOnchainFullUriFn returns bitcoin URI with address', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qtest...');
@@ -437,7 +455,7 @@ describe('usePaymentRequest', () => {
       mockReceiveOnchain.mockRejectedValueOnce(new Error('onchain receive boom'));
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current).not.toBeNull();
@@ -452,7 +470,7 @@ describe('usePaymentRequest', () => {
       process.on('unhandledRejection', onUnhandled);
 
       mockReceiveOnchain.mockRejectedValueOnce(new Error('onchain rejected'));
-      renderHook(() => usePaymentRequest());
+      await renderHook(() => usePaymentRequest());
       await new Promise<void>((resolve) => {
         setTimeout(resolve, 0);
       });
@@ -467,7 +485,7 @@ describe('usePaymentRequest', () => {
         .mockResolvedValueOnce({ address: 'bc1qfirst...' })
         .mockResolvedValueOnce({ address: 'bc1qsecond...' });
 
-      const { result, rerender } = renderHook(() => usePaymentRequest());
+      const { result, rerender } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qfirst...');
@@ -479,7 +497,7 @@ describe('usePaymentRequest', () => {
         allTransactions: [],
       });
 
-      rerender({});
+      await rerender({});
 
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qsecond...');
@@ -499,7 +517,7 @@ describe('usePaymentRequest', () => {
       });
       mockReceiveLightning.mockResolvedValue({ invoice: 'lnbc1dollar...' });
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.state).toBe('Created');
@@ -514,7 +532,7 @@ describe('usePaymentRequest', () => {
     });
 
     it('does NOT create a pending auto-convert record when invoice is in Bitcoin mode', async () => {
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.state).toBe('Created');
@@ -533,13 +551,13 @@ describe('usePaymentRequest', () => {
       });
       mockFetchAutoConvertMinSats.mockResolvedValue(1000);
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.autoConvertMinSats).toBe(1000);
       });
 
-      act(() => {
+      await act(() => {
         result.current?.setAmount({
           amount: 500,
           currency: WalletCurrency.Btc,
@@ -555,7 +573,7 @@ describe('usePaymentRequest', () => {
     it('exposes shouldShowAutoConvertMinWarning=false in Bitcoin mode', async () => {
       mockFetchAutoConvertMinSats.mockResolvedValue(1000);
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.autoConvertMinSats).toBe(1000);
@@ -572,7 +590,7 @@ describe('usePaymentRequest', () => {
       });
       mockFetchAutoConvertMinSats.mockResolvedValue(1000);
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.autoConvertMinSats).toBe(1000);
@@ -584,7 +602,7 @@ describe('usePaymentRequest', () => {
     it('exposes the formatted fiat equivalent of the pool minimum', async () => {
       mockFetchAutoConvertMinSats.mockResolvedValue(1000);
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.autoConvertMinFiat).toBe('$1000');
@@ -598,13 +616,13 @@ describe('usePaymentRequest', () => {
         isToggleDisabled: false,
       });
       mockFetchAutoConvertMinSats.mockResolvedValue(1000);
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
       await waitFor(() => expect(result.current?.autoConvertMinSats).toBe(1000));
 
-      act(() => result.current?.setAmount(btcAmount(500)));
+      await act(() => result.current?.setAmount(btcAmount(500)));
       await waitFor(() => expect(result.current?.shouldShowAutoConvertMinWarning).toBe(true));
 
-      act(() => result.current?.setAmount(btcAmount(0)));
+      await act(() => result.current?.setAmount(btcAmount(0)));
       await waitFor(() => expect(result.current?.shouldShowAutoConvertMinWarning).toBe(false));
     });
 
@@ -615,10 +633,10 @@ describe('usePaymentRequest', () => {
         isToggleDisabled: false,
       });
       mockFetchAutoConvertMinSats.mockResolvedValue(1000);
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
       await waitFor(() => expect(result.current?.autoConvertMinSats).toBe(1000));
 
-      act(() => result.current?.setAmount(btcAmount(1000)));
+      await act(() => result.current?.setAmount(btcAmount(1000)));
       await waitFor(() => expect(result.current?.shouldShowAutoConvertMinWarning).toBe(false));
     });
   });
@@ -632,7 +650,7 @@ describe('usePaymentRequest', () => {
         loading: false,
       });
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.state).toBe('Created');
@@ -651,7 +669,7 @@ describe('usePaymentRequest', () => {
         loading: true,
       });
 
-      renderHook(() => usePaymentRequest());
+      await renderHook(() => usePaymentRequest());
 
       // Give any pending microtasks a chance to flush (inside act()).
       await flushEffects();
@@ -668,7 +686,7 @@ describe('usePaymentRequest', () => {
         loading: true,
       });
 
-      const { rerender } = renderHook(() => usePaymentRequest());
+      const { rerender } = await renderHook(() => usePaymentRequest());
 
       await flushEffects();
       expect(mockReceiveLightning).not.toHaveBeenCalled();
@@ -680,7 +698,7 @@ describe('usePaymentRequest', () => {
         isToggleDisabled: true,
         loading: false,
       });
-      rerender({});
+      await rerender({});
 
       await waitFor(() => {
         expect(mockReceiveLightning).toHaveBeenCalled();
@@ -698,7 +716,7 @@ describe('usePaymentRequest', () => {
       });
       mockReceiveLightning.mockReturnValueOnce(inFlightPromise);
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.state).toBe('Loading');
@@ -720,5 +738,106 @@ describe('usePaymentRequest', () => {
       });
       expect(mockReceiveLightning).toHaveBeenCalledTimes(1);
     });
+  });
+});
+
+describe('usePaymentRequest — address errors, late limits and no-op setters', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockLoadIssuedOnchainAddress.mockResolvedValue(null);
+    mockSaveIssuedOnchainAddress.mockResolvedValue(undefined);
+    applyPaymentRequestDefaults({
+      receiveLightning: mockReceiveLightning,
+      receiveOnchain: mockReceiveOnchain,
+      selfCustodialWallet: mockSelfCustodialWallet,
+      activeWallet: mockActiveWallet,
+      convertMoneyAmount: mockConvertMoneyAmount,
+      addPendingAutoConvert: mockAddPendingAutoConvert,
+      fetchAutoConvertMinSats: mockFetchAutoConvertMinSats,
+      useReceiveAssetMode: mockUseReceiveAssetMode,
+      lightningAddressGated: mockLightningAddressGated,
+      pendingDeposits: mockPendingDeposits,
+      formatMoneyAmount: mockFormatMoneyAmount,
+    });
+  });
+
+  it('records an empty error list when the on-chain adapter returns neither address nor errors', async () => {
+    mockReceiveOnchain.mockResolvedValue({});
+
+    const { result } = await renderHook(() => usePaymentRequest());
+
+    await waitFor(() => {
+      expect(mockRecordError).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: 'Self-custodial onchain address request returned no address: []',
+        }),
+      );
+    });
+    expect(result.current?.onchainAddress).toBeUndefined();
+    expect(mockSaveIssuedOnchainAddress).not.toHaveBeenCalled();
+  });
+
+  it("records the adapter's errors when the on-chain adapter returns no address", async () => {
+    mockReceiveOnchain.mockResolvedValue({ errors: [{ message: 'no utxo service' }] });
+
+    await renderHook(() => usePaymentRequest());
+
+    await waitFor(() => {
+      expect(mockRecordError).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message:
+            'Self-custodial onchain address request returned no address: [{"message":"no utxo service"}]',
+        }),
+      );
+    });
+  });
+
+  it('ignores an auto-convert minimum that resolves after the SDK was replaced', async () => {
+    let resolveFirst: (sats: number) => void = () => {};
+    mockFetchAutoConvertMinSats
+      .mockReturnValueOnce(
+        new Promise<number>((resolve) => {
+          resolveFirst = resolve;
+        }),
+      )
+      .mockResolvedValueOnce(2_000);
+    const otherSdk = { id: 'other-sdk' };
+
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
+    await flushEffects();
+
+    mockSelfCustodialWallet.mockReturnValue({
+      sdk: otherSdk,
+      lastReceivedPaymentId: null,
+      allTransactions: [],
+    });
+    await rerender({});
+    await waitFor(() => {
+      expect(result.current?.autoConvertMinSats).toBe(2_000);
+    });
+
+    await act(async () => {
+      resolveFirst(99_999);
+    });
+
+    expect(mockFetchAutoConvertMinSats).toHaveBeenNthCalledWith(1, mockSdk);
+    expect(mockFetchAutoConvertMinSats).toHaveBeenNthCalledWith(2, otherSdk);
+    expect(result.current?.autoConvertMinSats).toBe(2_000);
+  });
+
+  it('exposes setExpirationTime as a no-op since self-custodial invoices have no expiry control', async () => {
+    const { result } = await renderHook(() => usePaymentRequest());
+    await waitFor(() => {
+      expect(result.current?.state).toBe('Created');
+    });
+
+    await act(() => {
+      expect(result.current?.setExpirationTime(60)).toBeUndefined();
+    });
+
+    expect(result.current?.state).toBe('Created');
+    expect(result.current?.expirationTime).toBe(0);
+    expect(result.current?.expiresInSeconds).toBeNull();
+    expect(mockReceiveLightning).toHaveBeenCalledTimes(1);
   });
 });

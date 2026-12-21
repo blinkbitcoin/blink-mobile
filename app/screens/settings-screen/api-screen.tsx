@@ -1,21 +1,20 @@
-import * as React from 'react';
-import { Linking, TouchableOpacity, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { Screen } from '@app/components/screen';
 import { ApiKeysDocument, useApiKeyRevokeMutation } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { testProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
-import { useTheme, makeStyles, Text } from '@rn-vui/themed';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { Linking, TouchableOpacity, View } from 'react-native';
 
 import { ApiKeyRow } from './api/api-key-row';
 import { RevokeApiKeyModal } from './api/revoke-api-key-modal';
-import { ApiKeyItem, useApiKeysList } from './api/use-api-keys';
+import { type ApiKeyItem, useApiKeysList } from './api/use-api-keys';
 import { SettingsGroup } from './group';
 import { SettingsRow } from './row';
 
@@ -73,19 +72,19 @@ export const ApiScreen: React.FC = () => {
     () => (
       <SettingsRow
         title={LL.ApiScreen.createKey()}
-        leftGaloyIcon="key-outline"
+        leftBlinkIcon="key-outline"
         action={() => navigate('apiKeyCreateScreen')}
       />
     ),
   ];
 
-  const LinkIcon = <GaloyIcon name="arrow-square-out" size={20} color={colors.accent} />;
+  const LinkIcon = <BlinkIcon name="arrow-square-out" size={20} color={colors.accent} />;
 
   const apiSettings = [
     () => (
       <SettingsRow
         title={LL.SettingsScreen.apiDocumentation()}
-        leftGaloyIcon="document-outline"
+        leftBlinkIcon="document-outline"
         rightIcon={LinkIcon}
         action={() => Linking.openURL(DASHBOARD_LINK)}
       />
@@ -93,7 +92,7 @@ export const ApiScreen: React.FC = () => {
     () => (
       <SettingsRow
         title={LL.SettingsScreen.apiDashboard()}
-        leftGaloyIcon="house-outline"
+        leftBlinkIcon="house-outline"
         rightIcon={LinkIcon}
         action={() => Linking.openURL(DASHBOARD_LINK)}
       />
@@ -102,7 +101,7 @@ export const ApiScreen: React.FC = () => {
 
   return (
     <Screen style={styles.container} preset="scroll">
-      {hasError && <GaloyErrorBox errorMessage={LL.ApiScreen.loadError()} />}
+      {hasError && <BlinkErrorBox errorMessage={LL.ApiScreen.loadError()} />}
       <SettingsGroup name={LL.ApiScreen.keysGroupTitle()} items={apiKeyItems} />
       {!loading && inactiveKeys.length > 0 && (
         <View style={styles.inactiveSection}>
@@ -113,7 +112,7 @@ export const ApiScreen: React.FC = () => {
             style={styles.inactiveToggle}
             onPress={() => setInactiveExpanded(!inactiveExpanded)}
           >
-            <GaloyIcon name={inactiveExpanded ? 'caret-down' : 'caret-right'} size={20} />
+            <BlinkIcon name={inactiveExpanded ? 'caret-down' : 'caret-right'} size={20} />
             <Text type="p2">{LL.ApiScreen.inactiveKeys({ count: inactiveKeys.length })}</Text>
           </TouchableOpacity>
           {inactiveExpanded && <SettingsGroup items={toRowItems(inactiveKeys)} />}

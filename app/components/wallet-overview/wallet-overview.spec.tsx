@@ -1,20 +1,17 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import ContentLoader from 'react-content-loader/native';
-import { render, fireEvent, within } from '@testing-library/react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import WalletOverview from '@app/components/wallet-overview/wallet-overview';
 import { WalletCurrency } from '@app/graphql/generated';
 import { HideAmountContextProvider } from '@app/graphql/hide-amount-context';
 import { IsAuthedContextProvider } from '@app/graphql/is-authed-context';
-import { AccountBalance, WalletBalance } from '@app/graphql/wallets-utils';
+import type { AccountBalance, WalletBalance } from '@app/graphql/wallets-utils';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { fonts } from '@app/rne-theme/fonts';
 import { GateReason } from '@app/types/account';
 import { CARD } from '@app/types/amounts';
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import { fireEvent, render } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => {
@@ -139,7 +136,7 @@ const overviewTree = ({
   </ContextForScreen>
 );
 
-const renderOverview = (options: RenderOptions = {}) => render(overviewTree(options));
+const renderOverview = async (options: RenderOptions = {}) => render(overviewTree(options));
 
 /** The balance row is the nearest ancestor that sets a minimum height. */
 const balanceRowOf = (node: ReactTestInstance): ReactTestInstance => {
@@ -172,7 +169,7 @@ describe('WalletOverview', () => {
   });
 
   it('draws the Balances title in the regular face, as the design does', async () => {
-    const { getByText } = renderOverview();
+    const { getByText } = await renderOverview();
     await flushEffects();
 
     expect(StyleSheet.flatten(getByText('Balances').props.style)).toMatchObject({
@@ -182,7 +179,7 @@ describe('WalletOverview', () => {
 
   describe('Card row', () => {
     it('shows the Card row with its balance when the accounts include a card', async () => {
-      const { getByText } = renderOverview({ accounts: withCardFixture });
+      const { getByText } = await renderOverview({ accounts: withCardFixture });
       await flushEffects();
 
       expect(getByText('Card')).toBeTruthy();
@@ -192,7 +189,7 @@ describe('WalletOverview', () => {
     it('holds the card balance back while it is not known', async () => {
       const unknownCard: AccountBalance = { ...cardAccount, balance: undefined };
 
-      const { getByText, queryByTestId } = renderOverview({
+      const { getByText, queryByTestId } = await renderOverview({
         accounts: [...walletsFixture, unknownCard],
       });
       await flushEffects();
@@ -205,7 +202,7 @@ describe('WalletOverview', () => {
     it('still asks for the wallets when only the card is supplied', async () => {
       mockFallbackWallets = walletsFixture;
 
-      const { getByText, getByTestId } = renderOverview({ accounts: [cardAccount] });
+      const { getByText, getByTestId } = await renderOverview({ accounts: [cardAccount] });
       await flushEffects();
 
       expect(mockWalletOverviewQuery).toHaveBeenCalledWith(
@@ -216,7 +213,7 @@ describe('WalletOverview', () => {
     });
 
     it('skips the wallet query when the wallets are supplied', async () => {
-      renderOverview({ accounts: withCardFixture });
+      await renderOverview({ accounts: withCardFixture });
       await flushEffects();
 
       expect(mockWalletOverviewQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
@@ -226,7 +223,7 @@ describe('WalletOverview', () => {
     });
 
     it('hides the Card row when the accounts have no card', async () => {
-      const { queryByText } = renderOverview();
+      const { queryByText } = await renderOverview();
       await flushEffects();
 
       expect(queryByText('Card')).toBeNull();
@@ -234,7 +231,7 @@ describe('WalletOverview', () => {
     });
 
     it('masks the card balance when hide amount is enabled', async () => {
-      const { getByText, getAllByTestId, queryByText } = renderOverview({
+      const { getByText, getAllByTestId, queryByText } = await renderOverview({
         accounts: withCardFixture,
         hideAmount: true,
       });
@@ -246,16 +243,16 @@ describe('WalletOverview', () => {
     });
 
     it('navigates to the card dashboard when the Card row is pressed', async () => {
-      const { getByText } = renderOverview({ accounts: withCardFixture });
+      const { getByText } = await renderOverview({ accounts: withCardFixture });
       await flushEffects();
 
-      fireEvent.press(getByText('Card'));
+      await fireEvent.press(getByText('Card'));
 
       expect(mockNavigate).toHaveBeenCalledWith('cardDashboardScreen');
     });
 
     it('holds the card balance back while the balances load', async () => {
-      const { getByText, queryByTestId } = renderOverview({
+      const { getByText, queryByTestId } = await renderOverview({
         accounts: withCardFixture,
         loading: true,
       });
@@ -266,21 +263,21 @@ describe('WalletOverview', () => {
     });
 
     it('dims the card balance only while the Card row is pressed', async () => {
-      const { getByText, getByTestId } = renderOverview({ accounts: withCardFixture });
+      const { getByText, getByTestId } = await renderOverview({ accounts: withCardFixture });
       await flushEffects();
 
-      fireEvent(getByText('Card'), 'pressIn');
+      await fireEvent(getByText('Card'), 'pressIn');
       expect(nearestOpacity(getByTestId('card-balance'))).toBe(0.7);
 
-      fireEvent(getByText('Card'), 'pressOut');
+      await fireEvent(getByText('Card'), 'pressOut');
       expect(nearestOpacity(getByTestId('card-balance'))).toBeUndefined();
     });
 
     it('keeps the card account out of the transaction history wallets', async () => {
-      const { getByText } = renderOverview({ accounts: withCardFixture });
+      const { getByText } = await renderOverview({ accounts: withCardFixture });
       await flushEffects();
 
-      fireEvent.press(getByText('Bitcoin'));
+      await fireEvent.press(getByText('Bitcoin'));
 
       expect(mockNavigate).toHaveBeenCalledWith(
         'transactionHistory',
@@ -294,7 +291,7 @@ describe('WalletOverview', () => {
 
   describe('balances', () => {
     it('shows the loading skeleton while loading', async () => {
-      const { getByText } = renderOverview({ loading: true });
+      const { getByText } = await renderOverview({ loading: true });
       await flushEffects();
 
       expect(getByText('Bitcoin')).toBeTruthy();
@@ -302,14 +299,14 @@ describe('WalletOverview', () => {
     });
 
     it('lets each balance row grow with the font size', async () => {
-      const loading = renderOverview({ loading: true });
+      const loading = await renderOverview({ loading: true });
       await flushEffects();
       const rowStyleOf = (node: ReactTestInstance) =>
         StyleSheet.flatten(balanceRowOf(node).props.style);
       const loadingRows = loading.getAllByTestId('balance-skeleton').map(rowStyleOf);
-      loading.unmount();
+      await loading.unmount();
 
-      const loaded = renderOverview();
+      const loaded = await renderOverview();
       await flushEffects();
       const loadedRows = [
         rowStyleOf(loaded.getByTestId('bitcoin-balance')),
@@ -327,7 +324,7 @@ describe('WalletOverview', () => {
     });
 
     it("sizes the skeleton to the row's minimum height, so the rows do not jump on load", async () => {
-      const { getAllByTestId } = renderOverview({ loading: true });
+      const { getAllByTestId } = await renderOverview({ loading: true });
       await flushEffects();
 
       getAllByTestId('balance-skeleton').forEach((skeleton) => {
@@ -336,7 +333,10 @@ describe('WalletOverview', () => {
           skeleton.props.style,
         );
 
-        expect(within(skeleton).UNSAFE_getByType(ContentLoader).props.height).toBe(minHeight);
+        // ContentLoader draws into one host SVG view, which carries the height it was given.
+        const svgs = skeleton.queryAll((node) => node.type === 'RNSVGSvgView');
+        expect(svgs).toHaveLength(1);
+        expect(svgs[0].props.height).toBe(minHeight);
         expect({ height, marginTop, marginBottom, marginVertical, margin }).toEqual({
           height: undefined,
           marginTop: undefined,
@@ -348,7 +348,7 @@ describe('WalletOverview', () => {
     });
 
     it('keeps the skeleton centred vertically when the row grows', async () => {
-      const { getAllByTestId } = renderOverview({ loading: true });
+      const { getAllByTestId } = await renderOverview({ loading: true });
       await flushEffects();
 
       getAllByTestId('balance-skeleton').forEach((skeleton) => {
@@ -358,7 +358,7 @@ describe('WalletOverview', () => {
     });
 
     it('masks the balances when hide amount is enabled', async () => {
-      const { getAllByTestId, queryByText } = renderOverview({ hideAmount: true });
+      const { getAllByTestId, queryByText } = await renderOverview({ hideAmount: true });
       await flushEffects();
 
       expect(getAllByTestId('hidden-balance-placeholder').length).toBeGreaterThanOrEqual(2);
@@ -369,14 +369,14 @@ describe('WalletOverview', () => {
     it('shows the underlying dollar amount when the display currency is not USD', async () => {
       mockDisplayCurrency.mockReturnValue('EUR');
 
-      const { getByText } = renderOverview();
+      const { getByText } = await renderOverview();
       await flushEffects();
 
       expect(getByText('usd-underlying', { includeHiddenElements: true })).toBeTruthy();
     });
 
     it('shows the formatted balances by default', async () => {
-      const { getByText, getAllByText } = renderOverview();
+      const { getByText, getAllByText } = await renderOverview();
       await flushEffects();
 
       expect(getByText('btc-underlying')).toBeTruthy();
@@ -387,13 +387,13 @@ describe('WalletOverview', () => {
       mockIsRestricted.mockReturnValue(true);
       const onGatedTap = jest.fn();
 
-      const { getByTestId, queryByText } = renderOverview({ onGatedTap });
+      const { getByTestId, queryByText } = await renderOverview({ onGatedTap });
       await flushEffects();
 
       expect(queryByText('not available in your region')).toBeNull();
       expect(getByTestId('stablesats-balance', { includeHiddenElements: true })).toBeTruthy();
 
-      fireEvent.press(getByTestId('stablesats-balance', { includeHiddenElements: true }));
+      await fireEvent.press(getByTestId('stablesats-balance', { includeHiddenElements: true }));
       expect(onGatedTap).toHaveBeenCalledTimes(1);
     });
 
@@ -404,7 +404,7 @@ describe('WalletOverview', () => {
         { id: 'usd-id', walletCurrency: WalletCurrency.Usd, balance: 0 },
       ];
 
-      const { getByText } = renderOverview({
+      const { getByText } = await renderOverview({
         accounts: emptyUsdWallets,
         onGatedTap: jest.fn(),
       });
@@ -425,7 +425,7 @@ describe('WalletOverview', () => {
         { id: 'usd-id', walletCurrency: WalletCurrency.Usd, balance: 0 },
       ];
 
-      const { getByText, queryByText } = renderOverview({
+      const { getByText, queryByText } = await renderOverview({
         accounts: emptyUsdWallets,
         onGatedTap: jest.fn(),
       });
@@ -450,7 +450,7 @@ describe('WalletOverview', () => {
         { id: 'usd-id', walletCurrency: WalletCurrency.Usd, balance: 0 },
       ];
 
-      const { getByText, queryByText } = renderOverview({
+      const { getByText, queryByText } = await renderOverview({
         accounts: emptyUsdWallets,
         onGatedTap: jest.fn(),
       });
@@ -469,7 +469,7 @@ describe('WalletOverview', () => {
         { id: 'usd-id', walletCurrency: WalletCurrency.Usd, balance: 0 },
       ];
 
-      const { getByText, queryByText } = renderOverview({
+      const { getByText, queryByText } = await renderOverview({
         accounts: emptyUsdWallets,
         onGatedTap: jest.fn(),
       });
@@ -489,7 +489,7 @@ describe('WalletOverview', () => {
         { id: 'usd-id', walletCurrency: WalletCurrency.Usd, balance: 0 },
       ];
 
-      const { getByText, queryByText } = renderOverview({
+      const { getByText, queryByText } = await renderOverview({
         accounts: emptyUsdWallets,
         onGatedTap: jest.fn(),
       });
@@ -506,13 +506,13 @@ describe('WalletOverview', () => {
       mockIsAnonMode = true;
       const onGatedTap = jest.fn();
 
-      const { getByTestId, queryByText } = renderOverview({ onGatedTap });
+      const { getByTestId, queryByText } = await renderOverview({ onGatedTap });
       await flushEffects();
 
       expect(queryByText('not available in Incognito mode')).toBeNull();
       expect(getByTestId('stablesats-balance', { includeHiddenElements: true })).toBeTruthy();
 
-      fireEvent.press(getByTestId('stablesats-balance', { includeHiddenElements: true }));
+      await fireEvent.press(getByTestId('stablesats-balance', { includeHiddenElements: true }));
       expect(onGatedTap).toHaveBeenCalledTimes(1);
     });
 
@@ -525,7 +525,7 @@ describe('WalletOverview', () => {
         { id: 'usd-id', walletCurrency: WalletCurrency.Usd, balance: 0 },
       ];
 
-      const { getByText, queryByText } = renderOverview({
+      const { getByText, queryByText } = await renderOverview({
         accounts: emptyUsdWallets,
         onGatedTap: jest.fn(),
       });
@@ -540,7 +540,7 @@ describe('WalletOverview', () => {
       mockDisplayCurrency.mockReturnValue('EUR');
       mockIsRegionPending = true;
 
-      const { getByText, queryByText, rerender } = renderOverview({
+      const { getByText, queryByText, rerender } = await renderOverview({
         onGatedTap: jest.fn(),
       });
       await flushEffects();
@@ -548,7 +548,7 @@ describe('WalletOverview', () => {
       expect(queryByText('usd-underlying')).toBeNull();
 
       mockIsRegionPending = false;
-      rerender(overviewTree({ onGatedTap: jest.fn() }));
+      await rerender(overviewTree({ onGatedTap: jest.fn() }));
       await flushEffects();
 
       expect(getByText('usd-underlying', { includeHiddenElements: true })).toBeTruthy();
@@ -558,13 +558,13 @@ describe('WalletOverview', () => {
       mockIsRestrictedRegion = true;
       const onGatedTap = jest.fn();
 
-      const { getByTestId, queryByText } = renderOverview({ onGatedTap });
+      const { getByTestId, queryByText } = await renderOverview({ onGatedTap });
       await flushEffects();
 
       expect(queryByText('not available in your region')).toBeNull();
       expect(getByTestId('stablesats-balance', { includeHiddenElements: true })).toBeTruthy();
 
-      fireEvent.press(getByTestId('stablesats-balance', { includeHiddenElements: true }));
+      await fireEvent.press(getByTestId('stablesats-balance', { includeHiddenElements: true }));
       expect(onGatedTap).toHaveBeenCalledTimes(1);
     });
 
@@ -576,10 +576,10 @@ describe('WalletOverview', () => {
         { id: 'usd-id', walletCurrency: WalletCurrency.Usd, balance: 0 },
       ];
 
-      const { getByText } = renderOverview({ accounts: emptyUsdWallets, onGatedTap });
+      const { getByText } = await renderOverview({ accounts: emptyUsdWallets, onGatedTap });
       await flushEffects();
 
-      fireEvent.press(
+      await fireEvent.press(
         getByText('not available in Incognito mode', { includeHiddenElements: true }),
       );
 
@@ -593,20 +593,20 @@ describe('WalletOverview', () => {
       mockIsRegionPending = true;
       const onGatedTap = jest.fn();
 
-      const { getByText } = renderOverview({ onGatedTap });
+      const { getByText } = await renderOverview({ onGatedTap });
       await flushEffects();
 
-      fireEvent.press(getByText('Dollar', { includeHiddenElements: true }));
+      await fireEvent.press(getByText('Dollar', { includeHiddenElements: true }));
 
       expect(onGatedTap).not.toHaveBeenCalled();
       expect(mockNavigate).not.toHaveBeenCalled();
     });
 
     it('opens the bitcoin transaction history when the bitcoin row is pressed', async () => {
-      const { getByText } = renderOverview();
+      const { getByText } = await renderOverview();
       await flushEffects();
 
-      fireEvent.press(getByText('Bitcoin'));
+      await fireEvent.press(getByText('Bitcoin'));
 
       expect(mockNavigate).toHaveBeenCalledWith(
         'transactionHistory',
@@ -615,10 +615,10 @@ describe('WalletOverview', () => {
     });
 
     it('opens the dollar transaction history when the dollar row is pressed', async () => {
-      const { getByText } = renderOverview();
+      const { getByText } = await renderOverview();
       await flushEffects();
 
-      fireEvent.press(getByText('Dollar'));
+      await fireEvent.press(getByText('Dollar'));
 
       expect(mockNavigate).toHaveBeenCalledWith(
         'transactionHistory',
@@ -627,9 +627,11 @@ describe('WalletOverview', () => {
     });
 
     it('does not open the transaction history when there are no wallets', async () => {
-      const { getByText } = renderOverview({ accounts: [] });
+      // Signed out, so no wallet query fills in for the empty prop. (Under v13's
+      // synchronous render this held only because the query had not resolved yet.)
+      const { getByText } = await renderOverview({ accounts: [], isAuthed: false });
 
-      fireEvent.press(getByText('Bitcoin'));
+      await fireEvent.press(getByText('Bitcoin'));
 
       expect(mockNavigate).not.toHaveBeenCalledWith('transactionHistory', expect.anything());
 
@@ -639,31 +641,31 @@ describe('WalletOverview', () => {
     it('toggles hide amount when the eye icon is pressed', async () => {
       const toggleHideAmount = jest.fn();
 
-      const { getByTestId } = renderOverview({ toggleHideAmount });
+      const { getByTestId } = await renderOverview({ toggleHideAmount });
       await flushEffects();
 
-      fireEvent.press(getByTestId('icon-eye'));
+      await fireEvent.press(getByTestId('icon-eye'));
 
       expect(toggleHideAmount).toHaveBeenCalledTimes(1);
     });
 
     it('opens the stablesats modal when the question icon is pressed', async () => {
-      const { getByTestId } = renderOverview();
+      const { getByTestId } = await renderOverview();
       await flushEffects();
 
-      fireEvent.press(getByTestId('icon-question'));
+      await fireEvent.press(getByTestId('icon-question'));
 
       expect(mockSetStablesatModalVisible).toHaveBeenCalledWith(true);
     });
 
     it('applies the pressed state on press in and press out', async () => {
-      const { getByText, toJSON } = renderOverview();
+      const { getByText, toJSON } = await renderOverview();
       await flushEffects();
 
-      fireEvent(getByText('Bitcoin'), 'pressIn');
-      fireEvent(getByText('Dollar'), 'pressIn');
-      fireEvent(getByText('Bitcoin'), 'pressOut');
-      fireEvent(getByText('Dollar'), 'pressOut');
+      await fireEvent(getByText('Bitcoin'), 'pressIn');
+      await fireEvent(getByText('Dollar'), 'pressIn');
+      await fireEvent(getByText('Bitcoin'), 'pressOut');
+      await fireEvent(getByText('Dollar'), 'pressOut');
 
       expect(toJSON()).toBeTruthy();
     });
@@ -671,21 +673,21 @@ describe('WalletOverview', () => {
 
   describe('authentication and account sources', () => {
     it('renders with default balances when no accounts prop is passed', async () => {
-      const { getByText } = renderOverview({ accounts: undefined });
+      const { getByText } = await renderOverview({ accounts: undefined });
       await flushEffects();
 
       expect(getByText('Bitcoin')).toBeTruthy();
     });
 
     it('skips balance computation when not authed and no accounts are provided', async () => {
-      const { getByText } = renderOverview({ isAuthed: false, accounts: [] });
+      const { getByText } = await renderOverview({ isAuthed: false, accounts: [] });
       await flushEffects();
 
       expect(getByText('Bitcoin')).toBeTruthy();
     });
 
     it('computes balances from the accounts prop even when not authed', async () => {
-      const { getByText } = renderOverview({ isAuthed: false });
+      const { getByText } = await renderOverview({ isAuthed: false });
       await flushEffects();
 
       expect(getByText('btc-underlying')).toBeTruthy();

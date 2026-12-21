@@ -1,6 +1,5 @@
-import { it } from '@jest/globals';
-
 import { receiptDestination } from '@app/screens/send-bitcoin-screen/receipt-destination';
+import { it } from '@jest/globals';
 
 /** A BTCPay pay link with a query string, bech32-encoded: 142 characters. */
 const btcpayLnurl =

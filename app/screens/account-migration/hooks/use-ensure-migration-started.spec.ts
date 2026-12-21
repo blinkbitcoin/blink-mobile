@@ -1,7 +1,7 @@
+import { useEnsureMigrationStarted } from '@app/screens/account-migration/hooks/use-ensure-migration-started';
 import { act, renderHook } from '@testing-library/react-native';
 
-import { useEnsureMigrationStarted } from '@app/screens/account-migration/hooks/use-ensure-migration-started';
-
+import { networkFailure } from '../../../../__tests__/helpers/apollo-errors';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 
 const mockMigrationStart = jest.fn();
@@ -40,11 +40,6 @@ const pendingDepositRefusal = {
   },
 };
 
-const networkFailure = () => {
-  const err = new Error('Network request failed');
-  return Object.assign(err, { networkError: new Error('offline') });
-};
-
 describe('useEnsureMigrationStarted', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -52,7 +47,7 @@ describe('useEnsureMigrationStarted', () => {
   });
 
   it('declares the migration started once the caller stops skipping', async () => {
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(1);
@@ -63,7 +58,7 @@ describe('useEnsureMigrationStarted', () => {
   /** The commit screen must not claim the user consented to migrating figures it cannot
    *  show, so the mutation waits for them. */
   it('does not fire while the caller is skipping', async () => {
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: true }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: true }));
     await flushEffects();
 
     expect(mockMigrationStart).not.toHaveBeenCalled();
@@ -71,14 +66,14 @@ describe('useEnsureMigrationStarted', () => {
   });
 
   it('fires once the caller stops skipping, not before', async () => {
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ skip }: { skip: boolean }) => useEnsureMigrationStarted({ skip }),
       { initialProps: { skip: true } },
     );
     await flushEffects();
     expect(mockMigrationStart).not.toHaveBeenCalled();
 
-    rerender({ skip: false });
+    await rerender({ skip: false });
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(1);
@@ -87,10 +82,10 @@ describe('useEnsureMigrationStarted', () => {
   /** Re-rendering must not open a second flow: the claim is taken before the request
    *  goes out, not after it answers. */
   it('fires only once across re-renders', async () => {
-    const { rerender } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { rerender } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
-    rerender({});
-    rerender({});
+    await rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(1);
@@ -99,7 +94,7 @@ describe('useEnsureMigrationStarted', () => {
   it('treats a refusal in the payload as final and reports it', async () => {
     mockMigrationStart.mockResolvedValue(refusedWith(DOLLAR_BALANCE_REFUSAL));
 
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
 
     expect(result.current.isRejected).toBe(true);
@@ -114,7 +109,7 @@ describe('useEnsureMigrationStarted', () => {
   it('treats a thrown server error as final', async () => {
     mockMigrationStart.mockRejectedValue(new Error('boom'));
 
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
 
     expect(result.current.isRejected).toBe(true);
@@ -127,7 +122,7 @@ describe('useEnsureMigrationStarted', () => {
   it('treats a network failure as retryable and never reports it', async () => {
     mockMigrationStart.mockRejectedValue(networkFailure());
 
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
 
     expect(result.current.hasConnectionIssue).toBe(true);
@@ -139,11 +134,11 @@ describe('useEnsureMigrationStarted', () => {
   it('fires again when a retry follows a network failure', async () => {
     mockMigrationStart.mockRejectedValueOnce(networkFailure());
 
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
     expect(result.current.hasConnectionIssue).toBe(true);
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(2);
@@ -155,10 +150,10 @@ describe('useEnsureMigrationStarted', () => {
   it('does not fire again when a retry follows a refusal', async () => {
     mockMigrationStart.mockResolvedValue(refusedWith(DOLLAR_BALANCE_REFUSAL));
 
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(1);
@@ -167,7 +162,7 @@ describe('useEnsureMigrationStarted', () => {
   it('waits on a deposit still confirming without treating it as final or reporting it', async () => {
     mockMigrationStart.mockResolvedValue(pendingDepositRefusal);
 
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
 
     expect(result.current.isDepositPending).toBe(true);
@@ -179,11 +174,11 @@ describe('useEnsureMigrationStarted', () => {
   it('fires again when a retry follows a pending-deposit refusal, and starts once it lands', async () => {
     mockMigrationStart.mockResolvedValueOnce(pendingDepositRefusal);
 
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
     expect(result.current.isDepositPending).toBe(true);
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(2);
@@ -198,11 +193,11 @@ describe('useEnsureMigrationStarted', () => {
       .mockResolvedValueOnce(pendingDepositRefusal)
       .mockRejectedValueOnce(networkFailure());
 
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
     expect(result.current.isDepositPending).toBe(true);
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(2);
@@ -218,8 +213,8 @@ describe('useEnsureMigrationStarted', () => {
       }),
     );
 
-    const { result, unmount } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
-    unmount();
+    const { result, unmount } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    await unmount();
 
     await act(async () => {
       settle(accepted);
@@ -236,8 +231,8 @@ describe('useEnsureMigrationStarted', () => {
       }),
     );
 
-    const { result, unmount } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
-    unmount();
+    const { result, unmount } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    await unmount();
 
     await act(async () => {
       settle(pendingDepositRefusal);
@@ -248,11 +243,11 @@ describe('useEnsureMigrationStarted', () => {
 
   /** An accepted start is settled too: re-firing it would re-arm an already-armed lock. */
   it('does not fire again when a retry follows an accepted start', async () => {
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
     expect(result.current.isStarted).toBe(true);
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(1);
@@ -263,7 +258,7 @@ describe('useEnsureMigrationStarted', () => {
   it('treats a settled response with no payload as a retryable connection issue', async () => {
     mockMigrationStart.mockResolvedValue({ data: undefined });
 
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
 
     expect(result.current.hasConnectionIssue).toBe(true);
@@ -271,18 +266,18 @@ describe('useEnsureMigrationStarted', () => {
     expect(result.current.isRejected).toBe(false);
     expect(mockReportError).toHaveBeenCalledWith(
       'Migration start empty payload',
-      expect.any(Error),
+      expect.objectContaining({ message: 'migrationStart returned no payload' }),
     );
   });
 
   it('fires again when a retry follows an empty payload', async () => {
     mockMigrationStart.mockResolvedValueOnce({ data: undefined });
 
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
     expect(result.current.hasConnectionIssue).toBe(true);
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(2);
@@ -294,7 +289,7 @@ describe('useEnsureMigrationStarted', () => {
   it('treats a payload with no errors array as started', async () => {
     mockMigrationStart.mockResolvedValue({ data: { migrationStart: {} } });
 
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
 
     expect(result.current.isStarted).toBe(true);
@@ -312,8 +307,8 @@ describe('useEnsureMigrationStarted', () => {
       }),
     );
 
-    const { result, unmount } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
-    unmount();
+    const { result, unmount } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    await unmount();
 
     await act(async () => {
       settle(refusedWith(DOLLAR_BALANCE_REFUSAL));
@@ -334,8 +329,8 @@ describe('useEnsureMigrationStarted', () => {
       }),
     );
 
-    const { result, unmount } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
-    unmount();
+    const { result, unmount } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    await unmount();
 
     await act(async () => {
       fail(networkFailure());
@@ -352,8 +347,8 @@ describe('useEnsureMigrationStarted', () => {
       }),
     );
 
-    const { result, unmount } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
-    unmount();
+    const { result, unmount } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    await unmount();
 
     await act(async () => {
       settle({ data: { migrationStart: null } });
@@ -361,7 +356,7 @@ describe('useEnsureMigrationStarted', () => {
 
     expect(mockReportError).toHaveBeenCalledWith(
       'Migration start empty payload',
-      expect.any(Error),
+      expect.objectContaining({ message: 'migrationStart returned no payload' }),
     );
     expect(result.current.hasConnectionIssue).toBe(false);
   });
@@ -377,12 +372,12 @@ describe('useEnsureMigrationStarted', () => {
       }),
     );
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ skip }: { skip: boolean }) => useEnsureMigrationStarted({ skip }),
       { initialProps: { skip: false } },
     );
     await flushEffects();
-    rerender({ skip: true });
+    await rerender({ skip: true });
 
     await act(async () => {
       settle(accepted);
@@ -403,19 +398,19 @@ describe('useEnsureMigrationStarted', () => {
       }),
     );
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ skip }: { skip: boolean }) => useEnsureMigrationStarted({ skip }),
       { initialProps: { skip: false } },
     );
     await flushEffects();
-    rerender({ skip: true });
+    await rerender({ skip: true });
     await act(async () => {
       result.current.retry();
     });
     await act(async () => {
       settle(accepted);
     });
-    rerender({ skip: false });
+    await rerender({ skip: false });
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(1);
@@ -433,12 +428,12 @@ describe('useEnsureMigrationStarted', () => {
       )
       .mockResolvedValueOnce(accepted);
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ skip }: { skip: boolean }) => useEnsureMigrationStarted({ skip }),
       { initialProps: { skip: false } },
     );
     await flushEffects();
-    rerender({ skip: true });
+    await rerender({ skip: true });
     await act(async () => {
       result.current.retry();
     });
@@ -447,7 +442,7 @@ describe('useEnsureMigrationStarted', () => {
     });
     expect(result.current.hasConnectionIssue).toBe(true);
 
-    rerender({ skip: false });
+    await rerender({ skip: false });
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(2);
@@ -470,7 +465,7 @@ describe('useEnsureMigrationStarted', () => {
         }),
       );
 
-    const { result } = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+    const { result } = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
     await flushEffects();
     await act(async () => {
       result.current.retry();
@@ -512,7 +507,7 @@ describe('useEnsureMigrationStarted', () => {
             failSecond = reject;
           }),
         );
-      const hook = renderHook(() => useEnsureMigrationStarted({ skip: false }));
+      const hook = await renderHook(() => useEnsureMigrationStarted({ skip: false }));
       await flushEffects();
       await act(async () => {
         hook.result.current.retry();

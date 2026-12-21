@@ -1,9 +1,8 @@
-import React from 'react';
-import { View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 type OptionRowProps = {
   icon: IconNamesType;
@@ -43,7 +42,7 @@ export const OptionRow: React.FC<OptionRowProps> = ({
 
   return (
     <View style={styles.container}>
-      <GaloyIcon name={icon} size={16} color={resolvedIconColor} />
+      <BlinkIcon name={icon} size={16} color={resolvedIconColor} />
       <View style={styles.textContainer}>
         <Text style={[styles.title, disabledText]}>{title}</Text>
         <Text style={[styles.subtitle, disabledText]}>{subtitle}</Text>

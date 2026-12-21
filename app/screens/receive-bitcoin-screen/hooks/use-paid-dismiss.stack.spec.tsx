@@ -1,18 +1,16 @@
-import React from 'react';
-import { Text } from 'react-native';
-import { act, render } from '@testing-library/react-native';
+import { usePaidDismiss } from '@app/screens/receive-bitcoin-screen/hooks/use-paid-dismiss';
+import {
+  PaymentRequestState,
+  type PaymentRequestStateType,
+} from '@app/screens/receive-bitcoin-screen/payment/index.types';
 import {
   CommonActions,
   createNavigationContainerRef,
   NavigationContainer,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-
-import { usePaidDismiss } from '@app/screens/receive-bitcoin-screen/hooks/use-paid-dismiss';
-import {
-  PaymentRequestState,
-  PaymentRequestStateType,
-} from '@app/screens/receive-bitcoin-screen/payment/index.types';
+import { act, render } from '@testing-library/react-native';
+import { Text } from 'react-native';
 
 /**
  * A second spec for the hook, on a real stack. The sibling spec hands the hook a stand-in
@@ -43,7 +41,7 @@ const ReceiveStub = ({ route }: { route: { params: { state: PaymentRequestStateT
 const setState = async (state: PaymentRequestStateType) => {
   const receive = navigationRef
     .getRootState()
-    .routes.find((route) => route.name === 'receiveBitcoin');
+    ?.routes.find((route) => route.name === 'receiveBitcoin');
   await act(async () => {
     navigationRef.dispatch({
       ...CommonActions.setParams({ state }),
@@ -58,11 +56,11 @@ const openDetails = async () => {
   });
 };
 
-const routes = () => navigationRef.getRootState().routes.map((route) => route.name);
+const routes = () => navigationRef.getRootState()?.routes.map((route) => route.name);
 
 describe('usePaidDismiss on a real stack', () => {
   beforeEach(async () => {
-    render(
+    await render(
       <NavigationContainer ref={navigationRef}>
         <Root.Navigator initialRouteName="Primary">
           <Root.Screen name="Primary" component={HomeStub} />

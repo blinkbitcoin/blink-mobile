@@ -1,33 +1,37 @@
-import { useCallback, useMemo, useState } from 'react';
-import Crypto from 'react-native-quick-crypto';
-
 import { gql } from '@apollo/client';
 import {
   HomeAuthedDocument,
   PaymentSendResult,
+  type Transaction,
   useIntraLedgerPaymentSendMutation,
   useIntraLedgerUsdPaymentSendMutation,
-  useLnInvoicePaymentSendMutation,
   useLnInvoicePaymentSendAllMutation,
+  useLnInvoicePaymentSendMutation,
   useLnNoAmountInvoicePaymentSendMutation,
   useLnNoAmountUsdInvoicePaymentSendMutation,
-  useOnChainPaymentSendMutation,
   useOnChainPaymentSendAllMutation,
+  useOnChainPaymentSendMutation,
   useOnChainUsdPaymentSendAsBtcDenominatedMutation,
   useOnChainUsdPaymentSendMutation,
-  Transaction,
 } from '@app/graphql/generated';
 import { getErrorMessages } from '@app/graphql/utils';
 import { useSendAttemptGuard } from '@app/hooks/use-send-attempt-guard';
-import { FoundPayment, GuardedSend, SendAnswer, SendAttemptGuard } from '@app/types/send-attempt';
-import { reportError } from '@app/utils/error-logging';
-
 import {
+  type FoundPayment,
+  type GuardedSend,
+  SendAnswer,
+  type SendAttemptGuard,
+} from '@app/types/send-attempt';
+import { reportError } from '@app/utils/error-logging';
+import { useCallback, useMemo, useState } from 'react';
+import Crypto from 'react-native-quick-crypto';
+
+import type {
   IdempotencyKeyRef,
   PaymentSendExtraInfo,
   SendPaymentMutation,
 } from './payment-details/index.types';
-import { SendAttemptDraft, SendAttemptRefusal } from './send-attempt';
+import { type SendAttemptDraft, SendAttemptRefusal } from './send-attempt';
 
 export type PaymentSendCompletedStatus = 'SUCCESS' | 'PENDING';
 
@@ -220,16 +224,19 @@ gql`
  * without replay protection. The key deliberately overrides any context a factory might
  * supply: this hook owns the header.
  */
-const withIdempotencyKey =
-  <TOptions extends object, TResult>(
-    mutate: (options?: TOptions) => TResult,
-    idempotencyKey: string,
-  ) =>
-  (options?: TOptions): TResult =>
-    mutate({
-      ...(options ?? ({} as TOptions)),
+const withIdempotencyKey = <TMutate extends (options: never) => unknown>(
+  mutate: TMutate,
+  idempotencyKey: string,
+): TMutate => {
+  // Generic over the mutate function itself: Apollo Client 4 types its options as required
+  // whenever the mutation has required variables, so the wrapper keeps that signature.
+  const call = mutate as unknown as (options: object) => ReturnType<TMutate>;
+  return ((options?: object) =>
+    call({
+      ...(options ?? {}),
       context: { headers: { 'X-Idempotency-Key': idempotencyKey } },
-    });
+    })) as unknown as TMutate;
+};
 
 type SendResult = Awaited<ReturnType<SendPaymentMutation>>;
 

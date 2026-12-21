@@ -1,8 +1,12 @@
-import { act, renderHook, waitFor } from '@testing-library/react-native';
+import {
+  OWNERSHIP_PROBE_TX_COUNT,
+  ProbeNetworkError,
+  probeAccountForTransaction,
+  useResolveTransactionAccount,
+} from '@app/hooks/use-resolve-transaction-account';
 
 import { DefaultAccountId } from '@app/types/wallet';
-
-import { useResolveTransactionAccount } from '@app/hooks/use-resolve-transaction-account';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 const mockSaveToken = jest.fn();
 const mockSetActiveAccountId = jest.fn();
@@ -14,8 +18,8 @@ const mockRecordError = jest.fn();
 const mockCrashlyticsLog = jest.fn();
 
 let mockClient: Record<string, unknown> = {};
-jest.mock('@apollo/client', () => ({
-  ...jest.requireActual('@apollo/client'),
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
   useApolloClient: () => mockClient,
 }));
 
@@ -60,10 +64,12 @@ jest.mock('@app/utils/toast', () => ({
   toastShow: (...args: unknown[]) => mockToastShow(...args),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-  log: (...args: unknown[]) => mockCrashlyticsLog(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+    log: (...args: unknown[]) => mockCrashlyticsLog(...args),
+  })),
+);
 
 const TXID = 'tx-target';
 
@@ -152,7 +158,7 @@ const setOwnershipByToken = (
   });
 };
 
-const renderResolver = (
+const renderResolver = async (
   overrides: Partial<{ txid: string; hasTx: boolean; recipientUserId?: string }> = {},
 ) =>
   renderHook(
@@ -173,7 +179,7 @@ describe('useResolveTransactionAccount', () => {
   });
 
   it('settles to resolved without probing when the transaction is already available', async () => {
-    const { result } = renderResolver({ hasTx: true });
+    const { result } = await renderResolver({ hasTx: true });
 
     await waitFor(() => expect(result.current.status).toBe('resolved'));
     expect(mockProbeOwnership).not.toHaveBeenCalled();
@@ -185,7 +191,7 @@ describe('useResolveTransactionAccount', () => {
     setOwnershipByToken({}, ownershipResult({ txIds: [TXID] }));
     mockProbeWallet.mockResolvedValue(walletHit);
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('resolved'));
     expect(mockSaveToken).not.toHaveBeenCalled();
@@ -203,7 +209,7 @@ describe('useResolveTransactionAccount', () => {
       Promise.resolve(options.variables.walletId === 'w-usd' ? walletHit : walletMiss),
     );
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('resolved'));
     expect(mockSaveToken).not.toHaveBeenCalled();
@@ -213,7 +219,7 @@ describe('useResolveTransactionAccount', () => {
   it('switches to the saved profile that owns the tx and shows a toast', async () => {
     setOwnershipByToken({ 'token-b': ownershipResult({ txIds: [TXID] }) });
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('switching'));
     // The toast is the last step of the switch, after the token persisted.
@@ -234,7 +240,7 @@ describe('useResolveTransactionAccount', () => {
   it('resolves under the rebuilt client after a switch without switching again', async () => {
     setOwnershipByToken({ 'token-b': ownershipResult({ txIds: [TXID] }) });
 
-    const { result, rerender } = renderResolver();
+    const { result, rerender } = await renderResolver();
     await waitFor(() => expect(result.current.status).toBe('switching'));
     await waitFor(() => expect(mockToastShow).toHaveBeenCalled());
 
@@ -244,7 +250,7 @@ describe('useResolveTransactionAccount', () => {
     mockSaveToken.mockClear();
     mockActiveToken = 'token-b';
     mockClient = {};
-    rerender({ txid: TXID, hasTx: false });
+    await rerender({ txid: TXID, hasTx: false });
 
     await waitFor(() => expect(result.current.status).toBe('resolved'));
     expect(mockSaveToken).not.toHaveBeenCalled();
@@ -253,7 +259,7 @@ describe('useResolveTransactionAccount', () => {
   it('waits out renders between the token update and the client rebuild', async () => {
     setOwnershipByToken({ 'token-b': ownershipResult({ txIds: [TXID] }) });
 
-    const { result, rerender } = renderResolver();
+    const { result, rerender } = await renderResolver();
     await waitFor(() => expect(result.current.status).toBe('switching'));
     await waitFor(() => expect(mockToastShow).toHaveBeenCalled());
     const probesBeforeRebuild = mockProbeOwnership.mock.calls.length;
@@ -262,7 +268,7 @@ describe('useResolveTransactionAccount', () => {
     // client rebuild. This pass must not probe through the stale client (it is
     // still authenticated as the old account).
     mockActiveToken = 'token-b';
-    rerender({ txid: TXID, hasTx: false });
+    await rerender({ txid: TXID, hasTx: false });
 
     expect(mockProbeOwnership.mock.calls).toHaveLength(probesBeforeRebuild);
     expect(result.current.status).toBe('switching');
@@ -271,7 +277,7 @@ describe('useResolveTransactionAccount', () => {
     setOwnershipByToken({}, ownershipResult({ txIds: [TXID] }));
     mockProbeWallet.mockResolvedValue(walletHit);
     mockClient = {};
-    rerender({ txid: TXID, hasTx: false });
+    await rerender({ txid: TXID, hasTx: false });
 
     await waitFor(() => expect(result.current.status).toBe('resolved'));
     expect(mockSaveToken).toHaveBeenCalledTimes(1);
@@ -281,7 +287,7 @@ describe('useResolveTransactionAccount', () => {
     setOwnershipByToken({ 'token-b': ownershipResult({ txIds: [TXID] }) });
     mockSaveToken.mockRejectedValue(new Error('keystore write failed'));
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('probeFailed'));
     expect(mockToastShow).not.toHaveBeenCalled();
@@ -292,7 +298,7 @@ describe('useResolveTransactionAccount', () => {
   it('reports notFound when no account on the device owns the tx', async () => {
     setOwnershipByToken({});
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('notFound'));
     expect(mockSaveToken).not.toHaveBeenCalled();
@@ -302,7 +308,7 @@ describe('useResolveTransactionAccount', () => {
   it('never switches when the active-account probe fails', async () => {
     setOwnershipByToken({ 'token-b': ownershipResult({ txIds: [TXID] }) }, networkFailure);
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('probeFailed'));
     expect(mockSaveToken).not.toHaveBeenCalled();
@@ -312,7 +318,7 @@ describe('useResolveTransactionAccount', () => {
   it('reports probeFailed instead of notFound when a foreign probe fails without any hit', async () => {
     setOwnershipByToken({ 'token-b': networkFailure });
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('probeFailed'));
     expect(mockSaveToken).not.toHaveBeenCalled();
@@ -321,7 +327,7 @@ describe('useResolveTransactionAccount', () => {
   it('probes only the hinted profile when recipientUserId matches', async () => {
     setOwnershipByToken({ 'token-b': ownershipResult({ txIds: [TXID] }) });
 
-    const { result } = renderResolver({ recipientUserId: 'user-b' });
+    const { result } = await renderResolver({ recipientUserId: 'user-b' });
 
     await waitFor(() => expect(result.current.status).toBe('switching'));
     const probedTokens = mockProbeOwnership.mock.calls.map((call) => tokenOf(call[0]));
@@ -333,7 +339,7 @@ describe('useResolveTransactionAccount', () => {
     mockIsAuthed = false;
     setOwnershipByToken({ 'token-b': ownershipResult({ txIds: [TXID] }) });
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('switching'));
     const bearerlessCalls = mockProbeOwnership.mock.calls.filter(
@@ -345,7 +351,7 @@ describe('useResolveTransactionAccount', () => {
   it('sends Bearer overrides and no-cache on foreign probes only', async () => {
     setOwnershipByToken({}, ownershipResult({ txIds: ['tx-other'] }));
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
     await waitFor(() => expect(result.current.status).toBe('notFound'));
 
     for (const [options] of mockProbeOwnership.mock.calls) {
@@ -362,7 +368,7 @@ describe('useResolveTransactionAccount', () => {
     setOwnershipByToken({}, ownershipResult({ pendingIds: [TXID] }));
     mockProbeWallet.mockResolvedValue(walletHit);
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('resolved'));
     expect(mockSaveToken).not.toHaveBeenCalled();
@@ -375,7 +381,7 @@ describe('useResolveTransactionAccount', () => {
     );
     mockProbeWallet.mockResolvedValue(networkFailure);
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('probeFailed'));
     expect(mockSaveToken).not.toHaveBeenCalled();
@@ -385,12 +391,12 @@ describe('useResolveTransactionAccount', () => {
   it('retry re-runs probing after a failure', async () => {
     setOwnershipByToken({}, networkFailure);
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
     await waitFor(() => expect(result.current.status).toBe('probeFailed'));
 
     setOwnershipByToken({}, ownershipResult({ txIds: [TXID] }));
     mockProbeWallet.mockResolvedValue(walletHit);
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
 
     await waitFor(() => expect(result.current.status).toBe('resolved'));
   });
@@ -398,7 +404,7 @@ describe('useResolveTransactionAccount', () => {
   it('fails instead of switching again when the tx is gone after the switch', async () => {
     setOwnershipByToken({ 'token-b': ownershipResult({ txIds: [TXID] }) });
 
-    const { result, rerender } = renderResolver();
+    const { result, rerender } = await renderResolver();
     await waitFor(() => expect(result.current.status).toBe('switching'));
     await waitFor(() => expect(mockToastShow).toHaveBeenCalled());
     expect(mockSaveToken).toHaveBeenCalledTimes(1);
@@ -407,7 +413,7 @@ describe('useResolveTransactionAccount', () => {
     // while the (now inactive) profile B still would — must not switch again.
     mockActiveToken = 'token-b';
     mockClient = {};
-    rerender({ txid: TXID, hasTx: false });
+    await rerender({ txid: TXID, hasTx: false });
 
     await waitFor(() => expect(result.current.status).toBe('probeFailed'));
     expect(mockSaveToken).toHaveBeenCalledTimes(1);
@@ -416,7 +422,7 @@ describe('useResolveTransactionAccount', () => {
   it('treats a keystore read failure as having no saved profiles', async () => {
     mockGetSessionProfiles.mockRejectedValue(new Error('keystore unavailable'));
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('notFound'));
     expect(mockRecordError).toHaveBeenCalled();
@@ -426,7 +432,7 @@ describe('useResolveTransactionAccount', () => {
     mockGetSessionProfiles.mockResolvedValue([profileA]);
     setOwnershipByToken({});
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('notFound'));
     // Only the bearer-less active-account probe ran
@@ -437,7 +443,7 @@ describe('useResolveTransactionAccount', () => {
   it('toasts the raw identifier for a profile without a username', async () => {
     setOwnershipByToken({ 'token-c': ownershipResult({ txIds: [TXID] }) });
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('switching'));
     await waitFor(() => expect(mockToastShow).toHaveBeenCalled());
@@ -452,7 +458,7 @@ describe('useResolveTransactionAccount', () => {
   it('treats an empty ownership payload without an error as a probe failure', async () => {
     mockProbeOwnership.mockResolvedValue({ data: undefined });
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('probeFailed'));
     expect(mockRecordError).toHaveBeenCalledWith(
@@ -474,7 +480,7 @@ describe('useResolveTransactionAccount', () => {
     });
     mockGetSessionProfiles.mockResolvedValue([profileA]);
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('notFound'));
   });
@@ -485,7 +491,7 @@ describe('useResolveTransactionAccount', () => {
       'token-c': ownershipResult({ txIds: [TXID] }),
     });
 
-    const { result } = renderResolver();
+    const { result } = await renderResolver();
 
     await waitFor(() => expect(result.current.status).toBe('probeFailed'));
     expect(mockSaveToken).not.toHaveBeenCalled();
@@ -505,15 +511,15 @@ describe('useResolveTransactionAccount', () => {
       return { promise, resolve, reject };
     };
 
-    const flush = () => act(async () => {});
+    const flush = async () => act(async () => {});
 
     it('drops an active-account result that lands after unmount', async () => {
       const gate = deferred<ReturnType<typeof ownershipResult>>();
       mockProbeOwnership.mockReturnValue(gate.promise);
 
-      const { unmount } = renderResolver();
+      const { unmount } = await renderResolver();
       await waitFor(() => expect(mockProbeOwnership).toHaveBeenCalled());
-      unmount();
+      await unmount();
 
       gate.resolve(ownershipResult({ txIds: ['tx-other'] }));
       await flush();
@@ -526,9 +532,9 @@ describe('useResolveTransactionAccount', () => {
       const gate = deferred<never>();
       mockProbeOwnership.mockReturnValue(gate.promise);
 
-      const { unmount } = renderResolver();
+      const { unmount } = await renderResolver();
       await waitFor(() => expect(mockProbeOwnership).toHaveBeenCalled());
-      unmount();
+      await unmount();
 
       gate.reject(new Error('late transport failure'));
       await flush();
@@ -541,9 +547,9 @@ describe('useResolveTransactionAccount', () => {
       const gate = deferred<ProfileProps[]>();
       mockGetSessionProfiles.mockReturnValue(gate.promise);
 
-      const { unmount } = renderResolver();
+      const { unmount } = await renderResolver();
       await waitFor(() => expect(mockGetSessionProfiles).toHaveBeenCalled());
-      unmount();
+      await unmount();
 
       gate.resolve([profileA, profileB]);
       await flush();
@@ -561,13 +567,13 @@ describe('useResolveTransactionAccount', () => {
         return Promise.resolve(ownershipResult({}));
       });
 
-      const { unmount } = renderResolver();
+      const { unmount } = await renderResolver();
       await waitFor(() =>
         expect(mockProbeOwnership.mock.calls.some((call) => tokenOf(call[0]) === 'token-b')).toBe(
           true,
         ),
       );
-      unmount();
+      await unmount();
 
       gate.resolve(ownershipResult({ txIds: [TXID] }));
       await flush();
@@ -581,9 +587,9 @@ describe('useResolveTransactionAccount', () => {
       const gate = deferred<never>();
       mockSaveToken.mockReturnValue(gate.promise);
 
-      const { unmount } = renderResolver();
+      const { unmount } = await renderResolver();
       await waitFor(() => expect(mockSaveToken).toHaveBeenCalledWith('token-b'));
-      unmount();
+      await unmount();
 
       gate.reject(new Error('late keystore write failure'));
       await flush();
@@ -591,6 +597,71 @@ describe('useResolveTransactionAccount', () => {
       expect(mockRecordError).not.toHaveBeenCalled();
       expect(mockSetActiveAccountId).not.toHaveBeenCalled();
       expect(mockToastShow).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('useResolveTransactionAccount non-Error failures', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockClient = {};
+    mockIsAuthed = true;
+    mockActiveToken = 'token-active';
+    mockProbeWallet.mockResolvedValue(walletMiss);
+    setOwnershipByToken({});
+  });
+
+  it('does not record a keystore failure that is not an Error, and reports notFound', async () => {
+    mockGetSessionProfiles.mockRejectedValue('keystore said no');
+
+    const { result } = await renderResolver();
+
+    await waitFor(() => expect(result.current.status).toBe('notFound'));
+    expect(mockRecordError).not.toHaveBeenCalled();
+  });
+});
+
+describe('probeAccountForTransaction', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('asks the ownership probe for the most recent 30 transactions', async () => {
+    const probeOwnership = jest.fn().mockResolvedValue(ownershipResult({ txIds: [TXID] }));
+    const probeWallet = jest.fn().mockResolvedValue(walletMiss);
+
+    const outcome = await probeAccountForTransaction({
+      txid: TXID,
+      token: 'token-b',
+      probeOwnership,
+      probeWallet,
+    });
+
+    expect(OWNERSHIP_PROBE_TX_COUNT).toBe(30);
+    expect(outcome).toEqual({ found: true });
+    expect(probeOwnership).toHaveBeenCalledWith({
+      variables: { first: 30 },
+      fetchPolicy: 'no-cache',
+      errorPolicy: 'all',
+      context: { headers: { authorization: 'Bearer token-b' } },
+    });
+    // A foreign list hit is enough; no wallet probe is needed.
+    expect(probeWallet).not.toHaveBeenCalled();
+  });
+
+  it('throws a ProbeNetworkError carrying the ownership error message', async () => {
+    const probeOwnership = jest.fn().mockResolvedValue(networkFailure);
+
+    const failure = probeAccountForTransaction({
+      txid: TXID,
+      probeOwnership,
+      probeWallet: jest.fn(),
+    });
+
+    await expect(failure).rejects.toBeInstanceOf(ProbeNetworkError);
+    await expect(failure).rejects.toMatchObject({
+      name: 'ProbeNetworkError',
+      message: 'fetch failed',
     });
   });
 });

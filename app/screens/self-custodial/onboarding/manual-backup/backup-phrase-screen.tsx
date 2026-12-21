@@ -1,27 +1,30 @@
-import React, { useEffect, useLayoutEffect } from 'react';
-import { ScrollView, View } from 'react-native';
-
-import { makeStyles, Text } from '@rn-vui/themed';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
 import {
   HEADER_ICON_TOUCH_SIZE,
   headerRightNoGlass,
   noHeaderRight,
 } from '@app/components/header-no-glass';
-import { WarningCard } from '@app/components/warning-card';
 import { Screen } from '@app/components/screen';
 import { ScreenSecurityGate } from '@app/components/screen-security-gate';
 import { SparkCompatibleInfo } from '@app/components/spark-compatible-info';
+import { WarningCard } from '@app/components/warning-card';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import {
+  isPhraseStep,
+  PhraseStep,
+  type RootStackParamList,
+} from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
+import { SettingsGroup } from '@app/screens/settings-screen/group';
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
-import { isPhraseStep, PhraseStep, RootStackParamList } from '@app/navigation/stack-param-lists';
-import { SettingsGroup } from '@app/screens/settings-screen/group';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useLayoutEffect } from 'react';
+import { ScrollView, View } from 'react-native';
 
 import { useBackupCountdownDeadline, useBackupPhrase } from '../hooks';
 
@@ -59,7 +62,7 @@ const BackupPhraseContent: React.FC<BackupPhraseContentProps> = ({
   useLayoutEffect(() => {
     navigation.setOptions(
       headerRightNoGlass(() => (
-        <GaloyTertiaryButton
+        <BlinkTertiaryButton
           clear
           title={copyLabel}
           onPress={handleCopy}
@@ -105,7 +108,7 @@ const BackupPhraseContent: React.FC<BackupPhraseContentProps> = ({
       </ScrollView>
 
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={buttonTitle}
           disabled={isButtonDisabled}
           onPress={handleContinue}

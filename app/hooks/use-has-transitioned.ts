@@ -1,6 +1,6 @@
+import { type ParamListBase, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
-import { ParamListBase, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 export const useHasTransitioned = (): boolean => {
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();

@@ -1,5 +1,5 @@
-import { renderHook } from '@testing-library/react-hooks';
 import { useCardHolder } from '@app/hooks/use-card-holder';
+import { renderHook } from '@testing-library/react-native';
 
 const mockUseCardHolderQuery = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
@@ -12,7 +12,7 @@ describe('useCardHolder', () => {
     jest.clearAllMocks();
   });
 
-  it('returns first name, last name, and full name when data is available', () => {
+  it('returns first name, last name, and full name when data is available', async () => {
     mockUseCardHolderQuery.mockReturnValue({
       data: {
         cardHolder: {
@@ -23,7 +23,7 @@ describe('useCardHolder', () => {
       loading: false,
     });
 
-    const { result } = renderHook(() => useCardHolder('card-123'));
+    const { result } = await renderHook(() => useCardHolder('card-123'));
 
     expect(result.current.firstName).toBe('Satoshi');
     expect(result.current.lastName).toBe('Nakamoto');
@@ -31,37 +31,37 @@ describe('useCardHolder', () => {
     expect(result.current.loading).toBe(false);
   });
 
-  it('returns empty strings when data is undefined', () => {
+  it('returns empty strings when data is undefined', async () => {
     mockUseCardHolderQuery.mockReturnValue({
       data: undefined,
       loading: false,
     });
 
-    const { result } = renderHook(() => useCardHolder('card-123'));
+    const { result } = await renderHook(() => useCardHolder('card-123'));
 
     expect(result.current.firstName).toBe('');
     expect(result.current.lastName).toBe('');
     expect(result.current.fullName).toBe('');
   });
 
-  it('returns loading true while query is in progress', () => {
+  it('returns loading true while query is in progress', async () => {
     mockUseCardHolderQuery.mockReturnValue({
       data: undefined,
       loading: true,
     });
 
-    const { result } = renderHook(() => useCardHolder('card-123'));
+    const { result } = await renderHook(() => useCardHolder('card-123'));
 
     expect(result.current.loading).toBe(true);
   });
 
-  it('skips query when cardId is undefined', () => {
+  it('skips query when cardId is undefined', async () => {
     mockUseCardHolderQuery.mockReturnValue({
       data: undefined,
       loading: false,
     });
 
-    renderHook(() => useCardHolder(undefined));
+    await renderHook(() => useCardHolder(undefined));
 
     expect(mockUseCardHolderQuery).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -71,13 +71,13 @@ describe('useCardHolder', () => {
     );
   });
 
-  it('does not skip query when cardId is provided', () => {
+  it('does not skip query when cardId is provided', async () => {
     mockUseCardHolderQuery.mockReturnValue({
       data: undefined,
       loading: false,
     });
 
-    renderHook(() => useCardHolder('card-123'));
+    await renderHook(() => useCardHolder('card-123'));
 
     expect(mockUseCardHolderQuery).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -87,13 +87,13 @@ describe('useCardHolder', () => {
     );
   });
 
-  it('uses cache-first fetch policy', () => {
+  it('uses cache-first fetch policy', async () => {
     mockUseCardHolderQuery.mockReturnValue({
       data: undefined,
       loading: false,
     });
 
-    renderHook(() => useCardHolder('card-123'));
+    await renderHook(() => useCardHolder('card-123'));
 
     expect(mockUseCardHolderQuery).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -102,7 +102,7 @@ describe('useCardHolder', () => {
     );
   });
 
-  it('returns empty fullName when only firstName is available', () => {
+  it('returns empty fullName when only firstName is available', async () => {
     mockUseCardHolderQuery.mockReturnValue({
       data: {
         cardHolder: {
@@ -113,14 +113,14 @@ describe('useCardHolder', () => {
       loading: false,
     });
 
-    const { result } = renderHook(() => useCardHolder('card-123'));
+    const { result } = await renderHook(() => useCardHolder('card-123'));
 
     expect(result.current.firstName).toBe('Satoshi');
     expect(result.current.lastName).toBe('');
     expect(result.current.fullName).toBe('');
   });
 
-  it('returns empty fullName when only lastName is available', () => {
+  it('returns empty fullName when only lastName is available', async () => {
     mockUseCardHolderQuery.mockReturnValue({
       data: {
         cardHolder: {
@@ -131,7 +131,7 @@ describe('useCardHolder', () => {
       loading: false,
     });
 
-    const { result } = renderHook(() => useCardHolder('card-123'));
+    const { result } = await renderHook(() => useCardHolder('card-123'));
 
     expect(result.current.firstName).toBe('');
     expect(result.current.lastName).toBe('Nakamoto');

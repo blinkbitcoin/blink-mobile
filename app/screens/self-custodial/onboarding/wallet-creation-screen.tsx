@@ -1,13 +1,13 @@
-import React, { useEffect, useRef } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { RouteProp, useRoute } from '@react-navigation/native';
-import { makeStyles, Text } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { testProps } from '@app/utils/testProps';
+import { type RouteProp, useRoute } from '@react-navigation/native';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useRef } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 import { CreationStatus, useCreateWallet } from './hooks/use-create-wallet';
 
@@ -36,7 +36,7 @@ export const WalletCreationScreen: React.FC = () => {
             <Text style={styles.description}>{LL.WalletCreationScreen.errorDescription()}</Text>
           </View>
           <View style={styles.ctaContainer}>
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={LL.WalletCreationScreen.retry()}
               onPress={() => create(mode)}
               {...testProps('retry-button')}

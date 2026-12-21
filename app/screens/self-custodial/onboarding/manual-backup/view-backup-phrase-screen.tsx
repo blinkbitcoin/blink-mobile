@@ -1,26 +1,25 @@
-import React, { useLayoutEffect } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
-
-import { makeStyles, useTheme } from '@rn-vui/themed';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
 import {
   HEADER_ICON_TOUCH_SIZE,
   headerRightNoGlass,
   noHeaderRight,
 } from '@app/components/header-no-glass';
-import { WarningCard } from '@app/components/warning-card';
 import { MnemonicWordsGrid } from '@app/components/mnemonic-words-grid';
 import { Screen } from '@app/components/screen';
 import { ScreenSecurityGate } from '@app/components/screen-security-gate';
 import { SparkCompatibleInfo } from '@app/components/spark-compatible-info';
+import { WarningCard } from '@app/components/warning-card';
 import { useAuthGateFailureHandler, useLocalAuthGate } from '@app/hooks/use-local-auth-gate';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useLayoutEffect } from 'react';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 
 import { useViewBackupPhrase } from '../hooks';
 
@@ -62,7 +61,7 @@ const BackupPhraseContent: React.FC = () => {
   useLayoutEffect(() => {
     navigation.setOptions(
       headerRightNoGlass(() => (
-        <GaloyTertiaryButton
+        <BlinkTertiaryButton
           clear
           title={copyLabel}
           onPress={handleCopy}
@@ -90,7 +89,7 @@ const BackupPhraseContent: React.FC = () => {
       </ScrollView>
 
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.BackupScreen.ManualBackup.Phrase.testBackup()}
           onPress={handleTestBackup}
           disabled={words.length === 0}

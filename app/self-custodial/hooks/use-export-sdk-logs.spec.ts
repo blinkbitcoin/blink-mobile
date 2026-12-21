@@ -1,9 +1,8 @@
-import { renderHook, act } from '@testing-library/react-native';
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
-
 import { ExportLogsOutcome, useExportSdkLogs } from '@app/self-custodial/hooks/use-export-sdk-logs';
 import { AccountMode } from '@app/types/account';
 import { AccountType } from '@app/types/wallet';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockExportSdkLogs = jest.fn();
 jest.mock('@app/self-custodial/diagnostics/export-sdk-logs', () => ({
@@ -28,7 +27,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
 }));
 
 jest.mock('@app/hooks/use-app-config', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { name: 'Blink' } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { name: 'Blink' } } }),
 }));
 
 jest.mock('@app/self-custodial/hooks/use-spark-network', () => ({
@@ -59,7 +58,7 @@ describe('useExportSdkLogs', () => {
   });
 
   it('builds the export with an identifier-free header and shares it', async () => {
-    const { result } = renderHook(() => useExportSdkLogs());
+    const { result } = await renderHook(() => useExportSdkLogs());
 
     let outcome: ExportLogsOutcome | undefined;
     await act(async () => {
@@ -79,7 +78,7 @@ describe('useExportSdkLogs', () => {
 
   it('reports a dismissal', async () => {
     mockShareTextFile.mockResolvedValue(false);
-    const { result } = renderHook(() => useExportSdkLogs());
+    const { result } = await renderHook(() => useExportSdkLogs());
 
     let outcome: ExportLogsOutcome | undefined;
     await act(async () => {
@@ -91,7 +90,7 @@ describe('useExportSdkLogs', () => {
 
   it('does not open the share sheet when there are no logs', async () => {
     mockExportSdkLogs.mockResolvedValue(null);
-    const { result } = renderHook(() => useExportSdkLogs());
+    const { result } = await renderHook(() => useExportSdkLogs());
 
     let outcome: ExportLogsOutcome | undefined;
     await act(async () => {
@@ -111,9 +110,9 @@ describe('useExportSdkLogs', () => {
       }),
     );
     mockShareTextFile.mockReturnValue(new Promise(() => {}));
-    const { result } = renderHook(() => useExportSdkLogs());
+    const { result } = await renderHook(() => useExportSdkLogs());
 
-    act(() => {
+    await act(() => {
       result.current.exportLogs();
     });
     expect(result.current.loading).toBe(true);
@@ -128,7 +127,7 @@ describe('useExportSdkLogs', () => {
 
   it('rejects, with the spinner off, when building the file fails', async () => {
     mockExportSdkLogs.mockRejectedValue(new Error('disk full'));
-    const { result } = renderHook(() => useExportSdkLogs());
+    const { result } = await renderHook(() => useExportSdkLogs());
 
     await act(async () => {
       await expect(result.current.exportLogs()).rejects.toThrow('disk full');

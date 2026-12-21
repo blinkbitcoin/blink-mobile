@@ -1,11 +1,10 @@
-import { renderHook, waitFor } from '@testing-library/react-native';
-
 import { useDisplayCurrencyFromRegion } from '@app/self-custodial/hooks/use-display-currency-from-region';
 import {
   defaultPersistentState,
-  PersistentState,
+  type PersistentState,
 } from '@app/store/persistent-state/state-migrations';
 import { DefaultAccountId } from '@app/types/wallet';
+import { renderHook, waitFor } from '@testing-library/react-native';
 
 const mockGetCurrencies = jest.fn<string[], []>();
 jest.mock('react-native-localize', () => ({
@@ -60,7 +59,7 @@ describe('useDisplayCurrencyFromRegion', () => {
   });
 
   it('gives an account with no preference the currency of its region', async () => {
-    renderHook(() => useDisplayCurrencyFromRegion());
+    await renderHook(() => useDisplayCurrencyFromRegion());
 
     await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
     expect(storedCurrency()).toBe('CRC');
@@ -72,7 +71,7 @@ describe('useDisplayCurrencyFromRegion', () => {
       selfCustodialDisplayCurrencyByAccountId: { [SELF_CUSTODIAL_ID]: 'USD' },
     };
 
-    renderHook(() => useDisplayCurrencyFromRegion());
+    await renderHook(() => useDisplayCurrencyFromRegion());
 
     await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled());
     expect(mockUpdateState).not.toHaveBeenCalled();
@@ -87,7 +86,7 @@ describe('useDisplayCurrencyFromRegion', () => {
       isUnavailable: false,
     });
 
-    renderHook(() => useDisplayCurrencyFromRegion());
+    await renderHook(() => useDisplayCurrencyFromRegion());
 
     await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
     expect(storedCurrency()).toBe('CRC');
@@ -99,7 +98,7 @@ describe('useDisplayCurrencyFromRegion', () => {
       activeAccountId: DefaultAccountId.Custodial,
     };
 
-    renderHook(() => useDisplayCurrencyFromRegion());
+    await renderHook(() => useDisplayCurrencyFromRegion());
 
     await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled());
     expect(mockUpdateState).not.toHaveBeenCalled();
@@ -108,7 +107,7 @@ describe('useDisplayCurrencyFromRegion', () => {
   it('writes nothing when no account is active', async () => {
     mockPersistentState = { ...mockPersistentState, activeAccountId: undefined };
 
-    renderHook(() => useDisplayCurrencyFromRegion());
+    await renderHook(() => useDisplayCurrencyFromRegion());
 
     await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled());
     expect(mockUpdateState).not.toHaveBeenCalled();
@@ -121,7 +120,7 @@ describe('useDisplayCurrencyFromRegion', () => {
       isUnavailable: false,
     });
 
-    renderHook(() => useDisplayCurrencyFromRegion());
+    await renderHook(() => useDisplayCurrencyFromRegion());
 
     await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled());
     expect(mockUpdateState).not.toHaveBeenCalled();
@@ -134,7 +133,7 @@ describe('useDisplayCurrencyFromRegion', () => {
       isUnavailable: true,
     });
 
-    renderHook(() => useDisplayCurrencyFromRegion());
+    await renderHook(() => useDisplayCurrencyFromRegion());
 
     await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled());
     expect(mockUpdateState).not.toHaveBeenCalled();
@@ -143,7 +142,7 @@ describe('useDisplayCurrencyFromRegion', () => {
   it("leaves the fallback in place when the region's currency cannot be priced", async () => {
     mockGetCurrencies.mockReturnValue(['XBT']);
 
-    renderHook(() => useDisplayCurrencyFromRegion());
+    await renderHook(() => useDisplayCurrencyFromRegion());
 
     await waitFor(() => expect(mockUseCurrencyList).toHaveBeenCalled());
     expect(mockUpdateState).not.toHaveBeenCalled();
@@ -155,7 +154,7 @@ describe('useDisplayCurrencyFromRegion', () => {
       selfCustodialDisplayCurrencyByAccountId: { 'self-custodial-2': 'GBP' },
     };
 
-    renderHook(() => useDisplayCurrencyFromRegion());
+    await renderHook(() => useDisplayCurrencyFromRegion());
 
     await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
     const update = mockUpdateState.mock.calls[0][0];
@@ -166,7 +165,7 @@ describe('useDisplayCurrencyFromRegion', () => {
   });
 
   it('writes once and stops once the account holds a currency', async () => {
-    const { rerender } = renderHook(() => useDisplayCurrencyFromRegion());
+    const { rerender } = await renderHook(() => useDisplayCurrencyFromRegion());
 
     await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
 

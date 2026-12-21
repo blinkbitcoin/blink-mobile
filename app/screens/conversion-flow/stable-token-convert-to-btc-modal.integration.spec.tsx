@@ -1,11 +1,10 @@
-import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
-
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { PaymentResultStatus } from '@app/types/payment';
 import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import type React from 'react';
 
 const mockGetConversionQuote = jest.fn();
 
@@ -79,7 +78,7 @@ const wrap = (ui: React.ReactElement) => (
   </ThemeProvider>
 );
 
-const renderModal = (toggleModal: () => void = jest.fn()) =>
+const renderModal = async (toggleModal: () => void = jest.fn()) =>
   render(
     wrap(
       <StableTokenConvertToBtcModal
@@ -106,11 +105,11 @@ describe('StableTokenConvertToBtcModal through the real conversion pipeline', ()
       execute: quoteExecute,
     });
     const toggleModal = jest.fn();
-    const { getByText } = renderModal(toggleModal);
+    const { getByText } = await renderModal(toggleModal);
 
     await waitFor(() => expect(getByText('Transfer')).toBeTruthy());
 
-    fireEvent.press(getByText('Transfer'));
+    await fireEvent.press(getByText('Transfer'));
 
     await waitFor(() => expect(quoteExecute).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(mockRefreshWallets).toHaveBeenCalledTimes(1));
@@ -128,7 +127,7 @@ describe('StableTokenConvertToBtcModal through the real conversion pipeline', ()
   it('surfaces a failed quote with an escape hatch, retries and converts with the fresh quote', async () => {
     mockGetConversionQuote.mockRejectedValueOnce(new Error('quote down'));
     const toggleModal = jest.fn();
-    const { getByText, getByTestId, queryByText } = renderModal(toggleModal);
+    const { getByText, getByTestId, queryByText } = await renderModal(toggleModal);
 
     await waitFor(() =>
       expect(getByText('There was an error.\nPlease try again later.')).toBeTruthy(),
@@ -141,14 +140,14 @@ describe('StableTokenConvertToBtcModal through the real conversion pipeline', ()
       execute: quoteExecute,
     });
 
-    fireEvent.press(getByText('Transfer'));
+    await fireEvent.press(getByText('Transfer'));
 
     await waitFor(() => expect(mockGetConversionQuote).toHaveBeenCalledTimes(2));
     await waitFor(() =>
       expect(queryByText('There was an error.\nPlease try again later.')).toBeNull(),
     );
 
-    fireEvent.press(getByText('Transfer'));
+    await fireEvent.press(getByText('Transfer'));
 
     await waitFor(() => expect(quoteExecute).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(toggleModal).toHaveBeenCalledTimes(1));

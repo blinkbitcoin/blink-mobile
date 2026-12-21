@@ -1,13 +1,11 @@
+import { type BtcMapPlace, isBoosted, materialIconName } from '@app/btcmap';
+import { makeStyles } from '@rn-vui/themed';
 import React from 'react';
 import { View } from 'react-native';
 import { Marker } from 'react-native-maps';
 import MaterialIcon from 'react-native-vector-icons/MaterialIcons';
 
-import { BtcMapPlace, isBoosted, materialIconName } from '@app/btcmap';
-import { makeStyles } from '@rn-vui/themed';
-
 import { PIN_ANCHOR } from './marker-layout';
-import { useMarkerSettle } from './use-marker-settle';
 import {
   PIN_GLYPH_LEFT,
   PIN_GLYPH_SIZE,
@@ -18,6 +16,7 @@ import {
   usePinColor,
   usePinGlyphColor,
 } from './pin-shape';
+import { useMarkerSettle } from './use-marker-settle';
 
 type Props = {
   place: BtcMapPlace;

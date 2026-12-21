@@ -23,6 +23,12 @@ export type MoneyAmount<T extends WalletOrDisplayCurrency> = {
   currencyCode: string;
 };
 
+/** Converts an amount to another currency at the current rate. */
+export type ConvertMoneyAmount = <W extends WalletOrDisplayCurrency>(
+  moneyAmount: MoneyAmount<WalletOrDisplayCurrency>,
+  toCurrency: W,
+) => MoneyAmount<W>;
+
 export type WalletAmount<T extends WalletCurrency> = MoneyAmount<T>;
 
 export type UsdMoneyAmount = WalletAmount<typeof WalletCurrency.Usd>;

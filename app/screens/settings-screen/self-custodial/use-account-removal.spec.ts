@@ -1,10 +1,9 @@
-import { act, renderHook } from '@testing-library/react-native';
-import { it } from '@jest/globals';
-
 import {
   REMOVAL_HIDE_FALLBACK_MS,
   useAccountRemoval,
 } from '@app/screens/settings-screen/self-custodial/use-account-removal';
+import { it } from '@jest/globals';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockPopTo = jest.fn();
 const mockDispatch = jest.fn();
@@ -65,7 +64,7 @@ describe('useAccountRemoval', () => {
   });
 
   it('does nothing when the modal closes without a confirmed removal', async () => {
-    const { result } = renderHook(() => useAccountRemoval());
+    const { result } = await renderHook(() => useAccountRemoval());
 
     await act(() => result.current.runPendingRemoval());
 
@@ -73,10 +72,10 @@ describe('useAccountRemoval', () => {
     expect(mockSetAccountIsBeingDeleted).not.toHaveBeenCalled();
   });
 
-  it('does not start the removal when it is requested, only when it is run', () => {
-    const { result } = renderHook(() => useAccountRemoval());
+  it('does not start the removal when it is requested, only when it is run', async () => {
+    const { result } = await renderHook(() => useAccountRemoval());
 
-    act(() => result.current.requestRemoval('account-a', 'Anon user'));
+    await act(() => result.current.requestRemoval('account-a', 'Anon user'));
 
     expect(mockDeleteWallet).not.toHaveBeenCalled();
     expect(mockSetAccountIsBeingDeleted).not.toHaveBeenCalled();
@@ -90,9 +89,9 @@ describe('useAccountRemoval', () => {
       );
       return { removed: true, outcome: 'switched-to-self-custodial' };
     });
-    const { result } = renderHook(() => useAccountRemoval());
+    const { result } = await renderHook(() => useAccountRemoval());
 
-    act(() => result.current.requestRemoval('account-a', 'Anon user'));
+    await act(() => result.current.requestRemoval('account-a', 'Anon user'));
     await act(() => result.current.runPendingRemoval());
 
     expect(mockDeleteWallet).toHaveBeenCalledWith('account-a');
@@ -104,9 +103,9 @@ describe('useAccountRemoval', () => {
       removed: true,
       outcome: 'switched-to-self-custodial',
     });
-    const { result } = renderHook(() => useAccountRemoval());
+    const { result } = await renderHook(() => useAccountRemoval());
 
-    act(() => result.current.requestRemoval('account-a', 'Anon user'));
+    await act(() => result.current.requestRemoval('account-a', 'Anon user'));
     await act(() => result.current.runPendingRemoval());
 
     expect(mockPopTo).toHaveBeenCalledWith('Primary');
@@ -121,9 +120,9 @@ describe('useAccountRemoval', () => {
 
   it('releases the lock, stays put and says so when an inactive account fails to go', async () => {
     mockDeleteWallet.mockResolvedValue({ removed: false, outcome: 'remained' });
-    const { result } = renderHook(() => useAccountRemoval());
+    const { result } = await renderHook(() => useAccountRemoval());
 
-    act(() => result.current.requestRemoval('account-a', 'Anon user'));
+    await act(() => result.current.requestRemoval('account-a', 'Anon user'));
     await act(() => result.current.runPendingRemoval());
 
     expect(mockSetAccountIsBeingDeleted).toHaveBeenLastCalledWith(false);
@@ -144,9 +143,9 @@ describe('useAccountRemoval', () => {
       removed: false,
       outcome: 'switched-to-self-custodial',
     });
-    const { result } = renderHook(() => useAccountRemoval());
+    const { result } = await renderHook(() => useAccountRemoval());
 
-    act(() => result.current.requestRemoval('account-a', 'Anon user'));
+    await act(() => result.current.requestRemoval('account-a', 'Anon user'));
     await act(() => result.current.runPendingRemoval());
 
     expect(mockLeaveWhileDeleting).toHaveBeenCalledTimes(1);
@@ -164,9 +163,9 @@ describe('useAccountRemoval', () => {
    *  where nothing leads back to it: the copy points to support instead of a retry. */
   it('sends a failed removal of the last account to Get started, pointing to support', async () => {
     mockDeleteWallet.mockResolvedValue({ removed: false, outcome: 'logged-out' });
-    const { result } = renderHook(() => useAccountRemoval());
+    const { result } = await renderHook(() => useAccountRemoval());
 
-    act(() => result.current.requestRemoval('account-a', 'Anon user'));
+    await act(() => result.current.requestRemoval('account-a', 'Anon user'));
     await act(() => result.current.runPendingRemoval());
 
     expect(mockLeaveWhileDeleting).toHaveBeenCalledTimes(1);
@@ -189,9 +188,9 @@ describe('useAccountRemoval', () => {
     { removed: false, outcome: 'logged-out' },
   ])("keeps the removed account's address out of analytics (%j)", async ({ removed, outcome }) => {
     mockDeleteWallet.mockResolvedValue({ removed, outcome });
-    const { result } = renderHook(() => useAccountRemoval());
+    const { result } = await renderHook(() => useAccountRemoval());
 
-    act(() => result.current.requestRemoval('account-a', 'alice@blink.sv'));
+    await act(() => result.current.requestRemoval('account-a', 'alice@blink.sv'));
     await act(() => result.current.runPendingRemoval());
 
     expect(mockToastShow).toHaveBeenCalledWith(
@@ -214,9 +213,9 @@ describe('useAccountRemoval', () => {
 
     /** A skipped hide must not leave a confirmed removal silently never starting. */
     it('starts the removal once the close animation has long finished', async () => {
-      const { result } = renderHook(() => useAccountRemoval());
+      const { result } = await renderHook(() => useAccountRemoval());
 
-      act(() => result.current.requestRemoval('account-a', 'Anon user'));
+      await act(() => result.current.requestRemoval('account-a', 'Anon user'));
       await act(async () => {
         jest.advanceTimersByTime(REMOVAL_HIDE_FALLBACK_MS - 1);
       });
@@ -231,9 +230,9 @@ describe('useAccountRemoval', () => {
     });
 
     it('does not run it again when a late hide arrives after the fallback', async () => {
-      const { result } = renderHook(() => useAccountRemoval());
+      const { result } = await renderHook(() => useAccountRemoval());
 
-      act(() => result.current.requestRemoval('account-a', 'Anon user'));
+      await act(() => result.current.requestRemoval('account-a', 'Anon user'));
       await act(async () => {
         jest.advanceTimersByTime(REMOVAL_HIDE_FALLBACK_MS);
       });
@@ -243,9 +242,9 @@ describe('useAccountRemoval', () => {
     });
 
     it('does not run it a second time when the hide does come in time', async () => {
-      const { result } = renderHook(() => useAccountRemoval());
+      const { result } = await renderHook(() => useAccountRemoval());
 
-      act(() => result.current.requestRemoval('account-a', 'Anon user'));
+      await act(() => result.current.requestRemoval('account-a', 'Anon user'));
       await act(() => result.current.runPendingRemoval());
       await act(async () => {
         jest.advanceTimersByTime(REMOVAL_HIDE_FALLBACK_MS);
@@ -255,10 +254,10 @@ describe('useAccountRemoval', () => {
     });
 
     it('runs nothing once the removal is cancelled', async () => {
-      const { result } = renderHook(() => useAccountRemoval());
+      const { result } = await renderHook(() => useAccountRemoval());
 
-      act(() => result.current.requestRemoval('account-a', 'Anon user'));
-      act(() => result.current.cancelRemoval());
+      await act(() => result.current.requestRemoval('account-a', 'Anon user'));
+      await act(() => result.current.cancelRemoval());
       await act(async () => {
         jest.advanceTimersByTime(REMOVAL_HIDE_FALLBACK_MS);
       });
@@ -267,10 +266,10 @@ describe('useAccountRemoval', () => {
     });
 
     it('runs nothing once the screen that asked for it is gone', async () => {
-      const { result, unmount } = renderHook(() => useAccountRemoval());
+      const { result, unmount } = await renderHook(() => useAccountRemoval());
 
-      act(() => result.current.requestRemoval('account-a', 'Anon user'));
-      unmount();
+      await act(() => result.current.requestRemoval('account-a', 'Anon user'));
+      await unmount();
       await act(async () => {
         jest.advanceTimersByTime(REMOVAL_HIDE_FALLBACK_MS);
       });
@@ -280,10 +279,10 @@ describe('useAccountRemoval', () => {
   });
 
   it('drops a confirmed removal once it is cancelled', async () => {
-    const { result } = renderHook(() => useAccountRemoval());
+    const { result } = await renderHook(() => useAccountRemoval());
 
-    act(() => result.current.requestRemoval('account-a', 'Anon user'));
-    act(() => result.current.cancelRemoval());
+    await act(() => result.current.requestRemoval('account-a', 'Anon user'));
+    await act(() => result.current.cancelRemoval());
     await act(() => result.current.runPendingRemoval());
 
     expect(mockDeleteWallet).not.toHaveBeenCalled();
@@ -291,9 +290,9 @@ describe('useAccountRemoval', () => {
 
   it('runs a confirmed removal once, even if the modal reports hiding again', async () => {
     mockDeleteWallet.mockResolvedValue({ removed: true, outcome: 'remained' });
-    const { result } = renderHook(() => useAccountRemoval());
+    const { result } = await renderHook(() => useAccountRemoval());
 
-    act(() => result.current.requestRemoval('account-a', 'Anon user'));
+    await act(() => result.current.requestRemoval('account-a', 'Anon user'));
     await act(() => result.current.runPendingRemoval());
     await act(() => result.current.runPendingRemoval());
 
@@ -312,9 +311,9 @@ describe('useAccountRemoval', () => {
       removed: true,
       outcome: 'switched-to-self-custodial',
     });
-    const { result } = renderHook(() => useAccountRemoval());
+    const { result } = await renderHook(() => useAccountRemoval());
 
-    act(() => result.current.requestRemoval('account-a', 'Anon user'));
+    await act(() => result.current.requestRemoval('account-a', 'Anon user'));
     await act(() => result.current.runPendingRemoval());
 
     expect(navigatedThroughLock).toBe(true);

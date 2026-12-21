@@ -1,6 +1,5 @@
-import { useEffect, useRef } from 'react';
-
 import { haptics } from '@app/utils/haptics';
+import { useEffect, useRef } from 'react';
 
 /**
  * One haptic per error, as it appears. Errors are told apart by identity: a re-render

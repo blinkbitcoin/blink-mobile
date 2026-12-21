@@ -1,10 +1,9 @@
-import { useEffect, useMemo } from 'react';
-
 import { usePersonalDetailsQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { ShippingAddress } from '@app/screens/card-screen/types';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
 import { toastShow } from '@app/utils/toast';
+import { useEffect, useMemo } from 'react';
 
 export const useShippingAddressData = () => {
   const isAuthed = useIsAuthed();

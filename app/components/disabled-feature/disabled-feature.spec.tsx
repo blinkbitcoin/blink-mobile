@@ -1,8 +1,6 @@
-import React from 'react';
-import { Text } from 'react-native';
-import { fireEvent, render } from '@testing-library/react-native';
-
 import { DisabledFeature } from '@app/components/disabled-feature/disabled-feature';
+import { fireEvent, render } from '@testing-library/react-native';
+import { Text } from 'react-native';
 
 type RenderedNode = {
   type: string;
@@ -11,8 +9,8 @@ type RenderedNode = {
 };
 
 describe('DisabledFeature', () => {
-  it('keeps children interactive and undimmed when not disabled', () => {
-    const { getByText, toJSON } = render(
+  it('keeps children interactive and undimmed when not disabled', async () => {
+    const { getByText, toJSON } = await render(
       <DisabledFeature disabled={false}>
         <Text>child-content</Text>
       </DisabledFeature>,
@@ -26,8 +24,8 @@ describe('DisabledFeature', () => {
     expect(innerView.props.pointerEvents).toBe('box-none');
   });
 
-  it('dims the content with opacity 0.5 when disabled', () => {
-    const { toJSON, getByText } = render(
+  it('dims the content with opacity 0.5 when disabled', async () => {
+    const { toJSON, getByText } = await render(
       <DisabledFeature disabled={true}>
         <Text>inner</Text>
       </DisabledFeature>,
@@ -40,8 +38,8 @@ describe('DisabledFeature', () => {
     expect(tree.props.style).toEqual(expect.objectContaining({ opacity: 0.5 }));
   });
 
-  it('blocks pointer events on the inner content when disabled', () => {
-    const { toJSON } = render(
+  it('blocks pointer events on the inner content when disabled', async () => {
+    const { toJSON } = await render(
       <DisabledFeature disabled={true}>
         <Text>inner</Text>
       </DisabledFeature>,
@@ -52,15 +50,15 @@ describe('DisabledFeature', () => {
     expect(innerView.props.pointerEvents).toBe('none');
   });
 
-  it('keeps the same tree shape across a disabled toggle, so children never remount', () => {
-    const { toJSON, rerender } = render(
+  it('keeps the same tree shape across a disabled toggle, so children never remount', async () => {
+    const { toJSON, rerender } = await render(
       <DisabledFeature disabled={false}>
         <Text>stable</Text>
       </DisabledFeature>,
     );
     const enabledTree = toJSON() as RenderedNode;
 
-    rerender(
+    await rerender(
       <DisabledFeature disabled={true}>
         <Text>stable</Text>
       </DisabledFeature>,
@@ -68,14 +66,16 @@ describe('DisabledFeature', () => {
     const disabledTree = toJSON() as RenderedNode;
 
     expect(disabledTree.type).toBe(enabledTree.type);
-    expect((disabledTree.children?.[0] as RenderedNode).type).toBe(
-      (enabledTree.children?.[0] as RenderedNode).type,
-    );
+    const disabledChild = disabledTree.children?.[0] as RenderedNode | undefined;
+    const enabledChild = enabledTree.children?.[0] as RenderedNode | undefined;
+    expect(disabledChild).toBeDefined();
+    expect(enabledChild).toBeDefined();
+    expect(disabledChild?.type).toBe(enabledChild?.type);
   });
 
-  it('calls onDisabledPress when the wrapper is tapped', () => {
+  it('calls onDisabledPress when the wrapper is tapped', async () => {
     const onDisabledPress = jest.fn();
-    const { getByLabelText } = render(
+    const { getByLabelText } = await render(
       <DisabledFeature
         disabled={true}
         onDisabledPress={onDisabledPress}
@@ -86,24 +86,24 @@ describe('DisabledFeature', () => {
     );
 
     /** The wrapper is what a screen reader reaches now, so it is what gets pressed. */
-    fireEvent.press(getByLabelText('tap-me'));
+    await fireEvent.press(getByLabelText('tap-me'));
     expect(onDisabledPress).toHaveBeenCalledTimes(1);
   });
 
-  it('does not throw when tapped and onDisabledPress is omitted', () => {
-    const { getByLabelText } = render(
+  it('does not throw when tapped and onDisabledPress is omitted', async () => {
+    const { getByLabelText } = await render(
       <DisabledFeature disabled={true} accessibilityLabel="tap-me">
         <Text>child</Text>
       </DisabledFeature>,
     );
 
-    expect(() => fireEvent.press(getByLabelText('tap-me'))).not.toThrow();
+    await expect(fireEvent.press(getByLabelText('tap-me'))).resolves.toBeUndefined();
   });
 
   /** A screen reader activates a child's onPress without touching pointerEvents. */
   describe('accessibility', () => {
-    it('takes the children out of the accessibility tree when disabled', () => {
-      const { toJSON } = render(
+    it('takes the children out of the accessibility tree when disabled', async () => {
+      const { toJSON } = await render(
         <DisabledFeature disabled={true} accessibilityLabel="Stable Balance">
           <Text>inner</Text>
         </DisabledFeature>,
@@ -115,8 +115,8 @@ describe('DisabledFeature', () => {
       expect(innerView.props.importantForAccessibility).toBe('no-hide-descendants');
     });
 
-    it('leaves the children reachable when not disabled', () => {
-      const { toJSON } = render(
+    it('leaves the children reachable when not disabled', async () => {
+      const { toJSON } = await render(
         <DisabledFeature disabled={false} accessibilityLabel="Stable Balance">
           <Text>inner</Text>
         </DisabledFeature>,
@@ -128,8 +128,8 @@ describe('DisabledFeature', () => {
       expect(innerView.props.importantForAccessibility).toBe('auto');
     });
 
-    it('stands in for the hidden children as a single named button', () => {
-      const { toJSON } = render(
+    it('stands in for the hidden children as a single named button', async () => {
+      const { toJSON } = await render(
         <DisabledFeature disabled={true} accessibilityLabel="Stable Balance">
           <Text>inner</Text>
         </DisabledFeature>,
@@ -143,9 +143,9 @@ describe('DisabledFeature', () => {
     });
 
     /** Announcing it disabled would tell the user not to bother activating it. */
-    it('stays activatable rather than announcing itself as disabled', () => {
+    it('stays activatable rather than announcing itself as disabled', async () => {
       const onDisabledPress = jest.fn();
-      const { toJSON, getByLabelText } = render(
+      const { toJSON, getByLabelText } = await render(
         <DisabledFeature
           disabled={true}
           onDisabledPress={onDisabledPress}
@@ -159,12 +159,12 @@ describe('DisabledFeature', () => {
         expect.objectContaining({ disabled: false }),
       );
 
-      fireEvent.press(getByLabelText('Stable Balance'));
+      await fireEvent.press(getByLabelText('Stable Balance'));
       expect(onDisabledPress).toHaveBeenCalledTimes(1);
     });
 
-    it('claims neither the role nor the label while the feature is available', () => {
-      const { toJSON } = render(
+    it('claims neither the role nor the label while the feature is available', async () => {
+      const { toJSON } = await render(
         <DisabledFeature disabled={false} accessibilityLabel="Stable Balance">
           <Text>inner</Text>
         </DisabledFeature>,

@@ -17,22 +17,21 @@
  *   - Set amount switches to Lightning invoice with the amount
  *   - New on-chain address: offered on the on-chain page, rotates once per tap
  */
-import React from 'react';
-import { it } from '@jest/globals';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import Clipboard from '@react-native-clipboard/clipboard';
 
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { i18nObject } from '@app/i18n/i18n-util';
 import { WalletCurrency } from '@app/graphql/generated';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import ReceiveScreen from '@app/screens/receive-bitcoin-screen/receive-screen';
-import { ActionButton } from '@app/components/action-button';
-import { toastShow } from '@app/utils/toast';
 import { AccountType, ActiveWalletStatus, toWalletId, type WalletState } from '@app/types/wallet';
+import { toastShow } from '@app/utils/toast';
+import { it } from '@jest/globals';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import type React from 'react';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-const flushAsync = () =>
+const flushAsync = async () =>
   act(
     () =>
       new Promise<void>((resolve) => {
@@ -50,6 +49,29 @@ const mockPersistentState = jest.fn();
 const mockAddPendingAutoConvert = jest.fn();
 const mockFetchAutoConvertMinSats = jest.fn();
 const mockUseMyLnUpdatesSubscription = jest.fn();
+
+/** Test Renderer exposes host elements only, so the real ActionButton renders inside a
+ *  probe that records the props it was given: the double-tap test calls onPress directly. */
+const mockActionButtonProps = jest.fn();
+jest.mock('@app/components/action-button', () => {
+  const actual = jest.requireActual('@app/components/action-button');
+  const { createElement } = jest.requireActual('react');
+  return {
+    ...actual,
+    ActionButton: (props: Record<string, unknown>) => {
+      mockActionButtonProps(props);
+      return createElement(actual.ActionButton, props);
+    },
+  };
+});
+const actionButtonPress = (label: string): (() => void) => {
+  const props = mockActionButtonProps.mock.calls
+    .map(([p]) => p as { label: string; onPress: () => void })
+    .filter((p) => p.label === label)
+    .at(-1);
+  if (!props) throw new Error(`no ActionButton labelled ${label}`);
+  return props.onPress;
+};
 
 jest.mock('@app/self-custodial/bridge', () => ({
   createReceiveLightning: () => mockReceiveLightning,
@@ -149,7 +171,7 @@ jest.mock('@app/hooks', () => {
     }),
     useAppConfig: () => ({
       appConfig: {
-        galoyInstance: {
+        blinkInstance: {
           lnAddressHostname: 'spark.tips',
           name: 'Blink',
           posUrl: 'https://pay.blink.sv',
@@ -235,7 +257,11 @@ jest.mock('react-native-reanimated', () => {
   const { View: RNView, Animated: RNAnimated } = jest.requireActual('react-native');
   return {
     __esModule: true,
+    // The official mock first, so whatever gesture-handler 3 calls into
+    // Reanimated is there; this spec's own entries below still win.
+    ...jest.requireActual('react-native-reanimated/mock'),
     default: {
+      ...jest.requireActual('react-native-reanimated/mock').default,
       View: RNView,
       createAnimatedComponent: (component: React.ComponentType) =>
         RNAnimated.createAnimatedComponent(component),
@@ -256,7 +282,7 @@ jest.mock('react-native-reanimated-carousel', () => {
 
   type CarouselRenderInfo = {
     index: number;
-    animationValue: { value: number };
+    relativeProgress: { value: number };
   };
 
   type CarouselProps = {
@@ -269,18 +295,19 @@ jest.mock('react-native-reanimated-carousel', () => {
     <RNView testID="carousel">
       {props.data.map((_: number, index: number) => (
         <RNPressable
+          // biome-ignore lint/suspicious/noArrayIndexKey: carousel pages are positional; the index is the page identity in this mock
           key={index}
           testID={`carousel-page-${index}`}
           onPress={() => props.onSnapToItem(index)}
         >
-          {props.renderItem({ index, animationValue: { value: 0 } })}
+          {props.renderItem({ index, relativeProgress: { value: 0 } })}
         </RNPressable>
       ))}
     </RNView>
   ));
   Carousel.displayName = 'MockCarousel';
 
-  return { __esModule: true, default: Carousel };
+  return { __esModule: true, Carousel };
 });
 
 jest.mock('@app/screens/receive-bitcoin-screen/qr-view', () => {
@@ -337,8 +364,8 @@ const baseSelfCustodialWallet = {
 
 const basePersistentState = {
   schemaVersion: 8,
-  galoyInstance: { id: 'Main' as const },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' as const },
+  blinkAuthToken: '',
 };
 
 const setupSelfCustodial = (
@@ -379,7 +406,7 @@ describe('ReceiveScreen — self-custodial', () => {
 
   describe('UI structure', () => {
     it('renders the receive screen container with carousel', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -397,7 +424,7 @@ describe('ReceiveScreen — self-custodial', () => {
 
   describe('PayCode QR by default (BTC + LN address)', () => {
     it('renders the PayCode QR on page 0', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -410,7 +437,7 @@ describe('ReceiveScreen — self-custodial', () => {
     });
 
     it('shows the lightning address as the payment identifier', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -422,7 +449,7 @@ describe('ReceiveScreen — self-custodial', () => {
     });
 
     it('does not generate a Lightning invoice while on PayCode', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -439,7 +466,7 @@ describe('ReceiveScreen — self-custodial', () => {
     });
 
     it('copies the lightning address when tapping the payment identifier', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -449,7 +476,7 @@ describe('ReceiveScreen — self-custodial', () => {
         expect(screen.getByText('alice@spark.tips')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByText('alice@spark.tips'));
+      await fireEvent.press(screen.getByText('alice@spark.tips'));
 
       expect(Clipboard.setString).toHaveBeenCalledTimes(1);
       expect(Clipboard.setString).toHaveBeenCalledWith('alice@spark.tips');
@@ -466,7 +493,7 @@ describe('ReceiveScreen — self-custodial', () => {
         },
       );
 
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -494,7 +521,7 @@ describe('ReceiveScreen — self-custodial', () => {
         },
       );
 
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -513,7 +540,7 @@ describe('ReceiveScreen — self-custodial', () => {
     it('falls back to Lightning when no lightning address is registered', async () => {
       setupSelfCustodial({ lightningAddress: undefined });
 
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -531,7 +558,7 @@ describe('ReceiveScreen — self-custodial', () => {
     it('falls back to Lightning when the lightning address is malformed', async () => {
       setupSelfCustodial({ lightningAddress: 'not-a-valid-address' });
 
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -549,7 +576,7 @@ describe('ReceiveScreen — self-custodial', () => {
 
   describe('Wallet toggle BTC ↔ USD', () => {
     it('BTC PayCode → toggle to USD switches to Lightning Dollar invoice', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -559,7 +586,7 @@ describe('ReceiveScreen — self-custodial', () => {
         expect(screen.getByTestId('qr-view-PayCode')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -578,7 +605,7 @@ describe('ReceiveScreen — self-custodial', () => {
         },
       );
 
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -591,7 +618,7 @@ describe('ReceiveScreen — self-custodial', () => {
         expect(screen.getByTestId('qr-view-Lightning')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -603,7 +630,7 @@ describe('ReceiveScreen — self-custodial', () => {
 
   describe('Header title follows invoice type', () => {
     it('uses the lightning-address label while on PayCode', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -622,7 +649,7 @@ describe('ReceiveScreen — self-custodial', () => {
 
   describe('Action buttons (copy/share) on PayCode', () => {
     it('renders copy and share buttons', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -636,7 +663,7 @@ describe('ReceiveScreen — self-custodial', () => {
     });
 
     it('copies the LN address via the copy button', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -646,7 +673,7 @@ describe('ReceiveScreen — self-custodial', () => {
         expect(screen.getByText('alice@spark.tips')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
+      await fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
 
       expect(Clipboard.setString).toHaveBeenCalledWith('alice@spark.tips');
     });
@@ -664,14 +691,14 @@ describe('ReceiveScreen — self-custodial', () => {
     });
 
     const renderOnOnchainPage = async () => {
-      const view = render(
+      const view = await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
       );
       await flushAsync();
       await flushAsync();
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
       await waitFor(() => {
         expect(screen.getByText(shown(currentAddress))).toBeTruthy();
       });
@@ -679,7 +706,7 @@ describe('ReceiveScreen — self-custodial', () => {
     };
 
     it('is only offered on the on-chain page', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -689,7 +716,7 @@ describe('ReceiveScreen — self-custodial', () => {
 
       expect(screen.queryByText(LL.ReceiveScreen.newAddress())).toBeNull();
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
 
       await waitFor(() => {
         expect(screen.getByText(LL.ReceiveScreen.newAddress())).toBeTruthy();
@@ -699,7 +726,7 @@ describe('ReceiveScreen — self-custodial', () => {
     it('asks the SDK for a fresh address, shows it and confirms it', async () => {
       await renderOnOnchainPage();
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
+      await fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
 
       await waitFor(() => {
         expect(screen.getByText(shown(freshAddress))).toBeTruthy();
@@ -725,13 +752,19 @@ describe('ReceiveScreen — self-custodial', () => {
           }),
       );
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
+      // A press's act only settles once the rotation does, and the unmount below must not
+      // wait for it: the handler is called directly, and its promise collected at the end.
+      let pressing: unknown;
+      await act(async () => {
+        pressing = actionButtonPress(LL.ReceiveScreen.newAddress())();
+      });
       await flushAsync();
       expect(mockReceiveOnchain).toHaveBeenLastCalledWith({ newAddress: true });
-      view.unmount();
+      await view.unmount();
 
       await act(async () => {
         finishRotation();
+        await pressing;
       });
       await flushAsync();
 
@@ -743,9 +776,7 @@ describe('ReceiveScreen — self-custodial', () => {
 
       // Both taps reach the handler before React re-renders, which is the case the
       // in-flight guard exists for: fireEvent would see the disabled button and skip.
-      const { onPress } = screen
-        .UNSAFE_getAllByType(ActionButton)
-        .find((button) => button.props.label === LL.ReceiveScreen.newAddress())!.props;
+      const onPress = actionButtonPress(LL.ReceiveScreen.newAddress());
       await act(async () => {
         onPress();
         onPress();
@@ -764,7 +795,7 @@ describe('ReceiveScreen — self-custodial', () => {
       await renderOnOnchainPage();
       mockReceiveOnchain.mockResolvedValueOnce({ errors: [{ message: 'sdk down' }] });
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
+      await fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
 
       await waitFor(() => {
         expect(toastShow).toHaveBeenCalledWith(
@@ -779,14 +810,14 @@ describe('ReceiveScreen — self-custodial', () => {
 
     it('retries from New after the first address request failed', async () => {
       mockReceiveOnchain.mockResolvedValueOnce({ errors: [{ message: 'offline' }] });
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
       );
       await flushAsync();
       await flushAsync();
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
       await flushAsync();
       expect(screen.queryByText(shown(currentAddress))).toBeNull();
 
@@ -794,13 +825,13 @@ describe('ReceiveScreen — self-custodial', () => {
       expect(identifier.props.children).toBeFalsy();
       expect(screen.getByText(LL.ReceiveScreen.onchainAddressLoadFailed())).toBeTruthy();
       expect(screen.queryByText('QR-OnChain')).toBeNull();
-      fireEvent.press(identifier);
+      await fireEvent.press(identifier);
       expect(Clipboard.setString).not.toHaveBeenCalled();
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
+      await fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
       expect(Clipboard.setString).not.toHaveBeenCalled();
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
+      await fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
 
       await waitFor(() => {
         expect(screen.getByText(shown(freshAddress))).toBeTruthy();

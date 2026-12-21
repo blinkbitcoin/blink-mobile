@@ -1,10 +1,10 @@
-import React, { useCallback, useRef, useState } from 'react';
-
 import { ErrorMsgBottomSheet } from '@app/components/error-msg-bottom-sheet';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { isUnpaidConversionConvertingBack } from '../amount-fixable-error';
 import { useGoHomeAfterSend } from '../hooks/use-home-on-back-after-send';

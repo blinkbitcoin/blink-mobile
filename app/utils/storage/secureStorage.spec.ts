@@ -1,7 +1,7 @@
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { it } from '@jest/globals';
 import { Platform } from 'react-native';
-
-import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { AUTH_TOKEN_KEYCHAIN_SLOT } from './stored-names';
 
 /** eraseEntireLegacyStore is a no-op off iOS, so the platform has to be pinned. */
 const setPlatform = (os: typeof Platform.OS) => {
@@ -21,10 +21,12 @@ const mockResetGenericPassword = jest.fn();
 
 const mockRecordError = jest.fn();
 const mockCrashlyticsLog = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-  log: (...args: unknown[]) => mockCrashlyticsLog(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+    log: (...args: unknown[]) => mockCrashlyticsLog(...args),
+  })),
+);
 
 // The six non-mnemonic slots now read and write through the Keychain-backed
 // store (blinkbitcoin/blink-wip#1161). The legacy mock below still drives every
@@ -554,7 +556,7 @@ describe('KeyStoreWrapper per-account mnemonic methods', () => {
      * handed back, which is what a slow keychain read is: it resolves with what
      * it saw when it started, not with what the store holds by then.
      */
-    const backedByWrites = (
+    const backedByWrites = async (
       stored: Map<string, string>,
       holdRead: (server: string) => Promise<void> = async () => {},
     ) => {
@@ -576,7 +578,7 @@ describe('KeyStoreWrapper per-account mnemonic methods', () => {
     };
 
     /** Holds the first read of the tracked list open until it is released. */
-    const holdFirstListRead = () => {
+    const holdFirstListRead = async () => {
       let release = () => {};
       let reads = 0;
       const hold = async (server: string) => {
@@ -601,8 +603,8 @@ describe('KeyStoreWrapper per-account mnemonic methods', () => {
 
     it('holds the second transaction until the first has written', async () => {
       const stored = new Map<string, string>();
-      const first = holdFirstListRead();
-      backedByWrites(stored, first.hold);
+      const first = await holdFirstListRead();
+      await backedByWrites(stored, first.hold);
 
       const bothRecorded = Promise.all([
         KeyStoreWrapper.setMnemonicForAccount('alice', 'alice words'),
@@ -622,7 +624,7 @@ describe('KeyStoreWrapper per-account mnemonic methods', () => {
 
     it('keeps both ids when two accounts are recorded at once', async () => {
       const stored = new Map<string, string>();
-      backedByWrites(stored);
+      await backedByWrites(stored);
 
       await Promise.all([
         KeyStoreWrapper.setMnemonicForAccount('alice', 'alice words'),
@@ -634,8 +636,8 @@ describe('KeyStoreWrapper per-account mnemonic methods', () => {
 
     it('does not let a slow read resurrect an id another transaction dropped', async () => {
       const stored = new Map<string, string>([[LIST_SERVER, 'alice']]);
-      const first = holdFirstListRead();
-      backedByWrites(stored, first.hold);
+      const first = await holdFirstListRead();
+      await backedByWrites(stored, first.hold);
       mockRemove.mockResolvedValue(undefined);
 
       const bothDone = Promise.all([
@@ -1878,13 +1880,13 @@ describe('KeyStoreWrapper active-token methods', () => {
   });
 
   describe('getActiveToken', () => {
-    it("returns the stored token from the 'galoyAuthToken' key", async () => {
+    it(`returns the stored token from the '${AUTH_TOKEN_KEYCHAIN_SLOT}' key`, async () => {
       mockGet.mockResolvedValue('ory_st_secret');
 
       const result = await KeyStoreWrapper.getActiveToken();
 
       expect(result).toBe('ory_st_secret');
-      expect(mockGet).toHaveBeenCalledWith('galoyAuthToken');
+      expect(mockGet).toHaveBeenCalledWith(AUTH_TOKEN_KEYCHAIN_SLOT);
     });
 
     it('returns an empty string when the key is missing or the keystore fails', async () => {
@@ -1947,21 +1949,21 @@ describe('KeyStoreWrapper active-token methods', () => {
 
   describe('migrating the active-token slot', () => {
     it('moves a token that still lives in the legacy store', async () => {
-      onlyInLegacyStore({ galoyAuthToken: 'ory_st_secret' });
+      onlyInLegacyStore({ [AUTH_TOKEN_KEYCHAIN_SLOT]: 'ory_st_secret' });
 
       expect(await KeyStoreWrapper.readActiveToken()).toEqual({
         status: 'found',
         token: 'ory_st_secret',
       });
-      expectMigratedWrite('galoyAuthToken', 'ory_st_secret');
-      expect(mockRemove).toHaveBeenCalledWith('galoyAuthToken');
+      expectMigratedWrite(AUTH_TOKEN_KEYCHAIN_SLOT, 'ory_st_secret');
+      expect(mockRemove).toHaveBeenCalledWith(AUTH_TOKEN_KEYCHAIN_SLOT);
     });
 
     // The steady state after migration: the legacy library is never touched
     // again, which is what keeps its unscoped reinstall wipe from firing.
     it('stops reading the legacy store once the token has moved', async () => {
       mockGetInternet.mockResolvedValue({
-        username: 'galoyAuthToken',
+        username: AUTH_TOKEN_KEYCHAIN_SLOT,
         password: 'ory_st_secret',
       });
 
@@ -1978,7 +1980,7 @@ describe('KeyStoreWrapper active-token methods', () => {
       const result = await KeyStoreWrapper.setActiveToken('ory_st_secret');
 
       expect(result).toBe(true);
-      expectMigratedWrite('galoyAuthToken', 'ory_st_secret');
+      expectMigratedWrite(AUTH_TOKEN_KEYCHAIN_SLOT, 'ory_st_secret');
       expect(mockSet).not.toHaveBeenCalled();
     });
 
@@ -1998,7 +2000,7 @@ describe('KeyStoreWrapper active-token methods', () => {
       const result = await KeyStoreWrapper.removeActiveToken();
 
       expect(result).toBe(true);
-      expect(mockRemove).toHaveBeenCalledWith('galoyAuthToken');
+      expect(mockRemove).toHaveBeenCalledWith(AUTH_TOKEN_KEYCHAIN_SLOT);
     });
 
     it('returns false when the keystore rejects', async () => {
@@ -2041,7 +2043,7 @@ describe('KeyStoreWrapper clearUninstallSurvivingCredentials', () => {
     await KeyStoreWrapper.clearUninstallSurvivingCredentials(onFailure);
 
     for (const slot of [
-      'galoyAuthToken',
+      AUTH_TOKEN_KEYCHAIN_SLOT,
       'sessionProfiles',
       // The app lock survives an uninstall in the new store exactly as the
       // session did, and a reinstall booting into someone else's PIN strands
@@ -2071,7 +2073,7 @@ describe('KeyStoreWrapper clearUninstallSurvivingCredentials', () => {
    * handed and no others: one that went then may be the new owner's by now.
    */
   it('erases only the slots it is asked for and returns the ones still owed', async () => {
-    legacyRefusesToDrop('galoyAuthToken');
+    legacyRefusesToDrop(AUTH_TOKEN_KEYCHAIN_SLOT);
 
     const owed = await KeyStoreWrapper.clearUninstallSurvivingCredentials(onFailure, [
       'active token',
@@ -2097,20 +2099,20 @@ describe('KeyStoreWrapper clearUninstallSurvivingCredentials', () => {
   });
 
   it('retries a failed removal once and stays silent when the retry lands', async () => {
-    onlyInLegacyStore({ galoyAuthToken: 'still here' });
+    onlyInLegacyStore({ [AUTH_TOKEN_KEYCHAIN_SLOT]: 'still here' });
     mockRemove
       .mockRejectedValueOnce(new Error('keystore busy')) // token, attempt 1
       .mockResolvedValue(undefined);
 
     await KeyStoreWrapper.clearUninstallSurvivingCredentials(onFailure);
 
-    const tokenAttempts = mockRemove.mock.calls.filter(([k]) => k === 'galoyAuthToken');
+    const tokenAttempts = mockRemove.mock.calls.filter(([k]) => k === AUTH_TOKEN_KEYCHAIN_SLOT);
     expect(tokenAttempts).toHaveLength(2);
     expect(onFailure).not.toHaveBeenCalled();
   });
 
   it('reports a persistently failing token removal and still wipes the profiles', async () => {
-    legacyRefusesToDrop('galoyAuthToken');
+    legacyRefusesToDrop(AUTH_TOKEN_KEYCHAIN_SLOT);
 
     await KeyStoreWrapper.clearUninstallSurvivingCredentials(onFailure);
 

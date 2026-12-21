@@ -1,6 +1,5 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { CODE_CHECK_HOLD_MS, useCodeCheckHold } from '@app/hooks/use-code-check-hold';
+import { renderHook } from '@testing-library/react-native';
 
 const mockSetOptions = jest.fn();
 const mockUnsubscribe = jest.fn();
@@ -29,18 +28,18 @@ describe('useCodeCheckHold', () => {
     mockBeforeRemove = undefined;
   });
 
-  it('holds nothing while no code is checked', () => {
+  it('holds nothing while no code is checked', async () => {
     const onHold = jest.fn();
-    renderHook(() => useCodeCheckHold(false, { onHold }));
+    await renderHook(() => useCodeCheckHold(false, { onHold }));
 
     expect(mockSetOptions).not.toHaveBeenCalled();
     expect(onHold).not.toHaveBeenCalled();
     expect(mockBeforeRemove).toBeUndefined();
   });
 
-  it("refuses the user's ways back while a code is checked, not the app's own resets", () => {
+  it("refuses the user's ways back while a code is checked, not the app's own resets", async () => {
     const onHold = jest.fn();
-    renderHook(() => useCodeCheckHold(true, { onHold }));
+    await renderHook(() => useCodeCheckHold(true, { onHold }));
 
     expect(mockSetOptions).toHaveBeenCalledWith({ gestureEnabled: false });
     expect(onHold).toHaveBeenCalledTimes(1);
@@ -49,14 +48,14 @@ describe('useCodeCheckHold', () => {
     expect(isRemovalRefused('RESET')).toBe(false);
   });
 
-  it('lets them go once the check ends', () => {
+  it('lets them go once the check ends', async () => {
     const onRelease = jest.fn();
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ isChecking }: { isChecking: boolean }) => useCodeCheckHold(isChecking, { onRelease }),
       { initialProps: { isChecking: true } },
     );
 
-    rerender({ isChecking: false });
+    await rerender({ isChecking: false });
 
     expect(mockUnsubscribe).toHaveBeenCalledTimes(1);
     expect(mockSetOptions).toHaveBeenLastCalledWith({ gestureEnabled: true });
@@ -64,17 +63,17 @@ describe('useCodeCheckHold', () => {
   });
 
   /** A request that never settles must not keep the user on the screen for good. */
-  it('lets them go once a check takes too long, and only once', () => {
+  it('lets them go once a check takes too long, and only once', async () => {
     jest.useFakeTimers();
     try {
       const onRelease = jest.fn();
-      const { unmount } = renderHook(() => useCodeCheckHold(true, { onRelease }));
+      const { unmount } = await renderHook(() => useCodeCheckHold(true, { onRelease }));
 
       jest.advanceTimersByTime(CODE_CHECK_HOLD_MS);
       expect(onRelease).toHaveBeenCalledTimes(1);
       expect(mockSetOptions).toHaveBeenLastCalledWith({ gestureEnabled: true });
 
-      unmount();
+      await unmount();
       expect(onRelease).toHaveBeenCalledTimes(1);
       expect(mockUnsubscribe).toHaveBeenCalledTimes(1);
     } finally {
@@ -82,10 +81,10 @@ describe('useCodeCheckHold', () => {
     }
   });
 
-  it('lets them go when the screen goes away', () => {
-    const { unmount } = renderHook(() => useCodeCheckHold(true));
+  it('lets them go when the screen goes away', async () => {
+    const { unmount } = await renderHook(() => useCodeCheckHold(true));
 
-    unmount();
+    await unmount();
 
     expect(mockUnsubscribe).toHaveBeenCalledTimes(1);
     expect(mockSetOptions).toHaveBeenLastCalledWith({ gestureEnabled: true });

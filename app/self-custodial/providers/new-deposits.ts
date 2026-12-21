@@ -1,6 +1,5 @@
-import { type DepositInfo } from '@breeztech/breez-sdk-spark-react-native';
-
 import { reportError } from '@app/utils/error-logging';
+import type { DepositInfo } from '@breeztech/breez-sdk-spark-react-native';
 
 type NewDepositsListener = (deposits: readonly DepositInfo[]) => void;
 

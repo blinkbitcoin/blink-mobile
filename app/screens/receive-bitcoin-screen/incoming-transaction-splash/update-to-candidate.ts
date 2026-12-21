@@ -1,6 +1,6 @@
 import { TxNotificationType } from '@app/graphql/generated';
 
-import { SplashCandidate, SplashPaymentType } from './types';
+import { type SplashCandidate, SplashPaymentType } from './types';
 
 type UpdateTransaction = SplashCandidate['transaction'];
 

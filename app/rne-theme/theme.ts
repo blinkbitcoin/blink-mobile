@@ -1,8 +1,7 @@
-import { Platform, StyleProp, TextStyle } from 'react-native';
-
 import { createTheme } from '@rn-vui/themed';
+import { Platform, type StyleProp, type TextStyle } from 'react-native';
 
-import { light, dark } from './colors';
+import { dark, light } from './colors';
 import { fonts } from './fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from './text-scaling';
 

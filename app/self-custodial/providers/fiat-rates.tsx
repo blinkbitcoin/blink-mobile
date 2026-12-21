@@ -1,4 +1,18 @@
-import React, {
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import {
+  getSelfCustodialFiatCurrencies,
+  withSelfCustodialFiatCurrencies,
+} from '@app/store/persistent-state/self-custodial-fiat-currencies';
+import {
+  getSelfCustodialFiatRates,
+  type StoredFiatRates,
+  withSelfCustodialFiatRates,
+} from '@app/store/persistent-state/self-custodial-fiat-rates';
+import type { DisplayCurrencyEntry } from '@app/types/currency';
+import { type FiatRate, RateFreshness, rateFreshness } from '@app/types/price';
+import { ActiveWalletStatus } from '@app/types/wallet';
+import type React from 'react';
+import {
   createContext,
   useCallback,
   useContext,
@@ -8,20 +22,6 @@ import React, {
   useState,
 } from 'react';
 import { AppState } from 'react-native';
-
-import { usePersistentStateContext } from '@app/store/persistent-state';
-import {
-  getSelfCustodialFiatCurrencies,
-  withSelfCustodialFiatCurrencies,
-} from '@app/store/persistent-state/self-custodial-fiat-currencies';
-import {
-  getSelfCustodialFiatRates,
-  withSelfCustodialFiatRates,
-  type StoredFiatRates,
-} from '@app/store/persistent-state/self-custodial-fiat-rates';
-import { type DisplayCurrencyEntry } from '@app/types/currency';
-import { rateFreshness, RateFreshness, type FiatRate } from '@app/types/price';
-import { ActiveWalletStatus } from '@app/types/wallet';
 
 import { listFiatCurrencies, listFiatRates } from '../bridge/fiat';
 import { recordErrorOnce } from '../logging';

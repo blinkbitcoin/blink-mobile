@@ -1,15 +1,14 @@
-import React from 'react';
-import { Alert, AlertButton } from 'react-native';
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
-import { ThemeProvider } from '@rn-vui/themed';
-
-import { SecurityScreen } from '@app/screens/settings-screen/security-screen';
 import theme from '@app/rne-theme/theme';
-import { PinScreenPurpose } from '@app/utils/enum';
+import { SecurityScreen } from '@app/screens/settings-screen/security-screen';
 import { PersistentStateContext } from '@app/store/persistent-state';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 import { AccountType } from '@app/types/wallet';
+import { PinScreenPurpose } from '@app/utils/enum';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import React from 'react';
+import { Alert, type AlertButton } from 'react-native';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 const mockActiveAccount = jest.fn();
 const mockBackupState = jest.fn();
@@ -20,9 +19,10 @@ const mockUseFocusEffect = jest.fn();
 const mockGetIsBiometricsEnabled = jest.fn();
 const mockGetIsPinEnabled = jest.fn();
 const mockRemovePin = jest.fn();
+const mockClearPinFailureState = jest.fn();
 const mockSetIsBiometricsEnabled = jest.fn();
 const mockRemoveIsBiometricsEnabled = jest.fn();
-const mockClearPinFailureState = jest.fn();
+const mockToastShow = jest.fn();
 const mockEmailDelete = jest.fn();
 const mockRegistrationInitiate = jest.fn();
 const mockUpdateState = jest.fn();
@@ -52,8 +52,11 @@ jest.mock('@app/graphql/level-context', () => ({
 }));
 
 jest.mock('@apollo/client', () => ({
-  useApolloClient: () => ({}),
   gql: () => undefined,
+}));
+
+jest.mock('@apollo/client/react', () => ({
+  useApolloClient: () => ({}),
 }));
 
 /** The real Switch renders, so the hide-balance row can be driven by testID. */
@@ -97,7 +100,6 @@ jest.mock('@app/utils/storage/secureStorage', () => ({
   },
 }));
 
-const mockToastShow = jest.fn();
 jest.mock('@app/utils/toast', () => ({
   toastShow: (...args: unknown[]) => mockToastShow(...args),
 }));
@@ -134,12 +136,12 @@ jest.mock('@app/i18n/i18n-react', () => ({
       },
       SecurityScreen: {
         biometricTitle: () => 'Biometric',
-        biometryNotAvailable: () => 'Biometry not available',
-        biometryNotEnrolled: () => 'Biometry not enrolled',
         biometricDescription: () => 'Unlock with fingerprint or facial recognition.',
         hideBalanceTitle: () => 'Always hide balance',
         pinTitle: () => 'PIN code',
         pinDescription: () => 'Set a 4-digit numerical PIN to unlock',
+        biometryNotAvailable: () => 'Biometry not available',
+        biometryNotEnrolled: () => 'Biometry not enrolled',
         securityScore: {
           title: ({ done, total }: { done: number; total: number }) =>
             `Security score ${done}/${total}`,
@@ -162,10 +164,12 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
+type SecurityScreenProps = React.ComponentProps<typeof SecurityScreen>;
+
 const baseState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 /** Declared at module scope so `rerender(screenElement())` re-renders the same
@@ -185,14 +189,16 @@ const Harness: React.FC<{ initialState: PersistentState }> = ({ initialState }) 
         clearToken: async () => true,
       }}
     >
-      {/* eslint-disable @typescript-eslint/no-explicit-any */}
       <ThemeProvider theme={theme}>
         <SecurityScreen
-          navigation={{ navigate: mockNavigate } as any}
-          route={{ params: { mIsBiometricsEnabled: false, mIsPinEnabled: false } } as any}
+          navigation={{ navigate: mockNavigate } as unknown as SecurityScreenProps['navigation']}
+          route={
+            {
+              params: { mIsBiometricsEnabled: false, mIsPinEnabled: false },
+            } as unknown as SecurityScreenProps['route']
+          }
         />
       </ThemeProvider>
-      {/* eslint-enable @typescript-eslint/no-explicit-any */}
     </PersistentStateContext.Provider>
   );
 };
@@ -201,7 +207,7 @@ const screenElement = (initialState: PersistentState = baseState) => (
   <Harness initialState={initialState} />
 );
 
-const renderScreen = (initialState?: PersistentState) => render(screenElement(initialState));
+const renderScreen = async (initialState?: PersistentState) => render(screenElement(initialState));
 
 const hideBalanceChecked = (element: ReactTestInstance): boolean =>
   element.props.accessibilityState.checked;
@@ -245,16 +251,16 @@ const applyDefaultMocks = () => {
 describe('SecurityScreen security score card', () => {
   beforeEach(applyDefaultMocks);
 
-  it('shows the card for a self-custodial account', () => {
-    const { getByTestId } = renderScreen();
+  it('shows the card for a self-custodial account', async () => {
+    const { getByTestId } = await renderScreen();
 
     expect(getByTestId('security-score-card')).toBeTruthy();
   });
 
   /** Queries return matches in tree order, so this pins both the toggle order
    *  and the card sitting below all of them. */
-  it('renders the card under the device toggles', () => {
-    const { getAllByText } = renderScreen();
+  it('renders the card under the device toggles', async () => {
+    const { getAllByText } = await renderScreen();
 
     const sectionTitles = getAllByText(
       /^(Biometric|Always hide balance|PIN code|Security score .+)$/,
@@ -268,21 +274,21 @@ describe('SecurityScreen security score card', () => {
     ]);
   });
 
-  it('shows account signals for a custodial account instead of backup rows', () => {
+  it('shows account signals for a custodial account instead of backup rows', async () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.Custodial });
 
-    const { getByTestId, queryByTestId } = renderScreen();
+    const { getByTestId, queryByTestId } = await renderScreen();
 
     expect(getByTestId('security-score-twoFactor')).toBeTruthy();
     expect(getByTestId('security-score-emailVerified')).toBeTruthy();
     expect(queryByTestId('security-score-cloudBackup')).toBeNull();
   });
 
-  it('shows only device signals for a level-0 custodial account', () => {
+  it('shows only device signals for a level-0 custodial account', async () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.Custodial });
     mockIsAtLeastLevelOne.mockReturnValue(false);
 
-    const { getByTestId, queryByTestId } = renderScreen();
+    const { getByTestId, queryByTestId } = await renderScreen();
 
     expect(getByTestId('security-score-appLock')).toBeTruthy();
     expect(getByTestId('security-score-hideBalance')).toBeTruthy();
@@ -290,29 +296,29 @@ describe('SecurityScreen security score card', () => {
     expect(queryByTestId('security-score-emailVerified')).toBeNull();
   });
 
-  it('routes the 2FA signal to TOTP registration', () => {
+  it('routes the 2FA signal to TOTP registration', async () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.Custodial });
 
-    const { getByTestId } = renderScreen();
-    fireEvent.press(getByTestId('security-score-twoFactor'));
+    const { getByTestId } = await renderScreen();
+    await fireEvent.press(getByTestId('security-score-twoFactor'));
 
     expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationInitiate', {
       offersOnboarding: true,
     });
   });
 
-  it('routes the email signal to email registration', () => {
+  it('routes the email signal to email registration', async () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.Custodial });
 
-    const { getByTestId } = renderScreen();
-    fireEvent.press(getByTestId('security-score-emailVerified'));
+    const { getByTestId } = await renderScreen();
+    await fireEvent.press(getByTestId('security-score-emailVerified'));
 
     expect(mockNavigate).toHaveBeenCalledWith('emailRegistrationInitiate');
   });
 
   /** Registration is refused while the account already holds an address, so the
    *  card can't send this user through the sign-up screen (#4076 review). */
-  it('re-verifies instead of registering when the address is already on the account', () => {
+  it('re-verifies instead of registering when the address is already on the account', async () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.Custodial });
     mockSettingsData.mockReturnValue({
       me: {
@@ -321,8 +327,8 @@ describe('SecurityScreen security score card', () => {
       },
     });
 
-    const { getByTestId } = renderScreen();
-    fireEvent.press(getByTestId('security-score-emailVerified'));
+    const { getByTestId } = await renderScreen();
+    await fireEvent.press(getByTestId('security-score-emailVerified'));
 
     expect(Alert.alert).toHaveBeenCalledWith(
       'Email not verified',
@@ -341,8 +347,8 @@ describe('SecurityScreen security score card', () => {
       },
     });
 
-    const { getByTestId } = renderScreen();
-    fireEvent.press(getByTestId('security-score-emailVerified'));
+    const { getByTestId } = await renderScreen();
+    await fireEvent.press(getByTestId('security-score-emailVerified'));
     await act(async () => {
       await pressAlertButton('OK');
     });
@@ -354,18 +360,18 @@ describe('SecurityScreen security score card', () => {
     });
   });
 
-  it('routes the cloud-backup signal straight to the cloud backup screen', () => {
-    const { getByTestId } = renderScreen();
+  it('routes the cloud-backup signal straight to the cloud backup screen', async () => {
+    const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('security-score-cloudBackup'));
+    await fireEvent.press(getByTestId('security-score-cloudBackup'));
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialCloudBackup');
   });
 
-  it('routes the manual-backup signal to the manual backup chain', () => {
-    const { getByTestId } = renderScreen();
+  it('routes the manual-backup signal to the manual backup chain', async () => {
+    const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('security-score-manualBackup'));
+    await fireEvent.press(getByTestId('security-score-manualBackup'));
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupSecurityChecks');
   });
@@ -374,9 +380,9 @@ describe('SecurityScreen security score card', () => {
     const BiometricWrapper = jest.requireMock('@app/utils/biometricAuthentication').default;
     BiometricWrapper.readSensorAvailability.mockResolvedValue('available');
 
-    const { getByTestId } = renderScreen();
+    const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('security-score-appLock'));
+    await fireEvent.press(getByTestId('security-score-appLock'));
 
     await waitFor(() => expect(BiometricWrapper.authenticate).toHaveBeenCalled());
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -391,9 +397,9 @@ describe('SecurityScreen security score card', () => {
     it('opens the set-pin screen when there is no sensor', async () => {
       biometrics().readSensorAvailability.mockResolvedValue('unavailable');
 
-      const { getByTestId } = renderScreen();
+      const { getByTestId } = await renderScreen();
 
-      fireEvent.press(getByTestId('security-score-appLock'));
+      await fireEvent.press(getByTestId('security-score-appLock'));
 
       await waitFor(() =>
         expect(mockNavigate).toHaveBeenCalledWith('pin', {
@@ -407,9 +413,9 @@ describe('SecurityScreen security score card', () => {
     it('opens the set-pin screen when the sensor has no enrolment', async () => {
       biometrics().readSensorAvailability.mockResolvedValue('notEnrolled');
 
-      const { getByTestId } = renderScreen();
+      const { getByTestId } = await renderScreen();
 
-      fireEvent.press(getByTestId('security-score-appLock'));
+      await fireEvent.press(getByTestId('security-score-appLock'));
 
       await waitFor(() =>
         expect(mockNavigate).toHaveBeenCalledWith('pin', {
@@ -428,9 +434,9 @@ describe('SecurityScreen security score card', () => {
         (_description: string, _onSuccess: () => void, onFailure: () => void) => onFailure(),
       );
 
-      const { getByTestId } = renderScreen();
+      const { getByTestId } = await renderScreen();
 
-      fireEvent.press(getByTestId('security-score-appLock'));
+      await fireEvent.press(getByTestId('security-score-appLock'));
 
       await waitFor(() =>
         expect(mockNavigate).toHaveBeenCalledWith('pin', {
@@ -446,9 +452,9 @@ describe('SecurityScreen security score card', () => {
         onSuccess(),
       );
 
-      const { getByTestId } = renderScreen();
+      const { getByTestId } = await renderScreen();
 
-      fireEvent.press(getByTestId('security-score-appLock'));
+      await fireEvent.press(getByTestId('security-score-appLock'));
 
       await waitFor(() => expect(mockSetIsBiometricsEnabled).toHaveBeenCalledTimes(1));
       expect(mockNavigate).not.toHaveBeenCalled();
@@ -464,9 +470,9 @@ describe('SecurityScreen security score card', () => {
         onSuccess(),
       );
 
-      const { getByTestId } = renderScreen();
+      const { getByTestId } = await renderScreen();
 
-      fireEvent(getByTestId('biometrics-switch'), 'valueChange', true);
+      await fireEvent(getByTestId('biometrics-switch'), 'valueChange', true);
 
       await waitFor(() => expect(mockSetIsBiometricsEnabled).toHaveBeenCalledTimes(1));
     });
@@ -477,9 +483,9 @@ describe('SecurityScreen security score card', () => {
         (_description: string, _onSuccess: () => void, onFailure: () => void) => onFailure(),
       );
 
-      const { getByTestId } = renderScreen();
+      const { getByTestId } = await renderScreen();
 
-      fireEvent(getByTestId('biometrics-switch'), 'valueChange', true);
+      await fireEvent(getByTestId('biometrics-switch'), 'valueChange', true);
 
       await waitFor(() => expect(biometrics().authenticate).toHaveBeenCalledTimes(1));
       /** Cancelling is not an error the user needs told about — they did it. */
@@ -491,19 +497,19 @@ describe('SecurityScreen security score card', () => {
     });
 
     it('turns biometrics back off from the switch', async () => {
-      const { getByTestId } = renderScreen();
+      const { getByTestId } = await renderScreen();
 
-      fireEvent(getByTestId('biometrics-switch'), 'valueChange', false);
+      await fireEvent(getByTestId('biometrics-switch'), 'valueChange', false);
 
       await waitFor(() => expect(mockRemoveIsBiometricsEnabled).toHaveBeenCalledTimes(1));
       expect(biometrics().authenticate).not.toHaveBeenCalled();
       expect(mockToastShow).not.toHaveBeenCalled();
     });
 
-    it('opens the set-pin screen from the pin switch', () => {
-      const { getByTestId } = renderScreen();
+    it('opens the set-pin screen from the pin switch', async () => {
+      const { getByTestId } = await renderScreen();
 
-      fireEvent(getByTestId('pin-switch'), 'valueChange', true);
+      await fireEvent(getByTestId('pin-switch'), 'valueChange', true);
 
       expect(mockNavigate).toHaveBeenCalledWith('pin', {
         screenPurpose: PinScreenPurpose.SetPin,
@@ -527,9 +533,9 @@ describe('SecurityScreen security score card', () => {
     it('explains a missing sensor instead of opening the set-pin screen', async () => {
       biometrics().readSensorAvailability.mockResolvedValue('unavailable');
 
-      const { getByTestId } = renderScreen();
+      const { getByTestId } = await renderScreen();
 
-      fireEvent(getByTestId('biometrics-switch'), 'valueChange', true);
+      await fireEvent(getByTestId('biometrics-switch'), 'valueChange', true);
 
       await waitFor(() => expect(mockToastShow).toHaveBeenCalledTimes(1));
       expect(toastedMessage()).toBe('noSensor');
@@ -539,9 +545,9 @@ describe('SecurityScreen security score card', () => {
     it('explains a missing enrolment instead of opening the set-pin screen', async () => {
       biometrics().readSensorAvailability.mockResolvedValue('notEnrolled');
 
-      const { getByTestId } = renderScreen();
+      const { getByTestId } = await renderScreen();
 
-      fireEvent(getByTestId('biometrics-switch'), 'valueChange', true);
+      await fireEvent(getByTestId('biometrics-switch'), 'valueChange', true);
 
       await waitFor(() => expect(mockToastShow).toHaveBeenCalledTimes(1));
       expect(toastedMessage()).toBe('notEnrolled');
@@ -549,10 +555,10 @@ describe('SecurityScreen security score card', () => {
     });
   });
 
-  it('turns hide balance on in place from its Set row', () => {
-    const { getByTestId } = renderScreen();
+  it('turns hide balance on in place from its Set row', async () => {
+    const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('security-score-hideBalance'));
+    await fireEvent.press(getByTestId('security-score-hideBalance'));
 
     expect(mockUpdateState).toHaveBeenCalledTimes(1);
     expect(mockUpdateState.mock.calls[0][0](baseState)).toEqual(
@@ -563,17 +569,17 @@ describe('SecurityScreen security score card', () => {
 
   /** The signal reads the persisted setting, not the Apollo cache the screen
    *  stopped writing when the setting moved into PersistentState (#4124). */
-  it('scores hide balance from the persisted setting', () => {
-    const { getByText } = renderScreen({ ...baseState, alwaysHideBalance: true });
+  it('scores hide balance from the persisted setting', async () => {
+    const { getByText } = await renderScreen({ ...baseState, alwaysHideBalance: true });
 
     expect(getByText('Security score 1/4')).toBeTruthy();
   });
 
   /** useFocusEffect lists its callback in its own deps, so a fresh closure per
    *  render re-subscribes the listener and re-reads the keystore every time. */
-  it('hands useFocusEffect one callback across renders', () => {
-    const { rerender } = renderScreen();
-    rerender(screenElement());
+  it('hands useFocusEffect one callback across renders', async () => {
+    const { rerender } = await renderScreen();
+    await rerender(screenElement());
 
     const [first, ...rest] = focusCallbacks();
 
@@ -584,7 +590,7 @@ describe('SecurityScreen security score card', () => {
   it('scores app lock from the keystore state the focus effect reads', async () => {
     mockGetIsBiometricsEnabled.mockResolvedValueOnce(true);
 
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
 
     await act(async () => {
       focusCallbacks()[0]();
@@ -593,16 +599,16 @@ describe('SecurityScreen security score card', () => {
     expect(getByText('Security score 1/4')).toBeTruthy();
   });
 
-  it('keeps a completed backup signal tappable so the flow can be re-run (#3828)', () => {
+  it('keeps a completed backup signal tappable so the flow can be re-run (#3828)', async () => {
     mockBackupState.mockReturnValue({
       status: 'completed',
       method: 'cloud',
       completedMethods: ['cloud'],
     });
 
-    const { getByTestId } = renderScreen();
+    const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('security-score-cloudBackup'));
+    await fireEvent.press(getByTestId('security-score-cloudBackup'));
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialCloudBackup');
   });
@@ -611,22 +617,22 @@ describe('SecurityScreen security score card', () => {
 describe('SecurityScreen — always hide balance', () => {
   beforeEach(applyDefaultMocks);
 
-  it('reflects the stored setting', () => {
-    const { getByTestId } = renderScreen({ ...baseState, alwaysHideBalance: true });
+  it('reflects the stored setting', async () => {
+    const { getByTestId } = await renderScreen({ ...baseState, alwaysHideBalance: true });
 
     expect(hideBalanceChecked(getByTestId('always-hide-balance-switch'))).toBe(true);
   });
 
-  it('is off when nothing is stored', () => {
-    const { getByTestId } = renderScreen();
+  it('is off when nothing is stored', async () => {
+    const { getByTestId } = await renderScreen();
 
     expect(hideBalanceChecked(getByTestId('always-hide-balance-switch'))).toBe(false);
   });
 
-  it('persists the setting and follows the stored value, not a local copy', () => {
-    const { getByTestId } = renderScreen();
+  it('persists the setting and follows the stored value, not a local copy', async () => {
+    const { getByTestId } = await renderScreen();
 
-    fireEvent(getByTestId('always-hide-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('always-hide-balance-switch'), 'pressIn');
 
     expect(mockUpdateState).toHaveBeenCalledTimes(1);
     expect(mockUpdateState.mock.calls[0][0](baseState)).toEqual(
@@ -635,10 +641,10 @@ describe('SecurityScreen — always hide balance', () => {
     expect(hideBalanceChecked(getByTestId('always-hide-balance-switch'))).toBe(true);
   });
 
-  it('turns the setting back off', () => {
-    const { getByTestId } = renderScreen({ ...baseState, alwaysHideBalance: true });
+  it('turns the setting back off', async () => {
+    const { getByTestId } = await renderScreen({ ...baseState, alwaysHideBalance: true });
 
-    fireEvent(getByTestId('always-hide-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('always-hide-balance-switch'), 'pressIn');
 
     expect(mockUpdateState.mock.calls[0][0](baseState)).toEqual(
       expect.objectContaining({ alwaysHideBalance: false }),
@@ -652,10 +658,12 @@ describe('SecurityScreen — turning the PIN off', () => {
 
   const renderWithPinOn = async () => {
     mockGetIsPinEnabled.mockResolvedValue(true);
-    const rendered = renderScreen();
+    const rendered = await renderScreen();
 
     await act(async () => {
-      focusCallbacks().forEach((callback) => callback());
+      for (const callback of focusCallbacks()) {
+        callback();
+      }
     });
 
     return rendered;
@@ -667,7 +675,7 @@ describe('SecurityScreen — turning the PIN off', () => {
     const { getByTestId } = await renderWithPinOn();
 
     await act(async () => {
-      fireEvent(getByTestId('pin-switch'), 'pressIn');
+      await fireEvent(getByTestId('pin-switch'), 'pressIn');
     });
 
     expect(mockRemovePin).toHaveBeenCalledTimes(1);
@@ -679,9 +687,156 @@ describe('SecurityScreen — turning the PIN off', () => {
     const { getByTestId } = await renderWithPinOn();
 
     await act(async () => {
-      fireEvent(getByTestId('pin-switch'), 'pressIn');
+      await fireEvent(getByTestId('pin-switch'), 'pressIn');
     });
 
     expect(mockClearPinFailureState).not.toHaveBeenCalled();
+  });
+});
+
+describe('SecurityScreen — biometrics switch', () => {
+  beforeEach(() => {
+    applyDefaultMocks();
+    const BiometricWrapper = jest.requireMock('@app/utils/biometricAuthentication').default;
+    BiometricWrapper.readSensorAvailability.mockResolvedValue('unavailable');
+    mockSetIsBiometricsEnabled.mockResolvedValue(true);
+    mockRemoveIsBiometricsEnabled.mockResolvedValue(true);
+  });
+
+  const biometricWrapper = () => jest.requireMock('@app/utils/biometricAuthentication').default;
+
+  /** The biometric row is the first switch on the screen and carries no testID. */
+  const biometricSwitch = (
+    getAllByRole: Awaited<ReturnType<typeof renderScreen>>['getAllByRole'],
+  ) => getAllByRole('switch')[0];
+
+  const toastMessage = () => {
+    const [{ message }] = mockToastShow.mock.calls[0];
+    return message({
+      SecurityScreen: {
+        biometryNotAvailable: () => 'Biometry not available',
+        biometryNotEnrolled: () => 'Biometry not enrolled',
+      },
+    });
+  };
+
+  it('authenticates with the set-up prompt and turns biometrics on when the keystore saves it', async () => {
+    biometricWrapper().readSensorAvailability.mockResolvedValue('available');
+    const { getAllByRole } = await renderScreen();
+
+    await act(async () => {
+      await fireEvent(biometricSwitch(getAllByRole), 'pressIn');
+    });
+
+    const [description, onSuccess, onFailure] = biometricWrapper().authenticate.mock.calls[0];
+    expect(description).toBe('Set up authentication');
+
+    await act(async () => {
+      await onSuccess();
+    });
+
+    expect(mockSetIsBiometricsEnabled).toHaveBeenCalledTimes(1);
+    expect(biometricSwitch(getAllByRole).props.accessibilityState.checked).toBe(true);
+    expect(onFailure()).toBeUndefined();
+  });
+
+  it('keeps biometrics off when the keystore does not save the setting', async () => {
+    biometricWrapper().readSensorAvailability.mockResolvedValue('available');
+    mockSetIsBiometricsEnabled.mockResolvedValue(false);
+    const { getAllByRole } = await renderScreen();
+
+    await act(async () => {
+      await fireEvent(biometricSwitch(getAllByRole), 'pressIn');
+    });
+    const [, onSuccess] = biometricWrapper().authenticate.mock.calls[0];
+    await act(async () => {
+      await onSuccess();
+    });
+
+    expect(biometricSwitch(getAllByRole).props.accessibilityState.checked).toBe(false);
+  });
+
+  it('tells the user biometry is unavailable when the sensor is missing', async () => {
+    const { getAllByRole } = await renderScreen();
+
+    await act(async () => {
+      await fireEvent(biometricSwitch(getAllByRole), 'pressIn');
+    });
+
+    expect(biometricWrapper().authenticate).not.toHaveBeenCalled();
+    expect(mockToastShow).toHaveBeenCalledTimes(1);
+    expect(toastMessage()).toBe('Biometry not available');
+  });
+
+  it('tells the user biometry is not enrolled when the sensor has no enrolment', async () => {
+    biometricWrapper().readSensorAvailability.mockResolvedValue('notEnrolled');
+    const { getAllByRole } = await renderScreen();
+
+    await act(async () => {
+      await fireEvent(biometricSwitch(getAllByRole), 'pressIn');
+    });
+
+    expect(mockToastShow).toHaveBeenCalledTimes(1);
+    expect(toastMessage()).toBe('Biometry not enrolled');
+  });
+
+  const renderWithBiometricsOn = async () => {
+    mockGetIsBiometricsEnabled.mockResolvedValue(true);
+    const rendered = await renderScreen();
+    await act(async () => {
+      focusCallbacks()[0]();
+    });
+    return rendered;
+  };
+
+  it('turns biometrics off when the keystore removes the setting', async () => {
+    const { getAllByRole } = await renderWithBiometricsOn();
+    expect(biometricSwitch(getAllByRole).props.accessibilityState.checked).toBe(true);
+
+    await act(async () => {
+      await fireEvent(biometricSwitch(getAllByRole), 'pressIn');
+    });
+
+    expect(mockRemoveIsBiometricsEnabled).toHaveBeenCalledTimes(1);
+    expect(biometricSwitch(getAllByRole).props.accessibilityState.checked).toBe(false);
+  });
+
+  it('leaves biometrics on when the keystore cannot remove the setting', async () => {
+    mockRemoveIsBiometricsEnabled.mockResolvedValue(false);
+    const { getAllByRole } = await renderWithBiometricsOn();
+
+    await act(async () => {
+      await fireEvent(biometricSwitch(getAllByRole), 'pressIn');
+    });
+
+    expect(biometricSwitch(getAllByRole).props.accessibilityState.checked).toBe(true);
+  });
+});
+
+describe('SecurityScreen — turning the PIN on', () => {
+  beforeEach(applyDefaultMocks);
+
+  it('sends the user to set a PIN', async () => {
+    const { getByTestId } = await renderScreen();
+
+    await act(async () => {
+      await fireEvent(getByTestId('pin-switch'), 'pressIn');
+    });
+
+    expect(mockNavigate).toHaveBeenCalledWith('pin', { screenPurpose: 'SetPin' });
+    expect(mockRemovePin).not.toHaveBeenCalled();
+  });
+});
+
+describe('SecurityScreen — without an active account', () => {
+  beforeEach(applyDefaultMocks);
+
+  it('hides the security score card when no mode contributes signals', async () => {
+    mockActiveAccount.mockReturnValue(undefined);
+
+    const { queryByTestId, getByText } = await renderScreen();
+
+    expect(queryByTestId('security-score-card')).toBeNull();
+    expect(getByText('Biometric')).toBeTruthy();
   });
 });

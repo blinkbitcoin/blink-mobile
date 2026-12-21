@@ -1,17 +1,16 @@
 import { TxDirection, TxStatus, WalletCurrency } from '@app/graphql/generated';
-import { DisplayCurrency } from '@app/types/amounts';
-import {
-  PaymentType,
-  TransactionDirection,
-  TransactionStatus,
-  type NormalizedTransaction,
-} from '@app/types/transaction';
-import { AccountType } from '@app/types/wallet';
-
 import {
   toTransactionFragment,
   toTransactionFragments,
 } from '@app/self-custodial/mappers/to-transaction-fragment';
+import { DisplayCurrency } from '@app/types/amounts';
+import {
+  type NormalizedTransaction,
+  PaymentType,
+  TransactionDirection,
+  TransactionStatus,
+} from '@app/types/transaction';
+import { AccountType } from '@app/types/wallet';
 
 const createTx = (overrides: Partial<NormalizedTransaction> = {}): NormalizedTransaction => ({
   id: 'tx-1',
@@ -62,6 +61,13 @@ describe('toTransactionFragment', () => {
 
   it('maps failed status', () => {
     const tx = createTx({ status: TransactionStatus.Failed });
+    const result = toTransactionFragment(tx);
+
+    expect(result.status).toBe(TxStatus.Failure);
+  });
+
+  it('falls back to failure for a status outside the known set', () => {
+    const tx = createTx({ status: 'unexpected' as TransactionStatus });
     const result = toTransactionFragment(tx);
 
     expect(result.status).toBe(TxStatus.Failure);

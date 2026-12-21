@@ -1,11 +1,10 @@
-import { Platform } from 'react-native';
-
 import {
   eraseEntireLegacyStore,
   legacyBlank,
   legacyErase,
   legacyRead,
 } from '@app/utils/storage/legacy-key-store';
+import { Platform } from 'react-native';
 
 const mockGet = jest.fn();
 const mockSet = jest.fn();

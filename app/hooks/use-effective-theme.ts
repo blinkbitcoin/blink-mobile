@@ -1,11 +1,10 @@
-import { useCallback } from 'react';
-
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import {
   getThemePreference,
   type ThemePreference,
   withThemePreference,
 } from '@app/store/persistent-state/theme-preference';
+import { useCallback } from 'react';
 
 type EffectiveThemeReturn = {
   theme: ThemePreference;

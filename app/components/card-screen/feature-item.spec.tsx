@@ -1,18 +1,16 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import { render } from '@testing-library/react-native';
-
 import { FeatureItem } from '@app/components/card-screen/feature-item';
+import { render } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-jest.mock('@app/components/atomic/galoy-icon', () => {
-  const actual = jest.requireActual('@app/components/atomic/galoy-icon');
+jest.mock('@app/components/atomic/blink-icon', () => {
+  const actual = jest.requireActual('@app/components/atomic/blink-icon');
   const { Text } = jest.requireActual('react-native');
   return {
     ...actual,
-    GaloyIcon: ({ name, style }: { name: string; style?: object }) => (
+    BlinkIcon: ({ name, style }: { name: string; style?: object }) => (
       <Text testID={`icon-${name}`} style={style}>
         {name}
       </Text>
@@ -22,7 +20,7 @@ jest.mock('@app/components/atomic/galoy-icon', () => {
 
 describe('FeatureItem', () => {
   it("shows the feature's icon and title", async () => {
-    const { getByText, getByTestId } = render(
+    const { getByText, getByTestId } = await render(
       <ContextForScreen>
         <FeatureItem feature={{ icon: 'coins', title: 'At $10M pre-money valuation' }} />
       </ContextForScreen>,
@@ -36,7 +34,7 @@ describe('FeatureItem', () => {
   /** `flex: 1` on the title is what lets a long one wrap inside the row instead of
    *  pushing past it; this pins the style, not the layout. */
   it('gives the title the room the icon leaves', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <FeatureItem
           feature={{ icon: 'bitcoin', title: 'You receive 10,000 units ~0.1% of Blink' }}
@@ -51,7 +49,7 @@ describe('FeatureItem', () => {
   });
 
   it('rounds the icon background to a circle', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <FeatureItem feature={{ icon: 'coins', title: 'At $10M pre-money valuation' }} />
       </ContextForScreen>,

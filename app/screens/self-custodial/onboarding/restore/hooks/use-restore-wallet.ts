@@ -1,37 +1,35 @@
-import { useCallback, useState, useSyncExternalStore } from 'react';
-import { validateMnemonic } from 'bip39';
-import Crypto from 'react-native-quick-crypto';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
-import { createInFlightGuard, InFlightStatus } from '@app/hooks/use-in-flight-guard';
+import { createInFlightGuard, type InFlightStatus } from '@app/hooks/use-in-flight-guard';
 import { markSelfCustodialInfoBulletinDismissedFor } from '@app/hooks/use-self-custodial-info-bulletin-state';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import {
   ChooseExperienceContinueRoute,
-  RootStackParamList,
+  type RootStackParamList,
 } from '@app/navigation/stack-param-lists';
 import { logSelfCustodialRestoreCompleted } from '@app/self-custodial/analytics';
 import { RestoreConnectTimeoutError, selfCustodialRestoreWallet } from '@app/self-custodial/bridge';
 import { useLnurlServer } from '@app/self-custodial/hooks/use-lnurl-server';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import { measureFor, ScEvent } from '@app/self-custodial/measurement';
-import { classifySdkError, SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
 import { BackupMethod, markBackupCompletedFor } from '@app/self-custodial/providers/backup-state';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
+import { classifySdkError, SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
 import {
   findSelfCustodialAccountByMnemonic,
   StorageReadStatus,
 } from '@app/self-custodial/storage/account-index';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { withSelfCustodialModeFromServer } from '@app/store/persistent-state/self-custodial-server-account-mode';
-import { AccountMode } from '@app/types/account';
+import type { AccountMode } from '@app/types/account';
 import { reportError } from '@app/utils/error-logging';
 import { normalizeMnemonic } from '@app/utils/mnemonic';
 import { toastShow } from '@app/utils/toast';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { validateMnemonic } from 'bip39';
+import { useCallback, useState, useSyncExternalStore } from 'react';
+import Crypto from 'react-native-quick-crypto';
 
 import { holdPendingRestore } from '../pending-restore';
 

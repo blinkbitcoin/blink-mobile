@@ -1,24 +1,26 @@
 /* eslint-disable react-native/no-inline-styles */
+
+import { type FetchResult, gql } from '@apollo/client';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import CustomModal from '@app/components/custom-modal/custom-modal';
+import { type QuizClaimMutation, useQuizClaimMutation } from '@app/graphql/generated';
+import { getErrorMessages } from '@app/graphql/utils';
+import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
+import { useQuizCompletions } from '@app/hooks/use-quiz-completions';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { toastShow } from '@app/utils/toast';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Button } from '@rn-vui/base';
+import { makeStyles, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
 import { useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View, TouchableWithoutFeedback, Pressable } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { Pressable, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Modal from 'react-native-modal';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { FetchResult, gql } from '@apollo/client';
-import { QuizClaimMutation, useQuizClaimMutation } from '@app/graphql/generated';
-import { getErrorMessages } from '@app/graphql/utils';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { toastShow } from '@app/utils/toast';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Button } from '@rn-vui/base';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
-import { useQuizCompletions } from '@app/hooks/use-quiz-completions';
 import { CloseCross } from '../../components/close-cross';
 import { Screen } from '../../components/screen';
 import type { RootStackParamList } from '../../navigation/stack-param-lists';
@@ -33,9 +35,7 @@ import {
   markErrorCodeAlertAsShown,
   skipRewardErrorCodes,
 } from './helpers';
-import CustomModal from '@app/components/custom-modal/custom-modal';
-import { fonts } from '@app/rne-theme/fonts';
-import { ValidateQuizCodeErrorsType } from './sections';
+import type { ValidateQuizCodeErrorsType } from './sections';
 
 const useStyles = makeStyles(({ colors }) => ({
   answersViewInner: {
@@ -248,7 +248,7 @@ export const EarnQuiz = ({ route }: Props) => {
   const { id, isAvailable } = route.params;
 
   const allCards = React.useMemo(
-    () => quizQuestionsContent.map((item) => item.content).flatMap((item) => item),
+    () => quizQuestionsContent.flatMap((item) => item.content),
     [quizQuestionsContent],
   );
 
@@ -354,7 +354,7 @@ export const EarnQuiz = ({ route }: Props) => {
     setShowModal(false);
   }, [claimQuizWrapper, quizErrorCode]);
 
-  const answersShuffled: Array<React.ReactNode> = [];
+  const answersShuffled: React.ReactNode[] = [];
 
   useEffect(() => {
     (async () => {
@@ -479,7 +479,7 @@ export const EarnQuiz = ({ route }: Props) => {
         </View>
         <View style={styles.modalBackground}>
           <View style={{ height: 14 }}>
-            <GaloyIcon
+            <BlinkIcon
               name="minus"
               size={72}
               color={colors.staticLightGrey}

@@ -1,7 +1,6 @@
-import { renderHook } from '@testing-library/react-native';
-
-import { GateReason, RestrictionVerdict, RestrictionVerdictStatus } from '@app/types/account';
+import { GateReason, type RestrictionVerdict, RestrictionVerdictStatus } from '@app/types/account';
 import { AccountType } from '@app/types/wallet';
+import { renderHook } from '@testing-library/react-native';
 
 const mockUseDeviceLocation = jest.fn();
 const mockUseRemoteConfig = jest.fn();
@@ -68,125 +67,125 @@ const setup = (): void => {
 };
 
 /** Outside Anon (the setup default), the gate reduces to the region policy. */
-const read = () => renderHook(() => useTransferGated()).result.current;
+const read = async () => (await renderHook(() => useTransferGated())).result.current;
 
 describe('useTransferGated — region policy', () => {
   beforeEach(setup);
 
-  it('blocks a self-custodial transfer when the country is in the self-custodial list', () => {
+  it('blocks a self-custodial transfer when the country is in the self-custodial list', async () => {
     mockUseDeviceLocation.mockReturnValue({ countryCode: 'FR' });
-    expect(read()).toBe(true);
+    expect(await read()).toBe(true);
   });
 
-  it('blocks a custodial transfer when the server says so', () => {
+  it('blocks a custodial transfer when the server says so', async () => {
     mockUseActiveWallet.mockReturnValue({ accountType: AccountType.Custodial });
     serverAnswers(true);
-    expect(read()).toBe(true);
+    expect(await read()).toBe(true);
   });
 
-  it('answers each account type from its own source, so the two can diverge', () => {
+  it('answers each account type from its own source, so the two can diverge', async () => {
     // The self-custodial list carries FR; the server clears the custodial account.
     mockUseDeviceLocation.mockReturnValue({ countryCode: 'FR' });
 
     mockUseActiveWallet.mockReturnValue({ accountType: AccountType.SelfCustodial });
-    expect(read()).toBe(true);
+    expect(await read()).toBe(true);
 
     mockUseActiveWallet.mockReturnValue({ accountType: AccountType.Custodial });
     serverAnswers(false);
-    expect(read()).toBe(false);
+    expect(await read()).toBe(false);
   });
 
-  it('returns false when the self-custodial list does not carry the country', () => {
+  it('returns false when the self-custodial list does not carry the country', async () => {
     mockUseDeviceLocation.mockReturnValue({ countryCode: 'AR' });
-    expect(read()).toBe(false);
+    expect(await read()).toBe(false);
   });
 
-  it('is case-insensitive on the device country', () => {
+  it('is case-insensitive on the device country', async () => {
     mockUseDeviceLocation.mockReturnValue({ countryCode: 'fr' });
-    expect(read()).toBe(true);
+    expect(await read()).toBe(true);
   });
 
-  it('returns false without a resolved country', () => {
+  it('returns false without a resolved country', async () => {
     mockUseDeviceLocation.mockReturnValue({ countryCode: undefined });
-    expect(read()).toBe(false);
+    expect(await read()).toBe(false);
   });
 
-  it('gates a custodial account once asking has stopped working', () => {
+  it('gates a custodial account once asking has stopped working', async () => {
     // No region determined, no gated feature: UnknownRegionPolicy = FAIL_CLOSED.
     mockUseActiveWallet.mockReturnValue({ accountType: AccountType.Custodial });
     mockCustodialVerdict = { status: RestrictionVerdictStatus.Unknown };
 
-    expect(read()).toBe(true);
+    expect(await read()).toBe(true);
   });
 
   describe('useTransferGated', () => {
-    const readGated = () => renderHook(() => useTransferGated()).result.current;
+    const readGated = async () => (await renderHook(() => useTransferGated())).result.current;
 
-    it('gates in Anon mode with no region resolved at all', () => {
+    it('gates in Anon mode with no region resolved at all', async () => {
       mockIsAnonMode = true;
-      expect(readGated()).toBe(true);
+      expect(await readGated()).toBe(true);
     });
 
-    it('gates in a blocked region outside Anon mode', () => {
+    it('gates in a blocked region outside Anon mode', async () => {
       mockUseDeviceLocation.mockReturnValue({ countryCode: 'FR' });
-      expect(readGated()).toBe(true);
+      expect(await readGated()).toBe(true);
     });
 
-    it('does not gate when neither Anon nor the region applies', () => {
+    it('does not gate when neither Anon nor the region applies', async () => {
       mockUseDeviceLocation.mockReturnValue({ countryCode: 'AR' });
-      expect(readGated()).toBe(false);
+      expect(await readGated()).toBe(false);
     });
   });
 
   describe('while the region is still resolving', () => {
-    const readGate = () => renderHook(() => useTransferGate()).result.current;
+    const readGate = async () => (await renderHook(() => useTransferGate())).result.current;
 
-    it('reports the region as pending without claiming a gate', () => {
+    it('reports the region as pending without claiming a gate', async () => {
       mockUseDeviceLocation.mockReturnValue({ countryCode: undefined, loading: true });
 
-      expect(readGate()).toEqual({ isGated: false, isRegionPending: true, reason: null });
+      expect(await readGate()).toEqual({ isGated: false, isRegionPending: true, reason: null });
     });
 
-    it('gates once the region resolves to a blocked country', () => {
+    it('gates once the region resolves to a blocked country', async () => {
       mockUseDeviceLocation.mockReturnValue({ countryCode: 'FR', loading: false });
 
-      expect(readGate()).toEqual({
+      expect(await readGate()).toEqual({
         isGated: true,
         isRegionPending: false,
         reason: GateReason.Region,
       });
     });
 
-    it('settles ungated once the region resolves to an allowed country', () => {
+    it('settles ungated once the region resolves to an allowed country', async () => {
       mockUseDeviceLocation.mockReturnValue({ countryCode: 'AR', loading: false });
 
-      expect(readGate()).toEqual({ isGated: false, isRegionPending: false, reason: null });
+      expect(await readGate()).toEqual({ isGated: false, isRegionPending: false, reason: null });
     });
 
     /** Anon gates on the mode alone, so no region resolves and nothing pends. */
-    it('never pends in Anon mode', () => {
+    it('never pends in Anon mode', async () => {
       mockIsAnonMode = true;
       mockUseDeviceLocation.mockReturnValue({ countryCode: undefined, loading: false });
 
-      expect(readGate()).toEqual({
+      expect(await readGate()).toEqual({
         isGated: true,
         isRegionPending: false,
         reason: GateReason.Anon,
       });
     });
 
-    it('pends a custodial account while the server has not answered', () => {
+    it('pends a custodial account while the server has not answered', async () => {
       mockUseActiveWallet.mockReturnValue({ accountType: AccountType.Custodial });
       mockCustodialVerdict = { status: RestrictionVerdictStatus.Pending };
 
-      expect(readGate()).toEqual({ isGated: false, isRegionPending: true, reason: null });
+      expect(await readGate()).toEqual({ isGated: false, isRegionPending: true, reason: null });
     });
 
-    it('names the region once the server decides the block', () => {
+    it('names the region once the server decides the block', async () => {
       mockUseActiveWallet.mockReturnValue({ accountType: AccountType.Custodial });
       serverAnswers(true);
 
-      expect(readGate()).toEqual({
+      expect(await readGate()).toEqual({
         isGated: true,
         isRegionPending: false,
         reason: GateReason.Region,
@@ -194,11 +193,11 @@ describe('useTransferGated — region policy', () => {
     });
 
     /** The gate closes by policy, but the surface must not read it as a decided region. */
-    it('names the unknown region once asking has stopped working', () => {
+    it('names the unknown region once asking has stopped working', async () => {
       mockUseActiveWallet.mockReturnValue({ accountType: AccountType.Custodial });
       mockCustodialVerdict = { status: RestrictionVerdictStatus.Unknown };
 
-      expect(readGate()).toEqual({
+      expect(await readGate()).toEqual({
         isGated: true,
         isRegionPending: false,
         reason: GateReason.UnknownRegion,
@@ -207,10 +206,11 @@ describe('useTransferGated — region policy', () => {
   });
 
   describe('before the block-lists have arrived', () => {
-    it('reports the region pending rather than a verdict off the compiled defaults', () => {
+    it('reports the region pending rather than a verdict off the compiled defaults', async () => {
       mockRemoteConfigReady = false;
 
-      const { isRegionPending, isGated } = renderHook(() => useTransferGate()).result.current;
+      const { isRegionPending, isGated } = (await renderHook(() => useTransferGate())).result
+        .current;
 
       // A list still being fetched would read as a country nothing restricts, and the
       // surface would settle on it and then flip once the real list lands.

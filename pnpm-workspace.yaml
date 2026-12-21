@@ -1,0 +1,188 @@
+# pnpm settings. No `packages:` key on purpose: this is a single-package repo.
+
+# React Native's Gradle and CocoaPods integration, autolinking and the patches
+# in patches/ all resolve paths such as ../node_modules/<package>, so the flat
+# node_modules layout npm and yarn produce is required; pnpm's default
+# symlinked layout breaks native builds.
+nodeLinker: hoisted
+
+# Do not install peer dependencies nobody asked for, as yarn never did. With
+# this on, optional peers such as react-native-windows/-macos (of
+# react-native-config, clipboard, ...) were installed, and their React Native
+# 0.73 packages took the root node_modules slots that android/settings.gradle
+# and autolinking read (@react-native/gradle-plugin 0.73 under Gradle 8.13).
+autoInstallPeers: false
+
+# Never be the first to install a release: a version must be a day old (in
+# minutes) before pnpm resolves it. Same guard as react-native-mobile-template.
+minimumReleaseAge: 1440
+
+# Security and compatibility pins, carried over from yarn's `resolutions`.
+overrides:
+  # Breez SDK 0.29 depends on its own git fork of uniffi-bindgen-react-native (0.29.3-1 plus
+  # one RustBuffer.h fix for 32-bit ARM), which pnpm refuses as an exotic subdependency.
+  # The registry release plus patches/uniffi-bindgen-react-native@0.29.3-1.patch carries
+  # the same fix: the patched RustBuffer struct matches the fork's (only its comment differs).
+  # Scoped to Breez, and it wins silently over whatever a later Breez asks for:
+  # __tests__/patches/uniffi-bindgen-react-native-pin.spec.ts fails until it is revisited.
+  '@breeztech/breez-sdk-spark-react-native>uniffi-bindgen-react-native': '0.29.3-1'
+  'cipher-base': '^1.0.6'
+  'ejs': '3.1.9'
+  'elliptic': '^6.6.1'
+  'fast-xml-parser': '^5.3.5'
+  'form-data': '^4.0.6'
+  'pbkdf2': '^3.1.3'
+  'sha.js': '^2.4.12'
+  # >=1.11.0: command injection in quote() (critical advisory).
+  'shell-quote': '^1.11.0'
+  # Command injection on Windows when spawning batch files (critical advisory
+  # GHSA-ghv9-86vm-4v8m); reached through React Native's dev tooling. Floored at
+  # 7.1.2, as main's own override is, so no range can settle on an earlier 7.1.x.
+  'cross-spawn': '^7.1.2'
+  # Undetected merkle node duplication (critical advisory) is fixed in 6.1.8 and
+  # 7.0.2. The app's own bitcoinjs-lib (^7.0.5, the peer @blinkbitcoin/blink-client
+  # declares) is past it; bolt11 (and lnurl-pay through it) still asks for 6.x.
+  'bolt11>bitcoinjs-lib': '^6.1.8'
+  '@react-native/codegen': '0.88.2'
+  # High advisories (pnpm audit --audit-level=high, the shared check:audit), each
+  # lifted only within its own major. Most are build-time helpers native modules pull
+  # in (nfc-manager's and bootsplash's config tooling, Metro, React Native devtools);
+  # secp256k1 (private key extraction over ECDH, GHSA-584q-6j8j-r5pm) and base-x
+  # (homograph bypass, 4.0.0 only) are crypto code inside @blinkbitcoin/blink-client.
+  'protobufjs@>=8 <8.6.6': '^8.6.6'
+  'protobufjs@<7.5.5': '^7.5.5'
+  '@grpc/grpc-js@<1.13.6': '^1.13.6'
+  '@xmldom/xmldom@<0.8.15': '^0.8.15'
+  'minimatch@>=3 <3.1.4': '^3.1.4'
+  'brace-expansion@<1.1.20': '^1.1.20'
+  'tar-fs@>=2 <2.1.4': '^2.1.4'
+  'tar-fs@>=3 <3.1.1': '^3.1.1'
+  'browserslist@<4.28.7': '^4.28.7'
+  'picomatch@<2.3.2': '^2.3.2'
+  'ws@>=7 <7.5.14': '^7.5.14'
+  'lodash@<4.18.1': '^4.18.1'
+  'sjcl@<1.0.9': '^1.0.9'
+  'secp256k1@>=4 <4.0.4': '^4.0.4'
+  'base-x@4.0.0': '^4.0.1'
+  # >=0.8.3: draft75/76 frame parsing corrupts messages or crashes a server (critical
+  # advisory GHSA-v36f-rjg3-3v46, fixed in 0.8.2), and two high advisories fixed in
+  # 0.8.3 (GHSA-mxfr-rg9v-vp3c, GHSA-pgmr-8h6h-x8vv). Reached through the Firebase JS
+  # SDK's realtime database (faye-websocket), which the app never opens; the override
+  # clears the audit.
+  'websocket-driver': '^0.8.3'
+  # source-map-explorer 2.5.3 asks for ^0.7.4, whose Node fetch detection breaks the
+  # WebAssembly mappings on current Node ("computeColumnSpans is not a function").
+  'source-map-explorer>source-map': '^0.7.6'
+  # React Native's Jest preset (still on Jest 29 up to the 0.90 nightlies) runs its own
+  # test environment and transforms; keep them on the Jest the suite runs, rather
+  # than a nested 29 copy inside Jest 30. Drop once the preset moves to Jest 30.
+  '@react-native/jest-preset>babel-jest': '^30.5.2'
+  '@react-native/jest-preset>jest-environment-node': '^30.5.2'
+  '@react-native/jest-preset>@jest/create-cache-key-function': '^30.5.1'
+
+# Advisories pnpm audit accepts, each with why it cannot be lifted yet.
+auditConfig:
+  ignoreGhsas:
+    # decode-uri-component <=0.5.0, denial of service through quadratic replacement of
+    # percent-encoded runs. Reached through js-lnurl > query-string 6, which require()s
+    # it; the fixed 0.5.1 is ESM-only, so an override would hand query-string a module
+    # namespace instead of the function and break LNURL parsing. Lift it with js-lnurl
+    # or a query-string that loads the ESM build. Reachability and impact:
+    # docs/dependency-holds.md, "Accepted audit advisories".
+    - GHSA-qr28-fpjm-wq7f
+
+# Dependency install scripts pnpm may run (it blocks every one not listed).
+# true: the app needs what the script produces. false: the script only prints
+# a banner/warning or configures something this app does not use.
+allowBuilds:
+  # downloads the SDK's prebuilt Android/iOS binaries (checksum-verified)
+  '@breeztech/breez-sdk-spark-react-native': true
+  # installs the esbuild binary (tsx)
+  esbuild: true
+  # builds the native addon (falls back to JS without it)
+  secp256k1: true
+  # libvips for react-native-bootsplash's splash generation
+  sharp: true
+  # its postinstall installs the git hooks; the prepare script does that instead
+  lefthook: false
+  core-js: false
+  react-native-inappbrowser-reborn: false
+  react-native-screenguard: false
+  '@firebase/util': false
+  protobufjs: false
+  # compiles from source only when npm_config_build_from_source is set; the prebuilt
+  # binary ships as an optional dependency (jest-haste-map 30, graphql-codegen)
+  '@parcel/watcher': false
+  # only checks for its prebuilt native binary, which ships as an optional dependency
+  '@swc/core': false
+
+# Fixes to third-party packages, applied by pnpm itself on every install (an
+# install fails when a patch no longer applies). Create or update one with
+# `pnpm patch <pkg>@<version>` then `pnpm patch-commit <dir>`; see docs/pr-review.md.
+patchedDependencies:
+  # main's #4349, ported from its 23.3.1 patch-package patch: setCrashlyticsCollectionEnabled
+  # also reaches the native SDK in this process (Android and iOS), and iOS log/logPromise
+  # are gated on the switch as Android's are, so an Incognito switch holds native crashes
+  # at once. Guarded by __tests__/patches/crashlytics-native-patch.spec.ts.
+  '@react-native-firebase/crashlytics@26.4.2': patches/@react-native-firebase__crashlytics@26.4.2.patch
+  # Types only. makeStyles is declared against StyleSheet.NamedStyles, which React Native
+  # 0.88's strict types no longer have, so every style literal widened ("row" became
+  # string). The patch declares the same shape locally. 6.0 rc has the same declaration.
+  '@rn-vui/base@5.1.10': patches/@rn-vui__base@5.1.10.patch
+  '@rn-vui/themed@5.1.10': patches/@rn-vui__themed@5.1.10.patch
+  'react-native-camera-kit@18.0.1': patches/react-native-camera-kit@18.0.1.patch
+  # A save's rejection names the exception's class (USER_CANCELED, NO_CREATE_OPTION), and a
+  # provider's exception outside CreateCredentialException rejects instead of crashing the
+  # app. Not upstream as of 0.9.1. Guarded by __tests__/patches/credentials-manager-patch.spec.ts.
+  'react-native-credentials-manager@0.9.1': patches/react-native-credentials-manager@0.9.1.patch
+  # main's #4399 confetti imports @shopify/react-native-skia; this app runs the same
+  # library under its unscoped name, react-native-skia 2.15 (victory-native 44's), so the
+  # patch points its imports and its peer there instead of installing a second Skia.
+  # Guarded by __tests__/patches/react-native-fast-confetti.spec.ts.
+  'react-native-fast-confetti@2.0.2': patches/react-native-fast-confetti@2.0.2.patch
+  # npm's 6.0.0 plus the hieuvp/react-native-fingerprint-scanner commit 9cecc0d the app
+  # used to install from GitHub (Android module and build fixes, the split JS sources)
+  # and blink's own fixes: the same files, from the registry, as check-lockfile requires.
+  'react-native-fingerprint-scanner@6.0.0': patches/react-native-fingerprint-scanner@6.0.0.patch
+  # main's #4404: iOS RNFS.read declared its length and position as `NSInteger *`, which
+  # the TurboModule interop cannot pass a JS number to, so every read rejected and the
+  # wallet log export failed. Upstream PR itinance/react-native-fs#1247, not in 2.20.0
+  # (the latest release). Guarded by __tests__/patches/react-native-fs.spec.ts.
+  'react-native-fs@2.20.0': patches/react-native-fs@2.20.0.patch
+  # main's #4405, ported from its 2.3.3 patch-package patch: Android haptics obey the
+  # phone's Touch feedback switch, which 3.0.0 still ignores when a trigger overrides the
+  # ringer mode. Guarded by __tests__/utils/haptics-native-patch.spec.ts.
+  'react-native-haptic-feedback@3.0.0': patches/react-native-haptic-feedback@3.0.0.patch
+  # Android hands the picker's result to its callback once, and Android and iOS decode a
+  # large gallery photo downsampled (the gallery QR scan); none of it is upstream as of
+  # 8.3.0. Guarded by __tests__/patches/image-picker-patch.spec.ts.
+  'react-native-image-picker@8.3.0': patches/react-native-image-picker@8.3.0.patch
+  'react-native-modal@13.0.2': patches/react-native-modal@13.0.2.patch
+  # Upstream margelo/nitro#2046 (merged, unreleased): keeps cxxreact out of Nitro's
+  # public headers, which breaks iOS builds on RN 0.88 (margelo/nitro#2052). Drop at 0.37.3.
+  'react-native-nitro-modules@0.37.2': patches/react-native-nitro-modules@0.37.2.patch
+  # activateShield returned without FLAG_SECURE when there was no current activity, so
+  # register() resolved over an unprotected screen; it throws now, and the screen guard
+  # keeps the content hidden (fail closed). Upstream gbumps/react-native-screenguard#133.
+  # Guarded by __tests__/patches/screenguard-patch.spec.ts.
+  'react-native-screenguard@2.0.0-beta5': patches/react-native-screenguard@2.0.0-beta5.patch
+  # jcenter() -> mavenCentral() in the Android build; plus main's #4200 fail-closed storage:
+  # Android writes and removes that do not reach disk throw (and are undone in memory),
+  # and an iOS keychain read that fails for any reason but "not found" rejects instead of
+  # reading as an absent key. Guarded by __tests__/patches/secure-key-store-patch.spec.ts.
+  'react-native-secure-key-store@2.0.10': patches/react-native-secure-key-store@2.0.10.patch
+  'react-native-securerandom@1.0.1': patches/react-native-securerandom@1.0.1.patch
+  # 12.1.1 dropped the root-path FileProvider entry, leaving the app's external cache
+  # (share-csv's file, some view-shot captures) unshareable on Android; the patch covers
+  # that one directory again. Guarded by __tests__/patches/share-fileprovider-patch.spec.ts.
+  'react-native-share@12.3.1': patches/react-native-share@12.3.1.patch
+  'react-native-text-size-latest@1.9.0': patches/react-native-text-size-latest@1.9.0.patch
+  # Types only: 14.0.1's index.d.ts defaults WebView's prop parameter to undefined, which
+  # makes every WebView element's props never; the patch restores 13.x's {} default.
+  # Guarded by __tests__/patches/webview-types-patch.spec.ts.
+  'react-native-webview@14.0.1': patches/react-native-webview@14.0.1.patch
+  # TypeScript 7 has no compiler API, so the generator, exporter and importer can no
+  # longer emit the base locale with ts.createProgram; they import the .ts source and
+  # let Node strip its types. Guarded by __tests__/patches/typesafe-i18n-patch.spec.ts.
+  'typesafe-i18n@5.27.1': patches/typesafe-i18n@5.27.1.patch
+  'uniffi-bindgen-react-native@0.29.3-1': patches/uniffi-bindgen-react-native@0.29.3-1.patch

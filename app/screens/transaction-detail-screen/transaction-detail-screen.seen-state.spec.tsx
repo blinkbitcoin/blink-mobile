@@ -1,17 +1,14 @@
-import React from 'react';
-
-import { render } from '@testing-library/react-native';
-import { renderHook } from '@testing-library/react-hooks';
-
-import { TransactionDetailScreen } from '@app/screens/transaction-detail-screen/transaction-detail-screen';
-import { useTransactionSeenState } from '@app/hooks/use-transaction-seen-state';
 import { markTxLastSeenId } from '@app/graphql/client-only-query';
+import { useTransactionSeenState } from '@app/hooks/use-transaction-seen-state';
+import { TransactionDetailScreen } from '@app/screens/transaction-detail-screen/transaction-detail-screen';
 import {
   defaultPersistentState,
   type PersistentState,
 } from '@app/store/persistent-state/state-migrations';
 import { getTxLastSeenIds } from '@app/store/persistent-state/tx-last-seen';
-import { NormalizedTransaction, PaymentType } from '@app/types/transaction';
+import { type NormalizedTransaction, PaymentType } from '@app/types/transaction';
+import { render, renderHook } from '@testing-library/react-native';
+import React from 'react';
 
 jest.mock('@rn-vui/themed', () => {
   const colors: Record<string, string> = {
@@ -46,12 +43,12 @@ jest.mock('@app/components/screen', () => ({
 jest.mock('@app/components/icon-transactions', () => ({ IconTransaction: () => null }));
 jest.mock('@app/components/wallet-summary', () => ({ WalletSummary: () => null }));
 jest.mock('@app/components/transaction-date', () => ({ TransactionDate: () => null }));
-jest.mock('@app/components/atomic/galoy-info', () => ({ GaloyInfo: () => null }));
-jest.mock('@app/components/atomic/galoy-icon-button', () => ({
-  GaloyIconButton: () => null,
+jest.mock('@app/components/atomic/blink-info', () => ({ BlinkInfo: () => null }));
+jest.mock('@app/components/atomic/blink-icon-button', () => ({
+  BlinkIconButton: () => null,
 }));
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: () => null,
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: () => null,
 }));
 jest.mock('@app/components/transaction-item', () => ({
   useDescriptionDisplay: () => 'some description',
@@ -59,8 +56,8 @@ jest.mock('@app/components/transaction-item', () => ({
 
 const mockUseFragment = jest.fn();
 const mockApolloClient = { readQuery: jest.fn() };
-jest.mock('@apollo/client', () => ({
-  ...jest.requireActual('@apollo/client'),
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
   useFragment: () => mockUseFragment(),
   useApolloClient: () => mockApolloClient,
 }));
@@ -86,7 +83,7 @@ jest.mock('@app/config/feature-flags-context', () => ({
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: {
+      blinkInstance: {
         name: 'Blink',
         blockExplorer: 'https://mempool.space/tx/',
         sparkExplorer: 'https://sparkscan.io/tx/',
@@ -168,7 +165,7 @@ const SELF_CUSTODIAL_ACCOUNT_ID = 'self-custodial-account';
 const buildWalletTransaction = (id: string): NormalizedTransaction =>
   ({ id, paymentType: PaymentType.Spark }) as NormalizedTransaction;
 
-const renderDetail = (txid: string) => {
+const renderDetail = async (txid: string) => {
   mockUseFragment.mockReturnValue({
     data: {
       __typename: 'Transaction',
@@ -226,14 +223,14 @@ describe('TransactionDetailScreen seen state', () => {
       mockSelfCustodialFragments.mockReturnValue(SELF_CUSTODIAL_FRAGMENTS);
     });
 
-    it('maps the same wallet list home reads, so both resolve the same newest tx', () => {
-      renderDetail('sc-btc-new');
+    it('maps the same wallet list home reads, so both resolve the same newest tx', async () => {
+      await renderDetail('sc-btc-new');
 
       expect(mockSelfCustodialFragments).toHaveBeenCalledWith(walletTransactions);
     });
 
-    it('marks the newest transaction as seen on device when it is the one opened', () => {
-      renderDetail('sc-btc-new');
+    it('marks the newest transaction as seen on device when it is the one opened', async () => {
+      await renderDetail('sc-btc-new');
 
       expect(getTxLastSeenIds(mockPersistentState)).toEqual({
         btcId: 'sc-btc-new',
@@ -242,10 +239,10 @@ describe('TransactionDetailScreen seen state', () => {
       expect(markTxLastSeenId).not.toHaveBeenCalled();
     });
 
-    it('clears the home badge for the same account once the detail marked it seen', () => {
-      renderDetail('sc-btc-new');
+    it('clears the home badge for the same account once the detail marked it seen', async () => {
+      await renderDetail('sc-btc-new');
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         useTransactionSeenState({
           accountId: '',
           isSelfCustodial: true,
@@ -257,15 +254,15 @@ describe('TransactionDetailScreen seen state', () => {
       expect(result.current.hasUnseenUsdTx).toBe(true);
     });
 
-    it('leaves an older transaction unseen so the badge keeps pointing at the newest', () => {
-      renderDetail('sc-btc-old');
+    it('leaves an older transaction unseen so the badge keeps pointing at the newest', async () => {
+      await renderDetail('sc-btc-old');
 
       expect(mockUpdateState).not.toHaveBeenCalled();
       expect(getTxLastSeenIds(mockPersistentState)).toEqual({ btcId: '', usdId: '' });
     });
 
-    it('marks the currency of the transaction that was opened', () => {
-      renderDetail('sc-usd-new');
+    it('marks the currency of the transaction that was opened', async () => {
+      await renderDetail('sc-usd-new');
 
       expect(getTxLastSeenIds(mockPersistentState)).toEqual({
         btcId: '',
@@ -293,14 +290,14 @@ describe('TransactionDetailScreen seen state', () => {
       });
     });
 
-    it('never maps wallet transactions', () => {
-      renderDetail('sc-btc-new');
+    it('never maps wallet transactions', async () => {
+      await renderDetail('sc-btc-new');
 
       expect(mockSelfCustodialFragments).toHaveBeenCalledWith([]);
     });
 
-    it('marks seen through the Apollo cache instead of the device store', () => {
-      renderDetail('sc-btc-new');
+    it('marks seen through the Apollo cache instead of the device store', async () => {
+      await renderDetail('sc-btc-new');
 
       expect(markTxLastSeenId).toHaveBeenCalledWith({
         client: mockApolloClient,

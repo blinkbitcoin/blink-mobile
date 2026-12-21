@@ -1,14 +1,12 @@
-import React, { forwardRef, useImperativeHandle, useRef } from 'react';
-import { TextInput, View } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { testProps } from '@app/utils/testProps';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
+import { TextInput, type TextInputInstance, View } from 'react-native';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 
 type MnemonicWordInputProps = {
   index: number;
@@ -31,7 +29,7 @@ export const MnemonicWordInput = forwardRef<MnemonicWordInputHandle, MnemonicWor
     const {
       theme: { colors },
     } = useTheme();
-    const inputRef = useRef<TextInput | null>(null);
+    const inputRef = useRef<TextInputInstance | null>(null);
 
     useImperativeHandle(ref, () => ({
       focus: () => inputRef.current?.focus(),
@@ -58,7 +56,7 @@ export const MnemonicWordInput = forwardRef<MnemonicWordInputHandle, MnemonicWor
             {...testProps(testID ?? `word-input-${index}`)}
           />
         </View>
-        <GaloyIcon name="pencil" size={16} color={colors.accent} />
+        <BlinkIcon name="pencil" size={16} color={colors.accent} />
       </View>
     );
   },

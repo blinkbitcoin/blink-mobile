@@ -1,11 +1,10 @@
-import { act, renderHook } from '@testing-library/react-native';
-import { Platform } from 'react-native';
-
 import {
   CredentialError,
   isCredentialBackupAvailable,
   useCredentialBackup,
 } from '@app/screens/self-custodial/onboarding/hooks/use-credential-backup';
+import { act, renderHook } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 
 const mockSignUpWithPassword = jest.fn();
 const mockSignIn = jest.fn();
@@ -63,8 +62,8 @@ describe('useCredentialBackup', () => {
     it('calls signUpWithPassword and returns success', async () => {
       mockSignUpWithPassword.mockResolvedValue({ type: 'password', success: true });
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let saveResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let saveResult: unknown;
       await act(async () => {
         saveResult = await result.current.save(walletIdentifier, mnemonic);
       });
@@ -79,8 +78,8 @@ describe('useCredentialBackup', () => {
     it('classifies cancellation errors', async () => {
       mockSignUpWithPassword.mockRejectedValue(new Error('CANCELLED by user'));
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let saveResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let saveResult: unknown;
       await act(async () => {
         saveResult = await result.current.save(walletIdentifier, mnemonic);
       });
@@ -94,8 +93,8 @@ describe('useCredentialBackup', () => {
     it('classifies CANCELED (American spelling) as user cancellation', async () => {
       mockSignUpWithPassword.mockRejectedValue(new Error('operation CANCELED'));
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let saveResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let saveResult: unknown;
       await act(async () => {
         saveResult = await result.current.save(walletIdentifier, mnemonic);
       });
@@ -109,8 +108,8 @@ describe('useCredentialBackup', () => {
     it('classifies no-credential errors as no-provider', async () => {
       mockSignUpWithPassword.mockRejectedValue(new Error('NO_CREDENTIAL_AVAILABLE'));
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let saveResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let saveResult: unknown;
       await act(async () => {
         saveResult = await result.current.save(walletIdentifier, mnemonic);
       });
@@ -124,8 +123,8 @@ describe('useCredentialBackup', () => {
     it('falls back to unknown for unrecognised messages', async () => {
       mockSignUpWithPassword.mockRejectedValue(new Error('Some random failure'));
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let saveResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let saveResult: unknown;
       await act(async () => {
         saveResult = await result.current.save(walletIdentifier, mnemonic);
       });
@@ -136,8 +135,8 @@ describe('useCredentialBackup', () => {
     it('returns unknown when a non-Error value is thrown', async () => {
       mockSignUpWithPassword.mockRejectedValue('plain string');
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let saveResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let saveResult: unknown;
       await act(async () => {
         saveResult = await result.current.save(walletIdentifier, mnemonic);
       });
@@ -152,8 +151,8 @@ describe('useCredentialBackup', () => {
     it('calls setInternetCredentials with sync-compatible options', async () => {
       mockSetInternetCredentials.mockResolvedValue({ service: 'blink.sv' });
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let saveResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let saveResult: unknown;
       await act(async () => {
         saveResult = await result.current.save(walletIdentifier, mnemonic);
       });
@@ -173,8 +172,8 @@ describe('useCredentialBackup', () => {
     it('returns unknown when keychain returns false', async () => {
       mockSetInternetCredentials.mockResolvedValue(false);
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let saveResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let saveResult: unknown;
       await act(async () => {
         saveResult = await result.current.save(walletIdentifier, mnemonic);
       });
@@ -185,8 +184,8 @@ describe('useCredentialBackup', () => {
     it('maps thrown errors via classify', async () => {
       mockSetInternetCredentials.mockRejectedValue(new Error('CANCELLED'));
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let saveResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let saveResult: unknown;
       await act(async () => {
         saveResult = await result.current.save(walletIdentifier, mnemonic);
       });
@@ -202,8 +201,8 @@ describe('useCredentialBackup', () => {
     beforeEach(() => setPlatform('web'));
 
     it('returns Unsupported without invoking either backend', async () => {
-      const { result } = renderHook(() => useCredentialBackup());
-      let saveResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let saveResult: unknown;
       await act(async () => {
         saveResult = await result.current.save(walletIdentifier, mnemonic);
       });
@@ -227,8 +226,8 @@ describe('useCredentialBackup', () => {
         password: mnemonic,
       });
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let readResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let readResult: unknown;
       await act(async () => {
         readResult = await result.current.read();
       });
@@ -249,8 +248,8 @@ describe('useCredentialBackup', () => {
         password: 'ABCDEFGHIJKL',
       });
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let readResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let readResult: unknown;
       await act(async () => {
         readResult = await result.current.read();
       });
@@ -261,8 +260,8 @@ describe('useCredentialBackup', () => {
     it('classifies cancellation errors', async () => {
       mockSignIn.mockRejectedValue(new Error('user CANCELLED'));
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let readResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let readResult: unknown;
       await act(async () => {
         readResult = await result.current.read();
       });
@@ -276,8 +275,8 @@ describe('useCredentialBackup', () => {
     it('classifies no-credential errors as no-provider', async () => {
       mockSignIn.mockRejectedValue(new Error('NO_CREDENTIAL_AVAILABLE'));
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let readResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let readResult: unknown;
       await act(async () => {
         readResult = await result.current.read();
       });
@@ -291,8 +290,8 @@ describe('useCredentialBackup', () => {
     it('falls back to unknown for unrecognised errors', async () => {
       mockSignIn.mockRejectedValue(new Error('network blew up'));
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let readResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let readResult: unknown;
       await act(async () => {
         readResult = await result.current.read();
       });
@@ -311,13 +310,13 @@ describe('useCredentialBackup', () => {
         password: mnemonic,
       });
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let readResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let readResult: unknown;
       await act(async () => {
         readResult = await result.current.read();
       });
 
-      expect(mockGetInternetCredentials).toHaveBeenCalledWith('blink.sv');
+      expect(mockGetInternetCredentials).toHaveBeenCalledWith('blink.sv', { cloudSync: true });
       expect(readResult).toEqual({
         success: true,
         walletIdentifier,
@@ -325,11 +324,35 @@ describe('useCredentialBackup', () => {
       });
     });
 
+    /** iOS matches kSecAttrSynchronizable exactly: a read that does not ask for the
+     *  synchronizable item the save wrote finds nothing. */
+    it('reads the item with the same iCloud sync setting the save wrote it with', async () => {
+      mockSetInternetCredentials.mockResolvedValue({ service: 'blink.sv', storage: 'keychain' });
+      mockGetInternetCredentials.mockResolvedValue({
+        server: 'blink.sv',
+        username: walletIdentifier,
+        password: mnemonic,
+      });
+
+      const { result } = await renderHook(() => useCredentialBackup());
+      await act(async () => {
+        await result.current.save(walletIdentifier, mnemonic);
+        await result.current.read();
+      });
+
+      const saved = mockSetInternetCredentials.mock.calls[0][3] as { cloudSync?: boolean };
+      const read = mockGetInternetCredentials.mock.calls[0][1] as
+        | { cloudSync?: boolean }
+        | undefined;
+      expect(saved.cloudSync).toBe(true);
+      expect(read?.cloudSync).toBe(saved.cloudSync);
+    });
+
     it('returns NoProvider when keychain has no entry', async () => {
       mockGetInternetCredentials.mockResolvedValue(false);
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let readResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let readResult: unknown;
       await act(async () => {
         readResult = await result.current.read();
       });
@@ -343,8 +366,8 @@ describe('useCredentialBackup', () => {
     it('maps thrown errors via classify', async () => {
       mockGetInternetCredentials.mockRejectedValue(new Error('CANCELLED'));
 
-      const { result } = renderHook(() => useCredentialBackup());
-      let readResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let readResult: unknown;
       await act(async () => {
         readResult = await result.current.read();
       });
@@ -360,8 +383,8 @@ describe('useCredentialBackup', () => {
     beforeEach(() => setPlatform('web'));
 
     it('returns Unsupported without invoking either backend', async () => {
-      const { result } = renderHook(() => useCredentialBackup());
-      let readResult;
+      const { result } = await renderHook(() => useCredentialBackup());
+      let readResult: unknown;
       await act(async () => {
         readResult = await result.current.read();
       });
@@ -386,11 +409,11 @@ describe('useCredentialBackup', () => {
         }),
       );
 
-      const { result } = renderHook(() => useCredentialBackup());
+      const { result } = await renderHook(() => useCredentialBackup());
       expect(result.current.loading).toBe(false);
 
       let savePromise: Promise<unknown>;
-      act(() => {
+      await act(() => {
         savePromise = result.current.save(walletIdentifier, mnemonic);
       });
       expect(result.current.loading).toBe(true);
@@ -410,11 +433,11 @@ describe('useCredentialBackup', () => {
         }),
       );
 
-      const { result } = renderHook(() => useCredentialBackup());
+      const { result } = await renderHook(() => useCredentialBackup());
       expect(result.current.loading).toBe(false);
 
       let readPromise: Promise<unknown>;
-      act(() => {
+      await act(() => {
         readPromise = result.current.read();
       });
       expect(result.current.loading).toBe(true);

@@ -1,13 +1,12 @@
-import { useCallback } from 'react';
-import { getReadableVersion } from 'react-native-device-info';
-
 import { useContactSupport } from '@app/hooks/use-contact-support';
 import useDeviceLocation from '@app/hooks/use-device-location';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { MigrationSupportReason } from '@app/types/migration';
+import type { MigrationSupportReason } from '@app/types/migration';
 import { isIos } from '@app/utils/helper';
+import { useCallback } from 'react';
+import { getReadableVersion } from 'react-native-device-info';
 
-import { MigrationDiagnostic, useMigrationDiagnostics } from './use-migration-diagnostics';
+import { type MigrationDiagnostic, useMigrationDiagnostics } from './use-migration-diagnostics';
 
 const EMAIL_DIVIDER = '-'.repeat(40);
 

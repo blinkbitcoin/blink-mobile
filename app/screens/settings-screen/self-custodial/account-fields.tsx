@@ -1,17 +1,16 @@
-import React from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useClipboard } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
+
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { useSelfCustodialAccountInfo } from '@app/self-custodial/hooks/use-self-custodial-account-info';
 import { BackupStatus, useBackupState } from '@app/self-custodial/providers/backup-state';
 import { testProps } from '@app/utils/testProps';
-import { staticSurface } from '@app/rne-theme/surfaces';
-import { groupTitleGap } from '@app/rne-theme/tokens';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 
 type FieldProps = {
   label: string;
@@ -52,7 +51,7 @@ const CopyButton: React.FC<{ value: string; testID: string }> = ({ value, testID
       onPress={() => copyToClipboard({ content: value })}
       {...testProps(testID)}
     >
-      <GaloyIcon name="copy-paste" size={16} color={colors.accent} />
+      <BlinkIcon name="copy-paste" size={16} color={colors.accent} />
     </TouchableOpacity>
   );
 };

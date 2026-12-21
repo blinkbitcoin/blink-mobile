@@ -13,8 +13,8 @@ jest.mock('@app/screens/card-screen/utils/format-pin-block', () => ({
   formatPinBlock: jest.fn().mockReturnValue('246784FFFFFFFFFF'),
 }));
 
-import { encryptRsaOaep, encryptAesGcm } from '@app/utils/crypto';
 import { formatPinBlock } from '@app/screens/card-screen/utils/format-pin-block';
+import { encryptAesGcm, encryptRsaOaep } from '@app/utils/crypto';
 
 describe('encryptPin', () => {
   beforeEach(() => {

@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
 import type { PinFailureState } from '@app/utils/storage/secureStorage';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { clampLockedUntil, remainingLockoutMs } from './pin-lockout';
 
@@ -43,7 +42,11 @@ export const useLockoutCountdown = (
   onLockedUntilRepaired: (now: number) => void,
 ): LockoutCountdown => {
   const onLockedUntilRepairedRef = useRef(onLockedUntilRepaired);
-  onLockedUntilRepairedRef.current = onLockedUntilRepaired;
+  // Synced in a layout effect, so it is current before the countdown effect
+  // below (a passive effect) reads it in the same commit.
+  useLayoutEffect(() => {
+    onLockedUntilRepairedRef.current = onLockedUntilRepaired;
+  });
 
   const [countedLock, setCountedLock] = useState({ attempts, lockedUntil });
   const [remainingSeconds, setRemainingSeconds] = useState(() =>
@@ -64,6 +67,7 @@ export const useLockoutCountdown = (
   const isNewLock = !isSameLock;
   if (isNewLock) {
     setCountedLock({ attempts, lockedUntil });
+    // oxlint-disable-next-line react/purity -- a lock that arrives with a render is counted against the clock in that same render, so no frame commits with the keypad live under it
     setRemainingSeconds(secondsLeft({ attempts, lockedUntil }, Date.now()));
   }
 

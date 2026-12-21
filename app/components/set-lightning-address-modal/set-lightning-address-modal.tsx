@@ -1,20 +1,19 @@
-import React, { useState } from 'react';
-import { View, TextInput } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-
 import { gql } from '@apollo/client';
-import { radius } from '@app/rne-theme/radius';
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { useState } from 'react';
+import { TextInput, View } from 'react-native';
 
 import {
-  useUserUpdateUsernameMutation,
   MyUserIdDocument,
-  MyUserIdQuery,
+  type MyUserIdQuery,
+  useUserUpdateUsernameMutation,
 } from '../../graphql/generated';
-import { GaloyErrorBox } from '../atomic/galoy-error-box';
+import { BlinkErrorBox } from '../atomic/blink-error-box';
 import CustomModal from '../custom-modal/custom-modal';
 import { SetUsernameError, validateUsername } from './username-validation';
 
@@ -109,7 +108,7 @@ export const SetLightningAddressModal = ({
 
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname, name: bankName },
+      blinkInstance: { lnAddressHostname, name: bankName },
     },
   } = useAppConfig();
 
@@ -217,7 +216,7 @@ export const SetLightningAddressModalUI = ({
             />
             <Text type={'p1'}>{`@${hostname}`}</Text>
           </View>
-          {errorMessage && <GaloyErrorBox errorMessage={errorMessage} />}
+          {errorMessage && <BlinkErrorBox errorMessage={errorMessage} />}
           <Text type={'p1'} style={styles.centerAlign}>
             {LL.SetAddressModal.receiveMoney({ bankName })}
             <Text color={colors.warning} bold={true}>

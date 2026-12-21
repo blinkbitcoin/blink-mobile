@@ -1,14 +1,14 @@
 import {
+  buildTransactionsCsv,
+  CsvTypeVocabulary,
+  DEFAULT_CSV_TYPE_VOCABULARY,
+} from '@app/self-custodial/mappers/transaction-csv';
+import {
+  type Payment,
   PaymentMethod,
   PaymentStatus,
   PaymentType,
-  type Payment,
 } from '@breeztech/breez-sdk-spark-react-native';
-
-import {
-  CsvTypeVocabulary,
-  buildTransactionsCsv,
-} from '@app/self-custodial/mappers/transaction-csv';
 
 jest.mock('@app/self-custodial/config', () => ({
   requireSparkTokenIdentifier: () => 'test-token-id',
@@ -374,6 +374,20 @@ describe('buildTransactionsCsv', () => {
     expect(rows(csv)[1].split(',')[2]).toBe('invoice');
     expect(rows(csv)[2].split(',')[2]).toBe('on_us');
     expect(rows(csv)[3].split(',')[2]).toBe('self_trade');
+  });
+
+  it('defaults to the descriptive vocabulary when none is given', () => {
+    expect(DEFAULT_CSV_TYPE_VOCABULARY).toBe(CsvTypeVocabulary.Descriptive);
+
+    const payments = [lightningReceive, sparkTransferReceive, conversionBtcLeg];
+    const implicit = buildTransactionsCsv(payments, { identityPubkey: IDENTITY_PUBKEY });
+    const explicit = buildTransactionsCsv(payments, {
+      identityPubkey: IDENTITY_PUBKEY,
+      vocabulary: DEFAULT_CSV_TYPE_VOCABULARY,
+    });
+
+    expect(implicit).toBe(explicit);
+    expect(rows(implicit)[3].split(',')[2]).toBe('conversion');
   });
 
   it('marks pending payments with pendingConfirmation=true', () => {

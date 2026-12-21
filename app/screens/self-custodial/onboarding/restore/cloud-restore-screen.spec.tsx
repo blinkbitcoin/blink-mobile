@@ -1,10 +1,7 @@
-import React from 'react';
-
-import { fireEvent, render } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { CloudRestoreScreen } from '@app/screens/self-custodial/onboarding/restore/cloud-restore-screen';
+import { fireEvent, render } from '@testing-library/react-native';
 
 import { flushEffects } from '../../../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
@@ -42,7 +39,7 @@ type RestoreState = {
   isCancelled: boolean;
   isPicker: boolean;
   isPassword: boolean;
-  entries: ReadonlyArray<{ fileId: string; metadata: { walletIdentifier: string } }>;
+  entries: readonly { fileId: string; metadata: { walletIdentifier: string } }[];
   password: string;
   passwordError: string | null;
   errorMessage: string | null;
@@ -75,7 +72,7 @@ jest.mock('@app/screens/self-custodial/onboarding/restore/hooks/use-cloud-restor
 
 const renderScreen = async (state: Partial<RestoreState>) => {
   restoreState = { ...idleState, ...state };
-  const utils = render(
+  const utils = await render(
     <ContextForScreen>
       <CloudRestoreScreen />
     </ContextForScreen>,
@@ -130,7 +127,7 @@ describe('CloudRestoreScreen', () => {
   it('retries the download from the failure step', async () => {
     const { getByTestId } = await renderScreen({ hasError: true });
 
-    fireEvent.press(getByTestId('retry-download-button'));
+    await fireEvent.press(getByTestId('retry-download-button'));
 
     expect(mockLoadCloudBackups).toHaveBeenCalled();
   });
@@ -138,7 +135,7 @@ describe('CloudRestoreScreen', () => {
   it('routes to the manual phrase flow from the failure step', async () => {
     const { getByTestId } = await renderScreen({ hasError: true });
 
-    fireEvent.press(getByTestId('try-manual-button'));
+    await fireEvent.press(getByTestId('try-manual-button'));
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialRestorePhrase', expect.anything());
   });
@@ -161,7 +158,7 @@ describe('CloudRestoreScreen', () => {
   it('decrypts once a password is present', async () => {
     const { getByTestId } = await renderScreen({ isPassword: true, password: 'hunter2' });
 
-    fireEvent.press(getByTestId('restore-decrypt-button'));
+    await fireEvent.press(getByTestId('restore-decrypt-button'));
 
     expect(mockHandleDecrypt).toHaveBeenCalled();
   });
@@ -208,14 +205,14 @@ describe('CloudRestoreScreen', () => {
         const { unmount } = await renderScreen(step);
 
         expect(mockAcquireScreenSecurity).toHaveBeenCalledTimes(1);
-        unmount();
+        await unmount();
       }
     });
 
     it('drops the guard on unmount', async () => {
       const { unmount } = await renderScreen({ isPassword: true });
 
-      unmount();
+      await unmount();
 
       expect(mockReleaseScreenSecurity).toHaveBeenCalledTimes(1);
     });

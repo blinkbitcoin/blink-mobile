@@ -1,7 +1,6 @@
-import { GateReason } from '@app/types/account';
-
-import { toGateReason, useAccountRestrictions } from './use-account-restrictions';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
+import type { GateReason } from '@app/types/account';
+import { toGateReason, useAccountRestrictions } from './use-account-restrictions';
 
 /** `isGated` needs a resolved country, so it never ejects an allowed user. Surfaces hold
  *  on `isRegionPending` instead of reading the unresolved region as allowed, which is what

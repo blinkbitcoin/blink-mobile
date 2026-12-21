@@ -1,11 +1,10 @@
-import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 import { groupTitleGap } from '@app/rne-theme/tokens';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { TouchableOpacity, View } from 'react-native';
 
 const PLACEHOLDER = '—';
 
@@ -70,7 +69,7 @@ export const ActionField: React.FC<ActionFieldProps> = ({
           {value ?? PLACEHOLDER}
         </Text>
         <View style={styles.actionButton}>
-          <GaloyIcon name={icon} size={iconSize} color={iconColor} />
+          <BlinkIcon name={icon} size={iconSize} color={iconColor} />
         </View>
       </TouchableOpacity>
     </View>

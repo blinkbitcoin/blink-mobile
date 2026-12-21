@@ -1,7 +1,7 @@
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import { ellipsizeMiddle } from '@app/utils/helper';
 
-import { PaymentDetail } from './payment-details/index.types';
+import type { PaymentDetail } from './payment-details/index.types';
 
 /** Raw addresses and invoices keep their first 10 and last 8 characters
  *  ("bc1q6pwejx...mg9fq4aw"); readable handles stay whole. */

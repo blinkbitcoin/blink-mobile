@@ -1,4 +1,4 @@
-import nodeCrypto from 'crypto';
+import nodeCrypto from 'node:crypto';
 
 jest.mock('react-native-quick-crypto', () => {
   const crypto = jest.requireActual('crypto') as typeof import('crypto');
@@ -13,6 +13,7 @@ jest.mock('react-native-quick-crypto', () => {
       publicEncrypt: crypto.publicEncrypt,
       constants: crypto.constants,
     },
+    constants: crypto.constants,
     Buffer,
   };
 });

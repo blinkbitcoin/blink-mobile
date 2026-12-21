@@ -1,10 +1,9 @@
+import { recordAppError, toError } from '@app/utils/error-reporting';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { recordAppError, toError } from '@app/utils/error-reporting';
-
 import { fetchPlacesNear } from './api';
-import { LatLng, PRIVACY_GRID_SLACK_KM, snapToPrivacyGrid } from './geo';
-import { BtcMapNamedPlace } from './types';
+import { type LatLng, PRIVACY_GRID_SLACK_KM, snapToPrivacyGrid } from './geo';
+import type { BtcMapNamedPlace } from './types';
 
 // The endpoint honours neither `limit` nor `fields`, so the radius is the only
 // thing standing between a search and half a megabyte of JSON: ~150 KB over a

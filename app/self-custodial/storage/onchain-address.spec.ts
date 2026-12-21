@@ -8,7 +8,7 @@ import {
   saveIssuedOnchainAddress,
 } from '@app/self-custodial/storage/onchain-address';
 import {
-  NormalizedTransaction,
+  type NormalizedTransaction,
   PaymentType,
   TransactionDirection,
   TransactionStatus,

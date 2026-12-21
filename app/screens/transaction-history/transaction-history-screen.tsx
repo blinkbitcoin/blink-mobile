@@ -1,46 +1,46 @@
-import * as React from 'react';
-import { InteractionManager, SectionList, Text, View } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-import { makeStyles } from '@rn-vui/themed';
 import { gql } from '@apollo/client';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation, RouteProp } from '@react-navigation/native';
-
 import { Screen } from '@app/components/screen';
-import {
-  TransactionFragment,
-  useTransactionListForDefaultAccountQuery,
-  useWalletOverviewScreenQuery,
-  WalletCurrency,
-  TxDirection,
-  TxStatus,
-} from '@app/graphql/generated';
-import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { groupTransactionsByDate } from '@app/graphql/transactions';
-import { useActiveWallet } from '@app/hooks/use-active-wallet';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { shouldHighlightById } from '@app/custodial/mappers/transaction-highlight';
-import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
-import { NO_TRANSACTIONS } from '@app/types/transaction';
-import {
-  resolveHighlightBaseline,
-  shouldHighlightByTimestamp,
-  type HighlightBaseline,
-} from '@app/self-custodial/mappers/transaction-highlight';
-import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
-import { WalletFilterDropdown, WalletValues } from '@app/components/wallet-filter-dropdown';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { useHasTransitioned, useTransactionSeenState } from '@app/hooks';
-import { useRemoteConfig } from '@app/config/feature-flags-context';
-import { reportError } from '@app/utils/error-logging';
-
 import {
   MemoizedTransactionItem,
   TRANSACTION_LIST_WINDOW_SIZE,
 } from '@app/components/transaction-item';
+import { WalletFilterDropdown, type WalletValues } from '@app/components/wallet-filter-dropdown';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { shouldHighlightById } from '@app/custodial/mappers/transaction-highlight';
+import {
+  type TransactionFragment,
+  TxDirection,
+  TxStatus,
+  useTransactionListForDefaultAccountQuery,
+  useWalletOverviewScreenQuery,
+  WalletCurrency,
+} from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { groupTransactionsByDate } from '@app/graphql/transactions';
+import { useHasTransitioned, useTransactionSeenState } from '@app/hooks';
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
+import {
+  type HighlightBaseline,
+  resolveHighlightBaseline,
+  shouldHighlightByTimestamp,
+} from '@app/self-custodial/mappers/transaction-highlight';
+import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
+import { NO_TRANSACTIONS } from '@app/types/transaction';
+import { reportError } from '@app/utils/error-logging';
+import { runWhenIdle } from '@app/utils/run-when-idle';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles } from '@rn-vui/themed';
+import * as React from 'react';
+import { SectionList, type SectionListRenderItemInfo, Text, View } from 'react-native';
 import { toastShow } from '../../utils/toast';
 
+import type { SectionTransactions } from './index.types';
 import TransactionHistorySkeleton from './transaction-history-skeleton';
 
 gql`
@@ -96,7 +96,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   const [deferQueries, setDeferQueries] = React.useState(true);
 
   React.useEffect(() => {
-    const task = InteractionManager.runAfterInteractions(() => {
+    const task = runWhenIdle(() => {
       setDeferQueries(false);
     });
     return () => task.cancel();
@@ -105,7 +105,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   const hasRouteWallets = (route.params?.wallets?.length ?? 0) > 0;
 
   const [availableWallets, setAvailableWallets] = React.useState<
-    ReadonlyArray<{ id: string; walletCurrency: WalletCurrency }>
+    readonly { id: string; walletCurrency: WalletCurrency }[]
   >(route.params?.wallets ?? []);
 
   const { data: walletOverviewData } = useWalletOverviewScreenQuery({
@@ -143,6 +143,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
     const queryWallets = walletOverviewData?.me?.defaultAccount?.wallets ?? [];
     if (queryWallets.length === 0) return;
 
+    // oxlint-disable-next-line react/set-state-in-effect -- deriving the wallets during render would drop the committed render that queries transactions without wallet ids before the overview arrives, changing the network calls made
     setAvailableWallets(queryWallets);
   }, [availableWallets.length, walletOverviewData?.me?.defaultAccount?.wallets, deferQueries]);
 
@@ -229,39 +230,32 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
     return null;
   });
 
-  React.useEffect(() => {
-    if (loading) return;
-
+  // Capture the baseline once loading settles, and fill in a currency whose
+  // last-seen id arrives later. Adjusted during render rather than in an effect;
+  // each branch converges, so the update runs at most once per change.
+  if (!loading) {
     if (highlightBaselineLastSeen === null) {
       setHighlightBaselineLastSeen({ btcId: lastSeenBtcId, usdId: lastSeenUsdId });
-      return;
+    } else if (!activeWallet.isSelfCustodial) {
+      /** Only the custodial cache read can land after the first render, so only it fills
+       *  in an id the baseline is missing. The device store is there from the start: an
+       *  empty id is that baseline, and a later one could only be this screen's own mark. */
+      const missingBtc = !highlightBaselineLastSeen.btcId && lastSeenBtcId;
+      const missingUsd = !highlightBaselineLastSeen.usdId && lastSeenUsdId;
+
+      if (missingBtc || missingUsd) {
+        setHighlightBaselineLastSeen({
+          btcId: missingBtc ? lastSeenBtcId : highlightBaselineLastSeen.btcId,
+          usdId: missingUsd ? lastSeenUsdId : highlightBaselineLastSeen.usdId,
+        });
+      }
     }
-
-    /** Only the custodial cache read can land after the first render, so only it fills
-     *  in an id the baseline is missing. The device store is there from the start: an
-     *  empty id is that baseline, and a later one could only be this screen's own mark. */
-    if (activeWallet.isSelfCustodial) return;
-
-    const missingBtc = !highlightBaselineLastSeen.btcId && lastSeenBtcId;
-    const missingUsd = !highlightBaselineLastSeen.usdId && lastSeenUsdId;
-
-    if (missingBtc || missingUsd) {
-      setHighlightBaselineLastSeen({
-        btcId: missingBtc ? lastSeenBtcId : highlightBaselineLastSeen.btcId,
-        usdId: missingUsd ? lastSeenUsdId : highlightBaselineLastSeen.usdId,
-      });
-    }
-  }, [
-    loading,
-    highlightBaselineLastSeen,
-    lastSeenBtcId,
-    lastSeenUsdId,
-    activeWallet.isSelfCustodial,
-  ]);
+  }
 
   const lastSeenIdForAll = React.useMemo(() => {
     if (!highlightBaselineLastSeen?.btcId || !highlightBaselineLastSeen?.usdId) return '';
 
+    // biome-ignore lint/complexity/useMathMinMax: the ids are strings compared lexicographically; Math.min would coerce them to numbers (NaN)
     return highlightBaselineLastSeen.btcId < highlightBaselineLastSeen.usdId
       ? highlightBaselineLastSeen.btcId
       : highlightBaselineLastSeen.usdId;
@@ -365,7 +359,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   const handleItemPress = React.useCallback(
     (txid: string) => {
       navigation.navigate('transactionDetail', { txid });
-      InteractionManager.runAfterInteractions(() => {
+      runWhenIdle(() => {
         setSeenTxIds((prev) => new Set(prev).add(txid));
       });
     },
@@ -377,11 +371,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
       item,
       index,
       section,
-    }: {
-      item: TransactionFragment;
-      index: number;
-      section: { data: readonly TransactionFragment[] };
-    }) => (
+    }: SectionListRenderItemInfo<TransactionFragment, SectionTransactions>) => (
       <MemoizedTransactionItem
         key={`txn-${item.id}`}
         isFirst={index === 0}
@@ -414,13 +404,14 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   );
 
   if (error) {
+    // biome-ignore lint/suspicious/noConsole: intentional error diagnostic alongside reportError; a spec pins it
     console.error(error);
     reportError('transaction-history', error);
     toastShow({
       message: (translations) => translations.common.transactionsError(),
       LL,
     });
-    return <></>;
+    return null;
   }
 
   const refreshing = activeWallet.isSelfCustodial ? selfCustodialRefreshing : loading;

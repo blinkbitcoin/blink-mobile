@@ -1,8 +1,7 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useMigrationReminderBulletin } from '@app/screens/account-migration/hooks/use-migration-reminder-bulletin';
-import { WindDown, WindDownReason, WindDownStatus } from '@app/types/wind-down';
 import { AccountType } from '@app/types/wallet';
+import { type WindDown, WindDownReason, WindDownStatus } from '@app/types/wind-down';
+import { renderHook } from '@testing-library/react-native';
 
 let mockAccountType: AccountType = AccountType.Custodial;
 
@@ -38,8 +37,8 @@ describe('useMigrationReminderBulletin', () => {
     mockReason = WindDownReason.Region;
   });
 
-  it('shows for a custodial account in the pre-cutoff phase with the deadline data', () => {
-    const { result } = renderHook(() => useMigrationReminderBulletin());
+  it('shows for a custodial account in the pre-cutoff phase with the deadline data', async () => {
+    const { result } = await renderHook(() => useMigrationReminderBulletin());
 
     expect(result.current.isVisible).toBe(true);
     expect(result.current.phase).toBe(WindDownStatus.PreCutoff);
@@ -49,20 +48,20 @@ describe('useMigrationReminderBulletin', () => {
     expect(result.current.reason).toBe(WindDownReason.Region);
   });
 
-  it('passes a Level 0 reason through for the trial-account copy', () => {
+  it('passes a Level 0 reason through for the trial-account copy', async () => {
     mockReason = WindDownReason.LevelZero;
 
-    const { result } = renderHook(() => useMigrationReminderBulletin());
+    const { result } = await renderHook(() => useMigrationReminderBulletin());
 
     expect(result.current.reason).toBe(WindDownReason.LevelZero);
   });
 
   /** The migrate-now modal also fires in this phase, but it is dismissible for the session
    *  and leaves the dashboard with no entry into the migration behind it. */
-  it('keeps showing once receiving is disabled, reporting that phase', () => {
+  it('keeps showing once receiving is disabled, reporting that phase', async () => {
     mockStatus = WindDownStatus.ReceiveDisabled;
 
-    const { result } = renderHook(() => useMigrationReminderBulletin());
+    const { result } = await renderHook(() => useMigrationReminderBulletin());
 
     expect(result.current.isVisible).toBe(true);
     expect(result.current.phase).toBe(WindDownStatus.ReceiveDisabled);
@@ -70,26 +69,26 @@ describe('useMigrationReminderBulletin', () => {
     expect(result.current.timezone).toBe(affectedWindDown.timezone);
   });
 
-  it('hides once the gate closes, where the blocker takes the whole home', () => {
+  it('hides once the gate closes, where the blocker takes the whole home', async () => {
     mockStatus = WindDownStatus.GatedClosed;
 
-    const { result } = renderHook(() => useMigrationReminderBulletin());
+    const { result } = await renderHook(() => useMigrationReminderBulletin());
 
     expect(result.current.isVisible).toBe(false);
   });
 
-  it('hides for an account the wind-down does not affect', () => {
+  it('hides for an account the wind-down does not affect', async () => {
     mockStatus = null;
 
-    const { result } = renderHook(() => useMigrationReminderBulletin());
+    const { result } = await renderHook(() => useMigrationReminderBulletin());
 
     expect(result.current.isVisible).toBe(false);
   });
 
-  it('never shows for a self-custodial account', () => {
+  it('never shows for a self-custodial account', async () => {
     mockAccountType = AccountType.SelfCustodial;
 
-    const { result } = renderHook(() => useMigrationReminderBulletin());
+    const { result } = await renderHook(() => useMigrationReminderBulletin());
 
     expect(result.current.isVisible).toBe(false);
   });

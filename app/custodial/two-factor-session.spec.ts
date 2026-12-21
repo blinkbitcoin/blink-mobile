@@ -1,15 +1,15 @@
 import { DEFAULT_TWO_FACTOR_ENFORCEMENT } from '@app/custodial/two-factor-enforcement';
 import {
   INITIAL_SESSION_STATE,
-  SessionAction,
-  SessionRead,
+  type SessionAction,
+  type SessionRead,
   SessionStart,
-  TwoFactorSessionState,
+  type TwoFactorSessionState,
   twoFactorSessionReducer,
 } from '@app/custodial/two-factor-session';
 import { WalletCurrency } from '@app/graphql/generated';
 import {
-  TwoFactorEnforcementRecord,
+  type TwoFactorEnforcementRecord,
   TwoFactorPrompt,
   TwoFactorReminderReason,
   TwoFactorSessionPrompt,

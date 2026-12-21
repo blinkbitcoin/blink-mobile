@@ -1,4 +1,4 @@
-import { circleDiameterThatContainsSquare } from '../atomic/galoy-icon/galoy-icon';
+import { circleDiameterThatContainsSquare } from '../atomic/blink-icon/blink-icon';
 
 /**
  * The smallest touch box a header control gets, in dp (Material's 48dp minimum). On Android the new
@@ -19,7 +19,7 @@ export const headerIconTouchArea = {
   justifyContent: 'center',
 } as const;
 
-/** A medium `GaloyIconButton` is a 34dp circle (24dp icon); this much `touchPadding`
+/** A medium `BlinkIconButton` is a 34dp circle (24dp icon); this much `touchPadding`
  *  on each side makes it the 48dp header box. */
 export const HEADER_ICON_BUTTON_TOUCH_PADDING =
   (HEADER_ICON_TOUCH_SIZE - circleDiameterThatContainsSquare(24)) / 2;

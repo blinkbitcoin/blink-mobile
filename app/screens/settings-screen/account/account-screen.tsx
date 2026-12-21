@@ -1,8 +1,3 @@
-import React, { useState, useCallback } from 'react';
-import { ScrollView, RefreshControl } from 'react-native-gesture-handler';
-
-import { makeStyles } from '@rn-vui/themed';
-
 import { Screen } from '@app/components/screen';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
@@ -10,6 +5,10 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { AccountType } from '@app/types/wallet';
 import { testProps } from '@app/utils/testProps';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useState } from 'react';
+import { RefreshControl, ScrollView } from 'react-native-gesture-handler';
 
 import { SettingsGroup } from '../group';
 import { AccountFields } from '../self-custodial/account-fields';

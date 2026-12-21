@@ -1,5 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { LayoutChangeEvent, View } from 'react-native';
+import { useAccessibilityAnnouncement } from '@app/hooks/use-accessibility-announcement';
+import { haptics } from '@app/utils/haptics';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type LayoutChangeEvent, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -9,11 +13,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { useAccessibilityAnnouncement } from '@app/hooks/use-accessibility-announcement';
-import { haptics } from '@app/utils/haptics';
 
 import { IconHero } from '../icon-hero';
 import { Screen } from '../screen';
@@ -83,8 +82,12 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
   const glowProgress = useSharedValue(0);
   const slideProgress = useSharedValue(0);
 
+  /** The latest handler, kept in step after each commit (refs are not written in render);
+   *  the hold's timer reads it later. */
   const onHoldEndRef = useRef(onHoldEnd);
-  onHoldEndRef.current = onHoldEnd;
+  useLayoutEffect(() => {
+    onHoldEndRef.current = onHoldEnd;
+  });
   const hasActions = Boolean(actions);
   const hasSize = Boolean(size);
   /** Read from the same system flag Reanimated's animations follow. */

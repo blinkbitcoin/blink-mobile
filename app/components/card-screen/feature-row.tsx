@@ -1,8 +1,7 @@
-import React from 'react';
-import { View } from 'react-native';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
+import type React from 'react';
+import { View } from 'react-native';
 
 export type FeatureRowProps = {
   icon: IconNamesType;
@@ -25,7 +24,7 @@ export const FeatureRow: React.FC<FeatureRowProps> = ({ icon, title, subtitle, b
 
   return (
     <View style={styles.row}>
-      <GaloyIcon
+      <BlinkIcon
         name={icon}
         color={colors.textOnBackground}
         backgroundColor={colors.neutral}

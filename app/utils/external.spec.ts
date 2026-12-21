@@ -1,6 +1,5 @@
-import { Linking } from 'react-native';
-
 import { openExternalUrl, openWhatsApp } from '@app/utils/external';
+import { Linking } from 'react-native';
 
 const mockOpen = jest.fn();
 

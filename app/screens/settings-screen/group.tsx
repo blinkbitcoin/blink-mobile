@@ -1,12 +1,10 @@
-import React from 'react';
-import { View, StyleProp, ViewStyle, TextStyle } from 'react-native';
-
-import { makeStyles, useTheme, Text, Divider } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
 import { DisabledFeature } from '@app/components/disabled-feature';
-import { testProps } from '@app/utils/testProps';
+import { radius } from '@app/rne-theme/radius';
 import { groupTitleGap } from '@app/rne-theme/tokens';
+import { testProps } from '@app/utils/testProps';
+import { Divider, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { type StyleProp, type TextStyle, View, type ViewStyle } from 'react-native';
 
 type SettingsGroupProps = {
   name?: string;
@@ -39,7 +37,7 @@ export const SettingsGroup: React.FC<SettingsGroupProps> = ({
   return (
     <View>
       {name && (
-        <Text {...testProps(name + '-group')} style={[styles.title, titleStyle]}>
+        <Text {...testProps(`${name}-group`)} style={[styles.title, titleStyle]}>
           {name}
         </Text>
       )}
@@ -52,6 +50,7 @@ export const SettingsGroup: React.FC<SettingsGroupProps> = ({
           {filteredItems.map((Element, index) => {
             const hasDividerBelow = index < filteredItems.length - 1;
             return (
+              // biome-ignore lint/suspicious/noArrayIndexKey: items are zero-prop components with no stable id; a new key would change how React reconciles the rows
               <View key={index}>
                 <Element />
                 {hasDividerBelow && (

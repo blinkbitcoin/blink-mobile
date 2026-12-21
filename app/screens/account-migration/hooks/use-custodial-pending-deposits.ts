@@ -1,16 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
 import { gql } from '@apollo/client';
-
 import {
-  MigrationPendingDepositsQuery,
-  SettlementViaOnChain,
+  type MigrationPendingDepositsQuery,
+  type SettlementViaOnChain,
   TxDirection,
   useMigrationPendingDepositsQuery,
 } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { isNetworkFailure } from '@app/graphql/transport-error';
-import { PendingDepositCheck, PendingDepositCheckStatus } from '@app/types/migration';
+import { type PendingDepositCheck, PendingDepositCheckStatus } from '@app/types/migration';
 import { toError } from '@app/utils/error-reporting';
+import { useCallback, useState } from 'react';
 
 gql`
   query migrationPendingDeposits {
@@ -147,15 +146,18 @@ export const useCustodialPendingDeposits = ({
     setRechecksRunning((running) => running - 1);
     setIsRecheckAnsweredPending(answer.status === PendingDepositCheckStatus.Pending);
     return answer;
-  }, [check]);
+  }, [check, setIsRecheckAnsweredPending]);
 
   const hasPendingDeposit = hasPendingOnChainReceive(pendingTransactions);
 
   /** Cleared however the deposit cleared (a check, a Home refetch), so a deposit sent later
-   *  does not start out with an answer about this one. */
-  useEffect(() => {
+   *  does not start out with an answer about this one. Adjusted during render, when the
+   *  deposit's presence changes. */
+  const [hadPendingDeposit, setHadPendingDeposit] = useState(hasPendingDeposit);
+  if (hasPendingDeposit !== hadPendingDeposit) {
+    setHadPendingDeposit(hasPendingDeposit);
     if (!hasPendingDeposit) setIsRecheckAnsweredPending(false);
-  }, [hasPendingDeposit]);
+  }
 
   return {
     hasPendingDeposit,

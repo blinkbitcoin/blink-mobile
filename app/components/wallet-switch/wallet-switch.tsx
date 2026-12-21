@@ -1,15 +1,15 @@
-import React, { useEffect, useRef } from 'react';
+import { useAlternatingSpin } from '@app/components/animations';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { CurrencyPill, useEqualPillWidth } from '@app/components/atomic/currency-pill';
+import type { WalletCurrency } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { makeStyles, useTheme } from '@rn-vui/themed';
 
-import { useAlternatingSpin } from '@app/components/animations';
-import { CurrencyPill, useEqualPillWidth } from '@app/components/atomic/currency-pill';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { WalletCurrency } from '@app/graphql/generated';
-import { useI18nContext } from '@app/i18n/i18n-react';
-
-/** "ALL" is only for lists that span both wallets, such as the transaction history. */
+/** @public "ALL" is only for lists that span both wallets, such as the transaction history. */
 export type WalletSwitchValue = WalletCurrency | 'ALL';
 
 type WalletSwitchProps = {
@@ -50,7 +50,7 @@ export const WalletSwitch: React.FC<WalletSwitchProps> = ({
     <View style={styles.container}>
       {hasSwapIcon ? (
         <Animated.View style={[spinStyle, !canToggle && styles.iconHidden]}>
-          <GaloyIcon name="refresh" size={16} color={colors.textSecondary} />
+          <BlinkIcon name="refresh" size={16} color={colors.textSecondary} />
         </Animated.View>
       ) : null}
       <CurrencyPill

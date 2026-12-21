@@ -1,22 +1,29 @@
-import React from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, TextInput, View } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import {
-  BtcMapNamedPlace,
-  LatLng,
-  PlaceCategory,
-  PlaceSearchResult,
+  type BtcMapNamedPlace,
   displayDistance,
+  type LatLng,
+  type PlaceCategory,
+  type PlaceSearchResult,
   searchPlaces,
   useBtcMapPlaceSearch,
 } from '@app/btcmap';
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import React from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Modal,
+  Pressable,
+  TextInput,
+  type TextInputInstance,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Long enough that a common word still reaches past the shop next door, short
 // enough that the list stays scannable and the rows stay cheap to draw.
@@ -71,7 +78,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
   const styles = useStyles({ topInset: insets.top, bottomInset: insets.bottom });
 
   const [query, setQuery] = React.useState('');
-  const inputRef = React.useRef<TextInput>(null);
+  const inputRef = React.useRef<TextInputInstance>(null);
 
   const { places, isLoading, hasError, retry } = useBtcMapPlaceSearch({
     center,
@@ -81,9 +88,11 @@ export const PlaceSearchModal: React.FC<Props> = ({
 
   // Closing leaves the last search on screen for the length of the dismiss
   // animation, so the reset waits for the next opening instead.
-  React.useEffect(() => {
+  const [wasVisible, setWasVisible] = React.useState(isVisible);
+  if (isVisible !== wasVisible) {
+    setWasVisible(isVisible);
     if (isVisible) setQuery('');
-  }, [isVisible]);
+  }
 
   const results = React.useMemo(
     () =>
@@ -118,7 +127,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
         onPress={() => onSelect(item.place)}
         accessibilityRole="button"
       >
-        <GaloyIcon name="map-pin" size={20} color={colors.textSecondary} />
+        <BlinkIcon name="map-pin" size={20} color={colors.textSecondary} />
         <View style={styles.rowText}>
           <Text style={styles.name} numberOfLines={1}>
             {item.place.name}
@@ -147,7 +156,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
     if (hasError) {
       return (
         <Pressable style={styles.notice} onPress={retry} accessibilityRole="button">
-          <GaloyIcon name="warning" size={16} color={colors.error} />
+          <BlinkIcon name="warning" size={16} color={colors.error} />
           <Text style={styles.noticeText}>{LL.MapScreen.searchError()}</Text>
           <Text style={styles.retry}>{LL.common.tryAgain()}</Text>
         </Pressable>
@@ -156,7 +165,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
 
     return (
       <View style={styles.notice}>
-        <GaloyIcon name="info" size={16} color={colors.textMuted} />
+        <BlinkIcon name="info" size={16} color={colors.textMuted} />
         <Text style={styles.noticeText}>{LL.MapScreen.nothingToShow()}</Text>
       </View>
     );
@@ -200,7 +209,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
             accessibilityLabel={query ? LL.MapScreen.clearSearch() : LL.common.close()}
             hitSlop={12}
           >
-            <GaloyIcon name="close" size={20} color={colors.accent} />
+            <BlinkIcon name="close" size={20} color={colors.accent} />
           </Pressable>
         </View>
 

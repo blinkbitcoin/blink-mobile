@@ -1,23 +1,22 @@
-import { useCallback } from 'react';
-import { Platform, Share } from 'react-native';
-
 import { authenticatorAccountLabel, compactSetupKey } from '@app/components/totp-export';
 import { useTotpRegistrationScreenQuery } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { SetupKeyBackupOption } from '@app/types/two-factor-enforcement';
 import { logSetupKeyBackupOptionSelected } from '@app/utils/analytics';
 import {
   CredentialError,
-  CredentialSaveResult,
+  type CredentialSaveResult,
   savePasswordCredential,
   setupKeyCredentialName,
 } from '@app/utils/credential-manager';
 import { reportError } from '@app/utils/error-logging';
 import { toastShow } from '@app/utils/toast';
+import { useCallback } from 'react';
+import { Platform, Share } from 'react-native';
 
 type SetupKeyBackup = {
   saveToPasswordManager: () => Promise<void>;
@@ -74,7 +73,7 @@ export const useSetupKeyBackup = ({
   const { data } = useTotpRegistrationScreenQuery();
   const account = authenticatorAccountLabel({ id: userId, username: data?.me?.username });
   const {
-    appConfig: { galoyInstance },
+    appConfig: { blinkInstance },
   } = useAppConfig();
   const canRaiseSaveSheet = Platform.OS === 'android';
 
@@ -103,7 +102,7 @@ export const useSetupKeyBackup = ({
       return;
     }
     const result = await savePasswordCredential(
-      setupKeyCredentialName(account, galoyInstance),
+      setupKeyCredentialName(account, blinkInstance),
       compactSetupKey(secret),
     );
     if (!result.success) {
@@ -115,7 +114,7 @@ export const useSetupKeyBackup = ({
       type: 'success',
       LL,
     });
-  }, [canRaiseSaveSheet, account, galoyInstance, secret, LL, share]);
+  }, [canRaiseSaveSheet, account, blinkInstance, secret, LL, share]);
 
   /** A second tap while the sheet is coming up would raise another. */
   const { run } = useInFlightGuard();

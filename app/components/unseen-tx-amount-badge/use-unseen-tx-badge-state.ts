@@ -1,10 +1,9 @@
-import { useCallback, useMemo } from 'react';
-
-import { TransactionFragment, WalletCurrency } from '@app/graphql/generated';
+import { type TransactionFragment, WalletCurrency } from '@app/graphql/generated';
 import { toCustodialTransactions } from '@app/hooks/use-account-transactions';
 import { useTransactionSeenState } from '@app/hooks/use-transaction-seen-state';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
-import { NormalizedTransaction, NO_TRANSACTIONS } from '@app/types/transaction';
+import { NO_TRANSACTIONS, type NormalizedTransaction } from '@app/types/transaction';
+import { useCallback, useMemo } from 'react';
 
 import { useIncomingBadgeAutoSeen } from './use-incoming-badge-auto-seen';
 import { useOutgoingBadgeVisibility } from './use-outgoing-badge-visibility';
@@ -90,11 +89,12 @@ export const useUnseenTxBadgeState = ({
     ? { txId: undefined, amountText: null, isOutgoing: false }
     : { txId: latestUnseenTx?.id, amountText: unseenAmountText, isOutgoing };
 
+  const latestUnseenSettlementCurrency = latestUnseenTx?.settlementCurrency;
   const handleOutgoingBadgeHide = useCallback(() => {
-    if (latestUnseenTx?.settlementCurrency) {
-      markTxSeen(latestUnseenTx.settlementCurrency);
+    if (latestUnseenSettlementCurrency) {
+      markTxSeen(latestUnseenSettlementCurrency);
     }
-  }, [latestUnseenTx?.settlementCurrency, markTxSeen]);
+  }, [latestUnseenSettlementCurrency, markTxSeen]);
 
   const showOutgoingBadge = useOutgoingBadgeVisibility({
     txId: outgoingBadge.txId,

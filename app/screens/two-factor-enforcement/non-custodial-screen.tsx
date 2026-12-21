@@ -1,23 +1,21 @@
-import React, { useCallback, useEffect } from 'react';
-
-import { RouteProp, useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { CloseHeader } from '@app/components/close-header';
 import { IconHero } from '@app/components/icon-hero';
+import { StepLayout } from '@app/components/step-layout';
 import { useTwoFactorFlowExit } from '@app/custodial/hooks/use-two-factor-flow-exit';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useHardwareBackGuard } from '@app/screens/account-migration/hooks/use-hardware-back-guard';
 import { TwoFactorPrompt } from '@app/types/two-factor-enforcement';
 import { logTwoFactorNonCustodialChosen, logTwoFactorPromptShown } from '@app/utils/analytics';
 import { testProps } from '@app/utils/testProps';
-
-import { StepLayout } from '@app/components/step-layout';
+import { type RouteProp, useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect } from 'react';
 
 export const TwoFactorNonCustodialScreen: React.FC = () => {
   const { LL } = useI18nContext();
@@ -67,12 +65,12 @@ export const TwoFactorNonCustodialScreen: React.FC = () => {
       header={<CloseHeader onClose={handleCancel} testID="two-factor-non-custodial-close" />}
       footer={
         <>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.AccountMigration.moveToNonCustodial()}
             onPress={handleMove}
             {...testProps('two-factor-non-custodial-move')}
           />
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.common.cancel()}
             onPress={handleCancel}
             {...testProps('two-factor-non-custodial-cancel')}

@@ -1,6 +1,6 @@
-import { PlaceCategory, categoryOf } from './categories';
-import { LatLng, distanceKm } from './geo';
-import { BtcMapNamedPlace } from './types';
+import { categoryOf, type PlaceCategory } from './categories';
+import { distanceKm, type LatLng } from './geo';
+import type { BtcMapNamedPlace } from './types';
 
 /**
  * Fold a name down to what someone typing at speed on a phone will actually

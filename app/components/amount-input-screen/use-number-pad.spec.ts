@@ -1,14 +1,13 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { Key } from '@app/components/amount-input-screen/number-pad-reducer';
 import { useNumberPad } from '@app/components/amount-input-screen/use-number-pad';
 import { WalletCurrency } from '@app/graphql/generated';
 import {
   DisplayCurrency,
-  MoneyAmount,
-  WalletOrDisplayCurrency,
+  type MoneyAmount,
   toBtcMoneyAmount,
+  type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockSavePreferredAmountCurrency = jest.fn();
 const mockPreferredCurrencyData = {
@@ -85,10 +84,14 @@ const satsOnlyConvert = <T extends WalletOrDisplayCurrency>(
 };
 
 /** One key per act, so each press reads the state the last one left. */
-const typeKeys = (
+const typeKeys = async (
   result: { current: { onKeyPress: (key: (typeof Key)[keyof typeof Key]) => void } },
   ...keys: (typeof Key)[keyof typeof Key][]
-) => keys.forEach((key) => act(() => result.current.onKeyPress(key)));
+) => {
+  for (const key of keys) {
+    await act(() => result.current.onKeyPress(key));
+  }
+};
 
 type PadProps = {
   walletCurrency: WalletCurrency;
@@ -125,26 +128,26 @@ describe('useNumberPad', () => {
     mockDisplay.currencyInfo = mockCurrencyInfo;
   });
 
-  it('swaps currency from the amount of record, not the rounded mirror', () => {
+  it('swaps currency from the amount of record, not the rounded mirror', async () => {
     mockPreferredCurrencyData.data = { preferredAmountCurrency: 'display' };
-    const { result } = renderPad();
+    const { result } = await renderPad();
     const walletAmount = toBtcMoneyAmount(1001);
 
-    act(() => result.current.showAmount(walletAmount));
+    await act(() => result.current.showAmount(walletAmount));
     expect(result.current.padAmount.amount).toBe(90);
 
-    act(() => result.current.toggleCurrency(WalletCurrency.Btc, walletAmount));
+    await act(() => result.current.toggleCurrency(WalletCurrency.Btc, walletAmount));
 
     expect(result.current.padCurrency).toBe(WalletCurrency.Btc);
     expect(result.current.padAmount.amount).toBe(1001);
   });
 
-  it('saves the preference when a wallet switch moves the pad to the display currency', () => {
+  it('saves the preference when a wallet switch moves the pad to the display currency', async () => {
     mockPreferredCurrencyData.data = { preferredAmountCurrency: 'default' };
-    const { result } = renderPad();
+    const { result } = await renderPad();
     expect(result.current.padCurrency).toBe(WalletCurrency.Btc);
 
-    act(() =>
+    await act(() =>
       result.current.showAmount(
         { amount: 200, currency: DisplayCurrency, currencyCode: 'USD' },
         DisplayCurrency,
@@ -155,26 +158,26 @@ describe('useNumberPad', () => {
     expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith('display');
   });
 
-  it("leaves the preference alone when the currency doesn't change", () => {
+  it("leaves the preference alone when the currency doesn't change", async () => {
     mockPreferredCurrencyData.data = { preferredAmountCurrency: 'display' };
-    const { result } = renderPad();
+    const { result } = await renderPad();
 
-    act(() => result.current.showAmount(toBtcMoneyAmount(1001)));
+    await act(() => result.current.showAmount(toBtcMoneyAmount(1001)));
 
     expect(mockSavePreferredAmountCurrency).not.toHaveBeenCalled();
   });
 
-  it('re-reads sats typed before the rate arrived in the dollar, not as dollars', () => {
+  it('re-reads sats typed before the rate arrived in the dollar, not as dollars', async () => {
     mockPreferredCurrencyData.data = { preferredAmountCurrency: 'display' };
     mockDisplay.currencyInfo = satsOnlyCurrencyInfo;
     const typedSats = { amount: 1000, currency: DisplayCurrency, currencyCode: 'SAT' };
-    const { result, rerender } = renderPadWith({
+    const { result, rerender } = await renderPadWith({
       walletCurrency: WalletCurrency.Btc,
       convert: satsOnlyConvert,
     });
-    typeKeys(result, Key[1], Key[0], Key[0], Key[0]);
+    await typeKeys(result, Key[1], Key[0], Key[0], Key[0]);
     expect(result.current.typedAmountText).toBe('1,000');
-    rerender({
+    await rerender({
       walletCurrency: WalletCurrency.Btc,
       convert: satsOnlyConvert,
       amountOfRecord: typedSats,
@@ -182,12 +185,12 @@ describe('useNumberPad', () => {
 
     // The rate lands before the caller has moved its amount: the pad waits for it.
     mockDisplay.currencyInfo = mockCurrencyInfo;
-    rerender({
+    await rerender({
       walletCurrency: WalletCurrency.Btc,
       convert: satsOnlyConvert,
       amountOfRecord: typedSats,
     });
-    rerender({
+    await rerender({
       walletCurrency: WalletCurrency.Btc,
       convert: convertMoneyAmount,
       amountOfRecord: toBtcMoneyAmount(1000),
@@ -201,17 +204,17 @@ describe('useNumberPad', () => {
     expect(result.current.typedAmountText).toBe('$0.90');
   });
 
-  it('re-reads dollars typed before the rate was lost in sats', () => {
+  it('re-reads dollars typed before the rate was lost in sats', async () => {
     mockPreferredCurrencyData.data = { preferredAmountCurrency: 'display' };
-    const { result, rerender } = renderPadWith({
+    const { result, rerender } = await renderPadWith({
       walletCurrency: WalletCurrency.Btc,
       convert: convertMoneyAmount,
     });
-    typeKeys(result, Key[1], Key[0], Key.Decimal, Key[5], Key[0]);
+    await typeKeys(result, Key[1], Key[0], Key.Decimal, Key[5], Key[0]);
     expect(result.current.typedAmountText).toBe('$10.50');
 
     mockDisplay.currencyInfo = satsOnlyCurrencyInfo;
-    rerender({
+    await rerender({
       walletCurrency: WalletCurrency.Btc,
       convert: satsOnlyConvert,
       amountOfRecord: toBtcMoneyAmount(11667),
@@ -224,15 +227,15 @@ describe('useNumberPad', () => {
     });
   });
 
-  it('follows the sending wallet when it settles after mount', () => {
+  it('follows the sending wallet when it settles after mount', async () => {
     mockPreferredCurrencyData.data = { preferredAmountCurrency: 'default' };
-    const { result, rerender } = renderPadWith({
+    const { result, rerender } = await renderPadWith({
       walletCurrency: WalletCurrency.Btc,
       convert: convertMoneyAmount,
     });
     expect(result.current.padCurrency).toBe(WalletCurrency.Btc);
 
-    rerender({
+    await rerender({
       walletCurrency: WalletCurrency.Usd,
       convert: convertMoneyAmount,
       amountOfRecord: { amount: 0, currency: WalletCurrency.Usd, currencyCode: 'USD' },
@@ -242,15 +245,15 @@ describe('useNumberPad', () => {
     expect(mockSavePreferredAmountCurrency).not.toHaveBeenCalled();
   });
 
-  it('keeps the display digits as typed when the sending wallet switches', () => {
+  it('keeps the display digits as typed when the sending wallet switches', async () => {
     mockPreferredCurrencyData.data = { preferredAmountCurrency: 'display' };
-    const { result, rerender } = renderPadWith({
+    const { result, rerender } = await renderPadWith({
       walletCurrency: WalletCurrency.Btc,
       convert: convertMoneyAmount,
     });
-    typeKeys(result, Key[1], Key.Decimal);
+    await typeKeys(result, Key[1], Key.Decimal);
 
-    rerender({
+    await rerender({
       walletCurrency: WalletCurrency.Usd,
       convert: convertMoneyAmount,
       amountOfRecord: { amount: 100, currency: DisplayCurrency, currencyCode: 'USD' },

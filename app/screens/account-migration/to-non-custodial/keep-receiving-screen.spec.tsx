@@ -1,12 +1,9 @@
-import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { MigrationKeepReceivingScreen } from '@app/screens/account-migration/to-non-custodial/keep-receiving-screen';
-import { ContextForScreen } from '../../../../__tests__/screens/helper';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -56,12 +53,12 @@ jest.mock('@app/screens/account-migration/hooks', () => ({
 jest.mock('@app/hooks/use-app-config', () => ({
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: { lnAddressHostname: 'blink.sv', name: 'Blink' },
+      blinkInstance: { lnAddressHostname: 'blink.sv', name: 'Blink' },
     },
   }),
 }));
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ContextForScreen>
       <MigrationKeepReceivingScreen />
@@ -83,7 +80,7 @@ describe('MigrationKeepReceivingScreen', () => {
   });
 
   it('renders the lightning-address hero, title, body and address', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('icon-lightning-address')).toBeTruthy();
@@ -98,7 +95,7 @@ describe('MigrationKeepReceivingScreen', () => {
       data: { me: { username: 'a-very-long-lightning-address-username-that-overflows' } },
       loading: false,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const address = screen.getByTestId('migration-ln-address');
@@ -107,10 +104,10 @@ describe('MigrationKeepReceivingScreen', () => {
   });
 
   it('hands off to the merchant tools when the CTA is pressed', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AccountMigration.keepReceivingCta()));
+    await fireEvent.press(screen.getByText(LL.AccountMigration.keepReceivingCta()));
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationMerchantTools');
     expect(mockGoToNextStep).not.toHaveBeenCalled();
@@ -118,7 +115,7 @@ describe('MigrationKeepReceivingScreen', () => {
 
   it('renders nothing while the next-step checks are loading', async () => {
     mockNextStepLoading = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.queryByText(LL.AccountMigration.keepReceivingTitle())).toBeNull();
@@ -129,7 +126,7 @@ describe('MigrationKeepReceivingScreen', () => {
       data: { me: { username: null } },
       loading: false,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockReplaceToNextStep).toHaveBeenCalledTimes(1);
@@ -139,7 +136,7 @@ describe('MigrationKeepReceivingScreen', () => {
   it('does not replace itself from the background when the session swap drops the username', async () => {
     mockIsFocused = false;
     mockUseAddressScreenQuery.mockReturnValue({ data: { me: {} }, loading: false });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockReplaceToNextStep).not.toHaveBeenCalled();
@@ -147,7 +144,7 @@ describe('MigrationKeepReceivingScreen', () => {
 
   it('shows a spinner (not a blank screen) while the address is still loading', async () => {
     mockUseAddressScreenQuery.mockReturnValue({ data: undefined, loading: true });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('migration-keep-receiving-loading')).toBeTruthy();
@@ -162,7 +159,7 @@ describe('MigrationKeepReceivingScreen', () => {
       error: new Error('offline'),
       refetch: mockRefetch,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText(LL.errors.generic())).toBeTruthy();
@@ -180,10 +177,10 @@ describe('MigrationKeepReceivingScreen', () => {
       error: new Error('offline'),
       refetch: mockRefetch,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.common.tryAgain()));
+    await fireEvent.press(screen.getByText(LL.common.tryAgain()));
     await flushEffects();
 
     expect(mockRefetch).toHaveBeenCalledTimes(1);
@@ -197,10 +194,10 @@ describe('MigrationKeepReceivingScreen', () => {
       error: new Error('offline'),
       refetch: mockRefetch,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.common.tryAgain()));
+    await fireEvent.press(screen.getByText(LL.common.tryAgain()));
     await flushEffects();
 
     expect(mockReportError).toHaveBeenCalledWith(
@@ -218,10 +215,10 @@ describe('MigrationKeepReceivingScreen', () => {
       error: new Error('offline'),
       refetch: mockRefetch,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.common.continue()));
+    await fireEvent.press(screen.getByText(LL.common.continue()));
 
     expect(mockGoToNextStep).toHaveBeenCalledTimes(1);
     expect(mockReplaceToNextStep).not.toHaveBeenCalled();

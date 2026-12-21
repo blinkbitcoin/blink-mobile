@@ -129,3 +129,16 @@ describe('sanitizePhoneNumber', () => {
     expect(sanitizePhoneNumber('+')).toBe('+');
   });
 });
+
+describe('non-string input', () => {
+  it('parseValidPhoneNumber returns null when the parser throws', () => {
+    // libphonenumber throws "A text for parsing must be a string." for these
+    expect(parseValidPhoneNumber(undefined as unknown as string)).toBeNull();
+    expect(parseValidPhoneNumber(123 as unknown as string, 'US')).toBeNull();
+  });
+
+  it('isPhoneNumber returns false when the parser throws', () => {
+    expect(isPhoneNumber(undefined as unknown as string)).toBe(false);
+    expect(isPhoneNumber(null as unknown as string)).toBe(false);
+  });
+});

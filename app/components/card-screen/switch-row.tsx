@@ -1,9 +1,8 @@
-import React from 'react';
-import { View } from 'react-native';
-import { ListItem, makeStyles, Text } from '@rn-vui/themed';
-
 import { Switch } from '@app/components/atomic/switch';
 import { fonts } from '@app/rne-theme/fonts';
+import { ListItem, makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 type SwitchRowProps = {
   title: string;

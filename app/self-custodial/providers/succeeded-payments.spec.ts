@@ -1,6 +1,3 @@
-import { it } from '@jest/globals';
-import { type Payment } from '@breeztech/breez-sdk-spark-react-native';
-
 import {
   clearPendingPayments,
   emitSucceededPayment,
@@ -8,6 +5,8 @@ import {
   notePendingPayment,
   onSucceededPayment,
 } from '@app/self-custodial/providers/succeeded-payments';
+import type { Payment } from '@breeztech/breez-sdk-spark-react-native';
+import { it } from '@jest/globals';
 
 const payment = (id: string) => ({ id }) as Payment;
 

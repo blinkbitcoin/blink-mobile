@@ -1,14 +1,10 @@
-import { readFileSync } from 'fs';
-
-import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
-
+import { readFileSync } from 'node:fs';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { ViewBackupSecurityChecksScreen } from '@app/screens/self-custodial/onboarding/manual-backup/view-backup-security-checks-screen';
-
-import { ContextForScreen } from '../../../../../__tests__/screens/helper';
+import { fireEvent, render } from '@testing-library/react-native';
 import { flushEffects } from '../../../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
@@ -26,17 +22,17 @@ jest.mock('@app/components/icon-hero', () => {
 loadLocale('en');
 const LL = i18nObject('en');
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ContextForScreen>
       <ViewBackupSecurityChecksScreen />
     </ContextForScreen>,
   );
 
-const tickAllChecks = (getByText: ReturnType<typeof render>['getByText']) => {
-  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check1()));
-  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check2()));
-  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check3()));
+const tickAllChecks = async (getByText: Awaited<ReturnType<typeof render>>['getByText']) => {
+  await fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check1()));
+  await fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check2()));
+  await fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check3()));
 };
 
 describe('ViewBackupSecurityChecksScreen (Settings flow)', () => {
@@ -45,7 +41,7 @@ describe('ViewBackupSecurityChecksScreen (Settings flow)', () => {
   });
 
   it('renders the same alerts content as the onboarding flow (shared component)', async () => {
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
     await flushEffects();
     expect(getByText(LL.BackupScreen.ManualBackup.Alerts.title())).toBeTruthy();
     expect(getByText(LL.BackupScreen.ManualBackup.Alerts.check1())).toBeTruthy();
@@ -70,25 +66,25 @@ describe('ViewBackupSecurityChecksScreen (Settings flow)', () => {
   });
 
   it('Continue does not navigate while any check is missing', async () => {
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
     await flushEffects();
-    fireEvent.press(getByText(LL.common.continue()));
+    await fireEvent.press(getByText(LL.common.continue()));
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it('Continue navigates to the Settings view-phrase screen (no PhraseStep) once all three are checked', async () => {
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
     await flushEffects();
-    tickAllChecks(getByText);
-    fireEvent.press(getByText(LL.common.continue()));
+    await tickAllChecks(getByText);
+    await fireEvent.press(getByText(LL.common.continue()));
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialViewBackupPhrase');
   });
 
   it('never navigates to the onboarding phrase screen, keeping onboarding separate from the Settings flow', async () => {
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
     await flushEffects();
-    tickAllChecks(getByText);
-    fireEvent.press(getByText(LL.common.continue()));
+    await tickAllChecks(getByText);
+    await fireEvent.press(getByText(LL.common.continue()));
     expect(mockNavigate).not.toHaveBeenCalledWith('selfCustodialBackupPhrase', expect.anything());
   });
 });

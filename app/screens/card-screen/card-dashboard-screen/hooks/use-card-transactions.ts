@@ -1,10 +1,9 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
 import { gql } from '@apollo/client';
-
 import { useCardTransactionsPaginatedQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { useI18nContext } from '@app/i18n/i18n-react';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { groupCardTransactionsByDate } from '../group-transactions-by-date';
 
@@ -60,18 +59,19 @@ export const useCardTransactions = (cardId: string | undefined, pageSize = DEFAU
     return groupCardTransactionsByDate({ nodes, LL, locale, formatCurrency });
   }, [edges, LL, locale, formatCurrency]);
 
+  const endCursor = pageInfo?.endCursor;
   const handleLoadMore = useCallback(() => {
-    if (fetchingMoreRef.current || !hasMore || !pageInfo?.endCursor) return;
+    if (fetchingMoreRef.current || !hasMore || !endCursor) return;
 
     fetchingMoreRef.current = true;
     setFetchingMore(true);
     fetchMore({
-      variables: { after: pageInfo.endCursor },
+      variables: { after: endCursor },
     }).finally(() => {
       fetchingMoreRef.current = false;
       setFetchingMore(false);
     });
-  }, [hasMore, pageInfo?.endCursor, fetchMore]);
+  }, [hasMore, endCursor, fetchMore]);
 
   return { transactions, loading, handleLoadMore, hasMore, fetchingMore, refetch };
 };

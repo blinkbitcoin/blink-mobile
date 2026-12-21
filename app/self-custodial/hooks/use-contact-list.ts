@@ -1,16 +1,16 @@
-import { useCallback, useRef, useState } from 'react';
-
-import { useFocusEffect } from '@react-navigation/native';
-
-import { UserContact } from '@app/graphql/generated';
+import type { UserContact } from '@app/graphql/generated';
 import { useContacts } from '@app/hooks/use-contacts';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { unifiedContactToUserContact } from '../mappers/contact';
 
 export const useSelfCustodialContactList = (enabled: boolean): UserContact[] => {
   const adapter = useContacts();
   const adapterRef = useRef(adapter);
-  adapterRef.current = adapter;
+  useEffect(() => {
+    adapterRef.current = adapter;
+  }, [adapter]);
 
   const [contacts, setContacts] = useState<UserContact[]>([]);
 

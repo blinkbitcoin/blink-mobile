@@ -1,14 +1,13 @@
-import * as React from 'react';
 import { gql } from '@apollo/client';
-
 import {
   ApplicationStatus,
   useCardApplicationStatusLazyQuery,
   useCardConsumerApplicationCreateMutation,
   useCardKycStatusLazyQuery,
 } from '@app/graphql/generated';
-import { CardApplicationAnswers } from '@app/types/card-application';
+import type { CardApplicationAnswers } from '@app/types/card-application.types';
 import { logError } from '@app/utils/log-error';
+import * as React from 'react';
 
 import { isCardApplicationRefused } from './use-card-application-approval';
 import { isCardKycApproved } from './use-card-kyc-status';
@@ -24,7 +23,7 @@ gql`
 
 /** The refusals the issuer keeps on the account: blink-card takes no other application
  *  after them. A cancellation is not one, since blink-card lets the user apply again. */
-const BLOCKING_REFUSALS: ReadonlyArray<ApplicationStatus> = [
+const BLOCKING_REFUSALS: readonly ApplicationStatus[] = [
   ApplicationStatus.Denied,
   ApplicationStatus.Locked,
 ];

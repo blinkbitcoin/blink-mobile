@@ -55,22 +55,36 @@ jest.mock('@app/self-custodial/providers/wallet', () => ({
   }),
 }));
 
-import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
-import { MockedProvider, MockedResponse } from '@apollo/client/testing';
+import type { MockedResponse } from '@apollo/client/testing';
+import { MockedProvider } from '@apollo/client/testing/react';
 import { createCache } from '@app/graphql/cache';
 import { SettingsScreenDocument } from '@app/graphql/generated';
 import { IsAuthedContextProvider } from '@app/graphql/is-authed-context';
-import { NotificationHistoryScreen } from '@app/screens/notification-history-screen/notification-history-screen';
-import { SettingsScreen } from '@app/screens/settings-screen/settings-screen';
-import { SettingsRow } from '@app/screens/settings-screen/row';
-import { LevelContextProvider, AccountLevel } from '@app/graphql/level-context';
+import { AccountLevel, LevelContextProvider } from '@app/graphql/level-context';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-import mocks from '@app/graphql/mocks';
+import { NotificationHistoryScreen } from '@app/screens/notification-history-screen/notification-history-screen';
+import { SettingsRow } from '@app/screens/settings-screen/row';
+import { SettingsScreen } from '@app/screens/settings-screen/settings-screen';
 import { AccountType } from '@app/types/wallet';
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import React from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import type { TestInstance } from 'test-renderer';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
+import mocks from '../../../__tests__/support/graphql-mocks';
+
+/** The header's single TouchableOpacity: its host output is an accessible View with a click handler. */
+const getHeaderButton = (header: TestInstance) => {
+  const touchables = header.queryAll(
+    (node) =>
+      node.type === 'View' &&
+      node.props.accessible === true &&
+      typeof node.props.onClick === 'function',
+  );
+  expect(touchables).toHaveLength(1);
+  return touchables[0];
+};
 
 const LoggedInWithUsername = ({ mock }: { mock: MockedResponse[] }) => (
   <MockedProvider mocks={mock} cache={createCache()}>
@@ -83,7 +97,7 @@ const LoggedInWithUsername = ({ mock }: { mock: MockedResponse[] }) => (
 const notificationTitle = 'Test notification';
 const notificationBody = 'Test body';
 const notificationCreatedAt = 1_720_000_000;
-const baseNotificationNodes: Array<{
+const baseNotificationNodes: {
   id: string;
   title: string;
   body: string;
@@ -93,7 +107,7 @@ const baseNotificationNodes: Array<{
   icon: null;
   action: null;
   __typename: 'StatefulNotification';
-}> = [
+}[] = [
   {
     id: 'notif-1',
     title: notificationTitle,
@@ -192,8 +206,8 @@ jest.mock('@react-navigation/native', () => ({
   useIsFocused: () => true,
 }));
 
-jest.mock('@apollo/client', () => {
-  const actual = jest.requireActual('@apollo/client');
+jest.mock('@apollo/client/react', () => {
+  const actual = jest.requireActual('@apollo/client/react');
   return {
     ...actual,
     useApolloClient: () => ({
@@ -342,6 +356,34 @@ const mocksWithUsername = [
   },
 ];
 
+/** Hoisted so the navigator stays one component type across renders. The setters are
+ *  published in a layout effect, which commits before SettingsScreen's passive effects
+ *  call navigation.setOptions. */
+const TestNavigator = () => {
+  const [screenName, setScreenName] = React.useState('settings');
+  const [, setTick] = React.useState(0);
+
+  React.useLayoutEffect(() => {
+    testState.setActiveScreen = setScreenName;
+    testState.triggerRender = setTick;
+  }, []);
+
+  return (
+    <View>
+      <View testID="notification-header">
+        {testState.headerRight ? testState.headerRight() : null}
+      </View>
+      <SettingsScreen />
+      {screenName === 'notificationHistory' ? (
+        <View>
+          <TouchableOpacity testID="back-to-settings" onPress={() => setScreenName('settings')} />
+          <NotificationHistoryScreen />
+        </View>
+      ) : null}
+    </View>
+  );
+};
+
 describe('Settings Screen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -354,31 +396,8 @@ describe('Settings Screen', () => {
     testState = createTestState();
   });
 
-  const TestNavigator = () => {
-    const [screenName, setScreenName] = React.useState('settings');
-    const [, setTick] = React.useState(0);
-
-    testState.setActiveScreen = setScreenName;
-    testState.triggerRender = setTick;
-
-    return (
-      <View>
-        <View testID="notification-header">
-          {testState.headerRight ? testState.headerRight() : null}
-        </View>
-        <SettingsScreen />
-        {screenName === 'notificationHistory' ? (
-          <View>
-            <TouchableOpacity testID="back-to-settings" onPress={() => setScreenName('settings')} />
-            <NotificationHistoryScreen />
-          </View>
-        ) : null}
-      </View>
-    );
-  };
-
   it('clears the badge after entering the notification history', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <LevelContextProvider
           value={{
@@ -399,8 +418,8 @@ describe('Settings Screen', () => {
       expect(within(header).getByTestId('notification-badge')).toBeTruthy();
     });
 
-    const headerButton = within(header).UNSAFE_getByType(TouchableOpacity);
-    fireEvent.press(headerButton);
+    const headerButton = getHeaderButton(header);
+    await fireEvent.press(headerButton);
     expect(mockNavigate).toHaveBeenCalledWith('notificationHistory');
 
     expect(screen.getByTestId('notification-screen')).toBeTruthy();
@@ -412,7 +431,7 @@ describe('Settings Screen', () => {
       expect(within(header).queryByTestId('notification-badge')).toBeNull();
     });
 
-    fireEvent.press(screen.getByTestId('back-to-settings'));
+    await fireEvent.press(screen.getByTestId('back-to-settings'));
     await waitFor(() => {
       expect(screen.queryByTestId('notification-screen')).toBeNull();
     });
@@ -425,7 +444,7 @@ describe('Settings Screen', () => {
   it('hides the badge when the last unread notification is acknowledged', async () => {
     updateNotificationCount(1);
 
-    render(
+    await render(
       <ContextForScreen>
         <LevelContextProvider
           value={{
@@ -446,8 +465,8 @@ describe('Settings Screen', () => {
       expect(within(header).getByTestId('notification-badge')).toBeTruthy();
     });
 
-    const headerButton = within(header).UNSAFE_getByType(TouchableOpacity);
-    fireEvent.press(headerButton);
+    const headerButton = getHeaderButton(header);
+    await fireEvent.press(headerButton);
     expect(mockNavigate).toHaveBeenCalledWith('notificationHistory');
 
     // the last unread notification is acknowledged on entry; wait for the
@@ -456,7 +475,7 @@ describe('Settings Screen', () => {
       expect(within(header).queryByTestId('notification-badge')).toBeNull();
     });
 
-    fireEvent.press(screen.getByTestId('back-to-settings'));
+    await fireEvent.press(screen.getByTestId('back-to-settings'));
     await waitFor(() => {
       expect(screen.queryByTestId('notification-screen')).toBeNull();
     });
@@ -469,7 +488,7 @@ describe('Settings Screen', () => {
   it('does not render a badge when there are no unread notifications', async () => {
     updateNotificationCount(0);
 
-    render(
+    await render(
       <ContextForScreen>
         <LevelContextProvider
           value={{
@@ -495,7 +514,7 @@ describe('Settings Screen', () => {
   });
 
   it('Renders user info', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <LoggedInWithUsername mock={mocksWithUsername} />
       </ContextForScreen>,
@@ -510,7 +529,7 @@ describe('Settings Screen', () => {
   it('shows the restricted-region banner while the region is restricted', async () => {
     mockIsRestrictedRegion = true;
 
-    render(
+    await render(
       <ContextForScreen>
         <LoggedInWithUsername mock={mocksWithUsername} />
       </ContextForScreen>,
@@ -522,7 +541,7 @@ describe('Settings Screen', () => {
   });
 
   it('hides the restricted-region banner outside a restricted region', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <LoggedInWithUsername mock={mocksWithUsername} />
       </ContextForScreen>,
@@ -539,14 +558,14 @@ describe('Settings Screen', () => {
   it('gates Ways to get paid behind the sanctions modal while restricted', async () => {
     mockIsRestrictedRegion = true;
 
-    render(
+    await render(
       <ContextForScreen>
         <LoggedInWithUsername mock={mocksWithUsername} />
       </ContextForScreen>,
     );
 
     const gate = await screen.findByLabelText('Ways to get paid');
-    fireEvent.press(gate);
+    await fireEvent.press(gate);
 
     expect(mockPresentRestrictedRegionModal).toHaveBeenCalledTimes(1);
     expect(mockPromptEnhancedMode).not.toHaveBeenCalled();
@@ -559,7 +578,7 @@ describe('Settings Screen', () => {
     const lnAddress = `${phone}@blink.sv`;
     testState.phone = phone;
 
-    render(
+    await render(
       <ContextForScreen>
         <LoggedInWithUsername mock={mocksWithUsername} />
       </ContextForScreen>,
@@ -580,7 +599,7 @@ describe('Settings Screen', () => {
   it('hides phone ln address when phone is missing', async () => {
     testState.phone = null;
 
-    render(
+    await render(
       <ContextForScreen>
         <LoggedInWithUsername mock={mocksWithUsername} />
       </ContextForScreen>,
@@ -598,7 +617,7 @@ describe('Settings Screen', () => {
   it('truncates long settings row titles', async () => {
     const longTitle = 'This is a very long settings row title that should truncate';
 
-    render(
+    await render(
       <ContextForScreen>
         <SettingsRow action={null} title={longTitle} />
       </ContextForScreen>,
@@ -614,7 +633,7 @@ describe('Settings Screen', () => {
     const longTitle = 'Short title';
     const longSubtitle = 'This is a very long subtitle that should truncate';
 
-    render(
+    await render(
       <ContextForScreen>
         <SettingsRow action={null} title={longTitle} subtitle={longSubtitle} />
       </ContextForScreen>,
@@ -630,7 +649,7 @@ describe('Settings Screen', () => {
     const longTitle = 'Another very long settings row title that should truncate';
     const longSubtitle = 'Another very long subtitle that should truncate';
 
-    render(
+    await render(
       <ContextForScreen>
         <SettingsRow action={null} title={longTitle} subtitle={longSubtitle} />
       </ContextForScreen>,
@@ -646,7 +665,7 @@ describe('Settings Screen', () => {
   });
 
   it('renders the Move to non-custodial option for a custodial account', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <LoggedInWithUsername mock={mocksWithUsername} />
       </ContextForScreen>,
@@ -659,7 +678,7 @@ describe('Settings Screen', () => {
   });
 
   it('renders the Fee rates option', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <LoggedInWithUsername mock={mocksWithUsername} />
       </ContextForScreen>,
@@ -671,7 +690,7 @@ describe('Settings Screen', () => {
   });
 
   it('does not render a standalone Recovery method group', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <LoggedInWithUsername mock={mocksWithUsername} />
       </ContextForScreen>,
@@ -686,7 +705,7 @@ describe('Settings Screen', () => {
   });
 
   it('shows the Advanced group with CSV export and API access for a custodial account', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <LoggedInWithUsername mock={mocksWithUsername} />
       </ContextForScreen>,
@@ -706,7 +725,7 @@ describe('Settings Screen', () => {
       type: AccountType.SelfCustodial,
     };
 
-    render(
+    await render(
       <ContextForScreen>
         <LoggedInWithUsername mock={mocksWithUsername} />
       </ContextForScreen>,
@@ -720,12 +739,43 @@ describe('Settings Screen', () => {
     expect(screen.queryByText('API integration')).toBeNull();
   });
 
+  it('sends a self-custodial account without a finished backup to the backup methods', async () => {
+    mockAccountRegistryOverride.activeAccount = {
+      id: 'sc-1',
+      type: AccountType.SelfCustodial,
+    };
+
+    await render(
+      <ContextForScreen>
+        <LoggedInWithUsername mock={mocksWithUsername} />
+      </ContextForScreen>,
+    );
+
+    await flushEffects();
+
+    await fireEvent.press(screen.getByText('Your funds are at risk'));
+
+    expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupMethod');
+  });
+
+  it('shows no backup warning card for a custodial account', async () => {
+    await render(
+      <ContextForScreen>
+        <LoggedInWithUsername mock={mocksWithUsername} />
+      </ContextForScreen>,
+    );
+
+    await flushEffects();
+
+    expect(screen.queryByText('Your funds are at risk')).toBeNull();
+  });
+
   it('skips the unread-notifications query when not authenticated', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     const generated = jest.requireMock('@app/graphql/generated');
     generated.useUnacknowledgedNotificationCountQuery.mockClear();
 
-    render(
+    await render(
       <ContextForScreen>
         <SettingsScreen />
       </ContextForScreen>,
@@ -750,7 +800,7 @@ describe('Settings Screen', () => {
     const generated = jest.requireMock('@app/graphql/generated');
     generated.useUnacknowledgedNotificationCountQuery.mockClear();
 
-    render(
+    await render(
       <ContextForScreen>
         <SettingsScreen />
       </ContextForScreen>,
@@ -780,7 +830,7 @@ describe('Settings Screen Anon gating', () => {
   });
 
   it('leaves the Ways-to-get-paid group open outside Anon mode', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <SettingsScreen />
       </ContextForScreen>,
@@ -793,7 +843,7 @@ describe('Settings Screen Anon gating', () => {
   it('gates the Ways-to-get-paid group in Anon mode', async () => {
     mockIsAnonMode = true;
 
-    render(
+    await render(
       <ContextForScreen>
         <SettingsScreen />
       </ContextForScreen>,
@@ -811,7 +861,7 @@ describe('Settings Screen Anon gating', () => {
       type: AccountType.SelfCustodial,
     };
 
-    render(
+    await render(
       <ContextForScreen>
         <SettingsScreen />
       </ContextForScreen>,
@@ -826,14 +876,14 @@ describe('Settings Screen Anon gating', () => {
   it('routes a tap on the gated group to the Enhanced prompt', async () => {
     mockIsAnonMode = true;
 
-    render(
+    await render(
       <ContextForScreen>
         <SettingsScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(screen.getByLabelText('Ways to get paid'));
+    await fireEvent.press(screen.getByLabelText('Ways to get paid'));
 
     expect(mockPromptEnhancedMode).toHaveBeenCalledTimes(1);
   });
@@ -866,7 +916,7 @@ describe('Settings Screen two-factor banner', () => {
     );
 
   it('shows the banner when the provider flags it', async () => {
-    renderSettings();
+    await renderSettings();
     await flushEffects();
 
     expect(screen.getByText(bannerTitle)).toBeTruthy();
@@ -875,7 +925,7 @@ describe('Settings Screen two-factor banner', () => {
   it('keeps the banner off when the provider does not flag it', async () => {
     mockTwoFactorEnforcement.shouldShowSettingsBanner = false;
 
-    renderSettings();
+    await renderSettings();
     await flushEffects();
 
     expect(screen.queryByText(bannerTitle)).toBeNull();

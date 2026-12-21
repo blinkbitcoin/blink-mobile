@@ -1,10 +1,9 @@
-import { useMemo, useRef } from 'react';
-
 import { useDisplayCurrency } from '@app/hooks';
 import { useErrorHaptic } from '@app/hooks/use-error-haptic';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import type { SendDustWarning } from '@app/self-custodial/hooks/use-send-dust-warning';
-import { isSelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
+import type { SendDustWarning } from '@app/types/payment';
+import { isSelfCustodialErrorCode } from '@app/types/sdk-error-code';
+import { useMemo, useState } from 'react';
 
 import type { ErrorMsgAction, FailureOutcome } from '../error-msg-action';
 import { isSendAllErrorCode } from '../send-all-error';
@@ -107,8 +106,10 @@ export const useReviewErrorSheet = ({
     () => (hasNotice ? { notice: true } : undefined),
     [hasNotice],
   );
-  const lastNoticeText = useRef(dustSweepText);
-  if (dustSweepText) lastNoticeText.current = dustSweepText;
+  /** Kept past the notice clearing, so the sheet keeps its text while it slides out. Set
+   *  during render, as React allows for state that follows a prop. */
+  const [lastNoticeText, setLastNoticeText] = useState(dustSweepText);
+  if (dustSweepText && dustSweepText !== lastNoticeText) setLastNoticeText(dustSweepText);
 
   const sheet = useDismissibleErrorMsg<SheetContent>(
     paymentFailure ?? overBalance ?? feeError ?? noticeSlot,
@@ -126,7 +127,7 @@ export const useReviewErrorSheet = ({
       isVisible: sheet.isVisible,
       dismiss: sheet.dismiss,
       title: LL.SendBitcoinConfirmationScreen.dustSweepSheetTitle(),
-      message: lastNoticeText.current ?? '',
+      message: dustSweepText ?? lastNoticeText ?? '',
       button: { primaryLabel: LL.common.okay(), onPrimaryPress: sheet.dismiss },
       hasHaptic: false,
       changeAmount: exits.changeAmount,

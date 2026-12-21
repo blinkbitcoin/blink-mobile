@@ -1,16 +1,18 @@
-import { renderHook, act } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { useLockCard } from '@app/screens/card-screen/replace-card-screens/hooks/use-lock-card';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockMutate = jest.fn();
+let mockLoading = false;
 jest.mock('@app/graphql/generated', () => ({
   CardStatus: { Locked: 'LOCKED' },
-  useCardUpdateMutation: () => [mockMutate, { loading: false }],
+  useCardUpdateMutation: () => [mockMutate, { loading: mockLoading }],
 }));
 
 jest.mock('@app/graphql/utils', () => ({
-  getErrorMessages: (errors: { message: string }[]) => errors.map((e) => e.message).join(', '),
+  getErrorMessages: (
+    input: readonly { message: string }[] | { errors: readonly { message: string }[] },
+  ) => ('errors' in input ? input.errors : input).map((e) => e.message).join(', '),
 }));
 
 jest.mock('@app/utils/toast', () => ({
@@ -32,11 +34,21 @@ jest.mock('@app/i18n/i18n-react', () => ({
 }));
 
 import { toastShow } from '@app/utils/toast';
+import { graphQLErrors } from '../../../../../__tests__/helpers/apollo-errors';
 
 describe('useLockCard', () => {
   beforeEach(() => {
     loadLocale('en');
     jest.clearAllMocks();
+    mockLoading = false;
+  });
+
+  it('exposes the mutation loading state', async () => {
+    mockLoading = true;
+
+    const { result } = await renderHook(() => useLockCard());
+
+    expect(result.current.loading).toBe(true);
   });
 
   it('returns true on successful lock', async () => {
@@ -47,7 +59,7 @@ describe('useLockCard', () => {
       errors: undefined,
     });
 
-    const { result } = renderHook(() => useLockCard());
+    const { result } = await renderHook(() => useLockCard());
 
     let lockResult = false;
     await act(async () => {
@@ -63,10 +75,10 @@ describe('useLockCard', () => {
   it('shows toast and returns false on GraphQL errors', async () => {
     mockMutate.mockResolvedValue({
       data: null,
-      errors: [{ message: 'Lock error' }],
+      error: graphQLErrors('Lock error'),
     });
 
-    const { result } = renderHook(() => useLockCard());
+    const { result } = await renderHook(() => useLockCard());
 
     let lockResult = true;
     await act(async () => {
@@ -83,7 +95,7 @@ describe('useLockCard', () => {
       errors: undefined,
     });
 
-    const { result } = renderHook(() => useLockCard());
+    const { result } = await renderHook(() => useLockCard());
 
     let lockResult = true;
     await act(async () => {
@@ -101,7 +113,7 @@ describe('useLockCard', () => {
   it('shows toast and returns false on network error', async () => {
     mockMutate.mockRejectedValue(new Error('Network error'));
 
-    const { result } = renderHook(() => useLockCard());
+    const { result } = await renderHook(() => useLockCard());
 
     let lockResult = true;
     await act(async () => {
@@ -110,5 +122,37 @@ describe('useLockCard', () => {
 
     expect(lockResult).toBe(false);
     expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Network error' }));
+  });
+
+  it('returns false without a toast when something other than an Error is thrown', async () => {
+    mockMutate.mockRejectedValue('boom');
+
+    const { result } = await renderHook(() => useLockCard());
+
+    let lockResult = true;
+    await act(async () => {
+      lockResult = await result.current.lockCard('card-123');
+    });
+
+    expect(lockResult).toBe(false);
+    expect(toastShow).not.toHaveBeenCalled();
+  });
+
+  it('shows the lock-failed toast when the mutation returns no data', async () => {
+    mockMutate.mockResolvedValue({ data: undefined });
+
+    const { result } = await renderHook(() => useLockCard());
+
+    let lockResult = true;
+    await act(async () => {
+      lockResult = await result.current.lockCard('card-123');
+    });
+
+    expect(lockResult).toBe(false);
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'Failed to lock your card. Please try again.',
+      }),
+    );
   });
 });

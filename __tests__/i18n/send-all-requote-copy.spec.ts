@@ -1,6 +1,5 @@
-import fs from 'fs';
-import path from 'path';
-
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Locales } from '@app/i18n/i18n-types';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
@@ -132,10 +131,18 @@ const REQUOTE_COPY: Record<Locales, RequoteCopy> = {
     balanceUpdated: 'Số tiền đã thay đổi sau khi tính lại phí.',
     feeUpdated: 'Phí đã thay đổi nên số tiền đã được cập nhật.',
   },
+  id: {
+    balanceUpdated: 'Jumlah berubah setelah biaya dihitung ulang.',
+    feeUpdated: 'Biaya berubah, jadi jumlahnya diperbarui.',
+  },
+  xh: {
+    balanceUpdated: 'Isixa sitshintshile emva kokuba intlawulo ibalwe kwakhona.',
+    feeUpdated: 'Intlawulo itshintshile, ngoko izixa zihlaziyiwe.',
+  },
 };
 
 describe('SendBitcoinConfirmationScreen send-all requote toasts', () => {
-  (Object.entries(REQUOTE_COPY) as Array<[Locales, RequoteCopy]>).forEach(([locale, expected]) => {
+  (Object.entries(REQUOTE_COPY) as [Locales, RequoteCopy][]).forEach(([locale, expected]) => {
     it(`reads the shortened copy in ${locale}`, () => {
       loadLocale(locale);
       const copy = i18nObject(locale).SendBitcoinConfirmationScreen;
@@ -146,17 +153,9 @@ describe('SendBitcoinConfirmationScreen send-all requote toasts', () => {
 });
 
 // Translated but not generated into `Locales`, so `i18nObject` cannot load them. Pinned
-// on the raw file so they are not left behind.
-const UNSHIPPED_REQUOTE_COPY: Record<string, RequoteCopy> = {
-  id: {
-    balanceUpdated: 'Jumlah berubah setelah biaya dihitung ulang.',
-    feeUpdated: 'Biaya berubah, jadi jumlahnya diperbarui.',
-  },
-  xh: {
-    balanceUpdated: 'Isixa sitshintshile emva kokuba intlawulo ibalwe kwakhona.',
-    feeUpdated: 'Intlawulo itshintshile, ngoko izixa zihlaziyiwe.',
-  },
-};
+// on the raw file so they are not left behind. Every translation ships here (id and xh
+// included), so there are none; a new file that does not ship would have to be added.
+const UNSHIPPED_REQUOTE_COPY: Record<string, RequoteCopy> = {};
 
 const unshippedLocales = fs
   .readdirSync(TRANSLATIONS_DIR)

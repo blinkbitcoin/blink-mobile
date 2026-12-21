@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync } from 'fs';
-import { join } from 'path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 /**
  * Pins the installed Breez SDK Spark to the upstream fixes that replaced local
@@ -81,8 +81,9 @@ describe('Breez SDK Spark upstream fixes', () => {
   });
 
   it('carries no local patch, since the Activity fix now ships upstream', () => {
+    // pnpm names a scoped package's patch `@scope__name@version.patch`.
     const patches = readdirSync(join(REPO_ROOT, 'patches')).filter((name) =>
-      name.startsWith(`${PKG.replace('/', '+')}+`),
+      name.startsWith(`${PKG.replace('/', '__')}@`),
     );
 
     expect(patches).toEqual([]);

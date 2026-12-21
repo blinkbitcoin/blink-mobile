@@ -1,5 +1,4 @@
-import { readFileSync } from 'fs';
-
+import { readFileSync } from 'node:fs';
 import { isMigrationRoute } from '@app/navigation/migration-routes';
 
 // The flow's screens navigate to each other by route name, and every screen spec mocks
@@ -41,6 +40,6 @@ describe('migration flow registration in root-navigator', () => {
     const registration = navigatorSource.slice(routeIndex, routeIndex + 200);
 
     expect(registration).toContain('component={MigrationMerchantToolsScreen}');
-    expect(registration).toContain('options={{ title: "" }}');
+    expect(registration).toMatch(/options=\{\{ title: (""|'') \}\}/);
   });
 });

@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { readFileSync } from 'node:fs';
 
 // Pinned with source-level assertions for the same reason the migration flow is: rendering
 // RootNavigator would mean mocking dozens of screens and providers. The predicate itself is

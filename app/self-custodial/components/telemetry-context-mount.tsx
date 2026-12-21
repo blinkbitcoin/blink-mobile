@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
-
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { resolveActiveSelfCustodialId } from '@app/store/persistent-state/active-self-custodial-account';
+import type React from 'react';
+import { useEffect } from 'react';
 
 import { networkLabelFor } from '../config';
 import { useAnalyticsCollectionGate } from '../hooks/use-analytics-collection-gate';

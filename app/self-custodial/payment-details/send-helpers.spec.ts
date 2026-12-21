@@ -1,19 +1,8 @@
 /* eslint-disable camelcase */
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck — GetFee<T> type expects GQL fee probe params that self-custodial doesn't use
-import { it } from '@jest/globals';
 
 import { PaymentSendResult, WalletCurrency } from '@app/graphql/generated';
-
-import {
-  assertSendAllQuoteHolds,
-  createGetFee,
-  createGetFeeOnchain,
-  createSendMutation,
-  createSendMutationOnchain,
-  withUnpaidConversion,
-} from '@app/self-custodial/payment-details/send-helpers';
-import { findLostSend, findPaymentUnderKey } from '@app/self-custodial/payment-details/lost-send';
 import {
   measureObservedPayment,
   resetMeasuredOnceKeys,
@@ -22,9 +11,19 @@ import {
   setMeasurementContext,
 } from '@app/self-custodial/measurement';
 import { scopeLostAttemptsTo } from '@app/self-custodial/payment-details/lost-attempts';
+import { findLostSend, findPaymentUnderKey } from '@app/self-custodial/payment-details/lost-send';
+import {
+  assertSendAllQuoteHolds,
+  createGetFee,
+  createGetFeeOnchain,
+  createSendMutation,
+  createSendMutationOnchain,
+  withUnpaidConversion,
+} from '@app/self-custodial/payment-details/send-helpers';
 import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
 import { AccountMode } from '@app/types/account';
 import { ConvertAmountAdjustment } from '@app/types/payment';
+import { it } from '@jest/globals';
 
 const mockPrepareSendPayment = jest.fn();
 const mockHasConversionLeftUnpaid = jest.fn();
@@ -120,15 +119,19 @@ jest.mock('@app/screens/send-bitcoin-screen/fee-tier-selector', () => ({
 }));
 
 const mockLogEvent = jest.fn();
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  logEvent: (...args: unknown[]) => mockLogEvent(...args),
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logEvent: (...args: unknown[]) => mockLogEvent(...args),
+  })),
+);
 
 const mockRecordError = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 const mockListPayments = jest.fn();
 const mockSyncWallet = jest.fn();
@@ -155,7 +158,8 @@ const noStoredAttempts = {
  *  here is the whole file: every test connects a wallet of its own, holding none. */
 let connectedWallets = 0;
 beforeEach(() => {
-  scopeLostAttemptsTo(`wallet-${(connectedWallets += 1)}`, noStoredAttempts);
+  connectedWallets += 1;
+  scopeLostAttemptsTo(`wallet-${connectedWallets}`, noStoredAttempts);
 });
 
 describe('createGetFee', () => {
@@ -845,8 +849,8 @@ describe('findLostSend', () => {
     Array.from({ length: PAGE_SIZE }, (_, i) => sent(`other-${i}`, COMPLETED, 'someone'));
 
   /** Answers the wallet's listing once per call, in order. */
-  const walletAnswers = (...pages: Array<Array<ReturnType<typeof sent>>>) => {
-    pages.forEach((payments) => mockListPayments.mockResolvedValueOnce({ payments }));
+  const walletAnswers = (...pages: ReturnType<typeof sent>[][]) => {
+    for (const payments of pages) mockListPayments.mockResolvedValueOnce({ payments });
   };
 
   /** A wallet of its own per test. The bridge keeps one sync in flight per wallet, so a
@@ -1300,7 +1304,7 @@ describe('findLostSend', () => {
    * read the history: up to 20 pages per abandoned look, released together on recovery.
    */
   it('does not read the history when the wallet answers a look that already ran out of time', async () => {
-    const releases: Array<() => void> = [];
+    const releases: (() => void)[] = [];
     mockSyncWallet.mockReset();
     mockSyncWallet.mockImplementation(
       () =>
@@ -1318,7 +1322,7 @@ describe('findLostSend', () => {
     expect(found).toMatchObject({ status: 'unreadable' });
 
     /** Connectivity returns and every sync the lookup left running settles. */
-    releases.forEach((release) => release());
+    for (const release of releases) release();
     await jest.advanceTimersByTimeAsync(0);
 
     expect(releases.length).toBeGreaterThan(0);
@@ -1331,7 +1335,7 @@ describe('findLostSend', () => {
    * that stays unreachable collects a native future per look per retry.
    */
   it('hands a second lookup the sync the first one left running', async () => {
-    const releases: Array<() => void> = [];
+    const releases: (() => void)[] = [];
     mockSyncWallet.mockReset();
     mockSyncWallet.mockImplementation(
       () =>
@@ -1355,7 +1359,7 @@ describe('findLostSend', () => {
     expect(mockSyncWallet).toHaveBeenCalledTimes(1);
 
     /** And when it finally answers, neither lookup's looks read the history. */
-    releases.forEach((release) => release());
+    for (const release of releases) release();
     await jest.advanceTimersByTimeAsync(0);
     expect(mockListPayments).not.toHaveBeenCalled();
   });
@@ -1992,6 +1996,26 @@ describe('a send-all whose quote moved since review', () => {
     expect(moved.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved);
   });
 
+  /** A fresh Lightning quote that names no fee reads as a fee of 0, as review's does. */
+  it('reads a fresh Lightning quote with no fee as 0 against review', async () => {
+    const noFee = {
+      paymentMethod: {
+        tag: 'Bolt11Invoice',
+        inner: { invoiceDetails: { paymentHash: 'hash-1' } },
+      },
+      feePolicy: FEES_INCLUDED,
+    };
+    const params = sendAll();
+    mockPrepareSendPayment.mockResolvedValueOnce(lightningQuote(150));
+    await createGetFee(params as never)();
+    mockPrepareSendPayment.mockResolvedValueOnce(noFee);
+
+    const result = await createSendMutation(params as never, { telemetry })();
+
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved);
+    expect(mockSendPayment).not.toHaveBeenCalled();
+  });
+
   it('has nothing to hold a fresh quote to when it names no fee', () => {
     expect(() => assertSendAllQuoteHolds({ feeSats: 200 }, undefined)).not.toThrow();
   });
@@ -2384,6 +2408,19 @@ describe('a dollar send', () => {
 
     expect(fee.amount).toBeUndefined();
     expect(result.status).toBe(PaymentSendResult.Failure);
+    expect(mockSendPayment).not.toHaveBeenCalled();
+  });
+
+  /** With no amount of its own, the send is held to the USDB the SDK's conversion quoted. */
+  it('holds a dollar send prepared without an amount to the USDB its conversion quoted', async () => {
+    const params = dollarSend({ amount: undefined });
+    mockPrepareSendPayment.mockResolvedValueOnce(dollarQuote(1_972, 1_180_000));
+    await createGetFee(params as never)();
+    mockPrepareSendPayment.mockResolvedValueOnce(dollarQuote(1_972, 1_190_000));
+
+    const result = await createSendMutation(params as never, { telemetry })();
+
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.BalanceMoved);
     expect(mockSendPayment).not.toHaveBeenCalled();
   });
 

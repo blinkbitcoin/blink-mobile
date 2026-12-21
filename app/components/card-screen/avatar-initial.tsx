@@ -1,9 +1,8 @@
-import React from 'react';
-import { View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 type AvatarInitialProps = {
   name: string;
@@ -25,7 +24,7 @@ export const AvatarInitial: React.FC<AvatarInitialProps> = ({ name, size = 52 })
           {initial}
         </Text>
       ) : (
-        <GaloyIcon name="user" size={size * 0.5} color={colors.accent} />
+        <BlinkIcon name="user" size={size * 0.5} color={colors.accent} />
       )}
     </View>
   );

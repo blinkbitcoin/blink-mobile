@@ -1,15 +1,15 @@
-import { ApolloClient, gql } from '@apollo/client';
+import { type ApolloClient, gql } from '@apollo/client';
 import {
   SendAttemptByPaymentHashDocument,
-  SendAttemptByPaymentHashQuery,
-  SendAttemptByPaymentHashQueryVariables,
+  type SendAttemptByPaymentHashQuery,
+  type SendAttemptByPaymentHashQueryVariables,
   SendAttemptsFromWalletDocument,
-  SendAttemptsFromWalletQuery,
-  SendAttemptsFromWalletQueryVariables,
+  type SendAttemptsFromWalletQuery,
+  type SendAttemptsFromWalletQueryVariables,
   SendAttemptsToAddressDocument,
-  SendAttemptsToAddressQuery,
-  SendAttemptsToAddressQueryVariables,
-  SendAttemptTransactionFragment,
+  type SendAttemptsToAddressQuery,
+  type SendAttemptsToAddressQueryVariables,
+  type SendAttemptTransactionFragment,
   TxDirection,
   TxStatus,
 } from '@app/graphql/generated';
@@ -113,14 +113,14 @@ const NOT_FOUND: LedgerLookup = { status: 'notFound' };
 const UNREADABLE: LedgerLookup = { status: 'unreadable' };
 
 type Page = {
-  transactions: ReadonlyArray<SendAttemptTransactionFragment>;
+  transactions: readonly SendAttemptTransactionFragment[];
   hasNextPage: boolean;
   endCursor?: string | null;
 };
 
 type Connection = {
   pageInfo: { hasNextPage: boolean; endCursor?: string | null };
-  edges?: ReadonlyArray<{ node: SendAttemptTransactionFragment }> | null;
+  edges?: readonly { node: SendAttemptTransactionFragment }[] | null;
 };
 
 const pageOf = (connection: Connection | null | undefined): Page | undefined => {
@@ -157,7 +157,7 @@ const isToUser =
 
 /** Only a send that went out or is on its way paid, one that failed was given back; the
  *  one that went out wins over one still on its way. */
-const foundAmong = (transactions: ReadonlyArray<SendAttemptTransactionFragment>): LedgerLookup => {
+const foundAmong = (transactions: readonly SendAttemptTransactionFragment[]): LedgerLookup => {
   const sends = transactions.filter(isOutgoing);
   const found =
     sends.find((tx) => tx.status === TxStatus.Success) ??
@@ -201,7 +201,7 @@ const readSince = async (
 };
 
 const lookByPaymentHash = async (
-  client: ApolloClient<object>,
+  client: ApolloClient,
   attempt: CustodialSendAttempt,
   paymentHash: string,
 ): Promise<LedgerLookup> => {
@@ -219,7 +219,7 @@ const lookByPaymentHash = async (
 };
 
 const lookByAddress = (
-  client: ApolloClient<object>,
+  client: ApolloClient,
   attempt: CustodialSendAttempt,
   address: string,
 ): Promise<LedgerLookup> =>
@@ -245,7 +245,7 @@ const lookByAddress = (
   );
 
 const lookByUser = (
-  client: ApolloClient<object>,
+  client: ApolloClient,
   attempt: CustodialSendAttempt,
   user: { recipientWalletId: string; username: string },
 ): Promise<LedgerLookup> => {
@@ -273,7 +273,7 @@ const lookByUser = (
 };
 
 const lookFor = (
-  client: ApolloClient<object>,
+  client: ApolloClient,
   attempt: CustodialSendAttempt,
   finder: AttemptFinder,
 ): Promise<LedgerLookup> => {
@@ -292,6 +292,6 @@ const lookFor = (
  * cached copy. A request that fails is no answer, so the history reads as not readable.
  */
 export const lookUpSendAttempt = (
-  client: ApolloClient<object>,
+  client: ApolloClient,
   attempt: CustodialSendAttempt,
 ): Promise<LedgerLookup> => lookFor(client, attempt, attempt.finder).catch(() => UNREADABLE);

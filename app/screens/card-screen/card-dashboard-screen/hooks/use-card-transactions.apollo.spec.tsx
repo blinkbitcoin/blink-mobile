@@ -2,12 +2,13 @@
  * The card's transaction list against the app's real cache and no network, as the
  * dashboard opens on a cache an older app persisted, before any refresh answers.
  */
-import React from 'react';
-import { ApolloClient, ApolloLink, ApolloProvider, Observable, gql } from '@apollo/client';
-import { act, renderHook } from '@testing-library/react-native';
 
+import { ApolloClient, ApolloLink, gql, Observable } from '@apollo/client';
+import { ApolloProvider } from '@apollo/client/react';
 import { createCache } from '@app/graphql/cache';
 import { useCardTransactions } from '@app/screens/card-screen/card-dashboard-screen/hooks/use-card-transactions';
+import { act, renderHook } from '@testing-library/react-native';
+import type React from 'react';
 
 jest.mock('@app/graphql/is-authed-context', () => ({
   ...jest.requireActual('@app/graphql/is-authed-context'),
@@ -113,7 +114,7 @@ describe('useCardTransactions on a cache an older app persisted', () => {
       <ApolloProvider client={client}>{children}</ApolloProvider>
     );
 
-    const { result } = renderHook(() => useCardTransactions('card-1'), { wrapper });
+    const { result } = await renderHook(() => useCardTransactions('card-1'), { wrapper });
     await act(async () => {});
 
     expect(JSON.stringify(result.current.transactions)).toContain('Corner Store');

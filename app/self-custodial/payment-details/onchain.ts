@@ -1,19 +1,18 @@
-import { type BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-import { PaymentType } from '@blinkbitcoin/blink-client';
-
 import { WalletCurrency } from '@app/graphql/generated';
-import {
+import type {
+  BaseCreatePaymentDetailsParams,
   ConvertMoneyAmount,
+  IdempotencyKeyRef,
   PaymentDetail,
   PaymentDetailSendPaymentGetFee,
   PaymentDetailSetMemo,
   SetAmount,
   SetSendingWalletDescriptor,
-  BaseCreatePaymentDetailsParams,
-  IdempotencyKeyRef,
 } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
-import { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
 import { FeeTierOption } from '@app/types/fee-tiers';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
 import { ScRail } from '../measurement';
 

@@ -1,15 +1,13 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
-
-import { useFocusEffect } from '@react-navigation/native';
-
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useAppConfig } from '@app/hooks/use-app-config';
 import { reportError } from '@app/utils/error-logging';
 import {
   classifyStorageFailure,
-  StorageFailure,
+  type StorageFailure,
   StorageWriteError,
 } from '@app/utils/storage/storage-failure';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import {
   clearPendingProvisionedAccount,
@@ -22,7 +20,7 @@ import { useCustodialOwnerId } from './use-custodial-owner-id';
 
 /**
  * Wallets provisioned for a migration but not yet activated, keyed by the custodial owner
- * (the real Galoy account id, so two profiles on one device stay separate). The record
+ * (the real Blink account id, so two profiles on one device stay separate). The record
  * never expires: a restarted flow reuses the owner's wallet instead of provisioning a
  * zombie, and the switcher hides every pending wallet until its migration activates it. A
  * record whose wallet is already the active account is self-healed away on load, so a
@@ -41,7 +39,7 @@ export const usePendingMigrationAccounts = () => {
 
   const {
     appConfig: {
-      galoyInstance: { name: environment },
+      blinkInstance: { name: environment },
     },
   } = useAppConfig();
 

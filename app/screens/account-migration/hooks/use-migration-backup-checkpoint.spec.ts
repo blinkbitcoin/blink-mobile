@@ -1,7 +1,6 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useMigrationBackupCheckpoint } from '@app/screens/account-migration/hooks/use-migration-backup-checkpoint';
 import { MigrationCheckpoint } from '@app/screens/account-migration/utils/migration-checkpoint-storage';
+import { renderHook } from '@testing-library/react-native';
 
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 
@@ -45,8 +44,8 @@ describe('useMigrationBackupCheckpoint', () => {
     mockSaveCheckpoint.mockResolvedValue({ isSaved: true, failure: null });
   });
 
-  it('advances the checkpoint when the backup belongs to the migration', () => {
-    renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup));
+  it('advances the checkpoint when the backup belongs to the migration', async () => {
+    await renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup));
 
     expect(mockSaveCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.CloudBackup);
   });
@@ -56,7 +55,7 @@ describe('useMigrationBackupCheckpoint', () => {
   it('reports a step the store refused to take', async () => {
     mockSaveCheckpoint.mockResolvedValue({ isSaved: false, failure: null });
 
-    renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup));
+    await renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup));
     await flushEffects();
 
     expect(mockReportError).toHaveBeenCalledWith(
@@ -71,36 +70,36 @@ describe('useMigrationBackupCheckpoint', () => {
     const thrown = new Error('keystore locked');
     mockSaveCheckpoint.mockRejectedValue(thrown);
 
-    renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup));
+    await renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup));
     await flushEffects();
 
     expect(mockReportError).toHaveBeenCalledWith('Migration backup checkpoint save', thrown);
   });
 
   it('says nothing when the step is persisted', async () => {
-    renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup));
+    await renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup));
     await flushEffects();
 
     expect(mockReportError).not.toHaveBeenCalled();
   });
 
-  it('waits for the checkpoint to load before saving', () => {
+  it('waits for the checkpoint to load before saving', async () => {
     mockLoading = true;
-    renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup));
+    await renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup));
 
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('does not touch the checkpoint when a self-custodial account is being backed up', () => {
+  it('does not touch the checkpoint when a self-custodial account is being backed up', async () => {
     mockIsSelfCustodial = true;
-    renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.BackupMethod));
+    await renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.BackupMethod));
 
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('does not touch the checkpoint without a resumable migration', () => {
+  it('does not touch the checkpoint without a resumable migration', async () => {
     mockHasResumableCheckpoint = false;
-    renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.BackupAlerts));
+    await renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.BackupAlerts));
 
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
   });
@@ -108,22 +107,22 @@ describe('useMigrationBackupCheckpoint', () => {
   /** The backup screens stay mounted beneath the commit screen. One that re-saved its
    *  earlier step from there would regress the record past the commit point, which reads
    *  as a restart and drops the expected receive the transfer still waits on. */
-  it('does not save while the screen sits in the background', () => {
+  it('does not save while the screen sits in the background', async () => {
     mockIsFocused = false;
 
-    renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.BackupMethod));
+    await renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.BackupMethod));
 
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('saves once the screen comes back into focus', () => {
+  it('saves once the screen comes back into focus', async () => {
     mockIsFocused = false;
-    const { rerender } = renderHook(() =>
+    const { rerender } = await renderHook(() =>
       useMigrationBackupCheckpoint(MigrationCheckpoint.BackupMethod),
     );
 
     mockIsFocused = true;
-    rerender({});
+    await rerender({});
 
     expect(mockSaveCheckpoint).toHaveBeenCalledTimes(1);
     expect(mockSaveCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.BackupMethod);

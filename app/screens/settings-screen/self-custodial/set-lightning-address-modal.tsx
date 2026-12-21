@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { SetLightningAddressModalUI } from '@app/components/set-lightning-address-modal';
 import { useAppConfig } from '@app/hooks';
 import { lnurlDomainFor } from '@app/self-custodial/config';
@@ -18,7 +16,7 @@ export const SetSelfCustodialLightningAddressModal = ({
   const network = useSparkNetwork();
   const {
     appConfig: {
-      galoyInstance: { name: bankName },
+      blinkInstance: { name: bankName },
     },
   } = useAppConfig();
   const { lnAddress, error, loading, setLnAddress, register } =

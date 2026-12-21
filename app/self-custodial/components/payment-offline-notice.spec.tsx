@@ -1,10 +1,7 @@
-import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
-import { ThemeProvider } from '@rn-vui/themed';
-
 import theme from '@app/rne-theme/theme';
-
 import { PaymentOfflineNotice } from '@app/self-custodial/components/payment-offline-notice';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render } from '@testing-library/react-native';
 
 const mockRefreshWallets = jest.fn();
 const mockRetry = jest.fn();
@@ -31,7 +28,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderNotice = () =>
+const renderNotice = async () =>
   render(
     <ThemeProvider theme={theme}>
       <PaymentOfflineNotice />
@@ -44,8 +41,8 @@ describe('PaymentOfflineNotice', () => {
     mockSdk.current = { id: 'sdk' };
   });
 
-  it('renders the offline title and description', () => {
-    const { getByText } = renderNotice();
+  it('renders the offline title and description', async () => {
+    const { getByText } = await renderNotice();
 
     expect(getByText('Wallet is offline')).toBeTruthy();
     expect(
@@ -55,16 +52,16 @@ describe('PaymentOfflineNotice', () => {
     ).toBeTruthy();
   });
 
-  it('renders the retry button', () => {
-    const { getByTestId } = renderNotice();
+  it('renders the retry button', async () => {
+    const { getByTestId } = await renderNotice();
 
     expect(getByTestId('payment-offline-retry')).toBeTruthy();
   });
 
-  it('refreshes when a wallet is connected, which is what being offline means here', () => {
-    const { getByTestId } = renderNotice();
+  it('refreshes when a wallet is connected, which is what being offline means here', async () => {
+    const { getByTestId } = await renderNotice();
 
-    fireEvent.press(getByTestId('payment-offline-retry'));
+    await fireEvent.press(getByTestId('payment-offline-retry'));
 
     expect(mockRefreshWallets).toHaveBeenCalledTimes(1);
     expect(mockRetry).not.toHaveBeenCalled();
@@ -77,34 +74,34 @@ describe('PaymentOfflineNotice', () => {
    * could not succeed however often it was pressed. Re-running the lifecycle is
    * the only thing that reaches those.
    */
-  it('re-runs the lifecycle when nothing ever connected, where refreshing cannot work', () => {
+  it('re-runs the lifecycle when nothing ever connected, where refreshing cannot work', async () => {
     mockSdk.current = null;
-    const { getByTestId } = renderNotice();
+    const { getByTestId } = await renderNotice();
 
-    fireEvent.press(getByTestId('payment-offline-retry'));
+    await fireEvent.press(getByTestId('payment-offline-retry'));
 
     expect(mockRetry).toHaveBeenCalledTimes(1);
     expect(mockRefreshWallets).not.toHaveBeenCalled();
   });
 
-  it('is idempotent: pressing retry multiple times fires a call each time', () => {
-    const { getByTestId } = renderNotice();
+  it('is idempotent: pressing retry multiple times fires a call each time', async () => {
+    const { getByTestId } = await renderNotice();
 
     const retryButton = getByTestId('payment-offline-retry');
-    fireEvent.press(retryButton);
-    fireEvent.press(retryButton);
-    fireEvent.press(retryButton);
+    await fireEvent.press(retryButton);
+    await fireEvent.press(retryButton);
+    await fireEvent.press(retryButton);
 
     expect(mockRefreshWallets).toHaveBeenCalledTimes(3);
   });
 
-  it('stays idempotent on the lifecycle path too', () => {
+  it('stays idempotent on the lifecycle path too', async () => {
     mockSdk.current = null;
-    const { getByTestId } = renderNotice();
+    const { getByTestId } = await renderNotice();
 
     const retryButton = getByTestId('payment-offline-retry');
-    fireEvent.press(retryButton);
-    fireEvent.press(retryButton);
+    await fireEvent.press(retryButton);
+    await fireEvent.press(retryButton);
 
     expect(mockRetry).toHaveBeenCalledTimes(2);
   });

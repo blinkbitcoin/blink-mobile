@@ -1,33 +1,32 @@
-import { NavigatorScreenParams } from '@react-navigation/native';
-import { LNURLPaySuccessAction } from 'lnurl-pay';
-
-import { IconNamesType } from '@app/components/atomic/galoy-icon';
-import { PhoneCodeChannelType, UserContact, WalletCurrency } from '@app/graphql/generated';
-import { EarnSectionType } from '@app/screens/earns-screen/sections';
-import { PhoneLoginInitiateType } from '@app/screens/phone-auth-screen/phone-login-initiate-type';
-import {
-  PaymentDestination,
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
+import type { PhoneCodeChannelType, UserContact, WalletCurrency } from '@app/graphql/generated';
+import type { DrainConversionReturn } from '@app/screens/conversion-flow/drain-conversion';
+import type { EarnSectionType } from '@app/screens/earns-screen/sections';
+import type { PhoneLoginInitiateType } from '@app/screens/phone-auth-screen/phone-login-initiate-type';
+import type {
   MerchantChoice,
+  PaymentDestination,
   ReceiveDestination,
 } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
-import {
+import type {
   PaymentDetail,
   PaymentDetailType,
 } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
-import { PaymentSendCompletedStatus } from '@app/screens/send-bitcoin-screen/use-send-payment';
-import { DrainConversionReturn } from '@app/screens/conversion-flow/drain-conversion';
-import { AccountMode, AccountTypeMode, CreationBlockReason } from '@app/types/account';
-import { CardApplicationAnswers } from '@app/types/card-application';
-import { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
-import { WalletDescriptor } from '@app/types/wallets';
-import {
+import type { PaymentSendCompletedStatus } from '@app/screens/send-bitcoin-screen/use-send-payment';
+import type { AccountMode, AccountTypeMode, CreationBlockReason } from '@app/types/account';
+import type { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import type { CardApplicationAnswers } from '@app/types/card-application.types';
+import type { MigrationSupportOrigin, MigrationSupportReason } from '@app/types/migration';
+import type {
   LoginMethodAdditionParams,
   TotpCodeCheckParams,
   TwoFactorFlowParams,
 } from '@app/types/two-factor-enforcement';
-import { MigrationSupportOrigin, MigrationSupportReason } from '@app/types/migration';
+import type { WalletDescriptor } from '@app/types/wallets.types';
+import type { NavigatorScreenParams } from '@react-navigation/native';
+import type { LNURLPaySuccessAction } from 'lnurl-pay';
 
-import { AuthenticationScreenPurpose, PinScreenPurpose } from '../utils/enum';
+import type { AuthenticationScreenPurpose, PinScreenPurpose } from '../utils/enum';
 
 export const PhraseStep = { First: 1, Second: 2 } as const;
 export type PhraseStep = (typeof PhraseStep)[keyof typeof PhraseStep];
@@ -115,7 +114,7 @@ export type RootStackParamList = {
     onChallengeSuccess?: () => void;
     onChallengeFailure?: () => void;
   };
-  Primary: undefined;
+  Primary: NavigatorScreenParams<PrimaryStackParamList> | undefined;
   earnsSection: { section: EarnSectionType; isAvailable: boolean };
   earnsQuiz: { id: string; isAvailable: boolean };
   scanningQRCode: undefined;
@@ -212,10 +211,10 @@ export type RootStackParamList = {
   transactionDetail: { txid: string; recipientUserId?: string };
   unclaimedDepositsScreen: undefined;
   transactionHistory?: {
-    wallets?: ReadonlyArray<{
+    wallets?: readonly {
       readonly id: string;
       readonly walletCurrency: WalletCurrency;
-    }>;
+    }[];
     currencyFilter?: WalletCurrency;
     showLoading?: boolean;
   };
@@ -317,7 +316,7 @@ export type RootStackParamList = {
   replaceCardScreen: { cardId: string };
   selectionScreen: {
     title: string;
-    options: Array<{ value: string; label: string }>;
+    options: { value: string; label: string }[];
     selectedValue: string;
     onSelect: (value: string) => void;
   };
@@ -351,7 +350,7 @@ export type RootStackParamList = {
   selfCustodialViewBackupSecurityChecks: undefined;
   selfCustodialViewBackupPhrase: undefined;
   selfCustodialBackupPhraseConfirm: {
-    challenges: Array<{ index: number; word: string }>;
+    challenges: { index: number; word: string }[];
     successMessage?: string;
   };
   selfCustodialBackupBundleExport: undefined;
@@ -450,13 +449,13 @@ export type PhoneValidationStackParamList = {
 
 export type PrimaryStackParamList = {
   Home: undefined;
-  People: undefined;
+  People: NavigatorScreenParams<PeopleStackParamList> | undefined;
   Map: undefined;
   Earn: undefined;
   Web: undefined;
 };
 
-export type NewAccountFlowParamsList = {
+type NewAccountFlowParamsList = {
   flow: 'phone' | 'trial' | 'selfCustodial' | 'selfCustodialRestore' | 'migration';
   /** The self-custodial region mode chosen before terms, carried through to wallet
    *  creation, which stores it against the account it provisions. */

@@ -1,16 +1,13 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, useWindowDimensions, View } from 'react-native';
-
 import { gql } from '@apollo/client';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { Screen } from '@app/components/screen';
 import { StepLayout } from '@app/components/step-layout';
 import {
   authenticatorAccountLabel,
-  compactSetupKey,
   CopySecretComponent,
+  compactSetupKey,
   QrCodeComponent,
 } from '@app/components/totp-export';
 import {
@@ -20,12 +17,15 @@ import {
 import { useAppConfig } from '@app/hooks';
 import { useScreenSecurity } from '@app/hooks/use-screen-security';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, useWindowDimensions, View } from 'react-native';
 
 import { useTotpRegistrationFlow } from './hooks/use-totp-registration-flow';
 
@@ -111,7 +111,7 @@ export const TotpRegistrationInitiateScreen: React.FC = () => {
   const [hasRegistrationFailed, setHasRegistrationFailed] = useState(false);
 
   const { appConfig } = useAppConfig();
-  const service = appConfig.galoyInstance.name;
+  const service = appConfig.blinkInstance.name;
 
   const { width: screenWidth } = useWindowDimensions();
 
@@ -119,7 +119,6 @@ export const TotpRegistrationInitiateScreen: React.FC = () => {
    *  neither: both leave the screen saying so, with a way to try again, rather than the
    *  spinner up for good. */
   const startRegistration = useCallback(async () => {
-    setHasRegistrationFailed(false);
     try {
       const res = await totpRegistrationInitiate();
       const payload = res.data?.userTotpRegistrationInitiate;
@@ -139,6 +138,7 @@ export const TotpRegistrationInitiateScreen: React.FC = () => {
   }, [totpRegistrationInitiate]);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- the registration is a request to the server, and its state is set only after its await; the failed flag's reset happens in the retry press
     startRegistration();
   }, [startRegistration]);
 
@@ -152,7 +152,10 @@ export const TotpRegistrationInitiateScreen: React.FC = () => {
   }, [isStartSettled, hasStartFailed, markStart]);
 
   const retry = useCallback(() => {
-    if (hasRegistrationFailed) startRegistration();
+    if (hasRegistrationFailed) {
+      setHasRegistrationFailed(false);
+      startRegistration();
+    }
     /** A failed read says so through the query's own error. */
     if (accountReadError) rereadAccount().catch(() => {});
   }, [hasRegistrationFailed, accountReadError, startRegistration, rereadAccount]);
@@ -169,7 +172,7 @@ export const TotpRegistrationInitiateScreen: React.FC = () => {
     return (
       <StepLayout
         footer={
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.common.tryAgain()}
             onPress={retry}
             {...testProps('totp-registration-retry')}
@@ -198,13 +201,13 @@ export const TotpRegistrationInitiateScreen: React.FC = () => {
       contentStyle={styles.content}
       footer={
         <>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.common.next()}
             onPress={handleNext}
             {...testProps('totp-registration-next')}
           />
           {offersOnboarding && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={LL.AuthenticatorOnboarding.learnHow()}
               onPress={openOnboarding}
               {...testProps('totp-registration-onboarding')}

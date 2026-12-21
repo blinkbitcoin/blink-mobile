@@ -1,7 +1,6 @@
-import React from 'react';
-import { render } from '@testing-library/react-native';
-
 import { TemporarilyUnavailableScreen } from '@app/screens/feature-unavailable/temporarily-unavailable-screen';
+import { render } from '@testing-library/react-native';
+import React from 'react';
 
 jest.mock('@rn-vui/themed', () => {
   const colors: Record<string, string> = { warning: '#f90' };
@@ -26,8 +25,8 @@ jest.mock('@app/components/screen', () => ({
     React.createElement('Screen', null, children),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
 jest.mock('@app/i18n/i18n-react', () => ({
@@ -44,8 +43,8 @@ jest.mock('@app/i18n/i18n-react', () => ({
 }));
 
 describe('TemporarilyUnavailableScreen', () => {
-  it('renders the title and description from i18n', () => {
-    const { getByText, getByTestId } = render(<TemporarilyUnavailableScreen />);
+  it('renders the title and description from i18n', async () => {
+    const { getByText, getByTestId } = await render(<TemporarilyUnavailableScreen />);
 
     expect(getByTestId('temporarily-unavailable-screen')).toBeTruthy();
     expect(getByText('Temporarily unavailable')).toBeTruthy();
