@@ -187,6 +187,7 @@ patchedDependencies:
   # Types only: 14.0.1's index.d.ts defaults WebView's prop parameter to undefined, which
   # makes every WebView element's props never; the patch restores 13.x's {} default.
   # Guarded by __tests__/patches/webview-types-patch.spec.ts.
+  'react-native-webview@14.0.1': patches/react-native-webview@14.0.1.patch
   # TypeScript 7 has no compiler API, so the generator, exporter and importer can no
   # longer emit the base locale with ts.createProgram; they import the .ts source and
   # let Node strip its types. Guarded by __tests__/patches/typesafe-i18n-patch.spec.ts.
