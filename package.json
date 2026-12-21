@@ -124,7 +124,7 @@
     "react-native-localize": "^3.8.1",
     "react-native-maps": "1.29.11",
     "react-native-modal": "^13.0.0",
-    "react-native-nfc-manager": "^3.14.14",
+    "react-native-nfc-manager": "^4.3.1",
     "react-native-nitro-modules": "0.37.2",
     "react-native-permissions": "^5.7.1",
     "react-native-qrcode-svg": "^6.3.57",
