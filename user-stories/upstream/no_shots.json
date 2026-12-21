@@ -1,0 +1,3413 @@
+{
+  "formatVersion": 1,
+  "stories": {
+    "account-012": {
+      "kind": "failed",
+      "reason": "The identity fields (wallet identifier, Lightning address, mode) come from the connected wallet; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state, so the screen reads Could not load your account information; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "account-013": {
+      "kind": "failed",
+      "reason": "The non-custodial Danger zone opens only once the account information has loaded; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "account-019": {
+      "kind": "failed",
+      "reason": "The password-manager backup is Android-only; the tour runs on the iOS simulator."
+    },
+    "account-035": {
+      "kind": "failed",
+      "reason": "The transfer follows Approve on Move your balance, which needs the migration commit: a Spark invoice and a proof of possession the Breez SDK signs, and this debug build has no BREEZ_API_KEY, so the SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the balances overview hands over to support instead. A real capture needs a BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "account-038": {
+      "kind": "failed",
+      "reason": "The emergency exit hands over a bundle the non-custodial wallet builds from its Spark state; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises and the non-custodial wallet serves nothing."
+    },
+    "account-040": {
+      "kind": "failed",
+      "reason": "Operator unreachable shows when a restore cannot reach the Spark operators; the restore runs through the SDK, and this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises and the non-custodial wallet serves nothing."
+    },
+    "account-041": {
+      "kind": "none",
+      "reason": "same screen as account-001, whose frame shows it; not photographed on its own"
+    },
+    "account-042": {
+      "kind": "none",
+      "reason": "same screen as account-002, whose frame shows it; not photographed on its own"
+    },
+    "account-043": {
+      "kind": "none",
+      "reason": "same screen as account-002, whose frame shows it; not photographed on its own"
+    },
+    "account-044": {
+      "kind": "none",
+      "reason": "same screen as account-003, whose frame shows it; not photographed on its own"
+    },
+    "account-045": {
+      "kind": "none",
+      "reason": "same screen as account-003, whose frame shows it; not photographed on its own"
+    },
+    "account-046": {
+      "kind": "none",
+      "reason": "same screen as account-004, whose frame shows it; not photographed on its own"
+    },
+    "account-047": {
+      "kind": "none",
+      "reason": "same screen as account-006, whose frame shows it; not photographed on its own"
+    },
+    "account-048": {
+      "kind": "none",
+      "reason": "same screen as account-006, whose frame shows it; not photographed on its own"
+    },
+    "account-049": {
+      "kind": "none",
+      "reason": "same screen as account-006, whose frame shows it; not photographed on its own"
+    },
+    "account-050": {
+      "kind": "none",
+      "reason": "same screen as account-008, whose frame shows it; not photographed on its own"
+    },
+    "account-051": {
+      "kind": "none",
+      "reason": "same screen as account-008, whose frame shows it; not photographed on its own"
+    },
+    "account-052": {
+      "kind": "none",
+      "reason": "same screen as account-008, whose frame shows it; not photographed on its own"
+    },
+    "account-053": {
+      "kind": "none",
+      "reason": "same screen as account-008, whose frame shows it; not photographed on its own"
+    },
+    "account-054": {
+      "kind": "none",
+      "reason": "same screen as account-008, whose frame shows it; not photographed on its own"
+    },
+    "account-055": {
+      "kind": "none",
+      "reason": "same screen as account-009, whose frame shows it; not photographed on its own"
+    },
+    "account-056": {
+      "kind": "none",
+      "reason": "same screen as account-010, whose frame shows it; not photographed on its own"
+    },
+    "account-057": {
+      "kind": "none",
+      "reason": "same screen as account-010, whose frame shows it; not photographed on its own"
+    },
+    "account-058": {
+      "kind": "none",
+      "reason": "same screen as account-014, whose frame shows it; not photographed on its own"
+    },
+    "account-059": {
+      "kind": "none",
+      "reason": "same screen as account-014, whose frame shows it; not photographed on its own"
+    },
+    "account-060": {
+      "kind": "none",
+      "reason": "same screen as account-014, whose frame shows it; not photographed on its own"
+    },
+    "account-061": {
+      "kind": "none",
+      "reason": "same screen as account-014, whose frame shows it; not photographed on its own"
+    },
+    "account-062": {
+      "kind": "none",
+      "reason": "same screen as account-014, whose frame shows it; not photographed on its own"
+    },
+    "account-063": {
+      "kind": "none",
+      "reason": "same screen as account-014, whose frame shows it; not photographed on its own"
+    },
+    "account-064": {
+      "kind": "none",
+      "reason": "same screen as account-014, whose frame shows it; not photographed on its own"
+    },
+    "account-065": {
+      "kind": "none",
+      "reason": "same screen as account-015, whose frame shows it; not photographed on its own"
+    },
+    "account-066": {
+      "kind": "none",
+      "reason": "same screen as account-017, whose frame shows it; not photographed on its own"
+    },
+    "account-067": {
+      "kind": "none",
+      "reason": "same screen as account-017, whose frame shows it; not photographed on its own"
+    },
+    "account-068": {
+      "kind": "none",
+      "reason": "same screen as account-018, whose frame shows it; not photographed on its own"
+    },
+    "account-069": {
+      "kind": "none",
+      "reason": "same screen as account-018, whose frame shows it; not photographed on its own"
+    },
+    "account-070": {
+      "kind": "none",
+      "reason": "same screen as account-018, whose frame shows it; not photographed on its own"
+    },
+    "account-071": {
+      "kind": "none",
+      "reason": "same screen as account-018, whose frame shows it; not photographed on its own"
+    },
+    "account-072": {
+      "kind": "none",
+      "reason": "same screen as account-018, whose frame shows it; not photographed on its own"
+    },
+    "account-073": {
+      "kind": "none",
+      "reason": "same screen as account-020, whose frame shows it; not photographed on its own"
+    },
+    "account-074": {
+      "kind": "none",
+      "reason": "same screen as account-021, whose frame shows it; not photographed on its own"
+    },
+    "account-075": {
+      "kind": "none",
+      "reason": "same screen as account-021, whose frame shows it; not photographed on its own"
+    },
+    "account-076": {
+      "kind": "none",
+      "reason": "same screen as account-022, whose frame shows it; not photographed on its own"
+    },
+    "account-077": {
+      "kind": "none",
+      "reason": "same screen as account-022, whose frame shows it; not photographed on its own"
+    },
+    "account-078": {
+      "kind": "none",
+      "reason": "same screen as account-023, whose frame shows it; not photographed on its own"
+    },
+    "account-079": {
+      "kind": "none",
+      "reason": "same screen as account-024, whose frame shows it; not photographed on its own"
+    },
+    "account-080": {
+      "kind": "none",
+      "reason": "same screen as account-024, whose frame shows it; not photographed on its own"
+    },
+    "account-081": {
+      "kind": "none",
+      "reason": "same screen as account-024, whose frame shows it; not photographed on its own"
+    },
+    "account-082": {
+      "kind": "none",
+      "reason": "same screen as account-025, whose frame shows it; not photographed on its own"
+    },
+    "account-083": {
+      "kind": "none",
+      "reason": "same screen as account-025, whose frame shows it; not photographed on its own"
+    },
+    "account-084": {
+      "kind": "none",
+      "reason": "same screen as account-025, whose frame shows it; not photographed on its own"
+    },
+    "account-085": {
+      "kind": "none",
+      "reason": "same screen as account-026, whose frame shows it; not photographed on its own"
+    },
+    "account-086": {
+      "kind": "none",
+      "reason": "same screen as account-026, whose frame shows it; not photographed on its own"
+    },
+    "account-087": {
+      "kind": "none",
+      "reason": "same screen as account-026, whose frame shows it; not photographed on its own"
+    },
+    "account-088": {
+      "kind": "none",
+      "reason": "same screen as account-026, whose frame shows it; not photographed on its own"
+    },
+    "account-089": {
+      "kind": "none",
+      "reason": "same screen as account-026, whose frame shows it; not photographed on its own"
+    },
+    "account-090": {
+      "kind": "none",
+      "reason": "same screen as account-027, whose frame shows it; not photographed on its own"
+    },
+    "account-091": {
+      "kind": "none",
+      "reason": "same screen as account-027, whose frame shows it; not photographed on its own"
+    },
+    "account-092": {
+      "kind": "none",
+      "reason": "same screen as account-027, whose frame shows it; not photographed on its own"
+    },
+    "account-093": {
+      "kind": "none",
+      "reason": "same screen as account-027, whose frame shows it; not photographed on its own"
+    },
+    "account-094": {
+      "kind": "none",
+      "reason": "same screen as account-028, whose frame shows it; not photographed on its own"
+    },
+    "account-095": {
+      "kind": "none",
+      "reason": "same screen as account-028, whose frame shows it; not photographed on its own"
+    },
+    "account-096": {
+      "kind": "none",
+      "reason": "same screen as account-028, whose frame shows it; not photographed on its own"
+    },
+    "account-097": {
+      "kind": "none",
+      "reason": "same screen as account-028, whose frame shows it; not photographed on its own"
+    },
+    "account-098": {
+      "kind": "none",
+      "reason": "same screen as account-029, whose frame shows it; not photographed on its own"
+    },
+    "account-099": {
+      "kind": "none",
+      "reason": "same screen as account-029, whose frame shows it; not photographed on its own"
+    },
+    "account-100": {
+      "kind": "none",
+      "reason": "same screen as account-029, whose frame shows it; not photographed on its own"
+    },
+    "account-101": {
+      "kind": "none",
+      "reason": "same screen as account-029, whose frame shows it; not photographed on its own"
+    },
+    "account-102": {
+      "kind": "none",
+      "reason": "same screen as account-030, whose frame shows it; not photographed on its own"
+    },
+    "account-103": {
+      "kind": "none",
+      "reason": "same screen as account-030, whose frame shows it; not photographed on its own"
+    },
+    "account-104": {
+      "kind": "none",
+      "reason": "same screen as account-031, whose frame shows it; not photographed on its own"
+    },
+    "account-105": {
+      "kind": "none",
+      "reason": "same screen as account-032, whose frame shows it; not photographed on its own"
+    },
+    "account-106": {
+      "kind": "none",
+      "reason": "same screen as account-033, whose frame shows it; not photographed on its own"
+    },
+    "account-107": {
+      "kind": "none",
+      "reason": "same screen as account-034, whose frame shows it; not photographed on its own"
+    },
+    "account-108": {
+      "kind": "none",
+      "reason": "same screen as account-034, whose frame shows it; not photographed on its own"
+    },
+    "account-109": {
+      "kind": "none",
+      "reason": "same screen as account-034, whose frame shows it; not photographed on its own"
+    },
+    "account-110": {
+      "kind": "none",
+      "reason": "same screen as account-034, whose frame shows it; not photographed on its own"
+    },
+    "account-111": {
+      "kind": "none",
+      "reason": "same screen as account-034, whose frame shows it; not photographed on its own"
+    },
+    "account-112": {
+      "kind": "none",
+      "reason": "same screen as account-034, whose frame shows it; not photographed on its own"
+    },
+    "account-113": {
+      "kind": "none",
+      "reason": "same screen as account-034, whose frame shows it; not photographed on its own"
+    },
+    "account-114": {
+      "kind": "none",
+      "reason": "same screen as account-036, whose frame shows it; not photographed on its own"
+    },
+    "account-115": {
+      "kind": "none",
+      "reason": "same screen as account-036, whose frame shows it; not photographed on its own"
+    },
+    "account-116": {
+      "kind": "none",
+      "reason": "same screen as account-037, whose frame shows it; not photographed on its own"
+    },
+    "account-117": {
+      "kind": "none",
+      "reason": "same screen as account-037, whose frame shows it; not photographed on its own"
+    },
+    "account-118": {
+      "kind": "none",
+      "reason": "same screen as account-037, whose frame shows it; not photographed on its own"
+    },
+    "account-119": {
+      "kind": "none",
+      "reason": "same screen as account-037, whose frame shows it; not photographed on its own"
+    },
+    "account-120": {
+      "kind": "none",
+      "reason": "same screen as account-037, whose frame shows it; not photographed on its own"
+    },
+    "card-028": {
+      "kind": "none",
+      "reason": "same screen as card-001, whose frame shows it; not photographed on its own"
+    },
+    "card-029": {
+      "kind": "none",
+      "reason": "same screen as card-001, whose frame shows it; not photographed on its own"
+    },
+    "card-030": {
+      "kind": "none",
+      "reason": "same screen as card-001, whose frame shows it; not photographed on its own"
+    },
+    "card-031": {
+      "kind": "none",
+      "reason": "same screen as card-001, whose frame shows it; not photographed on its own"
+    },
+    "card-032": {
+      "kind": "none",
+      "reason": "same screen as card-002, whose frame shows it; not photographed on its own"
+    },
+    "card-033": {
+      "kind": "none",
+      "reason": "same screen as card-002, whose frame shows it; not photographed on its own"
+    },
+    "card-034": {
+      "kind": "none",
+      "reason": "same screen as card-003, whose frame shows it; not photographed on its own"
+    },
+    "card-035": {
+      "kind": "none",
+      "reason": "same screen as card-003, whose frame shows it; not photographed on its own"
+    },
+    "card-036": {
+      "kind": "none",
+      "reason": "same screen as card-003, whose frame shows it; not photographed on its own"
+    },
+    "card-037": {
+      "kind": "none",
+      "reason": "same screen as card-023, whose frame shows it; not photographed on its own"
+    },
+    "card-038": {
+      "kind": "none",
+      "reason": "same screen as card-023, whose frame shows it; not photographed on its own"
+    },
+    "card-039": {
+      "kind": "none",
+      "reason": "same screen as card-023, whose frame shows it; not photographed on its own"
+    },
+    "card-040": {
+      "kind": "none",
+      "reason": "same screen as card-005, whose frame shows it; not photographed on its own"
+    },
+    "card-041": {
+      "kind": "none",
+      "reason": "same screen as card-005, whose frame shows it; not photographed on its own"
+    },
+    "card-042": {
+      "kind": "none",
+      "reason": "same screen as card-006, whose frame shows it; not photographed on its own"
+    },
+    "card-043": {
+      "kind": "none",
+      "reason": "same screen as card-006, whose frame shows it; not photographed on its own"
+    },
+    "card-044": {
+      "kind": "none",
+      "reason": "same screen as card-006, whose frame shows it; not photographed on its own"
+    },
+    "card-045": {
+      "kind": "none",
+      "reason": "same screen as card-024, whose frame shows it; not photographed on its own"
+    },
+    "card-046": {
+      "kind": "none",
+      "reason": "same screen as card-024, whose frame shows it; not photographed on its own"
+    },
+    "card-047": {
+      "kind": "none",
+      "reason": "same screen as card-007, whose frame shows it; not photographed on its own"
+    },
+    "card-048": {
+      "kind": "none",
+      "reason": "same screen as card-007, whose frame shows it; not photographed on its own"
+    },
+    "card-049": {
+      "kind": "unbuilt",
+      "reason": "the investment screens are built, but nothing in the app opens the investment flow yet"
+    },
+    "card-050": {
+      "kind": "unbuilt",
+      "reason": "the investment screens are built, but nothing in the app opens the investment flow yet"
+    },
+    "card-051": {
+      "kind": "unbuilt",
+      "reason": "the investment screens are built, but nothing in the app opens the investment flow yet"
+    },
+    "card-052": {
+      "kind": "unbuilt",
+      "reason": "the investment screens are built, but nothing in the app opens the investment flow yet"
+    },
+    "card-053": {
+      "kind": "unbuilt",
+      "reason": "the investment screens are built, but nothing in the app opens the investment flow yet"
+    },
+    "card-054": {
+      "kind": "unbuilt",
+      "reason": "the investment screens are built, but nothing in the app opens the investment flow yet"
+    },
+    "card-055": {
+      "kind": "unbuilt",
+      "reason": "the investment screens are built, but nothing in the app opens the investment flow yet"
+    },
+    "card-056": {
+      "kind": "unbuilt",
+      "reason": "the investment screens are built, but nothing in the app opens the investment flow yet"
+    },
+    "card-057": {
+      "kind": "unbuilt",
+      "reason": "the investment screens are built, but nothing in the app opens the investment flow yet"
+    },
+    "card-058": {
+      "kind": "unbuilt",
+      "reason": "the investment screens are built, but nothing in the app opens the investment flow yet"
+    },
+    "card-059": {
+      "kind": "unbuilt",
+      "reason": "the investment screens are built, but nothing in the app opens the investment flow yet"
+    },
+    "card-060": {
+      "kind": "none",
+      "reason": "same screen as card-008, whose frame shows it; not photographed on its own"
+    },
+    "card-061": {
+      "kind": "none",
+      "reason": "same screen as card-008, whose frame shows it; not photographed on its own"
+    },
+    "card-062": {
+      "kind": "none",
+      "reason": "same screen as card-008, whose frame shows it; not photographed on its own"
+    },
+    "card-063": {
+      "kind": "none",
+      "reason": "same screen as card-008, whose frame shows it; not photographed on its own"
+    },
+    "card-064": {
+      "kind": "none",
+      "reason": "same screen as card-008, whose frame shows it; not photographed on its own"
+    },
+    "card-065": {
+      "kind": "none",
+      "reason": "same screen as card-008, whose frame shows it; not photographed on its own"
+    },
+    "card-066": {
+      "kind": "none",
+      "reason": "same screen as card-008, whose frame shows it; not photographed on its own"
+    },
+    "card-067": {
+      "kind": "none",
+      "reason": "same screen as card-008, whose frame shows it; not photographed on its own"
+    },
+    "card-068": {
+      "kind": "none",
+      "reason": "same screen as card-008, whose frame shows it; not photographed on its own"
+    },
+    "card-069": {
+      "kind": "none",
+      "reason": "same screen as card-009, whose frame shows it; not photographed on its own"
+    },
+    "card-070": {
+      "kind": "none",
+      "reason": "same screen as card-009, whose frame shows it; not photographed on its own"
+    },
+    "card-071": {
+      "kind": "none",
+      "reason": "same screen as card-010, whose frame shows it; not photographed on its own"
+    },
+    "card-072": {
+      "kind": "none",
+      "reason": "same screen as card-010, whose frame shows it; not photographed on its own"
+    },
+    "card-073": {
+      "kind": "none",
+      "reason": "same screen as card-011, whose frame shows it; not photographed on its own"
+    },
+    "card-074": {
+      "kind": "none",
+      "reason": "same screen as card-011, whose frame shows it; not photographed on its own"
+    },
+    "card-075": {
+      "kind": "none",
+      "reason": "same screen as card-011, whose frame shows it; not photographed on its own"
+    },
+    "card-076": {
+      "kind": "none",
+      "reason": "same screen as card-011, whose frame shows it; not photographed on its own"
+    },
+    "card-077": {
+      "kind": "none",
+      "reason": "same screen as card-011, whose frame shows it; not photographed on its own"
+    },
+    "card-078": {
+      "kind": "none",
+      "reason": "same screen as card-011, whose frame shows it; not photographed on its own"
+    },
+    "card-079": {
+      "kind": "none",
+      "reason": "same screen as card-011, whose frame shows it; not photographed on its own"
+    },
+    "card-080": {
+      "kind": "none",
+      "reason": "same screen as card-012, whose frame shows it; not photographed on its own"
+    },
+    "card-081": {
+      "kind": "none",
+      "reason": "same screen as card-012, whose frame shows it; not photographed on its own"
+    },
+    "card-082": {
+      "kind": "none",
+      "reason": "same screen as card-012, whose frame shows it; not photographed on its own"
+    },
+    "card-083": {
+      "kind": "none",
+      "reason": "same screen as card-012, whose frame shows it; not photographed on its own"
+    },
+    "card-084": {
+      "kind": "none",
+      "reason": "same screen as card-026, whose frame shows it; not photographed on its own"
+    },
+    "card-085": {
+      "kind": "none",
+      "reason": "same screen as card-026, whose frame shows it; not photographed on its own"
+    },
+    "card-086": {
+      "kind": "none",
+      "reason": "same screen as card-013, whose frame shows it; not photographed on its own"
+    },
+    "card-087": {
+      "kind": "none",
+      "reason": "same screen as card-013, whose frame shows it; not photographed on its own"
+    },
+    "card-088": {
+      "kind": "none",
+      "reason": "same screen as card-013, whose frame shows it; not photographed on its own"
+    },
+    "card-089": {
+      "kind": "none",
+      "reason": "same screen as card-025, whose frame shows it; not photographed on its own"
+    },
+    "card-090": {
+      "kind": "none",
+      "reason": "same screen as card-025, whose frame shows it; not photographed on its own"
+    },
+    "card-091": {
+      "kind": "none",
+      "reason": "same screen as card-025, whose frame shows it; not photographed on its own"
+    },
+    "card-092": {
+      "kind": "none",
+      "reason": "same screen as card-025, whose frame shows it; not photographed on its own"
+    },
+    "card-093": {
+      "kind": "none",
+      "reason": "same screen as card-014, whose frame shows it; not photographed on its own"
+    },
+    "card-094": {
+      "kind": "none",
+      "reason": "same screen as card-014, whose frame shows it; not photographed on its own"
+    },
+    "card-095": {
+      "kind": "none",
+      "reason": "same screen as card-014, whose frame shows it; not photographed on its own"
+    },
+    "card-096": {
+      "kind": "none",
+      "reason": "same screen as card-014, whose frame shows it; not photographed on its own"
+    },
+    "card-097": {
+      "kind": "none",
+      "reason": "same screen as card-015, whose frame shows it; not photographed on its own"
+    },
+    "card-098": {
+      "kind": "none",
+      "reason": "same screen as card-015, whose frame shows it; not photographed on its own"
+    },
+    "card-099": {
+      "kind": "none",
+      "reason": "same screen as card-015, whose frame shows it; not photographed on its own"
+    },
+    "card-100": {
+      "kind": "none",
+      "reason": "same screen as card-015, whose frame shows it; not photographed on its own"
+    },
+    "card-101": {
+      "kind": "none",
+      "reason": "same screen as card-015, whose frame shows it; not photographed on its own"
+    },
+    "card-102": {
+      "kind": "none",
+      "reason": "same screen as card-016, whose frame shows it; not photographed on its own"
+    },
+    "card-103": {
+      "kind": "none",
+      "reason": "same screen as card-016, whose frame shows it; not photographed on its own"
+    },
+    "card-104": {
+      "kind": "none",
+      "reason": "same screen as card-027, whose frame shows it; not photographed on its own"
+    },
+    "card-105": {
+      "kind": "none",
+      "reason": "same screen as card-027, whose frame shows it; not photographed on its own"
+    },
+    "card-106": {
+      "kind": "none",
+      "reason": "same screen as card-017, whose frame shows it; not photographed on its own"
+    },
+    "card-107": {
+      "kind": "none",
+      "reason": "same screen as card-017, whose frame shows it; not photographed on its own"
+    },
+    "card-108": {
+      "kind": "none",
+      "reason": "same screen as card-017, whose frame shows it; not photographed on its own"
+    },
+    "card-109": {
+      "kind": "none",
+      "reason": "same screen as card-017, whose frame shows it; not photographed on its own"
+    },
+    "card-110": {
+      "kind": "none",
+      "reason": "same screen as card-017, whose frame shows it; not photographed on its own"
+    },
+    "card-111": {
+      "kind": "none",
+      "reason": "same screen as card-018, whose frame shows it; not photographed on its own"
+    },
+    "card-112": {
+      "kind": "none",
+      "reason": "same screen as card-018, whose frame shows it; not photographed on its own"
+    },
+    "card-113": {
+      "kind": "none",
+      "reason": "same screen as card-018, whose frame shows it; not photographed on its own"
+    },
+    "card-114": {
+      "kind": "none",
+      "reason": "same screen as card-018, whose frame shows it; not photographed on its own"
+    },
+    "card-115": {
+      "kind": "none",
+      "reason": "same screen as card-019, whose frame shows it; not photographed on its own"
+    },
+    "card-116": {
+      "kind": "none",
+      "reason": "same screen as card-020, whose frame shows it; not photographed on its own"
+    },
+    "card-117": {
+      "kind": "none",
+      "reason": "same screen as card-020, whose frame shows it; not photographed on its own"
+    },
+    "card-118": {
+      "kind": "none",
+      "reason": "same screen as card-020, whose frame shows it; not photographed on its own"
+    },
+    "card-119": {
+      "kind": "none",
+      "reason": "same screen as card-020, whose frame shows it; not photographed on its own"
+    },
+    "card-120": {
+      "kind": "none",
+      "reason": "same screen as card-020, whose frame shows it; not photographed on its own"
+    },
+    "card-121": {
+      "kind": "none",
+      "reason": "same screen as card-020, whose frame shows it; not photographed on its own"
+    },
+    "card-122": {
+      "kind": "none",
+      "reason": "same screen as card-020, whose frame shows it; not photographed on its own"
+    },
+    "card-123": {
+      "kind": "none",
+      "reason": "same screen as card-020, whose frame shows it; not photographed on its own"
+    },
+    "card-124": {
+      "kind": "unbuilt",
+      "reason": "the shipping address screen is built, but the row that opens it is switched off"
+    },
+    "card-125": {
+      "kind": "none",
+      "reason": "same screen as card-021, whose frame shows it; not photographed on its own"
+    },
+    "card-126": {
+      "kind": "none",
+      "reason": "same screen as card-021, whose frame shows it; not photographed on its own"
+    },
+    "card-127": {
+      "kind": "none",
+      "reason": "same screen as card-021, whose frame shows it; not photographed on its own"
+    },
+    "card-128": {
+      "kind": "none",
+      "reason": "same screen as card-021, whose frame shows it; not photographed on its own"
+    },
+    "card-129": {
+      "kind": "none",
+      "reason": "same screen as card-021, whose frame shows it; not photographed on its own"
+    },
+    "card-130": {
+      "kind": "none",
+      "reason": "same screen as card-021, whose frame shows it; not photographed on its own"
+    },
+    "card-131": {
+      "kind": "none",
+      "reason": "same screen as card-021, whose frame shows it; not photographed on its own"
+    },
+    "card-132": {
+      "kind": "none",
+      "reason": "same screen as card-021, whose frame shows it; not photographed on its own"
+    },
+    "card-133": {
+      "kind": "unbuilt",
+      "reason": "the backend does not yet hand the app the card data a phone wallet needs"
+    },
+    "card-134": {
+      "kind": "unbuilt",
+      "reason": "the backend does not yet hand the app the card data a phone wallet needs"
+    },
+    "card-135": {
+      "kind": "unbuilt",
+      "reason": "the backend does not yet hand the app the card data a phone wallet needs"
+    },
+    "card-136": {
+      "kind": "none",
+      "reason": "same screen as card-004, whose frame shows it; not photographed on its own"
+    },
+    "card-137": {
+      "kind": "none",
+      "reason": "same screen as card-004, whose frame shows it; not photographed on its own"
+    },
+    "card-138": {
+      "kind": "none",
+      "reason": "same screen as card-004, whose frame shows it; not photographed on its own"
+    },
+    "card-139": {
+      "kind": "none",
+      "reason": "same screen as card-004, whose frame shows it; not photographed on its own"
+    },
+    "card-140": {
+      "kind": "none",
+      "reason": "same screen as card-004, whose frame shows it; not photographed on its own"
+    },
+    "convert-009": {
+      "kind": "failed",
+      "reason": "The non-custodial minimum transfer comes from the conversion service through the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state, so Transfer funds shows the offline gate instead; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "convert-010": {
+      "kind": "failed",
+      "reason": "The dust rule is a quote from the SDK's conversion service; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "convert-011": {
+      "kind": "failed",
+      "reason": "The transfer fee card is a quote from the SDK's conversion service; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "convert-013": {
+      "kind": "failed",
+      "reason": "The offline gate on Transfer funds is reachable on the non-custodial wallet (this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state), but a non-custodial Home has no Transfer action and the convert deep link is dropped on a non-custodial session, so the screen was not reached."
+    },
+    "convert-015": {
+      "kind": "failed",
+      "reason": "The retry messages follow a non-custodial transfer whose outcome is unknown; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises and the non-custodial wallet serves nothing."
+    },
+    "convert-017": {
+      "kind": "none",
+      "reason": "same screen as convert-001, whose frame shows it; not photographed on its own"
+    },
+    "convert-018": {
+      "kind": "none",
+      "reason": "same screen as convert-001, whose frame shows it; not photographed on its own"
+    },
+    "convert-019": {
+      "kind": "none",
+      "reason": "same screen as convert-001, whose frame shows it; not photographed on its own"
+    },
+    "convert-020": {
+      "kind": "none",
+      "reason": "same screen as convert-002, whose frame shows it; not photographed on its own"
+    },
+    "convert-021": {
+      "kind": "none",
+      "reason": "same screen as convert-002, whose frame shows it; not photographed on its own"
+    },
+    "convert-022": {
+      "kind": "none",
+      "reason": "same screen as convert-003, whose frame shows it; not photographed on its own"
+    },
+    "convert-023": {
+      "kind": "none",
+      "reason": "same screen as convert-003, whose frame shows it; not photographed on its own"
+    },
+    "convert-024": {
+      "kind": "none",
+      "reason": "same screen as convert-004, whose frame shows it; not photographed on its own"
+    },
+    "convert-025": {
+      "kind": "none",
+      "reason": "same screen as convert-005, whose frame shows it; not photographed on its own"
+    },
+    "convert-026": {
+      "kind": "none",
+      "reason": "same screen as convert-016, whose frame shows it; not photographed on its own"
+    },
+    "convert-027": {
+      "kind": "none",
+      "reason": "same screen as convert-016, whose frame shows it; not photographed on its own"
+    },
+    "convert-028": {
+      "kind": "none",
+      "reason": "same screen as convert-016, whose frame shows it; not photographed on its own"
+    },
+    "convert-029": {
+      "kind": "none",
+      "reason": "same screen as convert-016, whose frame shows it; not photographed on its own"
+    },
+    "convert-030": {
+      "kind": "none",
+      "reason": "same screen as convert-016, whose frame shows it; not photographed on its own"
+    },
+    "convert-031": {
+      "kind": "none",
+      "reason": "same screen as convert-006, whose frame shows it; not photographed on its own"
+    },
+    "convert-032": {
+      "kind": "none",
+      "reason": "same screen as convert-006, whose frame shows it; not photographed on its own"
+    },
+    "convert-033": {
+      "kind": "none",
+      "reason": "same screen as convert-006, whose frame shows it; not photographed on its own"
+    },
+    "convert-034": {
+      "kind": "none",
+      "reason": "same screen as convert-006, whose frame shows it; not photographed on its own"
+    },
+    "convert-035": {
+      "kind": "none",
+      "reason": "same screen as convert-007, whose frame shows it; not photographed on its own"
+    },
+    "convert-036": {
+      "kind": "none",
+      "reason": "same screen as convert-008, whose frame shows it; not photographed on its own"
+    },
+    "convert-037": {
+      "kind": "none",
+      "reason": "same screen as convert-008, whose frame shows it; not photographed on its own"
+    },
+    "convert-038": {
+      "kind": "none",
+      "reason": "same screen as convert-008, whose frame shows it; not photographed on its own"
+    },
+    "convert-039": {
+      "kind": "none",
+      "reason": "same screen as convert-008, whose frame shows it; not photographed on its own"
+    },
+    "convert-040": {
+      "kind": "none",
+      "reason": "same screen as convert-012, whose frame shows it; not photographed on its own"
+    },
+    "convert-041": {
+      "kind": "none",
+      "reason": "same screen as convert-012, whose frame shows it; not photographed on its own"
+    },
+    "convert-042": {
+      "kind": "none",
+      "reason": "same screen as convert-014, whose frame shows it; not photographed on its own"
+    },
+    "convert-043": {
+      "kind": "none",
+      "reason": "same screen as convert-014, whose frame shows it; not photographed on its own"
+    },
+    "convert-044": {
+      "kind": "none",
+      "reason": "same screen as convert-014, whose frame shows it; not photographed on its own"
+    },
+    "convert-045": {
+      "kind": "none",
+      "reason": "same screen as convert-014, whose frame shows it; not photographed on its own"
+    },
+    "convert-046": {
+      "kind": "none",
+      "reason": "same screen as convert-014, whose frame shows it; not photographed on its own"
+    },
+    "earn-010": {
+      "kind": "failed",
+      "reason": "The refusal is answered (QUIZ_CLAIMED_TOO_EARLY and NOT_ENOUGH_BALANCE_FOR_QUIZ both map to Reward wallet empty in earns-quiz.tsx), but the modal is presented from the lesson screen while the question sheet, itself a modal, is still up, and iOS presents nothing over a screen already presenting one; the sheet ignored the tour's swipe and taps, so the modal never appeared. Likely an app bug on iOS."
+    },
+    "earn-012": {
+      "kind": "failed",
+      "reason": "The Earn gate needs a logged-out device; Home is never reached logged out in this build, so the Learn tab cannot be opened without a session."
+    },
+    "earn-013": {
+      "kind": "none",
+      "reason": "same screen as earn-001, whose frame shows it; not photographed on its own"
+    },
+    "earn-014": {
+      "kind": "none",
+      "reason": "same screen as earn-001, whose frame shows it; not photographed on its own"
+    },
+    "earn-015": {
+      "kind": "none",
+      "reason": "same screen as earn-002, whose frame shows it; not photographed on its own"
+    },
+    "earn-016": {
+      "kind": "none",
+      "reason": "same screen as earn-003, whose frame shows it; not photographed on its own"
+    },
+    "earn-017": {
+      "kind": "none",
+      "reason": "same screen as earn-003, whose frame shows it; not photographed on its own"
+    },
+    "earn-018": {
+      "kind": "none",
+      "reason": "same screen as earn-003, whose frame shows it; not photographed on its own"
+    },
+    "earn-019": {
+      "kind": "none",
+      "reason": "same screen as earn-005, whose frame shows it; not photographed on its own"
+    },
+    "earn-020": {
+      "kind": "none",
+      "reason": "same screen as earn-006, whose frame shows it; not photographed on its own"
+    },
+    "earn-021": {
+      "kind": "none",
+      "reason": "same screen as earn-006, whose frame shows it; not photographed on its own"
+    },
+    "earn-022": {
+      "kind": "none",
+      "reason": "same screen as earn-007, whose frame shows it; not photographed on its own"
+    },
+    "earn-023": {
+      "kind": "none",
+      "reason": "same screen as earn-007, whose frame shows it; not photographed on its own"
+    },
+    "earn-024": {
+      "kind": "none",
+      "reason": "same screen as earn-007, whose frame shows it; not photographed on its own"
+    },
+    "earn-025": {
+      "kind": "none",
+      "reason": "same screen as earn-008, whose frame shows it; not photographed on its own"
+    },
+    "earn-026": {
+      "kind": "none",
+      "reason": "same screen as earn-009, whose frame shows it; not photographed on its own"
+    },
+    "earn-027": {
+      "kind": "none",
+      "reason": "same screen as earn-009, whose frame shows it; not photographed on its own"
+    },
+    "earn-028": {
+      "kind": "none",
+      "reason": "same screen as earn-009, whose frame shows it; not photographed on its own"
+    },
+    "earn-029": {
+      "kind": "none",
+      "reason": "same screen as earn-009, whose frame shows it; not photographed on its own"
+    },
+    "earn-030": {
+      "kind": "none",
+      "reason": "same screen as earn-011, whose frame shows it; not photographed on its own"
+    },
+    "earn-031": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "earn-032": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "earn-033": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "home-005": {
+      "kind": "failed",
+      "reason": "The stable-balance toggle is for a non-custodial account with Stable Balance active, which the SDK reports; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "home-011": {
+      "kind": "failed",
+      "reason": "Home without a logged-in session is not reachable in this build: Get Started offers no trial or explore path, and every login lands on a session."
+    },
+    "home-012": {
+      "kind": "failed",
+      "reason": "The default-balance modal opens on the Main instance only; the tour runs against the mock backend on the Local instance."
+    },
+    "home-018": {
+      "kind": "failed",
+      "reason": "The Card row shows on the Staging instance only (by instance id); the mock is reached as Local or as a Custom instance, never as Staging."
+    },
+    "home-025": {
+      "kind": "failed",
+      "reason": "The backup nudge banner needs a non-custodial balance above the threshold, which the SDK reports; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "home-026": {
+      "kind": "failed",
+      "reason": "The backup nudge modal needs a non-custodial balance above the modal threshold, which the SDK reports; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "home-027": {
+      "kind": "failed",
+      "reason": "The non-custodial info bulletin shows once the wallet is ready; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state, so Home keeps its loading placeholders; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "home-028": {
+      "kind": "failed",
+      "reason": "Unclaimed deposits are reported by the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "home-029": {
+      "kind": "failed",
+      "reason": "The degraded-network banner is the SDK's service status; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state (never degraded); a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "home-034": {
+      "kind": "failed",
+      "reason": "The network-mismatch toast needs a wallet created on another network and an SDK connect that refuses it; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "home-038": {
+      "kind": "failed",
+      "reason": "The bulletin needs a non-custodial wallet with an iCloud backup whose emergency bundle has fallen behind; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises and the non-custodial wallet serves nothing."
+    },
+    "home-039": {
+      "kind": "failed",
+      "reason": "The sats-only balance shows a non-custodial balance with no exchange rate; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises and the non-custodial wallet serves nothing."
+    },
+    "home-040": {
+      "kind": "none",
+      "reason": "same screen as home-001, whose frame shows it; not photographed on its own"
+    },
+    "home-041": {
+      "kind": "none",
+      "reason": "same screen as home-001, whose frame shows it; not photographed on its own"
+    },
+    "home-042": {
+      "kind": "none",
+      "reason": "same screen as home-002, whose frame shows it; not photographed on its own"
+    },
+    "home-043": {
+      "kind": "none",
+      "reason": "same screen as home-003, whose frame shows it; not photographed on its own"
+    },
+    "home-044": {
+      "kind": "none",
+      "reason": "same screen as home-003, whose frame shows it; not photographed on its own"
+    },
+    "home-045": {
+      "kind": "none",
+      "reason": "same screen as home-003, whose frame shows it; not photographed on its own"
+    },
+    "home-046": {
+      "kind": "none",
+      "reason": "same screen as home-003, whose frame shows it; not photographed on its own"
+    },
+    "home-047": {
+      "kind": "none",
+      "reason": "same screen as home-004, whose frame shows it; not photographed on its own"
+    },
+    "home-048": {
+      "kind": "none",
+      "reason": "same screen as home-004, whose frame shows it; not photographed on its own"
+    },
+    "home-049": {
+      "kind": "none",
+      "reason": "same screen as home-004, whose frame shows it; not photographed on its own"
+    },
+    "home-050": {
+      "kind": "none",
+      "reason": "same screen as home-004, whose frame shows it; not photographed on its own"
+    },
+    "home-051": {
+      "kind": "none",
+      "reason": "same screen as home-006, whose frame shows it; not photographed on its own"
+    },
+    "home-052": {
+      "kind": "none",
+      "reason": "same screen as home-006, whose frame shows it; not photographed on its own"
+    },
+    "home-053": {
+      "kind": "none",
+      "reason": "same screen as home-006, whose frame shows it; not photographed on its own"
+    },
+    "home-054": {
+      "kind": "none",
+      "reason": "same screen as home-006, whose frame shows it; not photographed on its own"
+    },
+    "home-055": {
+      "kind": "none",
+      "reason": "same screen as home-006, whose frame shows it; not photographed on its own"
+    },
+    "home-056": {
+      "kind": "none",
+      "reason": "same screen as home-007, whose frame shows it; not photographed on its own"
+    },
+    "home-057": {
+      "kind": "none",
+      "reason": "same screen as home-007, whose frame shows it; not photographed on its own"
+    },
+    "home-058": {
+      "kind": "none",
+      "reason": "same screen as home-007, whose frame shows it; not photographed on its own"
+    },
+    "home-059": {
+      "kind": "none",
+      "reason": "same screen as home-008, whose frame shows it; not photographed on its own"
+    },
+    "home-060": {
+      "kind": "none",
+      "reason": "same screen as home-008, whose frame shows it; not photographed on its own"
+    },
+    "home-061": {
+      "kind": "none",
+      "reason": "same screen as home-009, whose frame shows it; not photographed on its own"
+    },
+    "home-062": {
+      "kind": "none",
+      "reason": "same screen as home-010, whose frame shows it; not photographed on its own"
+    },
+    "home-063": {
+      "kind": "none",
+      "reason": "same screen as home-010, whose frame shows it; not photographed on its own"
+    },
+    "home-064": {
+      "kind": "none",
+      "reason": "same screen as home-010, whose frame shows it; not photographed on its own"
+    },
+    "home-065": {
+      "kind": "none",
+      "reason": "same screen as home-010, whose frame shows it; not photographed on its own"
+    },
+    "home-066": {
+      "kind": "none",
+      "reason": "same screen as home-010, whose frame shows it; not photographed on its own"
+    },
+    "home-067": {
+      "kind": "none",
+      "reason": "same screen as home-010, whose frame shows it; not photographed on its own"
+    },
+    "home-068": {
+      "kind": "none",
+      "reason": "same screen as home-013, whose frame shows it; not photographed on its own"
+    },
+    "home-069": {
+      "kind": "none",
+      "reason": "same screen as home-014, whose frame shows it; not photographed on its own"
+    },
+    "home-070": {
+      "kind": "none",
+      "reason": "same screen as home-014, whose frame shows it; not photographed on its own"
+    },
+    "home-071": {
+      "kind": "none",
+      "reason": "same screen as home-015, whose frame shows it; not photographed on its own"
+    },
+    "home-072": {
+      "kind": "none",
+      "reason": "same screen as home-015, whose frame shows it; not photographed on its own"
+    },
+    "home-073": {
+      "kind": "none",
+      "reason": "same screen as home-016, whose frame shows it; not photographed on its own"
+    },
+    "home-074": {
+      "kind": "none",
+      "reason": "same screen as home-016, whose frame shows it; not photographed on its own"
+    },
+    "home-075": {
+      "kind": "none",
+      "reason": "same screen as home-016, whose frame shows it; not photographed on its own"
+    },
+    "home-076": {
+      "kind": "none",
+      "reason": "same screen as home-017, whose frame shows it; not photographed on its own"
+    },
+    "home-077": {
+      "kind": "none",
+      "reason": "same screen as home-017, whose frame shows it; not photographed on its own"
+    },
+    "home-078": {
+      "kind": "none",
+      "reason": "same screen as home-017, whose frame shows it; not photographed on its own"
+    },
+    "home-079": {
+      "kind": "none",
+      "reason": "same screen as home-019, whose frame shows it; not photographed on its own"
+    },
+    "home-080": {
+      "kind": "none",
+      "reason": "same screen as home-019, whose frame shows it; not photographed on its own"
+    },
+    "home-081": {
+      "kind": "none",
+      "reason": "same screen as home-020, whose frame shows it; not photographed on its own"
+    },
+    "home-082": {
+      "kind": "none",
+      "reason": "same screen as home-020, whose frame shows it; not photographed on its own"
+    },
+    "home-083": {
+      "kind": "none",
+      "reason": "same screen as home-021, whose frame shows it; not photographed on its own"
+    },
+    "home-084": {
+      "kind": "none",
+      "reason": "same screen as home-021, whose frame shows it; not photographed on its own"
+    },
+    "home-085": {
+      "kind": "none",
+      "reason": "same screen as home-021, whose frame shows it; not photographed on its own"
+    },
+    "home-086": {
+      "kind": "none",
+      "reason": "same screen as home-021, whose frame shows it; not photographed on its own"
+    },
+    "home-087": {
+      "kind": "none",
+      "reason": "same screen as home-022, whose frame shows it; not photographed on its own"
+    },
+    "home-088": {
+      "kind": "none",
+      "reason": "same screen as home-022, whose frame shows it; not photographed on its own"
+    },
+    "home-089": {
+      "kind": "none",
+      "reason": "same screen as home-023, whose frame shows it; not photographed on its own"
+    },
+    "home-090": {
+      "kind": "none",
+      "reason": "same screen as home-023, whose frame shows it; not photographed on its own"
+    },
+    "home-091": {
+      "kind": "none",
+      "reason": "same screen as home-024, whose frame shows it; not photographed on its own"
+    },
+    "home-092": {
+      "kind": "none",
+      "reason": "same screen as home-024, whose frame shows it; not photographed on its own"
+    },
+    "home-093": {
+      "kind": "none",
+      "reason": "same screen as home-030, whose frame shows it; not photographed on its own"
+    },
+    "home-094": {
+      "kind": "none",
+      "reason": "same screen as home-030, whose frame shows it; not photographed on its own"
+    },
+    "home-095": {
+      "kind": "none",
+      "reason": "same screen as home-030, whose frame shows it; not photographed on its own"
+    },
+    "home-096": {
+      "kind": "none",
+      "reason": "same screen as home-030, whose frame shows it; not photographed on its own"
+    },
+    "home-097": {
+      "kind": "none",
+      "reason": "same screen as home-030, whose frame shows it; not photographed on its own"
+    },
+    "home-098": {
+      "kind": "none",
+      "reason": "same screen as home-030, whose frame shows it; not photographed on its own"
+    },
+    "home-099": {
+      "kind": "none",
+      "reason": "same screen as home-030, whose frame shows it; not photographed on its own"
+    },
+    "home-100": {
+      "kind": "none",
+      "reason": "same screen as home-030, whose frame shows it; not photographed on its own"
+    },
+    "home-101": {
+      "kind": "none",
+      "reason": "same screen as home-030, whose frame shows it; not photographed on its own"
+    },
+    "home-102": {
+      "kind": "none",
+      "reason": "same screen as home-031, whose frame shows it; not photographed on its own"
+    },
+    "home-103": {
+      "kind": "none",
+      "reason": "same screen as home-031, whose frame shows it; not photographed on its own"
+    },
+    "home-104": {
+      "kind": "none",
+      "reason": "same screen as home-031, whose frame shows it; not photographed on its own"
+    },
+    "home-105": {
+      "kind": "none",
+      "reason": "same screen as home-032, whose frame shows it; not photographed on its own"
+    },
+    "home-106": {
+      "kind": "none",
+      "reason": "same screen as home-032, whose frame shows it; not photographed on its own"
+    },
+    "home-107": {
+      "kind": "none",
+      "reason": "same screen as home-033, whose frame shows it; not photographed on its own"
+    },
+    "map-004": {
+      "kind": "failed",
+      "reason": "The btcMapPlacesEnabled remote flag comes from Firebase Remote Config and cannot be turned off from the simulator."
+    },
+    "map-011": {
+      "kind": "failed",
+      "reason": "Places come from btcmap.org, not the mock; no place around the tour's position carries a required payment app."
+    },
+    "map-015": {
+      "kind": "failed",
+      "reason": "Places come from btcmap.org, not the mock; the search's places load at once on the simulator's network and the request does not fail."
+    },
+    "map-021": {
+      "kind": "none",
+      "reason": "same screen as map-001, whose frame shows it; not photographed on its own"
+    },
+    "map-022": {
+      "kind": "none",
+      "reason": "same screen as map-001, whose frame shows it; not photographed on its own"
+    },
+    "map-023": {
+      "kind": "none",
+      "reason": "same screen as map-001, whose frame shows it; not photographed on its own"
+    },
+    "map-024": {
+      "kind": "none",
+      "reason": "same screen as map-002, whose frame shows it; not photographed on its own"
+    },
+    "map-025": {
+      "kind": "none",
+      "reason": "same screen as map-002, whose frame shows it; not photographed on its own"
+    },
+    "map-026": {
+      "kind": "none",
+      "reason": "same screen as map-002, whose frame shows it; not photographed on its own"
+    },
+    "map-027": {
+      "kind": "none",
+      "reason": "same screen as map-003, whose frame shows it; not photographed on its own"
+    },
+    "map-028": {
+      "kind": "none",
+      "reason": "same screen as map-003, whose frame shows it; not photographed on its own"
+    },
+    "map-029": {
+      "kind": "none",
+      "reason": "same screen as map-005, whose frame shows it; not photographed on its own"
+    },
+    "map-030": {
+      "kind": "none",
+      "reason": "same screen as map-005, whose frame shows it; not photographed on its own"
+    },
+    "map-031": {
+      "kind": "none",
+      "reason": "same screen as map-006, whose frame shows it; not photographed on its own"
+    },
+    "map-032": {
+      "kind": "none",
+      "reason": "same screen as map-006, whose frame shows it; not photographed on its own"
+    },
+    "map-033": {
+      "kind": "none",
+      "reason": "same screen as map-006, whose frame shows it; not photographed on its own"
+    },
+    "map-034": {
+      "kind": "none",
+      "reason": "same screen as map-007, whose frame shows it; not photographed on its own"
+    },
+    "map-035": {
+      "kind": "none",
+      "reason": "same screen as map-007, whose frame shows it; not photographed on its own"
+    },
+    "map-036": {
+      "kind": "none",
+      "reason": "same screen as map-007, whose frame shows it; not photographed on its own"
+    },
+    "map-037": {
+      "kind": "none",
+      "reason": "same screen as map-008, whose frame shows it; not photographed on its own"
+    },
+    "map-038": {
+      "kind": "none",
+      "reason": "same screen as map-008, whose frame shows it; not photographed on its own"
+    },
+    "map-039": {
+      "kind": "none",
+      "reason": "same screen as map-008, whose frame shows it; not photographed on its own"
+    },
+    "map-040": {
+      "kind": "none",
+      "reason": "same screen as map-009, whose frame shows it; not photographed on its own"
+    },
+    "map-041": {
+      "kind": "none",
+      "reason": "same screen as map-010, whose frame shows it; not photographed on its own"
+    },
+    "map-042": {
+      "kind": "none",
+      "reason": "same screen as map-010, whose frame shows it; not photographed on its own"
+    },
+    "map-043": {
+      "kind": "none",
+      "reason": "same screen as map-013, whose frame shows it; not photographed on its own"
+    },
+    "map-044": {
+      "kind": "none",
+      "reason": "same screen as map-013, whose frame shows it; not photographed on its own"
+    },
+    "map-045": {
+      "kind": "none",
+      "reason": "same screen as map-014, whose frame shows it; not photographed on its own"
+    },
+    "map-046": {
+      "kind": "none",
+      "reason": "same screen as map-014, whose frame shows it; not photographed on its own"
+    },
+    "map-047": {
+      "kind": "none",
+      "reason": "same screen as map-014, whose frame shows it; not photographed on its own"
+    },
+    "map-048": {
+      "kind": "none",
+      "reason": "same screen as map-014, whose frame shows it; not photographed on its own"
+    },
+    "map-049": {
+      "kind": "none",
+      "reason": "same screen as map-014, whose frame shows it; not photographed on its own"
+    },
+    "map-050": {
+      "kind": "none",
+      "reason": "same screen as map-017, whose frame shows it; not photographed on its own"
+    },
+    "map-051": {
+      "kind": "none",
+      "reason": "same screen as map-017, whose frame shows it; not photographed on its own"
+    },
+    "map-052": {
+      "kind": "none",
+      "reason": "same screen as map-017, whose frame shows it; not photographed on its own"
+    },
+    "map-053": {
+      "kind": "none",
+      "reason": "same screen as map-018, whose frame shows it; not photographed on its own"
+    },
+    "map-054": {
+      "kind": "none",
+      "reason": "same screen as map-018, whose frame shows it; not photographed on its own"
+    },
+    "map-055": {
+      "kind": "none",
+      "reason": "same screen as map-019, whose frame shows it; not photographed on its own"
+    },
+    "map-056": {
+      "kind": "none",
+      "reason": "same screen as map-019, whose frame shows it; not photographed on its own"
+    },
+    "map-057": {
+      "kind": "none",
+      "reason": "same screen as map-019, whose frame shows it; not photographed on its own"
+    },
+    "map-058": {
+      "kind": "none",
+      "reason": "same screen as map-019, whose frame shows it; not photographed on its own"
+    },
+    "map-059": {
+      "kind": "none",
+      "reason": "same screen as map-019, whose frame shows it; not photographed on its own"
+    },
+    "map-060": {
+      "kind": "none",
+      "reason": "same screen as map-019, whose frame shows it; not photographed on its own"
+    },
+    "map-061": {
+      "kind": "none",
+      "reason": "same screen as map-019, whose frame shows it; not photographed on its own"
+    },
+    "map-062": {
+      "kind": "none",
+      "reason": "same screen as map-020, whose frame shows it; not photographed on its own"
+    },
+    "map-063": {
+      "kind": "none",
+      "reason": "same screen as map-020, whose frame shows it; not photographed on its own"
+    },
+    "map-064": {
+      "kind": "none",
+      "reason": "same screen as map-020, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-014": {
+      "kind": "failed",
+      "reason": "The human check (App Check or the captcha) runs on the Main instance only, which needs the real backend; the mock instances skip the code request."
+    },
+    "onboarding-019": {
+      "kind": "failed",
+      "reason": "Telegram login is never offered on iOS and needs the Telegram app."
+    },
+    "onboarding-033": {
+      "kind": "none",
+      "reason": "same screen as onboarding-001, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-034": {
+      "kind": "none",
+      "reason": "same screen as onboarding-001, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-035": {
+      "kind": "none",
+      "reason": "same screen as onboarding-002, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-036": {
+      "kind": "none",
+      "reason": "same screen as onboarding-002, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-037": {
+      "kind": "none",
+      "reason": "same screen as onboarding-003, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-038": {
+      "kind": "none",
+      "reason": "same screen as onboarding-004, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-039": {
+      "kind": "none",
+      "reason": "same screen as onboarding-006, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-040": {
+      "kind": "none",
+      "reason": "same screen as onboarding-006, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-041": {
+      "kind": "none",
+      "reason": "same screen as onboarding-006, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-042": {
+      "kind": "none",
+      "reason": "same screen as onboarding-006, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-043": {
+      "kind": "none",
+      "reason": "same screen as onboarding-007, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-044": {
+      "kind": "none",
+      "reason": "same screen as onboarding-009, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-045": {
+      "kind": "none",
+      "reason": "same screen as onboarding-009, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-046": {
+      "kind": "none",
+      "reason": "same screen as onboarding-009, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-047": {
+      "kind": "none",
+      "reason": "same screen as onboarding-009, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-048": {
+      "kind": "none",
+      "reason": "same screen as onboarding-009, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-049": {
+      "kind": "none",
+      "reason": "same screen as onboarding-009, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-050": {
+      "kind": "none",
+      "reason": "same screen as onboarding-009, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-051": {
+      "kind": "none",
+      "reason": "same screen as onboarding-011, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-052": {
+      "kind": "none",
+      "reason": "same screen as onboarding-012, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-053": {
+      "kind": "none",
+      "reason": "same screen as onboarding-012, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-054": {
+      "kind": "none",
+      "reason": "same screen as onboarding-012, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-055": {
+      "kind": "none",
+      "reason": "same screen as onboarding-012, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-056": {
+      "kind": "none",
+      "reason": "same screen as onboarding-012, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-057": {
+      "kind": "none",
+      "reason": "same screen as onboarding-013, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-058": {
+      "kind": "none",
+      "reason": "same screen as onboarding-013, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-059": {
+      "kind": "none",
+      "reason": "same screen as onboarding-013, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-060": {
+      "kind": "none",
+      "reason": "same screen as onboarding-013, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-061": {
+      "kind": "none",
+      "reason": "same screen as onboarding-013, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-062": {
+      "kind": "none",
+      "reason": "same screen as onboarding-015, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-063": {
+      "kind": "none",
+      "reason": "same screen as onboarding-015, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-064": {
+      "kind": "none",
+      "reason": "same screen as onboarding-016, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-065": {
+      "kind": "none",
+      "reason": "same screen as onboarding-016, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-066": {
+      "kind": "none",
+      "reason": "same screen as onboarding-017, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-067": {
+      "kind": "none",
+      "reason": "same screen as onboarding-017, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-068": {
+      "kind": "none",
+      "reason": "same screen as onboarding-017, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-069": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "onboarding-070": {
+      "kind": "none",
+      "reason": "same screen as onboarding-020, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-071": {
+      "kind": "none",
+      "reason": "same screen as onboarding-020, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-072": {
+      "kind": "none",
+      "reason": "same screen as onboarding-020, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-073": {
+      "kind": "none",
+      "reason": "same screen as onboarding-020, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-074": {
+      "kind": "none",
+      "reason": "same screen as onboarding-020, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-075": {
+      "kind": "none",
+      "reason": "same screen as onboarding-020, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-076": {
+      "kind": "none",
+      "reason": "same screen as onboarding-022, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-077": {
+      "kind": "none",
+      "reason": "same screen as onboarding-022, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-078": {
+      "kind": "none",
+      "reason": "same screen as onboarding-022, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-079": {
+      "kind": "none",
+      "reason": "same screen as onboarding-022, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-080": {
+      "kind": "none",
+      "reason": "same screen as onboarding-022, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-081": {
+      "kind": "none",
+      "reason": "same screen as onboarding-023, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-082": {
+      "kind": "none",
+      "reason": "same screen as onboarding-023, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-083": {
+      "kind": "none",
+      "reason": "same screen as onboarding-023, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-084": {
+      "kind": "none",
+      "reason": "same screen as onboarding-031, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-085": {
+      "kind": "none",
+      "reason": "same screen as onboarding-031, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-086": {
+      "kind": "none",
+      "reason": "same screen as onboarding-031, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-087": {
+      "kind": "none",
+      "reason": "same screen as onboarding-024, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-088": {
+      "kind": "none",
+      "reason": "same screen as onboarding-024, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-089": {
+      "kind": "none",
+      "reason": "same screen as onboarding-024, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-090": {
+      "kind": "none",
+      "reason": "same screen as onboarding-024, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-091": {
+      "kind": "none",
+      "reason": "same screen as onboarding-024, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-092": {
+      "kind": "none",
+      "reason": "same screen as onboarding-025, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-093": {
+      "kind": "none",
+      "reason": "same screen as onboarding-025, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-094": {
+      "kind": "none",
+      "reason": "same screen as onboarding-026, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-095": {
+      "kind": "none",
+      "reason": "same screen as onboarding-026, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-096": {
+      "kind": "none",
+      "reason": "same screen as onboarding-026, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-097": {
+      "kind": "none",
+      "reason": "same screen as onboarding-028, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-098": {
+      "kind": "none",
+      "reason": "same screen as onboarding-028, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-099": {
+      "kind": "none",
+      "reason": "same screen as onboarding-028, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-100": {
+      "kind": "none",
+      "reason": "same screen as onboarding-029, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-101": {
+      "kind": "none",
+      "reason": "same screen as onboarding-030, whose frame shows it; not photographed on its own"
+    },
+    "onboarding-102": {
+      "kind": "none",
+      "reason": "same screen as onboarding-030, whose frame shows it; not photographed on its own"
+    },
+    "people-015": {
+      "kind": "none",
+      "reason": "same screen as people-002, whose frame shows it; not photographed on its own"
+    },
+    "people-016": {
+      "kind": "none",
+      "reason": "same screen as people-002, whose frame shows it; not photographed on its own"
+    },
+    "people-017": {
+      "kind": "none",
+      "reason": "same screen as people-002, whose frame shows it; not photographed on its own"
+    },
+    "people-018": {
+      "kind": "none",
+      "reason": "same screen as people-002, whose frame shows it; not photographed on its own"
+    },
+    "people-019": {
+      "kind": "none",
+      "reason": "same screen as people-003, whose frame shows it; not photographed on its own"
+    },
+    "people-020": {
+      "kind": "none",
+      "reason": "same screen as people-003, whose frame shows it; not photographed on its own"
+    },
+    "people-021": {
+      "kind": "none",
+      "reason": "same screen as people-004, whose frame shows it; not photographed on its own"
+    },
+    "people-022": {
+      "kind": "none",
+      "reason": "same screen as people-004, whose frame shows it; not photographed on its own"
+    },
+    "people-023": {
+      "kind": "none",
+      "reason": "same screen as people-004, whose frame shows it; not photographed on its own"
+    },
+    "people-024": {
+      "kind": "none",
+      "reason": "same screen as people-006, whose frame shows it; not photographed on its own"
+    },
+    "people-025": {
+      "kind": "none",
+      "reason": "same screen as people-006, whose frame shows it; not photographed on its own"
+    },
+    "people-026": {
+      "kind": "none",
+      "reason": "same screen as people-007, whose frame shows it; not photographed on its own"
+    },
+    "people-027": {
+      "kind": "none",
+      "reason": "same screen as people-007, whose frame shows it; not photographed on its own"
+    },
+    "people-028": {
+      "kind": "none",
+      "reason": "same screen as people-008, whose frame shows it; not photographed on its own"
+    },
+    "people-029": {
+      "kind": "none",
+      "reason": "same screen as people-008, whose frame shows it; not photographed on its own"
+    },
+    "people-030": {
+      "kind": "none",
+      "reason": "same screen as people-010, whose frame shows it; not photographed on its own"
+    },
+    "people-031": {
+      "kind": "none",
+      "reason": "same screen as people-010, whose frame shows it; not photographed on its own"
+    },
+    "people-032": {
+      "kind": "none",
+      "reason": "same screen as people-011, whose frame shows it; not photographed on its own"
+    },
+    "people-033": {
+      "kind": "none",
+      "reason": "same screen as people-012, whose frame shows it; not photographed on its own"
+    },
+    "people-034": {
+      "kind": "none",
+      "reason": "same screen as people-012, whose frame shows it; not photographed on its own"
+    },
+    "people-035": {
+      "kind": "none",
+      "reason": "same screen as people-012, whose frame shows it; not photographed on its own"
+    },
+    "people-036": {
+      "kind": "none",
+      "reason": "same screen as people-013, whose frame shows it; not photographed on its own"
+    },
+    "people-037": {
+      "kind": "none",
+      "reason": "same screen as people-013, whose frame shows it; not photographed on its own"
+    },
+    "people-038": {
+      "kind": "none",
+      "reason": "same screen as people-014, whose frame shows it; not photographed on its own"
+    },
+    "receive-003": {
+      "kind": "failed",
+      "reason": "The app never shows this page: an account without a username opens Receive on a Lightning invoice, and every switch to the paycode page needs canUsePaycode, which is Boolean(username) (use-payment-request.ts, use-receive-flow.ts), so qr-view.tsx's isPayCode && !canUsePayCode branch is unreachable custodially; the non-custodial path needs the Breez SDK."
+    },
+    "receive-015": {
+      "kind": "failed",
+      "reason": "The converting state is a non-custodial dollar request settling through the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "receive-016": {
+      "kind": "failed",
+      "reason": "The Stable Balance rules need the SDK's stable-balance state; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "receive-017": {
+      "kind": "failed",
+      "reason": "Receive in Incognito mode sits behind the offline gate while the wallet is in error; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "receive-018": {
+      "kind": "failed",
+      "reason": "Address rotation needs an on-chain address from the SDK and a deposit on it; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "receive-019": {
+      "kind": "failed",
+      "reason": "NFC cannot be exercised on the simulator, and the NFC button is hidden on a device without NFC."
+    },
+    "receive-020": {
+      "kind": "failed",
+      "reason": "NFC cannot be exercised on the simulator, so no card can be tapped to produce an error."
+    },
+    "receive-022": {
+      "kind": "failed",
+      "reason": "The notification permission is granted at launch so the prompt never appears, and a system prompt cannot be photographed by the tour anyway."
+    },
+    "receive-026": {
+      "kind": "none",
+      "reason": "The story is about when no splash appears; there is no screen of its own to photograph."
+    },
+    "receive-028": {
+      "kind": "none",
+      "reason": "same screen as receive-001, whose frame shows it; not photographed on its own"
+    },
+    "receive-029": {
+      "kind": "none",
+      "reason": "same screen as receive-001, whose frame shows it; not photographed on its own"
+    },
+    "receive-030": {
+      "kind": "none",
+      "reason": "same screen as receive-001, whose frame shows it; not photographed on its own"
+    },
+    "receive-031": {
+      "kind": "none",
+      "reason": "same screen as receive-001, whose frame shows it; not photographed on its own"
+    },
+    "receive-032": {
+      "kind": "none",
+      "reason": "same screen as receive-002, whose frame shows it; not photographed on its own"
+    },
+    "receive-033": {
+      "kind": "none",
+      "reason": "same screen as receive-002, whose frame shows it; not photographed on its own"
+    },
+    "receive-034": {
+      "kind": "none",
+      "reason": "same screen as receive-004, whose frame shows it; not photographed on its own"
+    },
+    "receive-035": {
+      "kind": "none",
+      "reason": "same screen as receive-004, whose frame shows it; not photographed on its own"
+    },
+    "receive-036": {
+      "kind": "none",
+      "reason": "same screen as receive-004, whose frame shows it; not photographed on its own"
+    },
+    "receive-037": {
+      "kind": "none",
+      "reason": "same screen as receive-005, whose frame shows it; not photographed on its own"
+    },
+    "receive-038": {
+      "kind": "none",
+      "reason": "same screen as receive-005, whose frame shows it; not photographed on its own"
+    },
+    "receive-039": {
+      "kind": "none",
+      "reason": "same screen as receive-006, whose frame shows it; not photographed on its own"
+    },
+    "receive-040": {
+      "kind": "none",
+      "reason": "same screen as receive-006, whose frame shows it; not photographed on its own"
+    },
+    "receive-041": {
+      "kind": "none",
+      "reason": "same screen as receive-007, whose frame shows it; not photographed on its own"
+    },
+    "receive-042": {
+      "kind": "none",
+      "reason": "same screen as receive-007, whose frame shows it; not photographed on its own"
+    },
+    "receive-043": {
+      "kind": "none",
+      "reason": "same screen as receive-008, whose frame shows it; not photographed on its own"
+    },
+    "receive-044": {
+      "kind": "none",
+      "reason": "same screen as receive-008, whose frame shows it; not photographed on its own"
+    },
+    "receive-045": {
+      "kind": "none",
+      "reason": "same screen as receive-009, whose frame shows it; not photographed on its own"
+    },
+    "receive-046": {
+      "kind": "none",
+      "reason": "same screen as receive-009, whose frame shows it; not photographed on its own"
+    },
+    "receive-047": {
+      "kind": "none",
+      "reason": "same screen as receive-010, whose frame shows it; not photographed on its own"
+    },
+    "receive-048": {
+      "kind": "none",
+      "reason": "same screen as receive-011, whose frame shows it; not photographed on its own"
+    },
+    "receive-049": {
+      "kind": "none",
+      "reason": "same screen as receive-011, whose frame shows it; not photographed on its own"
+    },
+    "receive-050": {
+      "kind": "none",
+      "reason": "same screen as receive-023, whose frame shows it; not photographed on its own"
+    },
+    "receive-051": {
+      "kind": "none",
+      "reason": "same screen as receive-023, whose frame shows it; not photographed on its own"
+    },
+    "receive-052": {
+      "kind": "none",
+      "reason": "same screen as receive-023, whose frame shows it; not photographed on its own"
+    },
+    "receive-053": {
+      "kind": "none",
+      "reason": "same screen as receive-023, whose frame shows it; not photographed on its own"
+    },
+    "receive-054": {
+      "kind": "none",
+      "reason": "same screen as receive-027, whose frame shows it; not photographed on its own"
+    },
+    "receive-055": {
+      "kind": "none",
+      "reason": "same screen as receive-027, whose frame shows it; not photographed on its own"
+    },
+    "receive-056": {
+      "kind": "none",
+      "reason": "same screen as receive-012, whose frame shows it; not photographed on its own"
+    },
+    "receive-057": {
+      "kind": "none",
+      "reason": "same screen as receive-013, whose frame shows it; not photographed on its own"
+    },
+    "receive-058": {
+      "kind": "none",
+      "reason": "same screen as receive-014, whose frame shows it; not photographed on its own"
+    },
+    "receive-059": {
+      "kind": "none",
+      "reason": "same screen as receive-014, whose frame shows it; not photographed on its own"
+    },
+    "receive-060": {
+      "kind": "none",
+      "reason": "same screen as receive-014, whose frame shows it; not photographed on its own"
+    },
+    "receive-061": {
+      "kind": "none",
+      "reason": "same screen as receive-014, whose frame shows it; not photographed on its own"
+    },
+    "receive-062": {
+      "kind": "none",
+      "reason": "same screen as receive-024, whose frame shows it; not photographed on its own"
+    },
+    "receive-063": {
+      "kind": "none",
+      "reason": "same screen as receive-025, whose frame shows it; not photographed on its own"
+    },
+    "receive-064": {
+      "kind": "none",
+      "reason": "same screen as receive-025, whose frame shows it; not photographed on its own"
+    },
+    "receive-065": {
+      "kind": "none",
+      "reason": "same screen as receive-025, whose frame shows it; not photographed on its own"
+    },
+    "receive-066": {
+      "kind": "none",
+      "reason": "same screen as receive-025, whose frame shows it; not photographed on its own"
+    },
+    "receive-067": {
+      "kind": "none",
+      "reason": "same screen as receive-025, whose frame shows it; not photographed on its own"
+    },
+    "receive-068": {
+      "kind": "none",
+      "reason": "same screen as receive-025, whose frame shows it; not photographed on its own"
+    },
+    "receive-069": {
+      "kind": "none",
+      "reason": "same screen as receive-025, whose frame shows it; not photographed on its own"
+    },
+    "receive-070": {
+      "kind": "none",
+      "reason": "same screen as receive-025, whose frame shows it; not photographed on its own"
+    },
+    "receive-071": {
+      "kind": "none",
+      "reason": "same screen as receive-025, whose frame shows it; not photographed on its own"
+    },
+    "receive-072": {
+      "kind": "none",
+      "reason": "same screen as receive-025, whose frame shows it; not photographed on its own"
+    },
+    "receive-073": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "receive-074": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "receive-075": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "receive-076": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "receive-077": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "receive-078": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "receive-079": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "receive-080": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "receive-081": {
+      "kind": "none",
+      "reason": "same screen as receive-021, whose frame shows it; not photographed on its own"
+    },
+    "receive-082": {
+      "kind": "none",
+      "reason": "same screen as receive-021, whose frame shows it; not photographed on its own"
+    },
+    "security-007": {
+      "kind": "failed",
+      "reason": "Biometrics cannot be enrolled on the simulator by Detox, so a biometric cold start cannot be produced."
+    },
+    "security-009": {
+      "kind": "failed",
+      "reason": "A keystore fault cannot be injected from the tour."
+    },
+    "security-014": {
+      "kind": "failed",
+      "reason": "The hidden-screen fallback shows only when screenshot protection fails to turn on, which the simulator never does."
+    },
+    "security-023": {
+      "kind": "none",
+      "reason": "same screen as security-001, whose frame shows it; not photographed on its own"
+    },
+    "security-024": {
+      "kind": "none",
+      "reason": "same screen as security-001, whose frame shows it; not photographed on its own"
+    },
+    "security-025": {
+      "kind": "none",
+      "reason": "same screen as security-001, whose frame shows it; not photographed on its own"
+    },
+    "security-026": {
+      "kind": "none",
+      "reason": "same screen as security-003, whose frame shows it; not photographed on its own"
+    },
+    "security-027": {
+      "kind": "none",
+      "reason": "same screen as security-003, whose frame shows it; not photographed on its own"
+    },
+    "security-028": {
+      "kind": "none",
+      "reason": "same screen as security-008, whose frame shows it; not photographed on its own"
+    },
+    "security-029": {
+      "kind": "none",
+      "reason": "same screen as security-008, whose frame shows it; not photographed on its own"
+    },
+    "security-030": {
+      "kind": "none",
+      "reason": "same screen as security-008, whose frame shows it; not photographed on its own"
+    },
+    "security-031": {
+      "kind": "none",
+      "reason": "same screen as security-008, whose frame shows it; not photographed on its own"
+    },
+    "security-032": {
+      "kind": "none",
+      "reason": "same screen as security-008, whose frame shows it; not photographed on its own"
+    },
+    "security-033": {
+      "kind": "none",
+      "reason": "same screen as security-008, whose frame shows it; not photographed on its own"
+    },
+    "security-034": {
+      "kind": "none",
+      "reason": "same screen as security-008, whose frame shows it; not photographed on its own"
+    },
+    "security-035": {
+      "kind": "none",
+      "reason": "same screen as security-008, whose frame shows it; not photographed on its own"
+    },
+    "security-036": {
+      "kind": "none",
+      "reason": "same screen as security-008, whose frame shows it; not photographed on its own"
+    },
+    "security-037": {
+      "kind": "none",
+      "reason": "same screen as security-008, whose frame shows it; not photographed on its own"
+    },
+    "security-038": {
+      "kind": "none",
+      "reason": "same screen as security-008, whose frame shows it; not photographed on its own"
+    },
+    "security-039": {
+      "kind": "none",
+      "reason": "same screen as security-008, whose frame shows it; not photographed on its own"
+    },
+    "security-040": {
+      "kind": "none",
+      "reason": "same screen as security-008, whose frame shows it; not photographed on its own"
+    },
+    "security-041": {
+      "kind": "none",
+      "reason": "same screen as security-008, whose frame shows it; not photographed on its own"
+    },
+    "security-042": {
+      "kind": "none",
+      "reason": "same screen as security-010, whose frame shows it; not photographed on its own"
+    },
+    "security-043": {
+      "kind": "none",
+      "reason": "same screen as security-010, whose frame shows it; not photographed on its own"
+    },
+    "security-044": {
+      "kind": "none",
+      "reason": "same screen as security-011, whose frame shows it; not photographed on its own"
+    },
+    "security-045": {
+      "kind": "none",
+      "reason": "same screen as security-011, whose frame shows it; not photographed on its own"
+    },
+    "security-046": {
+      "kind": "none",
+      "reason": "same screen as security-011, whose frame shows it; not photographed on its own"
+    },
+    "security-047": {
+      "kind": "none",
+      "reason": "same screen as security-012, whose frame shows it; not photographed on its own"
+    },
+    "security-048": {
+      "kind": "none",
+      "reason": "same screen as security-013, whose frame shows it; not photographed on its own"
+    },
+    "security-049": {
+      "kind": "none",
+      "reason": "same screen as security-013, whose frame shows it; not photographed on its own"
+    },
+    "security-050": {
+      "kind": "none",
+      "reason": "same screen as security-013, whose frame shows it; not photographed on its own"
+    },
+    "security-051": {
+      "kind": "none",
+      "reason": "same screen as security-015, whose frame shows it; not photographed on its own"
+    },
+    "security-052": {
+      "kind": "none",
+      "reason": "same screen as security-015, whose frame shows it; not photographed on its own"
+    },
+    "security-053": {
+      "kind": "none",
+      "reason": "same screen as security-015, whose frame shows it; not photographed on its own"
+    },
+    "security-054": {
+      "kind": "none",
+      "reason": "same screen as security-015, whose frame shows it; not photographed on its own"
+    },
+    "security-055": {
+      "kind": "none",
+      "reason": "same screen as security-015, whose frame shows it; not photographed on its own"
+    },
+    "security-056": {
+      "kind": "none",
+      "reason": "same screen as security-016, whose frame shows it; not photographed on its own"
+    },
+    "security-057": {
+      "kind": "none",
+      "reason": "same screen as security-016, whose frame shows it; not photographed on its own"
+    },
+    "security-058": {
+      "kind": "none",
+      "reason": "same screen as security-017, whose frame shows it; not photographed on its own"
+    },
+    "security-059": {
+      "kind": "none",
+      "reason": "same screen as security-017, whose frame shows it; not photographed on its own"
+    },
+    "security-060": {
+      "kind": "none",
+      "reason": "same screen as security-017, whose frame shows it; not photographed on its own"
+    },
+    "security-061": {
+      "kind": "none",
+      "reason": "same screen as security-018, whose frame shows it; not photographed on its own"
+    },
+    "security-062": {
+      "kind": "none",
+      "reason": "same screen as security-018, whose frame shows it; not photographed on its own"
+    },
+    "security-063": {
+      "kind": "none",
+      "reason": "same screen as security-020, whose frame shows it; not photographed on its own"
+    },
+    "security-064": {
+      "kind": "none",
+      "reason": "same screen as security-020, whose frame shows it; not photographed on its own"
+    },
+    "security-065": {
+      "kind": "none",
+      "reason": "same screen as security-020, whose frame shows it; not photographed on its own"
+    },
+    "security-066": {
+      "kind": "none",
+      "reason": "same screen as security-020, whose frame shows it; not photographed on its own"
+    },
+    "security-067": {
+      "kind": "none",
+      "reason": "same screen as security-021, whose frame shows it; not photographed on its own"
+    },
+    "security-068": {
+      "kind": "none",
+      "reason": "same screen as security-022, whose frame shows it; not photographed on its own"
+    },
+    "security-069": {
+      "kind": "none",
+      "reason": "same screen as security-022, whose frame shows it; not photographed on its own"
+    },
+    "send-002": {
+      "kind": "failed",
+      "reason": "Scanning needs a real QR code in front of the camera; the simulator has no camera to scan with."
+    },
+    "send-003": {
+      "kind": "failed",
+      "reason": "The alerts follow a scanned or pasted code; the camera cannot scan, and text put on the pasteboard from outside the app raises the iOS paste-permission prompt, which freezes the app under Detox."
+    },
+    "send-004": {
+      "kind": "failed",
+      "reason": "The Open Link alert follows a scanned or pasted web link; the camera cannot scan, and a pasteboard filled from outside the app raises the iOS paste-permission prompt, which freezes the app under Detox."
+    },
+    "send-005": {
+      "kind": "failed",
+      "reason": "The photo picker is a system sheet the tour cannot drive, and the simulator's library holds no image with a QR code."
+    },
+    "send-015": {
+      "kind": "failed",
+      "reason": "The merchant choice opens only for codes of the merchants built into blink-client (Money Badger, Boltz swaps), whose LNURLs point at those services' real https domains; photographing it would mean redirecting those domains on this Mac."
+    },
+    "send-032": {
+      "kind": "failed",
+      "reason": "The dollar remainder sweep is a non-custodial dollar send through the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "send-042": {
+      "kind": "failed",
+      "reason": "A non-custodial send that may already have gone through needs a send through the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises and the non-custodial wallet serves nothing."
+    },
+    "send-043": {
+      "kind": "failed",
+      "reason": "Paying a fixed invoice for a fraction of a sat is a non-custodial send through the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises and the non-custodial wallet serves nothing."
+    },
+    "send-045": {
+      "kind": "failed",
+      "reason": "A non-custodial wallet refusing its own address needs the addresses it handed out, from the SDK (this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises and the non-custodial wallet serves nothing.) The custodial refusal comes from the backend's CANT_PAY_SELF, which the mock does not answer."
+    },
+    "send-049": {
+      "kind": "failed",
+      "reason": "A non-custodial Dollar send goes through the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises and the non-custodial wallet serves nothing."
+    },
+    "send-052": {
+      "kind": "none",
+      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
+    },
+    "send-053": {
+      "kind": "none",
+      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
+    },
+    "send-054": {
+      "kind": "none",
+      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
+    },
+    "send-055": {
+      "kind": "none",
+      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
+    },
+    "send-056": {
+      "kind": "none",
+      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
+    },
+    "send-057": {
+      "kind": "none",
+      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
+    },
+    "send-058": {
+      "kind": "none",
+      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
+    },
+    "send-059": {
+      "kind": "none",
+      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
+    },
+    "send-060": {
+      "kind": "none",
+      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
+    },
+    "send-061": {
+      "kind": "none",
+      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
+    },
+    "send-062": {
+      "kind": "none",
+      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
+    },
+    "send-063": {
+      "kind": "none",
+      "reason": "same screen as send-006, whose frame shows it; not photographed on its own"
+    },
+    "send-064": {
+      "kind": "none",
+      "reason": "same screen as send-007, whose frame shows it; not photographed on its own"
+    },
+    "send-065": {
+      "kind": "none",
+      "reason": "same screen as send-007, whose frame shows it; not photographed on its own"
+    },
+    "send-066": {
+      "kind": "none",
+      "reason": "same screen as send-007, whose frame shows it; not photographed on its own"
+    },
+    "send-067": {
+      "kind": "none",
+      "reason": "same screen as send-008, whose frame shows it; not photographed on its own"
+    },
+    "send-068": {
+      "kind": "none",
+      "reason": "same screen as send-008, whose frame shows it; not photographed on its own"
+    },
+    "send-069": {
+      "kind": "none",
+      "reason": "same screen as send-009, whose frame shows it; not photographed on its own"
+    },
+    "send-070": {
+      "kind": "none",
+      "reason": "same screen as send-009, whose frame shows it; not photographed on its own"
+    },
+    "send-071": {
+      "kind": "none",
+      "reason": "same screen as send-009, whose frame shows it; not photographed on its own"
+    },
+    "send-072": {
+      "kind": "none",
+      "reason": "same screen as send-009, whose frame shows it; not photographed on its own"
+    },
+    "send-073": {
+      "kind": "none",
+      "reason": "same screen as send-009, whose frame shows it; not photographed on its own"
+    },
+    "send-074": {
+      "kind": "none",
+      "reason": "same screen as send-009, whose frame shows it; not photographed on its own"
+    },
+    "send-075": {
+      "kind": "none",
+      "reason": "same screen as send-011, whose frame shows it; not photographed on its own"
+    },
+    "send-076": {
+      "kind": "none",
+      "reason": "same screen as send-012, whose frame shows it; not photographed on its own"
+    },
+    "send-077": {
+      "kind": "none",
+      "reason": "same screen as send-012, whose frame shows it; not photographed on its own"
+    },
+    "send-078": {
+      "kind": "none",
+      "reason": "same screen as send-012, whose frame shows it; not photographed on its own"
+    },
+    "send-079": {
+      "kind": "none",
+      "reason": "same screen as send-013, whose frame shows it; not photographed on its own"
+    },
+    "send-080": {
+      "kind": "none",
+      "reason": "same screen as send-013, whose frame shows it; not photographed on its own"
+    },
+    "send-081": {
+      "kind": "none",
+      "reason": "same screen as send-013, whose frame shows it; not photographed on its own"
+    },
+    "send-082": {
+      "kind": "none",
+      "reason": "same screen as send-014, whose frame shows it; not photographed on its own"
+    },
+    "send-083": {
+      "kind": "none",
+      "reason": "same screen as send-014, whose frame shows it; not photographed on its own"
+    },
+    "send-084": {
+      "kind": "none",
+      "reason": "same screen as send-014, whose frame shows it; not photographed on its own"
+    },
+    "send-085": {
+      "kind": "none",
+      "reason": "same screen as send-014, whose frame shows it; not photographed on its own"
+    },
+    "send-086": {
+      "kind": "none",
+      "reason": "same screen as send-014, whose frame shows it; not photographed on its own"
+    },
+    "send-087": {
+      "kind": "none",
+      "reason": "same screen as send-014, whose frame shows it; not photographed on its own"
+    },
+    "send-088": {
+      "kind": "none",
+      "reason": "same screen as send-016, whose frame shows it; not photographed on its own"
+    },
+    "send-089": {
+      "kind": "none",
+      "reason": "same screen as send-016, whose frame shows it; not photographed on its own"
+    },
+    "send-090": {
+      "kind": "none",
+      "reason": "same screen as send-017, whose frame shows it; not photographed on its own"
+    },
+    "send-091": {
+      "kind": "none",
+      "reason": "same screen as send-041, whose frame shows it; not photographed on its own"
+    },
+    "send-092": {
+      "kind": "none",
+      "reason": "same screen as send-041, whose frame shows it; not photographed on its own"
+    },
+    "send-093": {
+      "kind": "none",
+      "reason": "same screen as send-041, whose frame shows it; not photographed on its own"
+    },
+    "send-094": {
+      "kind": "none",
+      "reason": "same screen as send-018, whose frame shows it; not photographed on its own"
+    },
+    "send-095": {
+      "kind": "none",
+      "reason": "same screen as send-018, whose frame shows it; not photographed on its own"
+    },
+    "send-096": {
+      "kind": "none",
+      "reason": "same screen as send-018, whose frame shows it; not photographed on its own"
+    },
+    "send-097": {
+      "kind": "none",
+      "reason": "same screen as send-019, whose frame shows it; not photographed on its own"
+    },
+    "send-098": {
+      "kind": "none",
+      "reason": "same screen as send-019, whose frame shows it; not photographed on its own"
+    },
+    "send-099": {
+      "kind": "none",
+      "reason": "same screen as send-020, whose frame shows it; not photographed on its own"
+    },
+    "send-100": {
+      "kind": "none",
+      "reason": "same screen as send-020, whose frame shows it; not photographed on its own"
+    },
+    "send-101": {
+      "kind": "none",
+      "reason": "same screen as send-020, whose frame shows it; not photographed on its own"
+    },
+    "send-102": {
+      "kind": "none",
+      "reason": "same screen as send-020, whose frame shows it; not photographed on its own"
+    },
+    "send-103": {
+      "kind": "none",
+      "reason": "same screen as send-020, whose frame shows it; not photographed on its own"
+    },
+    "send-104": {
+      "kind": "none",
+      "reason": "same screen as send-020, whose frame shows it; not photographed on its own"
+    },
+    "send-105": {
+      "kind": "none",
+      "reason": "same screen as send-020, whose frame shows it; not photographed on its own"
+    },
+    "send-106": {
+      "kind": "none",
+      "reason": "same screen as send-044, whose frame shows it; not photographed on its own"
+    },
+    "send-107": {
+      "kind": "none",
+      "reason": "same screen as send-044, whose frame shows it; not photographed on its own"
+    },
+    "send-108": {
+      "kind": "none",
+      "reason": "same screen as send-021, whose frame shows it; not photographed on its own"
+    },
+    "send-109": {
+      "kind": "none",
+      "reason": "same screen as send-021, whose frame shows it; not photographed on its own"
+    },
+    "send-110": {
+      "kind": "none",
+      "reason": "same screen as send-022, whose frame shows it; not photographed on its own"
+    },
+    "send-111": {
+      "kind": "none",
+      "reason": "same screen as send-022, whose frame shows it; not photographed on its own"
+    },
+    "send-112": {
+      "kind": "none",
+      "reason": "same screen as send-022, whose frame shows it; not photographed on its own"
+    },
+    "send-113": {
+      "kind": "none",
+      "reason": "same screen as send-046, whose frame shows it; not photographed on its own"
+    },
+    "send-114": {
+      "kind": "none",
+      "reason": "same screen as send-046, whose frame shows it; not photographed on its own"
+    },
+    "send-115": {
+      "kind": "none",
+      "reason": "same screen as send-023, whose frame shows it; not photographed on its own"
+    },
+    "send-116": {
+      "kind": "none",
+      "reason": "same screen as send-023, whose frame shows it; not photographed on its own"
+    },
+    "send-117": {
+      "kind": "none",
+      "reason": "same screen as send-023, whose frame shows it; not photographed on its own"
+    },
+    "send-118": {
+      "kind": "none",
+      "reason": "same screen as send-024, whose frame shows it; not photographed on its own"
+    },
+    "send-119": {
+      "kind": "none",
+      "reason": "same screen as send-024, whose frame shows it; not photographed on its own"
+    },
+    "send-120": {
+      "kind": "none",
+      "reason": "same screen as send-024, whose frame shows it; not photographed on its own"
+    },
+    "send-121": {
+      "kind": "none",
+      "reason": "same screen as send-024, whose frame shows it; not photographed on its own"
+    },
+    "send-122": {
+      "kind": "none",
+      "reason": "same screen as send-025, whose frame shows it; not photographed on its own"
+    },
+    "send-123": {
+      "kind": "none",
+      "reason": "same screen as send-025, whose frame shows it; not photographed on its own"
+    },
+    "send-124": {
+      "kind": "none",
+      "reason": "same screen as send-025, whose frame shows it; not photographed on its own"
+    },
+    "send-125": {
+      "kind": "none",
+      "reason": "same screen as send-025, whose frame shows it; not photographed on its own"
+    },
+    "send-126": {
+      "kind": "none",
+      "reason": "same screen as send-026, whose frame shows it; not photographed on its own"
+    },
+    "send-127": {
+      "kind": "none",
+      "reason": "same screen as send-026, whose frame shows it; not photographed on its own"
+    },
+    "send-128": {
+      "kind": "none",
+      "reason": "same screen as send-027, whose frame shows it; not photographed on its own"
+    },
+    "send-129": {
+      "kind": "none",
+      "reason": "same screen as send-027, whose frame shows it; not photographed on its own"
+    },
+    "send-130": {
+      "kind": "none",
+      "reason": "same screen as send-027, whose frame shows it; not photographed on its own"
+    },
+    "send-131": {
+      "kind": "none",
+      "reason": "same screen as send-027, whose frame shows it; not photographed on its own"
+    },
+    "send-132": {
+      "kind": "none",
+      "reason": "same screen as send-028, whose frame shows it; not photographed on its own"
+    },
+    "send-133": {
+      "kind": "none",
+      "reason": "same screen as send-028, whose frame shows it; not photographed on its own"
+    },
+    "send-134": {
+      "kind": "none",
+      "reason": "same screen as send-028, whose frame shows it; not photographed on its own"
+    },
+    "send-135": {
+      "kind": "none",
+      "reason": "same screen as send-028, whose frame shows it; not photographed on its own"
+    },
+    "send-136": {
+      "kind": "none",
+      "reason": "same screen as send-047, whose frame shows it; not photographed on its own"
+    },
+    "send-137": {
+      "kind": "none",
+      "reason": "same screen as send-047, whose frame shows it; not photographed on its own"
+    },
+    "send-138": {
+      "kind": "none",
+      "reason": "same screen as send-029, whose frame shows it; not photographed on its own"
+    },
+    "send-139": {
+      "kind": "none",
+      "reason": "same screen as send-029, whose frame shows it; not photographed on its own"
+    },
+    "send-140": {
+      "kind": "none",
+      "reason": "same screen as send-030, whose frame shows it; not photographed on its own"
+    },
+    "send-141": {
+      "kind": "none",
+      "reason": "same screen as send-031, whose frame shows it; not photographed on its own"
+    },
+    "send-142": {
+      "kind": "none",
+      "reason": "same screen as send-031, whose frame shows it; not photographed on its own"
+    },
+    "send-143": {
+      "kind": "none",
+      "reason": "same screen as send-031, whose frame shows it; not photographed on its own"
+    },
+    "send-144": {
+      "kind": "none",
+      "reason": "same screen as send-031, whose frame shows it; not photographed on its own"
+    },
+    "send-145": {
+      "kind": "none",
+      "reason": "same screen as send-031, whose frame shows it; not photographed on its own"
+    },
+    "send-146": {
+      "kind": "none",
+      "reason": "same screen as send-033, whose frame shows it; not photographed on its own"
+    },
+    "send-147": {
+      "kind": "none",
+      "reason": "same screen as send-033, whose frame shows it; not photographed on its own"
+    },
+    "send-148": {
+      "kind": "none",
+      "reason": "same screen as send-033, whose frame shows it; not photographed on its own"
+    },
+    "send-149": {
+      "kind": "none",
+      "reason": "same screen as send-033, whose frame shows it; not photographed on its own"
+    },
+    "send-150": {
+      "kind": "none",
+      "reason": "same screen as send-034, whose frame shows it; not photographed on its own"
+    },
+    "send-151": {
+      "kind": "none",
+      "reason": "same screen as send-048, whose frame shows it; not photographed on its own"
+    },
+    "send-152": {
+      "kind": "none",
+      "reason": "same screen as send-048, whose frame shows it; not photographed on its own"
+    },
+    "send-153": {
+      "kind": "none",
+      "reason": "same screen as send-048, whose frame shows it; not photographed on its own"
+    },
+    "send-154": {
+      "kind": "none",
+      "reason": "same screen as send-048, whose frame shows it; not photographed on its own"
+    },
+    "send-155": {
+      "kind": "none",
+      "reason": "same screen as send-048, whose frame shows it; not photographed on its own"
+    },
+    "send-156": {
+      "kind": "none",
+      "reason": "same screen as send-048, whose frame shows it; not photographed on its own"
+    },
+    "send-157": {
+      "kind": "none",
+      "reason": "same screen as send-048, whose frame shows it; not photographed on its own"
+    },
+    "send-158": {
+      "kind": "none",
+      "reason": "same screen as send-048, whose frame shows it; not photographed on its own"
+    },
+    "send-159": {
+      "kind": "none",
+      "reason": "same screen as send-048, whose frame shows it; not photographed on its own"
+    },
+    "send-160": {
+      "kind": "none",
+      "reason": "same screen as send-050, whose frame shows it; not photographed on its own"
+    },
+    "send-161": {
+      "kind": "none",
+      "reason": "same screen as send-050, whose frame shows it; not photographed on its own"
+    },
+    "send-162": {
+      "kind": "none",
+      "reason": "same screen as send-050, whose frame shows it; not photographed on its own"
+    },
+    "send-163": {
+      "kind": "none",
+      "reason": "same screen as send-050, whose frame shows it; not photographed on its own"
+    },
+    "send-164": {
+      "kind": "none",
+      "reason": "same screen as send-050, whose frame shows it; not photographed on its own"
+    },
+    "send-165": {
+      "kind": "none",
+      "reason": "same screen as send-050, whose frame shows it; not photographed on its own"
+    },
+    "send-166": {
+      "kind": "none",
+      "reason": "same screen as send-051, whose frame shows it; not photographed on its own"
+    },
+    "send-167": {
+      "kind": "none",
+      "reason": "same screen as send-051, whose frame shows it; not photographed on its own"
+    },
+    "send-168": {
+      "kind": "none",
+      "reason": "same screen as send-051, whose frame shows it; not photographed on its own"
+    },
+    "send-169": {
+      "kind": "none",
+      "reason": "same screen as send-035, whose frame shows it; not photographed on its own"
+    },
+    "send-170": {
+      "kind": "none",
+      "reason": "same screen as send-035, whose frame shows it; not photographed on its own"
+    },
+    "send-171": {
+      "kind": "none",
+      "reason": "same screen as send-035, whose frame shows it; not photographed on its own"
+    },
+    "send-172": {
+      "kind": "none",
+      "reason": "same screen as send-035, whose frame shows it; not photographed on its own"
+    },
+    "send-173": {
+      "kind": "none",
+      "reason": "same screen as send-036, whose frame shows it; not photographed on its own"
+    },
+    "send-174": {
+      "kind": "none",
+      "reason": "same screen as send-037, whose frame shows it; not photographed on its own"
+    },
+    "send-175": {
+      "kind": "none",
+      "reason": "same screen as send-039, whose frame shows it; not photographed on its own"
+    },
+    "send-176": {
+      "kind": "none",
+      "reason": "same screen as send-040, whose frame shows it; not photographed on its own"
+    },
+    "settings-004": {
+      "kind": "failed",
+      "reason": "The non-custodial banner shows the Lightning address the LNURL server registers through the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state, so Settings shows no banner; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "settings-027": {
+      "kind": "failed",
+      "reason": "The Stable Balance row needs the stableBalanceEnabled remote flag and the SDK's stable-balance state; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "settings-044": {
+      "kind": "none",
+      "reason": "same screen as settings-001, whose frame shows it; not photographed on its own"
+    },
+    "settings-045": {
+      "kind": "none",
+      "reason": "same screen as settings-001, whose frame shows it; not photographed on its own"
+    },
+    "settings-046": {
+      "kind": "none",
+      "reason": "same screen as settings-002, whose frame shows it; not photographed on its own"
+    },
+    "settings-047": {
+      "kind": "none",
+      "reason": "same screen as settings-003, whose frame shows it; not photographed on its own"
+    },
+    "settings-048": {
+      "kind": "none",
+      "reason": "same screen as settings-003, whose frame shows it; not photographed on its own"
+    },
+    "settings-049": {
+      "kind": "none",
+      "reason": "same screen as settings-003, whose frame shows it; not photographed on its own"
+    },
+    "settings-050": {
+      "kind": "none",
+      "reason": "same screen as settings-003, whose frame shows it; not photographed on its own"
+    },
+    "settings-051": {
+      "kind": "none",
+      "reason": "same screen as settings-005, whose frame shows it; not photographed on its own"
+    },
+    "settings-052": {
+      "kind": "none",
+      "reason": "same screen as settings-007, whose frame shows it; not photographed on its own"
+    },
+    "settings-053": {
+      "kind": "none",
+      "reason": "same screen as settings-008, whose frame shows it; not photographed on its own"
+    },
+    "settings-054": {
+      "kind": "none",
+      "reason": "same screen as settings-008, whose frame shows it; not photographed on its own"
+    },
+    "settings-055": {
+      "kind": "none",
+      "reason": "same screen as settings-009, whose frame shows it; not photographed on its own"
+    },
+    "settings-056": {
+      "kind": "none",
+      "reason": "same screen as settings-009, whose frame shows it; not photographed on its own"
+    },
+    "settings-057": {
+      "kind": "none",
+      "reason": "same screen as settings-010, whose frame shows it; not photographed on its own"
+    },
+    "settings-058": {
+      "kind": "none",
+      "reason": "same screen as settings-010, whose frame shows it; not photographed on its own"
+    },
+    "settings-059": {
+      "kind": "none",
+      "reason": "same screen as settings-011, whose frame shows it; not photographed on its own"
+    },
+    "settings-060": {
+      "kind": "none",
+      "reason": "same screen as settings-014, whose frame shows it; not photographed on its own"
+    },
+    "settings-061": {
+      "kind": "none",
+      "reason": "same screen as settings-014, whose frame shows it; not photographed on its own"
+    },
+    "settings-062": {
+      "kind": "none",
+      "reason": "same screen as settings-014, whose frame shows it; not photographed on its own"
+    },
+    "settings-063": {
+      "kind": "none",
+      "reason": "same screen as settings-014, whose frame shows it; not photographed on its own"
+    },
+    "settings-064": {
+      "kind": "none",
+      "reason": "same screen as settings-015, whose frame shows it; not photographed on its own"
+    },
+    "settings-065": {
+      "kind": "none",
+      "reason": "same screen as settings-015, whose frame shows it; not photographed on its own"
+    },
+    "settings-066": {
+      "kind": "none",
+      "reason": "same screen as settings-015, whose frame shows it; not photographed on its own"
+    },
+    "settings-067": {
+      "kind": "none",
+      "reason": "same screen as settings-016, whose frame shows it; not photographed on its own"
+    },
+    "settings-068": {
+      "kind": "none",
+      "reason": "same screen as settings-017, whose frame shows it; not photographed on its own"
+    },
+    "settings-069": {
+      "kind": "none",
+      "reason": "same screen as settings-017, whose frame shows it; not photographed on its own"
+    },
+    "settings-070": {
+      "kind": "none",
+      "reason": "same screen as settings-019, whose frame shows it; not photographed on its own"
+    },
+    "settings-071": {
+      "kind": "none",
+      "reason": "same screen as settings-019, whose frame shows it; not photographed on its own"
+    },
+    "settings-072": {
+      "kind": "none",
+      "reason": "same screen as settings-019, whose frame shows it; not photographed on its own"
+    },
+    "settings-073": {
+      "kind": "none",
+      "reason": "same screen as settings-020, whose frame shows it; not photographed on its own"
+    },
+    "settings-074": {
+      "kind": "none",
+      "reason": "same screen as settings-022, whose frame shows it; not photographed on its own"
+    },
+    "settings-075": {
+      "kind": "none",
+      "reason": "same screen as settings-022, whose frame shows it; not photographed on its own"
+    },
+    "settings-076": {
+      "kind": "none",
+      "reason": "same screen as settings-022, whose frame shows it; not photographed on its own"
+    },
+    "settings-077": {
+      "kind": "none",
+      "reason": "same screen as settings-043, whose frame shows it; not photographed on its own"
+    },
+    "settings-078": {
+      "kind": "none",
+      "reason": "same screen as settings-043, whose frame shows it; not photographed on its own"
+    },
+    "settings-079": {
+      "kind": "none",
+      "reason": "same screen as settings-023, whose frame shows it; not photographed on its own"
+    },
+    "settings-080": {
+      "kind": "none",
+      "reason": "same screen as settings-023, whose frame shows it; not photographed on its own"
+    },
+    "settings-081": {
+      "kind": "none",
+      "reason": "same screen as settings-024, whose frame shows it; not photographed on its own"
+    },
+    "settings-082": {
+      "kind": "none",
+      "reason": "same screen as settings-024, whose frame shows it; not photographed on its own"
+    },
+    "settings-083": {
+      "kind": "none",
+      "reason": "same screen as settings-025, whose frame shows it; not photographed on its own"
+    },
+    "settings-084": {
+      "kind": "none",
+      "reason": "same screen as settings-025, whose frame shows it; not photographed on its own"
+    },
+    "settings-085": {
+      "kind": "none",
+      "reason": "same screen as settings-025, whose frame shows it; not photographed on its own"
+    },
+    "settings-086": {
+      "kind": "none",
+      "reason": "same screen as settings-025, whose frame shows it; not photographed on its own"
+    },
+    "settings-087": {
+      "kind": "none",
+      "reason": "same screen as settings-028, whose frame shows it; not photographed on its own"
+    },
+    "settings-088": {
+      "kind": "none",
+      "reason": "same screen as settings-028, whose frame shows it; not photographed on its own"
+    },
+    "settings-089": {
+      "kind": "none",
+      "reason": "same screen as settings-028, whose frame shows it; not photographed on its own"
+    },
+    "settings-090": {
+      "kind": "none",
+      "reason": "same screen as settings-028, whose frame shows it; not photographed on its own"
+    },
+    "settings-091": {
+      "kind": "none",
+      "reason": "same screen as settings-028, whose frame shows it; not photographed on its own"
+    },
+    "settings-092": {
+      "kind": "none",
+      "reason": "same screen as settings-028, whose frame shows it; not photographed on its own"
+    },
+    "settings-093": {
+      "kind": "none",
+      "reason": "same screen as settings-028, whose frame shows it; not photographed on its own"
+    },
+    "settings-094": {
+      "kind": "none",
+      "reason": "same screen as settings-030, whose frame shows it; not photographed on its own"
+    },
+    "settings-095": {
+      "kind": "none",
+      "reason": "same screen as settings-030, whose frame shows it; not photographed on its own"
+    },
+    "settings-096": {
+      "kind": "none",
+      "reason": "same screen as settings-031, whose frame shows it; not photographed on its own"
+    },
+    "settings-097": {
+      "kind": "none",
+      "reason": "same screen as settings-031, whose frame shows it; not photographed on its own"
+    },
+    "settings-098": {
+      "kind": "none",
+      "reason": "same screen as settings-031, whose frame shows it; not photographed on its own"
+    },
+    "settings-099": {
+      "kind": "none",
+      "reason": "same screen as settings-042, whose frame shows it; not photographed on its own"
+    },
+    "settings-100": {
+      "kind": "none",
+      "reason": "same screen as settings-042, whose frame shows it; not photographed on its own"
+    },
+    "settings-101": {
+      "kind": "none",
+      "reason": "same screen as settings-042, whose frame shows it; not photographed on its own"
+    },
+    "settings-102": {
+      "kind": "none",
+      "reason": "same screen as settings-042, whose frame shows it; not photographed on its own"
+    },
+    "settings-103": {
+      "kind": "none",
+      "reason": "same screen as settings-032, whose frame shows it; not photographed on its own"
+    },
+    "settings-104": {
+      "kind": "none",
+      "reason": "same screen as settings-032, whose frame shows it; not photographed on its own"
+    },
+    "settings-105": {
+      "kind": "none",
+      "reason": "same screen as settings-032, whose frame shows it; not photographed on its own"
+    },
+    "settings-106": {
+      "kind": "none",
+      "reason": "same screen as settings-033, whose frame shows it; not photographed on its own"
+    },
+    "settings-107": {
+      "kind": "none",
+      "reason": "same screen as settings-033, whose frame shows it; not photographed on its own"
+    },
+    "settings-108": {
+      "kind": "none",
+      "reason": "same screen as settings-034, whose frame shows it; not photographed on its own"
+    },
+    "settings-109": {
+      "kind": "none",
+      "reason": "same screen as settings-034, whose frame shows it; not photographed on its own"
+    },
+    "settings-110": {
+      "kind": "none",
+      "reason": "same screen as settings-034, whose frame shows it; not photographed on its own"
+    },
+    "settings-111": {
+      "kind": "none",
+      "reason": "same screen as settings-036, whose frame shows it; not photographed on its own"
+    },
+    "settings-112": {
+      "kind": "none",
+      "reason": "same screen as settings-036, whose frame shows it; not photographed on its own"
+    },
+    "settings-113": {
+      "kind": "none",
+      "reason": "same screen as settings-036, whose frame shows it; not photographed on its own"
+    },
+    "settings-114": {
+      "kind": "none",
+      "reason": "same screen as settings-038, whose frame shows it; not photographed on its own"
+    },
+    "settings-115": {
+      "kind": "none",
+      "reason": "same screen as settings-038, whose frame shows it; not photographed on its own"
+    },
+    "settings-116": {
+      "kind": "none",
+      "reason": "same screen as settings-040, whose frame shows it; not photographed on its own"
+    },
+    "settings-117": {
+      "kind": "none",
+      "reason": "same screen as settings-040, whose frame shows it; not photographed on its own"
+    },
+    "settings-118": {
+      "kind": "none",
+      "reason": "same screen as settings-040, whose frame shows it; not photographed on its own"
+    },
+    "transactions-015": {
+      "kind": "failed",
+      "reason": "Needs a second saved account on the device; the mock has a single user."
+    },
+    "transactions-017": {
+      "kind": "failed",
+      "reason": "Unclaimed deposits are reported by the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "transactions-018": {
+      "kind": "failed",
+      "reason": "Unclaimed deposits are reported by the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "transactions-019": {
+      "kind": "failed",
+      "reason": "Unclaimed deposits are reported by the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "transactions-020": {
+      "kind": "failed",
+      "reason": "Unclaimed deposits are reported by the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "transactions-021": {
+      "kind": "failed",
+      "reason": "Unclaimed deposits are reported by the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "transactions-022": {
+      "kind": "failed",
+      "reason": "Unclaimed deposits are reported by the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "transactions-023": {
+      "kind": "failed",
+      "reason": "Unclaimed deposits are reported by the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "transactions-024": {
+      "kind": "failed",
+      "reason": "Unclaimed deposits are reported by the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
+    },
+    "transactions-025": {
+      "kind": "failed",
+      "reason": "Deposits being claimed are on-chain deposits the SDK reports; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises and the non-custodial wallet serves nothing."
+    },
+    "transactions-026": {
+      "kind": "none",
+      "reason": "same screen as transactions-001, whose frame shows it; not photographed on its own"
+    },
+    "transactions-027": {
+      "kind": "none",
+      "reason": "same screen as transactions-002, whose frame shows it; not photographed on its own"
+    },
+    "transactions-028": {
+      "kind": "none",
+      "reason": "same screen as transactions-002, whose frame shows it; not photographed on its own"
+    },
+    "transactions-029": {
+      "kind": "none",
+      "reason": "same screen as transactions-003, whose frame shows it; not photographed on its own"
+    },
+    "transactions-030": {
+      "kind": "none",
+      "reason": "same screen as transactions-004, whose frame shows it; not photographed on its own"
+    },
+    "transactions-031": {
+      "kind": "none",
+      "reason": "same screen as transactions-005, whose frame shows it; not photographed on its own"
+    },
+    "transactions-032": {
+      "kind": "none",
+      "reason": "same screen as transactions-007, whose frame shows it; not photographed on its own"
+    },
+    "transactions-033": {
+      "kind": "none",
+      "reason": "same screen as transactions-007, whose frame shows it; not photographed on its own"
+    },
+    "transactions-034": {
+      "kind": "none",
+      "reason": "same screen as transactions-007, whose frame shows it; not photographed on its own"
+    },
+    "transactions-035": {
+      "kind": "none",
+      "reason": "same screen as transactions-007, whose frame shows it; not photographed on its own"
+    },
+    "transactions-036": {
+      "kind": "none",
+      "reason": "same screen as transactions-009, whose frame shows it; not photographed on its own"
+    },
+    "transactions-037": {
+      "kind": "none",
+      "reason": "same screen as transactions-009, whose frame shows it; not photographed on its own"
+    },
+    "transactions-038": {
+      "kind": "none",
+      "reason": "same screen as transactions-010, whose frame shows it; not photographed on its own"
+    },
+    "transactions-039": {
+      "kind": "none",
+      "reason": "same screen as transactions-010, whose frame shows it; not photographed on its own"
+    },
+    "transactions-040": {
+      "kind": "none",
+      "reason": "same screen as transactions-010, whose frame shows it; not photographed on its own"
+    },
+    "transactions-041": {
+      "kind": "none",
+      "reason": "same screen as transactions-011, whose frame shows it; not photographed on its own"
+    },
+    "transactions-042": {
+      "kind": "none",
+      "reason": "same screen as transactions-011, whose frame shows it; not photographed on its own"
+    },
+    "transactions-043": {
+      "kind": "none",
+      "reason": "same screen as transactions-011, whose frame shows it; not photographed on its own"
+    },
+    "transactions-044": {
+      "kind": "none",
+      "reason": "same screen as transactions-012, whose frame shows it; not photographed on its own"
+    },
+    "transactions-045": {
+      "kind": "none",
+      "reason": "same screen as transactions-012, whose frame shows it; not photographed on its own"
+    },
+    "transactions-046": {
+      "kind": "none",
+      "reason": "same screen as transactions-013, whose frame shows it; not photographed on its own"
+    },
+    "transactions-047": {
+      "kind": "none",
+      "reason": "same screen as transactions-014, whose frame shows it; not photographed on its own"
+    },
+    "transactions-048": {
+      "kind": "none",
+      "reason": "same screen as transactions-014, whose frame shows it; not photographed on its own"
+    },
+    "transactions-049": {
+      "kind": "none",
+      "reason": "same screen as transactions-016, whose frame shows it; not photographed on its own"
+    },
+    "transactions-050": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "transactions-051": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "transactions-052": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "transactions-053": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "transactions-054": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "transactions-055": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "transactions-056": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "transactions-057": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "transactions-058": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "transactions-059": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "transactions-060": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    },
+    "transactions-061": {
+      "kind": "none",
+      "reason": "not photographed on its own yet"
+    }
+  }
+}
