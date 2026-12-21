@@ -22,6 +22,7 @@ import {
   NotesToSelfBackupErrorReason,
 } from "@app/self-custodial/notes-to-self-backup/encryption"
 import { deriveBundleEncryptionKeyHex } from "@app/self-custodial/recovery-bundle/identity"
+import { encryptAesGcm } from "@app/utils/crypto"
 
 const TEST_MNEMONIC =
   "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
@@ -119,6 +120,39 @@ describe("notes to self backup file", () => {
           key,
         ),
       NotesToSelfBackupErrorReason.WalletMismatch,
+    )
+  })
+
+  it("refuses a file whose envelope names another wallet", () => {
+    const payload = JSON.parse(buildNotesToSelfBackupPayload(NOTES, WALLET, key))
+
+    expectReason(
+      () =>
+        decryptNotesToSelfBackupPayload(
+          JSON.stringify({ ...payload, walletIdentityPublicKey: "03cd" }),
+          WALLET,
+          key,
+        ),
+      NotesToSelfBackupErrorReason.WalletMismatch,
+    )
+  })
+
+  it("refuses a newer schema inside the encrypted data", () => {
+    const payload = JSON.parse(buildNotesToSelfBackupPayload(NOTES, WALLET, key))
+    const { data, iv } = encryptAesGcm(
+      JSON.stringify({ schema: "blink.transaction-notes.v2", ...WALLET, notes: NOTES }),
+      key,
+      { ivLength: 12 },
+    )
+
+    expectReason(
+      () =>
+        decryptNotesToSelfBackupPayload(
+          JSON.stringify({ ...payload, data, iv }),
+          WALLET,
+          key,
+        ),
+      NotesToSelfBackupErrorReason.UnsupportedSchema,
     )
   })
 })

@@ -67,8 +67,12 @@ jest.mock("@app/self-custodial/recovery-bundle/cloud", () => ({
     const content = cloud.get(fileName) ?? null
     return { success: true, content, fileId: content === null ? null : fileName }
   },
-  attemptSilentCloudUpload: async (content: string, fileName: string) => {
-    mockUpload(fileName)
+  attemptSilentCloudUpload: async (
+    content: string,
+    fileName: string,
+    knownFileId?: string | null,
+  ) => {
+    mockUpload(fileName, knownFileId)
     await mockDuringUpload?.()
     if (mockUploadFails) return { success: false, reason: "auth" }
     cloud.set(fileName, content)
@@ -228,6 +232,16 @@ describe("syncTransactionNotesToSelf", () => {
     expect(phoneTexts()).toEqual({ "tx-1": "Rent March" })
     expect(peekTransactionNotesToSelf(ACCOUNT)?.notes["tx-1"].text).toBe("Rent March")
     expect(mockUpload).not.toHaveBeenCalled()
+  })
+
+  it("uploads to the file the download found, without looking it up again", async () => {
+    await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+    await sync()
+    expect(mockUpload).toHaveBeenLastCalledWith(CLOUD_FILE, null)
+
+    await writeTransactionNoteToSelf(ACCOUNT, "tx-2", "Coffee")
+    await sync()
+    expect(mockUpload).toHaveBeenLastCalledWith(CLOUD_FILE, CLOUD_FILE)
   })
 
   it("restores normally when the cloud has no notes file, uploading no empty one", async () => {

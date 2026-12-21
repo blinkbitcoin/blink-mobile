@@ -29,9 +29,10 @@ jest.mock("@app/self-custodial/notes-to-self-backup/sync", () => ({
 }))
 
 let mockMnemonic: string | null = "seed words"
+const mockGetMnemonic = jest.fn(async () => mockMnemonic)
 jest.mock("@app/utils/storage/secureStorage", () => ({
   __esModule: true,
-  default: { getMnemonicForAccount: async () => mockMnemonic },
+  default: { getMnemonicForAccount: () => mockGetMnemonic() },
 }))
 
 /** The phone's notes: cloudSyncedVersion absent means nothing was synced on this install. */
@@ -89,6 +90,7 @@ describe("useNotesToSelfCloudSync", () => {
     mockActiveAccount = { id: "account-1", type: AccountType.SelfCustodial }
     mockIsCloudBackedUp = true
     mockMnemonic = "seed words"
+    mockGetMnemonic.mockClear()
     mockLocalNotes = { version: 3, cloudSyncedVersion: 3 }
     mockWalletSyncedAlready = false
     mockStopSaved.mockClear()
@@ -259,6 +261,8 @@ describe("useNotesToSelfCloudSync", () => {
     act(() => jest.advanceTimersByTime(NOTES_SYNC_AFTER_SAVE_MS))
     await flush()
 
+    // The timer never fires: not even the seed is read
+    expect(mockGetMnemonic).not.toHaveBeenCalled()
     expect(mockSync).not.toHaveBeenCalled()
     expect(mockStopSaved).toHaveBeenCalledTimes(1)
     expect(removeAppListener).toHaveBeenCalledTimes(1)
