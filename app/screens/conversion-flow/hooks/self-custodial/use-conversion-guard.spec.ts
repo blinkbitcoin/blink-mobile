@@ -39,6 +39,7 @@ jest.mock('@react-native-firebase/crashlytics', () =>
 
 const buildQuote = (amountAdjustment?: ConvertAmountAdjustment): ConvertQuote => ({
   feeAmount: toUsdMoneyAmount(5),
+  toAmount: toUsdMoneyAmount(495),
   amountAdjustment,
   execute: jest.fn().mockResolvedValue({ status: PaymentResultStatus.Success }),
 });

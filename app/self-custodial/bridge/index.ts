@@ -1,3 +1,4 @@
+export { sdkErrorTagOf } from '../sdk-error';
 export {
   deleteContact,
   findOrCreateContact,

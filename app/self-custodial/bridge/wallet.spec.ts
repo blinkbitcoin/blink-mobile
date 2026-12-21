@@ -5,6 +5,7 @@ import {
   getPaymentById,
   getUserSettings,
   getWalletInfo,
+  lightningAddressDescription,
   listAllPayments,
   listPayments,
   listReceivedPaymentsOldestFirst,
@@ -14,6 +15,7 @@ import {
   syncSelfCustodialWallet,
 } from '@app/self-custodial/bridge/wallet';
 import { defaultExternalSigners, Network } from '@breeztech/breez-sdk-spark-react-native';
+import { it } from '@jest/globals';
 
 const mockReportError = jest.fn();
 
@@ -365,10 +367,72 @@ describe('registerLightningAddress', () => {
     const result = await registerLightningAddress(
       { registerLightningAddress: register } as never,
       'alice',
+      'staging.blink.sv',
     );
 
     expect(register).toHaveBeenCalledWith(expect.objectContaining({ username: 'alice' }));
     expect(result).toEqual({ lightningAddress: 'alice@staging.blink.sv' });
+  });
+
+  /** 0.32 sends no description when given none, and our LNURL server requires one: the
+   *  app sends the text 0.27 sent itself, so the request and its signature stay as they
+   *  were (spark-sdk `default_description`). */
+  it('registers with the description the SDK sent up to 0.27', async () => {
+    const register = jest.fn().mockResolvedValue({});
+
+    await registerLightningAddress(
+      { registerLightningAddress: register } as never,
+      'alice',
+      'staging.blink.sv',
+    );
+
+    expect(register).toHaveBeenCalledWith({
+      username: 'alice',
+      description: 'Pay to alice@staging.blink.sv',
+    });
+  });
+});
+
+describe('lightningAddressDescription', () => {
+  it.each([
+    {
+      label: 'the username as typed',
+      username: 'alice',
+      domain: 'blink.sv',
+      expected: 'Pay to alice@blink.sv',
+    },
+    {
+      label: 'a username trimmed and lowercased',
+      username: '  Alice ',
+      domain: 'blink.sv',
+      expected: 'Pay to alice@blink.sv',
+    },
+    {
+      label: 'a domain with a port',
+      username: 'bob',
+      domain: 'localhost:8080',
+      expected: 'Pay to bob@localhost:8080',
+    },
+    {
+      label: 'a domain given as a URL',
+      username: 'bob',
+      domain: 'http://10.0.2.2:8181',
+      expected: 'Pay to bob@10.0.2.2:8181',
+    },
+    {
+      label: "a domain with the scheme's own port",
+      username: 'bob',
+      domain: 'https://blink.sv:443',
+      expected: 'Pay to bob@blink.sv',
+    },
+    {
+      label: 'a domain in capitals',
+      username: 'bob',
+      domain: 'Staging.Blink.SV',
+      expected: 'Pay to bob@staging.blink.sv',
+    },
+  ])('spells $label as the SDK did', ({ username, domain, expected }) => {
+    expect(lightningAddressDescription(username, domain)).toBe(expected);
   });
 });
 

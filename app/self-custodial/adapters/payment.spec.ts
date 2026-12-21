@@ -49,6 +49,9 @@ jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   ReceivePaymentRequest: {
     create: (args: unknown) => args,
   },
+  Bolt11InvoiceDescription: {
+    Memo: jest.fn((args: unknown) => ({ tag: 'Memo', inner: args })),
+  },
   ReceivePaymentMethod: {
     Bolt11Invoice: jest.fn((args: unknown) => ({ tag: 'Bolt11Invoice', inner: args })),
     BitcoinAddress: jest.fn((args: unknown) => ({ tag: 'BitcoinAddress', inner: args })),

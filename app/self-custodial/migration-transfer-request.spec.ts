@@ -132,7 +132,7 @@ describe('buildMigrationTransferRequest', () => {
       paymentMethod: {
         tag: 'Bolt11Invoice',
         inner: {
-          description: '',
+          description: { tag: 'Memo', inner: { memo: '' } },
           amountSats: undefined,
           expirySecs: 24 * 60 * 60,
           paymentHash: undefined,
@@ -144,7 +144,7 @@ describe('buildMigrationTransferRequest', () => {
     // toHaveBeenCalledWith ignores undefined fields; the SDK must also get none of its own
     // preimage or signing key from the handover.
     expect(mockReceivePayment.mock.calls[0][0].paymentMethod.inner).toStrictEqual({
-      description: '',
+      description: { tag: 'Memo', inner: { memo: '' } },
       amountSats: undefined,
       expirySecs: 24 * 60 * 60,
       paymentHash: undefined,

@@ -4,7 +4,7 @@ import type { NormalizedTransaction } from '@app/types/transaction';
 import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
 import { listPayments } from '../bridge';
-import { isKnownPayment, mapSelfCustodialTransactions } from '../mappers/transaction';
+import { isShownInHistory, mapSelfCustodialTransactions } from '../mappers/transaction';
 
 /**
  * How many raw SDK payments each request asks for. Everything that pages through the
@@ -31,7 +31,7 @@ export const fetchAndMapPayments = async (
   pageSize: number = TRANSACTIONS_PER_PAGE,
 ): Promise<PaymentsPage> => {
   const response = await listPayments(sdk, offset, pageSize);
-  const mapped = mapSelfCustodialTransactions(response.payments.filter(isKnownPayment));
+  const mapped = mapSelfCustodialTransactions(response.payments.filter(isShownInHistory));
   const transactions =
     __DEV__ && offset === 0 && mapped.length === 0
       ? getSyntheticSelfCustodialTransactions(getDevScenario())

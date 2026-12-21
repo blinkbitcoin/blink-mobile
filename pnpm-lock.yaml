@@ -281,8 +281,8 @@ importers:
         specifier: 0.1.2
         version: 0.1.2(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       '@breeztech/breez-sdk-spark-react-native':
-        specifier: 0.29.0
-        version: 0.29.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
+        specifier: 0.32.0
+        version: 0.32.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       '@formatjs/intl-getcanonicallocales':
         specifier: ^4.0.0
         version: 4.0.0
@@ -592,7 +592,7 @@ importers:
         version: 2.6.9
       '@blinkbitcoin/app-tooling':
         specifier: github:blinkbitcoin/shared-workflows#03ccaf90b42ba99c4d527d14c09430d4480e01f7&path:/packages/app-tooling
-        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/03ccaf90b42ba99c4d527d14c09430d4480e01f7#path:/packages/app-tooling(@biomejs/biome@2.6.9)(@commitlint/config-conventional@21.2.4)(jest@30.5.2(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)))(lefthook@2.2.4)(oxlint@1.95.0)(typescript@7.1.2)
+        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/03ccaf90b42ba99c4d527d14c09430d4480e01f7#path:/packages/app-tooling(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2))
       '@blinkbitcoin/shard-runner':
         specifier: github:blinkbitcoin/shared-workflows#03ccaf90b42ba99c4d527d14c09430d4480e01f7&path:/packages/shard-runner
         version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/03ccaf90b42ba99c4d527d14c09430d4480e01f7#path:/packages/shard-runner
@@ -1345,36 +1345,18 @@ packages:
     engines: {node: '>=22.12'}
     hasBin: true
     peerDependencies:
-      '@biomejs/biome': '>=2.5.0'
-      '@commitlint/config-conventional': '>=21.0.0'
       '@expo/fingerprint': '>=0.20.0'
       '@playwright/test': '>=1.62.0'
       eslint-plugin-expo: '>=1.1.0'
-      jest: '>=30.0.0'
       jest-expo: '>=57.0.0'
-      lefthook: '>=2.0.0'
-      oxlint: '>=1.95.0'
-      typescript: '>=5.0.0'
     peerDependenciesMeta:
-      '@biomejs/biome':
-        optional: true
-      '@commitlint/config-conventional':
-        optional: true
       '@expo/fingerprint':
         optional: true
       '@playwright/test':
         optional: true
       eslint-plugin-expo:
         optional: true
-      jest:
-        optional: true
       jest-expo:
-        optional: true
-      lefthook:
-        optional: true
-      oxlint:
-        optional: true
-      typescript:
         optional: true
 
   '@blinkbitcoin/blink-client@1.1.1':
@@ -1406,8 +1388,8 @@ packages:
     engines: {node: '>=26'}
     hasBin: true
 
-  '@breeztech/breez-sdk-spark-react-native@0.29.0':
-    resolution: {integrity: sha512-TMrfry6k9Rv3f7ZIMUPHWP3CBx6b7GspOsk1xylMqU8EuXMhZ4oaTzLsTuW0ExB9bsKefB7w77X+5nTFYUAH5A==}
+  '@breeztech/breez-sdk-spark-react-native@0.32.0':
+    resolution: {integrity: sha512-BZOPZZsMTikKzoYhFNlYJ7vPs/TpuFCy8JIBPLU3357GGog7/A3Z0R3E+LYnYmLLPBZ9qR/uGttKudGlOZTNxg==}
     peerDependencies:
       react: '*'
       react-native: '*'
@@ -9052,7 +9034,7 @@ snapshots:
       '@noble/hashes': 1.8.0
       '@noble/secp256k1': 1.7.1
 
-  '@blinkbitcoin/app-tooling@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/03ccaf90b42ba99c4d527d14c09430d4480e01f7#path:/packages/app-tooling(@biomejs/biome@2.6.9)(@commitlint/config-conventional@21.2.4)(jest@30.5.2(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)))(lefthook@2.2.4)(oxlint@1.95.0)(typescript@7.1.2)':
+  '@blinkbitcoin/app-tooling@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/03ccaf90b42ba99c4d527d14c09430d4480e01f7#path:/packages/app-tooling(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2))':
     optionalDependencies:
       '@biomejs/biome': 2.6.9
       '@commitlint/config-conventional': 21.2.4
@@ -9060,6 +9042,15 @@ snapshots:
       lefthook: 2.2.4
       oxlint: 1.95.0
       typescript: 7.1.2
+    transitivePeerDependencies:
+      - '@types/node'
+      - babel-plugin-macros
+      - esbuild-register
+      - node-notifier
+      - oxlint-tsgolint
+      - supports-color
+      - ts-node
+      - vite-plus
 
   '@blinkbitcoin/blink-client@1.1.1(@bitcoinerlab/secp256k1@1.1.1)(@noble/hashes@1.8.0)(@scure/base@1.2.6)(bitcoinjs-lib@7.0.5(typescript@7.1.2))(bolt11@1.4.2)(libphonenumber-js@1.13.18)(lnurl-pay@5.0.2(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))':
     dependencies:
@@ -9094,7 +9085,7 @@ snapshots:
       - supports-color
       - zod
 
-  '@breeztech/breez-sdk-spark-react-native@0.29.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)':
+  '@breeztech/breez-sdk-spark-react-native@0.32.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)

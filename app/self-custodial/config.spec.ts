@@ -320,20 +320,16 @@ describe('Spark token per network', () => {
     expect(hasSparkTokenFor(Network.Regtest)).toBe(false);
   });
 
-  it('treats an empty regtest token as none', async () => {
-    const { sparkTokenIdentifierFor } = await loadConfig({ SPARK_REGTEST_TOKEN_IDENTIFIER: '' });
-
-    expect(sparkTokenIdentifierFor(Network.Regtest)).toBeNull();
-  });
-
-  it('uses the regtest token a build names', async () => {
+  /** 0.32 converts on mainnet only, so a regtest token would open a dollar wallet that
+   *  cannot convert. */
+  it('has no token on regtest even when the build names one', async () => {
     const { sparkTokenIdentifierFor, hasSparkTokenFor } = await loadConfig({
       SPARK_REGTEST_TOKEN_IDENTIFIER: 'btknrt1-test',
     });
 
-    expect(sparkTokenIdentifierFor(Network.Regtest)).toBe('btknrt1-test');
+    expect(sparkTokenIdentifierFor(Network.Regtest)).toBeNull();
     expect(sparkTokenIdentifierFor(Network.Mainnet)).toBe('mainnet-token');
-    expect(hasSparkTokenFor(Network.Regtest)).toBe(true);
+    expect(hasSparkTokenFor(Network.Regtest)).toBe(false);
   });
 
   /** Its caller only decides what to show; the SDK connect reports the misconfiguration. */
@@ -351,12 +347,10 @@ describe('Spark token per network', () => {
   });
 
   it('follows the network the SDK was configured for', async () => {
-    const { setSparkTokenNetwork, sparkTokenIdentifier } = await loadConfig({
-      SPARK_REGTEST_TOKEN_IDENTIFIER: 'btknrt1-test',
-    });
+    const { setSparkTokenNetwork, sparkTokenIdentifier } = await loadConfig();
 
     setSparkTokenNetwork(Network.Regtest);
-    expect(sparkTokenIdentifier()).toBe('btknrt1-test');
+    expect(sparkTokenIdentifier()).toBeNull();
 
     setSparkTokenNetwork(Network.Mainnet);
     expect(sparkTokenIdentifier()).toBe('mainnet-token');

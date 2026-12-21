@@ -1092,6 +1092,43 @@ describe('useSdkLifecycle: connectivity and retries', () => {
     });
   });
 
+  /** A sync that failed is tried again on the SDK's own interval, a minute, in 0.27.1 as
+   *  in 0.32 (a failed wallet sync still resolves, `sdk/runtime/client.rs`): the app's
+   *  10-second poll only refreshes what the wallets show. */
+  describe('the 10-second poll', () => {
+    const pollOf = (setIntervalSpy: jest.SpyInstance) =>
+      setIntervalSpy.mock.calls.find(([, ms]) => ms === 10000)?.[0] as () => void;
+
+    /** The jest setup mocks `currentState` as a function, so the test sets the state it
+     *  runs in and puts the mock back afterwards. */
+    const appState = AppState as unknown as { currentState: unknown };
+    const mockedCurrentState = appState.currentState;
+
+    afterEach(() => {
+      appState.currentState = mockedCurrentState;
+      jest.restoreAllMocks();
+    });
+
+    it('asks the SDK for no sync while the app is active', async () => {
+      appState.currentState = 'active';
+      const setIntervalSpy = jest.spyOn(global, 'setInterval');
+      const sdk = { id: 'sdk-1', getInfo: jest.fn(), syncWallet: jest.fn() };
+      mockInitSdk.mockResolvedValue(sdk);
+      const listener = captureListener();
+
+      renderHook(() => useSdkLifecycle('acct-1', 0));
+      await waitFor(() => {
+        expect(listener.current).not.toBeNull();
+      });
+      await act(async () => {
+        pollOf(setIntervalSpy)();
+      });
+
+      expect(sdk.syncWallet).not.toHaveBeenCalled();
+      expect(sdk.getInfo).not.toHaveBeenCalled();
+    });
+  });
+
   describe('retryCount as effect dependency', () => {
     it('retries the entire init flow when retryCount changes', async () => {
       mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));

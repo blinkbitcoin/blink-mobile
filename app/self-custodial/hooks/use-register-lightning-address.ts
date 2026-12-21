@@ -7,6 +7,8 @@ import {
   checkLightningAddressAvailable,
   registerLightningAddress,
 } from '@app/self-custodial/bridge';
+import { lnurlDomainFor } from '@app/self-custodial/config';
+import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import { measure, ScEvent } from '@app/self-custodial/measurement';
 import { BackupStatus, useBackupState } from '@app/self-custodial/providers/backup-state';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
@@ -26,6 +28,10 @@ export const useRegisterLightningAddress = (
 ): UseRegisterLightningAddress => {
   const { sdk, updateCurrentSelfCustodialAccount } = useSelfCustodialWallet();
   const { backupState } = useBackupState();
+  /** The domain the wallet connected with whenever the request can reach the server.
+   *  The developer outage switch points it at a host that answers nothing, and may have
+   *  flipped since the wallet connected. */
+  const lnurlDomain = lnurlDomainFor(useSparkNetwork());
   const guard = useInFlightGuard();
   const [lnAddress, setLnAddressValue] = useState('');
   const [error, setError] = useState<SetUsernameError | undefined>();
@@ -59,7 +65,7 @@ export const useRegisterLightningAddress = (
           setError(SetUsernameError.ADDRESS_UNAVAILABLE);
           return;
         }
-        await registerLightningAddress(sdk, lnAddress);
+        await registerLightningAddress(sdk, lnAddress, lnurlDomain);
         measure(ScEvent.LightningAddressRegistered);
         await updateCurrentSelfCustodialAccount();
         onRegistered();

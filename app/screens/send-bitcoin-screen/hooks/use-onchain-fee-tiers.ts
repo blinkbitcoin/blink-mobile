@@ -2,6 +2,7 @@ import {
   assertFeePolicyApplied,
   extractOnchainFees,
   prepareSend,
+  sdkErrorTagOf,
 } from '@app/self-custodial/bridge';
 import { buildZeroTiers, type FeeTierInfo, FeeTierOption, FeeUnit } from '@app/types/fee-tiers';
 import { FEE_TIER_ETA_MINUTES } from '@app/types/payment';
@@ -51,10 +52,13 @@ const SDK_ERROR_TAG_MAP: Partial<Record<SdkErrorTags, SdkFeeError>> = {
 };
 
 export const classifySdkFeeError = (err: unknown): SdkFeeError => {
-  if (SdkError.instanceOf(err)) {
-    return SDK_ERROR_TAG_MAP[err.tag] ?? SdkFeeError.Generic;
-  }
-  return SdkFeeError.Generic;
+  if (!SdkError.instanceOf(err)) return SdkFeeError.Generic;
+  /** A conversion behind the send under the provider's minimum (0.32): the sender's to
+   *  fix by the amount, as a too-low amount is. */
+  const isConversionTooSmall =
+    err.tag === SdkErrorTags.ConversionAmountOutOfRange && err.inner.tooSmall;
+  if (isConversionTooSmall) return SdkFeeError.InvalidInput;
+  return SDK_ERROR_TAG_MAP[sdkErrorTagOf(err)] ?? SdkFeeError.Generic;
 };
 
 /** Causes the sender fixes by changing the amount; anything else is worth a look. */

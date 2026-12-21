@@ -43,10 +43,15 @@ const mockFindLostConversion = jest.fn();
 /** Where the wallet's received payments stood as the conversion went out. */
 const MARK = { walletClockSec: 1_700_000_000, knownPaymentIds: ['rcv-before'] };
 const mockMarkReceivedHistory = jest.fn();
+/** Past a lost conversion's window, whether the SDK still holds a conversion of the
+ *  user's pending (0.32): none unless a test says so. */
+const mockFindPendingOwnConversion = jest.fn();
 
 jest.mock('@app/self-custodial/payment-details/lost-send', () => ({
   ...jest.requireActual('@app/self-custodial/payment-details/lost-send'),
   findLostConversion: (...args: unknown[]) => mockFindLostConversion(...args),
+  findPendingOwnConversion: (...args: unknown[]) =>
+    mockFindPendingOwnConversion(...args) ?? Promise.resolve({ status: 'not-found', failed: [] }),
   markReceivedHistory: (...args: unknown[]) => mockMarkReceivedHistory(...args),
 }));
 
@@ -493,6 +498,145 @@ describe('createGetConversionQuote — error handling', () => {
     expect(mockRecordError).toHaveBeenCalled();
   });
 
+  /** From 0.32 the provider rounds a dollar output down to the cent, so the corrected
+   *  quote can still ask for one cent's worth more than the balance holds. */
+  const quoteEstimate = (amountIn: number, amountOut: number) => ({
+    paymentMethod: {},
+    conversionEstimate: {
+      amountIn: BigInt(amountIn),
+      amountOut: BigInt(amountOut),
+      fee: BigInt(50),
+      amountAdjustment: undefined,
+    },
+  });
+  const convertAllSdk = (...estimates: ReturnType<typeof quoteEstimate>[]) => {
+    const prepareSendPayment = jest.fn();
+    for (const estimate of estimates) {
+      prepareSendPayment.mockResolvedValueOnce(estimate);
+    }
+    return {
+      prepareSendPayment,
+      sendPayment: jest.fn(),
+      receivePayment: jest.fn().mockResolvedValue({ paymentRequest: 'sp1own-spark-address' }),
+      getInfo: jest.fn().mockResolvedValue({
+        balanceSats: BigInt(5000),
+        tokenBalances: {
+          'usdb-token-id': {
+            balance: BigInt(0),
+            tokenMetadata: { identifier: 'usdb-token-id', decimals: 6 },
+          },
+        },
+      }),
+    };
+  };
+  const convertAll = (sdk: ReturnType<typeof convertAllSdk>) =>
+    createGetConversionQuote(sdk as never)({
+      fromAmount: toBtcMoneyAmount(5000),
+      toAmount: toUsdMoneyAmount(180),
+      direction: ConvertDirection.BtcToUsd,
+    });
+  const askedAmountOf = (sdk: ReturnType<typeof convertAllSdk>, call: number) =>
+    sdk.prepareSendPayment.mock.calls[call][0].amount;
+
+  it('asks for one cent less when the corrected quote still needs more than the balance', async () => {
+    mockFetchLimits.mockResolvedValue({ minFromAmount: null, minToAmount: null });
+    const sdk = convertAllSdk(
+      quoteEstimate(2500, 900_000),
+      quoteEstimate(5100, 1_800_000),
+      quoteEstimate(5001, 1_764_705),
+      quoteEstimate(4990, 1_754_705),
+    );
+
+    const quote = await convertAll(sdk);
+
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(4);
+    expect(askedAmountOf(sdk, 2)).toBe(BigInt(1_764_705));
+    expect(askedAmountOf(sdk, 3)).toBe(BigInt(1_764_705 - 10_000));
+    expect(quote).toBeDefined();
+  });
+
+  /** No quote is offered that spends more than the input: the confirm asks for a new one. */
+  it('offers no quote when the one a cent less cannot be had', async () => {
+    mockFetchLimits.mockResolvedValue({ minFromAmount: null, minToAmount: null });
+    const sdk = convertAllSdk(
+      quoteEstimate(2500, 900_000),
+      quoteEstimate(5100, 1_800_000),
+      quoteEstimate(5001, 1_764_705),
+    );
+    sdk.prepareSendPayment.mockRejectedValueOnce(new Error('provider unavailable'));
+
+    await expect(convertAll(sdk)).rejects.toThrow('No conversion quote fits');
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(4);
+  });
+
+  it('offers no quote when a cent less would ask for nothing', async () => {
+    mockFetchLimits.mockResolvedValue({ minFromAmount: null, minToAmount: null });
+    const sdk = convertAllSdk(
+      quoteEstimate(5000, 10_000),
+      quoteEstimate(5100, 10_000),
+      quoteEstimate(5001, 9_803),
+    );
+
+    await expect(convertAll(sdk)).rejects.toThrow('No conversion quote fits');
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(3);
+  });
+
+  /** A transfer of part of the balance: the send would take the extra sats, so the quote
+   *  itself is held to the amount entered. */
+  it('never offers a partial transfer a quote that spends more than its input', async () => {
+    mockFetchLimits.mockResolvedValue({ minFromAmount: null, minToAmount: null });
+    const sdk = convertAllSdk(
+      quoteEstimate(2500, 900_000),
+      quoteEstimate(5100, 1_800_000),
+      quoteEstimate(5001, 1_764_705),
+      quoteEstimate(5002, 1_754_705),
+    );
+    sdk.getInfo.mockResolvedValue({
+      balanceSats: BigInt(50_000),
+      tokenBalances: {
+        'usdb-token-id': {
+          balance: BigInt(0),
+          tokenMetadata: { identifier: 'usdb-token-id', decimals: 6 },
+        },
+      },
+    });
+
+    await expect(convertAll(sdk)).rejects.toThrow('No conversion quote fits');
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(4);
+  });
+
+  it('asks for one sat less when a conversion to bitcoin still needs more than the balance', async () => {
+    mockFetchLimits.mockResolvedValue({ minFromAmount: null, minToAmount: null });
+    const sdk = convertAllSdk(
+      quoteEstimate(900_000, 2000),
+      quoteEstimate(1_836_000, 4000),
+      quoteEstimate(1_800_400, 3921),
+      quoteEstimate(1_799_900, 3920),
+    );
+
+    await createGetConversionQuote(sdk as never)({
+      fromAmount: toUsdMoneyAmount(180),
+      toAmount: toBtcMoneyAmount(4000),
+      direction: ConvertDirection.UsdToBtc,
+    });
+
+    expect(askedAmountOf(sdk, 2)).toBe(BigInt(3921));
+    expect(askedAmountOf(sdk, 3)).toBe(BigInt(3920));
+  });
+
+  it('asks for nothing more when the corrected quote fits the balance', async () => {
+    mockFetchLimits.mockResolvedValue({ minFromAmount: null, minToAmount: null });
+    const sdk = convertAllSdk(
+      quoteEstimate(2500, 900_000),
+      quoteEstimate(5100, 1_800_000),
+      quoteEstimate(5000, 1_764_705),
+    );
+
+    await convertAll(sdk);
+
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(3);
+  });
+
   it('propagates the configuration error when SPARK_TOKEN_IDENTIFIER is missing', async () => {
     mockFetchLimits.mockResolvedValue({ minFromAmount: 0, minToAmount: 0 });
     mockRequireTokenId.mockImplementationOnce(() => {
@@ -861,6 +1005,54 @@ describe('swap telemetry', () => {
 
     expect(loggedEvents()).toEqual(['sc_swap_completed']);
   });
+
+  describe('a quote the SDK refused as the price moved', () => {
+    const priceMoved = {
+      tag: 'Generic',
+      inner: ['The price moved: the quote delivers at least 860000, below the 870000 required'],
+    };
+
+    it('counts the refusal before the retry converts, and reports no error', async () => {
+      const sdk = createSdk();
+      sdk.sendPayment
+        .mockRejectedValueOnce(priceMoved)
+        .mockResolvedValueOnce({ payment: { id: 'cv-1', status: COMPLETED } });
+
+      const quote = await createGetConversionQuote(sdk as never)(params);
+      await executeQuote(quote);
+
+      expect(loggedEvents()).toEqual(['sc_conversion_price_moved', 'sc_swap_completed']);
+      expect(mockLogEvent).toHaveBeenCalledWith('sc_conversion_price_moved', {
+        network: 'mainnet',
+        direction: ConvertDirection.BtcToUsd,
+        source: 'manual',
+        attempt: '1',
+      });
+      expect(mockRecordError).not.toHaveBeenCalled();
+    });
+
+    it('counts both refusals when the retry is refused too, and reports no error', async () => {
+      const sdk = createSdk();
+      sdk.sendPayment.mockRejectedValue(priceMoved);
+
+      const quote = await createGetConversionQuote(sdk as never)({
+        ...params,
+        source: 'auto_convert',
+      });
+      await executeQuote(quote);
+
+      expect(loggedEvents()).toEqual([
+        'sc_conversion_price_moved',
+        'sc_conversion_price_moved',
+        'sc_swap_failed',
+      ]);
+      expect(mockLogEvent).toHaveBeenCalledWith(
+        'sc_conversion_price_moved',
+        expect.objectContaining({ source: 'auto_convert', attempt: '2' }),
+      );
+      expect(mockRecordError).not.toHaveBeenCalled();
+    });
+  });
 });
 
 // eslint-disable-next-line max-lines-per-function -- one suite, sharing the lost conversion fixtures below
@@ -885,9 +1077,13 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     syncWallet: jest.fn().mockResolvedValue({}),
   });
 
+  /** What the user entered: enough to cover every quote these tests make, of whatever
+   *  amount, since no quote is offered that pays in more than was entered. */
+  const ENTERED = 10_000;
+
   const quoteFor = (sdk: ReturnType<typeof throwingSdk>) =>
     createGetConversionQuote(sdk as never)({
-      fromAmount: toBtcMoneyAmount(PAID_IN),
+      fromAmount: toBtcMoneyAmount(ENTERED),
       toAmount: toUsdMoneyAmount(137),
       direction: ConvertDirection.BtcToUsd,
     });
@@ -1056,6 +1252,150 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
     expect(result.status).toBe('failed');
     expect(result.errors?.[0].code).toBeUndefined();
     expect(mockFindLostConversion).not.toHaveBeenCalled();
+    expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
+  });
+
+  describe('a quote the SDK refused as the price moved (0.32)', () => {
+    /** The SDK's text (orchestra.rs), raised before the deposit goes out. */
+    const priceMoved = {
+      tag: 'Generic',
+      inner: ['The price moved: the quote delivers at least 860000, below the 870000 required'],
+    };
+    const converted = { payment: { id: 'rcv-usdb', status: PaymentStatus.Completed } };
+
+    it('sends it once more, which converts it', async () => {
+      const sdk = throwingSdk();
+      sdk.sendPayment.mockRejectedValueOnce(priceMoved).mockResolvedValueOnce(converted);
+
+      const result = await executeQuote(await quoteFor(sdk));
+
+      expect(result).toEqual({ status: 'success', deliveredPaymentId: 'rcv-usdb' });
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(2);
+      expect(mockFindLostConversion).not.toHaveBeenCalled();
+    });
+
+    it('tells the price moved when refused again, and looks for nothing', async () => {
+      const sdk = throwingSdk();
+      sdk.sendPayment.mockRejectedValue(priceMoved);
+
+      const result = await executeQuote(await quoteFor(sdk));
+
+      expect(result.status).toBe('failed');
+      expect(result.errors?.[0].code).toBe(ConvertErrorCode.PriceMoved);
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(2);
+      expect(mockFindLostConversion).not.toHaveBeenCalled();
+    });
+
+    /** On mainnet the refusal read as a lost conversion, which held back every later one
+     *  for minutes, an auto-convert for 15. */
+    it('leaves nothing that holds back the next conversion', async () => {
+      const sdk = throwingSdk();
+      sdk.sendPayment
+        .mockRejectedValueOnce(priceMoved)
+        .mockRejectedValueOnce(priceMoved)
+        .mockResolvedValueOnce(converted);
+
+      await executeQuote(await quoteFor(sdk));
+      const next = await executeQuote(await quoteFor(sdk));
+
+      expect(next).toEqual({ status: 'success', deliveredPaymentId: 'rcv-usdb' });
+      expect(mockFindLostConversion).not.toHaveBeenCalled();
+      expect(mockFindPendingOwnConversion).not.toHaveBeenCalled();
+    });
+
+    it('looks for the one sent again when its answer is lost', async () => {
+      mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
+      const sdk = throwingSdk();
+      sdk.sendPayment
+        .mockRejectedValueOnce(priceMoved)
+        .mockRejectedValueOnce(new Error('connection reset'));
+
+      const result = await executeQuote(await quoteFor(sdk));
+
+      expect(result.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(2);
+      expect(mockFindLostConversion).toHaveBeenCalledTimes(1);
+    });
+
+    /** Nothing of this one went out, which settles nothing of the earlier one. */
+    it('keeps looking for an earlier lost conversion it was let through past', async () => {
+      mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
+      const sdk = throwingSdk();
+      await executeQuote(await quoteFor(sdk));
+      realTimePasses(PAST_THE_WINDOW_MS);
+      sdk.sendPayment.mockRejectedValue(priceMoved);
+
+      const refused = await executeQuote(await quoteFor(sdk));
+      mockFindLostConversion.mockClear();
+      await executeQuote(await quoteFor(sdk));
+
+      expect(refused.errors?.[0].code).toBe(ConvertErrorCode.PriceMoved);
+      expect(mockFindLostConversion).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends no more than once more', async () => {
+      const sdk = throwingSdk();
+      sdk.sendPayment.mockRejectedValue(priceMoved);
+
+      await executeQuote(await quoteFor(sdk));
+
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(2);
+    });
+
+    /** After its deposit went out a failed order passes on the provider's words, which
+     *  may say the same: that deposit is looked for, never sent again. */
+    it('does not send again a conversion whose provider failed it saying the price moved', async () => {
+      mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
+      const sdk = throwingSdk();
+      sdk.sendPayment.mockRejectedValue({
+        tag: 'Generic',
+        inner: ['Conversion failed: The price moved beyond the slippage'],
+      });
+
+      const result = await executeQuote(await quoteFor(sdk));
+
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
+      expect(result.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
+      expect(mockFindLostConversion).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not send again on any other failure', async () => {
+      mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
+      const sdk = throwingSdk();
+
+      await executeQuote(await quoteFor(sdk));
+
+      expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('what the quote delivers', () => {
+    it('is the dollars its estimate delivers, for a conversion from bitcoin', async () => {
+      const quote = await quoteFor(throwingSdk());
+
+      expect(quote?.toAmount).toEqual(toUsdMoneyAmount(137));
+    });
+
+    it('is the sats its estimate delivers, for a conversion to bitcoin', async () => {
+      const sdk = throwingSdk();
+      sdk.prepareSendPayment.mockResolvedValue({
+        paymentMethod: {},
+        conversionEstimate: {
+          fee: BigInt(0),
+          amountIn: BigInt(860_000),
+          amountOut: BigInt(1891),
+          amountAdjustment: undefined,
+        },
+      });
+
+      const quote = await createGetConversionQuote(sdk as never)({
+        fromAmount: toUsdMoneyAmount(86),
+        toAmount: toBtcMoneyAmount(1889),
+        direction: ConvertDirection.UsdToBtc,
+      });
+
+      expect(quote?.toAmount).toEqual(toBtcMoneyAmount(1891));
+    });
   });
 
   it('reports the message of a refusal the SDK raised as an Error', async () => {
@@ -1143,6 +1483,150 @@ describe('createGetConversionQuote — a conversion whose response is lost', () 
 
     expect(retry.status).toBe('success');
     expect(sdk.sendPayment).toHaveBeenCalledTimes(2);
+  });
+
+  /** From 0.32 the SDK settles a conversion it stopped waiting for in the background, so
+   *  past the window one it still holds pending may deliver yet: refused as one within
+   *  the window is. */
+  it('refuses a later conversion past the window while the SDK still holds the lost one pending', async () => {
+    mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
+    mockFindPendingOwnConversion.mockResolvedValueOnce({
+      status: 'found',
+      payment: { id: 'snd-conversion' },
+      failed: [],
+    });
+    const sdk = throwingSdk();
+
+    await executeQuote(await quoteFor(sdk));
+    realTimePasses(PAST_THE_WINDOW_MS);
+    const retry = await executeQuote(await quoteFor(sdk));
+
+    expect(retry.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionPending);
+    expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
+    expect(mockFindPendingOwnConversion).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lost: expect.objectContaining({ walletClockSec: MARK.walletClockSec }),
+      }),
+    );
+  });
+
+  it('cannot tell past the window when the sent payments cannot be read', async () => {
+    mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
+    mockFindPendingOwnConversion.mockResolvedValueOnce({
+      status: 'unreadable',
+      error: new Error('offline'),
+    });
+    const sdk = throwingSdk();
+
+    await executeQuote(await quoteFor(sdk));
+    realTimePasses(PAST_THE_WINDOW_MS);
+    const retry = await executeQuote(await quoteFor(sdk));
+
+    expect(retry.errors?.[0].code).toBe(ConvertErrorCode.OutcomeUnknown);
+    expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
+  });
+
+  /** Unread, the pending look tells nothing either way, and a delivery the history already
+   *  holds settles the lost conversion as it did before 0.32. */
+  it('looks for the delivery past the window when the sent payments cannot be read', async () => {
+    mockFindLostConversion
+      .mockResolvedValueOnce({ status: 'not-found', failed: [] })
+      .mockResolvedValueOnce(
+        foundDelivery(delivered({ id: 'rcv-other', paidIn: 9_000, amount: 2_500_000 })),
+      );
+    mockFindPendingOwnConversion.mockResolvedValueOnce({
+      status: 'unreadable',
+      error: new Error('offline'),
+    });
+    const sdk = throwingSdk();
+
+    await executeQuote(await quoteFor(sdk));
+    realTimePasses(PAST_THE_WINDOW_MS);
+    const retry = await executeQuote(await quoteFor(sdk));
+
+    expect(retry.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionFound);
+    expect(sdk.sendPayment).toHaveBeenCalledTimes(1);
+  });
+
+  /** The SDK labels a delivery before it marks what was sent settled (`settle_delivered`):
+   *  seen in between, the next conversion is refused rather than risk a second one, and
+   *  the look after it, once the sent leg has settled, settles the lost conversion. */
+  it('settles the lost conversion on the next look once its sent leg settles behind the delivery', async () => {
+    mockFindLostConversion.mockResolvedValueOnce({ status: 'not-found', failed: [] });
+    const sdk = throwingSdk();
+    await executeQuote(await quoteFor(sdk));
+    realTimePasses(PAST_THE_WINDOW_MS);
+
+    mockFindPendingOwnConversion.mockResolvedValueOnce({
+      status: 'found',
+      payment: { id: 'snd-conversion' },
+      failed: [],
+    });
+    const whilePending = await executeQuote(await quoteFor(sdk));
+
+    mockFindLostConversion.mockResolvedValueOnce(foundDelivery());
+    await executeQuote(await quoteFor(sdk));
+
+    mockFindLostConversion.mockClear();
+    mockFindPendingOwnConversion.mockClear();
+    sdk.sendPayment.mockResolvedValue({
+      payment: { id: 'rcv-next', status: PaymentStatus.Completed },
+    });
+    const next = await executeQuote(await quoteFor(sdk));
+
+    expect(whilePending.errors?.[0].code).toBe(ConvertErrorCode.EarlierConversionPending);
+    expect(next).toEqual({ status: 'success', deliveredPaymentId: 'rcv-next' });
+    expect(mockFindLostConversion).not.toHaveBeenCalled();
+    expect(mockFindPendingOwnConversion).not.toHaveBeenCalled();
+    expect(sdk.sendPayment).toHaveBeenCalledTimes(2);
+  });
+
+  /** The SDK labels a delivery before it marks what was sent settled, so asked first, a
+   *  conversion that settles between the two looks is still found as delivered. */
+  it('asks after a pending conversion before it looks for the delivery, past the window', async () => {
+    mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
+    const sdk = throwingSdk();
+
+    await executeQuote(await quoteFor(sdk));
+    mockFindLostConversion.mockClear();
+    realTimePasses(PAST_THE_WINDOW_MS);
+    await executeQuote(await quoteFor(sdk));
+
+    const [pendingOrder] = mockFindPendingOwnConversion.mock.invocationCallOrder;
+    const [deliveryOrder] = mockFindLostConversion.mock.invocationCallOrder;
+    expect(pendingOrder).toBeLessThan(deliveryOrder);
+    expect(mockFindPendingOwnConversion).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lost: expect.objectContaining({ lastAttemptAtMs: expect.any(Number) }),
+      }),
+    );
+  });
+
+  it('looks for no delivery past the window while the lost conversion is pending', async () => {
+    mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
+    mockFindPendingOwnConversion.mockResolvedValueOnce({
+      status: 'found',
+      payment: { id: 'snd-conversion' },
+      failed: [],
+    });
+    const sdk = throwingSdk();
+
+    await executeQuote(await quoteFor(sdk));
+    mockFindLostConversion.mockClear();
+    realTimePasses(PAST_THE_WINDOW_MS);
+    await executeQuote(await quoteFor(sdk));
+
+    expect(mockFindLostConversion).not.toHaveBeenCalled();
+  });
+
+  it('reads no sent payments while the lost conversion is within its window', async () => {
+    mockFindLostConversion.mockResolvedValue({ status: 'not-found', failed: [] });
+    const sdk = throwingSdk();
+
+    await executeQuote(await quoteFor(sdk));
+    await executeQuote(await quoteFor(sdk));
+
+    expect(mockFindPendingOwnConversion).not.toHaveBeenCalled();
   });
 
   /** A phone clock corrected back, by an hour or by years, must not keep conversions
@@ -2339,7 +2823,9 @@ describe('auto-convert retrying a conversion whose response was lost', () => {
       .mockResolvedValueOnce(deliveredDollars(4000, 1_100_000))
       .mockResolvedValue({ status: 'unreadable', error: new Error('offline') });
     const sdk = walletLosingTheFirstConversion();
-    sdk.prepareSendPayment.mockResolvedValue({
+    /** The user's own transfer is quoted for its amount; the receive's after it, for the
+     *  receive's. */
+    const usersQuote = {
       paymentMethod: {},
       conversionEstimate: {
         fee: BigInt(0),
@@ -2347,7 +2833,8 @@ describe('auto-convert retrying a conversion whose response was lost', () => {
         amountOut: BigInt(2_466_000),
         amountAdjustment: undefined,
       },
-    });
+    };
+    sdk.prepareSendPayment.mockResolvedValueOnce(usersQuote).mockResolvedValueOnce(usersQuote);
     await executeQuote(
       await createGetConversionQuote(sdk as never)({
         fromAmount: toBtcMoneyAmount(9000),
@@ -2814,7 +3301,8 @@ describe('a conversion the SDK never answers', () => {
     recordCreatedAtMs: 0,
   };
   const neverAnswers = () => new Promise<never>(() => {});
-  const SEND_BOUND_MS = 90_000;
+  /** Outlasts the SDK's own waits for a conversion (0.32: 60 + 15 + 60 seconds). */
+  const SEND_BOUND_MS = 180_000;
   const QUOTE_BOUND_MS = 60_000;
 
   const walletSdk = () => ({
@@ -3202,6 +3690,22 @@ describe('a conversion in flight when the app closes', () => {
     expect(storedFor('wallet-refused')?.has(OWN_CONVERSIONS)).toBe(false);
   });
 
+  /** On mainnet the refusal was kept as a lost conversion across launches (0.32). */
+  it('stores nothing once its quote is refused twice as the price moved', async () => {
+    const { storage, storedFor } = storageAcrossLaunches();
+    scopeLostAttemptsTo('wallet-price-moved', storage);
+    const sdk = walletSdk();
+    sdk.sendPayment.mockRejectedValue({
+      tag: 'Generic',
+      inner: ['The price moved: the quote delivers at least 860000, below the 870000 required'],
+    });
+
+    await executeQuote(await createGetConversionQuote(sdk as never)(params));
+    await nextTurn();
+
+    expect(storedFor('wallet-price-moved')?.has(OWN_CONVERSIONS)).toBe(false);
+  });
+
   it('is stored with the lost conversion it was let through past, from the earlier mark', async () => {
     const { storage, saves } = storageAcrossLaunches();
     scopeLostAttemptsTo('wallet-past', storage);
@@ -3272,7 +3776,12 @@ describe('a conversion in flight when the app closes', () => {
         amountAdjustment: undefined,
       },
     });
-    await executeQuote(await createGetConversionQuote(sdk as never)(params));
+    await executeQuote(
+      await createGetConversionQuote(sdk as never)({
+        ...params,
+        fromAmount: toBtcMoneyAmount(7300),
+      }),
+    );
     await nextTurn();
 
     expect(thrownSaves().length).toBeGreaterThan(0);

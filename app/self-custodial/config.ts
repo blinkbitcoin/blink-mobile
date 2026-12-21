@@ -132,7 +132,7 @@ export const SDK_LOG_EXPORT_BYTES = 5 * 1024 * 1024;
 export const sdkLogExportDir = (): string => `${CachesDirectoryPath}/breez-sdk-log-exports`;
 
 /** Printed in the export header. Pinned by a test against the installed package. */
-export const BREEZ_SDK_VERSION = '0.29.0';
+export const BREEZ_SDK_VERSION = '0.32.0';
 
 // Validates BREEZ_API_KEY at SDK init (from `lifecycle.createSdkConfig`). A
 // missing key means the build is misconfigured (e.g. release minification
@@ -165,9 +165,9 @@ const requireMainnetTokenIdentifier = (): string => {
 };
 
 /**
- * The Stable Balance token on a network, or null when it has none. From 0.27 the SDK
- * refuses to connect with a token minted on another network, and USDB exists on mainnet
- * only, so regtest carries a token only when the build names a regtest one.
+ * The Stable Balance token on a network, or null when it has none. USDB exists on mainnet
+ * only, and from 0.32 the SDK converts on mainnet only (`UnavailableTokenConverter`), so
+ * no other network carries a token, and its dollar surfaces stay closed.
  */
 /* istanbul ignore next -- __DEV__ E2E scenario hook */
 const DEV_REGTEST_SPARK_TOKEN = 'btknrt1devfixturetoken0000000000000000000000000000000000000000000';
@@ -189,7 +189,7 @@ export const sparkTokenIdentifierFor = (network: Network): string | null => {
   if (__DEV__ && hasDevSparkTokenScenario(getDevScenario())) {
     return DEV_REGTEST_SPARK_TOKEN;
   }
-  return RNConfig.SPARK_REGTEST_TOKEN_IDENTIFIER || null;
+  return null;
 };
 
 /** Never throws: a mainnet build without its token is the SDK connect's error to raise. */

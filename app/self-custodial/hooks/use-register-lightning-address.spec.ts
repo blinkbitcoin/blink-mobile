@@ -1,5 +1,6 @@
 import { SetUsernameError } from '@app/components/set-lightning-address-modal/username-validation';
 import { useRegisterLightningAddress } from '@app/self-custodial/hooks/use-register-lightning-address';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 import { act, renderHook } from '@testing-library/react-native';
 
 const mockCheckAvailable = jest.fn();
@@ -16,6 +17,11 @@ jest.mock('@app/self-custodial/providers/wallet', () => ({
     sdk: mockSdk,
     updateCurrentSelfCustodialAccount: mockUpdateAccount,
   }),
+}));
+
+let mockNetwork: Network = Network.Regtest;
+jest.mock('@app/self-custodial/hooks/use-spark-network', () => ({
+  useSparkNetwork: () => mockNetwork,
 }));
 
 let mockBackupStatus = 'completed';
@@ -43,6 +49,7 @@ describe('useRegisterLightningAddress', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockSdk = FAKE_SDK;
+    mockNetwork = Network.Regtest;
     mockBackupStatus = 'completed';
     mockCheckAvailable.mockResolvedValue(true);
     mockRegister.mockResolvedValue({ lightningAddress: 'alice@staging.blink.sv' });
@@ -60,11 +67,25 @@ describe('useRegisterLightningAddress', () => {
     });
 
     expect(mockCheckAvailable).toHaveBeenCalledWith(FAKE_SDK, 'alice');
-    expect(mockRegister).toHaveBeenCalledWith(FAKE_SDK, 'alice');
+    expect(mockRegister).toHaveBeenCalledWith(FAKE_SDK, 'alice', 'staging.blink.sv');
     expect(mockUpdateAccount).toHaveBeenCalledTimes(1);
     expect(onRegistered).toHaveBeenCalledTimes(1);
     expect(result.current.error).toBeUndefined();
     expect(result.current.loading).toBe(false);
+  });
+
+  /** The domain the wallet connected with, whatever the developer outage switch says
+   *  now: the description names it, and the server checks it. */
+  it('registers with the domain of the network the wallet runs on', async () => {
+    mockNetwork = Network.Mainnet;
+    const { result } = await renderHook(() => useRegisterLightningAddress(jest.fn()));
+
+    await act(() => result.current.setLnAddress('alice'));
+    await act(async () => {
+      await result.current.register();
+    });
+
+    expect(mockRegister).toHaveBeenCalledWith(FAKE_SDK, 'alice', 'blink.sv');
   });
 
   it('surfaces a validation error and never touches the SDK for an invalid username', async () => {

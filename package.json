@@ -71,7 +71,7 @@
     "@bitcoinerlab/secp256k1": "^1.1.1",
     "@blinkbitcoin/blink-client": "1.1.1",
     "@blinkbitcoin/react-native-geetest-module": "0.1.2",
-    "@breeztech/breez-sdk-spark-react-native": "0.29.0",
+    "@breeztech/breez-sdk-spark-react-native": "0.32.0",
     "@formatjs/intl-getcanonicallocales": "^4.0.0",
     "@formatjs/intl-locale": "^5.5.3",
     "@formatjs/intl-numberformat": "^10.2.1",

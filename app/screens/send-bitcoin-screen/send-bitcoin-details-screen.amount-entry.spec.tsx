@@ -279,6 +279,7 @@ jest.mock('@app/self-custodial/bridge', () => ({
   extractOnchainFees: () => ({ fast: 300, medium: 200, slow: 100 }),
   assertFeePolicyApplied: jest.requireActual('@app/self-custodial/bridge/send')
     .assertFeePolicyApplied,
+  sdkErrorTagOf: jest.requireActual('@app/self-custodial/sdk-error').sdkErrorTagOf,
 }));
 jest.mock('@app/self-custodial/providers/wallet', () => ({
   useSelfCustodialWallet: () => mockSelfCustodialWallet,

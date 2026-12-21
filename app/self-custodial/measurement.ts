@@ -69,6 +69,7 @@ export const ScEvent = {
   SwapQuoteShown: 'sc_swap_quote_shown',
   SwapCompleted: 'sc_swap_completed',
   SwapFailed: 'sc_swap_failed',
+  ConversionPriceMoved: 'sc_conversion_price_moved',
   BlinkPaymentSent: 'sc_blink_payment_sent',
   IncomingTxSplashOptedOut: 'sc_incoming_tx_splash_opted_out',
 } as const;

@@ -29,8 +29,9 @@ export const AutoConvertStatus = {
   AlreadyConverted: 'already-converted',
   SkippedBelowMin: 'skipped-below-min',
   SkippedStableBalanceActive: 'skipped-stable-balance-active',
-  /** Nothing went out: it waits behind an earlier conversion that may have been lost, so
-   *  the wait is no attempt of its own, and is tried again once the wait is over. */
+  /** Nothing went out: it waits behind an earlier conversion that may have been lost, or
+   *  for a new quote once the SDK refused its own as the price moved, so the wait is no
+   *  attempt of its own, and is tried again once the wait is over. */
   Deferred: 'deferred',
   Failed: 'failed',
 } as const;

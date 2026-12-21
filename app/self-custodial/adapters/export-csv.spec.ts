@@ -1,5 +1,10 @@
 import { createBuildTransactionsCsvBase64 } from '@app/self-custodial/adapters/export-csv';
-import { PaymentMethod, PaymentStatus, PaymentType } from '@breeztech/breez-sdk-spark-react-native';
+import {
+  ConversionStatus,
+  PaymentMethod,
+  PaymentStatus,
+  PaymentType,
+} from '@breeztech/breez-sdk-spark-react-native';
 
 jest.mock('@app/self-custodial/config', () => ({
   requireSparkTokenIdentifier: () => 'test-token-id',
@@ -49,6 +54,32 @@ const unknownTokenPayment = {
   },
 };
 
+/** What a transfer of the user's own sent, as 0.32 lists it while the conversion settles. */
+const settlingTransferSend = {
+  ...completedReceive,
+  id: 'settling-transfer-1',
+  paymentType: PaymentType.Send,
+  status: PaymentStatus.Completed,
+  method: PaymentMethod.Spark,
+  details: {
+    tag: 'Spark',
+    inner: {
+      invoiceDetails: undefined,
+      htlcDetails: undefined,
+      conversionInfo: {
+        tag: 'Amm',
+        inner: {
+          poolId: 'orchestra:quote',
+          conversionId: 'conversion',
+          status: ConversionStatus.Pending,
+          fee: undefined,
+          purpose: { tag: 'SelfTransfer' },
+        },
+      },
+    },
+  },
+};
+
 const createSdkStub = (payments: unknown[]) => ({
   getInfo: jest.fn().mockResolvedValue({ identityPubkey: 'pubkey123' }),
   listPayments: jest.fn().mockResolvedValue({ payments }),
@@ -78,6 +109,18 @@ describe('createBuildTransactionsCsvBase64', () => {
     expect(csv).toContain('keep-1');
     expect(csv).not.toContain('failed-1');
     expect(csv).not.toContain('unknown-token-1');
+  });
+
+  /** As the history screen leaves it out: a transfer shows as its delivery alone. */
+  it("excludes what a transfer of the user's own sent while it settles", async () => {
+    const buildCsv = createBuildTransactionsCsvBase64(
+      createSdkStub([completedReceive, settlingTransferSend]) as never,
+    );
+
+    const csv = decodeCsv(await buildCsv());
+
+    expect(csv).toContain('keep-1');
+    expect(csv).not.toContain('settling-transfer-1');
   });
 
   it('resolves null when nothing is exportable', async () => {

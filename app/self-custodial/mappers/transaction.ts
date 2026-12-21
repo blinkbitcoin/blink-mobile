@@ -11,6 +11,9 @@ import { tokenBaseUnitsToCents } from '@app/utils/amounts';
 import { recordAppError } from '@app/utils/error-reporting';
 import { toNumber } from '@app/utils/helper';
 import {
+  ConversionInfo,
+  ConversionPurpose,
+  ConversionStatus,
   type Payment,
   PaymentDetails,
   PaymentDetails_Tags as PaymentDetailsTags,
@@ -153,6 +156,40 @@ export const conversionInfoOf = (payment: Payment) => {
   return undefined;
 };
 
+/** Whether a payment is a leg of a transfer of the user's own (`SelfTransfer`), and in
+ *  which state the conversion stands. */
+const ownConversionStatusOf = (payment: Payment): ConversionStatus | undefined => {
+  const info = conversionInfoOf(payment);
+  if (!info || !ConversionInfo.Amm.instanceOf(info)) return undefined;
+  const { purpose } = info.inner;
+  const isOwn = purpose !== undefined && ConversionPurpose.SelfTransfer.instanceOf(purpose);
+  return isOwn ? info.inner.status : undefined;
+};
+
+/**
+ * Whether a payment is what a transfer of the user's own sent into a conversion that has
+ * not settled yet. Up to 0.31 the SDK filed that leg under its conversion as soon as the
+ * swap answered (`pre_link_conversion_children`); from 0.32 it lists it on its own until
+ * the conversion settles in the background, or a day later as needing a refund.
+ */
+export const isPendingOwnConversionSend = (payment: Payment): boolean => {
+  if (payment.paymentType !== SdkPaymentType.Send) return false;
+  const ownStatus = ownConversionStatusOf(payment);
+  if (ownStatus === undefined) return false;
+  const status = payment.conversionDetails?.status ?? ownStatus;
+  return status === ConversionStatus.Pending;
+};
+
+/**
+ * Whether a payment is the completed delivery of a transfer of the user's own. Up to 0.31
+ * the SDK kept every event about a conversion's legs from the app; from 0.32 it lets
+ * through the events of this one (`is_reported_self_transfer`,
+ * `token_conversion/middleware.rs`).
+ */
+export const isCompletedOwnConversionDelivery = (payment: Payment): boolean =>
+  payment.paymentType === SdkPaymentType.Receive &&
+  ownConversionStatusOf(payment) === ConversionStatus.Completed;
+
 export const hasConversion = (payment: Payment): boolean =>
   Boolean(payment.conversionDetails) || Boolean(conversionInfoOf(payment));
 
@@ -176,6 +213,14 @@ export const isKnownPayment = (payment: Payment): boolean => {
   );
   return false;
 };
+
+/**
+ * Whether a payment shows in the wallet's history and its export. A transfer of the
+ * user's own shows as its delivery alone, as it did up to 0.31: the leg it sent is left
+ * out while the conversion settles (`isPendingOwnConversionSend`).
+ */
+export const isShownInHistory = (payment: Payment): boolean =>
+  isKnownPayment(payment) && !isPendingOwnConversionSend(payment);
 
 export const mapSelfCustodialTransaction = (payment: Payment): NormalizedTransaction => {
   const currency = mapCurrency(payment.details);
