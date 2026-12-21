@@ -3,7 +3,7 @@ import type React from 'react';
 import { forwardRef, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import Animated, { interpolate, type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import Carousel, { type ICarouselInstance } from 'react-native-reanimated-carousel';
+import { Carousel, type CarouselRef } from 'react-native-reanimated-carousel';
 
 // Ratios based on design spec (360px reference width)
 const QR_TO_SCREEN_RATIO = 250 / 360;
@@ -37,7 +37,7 @@ const CarouselItem: React.FC<{
   );
 };
 
-export const QRCarousel = forwardRef<ICarouselInstance, QRCarouselProps>(
+export const QRCarousel = forwardRef<CarouselRef, QRCarouselProps>(
   ({ page0, page1, onSnap }, ref) => {
     const styles = useStyles();
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -55,13 +55,13 @@ export const QRCarousel = forwardRef<ICarouselInstance, QRCarouselProps>(
 
     const renderItem = ({
       index,
-      animationValue,
+      relativeProgress,
     }: {
       index: number;
-      animationValue: SharedValue<number>;
+      relativeProgress: SharedValue<number>;
     }) => (
       <CarouselItem
-        animationValue={animationValue}
+        animationValue={relativeProgress}
         pageStyle={[styles.page, { width: qrContainerSize, height: qrContainerSize }]}
         overlayStyle={styles.overlay}
       >
@@ -74,14 +74,9 @@ export const QRCarousel = forwardRef<ICarouselInstance, QRCarouselProps>(
         ref={ref}
         data={PAGES}
         renderItem={renderItem}
-        width={screenWidth}
-        height={qrContainerSize}
+        style={{ width: screenWidth, height: qrContainerSize }}
         loop={false}
-        mode="parallax"
-        modeConfig={{
-          parallaxScrollingScale: 1,
-          parallaxScrollingOffset: parallaxOffset,
-        }}
+        layout={{ type: 'parallax', scale: 1, offset: parallaxOffset }}
         onSnapToItem={onSnap}
       />
     );

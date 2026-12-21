@@ -60,7 +60,7 @@ jest.mock('react-native-reanimated-carousel', () => {
         ),
       ),
     );
-  return MockedCarousel;
+  return { Carousel: MockedCarousel };
 });
 
 jest.mock('@app/screens/earns-map-screen/use-quiz-server', () => ({

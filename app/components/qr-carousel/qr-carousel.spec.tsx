@@ -42,15 +42,17 @@ jest.mock('react-native-reanimated-carousel', () => {
 
   type CarouselProps = {
     data: number[];
-    renderItem: (info: { index: number; animationValue: { value: number } }) => React.ReactElement;
+    renderItem: (info: {
+      index: number;
+      relativeProgress: { value: number };
+    }) => React.ReactElement;
     onSnapToItem: (index: number) => void;
-    width: number;
-    height: number;
+    style: { width: number; height: number };
   };
 
   const Carousel = React.forwardRef((props: CarouselProps, _ref: React.Ref<never>) => {
-    mockCarouselProps.width = props.width;
-    mockCarouselProps.height = props.height;
+    mockCarouselProps.width = props.style.width;
+    mockCarouselProps.height = props.style.height;
     mockCarouselProps.onSnapToItem = props.onSnapToItem;
     mockCarouselProps.ref = _ref;
     return (
@@ -58,7 +60,7 @@ jest.mock('react-native-reanimated-carousel', () => {
         {props.data.map((_, index: number) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: mock carousel mirrors the library's positional slots; items carry no stable id
           <RNView key={index} testID={`carousel-item-${index}`}>
-            {props.renderItem({ index, animationValue: { value: index } })}
+            {props.renderItem({ index, relativeProgress: { value: index } })}
           </RNView>
         ))}
       </RNView>
@@ -68,7 +70,7 @@ jest.mock('react-native-reanimated-carousel', () => {
 
   return {
     __esModule: true,
-    default: Carousel,
+    Carousel,
   };
 });
 
