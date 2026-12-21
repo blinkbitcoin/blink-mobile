@@ -79,6 +79,11 @@ jest.mock("@app/hooks/use-resolve-transaction-account", () => ({
   useResolveTransactionAccount: () => ({ status: "resolved", retry: jest.fn() }),
 }))
 
+let mockHideAmount = false
+jest.mock("@app/graphql/hide-amount-context", () => ({
+  useHideAmount: () => ({ hideAmount: mockHideAmount, toggleHideAmount: jest.fn() }),
+}))
+
 const mockUseFragment = jest.fn()
 jest.mock("@apollo/client", () => ({
   ...jest.requireActual("@apollo/client"),
@@ -229,6 +234,36 @@ describe("TransactionDetailScreen hero amounts", () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockIsSelfCustodial = false
+    mockHideAmount = false
+  })
+
+  // Hidden amounts stay laid out under the placeholder, so the hero keeps its height and
+  // nothing below it moves; screen readers skip them on both platforms.
+  it("keeps hidden amounts laid out but invisible, with the placeholder over them", () => {
+    mockHideAmount = true
+    const { tree } = renderHeading(lightningSend)
+
+    // Hidden from the accessibility tree, so only a lookup that includes hidden elements
+    // finds them
+    expect(tree.queryByText("-$1.00")).toBeNull()
+    const hidden = { includeHiddenElements: true }
+    const amounts = tree.getByTestId("transaction-detail-amounts", hidden)
+    expect(StyleSheet.flatten(amounts.props.style).opacity).toBe(0)
+    expect(amounts.props.importantForAccessibility).toBe("no-hide-descendants")
+    expect(amounts.props.accessibilityElementsHidden).toBe(true)
+    expect(tree.getByText("-$1.00", hidden)).toBeTruthy()
+    expect(tree.getByTestId("hidden-balance-placeholder")).toBeTruthy()
+    tree.unmount()
+  })
+
+  it("shows the amounts with no placeholder when they aren't hidden", () => {
+    const { tree } = renderHeading(lightningSend)
+
+    const amounts = tree.getByTestId("transaction-detail-amounts")
+    expect(StyleSheet.flatten(amounts.props.style).opacity).toBeUndefined()
+    expect(amounts.props.importantForAccessibility).toBe("auto")
+    expect(tree.queryByTestId("hidden-balance-placeholder")).toBeNull()
+    tree.unmount()
   })
 
   it("signs both lines of a send with a minus", () => {

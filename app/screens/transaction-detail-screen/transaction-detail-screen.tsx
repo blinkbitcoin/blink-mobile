@@ -571,6 +571,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                   accessibilityRole="button"
                 >
                   <View
+                    testID="transaction-detail-amounts"
                     style={[styles.amounts, hideAmount && styles.invisible]}
                     importantForAccessibility={
                       hideAmount ? "no-hide-descendants" : "auto"
