@@ -1,5 +1,5 @@
-import { WalletCurrency } from '@app/graphql/generated';
-import { type MoneyAmount, type WalletOrDisplayCurrency } from '@app/types/amounts';
+import type { WalletCurrency } from '@app/graphql/generated';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
 import {
   type ConvertParams,
   convertDirectionFromCurrency,

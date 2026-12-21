@@ -1,8 +1,7 @@
-import { it } from '@jest/globals';
-import { act, renderHook } from '@testing-library/react-native';
-
 import { useMigrationReceiveConfirmation } from '@app/screens/account-migration/hooks/use-migration-receive-confirmation';
 import { MigrationSdkStatus } from '@app/self-custodial/migration-transfer-request';
+import { it } from '@jest/globals';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockCheckReceiveLanded = jest.fn();
 const mockReportError = jest.fn();
@@ -46,7 +45,7 @@ type GateOverrides = Partial<Parameters<typeof useMigrationReceiveConfirmation>[
 
 /** Prop-driven so a test can rerender through the transitions production actually
  *  takes: mounted skipped, armed later, possibly re-skipped after a failure. */
-const renderGate = (overrides: GateOverrides = {}) =>
+const renderGate = async (overrides: GateOverrides = {}) =>
   renderHook(
     (props: GateOverrides) =>
       useMigrationReceiveConfirmation({
@@ -59,13 +58,13 @@ const renderGate = (overrides: GateOverrides = {}) =>
   );
 
 /** Lets the pending check's promise chain settle without moving the fake clock. */
-const flushCheck = () =>
+const flushCheck = async () =>
   act(async () => {
     await Promise.resolve();
   });
 
 /** Moves the clock and lets whatever it released settle. */
-const advance = (ms: number) =>
+const advance = async (ms: number) =>
   act(async () => {
     jest.advanceTimersByTime(ms);
     await Promise.resolve();
@@ -84,7 +83,7 @@ describe('useMigrationReceiveConfirmation', () => {
   });
 
   it('does not touch the SDK while skipped', async () => {
-    const { result } = renderGate({ skip: true });
+    const { result } = await renderGate({ skip: true });
     await flushCheck();
 
     expect(mockCheckReceiveLanded).not.toHaveBeenCalled();
@@ -97,7 +96,7 @@ describe('useMigrationReceiveConfirmation', () => {
   });
 
   it('does not touch the SDK without a provisioned account id', async () => {
-    const { result } = renderGate({ selfCustodialAccountId: null });
+    const { result } = await renderGate({ selfCustodialAccountId: null });
     await flushCheck();
 
     expect(mockCheckReceiveLanded).not.toHaveBeenCalled();
@@ -108,11 +107,11 @@ describe('useMigrationReceiveConfirmation', () => {
    *  TRANSFERRING) and arms only when COMPLETED arrives. The first check and the notice
    *  window must both start from that moment, not from mount. */
   it('starts checking and arms the notice once the caller stops skipping', async () => {
-    const { result, rerender } = renderGate({ skip: true });
+    const { result, rerender } = await renderGate({ skip: true });
     await flushCheck();
     expect(mockCheckReceiveLanded).not.toHaveBeenCalled();
 
-    rerender({ skip: false });
+    await rerender({ skip: false });
     await flushCheck();
     expect(mockCheckReceiveLanded).toHaveBeenCalledTimes(1);
     expect(result.current.isReceiveConfirmed).toBe(false);
@@ -124,7 +123,7 @@ describe('useMigrationReceiveConfirmation', () => {
   /** A relaunch mid-wait: an earlier session already watched this receive run past the
    *  window, so it is late now rather than a full window from now. */
   it('raises the notice at once for a receive an earlier session saw run late', async () => {
-    const { result } = renderGate({ wasDelayedEarlier: true });
+    const { result } = await renderGate({ wasDelayedEarlier: true });
     await advance(0);
 
     expect(result.current.isReceiveDelayed).toBe(true);
@@ -132,11 +131,11 @@ describe('useMigrationReceiveConfirmation', () => {
 
   /** The caller reads the earlier delay from storage, so it can arrive after the watch. */
   it('cuts the window short when the earlier delay is learned after the watch began', async () => {
-    const { result, rerender } = renderGate();
+    const { result, rerender } = await renderGate();
     await advance(DELAYED_NOTICE_MS / 2);
     expect(result.current.isReceiveDelayed).toBe(false);
 
-    rerender({ wasDelayedEarlier: true });
+    await rerender({ wasDelayedEarlier: true });
     await advance(0);
 
     expect(result.current.isReceiveDelayed).toBe(true);
@@ -145,7 +144,7 @@ describe('useMigrationReceiveConfirmation', () => {
   /** The reverse ordering of "confirms in time": the notice has already fired when the
    *  funds land. The screen must swap at once, not keep the "taking longer" copy up. */
   it('withdraws the delayed notice when the receive lands after it fired', async () => {
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
     await advance(DELAYED_NOTICE_MS);
     expect(result.current.isReceiveDelayed).toBe(true);
@@ -164,13 +163,13 @@ describe('useMigrationReceiveConfirmation', () => {
   /** A caller that re-skips (a late failure handed the user to support) must get an
    *  inert gate, not a notice minted for a swap that is no longer allowed. */
   it('goes inert when the caller re-skips after the notice fired', async () => {
-    const { result, rerender } = renderGate();
+    const { result, rerender } = await renderGate();
     await flushCheck();
     await advance(DELAYED_NOTICE_MS);
     expect(result.current.isReceiveDelayed).toBe(true);
     const checksSoFar = mockCheckReceiveLanded.mock.calls.length;
 
-    rerender({ skip: true });
+    await rerender({ skip: true });
     await advance(60_000);
 
     expect(result.current).toEqual({
@@ -185,14 +184,14 @@ describe('useMigrationReceiveConfirmation', () => {
   /** Both callers recompute `skip` from inputs that hydrate and flap; a window re-armed
    *  from zero on each flap would never elapse and the notice would never appear. */
   it('reaches the notice across a caller whose skip flaps', async () => {
-    const { result, rerender } = renderGate();
+    const { result, rerender } = await renderGate();
     await flushCheck();
 
     await advance(DELAYED_NOTICE_MS / 2);
     expect(result.current.isReceiveDelayed).toBe(false);
 
-    rerender({ skip: true });
-    rerender({ skip: false });
+    await rerender({ skip: true });
+    await rerender({ skip: false });
     await flushCheck();
 
     await advance(DELAYED_NOTICE_MS / 2);
@@ -202,7 +201,7 @@ describe('useMigrationReceiveConfirmation', () => {
   /** The gate never gives up, so past the notice window the checks back off rather than
    *  opening an SDK connection every 5s for the rest of the session. */
   it('backs the checks off once the wait passes the notice window', async () => {
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
 
     await advance(DELAYED_NOTICE_MS);
@@ -219,12 +218,12 @@ describe('useMigrationReceiveConfirmation', () => {
   /** The wait belongs to one migration's receive: a gate re-pointed at another wallet must
    *  not inherit a notice minted for a payment it never waited on. */
   it('measures a fresh window when the gate is pointed at another wallet', async () => {
-    const { result, rerender } = renderGate();
+    const { result, rerender } = await renderGate();
     await flushCheck();
     await advance(DELAYED_NOTICE_MS);
     expect(result.current.isReceiveDelayed).toBe(true);
 
-    rerender({ selfCustodialAccountId: 'sc-account-2' });
+    await rerender({ selfCustodialAccountId: 'sc-account-2' });
     await flushCheck();
     expect(result.current.isReceiveDelayed).toBe(false);
 
@@ -235,7 +234,7 @@ describe('useMigrationReceiveConfirmation', () => {
   /** Nothing will ever arrive for a zero-receive migration, so waiting on the wallet
    *  would strand the user forever. */
   it('confirms a zero-receive migration at once, without the SDK', async () => {
-    const { result } = renderGate({ expectedReceiveSats: 0 });
+    const { result } = await renderGate({ expectedReceiveSats: 0 });
     await flushCheck();
 
     expect(mockCheckReceiveLanded).not.toHaveBeenCalled();
@@ -245,7 +244,7 @@ describe('useMigrationReceiveConfirmation', () => {
   it('confirms once the first check finds the funds landed', async () => {
     mockCheckReceiveLanded.mockResolvedValue(ok(landed));
 
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
 
     expect(mockCheckReceiveLanded).toHaveBeenCalledWith({
@@ -263,7 +262,7 @@ describe('useMigrationReceiveConfirmation', () => {
       .mockResolvedValueOnce(ok(stillEmpty))
       .mockResolvedValue(ok(landed));
 
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
     expect(result.current.isReceiveConfirmed).toBe(false);
 
@@ -278,7 +277,7 @@ describe('useMigrationReceiveConfirmation', () => {
   /** An unknown expectation (a checkpoint saved before the field existed) waits like a
    *  funded one: it cannot be told apart from real funds in transit. */
   it('keeps waiting on a legacy checkpoint with no expected figure', async () => {
-    const { result } = renderGate({ expectedReceiveSats: null });
+    const { result } = await renderGate({ expectedReceiveSats: null });
     await flushCheck();
 
     expect(mockCheckReceiveLanded).toHaveBeenCalledTimes(1);
@@ -297,7 +296,7 @@ describe('useMigrationReceiveConfirmation', () => {
       })
       .mockResolvedValue(ok(landed));
 
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
     expect(result.current.isReceiveConfirmed).toBe(false);
 
@@ -317,7 +316,7 @@ describe('useMigrationReceiveConfirmation', () => {
       })
       .mockResolvedValue(ok(landed));
 
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
     await advance(5000);
     await advance(5000);
@@ -339,7 +338,7 @@ describe('useMigrationReceiveConfirmation', () => {
   it("does not confirm when the wallet's key is gone from the device", async () => {
     mockCheckReceiveLanded.mockResolvedValue({ status: MigrationSdkStatus.NoMnemonic });
 
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
 
     expect(result.current.isReceiveConfirmed).toBe(false);
@@ -354,7 +353,7 @@ describe('useMigrationReceiveConfirmation', () => {
       .mockResolvedValueOnce({ status: MigrationSdkStatus.NoMnemonic })
       .mockResolvedValue(ok(landed));
 
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
     expect(result.current.isReceiveConfirmed).toBe(false);
 
@@ -365,7 +364,7 @@ describe('useMigrationReceiveConfirmation', () => {
   it('reports a missing mnemonic once, however many checks find it', async () => {
     mockCheckReceiveLanded.mockResolvedValue({ status: MigrationSdkStatus.NoMnemonic });
 
-    renderGate();
+    await renderGate();
     await flushCheck();
     await advance(RECEIVE_CHECK_RETRY_MS);
     await advance(RECEIVE_CHECK_RETRY_MS);
@@ -378,7 +377,7 @@ describe('useMigrationReceiveConfirmation', () => {
   it('never overlaps checks while one is still in flight', async () => {
     mockCheckReceiveLanded.mockReturnValue(new Promise(() => {}));
 
-    renderGate();
+    await renderGate();
     await flushCheck();
     await advance(20_000);
 
@@ -386,7 +385,7 @@ describe('useMigrationReceiveConfirmation', () => {
   });
 
   it('raises the delayed notice after the configured wait, still checking', async () => {
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
     expect(result.current.isReceiveDelayed).toBe(false);
 
@@ -404,7 +403,7 @@ describe('useMigrationReceiveConfirmation', () => {
   it('releases the redirect after the window when the delayed-redirect flag is on', async () => {
     mockRemoteConfig.migrationDelayedRedirectEnabled = true;
 
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
     expect(result.current.isReceiveConfirmed).toBe(false);
 
@@ -419,7 +418,7 @@ describe('useMigrationReceiveConfirmation', () => {
   it('does not call the release proven', async () => {
     mockRemoteConfig.migrationDelayedRedirectEnabled = true;
 
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
     await advance(DELAYED_NOTICE_MS);
 
@@ -430,7 +429,7 @@ describe('useMigrationReceiveConfirmation', () => {
   it('proves the receive when a check actually finds the funds', async () => {
     mockCheckReceiveLanded.mockResolvedValue(ok(landed));
 
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
 
     expect(result.current.isReceiveProven).toBe(true);
@@ -439,7 +438,7 @@ describe('useMigrationReceiveConfirmation', () => {
   /** Nothing was ever going to arrive, so an empty wallet is the confirmed outcome rather
    *  than an unknown one: the close may run. */
   it('proves a zero-receive migration without the SDK', async () => {
-    const { result } = renderGate({ expectedReceiveSats: 0 });
+    const { result } = await renderGate({ expectedReceiveSats: 0 });
     await flushCheck();
 
     expect(result.current.isReceiveProven).toBe(true);
@@ -447,7 +446,7 @@ describe('useMigrationReceiveConfirmation', () => {
   });
 
   it('proves nothing while the gate is skipped', async () => {
-    const { result } = renderGate({ skip: true });
+    const { result } = await renderGate({ skip: true });
     await flushCheck();
 
     expect(result.current.isReceiveProven).toBe(false);
@@ -456,7 +455,7 @@ describe('useMigrationReceiveConfirmation', () => {
   it('stops checking once the timeout releases the gate', async () => {
     mockRemoteConfig.migrationDelayedRedirectEnabled = true;
 
-    renderGate();
+    await renderGate();
     await flushCheck();
     await advance(DELAYED_NOTICE_MS);
     const checksSoFar = mockCheckReceiveLanded.mock.calls.length;
@@ -470,7 +469,7 @@ describe('useMigrationReceiveConfirmation', () => {
     mockRemoteConfig.migrationDelayedRedirectEnabled = true;
     mockCheckReceiveLanded.mockResolvedValue(ok(landed));
 
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
 
     expect(result.current.isReceiveConfirmed).toBe(true);
@@ -480,7 +479,7 @@ describe('useMigrationReceiveConfirmation', () => {
   it('keeps the delayed notice down when the receive confirms in time', async () => {
     mockCheckReceiveLanded.mockResolvedValue(ok(landed));
 
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
 
     await advance(DELAYED_NOTICE_MS);
@@ -491,7 +490,7 @@ describe('useMigrationReceiveConfirmation', () => {
   it('stops checking for good once confirmed', async () => {
     mockCheckReceiveLanded.mockResolvedValue(ok(landed));
 
-    renderGate();
+    await renderGate();
     await flushCheck();
     expect(mockCheckReceiveLanded).toHaveBeenCalledTimes(1);
 
@@ -500,11 +499,11 @@ describe('useMigrationReceiveConfirmation', () => {
   });
 
   it('stops checking when unmounted mid-wait', async () => {
-    const { unmount } = renderGate();
+    const { unmount } = await renderGate();
     await flushCheck();
     expect(mockCheckReceiveLanded).toHaveBeenCalledTimes(1);
 
-    unmount();
+    await unmount();
     await advance(60_000);
 
     expect(mockCheckReceiveLanded).toHaveBeenCalledTimes(1);
@@ -520,9 +519,9 @@ describe('useMigrationReceiveConfirmation', () => {
       }),
     );
 
-    const { unmount } = renderGate();
+    const { unmount } = await renderGate();
     await flushCheck();
-    unmount();
+    await unmount();
 
     settle(ok(stillEmpty));
     await advance(60_000);
@@ -538,9 +537,9 @@ describe('useMigrationReceiveConfirmation', () => {
       }),
     );
 
-    const { unmount } = renderGate();
+    const { unmount } = await renderGate();
     await flushCheck();
-    unmount();
+    await unmount();
 
     fail(new Error('keystore locked'));
     await advance(60_000);
@@ -556,7 +555,7 @@ describe('useMigrationReceiveConfirmation', () => {
       .mockRejectedValueOnce(new Error('keystore locked'))
       .mockResolvedValue(ok(landed));
 
-    const { result } = renderGate();
+    const { result } = await renderGate();
     await flushCheck();
     expect(result.current.isReceiveConfirmed).toBe(false);
     expect(mockReportError).toHaveBeenCalledTimes(1);
@@ -573,7 +572,7 @@ describe('useMigrationReceiveConfirmation', () => {
       jest.setSystemTime(1_000_000);
       const onWalletChecked = jest.fn();
 
-      renderGate({ onWalletChecked });
+      await renderGate({ onWalletChecked });
       await flushCheck();
       expect(onWalletChecked).toHaveBeenLastCalledWith(1_000_000);
 
@@ -588,9 +587,9 @@ describe('useMigrationReceiveConfirmation', () => {
       const first = jest.fn();
       const latest = jest.fn();
 
-      const { rerender } = renderGate({ onWalletChecked: first });
+      const { rerender } = await renderGate({ onWalletChecked: first });
       await flushCheck();
-      rerender({ onWalletChecked: latest });
+      await rerender({ onWalletChecked: latest });
       await flushCheck();
       expect(mockCheckReceiveLanded).toHaveBeenCalledTimes(1);
 
@@ -607,7 +606,7 @@ describe('useMigrationReceiveConfirmation', () => {
       const onWalletChecked = jest.fn();
       mockCheckReceiveLanded.mockResolvedValue(ok(landed));
 
-      renderGate({ onWalletChecked });
+      await renderGate({ onWalletChecked });
       await flushCheck();
 
       expect(onWalletChecked).toHaveBeenCalledTimes(1);
@@ -619,7 +618,7 @@ describe('useMigrationReceiveConfirmation', () => {
       const onWalletChecked = jest.fn();
       mockCheckReceiveLanded.mockResolvedValue({ status: MigrationSdkStatus.NoMnemonic });
 
-      renderGate({ onWalletChecked });
+      await renderGate({ onWalletChecked });
       await flushCheck();
 
       expect(onWalletChecked).toHaveBeenCalledTimes(1);
@@ -636,7 +635,7 @@ describe('useMigrationReceiveConfirmation', () => {
         const onWalletChecked = jest.fn();
         mockCheckReceiveLanded.mockResolvedValue({ status, error: new Error('offline') });
 
-        renderGate({ onWalletChecked });
+        await renderGate({ onWalletChecked });
         await flushCheck();
 
         expect(mockCheckReceiveLanded).toHaveBeenCalledTimes(1);
@@ -648,7 +647,7 @@ describe('useMigrationReceiveConfirmation', () => {
       const onWalletChecked = jest.fn();
       mockCheckReceiveLanded.mockRejectedValue(new Error('keystore locked'));
 
-      renderGate({ onWalletChecked });
+      await renderGate({ onWalletChecked });
       await flushCheck();
 
       expect(mockCheckReceiveLanded).toHaveBeenCalledTimes(1);
@@ -664,7 +663,7 @@ describe('useMigrationReceiveConfirmation', () => {
             settleCheck = resolve;
           }),
       );
-      const { result } = renderGate();
+      const { result } = await renderGate();
       await flushCheck();
 
       await act(async () => {
@@ -680,11 +679,11 @@ describe('useMigrationReceiveConfirmation', () => {
     });
 
     it('does not re-arm the polling when the caller passes a fresh callback', async () => {
-      const { rerender } = renderGate({ onWalletChecked: jest.fn() });
+      const { rerender } = await renderGate({ onWalletChecked: jest.fn() });
       await flushCheck();
       expect(mockCheckReceiveLanded).toHaveBeenCalledTimes(1);
 
-      rerender({ onWalletChecked: jest.fn() });
+      await rerender({ onWalletChecked: jest.fn() });
       await flushCheck();
 
       expect(mockCheckReceiveLanded).toHaveBeenCalledTimes(1);
@@ -695,7 +694,7 @@ describe('useMigrationReceiveConfirmation', () => {
    *  caller asks for one on the spot when the app comes back. */
   describe('recheck', () => {
     it('looks at once instead of waiting for the next scheduled check', async () => {
-      const { result } = renderGate();
+      const { result } = await renderGate();
       await flushCheck();
       await advance(DELAYED_NOTICE_MS);
       const checksSoFar = mockCheckReceiveLanded.mock.calls.length;
@@ -723,7 +722,7 @@ describe('useMigrationReceiveConfirmation', () => {
             settleCheck = resolve;
           }),
       );
-      const { result } = renderGate();
+      const { result } = await renderGate();
       await flushCheck();
       expect(mockCheckReceiveLanded).toHaveBeenCalledTimes(1);
 
@@ -741,7 +740,7 @@ describe('useMigrationReceiveConfirmation', () => {
     });
 
     it('does nothing while the gate is skipped', async () => {
-      const { result } = renderGate({ skip: true });
+      const { result } = await renderGate({ skip: true });
       await flushCheck();
 
       await act(async () => {
@@ -776,14 +775,14 @@ describe('useMigrationReceiveConfirmation pointed at another wallet after one wa
 
   it("proves nothing for the second wallet on the first one's look", async () => {
     mockCheckReceiveLanded.mockResolvedValue(ok(landed));
-    const { result, rerender } = renderGate({ selfCustodialAccountId: 'sc-A' });
+    const { result, rerender } = await renderGate({ selfCustodialAccountId: 'sc-A' });
     await flushCheck();
     expect(result.current.isReceiveProven).toBe(true);
 
     mockCheckReceiveLanded.mockResolvedValue(ok(stillEmpty));
-    rerender({ selfCustodialAccountId: null, skip: true });
+    await rerender({ selfCustodialAccountId: null, skip: true });
     await flushCheck();
-    rerender({ selfCustodialAccountId: 'sc-B' });
+    await rerender({ selfCustodialAccountId: 'sc-B' });
     await flushCheck();
 
     expect(result.current.isReceiveConfirmed).toBe(false);
@@ -803,9 +802,9 @@ describe('useMigrationReceiveConfirmation pointed at another wallet after one wa
       status: MigrationSdkStatus.Failed,
       error: new Error('sdk down'),
     });
-    const { rerender } = renderGate({ selfCustodialAccountId: 'sc-A' });
+    const { rerender } = await renderGate({ selfCustodialAccountId: 'sc-A' });
     await flushCheck();
-    rerender({ selfCustodialAccountId: 'sc-B' });
+    await rerender({ selfCustodialAccountId: 'sc-B' });
     await flushCheck();
 
     expect(checkedWallets()).toEqual(['sc-A', 'sc-B']);
@@ -816,13 +815,13 @@ describe('useMigrationReceiveConfirmation pointed at another wallet after one wa
    *  wallet's window must not release the second before it has waited one of its own. */
   it("does not release the second wallet on the first one's window", async () => {
     mockRemoteConfig = { ...defaultRemoteConfig, migrationDelayedRedirectEnabled: true };
-    const { result, rerender } = renderGate({ selfCustodialAccountId: 'sc-A' });
+    const { result, rerender } = await renderGate({ selfCustodialAccountId: 'sc-A' });
     await flushCheck();
     await advance(DELAYED_NOTICE_MS);
     expect(result.current.isReceiveConfirmed).toBe(true);
     expect(result.current.isReceiveProven).toBe(false);
 
-    rerender({ selfCustodialAccountId: 'sc-B' });
+    await rerender({ selfCustodialAccountId: 'sc-B' });
     await flushCheck();
 
     expect(result.current.isReceiveConfirmed).toBe(false);

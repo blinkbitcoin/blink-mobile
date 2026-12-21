@@ -1,7 +1,6 @@
-import { renderHook, act } from '@testing-library/react-native';
-
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 import { DefaultAccountId } from '@app/types/wallet';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockUseIsAuthed = jest.fn();
 const mockFetchDisplayCurrency = jest.fn();
@@ -9,8 +8,8 @@ const mockFetchLanguage = jest.fn();
 const mockReadQuery = jest.fn();
 const mockUpdateState = jest.fn();
 
-jest.mock('@apollo/client', () => ({
-  ...jest.requireActual('@apollo/client'),
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
   useApolloClient: () => ({ readQuery: mockReadQuery }),
 }));
 
@@ -33,13 +32,13 @@ import { useSeedMigratedAccountSettings } from '@app/screens/account-migration/h
 
 const baseState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
   activeAccountId: DefaultAccountId.Custodial,
 };
 
 const seed = async (accountId = 'sc-migrated-1') => {
-  const { result } = renderHook(() => useSeedMigratedAccountSettings());
+  const { result } = await renderHook(() => useSeedMigratedAccountSettings());
   await act(async () => {
     await result.current.seedMigratedSettings(accountId);
   });
@@ -132,7 +131,7 @@ describe('useSeedMigratedAccountSettings', () => {
     mockFetchLanguage.mockReturnValue(new Promise(() => {}));
     cacheHolds({ displayCurrency: 'EUR', language: 'es' });
 
-    const { result } = renderHook(() => useSeedMigratedAccountSettings());
+    const { result } = await renderHook(() => useSeedMigratedAccountSettings());
     await act(async () => {
       const seeding = result.current.seedMigratedSettings('sc-migrated-1');
       jest.advanceTimersByTime(2000);
@@ -238,7 +237,7 @@ describe('useSeedMigratedAccountSettings', () => {
     mockFetchDisplayCurrency.mockRejectedValue(new Error('offline'));
     mockFetchLanguage.mockRejectedValue(new Error('offline'));
 
-    const { result } = renderHook(() => useSeedMigratedAccountSettings());
+    const { result } = await renderHook(() => useSeedMigratedAccountSettings());
     await act(async () => {
       await expect(result.current.seedMigratedSettings('sc-migrated-1')).resolves.toBeUndefined();
     });

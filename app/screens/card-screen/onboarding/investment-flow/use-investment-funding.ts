@@ -1,9 +1,8 @@
-import * as React from 'react';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { usePriceConversion } from '@app/hooks';
 import { useSendWallets } from '@app/screens/send-bitcoin-screen/hooks/use-send-wallets';
 import { toUsdMoneyAmount, toWalletAmount } from '@app/types/amounts';
+import * as React from 'react';
 
 import { type InvestmentFunding, resolveInvestmentFunding } from './investment-terms';
 

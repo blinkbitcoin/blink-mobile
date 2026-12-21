@@ -1,20 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
-import RNFS from 'react-native-fs';
-
-import {
-  type BreezSdkInterface,
-  SdkEvent_Tags as SdkEventTags,
-} from '@breeztech/breez-sdk-spark-react-native';
-
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useBackoffRetry } from '@app/hooks/use-backoff-retry';
-import { type NormalizedTransaction } from '@app/types/transaction';
+import type { NormalizedTransaction } from '@app/types/transaction';
 import { ActiveWalletStatus, type WalletState } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
 import { logBreadcrumb } from '@app/utils/error-reporting';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { withTimeout } from '@app/utils/with-timeout';
+import {
+  type BreezSdkInterface,
+  SdkEvent_Tags as SdkEventTags,
+} from '@breeztech/breez-sdk-spark-react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+import RNFS from 'react-native-fs';
 
 import {
   addSdkEventListener,
@@ -25,18 +23,23 @@ import {
   SdkStorageRetiredError,
 } from '../bridge';
 import { storageDirFor } from '../config';
-import { scopeLostAttemptsTo } from '../payment-details/lost-attempts';
-import { lostAttemptsWalletId } from '../storage/lost-attempts';
 import { logSdkEvent, SdkLogLevel } from '../logging';
 import { measureObservedPayment } from '../measurement';
+import { scopeLostAttemptsTo } from '../payment-details/lost-attempts';
+import {
+  getOnlineState,
+  getServiceStatus,
+  isDegradedStatus,
+  OnlineState,
+} from '../providers/is-online';
+import { depositsToAnnounce, emitNewDeposits } from '../providers/new-deposits';
 import {
   extractObservedPayment,
+  PAYMENT_RECEIVED_EVENTS,
   paymentEventKey,
   paymentIdFromEventKey,
-  PAYMENT_RECEIVED_EVENTS,
   REFRESH_EVENTS,
 } from '../providers/sdk-events';
-import { depositsToAnnounce, emitNewDeposits } from '../providers/new-deposits';
 import {
   clearPendingPayments,
   emitSucceededPayment,
@@ -45,17 +48,12 @@ import {
 } from '../providers/succeeded-payments';
 import { validateStoredNetwork } from '../providers/validate-network';
 import {
-  getOnlineState,
-  getServiceStatus,
-  isDegradedStatus,
-  OnlineState,
-} from '../providers/is-online';
-import {
   appendTransactions,
   getSelfCustodialWalletSnapshot,
   loadMoreTransactions,
   mergeOrderedTransactions,
 } from '../providers/wallet-snapshot';
+import { lostAttemptsWalletId } from '../storage/lost-attempts';
 
 import { useLnurlServer } from './use-lnurl-server';
 import { useSparkNetwork } from './use-spark-network';
@@ -135,7 +133,9 @@ export const useSdkLifecycle = (
    * a remote-config change must not tear down and reconnect the live wallet.
    */
   const depositClaimLeewayRef = useRef(selfCustodialDepositClaimLeewayVbyte);
-  depositClaimLeewayRef.current = selfCustodialDepositClaimLeewayVbyte;
+  useEffect(() => {
+    depositClaimLeewayRef.current = selfCustodialDepositClaimLeewayVbyte;
+  }, [selfCustodialDepositClaimLeewayVbyte]);
   const { schedule: scheduleBackoffRetry, reset: resetBackoff } =
     useBackoffRetry(RECONNECT_BACKOFF_MS);
 
@@ -146,97 +146,113 @@ export const useSdkLifecycle = (
   // fresh data before pull-to-refresh retracts, without waiting on the whole
   // drain loop. The require-atomic-updates disables below (post-await ref
   // writes) are safe under that invariant.
-  const refreshWallets = useCallback(async () => {
-    const sdk = sdkRef.current;
-    if (!sdk) return;
-    const settled = new Promise<void>((resolve) => {
-      refreshWaitersRef.current.push(resolve);
-    });
-    if (refreshingRef.current) {
-      // The in-flight do/while below reruns while pendingRefreshRef is set;
-      // this caller's waiter resolves when the rerun serving it completes —
-      // not before any data landed (the spinner would retract on stale
-      // values), and not after the loop's open-ended lifetime either.
-      pendingRefreshRef.current = true;
+  // Named function expression: the backoff retry below re-invokes this same
+  // callback without capturing the binding while it is being initialised.
+  const refreshWallets = useCallback(
+    async function refreshWallets() {
+      const sdk = sdkRef.current;
+      if (!sdk) return;
+      const settled = new Promise<void>((resolve) => {
+        refreshWaitersRef.current.push(resolve);
+      });
+      if (refreshingRef.current) {
+        // The in-flight do/while below reruns while pendingRefreshRef is set;
+        // this caller's waiter resolves when the rerun serving it completes —
+        // not before any data landed (the spinner would retract on stale
+        // values), and not after the loop's open-ended lifetime either.
+        pendingRefreshRef.current = true;
+        await settled;
+        return;
+      }
+      refreshingRef.current = true;
+
+      const isStale = () => sdkRef.current !== sdk;
+
+      const runOnce = async () => {
+        try {
+          const snapshot = await withTimeout(
+            getSelfCustodialWalletSnapshot(sdk, rawTxOffsetRef.current),
+            WALLET_SNAPSHOT_TIMEOUT_MS,
+            'wallet snapshot',
+          );
+          if (isStale()) return;
+          setWallets(snapshot.wallets);
+          setAllTransactions(snapshot.allTransactions);
+          setHasMoreTransactions(snapshot.hasMore);
+          rawTxOffsetRef.current = snapshot.rawTransactionCount; // eslint-disable-line require-atomic-updates
+
+          const serviceStatus = await getServiceStatus();
+          const nextStatus = isDegradedStatus(serviceStatus)
+            ? ActiveWalletStatus.Degraded
+            : ActiveWalletStatus.Ready;
+          setStatus(nextStatus);
+          resetBackoff();
+        } catch (err) {
+          logSdkEvent(SdkLogLevel.Error, `Failed to refresh wallets: ${err}`);
+          reportError('Refresh', err);
+          const onlineState = await getOnlineState();
+          if (isStale()) return;
+          setStatus((prev) => {
+            if (OFFLINE_EXEMPT_STATUSES.includes(prev)) return prev;
+            if (onlineState === OnlineState.Offline) return ActiveWalletStatus.Offline;
+            if (onlineState === OnlineState.Unknown) {
+              logBreadcrumb(`[SparkSDK] connectivity check failed; preserving previous status`);
+              if (prev === ActiveWalletStatus.Loading) return ActiveWalletStatus.Error;
+              return prev;
+            }
+            if (prev === ActiveWalletStatus.Ready || prev === ActiveWalletStatus.Offline) {
+              return ActiveWalletStatus.Offline;
+            }
+            return prev === ActiveWalletStatus.Loading ? ActiveWalletStatus.Error : prev;
+          });
+          scheduleBackoffRetry(() => {
+            if (sdkRef.current) refreshWallets();
+          });
+        }
+      };
+
+      // The drain loop runs detached; each iteration serves the waiters registered
+      // before it started, and anyone arriving mid-iteration re-arms
+      // pendingRefreshRef to be served by the next. runOnce handles its own
+      // failures, but its failure handling can still throw (the logger or the
+      // error reporter failing): the loop then stops, and every waiter it holds,
+      // the current iteration's included, is still released.
+      (async () => {
+        let serving: (() => void)[] = [];
+        try {
+          do {
+            serving = refreshWaitersRef.current;
+            refreshWaitersRef.current = [];
+            pendingRefreshRef.current = false;
+            await runOnce();
+            for (const resolve of serving) resolve();
+            serving = [];
+          } while (pendingRefreshRef.current);
+        } catch (err) {
+          // Reporting may be what failed, so this must not throw in turn: the loop is
+          // detached, and a throw here would be an unhandled rejection.
+          try {
+            reportError('Refresh loop', err);
+          } catch {
+            // Nothing left to report through.
+          }
+        } finally {
+          refreshingRef.current = false; // eslint-disable-line require-atomic-updates
+          const leftover = [...serving, ...refreshWaitersRef.current];
+          refreshWaitersRef.current = []; // eslint-disable-line require-atomic-updates
+          for (const resolve of leftover) resolve();
+        }
+      })();
       await settled;
-      return;
-    }
-    refreshingRef.current = true;
-
-    const isStale = () => sdkRef.current !== sdk;
-
-    const runOnce = async () => {
-      try {
-        const snapshot = await withTimeout(
-          getSelfCustodialWalletSnapshot(sdk, rawTxOffsetRef.current),
-          WALLET_SNAPSHOT_TIMEOUT_MS,
-          'wallet snapshot',
-        );
-        if (isStale()) return;
-        setWallets(snapshot.wallets);
-        setAllTransactions(snapshot.allTransactions);
-        setHasMoreTransactions(snapshot.hasMore);
-        rawTxOffsetRef.current = snapshot.rawTransactionCount; // eslint-disable-line require-atomic-updates
-
-        const serviceStatus = await getServiceStatus();
-        const nextStatus = isDegradedStatus(serviceStatus)
-          ? ActiveWalletStatus.Degraded
-          : ActiveWalletStatus.Ready;
-        setStatus(nextStatus);
-        resetBackoff();
-      } catch (err) {
-        logSdkEvent(SdkLogLevel.Error, `Failed to refresh wallets: ${err}`);
-        reportError('Refresh', err);
-        const onlineState = await getOnlineState();
-        if (isStale()) return;
-        setStatus((prev) => {
-          if (OFFLINE_EXEMPT_STATUSES.includes(prev)) return prev;
-          if (onlineState === OnlineState.Offline) return ActiveWalletStatus.Offline;
-          if (onlineState === OnlineState.Unknown) {
-            logBreadcrumb(`[SparkSDK] connectivity check failed; preserving previous status`);
-            if (prev === ActiveWalletStatus.Loading) return ActiveWalletStatus.Error;
-            return prev;
-          }
-          if (prev === ActiveWalletStatus.Ready || prev === ActiveWalletStatus.Offline) {
-            return ActiveWalletStatus.Offline;
-          }
-          return prev === ActiveWalletStatus.Loading ? ActiveWalletStatus.Error : prev;
-        });
-        scheduleBackoffRetry(() => {
-          if (sdkRef.current) refreshWallets();
-        });
-      }
-    };
-
-    // The drain loop runs detached (runOnce never rejects — its catch handles
-    // everything); each iteration serves the waiters registered before it
-    // started, and anyone arriving mid-iteration re-arms pendingRefreshRef to
-    // be served by the next.
-    (async () => {
-      try {
-        do {
-          const waiters = refreshWaitersRef.current;
-          refreshWaitersRef.current = [];
-          pendingRefreshRef.current = false;
-          await runOnce();
-          for (const resolve of waiters) resolve();
-        } while (pendingRefreshRef.current);
-      } finally {
-        refreshingRef.current = false; // eslint-disable-line require-atomic-updates
-        // Belt and braces: a waiter can only be left behind if the loop exits
-        // abnormally; never strand its caller.
-        const leftover = refreshWaitersRef.current;
-        refreshWaitersRef.current = []; // eslint-disable-line require-atomic-updates
-        for (const resolve of leftover) resolve();
-      }
-    })();
-    await settled;
-  }, [resetBackoff, scheduleBackoffRetry]);
+    },
+    [resetBackoff, scheduleBackoffRetry],
+  );
 
   useEffect(() => {
     /** All of this belongs to the account it was read for, paging included: the next
      *  account starts from its own first page, and a page still loading for the previous
      *  one must not hold its pagination back. */
+    // oxlint-disable-next-line react/set-state-in-effect -- the reset is part of the SDK connection lifecycle and must commit together with the teardown/connect below; resetting during render would change the first committed status (Unavailable before Loading) and the frames consumers observe on an account switch
     setWallets([]);
     setAllTransactions([]);
     setHasMoreTransactions(false);
@@ -396,6 +412,9 @@ export const useSdkLifecycle = (
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
+      /* istanbul ignore next -- refreshWallets cannot reject today (its loop catches every
+       * failure and the waiter promise only ever resolves), so this net is unreachable; it
+       * stays so a future refactor that lets it reject is reported, not left unhandled */
       refreshWallets().catch((err) => {
         reportError('AppState refresh', err);
       });
@@ -408,6 +427,8 @@ export const useSdkLifecycle = (
     const interval = setInterval(() => {
       if (!sdkRef.current) return;
       if (AppState.currentState !== 'active') return;
+      /* istanbul ignore next -- unreachable for the same reason as the AppState refresh
+       * above; kept so a future rejecting refreshWallets is reported, not left unhandled */
       refreshWallets().catch((err) => {
         reportError('Polling refresh', err);
       });

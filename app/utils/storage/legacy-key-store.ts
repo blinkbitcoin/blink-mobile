@@ -25,7 +25,7 @@ import type { SecureRead } from './secure-store';
  * with, never a value: migrated values are only ever written to the new store.
  *
  * The library is unmaintained and JS cannot see what the keystore answered, so
- * `patches/react-native-secure-key-store+2.0.10.patch` makes both native modules
+ * `patches/react-native-secure-key-store@2.0.10.patch` makes both native modules
  * report it:
  *
  * - On Android a resolved `set` or `remove` means the write reached disk, and a

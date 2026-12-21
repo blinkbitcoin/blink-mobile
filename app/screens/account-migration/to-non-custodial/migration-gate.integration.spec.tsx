@@ -1,7 +1,6 @@
-import React from 'react';
-import { render, waitFor } from '@testing-library/react-native';
-
 import { MigrationGate } from '@app/screens/account-migration/to-non-custodial/migration-gate';
+import { render, waitFor } from '@testing-library/react-native';
+import type React from 'react';
 
 import {
   pendingDepositsQueryResult,
@@ -32,7 +31,7 @@ jest.mock('@react-navigation/native', () => ({
   useIsFocused: () => true,
   /** The real pending-accounts hook loads through useFocusEffect; outside a navigation
    *  container it must run as a plain effect. */
-  useFocusEffect: (callback: () => void | (() => void)) => {
+  useFocusEffect: (callback: import('react').EffectCallback) => {
     const { useEffect } = jest.requireActual('react');
     useEffect(() => callback(), [callback]);
   },
@@ -113,7 +112,7 @@ jest.mock('@app/hooks/use-account-registry', () => ({
 
 jest.mock('@app/hooks/use-app-config', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { name: 'Main' } },
+    appConfig: { blinkInstance: { name: 'Main' } },
   }),
 }));
 
@@ -184,12 +183,12 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: () => null,
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: () => null,
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
 jest.mock('@app/utils/error-logging', () => ({
@@ -216,7 +215,7 @@ describe('MigrationGate pending-wallet integration', () => {
     });
     mockRegistryAccounts = [{ id: 'custodial-1' }, { id: 'sc-account-1' }];
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     await waitFor(() => expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1));
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -232,7 +231,7 @@ describe('MigrationGate pending-wallet integration', () => {
     mockActiveAccount = { id: 'sc-wallet-1', type: 'selfCustodial' };
     mockRegistryAccounts = [{ id: 'custodial-1' }, { id: 'sc-wallet-1' }];
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     await waitFor(() =>
       expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -254,7 +253,7 @@ describe('MigrationGate pending-wallet integration', () => {
       new Error('database or disk is full (code 13 SQLITE_FULL)'),
     );
 
-    const { getByText } = render(<MigrationGate />);
+    const { getByText } = await render(<MigrationGate />);
 
     await waitFor(() => expect(getByText('no space left')).toBeTruthy());
   });
@@ -263,7 +262,7 @@ describe('MigrationGate pending-wallet integration', () => {
   it('keeps the generic storage wording when the message says nothing', async () => {
     mockLoadPendingProvisionedAccounts.mockRejectedValue(new Error('Database Error'));
 
-    const { getByText, queryByText } = render(<MigrationGate />);
+    const { getByText, queryByText } = await render(<MigrationGate />);
 
     await waitFor(() => expect(getByText('could not read your progress')).toBeTruthy());
     expect(queryByText('no space left')).toBeNull();
@@ -275,7 +274,7 @@ describe('MigrationGate pending-wallet integration', () => {
     mockHasResumableCheckpoint = true;
     mockLoadPendingProvisionedAccounts.mockRejectedValue(new Error('Database Error'));
 
-    const { queryByText } = render(<MigrationGate />);
+    const { queryByText } = await render(<MigrationGate />);
 
     await waitFor(() => expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1));
     expect(mockLoadPendingProvisionedAccounts).toHaveBeenCalled();
@@ -286,7 +285,7 @@ describe('MigrationGate pending-wallet integration', () => {
   /** The wiped-device signature end to end: an empty store (fresh reinstall) with the
    *  lock still set must end at support, never at another provisioned orphan. */
   it('hands over when the store holds no pending record at all', async () => {
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     await waitFor(() =>
       expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {

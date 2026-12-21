@@ -1,8 +1,7 @@
-import { useEffect } from 'react';
-
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { resolveActiveSelfCustodialId } from '@app/store/persistent-state/active-self-custodial-account';
 import { AccountMode } from '@app/types/account';
+import { useEffect } from 'react';
 
 import { AnalyticsDomain, setAnalyticsDomain } from '../analytics-identity';
 

@@ -1,9 +1,8 @@
-import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
-
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import { CardTransactionUiStatus } from './types';
 
 type CardTransactionItemProps = {
@@ -52,7 +51,7 @@ export const CardTransactionItem: React.FC<CardTransactionItemProps> = ({
   const content = (
     <>
       <View style={styles.iconContainer}>
-        <GaloyIcon name={icon} size={20} color={colors.accent} />
+        <BlinkIcon name={icon} size={20} color={colors.accent} />
       </View>
       <View style={styles.detailsColumn}>
         <Text type="p3" bold numberOfLines={1} style={styles.merchantName}>

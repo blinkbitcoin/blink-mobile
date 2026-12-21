@@ -1,13 +1,13 @@
-import React, { useCallback, useEffect, useRef } from 'react';
-import { TouchableOpacity } from 'react-native';
-import Clipboard from '@react-native-clipboard/clipboard';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useClipboard } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { TouchableOpacity } from 'react-native';
 
 type Props = {
   secret: string;
@@ -75,7 +75,7 @@ export const CopySecretComponent: React.FC<Props> = ({ secret, isHighlighted = f
       <Text type="p3" style={styles.key} numberOfLines={1} ellipsizeMode="middle">
         {secret}
       </Text>
-      <GaloyIcon name="copy-paste" size={20} color={colors.accent} />
+      <BlinkIcon name="copy-paste" size={20} color={colors.accent} />
     </TouchableOpacity>
   );
 };

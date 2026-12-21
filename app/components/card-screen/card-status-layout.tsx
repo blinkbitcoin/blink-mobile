@@ -1,13 +1,12 @@
-import React from 'react';
-import { View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { BlinkCard } from '@app/components/blink-card/blink-card';
 import { Screen } from '@app/components/screen';
 import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 import { AddToWalletButton } from './add-to-wallet-button';
 
@@ -60,7 +59,7 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
       <View style={styles.content}>
         <View style={styles.heroSection}>
           <View style={styles.iconContainer}>
-            <GaloyIcon name={iconName} size={34} color={resolvedIconColor} />
+            <BlinkIcon name={iconName} size={34} color={resolvedIconColor} />
           </View>
           <View style={styles.textContainer}>
             <Text style={styles.title}>{title}</Text>
@@ -86,10 +85,10 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
           <AddToWalletButton onPress={onAddToWallet} disabled={isAddingToWallet} />
         ) : null}
         {buttonLabel ? (
-          <GaloyPrimaryButton title={buttonLabel} onPress={onPrimaryButtonPress} />
+          <BlinkPrimaryButton title={buttonLabel} onPress={onPrimaryButtonPress} />
         ) : null}
         {secondaryButtonLabel ? (
-          <GaloySecondaryButton title={secondaryButtonLabel} onPress={onSecondaryButtonPress} />
+          <BlinkSecondaryButton title={secondaryButtonLabel} onPress={onSecondaryButtonPress} />
         ) : null}
       </View>
     </Screen>

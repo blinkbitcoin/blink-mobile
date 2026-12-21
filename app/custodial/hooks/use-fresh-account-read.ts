@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { ApolloClient, useApolloClient } from '@apollo/client';
-
+import type { ApolloClient } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import { SettingsScreenDocument } from '@app/graphql/generated';
+import { useEffect, useState } from 'react';
 
 export const FreshAccountRead = {
   Idle: 'idle',
@@ -14,7 +14,7 @@ export type FreshAccountRead = (typeof FreshAccountRead)[keyof typeof FreshAccou
 
 type ReadState = {
   /** The client the status belongs to: a change of account replaces the client. */
-  client: ApolloClient<object> | null;
+  client: ApolloClient | null;
   status: FreshAccountRead;
 };
 
@@ -42,11 +42,12 @@ export const useFreshAccountRead = (isEnabled: boolean): FreshAccountRead => {
   const client = useApolloClient();
   const [read, setRead] = useState<ReadState>(IDLE);
 
+  /** A disabled read forgets its status, set while rendering: enabled again, the read
+   *  is out until it reports, whatever it reported before. */
+  if (!isEnabled && read !== IDLE) setRead(IDLE);
+
   useEffect(() => {
-    if (!isEnabled) {
-      setRead(IDLE);
-      return;
-    }
+    if (!isEnabled) return;
     let isCurrent = true;
     const settle = (status: FreshAccountRead) => {
       if (!isCurrent) return;
@@ -54,7 +55,6 @@ export const useFreshAccountRead = (isEnabled: boolean): FreshAccountRead => {
       setRead({ client, status });
     };
     const timeout = setTimeout(() => settle(FreshAccountRead.Failed), FRESH_READ_TIMEOUT_MS);
-    setRead({ client, status: FreshAccountRead.Pending });
     client
       .query({ query: SettingsScreenDocument, fetchPolicy: 'network-only' })
       .then(() => settle(FreshAccountRead.Confirmed))
@@ -68,7 +68,8 @@ export const useFreshAccountRead = (isEnabled: boolean): FreshAccountRead => {
 
   if (!isEnabled) return FreshAccountRead.Idle;
   /** Until this client's read reports, the read is still out: a status left by an
-   *  earlier session or by another account's client says nothing about this one. */
+   *  earlier session or by another account's client says nothing about this one, and
+   *  none is held for a read just started. */
   const isReadOfClient = read.client === client;
   return isReadOfClient ? read.status : FreshAccountRead.Pending;
 };

@@ -1,6 +1,6 @@
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
 import { OnboardingStatus } from '@app/graphql/generated';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
-import { IconNamesType } from '@app/components/atomic/galoy-icon';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 
 type PersonalDetailsTranslations = TranslationFunctions['CardFlow']['PersonalDetails'];
 
@@ -66,8 +66,7 @@ export const getKycBannerConfig = ({
         description: translations.kycAwaitingInputDescription(),
         color: colors.warning,
       };
-    case OnboardingStatus.Error:
-    case OnboardingStatus.Abandoned:
+    // Error, Abandoned and any unknown status.
     default:
       return {
         icon: 'warning-circle',

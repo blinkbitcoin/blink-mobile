@@ -1,9 +1,8 @@
-import React from 'react';
-import { TextStyle, View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
 import { SegmentedProgressBar } from '@app/components/segmented-progress-bar';
 import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { type TextStyle, View } from 'react-native';
 
 type StepsProgressBarProps = {
   steps: string[];
@@ -33,6 +32,7 @@ export const StepsProgressBar: React.FC<StepsProgressBarProps> = ({ steps, curre
       <SegmentedProgressBar total={steps.length} filled={currentStep} fillColor={colors.accent} />
       <View style={styles.labelsContainer}>
         {steps.map((label, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: labels are not guaranteed unique and the position is the step's identity; a new key would change reconciliation
           <Text key={`label-${index}`} style={[styles.label, { textAlign: getTextAlign(index) }]}>
             {label}
           </Text>

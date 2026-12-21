@@ -1,21 +1,19 @@
-import React from 'react';
-import { act, render } from '@testing-library/react-native';
-import { it } from '@jest/globals';
-
 import { AccountMode } from '@app/types/account';
 import { AccountType } from '@app/types/wallet';
+import { it } from '@jest/globals';
+import { act, render } from '@testing-library/react-native';
 
 type Props = Record<string, unknown>;
 
 const mockSettingsRow = jest.fn((_props: Props) => null);
 jest.mock('@app/screens/settings-screen/row', () => ({
-  SettingsRow: mockSettingsRow,
+  SettingsRow: (props: Props) => mockSettingsRow(props),
 }));
 
 const mockCustomModal = jest.fn((_props: Props) => null);
 jest.mock('@app/components/custom-modal/custom-modal', () => ({
   __esModule: true,
-  default: mockCustomModal,
+  default: (props: Props) => mockCustomModal(props),
 }));
 
 const mockUseAccountRegistry = jest.fn();
@@ -88,13 +86,13 @@ describe('ExportLogsSetting', () => {
     mockExportLogs.mockResolvedValue(ExportLogsOutcome.Shared);
   });
 
-  it('shows only for an active self-custodial account', () => {
+  it('shows only for an active self-custodial account', async () => {
     mockUseAccountRegistry.mockReturnValue({ activeAccount: custodial });
-    const { rerender } = render(<ExportLogsSetting />);
+    const { rerender } = await render(<ExportLogsSetting />);
     expect(mockSettingsRow).not.toHaveBeenCalled();
 
     mockUseAccountRegistry.mockReturnValue({ activeAccount: selfCustodial });
-    rerender(<ExportLogsSetting />);
+    await rerender(<ExportLogsSetting />);
 
     expect(lastProps(mockSettingsRow)).toMatchObject({
       title: 'Download logs',
@@ -104,22 +102,22 @@ describe('ExportLogsSetting', () => {
   });
 
   it('renders in Incognito mode, with no Enhanced-mode gate in front of it', async () => {
-    render(<ExportLogsSetting />);
+    await render(<ExportLogsSetting />);
 
     await call(mockSettingsRow, 'action');
 
     expect(lastProps(mockCustomModal).isVisible).toBe(true);
   });
 
-  it('spins while the export file is being built', () => {
+  it('spins while the export file is being built', async () => {
     mockLoading = true;
-    render(<ExportLogsSetting />);
+    await render(<ExportLogsSetting />);
 
     expect(lastProps(mockSettingsRow).spinner).toBe(true);
   });
 
   it('asks first, and exports nothing until the user confirms', async () => {
-    render(<ExportLogsSetting />);
+    await render(<ExportLogsSetting />);
     expect(lastProps(mockCustomModal).isVisible).toBe(false);
 
     await call(mockSettingsRow, 'action');
@@ -134,7 +132,7 @@ describe('ExportLogsSetting', () => {
   });
 
   it('exports only once the disclosure is off the screen', async () => {
-    render(<ExportLogsSetting />);
+    await render(<ExportLogsSetting />);
     await call(mockSettingsRow, 'action');
 
     await call(mockCustomModal, 'primaryButtonOnPress');
@@ -152,7 +150,7 @@ describe('ExportLogsSetting', () => {
   it.each(['secondaryButtonOnPress', 'toggleModal'])(
     'exports nothing when the disclosure closes through %s',
     async (closer) => {
-      render(<ExportLogsSetting />);
+      await render(<ExportLogsSetting />);
       await call(mockSettingsRow, 'action');
 
       await call(mockCustomModal, closer);
@@ -165,7 +163,7 @@ describe('ExportLogsSetting', () => {
 
   it('says so when there are no logs yet', async () => {
     mockExportLogs.mockResolvedValue(ExportLogsOutcome.NoLogs);
-    render(<ExportLogsSetting />);
+    await render(<ExportLogsSetting />);
     await call(mockSettingsRow, 'action');
     await call(mockCustomModal, 'primaryButtonOnPress');
 
@@ -177,7 +175,7 @@ describe('ExportLogsSetting', () => {
 
   it('stays quiet when the user dismisses the share sheet', async () => {
     mockExportLogs.mockResolvedValue(ExportLogsOutcome.Dismissed);
-    render(<ExportLogsSetting />);
+    await render(<ExportLogsSetting />);
     await call(mockSettingsRow, 'action');
     await call(mockCustomModal, 'primaryButtonOnPress');
 
@@ -190,7 +188,7 @@ describe('ExportLogsSetting', () => {
   it('reports a failure and tells the user', async () => {
     const error = new Error('disk full');
     mockExportLogs.mockRejectedValue(error);
-    render(<ExportLogsSetting />);
+    await render(<ExportLogsSetting />);
     await call(mockSettingsRow, 'action');
     await call(mockCustomModal, 'primaryButtonOnPress');
 

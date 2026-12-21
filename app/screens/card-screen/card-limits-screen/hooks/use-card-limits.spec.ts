@@ -1,7 +1,7 @@
-import { it } from '@jest/globals';
-import { renderHook, act } from '@testing-library/react-hooks';
-
 import { useCardLimits } from '@app/screens/card-screen/card-limits-screen/hooks/use-card-limits';
+import { it } from '@jest/globals';
+import { act, renderHook } from '@testing-library/react-native';
+import { graphQLErrors } from '../../../../../__tests__/helpers/apollo-errors';
 
 const mockMutate = jest.fn();
 const mockToastShow = jest.fn();
@@ -12,8 +12,9 @@ jest.mock('@app/graphql/generated', () => ({
 }));
 
 jest.mock('@app/graphql/utils', () => ({
-  getErrorMessages: (errors: ReadonlyArray<{ message: string }>) =>
-    errors.map((e) => e.message).join(', '),
+  getErrorMessages: (
+    input: readonly { message: string }[] | { errors: readonly { message: string }[] },
+  ) => ('errors' in input ? input.errors : input).map((e) => e.message).join(', '),
 }));
 
 jest.mock('@app/i18n/i18n-react', () => ({
@@ -46,8 +47,8 @@ describe('useCardLimits', () => {
     });
   });
 
-  it('returns handleUpdateDailyLimit, handleUpdateMonthlyLimit, and updatingField', () => {
-    const { result } = renderHook(() => useCardLimits('card-1'));
+  it('returns handleUpdateDailyLimit, handleUpdateMonthlyLimit, and updatingField', async () => {
+    const { result } = await renderHook(() => useCardLimits('card-1'));
 
     expect(typeof result.current.handleUpdateDailyLimit).toBe('function');
     expect(typeof result.current.handleUpdateMonthlyLimit).toBe('function');
@@ -56,7 +57,7 @@ describe('useCardLimits', () => {
 
   describe('handleUpdateDailyLimit', () => {
     it('calls mutation with dailyLimitCents', async () => {
-      const { result } = renderHook(() => useCardLimits('card-1'));
+      const { result } = await renderHook(() => useCardLimits('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateDailyLimit('1000');
@@ -70,7 +71,7 @@ describe('useCardLimits', () => {
     });
 
     it('shows success toast on successful update', async () => {
-      const { result } = renderHook(() => useCardLimits('card-1'));
+      const { result } = await renderHook(() => useCardLimits('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateDailyLimit('1000');
@@ -85,10 +86,9 @@ describe('useCardLimits', () => {
     });
 
     it('sets updatingField to daily during mutation', async () => {
-      let resolveMutation: (value: {
-        data: { cardUpdate: { id: string } };
-        errors: undefined;
-      }) => void;
+      let resolveMutation:
+        | ((value: { data: { cardUpdate: { id: string } }; errors: undefined }) => void)
+        | undefined;
       mockMutate.mockImplementation(
         () =>
           new Promise((resolve) => {
@@ -96,16 +96,17 @@ describe('useCardLimits', () => {
           }),
       );
 
-      const { result } = renderHook(() => useCardLimits('card-1'));
+      const { result } = await renderHook(() => useCardLimits('card-1'));
 
-      act(() => {
+      await act(() => {
         result.current.handleUpdateDailyLimit('1000');
       });
 
       expect(result.current.updatingField).toBe('daily');
 
+      expect(resolveMutation).toBeDefined();
       await act(async () => {
-        resolveMutation!({
+        resolveMutation?.({
           data: { cardUpdate: { id: 'card-1' } },
           errors: undefined,
         });
@@ -115,7 +116,7 @@ describe('useCardLimits', () => {
     });
 
     it('resets updatingField after mutation completes', async () => {
-      const { result } = renderHook(() => useCardLimits('card-1'));
+      const { result } = await renderHook(() => useCardLimits('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateDailyLimit('1000');
@@ -127,7 +128,7 @@ describe('useCardLimits', () => {
 
   describe('handleUpdateMonthlyLimit', () => {
     it('calls mutation with monthlyLimitCents', async () => {
-      const { result } = renderHook(() => useCardLimits('card-1'));
+      const { result } = await renderHook(() => useCardLimits('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateMonthlyLimit('5000');
@@ -143,7 +144,7 @@ describe('useCardLimits', () => {
 
   describe('validation', () => {
     it('rejects zero value with toast', async () => {
-      const { result } = renderHook(() => useCardLimits('card-1'));
+      const { result } = await renderHook(() => useCardLimits('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateDailyLimit('0');
@@ -160,7 +161,7 @@ describe('useCardLimits', () => {
       ['a numeric prefix', '100abc'],
       ['more than two decimals', '100.505'],
     ])('saves nothing for %s and says why', async (_case, dollars) => {
-      const { result } = renderHook(() => useCardLimits('card-1'));
+      const { result } = await renderHook(() => useCardLimits('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateMonthlyLimit(dollars);
@@ -175,7 +176,7 @@ describe('useCardLimits', () => {
     });
 
     it('takes a comma as the decimal separator', async () => {
-      const { result } = renderHook(() => useCardLimits('card-1'));
+      const { result } = await renderHook(() => useCardLimits('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateDailyLimit('100,50');
@@ -191,10 +192,10 @@ describe('useCardLimits', () => {
     it('shows toast on GraphQL errors', async () => {
       mockMutate.mockResolvedValue({
         data: null,
-        errors: [{ message: 'Forbidden' }],
+        error: graphQLErrors('Forbidden'),
       });
 
-      const { result } = renderHook(() => useCardLimits('card-1'));
+      const { result } = await renderHook(() => useCardLimits('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateDailyLimit('1000');
@@ -206,7 +207,7 @@ describe('useCardLimits', () => {
     it('shows toast when mutation returns no data', async () => {
       mockMutate.mockResolvedValue({ data: { cardUpdate: null }, errors: undefined });
 
-      const { result } = renderHook(() => useCardLimits('card-1'));
+      const { result } = await renderHook(() => useCardLimits('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateDailyLimit('1000');
@@ -220,7 +221,7 @@ describe('useCardLimits', () => {
     it('shows toast on network error', async () => {
       mockMutate.mockRejectedValue(new Error('Network failure'));
 
-      const { result } = renderHook(() => useCardLimits('card-1'));
+      const { result } = await renderHook(() => useCardLimits('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateDailyLimit('1000');
@@ -231,10 +232,41 @@ describe('useCardLimits', () => {
       );
     });
 
+    it('shows the generic update error when a non-Error value is thrown', async () => {
+      mockMutate.mockRejectedValue('boom');
+
+      const { result } = await renderHook(() => useCardLimits('card-1'));
+
+      await act(async () => {
+        await result.current.handleUpdateMonthlyLimit('1000');
+      });
+
+      expect(mockToastShow).toHaveBeenCalledTimes(1);
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Failed to update limit' }),
+      );
+      expect(result.current.updatingField).toBeNull();
+    });
+
+    it('shows the update error when the mutation resolves without data', async () => {
+      mockMutate.mockResolvedValue({ data: undefined });
+
+      const { result } = await renderHook(() => useCardLimits('card-1'));
+
+      await act(async () => {
+        await result.current.handleUpdateDailyLimit('1000');
+      });
+
+      expect(mockToastShow).toHaveBeenCalledTimes(1);
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Failed to update limit' }),
+      );
+    });
+
     it('resets updatingField after error', async () => {
       mockMutate.mockRejectedValue(new Error('fail'));
 
-      const { result } = renderHook(() => useCardLimits('card-1'));
+      const { result } = await renderHook(() => useCardLimits('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateDailyLimit('1000');

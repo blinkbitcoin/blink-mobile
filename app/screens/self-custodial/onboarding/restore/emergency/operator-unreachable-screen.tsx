@@ -1,15 +1,13 @@
-import React from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
 
 import { OnboardingScreenLayout } from '../../layouts';
 
@@ -38,12 +36,12 @@ export const OperatorUnreachableScreen: React.FC = () => {
     <OnboardingScreenLayout
       footer={
         <>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.EmergencyRecovery.tryAgainLater()}
             onPress={navigation.goBack}
             {...testProps('outage-try-again-button')}
           />
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.common.close()}
             onPress={closeToRestoreMethod}
             {...testProps('outage-close-button')}

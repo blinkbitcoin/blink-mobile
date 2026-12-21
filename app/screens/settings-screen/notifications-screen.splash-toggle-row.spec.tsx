@@ -1,9 +1,7 @@
-import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { it } from '@jest/globals';
-
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { SplashToggleRow } from '@app/screens/settings-screen/notifications-screen';
+import { it } from '@jest/globals';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -61,9 +59,9 @@ describe('SplashToggleRow', () => {
   });
 
   it('turns the splash off, confirms it with a toast and reports the opt-out', async () => {
-    renderRow();
+    await renderRow();
 
-    fireEvent.press(await screen.findByRole('switch'));
+    await fireEvent.press(await screen.findByRole('switch'));
 
     expect(mockSetEnabled).toHaveBeenCalledWith(false);
     expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ enabled: false }));
@@ -73,9 +71,9 @@ describe('SplashToggleRow', () => {
 
   it('turns the splash on with a toast and reports nothing', async () => {
     mockEnabled = false;
-    renderRow();
+    await renderRow();
 
-    fireEvent.press(await screen.findByRole('switch'));
+    await fireEvent.press(await screen.findByRole('switch'));
 
     expect(mockSetEnabled).toHaveBeenCalledWith(true);
     expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ enabled: true }));

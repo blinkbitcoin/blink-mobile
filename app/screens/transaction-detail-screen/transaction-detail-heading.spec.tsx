@@ -1,17 +1,14 @@
-import React from 'react';
-
-import { render } from '@testing-library/react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { TransactionDetailScreen } from '@app/screens/transaction-detail-screen/transaction-detail-screen';
 import { toTransactionFragment } from '@app/self-custodial/mappers/to-transaction-fragment';
 import {
+  type NormalizedTransaction,
   PaymentType,
   TransactionDirection,
   TransactionStatus,
-  type NormalizedTransaction,
 } from '@app/types/transaction';
 import { AccountType } from '@app/types/wallet';
+import { render } from '@testing-library/react-native';
 
 jest.mock('@rn-vui/themed', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockThemedText(),
@@ -22,13 +19,13 @@ jest.mock('react-native-safe-area-context', () =>
 jest.mock('@app/components/screen', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockScreen(),
 );
-jest.mock('@app/components/atomic/galoy-icon-button', () =>
-  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockGaloyIconButton(),
+jest.mock('@app/components/atomic/blink-icon-button', () =>
+  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockBlinkIconButton(),
 );
-jest.mock('@app/components/atomic/galoy-primary-button', () =>
+jest.mock('@app/components/atomic/blink-primary-button', () =>
   jest
     .requireActual('../../../__tests__/helpers/transaction-detail-mocks')
-    .mockGaloyPrimaryButton(),
+    .mockBlinkPrimaryButton(),
 );
 // The enums are real so the self-custodial cases can go through the real mapper.
 jest.mock('@app/graphql/generated', () => {
@@ -67,7 +64,7 @@ jest.mock('@app/self-custodial/providers/wallet', () => ({
 jest.mock('@app/components/icon-transactions', () => ({ IconTransaction: () => null }));
 jest.mock('@app/components/wallet-summary', () => ({ WalletSummary: () => null }));
 jest.mock('@app/components/transaction-date', () => ({ TransactionDate: () => null }));
-jest.mock('@app/components/atomic/galoy-info', () => ({ GaloyInfo: () => null }));
+jest.mock('@app/components/atomic/blink-info', () => ({ BlinkInfo: () => null }));
 jest.mock('@app/components/transaction-item', () => ({
   useDescriptionDisplay: () => 'some description',
 }));
@@ -80,8 +77,8 @@ jest.mock('@app/hooks/use-resolve-transaction-account', () => ({
 }));
 
 const mockUseFragment = jest.fn();
-jest.mock('@apollo/client', () => ({
-  ...jest.requireActual('@apollo/client'),
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
   useFragment: () => mockUseFragment(),
 }));
 
@@ -157,11 +154,11 @@ const selfCustodialSend = (overrides: Partial<NormalizedTransaction>): Normalize
   ...overrides,
 });
 
-const renderHeading = (tx: unknown) => {
+const renderHeading = async (tx: unknown) => {
   mockUseFragment.mockReturnValue({ data: tx });
-  const tree = render(<TransactionDetailScreen route={route} />);
-  const heading = tree
-    .UNSAFE_getAllByType('Text' as never)
+  const tree = await render(<TransactionDetailScreen route={route} />);
+  const heading = tree.container
+    .queryAll((node) => node.type === 'Text')
     .find((node) => node.props.type === 'h2');
 
   return { heading, tree };
@@ -179,7 +176,7 @@ describe('TransactionDetailScreen heading', () => {
     mockIsSelfCustodial = false;
   });
 
-  const cases: Array<{ name: string; tx: unknown; copy: string }> = [
+  const cases: { name: string; tx: unknown; copy: string }[] = [
     { name: 'send', tx: lightningSend, copy: 'You sent' },
     { name: 'self-transfer', tx: selfTransfer, copy: 'You sent' },
     {
@@ -205,19 +202,19 @@ describe('TransactionDetailScreen heading', () => {
   ];
 
   cases.forEach(({ name, tx, copy }) => {
-    it(`renders the full ${name} copy, never a truncated prefix`, () => {
-      const { heading, tree } = renderHeading(tx);
+    it(`renders the full ${name} copy, never a truncated prefix`, async () => {
+      const { heading, tree } = await renderHeading(tx);
 
       expect(heading?.props.children).toBe(copy);
-      tree.unmount();
+      await tree.unmount();
     });
 
-    it(`keeps the ${name} heading on one line, shrinking rather than clipping`, () => {
-      const { heading, tree } = renderHeading(tx);
+    it(`keeps the ${name} heading on one line, shrinking rather than clipping`, async () => {
+      const { heading, tree } = await renderHeading(tx);
 
       expect(heading?.props.numberOfLines).toBe(1);
       expect(heading?.props.adjustsFontSizeToFit).toBe(true);
-      tree.unmount();
+      await tree.unmount();
     });
   });
 });
@@ -230,7 +227,7 @@ describe('TransactionDetailScreen heading for a self-custodial wallet', () => {
     mockIsSelfCustodial = true;
   });
 
-  const cases: Array<{ name: string; tx: NormalizedTransaction; copy: string }> = [
+  const cases: { name: string; tx: NormalizedTransaction; copy: string }[] = [
     { name: 'spark send', tx: selfCustodialSend({}), copy: 'You sent' },
     {
       name: 'receive',
@@ -250,11 +247,11 @@ describe('TransactionDetailScreen heading for a self-custodial wallet', () => {
   ];
 
   cases.forEach(({ name, tx, copy }) => {
-    it(`renders the full ${name} copy`, () => {
-      const { heading, tree } = renderHeading(toTransactionFragment(tx));
+    it(`renders the full ${name} copy`, async () => {
+      const { heading, tree } = await renderHeading(toTransactionFragment(tx));
 
       expect(heading?.props.children).toBe(copy);
-      tree.unmount();
+      await tree.unmount();
     });
   });
 });

@@ -3,17 +3,21 @@ import { logError } from '@app/utils/log-error';
 const mockLog = jest.fn();
 const mockRecordError = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: (...args: string[]) => mockLog(...args),
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: (...args: string[]) => mockLog(...args),
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+  })),
+);
 
 const loadFreshLogErrorModule = () => {
   let mod: typeof import('@app/utils/log-error') | undefined;
   jest.isolateModules(() => {
+    // oxlint-disable-next-line typescript/no-require-imports -- a fresh module instance (reset module-level state) needs require inside isolateModules
     mod = require('@app/utils/log-error');
   });
-  return mod!;
+  if (!mod) throw new Error('@app/utils/log-error failed to load');
+  return mod;
 };
 
 describe('logError', () => {
@@ -84,5 +88,47 @@ describe('logError', () => {
 
     const recorded = mockRecordError.mock.calls[0][0] as Error;
     expect(recorded.message).toBe('[config] {"code":42}');
+  });
+});
+
+describe('logError console output', () => {
+  const globals = globalThis as { __DEV__?: boolean };
+  const originalDev = globals.__DEV__;
+  let consoleErrorSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    globals.__DEV__ = originalDev;
+    consoleErrorSpy.mockRestore();
+  });
+
+  it('prints the scope, the original error and the context in development', () => {
+    globals.__DEV__ = true;
+    const error = new Error('boom');
+
+    logError({ scope: 'sync', error, context: { attempt: 2 } });
+
+    expect(consoleErrorSpy).toHaveBeenCalledWith('[sync]', error, { attempt: 2 });
+  });
+
+  it('prints an empty string in place of a missing context in development', () => {
+    globals.__DEV__ = true;
+
+    logError({ scope: 'sync', error: 'plain failure' });
+
+    expect(consoleErrorSpy).toHaveBeenCalledWith('[sync]', 'plain failure', '');
+  });
+
+  it('prints nothing outside development but still records the error', () => {
+    globals.__DEV__ = false;
+
+    logError({ scope: 'sync', error: new Error('quiet'), context: { attempt: 1 } });
+
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+    expect((mockRecordError.mock.calls[0][0] as Error).message).toBe('[sync] quiet');
   });
 });

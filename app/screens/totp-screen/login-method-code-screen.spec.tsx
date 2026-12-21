@@ -1,7 +1,3 @@
-import React from 'react';
-import { Alert, AlertButton } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import {
@@ -11,9 +7,11 @@ import {
 import {
   LoginMethod,
   LoginMethodAddition,
-  LoginMethodAdditionParams,
+  type LoginMethodAdditionParams,
   LoginMethodAdditionResult,
 } from '@app/types/two-factor-enforcement';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert, type AlertButton } from 'react-native';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
@@ -70,7 +68,12 @@ jest.mock('@app/components/code-input', () => {
       mockCodeInput(props);
       return ReactActual.createElement(
         Pressable,
-        { testID: 'submit-code', onPress: () => props.send('123456') },
+        {
+          testID: 'submit-code',
+          onPress: () => {
+            props.send('123456');
+          },
+        },
         ReactActual.createElement(Text, null, props.header),
       );
     },
@@ -121,14 +124,14 @@ const pressSuccessOk = () => {
 const lastCodeInput = () => mockCodeInput.mock.calls.at(-1)?.[0];
 
 const submitCode = async () => {
-  render(
+  await render(
     <ContextForScreen>
       <LoginMethodCodeScreen />
     </ContextForScreen>,
   );
   await flushEffects();
   await act(async () => {
-    fireEvent.press(screen.getByTestId('submit-code'));
+    await fireEvent.press(screen.getByTestId('submit-code'));
   });
 };
 
@@ -408,7 +411,7 @@ describe('LoginMethodCodeScreen', () => {
         finish = resolve;
       }),
     );
-    render(
+    await render(
       <ContextForScreen>
         <LoginMethodCodeScreen />
       </ContextForScreen>,
@@ -416,8 +419,8 @@ describe('LoginMethodCodeScreen', () => {
     await flushEffects();
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('submit-code'));
-      fireEvent.press(screen.getByTestId('submit-code'));
+      await fireEvent.press(screen.getByTestId('submit-code'));
+      await fireEvent.press(screen.getByTestId('submit-code'));
     });
     expect(lastCodeInput().loading).toBe(true);
 
@@ -435,7 +438,7 @@ describe('LoginMethodCodeScreen', () => {
     expect(mockRun).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('submit-code'));
+      await fireEvent.press(screen.getByTestId('submit-code'));
     });
 
     expect(mockRun).toHaveBeenCalledTimes(1);
@@ -446,7 +449,7 @@ describe('LoginMethodCodeScreen', () => {
     await submitCode();
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('submit-code'));
+      await fireEvent.press(screen.getByTestId('submit-code'));
     });
 
     expect(mockRun).toHaveBeenCalledTimes(2);

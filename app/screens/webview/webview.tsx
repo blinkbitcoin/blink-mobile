@@ -1,25 +1,23 @@
-import * as React from 'react';
-import { Alert, TouchableOpacity } from 'react-native';
-import { injectJs, onMessageHandler } from 'react-native-webln';
-import { WebView, WebViewMessageEvent, WebViewNavigation } from 'react-native-webview';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { headerIconTouchArea, headerLeftNoGlass } from '@app/components/header-no-glass';
 import { useAppConfig } from '@app/hooks/use-app-config';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { openExternalUrl } from '@app/utils/external';
 import { logError } from '@app/utils/log-error';
 import { isAllowedOrigin, originOf, originsFromUrls } from '@app/utils/webview-origin';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, useTheme } from '@rn-vui/themed';
-
-import { Screen } from '../../components/screen';
-import { RootStackParamList } from '../../navigation/stack-param-lists';
-import {
+import * as React from 'react';
+import { Alert, TouchableOpacity } from 'react-native';
+import { injectJs, onMessageHandler } from 'react-native-webln';
+import { WebView, type WebViewMessageEvent, type WebViewNavigation } from 'react-native-webview';
+import type {
   WebViewOpenWindowEvent,
   WebViewProgressEvent,
 } from 'react-native-webview/lib/WebViewTypes';
+import { Screen } from '../../components/screen';
+import type { RootStackParamList } from '../../navigation/stack-param-lists';
 
 type WebViewDebugScreenRouteProp = RouteProp<RootStackParamList, 'webView'>;
 
@@ -36,7 +34,7 @@ export const WebViewScreen: React.FC<Props> = ({ route }) => {
 
   const {
     appConfig: {
-      galoyInstance: { kycUrl, fiatUrl },
+      blinkInstance: { kycUrl, fiatUrl },
     },
   } = useAppConfig();
 
@@ -52,7 +50,7 @@ export const WebViewScreen: React.FC<Props> = ({ route }) => {
     theme: { colors, mode },
   } = useTheme();
 
-  // Only origins owned by the active Galoy instance may load in this WebView
+  // Only origins owned by the active Blink instance may load in this WebView
   // (the developer screen's free-text entry bypasses this via allowArbitraryUrl).
   const entryOrigins = React.useMemo(() => originsFromUrls([kycUrl, fiatUrl]), [kycUrl, fiatUrl]);
   const entryAllowed = allowArbitraryUrl === true || isAllowedOrigin(url, entryOrigins);
@@ -100,7 +98,7 @@ export const WebViewScreen: React.FC<Props> = ({ route }) => {
     navigation.setOptions({
       ...headerLeftNoGlass(() => (
         <TouchableOpacity style={styles.iconContainer} onPress={handleBackPress}>
-          <GaloyIcon name="caret-left" size={20} color={colors.textOnBackground} />
+          <BlinkIcon name="caret-left" size={20} color={colors.textOnBackground} />
         </TouchableOpacity>
       )),
     });
@@ -118,7 +116,7 @@ export const WebViewScreen: React.FC<Props> = ({ route }) => {
       expected: true,
       dedupKey: 'webview-entry-refused',
     });
-    Alert.alert(LL.common.error(), LL.GaloyAddressScreen.somethingWentWrong(), [
+    Alert.alert(LL.common.error(), LL.BlinkAddressScreen.somethingWentWrong(), [
       { text: LL.common.ok(), onPress: () => navigation.goBack() },
     ]);
   }, [entryAllowed, url, entryOrigins, LL, navigation]);
@@ -136,44 +134,47 @@ export const WebViewScreen: React.FC<Props> = ({ route }) => {
     `;
   };
 
-  const weblnHandler = onMessageHandler(webview as React.MutableRefObject<WebView>, {
-    enable: async () => {
-      /* Your implementation goes here */
-    },
-    getInfo: async () => {
-      /* Your implementation goes here */
-      return { node: { alias: 'alias', color: 'color', pubkey: 'pubkey' } };
-    },
-    makeInvoice: async (_args) => {
-      /* Your implementation goes here */
-      return { paymentRequest: 'paymentRequest' };
-    },
-    sendPayment: async (paymentRequestStr) => {
-      navigate('sendBitcoinDestination', {
-        payment: paymentRequestStr,
-      });
+  // Built per message rather than during render: the handler holds the webview ref,
+  // which must only be touched from event callbacks.
+  const weblnHandler = (event: WebViewMessageEvent) =>
+    onMessageHandler(webview as React.MutableRefObject<WebView>, {
+      enable: async () => {
+        /* Your implementation goes here */
+      },
+      getInfo: async () => {
+        /* Your implementation goes here */
+        return { node: { alias: 'alias', color: 'color', pubkey: 'pubkey' } };
+      },
+      makeInvoice: async (_args) => {
+        /* Your implementation goes here */
+        return { paymentRequest: 'paymentRequest' };
+      },
+      sendPayment: async (paymentRequestStr) => {
+        navigate('sendBitcoinDestination', {
+          payment: paymentRequestStr,
+        });
 
-      return { preimage: 'preimage' };
-      /* Your implementation goes here */
-    },
-    signMessage: async (_message) => {
-      /* Your implementation goes here */
-      return { signature: 'signature', message: 'message' };
-    },
-    verifyMessage: async (_signature, _message) => {
-      /* Your implementation goes here */
-    },
-    keysend: async (_args) => {
-      /* Your implementation goes here */
-      return { preimage: 'preimage' };
-    },
+        return { preimage: 'preimage' };
+        /* Your implementation goes here */
+      },
+      signMessage: async (_message) => {
+        /* Your implementation goes here */
+        return { signature: 'signature', message: 'message' };
+      },
+      verifyMessage: async (_signature, _message) => {
+        /* Your implementation goes here */
+      },
+      keysend: async (_args) => {
+        /* Your implementation goes here */
+        return { preimage: 'preimage' };
+      },
 
-    // Non-WebLN
-    // Called when an a-tag containing a `lightning:` uri is found on a page
-    // foundInvoice: async (paymentRequestStr) => {
-    //   /* Your implementation goes here */
-    // },
-  });
+      // Non-WebLN
+      // Called when an a-tag containing a `lightning:` uri is found on a page
+      // foundInvoice: async (paymentRequestStr) => {
+      //   /* Your implementation goes here */
+      // },
+    })(event);
 
   if (!entryAllowed) {
     return <Screen />;
@@ -216,7 +217,7 @@ export const WebViewScreen: React.FC<Props> = ({ route }) => {
         onLoadProgress={(e: WebViewProgressEvent) => {
           if (jsInjected.current || e.nativeEvent.progress <= 0.75) return;
           if (!webview.current) {
-            Alert.alert(LL.common.error(), LL.GaloyAddressScreen.somethingWentWrong());
+            Alert.alert(LL.common.error(), LL.BlinkAddressScreen.somethingWentWrong());
             return;
           }
           // Latch before injecting, and in a ref rather than state: two progress

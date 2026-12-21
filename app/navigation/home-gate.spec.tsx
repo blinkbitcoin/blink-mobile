@@ -1,6 +1,5 @@
-import React, { useSyncExternalStore } from 'react';
-import { Pressable, Text } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { HomeGate } from '@app/navigation/home-gate';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
   createNavigationContainerRef,
   NavigationContainer,
@@ -8,11 +7,11 @@ import {
 } from '@react-navigation/native';
 import {
   createNativeStackNavigator,
-  NativeStackNavigationProp,
+  type NativeStackNavigationProp,
 } from '@react-navigation/native-stack';
-
-import { HomeGate } from '@app/navigation/home-gate';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { useSyncExternalStore } from 'react';
+import { Pressable, Text } from 'react-native';
 
 /**
  * The enforcement as a store every mounted screen subscribes to, the way the provider's
@@ -32,9 +31,11 @@ const mockSubscribe = (listener: () => void) => {
   mockListeners.add(listener);
   return () => mockListeners.delete(listener);
 };
-const setTwoFactor = (next: Partial<TwoFactorState>) => {
+const setTwoFactor = async (next: Partial<TwoFactorState>) => {
   mockTwoFactor.current = { ...mockTwoFactor.current, ...next };
-  act(() => mockListeners.forEach((listener) => listener()));
+  await act(() => {
+    for (const listener of mockListeners) listener();
+  });
 };
 
 jest.mock('@app/custodial/providers/two-factor-enforcement', () => ({
@@ -94,7 +95,7 @@ const WorkingScreen = () => <Text>send screen</Text>;
 const RemedyScreen = () => <Text>setup screen</Text>;
 
 const renderStack = async () => {
-  render(
+  await render(
     <NavigationContainer ref={navigationRef}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Primary" component={HomeRoute} />
@@ -146,7 +147,7 @@ describe('HomeGate', () => {
     await renderStack();
     expect(screen.getByText('home tabs')).toBeTruthy();
 
-    setTwoFactor({ isPreparingSessionStart: true });
+    await setTwoFactor({ isPreparingSessionStart: true });
 
     expect(screen.getByText('home tabs')).toBeTruthy();
   });
@@ -163,7 +164,7 @@ describe('HomeGate', () => {
     mockTwoFactor.current = { ...AT_REST, isProtectionGateActive: true };
     await renderStack();
 
-    setTwoFactor({ isProtectionGateActive: false });
+    await setTwoFactor({ isProtectionGateActive: false });
 
     expect(screen.getByText('home tabs')).toBeTruthy();
   });
@@ -173,11 +174,11 @@ describe('HomeGate', () => {
   it('waits while the user is away in a screen of their own, and arms on the way back', async () => {
     await renderStack();
     await act(async () => {
-      fireEvent.press(screen.getByTestId('open-send'));
+      await fireEvent.press(screen.getByTestId('open-send'));
     });
     expect(screen.getByText('send screen')).toBeTruthy();
 
-    setTwoFactor({ isProtectionGateActive: true });
+    await setTwoFactor({ isProtectionGateActive: true });
     expect(screen.getByText('send screen')).toBeTruthy();
     expect(screen.queryByText('protection screen')).toBeNull();
 

@@ -1,11 +1,9 @@
-import React from 'react';
-import { LayoutChangeEvent, StyleProp, View, ViewStyle } from 'react-native';
-import { useTheme, Text, makeStyles } from '@rn-vui/themed';
-
 import { WalletCurrency } from '@app/graphql/generated';
-import { CARD, CardCurrency } from '@app/types/amounts';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
+import { CARD, type CardCurrency } from '@app/types/amounts';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { type LayoutChangeEvent, type StyleProp, View, type ViewStyle } from 'react-native';
 
 export const CURRENCY_PILL_PADDING_HORIZONTAL = 8;
 export const CURRENCY_PILL_BORDER_WIDTH = 1;

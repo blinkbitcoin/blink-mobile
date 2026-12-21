@@ -1,4 +1,7 @@
-import { useMemo } from 'react';
+import {
+  createCustodialPriceSource,
+  createFallbackPriceSource,
+} from '@app/custodial/adapters/price';
 
 import {
   useRealtimePriceQuery,
@@ -6,14 +9,10 @@ import {
   WalletCurrency,
 } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
-import {
-  createCustodialPriceSource,
-  createFallbackPriceSource,
-} from '@app/custodial/adapters/price';
 import { createSelfCustodialPriceSource } from '@app/self-custodial/adapters/price';
 import { useFiatRates } from '@app/self-custodial/providers/fiat-rates';
-import { noPriceSource, RateFreshness, type PriceSource } from '@app/types/price';
 import { createToDisplayAmount } from '@app/types/amounts';
+import { noPriceSource, type PriceSource, type RateFreshness } from '@app/types/price';
 import { AccountType } from '@app/types/wallet';
 import {
   createPriceConverters,
@@ -21,6 +20,7 @@ import {
   satsOnlyPriceOfCurrencyInCurrency,
   selectPrice,
 } from '@app/utils/price-conversion';
+import { useMemo } from 'react';
 
 import { useAccountRegistry } from './use-account-registry';
 import { useCurrencyList } from './use-currency-list';
@@ -120,6 +120,7 @@ export const usePriceConversion = () => {
         price: unauthedData?.realtimePrice,
         displayCurrency,
         hasSettled: !unauthedLoading,
+        // oxlint-disable-next-line react/purity -- the backend price is aged against the wall clock at render, which a self-custodial session gets every five minutes from the feed's own tick (the cadence its freshness is measured at)
         now: Date.now(),
       })
     : createCustodialPriceSource(
@@ -134,6 +135,15 @@ export const usePriceConversion = () => {
     selfCustodialSource,
     backendSource,
   });
+
+  /**
+   * How current the rate behind these amounts is, as the source that answered reports
+   * it: the SDK feed by when this device read it, the backend by its own timestamp in a
+   * self-custodial session, and always Fresh in a custodial one.
+   */
+  const priceFreshness: RateFreshness = source.freshness;
+
+  const priceStatus = priceStatusOf(source, isSatsOnly);
 
   /** Memoized on the numbers rather than on `source`: the sources build a new rates
    *  object on every render, and a new converter makes every screen holding one rebuild
@@ -156,15 +166,6 @@ export const usePriceConversion = () => {
         : undefined,
     [priceOfCurrencyInCurrency, shownCurrency],
   );
-
-  /**
-   * How current the rate behind these amounts is, as the source that answered reports
-   * it: the SDK feed by when this device read it, the backend by its own timestamp in a
-   * self-custodial session, and always Fresh in a custodial one.
-   */
-  const priceFreshness: RateFreshness = source.freshness;
-
-  const priceStatus = priceStatusOf(source, isSatsOnly);
 
   return {
     convertMoneyAmount: converters?.convertMoneyAmount,

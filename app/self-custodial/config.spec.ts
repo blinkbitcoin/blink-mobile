@@ -1,17 +1,16 @@
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
-
 import {
   hasSparkAddressShape,
   isOwnLnurlAddress,
   isRegtestNetwork,
   lnurlDomainFor,
   lnurlDomainsFor,
-  resolveLnurlServer,
   mismatchedNetworkLabel,
   networkForInstance,
   networkLabelFor,
+  resolveLnurlServer,
   storageDirFor,
 } from '@app/self-custodial/config';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 jest.mock('react-native-config', () => ({}));
 
@@ -239,31 +238,33 @@ describe('required build config', () => {
       SPARK_TOKEN_IDENTIFIER: 'test-token-id',
       ...env,
     }));
-    return require('@app/self-custodial/config');
+    return jest.requireActual<typeof import('@app/self-custodial/config')>(
+      '@app/self-custodial/config',
+    );
   };
 
-  it('requireBreezApiKey returns the configured key', () => {
-    const { requireBreezApiKey } = loadConfig({ BREEZ_API_KEY: 'my-key' });
+  it('requireBreezApiKey returns the configured key', async () => {
+    const { requireBreezApiKey } = await loadConfig({ BREEZ_API_KEY: 'my-key' });
 
     expect(requireBreezApiKey()).toBe('my-key');
   });
 
-  it('requireBreezApiKey throws a clear error when env is missing', () => {
-    const { requireBreezApiKey } = loadConfig({ BREEZ_API_KEY: '' });
+  it('requireBreezApiKey throws a clear error when env is missing', async () => {
+    const { requireBreezApiKey } = await loadConfig({ BREEZ_API_KEY: '' });
 
     expect(() => requireBreezApiKey()).toThrow('BREEZ_API_KEY is not configured for this build');
   });
 
-  it('requireSparkTokenIdentifier returns the configured identifier', () => {
-    const { requireSparkTokenIdentifier } = loadConfig({
+  it('requireSparkTokenIdentifier returns the configured identifier', async () => {
+    const { requireSparkTokenIdentifier } = await loadConfig({
       SPARK_TOKEN_IDENTIFIER: 'my-token',
     });
 
     expect(requireSparkTokenIdentifier()).toBe('my-token');
   });
 
-  it('requireSparkTokenIdentifier throws a clear error when env is missing', () => {
-    const { requireSparkTokenIdentifier } = loadConfig({ SPARK_TOKEN_IDENTIFIER: '' });
+  it('requireSparkTokenIdentifier throws a clear error when env is missing', async () => {
+    const { requireSparkTokenIdentifier } = await loadConfig({ SPARK_TOKEN_IDENTIFIER: '' });
 
     expect(() => requireSparkTokenIdentifier()).toThrow(
       'SPARK_TOKEN_IDENTIFIER is not configured for this build',
@@ -297,23 +298,23 @@ describe('Spark token per network', () => {
     jest.resetModules();
   });
 
-  const loadConfig = (env: Record<string, string> = {}) => {
+  const loadConfig = async (env: Record<string, string> = {}) => {
     jest.doMock('react-native-config', () => ({
       SPARK_TOKEN_IDENTIFIER: 'mainnet-token',
       ...env,
     }));
-    return require('@app/self-custodial/config');
+    return import('@app/self-custodial/config');
   };
 
-  it('uses the mainnet token on mainnet', () => {
-    const { sparkTokenIdentifierFor, hasSparkTokenFor } = loadConfig();
+  it('uses the mainnet token on mainnet', async () => {
+    const { sparkTokenIdentifierFor, hasSparkTokenFor } = await loadConfig();
 
     expect(sparkTokenIdentifierFor(Network.Mainnet)).toBe('mainnet-token');
     expect(hasSparkTokenFor(Network.Mainnet)).toBe(true);
   });
 
-  it('has no token on regtest by default, never the mainnet one', () => {
-    const { sparkTokenIdentifierFor, hasSparkTokenFor } = loadConfig();
+  it('has no token on regtest by default, never the mainnet one', async () => {
+    const { sparkTokenIdentifierFor, hasSparkTokenFor } = await loadConfig();
 
     expect(sparkTokenIdentifierFor(Network.Regtest)).toBeNull();
     expect(hasSparkTokenFor(Network.Regtest)).toBe(false);
@@ -321,8 +322,8 @@ describe('Spark token per network', () => {
 
   /** 0.32 converts on mainnet only, so a regtest token would open a dollar wallet that
    *  cannot convert. */
-  it('has no token on regtest even when the build names one', () => {
-    const { sparkTokenIdentifierFor, hasSparkTokenFor } = loadConfig({
+  it('has no token on regtest even when the build names one', async () => {
+    const { sparkTokenIdentifierFor, hasSparkTokenFor } = await loadConfig({
       SPARK_REGTEST_TOKEN_IDENTIFIER: 'btknrt1-test',
     });
 
@@ -332,21 +333,21 @@ describe('Spark token per network', () => {
   });
 
   /** Its caller only decides what to show; the SDK connect reports the misconfiguration. */
-  it('reports mainnet as having a token without validating the build', () => {
-    const { hasSparkTokenFor } = loadConfig({ SPARK_TOKEN_IDENTIFIER: '' });
+  it('reports mainnet as having a token without validating the build', async () => {
+    const { hasSparkTokenFor } = await loadConfig({ SPARK_TOKEN_IDENTIFIER: '' });
 
     expect(hasSparkTokenFor(Network.Mainnet)).toBe(true);
   });
 
-  it('reads the mainnet token before any SDK is configured', () => {
-    const { sparkTokenIdentifier, requireSparkTokenIdentifier } = loadConfig();
+  it('reads the mainnet token before any SDK is configured', async () => {
+    const { sparkTokenIdentifier, requireSparkTokenIdentifier } = await loadConfig();
 
     expect(sparkTokenIdentifier()).toBe('mainnet-token');
     expect(requireSparkTokenIdentifier()).toBe('mainnet-token');
   });
 
-  it('follows the network the SDK was configured for', () => {
-    const { setSparkTokenNetwork, sparkTokenIdentifier } = loadConfig();
+  it('follows the network the SDK was configured for', async () => {
+    const { setSparkTokenNetwork, sparkTokenIdentifier } = await loadConfig();
 
     setSparkTokenNetwork(Network.Regtest);
     expect(sparkTokenIdentifier()).toBeNull();
@@ -355,9 +356,9 @@ describe('Spark token per network', () => {
     expect(sparkTokenIdentifier()).toBe('mainnet-token');
   });
 
-  it('answers no token on a regtest SDK without one', () => {
+  it('answers no token on a regtest SDK without one', async () => {
     const { setSparkTokenNetwork, sparkTokenIdentifier, requireSparkTokenIdentifier } =
-      loadConfig();
+      await loadConfig();
 
     setSparkTokenNetwork(Network.Regtest);
 

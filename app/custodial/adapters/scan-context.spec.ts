@@ -1,13 +1,12 @@
-import { Network, type ScanningQrCodeScreenQuery } from '@app/graphql/generated';
-
 import { createCustodialScanContext } from '@app/custodial/adapters/scan-context';
+import { Network, type ScanningQrCodeScreenQuery } from '@app/graphql/generated';
 
 const buildQueryData = (overrides: {
   network?: Network;
   walletIds?: string[];
 }): ScanningQrCodeScreenQuery => ({
   __typename: 'Query',
-  globals: overrides.network ? { __typename: 'Globals', network: overrides.network } : undefined,
+  globals: overrides.network ? { __typename: 'Globals', network: overrides.network } : null,
   me: {
     __typename: 'User',
     id: 'me-id',

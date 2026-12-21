@@ -1,0 +1,12 @@
+name: CI / Dependency age
+# Weekly, never on a pull request: the verdict moves with releases upstream, not with the change.
+on:
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dependency-age:
+    name: Dependency age
+    uses: blinkbitcoin/shared-workflows/.github/workflows/check-dependency-age.yml@b8a28fe92945c24de872699f64562a1bb7c09f75 # v0.30.0

@@ -1,8 +1,7 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { useStableBalanceToggle } from '@app/screens/stable-balance-settings-screen/hooks/use-stable-balance-toggle';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockActivateStableBalance = jest.fn();
 const mockDeactivateStableBalance = jest.fn();
@@ -50,7 +49,7 @@ const mockSdk = { id: 'sdk' } as never;
 const mockRefreshWallets = jest.fn();
 const mockRefreshStableBalanceActive = jest.fn();
 
-const renderToggle = (overrides?: {
+const renderToggle = async (overrides?: {
   isStableBalanceActive?: boolean;
   sdk?: typeof mockSdk | null;
 }) =>
@@ -76,7 +75,7 @@ describe('useStableBalanceToggle', () => {
   });
 
   it('activates the stable balance and refreshes the wallet state', async () => {
-    const { result } = renderToggle();
+    const { result } = await renderToggle();
 
     await act(async () => {
       await result.current.apply(true);
@@ -89,7 +88,7 @@ describe('useStableBalanceToggle', () => {
   });
 
   it('deactivates the stable balance without the activation analytics', async () => {
-    const { result } = renderToggle({ isStableBalanceActive: true });
+    const { result } = await renderToggle({ isStableBalanceActive: true });
 
     await act(async () => {
       await result.current.apply(false);
@@ -101,7 +100,7 @@ describe('useStableBalanceToggle', () => {
 
   it('blocks the activation for restricted regions with a toast and snaps the switch back', async () => {
     mockIsDollarBalanceRestricted = true;
-    const { result } = renderToggle();
+    const { result } = await renderToggle();
     const initialSwitchKey = result.current.switchKey;
 
     await act(async () => {
@@ -118,7 +117,7 @@ describe('useStableBalanceToggle', () => {
 
   it('refuses the activation while the region is still pending and snaps the switch back', async () => {
     mockIsRegionPending = true;
-    const { result } = renderToggle();
+    const { result } = await renderToggle();
     const initialSwitchKey = result.current.switchKey;
 
     await act(async () => {
@@ -131,25 +130,25 @@ describe('useStableBalanceToggle', () => {
 
   /** The refusal above is silent by design, so the screen needs the pending state itself to
    *  disable the control; without it the switch flips on and snaps back unexplained. */
-  it('surfaces the pending region so the screen can disable the switch', () => {
+  it('surfaces the pending region so the screen can disable the switch', async () => {
     mockIsRegionPending = true;
 
-    const { result } = renderToggle();
+    const { result } = await renderToggle();
 
     expect(result.current.isRegionPending).toBe(true);
   });
 
-  it('reports no pending region once the verdict lands', () => {
+  it('reports no pending region once the verdict lands', async () => {
     mockIsRegionPending = false;
 
-    const { result } = renderToggle();
+    const { result } = await renderToggle();
 
     expect(result.current.isRegionPending).toBe(false);
   });
 
   it('does not accuse the region while it is still pending', async () => {
     mockIsRegionPending = true;
-    const { result } = renderToggle();
+    const { result } = await renderToggle();
 
     await act(async () => {
       await result.current.apply(true);
@@ -160,7 +159,7 @@ describe('useStableBalanceToggle', () => {
 
   it('still allows deactivating while the region is pending', async () => {
     mockIsRegionPending = true;
-    const { result } = renderToggle({ isStableBalanceActive: true });
+    const { result } = await renderToggle({ isStableBalanceActive: true });
 
     await act(async () => {
       await result.current.apply(false);
@@ -171,7 +170,7 @@ describe('useStableBalanceToggle', () => {
 
   it('activates normally once the region settles unrestricted', async () => {
     mockIsRegionPending = false;
-    const { result } = renderToggle();
+    const { result } = await renderToggle();
 
     await act(async () => {
       await result.current.apply(true);
@@ -182,7 +181,7 @@ describe('useStableBalanceToggle', () => {
 
   it('still allows deactivating while restricted, so an active balance can be freed', async () => {
     mockIsDollarBalanceRestricted = true;
-    const { result } = renderToggle({ isStableBalanceActive: true });
+    const { result } = await renderToggle({ isStableBalanceActive: true });
 
     await act(async () => {
       await result.current.apply(false);
@@ -193,7 +192,7 @@ describe('useStableBalanceToggle', () => {
   });
 
   it('does nothing without a connected SDK', async () => {
-    const { result } = renderToggle({ sdk: null });
+    const { result } = await renderToggle({ sdk: null });
 
     await act(async () => {
       await result.current.apply(true);
@@ -205,7 +204,7 @@ describe('useStableBalanceToggle', () => {
 
   it('resyncs the switch and toasts when the deactivation fails', async () => {
     mockDeactivateStableBalance.mockRejectedValue(new Error('deactivate failed'));
-    const { result } = renderToggle({ isStableBalanceActive: true });
+    const { result } = await renderToggle({ isStableBalanceActive: true });
     const initialSwitchKey = result.current.switchKey;
 
     await act(async () => {
@@ -219,7 +218,7 @@ describe('useStableBalanceToggle', () => {
 
   it('reports and resyncs the switch when the toggle fails', async () => {
     mockActivateStableBalance.mockRejectedValue(new Error('toggle failed'));
-    const { result } = renderToggle();
+    const { result } = await renderToggle();
     const initialSwitchKey = result.current.switchKey;
 
     await act(async () => {

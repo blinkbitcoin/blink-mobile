@@ -1,10 +1,6 @@
-import axios from 'axios';
-import { bech32 } from 'bech32';
-import { LNURLResponse, LNURLWithdrawParams, getParams } from 'js-lnurl';
-import { requestPayServiceParams, LnUrlPayServiceResponse, Satoshis } from 'lnurl-pay';
-
 import {
   createLnurlPaymentDestination,
+  createLnurlWithdrawDestination,
   resolveLnurlDestination,
 } from '@app/screens/send-bitcoin-screen/payment-destination';
 import {
@@ -13,8 +9,11 @@ import {
 } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
 import { createLnurlPaymentDetails } from '@app/screens/send-bitcoin-screen/payment-details';
 import { ZeroBtcMoneyAmount } from '@app/types/amounts';
-import { fetchLnurlPayJson, LNURL_REQUEST_TIMEOUT_MS } from '@app/utils/lnurl-fetch';
 import { PaymentType } from '@blinkbitcoin/blink-client';
+import axios from 'axios';
+import { bech32 } from 'bech32';
+import { getParams, type LNURLResponse, type LNURLWithdrawParams } from 'js-lnurl';
+import { type LnUrlPayServiceResponse, requestPayServiceParams, type Satoshis } from 'lnurl-pay';
 
 import { defaultPaymentDetailParams } from '../../../../__tests__/payment-destination/helpers';
 
@@ -393,7 +392,7 @@ describe('create lnurl destination', () => {
 
     lnurlPayDestination.createPaymentDetail(defaultPaymentDetailParams);
 
-    expect(mockCreateLnurlPaymentDetail).toBeCalledWith({
+    expect(mockCreateLnurlPaymentDetail).toHaveBeenCalledWith({
       lnurl: lnurlPaymentDestinationParams.lnurl,
       lnurlParams: lnurlPaymentDestinationParams.lnurlParams,
       unitOfAccountAmount: ZeroBtcMoneyAmount,
@@ -813,39 +812,232 @@ describe('lnurl service failures', () => {
   });
 });
 
-/**
- * The one fetcher every custodial LNURL request goes through. lnurl-pay's own fetch is a
- * bare axios.get with no timeout, and the app sets none globally.
- */
-describe('shared lnurl fetcher', () => {
+describe('lnurl resolution edge cases', () => {
+  const lnAddress = {
+    paymentType: PaymentType.Lnurl,
+    valid: true,
+    lnurl: 'bob@external.com',
+    isMerchant: false,
+  } as const;
+
+  const baseParams = {
+    lnurlDomains: ['ourdomain.com'],
+    myWalletIds: ['my-wallet'],
+  };
+
   beforeEach(() => {
+    mockRequestPayServiceParams.mockReset();
+    mockGetParams.mockReset();
     mockAxiosGet.mockReset();
+    mockGetParams.mockResolvedValue(manualMockLNURLResponse());
   });
 
-  it('bounds the request and passes the query params', async () => {
-    mockAxiosGet.mockResolvedValue({ data: { pr: 'lnbc1' } });
+  it('rejects a destination the parser could not read without fetching anything', async () => {
+    const invalid = {
+      paymentType: PaymentType.Lnurl,
+      valid: false,
+      invalidReason: 'Unknown',
+    } as const;
 
-    const data = await fetchLnurlPayJson({
-      url: 'https://example.com/callback',
-      params: { amount: 1000 },
+    const destination = await resolveLnurlDestination({
+      ...baseParams,
+      parsedLnurlDestination: invalid,
+      accountDefaultWalletQuery: jest.fn(),
     });
 
-    expect(LNURL_REQUEST_TIMEOUT_MS).toBe(15_000);
-    expect(mockAxiosGet).toHaveBeenCalledWith('https://example.com/callback', {
-      params: { amount: 1000 },
+    expect(destination).toEqual({
+      valid: false,
+      invalidReason: InvalidDestinationReason.LnurlError,
+      invalidPaymentDestination: invalid,
+    });
+    expect(mockGetParams).not.toHaveBeenCalled();
+    expect(mockRequestPayServiceParams).not.toHaveBeenCalled();
+  });
+
+  it('fetches the pay request over axios, bounded, and hands the body back to lnurl-pay', async () => {
+    const body = { tag: 'payRequest', callback: 'https://external.com/cb' };
+    mockAxiosGet.mockResolvedValue({ data: body });
+    let fetched: unknown;
+    mockRequestPayServiceParams.mockImplementation(async ({ fetchGet }) => {
+      fetched = await fetchGet?.({
+        url: 'https://external.com/.well-known/lnurlp/bob',
+        params: { amount: 1 },
+      });
+      return manualMockLnUrlPayServiceResponse('bob@external.com');
+    });
+
+    const destination = await resolveLnurlDestination({
+      ...baseParams,
+      parsedLnurlDestination: lnAddress,
+      accountDefaultWalletQuery: jest.fn(),
+    });
+
+    expect(mockAxiosGet).toHaveBeenCalledWith('https://external.com/.well-known/lnurlp/bob', {
+      params: { amount: 1 },
       timeout: 15_000,
     });
-    expect(data).toEqual({ pr: 'lnbc1' });
+    expect(fetched).toBe(body);
+    expect(destination.valid).toBe(true);
   });
 
-  it('throws a service failure on a LUD-06 ERROR body', async () => {
-    mockAxiosGet.mockResolvedValue({
-      data: { status: 'ERROR', reason: 'swap provider unavailable' },
+  it('passes an empty body through untouched', async () => {
+    mockAxiosGet.mockResolvedValue({ data: null });
+    let fetched: unknown = 'unset';
+    mockRequestPayServiceParams.mockImplementation(async ({ fetchGet }) => {
+      fetched = await fetchGet?.({ url: 'https://external.com/x' });
+      throw new Error('Invalid pay service params');
     });
 
-    await expect(fetchLnurlPayJson({ url: 'https://example.com/callback' })).rejects.toMatchObject({
-      message: 'swap provider unavailable',
-      isLnurlServiceFailure: true,
+    const destination = await resolveLnurlDestination({
+      ...baseParams,
+      parsedLnurlDestination: lnAddress,
+      accountDefaultWalletQuery: jest.fn(),
+    });
+
+    expect(fetched).toBeNull();
+    expect(destination).toEqual(
+      expect.objectContaining({
+        invalidReason: InvalidDestinationReason.LnurlUnsupported,
+      }),
+    );
+  });
+
+  it('treats an ERROR body without a reason as a service failure with an empty message', async () => {
+    mockAxiosGet.mockResolvedValue({ data: { status: 'ERROR' } });
+    let thrown: unknown;
+    mockRequestPayServiceParams.mockImplementation(async ({ fetchGet }) => {
+      try {
+        await fetchGet?.({ url: 'https://external.com/x' });
+      } catch (err) {
+        thrown = err;
+        throw err;
+      }
+      throw new Error('unreachable');
+    });
+
+    const destination = await resolveLnurlDestination({
+      ...baseParams,
+      parsedLnurlDestination: lnAddress,
+      accountDefaultWalletQuery: jest.fn(),
+    });
+
+    expect(thrown).toEqual(expect.objectContaining({ message: '', isLnurlServiceFailure: true }));
+    expect(destination).toEqual(
+      expect.objectContaining({
+        invalidReason: InvalidDestinationReason.LnurlServiceError,
+      }),
+    );
+  });
+
+  it('treats a rejection with no error at all as unsupported', async () => {
+    mockRequestPayServiceParams.mockRejectedValue(undefined);
+
+    const destination = await resolveLnurlDestination({
+      ...baseParams,
+      parsedLnurlDestination: lnAddress,
+      accountDefaultWalletQuery: jest.fn(),
+    });
+
+    expect(destination).toEqual(
+      expect.objectContaining({
+        invalidReason: InvalidDestinationReason.LnurlUnsupported,
+      }),
+    );
+  });
+
+  it('falls back to whether a request was made when the status is not a number', async () => {
+    mockRequestPayServiceParams.mockRejectedValue(
+      Object.assign(new Error('weird'), { response: { status: '502' }, request: {} }),
+    );
+
+    const destination = await resolveLnurlDestination({
+      ...baseParams,
+      parsedLnurlDestination: lnAddress,
+      accountDefaultWalletQuery: jest.fn(),
+    });
+
+    expect(destination).toEqual(
+      expect.objectContaining({
+        invalidReason: InvalidDestinationReason.LnurlServiceError,
+      }),
+    );
+  });
+
+  it('pays a self-owned address on our domain as plain lnurl instead of intraledger', async () => {
+    mockRequestPayServiceParams.mockResolvedValue(
+      manualMockLnUrlPayServiceResponse('me@ourdomain.com'),
+    );
+    const accountDefaultWalletQuery = jest
+      .fn()
+      .mockResolvedValue({ data: { accountDefaultWallet: { id: 'my-wallet' } } });
+
+    const destination = await resolveLnurlDestination({
+      ...baseParams,
+      parsedLnurlDestination: lnAddress,
+      accountDefaultWalletQuery,
+    });
+
+    expect(accountDefaultWalletQuery).toHaveBeenCalledWith({
+      variables: { username: 'me' },
+    });
+    expect(destination).toEqual(
+      expect.objectContaining({
+        valid: true,
+        validDestination: expect.objectContaining({ paymentType: PaymentType.Lnurl }),
+      }),
+    );
+  });
+
+  it('does not look up an account when the identifier has no domain', async () => {
+    mockRequestPayServiceParams.mockResolvedValue(manualMockLnUrlPayServiceResponse('no-domain'));
+    const accountDefaultWalletQuery = jest.fn();
+
+    const destination = await resolveLnurlDestination({
+      ...baseParams,
+      parsedLnurlDestination: lnAddress,
+      accountDefaultWalletQuery,
+    });
+
+    expect(accountDefaultWalletQuery).not.toHaveBeenCalled();
+    expect(destination.valid).toBe(true);
+  });
+
+  it("starts the payment detail at the service's minimum amount", () => {
+    mockCreateLnurlPaymentDetail.mockClear();
+    const lnurlParams = {
+      ...manualMockLnUrlPayServiceResponse('x@y.com'),
+      min: 50 as Satoshis,
+    };
+
+    createLnurlPaymentDestination({
+      ...lnAddress,
+      lnurlParams,
+    }).createPaymentDetail(defaultPaymentDetailParams);
+
+    expect(mockCreateLnurlPaymentDetail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        unitOfAccountAmount: { amount: 50, currency: 'BTC', currencyCode: 'BTC' },
+      }),
+    );
+  });
+});
+
+describe('create lnurl withdraw destination', () => {
+  it('builds a receive destination carrying the withdraw parameters', () => {
+    const params = {
+      lnurl: 'lnurl1withdraw',
+      callback: 'https://example.com/withdraw',
+      domain: 'example.com',
+      k1: 'k1value',
+      defaultDescription: 'Withdraw',
+      minWithdrawable: 1000,
+      maxWithdrawable: 5000,
+    };
+
+    expect(createLnurlWithdrawDestination(params)).toEqual({
+      valid: true,
+      destinationDirection: DestinationDirection.Receive,
+      validDestination: { ...params, paymentType: PaymentType.Lnurl, valid: true },
     });
   });
 });

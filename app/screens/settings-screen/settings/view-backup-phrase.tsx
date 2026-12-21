@@ -1,13 +1,11 @@
-import React from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { BackupStatus, useBackupState } from '@app/self-custodial/providers/backup-state';
 import { AccountType } from '@app/types/wallet';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
 
 import { SettingsRow } from '../row';
 
@@ -23,7 +21,7 @@ export const ViewBackupPhraseSetting: React.FC = () => {
   return (
     <SettingsRow
       title={LL.BackupScreen.ManualBackup.Phrase.headerTitle()}
-      leftGaloyIcon="key-outline"
+      leftBlinkIcon="key-outline"
       action={() => navigate('selfCustodialViewBackupSecurityChecks')}
     />
   );

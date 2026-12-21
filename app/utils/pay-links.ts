@@ -2,7 +2,7 @@ const DONATION_BUTTON_URL = 'https://donation-button.blink.sv';
 
 // The point of sale and its printable QR are served by the standalone terminal for
 // every account, custodial or not, so the host is a constant here rather than the
-// galoy instance posUrl. That config still points at the pay-server, which these
+// blink instance posUrl. That config still points at the pay-server, which these
 // links no longer use.
 const TERMINAL_URL = 'https://terminal.blinkbtc.com';
 

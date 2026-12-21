@@ -1,14 +1,8 @@
-import { type BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-import { PaymentType, type LnurlPaymentDestination } from '@blinkbitcoin/blink-client';
-
 import { wrapDestination } from '@app/self-custodial/payment-details/wrap-destination';
-
+import { type LnurlPaymentDestination, PaymentType } from '@blinkbitcoin/blink-client';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
+import type { MerchantChoice, ParseDestinationParams, ParseDestinationResult } from './index.types';
 import { resolveLnurlDestination } from './lnurl';
-import {
-  type MerchantChoice,
-  type ParseDestinationParams,
-  type ParseDestinationResult,
-} from './index.types';
 
 export const merchantChoiceToLnurlDestination = (
   merchant: MerchantChoice,

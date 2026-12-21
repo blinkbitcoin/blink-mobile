@@ -1,8 +1,8 @@
-import React, { useCallback } from 'react';
-import { Linking } from 'react-native';
-
-import { useI18nContext } from '@app/i18n/i18n-react';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type React from 'react';
+import { useCallback } from 'react';
+import { Linking } from 'react-native';
 
 import { SettingItemRow } from './setting-item-row';
 

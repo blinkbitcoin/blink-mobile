@@ -3,17 +3,20 @@ import { reportError } from '@app/utils/error-logging';
 const mockLog = jest.fn();
 const mockRecordError = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: (...args: string[]) => mockLog(...args),
-  recordError: (...args: Error[]) => mockRecordError(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: (...args: string[]) => mockLog(...args),
+    recordError: (...args: Error[]) => mockRecordError(...args),
+  })),
+);
 
 const loadFreshErrorLoggingModule = () => {
   let mod: typeof import('@app/utils/error-logging') | undefined;
   jest.isolateModules(() => {
-    mod = require('@app/utils/error-logging');
+    mod = jest.requireActual<typeof import('@app/utils/error-logging')>('@app/utils/error-logging');
   });
-  return mod!;
+  if (!mod) throw new Error('error-logging failed to load in isolation');
+  return mod;
 };
 
 describe('reportError', () => {

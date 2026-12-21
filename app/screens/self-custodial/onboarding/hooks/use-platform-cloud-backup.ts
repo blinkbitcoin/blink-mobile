@@ -1,6 +1,5 @@
+import type { CloudBackupHook } from '@app/types/cloud-backup';
 import { Platform } from 'react-native';
-
-import { type CloudBackupHook } from '@app/types/cloud-backup';
 
 import { useGoogleDriveBackup } from './use-google-drive-backup';
 import { useICloudBackup } from './use-icloud-backup';

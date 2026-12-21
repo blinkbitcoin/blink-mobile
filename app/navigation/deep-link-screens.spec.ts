@@ -1,6 +1,5 @@
-import { getStateFromPath } from '@react-navigation/native';
-
 import { DEEP_LINK_SCREENS, isCardDeepLinkPath } from '@app/navigation/deep-link-screens';
+import { getStateFromPath } from '@react-navigation/native';
 
 /**
  * The webView route's `allowArbitraryUrl` param bypasses the WebView entry-origin
@@ -147,13 +146,13 @@ describe('isCardDeepLinkPath', () => {
     const cardPaths = routePaths.filter(([name]) => name.startsWith('card'));
 
     expect(cardPaths.length).toBeGreaterThan(0);
-    cardPaths.forEach(([, path]) => expect(isCardDeepLinkPath(path)).toBe(true));
+    for (const [, path] of cardPaths) expect(isCardDeepLinkPath(path)).toBe(true);
   });
 
   it('leaves every other linked route out', () => {
-    routePaths
-      .filter(([name]) => !name.startsWith('card'))
-      .forEach(([, path]) => expect(isCardDeepLinkPath(path)).toBe(false));
+    for (const [, path] of routePaths.filter(([name]) => !name.startsWith('card'))) {
+      expect(isCardDeepLinkPath(path)).toBe(false);
+    }
   });
 
   it('reads the path with a leading slash or a query as well', () => {

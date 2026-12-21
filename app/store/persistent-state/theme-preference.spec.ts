@@ -1,4 +1,4 @@
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 import {
   getThemePreference,
   withThemePreference,
@@ -8,8 +8,8 @@ import { DefaultAccountId } from '@app/types/wallet';
 
 const baseState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 describe('getThemePreference', () => {
@@ -196,5 +196,30 @@ describe('withThemePreferenceForAccount', () => {
     const next = withThemePreferenceForAccount(baseState, DefaultAccountId.Custodial, 'dark');
 
     expect(next.themeByAccountId).toEqual({ [DefaultAccountId.Custodial]: 'dark' });
+  });
+
+  it('returns the very same state untouched for an empty account key', () => {
+    const state: PersistentState = {
+      ...baseState,
+      themeByAccountId: { 'self-custodial-1': 'dark' },
+    };
+
+    const next = withThemePreferenceForAccount(state, '', 'light');
+
+    expect(next).toBe(state);
+    expect(next.themeByAccountId).toEqual({ 'self-custodial-1': 'dark' });
+  });
+
+  it('does not mutate the input state when writing', () => {
+    const state: PersistentState = {
+      ...baseState,
+      themeByAccountId: { 'self-custodial-1': 'dark' },
+    };
+
+    const next = withThemePreferenceForAccount(state, 'self-custodial-1', 'light');
+
+    expect(next).not.toBe(state);
+    expect(state.themeByAccountId).toEqual({ 'self-custodial-1': 'dark' });
+    expect(next.themeByAccountId).toEqual({ 'self-custodial-1': 'light' });
   });
 });

@@ -1,37 +1,37 @@
 /* eslint-disable camelcase */
-import {
-  AesSuccessActionDataResult_Tags as AesResultTag,
-  FeePolicy,
-  PaymentDetails,
-  SuccessActionProcessed_Tags as SuccessActionTag,
-  type BreezSdkInterface,
-  type LnurlPayRequestDetails,
-  type Payment,
-  type SuccessActionProcessed,
-} from '@breeztech/breez-sdk-spark-react-native';
-import { PaymentType } from '@blinkbitcoin/blink-client';
-import { LnUrlPayServiceResponse, LNURLPaySuccessAction } from 'lnurl-pay';
 
 import { PaymentSendResult, WalletCurrency } from '@app/graphql/generated';
-import {
+import type {
   BaseCreatePaymentDetailsParams,
   ConvertMoneyAmount,
+  IdempotencyKeyRef,
   PaymentDetail,
   PaymentDetailSendPaymentGetFee,
   PaymentDetailSetMemo,
-  IdempotencyKeyRef,
   SetAmount,
   SetInvoice,
   SetSendingWalletDescriptor,
   SetSuccessAction,
 } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import {
-  toBtcMoneyAmount,
   type MoneyAmount,
+  toBtcMoneyAmount,
   type WalletAmount,
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 import { ConvertDirection } from '@app/types/payment';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import {
+  AesSuccessActionDataResult_Tags as AesResultTag,
+  type BreezSdkInterface,
+  FeePolicy,
+  type LnurlPayRequestDetails,
+  type Payment,
+  PaymentDetails,
+  type SuccessActionProcessed,
+  SuccessActionProcessed_Tags as SuccessActionTag,
+} from '@breeztech/breez-sdk-spark-react-native';
+import type { LNURLPaySuccessAction, LnUrlPayServiceResponse } from 'lnurl-pay';
 
 import {
   assertFeePolicyApplied,
@@ -46,29 +46,28 @@ import {
 import { isOwnLnurlAddress } from '../config';
 import { ScEvent, ScRail } from '../measurement';
 import { classifySdkError } from '../sdk-error';
-
-import { htlcDetailsOf } from './lost-send';
 import {
   assertDollarQuoteHolds,
   centMovedSats,
+  type DollarQuoteRef,
   dollarQuote,
   dollarSettledOf,
   recordDollarQuote,
   requireConversionEstimate,
-  type DollarQuoteRef,
 } from './dollar-quote';
+import { htlcDetailsOf } from './lost-send';
 import {
   assertSendAllQuoteHolds,
   feeFailure,
   recordSendAllQuote,
   requestedAsOf,
   runSelfCustodialSend,
-  sendSettlement,
   type SendAllQuoteRef,
+  sendSettlement,
   settledOf,
   withUnpaidConversion,
 } from './send-helpers';
-import { type DispatchedAttempt } from './unpaid-conversion';
+import type { DispatchedAttempt } from './unpaid-conversion';
 
 const SAT_TO_MILLISAT = BigInt(1000);
 

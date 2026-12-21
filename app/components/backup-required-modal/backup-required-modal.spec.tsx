@@ -1,7 +1,6 @@
-import React from 'react';
-import { render, fireEvent } from '@testing-library/react-native';
-
 import { BackupRequiredModal } from '@app/components/backup-required-modal';
+import { fireEvent, render } from '@testing-library/react-native';
+import React from 'react';
 
 const mockNavigate = jest.fn();
 
@@ -28,17 +27,17 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-const mockGaloyIcon = jest.fn<null, [Record<string, unknown>]>(() => null);
+const mockBlinkIcon = jest.fn<null, [Record<string, unknown>]>(() => null);
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: Record<string, unknown>) => {
-    mockGaloyIcon(props);
-    return React.createElement('View', { testID: `galoy-icon-${props.name}` });
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: Record<string, unknown>) => {
+    mockBlinkIcon(props);
+    return React.createElement('View', { testID: `blink-icon-${props.name}` });
   },
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
     React.createElement(
       'Pressable',
       { onPress, testID: 'backup-button' },
@@ -46,8 +45,8 @@ jest.mock('@app/components/atomic/galoy-primary-button', () => ({
     ),
 }));
 
-jest.mock('@app/components/atomic/galoy-secondary-button', () => ({
-  GaloySecondaryButton: () => null,
+jest.mock('@app/components/atomic/blink-secondary-button', () => ({
+  BlinkSecondaryButton: () => null,
 }));
 
 jest.mock('react-native-modal', () => {
@@ -79,20 +78,26 @@ describe('BackupRequiredModal', () => {
     jest.clearAllMocks();
   });
 
-  it('renders when visible', () => {
-    const { getByTestId } = render(<BackupRequiredModal isVisible={true} onClose={jest.fn()} />);
+  it('renders when visible', async () => {
+    const { getByTestId } = await render(
+      <BackupRequiredModal isVisible={true} onClose={jest.fn()} />,
+    );
 
     expect(getByTestId('modal')).toBeTruthy();
   });
 
-  it('does not render when not visible', () => {
-    const { queryByTestId } = render(<BackupRequiredModal isVisible={false} onClose={jest.fn()} />);
+  it('does not render when not visible', async () => {
+    const { queryByTestId } = await render(
+      <BackupRequiredModal isVisible={false} onClose={jest.fn()} />,
+    );
 
     expect(queryByTestId('modal')).toBeNull();
   });
 
-  it('renders title and description', () => {
-    const { getByText } = render(<BackupRequiredModal isVisible={true} onClose={jest.fn()} />);
+  it('renders title and description', async () => {
+    const { getByText } = await render(
+      <BackupRequiredModal isVisible={true} onClose={jest.fn()} />,
+    );
 
     expect(getByText('Back up your wallet first')).toBeTruthy();
     expect(
@@ -102,17 +107,21 @@ describe('BackupRequiredModal', () => {
     ).toBeTruthy();
   });
 
-  it('renders back up wallet button', () => {
-    const { getByText } = render(<BackupRequiredModal isVisible={true} onClose={jest.fn()} />);
+  it('renders back up wallet button', async () => {
+    const { getByText } = await render(
+      <BackupRequiredModal isVisible={true} onClose={jest.fn()} />,
+    );
 
     expect(getByText('Back up wallet')).toBeTruthy();
   });
 
-  it('navigates to backup method screen and closes on button press', () => {
+  it('navigates to backup method screen and closes on button press', async () => {
     const onClose = jest.fn();
-    const { getByTestId } = render(<BackupRequiredModal isVisible={true} onClose={onClose} />);
+    const { getByTestId } = await render(
+      <BackupRequiredModal isVisible={true} onClose={onClose} />,
+    );
 
-    fireEvent.press(getByTestId('backup-button'));
+    await fireEvent.press(getByTestId('backup-button'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupMethod');
@@ -122,20 +131,22 @@ describe('BackupRequiredModal', () => {
     );
   });
 
-  it('closes without navigating when dismissed via the close icon', () => {
+  it('closes without navigating when dismissed via the close icon', async () => {
     const onClose = jest.fn();
-    const { getByTestId } = render(<BackupRequiredModal isVisible={true} onClose={onClose} />);
+    const { getByTestId } = await render(
+      <BackupRequiredModal isVisible={true} onClose={onClose} />,
+    );
 
-    fireEvent.press(getByTestId('galoy-icon-close'));
+    await fireEvent.press(getByTestId('blink-icon-close'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('uses primary color for warning icon', () => {
-    render(<BackupRequiredModal isVisible={true} onClose={jest.fn()} />);
+  it('uses primary color for warning icon', async () => {
+    await render(<BackupRequiredModal isVisible={true} onClose={jest.fn()} />);
 
-    expect(mockGaloyIcon).toHaveBeenCalledWith(
+    expect(mockBlinkIcon).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'warning',
         size: 52,

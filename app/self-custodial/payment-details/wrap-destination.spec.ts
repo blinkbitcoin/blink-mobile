@@ -1,8 +1,7 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import { PaymentType } from '@blinkbitcoin/blink-client';
-
 import { wrapDestination } from '@app/self-custodial/payment-details/wrap-destination';
 import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
+import { PaymentType } from '@blinkbitcoin/blink-client';
 
 const mockCreateLightning = jest.fn().mockReturnValue({ paymentType: 'lightning' });
 const mockCreateOnchain = jest.fn().mockReturnValue({ paymentType: 'onchain' });
@@ -40,8 +39,12 @@ const createParams = () => ({
   sendingWalletDescriptor: { id: 'w1', currency: WalletCurrency.Btc },
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const callCreatePaymentDetail = (wrapped: any) => wrapped.createPaymentDetail(createParams());
+type WithCreatePaymentDetail = {
+  createPaymentDetail: (params: ReturnType<typeof createParams>) => unknown;
+};
+
+const callCreatePaymentDetail = (wrapped: unknown) =>
+  (wrapped as WithCreatePaymentDetail).createPaymentDetail(createParams());
 
 describe('wrapDestination', () => {
   beforeEach(() => {
@@ -296,5 +299,54 @@ describe('wrapDestination', () => {
     expect(originalCreatePaymentDetail).toHaveBeenCalled();
     expect(mockCreateLightning).not.toHaveBeenCalled();
     expect(mockCreateOnchain).not.toHaveBeenCalled();
+  });
+
+  it('wraps a Lightning destination without an amount key as an amountless invoice carrying its memo', () => {
+    const result = createValidResult(PaymentType.Lightning, {
+      paymentRequest: 'lnbc1noamount',
+      memo: 'Coffee',
+    });
+
+    const detail = callCreatePaymentDetail(wrapDestination(result, mockSdk));
+
+    expect(detail).toEqual({ paymentType: 'lightning' });
+    expect(mockCreateLightning).toHaveBeenCalledWith(
+      expect.objectContaining({
+        paymentRequest: 'lnbc1noamount',
+        hasAmount: false,
+        unitOfAccountAmount: expect.objectContaining({ amount: 0 }),
+        destinationSpecifiedMemo: 'Coffee',
+      }),
+    );
+  });
+
+  it('wraps a Spark destination through the self-custodial spark detail with a zero amount', () => {
+    const result = createValidResult(SelfCustodialPaymentType.Spark as never, {
+      address: 'sp1xyz',
+    });
+
+    const detail = callCreatePaymentDetail(wrapDestination(result, mockSdk));
+
+    expect(detail).toEqual({ paymentType: 'spark' });
+    expect(mockCreateSpark).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sdk: mockSdk,
+        address: 'sp1xyz',
+        unitOfAccountAmount: expect.objectContaining({ amount: 0 }),
+        sendingWalletDescriptor: { id: 'w1', currency: WalletCurrency.Btc },
+      }),
+    );
+    expect(mockCreateLightning).not.toHaveBeenCalled();
+    expect(mockCreateOnchain).not.toHaveBeenCalled();
+  });
+
+  it('forwards the chosen fee tier to the onchain detail', () => {
+    const result = createValidResult(PaymentType.Onchain, { address: 'bc1qfee' });
+
+    callCreatePaymentDetail(wrapDestination(result, mockSdk, { feeTier: 'fast' as never }));
+
+    expect(mockCreateOnchain).toHaveBeenCalledWith(
+      expect.objectContaining({ address: 'bc1qfee', feeTier: 'fast' }),
+    );
   });
 });

@@ -1,7 +1,6 @@
-import { renderHook, act } from '@testing-library/react-native';
-
 import { useAddToWallet } from '@app/screens/card-screen/hooks/use-add-to-wallet';
 import { WalletAddResult } from '@app/screens/card-screen/types';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockCanAddCardToWallet = jest.fn();
 const mockAddCardToWallet = jest.fn();
@@ -35,7 +34,7 @@ const deferred = <T>() => {
 };
 
 const renderWithCard = async (cardId = 'card-1', lastFour = '4242') => {
-  const hook = renderHook(
+  const hook = await renderHook(
     ({ id, digits }: { id: string | undefined; digits: string | undefined }) =>
       useAddToWallet(id, digits),
     { initialProps: { id: cardId, digits: lastFour } },
@@ -53,7 +52,7 @@ describe('useAddToWallet', () => {
 
   describe('eligibility', () => {
     it('cannot add without a card and never asks the wallet', async () => {
-      const { result } = renderHook(() => useAddToWallet(undefined, undefined));
+      const { result } = await renderHook(() => useAddToWallet(undefined, undefined));
       await act(async () => {});
 
       expect(result.current.canAddToWallet).toBe(false);
@@ -61,7 +60,7 @@ describe('useAddToWallet', () => {
     });
 
     it('cannot add without the last four digits and never asks the wallet', async () => {
-      const { result } = renderHook(() => useAddToWallet('card-1', undefined));
+      const { result } = await renderHook(() => useAddToWallet('card-1', undefined));
       await act(async () => {});
 
       expect(result.current.canAddToWallet).toBe(false);
@@ -100,7 +99,7 @@ describe('useAddToWallet', () => {
       mockCanAddCardToWallet.mockResolvedValueOnce(false);
 
       const { result, rerender } = await renderWithCard('card-1');
-      rerender({ id: 'card-2', digits: '4242' });
+      await rerender({ id: 'card-2', digits: '4242' });
       await act(async () => {
         staleCheck.resolve(true);
       });
@@ -119,7 +118,7 @@ describe('useAddToWallet', () => {
       mockAddCardToWallet.mockReturnValue(pendingAdd.promise);
       const { result } = await renderWithCard();
 
-      act(() => {
+      await act(() => {
         result.current.addToWallet();
       });
 
@@ -213,10 +212,10 @@ describe('useAddToWallet', () => {
       mockAddCardToWallet.mockReturnValue(pendingAdd.promise);
       const { result, rerender } = await renderWithCard('card-1');
 
-      act(() => {
+      await act(() => {
         result.current.addToWallet();
       });
-      rerender({ id: 'card-2', digits: '4242' });
+      await rerender({ id: 'card-2', digits: '4242' });
       await act(async () => {});
       await act(async () => {
         pendingAdd.resolve(WalletAddResult.Added);
@@ -233,10 +232,10 @@ describe('useAddToWallet', () => {
       );
       const { result, rerender } = await renderWithCard('card-1');
 
-      act(() => {
+      await act(() => {
         result.current.addToWallet();
       });
-      rerender({ id: 'card-2', digits: '4242' });
+      await rerender({ id: 'card-2', digits: '4242' });
       await act(async () => {
         pendingAdd.resolve(WalletAddResult.Added);
       });
@@ -251,10 +250,10 @@ describe('useAddToWallet', () => {
       );
       const { result, unmount } = await renderWithCard();
 
-      act(() => {
+      await act(() => {
         result.current.addToWallet();
       });
-      unmount();
+      await unmount();
       await act(async () => {
         pendingAdd.resolve(WalletAddResult.Added);
       });
@@ -269,7 +268,7 @@ describe('useAddToWallet', () => {
       );
       const { result } = await renderWithCard();
 
-      act(() => {
+      await act(() => {
         result.current.addToWallet();
       });
       mockIsFocused = false;
@@ -286,7 +285,7 @@ describe('useAddToWallet', () => {
       mockAddCardToWallet.mockReturnValue(pendingAdd.promise);
       const { result } = await renderWithCard();
 
-      act(() => {
+      await act(() => {
         result.current.addToWallet();
       });
       mockIsFocused = false;
@@ -298,7 +297,7 @@ describe('useAddToWallet', () => {
     });
 
     it('does nothing without a card', async () => {
-      const { result } = renderHook(() => useAddToWallet(undefined, undefined));
+      const { result } = await renderHook(() => useAddToWallet(undefined, undefined));
       await act(async () => {});
 
       await act(async () => {

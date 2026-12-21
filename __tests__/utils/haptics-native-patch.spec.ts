@@ -1,12 +1,14 @@
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 /**
  * Haptics follow the phone's own haptics switch on Android because of a patch to
  * react-native-haptic-feedback, which the JS mocks cannot see: upstream only checks the
  * ringer mode, so a phone with Touch feedback off still buzzed. This pins the patch to the
- * installed version (patch-package applies a patch by file name, so a bump that leaves it
- * behind would drop it), to what it does, and to the installed module having it.
+ * installed version (pnpm applies it by the version in its patchedDependencies key, so a
+ * bump that leaves it behind would drop it), to what it does, and to the installed module
+ * having it. Ported from main's 2.3.3 patch-package patch to 3.0.0, where the module sits
+ * in the haptic package.
  */
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -14,10 +16,10 @@ const PACKAGE_JSON = require.resolve('react-native-haptic-feedback/package.json'
 const { version } = JSON.parse(fs.readFileSync(PACKAGE_JSON, 'utf8')) as {
   version: string;
 };
-const PATCH = path.join(ROOT, 'patches', `react-native-haptic-feedback+${version}.patch`);
+const PATCH = path.join(ROOT, 'patches', `react-native-haptic-feedback@${version}.patch`);
 const MODULE = path.join(
   path.dirname(PACKAGE_JSON),
-  'android/src/main/java/com/mkuczera/RNReactNativeHapticFeedbackModuleImpl.java',
+  'android/src/main/java/com/mkuczera/haptic/RNReactNativeHapticFeedbackModuleImpl.java',
 );
 
 /** The lines a patch adds to one file, without their "+" marks. */

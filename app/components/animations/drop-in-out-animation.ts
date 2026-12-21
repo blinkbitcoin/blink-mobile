@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing } from 'react-native';
 
 type DropInOutAnimationParams = {
@@ -24,8 +24,8 @@ export const useDropInOutAnimation = ({
   springDamping = 18,
   springVelocity = 0.4,
 }: DropInOutAnimationParams = {}) => {
-  const opacity = useRef(new Animated.Value(0)).current;
-  const translateY = useRef(new Animated.Value(-distance)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
+  const [translateY] = useState(() => new Animated.Value(-distance));
   const wasVisible = useRef(false);
 
   useEffect(() => {

@@ -1,0 +1,26 @@
+{
+  "testSiblings": {
+    "sources": {
+      "app/**/*.{ts,tsx}": [".spec.ts", ".spec.tsx"],
+      "scripts/*.mts": [".test.mts"],
+      "utils/*.{mts,ts}": [".test.mts"]
+    },
+    "exclude": [
+      "app/graphql/generated*",
+      "app/i18n/i18n-*.ts",
+      "app/i18n/raw-i18n/**",
+      "app/**/index.ts",
+      "app/**/__mocks__/**",
+      "**/*.d.ts",
+      "**/types.ts",
+      "**/*.types.ts",
+      "**/*.props.ts",
+      "**/*.spec.ts",
+      "**/*.spec.tsx"
+    ]
+  },
+  "testScripts": {
+    "sources": ["scripts/*.mts", "utils/*.mts", "utils/*.ts"],
+    "tests": ["scripts/*.test.mts", "utils/*.test.mts"]
+  }
+}

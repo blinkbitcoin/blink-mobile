@@ -1,0 +1,55 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+jobs:
+  checks:
+    name: Checks
+    uses: blinkbitcoin/shared-workflows/.github/workflows/check.yml@b8a28fe92945c24de872699f64562a1bb7c09f75 # v0.30.0
+    with:
+      # ios/ and android/ are committed: React Native without Expo.
+      native-stack: bare
+      # Not adopted yet: docs/index.md lists it as a follow-up.
+      docs: false
+      # i18n catalogs and GraphQL types/documents match their sources.
+      generated: true
+  unit:
+    name: Unit
+    needs: checks
+    # `!= 'false'`: an output that never arrived still runs the suite.
+    if: ${{ needs.checks.outputs.unit-changed != 'false' }}
+    uses: blinkbitcoin/shared-workflows/.github/workflows/test-unit.yml@b8a28fe92945c24de872699f64562a1bb7c09f75 # v0.30.0
+  e2e:
+    name: E2E
+    # After unit, so a failed unit run never costs an emulator run. A test-only or
+    # docs-only change skips E2E (e2e-changed).
+    needs: [checks, unit]
+    if: >-
+      !cancelled() &&
+      needs.checks.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.unit.result) &&
+      needs.checks.outputs.e2e-changed != 'false'
+    uses: blinkbitcoin/shared-workflows/.github/workflows/test-e2e.yml@b8a28fe92945c24de872699f64562a1bb7c09f75 # v0.30.0
+    with:
+      native-stack: bare
+      # No dev-client launcher in a bare app: it is launched plainly and loads
+      # index.bundle from the `react-native start` Metro.
+      dev-client: false
+      # Android only for now (the workflow's default leaves iOS off). The iOS
+      # simulator build is x86_64 alone, because GT3Captcha ships no arm64
+      # simulator slice (docs/CI_MIGRATION_QA.md), so it waits for Geetest v4 or
+      # a runner that runs it under Rosetta.
+      # The logged-in flows run against the local backend, blink core's quickstart
+      # (docs/local-backend.md): started before the suite and stopped after it, its
+      # logs kept with the forensics. On CI it listens on 8082, the workflow's
+      # default mock-api-port, which is reversed into the emulator.
+      e2e-setup-script: dev/bin/e2e-setup.sh
+      e2e-teardown-script: dev/bin/e2e-teardown.sh

@@ -1,5 +1,3 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-
 import {
   BlinkServicesStatus,
   getBlinkServicesStatus,
@@ -9,6 +7,7 @@ import {
   resetBlinkServicesStatusForTests,
   subscribeToBlinkServicesStatus,
 } from '@app/graphql/blink-services-status';
+import { beforeEach, describe, expect, it } from '@jest/globals';
 
 const transportFailure = { message: 'Network request failed' } as never;
 const serverError = { statusCode: 503, message: 'Service Unavailable' } as never;

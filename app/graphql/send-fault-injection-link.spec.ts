@@ -1,5 +1,4 @@
-import { ApolloLink, execute, FetchResult, gql, Observable } from '@apollo/client';
-import { it } from '@jest/globals';
+import { ApolloLink, execute, gql } from '@apollo/client';
 import {
   resetSendFaultModeForTests,
   SendFaultMode,
@@ -7,9 +6,13 @@ import {
 } from '@app/config/send-fault-injection';
 import {
   isSendFaultInjectionAvailable,
-  sendFaultInjectionLinksFor,
   SLOW_DROP_DELAY_MS,
+  sendFaultInjectionLinksFor,
 } from '@app/graphql/send-fault-injection-link';
+import { it } from '@jest/globals';
+import { Observable } from 'rxjs';
+
+import { linkContext } from '../../__tests__/helpers/apollo-link';
 
 const globals = global as unknown as { __DEV__: boolean };
 
@@ -19,7 +22,7 @@ const faultLink = (): ApolloLink => {
   return link;
 };
 
-const ANSWER: FetchResult = { data: { intraLedgerPaymentSend: { status: 'SUCCESS' } } };
+const ANSWER: ApolloLink.Result = { data: { intraLedgerPaymentSend: { status: 'SUCCESS' } } };
 
 const operation = (name: string, kind: 'mutation' | 'query') => ({
   query: gql(`${kind} ${name} { __typename }`),
@@ -31,14 +34,14 @@ const run = (name: string, kind: 'mutation' | 'query' = 'mutation') => {
   const reached = jest.fn();
   const backend = new ApolloLink(
     () =>
-      new Observable<FetchResult>((observer) => {
+      new Observable<ApolloLink.Result>((observer) => {
         reached();
         observer.next(ANSWER);
         observer.complete();
       }),
   );
-  const seen = new Promise<{ result?: FetchResult; error?: unknown }>((resolve) => {
-    execute(ApolloLink.from([faultLink(), backend]), operation(name, kind)).subscribe({
+  const seen = new Promise<{ result?: ApolloLink.Result; error?: unknown }>((resolve) => {
+    execute(ApolloLink.from([faultLink(), backend]), operation(name, kind), linkContext).subscribe({
       next: (result) => resolve({ result }),
       error: (error) => resolve({ error }),
     });
@@ -101,7 +104,7 @@ describe('the send fault link', () => {
     setSendFaultMode(SendFaultMode.DropAnswer);
     const backend = new ApolloLink(
       () =>
-        new Observable<FetchResult>((observer) => {
+        new Observable<ApolloLink.Result>((observer) => {
           observer.error(new Error('backend down'));
         }),
     );
@@ -110,6 +113,7 @@ describe('the send fault link', () => {
       execute(
         ApolloLink.from([faultLink(), backend]),
         operation('intraLedgerPaymentSend', 'mutation'),
+        linkContext,
       ).subscribe({ error: resolve });
     });
 
@@ -145,7 +149,7 @@ describe('the send fault link', () => {
     setSendFaultMode(SendFaultMode.SlowThenDrop);
     const backend = new ApolloLink(
       () =>
-        new Observable<FetchResult>((observer) => {
+        new Observable<ApolloLink.Result>((observer) => {
           observer.next(ANSWER);
           observer.complete();
         }),
@@ -155,6 +159,7 @@ describe('the send fault link', () => {
     const subscription = execute(
       ApolloLink.from([faultLink(), backend]),
       operation('intraLedgerPaymentSend', 'mutation'),
+      linkContext,
     ).subscribe({ error });
     subscription.unsubscribe();
     jest.advanceTimersByTime(SLOW_DROP_DELAY_MS);

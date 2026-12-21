@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
-
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
 import { AccountType } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useCallback, useEffect, useState } from 'react';
 
 import { useAccountRegistry } from './use-account-registry';
 import { useActiveWallet } from './use-active-wallet';
@@ -55,11 +53,14 @@ export const useSelfCustodialInfoBulletinState = (): SelfCustodialInfoBulletinSt
   const activeSelfCustodialAccountId =
     activeAccount?.type === AccountType.SelfCustodial ? activeAccount.id : null;
 
+  // Leaving self-custodial forgets the read dismissal, so returning to an account waits
+  // for a fresh storage read instead of reusing the stale one.
+  if (!activeSelfCustodialAccountId && dismissal !== INITIAL_DISMISSAL) {
+    setDismissal(INITIAL_DISMISSAL);
+  }
+
   useEffect(() => {
-    if (!activeSelfCustodialAccountId) {
-      setDismissal(INITIAL_DISMISSAL);
-      return;
-    }
+    if (!activeSelfCustodialAccountId) return;
     let isMounted = true;
     const accountId = activeSelfCustodialAccountId;
     AsyncStorage.getItem(dismissedKeyFor(accountId)).then((raw) => {

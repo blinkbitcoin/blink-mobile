@@ -1,15 +1,13 @@
-import React from 'react';
-import { render, waitFor } from '@testing-library/react-native';
-import { Linking } from 'react-native';
-
 import { PushNotificationComponent } from '@app/components/push-notification/push-notification';
 import { BulletinsDocument } from '@app/graphql/generated';
+import { render, waitFor } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 
 const mockRefetchQueries = jest.fn();
-jest.mock('@apollo/client', () => ({
-  ...jest.requireActual('@apollo/client'),
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
   useApolloClient: () => ({
     refetchQueries: mockRefetchQueries,
   }),
@@ -33,27 +31,32 @@ let onTokenRefreshCallback: (() => void) | null = null;
 let mockInitialNotification: Record<string, unknown> | null = null;
 const mockUnsubscribe = jest.fn();
 
-jest.mock('@react-native-firebase/messaging', () => {
-  const messagingFn = () => ({
-    onMessage: (cb: (msg: Record<string, unknown>) => void) => {
-      onMessageCallback = cb;
-      return mockUnsubscribe;
-    },
-    onNotificationOpenedApp: (cb: (msg: Record<string, unknown>) => void) => {
-      onNotificationOpenedAppCallback = cb;
-      return mockUnsubscribe;
-    },
-    getInitialNotification: jest.fn(() => Promise.resolve(mockInitialNotification)),
-    onTokenRefresh: (cb: () => void) => {
-      onTokenRefreshCallback = cb;
-      return jest.fn();
-    },
-  });
-  return {
-    __esModule: true,
-    default: messagingFn,
-  };
-});
+jest.mock('@react-native-firebase/messaging', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced(
+    'getMessaging',
+    (() => {
+      const messagingFn = () => ({
+        onMessage: (cb: (msg: Record<string, unknown>) => void) => {
+          onMessageCallback = cb;
+          return mockUnsubscribe;
+        },
+        onNotificationOpenedApp: (cb: (msg: Record<string, unknown>) => void) => {
+          onNotificationOpenedAppCallback = cb;
+          return mockUnsubscribe;
+        },
+        getInitialNotification: jest.fn(() => Promise.resolve(mockInitialNotification)),
+        onTokenRefresh: (cb: () => void) => {
+          onTokenRefreshCallback = cb;
+          return jest.fn();
+        },
+      });
+      return {
+        __esModule: true,
+        default: messagingFn,
+      };
+    })(),
+  ),
+);
 
 describe('PushNotificationComponent', () => {
   beforeEach(() => {
@@ -64,21 +67,21 @@ describe('PushNotificationComponent', () => {
     mockHasNotificationPermission.mockResolvedValue(false);
   });
 
-  it('renders without crashing', () => {
-    expect(() => render(<PushNotificationComponent />)).not.toThrow();
+  it('renders without crashing', async () => {
+    await expect(render(<PushNotificationComponent />)).resolves.toBeDefined();
   });
 
-  it('refetches bulletins when foreground message arrives', () => {
-    render(<PushNotificationComponent />);
+  it('refetches bulletins when foreground message arrives', async () => {
+    await render(<PushNotificationComponent />);
 
     onMessageCallback({ data: {}, notification: { title: 'Test' } });
 
     expect(mockRefetchQueries).toHaveBeenCalledWith({ include: [BulletinsDocument] });
   });
 
-  it('unsubscribes on unmount', () => {
-    const { unmount } = render(<PushNotificationComponent />);
-    unmount();
+  it('unsubscribes on unmount', async () => {
+    const { unmount } = await render(<PushNotificationComponent />);
+    await unmount();
     expect(mockUnsubscribe).toHaveBeenCalled();
   });
 
@@ -90,16 +93,16 @@ describe('PushNotificationComponent', () => {
 
     beforeEach(() => openURLSpy.mockClear());
 
-    it('opens the linkTo path as-is without a recipient hint', () => {
-      render(<PushNotificationComponent />);
+    it('opens the linkTo path as-is without a recipient hint', async () => {
+      await render(<PushNotificationComponent />);
 
       onNotificationOpenedAppCallback({ data: { linkTo: '/transaction/tx-1' } });
 
       expect(openURLSpy).toHaveBeenCalledWith('blink:/transaction/tx-1');
     });
 
-    it('forwards recipientUserId as a query param', () => {
-      render(<PushNotificationComponent />);
+    it('forwards recipientUserId as a query param', async () => {
+      await render(<PushNotificationComponent />);
 
       onNotificationOpenedAppCallback({
         data: { linkTo: '/transaction/tx-1', recipientUserId: 'user-b' },
@@ -108,8 +111,8 @@ describe('PushNotificationComponent', () => {
       expect(openURLSpy).toHaveBeenCalledWith('blink:/transaction/tx-1?recipientUserId=user-b');
     });
 
-    it('does not append the hint to non-transaction links', () => {
-      render(<PushNotificationComponent />);
+    it('does not append the hint to non-transaction links', async () => {
+      await render(<PushNotificationComponent />);
 
       onNotificationOpenedAppCallback({
         data: { linkTo: '/settings', recipientUserId: 'user-b' },
@@ -118,8 +121,8 @@ describe('PushNotificationComponent', () => {
       expect(openURLSpy).toHaveBeenCalledWith('blink:/settings');
     });
 
-    it('leaves a linkTo that already has a query string untouched', () => {
-      render(<PushNotificationComponent />);
+    it('leaves a linkTo that already has a query string untouched', async () => {
+      await render(<PushNotificationComponent />);
 
       onNotificationOpenedAppCallback({
         data: { linkTo: '/transaction/tx-1?foo=bar', recipientUserId: 'user-b' },
@@ -128,16 +131,16 @@ describe('PushNotificationComponent', () => {
       expect(openURLSpy).toHaveBeenCalledWith('blink:/transaction/tx-1?foo=bar');
     });
 
-    it('ignores notifications without a data payload', () => {
-      render(<PushNotificationComponent />);
+    it('ignores notifications without a data payload', async () => {
+      await render(<PushNotificationComponent />);
 
       onNotificationOpenedAppCallback({});
 
       expect(openURLSpy).not.toHaveBeenCalled();
     });
 
-    it('ignores links that do not start with a slash', () => {
-      render(<PushNotificationComponent />);
+    it('ignores links that do not start with a slash', async () => {
+      await render(<PushNotificationComponent />);
 
       onNotificationOpenedAppCallback({
         data: { linkTo: 'https://evil.example/transaction/tx-1' },
@@ -146,12 +149,12 @@ describe('PushNotificationComponent', () => {
       expect(openURLSpy).not.toHaveBeenCalled();
     });
 
-    it('logs instead of throwing when opening the link fails', () => {
+    it('logs instead of throwing when opening the link fails', async () => {
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
       openURLSpy.mockImplementationOnce(() => {
         throw new Error('no handler for scheme');
       });
-      render(<PushNotificationComponent />);
+      await render(<PushNotificationComponent />);
 
       expect(() =>
         onNotificationOpenedAppCallback({ data: { linkTo: '/transaction/tx-1' } }),
@@ -166,7 +169,7 @@ describe('PushNotificationComponent', () => {
         data: { linkTo: '/transaction/tx-1', recipientUserId: 'user-b' },
       };
 
-      render(<PushNotificationComponent />);
+      await render(<PushNotificationComponent />);
 
       await waitFor(() =>
         expect(openURLSpy).toHaveBeenCalledWith('blink:/transaction/tx-1?recipientUserId=user-b'),
@@ -180,7 +183,7 @@ describe('PushNotificationComponent', () => {
     it('registers device token when authed with notification permission', async () => {
       mockHasNotificationPermission.mockResolvedValue(true);
 
-      render(<PushNotificationComponent />);
+      await render(<PushNotificationComponent />);
 
       await waitFor(() => expect(mockAddDeviceToken).toHaveBeenCalledTimes(1));
     });
@@ -188,7 +191,7 @@ describe('PushNotificationComponent', () => {
     it('re-registers the device token when it refreshes', async () => {
       mockHasNotificationPermission.mockResolvedValue(true);
 
-      render(<PushNotificationComponent />);
+      await render(<PushNotificationComponent />);
 
       await waitFor(() => expect(mockAddDeviceToken).toHaveBeenCalledTimes(1));
       expect(onTokenRefreshCallback).not.toBeNull();
@@ -202,7 +205,7 @@ describe('PushNotificationComponent', () => {
       mockIsAuthed = false;
       mockHasNotificationPermission.mockResolvedValue(true);
 
-      render(<PushNotificationComponent />);
+      await render(<PushNotificationComponent />);
       await flushEffects();
 
       expect(mockHasNotificationPermission).not.toHaveBeenCalled();
@@ -210,7 +213,7 @@ describe('PushNotificationComponent', () => {
     });
 
     it('does not register device token without notification permission', async () => {
-      render(<PushNotificationComponent />);
+      await render(<PushNotificationComponent />);
       await flushEffects();
 
       expect(mockHasNotificationPermission).toHaveBeenCalledTimes(1);

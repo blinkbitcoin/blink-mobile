@@ -1,10 +1,10 @@
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import { AccountLevel } from '@app/graphql/level-context';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
-import { MoneyAmount } from '@app/types/amounts';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { MoneyAmount } from '@app/types/amounts';
 
 import { SdkFeeError } from '../hooks/use-onchain-fee-tiers';
-import { AmountInvalidReason, AmountStatus } from '../payment-details';
+import { AmountInvalidReason, type AmountStatus } from '../payment-details';
 
 import type { LnurlInvoiceError } from './amount-entry-error-sheet';
 

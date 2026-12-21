@@ -1,4 +1,3 @@
-import React from 'react';
 import { render } from '@testing-library/react-native';
 
 // React 19 react-test-renderer calls window.dispatchEvent for error
@@ -19,14 +18,14 @@ describe('DisplayCurrencyFromRegionMount', () => {
     jest.clearAllMocks();
   });
 
-  it('mounts the region default hook exactly once per render', () => {
-    render(<DisplayCurrencyFromRegionMount />);
+  it('mounts the region default hook exactly once per render', async () => {
+    await render(<DisplayCurrencyFromRegionMount />);
 
     expect(mockDisplayCurrencyFromRegion).toHaveBeenCalledTimes(1);
   });
 
-  it('renders null so it contributes no UI to the tree', () => {
-    const { toJSON } = render(<DisplayCurrencyFromRegionMount />);
+  it('renders null so it contributes no UI to the tree', async () => {
+    const { toJSON } = await render(<DisplayCurrencyFromRegionMount />);
 
     expect(toJSON()).toBeNull();
   });

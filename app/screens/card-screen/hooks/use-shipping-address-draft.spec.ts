@@ -1,7 +1,6 @@
-import { act, renderHook } from '@testing-library/react-hooks';
-
 import { useShippingAddressDraft } from '@app/screens/card-screen/hooks/use-shipping-address-draft';
-import { ShippingAddress } from '@app/screens/card-screen/types';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
+import { act, renderHook } from '@testing-library/react-native';
 
 jest.mock('@app/utils/address-metadata', () => ({
   getRegionsByCountry: (countryCode: string) => [
@@ -43,8 +42,8 @@ describe('useShippingAddressDraft', () => {
     mockDeviceLocation.mockReturnValue({ countryCode: 'US', loading: false });
   });
 
-  it("starts with the cardholder's name and an empty address", () => {
-    const { result } = renderHook(() => useShippingAddressDraft(cardholderAddress));
+  it("starts with the cardholder's name and an empty address", async () => {
+    const { result } = await renderHook(() => useShippingAddressDraft(cardholderAddress));
 
     expect(result.current[0]).toEqual({
       firstName: 'Satoshi',
@@ -58,58 +57,61 @@ describe('useShippingAddressDraft', () => {
     });
   });
 
-  it('starts without a name when there is no cardholder yet', () => {
-    const { result } = renderHook(() => useShippingAddressDraft(null));
+  it('starts without a name when there is no cardholder yet', async () => {
+    const { result } = await renderHook(() => useShippingAddressDraft(null));
 
     expect(result.current[0].firstName).toBe('');
     expect(result.current[0].lastName).toBe('');
   });
 
-  it("takes the cardholder's name once it arrives", () => {
-    const { result, rerender } = renderHook(
-      ({ cardholder }) => useShippingAddressDraft(cardholder),
+  it("takes the cardholder's name once it arrives", async () => {
+    const { result, rerender } = await renderHook(
+      ({ cardholder }: { cardholder: ShippingAddress | null }) =>
+        useShippingAddressDraft(cardholder),
       { initialProps: { cardholder: null as ShippingAddress | null } },
     );
 
-    rerender({ cardholder: cardholderAddress });
+    await rerender({ cardholder: cardholderAddress });
 
     expect(result.current[0].firstName).toBe('Satoshi');
     expect(result.current[0].line1).toBe('');
   });
 
-  it('fills only the name fields still empty when the cardholder arrives', () => {
-    const { result, rerender } = renderHook(
-      ({ cardholder }) => useShippingAddressDraft(cardholder),
+  it('fills only the name fields still empty when the cardholder arrives', async () => {
+    const { result, rerender } = await renderHook(
+      ({ cardholder }: { cardholder: ShippingAddress | null }) =>
+        useShippingAddressDraft(cardholder),
       { initialProps: { cardholder: null as ShippingAddress | null } },
     );
 
-    act(() => {
+    await act(() => {
       result.current[1]({ ...result.current[0], firstName: 'Hal' });
     });
-    rerender({ cardholder: cardholderAddress });
+    await rerender({ cardholder: cardholderAddress });
 
     expect(result.current[0].firstName).toBe('Hal');
     expect(result.current[0].lastName).toBe('Nakamoto');
   });
 
-  it('keeps the name the member typed when the cardholder changes later', () => {
-    const { result, rerender } = renderHook(
-      ({ cardholder }) => useShippingAddressDraft(cardholder),
+  it('keeps the name the member typed when the cardholder changes later', async () => {
+    const { result, rerender } = await renderHook(
+      ({ cardholder }: { cardholder: ShippingAddress | null }) =>
+        useShippingAddressDraft(cardholder),
       { initialProps: { cardholder: cardholderAddress as ShippingAddress | null } },
     );
 
-    act(() => {
+    await act(() => {
       result.current[1]({ ...result.current[0], firstName: 'Hal' });
     });
-    rerender({ cardholder: { ...cardholderAddress, firstName: 'Different' } });
+    await rerender({ cardholder: { ...cardholderAddress, firstName: 'Different' } });
 
     expect(result.current[0].firstName).toBe('Hal');
   });
 
-  it('defaults to the country the device is in, with its first region', () => {
+  it('defaults to the country the device is in, with its first region', async () => {
     mockDeviceLocation.mockReturnValue({ countryCode: 'AR', loading: false });
 
-    const { result } = renderHook(() => useShippingAddressDraft(cardholderAddress));
+    const { result } = await renderHook(() => useShippingAddressDraft(cardholderAddress));
 
     expect(result.current[0].countryCode).toBe('AR');
     expect(result.current[0].region).toBe('AR-FIRST');
@@ -118,95 +120,95 @@ describe('useShippingAddressDraft', () => {
 
   /** The location hook answers its default country, El Salvador, when it can't detect
    *  one. That is no detection, so the draft stays on its own fallback. */
-  it('keeps the fallback country and region when the device location fails', () => {
+  it('keeps the fallback country and region when the device location fails', async () => {
     mockDeviceLocation.mockReturnValue({
       countryCode: 'SV',
       loading: false,
       detectionFailed: true,
     });
 
-    const { result } = renderHook(() => useShippingAddressDraft(cardholderAddress));
+    const { result } = await renderHook(() => useShippingAddressDraft(cardholderAddress));
 
     expect(result.current[0].countryCode).toBe('US');
     expect(result.current[0].region).toBe('US-FIRST');
   });
 
-  it('takes El Salvador when the device is detected there', () => {
+  it('takes El Salvador when the device is detected there', async () => {
     mockDeviceLocation.mockReturnValue({
       countryCode: 'SV',
       loading: false,
       detectionFailed: false,
     });
 
-    const { result } = renderHook(() => useShippingAddressDraft(cardholderAddress));
+    const { result } = await renderHook(() => useShippingAddressDraft(cardholderAddress));
 
     expect(result.current[0].countryCode).toBe('SV');
     expect(result.current[0].region).toBe('SV-FIRST');
   });
 
-  it('waits for the detection to finish before it takes a country', () => {
+  it('waits for the detection to finish before it takes a country', async () => {
     mockDeviceLocation.mockReturnValue({ countryCode: 'AR', loading: true });
 
-    const { result } = renderHook(() => useShippingAddressDraft(cardholderAddress));
+    const { result } = await renderHook(() => useShippingAddressDraft(cardholderAddress));
 
     expect(result.current[0].countryCode).toBe('US');
   });
 
-  it("takes the device's country once a detection succeeds after one that failed", () => {
+  it("takes the device's country once a detection succeeds after one that failed", async () => {
     mockDeviceLocation.mockReturnValue({
       countryCode: 'SV',
       loading: false,
       detectionFailed: true,
     });
-    const { result, rerender } = renderHook(() => useShippingAddressDraft(cardholderAddress));
+    const { result, rerender } = await renderHook(() => useShippingAddressDraft(cardholderAddress));
 
     mockDeviceLocation.mockReturnValue({
       countryCode: 'AR',
       loading: false,
       detectionFailed: false,
     });
-    rerender();
+    await rerender({});
 
     expect(result.current[0].countryCode).toBe('AR');
     expect(result.current[0].region).toBe('AR-FIRST');
   });
 
-  it("applies the device's country only once", () => {
+  it("applies the device's country only once", async () => {
     mockDeviceLocation.mockReturnValue({ countryCode: 'AR', loading: false });
-    const { result, rerender } = renderHook(() => useShippingAddressDraft(cardholderAddress));
+    const { result, rerender } = await renderHook(() => useShippingAddressDraft(cardholderAddress));
 
-    act(() => {
+    await act(() => {
       result.current[1]({ ...result.current[0], countryCode: 'SV', region: 'SS' });
     });
     mockDeviceLocation.mockReturnValue({ countryCode: 'BR', loading: false });
-    rerender();
+    await rerender({});
 
     expect(result.current[0].countryCode).toBe('SV');
   });
 
-  it('keeps the country and region the member chose when the device location arrives late', () => {
+  it('keeps the country and region the member chose when the device location arrives late', async () => {
     mockDeviceLocation.mockReturnValue({ countryCode: undefined, loading: true });
-    const { result, rerender } = renderHook(() => useShippingAddressDraft(cardholderAddress));
+    const { result, rerender } = await renderHook(() => useShippingAddressDraft(cardholderAddress));
 
-    act(() => {
+    await act(() => {
       result.current[1]({ ...result.current[0], countryCode: 'SV', region: 'SS' });
     });
     mockDeviceLocation.mockReturnValue({ countryCode: 'AR', loading: false });
-    rerender();
+    await rerender({});
 
     expect(result.current[0].countryCode).toBe('SV');
     expect(result.current[0].region).toBe('SS');
   });
 
-  it('keeps the country of an address the member started when the device location arrives late', () => {
+  it('keeps the country of an address the member started when the device location arrives late', async () => {
     mockDeviceLocation.mockReturnValue({ countryCode: undefined, loading: true });
-    const { result, rerender } = renderHook(() => useShippingAddressDraft(cardholderAddress));
+    const { result, rerender } = await renderHook(() => useShippingAddressDraft(cardholderAddress));
 
-    act(() => {
+    await act(() => {
       result.current[1]({ ...result.current[0], city: 'New York', postalCode: '10001' });
     });
     mockDeviceLocation.mockReturnValue({ countryCode: 'AR', loading: false });
-    rerender();
+    await rerender({});
 
     expect(result.current[0]).toMatchObject({
       city: 'New York',

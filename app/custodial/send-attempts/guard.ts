@@ -1,16 +1,16 @@
-import { Network } from '@app/graphql/generated';
+import type { Network } from '@app/graphql/generated';
 import {
-  FoundPayment,
-  GuardedSend,
-  GuardSendParams,
+  type FoundPayment,
+  type GuardedSend,
+  type GuardSendParams,
   SendAnswer,
-  SendAttempt,
-  SendAttemptGuard,
-  SendAttemptRequest,
-  SendAttemptTarget,
+  type SendAttempt,
+  type SendAttemptGuard,
+  type SendAttemptRequest,
+  type SendAttemptTarget,
 } from '@app/types/send-attempt';
 import { destinationKeyOf } from '@app/utils/send-destination-key';
-import { getHashFromInvoice, Network as NetworkLibGaloy } from '@blinkbitcoin/blink-client';
+import { getHashFromInvoice, type Network as NetworkLibBlink } from '@blinkbitcoin/blink-client';
 
 import type { LedgerLookup } from './ledger-lookup';
 import type { AttemptFinder, CustodialSendAttempt } from './storage';
@@ -57,7 +57,7 @@ export const CONFLICT_LOOK_DELAY_MS = 2000;
 /** The account's transactions as the app already holds them, with the newest one's time
  *  (unix seconds, server clock). */
 export type KnownTransactions = {
-  ids: ReadonlyArray<string>;
+  ids: readonly string[];
   newestCreatedAtSec?: number;
 };
 
@@ -86,7 +86,7 @@ type SendPlace = { deps: GuardDeps; store: SendAttemptStore; destination: string
 /** An invoice's payment hash, or undefined when it does not decode for the network. */
 export const paymentHashOf = (paymentRequest: string, network: Network): string | undefined => {
   try {
-    return getHashFromInvoice(paymentRequest, network as NetworkLibGaloy);
+    return getHashFromInvoice(paymentRequest, network as NetworkLibBlink);
   } catch {
     return undefined;
   }

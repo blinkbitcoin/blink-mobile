@@ -1,16 +1,16 @@
-import React from 'react';
+import { useExportTransactionsCsv } from '@app/custodial/hooks/use-export-transactions-csv';
 
 import { useSettingsScreenQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { getWalletIds } from '@app/graphql/wallets-utils';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
-import { useExportTransactionsCsv } from '@app/custodial/hooks/use-export-transactions-csv';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useExportSelfCustodialTransactionsCsv } from '@app/self-custodial/hooks/use-export-transactions-csv';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { AccountType } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
 import { toastShow } from '@app/utils/toast';
+import type React from 'react';
 
 import { SettingsRow } from '../row';
 
@@ -46,7 +46,7 @@ const CustodialExportCsvRow: React.FC = () => {
       loading={loading}
       spinner={spinner}
       title={LL.common.csvExport()}
-      leftGaloyIcon="menu"
+      leftBlinkIcon="menu"
       rightIcon={'download'}
       action={handleExportCsv}
     />
@@ -76,7 +76,7 @@ const SelfCustodialExportCsvRow: React.FC = () => {
       loading={!sdk}
       spinner={spinner}
       title={LL.common.csvExport()}
-      leftGaloyIcon="menu"
+      leftBlinkIcon="menu"
       rightIcon={'download'}
       action={handleExportCsv}
     />

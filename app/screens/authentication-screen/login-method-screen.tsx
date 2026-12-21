@@ -1,19 +1,18 @@
-import React, { useState, useMemo } from 'react';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { OptionSelector, Option } from '@app/components/option-selector';
 import AppLogoDarkMode from '@app/assets/logo/app-logo-dark.svg';
 import AppLogoLightMode from '@app/assets/logo/blink-logo-light.svg';
-import { PhoneCodeChannelType } from '@app/graphql/generated';
-import { useI18nContext } from '@app/i18n/i18n-react';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { type Option, OptionSelector } from '@app/components/option-selector';
 import { Screen } from '@app/components/screen';
+import type { PhoneCodeChannelType } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PhoneLoginInitiateType, useRequestPhoneCodeLogin } from '../phone-auth-screen';
 
@@ -131,7 +130,7 @@ export const LoginMethodScreen: React.FC<LoginMethodScreenProps> = ({ route }) =
 
         <View style={styles.bottom}>
           {selected && (
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={loginChanneltitles[selected]}
               onPress={handleSubmit}
               disabled={!selected}

@@ -1,16 +1,14 @@
-import * as React from 'react';
-import ContentLoader, { Rect } from 'react-content-loader/native';
-import { Pressable, TouchableOpacity, View, Text } from 'react-native';
-
-import { makeStyles } from '@rn-vui/themed';
-
 import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
 import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { BalanceMode } from '@app/hooks/use-balance-mode';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { testProps } from '@app/utils/testProps';
-import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles } from '@rn-vui/themed';
+import type * as React from 'react';
+import ContentLoader, { Rect } from 'react-content-loader/native';
+import { Pressable, Text, TouchableOpacity, View } from 'react-native';
 
 const Loader = () => {
   const styles = useStyles();

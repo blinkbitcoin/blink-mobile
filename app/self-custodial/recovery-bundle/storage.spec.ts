@@ -1,19 +1,17 @@
-import { it } from '@jest/globals';
-
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
-
 import {
   deleteRecoveryBundleFile,
   loadEncryptedBundleFile,
+  type RecoveryBundleState,
   readRecoveryBundleState,
   recoveryBundleDirFor,
   recoveryBundlePathFor,
   removeRecoveryBundleState,
   saveEncryptedBundleFile,
   writeRecoveryBundleState,
-  type RecoveryBundleState,
 } from '@app/self-custodial/recovery-bundle/storage';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
+import { it } from '@jest/globals';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // In-memory AsyncStorage so the network-scoped keys are exercised through
 // real read-after-write behavior instead of per-call stubs.
@@ -41,7 +39,7 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 // stubbed away.
 type FsMockState = {
   files: Map<string, string>;
-  mkdirCalls: Array<{ path: string; options?: Record<string, unknown> }>;
+  mkdirCalls: { path: string; options?: Record<string, unknown> }[];
   failNextWriteFor: string | null;
 };
 

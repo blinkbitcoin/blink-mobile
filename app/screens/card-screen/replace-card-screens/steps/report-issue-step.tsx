@@ -1,13 +1,11 @@
-import React from 'react';
-import { View } from 'react-native';
-import { Text, useTheme } from '@rn-vui/themed';
-
-import { SelectableOptionRow, InfoCard } from '@app/components/card-screen';
-import { SettingsGroup } from '@app/screens/settings-screen/group';
+import { InfoCard, SelectableOptionRow } from '@app/components/card-screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
-
-import { Issue, IssueType } from './types';
+import { SettingsGroup } from '@app/screens/settings-screen/group';
+import { Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 import { useSharedStepStyles } from './shared-styles';
+import { Issue, type IssueType } from './types';
 
 type ReportIssueStepProps = {
   selectedIssue: IssueType | null;

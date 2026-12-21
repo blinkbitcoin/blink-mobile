@@ -1,5 +1,4 @@
-import { it } from '@jest/globals';
-import { ApolloClient } from '@apollo/client';
+import type { ApolloClient } from '@apollo/client';
 import {
   readAccountId,
   readKnownTransactions,
@@ -10,9 +9,10 @@ import {
   SendAttemptKnownTransactionsDocument,
   SendAttemptNetworkDocument,
 } from '@app/graphql/generated';
+import { it } from '@jest/globals';
 
 const clientWith = (client: { query?: jest.Mock; readQuery?: jest.Mock }) =>
-  client as unknown as ApolloClient<object>;
+  client as unknown as ApolloClient;
 
 describe('readAccountId', () => {
   it("reads the account the app already holds, asking only when it doesn't", async () => {

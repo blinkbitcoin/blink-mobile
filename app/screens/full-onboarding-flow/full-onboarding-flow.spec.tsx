@@ -1,16 +1,14 @@
-import React from 'react';
-import { ActivityIndicator, Alert } from 'react-native';
-import { it } from '@jest/globals';
-import { MockedResponse } from '@apollo/client/testing';
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-
-import { FullOnboardingFlowScreen } from '@app/screens/full-onboarding-flow/full-onboarding-flow';
+import type { MockedResponse } from '@apollo/client/testing';
 import {
   FullOnboardingScreenDocument,
   KycFlowStartDocument,
   OnboardingStatus,
 } from '@app/graphql/generated';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { FullOnboardingFlowScreen } from '@app/screens/full-onboarding-flow/full-onboarding-flow';
+import { it } from '@jest/globals';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Alert, type AlertButton } from 'react-native';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 let currentMocks: MockedResponse[] = [];
@@ -20,7 +18,7 @@ jest.mock('@app/utils/helper', () => ({
   isIos: true,
 }));
 
-jest.mock('@app/graphql/mocks', () => ({
+jest.mock('../../../__tests__/support/graphql-mocks', () => ({
   __esModule: true,
   get default() {
     return currentMocks;
@@ -45,7 +43,7 @@ jest.mock('@react-navigation/native', () => {
 jest.mock('@app/hooks/use-app-config', () => ({
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: {
+      blinkInstance: {
         kycUrl: 'https://kyc.example.com',
       },
     },
@@ -66,8 +64,8 @@ const unrequestedKycStart = jest.fn(() => true);
 // Listed last because MockLink takes the first entry that matches, which keeps
 // the John/Doe mock in play.
 const kycFlowStartTrap: MockedResponse = {
-  request: { query: KycFlowStartDocument },
-  variableMatcher: unrequestedKycStart,
+  // Apollo 4's MockLink takes the matcher as `request.variables`.
+  request: { query: KycFlowStartDocument, variables: unrequestedKycStart },
   maxUsageCount: Number.POSITIVE_INFINITY,
   result: {
     data: {
@@ -134,8 +132,8 @@ const generateFullOnboardingMock = ({
 
 type AlertSpy = jest.SpyInstance<void, Parameters<typeof Alert.alert>>;
 
-const flushAsync = () =>
-  act(
+const flushAsync = async () =>
+  await act(
     () =>
       new Promise<void>((resolve) => {
         setTimeout(resolve, 0);
@@ -153,7 +151,7 @@ describe('FullOnboardingFlowScreen', () => {
   });
 
   const renderScreen = async () => {
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <FullOnboardingFlowScreen />
       </ContextForScreen>,
@@ -181,9 +179,9 @@ describe('FullOnboardingFlowScreen', () => {
 
   // Next only opens the confirmation alert; startKyc runs from its Yes handler.
   const openConfirmation = async (screen: Awaited<ReturnType<typeof renderScreen>>) => {
-    fireEvent.changeText(screen.getByPlaceholderText('First name'), 'John');
-    fireEvent.changeText(screen.getByPlaceholderText('Last name'), 'Doe');
-    fireEvent.press(screen.getByTestId('Next'));
+    await fireEvent.changeText(screen.getByPlaceholderText('First name'), 'John');
+    await fireEvent.changeText(screen.getByPlaceholderText('Last name'), 'Doe');
+    await fireEvent.press(screen.getByTestId('Next'));
 
     await waitFor(() => {
       expect(alertSpy).toHaveBeenCalled();
@@ -202,6 +200,94 @@ describe('FullOnboardingFlowScreen', () => {
     });
   };
 
+  // Ahead of 'should not ask again while a KYC flow is already starting': that start
+  // never settles, and useKycFlow holds a start in flight for every mounted screen
+  // until it answers, so a confirmation after it could not start one.
+  describe('Name confirmation', () => {
+    const kycMockForNames: MockedResponse = {
+      request: {
+        query: KycFlowStartDocument,
+        variables: { input: { firstName: 'Satoshi', lastName: 'Nakamoto' } },
+      },
+      result: {
+        data: {
+          kycFlowStart: {
+            __typename: 'KycFlowStartPayload',
+            workflowRunId: 'workflow-456',
+            tokenWeb: 'named-token',
+          },
+        },
+      },
+    };
+
+    const fillNamesAndPressNext = async () => {
+      await render(
+        <ContextForScreen>
+          <FullOnboardingFlowScreen />
+        </ContextForScreen>,
+      );
+      await fireEvent.changeText(await screen.findByPlaceholderText('First name'), 'Satoshi');
+      await fireEvent.changeText(screen.getByPlaceholderText('Last name'), 'Nakamoto');
+      expect(screen.getByDisplayValue('Satoshi')).toBeTruthy();
+      expect(screen.getByDisplayValue('Nakamoto')).toBeTruthy();
+      await act(async () => {
+        await fireEvent.press(screen.getByText('Next'));
+      });
+    };
+
+    it('asks the user to confirm the typed names, and cancelling starts nothing', async () => {
+      // Ahead of the generated trap, which matches any start: MockLink takes the first match.
+      currentMocks = [
+        kycMockForNames,
+        ...generateFullOnboardingMock({ onboardingStatus: OnboardingStatus.NotStarted }),
+      ];
+      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+
+      await fillNamesAndPressNext();
+
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Name confirmation',
+        'Is the spelling of your name correct?\n\nSatoshi Nakamoto\n\nIt must match the name on your ID.',
+        [
+          { text: 'Cancel', onPress: expect.any(Function) },
+          { text: 'Yes', onPress: expect.any(Function) },
+        ],
+      );
+      const buttons = alertSpy.mock.calls[0][2] as AlertButton[];
+      await act(async () => {
+        buttons[0].onPress?.();
+      });
+      expect(mockNavigate).not.toHaveBeenCalled();
+      alertSpy.mockRestore();
+    });
+
+    it('starts KYC with the typed names when the user confirms', async () => {
+      // Ahead of the generated trap, which matches any start: MockLink takes the first match.
+      currentMocks = [
+        kycMockForNames,
+        ...generateFullOnboardingMock({ onboardingStatus: OnboardingStatus.NotStarted }),
+      ];
+      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+
+      await fillNamesAndPressNext();
+
+      const buttons = alertSpy.mock.calls[0][2] as AlertButton[];
+      await act(async () => {
+        buttons[1].onPress?.();
+      });
+
+      await waitFor(() => {
+        expect(mockNavigate).toHaveBeenCalledWith(
+          'webView',
+          expect.objectContaining({
+            url: expect.stringContaining('token=named-token'),
+          }),
+        );
+      });
+      alertSpy.mockRestore();
+    });
+  });
+
   describe('WebView navigation for KYC flow', () => {
     it('should not start the KYC flow while the user is typing their name', async () => {
       currentMocks = generateFullOnboardingMock({
@@ -215,11 +301,11 @@ describe('FullOnboardingFlowScreen', () => {
       // would leak to the KYC provider.
       const firstNameInput = screen.getByPlaceholderText('First name');
       for (const value of ['J', 'Jo', 'Joh', 'John']) {
-        fireEvent.changeText(firstNameInput, value);
+        await fireEvent.changeText(firstNameInput, value);
       }
       const lastNameInput = screen.getByPlaceholderText('Last name');
       for (const value of ['D', 'Do', 'Doe']) {
-        fireEvent.changeText(lastNameInput, value);
+        await fireEvent.changeText(lastNameInput, value);
       }
 
       await waitFor(() => {
@@ -270,9 +356,9 @@ describe('FullOnboardingFlowScreen', () => {
     const submitNames = async (screen: Awaited<ReturnType<typeof renderScreen>>) => {
       const alertSpy = jest.spyOn(Alert, 'alert');
 
-      fireEvent.changeText(screen.getByPlaceholderText('First name'), 'John');
-      fireEvent.changeText(screen.getByPlaceholderText('Last name'), 'Doe');
-      fireEvent.press(screen.getByTestId('Next'));
+      await fireEvent.changeText(screen.getByPlaceholderText('First name'), 'John');
+      await fireEvent.changeText(screen.getByPlaceholderText('Last name'), 'Doe');
+      await fireEvent.press(screen.getByTestId('Next'));
 
       await waitFor(() => {
         expect(alertSpy).toHaveBeenCalled();
@@ -360,9 +446,11 @@ describe('FullOnboardingFlowScreen', () => {
       // The button swaps its title for a spinner while it is busy, and that
       // same flag is what makes it swallow presses.
       expect(screen.queryByText('Next')).toBeNull();
-      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+      expect(
+        screen.container.queryAll((node) => node.type === 'ActivityIndicator').length,
+      ).toBeGreaterThan(0);
 
-      fireEvent.press(screen.getByTestId('Next'));
+      await fireEvent.press(screen.getByTestId('Next'));
       await settleNetwork();
 
       expect(alertSpy).toHaveBeenCalledTimes(1);
@@ -382,20 +470,20 @@ describe('FullOnboardingFlowScreen', () => {
 
       const screen = await renderScreen();
 
-      fireEvent.changeText(screen.getByPlaceholderText('First name'), '   ');
-      fireEvent.changeText(screen.getByPlaceholderText('Last name'), '\t\n ');
+      await fireEvent.changeText(screen.getByPlaceholderText('First name'), '   ');
+      await fireEvent.changeText(screen.getByPlaceholderText('Last name'), '\t\n ');
       expect(screen.getByTestId('Next')).toBeDisabled();
 
       // The testID sits on the touchable RNE renders, so this takes the same
       // route a real tap does: RNTL asks that touchable's press responder
       // whether it will accept the touch, and a disabled one refuses.
-      fireEvent.press(screen.getByTestId('Next'));
+      await fireEvent.press(screen.getByTestId('Next'));
       expect(alertSpy).not.toHaveBeenCalled();
 
-      fireEvent.changeText(screen.getByPlaceholderText('First name'), 'John');
+      await fireEvent.changeText(screen.getByPlaceholderText('First name'), 'John');
       expect(screen.getByTestId('Next')).toBeDisabled();
 
-      fireEvent.changeText(screen.getByPlaceholderText('Last name'), 'Doe');
+      await fireEvent.changeText(screen.getByPlaceholderText('Last name'), 'Doe');
       expect(screen.getByTestId('Next')).toBeEnabled();
     });
   });
@@ -413,7 +501,7 @@ describe('FullOnboardingFlowScreen', () => {
       async ({ onboardingStatus, label }) => {
         currentMocks = generateFullOnboardingMock({ onboardingStatus });
 
-        const screen = render(
+        const screen = await render(
           <ContextForScreen>
             <FullOnboardingFlowScreen />
           </ContextForScreen>,
@@ -468,7 +556,7 @@ describe('FullOnboardingFlowScreen', () => {
         statusMock: { delay: 60 },
       });
 
-      const screen = render(
+      const screen = await render(
         <ContextForScreen>
           <FullOnboardingFlowScreen />
         </ContextForScreen>,
@@ -476,12 +564,107 @@ describe('FullOnboardingFlowScreen', () => {
 
       // Synchronous on purpose: the point is that the form does not paint
       // before the status is known.
-      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+      expect(
+        screen.container.queryAll((node) => node.type === 'ActivityIndicator').length,
+      ).toBeGreaterThan(0);
       expect(screen.queryByPlaceholderText('First name')).toBeNull();
 
       await waitFor(() => {
         expect(screen.getByPlaceholderText('First name')).toBeTruthy();
       });
+    });
+  });
+
+  describe('Loading state', () => {
+    it('shows a spinner and no name inputs while the query is pending', async () => {
+      // The async render flushes an immediate mocked response before it returns, so hold
+      // the response back long enough for the pending state to be observed.
+      currentMocks = generateFullOnboardingMock({
+        onboardingStatus: OnboardingStatus.NotStarted,
+      }).map((mock) => ({ ...mock, delay: 100 }));
+
+      await render(
+        <ContextForScreen>
+          <FullOnboardingFlowScreen />
+        </ContextForScreen>,
+      );
+
+      const spinners = () => screen.container.queryAll((node) => node.type === 'ActivityIndicator');
+      expect(spinners()).toHaveLength(1);
+      expect(screen.queryByPlaceholderText('First name')).toBeNull();
+      expect(screen.queryByPlaceholderText('Last name')).toBeNull();
+
+      expect(await screen.findByPlaceholderText('First name')).toBeTruthy();
+      expect(spinners()).toHaveLength(0);
+    });
+  });
+
+  describe('Next button', () => {
+    it('stays disabled until both first and last name are filled', async () => {
+      currentMocks = generateFullOnboardingMock({
+        onboardingStatus: OnboardingStatus.NotStarted,
+      });
+
+      await render(
+        <ContextForScreen>
+          <FullOnboardingFlowScreen />
+        </ContextForScreen>,
+      );
+
+      const nextButton = () => screen.getByRole('button', { name: 'Next' });
+
+      const firstNameInput = await screen.findByPlaceholderText('First name');
+      expect(nextButton()).toBeDisabled();
+
+      await fireEvent.changeText(firstNameInput, 'Satoshi');
+      expect(nextButton()).toBeDisabled();
+
+      await fireEvent.changeText(screen.getByPlaceholderText('Last name'), 'Nakamoto');
+      expect(nextButton()).toBeEnabled();
+
+      await fireEvent.changeText(screen.getByPlaceholderText('First name'), '');
+      expect(nextButton()).toBeDisabled();
+    });
+  });
+
+  describe('Status screen', () => {
+    it.each([
+      [OnboardingStatus.Abandoned, 'Abandoned'],
+      [OnboardingStatus.Approved, 'Approved'],
+      [OnboardingStatus.Declined, 'Declined'],
+      [OnboardingStatus.Error, 'Error'],
+      [OnboardingStatus.Processing, 'Processing'],
+      [OnboardingStatus.Review, 'Review'],
+    ])('shows the %s status sentence instead of the name form', async (status, label) => {
+      currentMocks = generateFullOnboardingMock({ onboardingStatus: status });
+
+      await render(
+        <ContextForScreen>
+          <FullOnboardingFlowScreen />
+        </ContextForScreen>,
+      );
+
+      expect(await screen.findByText(`Your onboarding status is: ${label}.`)).toBeTruthy();
+      expect(screen.queryByPlaceholderText('First name')).toBeNull();
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    it('shows the name form when the account has no onboarding status', async () => {
+      currentMocks = [
+        {
+          request: { query: FullOnboardingScreenDocument },
+          result: { data: { me: null } },
+        },
+      ];
+
+      await render(
+        <ContextForScreen>
+          <FullOnboardingFlowScreen />
+        </ContextForScreen>,
+      );
+
+      expect(await screen.findByPlaceholderText('First name')).toBeTruthy();
+      expect(screen.getByPlaceholderText('Last name')).toBeTruthy();
     });
   });
 });

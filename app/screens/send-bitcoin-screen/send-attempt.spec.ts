@@ -1,7 +1,7 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import { PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import type { PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import { sendAttemptDraftOf } from '@app/screens/send-bitcoin-screen/send-attempt';
-import { SendAttemptTarget } from '@app/types/send-attempt';
+import type { SendAttemptTarget } from '@app/types/send-attempt';
 
 const TARGET: SendAttemptTarget = { kind: 'address', address: 'bc1qaddress' };
 

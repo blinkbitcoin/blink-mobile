@@ -14,13 +14,13 @@ import { decryptAesGcm, encryptAesGcm } from '@app/utils/crypto';
 import { deriveBundleEncryptionKeyHex, RECOVERY_BUNDLE_ENCRYPTION_CONTEXT } from './identity';
 import { RECOVERY_BUNDLE_SCHEMA, type RecoveryBundle } from './types';
 
-export const RECOVERY_BUNDLE_BACKUP_SCHEMA = 'blink.recovery-bundle-backup.v1';
+const RECOVERY_BUNDLE_BACKUP_SCHEMA = 'blink.recovery-bundle-backup.v1';
 
 const CIPHER = 'AES-128-GCM' as const;
 const KEY_DERIVATION = 'hmac-sha256-seed' as const;
 const GCM_IV_LENGTH = 12;
 
-export type RecoveryBundleBackupPayload = {
+type RecoveryBundleBackupPayload = {
   schema: typeof RECOVERY_BUNDLE_BACKUP_SCHEMA;
   encrypted: true;
   cipher: typeof CIPHER;

@@ -1,8 +1,7 @@
-import { useCallback, useMemo, useRef } from 'react';
-
 import { useIsMounted } from '@app/hooks/use-is-mounted';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { resolveSessionKey } from '@app/store/persistent-state/account-key';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 
 /**
  * Binds work that awaits between requests to the screen and the session it began
@@ -13,13 +12,17 @@ import { resolveSessionKey } from '@app/store/persistent-state/account-key';
  */
 export const useSessionGuard = () => {
   const { persistentState } = usePersistentStateContext();
-  const { galoyAuthToken, activeAccountId } = persistentState;
+  const { blinkAuthToken, activeAccountId } = persistentState;
   const sessionKey = useMemo(
-    () => resolveSessionKey({ galoyAuthToken, activeAccountId }),
-    [galoyAuthToken, activeAccountId],
+    () => resolveSessionKey({ blinkAuthToken, activeAccountId }),
+    [blinkAuthToken, activeAccountId],
   );
   const sessionKeyRef = useRef(sessionKey);
-  sessionKeyRef.current = sessionKey;
+  /** Synced once the render commits (refs are not written during render); the check
+   *  runs from callbacks, which only ever see a committed session. */
+  useLayoutEffect(() => {
+    sessionKeyRef.current = sessionKey;
+  }, [sessionKey]);
   const isMounted = useIsMounted();
 
   /** Takes the session of now; the check it hands back says whether the work begun

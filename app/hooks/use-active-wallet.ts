@@ -1,9 +1,8 @@
-import { useMemo } from 'react';
-
 import { useCustodialWallet } from '@app/custodial/providers/wallet';
-import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { useSelfCustodialRollback } from '@app/self-custodial/hooks/use-rollback';
-import { AccountType, ActiveWalletStatus, type ActiveWalletState } from '@app/types/wallet';
+import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
+import { AccountType, type ActiveWalletState, ActiveWalletStatus } from '@app/types/wallet';
+import { useMemo } from 'react';
 
 import { useAccountRegistry } from './use-account-registry';
 

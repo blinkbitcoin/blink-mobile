@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import { Pressable, StyleProp, TextStyle, View, ViewStyle } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { Pressable, type StyleProp, type TextStyle, View, type ViewStyle } from 'react-native';
 
 const ICON_SIZE = 16;
 
@@ -52,7 +52,7 @@ export const SettingItemRow: React.FC<SettingItemRowProps> = ({
 
   const renderLeftIcon = () => {
     if (leftIcon) {
-      return <GaloyIcon name={leftIcon} size={leftIconSize} color={iconColor} />;
+      return <BlinkIcon name={leftIcon} size={leftIconSize} color={iconColor} />;
     }
     return null;
   };
@@ -65,7 +65,7 @@ export const SettingItemRow: React.FC<SettingItemRowProps> = ({
         {subtitle && <Text style={[styles.subtitle, subtitleStyle]}>{subtitle}</Text>}
       </View>
       {rightIcon && (
-        <GaloyIcon name={rightIcon} size={ICON_SIZE} color={rightIconColor ?? colors.accent} />
+        <BlinkIcon name={rightIcon} size={ICON_SIZE} color={rightIconColor ?? colors.accent} />
       )}
     </>
   );

@@ -1,16 +1,15 @@
-import * as React from 'react';
-import { View } from 'react-native';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { AccountOption, useAccountTypeOptions } from '@app/hooks/use-account-type-options';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { CreationBlockReason } from '@app/types/account';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
+import { CreationBlockReason } from '@app/types/account';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { View } from 'react-native';
 
 type Wording = { title: string; description: string };
 
@@ -52,8 +51,7 @@ export const UnsupportedRegionScreen: React.FC = () => {
 
   /** Own keys only: `in` would accept "toString" and call it as if it described a refusal. */
   const reason = route.params?.reason;
-  const isReasonDescribed =
-    reason !== undefined && Object.prototype.hasOwnProperty.call(wordingByReason, reason);
+  const isReasonDescribed = reason !== undefined && Object.hasOwn(wordingByReason, reason);
   const { title, description } =
     wordingByReason[isReasonDescribed ? reason : CreationBlockReason.Region]();
 
@@ -61,7 +59,7 @@ export const UnsupportedRegionScreen: React.FC = () => {
     <Screen>
       <View style={styles.container}>
         <View style={styles.hero}>
-          <GaloyIcon
+          <BlinkIcon
             name="close"
             size={45}
             color={colors.error}
@@ -73,7 +71,7 @@ export const UnsupportedRegionScreen: React.FC = () => {
             <Text style={styles.description}>{description}</Text>
           </View>
         </View>
-        <GaloyPrimaryButton title={LL.common.close()} onPress={navigation.goBack} />
+        <BlinkPrimaryButton title={LL.common.close()} onPress={navigation.goBack} />
       </View>
     </Screen>
   );

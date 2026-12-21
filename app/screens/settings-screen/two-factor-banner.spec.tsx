@@ -1,12 +1,9 @@
-import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { TwoFactorBanner } from '@app/screens/settings-screen/two-factor-banner';
-
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -24,7 +21,7 @@ jest.mock('@app/custodial/providers/two-factor-enforcement', () => ({
 }));
 
 const renderBanner = async () => {
-  render(
+  await render(
     <ContextForScreen>
       <TwoFactorBanner />
     </ContextForScreen>,
@@ -55,7 +52,7 @@ describe('TwoFactorBanner', () => {
   it('opens the setup when pressed, telling it the banner opened it', async () => {
     await renderBanner();
 
-    fireEvent.press(screen.getByText(LL.TwoFactorEnforcement.title()));
+    await fireEvent.press(screen.getByText(LL.TwoFactorEnforcement.title()));
 
     expect(mockNavigate).toHaveBeenCalledWith('twoFactorSetup', {
       origin: { prompt: 'settings_banner' },

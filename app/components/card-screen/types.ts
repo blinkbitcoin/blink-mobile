@@ -1,4 +1,4 @@
-import { IconNamesType } from '@app/components/atomic/galoy-icon';
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
 
 export const CardTransactionUiStatus = {
   Pending: 'pending',
@@ -10,7 +10,7 @@ export const CardTransactionUiStatus = {
 export type CardTransactionUiStatus =
   (typeof CardTransactionUiStatus)[keyof typeof CardTransactionUiStatus];
 
-export type CardTransactionDisplay = {
+type CardTransactionDisplay = {
   id: string;
   icon: IconNamesType;
   merchantName: string;

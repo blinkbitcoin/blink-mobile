@@ -1,0 +1,6 @@
+query windDown {
+  windDown {
+    status
+    reason
+  }
+}

@@ -28,7 +28,7 @@ export type CustodialSendAttempt = {
   /** The earliest the server can have stamped its payment (unix seconds, server clock). */
   lookBackFromSec: number;
   /** The account's transactions known as it first went out: none of them is its payment. */
-  knownTransactionIds: ReadonlyArray<string>;
+  knownTransactionIds: readonly string[];
 };
 
 /**

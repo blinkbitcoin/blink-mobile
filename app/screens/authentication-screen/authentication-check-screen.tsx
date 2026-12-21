@@ -1,17 +1,13 @@
-import * as React from 'react';
+import { useApolloClient } from '@apollo/client/react';
+import { updateDeviceSessionCount } from '@app/graphql/client-only-query';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
 import { useEffect } from 'react';
 import { View } from 'react-native';
-
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-
-import { useApolloClient } from '@apollo/client';
-import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { updateDeviceSessionCount } from '@app/graphql/client-only-query';
-
-import { useUnlockScreen } from './unlock-screen';
-
 import AppLogoDarkMode from '../../assets/logo/app-logo-dark.svg';
 import AppLogoLightMode from '../../assets/logo/blink-logo-light.svg';
 import { Screen } from '../../components/screen';
@@ -19,6 +15,7 @@ import type { RootStackParamList } from '../../navigation/stack-param-lists';
 import BiometricWrapper from '../../utils/biometricAuthentication';
 import { AuthenticationScreenPurpose, PinScreenPurpose } from '../../utils/enum';
 import KeyStoreWrapper from '../../utils/storage/secureStorage';
+import { useUnlockScreen } from './unlock-screen';
 
 export const AuthenticationCheckScreen: React.FC = () => {
   const client = useApolloClient();

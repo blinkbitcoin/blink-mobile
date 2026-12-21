@@ -1,21 +1,19 @@
+import type {
+  Contact,
+  ContactAdapter,
+  ContactListResult,
+  ContactTransactionsPage,
+} from '@app/types/contact';
+import { AccountType } from '@app/types/wallet';
+import type {
+  BreezSdkInterface,
+  Contact as SdkContact,
+} from '@breeztech/breez-sdk-spark-react-native';
 import { useCallback, useEffect, useState } from 'react';
 
 import {
-  type BreezSdkInterface,
-  type Contact as SdkContact,
-} from '@breeztech/breez-sdk-spark-react-native';
-
-import {
-  type Contact,
-  type ContactAdapter,
-  type ContactListResult,
-  type ContactTransactionsPage,
-} from '@app/types/contact';
-import { AccountType } from '@app/types/wallet';
-
-import {
-  findOrCreateContact as bridgeFindOrCreateContact,
   deleteContact as bridgeDeleteContact,
+  findOrCreateContact as bridgeFindOrCreateContact,
   listContacts as bridgeListContacts,
   updateContact as bridgeUpdateContact,
 } from '../bridge';
@@ -45,6 +43,9 @@ const mapSdkContact = (c: SdkContact): Contact => ({
   sourceAccountType: AccountType.SelfCustodial,
 });
 
+/** Marks that no sdk has been synced yet, so the first render resets like an sdk change. */
+const NOT_SYNCED = Symbol('not-synced');
+
 const noSdkError = (): Error => new Error('Self-custodial wallet is not ready');
 
 const sdkRequired = <T>(
@@ -61,6 +62,12 @@ export const useSelfCustodialContacts = (): ContactAdapter & {
   const { sdk } = useSelfCustodialWallet();
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
+  const [syncedSdk, setSyncedSdk] = useState<typeof sdk | typeof NOT_SYNCED>(NOT_SYNCED);
+
+  if (syncedSdk !== sdk) {
+    setSyncedSdk(sdk);
+    setLoading(Boolean(sdk));
+  }
 
   const refresh = useCallback(async (): Promise<Contact[]> => {
     if (!sdk) return [];
@@ -71,13 +78,14 @@ export const useSelfCustodialContacts = (): ContactAdapter & {
   }, [sdk]);
 
   useEffect(() => {
-    if (!sdk) {
-      setLoading(false);
-      return;
-    }
+    if (!sdk) return;
     let mounted = true;
-    setLoading(true);
-    refresh()
+    // Same steps as refresh(), inlined so the effect only sets state from async callbacks.
+    const load = async () => {
+      const raw = await bridgeListContacts(sdk);
+      setContacts(raw.map(mapSdkContact));
+    };
+    load()
       .catch(() => {
         if (mounted) setContacts([]);
       })
@@ -87,7 +95,7 @@ export const useSelfCustodialContacts = (): ContactAdapter & {
     return () => {
       mounted = false;
     };
-  }, [sdk, refresh]);
+  }, [sdk]);
 
   const list = useCallback(async (): Promise<ContactListResult> => {
     const fresh = await refresh();

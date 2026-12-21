@@ -1,13 +1,13 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import { MoneyAmount, WalletAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
-import { BtcWalletDescriptor, WalletDescriptor } from '@app/types/wallets';
+import type { MoneyAmount, WalletAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import type { BtcWalletDescriptor, WalletDescriptor } from '@app/types/wallets.types';
 
 import {
-  InvoiceType,
-  PaymentRequestCreationData,
-  BaseCreatePaymentRequestCreationDataParams,
-  ConvertMoneyAmountFn,
+  type BaseCreatePaymentRequestCreationDataParams,
+  type ConvertMoneyAmountFn,
   Invoice,
+  type InvoiceType,
+  type PaymentRequestCreationData,
 } from './index.types';
 
 export const createPaymentRequestCreationData = <T extends WalletCurrency>(
@@ -59,14 +59,14 @@ export const createPaymentRequestCreationData = <T extends WalletCurrency>(
 
   const setReceivingWalletDescriptor = (receivingWalletDescriptor: WalletDescriptor<T>) =>
     createPaymentRequestCreationData({ ...params, receivingWalletDescriptor });
-  let setMemo: ((memo: string) => PaymentRequestCreationData<T>) | undefined = undefined;
+  let setMemo: ((memo: string) => PaymentRequestCreationData<T>) | undefined;
   if (permissions.canSetMemo) {
     setMemo = (memo) =>
       createPaymentRequestCreationData({ ...params, memo, receivingWalletDescriptor });
   }
   let setAmount:
     | ((unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>) => PaymentRequestCreationData<T>)
-    | undefined = undefined;
+    | undefined;
   if (permissions.canSetAmount) {
     setAmount = (unitOfAccountAmount) =>
       createPaymentRequestCreationData({
@@ -88,7 +88,7 @@ export const createPaymentRequestCreationData = <T extends WalletCurrency>(
   }
 
   const { unitOfAccountAmount } = params;
-  let settlementAmount: WalletAmount<T> | undefined = undefined;
+  let settlementAmount: WalletAmount<T> | undefined;
   if (unitOfAccountAmount) {
     settlementAmount = convertMoneyAmount(unitOfAccountAmount, receivingWalletDescriptor.currency);
   }

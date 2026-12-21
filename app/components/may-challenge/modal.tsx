@@ -1,16 +1,15 @@
-import * as React from 'react';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
+import { useCirclesCard } from '@app/screens/people-screen/circles/use-circles-card';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
 import { Linking, View } from 'react-native';
 import Modal from 'react-native-modal';
 
-import { radius } from '@app/rne-theme/radius';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { useCirclesCard } from '@app/screens/people-screen/circles/use-circles-card';
-import { makeStyles, useTheme, Text } from '@rn-vui/themed';
-
-import { GaloyIcon } from '../atomic/galoy-icon';
-import { GaloyIconButton } from '../atomic/galoy-icon-button';
-import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
-import { GaloyToast } from '../galoy-toast';
+import { BlinkIcon } from '../atomic/blink-icon';
+import { BlinkIconButton } from '../atomic/blink-icon-button';
+import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
+import { BlinkToast } from '../blink-toast';
 
 const CHALLENGE_PAGE = 'blink.sv/circles';
 const CHALLENGE_PAGE_URL = 'https://www.blink.sv/circles';
@@ -45,13 +44,14 @@ export const MayChallengeModal: React.FC<Props> = ({ isVisible, setIsVisible }) 
     >
       <View style={styles.modalCard}>
         <View style={styles.container}>
-          <GaloyIconButton
+          <BlinkIconButton
+            accessibilityLabel={LL.common.close()}
             style={styles.cross}
             name="close"
             size="medium"
             onPress={acknowledgeModal}
           />
-          <GaloyIcon style={styles.top} name="rank" size={40} color={colors.accent} />
+          <BlinkIcon style={styles.top} name="rank" size={40} color={colors.accent} />
           <Text type="h1" bold>
             {LL.Circles.mayChallenge.title()}
           </Text>
@@ -59,7 +59,7 @@ export const MayChallengeModal: React.FC<Props> = ({ isVisible, setIsVisible }) 
             {LL.Circles.mayChallenge.details()}
           </Text>
           {ShareImg}
-          <GaloyPrimaryButton onPress={share} title={LL.Circles.shareCircles()} />
+          <BlinkPrimaryButton onPress={share} title={LL.Circles.shareCircles()} />
           <Text style={styles.reminder} type="p3" color={colors.textDisabled}>
             {LL.Circles.connectOnSocial()}
             <Text
@@ -82,7 +82,7 @@ export const MayChallengeModal: React.FC<Props> = ({ isVisible, setIsVisible }) 
           </Text>
         </View>
       </View>
-      <GaloyToast inModal />
+      <BlinkToast inModal />
     </Modal>
   );
 };

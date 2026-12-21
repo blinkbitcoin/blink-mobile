@@ -1,11 +1,71 @@
-import * as React from 'react';
-
 import HomeIcon from '@app/assets/icons/home.svg';
 import LearnIcon from '@app/assets/icons/learn.svg';
 import MapIcon from '@app/assets/icons/map.svg';
 import ScanIcon from '@app/assets/icons/scan.svg';
+import {
+  defaultHeaderBack,
+  HeaderBackOverlay,
+  headerBackControl,
+  suppressedHeaderBack,
+} from '@app/components/header-back-control/header-back-control';
+import { headerCloseControlOptions } from '@app/components/header-close-control';
+import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { fonts } from '@app/rne-theme/fonts';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { AcceptTermsAndConditionsScreen } from '@app/screens/accept-t-and-c';
+import {
+  MigrationBalancesOverviewScreen,
+  MigrationContactSupportScreen,
+  MigrationDownloadHistoryScreen,
+  MigrationEntryScreen,
+  MigrationExplainerScreen,
+  MigrationGate,
+  MigrationKeepReceivingScreen,
+  MigrationMerchantToolsScreen,
+  MigrationTransferringFundsScreen,
+} from '@app/screens/account-migration';
+import { useResumeCompletedMigration } from '@app/screens/account-migration/hooks/use-resume-completed-migration';
+import { WindDownReceiveGate } from '@app/screens/account-migration/wind-down-receive-gate';
+import { BlinkAddressScreen } from '@app/screens/blink-address-screen';
+import {
+  CardAddToMobileWalletScreen,
+  CardChangePinScreen,
+  CardCreatePinScreen,
+  CardDetailsScreen,
+  CardLimitsScreen,
+  CardPersonalDetailsScreen,
+  CardSettingsScreen,
+  CardShippingAddressScreen,
+  CardStatementsScreen,
+  CardStatusScreen,
+  CardTransactionDetailsScreen,
+  OrderCardScreen,
+  ReplaceCardScreen,
+} from '@app/screens/card-screen';
+import { CardDashboardScreen } from '@app/screens/card-screen/card-dashboard-screen';
+import { CardFeeScheduleScreen } from '@app/screens/card-screen/card-fee-schedule-screen';
+import {
+  CardAcknowledgementScreen,
+  CardApprovedScreen,
+  CardDeclinedScreen,
+  CardIntroducingScreen,
+  CardPersonalInformationScreen,
+  CardPreapprovedScreen,
+  CardProcessingScreen,
+  CardSubscriptionScreen,
+  CardVerifyIdentityScreen,
+  CompanyValuationScreen,
+  DepositPendingScreen,
+  InsufficientBalanceScreen,
+  CardDetailsScreen as OnboardingCardDetailsScreen,
+  SelectInvestScreen,
+  TermSheetScreen,
+  TransferInvestScreen,
+  WelcomeInvestScreen,
+  WelcomeOnboardScreen,
+} from '@app/screens/card-screen/onboarding';
 import {
   ConversionConfirmationScreen,
   ConversionDetailsScreen,
@@ -20,7 +80,14 @@ import {
   EmailRegistrationValidateScreen,
 } from '@app/screens/email-registration-screen';
 import { FullOnboardingFlowScreen } from '@app/screens/full-onboarding-flow';
-import { GaloyAddressScreen } from '@app/screens/galoy-address-screen';
+import { SetLightningAddressScreen } from '@app/screens/lightning-address-screen/set-lightning-address-screen';
+import { NotificationHistoryScreen } from '@app/screens/notification-history-screen/notification-history-screen';
+import {
+  EmailBenefitsScreen,
+  LightningBenefitsScreen,
+  SupportOnboardingScreen,
+  WelcomeLevel1Screen,
+} from '@app/screens/onboarding-screen';
 import { CirclesDashboardScreen } from '@app/screens/people-screen/circles/circles-dashboard-screen';
 import { AllContactsScreen } from '@app/screens/people-screen/contacts/all-contacts';
 import { PeopleTabIcon } from '@app/screens/people-screen/tab-icon';
@@ -29,33 +96,54 @@ import {
   PhoneLoginInitiateType,
   PhoneLoginValidationScreen,
 } from '@app/screens/phone-auth-screen';
-import { TelegramLoginScreen } from '@app/screens/telegram-login-screen/telegram-login-validate';
 import { PhoneRegistrationInitiateScreen } from '@app/screens/phone-auth-screen/phone-registration-input';
 import { PhoneRegistrationValidateScreen } from '@app/screens/phone-auth-screen/phone-registration-validation';
 import ReceiveScreen from '@app/screens/receive-bitcoin-screen/receive-screen';
 import RedeemBitcoinDetailScreen from '@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-detail-screen';
 import RedeemBitcoinResultScreen from '@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-result-screen';
+import { ModeSwitchSuccessScreen } from '@app/screens/self-custodial/mode-switch-success-screen';
+import {
+  BackupMethodScreen,
+  BackupPhraseConfirmScreen,
+  BackupPhraseScreen,
+  BackupSecurityChecksScreen,
+  BackupSuccessScreen,
+  BundleExportScreen,
+  ChooseExperienceScreen,
+  CloudBackupScreen,
+  ViewBackupPhraseScreen,
+  ViewBackupSecurityChecksScreen,
+  WalletCreationScreen,
+} from '@app/screens/self-custodial/onboarding';
+import {
+  CloudRestoreScreen,
+  OperatorUnreachableScreen,
+  RestoreMethodScreen,
+  RestorePhraseScreen,
+} from '@app/screens/self-custodial/onboarding/restore';
+import { MerchantSelectionScreen } from '@app/screens/send-bitcoin-screen/merchant-selection-screen';
 import SendBitcoinCompletedScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen';
-import SendBitcoinPendingScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-pending-screen';
 import { SendBitcoinConfirmationGated } from '@app/screens/send-bitcoin-screen/send-bitcoin-confirmation-gated';
 import SendBitcoinDestinationScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-destination-screen';
 import SendBitcoinDetailsScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-details-screen';
-import MerchantSelectionScreen from '@app/screens/send-bitcoin-screen/merchant-selection-screen';
-import { SetLightningAddressScreen } from '@app/screens/lightning-address-screen/set-lightning-address-screen';
+import SendBitcoinPendingScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-pending-screen';
 import { AccountScreen, SwitchAccount } from '@app/screens/settings-screen/account';
+import { ApiKeyCreateScreen } from '@app/screens/settings-screen/api/api-key-create-screen';
+import { ApiScreen } from '@app/screens/settings-screen/api-screen';
 import { DefaultWalletScreen } from '@app/screens/settings-screen/default-wallet';
 import { DisplayCurrencyScreen } from '@app/screens/settings-screen/display-currency-screen';
+import { FeeRatesScreen } from '@app/screens/settings-screen/fee-rates-screen';
 import { NotificationSettingsScreen } from '@app/screens/settings-screen/notifications-screen';
 import { ThemeScreen } from '@app/screens/settings-screen/theme-screen';
-import { FeeRatesScreen } from '@app/screens/settings-screen/fee-rates-screen';
 import { TransactionLimitsScreen } from '@app/screens/settings-screen/transaction-limits-screen';
+import { TelegramLoginScreen } from '@app/screens/telegram-login-screen/telegram-login-validate';
 import {
   AuthenticatorAppsScreen,
   AuthenticatorIntroScreen,
   AuthenticatorProtectedScreen,
-  SetupKeyBackupScreen,
   LoginMethodCodeScreen,
   loginMethodCodeCopy,
+  SetupKeyBackupScreen,
   TotpDeleteValidateScreen,
   TotpLoginValidateScreen,
   TotpRegistrationInitiateScreen,
@@ -66,16 +154,20 @@ import {
   TwoFactorSetupScreen,
 } from '@app/screens/two-factor-enforcement';
 import { WebViewScreen } from '@app/screens/webview/webview';
+import { OfflineGate } from '@app/self-custodial/components';
+import { useSelfCustodialUnavailable } from '@app/self-custodial/hooks/use-unavailable';
 import { testProps } from '@app/utils/testProps';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HeaderTitle } from '@react-navigation/elements';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
 import {
   createNativeStackNavigator,
-  NativeStackNavigationProp,
+  type NativeStackNavigationProp,
 } from '@react-navigation/native-stack';
-
 import { makeStyles, useTheme } from '@rn-vui/themed';
-
+import type * as React from 'react';
+import { Text as RNText, StyleSheet, TouchableOpacity } from 'react-native';
+import { AccountTypeSelectionScreen } from '../screens/account-type-selection';
 import {
   AuthenticationCheckScreen,
   AuthenticationScreen,
@@ -86,9 +178,8 @@ import { unlockScreenOptions } from '../screens/authentication-screen/unlock-scr
 import { EarnMapScreen } from '../screens/earns-map-screen';
 import { EarnQuiz, EarnSection, earnSectionHeaderOptions } from '../screens/earns-screen';
 import { SectionCompleted } from '../screens/earns-screen/section-completed';
-import { AccountTypeSelectionScreen } from '../screens/account-type-selection';
+import { TemporarilyUnavailableScreen } from '../screens/feature-unavailable/temporarily-unavailable-screen';
 import { GetStartedScreen } from '../screens/get-started-screen';
-import { UnsupportedRegionScreen } from '../screens/unsupported-region-screen';
 import { HomeScreen } from '../screens/home-screen';
 import { MapScreen } from '../screens/map-screen/map-screen';
 import { ContactsDetailScreen, PeopleScreen } from '../screens/people-screen';
@@ -96,128 +187,31 @@ import { PriceHistoryScreen } from '../screens/price/price-history-screen';
 import { ScanningQRCodeScreen } from '../screens/send-bitcoin-screen';
 import { SettingsScreen } from '../screens/settings-screen';
 import { LanguageScreen } from '../screens/settings-screen/language-screen';
-import { SelectionScreen } from '../screens/settings-screen/selection-screen';
 import { SecurityScreen } from '../screens/settings-screen/security-screen';
-import { TransactionDetailScreen } from '../screens/transaction-detail-screen';
-import { TemporarilyUnavailableScreen } from '../screens/feature-unavailable/temporarily-unavailable-screen';
+import { SelectionScreen } from '../screens/settings-screen/selection-screen';
 import { StableBalanceSettingsScreen } from '../screens/stable-balance-settings-screen';
+import { TransactionDetailScreen } from '../screens/transaction-detail-screen';
 import { TransactionHistoryScreen } from '../screens/transaction-history/transaction-history-screen';
 import { UnclaimedDepositsScreen } from '../screens/unclaimed-deposits/unclaimed-deposits-screen';
-
-import { OfflineGate } from '@app/self-custodial/components';
-import { useSelfCustodialUnavailable } from '@app/self-custodial/hooks/use-unavailable';
-import { CardDashboardScreen } from '@app/screens/card-screen/card-dashboard-screen';
-import { CardFeeScheduleScreen } from '@app/screens/card-screen/card-fee-schedule-screen';
-import {
-  defaultHeaderBack,
-  headerBackControl,
-  HeaderBackOverlay,
-  suppressedHeaderBack,
-} from '@app/components/header-back-control/header-back-control';
-import { headerCloseControlOptions } from '@app/components/header-close-control';
-import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
-import { NotificationHistoryScreen } from '@app/screens/notification-history-screen/notification-history-screen';
-import {
-  CardAddToMobileWalletScreen,
-  CardChangePinScreen,
-  CardCreatePinScreen,
-  OrderCardScreen,
-  ReplaceCardScreen,
-  CardDetailsScreen,
-  CardLimitsScreen,
-  CardPersonalDetailsScreen,
-  CardSettingsScreen,
-  CardShippingAddressScreen,
-  CardStatementsScreen,
-  CardStatusScreen,
-  CardTransactionDetailsScreen,
-} from '@app/screens/card-screen';
-import {
-  CardIntroducingScreen,
-  CardDetailsScreen as OnboardingCardDetailsScreen,
-  WelcomeOnboardScreen,
-  CardSubscriptionScreen,
-  CardVerifyIdentityScreen,
-  WelcomeInvestScreen,
-  SelectInvestScreen,
-  TermSheetScreen,
-  TransferInvestScreen,
-  InsufficientBalanceScreen,
-  DepositPendingScreen,
-  CompanyValuationScreen,
-  CardPersonalInformationScreen,
-  CardAcknowledgementScreen,
-  CardPreapprovedScreen,
-  CardDeclinedScreen,
-  CardProcessingScreen,
-  CardApprovedScreen,
-} from '@app/screens/card-screen/onboarding';
-import {
-  WelcomeLevel1Screen,
-  EmailBenefitsScreen,
-  LightningBenefitsScreen,
-  SupportOnboardingScreen,
-} from '@app/screens/onboarding-screen';
-import {
-  BackupMethodScreen,
-  CloudBackupScreen,
-  BackupSecurityChecksScreen,
-  BackupPhraseScreen,
-  ViewBackupSecurityChecksScreen,
-  ViewBackupPhraseScreen,
-  BackupPhraseConfirmScreen,
-  BundleExportScreen,
-  BackupSuccessScreen,
-  ChooseExperienceScreen,
-  WalletCreationScreen,
-} from '@app/screens/self-custodial/onboarding';
-import { ModeSwitchSuccessScreen } from '@app/screens/self-custodial/mode-switch-success-screen';
-import {
-  RestoreMethodScreen,
-  RestorePhraseScreen,
-  CloudRestoreScreen,
-  OperatorUnreachableScreen,
-} from '@app/screens/self-custodial/onboarding/restore';
-import {
-  MigrationBalancesOverviewScreen,
-  MigrationContactSupportScreen,
-  MigrationDownloadHistoryScreen,
-  MigrationEntryScreen,
-  MigrationExplainerScreen,
-  MigrationGate,
-  MigrationKeepReceivingScreen,
-  MigrationMerchantToolsScreen,
-  MigrationTransferringFundsScreen,
-} from '@app/screens/account-migration';
+import { UnsupportedRegionScreen } from '../screens/unsupported-region-screen';
+import { useBottomTabBarStyle } from './bottom-tab-bar-style';
+import { HomeGate } from './home-gate';
 import {
   canGoBackFromChooseExperience,
-  OnboardingStackParamList,
-  PeopleStackParamList,
-  PhoneValidationStackParamList,
-  PrimaryStackParamList,
-  RootStackParamList,
+  type OnboardingStackParamList,
+  type PeopleStackParamList,
+  type PhoneValidationStackParamList,
+  type PrimaryStackParamList,
+  type RootStackParamList,
 } from './stack-param-lists';
-import { useBottomTabBarStyle } from './bottom-tab-bar-style';
-import { useResumeCompletedMigration } from '@app/screens/account-migration/hooks/use-resume-completed-migration';
-
-import { HomeGate } from './home-gate';
 import { LAUNCH_ROUTE } from './unlock-routes';
-import { WindDownReceiveGate } from '@app/screens/account-migration/wind-down-receive-gate';
-import { AcceptTermsAndConditionsScreen } from '@app/screens/accept-t-and-c';
-import { StyleSheet, Text as RNText, TouchableOpacity } from 'react-native';
-
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { ApiScreen } from '@app/screens/settings-screen/api-screen';
-import { ApiKeyCreateScreen } from '@app/screens/settings-screen/api/api-key-create-screen';
-import { fonts } from '@app/rne-theme/fonts';
 
 // Required lazily (not statically imported) so the developer screen module —
 // its debugScreen query, token copy/share UI and instance override controls —
 // is never evaluated in release bundles: with __DEV__ inlined to false the
 // require is dead code and the module body never runs.
 const DeveloperScreen: React.ComponentType | null = __DEV__
-  ? // eslint-disable-next-line @typescript-eslint/no-var-requires
+  ? // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('../screens/developer-screen').DeveloperScreen
   : null;
 
@@ -243,7 +237,7 @@ const headerTitleStyles = StyleSheet.create({
 /**
  * The tab labels are drawn by the navigator's own Text, which the theme's ceiling never
  * reaches, and they sit in a bar of fixed height: at the largest OS text sizes they grow
- * out of it and clip to "Hom..", "Peop..". Rendering the label here is what lets them carry
+ * out of it and clip mid-word ("Peop.."). Rendering the label here is what lets them carry
  * the same ceiling as the rest of the app, and it replaces `tabBarLabelStyle`, which the
  * navigator only applies to the label it renders itself.
  *
@@ -460,7 +454,6 @@ const totpRegistrationScreens = (LL: TranslationFunctions) => (
   </>
 );
 
-// eslint-disable-next-line max-lines-per-function -- RootStack is one flat route table; splitting it solely to meet the line cap would scatter screen registrations that are read as a single list
 export const RootStack = () => {
   const styles = useStyles();
   const {
@@ -669,7 +662,7 @@ export const RootStack = () => {
       />
       <RootNavigator.Screen
         name="addressScreen"
-        component={GaloyAddressScreen}
+        component={BlinkAddressScreen}
         options={() => ({
           title: '',
         })}

@@ -1,4 +1,4 @@
-import { getBip39Suggestions, BIP39_WORDLIST_EN, splitWords } from '@app/utils/bip39-wordlist';
+import { BIP39_WORDLIST_EN, getBip39Suggestions, splitWords } from '@app/utils/bip39-wordlist';
 
 describe('BIP39_WORDLIST_EN', () => {
   it('contains 2048 words', () => {

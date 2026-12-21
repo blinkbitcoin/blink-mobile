@@ -1,6 +1,5 @@
-import { useEffect } from 'react';
-
 import { CommonActions, useNavigation } from '@react-navigation/native';
+import { useEffect } from 'react';
 
 import { useTransferGate } from './use-transfer-blocked';
 

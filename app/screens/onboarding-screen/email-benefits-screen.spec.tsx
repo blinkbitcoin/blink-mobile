@@ -1,11 +1,10 @@
-import React from 'react';
-import { render, fireEvent } from '@testing-library/react-native';
-import { RouteProp, useNavigation } from '@react-navigation/native';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import type { OnboardingStackParamList } from '@app/navigation/stack-param-lists';
 
 import { EmailBenefitsScreen } from '@app/screens/onboarding-screen';
-import { OnboardingStackParamList } from '@app/navigation/stack-param-lists';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { i18nObject } from '@app/i18n/i18n-util';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import { fireEvent, render } from '@testing-library/react-native';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -32,8 +31,8 @@ describe('EmailBenefitsScreen', () => {
     jest.clearAllMocks();
   });
 
-  it('Renders localized title and descriptions', () => {
-    const { getByText } = render(
+  it('Renders localized title and descriptions', async () => {
+    const { getByText } = await render(
       <ContextForScreen>
         <EmailBenefitsScreen route={route} />
       </ContextForScreen>,
@@ -45,8 +44,8 @@ describe('EmailBenefitsScreen', () => {
     expect(getByText(LL.OnboardingScreen.emailBenefits.securityDescription())).toBeTruthy();
   });
 
-  it('Renders primary and secondary buttons', () => {
-    const { getByText } = render(
+  it('Renders primary and secondary buttons', async () => {
+    const { getByText } = await render(
       <ContextForScreen>
         <EmailBenefitsScreen route={route} />
       </ContextForScreen>,
@@ -56,7 +55,7 @@ describe('EmailBenefitsScreen', () => {
     expect(getByText(LL.common.notNow())).toBeTruthy();
   });
 
-  it('Triggers primary action and navigates to emailRegistrationInitiate', () => {
+  it('Triggers primary action and navigates to emailRegistrationInitiate', async () => {
     const mockNavigate = jest.fn();
     const mockAddListener = jest.fn();
     (useNavigation as jest.Mock).mockReturnValue({
@@ -64,13 +63,13 @@ describe('EmailBenefitsScreen', () => {
       addListener: mockAddListener,
     });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <EmailBenefitsScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(getByText(LL.OnboardingScreen.emailBenefits.primaryButton()));
+    await fireEvent.press(getByText(LL.OnboardingScreen.emailBenefits.primaryButton()));
 
     expect(mockNavigate).toHaveBeenCalledWith('emailRegistrationInitiate', {
       onboarding: true,
@@ -78,7 +77,7 @@ describe('EmailBenefitsScreen', () => {
     });
   });
 
-  it('Triggers secondary action and navigates to supportScreen when username exists', () => {
+  it('Triggers secondary action and navigates to supportScreen when username exists', async () => {
     const mockNavigate = jest.fn();
     const mockAddListener = jest.fn();
     (useNavigation as jest.Mock).mockReturnValue({
@@ -86,20 +85,20 @@ describe('EmailBenefitsScreen', () => {
       addListener: mockAddListener,
     });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <EmailBenefitsScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(getByText(LL.common.notNow()));
+    await fireEvent.press(getByText(LL.common.notNow()));
 
     expect(mockNavigate).toHaveBeenCalledWith('onboarding', {
       screen: 'supportScreen',
     });
   });
 
-  it('Triggers secondary action and navigates to lightningBenefits when no username', () => {
+  it('Triggers secondary action and navigates to lightningBenefits when no username', async () => {
     const mockNavigate = jest.fn();
     const mockAddListener = jest.fn();
     (useNavigation as jest.Mock).mockReturnValue({
@@ -114,17 +113,46 @@ describe('EmailBenefitsScreen', () => {
       },
     };
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <EmailBenefitsScreen route={mockRoute} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(getByText(LL.common.notNow()));
+    await fireEvent.press(getByText(LL.common.notNow()));
 
     expect(mockNavigate).toHaveBeenCalledWith('onboarding', {
       screen: 'lightningBenefits',
       params: { onboarding: true },
+    });
+  });
+  it('Treats a missing hasUsername as no username', async () => {
+    const mockNavigate = jest.fn();
+    (useNavigation as jest.Mock).mockReturnValue({
+      navigate: mockNavigate,
+      addListener: jest.fn(),
+    });
+    const routeWithoutUsername: RouteProp<OnboardingStackParamList, 'emailBenefits'> = {
+      ...route,
+      params: { onboarding: false },
+    };
+
+    const { getByText } = await render(
+      <ContextForScreen>
+        <EmailBenefitsScreen route={routeWithoutUsername} />
+      </ContextForScreen>,
+    );
+
+    await fireEvent.press(getByText(LL.OnboardingScreen.emailBenefits.primaryButton()));
+    await fireEvent.press(getByText(LL.common.notNow()));
+
+    expect(mockNavigate).toHaveBeenNthCalledWith(1, 'emailRegistrationInitiate', {
+      onboarding: false,
+      hasUsername: false,
+    });
+    expect(mockNavigate).toHaveBeenNthCalledWith(2, 'onboarding', {
+      screen: 'lightningBenefits',
+      params: { onboarding: false },
     });
   });
 });

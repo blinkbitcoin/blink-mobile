@@ -1,7 +1,6 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { usePendingDepositHold } from '@app/screens/account-migration/hooks/use-pending-deposit-hold';
 import { PendingDepositCheckStatus } from '@app/types/migration';
+import { act, renderHook } from '@testing-library/react-native';
 
 let mockHasPendingDeposit = false;
 let mockIsStillPending = false;
@@ -41,7 +40,7 @@ jest.mock('@app/screens/account-migration/hooks/use-ensure-migration-started', (
 
 /** Figure readings the case answers by hand, in the order they were asked for. */
 const deferredRefreshes = () => {
-  const answers: Array<(isRefreshed: boolean) => void> = [];
+  const answers: ((isRefreshed: boolean) => void)[] = [];
   const refreshFigures = jest.fn().mockImplementation(
     () =>
       new Promise<boolean>((resolve) => {
@@ -75,13 +74,13 @@ describe('usePendingDepositHold reading the figures again', () => {
   it('drops a reading still out when a deposit shows up again, and reads once it clears', async () => {
     const { refreshFigures, answers } = deferredRefreshes();
     mockHasPendingDeposit = true;
-    const { result, rerender } = renderHold(refreshFigures);
+    const { result, rerender } = await renderHold(refreshFigures);
     mockHasPendingDeposit = false;
-    rerender({});
+    await rerender({});
     expect(refreshFigures).toHaveBeenCalledTimes(1);
 
     mockHasPendingDeposit = true;
-    rerender({});
+    await rerender({});
     await act(async () => {
       answers[0](true);
     });
@@ -90,7 +89,7 @@ describe('usePendingDepositHold reading the figures again', () => {
     expect(result.current.isBlocking).toBe(true);
 
     mockHasPendingDeposit = false;
-    rerender({});
+    await rerender({});
     expect(refreshFigures).toHaveBeenCalledTimes(2);
     await act(async () => {
       answers[1](true);
@@ -103,11 +102,11 @@ describe('usePendingDepositHold reading the figures again', () => {
   it('reads again on a retry only once a reading has failed', async () => {
     const { refreshFigures, answers } = deferredRefreshes();
     mockHasPendingDeposit = true;
-    const { result, rerender } = renderHold(refreshFigures);
+    const { result, rerender } = await renderHold(refreshFigures);
     mockHasPendingDeposit = false;
-    rerender({});
+    await rerender({});
 
-    act(() => {
+    await act(() => {
       result.current.retryFigureRefresh();
     });
     expect(refreshFigures).toHaveBeenCalledTimes(1);
@@ -117,7 +116,7 @@ describe('usePendingDepositHold reading the figures again', () => {
     });
     expect(result.current.hasFigureRefreshFailed).toBe(true);
 
-    act(() => {
+    await act(() => {
       result.current.retryFigureRefresh();
     });
 
@@ -125,10 +124,10 @@ describe('usePendingDepositHold reading the figures again', () => {
     expect(result.current.hasFigureRefreshFailed).toBe(false);
   });
 
-  it('never reads the figures again when no deposit has been pending', () => {
+  it('never reads the figures again when no deposit has been pending', async () => {
     const { refreshFigures } = deferredRefreshes();
 
-    const { result } = renderHold(refreshFigures);
+    const { result } = await renderHold(refreshFigures);
 
     expect(refreshFigures).not.toHaveBeenCalled();
     expect(result.current.isBlocking).toBe(false);
@@ -143,7 +142,7 @@ describe('usePendingDepositHold reading the figures again', () => {
     );
     const { refreshFigures } = deferredRefreshes();
 
-    renderHold(refreshFigures, true);
+    await renderHold(refreshFigures, true);
 
     expect(mockCheck).toHaveBeenCalledTimes(1);
     expect(refreshFigures).not.toHaveBeenCalled();
@@ -178,24 +177,24 @@ describe('usePendingDepositHold saying the deposit is still confirming', () => {
       }),
     );
 
-  it('says so where OK checks again', () => {
-    const { result } = renderHold(false);
+  it('says so where OK checks again', async () => {
+    const { result } = await renderHold(false);
 
     expect(result.current.isModalClosable).toBe(false);
     expect(result.current.isStillPendingShown).toBe(true);
   });
 
-  it('leaves it out where OK only leaves', () => {
-    const { result } = renderHold(true);
+  it('leaves it out where OK only leaves', async () => {
+    const { result } = await renderHold(true);
 
     expect(result.current.isModalClosable).toBe(true);
     expect(result.current.isStillPendingShown).toBe(false);
   });
 
-  it("leaves it out until the user's check has found the deposit still pending", () => {
+  it("leaves it out until the user's check has found the deposit still pending", async () => {
     mockIsStillPending = false;
 
-    const { result } = renderHold(false);
+    const { result } = await renderHold(false);
 
     expect(result.current.isStillPendingShown).toBe(false);
   });
@@ -222,19 +221,19 @@ describe("usePendingDepositHold telling a failed check's cause", () => {
       }),
     );
 
-  it('puts a check that never reached the server down to the network', () => {
+  it('puts a check that never reached the server down to the network', async () => {
     mockHasNetworkFailure = true;
 
-    const { result } = renderHold();
+    const { result } = await renderHold();
 
     expect(result.current.hasCheckNetworkFailure).toBe(true);
     expect(result.current.hasCheckServerError).toBe(false);
   });
 
-  it('puts any other failure down to the server', () => {
+  it('puts any other failure down to the server', async () => {
     mockHasNetworkFailure = false;
 
-    const { result } = renderHold();
+    const { result } = await renderHold();
 
     expect(result.current.hasCheckNetworkFailure).toBe(false);
     expect(result.current.hasCheckServerError).toBe(true);

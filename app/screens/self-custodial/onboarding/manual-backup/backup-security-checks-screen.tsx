@@ -1,13 +1,11 @@
-import React from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { PhraseStep, RootStackParamList } from '@app/navigation/stack-param-lists';
+import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
   MigrationCheckpoint,
   useMigrationBackupCheckpoint,
 } from '@app/screens/account-migration/hooks';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
 
 import { BackupPhraseSecurityChecks } from './backup-phrase-security-checks';
 

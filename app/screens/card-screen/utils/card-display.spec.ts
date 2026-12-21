@@ -1,8 +1,8 @@
 /**
- * @jest-environment ./jest.timezone-environment
+ * @jest-environment ./jest.timezone-environment.ts
  */
 
-import { it } from '@jest/globals';
+import { CardTransactionUiStatus } from '@app/components/card-screen/types';
 
 import {
   CardDeclineReason,
@@ -11,7 +11,6 @@ import {
   CardType,
   TransactionStatus,
 } from '@app/graphql/generated';
-import { CardTransactionUiStatus } from '@app/components/card-screen/types';
 import {
   formatCalendarDate,
   formatCardExpiry,
@@ -24,6 +23,7 @@ import {
   mapTransactionStatus,
   merchantIcon,
 } from '@app/screens/card-screen/utils/card-display';
+import { it } from '@jest/globals';
 
 describe('card-display utils', () => {
   describe('isCardFrozen', () => {

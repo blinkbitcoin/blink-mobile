@@ -1,5 +1,3 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useMigrationCheckpointState } from '@app/screens/account-migration/hooks/use-migration-checkpoint-state';
 import { deriveWalletIdentityPubkey } from '@app/self-custodial/bridge';
@@ -7,6 +5,7 @@ import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import { AccountType } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
  * The account a backup flow is acting on. Mid-migration the active account is
@@ -61,6 +60,7 @@ export const useWalletMnemonicState = (): WalletMnemonicState => {
 
   useEffect(() => {
     let mounted = true;
+    // oxlint-disable-next-line react/set-state-in-effect -- deriving loading in render would flip it one render earlier on an account switch, changing what consumers (the use-cloud-backup CTA gate) see on that frame
     setLoading(true);
     loadMnemonic()
       /** Defensive only: KeyStoreWrapper.getMnemonicForAccount already swallows a keychain

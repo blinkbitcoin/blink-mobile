@@ -1,6 +1,5 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useHasCustodialAccount } from '@app/hooks/use-has-custodial-account';
+import { renderHook } from '@testing-library/react-native';
 
 const mockUsePersistentStateContext = jest.fn();
 
@@ -9,22 +8,22 @@ jest.mock('@app/store/persistent-state', () => ({
 }));
 
 describe('useHasCustodialAccount', () => {
-  it('returns true when galoyAuthToken is set', () => {
+  it('returns true when blinkAuthToken is set', async () => {
     mockUsePersistentStateContext.mockReturnValue({
-      persistentState: { galoyAuthToken: 'abc123' },
+      persistentState: { blinkAuthToken: 'abc123' },
     });
 
-    const { result } = renderHook(() => useHasCustodialAccount());
+    const { result } = await renderHook(() => useHasCustodialAccount());
 
     expect(result.current).toBe(true);
   });
 
-  it('returns false when galoyAuthToken is empty', () => {
+  it('returns false when blinkAuthToken is empty', async () => {
     mockUsePersistentStateContext.mockReturnValue({
-      persistentState: { galoyAuthToken: '' },
+      persistentState: { blinkAuthToken: '' },
     });
 
-    const { result } = renderHook(() => useHasCustodialAccount());
+    const { result } = await renderHook(() => useHasCustodialAccount());
 
     expect(result.current).toBe(false);
   });

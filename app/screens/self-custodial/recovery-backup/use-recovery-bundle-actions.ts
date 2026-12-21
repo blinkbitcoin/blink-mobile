@@ -1,21 +1,20 @@
-import { useCallback, useRef, useState } from 'react';
-import Share, { type ShareOptions } from 'react-native-share';
-
-import type { Network } from '@breeztech/breez-sdk-spark-react-native';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { recordAppError, toError } from '@app/utils/error-reporting';
 import { networkLabelFor } from '@app/self-custodial/config';
+import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import { decryptBundleBackupPayload } from '@app/self-custodial/recovery-bundle/encryption';
 import {
   loadEncryptedBundleFile,
-  readRecoveryBundleState,
   type RecoveryBundleState,
+  readRecoveryBundleState,
 } from '@app/self-custodial/recovery-bundle/storage';
-import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import { AccountType } from '@app/types/wallet';
+import { recordAppError, toError } from '@app/utils/error-reporting';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { toastShow } from '@app/utils/toast';
+import type { Network } from '@breeztech/breez-sdk-spark-react-native';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import Share, { type ShareOptions } from 'react-native-share';
 
 /**
  * A value together with the account and network it was read for. After an
@@ -63,7 +62,9 @@ export const useRecoveryBundleActions = (): RecoveryBundleActions => {
   const latestRead = useRef(0);
   /** Checked when async work finishes, which may be after an account switch. */
   const activeTarget = useRef(target);
-  activeTarget.current = target;
+  useLayoutEffect(() => {
+    activeTarget.current = target;
+  }, [target]);
 
   /** Until the active account's own read lands, what the hook holds belongs to
    *  another account, so the bundle reads as still loading. */

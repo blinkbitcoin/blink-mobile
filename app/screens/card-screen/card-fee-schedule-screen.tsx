@@ -1,23 +1,22 @@
-import * as React from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { toUsdMoneyAmount } from '@app/types/amounts';
-import { openExternalUrl } from '@app/utils/external';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { groupTitleGap } from '@app/rne-theme/tokens';
-import { fonts } from '@app/rne-theme/fonts';
+import { toUsdMoneyAmount } from '@app/types/amounts';
+import { openExternalUrl } from '@app/utils/external';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { formatCalendarDate } from './utils/card-display';
 
@@ -134,7 +133,7 @@ export const CardFeeScheduleScreen: React.FC = () => {
 
         <View style={styles.noticeCard}>
           <View style={styles.noticeTitleRow}>
-            <GaloyIcon name="info" size={16} color={colors.textOnBackground} />
+            <BlinkIcon name="info" size={16} color={colors.textOnBackground} />
             <Text style={styles.noticeTitle}>{btcConversion.title()}</Text>
           </View>
           <Text style={styles.noticeBody}>{btcConversion.body()}</Text>
@@ -161,7 +160,7 @@ export const CardFeeScheduleScreen: React.FC = () => {
           style={styles.expandTitleRow}
           onPress={() => setIsDetailsExpanded(!isDetailsExpanded)}
         >
-          <GaloyIcon
+          <BlinkIcon
             name={isDetailsExpanded ? 'caret-up' : 'caret-down'}
             size={16}
             color={colors.textOnBackground}
@@ -184,7 +183,7 @@ export const CardFeeScheduleScreen: React.FC = () => {
       </ScrollView>
 
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton title={feeSchedule.backButton()} onPress={() => navigation.goBack()} />
+        <BlinkPrimaryButton title={feeSchedule.backButton()} onPress={() => navigation.goBack()} />
       </View>
     </Screen>
   );

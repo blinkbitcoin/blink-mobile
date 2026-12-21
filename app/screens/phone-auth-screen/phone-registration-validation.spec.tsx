@@ -1,46 +1,12 @@
-import React from 'react';
-import { Alert, AlertButton } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-
 import { PhoneCodeChannelType } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { PhoneRegistrationValidateScreen } from '@app/screens/phone-auth-screen/phone-registration-validation';
-import { LoginMethodAddition } from '@app/types/two-factor-enforcement';
-import { RouteProp } from '@react-navigation/native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert, type AlertButton } from 'react-native';
 
-import { expectFocusFill, renderedBox } from '../../../__tests__/helpers/field-fill';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
-
-loadLocale('en');
-const LL = i18nObject('en');
-
-const PHONE = '+50760000000';
-const SMS_CODE = '123456';
-
-const mockNavigate = jest.fn();
-const mockPop = jest.fn();
-const mockGoBack = jest.fn();
-jest.mock('@react-navigation/native', () => ({
-  ...jest.requireActual('@react-navigation/native'),
-  useNavigation: () => ({ navigate: mockNavigate, pop: mockPop, goBack: mockGoBack }),
-}));
-
-const mockReportError = jest.fn();
-jest.mock('@app/utils/error-logging', () => ({
-  reportError: (...args: unknown[]) => mockReportError(...args),
-}));
-
-/** The friendly channel names alone: the module behind them loads app-check. */
-jest.mock('@app/screens/phone-auth-screen/request-phone-code-login', () => ({
-  PhoneCodeChannelToFriendlyName: {
-    SMS: 'SMS',
-    WHATSAPP: 'WhatsApp',
-    TELEGRAM: 'Telegram',
-  },
-}));
 
 const mockPhoneValidate = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
@@ -48,217 +14,387 @@ jest.mock('@app/graphql/generated', () => ({
   useUserPhoneRegistrationValidateMutation: () => [mockPhoneValidate],
 }));
 
-let mockHasAuthenticator = false;
-jest.mock('@app/screens/settings-screen/account/login-methods-hook', () => ({
-  useLoginMethods: () => ({ hasAuthenticator: mockHasAuthenticator }),
-}));
-
 const mockUpdateCurrentProfile = jest.fn();
 jest.mock('@app/hooks/use-save-session-profile', () => ({
   useSaveSessionProfile: () => ({ updateCurrentProfile: mockUpdateCurrentProfile }),
 }));
 
-const route: RouteProp<RootStackParamList, 'phoneRegistrationValidate'> = {
-  key: 'phoneRegistrationValidate',
-  name: 'phoneRegistrationValidate',
-  params: { phone: PHONE, channel: PhoneCodeChannelType.Sms },
-};
+const mockLogAddPhoneAttempt = jest.fn();
+const mockLogValidateAuthCodeFailure = jest.fn();
+jest.mock('@app/utils/analytics', () => ({
+  logAddPhoneAttempt: () => mockLogAddPhoneAttempt(),
+  logValidateAuthCodeFailure: (args: unknown) => mockLogValidateAuthCodeFailure(args),
+}));
 
-const validated = (errors: { message: string; code?: string }[] = []) => ({
-  data: { userPhoneRegistrationValidate: { errors, me: null } },
-});
+const mockReportError = jest.fn();
+jest.mock('@app/utils/error-logging', () => ({
+  reportError: (...args: unknown[]) => mockReportError(...args),
+}));
 
-const renderScreen = (channel: PhoneCodeChannelType = PhoneCodeChannelType.Sms) =>
-  render(
+/** The screen only reads the channel-name map from the login hook's module; the hook's
+ *  own native dependencies (App Check, device location) are stubbed so it can load. */
+jest.mock('@app/screens/get-started-screen/use-device-token', () => ({
+  __esModule: true,
+  default: () => undefined,
+}));
+jest.mock('@app/hooks/use-device-location', () => ({
+  __esModule: true,
+  default: () => ({ countryCode: undefined, loading: false }),
+}));
+
+const mockPop = jest.fn();
+const mockGoBack = jest.fn();
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useNavigation: () => ({ pop: mockPop, goBack: mockGoBack }),
+}));
+
+const PHONE = '+50370000000';
+const CODE_INPUT = '000000';
+
+loadLocale('en');
+const LL = i18nObject('en');
+const V = LL.PhoneLoginValidationScreen;
+
+const INVALID_CODE = V.errorLoggingIn();
+const TOO_MANY = V.errorTooManyAttempts();
+const PHONE_NOT_ALLOWED = V.errorPhoneNotAllowed();
+const IP_NOT_ALLOWED = V.errorIpNotAllowed();
+const ALREADY_EXISTS = V.errorCannotUpgradeToExistingAccount();
+const GENERIC = LL.errors.generic();
+const SEND_AGAIN = V.sendAgain();
+const header = (channel: string) => V.header({ channel, phoneNumber: PHONE });
+const otherChannel = (channel: string, other: string) => V.sendViaOtherChannel({ channel, other });
+
+const ROUTE = (channel: PhoneCodeChannelType) =>
+  ({
+    key: 'phoneRegistrationValidate',
+    name: 'phoneRegistrationValidate',
+    params: { phone: PHONE, channel },
+  }) as const;
+
+const renderScreen = async (channel: PhoneCodeChannelType = PhoneCodeChannelType.Sms) => {
+  const view = await render(
     <ContextForScreen>
-      <PhoneRegistrationValidateScreen route={{ ...route, params: { ...route.params, channel } }} />
+      <PhoneRegistrationValidateScreen route={ROUTE(channel)} />
     </ContextForScreen>,
   );
-
-const typeSmsCode = async () => {
-  renderScreen();
   await flushEffects();
-  await act(async () => {
-    fireEvent.changeText(screen.getByPlaceholderText('000000'), SMS_CODE);
-  });
+  return view;
 };
 
-const PHONE_ADDITION = {
-  addition: LoginMethodAddition.Phone,
-  phone: PHONE,
-  smsCode: SMS_CODE,
+const typeCode = async (code: string) => {
+  await act(async () => {
+    await fireEvent.changeText(screen.getByPlaceholderText(CODE_INPUT), code);
+  });
+  await flushEffects();
 };
+
+/** Host spinners on screen (the removed type query threw on more than one). */
+const spinners = () => screen.container.queryAll((node) => node.type === 'ActivityIndicator');
+
+const resolveWithErrors = (errors: { code?: string | null; message: string }[]) =>
+  mockPhoneValidate.mockResolvedValue({
+    data: { userPhoneRegistrationValidate: { errors, me: null } },
+  });
 
 describe('PhoneRegistrationValidateScreen', () => {
+  let consoleError: jest.SpyInstance;
+  let consoleDebug: jest.SpyInstance;
+  let alertSpy: jest.SpyInstance;
+
   beforeEach(() => {
     jest.clearAllMocks();
-    mockHasAuthenticator = false;
-    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    jest.spyOn(console, 'error').mockImplementation(() => {});
-    jest.spyOn(console, 'debug').mockImplementation(() => {});
     mockUpdateCurrentProfile.mockResolvedValue(undefined);
-    mockPhoneValidate.mockResolvedValue(validated());
+    consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    consoleDebug = jest.spyOn(console, 'debug').mockImplementation(() => {});
+    alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   });
 
-  it('adds the phone number with the SMS code on an account without an authenticator', async () => {
-    await typeSmsCode();
+  afterEach(() => {
+    consoleError.mockRestore();
+    consoleDebug.mockRestore();
+    alertSpy.mockRestore();
+    jest.useRealTimers();
+  });
 
+  it('asks for the code sent to the phone and shows the resend countdown', async () => {
+    await renderScreen();
+
+    expect(screen.getByText(header('SMS'))).toBeTruthy();
+    expect(screen.getByText(`${SEND_AGAIN} 02:30`)).toBeTruthy();
+    expect(screen.getByPlaceholderText(CODE_INPUT).props.value).toBe('');
+  });
+
+  it('does not submit until six digits are typed and ignores a seventh', async () => {
+    await renderScreen();
+
+    await typeCode('12345');
+    expect(screen.getByPlaceholderText(CODE_INPUT).props.value).toBe('12345');
+    expect(mockPhoneValidate).not.toHaveBeenCalled();
+
+    await typeCode('1234567');
+    expect(screen.getByPlaceholderText(CODE_INPUT).props.value).toBe('12345');
+    expect(mockPhoneValidate).not.toHaveBeenCalled();
+  });
+
+  it('confirms the phone, refreshes the profile and pops two screens on OK', async () => {
+    resolveWithErrors([]);
+    await renderScreen();
+
+    await typeCode('123456');
+
+    expect(mockLogAddPhoneAttempt).toHaveBeenCalledTimes(1);
     expect(mockPhoneValidate).toHaveBeenCalledWith({
-      variables: { input: { phone: PHONE, code: SMS_CODE } },
+      variables: { input: { phone: PHONE, code: '123456' } },
     });
     expect(mockUpdateCurrentProfile).toHaveBeenCalledTimes(1);
-    const [title, , buttons] = jest.mocked(Alert.alert).mock.calls[0];
-    expect(title).toBe(LL.PhoneRegistrationValidateScreen.successTitle());
-    (buttons as AlertButton[])[0].onPress?.();
+    expect(alertSpy).toHaveBeenCalledWith(
+      LL.PhoneRegistrationValidateScreen.successTitle(),
+      undefined,
+      [expect.objectContaining({ text: LL.common.ok() })],
+    );
+
+    // Success renders no extra content: neither the countdown nor the spinner.
+    expect(screen.queryByText(new RegExp(`^${SEND_AGAIN}`))).toBeNull();
+
+    const buttons = alertSpy.mock.calls[0][2] as AlertButton[];
+    buttons[0].onPress?.();
     expect(mockPop).toHaveBeenCalledWith(2);
-    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it("sends the SMS code on with the authenticator's on an account that has one", async () => {
-    mockHasAuthenticator = true;
+  it('treats a response without data as success', async () => {
+    mockPhoneValidate.mockResolvedValue({ data: undefined });
+    await renderScreen();
 
-    await typeSmsCode();
+    await typeCode('123456');
 
-    expect(mockPhoneValidate).not.toHaveBeenCalled();
-    expect(mockNavigate).toHaveBeenCalledWith('loginMethodCode', PHONE_ADDITION);
-    expect(screen.getByPlaceholderText('000000').props.value).toBe('');
+    expect(mockUpdateCurrentProfile).toHaveBeenCalledTimes(1);
+    expect(alertSpy).toHaveBeenCalledTimes(1);
   });
 
-  /** The SMS code is not spent by this refusal, so it goes on with the authenticator's. */
-  it("asks for the authenticator's code when the server wants one the account did not show yet", async () => {
-    mockPhoneValidate.mockResolvedValue(
-      validated([{ message: 'required', code: 'TOTP_CODE_REQUIRED' }]),
-    );
+  it('treats a null errors list as success', async () => {
+    mockPhoneValidate.mockResolvedValue({
+      data: { userPhoneRegistrationValidate: { errors: null, me: null } },
+    });
+    await renderScreen();
 
-    await typeSmsCode();
+    await typeCode('123456');
 
-    expect(mockNavigate).toHaveBeenCalledWith('loginMethodCode', PHONE_ADDITION);
+    expect(alertSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['PHONE_CODE_ERROR', 'InvalidCode', INVALID_CODE],
+    ['TOO_MANY_REQUEST', 'TooManyAttempts', TOO_MANY],
+    ['PHONE_NOT_ALLOWED_TO_ONBOARD_ERROR', 'PhoneNotAllowed', PHONE_NOT_ALLOWED],
+    ['IP_NOT_ALLOWED_TO_ONBOARD_ERROR', 'IpNotAllowed', IP_NOT_ALLOWED],
+    ['PHONE_ACCOUNT_ALREADY_EXISTS_ERROR', 'CannotUpgradeToExistingAccount', ALREADY_EXISTS],
+    [
+      'PHONE_ACCOUNT_ALREADY_EXISTS_NEED_TO_SWEEP_FUNDS_ERROR',
+      'CannotUpgradeToExistingAccount',
+      ALREADY_EXISTS,
+    ],
+  ])('maps the %s error code to its message', async (code, type, message) => {
+    resolveWithErrors([{ code, message: 'server says no' }]);
+    await renderScreen();
+
+    await typeCode('123456');
+
+    expect(mockLogValidateAuthCodeFailure).toHaveBeenCalledWith({ error: type });
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(screen.getByPlaceholderText(CODE_INPUT).props.value).toBe('');
     expect(mockUpdateCurrentProfile).not.toHaveBeenCalled();
-    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(alertSpy).not.toHaveBeenCalled();
   });
 
-  it('says a wrong SMS code and offers to send another', async () => {
-    mockPhoneValidate.mockResolvedValue(
-      validated([{ message: 'wrong', code: 'PHONE_CODE_ERROR' }]),
-    );
+  it('clears the shown error as soon as the user types again', async () => {
+    resolveWithErrors([{ code: 'PHONE_CODE_ERROR', message: 'wrong' }]);
+    await renderScreen();
 
-    await typeSmsCode();
+    await typeCode('123456');
+    expect(screen.getByText(INVALID_CODE)).toBeTruthy();
 
-    expect(screen.getByText(LL.PhoneLoginValidationScreen.errorLoggingIn())).toBeTruthy();
-    expect(mockNavigate).not.toHaveBeenCalled();
-  });
+    await typeCode('1');
 
-  it('takes nothing past six digits', async () => {
-    renderScreen();
-    await flushEffects();
-
-    await act(async () => {
-      fireEvent.changeText(screen.getByPlaceholderText('000000'), '1234567');
-    });
-
-    expect(mockPhoneValidate).not.toHaveBeenCalled();
-  });
-
-  it('sends one code at a time', async () => {
-    mockPhoneValidate.mockReturnValue(new Promise(() => {}));
-    await typeSmsCode();
-
-    await act(async () => {
-      fireEvent.changeText(screen.getByPlaceholderText('000000'), SMS_CODE);
-    });
-
+    expect(screen.queryByText(INVALID_CODE)).toBeNull();
+    expect(screen.getByPlaceholderText(CODE_INPUT).props.value).toBe('1');
+    expect(screen.getByText(SEND_AGAIN)).toBeTruthy();
     expect(mockPhoneValidate).toHaveBeenCalledTimes(1);
   });
 
-  it('reports a request that fails, and offers to send another code', async () => {
-    mockPhoneValidate.mockRejectedValue(new Error('network down'));
+  it('picks the invalid-code error over the others when several come back', async () => {
+    resolveWithErrors([
+      { code: 'TOO_MANY_REQUEST', message: 'slow down' },
+      { code: 'PHONE_CODE_ERROR', message: 'wrong' },
+    ]);
+    await renderScreen();
 
-    await typeSmsCode();
+    await typeCode('123456');
 
-    expect(mockReportError).toHaveBeenCalledWith(
-      'phone-registration-validation',
-      expect.any(Error),
-    );
-    expect(screen.getByText(LL.errors.generic())).toBeTruthy();
-    fireEvent.press(screen.getByText(LL.PhoneLoginValidationScreen.sendAgain()));
+    expect(screen.getByText(INVALID_CODE)).toBeTruthy();
+    expect(screen.queryByText(TOO_MANY)).toBeNull();
+  });
+
+  it("shows an unknown error with the server's first message appended", async () => {
+    resolveWithErrors([
+      { code: 'SOMETHING_ELSE', message: 'first problem' },
+      { code: null, message: 'second problem' },
+    ]);
+    await renderScreen();
+
+    await typeCode('123456');
+
+    expect(mockLogValidateAuthCodeFailure).toHaveBeenCalledWith({ error: 'UnknownError' });
+    expect(screen.getByText(`${GENERIC}: first problem`)).toBeTruthy();
+  });
+
+  it('shows the bare generic error when the unknown error has an empty message', async () => {
+    resolveWithErrors([{ message: '' }]);
+    await renderScreen();
+
+    await typeCode('123456');
+
+    expect(screen.getByText(GENERIC)).toBeTruthy();
+  });
+
+  it('offers WhatsApp instead of SMS after a failure, and sends the user back to resend', async () => {
+    resolveWithErrors([{ code: 'PHONE_CODE_ERROR', message: 'wrong' }]);
+    await renderScreen(PhoneCodeChannelType.Sms);
+
+    await typeCode('123456');
+
+    expect(screen.getByText(otherChannel('SMS', 'WhatsApp'))).toBeTruthy();
+
+    await fireEvent.press(screen.getByText(SEND_AGAIN));
     expect(mockGoBack).toHaveBeenCalledTimes(1);
   });
 
-  it('reports nothing for a failure that is not an error', async () => {
-    mockPhoneValidate.mockRejectedValue('rejected');
+  it('offers SMS instead of WhatsApp when the code went by WhatsApp', async () => {
+    resolveWithErrors([{ code: 'PHONE_CODE_ERROR', message: 'wrong' }]);
+    await renderScreen(PhoneCodeChannelType.Whatsapp);
 
-    await typeSmsCode();
+    expect(screen.getByText(header('WhatsApp'))).toBeTruthy();
 
-    expect(mockReportError).not.toHaveBeenCalled();
-    expect(screen.getByText(LL.errors.generic())).toBeTruthy();
+    await typeCode('123456');
+
+    expect(screen.getByText(otherChannel('WhatsApp', 'SMS'))).toBeTruthy();
   });
 
-  describe('once the wait for the code is over', () => {
-    beforeEach(() => {
-      jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask', 'setImmediate'] });
-    });
-    afterEach(() => {
-      jest.useRealTimers();
-    });
+  it('reports a thrown Error and shows the generic error', async () => {
+    const failure = new Error('network down');
+    mockPhoneValidate.mockRejectedValue(failure);
+    await renderScreen();
 
-    const waitOut = async (channel: PhoneCodeChannelType) => {
-      renderScreen(channel);
-      for (let second = 0; second <= 151; second += 1) {
-        await act(async () => {
+    await typeCode('123456');
+
+    expect(mockReportError).toHaveBeenCalledWith('phone-registration-validation', failure);
+    expect(screen.getByText(GENERIC)).toBeTruthy();
+    expect(screen.getByPlaceholderText(CODE_INPUT).props.value).toBe('');
+    expect(mockLogValidateAuthCodeFailure).not.toHaveBeenCalled();
+  });
+
+  it('shows the generic error without reporting when something other than an Error is thrown', async () => {
+    mockPhoneValidate.mockRejectedValue('not an error');
+    await renderScreen();
+
+    await typeCode('123456');
+
+    expect(mockReportError).not.toHaveBeenCalled();
+    expect(screen.getByText(GENERIC)).toBeTruthy();
+  });
+
+  // Looks off: the server already accepted the code, yet the user is told it failed.
+  it('treats a failing profile refresh as an unknown error', async () => {
+    resolveWithErrors([]);
+    mockUpdateCurrentProfile.mockRejectedValue(new Error('profile failed'));
+    await renderScreen();
+
+    await typeCode('123456');
+
+    expect(alertSpy).not.toHaveBeenCalled();
+    expect(screen.getByText(GENERIC)).toBeTruthy();
+  });
+
+  it('shows a spinner while validating and ignores another code until it settles', async () => {
+    let resolveValidate: (value: unknown) => void = () => {};
+    mockPhoneValidate.mockReturnValue(
+      new Promise((resolve) => {
+        resolveValidate = resolve;
+      }),
+    );
+    await renderScreen();
+
+    await typeCode('123456');
+    expect(spinners()).toHaveLength(1);
+    expect(screen.queryByText(new RegExp(`^${SEND_AGAIN}`))).toBeNull();
+
+    await typeCode('654321');
+    expect(mockPhoneValidate).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveValidate({ data: { userPhoneRegistrationValidate: { errors: [] } } });
+    });
+    await flushEffects();
+    expect(spinners()).toHaveLength(0);
+    expect(alertSpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('with fake timers', () => {
+    /** flushEffects waits on setImmediate, which fake timers freeze, so these tests settle
+     *  pending promises with an empty async act instead. */
+    const renderWithFakeTimers = async () => {
+      await render(
+        <ContextForScreen>
+          <PhoneRegistrationValidateScreen route={ROUTE(PhoneCodeChannelType.Sms)} />
+        </ContextForScreen>,
+      );
+      await act(async () => {});
+    };
+
+    const tick = async (times = 1) => {
+      for (let i = 0; i < times; i += 1) {
+        await act(() => {
           jest.advanceTimersByTime(1000);
         });
       }
     };
 
-    it('offers WhatsApp after an SMS', async () => {
-      await waitOut(PhoneCodeChannelType.Sms);
-
-      expect(
-        screen.getByText(
-          LL.PhoneLoginValidationScreen.sendViaOtherChannel({
-            channel: 'SMS',
-            other: 'WhatsApp',
-          }),
-        ),
-      ).toBeTruthy();
+    beforeEach(() => {
+      jest.useFakeTimers();
     });
 
-    it('offers SMS after WhatsApp', async () => {
-      await waitOut(PhoneCodeChannelType.Whatsapp);
+    it('counts down each second and offers a resend once the timer runs out', async () => {
+      await renderWithFakeTimers();
 
-      expect(
-        screen.getByText(
-          LL.PhoneLoginValidationScreen.sendViaOtherChannel({
-            channel: 'WhatsApp',
-            other: 'SMS',
-          }),
-        ),
-      ).toBeTruthy();
+      await tick();
+      expect(screen.getByText(`${SEND_AGAIN} 02:29`)).toBeTruthy();
+
+      await tick(149);
+      expect(screen.getByText(`${SEND_AGAIN} 00:00`)).toBeTruthy();
+
+      await tick();
+      // Timer expiry with no error shows only the other-channel hint and the button.
+      expect(screen.getByText(SEND_AGAIN)).toBeTruthy();
+      expect(screen.getByText(otherChannel('SMS', 'WhatsApp'))).toBeTruthy();
+      expect(screen.queryByText(GENERIC)).toBeNull();
+
+      // Once the timer is spent and the status has moved on, further ticks change nothing.
+      await tick();
+      expect(screen.getByText(SEND_AGAIN)).toBeTruthy();
     });
-  });
 
-  it('takes an answer with no payload as the number added', async () => {
-    mockPhoneValidate.mockResolvedValue({ data: null });
+    it('does not switch to resend when the timer runs out after a successful validation', async () => {
+      resolveWithErrors([]);
+      await renderWithFakeTimers();
 
-    await typeSmsCode();
+      await act(async () => {
+        await fireEvent.changeText(screen.getByPlaceholderText(CODE_INPUT), '123456');
+      });
+      expect(alertSpy).toHaveBeenCalledTimes(1);
 
-    expect(Alert.alert).toHaveBeenCalledWith(
-      LL.PhoneRegistrationValidateScreen.successTitle(),
-      undefined,
-      expect.any(Array),
-    );
-  });
-
-  it('fills the code field, darker while it has focus, and starts focused', async () => {
-    renderScreen();
-    await flushEffects();
-    const field = screen.getByPlaceholderText('000000');
-
-    expectFocusFill({
-      startsFocused: true,
-      surfaces: () => [renderedBox(field)],
-      focus: () => fireEvent(field, 'focus'),
-      blur: () => fireEvent(field, 'blur'),
+      await tick(152);
+      expect(screen.queryByText(new RegExp(`^${SEND_AGAIN}`))).toBeNull();
     });
   });
 });

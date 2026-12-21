@@ -1,16 +1,15 @@
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
+import {
+  getTimeLeft,
+  JUNE_1_2024_12_AM_UTC_MINUS_6,
+  MAY_1_2024_12_AM_UTC_MINUS_6,
+} from '@app/utils/date';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { radius } from '@app/rne-theme/radius';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import {
-  MAY_1_2024_12_AM_UTC_MINUS_6,
-  JUNE_1_2024_12_AM_UTC_MINUS_6,
-  getTimeLeft,
-} from '@app/utils/date';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 import { PressableCard } from '../pressable-card';
 import { MayChallengeModal } from './modal';
 
@@ -31,11 +30,15 @@ export const MayChallengeCard: React.FC = () => {
     }),
   );
 
+  // The time the visibility window is checked against, read at mount and on every tick
+  const [currentTime, setCurrentTime] = useState(Date.now);
+
   useEffect(() => {
     const dateNow = Date.now();
     if (dateNow > JUNE_1_2024_12_AM_UTC_MINUS_6) return;
 
     const t = setInterval(() => {
+      setCurrentTime(Date.now());
       setCountDown(
         getTimeLeft({
           after: MAY_1_2024_12_AM_UTC_MINUS_6,
@@ -47,9 +50,8 @@ export const MayChallengeCard: React.FC = () => {
     return () => clearInterval(t);
   }, [setCountDown]);
 
-  const currentTime = Date.now();
   if (currentTime > JUNE_1_2024_12_AM_UTC_MINUS_6 || currentTime < MAY_1_2024_12_AM_UTC_MINUS_6)
-    return <></>;
+    return null;
 
   return (
     <PressableCard onPress={openModal}>
@@ -65,7 +67,7 @@ export const MayChallengeCard: React.FC = () => {
           <Text type="p2">{LL.Circles.mayChallenge.description()}</Text>
         </View>
         <View>
-          <GaloyIcon color={colors.accent} size={28} name="rank" />
+          <BlinkIcon color={colors.accent} size={28} name="rank" />
         </View>
       </View>
     </PressableCard>

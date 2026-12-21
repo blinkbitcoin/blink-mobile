@@ -1,4 +1,5 @@
-import React, { createContext, useContext } from 'react';
+import type React from 'react';
+import { createContext, useContext } from 'react';
 
 import { useMigrationLock } from './use-migration-lock';
 import { useSelfCustodialDisabled } from './use-self-custodial-disabled';

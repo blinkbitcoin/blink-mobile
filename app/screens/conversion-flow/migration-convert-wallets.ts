@@ -1,4 +1,4 @@
-import { Wallet, WalletCurrency } from '@app/graphql/generated';
+import { type Wallet, WalletCurrency } from '@app/graphql/generated';
 
 type ConvertWalletFragment = Pick<Wallet, 'id' | 'balance' | 'walletCurrency'>;
 

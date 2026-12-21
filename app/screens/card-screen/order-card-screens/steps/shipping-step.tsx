@@ -1,13 +1,12 @@
-import React from 'react';
-import { View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
 import { OptionRow, PrivacyTipCard, ShippingAddressForm } from '@app/components/card-screen';
-import { radius } from '@app/rne-theme/radius';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { useCourierDelivery } from '@app/screens/card-screen/hooks';
 import { KycAddressChoice } from '@app/screens/card-screen/kyc-address-choice';
-import { ShippingAddress } from '@app/screens/card-screen/types';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 import { useSharedStepStyles } from './shared-styles';
 

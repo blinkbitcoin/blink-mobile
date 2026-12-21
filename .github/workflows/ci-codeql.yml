@@ -1,0 +1,23 @@
+name: CI / CodeQL
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '17 6 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  codeql:
+    name: Analyze
+    # Informational: keep it out of the required checks. A called workflow can
+    # only narrow the caller's token, so the SARIF upload's scopes are granted here.
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: blinkbitcoin/shared-workflows/.github/workflows/check-code-scanning.yml@b8a28fe92945c24de872699f64562a1bb7c09f75 # v0.30.0

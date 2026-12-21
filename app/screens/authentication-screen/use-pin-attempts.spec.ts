@@ -1,13 +1,11 @@
-import { useLayoutEffect } from 'react';
-import { it } from '@jest/globals';
-import { act, renderHook } from '@testing-library/react-native';
-
 import {
   MAX_PIN_ATTEMPTS,
   readPinLockState,
   verifyPin,
 } from '@app/screens/authentication-screen/pin-verification';
 import { usePinAttempts } from '@app/screens/authentication-screen/use-pin-attempts';
+import { act, renderHook } from '@testing-library/react-native';
+import { useLayoutEffect } from 'react';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 
@@ -39,20 +37,22 @@ const callbacks = () => ({
   onUnreadable: jest.fn(),
 });
 
-const renderAttempts = (
+const renderAttempts = async (
   overrides: Partial<Parameters<typeof usePinAttempts>[0]> = {},
   handlers = callbacks(),
 ) => {
-  const result = renderHook(() => usePinAttempts({ enabled: true, ...handlers, ...overrides }));
+  const result = await renderHook(() =>
+    usePinAttempts({ enabled: true, ...handlers, ...overrides }),
+  );
   return { ...result, handlers };
 };
 
 /** The hook, with every frame React commits recorded in order: what a keypad wired to
  *  `isInputDisabled` is actually shown, including frames a test reading only the latest
  *  result never sees. */
-const renderRecordingCommits = (handlers = callbacks()) => {
+const renderRecordingCommits = async (handlers = callbacks()) => {
   const committedDisabled: boolean[] = [];
-  const rendered = renderHook(() => {
+  const rendered = await renderHook(() => {
     const attempts = usePinAttempts({ enabled: true, ...handlers });
     const { isInputDisabled } = attempts;
     useLayoutEffect(() => {
@@ -87,7 +87,7 @@ afterEach(() => {
 describe('usePinAttempts', () => {
   describe('the set-pin flow', () => {
     it('never reads the failure state, never locks and never refuses input', async () => {
-      const { result } = renderAttempts({ enabled: false });
+      const { result } = await renderAttempts({ enabled: false });
       await flushEffects();
 
       expect(mockedReadPinLockState).not.toHaveBeenCalled();
@@ -106,7 +106,7 @@ describe('usePinAttempts', () => {
         }),
       );
 
-      const { result } = renderAttempts();
+      const { result } = await renderAttempts();
 
       expect(result.current.canAcceptInput()).toBe(false);
 
@@ -121,7 +121,7 @@ describe('usePinAttempts', () => {
     it('restores how many attempts are left', async () => {
       mockedReadPinLockState.mockResolvedValue(readableState(2));
 
-      const { result } = renderAttempts();
+      const { result } = await renderAttempts();
       await flushEffects();
 
       expect(result.current.attemptsRemaining).toBe(1);
@@ -132,7 +132,7 @@ describe('usePinAttempts', () => {
        *  on a challenge elsewhere. Nobody typed a wrong PIN on this one yet. */
       mockedReadPinLockState.mockResolvedValue(readableState(2));
 
-      const { result } = renderAttempts();
+      const { result } = await renderAttempts();
       await flushEffects();
 
       expect(result.current.hasRejectedEntry).toBe(false);
@@ -146,7 +146,7 @@ describe('usePinAttempts', () => {
       async (stored) => {
         mockedReadPinLockState.mockResolvedValue(readableState(stored));
 
-        const { result } = renderAttempts();
+        const { result } = await renderAttempts();
         await flushEffects();
 
         expect(result.current.attemptsRemaining).toBe(0);
@@ -154,7 +154,7 @@ describe('usePinAttempts', () => {
     );
 
     it('reports no attempts spent on a clean slate', async () => {
-      const { result } = renderAttempts();
+      const { result } = await renderAttempts();
       await flushEffects();
 
       expect(result.current.attemptsRemaining).toBeNull();
@@ -163,7 +163,7 @@ describe('usePinAttempts', () => {
     it('reports an unreadable state and hands the keypad back for a retry', async () => {
       mockedReadPinLockState.mockResolvedValue({ status: 'unreadable' });
 
-      const { result, handlers } = renderAttempts();
+      const { result, handlers } = await renderAttempts();
       await flushEffects();
 
       expect(handlers.onUnreadable).toHaveBeenCalledTimes(1);
@@ -177,7 +177,7 @@ describe('usePinAttempts', () => {
       const { attempts, lockedUntil } = firstFailure();
       mockedReadPinLockState.mockResolvedValue(readableState(attempts, lockedUntil));
 
-      const { result } = renderAttempts();
+      const { result } = await renderAttempts();
       await flushEffects();
 
       expect(result.current.isLocked).toBe(true);
@@ -192,7 +192,7 @@ describe('usePinAttempts', () => {
       const { attempts, lockedUntil } = firstFailure();
       mockedReadPinLockState.mockResolvedValue(readableState(attempts, lockedUntil));
 
-      const { committedDisabled } = renderRecordingCommits();
+      const { committedDisabled } = await renderRecordingCommits();
       await flushEffects();
 
       expect(committedDisabled.length).toBeGreaterThan(1);
@@ -203,7 +203,7 @@ describe('usePinAttempts', () => {
       const lockedUntil = Date.now() + 5 * MINUTE_MS;
       mockedReadPinLockState.mockResolvedValue(readableState(4, lockedUntil));
 
-      const { result } = renderAttempts();
+      const { result } = await renderAttempts();
       await flushEffects();
 
       expect(result.current.isLocked).toBe(true);
@@ -216,7 +216,7 @@ describe('usePinAttempts', () => {
     it('hands the keypad back once its wait is over', async () => {
       const { attempts, lockedUntil } = firstFailure();
       mockedReadPinLockState.mockResolvedValue(readableState(attempts, lockedUntil));
-      const { result } = renderAttempts();
+      const { result } = await renderAttempts();
       await flushEffects();
 
       await advance(10 * SECOND_MS);
@@ -227,7 +227,7 @@ describe('usePinAttempts', () => {
 
     it('shuts the keypad after a wrong entry, for the wait that entry started', async () => {
       mockedVerifyPin.mockResolvedValue({ outcome: 'wrong', state: firstFailure() });
-      const { result, handlers } = renderAttempts();
+      const { result, handlers } = await renderAttempts();
       await flushEffects();
 
       await act(async () => {
@@ -246,7 +246,7 @@ describe('usePinAttempts', () => {
       /** A digit tapped into such a frame would stay for the whole wait, backspace being
        *  shut with the rest, and complete a guess nobody meant once the wait was over. */
       mockedVerifyPin.mockResolvedValue({ outcome: 'wrong', state: firstFailure() });
-      const { result, committedDisabled } = renderRecordingCommits();
+      const { result, committedDisabled } = await renderRecordingCommits();
       await flushEffects();
       committedDisabled.length = 0;
 
@@ -267,12 +267,12 @@ describe('usePinAttempts', () => {
       const start = Date.now();
       const lock = { attempts: 1, lockedUntil: start + 10 * SECOND_MS };
       mockedReadPinLockState.mockResolvedValue(readableState(lock.attempts, lock.lockedUntil));
-      const { result, handlers } = renderAttempts();
+      const { result, handlers } = await renderAttempts();
       await flushEffects();
       await advance(10 * SECOND_MS);
       expect(result.current.isLocked).toBe(false);
 
-      act(() => {
+      await act(() => {
         jest.setSystemTime(start + 4 * SECOND_MS);
       });
       mockedVerifyPin.mockResolvedValue({ outcome: 'locked', state: lock });
@@ -295,7 +295,7 @@ describe('usePinAttempts', () => {
         outcome: 'locked',
         state: { attempts: 2, lockedUntil },
       });
-      const { result, handlers } = renderAttempts();
+      const { result, handlers } = await renderAttempts();
       await flushEffects();
 
       await act(async () => {
@@ -312,13 +312,13 @@ describe('usePinAttempts', () => {
     it('reads the state again, at the stepped-back instant, when the wall clock moves backward', async () => {
       const start = Date.now();
       mockedReadPinLockState.mockResolvedValue(readableState(1, start + 10 * SECOND_MS));
-      const { result } = renderAttempts();
+      const { result } = await renderAttempts();
       await flushEffects();
       mockedReadPinLockState.mockClear();
 
       const steppedBack = start - 60 * MINUTE_MS;
       mockedReadPinLockState.mockResolvedValue(readableState(1, steppedBack + 10 * SECOND_MS));
-      act(() => {
+      await act(() => {
         jest.setSystemTime(steppedBack);
       });
       await advance(250);
@@ -338,11 +338,11 @@ describe('usePinAttempts', () => {
     it('tells the screen when the repair cannot read the state', async () => {
       const start = Date.now();
       mockedReadPinLockState.mockResolvedValue(readableState(1, start + 10 * SECOND_MS));
-      const { result, handlers } = renderAttempts();
+      const { result, handlers } = await renderAttempts();
       await flushEffects();
 
       mockedReadPinLockState.mockResolvedValue({ status: 'unreadable' });
-      act(() => {
+      await act(() => {
         jest.setSystemTime(start - 60 * MINUTE_MS);
       });
       await advance(250);
@@ -366,10 +366,10 @@ describe('usePinAttempts', () => {
         }),
       );
 
-      const { result } = renderAttempts();
+      const { result } = await renderAttempts();
       await flushEffects();
 
-      act(() => {
+      await act(() => {
         result.current.submit('1111');
         result.current.submit('2222');
       });
@@ -389,10 +389,10 @@ describe('usePinAttempts', () => {
         }),
       );
 
-      const { result } = renderAttempts();
+      const { result } = await renderAttempts();
       await flushEffects();
 
-      act(() => {
+      await act(() => {
         result.current.submit('1111');
       });
 
@@ -415,7 +415,7 @@ describe('usePinAttempts', () => {
       );
       mockedVerifyPin.mockResolvedValue({ outcome: 'exhausted' });
 
-      const { result } = renderAttempts({}, handlers);
+      const { result } = await renderAttempts({}, handlers);
       await flushEffects();
 
       await act(async () => {
@@ -434,7 +434,7 @@ describe('usePinAttempts', () => {
   describe('reporting outcomes', () => {
     it('reports an unlock and drops the remembered failures with their lock', async () => {
       mockedReadPinLockState.mockResolvedValue(readableState(2));
-      const { result, handlers } = renderAttempts();
+      const { result, handlers } = await renderAttempts();
       await flushEffects();
 
       await act(async () => {
@@ -450,7 +450,7 @@ describe('usePinAttempts', () => {
     it('reports a wrong pin with the attempts left', async () => {
       mockedVerifyPin.mockResolvedValue({ outcome: 'wrong', state: firstFailure() });
 
-      const { result, handlers } = renderAttempts();
+      const { result, handlers } = await renderAttempts();
       await flushEffects();
 
       await act(async () => {
@@ -464,7 +464,7 @@ describe('usePinAttempts', () => {
     it('hands the keypad back on an attempt that could not be written down', async () => {
       mockedVerifyPin.mockResolvedValue({ outcome: 'unrecorded' });
 
-      const { result, handlers } = renderAttempts();
+      const { result, handlers } = await renderAttempts();
       await flushEffects();
 
       await act(async () => {
@@ -486,8 +486,8 @@ describe('usePinAttempts', () => {
     );
     const warn = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-    const { unmount } = renderAttempts();
-    unmount();
+    const { unmount } = await renderAttempts();
+    await unmount();
 
     await act(async () => {
       release(readableState(1));
@@ -507,8 +507,8 @@ describe('usePinAttempts', () => {
       }),
     );
 
-    const { unmount, handlers } = renderAttempts();
-    unmount();
+    const { unmount, handlers } = await renderAttempts();
+    await unmount();
 
     await act(async () => {
       release({ status: 'unreadable' });
@@ -523,7 +523,7 @@ describe('when the stored pin could not be read', () => {
     mockedReadPinLockState.mockResolvedValue(readableState(1));
     mockedVerifyPin.mockResolvedValue({ outcome: 'unreadable' });
 
-    const { result, handlers } = renderAttempts();
+    const { result, handlers } = await renderAttempts();
     await flushEffects();
 
     await act(async () => {

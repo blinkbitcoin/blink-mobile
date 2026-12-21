@@ -51,7 +51,10 @@ jest.mock('@app/self-custodial/diagnostics/sdk-log-files', () => ({
   withSdkLogLock: <T>(step: () => Promise<T>) => step(),
 }));
 
-import { exportSdkLogs } from '@app/self-custodial/diagnostics/export-sdk-logs';
+import {
+  exportSdkLogs,
+  SDK_LOG_EXPORT_BASENAME,
+} from '@app/self-custodial/diagnostics/export-sdk-logs';
 
 const LOG_DIR = '/caches/breez-sdk-logs';
 const CURRENT = `${LOG_DIR}/sdk.log`;
@@ -60,7 +63,15 @@ const EXPORT_DIR = '/caches/breez-sdk-log-exports';
 const NOW = new Date('2026-10-28T09:05:00Z');
 
 const writeLog = (path: string, text: string) => mockFiles.set(path, Buffer.from(text));
-const exportedText = (path: string | null) => mockFiles.get(path!)!.toString('utf8');
+const exportedText = (path: string | null) =>
+  path === null ? undefined : mockFiles.get(path)?.toString('utf8');
+
+/** What follows the `sdk.log` heading of an export; a missing export or heading fails. */
+const sdkLogSection = (text: string | undefined): string => {
+  const section = text?.split('--- sdk.log ---\n')[1];
+  if (section === undefined) throw new Error('the export has no sdk.log section');
+  return section;
+};
 
 describe('exportSdkLogs', () => {
   beforeEach(() => {
@@ -88,6 +99,7 @@ describe('exportSdkLogs', () => {
     const path = await exportSdkLogs('header\n', NOW);
 
     expect(path).toBe(`${EXPORT_DIR}/blink-wallet-logs-20261028-0905.txt`);
+    expect(path).toContain(`/${SDK_LOG_EXPORT_BASENAME}-`);
     expect(exportedText(path)).toBe('header\n\n--- sdk.log ---\nline one\nline two\n');
   });
 
@@ -105,7 +117,7 @@ describe('exportSdkLogs', () => {
     writeLog(CURRENT, lines);
 
     const path = await exportSdkLogs('h\n', NOW);
-    const body = exportedText(path).split('--- sdk.log ---\n')[1];
+    const body = sdkLogSection(exportedText(path));
 
     expect(body.startsWith('line ')).toBe(true);
     expect(body.endsWith('line 29\n')).toBe(true);
@@ -127,7 +139,7 @@ describe('exportSdkLogs', () => {
 
   it('skips the previous generation when the current log fills the cap', async () => {
     writeLog(PREVIOUS, 'old\n');
-    writeLog(CURRENT, 'x'.repeat(CAP) + '\nlast\n');
+    writeLog(CURRENT, `${'x'.repeat(CAP)}\nlast\n`);
 
     const path = await exportSdkLogs('h\n', NOW);
 
@@ -164,7 +176,7 @@ describe('exportSdkLogs', () => {
     const path = await exportSdkLogs('h\n', NOW);
 
     expect(mockFiles.has(`${EXPORT_DIR}/blink-wallet-logs-old.txt`)).toBe(false);
-    expect(mockFiles.has(path!)).toBe(true);
+    expect(path !== null && mockFiles.has(path)).toBe(true);
   });
 
   it('redacts preimages in the written file', async () => {
@@ -215,7 +227,7 @@ describe('exportSdkLogs', () => {
       writeLog(CURRENT, `${DELETED}${after}`);
       mockDeletedThroughByte = Buffer.byteLength(DELETED);
 
-      const body = exportedText(await exportSdkLogs('h\n', NOW)).split('--- sdk.log ---\n')[1];
+      const body = sdkLogSection(exportedText(await exportSdkLogs('h\n', NOW)));
 
       expect(body).not.toContain('wallet A');
       expect(body.startsWith('line ')).toBe(true);

@@ -1,16 +1,12 @@
-import { useCallback, useMemo } from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { useClipboard } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { splitWords } from '@app/utils/bip39-wordlist';
-
-import { useWalletMnemonic } from './use-wallet-mnemonic';
-
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useMemo } from 'react';
 import { buildConfirmChallenges } from '../utils';
+import { useWalletMnemonic } from './use-wallet-mnemonic';
 
 const CLIPBOARD_CLEAR_MS = 60_000;
 const CHALLENGE_COUNT = 3;

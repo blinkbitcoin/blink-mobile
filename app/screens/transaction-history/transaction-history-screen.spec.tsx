@@ -1,34 +1,36 @@
-import React from 'react';
-import { InteractionManager } from 'react-native';
-import { MockedResponse } from '@apollo/client/testing';
-import { RouteProp } from '@react-navigation/native';
-import { act, fireEvent, render, waitFor, cleanup } from '@testing-library/react-native';
-
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { TransactionHistoryScreen } from '@app/screens/transaction-history';
+import type { MockedResponse } from '@apollo/client/testing';
 import {
   TransactionListForDefaultAccountDocument,
   TxLastSeenDocument,
 } from '@app/graphql/generated';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { TransactionHistoryScreen } from '@app/screens/transaction-history/transaction-history-screen';
+import type { RouteProp } from '@react-navigation/native';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react-native';
 
 import { waitForStableRender } from '../../../__tests__/helpers/wait-for-stable-render';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 let currentMocks: MockedResponse[] = [];
-const DEFAULT_ACCOUNT_ID = 'account-id';
+
+/** The user and account the shared mocks answer `me` with. A session has one `me`: mocks
+ *  that disagree make each response re-point the cache's `me`, the other queries come up
+ *  incomplete, and Apollo Client 4 refetches them back and forth without end. */
+const SHARED_USER_ID = '70df9822-efe0-419c-b864-c9efa99872ea';
+const SHARED_ACCOUNT_ID = '84b26b88-89b0-5c6f-9d3d-fbead08f79d8';
+// The account the screen reads its id from, so the seeded last-seen record is its own.
+const DEFAULT_ACCOUNT_ID = SHARED_ACCOUNT_ID;
 let currentTxLastSeen = { btcId: '', usdId: '' };
 
-jest.spyOn(InteractionManager, 'runAfterInteractions').mockImplementation((callback) => {
-  if (typeof callback === 'function') {
-    callback();
-  }
-
-  return {
-    cancel: () => {},
-  } as ReturnType<typeof InteractionManager.runAfterInteractions>;
-});
+// Run deferred work immediately so the screen's queries start on first render.
+jest.mock('@app/utils/run-when-idle', () => ({
+  runWhenIdle: (task: () => void) => {
+    task();
+    return { cancel: () => {} };
+  },
+}));
 
 jest.mock('@app/graphql/cache', () => {
   const actual = jest.requireActual('@app/graphql/cache');
@@ -58,8 +60,8 @@ jest.mock('@app/graphql/cache', () => {
   };
 });
 
-jest.mock('@app/graphql/mocks', () => {
-  const actual = jest.requireActual('@app/graphql/mocks');
+jest.mock('../../../__tests__/support/graphql-mocks', () => {
+  const actual = jest.requireActual('../../../__tests__/support/graphql-mocks');
   return {
     __esModule: true,
     get default() {
@@ -74,7 +76,7 @@ jest.mock('@app/graphql/mocks', () => {
 // Records the onPress identity handed to each row, so a test can assert the
 // screen shares one stable callback instead of a fresh closure per row —
 // a fresh closure defeats React.memo and re-renders the whole list.
-const mockOnPressIdentities: Array<(txid: string) => void> = [];
+const mockOnPressIdentities: ((txid: string) => void)[] = [];
 
 jest.mock('@app/components/transaction-item', () => {
   const React = jest.requireActual('react');
@@ -223,10 +225,10 @@ const buildTransactionMocks = ({
     data: {
       me: {
         __typename: 'User',
-        id: 'user-id',
+        id: SHARED_USER_ID,
         defaultAccount: {
           __typename: 'ConsumerAccount',
-          id: 'account-id',
+          id: SHARED_ACCOUNT_ID,
           wallets,
           pendingIncomingTransactions: [],
           transactions: {
@@ -252,7 +254,6 @@ const buildTransactionMocks = ({
         first: 21,
         walletIds,
       },
-      newData: () => makeResult(edges),
     },
     maxUsageCount: Number.POSITIVE_INFINITY,
     result: makeResult(edges),
@@ -271,8 +272,8 @@ describe('TransactionHistoryScreen', () => {
     mockOnPressIdentities.length = 0;
   });
 
-  afterEach(() => {
-    cleanup();
+  afterEach(async () => {
+    await cleanup();
     currentMocks = [];
     currentTxLastSeen = { btcId: '', usdId: '' };
   });
@@ -288,7 +289,7 @@ describe('TransactionHistoryScreen', () => {
       usdTxId: '507f1f77bcf86cd799439012',
     });
 
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
       </ContextForScreen>,
@@ -300,7 +301,7 @@ describe('TransactionHistoryScreen', () => {
 
     // Force a screen re-render: a per-row closure would be rebuilt here.
     const dropdown = screen.getByTestId('wallet-filter-dropdown');
-    await act(() => fireEvent.press(dropdown));
+    await act(async () => fireEvent.press(dropdown));
 
     expect(mockOnPressIdentities.length).toBeGreaterThan(1);
     expect(new Set(mockOnPressIdentities).size).toBe(1);
@@ -317,7 +318,7 @@ describe('TransactionHistoryScreen', () => {
       usdTxId: '507f1f77bcf86cd799439012',
     });
 
-    const { findByTestId } = render(
+    const { findByTestId } = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
       </ContextForScreen>,
@@ -337,7 +338,7 @@ describe('TransactionHistoryScreen', () => {
       usdTxId: '507f1f77bcf86cd799439012',
     });
 
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
       </ContextForScreen>,
@@ -349,11 +350,11 @@ describe('TransactionHistoryScreen', () => {
     await waitForStableRender(screen);
 
     const dropdown = screen.getByTestId('wallet-filter-dropdown');
-    await act(() => fireEvent.press(dropdown));
+    await act(async () => fireEvent.press(dropdown));
 
     const btcOption = await screen.findByText('Bitcoin');
 
-    await act(() => fireEvent.press(btcOption));
+    await act(async () => fireEvent.press(btcOption));
 
     // Wait for the refetched row, then settle: the dropped row is asserted by
     // absence, and `waitFor` alone would pass on any frame that has not
@@ -385,7 +386,7 @@ describe('TransactionHistoryScreen', () => {
       usdTxId: '507f1f77bcf86cd799439012',
     });
 
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter('BTC')} />
       </ContextForScreen>,
@@ -410,7 +411,7 @@ describe('TransactionHistoryScreen', () => {
       usdTxId: '507f1f77bcf86cd799439012',
     });
 
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter('BTC')} />
       </ContextForScreen>,
@@ -422,10 +423,10 @@ describe('TransactionHistoryScreen', () => {
     await waitForStableRender(screen);
 
     const dropdown = screen.getByTestId('wallet-filter-dropdown');
-    await act(() => fireEvent.press(dropdown));
+    await act(async () => fireEvent.press(dropdown));
 
     const usdOption = await screen.findByText('Dollar');
-    await act(() => fireEvent.press(usdOption));
+    await act(async () => fireEvent.press(usdOption));
 
     await waitFor(() => {
       expect(screen.getByTestId('transaction-by-index-0').props.children).toContain(
@@ -448,7 +449,7 @@ describe('TransactionHistoryScreen', () => {
       usdTxId: '507f1f77bcf86cd799439012',
     });
 
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
       </ContextForScreen>,
@@ -485,7 +486,7 @@ describe('TransactionHistoryScreen', () => {
       usdTxId: '507f1f77bcf86cd799439040',
     });
 
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
       </ContextForScreen>,

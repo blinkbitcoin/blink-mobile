@@ -1,13 +1,12 @@
-import { useCallback } from 'react';
-
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useDollarBalanceRestriction } from '@app/hooks/use-dollar-balance-restricted';
-import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { AccountMode } from '@app/types/account';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { type AccountMigrationPreview, MigrationSupportReason } from '@app/types/migration';
 import { AccountType } from '@app/types/wallet';
-import { AccountMigrationPreview, MigrationSupportReason } from '@app/types/migration';
+import { useCallback } from 'react';
 
 import { useCustodialWalletBalances } from './use-custodial-wallet-balances';
 import { useMigrationPreview } from './use-migration-preview';

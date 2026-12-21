@@ -1,13 +1,11 @@
-import React from 'react';
-import { Text } from 'react-native';
-import { act, render } from '@testing-library/react-native';
-import { createNavigationContainerRef, NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { ThemeProvider } from '@rn-vui/themed';
-
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import theme from '@app/rne-theme/theme';
+import { createNavigationContainerRef, NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, render } from '@testing-library/react-native';
+import { Text } from 'react-native';
 
 // Only the worklet hooks are replaced, as in the busy-state spec: the real module's
 // `default` has to survive for gesture-handler, which `Screen` imports.
@@ -46,7 +44,7 @@ const navigationRef = createNavigationContainerRef<RootParamList>();
 const HomeStub = () => <Text>home</Text>;
 const LockStub = () => <Text>lock</Text>;
 
-const routes = () => navigationRef.getRootState().routes.map((route) => route.name);
+const routes = () => navigationRef.getRootState()?.routes.map((route) => route.name);
 
 const elapse = async (ms: number) => {
   await act(async () => {
@@ -59,7 +57,7 @@ loadLocale('en');
 describe('SendBitcoinPendingScreen on a real stack', () => {
   beforeEach(async () => {
     jest.useFakeTimers();
-    render(
+    await render(
       <ThemeProvider theme={theme}>
         <TypesafeI18n locale="en">
           <NavigationContainer ref={navigationRef}>

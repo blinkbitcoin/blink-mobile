@@ -1,9 +1,8 @@
-import { renderHook, act } from '@testing-library/react-hooks';
-import { Share, Alert } from 'react-native';
-
 import { usePaymentActions } from '@app/screens/receive-bitcoin-screen/hooks/use-payment-actions';
 import { Invoice } from '@app/screens/receive-bitcoin-screen/payment/index.types';
 import { haptics } from '@app/utils/haptics';
+import { act, renderHook } from '@testing-library/react-native';
+import { Alert, Share } from 'react-native';
 
 jest.mock('@app/utils/haptics', () => ({ haptics: { select: jest.fn() } }));
 
@@ -21,19 +20,29 @@ jest.mock('@app/i18n/i18n-react', () => ({
 
 const mockToastShow = jest.fn();
 jest.mock('@app/utils/toast', () => ({
-  toastShow: (...args: ReadonlyArray<Record<string, unknown>>) => mockToastShow(...args),
+  toastShow: (...args: readonly Record<string, unknown>[]) => mockToastShow(...args),
 }));
 
 const mockSetString = jest.fn();
 jest.mock('@react-native-clipboard/clipboard', () => ({
-  setString: (...args: ReadonlyArray<string>) => mockSetString(...args),
+  setString: (...args: readonly string[]) => mockSetString(...args),
 }));
 
 const mockRecordError = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: ReadonlyArray<Error>) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: readonly Error[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
+
+// toastShow receives the message as a function of LL; resolve it the way toastShow would
+const toastMessage = (): string => {
+  const { message } = mockToastShow.mock.calls[0][0] as {
+    message: (ll: typeof mockLL) => string;
+  };
+  return message(mockLL);
+};
 
 describe('usePaymentActions', () => {
   beforeEach(() => {
@@ -41,12 +50,12 @@ describe('usePaymentActions', () => {
   });
 
   describe('copyToClipboard', () => {
-    it('does nothing when copyableContent is undefined', () => {
-      const { result } = renderHook(() =>
+    it('does nothing when copyableContent is undefined', async () => {
+      const { result } = await renderHook(() =>
         usePaymentActions({ copyableContent: undefined, invoiceType: Invoice.Lightning }),
       );
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard();
       });
 
@@ -55,18 +64,18 @@ describe('usePaymentActions', () => {
       expect(haptics.select).not.toHaveBeenCalled();
     });
 
-    it('fires the select haptic once per copy, with the toast', () => {
+    it('fires the select haptic once per copy, with the toast', async () => {
       const order: string[] = [];
       jest.mocked(haptics.select).mockImplementationOnce(() => order.push('haptic'));
       mockToastShow.mockImplementationOnce(() => order.push('toast'));
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePaymentActions({
           copyableContent: 'lnbc1invoice',
           invoiceType: Invoice.Lightning,
         }),
       );
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard();
       });
 
@@ -74,15 +83,15 @@ describe('usePaymentActions', () => {
       expect(order).toEqual(['haptic', 'toast']);
     });
 
-    it('copies content and shows lightning toast', () => {
-      const { result } = renderHook(() =>
+    it('copies content and shows lightning toast', async () => {
+      const { result } = await renderHook(() =>
         usePaymentActions({
           copyableContent: 'lnbc1invoice',
           invoiceType: Invoice.Lightning,
         }),
       );
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard();
       });
 
@@ -93,45 +102,48 @@ describe('usePaymentActions', () => {
           LL: mockLL,
         }),
       );
+      expect(toastMessage()).toBe('Copied lightning invoice');
     });
 
-    it('copies content and shows onchain toast', () => {
-      const { result } = renderHook(() =>
+    it('copies content and shows onchain toast', async () => {
+      const { result } = await renderHook(() =>
         usePaymentActions({
           copyableContent: 'bc1qtest',
           invoiceType: Invoice.OnChain,
         }),
       );
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard();
       });
 
       expect(mockSetString).toHaveBeenCalledWith('bc1qtest');
-      expect(mockToastShow).toHaveBeenCalled();
+      expect(mockToastShow).toHaveBeenCalledTimes(1);
+      expect(toastMessage()).toBe('Copied bitcoin address');
     });
 
-    it('copies content and shows paycode toast', () => {
-      const { result } = renderHook(() =>
+    it('copies content and shows paycode toast', async () => {
+      const { result } = await renderHook(() =>
         usePaymentActions({
           copyableContent: 'user@blink.sv',
           invoiceType: Invoice.PayCode,
         }),
       );
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard();
       });
 
       expect(mockSetString).toHaveBeenCalledWith('user@blink.sv');
-      expect(mockToastShow).toHaveBeenCalled();
+      expect(mockToastShow).toHaveBeenCalledTimes(1);
+      expect(toastMessage()).toBe('Copied paycode');
     });
   });
 
   describe('share', () => {
     it('does nothing when copyableContent is undefined', async () => {
       const shareSpy = jest.spyOn(Share, 'share');
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePaymentActions({ copyableContent: undefined, invoiceType: Invoice.Lightning }),
       );
 
@@ -148,7 +160,7 @@ describe('usePaymentActions', () => {
         activityType: undefined,
       });
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePaymentActions({
           copyableContent: 'lnbc1invoice',
           invoiceType: Invoice.Lightning,
@@ -167,7 +179,7 @@ describe('usePaymentActions', () => {
       jest.spyOn(Share, 'share').mockRejectedValue(error);
       const alertSpy = jest.spyOn(Alert, 'alert');
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePaymentActions({
           copyableContent: 'lnbc1invoice',
           invoiceType: Invoice.Lightning,
@@ -185,7 +197,7 @@ describe('usePaymentActions', () => {
     it('ignores non-Error rejection', async () => {
       jest.spyOn(Share, 'share').mockRejectedValue('string error');
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePaymentActions({
           copyableContent: 'lnbc1invoice',
           invoiceType: Invoice.Lightning,

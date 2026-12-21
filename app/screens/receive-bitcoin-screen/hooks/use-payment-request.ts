@@ -1,27 +1,26 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-
 import { gql } from '@apollo/client';
 import {
-  WalletCurrency,
   useLnInvoiceCreateMutation,
   useLnNoAmountInvoiceCreateMutation,
   useLnUsdInvoiceCreateMutation,
   useOnChainAddressCurrentMutation,
+  WalletCurrency,
 } from '@app/graphql/generated';
 import useDeviceLocation from '@app/hooks/use-device-location';
 import { useDollarBalanceGated } from '@app/hooks/use-dollar-balance-restricted';
-import { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
-import { BtcWalletDescriptor } from '@app/types/wallets';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import type { BtcWalletDescriptor } from '@app/types/wallets.types';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import {
-  BaseCreatePaymentRequestCreationDataParams,
+  type BaseCreatePaymentRequestCreationDataParams,
   Invoice,
-  InvoiceType,
-  PaymentRequestCreationData,
+  type InvoiceType,
+  type PaymentRequestCreationData,
 } from '../payment/index.types';
 import { createPaymentRequestCreationData } from '../payment/payment-request-creation-data';
 import { useInvoiceLifecycle } from './use-invoice-lifecycle';
-import { useWalletResolution } from './use-wallet-resolution';
+import { useWalletResolution, type WalletResolution } from './use-wallet-resolution';
 
 gql`
   mutation lnNoAmountInvoiceCreate($input: LnNoAmountInvoiceCreateInput!) {
@@ -77,6 +76,44 @@ const DEFAULT_EXPIRATION_MINUTES: Record<WalletCurrency, number> = {
   [WalletCurrency.Usd]: 5,
 };
 
+const createInitialPaymentRequestCreationData = (
+  wallets: WalletResolution | null | undefined,
+  isDollarBalanceGated: boolean,
+): PaymentRequestCreationData<WalletCurrency> | null => {
+  if (!wallets?.convertMoneyAmount) return null;
+
+  const { defaultWallet, bitcoinWallet, username, posUrl, lnAddressHostname, network } = wallets;
+
+  if (!defaultWallet || !bitcoinWallet) return null;
+
+  const effectiveDefaultWallet = isDollarBalanceGated ? bitcoinWallet : defaultWallet;
+  const defaultWalletDescriptor = {
+    currency: effectiveDefaultWallet.walletCurrency,
+    id: effectiveDefaultWallet.id,
+  };
+
+  const bitcoinWalletDescriptor = {
+    currency: bitcoinWallet.walletCurrency,
+    id: bitcoinWallet.id,
+  } as BtcWalletDescriptor;
+
+  const isBtcDefault = defaultWalletDescriptor.currency === WalletCurrency.Btc;
+  const initialType = username && isBtcDefault ? Invoice.PayCode : Invoice.Lightning;
+
+  const initialPRParams: BaseCreatePaymentRequestCreationDataParams<WalletCurrency> = {
+    type: initialType,
+    defaultWalletDescriptor,
+    bitcoinWalletDescriptor,
+    convertMoneyAmount: wallets.convertMoneyAmount,
+    username: username || undefined,
+    posUrl,
+    lnAddressHostname,
+    network,
+    expirationTime: DEFAULT_EXPIRATION_MINUTES[defaultWalletDescriptor.currency],
+  };
+  return createPaymentRequestCreationData(initialPRParams);
+};
+
 export const usePaymentRequest = () => {
   const wallets = useWalletResolution();
   const isDollarBalanceGated = useDollarBalanceGated();
@@ -92,42 +129,19 @@ export const usePaymentRequest = () => {
 
   const expirationPerWallet = useRef({ ...DEFAULT_EXPIRATION_MINUTES });
 
-  useLayoutEffect(() => {
-    if (prcd !== null || !wallets?.convertMoneyAmount) return;
+  /**
+   * Creation data is built once, during render, as soon as the wallets are ready, and
+   * then follows the account username. Both are guarded so the render settles.
+   */
+  if (prcd === null) {
     /** Wait until country detection settles so a restricted user never gets a USD invoice first. */
-    if (locationLoading) return;
-
-    const { defaultWallet, bitcoinWallet, username, posUrl, lnAddressHostname, network } = wallets;
-
-    if (!defaultWallet || !bitcoinWallet) return;
-
-    const effectiveDefaultWallet = isDollarBalanceGated ? bitcoinWallet : defaultWallet;
-    const defaultWalletDescriptor = {
-      currency: effectiveDefaultWallet.walletCurrency,
-      id: effectiveDefaultWallet.id,
-    };
-
-    const bitcoinWalletDescriptor = {
-      currency: bitcoinWallet.walletCurrency,
-      id: bitcoinWallet.id,
-    } as BtcWalletDescriptor;
-
-    const isBtcDefault = defaultWalletDescriptor.currency === WalletCurrency.Btc;
-    const initialType = username && isBtcDefault ? Invoice.PayCode : Invoice.Lightning;
-
-    const initialPRParams: BaseCreatePaymentRequestCreationDataParams<WalletCurrency> = {
-      type: initialType,
-      defaultWalletDescriptor,
-      bitcoinWalletDescriptor,
-      convertMoneyAmount: wallets.convertMoneyAmount,
-      username: username || undefined,
-      posUrl,
-      lnAddressHostname,
-      network,
-      expirationTime: DEFAULT_EXPIRATION_MINUTES[defaultWalletDescriptor.currency],
-    };
-    setPRCD(createPaymentRequestCreationData(initialPRParams));
-  }, [prcd, wallets, isDollarBalanceGated, locationLoading]);
+    const initial = locationLoading
+      ? null
+      : createInitialPaymentRequestCreationData(wallets, isDollarBalanceGated);
+    if (initial) setPRCD(initial);
+  } else if (prcd && wallets?.username && wallets.username !== prcd.username) {
+    setPRCD(prcd.setUsername(wallets.username));
+  }
 
   const mutations = useMemo(
     () => ({
@@ -141,19 +155,13 @@ export const usePaymentRequest = () => {
 
   const { pr, regenerateInvoice, expiresInSeconds } = useInvoiceLifecycle(prcd, mutations);
 
-  useEffect(() => {
-    if (wallets?.username && wallets.username !== prcd?.username) {
-      setPRCD((current) => current && current.setUsername(wallets.username!));
-    }
-  }, [wallets?.username, prcd?.username]);
-
   const setType = useCallback((type: InvoiceType) => {
-    setPRCD((current) => current && current.setType(type));
+    setPRCD((current) => (current ? current.setType(type) : current));
   }, []);
 
   const setMemo = useCallback(() => {
     setPRCD((current) => {
-      if (current && current.setMemo) {
+      if (current?.setMemo) {
         return current.setMemo(memoChangeText || '');
       }
       return current;
@@ -196,7 +204,7 @@ export const usePaymentRequest = () => {
 
   const setAmount = useCallback((amount: MoneyAmount<WalletOrDisplayCurrency>) => {
     setPRCD((current) => {
-      if (current && current.setAmount) {
+      if (current?.setAmount) {
         return current.setAmount(amount);
       }
       return current;
@@ -205,7 +213,7 @@ export const usePaymentRequest = () => {
 
   const setExpirationTime = useCallback((expirationTime: number) => {
     setPRCD((current) => {
-      if (current && current.setExpirationTime) {
+      if (current?.setExpirationTime) {
         expirationPerWallet.current[current.receivingWalletDescriptor.currency] = expirationTime;
         return current.setExpirationTime(expirationTime);
       }

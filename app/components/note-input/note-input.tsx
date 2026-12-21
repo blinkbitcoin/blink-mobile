@@ -1,23 +1,24 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { isIos } from '@app/utils/helper';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
   Pressable,
-  View,
+  type StyleProp,
   TextInput,
-  StyleProp,
-  ViewStyle,
+  type TextInputInstance,
   TouchableOpacity,
+  View,
+  type ViewStyle,
 } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-import { isIos } from '@app/utils/helper';
 
-import { radius } from '@app/rne-theme/radius';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { testProps } from '@app/utils/testProps';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-import { fonts } from '@app/rne-theme/fonts';
-
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 
 export type NoteInputProps = {
   onBlur?: (() => void) | undefined;
@@ -46,7 +47,7 @@ export const NoteInput: React.FC<NoteInputProps> = ({
   const {
     theme: { colors },
   } = useTheme();
-  const textInputRef = useRef<TextInput>(null);
+  const textInputRef = useRef<TextInputInstance>(null);
 
   /** Android's back gesture closes the keyboard but keeps the field focused; let go of it
    *  too, so the field never looks focused with no keyboard to type on. */
@@ -91,7 +92,7 @@ export const NoteInput: React.FC<NoteInputProps> = ({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <GaloyIcon name={'pencil'} size={iconSize} color={colors.accent} />
+          <BlinkIcon name={'pencil'} size={iconSize} color={colors.accent} />
         </TouchableOpacity>
       </View>
     </Pressable>

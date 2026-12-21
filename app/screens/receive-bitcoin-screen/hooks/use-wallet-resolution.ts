@@ -1,15 +1,15 @@
 import { gql } from '@apollo/client';
 import {
-  Network,
-  PaymentRequestQuery,
-  WalletCurrency,
+  type Network,
+  type PaymentRequestQuery,
   usePaymentRequestQuery,
   useRealtimePriceQuery,
+  type WalletCurrency,
 } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { getBtcWallet, getDefaultWallet, getUsdWallet } from '@app/graphql/wallets-utils';
 import { useAppConfig, usePriceConversion } from '@app/hooks';
-import { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
+import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
 
 gql`
   query paymentRequest {
@@ -84,8 +84,8 @@ export const useWalletResolution = (): WalletResolution | null => {
   const username = data?.me?.username;
 
   const appConfig = useAppConfig().appConfig;
-  const posUrl = appConfig.galoyInstance.posUrl;
-  const lnAddressHostname = appConfig.galoyInstance.lnAddressHostname;
+  const posUrl = appConfig.blinkInstance.posUrl;
+  const lnAddressHostname = appConfig.blinkInstance.lnAddressHostname;
 
   const { convertMoneyAmount } = usePriceConversion();
 

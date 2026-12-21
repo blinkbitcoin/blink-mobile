@@ -1,19 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { useCountUp } from 'use-count-up';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { getcBackValue } from '@app/components/circle';
 import { PressableCard } from '@app/components/pressable-card';
 import { useCirclesQuery } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { PeopleStackParamList } from '@app/navigation/stack-param-lists';
+import type { PeopleStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 import { cappedFontScale } from '@app/rne-theme/text-scaling';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text } from '@rn-vui/themed';
-import { fonts } from '@app/rne-theme/fonts';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { useCountUp } from 'use-count-up';
 
 export const CirclesCardPeopleHome = () => {
   const styles = useStyles();
@@ -89,7 +88,7 @@ export const CirclesCardPeopleHome = () => {
             {LL.Circles.peopleYouWelcomed()}
           </Text>
         </View>
-        <GaloySecondaryButton
+        <BlinkSecondaryButton
           style={styles.viewCirclescta}
           title={LL.Circles.viewMyCircles()}
           onPress={openBlinkCirclesDashboard}

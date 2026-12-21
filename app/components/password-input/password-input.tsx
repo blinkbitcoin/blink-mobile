@@ -1,14 +1,12 @@
-import React, { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '../atomic/galoy-icon';
-import { groupTitleGap } from '@app/rne-theme/tokens';
-
-import { radius } from '@app/rne-theme/radius';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { groupTitleGap } from '@app/rne-theme/tokens';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
+import { BlinkIcon } from '../atomic/blink-icon';
 
 type PasswordInputProps = {
   label: string;
@@ -54,13 +52,13 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
           editable={!disabled}
         />
         <Pressable onPress={() => setSecure((prev) => !prev)} style={styles.eyeButton}>
-          <GaloyIcon name={secure ? 'eye' : 'eye-slash'} size={16} color={colors.accent} />
+          <BlinkIcon name={secure ? 'eye' : 'eye-slash'} size={16} color={colors.accent} />
         </Pressable>
       </View>
       <View style={styles.errorRow}>
         {error ? (
           <>
-            <GaloyIcon name="warning-circle" size={12} color={colors.error} />
+            <BlinkIcon name="warning-circle" size={12} color={colors.error} />
             <Text style={styles.errorText}>{error}</Text>
           </>
         ) : null}
