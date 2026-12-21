@@ -90,6 +90,8 @@ android/app/src/main/assets
 
 # testing
 /coverage
+# E2E coverage of the user stories (pnpm stories:coverage)
+/coverage-e2e
 
 .env.local
 *.tmp.ci

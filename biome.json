@@ -11,7 +11,11 @@
       "!app/graphql/schema.graphql",
       "!dev/vendor",
       "!dev/vendir.yml",
-      "!dev/vendir.lock.yml"
+      "!dev/vendir.lock.yml",
+      "!user-stories/**/*.json",
+      "!user-stories/glossary.md",
+      "!user-stories/reports",
+      "!.maestro/stories"
     ]
   },
   "linter": {
