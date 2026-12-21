@@ -1,32 +1,32 @@
-import React, { Ref, useCallback, useEffect, useRef } from "react"
-import { makeStyles, Text } from "@rn-vui/themed"
-import { Pressable, StyleProp, View, ViewStyle } from "react-native"
+import React, { Ref, useCallback, useEffect, useRef } from 'react';
+import { makeStyles, Text } from '@rn-vui/themed';
+import { Pressable, StyleProp, View, ViewStyle } from 'react-native';
 
-import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
-import { radius } from "@app/rne-theme/radius"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { haptics } from "@app/utils/haptics"
-import { testProps } from "@app/utils/testProps"
-import { fonts } from "@app/rne-theme/fonts"
-import { GaloyIcon } from "../atomic/galoy-icon"
-import { Key as KeyType } from "../amount-input-screen/number-pad-reducer"
+import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
+import { radius } from '@app/rne-theme/radius';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { haptics } from '@app/utils/haptics';
+import { testProps } from '@app/utils/testProps';
+import { fonts } from '@app/rne-theme/fonts';
+import { GaloyIcon } from '../atomic/galoy-icon';
+import { Key as KeyType } from '../amount-input-screen/number-pad-reducer';
 
-const KEY_ROW_PREFIX = "row-"
-const KEY_TEST_ID_PREFIX = "Key"
-export const CURRENCY_KEYBOARD_TEST_ID = "currency-keyboard"
-const BACKSPACE_REPEAT_MS = 300
+const KEY_ROW_PREFIX = 'row-';
+const KEY_TEST_ID_PREFIX = 'Key';
+export const CURRENCY_KEYBOARD_TEST_ID = 'currency-keyboard';
+const BACKSPACE_REPEAT_MS = 300;
 /** Half the 5 gap between keys. Each key is drawn this far inside its tap area, so the tap
  *  areas meet with no dead strip between keys or rows. */
-const KEY_INSET = 2.5
+const KEY_INSET = 2.5;
 
 type CurrencyKeyboardProps = {
   /** Returns whether the press changed the amount: a refused key stays silent. */
-  onPress: (pressed: KeyType) => boolean
-  disabledKeys?: ReadonlySet<KeyType>
-  disabled?: boolean
+  onPress: (pressed: KeyType) => boolean;
+  disabledKeys?: ReadonlySet<KeyType>;
+  disabled?: boolean;
   /** The first key, "1": where screen reader focus lands to start typing an amount. */
-  firstKeyRef?: Ref<View>
-}
+  firstKeyRef?: Ref<View>;
+};
 
 export const CurrencyKeyboard: React.FC<CurrencyKeyboardProps> = ({
   onPress,
@@ -34,15 +34,15 @@ export const CurrencyKeyboard: React.FC<CurrencyKeyboardProps> = ({
   disabled = false,
   firstKeyRef,
 }) => {
-  const styles = useStyles()
-  const isSmallDevice = useIsSmallDevice()
+  const styles = useStyles();
+  const isSmallDevice = useIsSmallDevice();
 
   const keyRows = [
     [KeyType[1], KeyType[2], KeyType[3]],
     [KeyType[4], KeyType[5], KeyType[6]],
     [KeyType[7], KeyType[8], KeyType[9]],
     [KeyType.Decimal, KeyType[0], KeyType.Backspace],
-  ]
+  ];
 
   return (
     <View testID={CURRENCY_KEYBOARD_TEST_ID} style={styles.keyboard}>
@@ -53,7 +53,7 @@ export const CurrencyKeyboard: React.FC<CurrencyKeyboardProps> = ({
           style={styles.keyRow}
         >
           {row.map((key, columnIndex) => {
-            const isKeyDisabled = disabled || (disabledKeys?.has(key) ?? false)
+            const isKeyDisabled = disabled || (disabledKeys?.has(key) ?? false);
             return (
               <Key
                 key={key}
@@ -70,13 +70,13 @@ export const CurrencyKeyboard: React.FC<CurrencyKeyboardProps> = ({
                 ]}
                 pressableRef={key === KeyType[1] ? firstKeyRef : undefined}
               />
-            )
+            );
           })}
         </View>
       ))}
     </View>
-  )
-}
+  );
+};
 
 const Key = ({
   handleKeyPress,
@@ -86,105 +86,105 @@ const Key = ({
   cellStyle,
   pressableRef,
 }: {
-  numberPadKey: KeyType
-  handleKeyPress: (key: KeyType) => boolean
-  disabled?: boolean
+  numberPadKey: KeyType;
+  handleKeyPress: (key: KeyType) => boolean;
+  disabled?: boolean;
   /** A short phone's key: 38 tall rather than 45. */
-  isCompact?: boolean
+  isCompact?: boolean;
   /** The tap area around the drawn key: the whole cell, inset on the sides facing a key. */
-  cellStyle?: StyleProp<ViewStyle>
-  pressableRef?: Ref<View>
+  cellStyle?: StyleProp<ViewStyle>;
+  pressableRef?: Ref<View>;
 }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
-  const isBackspace = numberPadKey === KeyType.Backspace
+  const styles = useStyles();
+  const { LL } = useI18nContext();
+  const isBackspace = numberPadKey === KeyType.Backspace;
 
   /** Latest handler, not the one from the render the hold began in: a pad's handler closes
    *  over its current amount, so a stale one would re-apply the same deletion every tick. */
-  const handleKeyPressRef = useRef(handleKeyPress)
-  handleKeyPressRef.current = handleKeyPress
-  const repeatTimer = useRef<ReturnType<typeof setInterval> | null>(null)
+  const handleKeyPressRef = useRef(handleKeyPress);
+  handleKeyPressRef.current = handleKeyPress;
+  const repeatTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   /** One haptic per pointer gesture: a held backspace deletes repeatedly but buzzes once.
    *  Armed only by pressIn. An accessibility click calls onPress and never pressIn, so it
    *  must not leave the guard set. */
-  const hasTapped = useRef(false)
-  const pointerDown = useRef(false)
+  const hasTapped = useRef(false);
+  const pointerDown = useRef(false);
   /** A repeat tick already deleted. Release still emits onPress; that press must not delete again. */
-  const repeatFired = useRef(false)
+  const repeatFired = useRef(false);
   /** Cleared if the release onPress follows pressOut. If it never comes, the timeout drops the guard. */
-  const releaseGuard = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const releaseGuard = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearReleaseGuard = useCallback(() => {
-    if (!releaseGuard.current) return
-    clearTimeout(releaseGuard.current)
-    releaseGuard.current = null
-  }, [])
+    if (!releaseGuard.current) return;
+    clearTimeout(releaseGuard.current);
+    releaseGuard.current = null;
+  }, []);
 
   const stopRepeat = useCallback(() => {
-    if (!repeatTimer.current) return
-    clearInterval(repeatTimer.current)
-    repeatTimer.current = null
-  }, [])
+    if (!repeatTimer.current) return;
+    clearInterval(repeatTimer.current);
+    repeatTimer.current = null;
+  }, []);
 
   const press = (key: KeyType) => {
-    const accepted = handleKeyPressRef.current(key)
+    const accepted = handleKeyPressRef.current(key);
     if (accepted && !(pointerDown.current && hasTapped.current)) {
-      hasTapped.current = pointerDown.current
-      haptics.tap()
+      hasTapped.current = pointerDown.current;
+      haptics.tap();
     }
-    return accepted
-  }
+    return accepted;
+  };
 
   const endPointerGesture = () => {
-    pointerDown.current = false
-    hasTapped.current = false
-  }
+    pointerDown.current = false;
+    hasTapped.current = false;
+  };
 
   const handlePressIn = (key: KeyType) => {
-    pointerDown.current = true
-    hasTapped.current = false
-    repeatFired.current = false
-    clearReleaseGuard()
-    if (key !== KeyType.Backspace) return
-    stopRepeat()
+    pointerDown.current = true;
+    hasTapped.current = false;
+    repeatFired.current = false;
+    clearReleaseGuard();
+    if (key !== KeyType.Backspace) return;
+    stopRepeat();
     /** A refused tick means the amount is empty: stop rather than tick against nothing. */
     repeatTimer.current = setInterval(() => {
-      repeatFired.current = true
-      if (!press(key)) stopRepeat()
-    }, BACKSPACE_REPEAT_MS)
-  }
+      repeatFired.current = true;
+      if (!press(key)) stopRepeat();
+    }, BACKSPACE_REPEAT_MS);
+  };
 
   const handlePressOut = () => {
-    stopRepeat()
-    if (!repeatFired.current) return
-    clearReleaseGuard()
+    stopRepeat();
+    if (!repeatFired.current) return;
+    clearReleaseGuard();
     releaseGuard.current = setTimeout(() => {
-      repeatFired.current = false
-      pointerDown.current = false
-      hasTapped.current = false
-      releaseGuard.current = null
-    }, 0)
-  }
+      repeatFired.current = false;
+      pointerDown.current = false;
+      hasTapped.current = false;
+      releaseGuard.current = null;
+    }, 0);
+  };
 
   const handlePress = () => {
-    clearReleaseGuard()
-    if (!repeatFired.current) press(numberPadKey)
-    repeatFired.current = false
-    endPointerGesture()
-  }
+    clearReleaseGuard();
+    if (!repeatFired.current) press(numberPadKey);
+    repeatFired.current = false;
+    endPointerGesture();
+  };
 
   /** A key disabled mid-hold may never see its press-out. */
   useEffect(() => {
-    if (disabled) stopRepeat()
-  }, [disabled, stopRepeat])
+    if (disabled) stopRepeat();
+  }, [disabled, stopRepeat]);
 
   useEffect(
     () => () => {
-      stopRepeat()
-      clearReleaseGuard()
+      stopRepeat();
+      clearReleaseGuard();
     },
     [stopRepeat, clearReleaseGuard],
-  )
+  );
 
   return (
     <Pressable
@@ -216,18 +216,18 @@ const Key = ({
         </View>
       )}
     </Pressable>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   keyboard: {
     maxWidth: 480,
-    width: "100%",
-    alignSelf: "center",
+    width: '100%',
+    alignSelf: 'center',
     paddingVertical: 0,
   },
   keyRow: {
-    flexDirection: "row",
+    flexDirection: 'row',
   },
   /** `flex: 1` shares the row out after each cell's padding, so an edge key, inset on one
    *  side only, draws as wide as a middle one. */
@@ -254,8 +254,8 @@ const useStyles = makeStyles(({ colors }) => ({
   key: {
     flexGrow: 1,
     minHeight: 45,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: radius.default,
     borderWidth: 1,
     borderColor: colors.neutral,
@@ -273,9 +273,9 @@ const useStyles = makeStyles(({ colors }) => ({
     fontFamily: fonts.bold,
     fontSize: 28,
     lineHeight: 32,
-    textAlign: "center",
+    textAlign: 'center',
   },
   backspaceIcon: {
     color: colors.accent,
   },
-}))
+}));

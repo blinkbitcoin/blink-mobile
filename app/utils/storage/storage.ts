@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage"
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
  * Loads a string from storage.
@@ -11,21 +11,21 @@ import AsyncStorage from "@react-native-async-storage/async-storage"
  */
 export const loadString = async (key: string): Promise<string | null> => {
   try {
-    return await AsyncStorage.getItem(key)
+    return await AsyncStorage.getItem(key);
   } catch {
     // not sure why this would fail... even reading the RN docs I'm unclear
-    return null
+    return null;
   }
-}
+};
 
 /**
  * The outcome of a string read, with "the key is not there" kept apart from
  * "the read failed".
  */
 export type StringRead =
-  | { readonly status: "found"; readonly value: string }
-  | { readonly status: "absent" }
-  | { readonly status: "failed"; readonly err: unknown }
+  | { readonly status: 'found'; readonly value: string }
+  | { readonly status: 'absent' }
+  | { readonly status: 'failed'; readonly err: unknown };
 
 /**
  * Loads a string without deciding that a store which could not answer is a
@@ -44,13 +44,13 @@ export type StringRead =
  */
 export const readString = async (key: string): Promise<StringRead> => {
   try {
-    const value = await AsyncStorage.getItem(key)
-    if (value === null) return { status: "absent" }
-    return { status: "found", value }
+    const value = await AsyncStorage.getItem(key);
+    if (value === null) return { status: 'absent' };
+    return { status: 'found', value };
   } catch (err) {
-    return { status: "failed", err }
+    return { status: 'failed', err };
   }
-}
+};
 
 /**
  * Saves a string to storage.
@@ -60,12 +60,12 @@ export const readString = async (key: string): Promise<StringRead> => {
  */
 export const saveString = async (key: string, value: string): Promise<boolean> => {
   try {
-    await AsyncStorage.setItem(key, value)
-    return true
+    await AsyncStorage.setItem(key, value);
+    return true;
   } catch {
-    return false
+    return false;
   }
-}
+};
 
 /**
  * Lists every key currently in storage, or null if the listing failed.
@@ -75,11 +75,11 @@ export const saveString = async (key: string, value: string): Promise<boolean> =
  */
 export const getAllKeys = async (): Promise<readonly string[] | null> => {
   try {
-    return await AsyncStorage.getAllKeys()
+    return await AsyncStorage.getAllKeys();
   } catch {
-    return null
+    return null;
   }
-}
+};
 
 /**
  * Saves an object to storage, propagating the underlying write error instead of
@@ -87,8 +87,8 @@ export const getAllKeys = async (): Promise<readonly string[] | null> => {
  * Best-effort callers should catch and ignore.
  */
 export const saveJson = async (key: string, value: unknown): Promise<void> => {
-  await AsyncStorage.setItem(key, JSON.stringify(value))
-}
+  await AsyncStorage.setItem(key, JSON.stringify(value));
+};
 
 /**
  * Loads something from storage and runs it thru JSON.parse.
@@ -97,12 +97,12 @@ export const saveJson = async (key: string, value: unknown): Promise<void> => {
  */
 export const loadJson = async (key: string) => {
   try {
-    const data = await AsyncStorage.getItem(key)
-    return data ? JSON.parse(data) : null
+    const data = await AsyncStorage.getItem(key);
+    return data ? JSON.parse(data) : null;
   } catch {
-    return null
+    return null;
   }
-}
+};
 
 /**
  * Loads something from storage and runs it thru JSON.parse, propagating the read error
@@ -115,19 +115,19 @@ export const loadJson = async (key: string) => {
  * @param key The key to fetch.
  */
 export const loadJsonOrThrow = async (key: string) => {
-  const data = await AsyncStorage.getItem(key)
-  if (!data) return null
+  const data = await AsyncStorage.getItem(key);
+  if (!data) return null;
 
   try {
-    return JSON.parse(data)
+    return JSON.parse(data);
   } catch {
     /** Only the read is propagated, never the parse: content the store handed over
      *  intact but that no longer parses is definitively unusable, so it reads as absent
      *  and the next save replaces it. Throwing here instead would strand the key —
      *  unreadable forever, and unwritable too for any caller that merges onto it. */
-    return null
+    return null;
   }
-}
+};
 
 /**
  * Saves an object to storage.
@@ -137,12 +137,12 @@ export const loadJsonOrThrow = async (key: string) => {
  */
 export const save = async (key: string, value: unknown): Promise<boolean> => {
   try {
-    await AsyncStorage.setItem(key, JSON.stringify(value))
-    return true
+    await AsyncStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    return false
+    return false;
   }
-}
+};
 
 /**
  * Removes something from storage.
@@ -151,11 +151,11 @@ export const save = async (key: string, value: unknown): Promise<boolean> => {
  */
 export const remove = async (key: string): Promise<void> => {
   try {
-    await AsyncStorage.removeItem(key)
+    await AsyncStorage.removeItem(key);
   } catch (err) {
-    console.error(err)
+    console.error(err);
   }
-}
+};
 
 /**
  * Removes something from storage, propagating the error instead of logging it: the
@@ -164,16 +164,16 @@ export const remove = async (key: string): Promise<void> => {
  * @param key The key to kill.
  */
 export const removeOrThrow = async (key: string): Promise<void> => {
-  await AsyncStorage.removeItem(key)
-}
+  await AsyncStorage.removeItem(key);
+};
 
 /**
  * Burn it all to the ground.
  */
 export const clear = async (): Promise<void> => {
   try {
-    await AsyncStorage.clear()
+    await AsyncStorage.clear();
   } catch (err) {
-    console.error(err)
+    console.error(err);
   }
-}
+};

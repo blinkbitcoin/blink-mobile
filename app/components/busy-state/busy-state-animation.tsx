@@ -1,4 +1,4 @@
-import React, { useEffect } from "react"
+import React, { useEffect } from 'react';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -9,12 +9,12 @@ import Animated, {
   withDelay,
   withRepeat,
   withTiming,
-} from "react-native-reanimated"
+} from 'react-native-reanimated';
 
-import { makeStyles } from "@rn-vui/themed"
+import { makeStyles } from '@rn-vui/themed';
 
-import { BusyStateChip } from "./busy-state-chip"
-import { BusyStateConnector } from "./busy-state-connector"
+import { BusyStateChip } from './busy-state-chip';
+import { BusyStateConnector } from './busy-state-connector';
 import {
   CHIP_SIZE,
   CHIP_TRAVEL,
@@ -25,16 +25,16 @@ import {
   ROW_WIDTH,
   Z_ICON_1,
   Z_ICON_2,
-} from "./config"
+} from './config';
 
 export type BusyStateAnimationProps = {
   /** Left chip, where the connection starts. Sits above `icon2` at rest. */
-  icon1: React.ReactNode
+  icon1: React.ReactNode;
   /** Right chip. Emerges from behind `icon1`. */
-  icon2: React.ReactNode
+  icon2: React.ReactNode;
   /** Fires once the entrance has settled. Not called again. */
-  onEntranceComplete?: () => void
-}
+  onEntranceComplete?: () => void;
+};
 
 /**
  * The busy-state pictogram: two chips that spread apart to open a gap, and a
@@ -62,16 +62,16 @@ export const BusyStateAnimation: React.FC<BusyStateAnimationProps> = ({
   icon2,
   onEntranceComplete,
 }) => {
-  const styles = useStyles()
-  const reducedMotion = useReducedMotion()
+  const styles = useStyles();
+  const reducedMotion = useReducedMotion();
 
-  const progress = useSharedValue(reducedMotion ? 1 : 0)
-  const march = useSharedValue(0)
+  const progress = useSharedValue(reducedMotion ? 1 : 0);
+  const march = useSharedValue(0);
 
   useEffect(() => {
     if (reducedMotion) {
-      onEntranceComplete?.()
-      return
+      onEntranceComplete?.();
+      return;
     }
 
     // Both hold for `ENTRANCE_DELAY_MS` first, so the pictogram is genuinely
@@ -82,10 +82,10 @@ export const BusyStateAnimation: React.FC<BusyStateAnimationProps> = ({
         1,
         { duration: ENTRANCE_DURATION_MS, easing: Easing.inOut(Easing.ease) },
         (finished) => {
-          if (finished && onEntranceComplete) runOnJS(onEntranceComplete)()
+          if (finished && onEntranceComplete) runOnJS(onEntranceComplete)();
         },
       ),
-    )
+    );
 
     // Constant speed, and exactly one dash period per cycle so the wrap back to
     // zero lands on an identical frame.
@@ -96,23 +96,23 @@ export const BusyStateAnimation: React.FC<BusyStateAnimationProps> = ({
         -1,
         false,
       ),
-    )
+    );
 
     return () => {
-      cancelAnimation(progress)
-      cancelAnimation(march)
-    }
+      cancelAnimation(progress);
+      cancelAnimation(march);
+    };
     // Started once on mount: the entrance is not re-triggerable by design.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, []);
 
   const icon1Style = useAnimatedStyle(() => ({
     transform: [{ translateX: CHIP_TRAVEL * (1 - progress.value) }],
-  }))
+  }));
 
   const icon2Style = useAnimatedStyle(() => ({
     transform: [{ translateX: -CHIP_TRAVEL * (1 - progress.value) }],
-  }))
+  }));
 
   return (
     <Animated.View
@@ -137,8 +137,8 @@ export const BusyStateAnimation: React.FC<BusyStateAnimationProps> = ({
         <BusyStateChip icon={icon1} />
       </Animated.View>
     </Animated.View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   // Fixed box: the spread is pure transform, so nothing here ever reflows.
@@ -147,15 +147,15 @@ const useStyles = makeStyles(() => ({
     height: CHIP_SIZE,
   },
   chipLeft: {
-    position: "absolute",
+    position: 'absolute',
     left: 0,
     top: 0,
     zIndex: Z_ICON_1,
   },
   chipRight: {
-    position: "absolute",
+    position: 'absolute',
     left: ROW_WIDTH - CHIP_SIZE,
     top: 0,
     zIndex: Z_ICON_2,
   },
-}))
+}));

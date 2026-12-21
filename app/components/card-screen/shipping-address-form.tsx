@@ -1,30 +1,26 @@
-import React, { useEffect, useMemo } from "react"
-import { View } from "react-native"
-import { makeStyles } from "@rn-vui/themed"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import React, { useEffect, useMemo } from 'react';
+import { View } from 'react-native';
+import { makeStyles } from '@rn-vui/themed';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { InputField, ValueStyle } from "./input-field"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import {
-  getAllCountries,
-  getCountryLabel,
-  getRegionsByCountry,
-} from "@app/utils/address-metadata"
-import { ShippingAddress } from "@app/screens/card-screen/types"
+import { InputField, ValueStyle } from './input-field';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { getAllCountries, getCountryLabel, getRegionsByCountry } from '@app/utils/address-metadata';
+import { ShippingAddress } from '@app/screens/card-screen/types';
 import {
   getPostalLabelKey,
   getStateLabelKey,
   validateAddress,
-} from "@app/screens/card-screen/utils"
+} from '@app/screens/card-screen/utils';
 
 type ShippingAddressFormProps = {
-  address: ShippingAddress
-  onAddressChange: (address: ShippingAddress) => void
-  onValidityChange?: (isValid: boolean) => void
-  showFullName?: boolean
-}
+  address: ShippingAddress;
+  onAddressChange: (address: ShippingAddress) => void;
+  onValidityChange?: (isValid: boolean) => void;
+  showFullName?: boolean;
+};
 
 export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
   address,
@@ -32,9 +28,9 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
   onValidityChange,
   showFullName = true,
 }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const { errors, isValid } = useMemo(
     () =>
@@ -50,55 +46,55 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
         { checkFullName: showFullName },
       ),
     [address, showFullName, LL],
-  )
+  );
 
   useEffect(() => {
-    onValidityChange?.(isValid)
-  }, [isValid, onValidityChange])
+    onValidityChange?.(isValid);
+  }, [isValid, onValidityChange]);
 
   const handleFieldChange = (field: keyof ShippingAddress, value: string) => {
-    onAddressChange({ ...address, [field]: value })
-  }
+    onAddressChange({ ...address, [field]: value });
+  };
 
-  const regions = getRegionsByCountry(address.countryCode)
-  const countryHasRegions = regions.length > 0
-  const labels = LL.CardFlow.ShippingAddress.labels
+  const regions = getRegionsByCountry(address.countryCode);
+  const countryHasRegions = regions.length > 0;
+  const labels = LL.CardFlow.ShippingAddress.labels;
 
-  const stateLabelKey = getStateLabelKey(address.countryCode)
-  const postalLabelKey = getPostalLabelKey(address.countryCode)
+  const stateLabelKey = getStateLabelKey(address.countryCode);
+  const postalLabelKey = getPostalLabelKey(address.countryCode);
 
-  const stateLabel = labels[stateLabelKey as keyof typeof labels]()
-  const postalLabel = labels[postalLabelKey as keyof typeof labels]()
+  const stateLabel = labels[stateLabelKey as keyof typeof labels]();
+  const postalLabel = labels[postalLabelKey as keyof typeof labels]();
 
   const handleStateSelect = () => {
-    navigation.navigate("selectionScreen", {
+    navigation.navigate('selectionScreen', {
       title: stateLabel,
       options: regions,
       selectedValue: address.region,
       onSelect: (value: string) => {
-        onAddressChange({ ...address, region: value })
-        navigation.goBack()
+        onAddressChange({ ...address, region: value });
+        navigation.goBack();
       },
-    })
-  }
+    });
+  };
 
   const handleCountrySelect = () => {
-    navigation.navigate("selectionScreen", {
+    navigation.navigate('selectionScreen', {
       title: LL.CardFlow.ShippingAddress.country(),
       options: getAllCountries(),
       selectedValue: address.countryCode,
       onSelect: (value: string) => {
-        const firstRegion = getRegionsByCountry(value)[0]?.value ?? ""
+        const firstRegion = getRegionsByCountry(value)[0]?.value ?? '';
         onAddressChange({
           ...address,
           countryCode: value,
           region: firstRegion,
-          postalCode: "",
-        })
-        navigation.goBack()
+          postalCode: '',
+        });
+        navigation.goBack();
       },
-    })
-  }
+    });
+  };
 
   return (
     <View style={styles.container}>
@@ -107,7 +103,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
           label={LL.CardFlow.ShippingAddress.firstName()}
           value={address.firstName}
           rightIcon="pencil"
-          onChangeText={(text) => handleFieldChange("firstName", text)}
+          onChangeText={(text) => handleFieldChange('firstName', text)}
           valueStyle={ValueStyle.Bold}
           errorMessage={errors.firstName}
         />
@@ -118,7 +114,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
           label={LL.CardFlow.ShippingAddress.lastName()}
           value={address.lastName}
           rightIcon="pencil"
-          onChangeText={(text) => handleFieldChange("lastName", text)}
+          onChangeText={(text) => handleFieldChange('lastName', text)}
           valueStyle={ValueStyle.Bold}
           errorMessage={errors.lastName}
         />
@@ -128,7 +124,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
         label={LL.CardFlow.ShippingAddress.addressLine1()}
         value={address.line1}
         rightIcon="pencil"
-        onChangeText={(text) => handleFieldChange("line1", text)}
+        onChangeText={(text) => handleFieldChange('line1', text)}
         valueStyle={ValueStyle.Bold}
         errorMessage={errors.line1}
       />
@@ -137,7 +133,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
         label={LL.CardFlow.ShippingAddress.addressLine2()}
         value={address.line2}
         rightIcon="pencil"
-        onChangeText={(text) => handleFieldChange("line2", text)}
+        onChangeText={(text) => handleFieldChange('line2', text)}
         valueStyle={ValueStyle.Bold}
         errorMessage={errors.line2}
       />
@@ -147,7 +143,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
           <InputField
             label={LL.CardFlow.ShippingAddress.city()}
             value={address.city}
-            onChangeText={(text) => handleFieldChange("city", text)}
+            onChangeText={(text) => handleFieldChange('city', text)}
             valueStyle={ValueStyle.Regular}
             errorMessage={errors.city}
           />
@@ -166,7 +162,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
               label={labels.region()}
               value={address.region}
               rightIcon="pencil"
-              onChangeText={(text) => handleFieldChange("region", text)}
+              onChangeText={(text) => handleFieldChange('region', text)}
               valueStyle={ValueStyle.Regular}
             />
           )}
@@ -178,7 +174,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
           <InputField
             label={postalLabel}
             value={address.postalCode}
-            onChangeText={(text) => handleFieldChange("postalCode", text)}
+            onChangeText={(text) => handleFieldChange('postalCode', text)}
             valueStyle={ValueStyle.Regular}
             errorMessage={errors.postalCode}
           />
@@ -194,18 +190,18 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
         </View>
       </View>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   container: {
     gap: 4,
   },
   gridRow: {
-    flexDirection: "row",
+    flexDirection: 'row',
     gap: 12,
   },
   gridItem: {
     flex: 1,
   },
-}))
+}));

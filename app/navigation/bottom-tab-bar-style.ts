@@ -1,11 +1,11 @@
-import React from "react"
-import { StyleProp, ViewStyle } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import React from 'react';
+import { StyleProp, ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { makeStyles } from "@rn-vui/themed"
+import { makeStyles } from '@rn-vui/themed';
 
 /** The bar's own height. The home indicator is cleared on top of it. */
-const BAR_HEIGHT = 60
+const BAR_HEIGHT = 60;
 
 /**
  * The tab bar's style, as a hook rather than an expression written inline in
@@ -19,19 +19,16 @@ const BAR_HEIGHT = 60
  * @see `map-component`, which hides the bar while a place is being added.
  */
 export const useBottomTabBarStyle = (): StyleProp<ViewStyle> => {
-  const styles = useStyles()
-  const insets = useSafeAreaInsets()
+  const styles = useStyles();
+  const insets = useSafeAreaInsets();
 
   // Stable across renders: the map screen restores the bar from an effect, and
   // a fresh array every render would re-run it every render.
   return React.useMemo(
-    () => [
-      styles.bar,
-      { height: BAR_HEIGHT + insets.bottom, paddingBottom: insets.bottom },
-    ],
+    () => [styles.bar, { height: BAR_HEIGHT + insets.bottom, paddingBottom: insets.bottom }],
     [styles.bar, insets.bottom],
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   bar: {
@@ -39,4 +36,4 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.backgroundDefault,
     borderTopColor: colors.neutral,
   },
-}))
+}));

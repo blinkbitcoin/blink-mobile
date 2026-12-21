@@ -1,1 +1,1 @@
-export * from "./galoy-toast"
+export * from './galoy-toast';

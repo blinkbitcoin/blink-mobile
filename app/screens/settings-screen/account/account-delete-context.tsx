@@ -6,27 +6,27 @@ import React, {
   useMemo,
   useRef,
   useState,
-} from "react"
-import { ActivityIndicator, View } from "react-native"
+} from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
-import { useNavigation, usePreventRemove } from "@react-navigation/native"
+import { useNavigation, usePreventRemove } from '@react-navigation/native';
 
 import {
   defaultHeaderBack,
   suppressedHeaderBack,
-} from "@app/components/header-back-control/header-back-control"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+} from '@app/components/header-back-control/header-back-control';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { Text, makeStyles, useTheme } from '@rn-vui/themed';
 
 type AccountDeleteContextType = {
   /** `identifier` names the account on the lock screen: a removal switches the active
    *  account before it finishes, so anything read live would already name the next one. */
-  setAccountIsBeingDeleted: (isBeingDeleted: boolean, identifier?: string) => void
+  setAccountIsBeingDeleted: (isBeingDeleted: boolean, identifier?: string) => void;
   /** Runs the navigation that takes the user off this screen once a removal has landed,
    *  without dropping the lock first: the screen behind it already describes the next
    *  account, so lifting the cover for the transition would flash it. */
-  leaveWhileDeleting: (navigate: () => void) => void
-}
+  leaveWhileDeleting: (navigate: () => void) => void;
+};
 
 /** Outside a provider nothing covers the screen and nothing blocks its exits, yet every
  *  call still compiles and runs, so a screen that forgot the provider would remove an
@@ -34,35 +34,33 @@ type AccountDeleteContextType = {
 const warnMissingProvider = () => {
   if (__DEV__) {
     console.warn(
-      "An account removal ran outside AccountDeleteContextProvider: the screen is not covered and its exits are not blocked.",
-    )
+      'An account removal ran outside AccountDeleteContextProvider: the screen is not covered and its exits are not blocked.',
+    );
   }
-}
+};
 
 const AccountDeleteContext = createContext<AccountDeleteContextType>({
   setAccountIsBeingDeleted: warnMissingProvider,
   leaveWhileDeleting: (navigate) => {
-    warnMissingProvider()
-    navigate()
+    warnMissingProvider();
+    navigate();
   },
-})
+});
 
-type DeletionLock = { identifier?: string } | null
+type DeletionLock = { identifier?: string } | null;
 
-export const AccountDeleteContextProvider: React.FC<PropsWithChildren> = ({
-  children,
-}) => {
-  const styles = useStyles()
+export const AccountDeleteContextProvider: React.FC<PropsWithChildren> = ({ children }) => {
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
-  const navigation = useNavigation()
-  const [lock, setLock] = useState<DeletionLock>(null)
-  const isLocked = lock !== null
-  const isLeaving = useRef(false)
+  const navigation = useNavigation();
+  const [lock, setLock] = useState<DeletionLock>(null);
+  const isLocked = lock !== null;
+  const isLeaving = useRef(false);
 
   /** The cover only hides the screen's body, so every way off it is taken away too.
    *  The header keeps a left view (an invisible, inert one) rather than none: with no left
@@ -70,21 +68,21 @@ export const AccountDeleteContextProvider: React.FC<PropsWithChildren> = ({
    *  screen natively, past both the swipe setting and the Android back key handler. */
   const setAccountIsBeingDeleted = useCallback(
     (isBeingDeleted: boolean, identifier?: string) => {
-      isLeaving.current = false
+      isLeaving.current = false;
       navigation.setOptions(
         isBeingDeleted
           ? { headerLeft: suppressedHeaderBack, gestureEnabled: false }
           : { headerLeft: defaultHeaderBack, gestureEnabled: true },
-      )
-      setLock(isBeingDeleted ? { identifier } : null)
+      );
+      setLock(isBeingDeleted ? { identifier } : null);
     },
     [navigation],
-  )
+  );
 
   const leaveWhileDeleting = useCallback((navigate: () => void) => {
-    isLeaving.current = true
-    navigate()
-  }, [])
+    isLeaving.current = true;
+    navigate();
+  }, []);
 
   /** Anything that still tries to remove the screen mid-removal is refused, except the
    *  navigation the removal itself runs once it lands. That includes the Android back key:
@@ -93,13 +91,13 @@ export const AccountDeleteContextProvider: React.FC<PropsWithChildren> = ({
    *  A refused action is marked as already seen by this screen, so dispatching it again
    *  lets it through. */
   usePreventRemove(isLocked, ({ data }) => {
-    if (isLeaving.current) navigation.dispatch(data.action)
-  })
+    if (isLeaving.current) navigation.dispatch(data.action);
+  });
 
   const value = useMemo(
     () => ({ setAccountIsBeingDeleted, leaveWhileDeleting }),
     [setAccountIsBeingDeleted, leaveWhileDeleting],
-  )
+  );
 
   /** The screen stays mounted under an opaque cover rather than being swapped out: the
    *  component running the removal lives inside it and has to see the removal through,
@@ -113,9 +111,9 @@ export const AccountDeleteContextProvider: React.FC<PropsWithChildren> = ({
       <View style={styles.fill}>
         <View
           style={styles.fill}
-          pointerEvents={isLocked ? "none" : "auto"}
+          pointerEvents={isLocked ? 'none' : 'auto'}
           accessibilityElementsHidden={isLocked}
-          importantForAccessibility={isLocked ? "no-hide-descendants" : "auto"}
+          importantForAccessibility={isLocked ? 'no-hide-descendants' : 'auto'}
           testID="account-deletion-screen"
         >
           {children}
@@ -131,7 +129,7 @@ export const AccountDeleteContextProvider: React.FC<PropsWithChildren> = ({
             accessibilityState={{ busy: true }}
             accessibilityLabel={[lock.identifier, LL.AccountScreen.accountBeingDeleted()]
               .filter(Boolean)
-              .join(", ")}
+              .join(', ')}
           >
             <ActivityIndicator />
             {lock.identifier ? (
@@ -146,26 +144,26 @@ export const AccountDeleteContextProvider: React.FC<PropsWithChildren> = ({
         )}
       </View>
     </AccountDeleteContext.Provider>
-  )
-}
+  );
+};
 
-export const useAccountDeleteContext = () => useContext(AccountDeleteContext)
+export const useAccountDeleteContext = () => useContext(AccountDeleteContext);
 
 const useStyles = makeStyles(({ colors }) => ({
   fill: {
     flex: 1,
   },
   cover: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     right: 0,
     bottom: 0,
     left: 0,
     backgroundColor: colors.backgroundDefault,
-    display: "flex",
-    flexDirection: "column",
+    display: 'flex',
+    flexDirection: 'column',
     rowGap: 10,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-}))
+}));

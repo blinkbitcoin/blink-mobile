@@ -1,35 +1,35 @@
-import { CountryCode as PhoneNumberCountryCode } from "libphonenumber-js/mobile"
-import * as React from "react"
-import { useEffect, useRef, useState } from "react"
-import { ActivityIndicator, View } from "react-native"
-import { CountryCode } from "react-native-country-picker-modal"
+import { CountryCode as PhoneNumberCountryCode } from 'libphonenumber-js/mobile';
+import * as React from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { CountryCode } from 'react-native-country-picker-modal';
 
-import { radius } from "@app/rne-theme/radius"
-import { CountryCodePicker } from "@app/components/phone-input/country-code-picker"
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { GaloyInfo } from "@app/components/atomic/galoy-info"
-import { ContactSupportButton } from "@app/components/contact-support-button/contact-support-button"
-import { PhoneCodeChannelType } from "@app/graphql/generated"
-import { useAppConfig } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
-import { RouteProp, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, useTheme, Text, Input } from "@rn-vui/themed"
-import type { InputRef } from "@app/types/themed-input"
+import { radius } from '@app/rne-theme/radius';
+import { CountryCodePicker } from '@app/components/phone-input/country-code-picker';
+import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { GaloyInfo } from '@app/components/atomic/galoy-info';
+import { ContactSupportButton } from '@app/components/contact-support-button/contact-support-button';
+import { PhoneCodeChannelType } from '@app/graphql/generated';
+import { useAppConfig } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { testProps } from '@app/utils/testProps';
+import { RouteProp, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme, Text, Input } from '@rn-vui/themed';
+import type { InputRef } from '@app/types/themed-input';
 
-import { Screen } from "../../components/screen"
-import { PhoneChannelButton } from "./phone-channel-buttons"
-import { PhoneLoginInitiateType } from "./phone-login-initiate-type"
-import type { PhoneValidationStackParamList } from "../../navigation/stack-param-lists"
+import { Screen } from '../../components/screen';
+import { PhoneChannelButton } from './phone-channel-buttons';
+import { PhoneLoginInitiateType } from './phone-login-initiate-type';
+import type { PhoneValidationStackParamList } from '../../navigation/stack-param-lists';
 import {
   ErrorType,
   RequestPhoneCodeStatus,
   useRequestPhoneCodeLogin,
-} from "./request-phone-code-login"
+} from './request-phone-code-login';
 
-const DEFAULT_COUNTRY_CODE = "SV"
-const PLACEHOLDER_PHONE_NUMBER = "123-456-7890"
+const DEFAULT_COUNTRY_CODE = 'SV';
+const PLACEHOLDER_PHONE_NUMBER = '123-456-7890';
 
 const useStyles = makeStyles(({ colors }) => ({
   screenStyle: {
@@ -39,8 +39,8 @@ const useStyles = makeStyles(({ colors }) => ({
 
   inputContainer: {
     marginBottom: 20,
-    flexDirection: "row",
-    alignItems: "stretch",
+    flexDirection: 'row',
+    alignItems: 'stretch',
     minHeight: 48,
   },
   textContainer: {
@@ -65,13 +65,13 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
     paddingHorizontal: 10,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   bottom: {
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 14,
   },
   inputComponentContainerStyle: {
@@ -101,32 +101,28 @@ const useStyles = makeStyles(({ colors }) => ({
   contactSupportButton: {
     marginTop: 10,
   },
-  loadingView: { flex: 1, justifyContent: "center", alignItems: "center" },
-}))
+  loadingView: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+}));
 
-const DisableCountriesForAccountCreation = [""]
+const DisableCountriesForAccountCreation = [''];
 type PhoneLoginInitiateScreenProps = {
-  route: RouteProp<PhoneValidationStackParamList, "phoneLoginInitiate">
-}
-export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> = ({
-  route,
-}) => {
-  const { appConfig } = useAppConfig()
+  route: RouteProp<PhoneValidationStackParamList, 'phoneLoginInitiate'>;
+};
+export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> = ({ route }) => {
+  const { appConfig } = useAppConfig();
 
-  const styles = useStyles()
+  const styles = useStyles();
 
-  const phoneInputRef = useRef<InputRef>(null)
+  const phoneInputRef = useRef<InputRef>(null);
   // The field autofocuses on mount, so start focused: no resting fill flashes first.
-  const [isFieldFocused, setIsFieldFocused] = useState(true)
+  const [isFieldFocused, setIsFieldFocused] = useState(true);
 
   const navigation =
-    useNavigation<
-      NativeStackNavigationProp<PhoneValidationStackParamList, "phoneLoginInitiate">
-    >()
+    useNavigation<NativeStackNavigationProp<PhoneValidationStackParamList, 'phoneLoginInitiate'>>();
 
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   const {
     userSubmitPhoneNumber,
@@ -144,52 +140,52 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
     setCountryCode,
     supportedCountries,
     loadingSupportedCountries,
-  } = useRequestPhoneCodeLogin()
+  } = useRequestPhoneCodeLogin();
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
-  const screenType = route.params.type
-  const phoneChannel = route.params.channel
-  const onboarding = route.params.onboarding
+  const screenType = route.params.type;
+  const phoneChannel = route.params.channel;
+  const onboarding = route.params.onboarding;
 
   const isDisabledCountryAndCreateAccount =
     screenType === PhoneLoginInitiateType.CreateAccount &&
     phoneInputInfo?.countryCode &&
-    DisableCountriesForAccountCreation.includes(phoneInputInfo.countryCode)
+    DisableCountriesForAccountCreation.includes(phoneInputInfo.countryCode);
 
   const handleCountrySelect = (country: { cca2: string }) => {
-    setCountryCode(country.cca2 as PhoneNumberCountryCode)
+    setCountryCode(country.cca2 as PhoneNumberCountryCode);
     setTimeout(() => {
-      phoneInputRef.current?.focus()
-    }, 100)
-  }
+      phoneInputRef.current?.focus();
+    }, 100);
+  };
 
   const handleCountryPickerClose = () => {
     setTimeout(() => {
-      phoneInputRef.current?.focus()
-    }, 300)
-  }
+      phoneInputRef.current?.focus();
+    }, 300);
+  };
 
   useEffect(() => {
-    if (status !== RequestPhoneCodeStatus.SuccessRequestingCode) return
+    if (status !== RequestPhoneCodeStatus.SuccessRequestingCode) return;
 
-    setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber)
+    setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber);
 
     if (phoneCodeChannel === PhoneCodeChannelType.Telegram) {
-      navigation.navigate("telegramLoginValidate", {
-        phone: validatedPhoneNumber || "",
+      navigation.navigate('telegramLoginValidate', {
+        phone: validatedPhoneNumber || '',
         type: screenType,
         onboarding,
-      })
-      return
+      });
+      return;
     }
 
-    navigation.navigate("phoneLoginValidate", {
+    navigation.navigate('phoneLoginValidate', {
       type: screenType,
-      phone: validatedPhoneNumber || "",
+      phone: validatedPhoneNumber || '',
       channel: phoneCodeChannel,
       onboarding,
-    })
+    });
   }, [
     status,
     phoneCodeChannel,
@@ -198,17 +194,17 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
     setStatus,
     screenType,
     onboarding,
-  ])
+  ]);
 
   useEffect(() => {
-    if (!appConfig || appConfig.galoyInstance.id !== "Local") {
-      return
+    if (!appConfig || appConfig.galoyInstance.id !== 'Local') {
+      return;
     }
 
-    setTimeout(() => setPhoneNumber("66667777"), 0)
+    setTimeout(() => setPhoneNumber('66667777'), 0);
     // we intentionally do not want to add setPhoneNumber so that we can use other phone if needed
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appConfig])
+  }, [appConfig]);
 
   if (status === RequestPhoneCodeStatus.LoadingCountryCode || loadingSupportedCountries) {
     return (
@@ -217,39 +213,39 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
           <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </Screen>
-    )
+    );
   }
 
-  let errorMessage: string | undefined
+  let errorMessage: string | undefined;
   if (error) {
     switch (error) {
       case ErrorType.FailedCaptchaError:
-        errorMessage = LL.PhoneLoginInitiateScreen.errorRequestingCaptcha()
-        break
+        errorMessage = LL.PhoneLoginInitiateScreen.errorRequestingCaptcha();
+        break;
       case ErrorType.RequestCodeError:
-        errorMessage = LL.PhoneLoginInitiateScreen.errorRequestingCode()
-        break
+        errorMessage = LL.PhoneLoginInitiateScreen.errorRequestingCode();
+        break;
       case ErrorType.TooManyAttemptsError:
-        errorMessage = LL.errors.tooManyRequestsPhoneCode()
-        break
+        errorMessage = LL.errors.tooManyRequestsPhoneCode();
+        break;
       case ErrorType.InvalidPhoneNumberError:
-        errorMessage = LL.PhoneLoginInitiateScreen.errorInvalidPhoneNumber()
-        break
+        errorMessage = LL.PhoneLoginInitiateScreen.errorInvalidPhoneNumber();
+        break;
       case ErrorType.UnsupportedCountryError:
-        errorMessage = LL.PhoneLoginInitiateScreen.errorUnsupportedCountry()
-        break
+        errorMessage = LL.PhoneLoginInitiateScreen.errorUnsupportedCountry();
+        break;
     }
   }
   if (!isSmsSupported && !isWhatsAppSupported && !isTelegramSupported) {
-    errorMessage = LL.PhoneLoginInitiateScreen.errorUnsupportedCountry()
+    errorMessage = LL.PhoneLoginInitiateScreen.errorUnsupportedCountry();
   }
   if (isDisabledCountryAndCreateAccount) {
-    errorMessage = LL.PhoneLoginInitiateScreen.errorUnsupportedCountry()
+    errorMessage = LL.PhoneLoginInitiateScreen.errorUnsupportedCountry();
   }
 
-  let info: string | undefined = undefined
-  if (phoneInputInfo?.countryCode && phoneInputInfo.countryCode === "AR") {
-    info = LL.PhoneLoginInitiateScreen.infoArgentina()
+  let info: string | undefined = undefined;
+  if (phoneInputInfo?.countryCode && phoneInputInfo.countryCode === 'AR') {
+    info = LL.PhoneLoginInitiateScreen.infoArgentina();
   }
 
   return (
@@ -261,24 +257,19 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
     >
       <View style={styles.viewWrapper}>
         <View style={styles.textContainer}>
-          <Text type={"h2"}>{LL.PhoneLoginInitiateScreen.header()}</Text>
+          <Text type={'h2'}>{LL.PhoneLoginInitiateScreen.header()}</Text>
         </View>
 
         <View style={styles.inputContainer}>
           <CountryCodePicker
-            countryCode={
-              (phoneInputInfo?.countryCode || DEFAULT_COUNTRY_CODE) as CountryCode
-            }
+            countryCode={(phoneInputInfo?.countryCode || DEFAULT_COUNTRY_CODE) as CountryCode}
             countryCodes={supportedCountries as CountryCode[]}
             onSelect={handleCountrySelect}
             onClose={handleCountryPickerClose}
-            buttonStyle={[
-              styles.countryPickerButtonStyle,
-              isFieldFocused && styles.fieldFocused,
-            ]}
+            buttonStyle={[styles.countryPickerButtonStyle, isFieldFocused && styles.fieldFocused]}
           />
           <Input
-            {...testProps("telephoneNumber")}
+            {...testProps('telephoneNumber')}
             ref={phoneInputRef}
             placeholder={PLACEHOLDER_PHONE_NUMBER}
             containerStyle={styles.inputComponentContainerStyle}
@@ -316,5 +307,5 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
         />
       </View>
     </Screen>
-  )
-}
+  );
+};

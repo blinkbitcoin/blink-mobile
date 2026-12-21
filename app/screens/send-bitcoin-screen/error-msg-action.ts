@@ -1,12 +1,12 @@
-import { useCallback } from "react"
+import { useCallback } from 'react';
 
-import { WalletCurrency } from "@app/graphql/generated"
+import { WalletCurrency } from '@app/graphql/generated';
 
-import { isAmountFixableError } from "./amount-fixable-error"
-import { PaymentDetail } from "./payment-details/index.types"
-import { SendAllErrorCode } from "./send-all-error"
-import { SendAttemptRefusal } from "./send-attempt"
-import { IDEMPOTENCY_KEY_UNAVAILABLE } from "./use-send-payment"
+import { isAmountFixableError } from './amount-fixable-error';
+import { PaymentDetail } from './payment-details/index.types';
+import { SendAllErrorCode } from './send-all-error';
+import { SendAttemptRefusal } from './send-attempt';
+import { IDEMPOTENCY_KEY_UNAVAILABLE } from './use-send-payment';
 
 /** Failures certain to be raised before anything is sent, so a new payment can be
  *  offered: the idempotency key could not be minted, or the send could not be made safe,
@@ -21,12 +21,12 @@ const NOTHING_SENT_CODES: ReadonlySet<string> = new Set([
   SendAllErrorCode.InvalidFee,
   SendAllErrorCode.Disabled,
   SendAllErrorCode.InvoiceAmountTooLow,
-])
+]);
 
 /** True only for a failure certain to be raised before the send. Server text, a
  *  classified code or no reason at all may have moved money. */
 export const isNothingSentFailure = (raw: string | undefined): boolean =>
-  raw !== undefined && NOTHING_SENT_CODES.has(raw)
+  raw !== undefined && NOTHING_SENT_CODES.has(raw);
 
 /**
  * What the error message sheet on review offers (blink-wip#1278, provisional ruling
@@ -35,7 +35,7 @@ export const isNothingSentFailure = (raw: string | undefined): boolean =>
  * - `tryAgain`: back to the first step with nothing entered
  * - `home`: out of the flow, for a payment that is finished or may still land
  */
-export type ErrorMsgAction = "changeAmount" | "tryAgain" | "home"
+export type ErrorMsgAction = 'changeAmount' | 'tryAgain' | 'home';
 
 /**
  * What is known about the payment when it failed:
@@ -43,14 +43,14 @@ export type ErrorMsgAction = "changeAmount" | "tryAgain" | "home"
  * - `failed`: the send answered with a failure
  * - `unconfirmed`: the send threw, so the request may have landed
  */
-export type FailureOutcome = "notSent" | "failed" | "unconfirmed"
+export type FailureOutcome = 'notSent' | 'failed' | 'unconfirmed';
 
 type FailureContext = {
   /** The raw failure: a self-custodial error code, or custodial message text. */
-  raw: string | undefined
-  canSetAmount: boolean
-  outcome: FailureOutcome
-}
+  raw: string | undefined;
+  canSetAmount: boolean;
+  outcome: FailureOutcome;
+};
 
 /**
  * The action for a failure the user can't fix on review.
@@ -61,24 +61,20 @@ type FailureContext = {
  * may still land, and a second one must never be possible (#1273 N18). Server text never
  * picks the action.
  */
-export const errorMsgAction = ({
-  raw,
-  canSetAmount,
-  outcome,
-}: FailureContext): ErrorMsgAction => {
-  const isNothingSent = outcome === "notSent" || isNothingSentFailure(raw)
-  if (!isNothingSent) return "home"
-  if (canSetAmount && isAmountFixableError(raw)) return "changeAmount"
-  return "tryAgain"
-}
+export const errorMsgAction = ({ raw, canSetAmount, outcome }: FailureContext): ErrorMsgAction => {
+  const isNothingSent = outcome === 'notSent' || isNothingSentFailure(raw);
+  if (!isNothingSent) return 'home';
+  if (canSetAmount && isAmountFixableError(raw)) return 'changeAmount';
+  return 'tryAgain';
+};
 
 /** `errorMsgAction` bound to the payment on review. */
 export const useErrorMsgAction = (paymentDetail: PaymentDetail<WalletCurrency>) => {
-  const { canSetAmount } = paymentDetail
+  const { canSetAmount } = paymentDetail;
 
   return useCallback(
-    (raw: string | undefined, outcome: FailureOutcome = "failed") =>
+    (raw: string | undefined, outcome: FailureOutcome = 'failed') =>
       errorMsgAction({ raw, canSetAmount, outcome }),
     [canSetAmount],
-  )
-}
+  );
+};

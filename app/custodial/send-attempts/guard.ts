@@ -1,4 +1,4 @@
-import { Network } from "@app/graphql/generated"
+import { Network } from '@app/graphql/generated';
 import {
   FoundPayment,
   GuardedSend,
@@ -8,17 +8,14 @@ import {
   SendAttemptGuard,
   SendAttemptRequest,
   SendAttemptTarget,
-} from "@app/types/send-attempt"
-import { destinationKeyOf } from "@app/utils/send-destination-key"
-import {
-  getHashFromInvoice,
-  Network as NetworkLibGaloy,
-} from "@blinkbitcoin/blink-client"
+} from '@app/types/send-attempt';
+import { destinationKeyOf } from '@app/utils/send-destination-key';
+import { getHashFromInvoice, Network as NetworkLibGaloy } from '@blinkbitcoin/blink-client';
 
-import type { LedgerLookup } from "./ledger-lookup"
-import type { AttemptFinder, CustodialSendAttempt } from "./storage"
-import type { SendAttemptStore } from "./store"
-import type { DestinationTurns } from "./turns"
+import type { LedgerLookup } from './ledger-lookup';
+import type { AttemptFinder, CustodialSendAttempt } from './storage';
+import type { SendAttemptStore } from './store';
+import type { DestinationTurns } from './turns';
 
 /**
  * How long after an attempt last went out its payment can still be missing from the
@@ -26,7 +23,7 @@ import type { DestinationTurns } from "./turns"
  * account's lock, then up to 45 seconds for the payment itself; an attempt still missing
  * three minutes on never reached it.
  */
-export const RULE_OUT_AFTER_MS = 3 * 60 * 1000
+export const RULE_OUT_AFTER_MS = 3 * 60 * 1000;
 
 /**
  * The backend refuses a second request under a key for an hour, answering it with a 409,
@@ -34,7 +31,7 @@ export const RULE_OUT_AFTER_MS = 3 * 60 * 1000
  * refused, and the 409 is looked into. Shorter than the hour, so a retry never goes out
  * under a key the backend has already forgotten.
  */
-export const RETRY_UNDER_KEY_WINDOW_MS = 50 * 60 * 1000
+export const RETRY_UNDER_KEY_WINDOW_MS = 50 * 60 * 1000;
 
 /**
  * How long after its latest try a lost send whose payment landed still stands in front of
@@ -42,61 +39,58 @@ export const RETRY_UNDER_KEY_WINDOW_MS = 50 * 60 * 1000
  * retrying it, from the send screens or after a relaunch. Past it, a send to the
  * destination is a new one made on purpose, and goes out.
  */
-export const HELD_AFTER_LANDING_MS = 50 * 60 * 1000
+export const HELD_AFTER_LANDING_MS = 50 * 60 * 1000;
 
 /** How far before the server's clock reading an attempt's payment can be stamped: the
  *  reading carries the latency of the response it came with, and a one-second resolution. */
-export const LOOK_BACK_MARGIN_SEC = 120
+export const LOOK_BACK_MARGIN_SEC = 120;
 
 /** How far back the look reaches when neither the server's clock nor a known
  *  transaction says when the attempt was made: wide, since the phone's clock can be off. */
-export const LOOK_BACK_WITHOUT_CLOCK_SEC = 24 * 60 * 60
+export const LOOK_BACK_WITHOUT_CLOCK_SEC = 24 * 60 * 60;
 
 /** A 409 races the request it repeats, so its payment may take a moment to show: looked
  *  for this many times, this far apart. */
-export const CONFLICT_LOOKS = 3
-export const CONFLICT_LOOK_DELAY_MS = 2000
+export const CONFLICT_LOOKS = 3;
+export const CONFLICT_LOOK_DELAY_MS = 2000;
 
 /** The account's transactions as the app already holds them, with the newest one's time
  *  (unix seconds, server clock). */
 export type KnownTransactions = {
-  ids: ReadonlyArray<string>
-  newestCreatedAtSec?: number
-}
+  ids: ReadonlyArray<string>;
+  newestCreatedAtSec?: number;
+};
 
 export type GuardDeps = {
-  accountId: () => Promise<string | undefined>
-  network: () => Promise<Network | undefined>
-  knownTransactions: () => KnownTransactions
-  lookUp: (attempt: CustodialSendAttempt) => Promise<LedgerLookup>
-  storeFor: (accountId: string) => SendAttemptStore
-  serverNowMs: () => number | undefined
-  nowMs: () => number
-  wait: (ms: number) => Promise<void>
-  isIdempotencyConflict: (err: unknown) => boolean
-  turns: DestinationTurns
-}
+  accountId: () => Promise<string | undefined>;
+  network: () => Promise<Network | undefined>;
+  knownTransactions: () => KnownTransactions;
+  lookUp: (attempt: CustodialSendAttempt) => Promise<LedgerLookup>;
+  storeFor: (accountId: string) => SendAttemptStore;
+  serverNowMs: () => number | undefined;
+  nowMs: () => number;
+  wait: (ms: number) => Promise<void>;
+  isIdempotencyConflict: (err: unknown) => boolean;
+  turns: DestinationTurns;
+};
 
-const NOT_STARTED = { kind: "notStarted" } as const
-const MAY_STILL_LAND = { kind: "mayStillLand" } as const
-const HISTORY_UNREADABLE = { kind: "historyUnreadable" } as const
+const NOT_STARTED = { kind: 'notStarted' } as const;
+const MAY_STILL_LAND = { kind: 'mayStillLand' } as const;
+const HISTORY_UNREADABLE = { kind: 'historyUnreadable' } as const;
 
-type Refusal = Exclude<GuardedSend<never>, { kind: "sent" }>
+type Refusal = Exclude<GuardedSend<never>, { kind: 'sent' }>;
 
 /** One send's place: what it reads and writes through, and the destination it goes to. */
-type SendPlace = { deps: GuardDeps; store: SendAttemptStore; destination: string }
+type SendPlace = { deps: GuardDeps; store: SendAttemptStore; destination: string };
 
 /** An invoice's payment hash, or undefined when it does not decode for the network. */
-export const paymentHashOf = (
-  paymentRequest: string,
-  network: Network,
-): string | undefined => {
+export const paymentHashOf = (paymentRequest: string, network: Network): string | undefined => {
   try {
-    return getHashFromInvoice(paymentRequest, network as NetworkLibGaloy)
+    return getHashFromInvoice(paymentRequest, network as NetworkLibGaloy);
   } catch {
-    return undefined
+    return undefined;
   }
-}
+};
 
 /**
  * Where an attempt is kept: a Blink user by their username, which the backend matches in
@@ -104,32 +98,32 @@ export const paymentHashOf = (
  * the stores of lost sends know it.
  */
 const destinationOf = ({ target, destination }: SendAttempt): string => {
-  if (target.kind === "user") return `user:${target.username.toLowerCase()}`
-  return `to:${destinationKeyOf(destination)}`
-}
+  if (target.kind === 'user') return `user:${target.username.toLowerCase()}`;
+  return `to:${destinationKeyOf(destination)}`;
+};
 
 const finderOf = async (
   target: SendAttemptTarget,
   network: () => Promise<Network | undefined>,
 ): Promise<AttemptFinder | undefined> => {
   switch (target.kind) {
-    case "invoice": {
-      const knownNetwork = await network()
-      if (!knownNetwork) return undefined
-      const paymentHash = paymentHashOf(target.paymentRequest, knownNetwork)
-      if (!paymentHash) return undefined
-      return { kind: "paymentHash", paymentHash }
+    case 'invoice': {
+      const knownNetwork = await network();
+      if (!knownNetwork) return undefined;
+      const paymentHash = paymentHashOf(target.paymentRequest, knownNetwork);
+      if (!paymentHash) return undefined;
+      return { kind: 'paymentHash', paymentHash };
     }
-    case "address":
-      return { kind: "address", address: target.address }
-    case "user":
+    case 'address':
+      return { kind: 'address', address: target.address };
+    case 'user':
       return {
-        kind: "user",
+        kind: 'user',
         recipientWalletId: target.recipientWalletId,
         username: target.username,
-      }
+      };
   }
-}
+};
 
 /**
  * The earliest the server can stamp a payment made now: its own clock as the latest
@@ -143,16 +137,16 @@ const lookBackFromSec = (
   nowMs: number,
 ): number => {
   if (serverNowMs !== undefined) {
-    return Math.floor(serverNowMs / 1000) - LOOK_BACK_MARGIN_SEC
+    return Math.floor(serverNowMs / 1000) - LOOK_BACK_MARGIN_SEC;
   }
-  if (newestKnownSec !== undefined) return newestKnownSec
-  return Math.floor(nowMs / 1000) - LOOK_BACK_WITHOUT_CLOCK_SEC
-}
+  if (newestKnownSec !== undefined) return newestKnownSec;
+  return Math.floor(nowMs / 1000) - LOOK_BACK_WITHOUT_CLOCK_SEC;
+};
 
 /** The same send asked again: for the same amount as entered, or as it leaves the
  *  wallet, so a switch of wallet for the same amount is still the same send. */
 const isSameRequest = (earlier: SendAttemptRequest, now: SendAttemptRequest): boolean =>
-  earlier.entered === now.entered || earlier.settlement === now.settlement
+  earlier.entered === now.entered || earlier.settlement === now.settlement;
 
 /**
  * Guards custodial sends so that one whose outcome was lost can never be paid again by
@@ -169,13 +163,13 @@ const isSameRequest = (earlier: SendAttemptRequest, now: SendAttemptRequest): bo
 export const guardSendWith =
   (deps: GuardDeps): SendAttemptGuard =>
   async (params) => {
-    const accountId = await deps.accountId()
-    if (!accountId) return NOT_STARTED
-    const destination = destinationOf(params.attempt)
+    const accountId = await deps.accountId();
+    if (!accountId) return NOT_STARTED;
+    const destination = destinationOf(params.attempt);
     return deps.turns(`${accountId}\n${destination}`, params.attempt.idempotencyKey, () =>
       guardTurn(deps, { accountId, destination }, params),
-    )
-  }
+    );
+  };
 
 /** One send's turn at its destination: from reading what the send before it left, to
  *  its own answer. */
@@ -184,30 +178,30 @@ const guardTurn = async <R>(
   { accountId, destination }: { accountId: string; destination: string },
   { attempt, send, answerOf }: GuardSendParams<R>,
 ): Promise<GuardedSend<R>> => {
-  const store = deps.storeFor(accountId)
+  const store = deps.storeFor(accountId);
   /** Nothing goes out before what an earlier launch kept is read back: one of its
    *  attempts may be this send's, paid already. */
-  const isStoredRead = await store.isRead()
-  if (!isStoredRead) return NOT_STARTED
+  const isStoredRead = await store.isRead();
+  if (!isStoredRead) return NOT_STARTED;
 
-  const place: SendPlace = { deps, store, destination }
-  const earlier = store.get(destination)
-  const retried = retriedAttemptOf(earlier, attempt, deps.nowMs())
-  const mustClearEarlier = earlier !== undefined && retried === undefined
+  const place: SendPlace = { deps, store, destination };
+  const earlier = store.get(destination);
+  const retried = retriedAttemptOf(earlier, attempt, deps.nowMs());
+  const mustClearEarlier = earlier !== undefined && retried === undefined;
   if (mustClearEarlier) {
-    const refusal = await clearEarlier(place, earlier, attempt.request)
-    if (refusal) return refusal
+    const refusal = await clearEarlier(place, earlier, attempt.request);
+    if (refusal) return refusal;
   }
 
   const record = retried
     ? { ...retried, lastSentAtMs: deps.nowMs() }
-    : await recordOf(deps, attempt)
-  if (!record) return NOT_STARTED
-  const isStored = await store.writeAhead(destination, record)
-  if (!isStored) return NOT_STARTED
+    : await recordOf(deps, attempt);
+  if (!record) return NOT_STARTED;
+  const isStored = await store.writeAhead(destination, record);
+  if (!isStored) return NOT_STARTED;
 
-  return sendRecorded(place, record, { send, answerOf })
-}
+  return sendRecorded(place, record, { send, answerOf });
+};
 
 /** The earlier attempt this send retries under its own key, while the backend still
  *  refuses a duplicate under it. */
@@ -216,12 +210,12 @@ const retriedAttemptOf = (
   attempt: SendAttempt,
   nowMs: number,
 ): CustodialSendAttempt | undefined => {
-  if (!earlier) return undefined
-  const isSameKey = earlier.idempotencyKey === attempt.idempotencyKey
-  const isKeyRemembered = nowMs - earlier.firstSentAtMs < RETRY_UNDER_KEY_WINDOW_MS
-  const isRetry = isSameKey && isKeyRemembered
-  return isRetry ? earlier : undefined
-}
+  if (!earlier) return undefined;
+  const isSameKey = earlier.idempotencyKey === attempt.idempotencyKey;
+  const isKeyRemembered = nowMs - earlier.firstSentAtMs < RETRY_UNDER_KEY_WINDOW_MS;
+  const isRetry = isSameKey && isKeyRemembered;
+  return isRetry ? earlier : undefined;
+};
 
 /**
  * What an earlier attempt to the destination leaves in the way: its payment, found for
@@ -235,32 +229,30 @@ const clearEarlier = async (
   earlier: CustodialSendAttempt,
   request: SendAttemptRequest,
 ): Promise<Refusal | undefined> => {
-  const lookup = await deps.lookUp(earlier)
-  if (lookup.status === "unreadable") return HISTORY_UNREADABLE
-  if (lookup.status === "found") {
-    await store.settle(destination, earlier.idempotencyKey)
-    const isPastHold = deps.nowMs() - earlier.lastSentAtMs >= HELD_AFTER_LANDING_MS
-    if (isPastHold) return undefined
-    const kind = isSameRequest(earlier.request, request)
-      ? "foundThisSend"
-      : "foundEarlierPayment"
-    return { kind, payment: lookup.payment }
+  const lookup = await deps.lookUp(earlier);
+  if (lookup.status === 'unreadable') return HISTORY_UNREADABLE;
+  if (lookup.status === 'found') {
+    await store.settle(destination, earlier.idempotencyKey);
+    const isPastHold = deps.nowMs() - earlier.lastSentAtMs >= HELD_AFTER_LANDING_MS;
+    if (isPastHold) return undefined;
+    const kind = isSameRequest(earlier.request, request) ? 'foundThisSend' : 'foundEarlierPayment';
+    return { kind, payment: lookup.payment };
   }
-  const isTooRecent = deps.nowMs() - earlier.lastSentAtMs < RULE_OUT_AFTER_MS
-  if (isTooRecent) return MAY_STILL_LAND
-  await store.settle(destination, earlier.idempotencyKey)
-  return undefined
-}
+  const isTooRecent = deps.nowMs() - earlier.lastSentAtMs < RULE_OUT_AFTER_MS;
+  if (isTooRecent) return MAY_STILL_LAND;
+  await store.settle(destination, earlier.idempotencyKey);
+  return undefined;
+};
 
 const recordOf = async (
   deps: GuardDeps,
   attempt: SendAttempt,
 ): Promise<CustodialSendAttempt | undefined> => {
   /** An attempt the history could never find is never made. */
-  const finder = await finderOf(attempt.target, deps.network)
-  if (!finder) return undefined
-  const nowMs = deps.nowMs()
-  const known = deps.knownTransactions()
+  const finder = await finderOf(attempt.target, deps.network);
+  if (!finder) return undefined;
+  const nowMs = deps.nowMs();
+  const known = deps.knownTransactions();
   return {
     idempotencyKey: attempt.idempotencyKey,
     finder,
@@ -270,8 +262,8 @@ const recordOf = async (
     lastSentAtMs: nowMs,
     lookBackFromSec: lookBackFromSec(deps.serverNowMs(), known.newestCreatedAtSec, nowMs),
     knownTransactionIds: known.ids,
-  }
-}
+  };
+};
 
 /**
  * Sends, with the attempt stored. An answer that settles the outcome either way takes it
@@ -282,33 +274,33 @@ const recordOf = async (
 const sendRecorded = async <R>(
   { deps, store, destination }: SendPlace,
   record: CustodialSendAttempt,
-  { send, answerOf }: Pick<GuardSendParams<R>, "send" | "answerOf">,
+  { send, answerOf }: Pick<GuardSendParams<R>, 'send' | 'answerOf'>,
 ): Promise<GuardedSend<R>> => {
   const outcome = await send().then(
     (result) => ({ result }),
     (error: unknown) => ({ error }),
-  )
-  if ("result" in outcome) {
-    const isAnswered = answerOf(outcome.result) !== SendAnswer.Unknown
-    if (isAnswered) await store.settle(destination, record.idempotencyKey)
-    return { kind: "sent", result: outcome.result }
+  );
+  if ('result' in outcome) {
+    const isAnswered = answerOf(outcome.result) !== SendAnswer.Unknown;
+    if (isAnswered) await store.settle(destination, record.idempotencyKey);
+    return { kind: 'sent', result: outcome.result };
   }
 
-  const isConflict = deps.isIdempotencyConflict(outcome.error)
-  const found = isConflict ? await findAfterConflict(deps, record) : undefined
-  if (!found) throw outcome.error
-  await store.settle(destination, record.idempotencyKey)
-  return { kind: "foundThisSend", payment: found }
-}
+  const isConflict = deps.isIdempotencyConflict(outcome.error);
+  const found = isConflict ? await findAfterConflict(deps, record) : undefined;
+  if (!found) throw outcome.error;
+  await store.settle(destination, record.idempotencyKey);
+  return { kind: 'foundThisSend', payment: found };
+};
 
 const findAfterConflict = async (
   deps: GuardDeps,
   record: CustodialSendAttempt,
 ): Promise<FoundPayment | undefined> => {
   for (let look = 0; look < CONFLICT_LOOKS; look += 1) {
-    if (look > 0) await deps.wait(CONFLICT_LOOK_DELAY_MS)
-    const lookup = await deps.lookUp(record)
-    if (lookup.status === "found") return lookup.payment
+    if (look > 0) await deps.wait(CONFLICT_LOOK_DELAY_MS);
+    const lookup = await deps.lookUp(record);
+    if (lookup.status === 'found') return lookup.payment;
   }
-  return undefined
-}
+  return undefined;
+};

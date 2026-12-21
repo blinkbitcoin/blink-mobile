@@ -8,4 +8,4 @@ export const radius = {
    * The corner radius (px) for centred popup modals.
    */
   popup: 20,
-}
+};

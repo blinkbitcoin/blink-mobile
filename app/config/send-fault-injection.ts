@@ -1,4 +1,4 @@
-import { createExternalStore, useExternalStore } from "@app/utils/external-store"
+import { createExternalStore, useExternalStore } from '@app/utils/external-store';
 
 /**
  * A developer-only switch that breaks custodial sends on purpose, so what the app does
@@ -11,37 +11,36 @@ import { createExternalStore, useExternalStore } from "@app/utils/external-store
  * a relaunch, as when trying an app closed mid-send, starts with it off.
  */
 export const SendFaultMode = {
-  Off: "off",
+  Off: 'off',
   /** The send reaches the backend, and its answer is dropped on the way back. */
-  DropAnswer: "dropAnswer",
+  DropAnswer: 'dropAnswer',
   /** The send never leaves the phone. */
-  FailBeforeSend: "failBeforeSend",
+  FailBeforeSend: 'failBeforeSend',
   /** The send reaches the backend, and its answer is dropped 90 seconds after it came. */
-  SlowThenDrop: "slowThenDrop",
+  SlowThenDrop: 'slowThenDrop',
   /** The look for an earlier send fails, as with no connection. */
-  HistoryDown: "historyDown",
-} as const
+  HistoryDown: 'historyDown',
+} as const;
 
-export type SendFaultMode = (typeof SendFaultMode)[keyof typeof SendFaultMode]
+export type SendFaultMode = (typeof SendFaultMode)[keyof typeof SendFaultMode];
 
-export const SEND_FAULT_MODES: readonly SendFaultMode[] = Object.values(SendFaultMode)
+export const SEND_FAULT_MODES: readonly SendFaultMode[] = Object.values(SendFaultMode);
 
-const isInjectionAvailable = (): boolean => __DEV__
+const isInjectionAvailable = (): boolean => __DEV__;
 
-const store = createExternalStore<SendFaultMode>(SendFaultMode.Off)
+const store = createExternalStore<SendFaultMode>(SendFaultMode.Off);
 
-const getSnapshot = (): SendFaultMode =>
-  isInjectionAvailable() ? store.get() : SendFaultMode.Off
+const getSnapshot = (): SendFaultMode => (isInjectionAvailable() ? store.get() : SendFaultMode.Off);
 
 export const setSendFaultMode = (mode: SendFaultMode): void => {
-  if (!isInjectionAvailable()) return
-  store.set(mode)
-}
+  if (!isInjectionAvailable()) return;
+  store.set(mode);
+};
 
 /** Synchronous read for the Apollo link, which sits in no component. */
-export const getSendFaultMode = (): SendFaultMode => getSnapshot()
+export const getSendFaultMode = (): SendFaultMode => getSnapshot();
 
-export const useSendFaultMode = (): SendFaultMode => useExternalStore(store, getSnapshot)
+export const useSendFaultMode = (): SendFaultMode => useExternalStore(store, getSnapshot);
 
 /** Test seam: back to off. */
-export const resetSendFaultModeForTests = store.reset
+export const resetSendFaultModeForTests = store.reset;

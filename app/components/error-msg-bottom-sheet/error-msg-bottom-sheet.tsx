@@ -1,32 +1,32 @@
-import React from "react"
-import { View } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import React from 'react';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
-import { BottomSheet } from "@app/components/bottom-sheet"
-import { IconHero } from "@app/components/icon-hero"
-import { useErrorHaptic } from "@app/hooks/use-error-haptic"
-import { makeStyles, useTheme } from "@rn-vui/themed"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BottomSheet } from '@app/components/bottom-sheet';
+import { IconHero } from '@app/components/icon-hero';
+import { useErrorHaptic } from '@app/hooks/use-error-haptic';
+import { makeStyles, useTheme } from '@rn-vui/themed';
 
 type ErrorMsgBottomSheetProps = {
-  isVisible: boolean
-  onClose: () => void
-  title: string
+  isVisible: boolean;
+  onClose: () => void;
+  title: string;
   /** Usually text; a node for a body that carries a link, styled as the text one is. */
-  body: React.ReactNode
-  primaryLabel: string
-  onPrimaryPress: () => void
+  body: React.ReactNode;
+  primaryLabel: string;
+  onPrimaryPress: () => void;
   /** A second way on, under the action, for a warning the user may accept. */
-  secondaryLabel?: string
-  onSecondaryPress?: () => void
+  secondaryLabel?: string;
+  onSecondaryPress?: () => void;
   /** False for a notice the user only acknowledges: nothing failed, so nothing buzzes.
    *  Errors and warnings keep the error haptic. */
-  hasHaptic?: boolean
+  hasHaptic?: boolean;
   /** Called once the sheet's window has gone, for a modal that has to follow it. */
-  onHidden?: () => void
-  testID?: string
-}
+  onHidden?: () => void;
+  testID?: string;
+};
 
 /**
  * Figma's `error-msg-bottom-sheet` (Send 3.0, blink-wip#1275): something the
@@ -58,16 +58,16 @@ export const ErrorMsgBottomSheet: React.FC<ErrorMsgBottomSheetProps> = ({
   onHidden,
   testID,
 }) => {
-  const { bottom } = useSafeAreaInsets()
-  const styles = useStyles({ bottom })
+  const { bottom } = useSafeAreaInsets();
+  const styles = useStyles({ bottom });
   const {
     theme: { colors },
-  } = useTheme()
-  useErrorHaptic((hasHaptic && isVisible) || undefined)
+  } = useTheme();
+  useErrorHaptic((hasHaptic && isVisible) || undefined);
 
   const whileOpen = (action: () => void) => () => {
-    if (isVisible) action()
-  }
+    if (isVisible) action();
+  };
 
   return (
     <BottomSheet
@@ -80,22 +80,11 @@ export const ErrorMsgBottomSheet: React.FC<ErrorMsgBottomSheetProps> = ({
       testID={testID}
       header={
         <View style={styles.content}>
-          <IconHero
-            icon="warning"
-            iconColor={colors.warning}
-            title={title}
-            subtitle={body}
-          />
+          <IconHero icon="warning" iconColor={colors.warning} title={title} subtitle={body} />
           <View style={styles.actions}>
-            <GaloyPrimaryButton
-              title={primaryLabel}
-              onPress={whileOpen(onPrimaryPress)}
-            />
+            <GaloyPrimaryButton title={primaryLabel} onPress={whileOpen(onPrimaryPress)} />
             {secondaryLabel && onSecondaryPress ? (
-              <GaloySecondaryButton
-                title={secondaryLabel}
-                onPress={whileOpen(onSecondaryPress)}
-              />
+              <GaloySecondaryButton title={secondaryLabel} onPress={whileOpen(onSecondaryPress)} />
             ) : null}
           </View>
         </View>
@@ -103,8 +92,8 @@ export const ErrorMsgBottomSheet: React.FC<ErrorMsgBottomSheetProps> = ({
     >
       {null}
     </BottomSheet>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles((_, { bottom }: { bottom: number }) => ({
   // Figma: 20 at the sides and 20 under the CTA, above the home indicator.
@@ -116,4 +105,4 @@ const useStyles = makeStyles((_, { bottom }: { bottom: number }) => ({
   actions: {
     gap: 10,
   },
-}))
+}));

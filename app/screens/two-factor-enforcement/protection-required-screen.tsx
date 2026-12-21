@@ -1,39 +1,34 @@
-import React, { useCallback, useEffect } from "react"
+import React, { useCallback, useEffect } from 'react';
 
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
-import { IconNamesType } from "@app/components/atomic/galoy-icon"
-import { CloseHeader } from "@app/components/close-header"
-import { IconHero } from "@app/components/icon-hero"
-import { StepLayout } from "@app/components/step-layout"
-import { useTwoFactorEnforcement } from "@app/custodial/providers/two-factor-enforcement"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useHardwareBackGuard } from "@app/screens/account-migration/hooks/use-hardware-back-guard"
-import { toBtcMoneyAmount, toUsdMoneyAmount } from "@app/types/amounts"
-import { TwoFactorPrompt } from "@app/types/two-factor-enforcement"
-import {
-  logTwoFactorNonCustodialChosen,
-  logTwoFactorPromptShown,
-} from "@app/utils/analytics"
-import { testProps } from "@app/utils/testProps"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { IconNamesType } from '@app/components/atomic/galoy-icon';
+import { CloseHeader } from '@app/components/close-header';
+import { IconHero } from '@app/components/icon-hero';
+import { StepLayout } from '@app/components/step-layout';
+import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useHardwareBackGuard } from '@app/screens/account-migration/hooks/use-hardware-back-guard';
+import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { TwoFactorPrompt } from '@app/types/two-factor-enforcement';
+import { logTwoFactorNonCustodialChosen, logTwoFactorPromptShown } from '@app/utils/analytics';
+import { testProps } from '@app/utils/testProps';
 
 /** The hero names the wallet that crossed, as the title does: the warning sign for the
  *  bitcoin wallet, the dollar sign for the dollar wallet. */
 const highBalanceIcon = (currency: WalletCurrency): IconNamesType =>
-  currency === WalletCurrency.Usd ? "dollar" : "warning"
+  currency === WalletCurrency.Usd ? 'dollar' : 'warning';
 
 /** The threshold the title quotes, as an amount of the wallet that crossed it. */
 const highBalanceAmount = (currency: WalletCurrency, threshold: number) =>
-  currency === WalletCurrency.Usd
-    ? toUsdMoneyAmount(threshold)
-    : toBtcMoneyAmount(threshold)
+  currency === WalletCurrency.Usd ? toUsdMoneyAmount(threshold) : toBtcMoneyAmount(threshold);
 
 /**
  * The blocking screen of the enforced tier, standing in for the home at every
@@ -46,44 +41,44 @@ const highBalanceAmount = (currency: WalletCurrency, threshold: number) =>
  * goes with it.
  */
 export const TwoFactorProtectionRequiredScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { formatMoneyAmount } = useDisplayCurrency()
+  } = useTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { formatMoneyAmount } = useDisplayCurrency();
   const {
     unmetTier,
     enforcedCurrency,
     enforcedThreshold,
     isHoldingEnforcedThreshold,
     isCustodyExitOffered,
-  } = useTwoFactorEnforcement()
+  } = useTwoFactorEnforcement();
 
   useEffect(() => {
     logTwoFactorPromptShown({
       tier: unmetTier,
       prompt: TwoFactorPrompt.ProtectionRequiredScreen,
-    })
-  }, [unmetTier])
+    });
+  }, [unmetTier]);
 
   /** No handler: a blocking screen swallows the hardware back rather than letting the
    *  app go. */
-  useHardwareBackGuard(undefined)
+  useHardwareBackGuard(undefined);
 
   /** The gate stands in for the home, so the onboarding closes back to the home, where
    *  the gate decides again with the authenticator just added. */
   const handleSetAuthenticator = useCallback(() => {
-    navigation.navigate("totpRegistrationIntro", {
+    navigation.navigate('totpRegistrationIntro', {
       origin: { prompt: TwoFactorPrompt.ProtectionRequiredScreen },
-    })
-  }, [navigation])
+    });
+  }, [navigation]);
 
   const handleMove = useCallback(() => {
-    logTwoFactorNonCustodialChosen({ tier: unmetTier })
-    navigation.navigate("accountMigrationEntry")
-  }, [navigation, unmetTier])
+    logTwoFactorNonCustodialChosen({ tier: unmetTier });
+    navigation.navigate('accountMigrationEntry');
+  }, [navigation, unmetTier]);
 
   /** The amount is stated only while the account still holds it: the tier stays once
    *  reached, and a title that claims a balance the account no longer has is wrong. */
@@ -94,7 +89,7 @@ export const TwoFactorProtectionRequiredScreen: React.FC = () => {
           noFractionDigits: true,
         }),
       })
-    : LL.TwoFactorEnforcement.protectionRequiredTitle()
+    : LL.TwoFactorEnforcement.protectionRequiredTitle();
 
   /** The header row is kept, empty, so the hero sits where it does on every other
    *  screen of the flow instead of climbing into the gap. */
@@ -108,13 +103,13 @@ export const TwoFactorProtectionRequiredScreen: React.FC = () => {
           <GaloyPrimaryButton
             title={LL.TwoFactorEnforcement.setAuthenticator()}
             onPress={handleSetAuthenticator}
-            {...testProps("two-factor-protection-authenticator")}
+            {...testProps('two-factor-protection-authenticator')}
           />
           {isCustodyExitOffered && (
             <GaloySecondaryButton
               title={LL.AccountMigration.moveToNonCustodial()}
               onPress={handleMove}
-              {...testProps("two-factor-protection-move")}
+              {...testProps('two-factor-protection-move')}
             />
           )}
         </>
@@ -131,8 +126,8 @@ export const TwoFactorProtectionRequiredScreen: React.FC = () => {
         }
       />
     </StepLayout>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   content: {
@@ -140,6 +135,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   description: {
     color: colors.textSecondary,
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));

@@ -1,1 +1,1 @@
-export * from "./mountain-header"
+export * from './mountain-header';

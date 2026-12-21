@@ -1,1 +1,1 @@
-export * from "./custom-modal"
+export * from './custom-modal';

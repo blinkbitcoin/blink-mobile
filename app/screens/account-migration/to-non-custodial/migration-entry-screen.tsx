@@ -1,47 +1,42 @@
-import React, { useEffect } from "react"
+import React, { useEffect } from 'react';
 
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { useFeatureFlags } from "@app/config/feature-flags-context"
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { useFeatureFlags } from '@app/config/feature-flags-context';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
   useMigrationCheckpoint,
   useSelfCustodialDisabled,
-} from "@app/screens/account-migration/hooks"
-import { useMigrationLock } from "@app/screens/account-migration/hooks/use-migration-lock"
-import { resolveCommitPointRoute } from "@app/screens/account-migration/utils/migration-checkpoint-storage"
+} from '@app/screens/account-migration/hooks';
+import { useMigrationLock } from '@app/screens/account-migration/hooks/use-migration-lock';
+import { resolveCommitPointRoute } from '@app/screens/account-migration/utils/migration-checkpoint-storage';
 import {
   overdueReceiveSupport,
   resolveAwaitedReceiveAnswer,
-} from "@app/screens/account-migration/utils/migration-receive-wait"
-import { statusUnrecognisedSupport } from "@app/screens/account-migration/utils/server-migration-flow"
-import { CommitPointRoute } from "@app/types/migration"
-import { AccountType } from "@app/types/wallet"
-import { toastShow } from "@app/utils/toast"
+} from '@app/screens/account-migration/utils/migration-receive-wait';
+import { statusUnrecognisedSupport } from '@app/screens/account-migration/utils/server-migration-flow';
+import { CommitPointRoute } from '@app/types/migration';
+import { AccountType } from '@app/types/wallet';
+import { toastShow } from '@app/utils/toast';
 
 /** The single dispatcher for every migration entry: the deeplink (blink://account-migration),
  *  the Settings row and the home bulletin all route here, so this is the one place that
  *  decides resume-vs-fresh. Enforcing the kill-switch here keeps any entry point from leaking
  *  a resume past the choke point. It replaces itself so it never stays in the stack. */
 export const MigrationEntryScreen: React.FC = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { activeAccount, loading: registryLoading } = useAccountRegistry()
-  const {
-    loading,
-    replaceToCheckpoint,
-    isAtCommitPoint,
-    isStartConfirmed,
-    checkpointOwnerId,
-  } = useMigrationCheckpoint()
-  const { flow, loading: lockLoading } = useMigrationLock()
-  const { LL } = useI18nContext()
-  const isSelfCustodialDisabled = useSelfCustodialDisabled()
-  const { remoteConfigReady } = useFeatureFlags()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { activeAccount, loading: registryLoading } = useAccountRegistry();
+  const { loading, replaceToCheckpoint, isAtCommitPoint, isStartConfirmed, checkpointOwnerId } =
+    useMigrationCheckpoint();
+  const { flow, loading: lockLoading } = useMigrationLock();
+  const { LL } = useI18nContext();
+  const isSelfCustodialDisabled = useSelfCustodialDisabled();
+  const { remoteConfigReady } = useFeatureFlags();
 
-  const isSelfCustodialAccount = activeAccount?.type === AccountType.SelfCustodial
+  const isSelfCustodialAccount = activeAccount?.type === AccountType.SelfCustodial;
 
   /** Only the commit point resumes (#4109): a flow left before it restarts at the gate, so
    *  reopening replays the whole thing from its first step instead of dropping the user
@@ -61,66 +56,66 @@ export const MigrationEntryScreen: React.FC = () => {
    *    again only gets it back, and the gate would walk the user into the same dead end;
    *  - anything else goes to the gate: a flow support cleared starts over there, and an
    *    unanswered read blocks there with a retry. */
-  const commitPointRoute = resolveCommitPointRoute(flow, isStartConfirmed)
-  const isCommitPointActive = !isSelfCustodialDisabled && isAtCommitPoint
-  const isResumeRoute = commitPointRoute === CommitPointRoute.Resume
-  const isAwaitSwapRoute = commitPointRoute === CommitPointRoute.AwaitSwap
-  const isHandOverRoute = commitPointRoute === CommitPointRoute.HandOver
-  const shouldResume = isCommitPointActive && isResumeRoute
-  const isAwaitingSwap = isCommitPointActive && isAwaitSwapRoute
-  const isHandedOver = isCommitPointActive && isHandOverRoute
+  const commitPointRoute = resolveCommitPointRoute(flow, isStartConfirmed);
+  const isCommitPointActive = !isSelfCustodialDisabled && isAtCommitPoint;
+  const isResumeRoute = commitPointRoute === CommitPointRoute.Resume;
+  const isAwaitSwapRoute = commitPointRoute === CommitPointRoute.AwaitSwap;
+  const isHandOverRoute = commitPointRoute === CommitPointRoute.HandOver;
+  const shouldResume = isCommitPointActive && isResumeRoute;
+  const isAwaitingSwap = isCommitPointActive && isAwaitSwapRoute;
+  const isHandedOver = isCommitPointActive && isHandOverRoute;
 
   useEffect(() => {
     /** Wait for the account list and the flag too, not just the checkpoint: an unhydrated
      *  registry reads as non-self-custodial (bouncing an SC user into the custodial gate),
      *  and an unresolved flag reads as enabled (slipping a resume past a disabled stack). */
-    if (loading || registryLoading || lockLoading || !remoteConfigReady) return
+    if (loading || registryLoading || lockLoading || !remoteConfigReady) return;
 
     /** This screen renders nothing, so leaving it goes back to wherever the entry came
      *  from, or home when there is nothing to go back to. */
     const leave = (): void => {
       if (navigation.canGoBack()) {
-        navigation.goBack()
-        return
+        navigation.goBack();
+        return;
       }
-      navigation.replace("Primary")
-    }
+      navigation.replace('Primary');
+    };
 
     if (isSelfCustodialAccount) {
-      leave()
-      return
+      leave();
+      return;
     }
 
     if (isAwaitingSwap) {
       /** Genuinely late funds go to support, anything sooner gets a notice: the step
        *  routing's rule, so a tap here and a tap on a step never disagree. */
-      const answer = resolveAwaitedReceiveAnswer(LL)
-      if (answer.kind === "support") {
+      const answer = resolveAwaitedReceiveAnswer(LL);
+      if (answer.kind === 'support') {
         navigation.replace(
-          "accountMigrationContactSupport",
+          'accountMigrationContactSupport',
           overdueReceiveSupport(checkpointOwnerId),
-        )
-        return
+        );
+        return;
       }
-      toastShow({ message: answer.message, LL, type: "warning" })
-      leave()
-      return
+      toastShow({ message: answer.message, LL, type: 'warning' });
+      leave();
+      return;
     }
 
     if (isHandedOver) {
       navigation.replace(
-        "accountMigrationContactSupport",
+        'accountMigrationContactSupport',
         statusUnrecognisedSupport(checkpointOwnerId),
-      )
-      return
+      );
+      return;
     }
 
     if (shouldResume) {
-      replaceToCheckpoint()
-      return
+      replaceToCheckpoint();
+      return;
     }
 
-    navigation.replace("accountMigrationStart")
+    navigation.replace('accountMigrationStart');
   }, [
     loading,
     registryLoading,
@@ -134,7 +129,7 @@ export const MigrationEntryScreen: React.FC = () => {
     replaceToCheckpoint,
     navigation,
     LL,
-  ])
+  ]);
 
-  return null
-}
+  return null;
+};

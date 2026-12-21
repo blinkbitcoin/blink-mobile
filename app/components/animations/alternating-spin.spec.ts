@@ -1,7 +1,7 @@
-import { renderHook, act } from "@testing-library/react-hooks"
-import { View } from "react-native"
+import { renderHook, act } from '@testing-library/react-hooks';
+import { View } from 'react-native';
 
-jest.mock("react-native-reanimated", () => ({
+jest.mock('react-native-reanimated', () => ({
   __esModule: true,
   default: { View },
   useSharedValue: (initial: number) => ({ value: initial }),
@@ -11,59 +11,59 @@ jest.mock("react-native-reanimated", () => ({
   Easing: {
     bezier: () => jest.fn(),
   },
-}))
+}));
 
-import { useAlternatingSpin } from "@app/components/animations/alternating-spin"
+import { useAlternatingSpin } from '@app/components/animations/alternating-spin';
 
-describe("useAlternatingSpin", () => {
-  it("returns triggerSpin and spinStyle", () => {
-    const { result } = renderHook(() => useAlternatingSpin())
+describe('useAlternatingSpin', () => {
+  it('returns triggerSpin and spinStyle', () => {
+    const { result } = renderHook(() => useAlternatingSpin());
 
-    expect(typeof result.current.triggerSpin).toBe("function")
-    expect(result.current.spinStyle).toBeDefined()
-  })
+    expect(typeof result.current.triggerSpin).toBe('function');
+    expect(result.current.spinStyle).toBeDefined();
+  });
 
-  it("triggerSpin does not throw", () => {
-    const { result } = renderHook(() => useAlternatingSpin())
+  it('triggerSpin does not throw', () => {
+    const { result } = renderHook(() => useAlternatingSpin());
 
     expect(() => {
       act(() => {
-        result.current.triggerSpin()
-      })
-    }).not.toThrow()
-  })
+        result.current.triggerSpin();
+      });
+    }).not.toThrow();
+  });
 
-  it("spinStyle contains transform with rotation", () => {
-    const { result } = renderHook(() => useAlternatingSpin())
+  it('spinStyle contains transform with rotation', () => {
+    const { result } = renderHook(() => useAlternatingSpin());
 
-    expect(result.current.spinStyle).toHaveProperty("transform")
-  })
+    expect(result.current.spinStyle).toHaveProperty('transform');
+  });
 
-  it("accepts custom duration", () => {
-    const { result } = renderHook(() => useAlternatingSpin(500))
+  it('accepts custom duration', () => {
+    const { result } = renderHook(() => useAlternatingSpin(500));
 
-    expect(typeof result.current.triggerSpin).toBe("function")
-  })
+    expect(typeof result.current.triggerSpin).toBe('function');
+  });
 
-  it("triggerSpin is a function after rerender", () => {
-    const { result, rerender } = renderHook(() => useAlternatingSpin())
+  it('triggerSpin is a function after rerender', () => {
+    const { result, rerender } = renderHook(() => useAlternatingSpin());
 
-    rerender()
+    rerender();
 
-    expect(typeof result.current.triggerSpin).toBe("function")
-  })
+    expect(typeof result.current.triggerSpin).toBe('function');
+  });
 
-  it("alternates direction on consecutive calls", () => {
-    const { result } = renderHook(() => useAlternatingSpin())
-
-    act(() => {
-      result.current.triggerSpin()
-    })
+  it('alternates direction on consecutive calls', () => {
+    const { result } = renderHook(() => useAlternatingSpin());
 
     act(() => {
-      result.current.triggerSpin()
-    })
+      result.current.triggerSpin();
+    });
 
-    expect(result.current.spinStyle).toBeDefined()
-  })
-})
+    act(() => {
+      result.current.triggerSpin();
+    });
+
+    expect(result.current.spinStyle).toBeDefined();
+  });
+});

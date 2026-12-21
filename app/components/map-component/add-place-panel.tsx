@@ -1,4 +1,4 @@
-import React from "react"
+import React from 'react';
 import {
   AccessibilityInfo,
   Text as NativeText,
@@ -6,9 +6,9 @@ import {
   TextInput,
   TextProps,
   View,
-} from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 
 import {
   LatLng,
@@ -18,27 +18,27 @@ import {
   SUBMITTABLE_PLACE_CATEGORIES,
   buildPlaceSubmission,
   formatCoordinates,
-} from "@app/btcmap"
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { BottomSheet } from "@app/components/bottom-sheet"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { fonts } from "@app/rne-theme/fonts"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
-import { groupTitleGap } from "@app/rne-theme/tokens"
+} from '@app/btcmap';
+import { radius } from '@app/rne-theme/radius';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BottomSheet } from '@app/components/bottom-sheet';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 
 // Phosphor draws its X at about 70% of the box, so 24 is what puts the glyph at
 // the 17.5 the design draws in its 20 frame.
-const CLOSE_ICON_SIZE = 24
+const CLOSE_ICON_SIZE = 24;
 
 // Each header icon's slop takes its target to 48, Android's minimum and over
 // iOS's 44: the 24 X needs 12 a side, the 20 arrow 14.
-const MIN_TARGET = 48
+const MIN_TARGET = 48;
 const HEADER_ICON_HIT_SLOP = {
   back: (MIN_TARGET - 20) / 2,
   close: (MIN_TARGET - CLOSE_ICON_SIZE) / 2,
-}
+};
 
 type Props = {
   /**
@@ -47,21 +47,21 @@ type Props = {
    * place: this is what is submitted, taken as it stood when Continue was
    * pressed rather than as it stands when Submit is.
    */
-  location: LatLng
+  location: LatLng;
   /**
    * Sends the place. Resolves to why it did not go — a message ready to be
    * read — or to null when it did, on which the panel closes itself the way
    * the X closes it.
    */
-  onSubmit: (submission: PlaceSubmission) => Promise<string | null>
-  onClose: () => void
+  onSubmit: (submission: PlaceSubmission) => Promise<string | null>;
+  onClose: () => void;
   /**
    * Told when Continue fixes the place's location, and told `null` when Back
    * releases it. From then on the map is no longer the control for where the
    * place is, so it has to stop presenting itself as one.
    */
-  onPin?: (location: LatLng | null) => void
-}
+  onPin?: (location: LatLng | null) => void;
+};
 
 /**
  * What is being added, in two steps: where the place is and what it is
@@ -84,18 +84,13 @@ type Props = {
  * be filled in alongside, and the pin usually wants placing before there is
  * anything to type.
  */
-export const AddPlacePanel: React.FC<Props> = ({
-  location,
-  onSubmit,
-  onClose,
-  onPin,
-}) => {
+export const AddPlacePanel: React.FC<Props> = ({ location, onSubmit, onClose, onPin }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const insets = useSafeAreaInsets()
-  const styles = useStyles({ bottomInset: insets.bottom })
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const insets = useSafeAreaInsets();
+  const styles = useStyles({ bottomInset: insets.bottom });
 
   // Which half of the question is being answered. Where the place is and what
   // it is called come first because they are what the map above is for — the
@@ -105,28 +100,28 @@ export const AddPlacePanel: React.FC<Props> = ({
   // and only then calls `onClose` to be taken off the map's layout. Calling it
   // from the X directly would take the panel away in the frame it was pressed,
   // while a drag slid it out — two exits from one surface.
-  const [isOpen, setOpen] = React.useState(true)
+  const [isOpen, setOpen] = React.useState(true);
 
-  const [step, setStep] = React.useState<"details" | "category">("details")
+  const [step, setStep] = React.useState<'details' | 'category'>('details');
   // The first thing on whichever step is showing. The button that changed the
   // step is gone from the step it leads to, so a screen reader's focus has
   // nowhere to stay: it is put here instead, and the step reads from its top.
-  const stepStartRef = React.useRef<NativeText>(null)
+  const stepStartRef = React.useRef<NativeText>(null);
   // A types-only gap: `@rn-vui/themed` declares Text's ref as a ref to its
   // props, and forwards the ref to the native Text, which is what the focus
   // call below takes.
-  const stepStartLabelRef = stepStartRef as unknown as React.Ref<TextProps>
-  const hasChangedStep = React.useRef(false)
+  const stepStartLabelRef = stepStartRef as unknown as React.Ref<TextProps>;
+  const hasChangedStep = React.useRef(false);
   React.useEffect(() => {
     // Not on open: nothing is focused then, on purpose — see above.
     if (!hasChangedStep.current) {
-      hasChangedStep.current = true
-      return
+      hasChangedStep.current = true;
+      return;
     }
     if (stepStartRef.current) {
-      AccessibilityInfo.sendAccessibilityEvent(stepStartRef.current, "focus")
+      AccessibilityInfo.sendAccessibilityEvent(stepStartRef.current, 'focus');
     }
-  }, [step])
+  }, [step]);
   // The pin as it stood when Continue was pressed. The map above stays
   // pannable the whole time this is open — that is the reason it is a panel —
   // and the coordinate row is on the first step while the send is on the
@@ -135,74 +130,74 @@ export const AddPlacePanel: React.FC<Props> = ({
   // Continue means "this is the place", which is what splitting the two steps
   // implies to whoever pressed it. Stepping back releases it, since the row
   // that shows the pin is back on screen and following the map again.
-  const [pinnedLocation, setPinnedLocation] = React.useState<LatLng | null>(null)
-  const [name, setName] = React.useState("")
-  const [category, setCategory] = React.useState<PlaceCategory | null>(null)
+  const [pinnedLocation, setPinnedLocation] = React.useState<LatLng | null>(null);
+  const [name, setName] = React.useState('');
+  const [category, setCategory] = React.useState<PlaceCategory | null>(null);
   // Sending is a round trip. The guard keeps a second tap from firing a
   // concurrent mutation, and the spinner is what tells the first tap landed.
-  const [isSubmitting, setSubmitting] = React.useState(false)
+  const [isSubmitting, setSubmitting] = React.useState(false);
   // Why the last send did not go. It is shown here rather than raised as a
   // toast because it belongs beside the button that would retry it.
-  const [error, setError] = React.useState<string | null>(null)
+  const [error, setError] = React.useState<string | null>(null);
   // A failure on the form is about the place as it stood, so editing the place
   // takes it off: otherwise a refusal keeps accusing a place that no longer
   // exists. Only a typed edit, though — the pin is a pan away at all times
   // now, and a message that a nudge of the map wipes is one nobody finishes
   // reading. It goes on the next send instead.
   const editName = (text: string) => {
-    setName(text)
-    setError(null)
-  }
+    setName(text);
+    setError(null);
+  };
   // Tapping the chip that is already on takes it back off, so a category
   // chosen by accident does not have to be replaced to be undone — there is no
   // empty row to pick in a set of chips the way there is in a list.
   const editCategory = (option: PlaceCategory) => {
-    setCategory((current) => (current === option ? null : option))
-    setError(null)
-  }
+    setCategory((current) => (current === option ? null : option));
+    setError(null);
+  };
 
   const submission = buildPlaceSubmission({
     name,
     category,
     location: pinnedLocation ?? location,
-  })
-  const isSubmitDisabled = !submission || isSubmitting
+  });
+  const isSubmitDisabled = !submission || isSubmitting;
   // The name is the only thing the first step asks for that it can be missing:
   // the pin always points somewhere, so there is always a location.
-  const canContinue = name.trim().length > 0
+  const canContinue = name.trim().length > 0;
 
   // Back to the details rather than out of the form. Nothing is cleared on the
   // way — a name being corrected is the reason to come back here, and losing
   // the category to fix a typo would be its own annoyance.
   const goBack = () => {
-    setStep("details")
-    setPinnedLocation(null)
-    onPin?.(null)
-    setError(null)
-  }
+    setStep('details');
+    setPinnedLocation(null);
+    onPin?.(null);
+    setError(null);
+  };
 
   const submit = async () => {
-    if (!submission || isSubmitting) return
-    setSubmitting(true)
-    setError(null)
-    let isSent = false
+    if (!submission || isSubmitting) return;
+    setSubmitting(true);
+    setError(null);
+    let isSent = false;
     try {
-      const reason = await onSubmit(submission)
-      setError(reason)
-      isSent = !reason
+      const reason = await onSubmit(submission);
+      setError(reason);
+      isSent = !reason;
       // `accessibilityLiveRegion` on the message is Android's alone, so without
       // this a refusal reaches VoiceOver as a button that simply stayed put.
-      if (reason) AccessibilityInfo.announceForAccessibility(reason)
+      if (reason) AccessibilityInfo.announceForAccessibility(reason);
     } finally {
       // Sent, it goes the way every other exit goes — slid out, then reported
       // — rather than taken off the map in the frame the answer arrived. It
       // stays sending as far as the button is concerned while it goes: the
       // attempt is open until the slide-out reports, and a second tap in that
       // window would reach BTC Map as an edit of the place it has just taken.
-      if (isSent) setOpen(false)
-      else setSubmitting(false)
+      if (isSent) setOpen(false);
+      else setSubmitting(false);
     }
-  }
+  };
 
   return (
     <BottomSheet
@@ -215,7 +210,7 @@ export const AddPlacePanel: React.FC<Props> = ({
       footerStyle={styles.footer}
       header={
         <>
-          {step === "category" && (
+          {step === 'category' && (
             <Pressable
               testID="back-to-place-details"
               onPress={goBack}
@@ -245,7 +240,7 @@ export const AddPlacePanel: React.FC<Props> = ({
       }
       footer={
         <>
-          {error && step === "category" ? (
+          {error && step === 'category' ? (
             <View style={styles.error} accessibilityLiveRegion="polite">
               <GaloyIcon name="warning-circle" size={14} color={colors.error} />
               <Text testID="place-submission-error" style={styles.errorText}>
@@ -253,14 +248,14 @@ export const AddPlacePanel: React.FC<Props> = ({
               </Text>
             </View>
           ) : null}
-          {step === "details" ? (
+          {step === 'details' ? (
             <GaloyPrimaryButton
               testID="continue-place"
               title={LL.common.continue()}
               onPress={() => {
-                setPinnedLocation(location)
-                onPin?.(location)
-                setStep("category")
+                setPinnedLocation(location);
+                onPin?.(location);
+                setStep('category');
               }}
               disabled={!canContinue}
             />
@@ -276,14 +271,10 @@ export const AddPlacePanel: React.FC<Props> = ({
         </>
       }
     >
-      {step === "details" ? (
+      {step === 'details' ? (
         <>
           <View style={styles.field}>
-            <Text
-              ref={stepStartLabelRef}
-              testID="place-details-start"
-              style={styles.label}
-            >
+            <Text ref={stepStartLabelRef} testID="place-details-start" style={styles.label}>
               {LL.MapScreen.placeLocation()}
             </Text>
             {/* Nothing to tap: the map above is the control for this row, and it
@@ -291,11 +282,7 @@ export const AddPlacePanel: React.FC<Props> = ({
               the map changes it. */}
             <View style={styles.locationRow}>
               <GaloyIcon name="map-pin" size={16} color={colors.textSecondary} />
-              <Text
-                testID="place-coordinates"
-                style={styles.coordinates}
-                numberOfLines={1}
-              >
+              <Text testID="place-coordinates" style={styles.coordinates} numberOfLines={1}>
                 {formatCoordinates(location)}
               </Text>
               <GaloyIcon name="pencil" size={16} color={colors.accent} />
@@ -325,11 +312,7 @@ export const AddPlacePanel: React.FC<Props> = ({
       ) : (
         <>
           <View style={styles.field}>
-            <Text
-              ref={stepStartLabelRef}
-              testID="place-category-start"
-              style={styles.label}
-            >
+            <Text ref={stepStartLabelRef} testID="place-category-start" style={styles.label}>
               {LL.MapScreen.placeCategory()}
             </Text>
             {/* All of them at once, rather than a row that opens a list. The
@@ -352,7 +335,7 @@ export const AddPlacePanel: React.FC<Props> = ({
               accessibilityLabel={LL.MapScreen.placeCategory()}
             >
               {SUBMITTABLE_PLACE_CATEGORIES.map((option) => {
-                const isSelected = option === category
+                const isSelected = option === category;
                 return (
                   <Pressable
                     key={option}
@@ -366,7 +349,7 @@ export const AddPlacePanel: React.FC<Props> = ({
                       {LL.MapScreen.category[option]()}
                     </Text>
                   </Pressable>
-                )
+                );
               })}
             </View>
           </View>
@@ -381,14 +364,14 @@ export const AddPlacePanel: React.FC<Props> = ({
         </>
       )}
     </BottomSheet>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number }) => ({
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     columnGap: 16,
     paddingHorizontal: 20,
     paddingTop: 16,
@@ -415,8 +398,8 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
   // The two rows of the first step, on one measurement so they read as a pair,
   // each ending in the design's pencil on `galoy-input`'s right-icon inset.
   inputRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 12,
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
@@ -427,15 +410,15 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
   input: {
     fontFamily: fonts.regular,
     flex: 1,
-    alignSelf: "stretch",
+    alignSelf: 'stretch',
     fontSize: 16,
     color: colors.textOnBackground,
     // Android gives inputs their own vertical padding on top of the row's.
     paddingVertical: 0,
   },
   locationRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 10,
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
@@ -454,16 +437,16 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
   // it — four chips share a row evenly, fourteen have to wrap — and neither
   // does its `minWidth`, which would pad the short labels into ragged columns.
   chips: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     columnGap: 8,
     rowGap: 8,
   },
   chip: {
     backgroundColor: colors.surfaceInteractive,
     borderRadius: 100,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     // The smallest target a finger can be expected to hit. The padding alone
     // left a chip about 35 tall, and a hit slop that made up the rest would
     // overlap the row below at this row gap.
@@ -483,8 +466,8 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     fontFamily: fonts.bold,
   },
   note: {
-    flexDirection: "row",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     columnGap: 8,
   },
   noteText: {
@@ -508,8 +491,8 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
   // Above the button rather than by the fields: what failed is the send, and
   // the button is where the eye already is when it does.
   error: {
-    flexDirection: "row",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     columnGap: 8,
   },
   errorText: {
@@ -518,4 +501,4 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     lineHeight: 18,
     color: colors.error,
   },
-}))
+}));

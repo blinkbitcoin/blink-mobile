@@ -1,2 +1,2 @@
-export { createSelfCustodialLightningPaymentDetails } from "./lightning"
-export { createSelfCustodialOnchainPaymentDetails } from "./onchain"
+export { createSelfCustodialLightningPaymentDetails } from './lightning';
+export { createSelfCustodialOnchainPaymentDetails } from './onchain';

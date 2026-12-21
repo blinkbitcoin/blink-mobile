@@ -1,30 +1,30 @@
-import React from "react"
+import React from 'react';
 
-import { useTheme } from "@rn-vui/themed"
+import { useTheme } from '@rn-vui/themed';
 
 import {
   PrivacyTipCard,
   SelectableOptionRow,
   ShippingAddressForm,
-} from "@app/components/card-screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { useCourierDelivery } from "@app/screens/card-screen/hooks"
-import { KycAddressChoice } from "@app/screens/card-screen/kyc-address-choice"
-import { SettingsGroup } from "@app/screens/settings-screen/group"
+} from '@app/components/card-screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { useCourierDelivery } from '@app/screens/card-screen/hooks';
+import { KycAddressChoice } from '@app/screens/card-screen/kyc-address-choice';
+import { SettingsGroup } from '@app/screens/settings-screen/group';
 
-import { Delivery, DeliveryType, ShippingAddress } from "@app/screens/card-screen/types"
+import { Delivery, DeliveryType, ShippingAddress } from '@app/screens/card-screen/types';
 
-import { useSharedStepStyles } from "./shared-styles"
+import { useSharedStepStyles } from './shared-styles';
 
 type DeliveryStepProps = {
-  selectedDelivery: DeliveryType
-  onSelectDelivery: (delivery: DeliveryType) => void
-  kycAddress: ShippingAddress | null
-  useKycAddress: boolean
-  onToggleUseKycAddress: () => void
-  customAddress: ShippingAddress
-  onCustomAddressChange: (address: ShippingAddress) => void
-}
+  selectedDelivery: DeliveryType;
+  onSelectDelivery: (delivery: DeliveryType) => void;
+  kycAddress: ShippingAddress | null;
+  useKycAddress: boolean;
+  onToggleUseKycAddress: () => void;
+  customAddress: ShippingAddress;
+  onCustomAddressChange: (address: ShippingAddress) => void;
+};
 
 export const DeliveryStep: React.FC<DeliveryStepProps> = ({
   selectedDelivery,
@@ -35,17 +35,15 @@ export const DeliveryStep: React.FC<DeliveryStepProps> = ({
   customAddress,
   onCustomAddressChange,
 }) => {
-  const sharedStyles = useSharedStepStyles()
+  const sharedStyles = useSharedStepStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const courier = useCourierDelivery()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const courier = useCourierDelivery();
 
-  const deliveryLL = LL.CardFlow.Delivery
-  const courierPriceColor = courier.isReplacementFree
-    ? colors.success
-    : colors.textOnBackground
+  const deliveryLL = LL.CardFlow.Delivery;
+  const courierPriceColor = courier.isReplacementFree ? colors.success : colors.textOnBackground;
 
   return (
     <>
@@ -93,5 +91,5 @@ export const DeliveryStep: React.FC<DeliveryStepProps> = ({
         />
       </KycAddressChoice>
     </>
-  )
-}
+  );
+};

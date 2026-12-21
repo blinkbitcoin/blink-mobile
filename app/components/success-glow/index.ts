@@ -1,1 +1,1 @@
-export * from "./success-glow"
+export * from './success-glow';

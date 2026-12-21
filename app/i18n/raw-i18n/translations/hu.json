@@ -134,11 +134,7 @@
             "question": "Szóval mi is pontosan a Bitcoin?",
             "text": "A Bitcoin digitális pénz. \n\nAzonnal és biztonságosan lehet küldeni bárhol a világon két ember között — egy bank vagy bármilyen más pénzügyi vállalat közbeiktatása és közreműködése nélkül.",
             "title": "Szóval mi is pontosan a Bitcoin?",
-            "answers": [
-              "Digitális pénz",
-              "Egy videójáték",
-              "Egy új képregény szereplő"
-            ],
+            "answers": ["Digitális pénz", "Egy videójáték", "Egy új képregény szereplő"],
             "feedback": [
               "Helyes! Nyertél 1 'sat'-ot!",
               "Hibás válasz, próbáld meg újra!",
@@ -149,11 +145,7 @@
             "question": "Most egy “Sat”-ot szereztem. Mi az?",
             "text": "Egy “Sat” az egy Bitcoin legkisebb egysége. \n\nMindenki tudja, hogy egy amerikai dollár 100 centre osztható. Hasonlóan ehhez, egy Bitcoin 100,000,000 satra osztható. \n\nValójában nem kell birtokolnod egy teljes bitcoint ahhoz, hogy használd. Használhatod a bitcoint akkor is, ha 20 satod van, 3000 satod van — vagy 100,000,000 satod (amit most már tudsz, hogy az pont egy bitcoin).",
             "title": "Most egy “Sat”-ot szereztem. Mi az?",
-            "answers": [
-              "A Bitcoin legkisebb egysége",
-              "Egy kis műhold",
-              "Egy űrmacska 🐱🚀"
-            ],
+            "answers": ["A Bitcoin legkisebb egysége", "Egy kis műhold", "Egy űrmacska 🐱🚀"],
             "feedback": [
               "Helyes. Most kerestél még két satot!",
               "Lehetséges… de ebben a kontextusban nem az a helyes válasz 🙂",
@@ -164,11 +156,7 @@
             "question": "Hol léteznek a bitcoinok?",
             "text": "A Bitcoin a pénz új formája. Bárki által bármikor és bárhol használható a világ bármely részén. \n\nNem kötődik egy adott kormányhoz vagy régióhoz (mint például az amerikai dollár). Nincsenek papírpénzek, fémpénzek vagy műanyag kártyák sem. \n\nMinden 100%-ban digitális. A Bitcoin egy olyan számítógépes hálózat, amely az interneten működik. \n\nA bitcoinod könnyen kezelhető alkalmazások segítségével a mobilodon vagy számítógépeden!",
             "title": "Hol léteznek a bitcoinok?",
-            "answers": [
-              "Az interneten",
-              "A Holdon",
-              "Egy szövetségi banki számlán"
-            ],
+            "answers": ["Az interneten", "A Holdon", "Egy szövetségi banki számlán"],
             "feedback": [
               "Helyes. Most kerestél még 5 satot.",
               "Helytelen. Nos... legalábbis még nem ;)",
@@ -484,11 +472,7 @@
             "question": "Mi a fő és végső célja a gyűjtemény tárgyak fejlődésének?",
             "text": "Az korai emberi közösségek cserekereskedelem alapon működtek, de ez a módszer több korlátot is hordozott magában. Egy probléma az \"igények véletlen egybeesése\" volt, amikor két embernek azonos időben ugyanazt a dolgot kellett akarnia, hogy létrejöhessen a cseretranzakció.\n\nEzen felülkerekedve, az emberek elkezdtek gyűjteni és értékkel felruházni bizonyos dolgokat ritkaságuk és szimbolikus jelentőségük miatt, mint például kagylók, állati fogak és kovakövek.\n\nEzek a gyűjtemény tárgyak lehetővé tették az ősi emberek számára, hogy vagyonukat tárolják és átadják, ezzel evolúciós előnyt biztosítva más fajokkal, például a neanderölgyi emberrel szemben.",
             "title": "A pénz eredete",
-            "answers": [
-              "Vagyon tárolása és transzferálása",
-              "Szórakoztatás",
-              "Státusszimbólum"
-            ],
+            "answers": ["Vagyon tárolása és transzferálása", "Szórakoztatás", "Státusszimbólum"],
             "feedback": [
               "Gratulálok! Nagyon találó válasz. A gyűjtemény tárgyak régóta szolgálnak vagyon tárolására és transzferálására, hasonlóan ahogyan ma a Bitcoin-t mint a decentralizált digitális pénzt használják.",
               "Sajnálom, de a gyűjtemény tárgyak nem csupán szórakoztatásra szolgálnak - mélyebb céljuk van.",
@@ -499,11 +483,7 @@
             "question": "Mi volt a gyűjtemény tárgyak fő szerepe a paleolitikus társadalmakban?",
             "text": "A gyűjteményes tárgyak előfutárai voltak a pénznek a különböző csoportok között folyó kereskedelem és a generációk közötti vagyon átadás megkönnyítésével. Bár a paleolitikus társadalmakban nem használták olyan gyakran, mint a modern pénzt, a gyűjtemény tárgyak értéktárolóként is szolgáltak, és néha még a kereskedelmet is elősegítették.\n\nA primitív pénzformák, mint például a gyűjtemény tárgyak, alacsony tranzakciós sebességgel rendelkeztek a modern fizetőeszközökhöz képest, és egy egyén életében csak néhányszor változtak tulajdonost. Azonban a generáiók között átöröklődött vagyonból a tartós gyűjtemény tárgyak minden alkalommal nagy értéket képviseltek. Néha még a kereskedelmet is lehetővé tették.\n",
             "title": "Primitív pénzformák",
-            "answers": [
-              "Érték tárolása",
-              "Szórakozás",
-              "Csereeszközként szolgált"
-            ],
+            "answers": ["Érték tárolása", "Szórakozás", "Csereeszközként szolgált"],
             "feedback": [
               "Gratulálok! Pontosan így van. A gyűjthető tárgyak értéktárolóként szolgáltak a paleolitikus társadalmakban, hasonlóan ahogyan a Bitcoin és más kriptovaluták ma digitális értéktárolóként működnek.",
               "Sajnálom, a gyűjtemény tárgyak gyűjtése lehet szórakoztató, de az ősi társadalmakban sokkal praktikusabb szerepet töltöttek be.",
@@ -639,11 +619,7 @@
             "question": "Melyik NEM jó értéktároló azért, mert nehezen osztható kis mennyiségekre a mindennapi kereskedelemben?",
             "text": "Fontos, hogy egy jó értéktárolót könnyen lehessen osztani.\n\nKépzeld el, hogy van egy 100 dolláros bankjegyed, és egy 10 centes rágógumit akarsz venni. A tranzakció sikere attól is függ, hogy a kereskedő rendelkezik-e azonnal 99,90 dollár visszajáróval.\n\nAz a képesség, hogy egy értéktárolót kisebb egységekre lehessen osztani, pontosabb cserét tesz lehetővé és könnyebbé teszi a mindennapi tranzakciókat.\n\nA bitcoin különösen hasznos ebben a tekintetben, mivel le lehet osztani egészen a százmilliomodik részig, apró és pontos összegekben lehet átutalni.\n\nA fiat valuták általában leoszthatóak alacsony értékü aprópénzre, ami miatt a gyakorlatban oszthatónak tekinthető.\n\nAz arany fizikailag osztható ugyan, de nehéz kis mennyiségekben használni mindennapos kereskedéshez.\n",
             "title": "A dolog könnyen osztható legyen",
-            "answers": [
-              "Arany",
-              "Bitcoin",
-              "Fiat valuta"
-            ],
+            "answers": ["Arany", "Bitcoin", "Fiat valuta"],
             "feedback": [
               "Helyes választ adtál. Az arany nehéz kis mennyiségekre osztani mindennapos kereskedéshez. Tudtad, hogy az aranyat ritkasága és tartóssága miatt használták évezredek óta értéktárolónak",
               "Sajnálom, de ez nem teljesen helyes. A bitcoin nagyon jól osztható kis egységekre, a 'satoshi' alapegységig, sőt a Lightning hálózaton akár millisatoshi (1/1000 satoshi) is lehet osztani",
@@ -654,11 +630,7 @@
             "question": "Mi a legfontosabb tulajdonsága egy értéktárolónak?",
             "text": "Egy jó értéktárolóból a készlet korlátozott, azaz ritka kell legyen.\n\nEz azért fontos, mert a ritkaság értéket teremthet, hiszen az emberek gyakran vágyakoznak a ritka vagy nehezen megszerezhető tárgyakra. A Bitcoin például arra van tervezve, hogy legfeljebb 21 millió egységre korlátozódjon, ami minden tulajdonosnak ismert hányadot ad a teljes lehetséges készletből.\n\nEzzel szemben az arany készlete potenciálisan növekedhet új bányászati módszerek révén, és a fiat pénznemek gyakran hajlamosak az inflációra, ami idővel értékcsökkenést eredményez.\n",
             "title": "Egy monetáris eszköznek ritkának kell lennie",
-            "answers": [
-              "Ritkaság",
-              "Bőség",
-              "Előállítás könnyedsége"
-            ],
+            "answers": ["Ritkaság", "Bőség", "Előállítás könnyedsége"],
             "feedback": [
               "Gratulálok! Helyes választ adtál. Tudtad-e, hogy csak maximálisan 21 millió bitcoin lehet forgalomban, ami ritka és értékes eszközzé teszi?",
               "Sajnálom, de a bőség nem a legfontosabb tulajdonsága egy értéktárolónak. Legközelebb jobb szerencsét!",
@@ -1239,11 +1211,7 @@
             "question": "Milyen technológiát alkalmazott Satoshi a központosítás és a dupla költések problémáinak megoldására",
             "text": "A központosítás és a lehetséges dupla költések korábban említett problémáinak megoldására Satoshi egy decentralizált csomópontok hálózatán alapuló megoldást talált ki.\n\nA csomópontok olyan számítógépek, amelyek folyamatos kapcsolatban állnak egymással. Ez önmagában nem újdonság. Az internetnek magának is hasonló, összekapcsolt csomópontokból álló infrastruktúrája van.\n\nAzonban minden bitcoin csomópont tárol egy másolatot a főkönyvéről amely tartalmazza a Bitcoin hálózat történetének összes tranzakcióját.\n\nEz az új, decentralizált könyvelési forma, amelyet blokkláncnak neveznek, először a Bitcoinban valósult meg sikeresen, és rendkívül ellenáll a manipulációnak.\n",
             "title": "Peer-to-Peer Hálózat",
-            "answers": [
-              "A blokkláncot",
-              "Az internetet",
-              "Csomópontok decentralizált hálózata"
-            ],
+            "answers": ["A blokkláncot", "Az internetet", "Csomópontok decentralizált hálózata"],
             "feedback": [
               "Helyes! Satoshi volt az első, aki sikeresen megvalósította a blokkláncot - egy olyan fogalmat, amelyet először 1991-ben írt le Stuart Haber és W. Scott Stornetta. Ez egy decentralizált könyvelési forma, amely ellenáll a manipulációnak, és lehetővé teszi a felhasználók számára, hogy tranzakciókat hajtsanak végre és ellenőrizzenek anélkül, hogy központi hatóságra lenne szükség",
               "Nem. Az internet egy, az összekapcsolt számítógépek, globális hálózata, de nem Satoshitól származik, és nem oldja meg a központosítás és a dupla költések problémáját. Próbáld újra",
@@ -1409,11 +1377,7 @@
             "question": "Mennyi időbe telik, hogy egy fizetés biztonságosnak tekinthető legyen a Lightning Hálózaton",
             "text": "A Bitcoin hálózatban a tranzakciók blokkokba csoportosulnak, és az új blokkokat körülbelül minden 10 percben adják hozzá a blokklánchoz. Amikor a Bitcoin segítségével történik egy fizetés, akkor az akkor tekinthető biztonságosnak, miután hat blokk megerősítette, vagyis körülbelül egy óra alatt.\n\nA Lightning Hálózaton nem kell várni a blokk megerősítésekre, hogy biztonságosnak tekinthetőek legyenek a fizetések. Ehelyett azok azonnal megtörténnek és néhány másodpercen belül egyszerre teljesülnek.\n\nEz lehetővé teszi a Lightning Hálózat használatát kiskereskedelmi tranzakciókhoz, peer-to-peer fizetésekhez vagy bármely más helyzethez, ahol azonnali fizetésre van szükség.\n",
             "title": "Azonnali Fizetések",
-            "answers": [
-              "Néhány másodperc kérdése",
-              "10 perc",
-              "1 óra"
-            ],
+            "answers": ["Néhány másodperc kérdése", "10 perc", "1 óra"],
             "feedback": [
               "Helyes! Ez teszi a Lightning Hálózatot kiváló lehetőséggé olyan helyzetekben, amikor azonnali fizetésre van szükség, mint például a kiskereskedelmi tranzakciók vagy a peer-to-peer fizetések",
               "Helytelen! A Bitcoin hálózatban a tranzakciók blokkokba csoportosulnak, amelyeket körülbelül minden 10 percben adnak hozzá a blokklánchoz. A Lightning Hálózaton azonban a fizetéseknek nem kell várniuk a blokk megerősítésekre, hogy biztonságosnak tekinthetőek legyenek. Próbáld újra",
@@ -1519,11 +1483,7 @@
             "question": "Mi az az egyetlen dolog, ami Parker Lewis szerint bármilyen pénzt fedezete",
             "text": "Az fedezettel rendelkező pénz ötlete ellentmondásos, mivel az fedezet maga is pénznek tekinthető. A pénz értékének egy része a ritkaságából adódik. A Bitcoin nem szorul arra, hogy valami más, ritka dolog legyen mögötte mint fedezet, mivel önmagában is szűkös.\n\nFüggetlen eszközökkel ellenőrizhető és auditálható, a bitcoin mentes a harmadik fél kockázatától. Nincs szükség harmadik félre, aki megbízhatónak kellene lennie a nyersanyagok vagy eszközök biztonságos megőrzésében. Az viszont lehetséges, hogy a jövő a bitcoinnja fog fedezetül szolgálni.\n\nAhogy Parker Lewis fogalmazott: „Végül is a bitcoin mögött van valamilyen fedezet, és ez azaz egyetlen dolog, ami bármilyen pénznek a fedezete: a pénzügyi tulajdonságainak hitelessége.\"\n",
             "title": "Kell, hogy a pénznek fedezete legyen?",
-            "answers": [
-              "A pénzügyi tulajdonságainak hitelessége",
-              "Ritkaság",
-              "A lila szín"
-            ],
+            "answers": ["A pénzügyi tulajdonságainak hitelessége", "Ritkaság", "A lila szín"],
             "feedback": [
               "Pontos! Parker Lewis szerint az egyetlen dolog, ami bármilyen pénz fedezete, az a pénzügyi tulajdonságainak hitelessége",
               "Ez nem teljesen helyes. Bár a ritkaság hozzájárulhat a pénz értékéhez, nem ez az egyetlen dolog, ami fedezetéűl szolgál. Próbáld újra",
@@ -1599,11 +1559,7 @@
             "question": "Pontos az az állítás, hogy a bitcoin tulajdonságai összességében növelték volna a bűnözést?",
             "text": "A Bitcoin semleges eszköz értékcsere céljára, és önmagában nem hisz semmiben, nincs véleménye vagy értékrendje. Jelentését az határozza meg, hogy hogyan használják. Nem pontos az az állítás, hogy a bitcoin tulajdonságai összességében növelték volna a bűnözést.\n\nA bűnözés nem az eszközök hozzáférhetőségéből ered, hanem az egyéni körülményekből. Ha a bitcoin hasznos, bárki használhatja, beleértve a bűnözőket is. Ha nem hasznos, senki sem használhatja, a bűnözőket sem.\n\nAhogy Parker Lewis fogalmazott: „Nincs semmi olyan a bűncselekmények elkövetésére használt eszközökben, ami önmagában bűnössé tenné őket. A bűnözői használat ellenére senki sem követeli az utak, az internet, a posta stb. betiltását.\"\n",
             "title": "A Bitcoin a bűnözők számára készült",
-            "answers": [
-              "Nem",
-              "Igen",
-              "Ez az egyéni körülményektől függ"
-            ],
+            "answers": ["Nem", "Igen", "Ez az egyéni körülményektől függ"],
             "feedback": [
               "Szép munka! Helyesen azonosítottad, hogy nem pontos az az állítás, hogy a bitcoin tulajdonságai összességében növelték volna a bűnözést.",
               "Úgy tűnik, szereted a szenzációs címeket és a következtetésekbe való beleugrást. Sajnos ez nem valóságalapú",
@@ -4278,12 +4234,12 @@
     "title": "Ez egy nem letétkezelt fiók",
     "body": "További információért olvasd el blogbejegyzésünket",
     "cta": "Olvasás"
-    },
+  },
   "StaleCloudBundleBulletin": {
     "title": "Frissítsd a felhőben lévő mentést",
     "body": "A vészhelyzeti csomagod a(z) {provider} szolgáltatásban elavult. Készíts újra biztonsági mentést a tárcádról a frissítéshez.",
     "cta": "Mentés újra"
-    },
+  },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Még nincs vészhelyzeti csomag. Az első tranzakciód után jön létre.",
     "exportFailed": "Nem sikerült letölteni a vészhelyzeti csomagot."

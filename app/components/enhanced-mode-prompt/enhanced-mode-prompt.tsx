@@ -1,45 +1,44 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from "react"
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 
-import { useSelfCustodialAccountMode } from "@app/self-custodial/hooks/use-self-custodial-account-mode"
-import { measureFor, ScEvent } from "@app/self-custodial/measurement"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { AccountMode } from "@app/types/account"
-import { testProps } from "@app/utils/testProps"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
+import { measureFor, ScEvent } from '@app/self-custodial/measurement';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { AccountMode } from '@app/types/account';
+import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { GaloyIcon } from "../atomic/galoy-icon"
-import CustomModal from "../custom-modal/custom-modal"
+import { GaloyIcon } from '../atomic/galoy-icon';
+import CustomModal from '../custom-modal/custom-modal';
 
 type EnhancedModePromptContextType = {
-  promptEnhancedMode: () => void
+  promptEnhancedMode: () => void;
   /** Surfaces that coordinate concurrent modals (e.g. Home) read this. */
-  isEnhancedModePromptVisible: boolean
-}
+  isEnhancedModePromptVisible: boolean;
+};
 
 const EnhancedModePromptContext = createContext<EnhancedModePromptContextType>({
   promptEnhancedMode: () => {},
   isEnhancedModePromptVisible: false,
-})
+});
 
 export const useEnhancedModePrompt = (): EnhancedModePromptContextType =>
-  useContext(EnhancedModePromptContext)
+  useContext(EnhancedModePromptContext);
 
 type PromptModalProps = {
-  onDismiss: () => void
-}
+  onDismiss: () => void;
+};
 
 const EnhancedModePromptModal: React.FC<PromptModalProps> = ({ onDismiss }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { activeAccountId, isAnonMode, setActiveAccountMode } =
-    useSelfCustodialAccountMode()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { activeAccountId, isAnonMode, setActiveAccountMode } = useSelfCustodialAccountMode();
 
   const switchToEnhanced = () => {
     /** Only an Anon account can switch, and only a real write may confirm success. */
@@ -51,15 +50,15 @@ const EnhancedModePromptModal: React.FC<PromptModalProps> = ({ onDismiss }) => {
           { accountId: activeAccountId, mode: AccountMode.Enhanced },
           ScEvent.AccountModeChanged,
           { from: AccountMode.Anon, to: AccountMode.Enhanced },
-        )
+        );
       }
-      setActiveAccountMode(AccountMode.Enhanced)
-      navigation.navigate("selfCustodialModeSwitchSuccess", {
+      setActiveAccountMode(AccountMode.Enhanced);
+      navigation.navigate('selfCustodialModeSwitchSuccess', {
         mode: AccountMode.Enhanced,
-      })
+      });
     }
-    onDismiss()
-  }
+    onDismiss();
+  };
 
   return (
     <CustomModal
@@ -71,7 +70,7 @@ const EnhancedModePromptModal: React.FC<PromptModalProps> = ({ onDismiss }) => {
           name="warning"
           size={52}
           color={colors.accent}
-          {...testProps("enhanced-mode-prompt-icon")}
+          {...testProps('enhanced-mode-prompt-icon')}
         />
       }
       title={LL.EnhancedModePrompt.title()}
@@ -81,39 +80,37 @@ const EnhancedModePromptModal: React.FC<PromptModalProps> = ({ onDismiss }) => {
       primaryButtonOnPress={switchToEnhanced}
       secondaryButtonTitle={LL.common.notNow()}
       secondaryButtonOnPress={onDismiss}
-      {...testProps("enhanced-mode-prompt")}
+      {...testProps('enhanced-mode-prompt')}
     />
-  )
-}
+  );
+};
 
 /** Hosts the single Anon-gate prompt. The modal mounts only while visible: nothing on
  *  the startup path, and closing removes the native window over the success screen. */
-export const EnhancedModePromptProvider: React.FC<React.PropsWithChildren> = ({
-  children,
-}) => {
-  const [isVisible, setIsVisible] = useState(false)
+export const EnhancedModePromptProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
+  const [isVisible, setIsVisible] = useState(false);
 
-  const promptEnhancedMode = useCallback(() => setIsVisible(true), [])
-  const dismiss = useCallback(() => setIsVisible(false), [])
+  const promptEnhancedMode = useCallback(() => setIsVisible(true), []);
+  const dismiss = useCallback(() => setIsVisible(false), []);
 
   const contextValue = useMemo(
     () => ({ promptEnhancedMode, isEnhancedModePromptVisible: isVisible }),
     [promptEnhancedMode, isVisible],
-  )
+  );
 
   return (
     <EnhancedModePromptContext.Provider value={contextValue}>
       {children}
       {isVisible && <EnhancedModePromptModal onDismiss={dismiss} />}
     </EnhancedModePromptContext.Provider>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   description: {
-    textAlign: "center",
+    textAlign: 'center',
     fontSize: 16,
     lineHeight: 22,
     color: colors.textOnBackground,
   },
-}))
+}));

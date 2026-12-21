@@ -1,109 +1,106 @@
-import { useState, useCallback } from "react"
-import * as Keychain from "react-native-keychain"
+import { useState, useCallback } from 'react';
+import * as Keychain from 'react-native-keychain';
 
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import analytics from "@react-native-firebase/analytics"
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import analytics from '@react-native-firebase/analytics';
 
-import { useAppConfig, useSaveSessionProfile } from "@app/hooks"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
   logAttemptCreateDeviceAccount,
   logCreateDeviceAccountFailure,
   logCreatedDeviceAccount,
-} from "@app/utils/analytics"
-import { reportError } from "@app/utils/error-logging"
-import { generateSecureRandomUUID } from "@app/utils/uuid"
+} from '@app/utils/analytics';
+import { reportError } from '@app/utils/error-logging';
+import { generateSecureRandomUUID } from '@app/utils/uuid';
 
-const DEVICE_ACCOUNT_CREDENTIALS_KEY = "device-account"
+const DEVICE_ACCOUNT_CREDENTIALS_KEY = 'device-account';
 
 export const useCreateDeviceAccount = () => {
-  const [loading, setLoading] = useState(false)
-  const [hasError, setHasError] = useState(false)
+  const [loading, setLoading] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
   const {
     appConfig: {
       galoyInstance: { authUrl },
     },
-  } = useAppConfig()
+  } = useAppConfig();
 
-  const { saveProfile } = useSaveSessionProfile()
+  const { saveProfile } = useSaveSessionProfile();
 
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList, "Primary">>()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Primary'>>();
 
   const getOrCreateCredentials = async (): Promise<{
-    username: string
-    password: string
+    username: string;
+    password: string;
   }> => {
-    const credentials = await Keychain.getInternetCredentials(
-      DEVICE_ACCOUNT_CREDENTIALS_KEY,
-    )
-    const username = credentials ? credentials.username : await generateSecureRandomUUID()
-    const password = credentials ? credentials.password : await generateSecureRandomUUID()
+    const credentials = await Keychain.getInternetCredentials(DEVICE_ACCOUNT_CREDENTIALS_KEY);
+    const username = credentials ? credentials.username : await generateSecureRandomUUID();
+    const password = credentials ? credentials.password : await generateSecureRandomUUID();
 
     if (!credentials) {
       const keychainRes = await Keychain.setInternetCredentials(
         DEVICE_ACCOUNT_CREDENTIALS_KEY,
         username,
         password,
-      )
-      if (!keychainRes) throw new Error("Failed to save credentials")
+      );
+      if (!keychainRes) throw new Error('Failed to save credentials');
     }
 
-    return { username, password }
-  }
+    return { username, password };
+  };
 
   const createDeviceAccountAndLogin = useCallback(
     async (appCheckToken: string, onClose?: () => void) => {
       try {
-        setLoading(true)
-        setHasError(false)
+        setLoading(true);
+        setHasError(false);
 
-        const { username, password } = await getOrCreateCredentials()
-        const auth = Buffer.from(`${username}:${password}`, "utf8").toString("base64")
+        const { username, password } = await getOrCreateCredentials();
+        const auth = Buffer.from(`${username}:${password}`, 'utf8').toString('base64');
 
-        logAttemptCreateDeviceAccount()
+        logAttemptCreateDeviceAccount();
 
         const res = await fetch(`${authUrl}/auth/create/device-account`, {
-          method: "POST",
+          method: 'POST',
           headers: {
             Authorization: `Basic ${auth}`,
-            Appcheck: appCheckToken || "undefined",
+            Appcheck: appCheckToken || 'undefined',
           },
-        })
+        });
 
-        const data: { result?: string } = await res.json()
-        const authToken = data.result
+        const data: { result?: string } = await res.json();
+        const authToken = data.result;
 
         if (!authToken) {
-          throw new Error("Missing session token")
+          throw new Error('Missing session token');
         }
 
-        logCreatedDeviceAccount()
-        analytics().logLogin({ method: "device" })
-        await saveProfile(authToken)
-        navigation.replace("Primary")
-        onClose?.()
+        logCreatedDeviceAccount();
+        analytics().logLogin({ method: 'device' });
+        await saveProfile(authToken);
+        navigation.replace('Primary');
+        onClose?.();
       } catch (err) {
-        setHasError(true)
-        logCreateDeviceAccountFailure()
+        setHasError(true);
+        logCreateDeviceAccountFailure();
 
-        reportError("create-device-account", err)
+        reportError('create-device-account', err);
 
-        console.error("Device account creation error:", err)
-        throw err
+        console.error('Device account creation error:', err);
+        throw err;
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
     },
     [authUrl, navigation, saveProfile],
-  )
+  );
 
   return {
     createDeviceAccountAndLogin,
     loading,
     hasError,
     resetError: () => setHasError(false),
-  }
-}
+  };
+};

@@ -1,1 +1,1 @@
-export * from "./full-onboarding-flow"
+export * from './full-onboarding-flow';

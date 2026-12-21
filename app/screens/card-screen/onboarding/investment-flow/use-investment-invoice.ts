@@ -1,9 +1,9 @@
-import * as React from "react"
+import * as React from 'react';
 
-import { gql } from "@apollo/client"
+import { gql } from '@apollo/client';
 
-import { useLnInvoiceCreateOnBehalfOfRecipientMutation } from "@app/graphql/generated"
-import { reportError } from "@app/utils/error-logging"
+import { useLnInvoiceCreateOnBehalfOfRecipientMutation } from '@app/graphql/generated';
+import { reportError } from '@app/utils/error-logging';
 
 gql`
   mutation lnInvoiceCreateOnBehalfOfRecipient(
@@ -18,14 +18,14 @@ gql`
       }
     }
   }
-`
+`;
 
 /**
  * How long the investor has to pay before the invoice stops being payable. Long enough to
  * read the agreement's figures against the amount and confirm, short enough that an
  * abandoned attempt does not leave a payable claim on the account for the rest of the day.
  */
-const INVOICE_EXPIRY_MINUTES = "30"
+const INVOICE_EXPIRY_MINUTES = '30';
 
 /**
  * What the investment is for, written on the invoice so it reads as a subscription in
@@ -37,11 +37,11 @@ const INVOICE_EXPIRY_MINUTES = "30"
  * the agreement holds it, the app does not, and inventing one from the paying account
  * could name someone other than who signed.
  */
-const INVOICE_MEMO = "Blink Private subscription"
+const INVOICE_MEMO = 'Blink Private subscription';
 
 export type MintedInvoice = {
-  paymentRequest: string
-}
+  paymentRequest: string;
+};
 
 /**
  * Asks the recipient's own account for an invoice, for exactly the satoshis the signed
@@ -55,13 +55,10 @@ export type MintedInvoice = {
  * for an invoice - so it answers for a custodial and a self-custodial investor alike.
  */
 export const useInvestmentInvoice = (): {
-  requestInvoice: (
-    recipientWalletId: string,
-    satoshis: number,
-  ) => Promise<MintedInvoice | null>
-  isRequesting: boolean
+  requestInvoice: (recipientWalletId: string, satoshis: number) => Promise<MintedInvoice | null>;
+  isRequesting: boolean;
 } => {
-  const [createInvoice, { loading }] = useLnInvoiceCreateOnBehalfOfRecipientMutation()
+  const [createInvoice, { loading }] = useLnInvoiceCreateOnBehalfOfRecipientMutation();
 
   const requestInvoice = React.useCallback(
     async (recipientWalletId: string, satoshis: number) => {
@@ -75,31 +72,30 @@ export const useInvestmentInvoice = (): {
               expiresIn: INVOICE_EXPIRY_MINUTES,
             },
           },
-        })
+        });
 
-        const paymentRequest =
-          data?.lnInvoiceCreateOnBehalfOfRecipient.invoice?.paymentRequest
-        if (paymentRequest) return { paymentRequest }
+        const paymentRequest = data?.lnInvoiceCreateOnBehalfOfRecipient.invoice?.paymentRequest;
+        if (paymentRequest) return { paymentRequest };
 
         /** The API's own reason, when it gave one, is the one thing that tells a wrong
          *  wallet id apart from an outage, and the investor's screen cannot show it; the
          *  log is where it goes so a misconfiguration is seen rather than guessed. */
-        const apiErrors = data?.lnInvoiceCreateOnBehalfOfRecipient.errors ?? []
+        const apiErrors = data?.lnInvoiceCreateOnBehalfOfRecipient.errors ?? [];
         if (apiErrors.length > 0) {
-          const reasons = apiErrors.map(({ message }) => message)
-          reportError("investment-invoice", new Error(reasons.join("; ")))
+          const reasons = apiErrors.map(({ message }) => message);
+          reportError('investment-invoice', new Error(reasons.join('; ')));
         }
-        return null
+        return null;
       } catch (error) {
         /** A mutation that never reached the API rejects rather than answering, and an
          *  unhandled rejection here would leave the step silent: no invoice, no message,
          *  no way to tell the investor what happened. */
-        reportError("investment-invoice", error)
-        return null
+        reportError('investment-invoice', error);
+        return null;
       }
     },
     [createInvoice],
-  )
+  );
 
-  return { requestInvoice, isRequesting: loading }
-}
+  return { requestInvoice, isRequesting: loading };
+};

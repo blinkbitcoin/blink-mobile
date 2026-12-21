@@ -1,90 +1,90 @@
-import React, { useState } from "react"
-import { Pressable, View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import InAppBrowser from "react-native-inappbrowser-reborn"
+import React, { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import InAppBrowser from 'react-native-inappbrowser-reborn';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { Screen } from "@app/components/screen"
-import { ContactSupportRow, SettingItemRow, SwitchRow } from "@app/components/card-screen"
-import { SettingsGroup } from "@app/screens/settings-screen/group"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { isIos } from "@app/utils/helper"
+import { radius } from '@app/rne-theme/radius';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { Screen } from '@app/components/screen';
+import { ContactSupportRow, SettingItemRow, SwitchRow } from '@app/components/card-screen';
+import { SettingsGroup } from '@app/screens/settings-screen/group';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { isIos } from '@app/utils/helper';
 
-import { useCardData } from "@app/hooks"
-import { CloseCardModal } from "./close-card-modal"
-import { NotificationCategory, useCloseCardAccount, useNotificationToggle } from "./hooks"
-import { groupTitleGap, spacing } from "@app/rne-theme/tokens"
-import { fonts } from "@app/rne-theme/fonts"
+import { useCardData } from '@app/hooks';
+import { CloseCardModal } from './close-card-modal';
+import { NotificationCategory, useCloseCardAccount, useNotificationToggle } from './hooks';
+import { groupTitleGap, spacing } from '@app/rne-theme/tokens';
+import { fonts } from '@app/rne-theme/fonts';
 
 /** Lifts the 18pt Danger zone row to the 44pt minimum touch target without moving it. */
-const DANGER_ZONE_HIT_SLOP = 13
+const DANGER_ZONE_HIT_SLOP = 13;
 
 export const CardSettingsScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const { cardTermsAndConditionsUrl, cardPrivacyPolicyUrl } = useRemoteConfig()
-  const { card, hasPhysicalCard } = useCardData()
-  const { isCategoryEnabled, toggleCategory } = useNotificationToggle()
-  const { closeCard, loading, closeBlock, showCloseBlock } = useCloseCardAccount()
+  const { cardTermsAndConditionsUrl, cardPrivacyPolicyUrl } = useRemoteConfig();
+  const { card, hasPhysicalCard } = useCardData();
+  const { isCategoryEnabled, toggleCategory } = useNotificationToggle();
+  const { closeCard, loading, closeBlock, showCloseBlock } = useCloseCardAccount();
 
-  const [closeModalVisible, setCloseModalVisible] = useState(false)
-  const [isDangerZoneOpen, setIsDangerZoneOpen] = useState(false)
-  const dangerZoneCaret = isDangerZoneOpen ? "caret-down" : "caret-right"
+  const [closeModalVisible, setCloseModalVisible] = useState(false);
+  const [isDangerZoneOpen, setIsDangerZoneOpen] = useState(false);
+  const dangerZoneCaret = isDangerZoneOpen ? 'caret-down' : 'caret-right';
 
-  const toggleDangerZone = () => setIsDangerZoneOpen((isOpen) => !isOpen)
+  const toggleDangerZone = () => setIsDangerZoneOpen((isOpen) => !isOpen);
 
   const handleCloseCardPress = () => {
     if (closeBlock) {
-      showCloseBlock(closeBlock)
-      return
+      showCloseBlock(closeBlock);
+      return;
     }
 
-    setCloseModalVisible(true)
-  }
+    setCloseModalVisible(true);
+  };
 
   const handlePersonalDetails = () => {
-    navigation.navigate("cardPersonalDetailsScreen")
-  }
+    navigation.navigate('cardPersonalDetailsScreen');
+  };
 
   const handleChangePin = () => {
-    navigation.navigate("cardChangePinScreen")
+    navigation.navigate('cardChangePinScreen');
     // TODO: When PIN integration is complete, evaluate with real data whether to navigate
     // to cardCreatePinScreen (user has no PIN) or cardChangePinScreen (user has PIN)
-  }
+  };
 
   const handleOrderPhysicalCard = () => {
-    navigation.navigate("orderCardScreen")
-  }
+    navigation.navigate('orderCardScreen');
+  };
 
   const handleAddToMobileWallet = () => {
-    navigation.navigate("cardAddToMobileWalletScreen", {
-      lastFour: card?.lastFour ?? "",
-      cardId: card?.id ?? "",
-    })
-  }
+    navigation.navigate('cardAddToMobileWalletScreen', {
+      lastFour: card?.lastFour ?? '',
+      cardId: card?.id ?? '',
+    });
+  };
 
   const handleReplaceCard = () => {
-    if (!card) return
-    navigation.navigate("replaceCardScreen", { cardId: card.id })
-  }
+    if (!card) return;
+    navigation.navigate('replaceCardScreen', { cardId: card.id });
+  };
 
   const handleTermsAndConditions = () => {
-    InAppBrowser.open(cardTermsAndConditionsUrl)
-  }
+    InAppBrowser.open(cardTermsAndConditionsUrl);
+  };
 
   const handlePrivacyPolicy = () => {
-    InAppBrowser.open(cardPrivacyPolicyUrl)
-  }
+    InAppBrowser.open(cardPrivacyPolicyUrl);
+  };
 
   const cardManagementItems = [
     !hasPhysicalCard &&
@@ -113,7 +113,7 @@ export const CardSettingsScreen: React.FC = () => {
         onPress={handleReplaceCard}
       />
     ),
-  ].filter(Boolean) as (() => React.ReactElement)[]
+  ].filter(Boolean) as (() => React.ReactElement)[];
 
   return (
     <Screen preset="scroll">
@@ -151,9 +151,7 @@ export const CardSettingsScreen: React.FC = () => {
                   title={LL.CardFlow.CardSettings.transactionAlerts()}
                   description={LL.CardFlow.CardSettings.transactionAlertsDescription()}
                   value={isCategoryEnabled(NotificationCategory.Payments)}
-                  onValueChange={(value) =>
-                    toggleCategory(NotificationCategory.Payments, value)
-                  }
+                  onValueChange={(value) => toggleCategory(NotificationCategory.Payments, value)}
                 />
               ),
               // TODO: Temporarily commented out — the NotificationCategory scalar has no "Security" category.
@@ -170,9 +168,7 @@ export const CardSettingsScreen: React.FC = () => {
                   title={LL.CardFlow.CardSettings.marketingUpdates()}
                   description={LL.CardFlow.CardSettings.marketingUpdatesDescription()}
                   value={isCategoryEnabled(NotificationCategory.Marketing)}
-                  onValueChange={(value) =>
-                    toggleCategory(NotificationCategory.Marketing, value)
-                  }
+                  onValueChange={(value) => toggleCategory(NotificationCategory.Marketing, value)}
                 />
               ),
             ]}
@@ -247,8 +243,8 @@ export const CardSettingsScreen: React.FC = () => {
         loading={loading}
       />
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -276,9 +272,9 @@ const useStyles = makeStyles(({ colors }) => ({
     marginHorizontal: 22,
   },
   dangerZoneToggle: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
     gap: spacing.sm,
   },
   dangerZoneToggleText: {
@@ -297,4 +293,4 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 12,
     lineHeight: 18,
   },
-}))
+}));

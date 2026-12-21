@@ -1,10 +1,10 @@
 export const FeeTierOption = {
-  Fast: "fast",
-  Medium: "medium",
-  Slow: "slow",
-} as const
+  Fast: 'fast',
+  Medium: 'medium',
+  Slow: 'slow',
+} as const;
 
-export type FeeTierOption = (typeof FeeTierOption)[keyof typeof FeeTierOption]
+export type FeeTierOption = (typeof FeeTierOption)[keyof typeof FeeTierOption];
 
 /**
  * What a tier's number actually measures. Carried alongside the number so a consumer reads
@@ -12,19 +12,19 @@ export type FeeTierOption = (typeof FeeTierOption)[keyof typeof FeeTierOption]
  * rendered as sats.
  */
 export const FeeUnit = {
-  Sats: "sats",
-  Cents: "cents",
+  Sats: 'sats',
+  Cents: 'cents',
   /** A fee *rate*, not an absolute fee: only the unclaimed-deposits refund flow uses it. */
-  SatPerVbyte: "sat_per_vbyte",
-} as const
+  SatPerVbyte: 'sat_per_vbyte',
+} as const;
 
-export type FeeUnit = (typeof FeeUnit)[keyof typeof FeeUnit]
+export type FeeUnit = (typeof FeeUnit)[keyof typeof FeeUnit];
 
 export type FeeTierInfo = {
-  feeAmount: number
-  feeUnit: FeeUnit
-  etaMinutes: number
-}
+  feeAmount: number;
+  feeUnit: FeeUnit;
+  etaMinutes: number;
+};
 
 /**
  * The placeholder every tier hook starts from, and returns to when it has nothing to
@@ -50,4 +50,4 @@ export const buildZeroTiers = (
     feeUnit,
     etaMinutes: etaMinutes[FeeTierOption.Slow],
   },
-})
+});

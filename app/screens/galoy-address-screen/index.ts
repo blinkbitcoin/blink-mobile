@@ -1,1 +1,1 @@
-export * from "./address-screen"
+export * from './address-screen';

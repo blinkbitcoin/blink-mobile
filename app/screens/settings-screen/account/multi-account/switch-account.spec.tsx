@@ -1,14 +1,14 @@
-import React from "react"
-import { fireEvent, render, waitFor, screen } from "@testing-library/react-native"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import { i18nObject } from "@app/i18n/i18n-util"
-import { MockedProvider } from "@apollo/client/testing"
-import { createCache } from "@app/graphql/cache"
-import { IsAuthedContextProvider } from "@app/graphql/is-authed-context"
-import { SwitchAccount } from "@app/screens/settings-screen/account/multi-account/switch-account"
-import { fetchProfiles } from "@app/screens/settings-screen/account/multi-account/utils"
-import KeyStoreWrapper from "@app/utils/storage/secureStorage"
-import { ContextForScreen } from "../../../../../__tests__/screens/helper"
+import React from 'react';
+import { fireEvent, render, waitFor, screen } from '@testing-library/react-native';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { MockedProvider } from '@apollo/client/testing';
+import { createCache } from '@app/graphql/cache';
+import { IsAuthedContextProvider } from '@app/graphql/is-authed-context';
+import { SwitchAccount } from '@app/screens/settings-screen/account/multi-account/switch-account';
+import { fetchProfiles } from '@app/screens/settings-screen/account/multi-account/utils';
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 const SwitchAccountComponent = () => (
   <MockedProvider cache={createCache()}>
@@ -16,21 +16,21 @@ const SwitchAccountComponent = () => (
       <SwitchAccount />
     </IsAuthedContextProvider>
   </MockedProvider>
-)
+);
 
 const expectedProfiles = [
   {
-    accountId: "e192afc7-ef8e-5a00-b288-cad1eb5360fb",
-    email: "user@test.com",
-    identifier: "TestUser",
-    phone: "+50312345678",
+    accountId: 'e192afc7-ef8e-5a00-b288-cad1eb5360fb',
+    email: 'user@test.com',
+    identifier: 'TestUser',
+    phone: '+50312345678',
     selected: true,
-    token: "mock-token-1",
-    userId: "70df9822-efe0-419c-b864-c9efa99872ea",
+    token: 'mock-token-1',
+    userId: '70df9822-efe0-419c-b864-c9efa99872ea',
   },
-]
+];
 
-jest.mock("@app/utils/storage/secureStorage", () => ({
+jest.mock('@app/utils/storage/secureStorage', () => ({
   __esModule: true,
   default: {
     getSessionProfiles: jest.fn(),
@@ -38,38 +38,38 @@ jest.mock("@app/utils/storage/secureStorage", () => ({
     removeSessionProfiles: jest.fn(),
     removeProfileByUserId: jest.fn(),
   },
-}))
+}));
 
-const mockSaveProfile = jest.fn()
-let mockAppConfigToken = "mock-token-1"
+const mockSaveProfile = jest.fn();
+let mockAppConfigToken = 'mock-token-1';
 
-let mockSelfCustodialEntries: { id: string; createdAt: number }[] = []
-let mockPendingAccountIds = new Set<string>()
+let mockSelfCustodialEntries: { id: string; createdAt: number }[] = [];
+let mockPendingAccountIds = new Set<string>();
 
 /** The profile row reaches the logout route, which reads the lock flag from this context
  *  and pulls in native boot code with it. Nothing here exercises a logout, so only the
  *  import has to load. */
-jest.mock("@app/navigation/navigation-container-wrapper", () => ({
+jest.mock('@app/navigation/navigation-container-wrapper', () => ({
   useAuthenticationContext: () => ({
     isAppLocked: false,
     setAppUnlocked: jest.fn(),
     setAppLocked: jest.fn(),
   }),
-}))
+}));
 
-jest.mock("@app/hooks/use-account-registry", () => ({
-  ...jest.requireActual("@app/hooks/use-account-registry"),
+jest.mock('@app/hooks/use-account-registry', () => ({
+  ...jest.requireActual('@app/hooks/use-account-registry'),
   useAccountRegistry: () => ({
     selfCustodialEntries: mockSelfCustodialEntries,
-    activeAccount: { id: "custodial-active", type: "custodial" },
+    activeAccount: { id: 'custodial-active', type: 'custodial' },
     accounts: [],
     setActiveAccountId: jest.fn(),
     reloadSelfCustodialAccounts: jest.fn(),
   }),
-}))
+}));
 
-jest.mock("@app/screens/account-migration/hooks", () => ({
-  ...jest.requireActual("@app/screens/account-migration/hooks"),
+jest.mock('@app/screens/account-migration/hooks', () => ({
+  ...jest.requireActual('@app/screens/account-migration/hooks'),
   usePendingMigrationAccounts: () => ({
     pendingAccountIds: mockPendingAccountIds,
     pendingForActiveAccount: null,
@@ -77,18 +77,18 @@ jest.mock("@app/screens/account-migration/hooks", () => ({
     clearPendingAccount: jest.fn(),
     loading: false,
   }),
-}))
+}));
 
 /** Pressing a row raises the removal lock through whatever context it is rendered in,
  *  the way a confirmed removal does, so the screen's own provider is what answers. */
-jest.mock("@app/screens/settings-screen/self-custodial/profile-row", () => ({
+jest.mock('@app/screens/settings-screen/self-custodial/profile-row', () => ({
   ProfileRow: ({ entry }: { entry: { id: string } }) => {
-    const ReactActual = jest.requireActual("react")
-    const { Text } = jest.requireActual("react-native")
+    const ReactActual = jest.requireActual('react');
+    const { Text } = jest.requireActual('react-native');
     const { useAccountDeleteContext } = jest.requireActual(
-      "@app/screens/settings-screen/account/account-delete-context",
-    )
-    const { setAccountIsBeingDeleted } = useAccountDeleteContext()
+      '@app/screens/settings-screen/account/account-delete-context',
+    );
+    const { setAccountIsBeingDeleted } = useAccountDeleteContext();
     return ReactActual.createElement(
       Text,
       {
@@ -96,15 +96,15 @@ jest.mock("@app/screens/settings-screen/self-custodial/profile-row", () => ({
         onPress: () => setAccountIsBeingDeleted(true, entry.id),
       },
       entry.id,
-    )
+    );
   },
-}))
+}));
 
-jest.mock("@app/hooks", () => ({
+jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
     appConfig: {
       galoyInstance: {
-        authUrl: "https://api.blink.sv",
+        authUrl: 'https://api.blink.sv',
       },
       token: mockAppConfigToken,
     },
@@ -112,147 +112,147 @@ jest.mock("@app/hooks", () => ({
   useSaveSessionProfile: () => ({
     saveProfile: mockSaveProfile,
   }),
-}))
+}));
 
-describe("Settings", () => {
-  let LL: ReturnType<typeof i18nObject>
+describe('Settings', () => {
+  let LL: ReturnType<typeof i18nObject>;
 
   beforeEach(() => {
-    loadLocale("en")
-    LL = i18nObject("en")
-    mockAppConfigToken = "mock-token-1"
-    mockSaveProfile.mockClear()
-    mockSelfCustodialEntries = []
-    mockPendingAccountIds = new Set()
-  })
+    loadLocale('en');
+    LL = i18nObject('en');
+    mockAppConfigToken = 'mock-token-1';
+    mockSaveProfile.mockClear();
+    mockSelfCustodialEntries = [];
+    mockPendingAccountIds = new Set();
+  });
 
-  it("Switch account shows user profiles", async () => {
-    ;(KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles)
-
-    render(
-      <ContextForScreen>
-        <SwitchAccountComponent />
-      </ContextForScreen>,
-    )
-
-    await waitFor(() => {
-      expect(screen.getByText("TestUser")).toBeTruthy()
-      expect(screen.getByTestId(LL.AccountScreen.switchAccount())).toBeTruthy()
-    })
-
-    expect(KeyStoreWrapper.getSessionProfiles).toHaveBeenCalled()
-    const profiles = await KeyStoreWrapper.getSessionProfiles()
-    expect(profiles).toEqual(expectedProfiles)
-    expect(screen.getByTestId(LL.ProfileScreen.addAccount())).toBeTruthy()
-  })
-
-  it("shows stored custodial profiles even with no current token (self-custodial active)", async () => {
-    mockAppConfigToken = ""
-    ;(KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles)
+  it('Switch account shows user profiles', async () => {
+    (KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles);
 
     render(
       <ContextForScreen>
         <SwitchAccountComponent />
       </ContextForScreen>,
-    )
+    );
 
     await waitFor(() => {
-      expect(screen.getByText("TestUser")).toBeTruthy()
-    })
-    expect(mockSaveProfile).not.toHaveBeenCalled()
-  })
+      expect(screen.getByText('TestUser')).toBeTruthy();
+      expect(screen.getByTestId(LL.AccountScreen.switchAccount())).toBeTruthy();
+    });
 
-  it("saves the active custodial profile when a token is present and none are stored yet", async () => {
-    mockAppConfigToken = "mock-token-1"
-    ;(KeyStoreWrapper.getSessionProfiles as jest.Mock)
+    expect(KeyStoreWrapper.getSessionProfiles).toHaveBeenCalled();
+    const profiles = await KeyStoreWrapper.getSessionProfiles();
+    expect(profiles).toEqual(expectedProfiles);
+    expect(screen.getByTestId(LL.ProfileScreen.addAccount())).toBeTruthy();
+  });
+
+  it('shows stored custodial profiles even with no current token (self-custodial active)', async () => {
+    mockAppConfigToken = '';
+    (KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles);
+
+    render(
+      <ContextForScreen>
+        <SwitchAccountComponent />
+      </ContextForScreen>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('TestUser')).toBeTruthy();
+    });
+    expect(mockSaveProfile).not.toHaveBeenCalled();
+  });
+
+  it('saves the active custodial profile when a token is present and none are stored yet', async () => {
+    mockAppConfigToken = 'mock-token-1';
+    (KeyStoreWrapper.getSessionProfiles as jest.Mock)
       .mockResolvedValueOnce([])
-      .mockResolvedValueOnce(expectedProfiles)
+      .mockResolvedValueOnce(expectedProfiles);
 
     render(
       <ContextForScreen>
         <SwitchAccountComponent />
       </ContextForScreen>,
-    )
+    );
 
     await waitFor(() => {
-      expect(mockSaveProfile).toHaveBeenCalledWith("mock-token-1")
-    })
-  })
+      expect(mockSaveProfile).toHaveBeenCalledWith('mock-token-1');
+    });
+  });
 
-  it("hides wallets provisioned mid-migration from the switcher until activated", async () => {
-    ;(KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles)
+  it('hides wallets provisioned mid-migration from the switcher until activated', async () => {
+    (KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles);
     mockSelfCustodialEntries = [
-      { id: "sc-pending-1", createdAt: 1 },
-      { id: "sc-normal-1", createdAt: 2 },
-    ]
-    mockPendingAccountIds = new Set(["sc-pending-1"])
+      { id: 'sc-pending-1', createdAt: 1 },
+      { id: 'sc-normal-1', createdAt: 2 },
+    ];
+    mockPendingAccountIds = new Set(['sc-pending-1']);
 
     render(
       <ContextForScreen>
         <SwitchAccountComponent />
       </ContextForScreen>,
-    )
+    );
 
     await waitFor(() => {
-      expect(screen.getByTestId("sc-entry-sc-normal-1")).toBeTruthy()
-    })
-    expect(screen.queryByTestId("sc-entry-sc-pending-1")).toBeNull()
-  })
+      expect(screen.getByTestId('sc-entry-sc-normal-1')).toBeTruthy();
+    });
+    expect(screen.queryByTestId('sc-entry-sc-pending-1')).toBeNull();
+  });
 
   /** The removal runs from the rows, and without the screen's provider it would get the
    *  context's default: no cover, no blocked exits, the next account in plain view. */
-  it("covers the screen when a row removes its account", async () => {
-    ;(KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles)
-    mockSelfCustodialEntries = [{ id: "sc-normal-1", createdAt: 1 }]
+  it('covers the screen when a row removes its account', async () => {
+    (KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles);
+    mockSelfCustodialEntries = [{ id: 'sc-normal-1', createdAt: 1 }];
 
     render(
       <ContextForScreen>
         <SwitchAccountComponent />
       </ContextForScreen>,
-    )
+    );
 
     await waitFor(() => {
-      expect(screen.getByTestId("sc-entry-sc-normal-1")).toBeTruthy()
-    })
-    expect(screen.queryByTestId("account-deletion-lock")).toBeNull()
+      expect(screen.getByTestId('sc-entry-sc-normal-1')).toBeTruthy();
+    });
+    expect(screen.queryByTestId('account-deletion-lock')).toBeNull();
 
-    fireEvent.press(screen.getByTestId("sc-entry-sc-normal-1"))
+    fireEvent.press(screen.getByTestId('sc-entry-sc-normal-1'));
 
-    expect(screen.getByTestId("account-deletion-lock")).toBeTruthy()
-  })
+    expect(screen.getByTestId('account-deletion-lock')).toBeTruthy();
+  });
 
-  it("keeps a pending wallet visible once it became the active account", async () => {
-    ;(KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles)
-    mockSelfCustodialEntries = [{ id: "custodial-active", createdAt: 1 }]
-    mockPendingAccountIds = new Set(["custodial-active"])
+  it('keeps a pending wallet visible once it became the active account', async () => {
+    (KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles);
+    mockSelfCustodialEntries = [{ id: 'custodial-active', createdAt: 1 }];
+    mockPendingAccountIds = new Set(['custodial-active']);
 
     render(
       <ContextForScreen>
         <SwitchAccountComponent />
       </ContextForScreen>,
-    )
+    );
 
     await waitFor(() => {
-      expect(screen.getByTestId("sc-entry-custodial-active")).toBeTruthy()
-    })
-  })
-})
+      expect(screen.getByTestId('sc-entry-custodial-active')).toBeTruthy();
+    });
+  });
+});
 
-describe("fetchProfiles", () => {
-  it("marks no profile as selected when there is no current token", async () => {
-    ;(KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles)
+describe('fetchProfiles', () => {
+  it('marks no profile as selected when there is no current token', async () => {
+    (KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles);
 
-    const profiles = await fetchProfiles("")
+    const profiles = await fetchProfiles('');
 
-    expect(profiles).toHaveLength(1)
-    expect(profiles.some((profile) => profile.selected)).toBe(false)
-  })
+    expect(profiles).toHaveLength(1);
+    expect(profiles.some((profile) => profile.selected)).toBe(false);
+  });
 
-  it("marks only the profile whose token matches the current token as selected", async () => {
-    ;(KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles)
+  it('marks only the profile whose token matches the current token as selected', async () => {
+    (KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles);
 
-    const profiles = await fetchProfiles("mock-token-1")
+    const profiles = await fetchProfiles('mock-token-1');
 
-    expect(profiles[0].selected).toBe(true)
-  })
-})
+    expect(profiles[0].selected).toBe(true);
+  });
+});

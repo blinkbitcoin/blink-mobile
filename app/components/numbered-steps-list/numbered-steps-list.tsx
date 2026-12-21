@@ -1,16 +1,16 @@
-import React from "react"
-import { Text, View } from "react-native"
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
+import React from 'react';
+import { Text, View } from 'react-native';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 
-import { makeStyles } from "@rn-vui/themed"
-import { fonts } from "@app/rne-theme/fonts"
+import { makeStyles } from '@rn-vui/themed';
+import { fonts } from '@app/rne-theme/fonts';
 
 type NumberedStepsListProps = {
-  steps: ReadonlyArray<React.ReactNode>
-}
+  steps: ReadonlyArray<React.ReactNode>;
+};
 
 export const NumberedStepsList: React.FC<NumberedStepsListProps> = ({ steps }) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
   return (
     <View style={styles.container}>
@@ -20,17 +20,14 @@ export const NumberedStepsList: React.FC<NumberedStepsListProps> = ({ steps }) =
             maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             style={[styles.base, styles.number]}
           >{`${index + 1}.`}</Text>
-          <Text
-            maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-            style={[styles.base, styles.text]}
-          >
+          <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={[styles.base, styles.text]}>
             {content}
           </Text>
         </View>
       ))}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -38,7 +35,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingTop: 14,
   },
   row: {
-    flexDirection: "row",
+    flexDirection: 'row',
   },
   base: {
     fontSize: 16,
@@ -52,4 +49,4 @@ const useStyles = makeStyles(({ colors }) => ({
   text: {
     flex: 1,
   },
-}))
+}));

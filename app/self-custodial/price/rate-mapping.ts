@@ -1,4 +1,4 @@
-import { type FiatRate, type PriceRates } from "@app/types/price"
+import { type FiatRate, type PriceRates } from '@app/types/price';
 
 /**
  * Translates the Breez SDK's fiat feed into the app's own price shape.
@@ -10,22 +10,22 @@ import { type FiatRate, type PriceRates } from "@app/types/price"
  * Pure: no SDK, no storage, no React. The provider owns fetching and persistence.
  */
 
-const SATS_PER_BTC = 100_000_000
-const CENTS_PER_USD = 100
-const USD = "USD"
+const SATS_PER_BTC = 100_000_000;
+const CENTS_PER_USD = 100;
+const USD = 'USD';
 
 /** Currency codes are ASCII and the feed's casing is not guaranteed, so compare folded. */
 const matchesCoin = (rate: FiatRate, coin: string): boolean =>
-  rate.coin.toUpperCase() === coin.toUpperCase()
+  rate.coin.toUpperCase() === coin.toUpperCase();
 
 const findUsableRate = (rates: readonly FiatRate[], coin: string): number | undefined => {
-  const match = rates.find((rate) => matchesCoin(rate, coin))
-  if (!match) return undefined
+  const match = rates.find((rate) => matchesCoin(rate, coin));
+  if (!match) return undefined;
   /** A zero or negative rate is not a cheap bitcoin, it is a broken feed entry, and a
    *  zero USD anchor would divide into Infinity rather than fail. */
-  if (!Number.isFinite(match.value) || match.value <= 0) return undefined
-  return match.value
-}
+  if (!Number.isFinite(match.value) || match.value <= 0) return undefined;
+  return match.value;
+};
 
 /**
  * Undefined when the feed cannot price this display currency, which the caller must
@@ -55,27 +55,26 @@ export const toPriceRates = (
   displayCurrency: string,
   fractionDigits: number,
 ): PriceRates | undefined => {
-  if (!Number.isInteger(fractionDigits) || fractionDigits < 0) return undefined
+  if (!Number.isInteger(fractionDigits) || fractionDigits < 0) return undefined;
 
-  const displayRate = findUsableRate(rates, displayCurrency)
-  if (displayRate === undefined) return undefined
+  const displayRate = findUsableRate(rates, displayCurrency);
+  if (displayRate === undefined) return undefined;
 
   /** Whole display units per BTC → minor display units per sat. */
-  const minorUnitsPerMajor = 10 ** fractionDigits
-  const displayCurrencyPerSat = (displayRate * minorUnitsPerMajor) / SATS_PER_BTC
+  const minorUnitsPerMajor = 10 ** fractionDigits;
+  const displayCurrencyPerSat = (displayRate * minorUnitsPerMajor) / SATS_PER_BTC;
 
   if (displayCurrency.toUpperCase() === USD) {
     // One US cent priced in US cents. Exactly one, whatever the float would have said.
-    return { displayCurrencyPerSat, displayCurrencyPerCent: 1 }
+    return { displayCurrencyPerSat, displayCurrencyPerCent: 1 };
   }
 
-  const usdRate = findUsableRate(rates, USD)
-  if (usdRate === undefined) return undefined
+  const usdRate = findUsableRate(rates, USD);
+  if (usdRate === undefined) return undefined;
 
   return {
     displayCurrencyPerSat,
     /** Whole display units per USD → minor display units per US cent. */
-    displayCurrencyPerCent:
-      ((displayRate / usdRate) * minorUnitsPerMajor) / CENTS_PER_USD,
-  }
-}
+    displayCurrencyPerCent: ((displayRate / usdRate) * minorUnitsPerMajor) / CENTS_PER_USD,
+  };
+};

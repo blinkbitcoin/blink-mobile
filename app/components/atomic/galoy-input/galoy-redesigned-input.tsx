@@ -1,10 +1,10 @@
-import * as React from "react"
-import { StyleProp, TextInput, TextStyle, View } from "react-native"
+import * as React from 'react';
+import { StyleProp, TextInput, TextStyle, View } from 'react-native';
 
-import { Input, InputProps, Text, makeStyles, useTheme } from "@rn-vui/themed"
+import { Input, InputProps, Text, makeStyles, useTheme } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { fonts } from "@app/rne-theme/fonts"
+import { radius } from '@app/rne-theme/radius';
+import { fonts } from '@app/rne-theme/fonts';
 
 const useStyles = makeStyles(
   ({ colors }, { props, isFocused }: { props: GaloyInputProps; isFocused: boolean }) => ({
@@ -32,23 +32,23 @@ const useStyles = makeStyles(
     },
     errorMessageStyles: {
       color: props.caption ? colors.surfaceInteractive : colors.error,
-      textTransform: "capitalize",
+      textTransform: 'capitalize',
       marginTop: 9,
       marginLeft: isFocused ? 2 : 10,
     },
     labelStyle: {
-      display: "none",
+      display: 'none',
     },
     errorStyle: {
-      display: "none",
+      display: 'none',
     },
   }),
-)
+);
 
 type GaloyInputProps = {
-  initIsFocused?: boolean
-  caption?: string
-} & InputProps
+  initIsFocused?: boolean;
+  caption?: string;
+} & InputProps;
 
 const GaloyInputFunctions = (
   props: GaloyInputProps,
@@ -56,10 +56,10 @@ const GaloyInputFunctions = (
 ) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const { containerStyle, ...remainingProps } = props
-  const [isFocused, setIsFocused] = React.useState(remainingProps.initIsFocused ?? false)
-  const styles = useStyles({ props, isFocused })
+  } = useTheme();
+  const { containerStyle, ...remainingProps } = props;
+  const [isFocused, setIsFocused] = React.useState(remainingProps.initIsFocused ?? false);
+  const styles = useStyles({ props, isFocused });
 
   return (
     <View style={containerStyle}>
@@ -80,12 +80,12 @@ const GaloyInputFunctions = (
         ]}
         placeholderTextColor={colors.textPlaceholder}
         onFocus={(e) => {
-          setIsFocused(true)
-          remainingProps.onFocus?.(e)
+          setIsFocused(true);
+          remainingProps.onFocus?.(e);
         }}
         onBlur={(e) => {
-          setIsFocused(false)
-          remainingProps.onBlur?.(e)
+          setIsFocused(false);
+          remainingProps.onBlur?.(e);
         }}
         ref={ref}
       />
@@ -95,39 +95,39 @@ const GaloyInputFunctions = (
         errorStyles={remainingProps.errorStyle}
       />
     </View>
-  )
-}
+  );
+};
 
 type LabelComponentProps = {
-  props: GaloyInputProps
-  labelStyle: StyleProp<TextStyle>
-  styles: StyleProp<TextStyle>
-}
+  props: GaloyInputProps;
+  labelStyle: StyleProp<TextStyle>;
+  styles: StyleProp<TextStyle>;
+};
 
 const LabelComponent = ({ props, labelStyle, styles }: LabelComponentProps) => {
-  if (!props.label) return null
+  if (!props.label) return null;
   return (
     <Text type="p2" style={[styles, labelStyle]}>
       {props.label}
     </Text>
-  )
-}
+  );
+};
 
 type CaptionComponentProps = {
-  props: GaloyInputProps
-  errorStyles: StyleProp<TextStyle>
-  styles: StyleProp<TextStyle>
-}
+  props: GaloyInputProps;
+  errorStyles: StyleProp<TextStyle>;
+  styles: StyleProp<TextStyle>;
+};
 
 const CaptionComponent = ({ props, errorStyles, styles }: CaptionComponentProps) => {
-  if (!props.caption && !props.errorMessage) return null
+  if (!props.caption && !props.errorMessage) return null;
   return (
     <Text type="p3" style={[styles, errorStyles]}>
       {props.caption || props.errorMessage}
     </Text>
-  )
-}
+  );
+};
 
-const GaloyInputRedesigned = React.forwardRef(GaloyInputFunctions)
+const GaloyInputRedesigned = React.forwardRef(GaloyInputFunctions);
 
-export { GaloyInputRedesigned }
+export { GaloyInputRedesigned };

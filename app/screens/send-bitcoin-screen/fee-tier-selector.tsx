@@ -1,28 +1,28 @@
-import React, { useState } from "react"
-import { TouchableOpacity, TouchableWithoutFeedback, View } from "react-native"
-import ReactNativeModal from "react-native-modal"
+import React, { useState } from 'react';
+import { TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
+import ReactNativeModal from 'react-native-modal';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { testProps } from "@app/utils/testProps"
-import { fonts } from "@app/rne-theme/fonts"
-import { radius } from "@app/rne-theme/radius"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { testProps } from '@app/utils/testProps';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 
 type OptionItem<T extends string> = {
-  id: T
-  label: string
-  detail: string
-}
+  id: T;
+  label: string;
+  detail: string;
+};
 
 type FeeTierSelectorProps<T extends string> = {
-  title: string
-  options: OptionItem<T>[]
-  selected: T
-  onSelect: (id: T) => void
+  title: string;
+  options: OptionItem<T>[];
+  selected: T;
+  onSelect: (id: T) => void;
   /** Holds the row shut, e.g. while the fee for the tier on it is being quoted. */
-  disabled?: boolean
-}
+  disabled?: boolean;
+};
 
 export const FeeTierSelector = <T extends string>({
   title,
@@ -31,16 +31,14 @@ export const FeeTierSelector = <T extends string>({
   onSelect,
   disabled = false,
 }: FeeTierSelectorProps<T>): React.ReactElement => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const [isModalVisible, setModalVisible] = useState(false)
+  } = useTheme();
+  const [isModalVisible, setModalVisible] = useState(false);
 
-  const selectedOption = options.find((o) => o.id === selected)
-  const selectedValue = [selectedOption?.label, selectedOption?.detail]
-    .filter(Boolean)
-    .join(" ")
+  const selectedOption = options.find((o) => o.id === selected);
+  const selectedValue = [selectedOption?.label, selectedOption?.detail].filter(Boolean).join(' ');
 
   /**
    * One root, because the modal keeps a wrapper view mounted while hidden: returned as a
@@ -52,10 +50,10 @@ export const FeeTierSelector = <T extends string>({
       <TouchableWithoutFeedback
         onPress={() => setModalVisible(true)}
         disabled={disabled}
-        {...testProps("fee-tier-dropdown")}
+        {...testProps('fee-tier-dropdown')}
         accessibilityRole="button"
         accessibilityState={{ disabled }}
-        accessibilityLabel={[title, selectedValue].filter(Boolean).join(", ")}
+        accessibilityLabel={[title, selectedValue].filter(Boolean).join(', ')}
       >
         <View style={styles.row}>
           <Text style={styles.title}>{title}</Text>
@@ -75,23 +73,21 @@ export const FeeTierSelector = <T extends string>({
       >
         <View style={styles.options}>
           {options.map((option) => {
-            const isSelected = option.id === selected
+            const isSelected = option.id === selected;
 
             return (
               <TouchableOpacity
                 key={option.id}
                 onPress={() => {
-                  onSelect(option.id)
-                  setModalVisible(false)
+                  onSelect(option.id);
+                  setModalVisible(false);
                 }}
                 {...testProps(`fee-tier-${option.id}`)}
                 /* The green check is the only visual mark of the choice, so it is
                    spoken as the radio's state. */
                 accessibilityRole="radio"
                 accessibilityState={{ checked: isSelected, selected: isSelected }}
-                accessibilityLabel={[option.label, option.detail]
-                  .filter(Boolean)
-                  .join(", ")}
+                accessibilityLabel={[option.label, option.detail].filter(Boolean).join(', ')}
               >
                 <View style={[styles.optionRow, isSelected && styles.optionRowSelected]}>
                   <View style={styles.optionContent}>
@@ -100,24 +96,22 @@ export const FeeTierSelector = <T extends string>({
                       <Text style={styles.optionDetail}>{option.detail}</Text>
                     )}
                   </View>
-                  {isSelected && (
-                    <GaloyIcon name="check-circle" size={16} color={colors.success} />
-                  )}
+                  {isSelected && <GaloyIcon name="check-circle" size={16} color={colors.success} />}
                 </View>
               </TouchableOpacity>
-            )
+            );
           })}
         </View>
       </ReactNativeModal>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     columnGap: 12,
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
@@ -139,17 +133,17 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 14,
     lineHeight: 20,
     color: colors.textOnBackground,
-    textAlign: "right",
+    textAlign: 'right',
   },
   modal: {
-    marginBottom: "70%",
+    marginBottom: '70%',
   },
   options: {
     rowGap: 10,
   },
   optionRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 14,
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
@@ -173,4 +167,4 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 20,
     color: colors.textMuted,
   },
-}))
+}));

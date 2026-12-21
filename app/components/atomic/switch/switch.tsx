@@ -1,30 +1,30 @@
-import React from "react"
-import { Pressable, ViewStyle } from "react-native"
+import React from 'react';
+import { Pressable, ViewStyle } from 'react-native';
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-} from "react-native-reanimated"
-import { makeStyles, useTheme } from "@rn-vui/themed"
+} from 'react-native-reanimated';
+import { makeStyles, useTheme } from '@rn-vui/themed';
 
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { useI18nContext } from '@app/i18n/i18n-react';
 
-const TRACK_WIDTH = 51
-const TRACK_HEIGHT = 31
-const THUMB_SIZE = 27
-const THUMB_OFFSET = 2
-const ANIMATION_DURATION = 150
-const HIT_SLOP = 0
+const TRACK_WIDTH = 51;
+const TRACK_HEIGHT = 31;
+const THUMB_SIZE = 27;
+const THUMB_OFFSET = 2;
+const ANIMATION_DURATION = 150;
+const HIT_SLOP = 0;
 
 type SwitchProps = {
-  value: boolean
-  onValueChange: (value: boolean) => void
-  disabled?: boolean
-  style?: ViewStyle
-  testID?: string
-  accessibilityLabel?: string
-}
+  value: boolean;
+  onValueChange: (value: boolean) => void;
+  disabled?: boolean;
+  style?: ViewStyle;
+  testID?: string;
+  accessibilityLabel?: string;
+};
 
 export const Switch: React.FC<SwitchProps> = ({
   value,
@@ -36,46 +36,46 @@ export const Switch: React.FC<SwitchProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const styles = useStyles();
 
-  const progress = useSharedValue(value ? 1 : 0)
-  const skipNextAnimationRef = React.useRef(false)
+  const progress = useSharedValue(value ? 1 : 0);
+  const skipNextAnimationRef = React.useRef(false);
 
   React.useEffect(() => {
     if (skipNextAnimationRef.current) {
-      skipNextAnimationRef.current = false
-      return
+      skipNextAnimationRef.current = false;
+      return;
     }
-    progress.value = withTiming(value ? 1 : 0, { duration: ANIMATION_DURATION })
-  }, [value, progress])
+    progress.value = withTiming(value ? 1 : 0, { duration: ANIMATION_DURATION });
+  }, [value, progress]);
 
   const handlePress = () => {
     if (!disabled) {
-      skipNextAnimationRef.current = true
-      progress.value = withTiming(value ? 0 : 1, { duration: ANIMATION_DURATION })
-      onValueChange(!value)
+      skipNextAnimationRef.current = true;
+      progress.value = withTiming(value ? 0 : 1, { duration: ANIMATION_DURATION });
+      onValueChange(!value);
     }
-  }
+  };
 
   const animatedTrackStyle = useAnimatedStyle(() => {
     const backgroundColor = interpolateColor(
       progress.value,
       [0, 1],
       [colors.neutral, colors.accent],
-    )
+    );
     return {
       backgroundColor,
-    }
-  })
+    };
+  });
 
   const animatedThumbStyle = useAnimatedStyle(() => {
-    const translateX = progress.value * (TRACK_WIDTH - THUMB_SIZE - THUMB_OFFSET * 2)
+    const translateX = progress.value * (TRACK_WIDTH - THUMB_SIZE - THUMB_OFFSET * 2);
     return {
       transform: [{ translateX }],
-    }
-  })
+    };
+  });
 
   return (
     <Pressable
@@ -88,21 +88,19 @@ export const Switch: React.FC<SwitchProps> = ({
       style={style}
       testID={testID}
     >
-      <Animated.View
-        style={[styles.track, animatedTrackStyle, disabled && styles.trackDisabled]}
-      >
+      <Animated.View style={[styles.track, animatedTrackStyle, disabled && styles.trackDisabled]}>
         <Animated.View style={[styles.thumb, animatedThumbStyle]} />
       </Animated.View>
     </Pressable>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   track: {
     width: TRACK_WIDTH,
     height: TRACK_HEIGHT,
     borderRadius: TRACK_HEIGHT / 2,
-    justifyContent: "center",
+    justifyContent: 'center',
     paddingHorizontal: THUMB_OFFSET,
   },
   trackDisabled: {
@@ -122,4 +120,4 @@ const useStyles = makeStyles(({ colors }) => ({
     shadowRadius: 2.5,
     elevation: 4,
   },
-}))
+}));

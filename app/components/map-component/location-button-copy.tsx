@@ -1,24 +1,24 @@
-import React from "react"
-import { TouchableOpacity, View } from "react-native"
-import { PermissionStatus, RESULTS } from "react-native-permissions"
+import React from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import { PermissionStatus, RESULTS } from 'react-native-permissions';
 
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { makeStyles, useTheme } from "@rn-vui/themed"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, useTheme } from '@rn-vui/themed';
 
-import CenterLocationAndroid from "../../assets/icons/center-location-android.svg"
+import CenterLocationAndroid from '../../assets/icons/center-location-android.svg';
 
-import { MAP_CONTROL_INSET } from "./map-layout"
+import { MAP_CONTROL_INSET } from './map-layout';
 
 // Round, so it reads as a floating action over the map rather than a card.
-const BUTTON_SIZE = 44
+const BUTTON_SIZE = 44;
 
 type Props = {
-  requestPermissions: () => void
-  centerOnUser: () => void
-  permissionStatus?: PermissionStatus
+  requestPermissions: () => void;
+  centerOnUser: () => void;
+  permissionStatus?: PermissionStatus;
   // From the bottom of the map; MapComponent works out who owns the system bar.
-  bottom: number
-}
+  bottom: number;
+};
 
 export default function LocationButtonCopy({
   permissionStatus,
@@ -26,11 +26,11 @@ export default function LocationButtonCopy({
   requestPermissions,
   bottom,
 }: Props) {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   return (
     <View testID="location-button-anchor" style={[styles.button, { bottom }]}>
@@ -47,12 +47,12 @@ export default function LocationButtonCopy({
         <CenterLocationAndroid height={22} width={22} fill={colors.accent} />
       </TouchableOpacity>
     </View>
-  )
+  );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
   button: {
-    position: "absolute",
+    position: 'absolute',
     right: MAP_CONTROL_INSET,
     zIndex: 99,
   },
@@ -60,8 +60,8 @@ const useStyles = makeStyles(({ colors }) => ({
     width: BUTTON_SIZE,
     height: BUTTON_SIZE,
     borderRadius: BUTTON_SIZE / 2,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.backgroundDefault,
   },
-}))
+}));

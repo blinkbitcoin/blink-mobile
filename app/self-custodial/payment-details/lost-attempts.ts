@@ -5,17 +5,17 @@
  * lifecycle can scope it without pulling that in; only on where it keeps them across app
  * launches.
  */
-import type { ConvertDirection } from "@app/types/payment"
-import { destinationKeyOf } from "@app/utils/send-destination-key"
-import { withTimeout } from "@app/utils/with-timeout"
+import type { ConvertDirection } from '@app/types/payment';
+import { destinationKeyOf } from '@app/utils/send-destination-key';
+import { withTimeout } from '@app/utils/with-timeout';
 
-import type { ExpectedDelivery } from "./lost-send"
+import type { ExpectedDelivery } from './lost-send';
 import {
   holdsAnAttempt,
   loadLostAttempts,
   removeLostAttempts,
   saveLostAttempts,
-} from "../storage/lost-attempts"
+} from '../storage/lost-attempts';
 
 /**
  * The attempts of a send that threw after dispatch, or was in flight when the app closed,
@@ -25,27 +25,27 @@ import {
  * the SDK as a duplicate, so it needs no look first; any other send does.
  */
 export type LostSend = {
-  startedAtMs: number
+  startedAtMs: number;
   /** When the latest of the attempts was made: what keeps them across app launches, so a
    *  recent attempt does not lapse with the first one. */
-  lastAttemptAtMs?: number
+  lastAttemptAtMs?: number;
   /**
    * When the newest send the wallet held was made, by the server's clock, as the
    * earliest of the attempts went out (unix seconds; 0 when it held none or could not
    * be read). The attempts' payments are no older than it, whatever the phone's clock
    * says, so the look reaches back from it as well as from `startedAtMs`.
    */
-  walletClockSec: number
-  paymentHashes: string[]
-  sparkInvoices: string[]
-  idempotencyKey?: string
+  walletClockSec: number;
+  paymentHashes: string[];
+  sparkInvoices: string[];
+  idempotencyKey?: string;
   /**
    * What the sender asked each attempt for, by what its payment is found by
    * (`hash:<payment hash>` or `invoice:<Spark invoice>`): what tells a payment found later
    * for this send from one an earlier attempt made for another amount.
    */
-  requestedAs?: Record<string, RequestedAs>
-}
+  requestedAs?: Record<string, RequestedAs>;
+};
 
 /**
  * What a sender asked a send for: the amount as they entered it, and as it leaves the
@@ -53,7 +53,7 @@ export type LostSend = {
  * entered again in a fiat currency, it comes out other sats once the price moved; entered
  * in another unit, it still leaves the wallet as the same amount.
  */
-export type RequestedAs = { entered: string; settlement: string }
+export type RequestedAs = { entered: string; settlement: string };
 
 /**
  * An attempt that threw after dispatch, or was in flight when the app closed, and left
@@ -67,11 +67,11 @@ export type RequestedAs = { entered: string; settlement: string }
  * it lapse across app launches.
  */
 export type UnresolvedSend = {
-  idempotencyKey?: string
-  recordedAtMs?: number
+  idempotencyKey?: string;
+  recordedAtMs?: number;
   /** What the sender asked it for. */
-  requestedAs?: RequestedAs
-}
+  requestedAs?: RequestedAs;
+};
 
 /**
  * Conversions that threw after dispatch, or were in flight when the app closed, without
@@ -82,12 +82,12 @@ export type UnresolvedSend = {
  * what the next conversion looks for what they delivered by.
  */
 export type LostConversion = {
-  startedAtMs: number
-  lastAttemptAtMs: number
-  walletClockSec: number
-  knownPaymentIds: ReadonlyArray<string>
-  expectedDeliveries: ReadonlyArray<ExpectedDelivery>
-}
+  startedAtMs: number;
+  lastAttemptAtMs: number;
+  walletClockSec: number;
+  knownPaymentIds: ReadonlyArray<string>;
+  expectedDeliveries: ReadonlyArray<ExpectedDelivery>;
+};
 
 /**
  * A transfer of the user's whose outcome was lost, found delivered by auto-convert, which
@@ -98,24 +98,24 @@ export type LostConversion = {
  * found, which is what lets it lapse across app launches.
  */
 export type FoundUserTransfer = {
-  paymentId: string
-  direction?: ConvertDirection
-  amount: number
-  paidIn?: number
-  isLabeled: boolean
-  lostAtMs: number
-  foundAtMs: number
-}
+  paymentId: string;
+  direction?: ConvertDirection;
+  amount: number;
+  paidIn?: number;
+  isLabeled: boolean;
+  lostAtMs: number;
+  foundAtMs: number;
+};
 
 /** What a send's lost attempts leave behind for the next send to the same destination,
  *  and lost conversions for the next conversion, with the user's transfers auto-convert
  *  found delivered, oldest first. */
 export type LostAttempts = {
-  lostSend?: LostSend
-  unresolvedSend?: UnresolvedSend
-  lostConversion?: LostConversion
-  foundUserTransfers?: ReadonlyArray<FoundUserTransfer>
-}
+  lostSend?: LostSend;
+  unresolvedSend?: UnresolvedSend;
+  lostConversion?: LostConversion;
+  foundUserTransfers?: ReadonlyArray<FoundUserTransfer>;
+};
 
 /**
  * Where a wallet's conversions keep what they lost: all of them under one destination,
@@ -123,7 +123,7 @@ export type LostAttempts = {
  * already did. No payment request reads this way, so no send's destination is taken for
  * it.
  */
-export const OWN_CONVERSIONS = "<own conversions>"
+export const OWN_CONVERSIONS = '<own conversions>';
 
 /**
  * Lost attempts, by destination, kept across app launches.
@@ -141,36 +141,36 @@ export const OWN_CONVERSIONS = "<own conversions>"
  * still has them, and a send still in flight after a switch writes where its own
  * wallet's are, never into the next wallet's.
  */
-const lostAttemptsByWallet = new Map<string, Map<string, LostAttempts>>()
+const lostAttemptsByWallet = new Map<string, Map<string, LostAttempts>>();
 /** Until a wallet connects: nothing is sent before one does. */
-let connectedWalletAttempts = new Map<string, LostAttempts>()
+let connectedWalletAttempts = new Map<string, LostAttempts>();
 
 /** Where a wallet's lost attempts are kept between app launches. */
 export type LostAttemptsStorage = {
-  load: (walletId: string) => Promise<Map<string, LostAttempts>>
-  save: (walletId: string, attempts: ReadonlyMap<string, LostAttempts>) => Promise<void>
-  remove: (walletId: string) => Promise<void>
-}
+  load: (walletId: string) => Promise<Map<string, LostAttempts>>;
+  save: (walletId: string, attempts: ReadonlyMap<string, LostAttempts>) => Promise<void>;
+  remove: (walletId: string) => Promise<void>;
+};
 
 const deviceStorage: LostAttemptsStorage = {
   load: loadLostAttempts,
   save: saveLostAttempts,
   remove: removeLostAttempts,
-}
+};
 
 /** How long a send waits for the stored attempts; past it, it is refused until they
  *  have been read back. A read that failed is read again by the next send, waited for
  *  as long. */
-export const STORED_ATTEMPTS_READ_TIMEOUT_MS = 5000
+export const STORED_ATTEMPTS_READ_TIMEOUT_MS = 5000;
 
 /** How long the first retry of a write that failed waits, and the longest any retry
  *  waits; each one waits twice as long as the one before, up to that. */
-export const STORED_ATTEMPTS_WRITE_RETRY_DELAY_MS = 500
-export const STORED_ATTEMPTS_WRITE_RETRY_MAX_DELAY_MS = 30_000
+export const STORED_ATTEMPTS_WRITE_RETRY_DELAY_MS = 500;
+export const STORED_ATTEMPTS_WRITE_RETRY_MAX_DELAY_MS = 30_000;
 
 /** How long a send waits for the attempt it is about to make to be stored; past it, it
  *  does not go out, as it would not had the write failed. */
-export const STORED_ATTEMPTS_WRITE_AHEAD_TIMEOUT_MS = 2000
+export const STORED_ATTEMPTS_WRITE_AHEAD_TIMEOUT_MS = 2000;
 
 /**
  * The attempt a send stored before it went out. `written`: whether it is stored, answered
@@ -184,10 +184,10 @@ export const STORED_ATTEMPTS_WRITE_AHEAD_TIMEOUT_MS = 2000
  * as its turn ends.
  */
 export type AttemptWrittenAhead = {
-  written: Promise<boolean>
-  update: (attempt: (current: LostAttempts) => LostAttempts) => void
-  end: () => void
-}
+  written: Promise<boolean>;
+  update: (attempt: (current: LostAttempts) => LostAttempts) => void;
+  end: () => void;
+};
 
 /** With no wallet's storage in place there is nowhere to store the attempt, so it is
  *  never stored, and the send does not go out. */
@@ -195,7 +195,7 @@ const NOTHING_WRITTEN_AHEAD: AttemptWrittenAhead = {
   written: Promise.resolve(false),
   update: () => undefined,
   end: () => undefined,
-}
+};
 
 /**
  * How a wallet's attempts reach storage. `readSettled`: the read of what an earlier launch
@@ -208,23 +208,23 @@ const NOTHING_WRITTEN_AHEAD: AttemptWrittenAhead = {
  * `endInFlight` takes it back.
  */
 type WalletPersistence = {
-  readSettled: Promise<void>
-  isRead: () => boolean
-  retry: () => Promise<void>
-  keep: () => void
-  forget: () => void
+  readSettled: Promise<void>;
+  isRead: () => boolean;
+  retry: () => Promise<void>;
+  keep: () => void;
+  forget: () => void;
   writeAhead: (
     destination: string,
     attempt: (current: LostAttempts) => LostAttempts,
-  ) => AttemptWrittenAhead
-  endInFlight: (destination: string) => void
-}
+  ) => AttemptWrittenAhead;
+  endInFlight: (destination: string) => void;
+};
 
 /** Where the read of what an earlier launch left stands. A failed one is read again by
  *  the next send. */
-type StoredRead = "pending" | "read" | "failed"
+type StoredRead = 'pending' | 'read' | 'failed';
 
-const persistenceOf = new WeakMap<Map<string, LostAttempts>, WalletPersistence>()
+const persistenceOf = new WeakMap<Map<string, LostAttempts>, WalletPersistence>();
 
 /**
  * Points the store at the wallet now connected, with whatever it holds for it. The first
@@ -235,18 +235,18 @@ export const scopeLostAttemptsTo = (
   walletId: string,
   storage: LostAttemptsStorage = deviceStorage,
 ) => {
-  const known = lostAttemptsByWallet.get(walletId)
+  const known = lostAttemptsByWallet.get(walletId);
   if (known) {
-    connectedWalletAttempts = known
-    return
+    connectedWalletAttempts = known;
+    return;
   }
 
-  const held = new Map<string, LostAttempts>()
-  lostAttemptsByWallet.set(walletId, held)
-  connectedWalletAttempts = held
+  const held = new Map<string, LostAttempts>();
+  lostAttemptsByWallet.set(walletId, held);
+  connectedWalletAttempts = held;
 
-  persistenceOf.set(held, persistWalletAttempts(walletId, held, storage))
-}
+  persistenceOf.set(held, persistWalletAttempts(walletId, held, storage));
+};
 
 /**
  * Forgets a wallet's lost attempts, as its deletion does: nothing of it is written again,
@@ -254,12 +254,12 @@ export const scopeLostAttemptsTo = (
  * removed again, and a later scope to it starts from nothing.
  */
 export const forgetLostAttemptsOf = (walletId: string) => {
-  const held = lostAttemptsByWallet.get(walletId)
-  if (held) persistenceOf.get(held)?.forget()
-  lostAttemptsByWallet.delete(walletId)
-}
+  const held = lostAttemptsByWallet.get(walletId);
+  if (held) persistenceOf.get(held)?.forget();
+  lostAttemptsByWallet.delete(walletId);
+};
 
-const noop = () => undefined
+const noop = () => undefined;
 
 /**
  * How a wallet's attempts are read back and kept between app launches.
@@ -292,56 +292,53 @@ const persistWalletAttempts = (
   held: Map<string, LostAttempts>,
   storage: LostAttemptsStorage,
 ): WalletPersistence => {
-  let storedRead: StoredRead = "pending"
-  let isForgotten = false
+  let storedRead: StoredRead = 'pending';
+  let isForgotten = false;
   /** Nothing is recorded before the read has answered, since no send goes out before. */
   const restore = (stored: Map<string, LostAttempts>) => {
     stored.forEach((attempts, destination) => {
-      if (!held.has(destination)) held.set(destination, attempts)
-    })
-    storedRead = "read"
-  }
+      if (!held.has(destination)) held.set(destination, attempts);
+    });
+    storedRead = 'read';
+  };
 
   const readBack = (): Promise<void> =>
     storage
       .load(walletId)
       .catch(() => storage.load(walletId))
       .then(restore, () => {
-        storedRead = "failed"
-      })
+        storedRead = 'failed';
+      });
   const waitForRead = (read: Promise<void>) =>
-    withTimeout(read, STORED_ATTEMPTS_READ_TIMEOUT_MS, "Lost attempts read").then(
-      noop,
-      noop,
-    )
+    withTimeout(read, STORED_ATTEMPTS_READ_TIMEOUT_MS, 'Lost attempts read').then(noop, noop);
 
-  const firstRead = readBack()
+  const firstRead = readBack();
 
-  const mayWrite = () => storedRead === "read" && !isForgotten
+  const mayWrite = () => storedRead === 'read' && !isForgotten;
 
   /** Whether a retry was asked for since the write in flight started: once it fails, it
    *  is tried again at once instead of waiting. */
-  let isRetryAsked = false
+  let isRetryAsked = false;
   /** Ends the wait of a write that failed, so it is tried again at once. */
-  let endRetryWait = noop
+  let endRetryWait = noop;
   const retryWriteNow = () => {
-    isRetryAsked = true
-    endRetryWait()
-  }
+    isRetryAsked = true;
+    endRetryWait();
+  };
   const waitBeforeRetry = (retry: number): Promise<void> => {
-    if (isRetryAsked) return Promise.resolve()
+    if (isRetryAsked) return Promise.resolve();
     return new Promise<void>((resolve) => {
       const delay = Math.min(
         STORED_ATTEMPTS_WRITE_RETRY_DELAY_MS * 2 ** retry,
         STORED_ATTEMPTS_WRITE_RETRY_MAX_DELAY_MS,
-      )
-      const timer = setTimeout(resolve, delay)
+      );
+      const timer = setTimeout(resolve, delay);
       endRetryWait = () => {
-        clearTimeout(timer)
-        resolve()
-      }
-    })
-  }
+        clearTimeout(timer);
+        resolve();
+      };
+    });
+  };
 
   /** Tries a write until storage takes it, for as long as `mayTry` holds; whether it did. */
   const writeUntilTaken = async (
@@ -349,158 +346,155 @@ const persistWalletAttempts = (
     mayTry: () => boolean,
   ): Promise<boolean> => {
     for (let retry = 0; mayTry(); retry += 1) {
-      isRetryAsked = false
+      isRetryAsked = false;
       const isTaken = await storageWrite().then(
         () => true,
         () => false,
-      )
-      if (isTaken) return true
-      await waitBeforeRetry(retry)
+      );
+      if (isTaken) return true;
+      await waitBeforeRetry(retry);
     }
-    return false
-  }
+    return false;
+  };
 
   /** A write already in flight as the wallet was forgotten would put back what its
    *  deletion removed: what it stored is removed again once it has landed, until the
    *  removal is taken too. */
   const removeIfForgotten = async () => {
-    if (!isForgotten) return
+    if (!isForgotten) return;
     await writeUntilTaken(
       () => storage.remove(walletId),
       () => true,
-    )
-  }
+    );
+  };
 
   /** The attempt each send in flight is about to make, by destination. */
-  const inFlight = new Map<string, { attempt: (current: LostAttempts) => LostAttempts }>()
+  const inFlight = new Map<string, { attempt: (current: LostAttempts) => LostAttempts }>();
   const toStore = (): Map<string, LostAttempts> => {
-    const stored = new Map(held)
+    const stored = new Map(held);
     inFlight.forEach(({ attempt }, destination) =>
       stored.set(destination, attempt(held.get(destination) ?? {})),
-    )
-    return stored
-  }
+    );
+    return stored;
+  };
 
   /** Whether the attempts it wrote stay stored: saved, and the wallet not forgotten. */
   const write = async (): Promise<boolean> => {
-    const isSaved = await writeUntilTaken(
-      () => storage.save(walletId, toStore()),
-      mayWrite,
-    )
-    if (isSaved) await removeIfForgotten()
-    return isSaved && !isForgotten
-  }
+    const isSaved = await writeUntilTaken(() => storage.save(walletId, toStore()), mayWrite);
+    if (isSaved) await removeIfForgotten();
+    return isSaved && !isForgotten;
+  };
 
   /** The read a send started again, which every send waits for while it runs, until one
    *  has waited it out. Like a first read that never answers, it is then not waited for
    *  again: each send would wait it out. */
-  let readAgain: Promise<void> | undefined
+  let readAgain: Promise<void> | undefined;
   const retry = (): Promise<void> => {
-    retryWriteNow()
-    if (storedRead === "failed") {
-      storedRead = "pending"
-      readAgain = readBack()
+    retryWriteNow();
+    if (storedRead === 'failed') {
+      storedRead = 'pending';
+      readAgain = readBack();
     }
-    const readAgainRunning = storedRead === "pending" ? readAgain : undefined
-    if (!readAgainRunning) return Promise.resolve()
+    const readAgainRunning = storedRead === 'pending' ? readAgain : undefined;
+    if (!readAgainRunning) return Promise.resolve();
     return waitForRead(readAgainRunning).then(() => {
-      const isStillUnanswered = readAgain === readAgainRunning && storedRead === "pending"
-      if (isStillUnanswered) readAgain = undefined
-    })
-  }
+      const isStillUnanswered = readAgain === readAgainRunning && storedRead === 'pending';
+      if (isStillUnanswered) readAgain = undefined;
+    });
+  };
 
-  let lastWrite: Promise<unknown> = firstRead
+  let lastWrite: Promise<unknown> = firstRead;
   /** Settles once that write has stored the attempts, as stored, or once nothing may be
    *  written, as not. */
   const keep = (): Promise<boolean> => {
-    const thisWrite = lastWrite.then(write).catch(() => false)
-    lastWrite = thisWrite
-    retryWriteNow()
-    return thisWrite
-  }
+    const thisWrite = lastWrite.then(write).catch(() => false);
+    lastWrite = thisWrite;
+    retryWriteNow();
+    return thisWrite;
+  };
 
   const writeAhead = (
     destination: string,
     attempt: (current: LostAttempts) => LostAttempts,
   ): AttemptWrittenAhead => {
-    const ahead = { attempt }
-    inFlight.set(destination, ahead)
+    const ahead = { attempt };
+    inFlight.set(destination, ahead);
     const written = withTimeout(
       keep(),
       STORED_ATTEMPTS_WRITE_AHEAD_TIMEOUT_MS,
-      "Lost attempt write ahead",
+      'Lost attempt write ahead',
     ).then(
       (isStored) => isStored,
       () => false,
-    )
+    );
     /** A send that has finished has nothing in flight to update or take back, and the
      *  next send to the destination stores its own attempt. */
-    const isStillInFlight = () => inFlight.get(destination) === ahead
+    const isStillInFlight = () => inFlight.get(destination) === ahead;
     const update = (next: (current: LostAttempts) => LostAttempts) => {
-      if (!isStillInFlight()) return
-      ahead.attempt = next
-      keep()
-    }
+      if (!isStillInFlight()) return;
+      ahead.attempt = next;
+      keep();
+    };
     const end = () => {
-      if (!isStillInFlight()) return
-      inFlight.delete(destination)
-      keep()
-    }
-    return { written, update, end }
-  }
+      if (!isStillInFlight()) return;
+      inFlight.delete(destination);
+      keep();
+    };
+    return { written, update, end };
+  };
 
   return {
     readSettled: waitForRead(firstRead),
-    isRead: () => storedRead === "read",
+    isRead: () => storedRead === 'read',
     retry,
     keep,
     forget: () => {
-      isForgotten = true
-      retryWriteNow()
+      isForgotten = true;
+      retryWriteNow();
     },
     writeAhead,
     endInFlight: (destination) => {
-      if (inFlight.delete(destination)) keep()
+      if (inFlight.delete(destination)) keep();
     },
-  }
-}
+  };
+};
 
 /**
  * The send to each destination in flight, by wallet: what the next send to it waits for.
  * Kept beside the wallet's lost attempts, so a wallet switch neither waits on nor
  * releases another wallet's sends.
  */
-const sendsInFlight = new WeakMap<Map<string, LostAttempts>, Map<string, Promise<void>>>()
+const sendsInFlight = new WeakMap<Map<string, LostAttempts>, Map<string, Promise<void>>>();
 
 const sendsInFlightIn = (byDestination: Map<string, LostAttempts>) => {
-  const held = sendsInFlight.get(byDestination) ?? new Map<string, Promise<void>>()
-  sendsInFlight.set(byDestination, held)
-  return held
-}
+  const held = sendsInFlight.get(byDestination) ?? new Map<string, Promise<void>>();
+  sendsInFlight.set(byDestination, held);
+  return held;
+};
 
 /**
  * Each send still queued or in flight, by destination and the send it is (its payment's
  * idempotency key), by wallet: what a repeat of the same send joins.
  */
-const sameSends = new WeakMap<Map<string, LostAttempts>, Map<string, Promise<unknown>>>()
+const sameSends = new WeakMap<Map<string, LostAttempts>, Map<string, Promise<unknown>>>();
 
 const sameSendsIn = (byDestination: Map<string, LostAttempts>) => {
-  const held = sameSends.get(byDestination) ?? new Map<string, Promise<unknown>>()
-  sameSends.set(byDestination, held)
-  return held
-}
+  const held = sameSends.get(byDestination) ?? new Map<string, Promise<unknown>>();
+  sameSends.set(byDestination, held);
+  return held;
+};
 
 /** One destination's lost attempts, in the wallet that was connected when it was taken. */
 export type LostAttemptsHandle = {
-  read: () => LostAttempts
+  read: () => LostAttempts;
   /** Whether the attempts an earlier launch left have been read back: until then, what
    *  `read` answers may be missing some. */
-  isStoredRead: () => boolean
+  isStoredRead: () => boolean;
   /** Reads the attempts an earlier launch left again if their read failed, as long as a
    *  send waits for it, and tries a write waiting to be tried again at once. */
-  retryStorage: () => Promise<void>
+  retryStorage: () => Promise<void>;
   /** Applied to what the destination holds when it is written, not when it was read. */
-  update: (change: (current: LostAttempts) => LostAttempts) => void
+  update: (change: (current: LostAttempts) => LostAttempts) => void;
   /**
    * Stores the attempt a send is about to make, applied to what the destination holds,
    * before the send goes out, so the next launch looks for it should the app close while
@@ -509,7 +503,7 @@ export type LostAttemptsHandle = {
    * once the send's turn (`oneAtATime`) ends, by when whatever it leaves to look for is
    * held, and stored from there.
    */
-  writeAhead: (attempt: (current: LostAttempts) => LostAttempts) => AttemptWrittenAhead
+  writeAhead: (attempt: (current: LostAttempts) => LostAttempts) => AttemptWrittenAhead;
   /**
    * Runs a send once every earlier send to the destination has finished, however it
    * finished. One at a time, each send reads what the one before it left behind and
@@ -521,67 +515,65 @@ export type LostAttemptsHandle = {
    * behind it: a send with a token leg carries no key the SDK could refuse a duplicate
    * by, so the repeat would go out as a second payment once the first succeeded.
    */
-  oneAtATime: <T>(send: () => Promise<T>, sameSendKey?: string) => Promise<T>
-}
+  oneAtATime: <T>(send: () => Promise<T>, sameSendKey?: string) => Promise<T>;
+};
 
 export const lostAttemptsFor = (destination: string): LostAttemptsHandle => {
-  const byDestination = connectedWalletAttempts
-  const key = destinationKeyOf(destination)
-  const read = () => byDestination.get(key) ?? {}
+  const byDestination = connectedWalletAttempts;
+  const key = destinationKeyOf(destination);
+  const read = () => byDestination.get(key) ?? {};
 
   const queueBehindEarlierSends = <T>(send: () => Promise<T>): Promise<T> => {
-    const inFlight = sendsInFlightIn(byDestination)
+    const inFlight = sendsInFlightIn(byDestination);
     const turn =
-      inFlight.get(key) ??
-      persistenceOf.get(byDestination)?.readSettled ??
-      Promise.resolve()
-    const endInFlight = () => persistenceOf.get(byDestination)?.endInFlight(key)
-    const result = turn.then(send).finally(endInFlight)
+      inFlight.get(key) ?? persistenceOf.get(byDestination)?.readSettled ?? Promise.resolve();
+    const endInFlight = () => persistenceOf.get(byDestination)?.endInFlight(key);
+    const result = turn.then(send).finally(endInFlight);
     const done = result.then(
       () => undefined,
       () => undefined,
-    )
-    inFlight.set(key, done)
+    );
+    inFlight.set(key, done);
     done.then(() => {
-      if (inFlight.get(key) === done) inFlight.delete(key)
-    })
-    return result
-  }
+      if (inFlight.get(key) === done) inFlight.delete(key);
+    });
+    return result;
+  };
 
   return {
     read,
     isStoredRead: () => persistenceOf.get(byDestination)?.isRead() ?? true,
     retryStorage: () => persistenceOf.get(byDestination)?.retry() ?? Promise.resolve(),
     update: (change) => {
-      const next = change(read())
-      if (holdsAnAttempt(next)) byDestination.set(key, next)
-      else byDestination.delete(key)
-      persistenceOf.get(byDestination)?.keep()
+      const next = change(read());
+      if (holdsAnAttempt(next)) byDestination.set(key, next);
+      else byDestination.delete(key);
+      persistenceOf.get(byDestination)?.keep();
     },
     writeAhead: (attempt) =>
       persistenceOf.get(byDestination)?.writeAhead(key, attempt) ?? NOTHING_WRITTEN_AHEAD,
     oneAtATime: (send, sameSendKey) => {
-      if (sameSendKey === undefined) return queueBehindEarlierSends(send)
+      if (sameSendKey === undefined) return queueBehindEarlierSends(send);
 
-      const pending = sameSendsIn(byDestination)
-      const sendKey = `${key}\n${sameSendKey}`
-      const joined = pending.get(sendKey)
-      if (joined) return joined as ReturnType<typeof send>
+      const pending = sameSendsIn(byDestination);
+      const sendKey = `${key}\n${sameSendKey}`;
+      const joined = pending.get(sendKey);
+      if (joined) return joined as ReturnType<typeof send>;
 
-      const result = queueBehindEarlierSends(send)
-      pending.set(sendKey, result)
+      const result = queueBehindEarlierSends(send);
+      pending.set(sendKey, result);
       const forget = () => {
-        if (pending.get(sendKey) === result) pending.delete(sendKey)
-      }
-      result.then(forget, forget)
-      return result
+        if (pending.get(sendKey) === result) pending.delete(sendKey);
+      };
+      result.then(forget, forget);
+      return result;
     },
-  }
-}
+  };
+};
 
 /** What the connected wallet holds for a destination. */
 export const lostAttemptsTo = (destination: string): LostAttempts =>
-  lostAttemptsFor(destination).read()
+  lostAttemptsFor(destination).read();
 
 /**
  * The unresolved attempts the sender chose to send anyway past, each for the one send to
@@ -589,17 +581,17 @@ export const lostAttemptsTo = (destination: string): LostAttempts =>
  * place goes out, so one that fails before it does, or an app closed in between, leaves
  * it to be asked about again. In memory alone for the same reason.
  */
-const sendAnywayGrants = new WeakSet<UnresolvedSend>()
+const sendAnywayGrants = new WeakSet<UnresolvedSend>();
 
 /** Lets the next send to the attempt's destination go out past it, once. */
 export const grantSendAnyway = (unresolved: UnresolvedSend) => {
-  sendAnywayGrants.add(unresolved)
-}
+  sendAnywayGrants.add(unresolved);
+};
 
 /** Whether a send may go out past the attempt, taking the grant if so: whatever becomes
  *  of the send, the one after it asks again. */
 export const takeSendAnyway = (unresolved: UnresolvedSend | undefined): boolean =>
-  unresolved !== undefined && sendAnywayGrants.delete(unresolved)
+  unresolved !== undefined && sendAnywayGrants.delete(unresolved);
 
 /**
  * What is left of a destination's lost attempts once a send has accounted for some: the
@@ -607,39 +599,32 @@ export const takeSendAnyway = (unresolved: UnresolvedSend | undefined): boolean 
  * under the key it went out with. Anything else stays, whatever else the destination
  * holds included.
  */
-export type SettledAttempts = { lostSend?: LostSend; unresolvedSend?: UnresolvedSend }
+export type SettledAttempts = { lostSend?: LostSend; unresolvedSend?: UnresolvedSend };
 
-export const withoutSettled = (
-  current: LostAttempts,
-  settled: SettledAttempts,
-): LostAttempts => {
+export const withoutSettled = (current: LostAttempts, settled: SettledAttempts): LostAttempts => {
   const lostSend =
     current.lostSend && settled.lostSend
       ? withoutIdentities(current.lostSend, settled.lostSend)
-      : current.lostSend
+      : current.lostSend;
   const unresolvedSend =
     current.unresolvedSend && current.unresolvedSend === settled.unresolvedSend
       ? undefined
-      : current.unresolvedSend
-  return { ...current, lostSend, unresolvedSend }
-}
+      : current.unresolvedSend;
+  return { ...current, lostSend, unresolvedSend };
+};
 
 const withoutIdentities = (lost: LostSend, settled: LostSend): LostSend | undefined => {
-  const paymentHashes = lost.paymentHashes.filter(
-    (h) => !settled.paymentHashes.includes(h),
-  )
-  const sparkInvoices = lost.sparkInvoices.filter(
-    (i) => !settled.sparkInvoices.includes(i),
-  )
-  const isNothingLeft = paymentHashes.length === 0 && sparkInvoices.length === 0
-  if (isNothingLeft) return undefined
+  const paymentHashes = lost.paymentHashes.filter((h) => !settled.paymentHashes.includes(h));
+  const sparkInvoices = lost.sparkInvoices.filter((i) => !settled.sparkInvoices.includes(i));
+  const isNothingLeft = paymentHashes.length === 0 && sparkInvoices.length === 0;
+  if (isNothingLeft) return undefined;
   return {
     ...lost,
     paymentHashes,
     sparkInvoices,
     requestedAs: requestsStillLost(lost.requestedAs, paymentHashes, sparkInvoices),
-  }
-}
+  };
+};
 
 /** What the attempts still lost were asked for, and nothing of the ones settled. */
 const requestsStillLost = (
@@ -647,12 +632,12 @@ const requestsStillLost = (
   paymentHashes: ReadonlyArray<string>,
   sparkInvoices: ReadonlyArray<string>,
 ): Record<string, RequestedAs> | undefined => {
-  if (!requestedAs) return undefined
+  if (!requestedAs) return undefined;
   const remaining = new Set([
     ...paymentHashes.map((hash) => `hash:${hash}`),
     ...sparkInvoices.map((invoice) => `invoice:${invoice}`),
-  ])
+  ]);
   return Object.fromEntries(
     Object.entries(requestedAs).filter(([identity]) => remaining.has(identity)),
-  )
-}
+  );
+};

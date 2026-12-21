@@ -1,16 +1,16 @@
-import * as React from "react"
+import * as React from 'react';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import CustomModal from "@app/components/custom-modal/custom-modal"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { Text, makeStyles } from "@rn-vui/themed"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import CustomModal from '@app/components/custom-modal/custom-modal';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { Text, makeStyles } from '@rn-vui/themed';
 
 export type DeviceAccountFailModalProps = {
-  isVisible: boolean
-  closeModal: () => void
-  navigateToPhoneLogin: () => void
-  navigateToHomeScreen: () => void
-}
+  isVisible: boolean;
+  closeModal: () => void;
+  navigateToPhoneLogin: () => void;
+  navigateToHomeScreen: () => void;
+};
 
 export const DeviceAccountFailModal: React.FC<DeviceAccountFailModalProps> = ({
   isVisible,
@@ -18,8 +18,8 @@ export const DeviceAccountFailModal: React.FC<DeviceAccountFailModalProps> = ({
   navigateToPhoneLogin,
   navigateToHomeScreen,
 }) => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
 
   return (
     <CustomModal
@@ -37,11 +37,11 @@ export const DeviceAccountFailModal: React.FC<DeviceAccountFailModalProps> = ({
       secondaryButtonTitle={LL.GetStartedScreen.exploreWallet()}
       secondaryButtonOnPress={navigateToHomeScreen}
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   errorBodyText: {
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));

@@ -1,31 +1,29 @@
-import React, { FunctionComponent, PropsWithChildren } from "react"
+import React, { FunctionComponent, PropsWithChildren } from 'react';
 
-import { testProps } from "@app/utils/testProps"
-import { TouchableHighlight } from "@app/utils/touchable-wrapper"
-import { Button, ButtonProps, makeStyles, useTheme } from "@rn-vui/themed"
-import { fonts } from "@app/rne-theme/fonts"
+import { testProps } from '@app/utils/testProps';
+import { TouchableHighlight } from '@app/utils/touchable-wrapper';
+import { Button, ButtonProps, makeStyles, useTheme } from '@rn-vui/themed';
+import { fonts } from '@app/rne-theme/fonts';
 
-import { GaloyIcon, IconNamesType } from "../galoy-icon"
+import { GaloyIcon, IconNamesType } from '../galoy-icon';
 
-declare module "@rn-vui/themed" {
+declare module '@rn-vui/themed' {
   interface ButtonProps {
-    underlayColor?: string
+    underlayColor?: string;
   }
 }
 
 type GaloySecondaryButtonProps = PropsWithChildren<ButtonProps> & {
-  iconName?: IconNamesType
-  grey?: boolean
-}
+  iconName?: IconNamesType;
+  grey?: boolean;
+};
 
-export const GaloySecondaryButton: FunctionComponent<GaloySecondaryButtonProps> = (
-  props,
-) => {
-  const { iconName, grey, ...remainingProps } = props
+export const GaloySecondaryButton: FunctionComponent<GaloySecondaryButtonProps> = (props) => {
+  const { iconName, grey, ...remainingProps } = props;
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles(props)
+  } = useTheme();
+  const styles = useStyles(props);
 
   const icon = iconName ? (
     <GaloyIcon
@@ -34,11 +32,11 @@ export const GaloySecondaryButton: FunctionComponent<GaloySecondaryButtonProps> 
       color={grey ? colors.textDisabled : colors.accent}
       style={styles.iconStyle}
     />
-  ) : null
+  ) : null;
 
   return (
     <Button
-      {...(typeof props.title === "string" ? testProps(props.title) : {})}
+      {...(typeof props.title === 'string' ? testProps(props.title) : {})}
       {...remainingProps}
       underlayColor={colors.transparent}
       activeOpacity={0.7}
@@ -52,8 +50,8 @@ export const GaloySecondaryButton: FunctionComponent<GaloySecondaryButtonProps> 
         color: colors.accent,
       }}
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }, props: GaloySecondaryButtonProps) => ({
   disabledStyle: {
@@ -73,7 +71,7 @@ const useStyles = makeStyles(({ colors }, props: GaloySecondaryButtonProps) => (
     color: props.grey ? colors.textDisabled : colors.accent,
   },
   iconStyle: {
-    marginRight: props.iconPosition === "right" ? 0 : 10,
-    marginLeft: props.iconPosition === "left" ? 0 : 10,
+    marginRight: props.iconPosition === 'right' ? 0 : 10,
+    marginLeft: props.iconPosition === 'left' ? 0 : 10,
   },
-}))
+}));

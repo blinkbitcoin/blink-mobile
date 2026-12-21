@@ -1,6 +1,6 @@
-import Share from "react-native-share"
+import Share from 'react-native-share';
 
-const TEXT_MIME_TYPE = "text/plain"
+const TEXT_MIME_TYPE = 'text/plain';
 
 /**
  * Opens the native share sheet on a text file already on disk. A `file://` URL keeps a
@@ -19,6 +19,6 @@ export const shareTextFile = async (
     url: `file://${path}`,
     type: TEXT_MIME_TYPE,
     failOnCancel: false,
-  })
-  return result.success
-}
+  });
+  return result.success;
+};

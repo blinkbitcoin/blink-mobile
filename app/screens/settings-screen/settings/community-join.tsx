@@ -1,13 +1,13 @@
-import React from "react"
-import { Linking } from "react-native"
+import React from 'react';
+import { Linking } from 'react-native';
 
-import { TELEGRAM_COMMUNITY_URL } from "@app/components/contact-modal/contact-modal"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { TELEGRAM_COMMUNITY_URL } from '@app/components/contact-modal/contact-modal';
+import { useI18nContext } from '@app/i18n/i18n-react';
 
-import { SettingsRow } from "../row"
+import { SettingsRow } from '../row';
 
 export const JoinCommunitySetting: React.FC = () => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
   return (
     <SettingsRow
@@ -15,5 +15,5 @@ export const JoinCommunitySetting: React.FC = () => {
       leftGaloyIcon="people"
       action={() => Linking.openURL(TELEGRAM_COMMUNITY_URL)}
     />
-  )
-}
+  );
+};

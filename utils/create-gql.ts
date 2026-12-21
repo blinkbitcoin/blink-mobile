@@ -1,23 +1,23 @@
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { gqlPluckFromCodeStringSync } = require("@graphql-tools/graphql-tag-pluck")
+const { gqlPluckFromCodeStringSync } = require('@graphql-tools/graphql-tag-pluck');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const fs = require("fs")
+const fs = require('fs');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { gql } = require("@apollo/client")
+const { gql } = require('@apollo/client');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { addTypenameToDocument } = require("@apollo/client/utilities")
+const { addTypenameToDocument } = require('@apollo/client/utilities');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { print: printGql } = require("graphql")
+const { print: printGql } = require('graphql');
 
-const filepath = "app/graphql/generated.ts"
+const filepath = 'app/graphql/generated.ts';
 
-const result = gqlPluckFromCodeStringSync(filepath, fs.readFileSync(filepath, "utf8"))
+const result = gqlPluckFromCodeStringSync(filepath, fs.readFileSync(filepath, 'utf8'));
 const asStr = result
-  .filter((item) => !item.body.includes("@client"))
-  .map((item) => item.body + "\n\n")
+  .filter((item) => !item.body.includes('@client'))
+  .map((item) => item.body + '\n\n')
   .sort()
-  .join("")
+  .join('');
 
-const withTypename = printGql(addTypenameToDocument(gql(asStr)))
+const withTypename = printGql(addTypenameToDocument(gql(asStr)));
 
-fs.writeFileSync("app/graphql/generated.gql", withTypename)
+fs.writeFileSync('app/graphql/generated.gql', withTypename);

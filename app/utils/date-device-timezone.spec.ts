@@ -2,7 +2,7 @@
  * @jest-environment ./jest.timezone-environment
  */
 
-import { formatUnixTimestampYMDHM } from "@app/utils/date"
+import { formatUnixTimestampYMDHM } from '@app/utils/date';
 
 /**
  * The sibling `date.spec.ts` pins a zone through the formatter's own `timezone` argument,
@@ -12,10 +12,10 @@ import { formatUnixTimestampYMDHM } from "@app/utils/date"
  * wall clock below is six hours behind the timestamp and only holds while the default path
  * really follows the device.
  */
-describe("formatUnixTimestampYMDHM without an injected timezone", () => {
-  it("renders the device wall clock rather than UTC", () => {
-    const timestampSeconds = Math.floor(Date.parse("2026-08-03T19:04:00Z") / 1000)
+describe('formatUnixTimestampYMDHM without an injected timezone', () => {
+  it('renders the device wall clock rather than UTC', () => {
+    const timestampSeconds = Math.floor(Date.parse('2026-08-03T19:04:00Z') / 1000);
 
-    expect(formatUnixTimestampYMDHM({ timestampSeconds })).toBe("2026-08-03 13:04")
-  })
-})
+    expect(formatUnixTimestampYMDHM({ timestampSeconds })).toBe('2026-08-03 13:04');
+  });
+});

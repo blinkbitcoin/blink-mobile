@@ -1,3 +1,3 @@
-const KeyboardAwareScrollView = () => null
+const KeyboardAwareScrollView = () => null;
 
-export { KeyboardAwareScrollView }
+export { KeyboardAwareScrollView };

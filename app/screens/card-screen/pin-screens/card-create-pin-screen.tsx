@@ -1,25 +1,25 @@
-import React, { useCallback } from "react"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import React, { useCallback } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { toastShow } from "@app/utils/toast"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { toastShow } from '@app/utils/toast';
 
-import { CardPinLayout } from "./card-pin-layout"
-import { useCardPinUpdate } from "./hooks/use-card-pin-update"
-import { usePinFlow } from "./hooks/use-pin-flow"
-import { isWeakPin } from "./validate-pin"
+import { CardPinLayout } from './card-pin-layout';
+import { useCardPinUpdate } from './hooks/use-card-pin-update';
+import { usePinFlow } from './hooks/use-pin-flow';
+import { isWeakPin } from './validate-pin';
 
 const Step = {
   SetPin: 1,
   Confirm: 2,
-} as const
+} as const;
 
 export const CardCreatePinScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { updatePin, loading } = useCardPinUpdate()
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { updatePin, loading } = useCardPinUpdate();
   const {
     step,
     storedPin,
@@ -32,58 +32,58 @@ export const CardCreatePinScreen: React.FC = () => {
     confirmPin,
     completeFlow,
     handlePinChange,
-  } = usePinFlow({ totalSteps: Step.Confirm })
+  } = usePinFlow({ totalSteps: Step.Confirm });
 
   const steps = [
     LL.CardFlow.PinScreens.CreateFlow.steps.setPin(),
     LL.CardFlow.PinScreens.CreateFlow.steps.confirm(),
-  ]
+  ];
 
   const handlePinComplete = useCallback(
     (pin: string) => {
       if (step === Step.SetPin) {
         if (isWeakPin(pin)) {
-          showError(LL.CardFlow.PinScreens.common.weakPin())
-          return
+          showError(LL.CardFlow.PinScreens.common.weakPin());
+          return;
         }
-        setStoredPin(pin)
-        goToNextStep()
-        return
+        setStoredPin(pin);
+        goToNextStep();
+        return;
       }
 
       if (pin === storedPin) {
-        confirmPin()
-        return
+        confirmPin();
+        return;
       }
 
-      showError(LL.CardFlow.PinScreens.common.pinMismatch())
+      showError(LL.CardFlow.PinScreens.common.pinMismatch());
     },
     [step, storedPin, setStoredPin, goToNextStep, confirmPin, showError, LL],
-  )
+  );
 
   const handleConfirm = useCallback(async () => {
-    const success = await updatePin(storedPin)
-    if (!success) return
+    const success = await updatePin(storedPin);
+    if (!success) return;
 
-    completeFlow()
-    navigation.navigate("cardSettingsScreen")
+    completeFlow();
+    navigation.navigate('cardSettingsScreen');
 
     toastShow({
       message: LL.CardFlow.PinScreens.CreateFlow.pinCreatedToast(),
-      type: "success",
+      type: 'success',
       LL,
-    })
-  }, [updatePin, storedPin, completeFlow, navigation, LL])
+    });
+  }, [updatePin, storedPin, completeFlow, navigation, LL]);
 
   const titles = [
     LL.CardFlow.PinScreens.CreateFlow.enterYourPin(),
     LL.CardFlow.PinScreens.common.confirmNewPin(),
-  ]
+  ];
 
   const subtitles = [
     LL.CardFlow.PinScreens.CreateFlow.enterPinSubtitle(),
     LL.CardFlow.PinScreens.common.confirmPinSubtitle(),
-  ]
+  ];
 
   return (
     <CardPinLayout
@@ -100,5 +100,5 @@ export const CardCreatePinScreen: React.FC = () => {
       onPinChange={handlePinChange}
       onConfirm={handleConfirm}
     />
-  )
-}
+  );
+};

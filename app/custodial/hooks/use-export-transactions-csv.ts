@@ -1,9 +1,9 @@
-import { useMemo } from "react"
+import { useMemo } from 'react';
 
-import { gql } from "@apollo/client"
+import { gql } from '@apollo/client';
 
-import { createCustodialExportCsv } from "@app/custodial/adapters/export-csv"
-import { useExportCsvSettingLazyQuery } from "@app/graphql/generated"
+import { createCustodialExportCsv } from '@app/custodial/adapters/export-csv';
+import { useExportCsvSettingLazyQuery } from '@app/graphql/generated';
 
 gql`
   query ExportCsvSetting($walletIds: [WalletId!]!) {
@@ -15,7 +15,7 @@ gql`
       }
     }
   }
-`
+`;
 
 /**
  * Wires the backend csvTransactions query into the custodial export adapter.
@@ -24,17 +24,17 @@ gql`
  */
 export const useExportTransactionsCsv = () => {
   const [fetchCsvTransactions, { loading }] = useExportCsvSettingLazyQuery({
-    fetchPolicy: "network-only",
-  })
+    fetchPolicy: 'network-only',
+  });
 
   const exportCsv = useMemo(
     () =>
       createCustodialExportCsv(async (walletIds) => {
-        const { data } = await fetchCsvTransactions({ variables: { walletIds } })
-        return data?.me?.defaultAccount?.csvTransactions
+        const { data } = await fetchCsvTransactions({ variables: { walletIds } });
+        return data?.me?.defaultAccount?.csvTransactions;
       }),
     [fetchCsvTransactions],
-  )
+  );
 
-  return { exportCsv, loading }
-}
+  return { exportCsv, loading };
+};

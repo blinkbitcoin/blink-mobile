@@ -1,67 +1,67 @@
-import { TxNotificationType } from "@app/graphql/generated"
-import { candidateFromUpdate } from "@app/screens/receive-bitcoin-screen/incoming-transaction-splash/update-to-candidate"
+import { TxNotificationType } from '@app/graphql/generated';
+import { candidateFromUpdate } from '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/update-to-candidate';
 
 const transaction = {
-  id: "tx-1",
-  initiationVia: { __typename: "InitiationViaLn", paymentHash: "hash" },
-} as never
+  id: 'tx-1',
+  initiationVia: { __typename: 'InitiationViaLn', paymentHash: 'hash' },
+} as never;
 
-describe("candidateFromUpdate", () => {
-  it("offers a paid lightning update", () => {
+describe('candidateFromUpdate', () => {
+  it('offers a paid lightning update', () => {
     expect(
       candidateFromUpdate({
-        __typename: "LnUpdate",
-        status: "PAID",
+        __typename: 'LnUpdate',
+        status: 'PAID',
         transaction,
       }),
     ).toEqual({
       transaction,
-      paymentType: "lightning",
-      paymentHash: "hash",
-    })
-  })
+      paymentType: 'lightning',
+      paymentHash: 'hash',
+    });
+  });
 
-  it("ignores an unpaid lightning update", () => {
+  it('ignores an unpaid lightning update', () => {
     expect(
       candidateFromUpdate({
-        __typename: "LnUpdate",
-        status: "PENDING",
+        __typename: 'LnUpdate',
+        status: 'PENDING',
         transaction,
       }),
-    ).toBeNull()
-  })
+    ).toBeNull();
+  });
 
-  it("offers an intraledger receipt and ignores a payment", () => {
+  it('offers an intraledger receipt and ignores a payment', () => {
     expect(
       candidateFromUpdate({
-        __typename: "IntraLedgerUpdate",
+        __typename: 'IntraLedgerUpdate',
         txNotificationType: TxNotificationType.IntraLedgerReceipt,
         transaction,
       })?.paymentType,
-    ).toBe("intraledger")
+    ).toBe('intraledger');
     expect(
       candidateFromUpdate({
-        __typename: "IntraLedgerUpdate",
+        __typename: 'IntraLedgerUpdate',
         txNotificationType: TxNotificationType.IntraLedgerPayment,
         transaction,
       }),
-    ).toBeNull()
-  })
+    ).toBeNull();
+  });
 
-  it("offers a pending on-chain receipt and ignores the confirmed one", () => {
+  it('offers a pending on-chain receipt and ignores the confirmed one', () => {
     expect(
       candidateFromUpdate({
-        __typename: "OnChainUpdate",
+        __typename: 'OnChainUpdate',
         txNotificationType: TxNotificationType.OnchainReceiptPending,
         transaction,
       })?.paymentType,
-    ).toBe("onchain")
+    ).toBe('onchain');
     expect(
       candidateFromUpdate({
-        __typename: "OnChainUpdate",
+        __typename: 'OnChainUpdate',
         txNotificationType: TxNotificationType.OnchainReceipt,
         transaction,
       }),
-    ).toBeNull()
-  })
-})
+    ).toBeNull();
+  });
+});

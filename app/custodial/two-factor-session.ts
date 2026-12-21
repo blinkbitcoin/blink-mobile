@@ -1,4 +1,4 @@
-import { WalletBalance } from "@app/graphql/wallets-utils"
+import { WalletBalance } from '@app/graphql/wallets-utils';
 import {
   TwoFactorEnforcementRecord,
   TwoFactorPrompt,
@@ -6,7 +6,7 @@ import {
   TwoFactorReminderReason,
   TwoFactorSessionPrompt,
   TwoFactorTier,
-} from "@app/types/two-factor-enforcement"
+} from '@app/types/two-factor-enforcement';
 
 import {
   EnforcedCrossing,
@@ -16,7 +16,7 @@ import {
   withLastBalances,
   withSessionStartHigh,
   withTierReached,
-} from "./two-factor-enforcement"
+} from './two-factor-enforcement';
 
 /**
  * Where a session's start stands. Preparing while the account's record is read: nothing
@@ -25,34 +25,34 @@ import {
  * nothing to start, as with a record that could not be read.
  */
 export const SessionStart = {
-  Preparing: "preparing",
-  Owed: "owed",
-  Taken: "taken",
-} as const
-export type SessionStart = (typeof SessionStart)[keyof typeof SessionStart]
+  Preparing: 'preparing',
+  Owed: 'owed',
+  Taken: 'taken',
+} as const;
+export type SessionStart = (typeof SessionStart)[keyof typeof SessionStart];
 
 /** The prompt events the session reports. */
 export type PromptEvent = {
-  tier: TwoFactorTier
-  prompt: TwoFactorPrompt
-  reason?: TwoFactorReminderReason
-}
+  tier: TwoFactorTier;
+  prompt: TwoFactorPrompt;
+  reason?: TwoFactorReminderReason;
+};
 
 /** What a transition leaves for the provider to carry out: a record to write, or an
  *  event to report. Kept in the state so a transition stays pure, and each is carried
  *  out once, in the order the transitions made them. */
 export type SessionEffect =
-  | { kind: "save"; accountId: string; record: TwoFactorEnforcementRecord }
-  | { kind: "promptShown"; event: PromptEvent }
-  | { kind: "promptDismissed"; event: PromptEvent }
+  | { kind: 'save'; accountId: string; record: TwoFactorEnforcementRecord }
+  | { kind: 'promptShown'; event: PromptEvent }
+  | { kind: 'promptDismissed'; event: PromptEvent };
 
 /** The prompts reported as shown this session, by prompt and tier, for the account they
  *  were shown to. Apart from the session: the same account coming back through a gate
  *  that closed and opened again within the session keeps them. */
 type Impressions = {
-  accountId: string | null
-  keys: ReadonlySet<string>
-}
+  accountId: string | null;
+  keys: ReadonlySet<string>;
+};
 
 /**
  * The active account's record and what this session has done for it, kept in memory on
@@ -60,26 +60,26 @@ type Impressions = {
  * fresh account to load, while a return from the background gives it nothing new.
  */
 export type TwoFactorSessionState = {
-  accountId: string | null
+  accountId: string | null;
   /** The account's record, null while it is read or when it could not be. */
-  record: TwoFactorEnforcementRecord | null
-  start: SessionStart
+  record: TwoFactorEnforcementRecord | null;
+  start: SessionStart;
   /** The highest tier whose prompt was waved away this session, None for none yet: a
    *  tier counts one dismissal per session, and a higher tier's prompt raised later in
    *  the same session, by a fresher read, counts its own. */
-  countedTier: TwoFactorTier
+  countedTier: TwoFactorTier;
   /** The tier of a prompt waved away while the fresh read of the account was still
    *  out, None for none: whether that takes the session start is decided once the
    *  read lands, since the read may raise a prompt the dismissal does not cover. */
-  dismissedTier: TwoFactorTier
+  dismissedTier: TwoFactorTier;
   /** Whether this session's start has read the wallets against their all-time highs,
    *  which it does once, when the fresh read lands. */
-  isAllTimeHighRead: boolean
+  isAllTimeHighRead: boolean;
   /** The nudge card closed for this session only, at a tier the record does not hold. */
-  isNudgeCardHidden: boolean
-  impressions: Impressions
-  outbox: readonly SessionEffect[]
-}
+  isNudgeCardHidden: boolean;
+  impressions: Impressions;
+  outbox: readonly SessionEffect[];
+};
 
 const NO_SESSION = {
   record: null,
@@ -88,96 +88,94 @@ const NO_SESSION = {
   dismissedTier: TwoFactorTier.None,
   isAllTimeHighRead: false,
   isNudgeCardHidden: false,
-} as const
+} as const;
 
 export const INITIAL_SESSION_STATE: TwoFactorSessionState = {
   ...NO_SESSION,
   accountId: null,
   impressions: { accountId: null, keys: new Set() },
   outbox: [],
-}
+};
 
 /** What the account owes as last read: a dismissal is judged by it, not by what a
  *  handler bound to an earlier render saw. */
 export type SessionRead = {
-  isAwaitingFreshRead: boolean
-  unmetTier: TwoFactorTier
-  sessionPrompt: TwoFactorSessionPrompt
-  isSessionStartDecided: boolean
+  isAwaitingFreshRead: boolean;
+  unmetTier: TwoFactorTier;
+  sessionPrompt: TwoFactorSessionPrompt;
+  isSessionStartDecided: boolean;
   /** Whether leaving custody is known to be switched off: the high-balance modal's
    *  allowance leads to the blocking screen, which does not stand while it is. */
-  isCustodyExitOff: boolean
-}
+  isCustodyExitOff: boolean;
+};
 
 export type SessionAction =
-  | { type: "accountChanged"; accountId: string | null }
-  | { type: "recordLoaded"; accountId: string; record: TwoFactorEnforcementRecord }
-  | { type: "recordUnreadable"; accountId: string }
+  | { type: 'accountChanged'; accountId: string | null }
+  | { type: 'recordLoaded'; accountId: string; record: TwoFactorEnforcementRecord }
+  | { type: 'recordUnreadable'; accountId: string }
   | {
-      type: "tierReached"
-      accountId: string
-      tier: TwoFactorTier
-      crossing: EnforcedCrossing
-      wallets: readonly WalletBalance[] | undefined
+      type: 'tierReached';
+      accountId: string;
+      tier: TwoFactorTier;
+      crossing: EnforcedCrossing;
+      wallets: readonly WalletBalance[] | undefined;
     }
   | {
-      type: "highsRead"
-      accountId: string
-      tier: TwoFactorTier
-      unmetTier: TwoFactorTier
-      wallets: readonly WalletBalance[] | undefined
+      type: 'highsRead';
+      accountId: string;
+      tier: TwoFactorTier;
+      unmetTier: TwoFactorTier;
+      wallets: readonly WalletBalance[] | undefined;
     }
-  | { type: "dismissalJudged"; accountId: string; unmetTier: TwoFactorTier }
-  | { type: "nudgeCardDismissed"; accountId: string; tier: TwoFactorTier }
-  | { type: "sessionStartTaken" }
+  | { type: 'dismissalJudged'; accountId: string; unmetTier: TwoFactorTier }
+  | { type: 'nudgeCardDismissed'; accountId: string; tier: TwoFactorTier }
+  | { type: 'sessionStartTaken' }
   | {
-      type: "dismissalRegistered"
-      accountId: string
-      promptTier: TwoFactorTier
-      origin?: TwoFactorPromptOrigin
-      read: SessionRead
+      type: 'dismissalRegistered';
+      accountId: string;
+      promptTier: TwoFactorTier;
+      origin?: TwoFactorPromptOrigin;
+      read: SessionRead;
     }
   | {
-      type: "promptShown"
-      accountId: string
-      prompt: TwoFactorPrompt
-      tier: TwoFactorTier
-      reason?: TwoFactorReminderReason
+      type: 'promptShown';
+      accountId: string;
+      prompt: TwoFactorPrompt;
+      tier: TwoFactorTier;
+      reason?: TwoFactorReminderReason;
     }
-  | { type: "impressionsReset" }
-  | { type: "outboxDrained"; count: number }
+  | { type: 'impressionsReset' }
+  | { type: 'outboxDrained'; count: number };
 
 const isSessionOf = (state: TwoFactorSessionState, accountId: string): boolean =>
-  state.accountId === accountId && state.start !== SessionStart.Preparing
+  state.accountId === accountId && state.start !== SessionStart.Preparing;
 
 /** The account's record, when the state holds it for that account. */
 const recordOf = (
   state: TwoFactorSessionState,
   accountId: string,
-): TwoFactorEnforcementRecord | null =>
-  state.accountId === accountId ? state.record : null
+): TwoFactorEnforcementRecord | null => (state.accountId === accountId ? state.record : null);
 
 const withEffects = (
   state: TwoFactorSessionState,
   ...effects: SessionEffect[]
-): TwoFactorSessionState => ({ ...state, outbox: [...state.outbox, ...effects] })
+): TwoFactorSessionState => ({ ...state, outbox: [...state.outbox, ...effects] });
 
 /** The record replaced and written. */
 const withRecord = (
   state: TwoFactorSessionState,
   accountId: string,
   record: TwoFactorEnforcementRecord,
-): TwoFactorSessionState =>
-  withEffects({ ...state, record }, { kind: "save", accountId, record })
+): TwoFactorSessionState => withEffects({ ...state, record }, { kind: 'save', accountId, record });
 
 /** Another account, or none, starts a session of its own; the impressions stay. */
 const changeAccount = (
   state: TwoFactorSessionState,
   accountId: string | null,
 ): TwoFactorSessionState => {
-  if (state.accountId === accountId) return state
-  return { ...state, ...NO_SESSION, accountId }
-}
+  if (state.accountId === accountId) return state;
+  return { ...state, ...NO_SESSION, accountId };
+};
 
 /** The balance that raises the tier is also the first all-time high the recommended tier
  *  measures against, mid-session or not: a later session start below it is no new high,
@@ -185,16 +183,16 @@ const changeAccount = (
  *  transfer made after the raise is told by what the account held then. */
 const reachTier = (
   state: TwoFactorSessionState,
-  action: Extract<SessionAction, { type: "tierReached" }>,
+  action: Extract<SessionAction, { type: 'tierReached' }>,
 ): TwoFactorSessionState => {
-  const record = recordOf(state, action.accountId)
-  if (record === null) return state
-  const isHigherTier = action.tier > record.highestTier
-  if (!isHigherTier) return state
-  const raised = withTierReached(record, action.tier, action.crossing)
-  const seeded = withLastBalances(withAllTimeHigh(raised, action.wallets), action.wallets)
-  return withRecord(state, action.accountId, seeded)
-}
+  const record = recordOf(state, action.accountId);
+  if (record === null) return state;
+  const isHigherTier = action.tier > record.highestTier;
+  if (!isHigherTier) return state;
+  const raised = withTierReached(record, action.tier, action.crossing);
+  const seeded = withLastBalances(withAllTimeHigh(raised, action.wallets), action.wallets);
+  return withRecord(state, action.accountId, seeded);
+};
 
 /**
  * At the suggested and recommended tiers, the session start reads each wallet against its
@@ -212,21 +210,21 @@ const reachTier = (
  */
 const readHighs = (
   state: TwoFactorSessionState,
-  action: Extract<SessionAction, { type: "highsRead" }>,
+  action: Extract<SessionAction, { type: 'highsRead' }>,
 ): TwoFactorSessionState => {
-  const record = recordOf(state, action.accountId)
-  const isDue = isSessionOf(state, action.accountId) && !state.isAllTimeHighRead
-  const isSkipped = record === null || !isDue
-  if (isSkipped) return state
-  const read = { ...state, isAllTimeHighRead: true }
+  const record = recordOf(state, action.accountId);
+  const isDue = isSessionOf(state, action.accountId) && !state.isAllTimeHighRead;
+  const isSkipped = record === null || !isDue;
+  if (isSkipped) return state;
+  const read = { ...state, isAllTimeHighRead: true };
   const isTrackingHighs =
-    action.tier === TwoFactorTier.Suggested || action.tier === TwoFactorTier.Recommended
+    action.tier === TwoFactorTier.Suggested || action.tier === TwoFactorTier.Recommended;
   const isChanged =
-    isTrackingHighs && isSessionStartHighChange(record, action.wallets, action.unmetTier)
-  if (!isChanged) return read
-  const next = withSessionStartHigh(record, action.wallets, action.unmetTier)
-  return withRecord(read, action.accountId, next)
-}
+    isTrackingHighs && isSessionStartHighChange(record, action.wallets, action.unmetTier);
+  if (!isChanged) return read;
+  const next = withSessionStartHigh(record, action.wallets, action.unmetTier);
+  return withRecord(read, action.accountId, next);
+};
 
 /** Judges a dismissal made while the fresh read was out, once it has landed: the start
  *  is taken if the prompt waved away still covers what the account owes, and kept for
@@ -236,19 +234,19 @@ const readHighs = (
  *  the next session start, not this one. */
 const judgeDismissal = (
   state: TwoFactorSessionState,
-  action: Extract<SessionAction, { type: "dismissalJudged" }>,
+  action: Extract<SessionAction, { type: 'dismissalJudged' }>,
 ): TwoFactorSessionState => {
-  const hasKeptDismissal = state.dismissedTier !== TwoFactorTier.None
-  const isDue = isSessionOf(state, action.accountId) && hasKeptDismissal
-  if (!isDue) return state
-  const isCovered = state.dismissedTier >= action.unmetTier
-  const isTaken = state.start === SessionStart.Owed && isCovered
+  const hasKeptDismissal = state.dismissedTier !== TwoFactorTier.None;
+  const isDue = isSessionOf(state, action.accountId) && hasKeptDismissal;
+  if (!isDue) return state;
+  const isCovered = state.dismissedTier >= action.unmetTier;
+  const isTaken = state.start === SessionStart.Owed && isCovered;
   return {
     ...state,
     start: isTaken ? SessionStart.Taken : state.start,
     dismissedTier: TwoFactorTier.None,
-  }
-}
+  };
+};
 
 /** Closed for good at a tier this account's record holds. A card raised from a balance
  *  the network never confirmed closes for the session only, as any prompt does. A
@@ -256,26 +254,26 @@ const judgeDismissal = (
  *  nothing. */
 const dismissNudgeCard = (
   state: TwoFactorSessionState,
-  action: Extract<SessionAction, { type: "nudgeCardDismissed" }>,
+  action: Extract<SessionAction, { type: 'nudgeCardDismissed' }>,
 ): TwoFactorSessionState => {
-  const record = recordOf(state, action.accountId)
-  const isAlreadyClosed = Boolean(record?.nudgeCardDismissed) || state.isNudgeCardHidden
-  if (isAlreadyClosed) return state
+  const record = recordOf(state, action.accountId);
+  const isAlreadyClosed = Boolean(record?.nudgeCardDismissed) || state.isNudgeCardHidden;
+  if (isAlreadyClosed) return state;
   const reported: SessionEffect = {
-    kind: "promptDismissed",
+    kind: 'promptDismissed',
     event: { tier: action.tier, prompt: TwoFactorPrompt.HomeCard },
-  }
-  const isTierStored = record !== null && record.highestTier >= TwoFactorTier.Suggested
+  };
+  const isTierStored = record !== null && record.highestTier >= TwoFactorTier.Suggested;
   if (isTierStored) {
     const closed = withRecord(state, action.accountId, {
       ...record,
       nudgeCardDismissed: true,
-    })
-    return withEffects(closed, reported)
+    });
+    return withEffects(closed, reported);
   }
-  if (!isSessionOf(state, action.accountId)) return state
-  return withEffects({ ...state, isNudgeCardHidden: true }, reported)
-}
+  if (!isSessionOf(state, action.accountId)) return state;
+  return withEffects({ ...state, isNudgeCardHidden: true }, reported);
+};
 
 /**
  * A dismissal takes the session start when the prompt waved away is the one the start
@@ -299,15 +297,15 @@ const dismissNudgeCard = (
  */
 const registerDismissal = (
   state: TwoFactorSessionState,
-  action: Extract<SessionAction, { type: "dismissalRegistered" }>,
+  action: Extract<SessionAction, { type: 'dismissalRegistered' }>,
 ): TwoFactorSessionState => {
-  const { accountId, promptTier, origin, read } = action
-  const hasPromptTier = promptTier !== TwoFactorTier.None
-  const isPromptCounted = origin?.prompt !== TwoFactorPrompt.SettingsBanner
-  const isBlockingStart = read.sessionPrompt === TwoFactorSessionPrompt.ProtectionRequired
+  const { accountId, promptTier, origin, read } = action;
+  const hasPromptTier = promptTier !== TwoFactorTier.None;
+  const isPromptCounted = origin?.prompt !== TwoFactorPrompt.SettingsBanner;
+  const isBlockingStart = read.sessionPrompt === TwoFactorSessionPrompt.ProtectionRequired;
   const isConsidered =
-    hasPromptTier && isPromptCounted && isSessionOf(state, accountId) && !isBlockingStart
-  if (!isConsidered) return state
+    hasPromptTier && isPromptCounted && isSessionOf(state, accountId) && !isBlockingStart;
+  if (!isConsidered) return state;
 
   /** Waved away for the session at any tier that counts one, so the prompt goes until
    *  the next session start. Spent from the record only at a tier the record holds: a
@@ -316,98 +314,98 @@ const registerDismissal = (
    *  spends nothing while leaving custody is known to be off either: it stays
    *  dismissible then, with no countdown, and its allowance is where it was once the
    *  blocking screen can stand again. While that is not known yet, it spends as ever. */
-  const record = recordOf(state, accountId)
-  const isTierStored = record !== null && record.highestTier >= promptTier
-  const isEnforcedPrompt = promptTier === TwoFactorTier.Enforced
-  const isAllowanceLive = !isEnforcedPrompt || !read.isCustodyExitOff
-  const isCountingTier = promptTier >= TwoFactorTier.Recommended
-  const isAboveCounted = promptTier > state.countedTier
-  const isCountable = isCountingTier && isAboveCounted
-  const isStartPending = state.start === SessionStart.Owed
-  const isPromptOwed = promptTier >= read.unmetTier
-  const isStartOwedToPrompt = read.isSessionStartDecided && isPromptOwed
-  const isStartAwaitingRead = isStartPending && read.isAwaitingFreshRead
-  const isStartTaken = isStartPending && isStartOwedToPrompt && !isStartAwaitingRead
-  const isAboveKept = promptTier > state.dismissedTier
-  const isKeptForRead = isStartAwaitingRead && read.isSessionStartDecided && isAboveKept
-  const isAnswering = isCountable || isStartTaken || isKeptForRead
-  if (!isAnswering) return state
+  const record = recordOf(state, accountId);
+  const isTierStored = record !== null && record.highestTier >= promptTier;
+  const isEnforcedPrompt = promptTier === TwoFactorTier.Enforced;
+  const isAllowanceLive = !isEnforcedPrompt || !read.isCustodyExitOff;
+  const isCountingTier = promptTier >= TwoFactorTier.Recommended;
+  const isAboveCounted = promptTier > state.countedTier;
+  const isCountable = isCountingTier && isAboveCounted;
+  const isStartPending = state.start === SessionStart.Owed;
+  const isPromptOwed = promptTier >= read.unmetTier;
+  const isStartOwedToPrompt = read.isSessionStartDecided && isPromptOwed;
+  const isStartAwaitingRead = isStartPending && read.isAwaitingFreshRead;
+  const isStartTaken = isStartPending && isStartOwedToPrompt && !isStartAwaitingRead;
+  const isAboveKept = promptTier > state.dismissedTier;
+  const isKeptForRead = isStartAwaitingRead && read.isSessionStartDecided && isAboveKept;
+  const isAnswering = isCountable || isStartTaken || isKeptForRead;
+  if (!isAnswering) return state;
 
   const answered: TwoFactorSessionState = {
     ...state,
     start: isStartTaken ? SessionStart.Taken : state.start,
     countedTier: isCountable ? promptTier : state.countedTier,
     dismissedTier: isKeptForRead ? promptTier : state.dismissedTier,
-  }
-  const isSpent = isCountable && isTierStored && isAllowanceLive
-  const isRecordSpent = isSpent && record !== null
-  const spentRecord = isRecordSpent ? withDismissal(record, promptTier) : record
-  const isRecordChanged = spentRecord !== null && spentRecord !== record
-  const spent = isRecordChanged ? withRecord(answered, accountId, spentRecord) : answered
-  if (!isCountable || origin === undefined) return spent
+  };
+  const isSpent = isCountable && isTierStored && isAllowanceLive;
+  const isRecordSpent = isSpent && record !== null;
+  const spentRecord = isRecordSpent ? withDismissal(record, promptTier) : record;
+  const isRecordChanged = spentRecord !== null && spentRecord !== record;
+  const spent = isRecordChanged ? withRecord(answered, accountId, spentRecord) : answered;
+  if (!isCountable || origin === undefined) return spent;
   return withEffects(spent, {
-    kind: "promptDismissed",
+    kind: 'promptDismissed',
     event: { tier: promptTier, prompt: origin.prompt, reason: origin.reason },
-  })
-}
+  });
+};
 
 /** Reports a prompt as shown, once per session for each tier it is shown at: a surface
  *  mounts again on every visit, and that is no new impression. Another account's
  *  impressions start afresh. */
 const markPromptShown = (
   state: TwoFactorSessionState,
-  action: Extract<SessionAction, { type: "promptShown" }>,
+  action: Extract<SessionAction, { type: 'promptShown' }>,
 ): TwoFactorSessionState => {
-  const isSameAccount = state.impressions.accountId === action.accountId
-  const keys = isSameAccount ? state.impressions.keys : new Set<string>()
-  const key = `${action.prompt}:${action.tier}`
-  if (keys.has(key)) return state
-  const impressions = { accountId: action.accountId, keys: new Set(keys).add(key) }
+  const isSameAccount = state.impressions.accountId === action.accountId;
+  const keys = isSameAccount ? state.impressions.keys : new Set<string>();
+  const key = `${action.prompt}:${action.tier}`;
+  if (keys.has(key)) return state;
+  const impressions = { accountId: action.accountId, keys: new Set(keys).add(key) };
   return withEffects(
     { ...state, impressions },
     {
-      kind: "promptShown",
+      kind: 'promptShown',
       event: { tier: action.tier, prompt: action.prompt, reason: action.reason },
     },
-  )
-}
+  );
+};
 
 export const twoFactorSessionReducer = (
   state: TwoFactorSessionState,
   action: SessionAction,
 ): TwoFactorSessionState => {
   switch (action.type) {
-    case "accountChanged":
-      return changeAccount(state, action.accountId)
-    case "recordLoaded":
-      if (state.accountId !== action.accountId) return state
-      return { ...state, ...NO_SESSION, record: action.record, start: SessionStart.Owed }
-    case "recordUnreadable":
+    case 'accountChanged':
+      return changeAccount(state, action.accountId);
+    case 'recordLoaded':
+      if (state.accountId !== action.accountId) return state;
+      return { ...state, ...NO_SESSION, record: action.record, start: SessionStart.Owed };
+    case 'recordUnreadable':
       /** A record that could not be read is not a missing one: with the account left
        *  unloaded, nothing is prompted and nothing is written, so a transient read
        *  failure cannot replace a dismissal or a reached tier with the defaults. The
        *  session is still the account's, with nothing to start, so no surface waits on
        *  a start that will never be decided. */
-      if (state.accountId !== action.accountId) return state
-      return { ...state, ...NO_SESSION, start: SessionStart.Taken }
-    case "tierReached":
-      return reachTier(state, action)
-    case "highsRead":
-      return readHighs(state, action)
-    case "dismissalJudged":
-      return judgeDismissal(state, action)
-    case "nudgeCardDismissed":
-      return dismissNudgeCard(state, action)
-    case "sessionStartTaken":
-      if (state.start !== SessionStart.Owed) return state
-      return { ...state, start: SessionStart.Taken }
-    case "dismissalRegistered":
-      return registerDismissal(state, action)
-    case "promptShown":
-      return markPromptShown(state, action)
-    case "impressionsReset":
-      return { ...state, impressions: INITIAL_SESSION_STATE.impressions }
-    case "outboxDrained":
-      return { ...state, outbox: state.outbox.slice(action.count) }
+      if (state.accountId !== action.accountId) return state;
+      return { ...state, ...NO_SESSION, start: SessionStart.Taken };
+    case 'tierReached':
+      return reachTier(state, action);
+    case 'highsRead':
+      return readHighs(state, action);
+    case 'dismissalJudged':
+      return judgeDismissal(state, action);
+    case 'nudgeCardDismissed':
+      return dismissNudgeCard(state, action);
+    case 'sessionStartTaken':
+      if (state.start !== SessionStart.Owed) return state;
+      return { ...state, start: SessionStart.Taken };
+    case 'dismissalRegistered':
+      return registerDismissal(state, action);
+    case 'promptShown':
+      return markPromptShown(state, action);
+    case 'impressionsReset':
+      return { ...state, impressions: INITIAL_SESSION_STATE.impressions };
+    case 'outboxDrained':
+      return { ...state, outbox: state.outbox.slice(action.count) };
   }
-}
+};

@@ -1,15 +1,15 @@
-import axios from "axios"
-import { FetcGetArgs } from "lnurl-pay"
+import axios from 'axios';
+import { FetcGetArgs } from 'lnurl-pay';
 
 /** Same budget as the app's other external HTTP (BTCMAP_REQUEST_TIMEOUT_MS). */
-export const LNURL_REQUEST_TIMEOUT_MS = 15_000
+export const LNURL_REQUEST_TIMEOUT_MS = 15_000;
 
-const LNURL_ERROR_STATUS = "ERROR"
+const LNURL_ERROR_STATUS = 'ERROR';
 
-type LnurlServiceFailure = Error & { readonly isLnurlServiceFailure: true }
+type LnurlServiceFailure = Error & { readonly isLnurlServiceFailure: true };
 
 const lnurlServiceFailure = (reason: string): LnurlServiceFailure =>
-  Object.assign(new Error(reason), { isLnurlServiceFailure: true as const })
+  Object.assign(new Error(reason), { isLnurlServiceFailure: true as const });
 
 /**
  * The fetcher for every LNURL request made through lnurl-pay. Its default fetch has no
@@ -27,9 +27,9 @@ export const fetchLnurlPayJson = async ({
   url,
   params,
 }: FetcGetArgs): Promise<Record<string, unknown>> => {
-  const { data } = await axios.get(url, { params, timeout: LNURL_REQUEST_TIMEOUT_MS })
+  const { data } = await axios.get(url, { params, timeout: LNURL_REQUEST_TIMEOUT_MS });
   if (data?.status === LNURL_ERROR_STATUS) {
-    throw lnurlServiceFailure(String(data.reason ?? ""))
+    throw lnurlServiceFailure(String(data.reason ?? ''));
   }
-  return data
-}
+  return data;
+};

@@ -1,4 +1,4 @@
-import { type CurrencyListSource, type DisplayCurrencyEntry } from "@app/types/currency"
+import { type CurrencyListSource, type DisplayCurrencyEntry } from '@app/types/currency';
 
 /**
  * A {@link CurrencyListSource} over the currency metadata the Breez SDK served, already
@@ -10,4 +10,4 @@ import { type CurrencyListSource, type DisplayCurrencyEntry } from "@app/types/c
 export const createSelfCustodialCurrencyList = (
   currencies: readonly DisplayCurrencyEntry[],
   hasSettled: boolean,
-): CurrencyListSource => ({ currencies, hasSettled })
+): CurrencyListSource => ({ currencies, hasSettled });

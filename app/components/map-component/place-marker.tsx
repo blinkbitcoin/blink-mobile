@@ -1,13 +1,13 @@
-import React from "react"
-import { View } from "react-native"
-import { Marker } from "react-native-maps"
-import MaterialIcon from "react-native-vector-icons/MaterialIcons"
+import React from 'react';
+import { View } from 'react-native';
+import { Marker } from 'react-native-maps';
+import MaterialIcon from 'react-native-vector-icons/MaterialIcons';
 
-import { BtcMapPlace, isBoosted, materialIconName } from "@app/btcmap"
-import { makeStyles } from "@rn-vui/themed"
+import { BtcMapPlace, isBoosted, materialIconName } from '@app/btcmap';
+import { makeStyles } from '@rn-vui/themed';
 
-import { PIN_ANCHOR } from "./marker-layout"
-import { useMarkerSettle } from "./use-marker-settle"
+import { PIN_ANCHOR } from './marker-layout';
+import { useMarkerSettle } from './use-marker-settle';
 import {
   PIN_GLYPH_LEFT,
   PIN_GLYPH_SIZE,
@@ -17,12 +17,12 @@ import {
   PinShape,
   usePinColor,
   usePinGlyphColor,
-} from "./pin-shape"
+} from './pin-shape';
 
 type Props = {
-  place: BtcMapPlace
-  onPress: (place: BtcMapPlace) => void
-}
+  place: BtcMapPlace;
+  onPress: (place: BtcMapPlace) => void;
+};
 
 /**
  * One teardrop, and nothing else.
@@ -35,18 +35,18 @@ type Props = {
  * sliced bitmap behind. See `marker-layout.ts`.
  */
 export const PlaceMarker: React.FC<Props> = React.memo(({ place, onPress }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   // Read at render time, and this component is memoised, so nothing schedules a
   // repaint at the moment a boost lapses — a pin can stay orange until the next
   // pan re-renders it. That is deliberate: boosts run for days, every region
   // change re-renders the markers anyway, and a timer per pin to close a gap
   // nobody can see would undo the point of `useMarkerSettle`.
-  const color = usePinColor(isBoosted(place.boostedUntil, new Date()))
-  const glyphColor = usePinGlyphColor()
-  const glyph = materialIconName(place.icon)
+  const color = usePinColor(isBoosted(place.boostedUntil, new Date()));
+  const glyphColor = usePinGlyphColor();
+  const glyph = materialIconName(place.icon);
 
   // No name in the key: nothing about the label reaches these pixels any more.
-  const { markerRef, tracksViewChanges } = useMarkerSettle(`${glyph}|${color}`)
+  const { markerRef, tracksViewChanges } = useMarkerSettle(`${glyph}|${color}`);
 
   return (
     <Marker
@@ -60,18 +60,13 @@ export const PlaceMarker: React.FC<Props> = React.memo(({ place, onPress }) => {
     >
       <View style={styles.pin}>
         <PinShape color={color} />
-        <MaterialIcon
-          name={glyph}
-          size={PIN_GLYPH_SIZE}
-          color={glyphColor}
-          style={styles.glyph}
-        />
+        <MaterialIcon name={glyph} size={PIN_GLYPH_SIZE} color={glyphColor} style={styles.glyph} />
       </View>
     </Marker>
-  )
-})
+  );
+});
 
-PlaceMarker.displayName = "PlaceMarker"
+PlaceMarker.displayName = 'PlaceMarker';
 
 const useStyles = makeStyles(() => ({
   pin: {
@@ -79,8 +74,8 @@ const useStyles = makeStyles(() => ({
     height: PIN_HEIGHT,
   },
   glyph: {
-    position: "absolute",
+    position: 'absolute',
     left: PIN_GLYPH_LEFT,
     top: PIN_GLYPH_TOP,
   },
-}))
+}));

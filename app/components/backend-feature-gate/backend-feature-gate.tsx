@@ -1,37 +1,34 @@
-import React from "react"
-import { View } from "react-native"
+import React from 'react';
+import { View } from 'react-native';
 
-import { makeStyles, Text } from "@rn-vui/themed"
+import { makeStyles, Text } from '@rn-vui/themed';
 
-import {
-  BlinkServicesStatus,
-  useBlinkServicesStatus,
-} from "@app/graphql/blink-services-status"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { useActiveWallet } from "@app/hooks/use-active-wallet"
-import { useHasCustodialAccount } from "@app/hooks/use-has-custodial-account"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
+import { BlinkServicesStatus, useBlinkServicesStatus } from '@app/graphql/blink-services-status';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
+import { useHasCustodialAccount } from '@app/hooks/use-has-custodial-account';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { testProps } from '@app/utils/testProps';
 
-import { Screen } from "../screen"
+import { Screen } from '../screen';
 
 type BackendFeatureGateProps = {
-  featureName: string
-  icon: React.ReactNode
-  children: React.ReactNode
-}
+  featureName: string;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+};
 
 export const BackendFeatureGate: React.FC<BackendFeatureGateProps> = ({
   featureName,
   icon,
   children,
 }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
-  const isAuthed = useIsAuthed()
-  const { isSelfCustodial } = useActiveWallet()
-  const hasCustodialAccount = useHasCustodialAccount()
-  const servicesStatus = useBlinkServicesStatus()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
+  const isAuthed = useIsAuthed();
+  const { isSelfCustodial } = useActiveWallet();
+  const hasCustodialAccount = useHasCustodialAccount();
+  const servicesStatus = useBlinkServicesStatus();
 
   /**
    * An authed custodial session whose backend is not answering. Explaining that is the
@@ -47,10 +44,10 @@ export const BackendFeatureGate: React.FC<BackendFeatureGateProps> = ({
    * minutes in the price poll, which keeps polling through failures. A probe of its own
    * is what `blink-services-status.ts` declines to add.
    */
-  const isUnreachable = servicesStatus === BlinkServicesStatus.Unreachable
+  const isUnreachable = servicesStatus === BlinkServicesStatus.Unreachable;
 
   if (isAuthed && !isSelfCustodial && !isUnreachable) {
-    return <>{children}</>
+    return <>{children}</>;
   }
 
   const { title, description } = ((): { title: string; description: string } => {
@@ -58,23 +55,23 @@ export const BackendFeatureGate: React.FC<BackendFeatureGateProps> = ({
       return {
         title: LL.BackendFeatureGate.unreachableTitle(),
         description: LL.BackendFeatureGate.unreachableDescription({ featureName }),
-      }
+      };
     }
     if (hasCustodialAccount) {
       return {
         title: LL.BackendFeatureGate.signInTitle(),
         description: LL.BackendFeatureGate.signInDescription({ featureName }),
-      }
+      };
     }
     return {
       title: LL.BackendFeatureGate.noAccountTitle(),
       description: LL.BackendFeatureGate.noAccountDescription({ featureName }),
-    }
-  })()
+    };
+  })();
 
   return (
     <Screen preset="fixed">
-      <View style={styles.container} {...testProps("backend-feature-gate")}>
+      <View style={styles.container} {...testProps('backend-feature-gate')}>
         {icon}
         <Text type="h1" style={styles.title}>
           {title}
@@ -82,23 +79,23 @@ export const BackendFeatureGate: React.FC<BackendFeatureGateProps> = ({
         <Text style={styles.description}>{description}</Text>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   container: {
     flex: 1,
     paddingHorizontal: 32,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     gap: 16,
   },
   title: {
-    textAlign: "center",
+    textAlign: 'center',
   },
   description: {
     fontSize: 16,
     lineHeight: 22,
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));

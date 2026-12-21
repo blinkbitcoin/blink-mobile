@@ -1,34 +1,34 @@
-import React, { FC } from "react"
-import { Text, View } from "react-native"
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
+import React, { FC } from 'react';
+import { Text, View } from 'react-native';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 
-import { WalletCurrency } from "@app/graphql/generated"
-import { makeStyles, useTheme } from "@rn-vui/themed"
-import { fonts } from "@app/rne-theme/fonts"
+import { WalletCurrency } from '@app/graphql/generated';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import { fonts } from '@app/rne-theme/fonts';
 
 const useStyles = makeStyles(() => ({
   currencyTag: {
     borderRadius: 10,
     height: 30,
     width: 50,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   currencyText: {
     fontFamily: fonts.regular,
     fontSize: 12,
   },
-}))
+}));
 
 type CurrencyTagProps = {
-  walletCurrency: WalletCurrency
-}
+  walletCurrency: WalletCurrency;
+};
 
 export const CurrencyTag: FC<CurrencyTagProps> = ({ walletCurrency }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   const currencyStyling = {
     BTC: {
@@ -39,7 +39,7 @@ export const CurrencyTag: FC<CurrencyTagProps> = ({ walletCurrency }) => {
       textColor: colors.textOnBackground,
       backgroundColor: colors.success,
     },
-  }
+  };
 
   return (
     <View
@@ -58,5 +58,5 @@ export const CurrencyTag: FC<CurrencyTagProps> = ({ walletCurrency }) => {
         {walletCurrency}
       </Text>
     </View>
-  )
-}
+  );
+};

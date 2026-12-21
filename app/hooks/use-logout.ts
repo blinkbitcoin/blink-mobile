@@ -1,24 +1,24 @@
-import { useCallback } from "react"
+import { useCallback } from 'react';
 
-import { gql } from "@apollo/client"
-import { CACHE_OWNER_KEY, SCHEMA_VERSION_KEY } from "@app/config"
-import { useUserLogoutMutation } from "@app/graphql/generated"
-import { usePersistentStateContext } from "@app/store/persistent-state"
-import { logLogout } from "@app/utils/analytics"
-import { reportError } from "@app/utils/error-logging"
+import { gql } from '@apollo/client';
+import { CACHE_OWNER_KEY, SCHEMA_VERSION_KEY } from '@app/config';
+import { useUserLogoutMutation } from '@app/graphql/generated';
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import { logLogout } from '@app/utils/analytics';
+import { reportError } from '@app/utils/error-logging';
 import {
   readStoredWalletPresence,
   StoredWalletPresence,
-} from "@app/self-custodial/storage/account-index"
-import AsyncStorage from "@react-native-async-storage/async-storage"
-import messaging from "@react-native-firebase/messaging"
+} from '@app/self-custodial/storage/account-index';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import messaging from '@react-native-firebase/messaging';
 
-import KeyStoreWrapper from "../utils/storage/secureStorage"
+import KeyStoreWrapper from '../utils/storage/secureStorage';
 
 type LogoutOptions = {
-  stateToDefault?: boolean
-  token?: string
-  isValidToken?: boolean
+  stateToDefault?: boolean;
+  token?: string;
+  isValidToken?: boolean;
   /**
    * Signs out of the active session and leaves everything the device has
    * stored alone: the saved profiles, the PIN, the biometrics flag and the
@@ -34,8 +34,8 @@ type LogoutOptions = {
    * Only the untokened path reads this; a call that passes a token is already
    * scoped to that one session and destroys nothing else.
    */
-  preserveStoredCredentials?: boolean
-}
+  preserveStoredCredentials?: boolean;
+};
 
 type LogoutResult = {
   /**
@@ -43,8 +43,8 @@ type LogoutResult = {
    * leaves a lock screen behind has to know: a lock that was kept is still owed
    * an answer, and one that went is not there to ask for it.
    */
-  readonly isAppLockKept: boolean
-}
+  readonly isAppLockKept: boolean;
+};
 
 /**
  * Whether the app lock still has something on this device to guard once the
@@ -63,16 +63,16 @@ type LogoutResult = {
  * cannot tell; both read through the same shared presence call so neither drifts.
  */
 const isAppLockStillOwed = async (): Promise<boolean> => {
-  const presence = await readStoredWalletPresence()
-  return presence !== StoredWalletPresence.Absent
-}
+  const presence = await readStoredWalletPresence();
+  return presence !== StoredWalletPresence.Absent;
+};
 
 /** What the app lock guards, each answered fail-closed by the store that holds it. */
 export type AppLockGuardedState = {
-  readonly hasNoStoredWallet: boolean
-  readonly hasNoSavedSession: boolean
-  readonly hasNoActiveToken: boolean
-}
+  readonly hasNoStoredWallet: boolean;
+  readonly hasNoSavedSession: boolean;
+  readonly hasNoActiveToken: boolean;
+};
 
 /**
  * The one rule for when the app lock may go: once nothing it guards is left on the device.
@@ -83,8 +83,7 @@ export const canDropAppLock = ({
   hasNoStoredWallet,
   hasNoSavedSession,
   hasNoActiveToken,
-}: AppLockGuardedState): boolean =>
-  hasNoStoredWallet && hasNoSavedSession && hasNoActiveToken
+}: AppLockGuardedState): boolean => hasNoStoredWallet && hasNoSavedSession && hasNoActiveToken;
 
 gql`
   mutation userLogout($input: UserLogoutInput!) {
@@ -92,13 +91,13 @@ gql`
       success
     }
   }
-`
+`;
 
 const useLogout = () => {
-  const { resetState, clearToken } = usePersistentStateContext()
+  const { resetState, clearToken } = usePersistentStateContext();
   const [userLogoutMutation] = useUserLogoutMutation({
-    fetchPolicy: "no-cache",
-  })
+    fetchPolicy: 'no-cache',
+  });
 
   const logout = useCallback(
     async ({
@@ -110,47 +109,47 @@ const useLogout = () => {
       /** Kept until its slots are seen to go: a teardown that threw part-way
        *  says nothing about them, and a caller told the lock went would walk a
        *  lock screen away from a lock that may still be set. */
-      let isAppLockKept = true
+      let isAppLockKept = true;
 
       try {
         // Isolated: a failed push-token fetch must never skip the local
         // key-store cleanup below. The server-side revocation is best-effort
         // and simply skipped without a device token.
-        let deviceToken: string | undefined
+        let deviceToken: string | undefined;
         try {
-          deviceToken = await messaging().getToken()
+          deviceToken = await messaging().getToken();
         } catch (err) {
-          reportError("logout device token fetch", err)
+          reportError('logout device token fetch', err);
         }
 
-        let context: { headers: { authorization: string } } | undefined
+        let context: { headers: { authorization: string } } | undefined;
         if (token) {
-          await KeyStoreWrapper.removeSessionProfileByToken(token)
+          await KeyStoreWrapper.removeSessionProfileByToken(token);
           // Removing the profile that backs the active session must also drop
           // the keychain token: a crash before the caller saves the next
           // token would otherwise resurrect a session whose profile is gone.
           // Via the provider, so its dirty-check ref learns the slot is empty —
           // a direct keystore removal would leave the ref stale and make every
           // later save skip the write it thinks already happened.
-          const activeToken = await KeyStoreWrapper.getActiveToken()
+          const activeToken = await KeyStoreWrapper.getActiveToken();
           if (activeToken === token) {
-            await clearToken()
+            await clearToken();
           }
-          context = { headers: { authorization: `Bearer ${token}` } }
+          context = { headers: { authorization: `Bearer ${token}` } };
         } else {
           /** Keeping the stored credentials whole keeps the lock with them, and
            *  sessions that were not erased are sessions still stored. */
-          let isLockOwed = true
-          let areSavedSessionsErased = false
+          let isLockOwed = true;
+          let areSavedSessionsErased = false;
 
           if (!preserveStoredCredentials) {
             /** Asked before anything is erased, so that nothing sits between
              *  the erasures below for a kill to land on. */
-            isLockOwed = await isAppLockStillOwed()
-            await AsyncStorage.multiRemove([SCHEMA_VERSION_KEY, CACHE_OWNER_KEY])
-            areSavedSessionsErased = await KeyStoreWrapper.removeSessionProfiles()
+            isLockOwed = await isAppLockStillOwed();
+            await AsyncStorage.multiRemove([SCHEMA_VERSION_KEY, CACHE_OWNER_KEY]);
+            areSavedSessionsErased = await KeyStoreWrapper.removeSessionProfiles();
           }
-          const isActiveTokenErased = await clearToken()
+          const isActiveTokenErased = await clearToken();
 
           /** The lock goes last, and only once what it guards is provably
            *  gone. The erasures above report a failure rather than throwing
@@ -170,15 +169,15 @@ const useLogout = () => {
             hasNoStoredWallet: !isLockOwed,
             hasNoSavedSession: areSavedSessionsErased,
             hasNoActiveToken: isActiveTokenErased,
-          })
+          });
           if (canDropLock) {
             /** Gone only when every slot says so: one that could not be erased
              *  is a lock that is still set. */
-            isAppLockKept = !(await KeyStoreWrapper.clearAppLock())
+            isAppLockKept = !(await KeyStoreWrapper.clearAppLock());
           }
         }
 
-        logLogout()
+        logLogout();
 
         if (token && isValidToken && deviceToken) {
           await Promise.race([
@@ -190,30 +189,30 @@ const useLogout = () => {
             // this is handy for the case where the server is down, or in dev mode
             new Promise((_, reject) => {
               setTimeout(() => {
-                reject(new Error("Logout mutation timeout"))
-              }, 2000)
+                reject(new Error('Logout mutation timeout'));
+              }, 2000);
             }),
-          ])
+          ]);
         }
       } catch (err: unknown) {
         if (err instanceof Error) {
-          reportError("logout", err)
-          console.debug({ err }, `error logout`)
+          reportError('logout', err);
+          console.debug({ err }, `error logout`);
         }
       } finally {
         if (stateToDefault) {
-          resetState()
+          resetState();
         }
       }
 
-      return { isAppLockKept }
+      return { isAppLockKept };
     },
     [resetState, clearToken, userLogoutMutation],
-  )
+  );
 
   return {
     logout,
-  }
-}
+  };
+};
 
-export default useLogout
+export default useLogout;
