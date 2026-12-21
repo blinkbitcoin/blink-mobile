@@ -268,7 +268,10 @@ describe('HomeGate', () => {
 
     await setAppUpdate({ isHolding: true, isUpdateRequired: true });
     expect(screen.getByText('send screen')).toBeTruthy();
-    expect(screen.queryByText('update required screen')).toBeNull();
+    /** The home under the send screen is hidden from the accessibility tree, not gone. */
+    expect(
+      screen.queryByText('update required screen', { includeHiddenElements: true }),
+    ).toBeNull();
 
     await goBack();
 
