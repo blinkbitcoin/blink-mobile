@@ -34,6 +34,7 @@ const KNOWN_EXCEPTIONS: Record<string, Check[]> = {
   'react-native-securerandom@1.0.1.patch': ['exactPin', 'linkedIssue'],
   'react-native-share@12.3.1.patch': ['exactPin', 'linkedIssue'],
   'react-native-text-size-latest@1.9.0.patch': ['exactPin', 'linkedIssue'],
+  'react-native-webview@14.0.1.patch': ['linkedIssue'],
   'typesafe-i18n@5.27.1.patch': ['exactPin', 'linkedIssue'],
   'uniffi-bindgen-react-native@0.29.3-1.patch': ['declared', 'exactPin', 'linkedIssue'],
 };
