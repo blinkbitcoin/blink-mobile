@@ -62,6 +62,7 @@ import { classifySdkError, QuoteMovedError, SelfCustodialErrorCode } from "../sd
 import {
   grantSendAnyway,
   lostAttemptsFor,
+  PENDING_SEND_ANYWAY_AFTER_MS,
   takeSendAnyway,
   withoutPendingSend,
   withoutSettled,
@@ -741,9 +742,13 @@ const isAnotherSendThan = (
 /**
  * An earlier send to the destination for the same amount is still queued, in flight or
  * pending: nothing is sent, and the sender is shown that payment once it has one. Only
- * once it has settled or failed is another one taken for what the sender meant.
+ * once it has settled or failed is another one taken for what the sender meant, unless
+ * it is stuck pending and the sender chooses to send anyway (`sendAnyway`).
  */
-const earlierPaymentPendingOutcome = (paymentId?: string): SendOutcome => ({
+const earlierPaymentPendingOutcome = (
+  paymentId?: string,
+  sendAnyway?: () => void,
+): SendOutcome => ({
   status: PaymentSendResult.Failure,
   errors: [
     {
@@ -751,7 +756,7 @@ const earlierPaymentPendingOutcome = (paymentId?: string): SendOutcome => ({
       message: SelfCustodialErrorCode.EarlierPaymentPending,
     },
   ],
-  extraInfo: paymentId ? { earlierPaymentId: paymentId } : undefined,
+  extraInfo: paymentId ? { earlierPaymentId: paymentId, sendAnyway } : undefined,
 })
 
 /** What the lost attempt that made a payment found in the wallet was asked for. */
@@ -974,15 +979,26 @@ const sendAfterEarlierAttempts = async <
 
   /** A send for the same amount the SDK answered as pending goes first: until the wallet
    *  shows it settled or failed, nothing more goes out to the destination for that
-   *  amount. One the wallet can't be asked about holds it back as well. */
+   *  amount. One the wallet can't be asked about holds it back as well, with the sender
+   *  pointed at their history (the lookup has reported why). One stuck pending past
+   *  `PENDING_SEND_ANYWAY_AFTER_MS` lets the sender send anyway once they have checked. */
   const samePendingSends = (attempts.read().pendingSends ?? []).filter(
     (pending) => !isAnotherSendThan(pending.requestedAs, requestedAs),
   )
   for (const pending of samePendingSends) {
-    const look = await lookUpPendingSend({ sdk, paymentId: pending.paymentId })
-    if (look.status === "unreadable") return failure(look.error)
-    if (look.status === "pending") return earlierPaymentPendingOutcome(pending.paymentId)
-    attempts.update((current) => withoutPendingSend(current, pending.paymentId))
+    const isSentAnyway = takeSendAnyway(pending)
+    const look = isSentAnyway
+      ? undefined
+      : await lookUpPendingSend({ sdk, paymentId: pending.paymentId })
+    if (look?.status === "unreadable") return outcomeUnknown()
+    if (look?.status === "pending") {
+      const isStuck = Date.now() - pending.recordedAtMs >= PENDING_SEND_ANYWAY_AFTER_MS
+      const sendAnyway = isStuck ? () => grantSendAnyway(pending) : undefined
+      return earlierPaymentPendingOutcome(pending.paymentId, sendAnyway)
+    }
+    if (look?.status === "settled") {
+      attempts.update((current) => withoutPendingSend(current, pending.paymentId))
+    }
   }
 
   const { lostSend: earlier } = attempts.read()

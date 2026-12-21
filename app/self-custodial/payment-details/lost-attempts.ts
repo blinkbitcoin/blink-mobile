@@ -85,6 +85,11 @@ export type PendingSend = {
   recordedAtMs: number
 }
 
+/** How long a send can stay pending before the sender may, once they have checked, send
+ *  the same amount past it: longer than an on-chain confirmation could plausibly take, so
+ *  one still pending by then is stuck rather than on its way. */
+export const PENDING_SEND_ANYWAY_AFTER_MS = 24 * 60 * 60 * 1000
+
 /**
  * Conversions that threw after dispatch, or were in flight when the app closed, without
  * what they delivered turning up in the wallet's history: when the first and the latest
@@ -642,22 +647,24 @@ export const lostAttemptsTo = (destination: string): LostAttempts =>
   lostAttemptsFor(destination).read()
 
 /**
- * The unresolved attempts the sender chose to send anyway past, each for the one send to
- * its destination that comes next. Not the attempt itself: it stays until a send in its
- * place goes out, so one that fails before it does, or an app closed in between, leaves
- * it to be asked about again. In memory alone for the same reason.
+ * The unresolved attempts, and the sends stuck pending, the sender chose to send anyway
+ * past, each for the one send to its destination that comes next. Not the attempt
+ * itself: it stays until a send in its place goes out, so one that fails before it does,
+ * or an app closed in between, leaves it to be asked about again. In memory alone for
+ * the same reason.
  */
-const sendAnywayGrants = new WeakSet<UnresolvedSend>()
+const sendAnywayGrants = new WeakSet<UnresolvedSend | PendingSend>()
 
 /** Lets the next send to the attempt's destination go out past it, once. */
-export const grantSendAnyway = (unresolved: UnresolvedSend) => {
-  sendAnywayGrants.add(unresolved)
+export const grantSendAnyway = (attempt: UnresolvedSend | PendingSend) => {
+  sendAnywayGrants.add(attempt)
 }
 
 /** Whether a send may go out past the attempt, taking the grant if so: whatever becomes
  *  of the send, the one after it asks again. */
-export const takeSendAnyway = (unresolved: UnresolvedSend | undefined): boolean =>
-  unresolved !== undefined && sendAnywayGrants.delete(unresolved)
+export const takeSendAnyway = (
+  attempt: UnresolvedSend | PendingSend | undefined,
+): boolean => attempt !== undefined && sendAnywayGrants.delete(attempt)
 
 /**
  * What is left of a destination's lost attempts once a send has accounted for some: the

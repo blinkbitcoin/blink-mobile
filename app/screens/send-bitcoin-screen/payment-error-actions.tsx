@@ -22,8 +22,8 @@ type Props = {
 
 /**
  * What the sender can do about a self-custodial send that did not go out: look at the
- * earlier payment to the destination that did, or check their history and, once they
- * have, send anyway.
+ * earlier payment to the destination that did, or is stuck on its way, or check their
+ * history; and, once they have, send anyway where that is offered.
  */
 export const PaymentErrorActions: React.FC<Props> = ({
   failedSend,
@@ -37,6 +37,10 @@ export const PaymentErrorActions: React.FC<Props> = ({
   const earlierPaymentId = failedSend?.earlierPaymentId
   const sendAnyway = failedSend?.sendAnyway
   const isSendAnywayOffered = Boolean(sendAnyway) && canSendAnyway
+  const handleSendAnyway = () => {
+    sendAnyway?.()
+    onSendAnyway()
+  }
 
   if (earlierPaymentId) {
     return (
@@ -47,15 +51,17 @@ export const PaymentErrorActions: React.FC<Props> = ({
             navigation.navigate("transactionDetail", { txid: earlierPaymentId })
           }
         />
+        {isSendAnywayOffered ? (
+          <GaloyTertiaryButton
+            title={LL.SendBitcoinConfirmationScreen.sendAnyway()}
+            onPress={handleSendAnyway}
+          />
+        ) : null}
       </View>
     )
   }
 
   if (failedSend?.checkHistory) {
-    const handleSendAnyway = () => {
-      sendAnyway?.()
-      onSendAnyway()
-    }
     return (
       <View style={styles.container}>
         <GaloyTertiaryButton

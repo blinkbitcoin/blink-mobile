@@ -13,6 +13,7 @@ import {
   type LostAttempts,
   type LostAttemptsStorage,
   type RequestedAs,
+  PENDING_SEND_ANYWAY_AFTER_MS,
 } from "@app/self-custodial/payment-details/lost-attempts"
 import {
   createSendMutation,
@@ -2703,7 +2704,11 @@ describe("a send the SDK answered as pending", () => {
     })() as Promise<{
       status: string
       errors?: Array<{ message: string }>
-      extraInfo?: { earlierPaymentId?: string }
+      extraInfo?: {
+        earlierPaymentId?: string
+        checkHistory?: boolean
+        sendAnyway?: () => void
+      }
     }>
   }
   const pendingFirst = async (requestedAs = asked("BTC:1000")) => {
@@ -2759,18 +2764,77 @@ describe("a send the SDK answered as pending", () => {
     expect(lostAttemptsTo("sp1abc").pendingSends).toBeUndefined()
   })
 
-  it("refuses the same amount while the wallet can't say where it stands", async () => {
+  it("refuses the same amount while the wallet can't say where it stands, pointing at the history", async () => {
     await pendingFirst()
     mockLookUpPendingSend.mockResolvedValue({
       status: "unreadable",
       error: new Error("offline"),
     })
+    jest.mocked(reportError).mockClear()
 
     const again = await sendFor(asked("BTC:1000"), NEXT_KEY)
 
     expect(again.status).toBe(PaymentSendResult.Failure)
+    expect(again.errors?.[0].message).toBe(SelfCustodialErrorCode.OutcomeUnknown)
+    expect(again.extraInfo).toEqual({ checkHistory: true, sendAnyway: undefined })
+    /** The lookup reported why; the send reports nothing more. */
+    expect(reportError).not.toHaveBeenCalled()
     expect(mockSendPayment).toHaveBeenCalledTimes(1)
     expect(lostAttemptsTo("sp1abc").pendingSends).toHaveLength(1)
+  })
+
+  describe("stuck pending", () => {
+    const recordedAtMs = 1_800_000_000_000
+    let nowMs = recordedAtMs
+    beforeEach(() => {
+      nowMs = recordedAtMs
+      jest.spyOn(Date, "now").mockImplementation(() => nowMs)
+    })
+    afterEach(() => {
+      jest.mocked(Date.now).mockRestore()
+    })
+
+    it("offers no way past it while it could still be on its way", async () => {
+      await pendingFirst()
+      mockLookUpPendingSend.mockResolvedValue({ status: "pending" })
+      nowMs = recordedAtMs + PENDING_SEND_ANYWAY_AFTER_MS - 1
+
+      const again = await sendFor(asked("BTC:1000"), NEXT_KEY)
+
+      expect(again.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentPending)
+      expect(again.extraInfo).toEqual({
+        earlierPaymentId: "p-pending",
+        sendAnyway: undefined,
+      })
+    })
+
+    it("lets the sender send anyway once it has been pending too long, once", async () => {
+      await pendingFirst()
+      mockLookUpPendingSend.mockResolvedValue({ status: "pending" })
+      nowMs = recordedAtMs + PENDING_SEND_ANYWAY_AFTER_MS
+
+      const refused = await sendFor(asked("BTC:1000"), NEXT_KEY)
+      expect(refused.errors?.[0].message).toBe(
+        SelfCustodialErrorCode.EarlierPaymentPending,
+      )
+      expect(refused.extraInfo?.earlierPaymentId).toBe("p-pending")
+      expect(refused.extraInfo?.sendAnyway).toEqual(expect.any(Function))
+      expect(mockSendPayment).toHaveBeenCalledTimes(1)
+
+      refused.extraInfo?.sendAnyway?.()
+      mockSendPayment.mockResolvedValueOnce(sent())
+      const sentAnyway = await sendFor(asked("BTC:1000"), NEXT_KEY)
+      expect(sentAnyway.status).toBe(PaymentSendResult.Success)
+      expect(mockSendPayment).toHaveBeenCalledTimes(2)
+
+      /** The grant is spent: the stuck payment holds the next one back again. */
+      const third = await sendFor(
+        asked("BTC:1000"),
+        "33333333-3333-4333-8333-333333333333",
+      )
+      expect(third.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentPending)
+      expect(mockSendPayment).toHaveBeenCalledTimes(2)
+    })
   })
 
   it("leaves a send for another amount alone, without asking about it", async () => {
