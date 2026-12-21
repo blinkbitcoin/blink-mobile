@@ -142,6 +142,8 @@ describe("TransactionDetailScreen Share", () => {
     const { getByTestId } = renderWith(txWith("SUCCESS", lightning))
 
     expect(getByTestId("primary-button").props.accessibilityState?.disabled).toBeFalsy()
+    // The wrapper has no onPress while Share works: a screen reader must reach the button
+    expect(getByTestId("transaction-detail-share").props.accessible).toBe(false)
     fireEvent.press(getByTestId("primary-button"))
 
     expect(mockCaptureAndShare).toHaveBeenCalledTimes(1)
@@ -171,6 +173,7 @@ describe("TransactionDetailScreen Share", () => {
       const { getByTestId } = renderWith(tx)
 
       const share = getByTestId("transaction-detail-share")
+      expect(share.props.accessible).toBe(true)
       expect(share.props.accessibilityState).toEqual({ disabled: true })
       expect(share.props.accessibilityHint).toBe(reason)
       fireEvent.press(getByTestId("primary-button"))
