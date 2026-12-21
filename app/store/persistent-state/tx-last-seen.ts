@@ -1,7 +1,7 @@
 import { WalletCurrency } from '@app/graphql/generated';
 
 import { resolveAccountKey } from './account-key';
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 export type TxLastSeenIds = {
   btcId: string;

@@ -1,17 +1,16 @@
-import React, { PropsWithChildren, useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
-
-import { gql, useApolloClient } from '@apollo/client';
+import { gql } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import {
   HomeAuthedDocument,
-  MyLnUpdatesSubscription,
+  type MyLnUpdatesSubscription,
   TxNotificationType,
   useMyLnUpdatesSubscription,
 } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { LnUpdateHashPaidProvider } from '@app/graphql/ln-update-context';
-
-import { useIncomingTransactionSplash } from './incoming-transaction-splash/incoming-transaction-splash-context';
+import { useIncomingTransactionSplash } from '@app/hooks/use-incoming-transaction-splash';
+import { type PropsWithChildren, useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { SPLASH_SETTLE_MS } from './incoming-transaction-splash/types';
 import { candidateFromUpdate } from './incoming-transaction-splash/update-to-candidate';
 

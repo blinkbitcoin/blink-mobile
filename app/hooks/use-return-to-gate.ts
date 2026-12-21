@@ -1,10 +1,8 @@
-import { useCallback } from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { useAuthenticationContext } from '@app/navigation/navigation-container-wrapper';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback } from 'react';
 
 /**
  * Sends the app back to the gate with the lock raised.

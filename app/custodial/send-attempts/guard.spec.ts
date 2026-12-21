@@ -1,8 +1,7 @@
-import { it } from '@jest/globals';
 import {
   CONFLICT_LOOK_DELAY_MS,
   CONFLICT_LOOKS,
-  GuardDeps,
+  type GuardDeps,
   guardSendWith,
   HELD_AFTER_LANDING_MS,
   LOOK_BACK_MARGIN_SEC,
@@ -15,7 +14,13 @@ import type { LedgerLookup } from '@app/custodial/send-attempts/ledger-lookup';
 import type { CustodialSendAttempt } from '@app/custodial/send-attempts/storage';
 import type { SendAttemptStore } from '@app/custodial/send-attempts/store';
 import { createDestinationTurns } from '@app/custodial/send-attempts/turns';
-import { FoundPayment, SendAnswer, SendAttempt, SendAttemptTarget } from '@app/types/send-attempt';
+import {
+  type FoundPayment,
+  SendAnswer,
+  type SendAttempt,
+  type SendAttemptTarget,
+} from '@app/types/send-attempt';
+import { it } from '@jest/globals';
 
 /** The mainnet invoice used across the app's mocks (app/graphql/mocks.ts). */
 const MAINNET_INVOICE =

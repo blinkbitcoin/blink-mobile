@@ -1,21 +1,21 @@
-import * as React from 'react';
-import { useState } from 'react';
-import { Text, useWindowDimensions, View, Alert } from 'react-native';
-import { HeaderTitle } from '@react-navigation/elements';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-import { TouchableOpacity } from 'react-native-gesture-handler';
-import { useSharedValue } from 'react-native-reanimated';
-import Carousel from 'react-native-reanimated-carousel';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { PaginationItem } from '@app/components/pagination';
 import { useLevel } from '@app/graphql/level-context';
 import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RouteProp, useIsFocused, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Button } from '@rn-vui/base';
-import { Colors, makeStyles, useTheme } from '@rn-vui/themed';
 import { fonts } from '@app/rne-theme/fonts';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { HeaderTitle } from '@react-navigation/elements';
+import { type RouteProp, useIsFocused, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Button } from '@rn-vui/base';
+import { type Colors, makeStyles, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { useState } from 'react';
+import { Alert, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable } from 'react-native-gesture-handler';
+import { useSharedValue } from 'react-native-reanimated';
+import { Carousel } from 'react-native-reanimated-carousel';
 
 import { Screen } from '../../components/screen';
 import type { RootStackParamList } from '../../navigation/stack-param-lists';
@@ -51,6 +51,9 @@ export type QuizSectionContent = {
 };
 
 const useStyles = makeStyles(({ colors }, { screenWidth }: { screenWidth: number }) => ({
+  pressedItem: {
+    opacity: 0.9,
+  },
   container: {
     alignItems: 'center',
     flex: 1,
@@ -157,7 +160,6 @@ type Props = {
   route: RouteProp<RootStackParamList, 'earnsSection'>;
 };
 
-// The header sits on the section's fixed blue backdrop, so it never inverts.
 const earnsHeaderTitleStyle = { fontFamily: fonts.bold, fontSize: 18 };
 
 const renderEarnsHeaderTitle = (props: { children: string; tintColor?: string }) => (
@@ -168,7 +170,8 @@ const renderEarnsHeaderTitle = (props: { children: string; tintColor?: string })
   />
 );
 
-export const earnSectionHeaderOptions = (colors: Colors) => ({
+// The header sits on the section's fixed blue backdrop, so it never inverts.
+export const earnSectionHeaderOptions = (colors: Pick<Colors, 'staticBlue' | 'staticWhite'>) => ({
   headerStyle: { backgroundColor: colors.staticBlue },
   headerTintColor: colors.staticWhite,
   headerTitle: renderEarnsHeaderTitle,
@@ -203,7 +206,7 @@ export const EarnSection = ({ route }: Props) => {
   );
 
   const itemIndex = cards.findIndex((item) => !item.completed);
-  const [firstItem] = useState(itemIndex >= 0 ? itemIndex : 0);
+  const [firstItem] = useState(Math.max(itemIndex, 0));
   const progressValue = useSharedValue<number>(0);
 
   const isCompleted = cards.every((item) => item.completed);
@@ -234,6 +237,7 @@ export const EarnSection = ({ route }: Props) => {
       Alert.alert(LL.EarnScreen.registerTitle(), LL.EarnScreen.registerContent(), [
         {
           text: LL.common.cancel(),
+          // biome-ignore lint/suspicious/noConsole: the cancel log is pinned behaviour (earns-section.spec.tsx asserts it)
           onPress: () => console.log('Cancel Pressed'),
           style: 'cancel',
         },
@@ -248,17 +252,17 @@ export const EarnSection = ({ route }: Props) => {
     navigation.navigate('earnsQuiz', { id, isAvailable });
   };
 
-  const CardItem = ({ item }: { item: QuizQuestionForSectionScreen }) => {
+  const renderCardItem = ({ item }: { item: QuizQuestionForSectionScreen }) => {
     return (
       <>
         <View style={styles.item}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => open(item.id)}
-            activeOpacity={0.9}
+            style={({ pressed }) => pressed && styles.pressedItem}
             disabled={!item.enabled}
           >
             <View style={styles.svgContainer}>{SVGs({ name: item.id, width: screenWidth })}</View>
-          </TouchableOpacity>
+          </Pressable>
           <View>
             <Text
               maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -286,7 +290,7 @@ export const EarnSection = ({ route }: Props) => {
               }
               icon={
                 item.completed ? (
-                  <GaloyIcon
+                  <BlinkIcon
                     name="check-circle"
                     size={36}
                     color={colors.staticWhite}
@@ -316,27 +320,22 @@ export const EarnSection = ({ route }: Props) => {
       <View style={styles.container}>
         <Carousel
           data={cards}
-          renderItem={CardItem}
-          width={screenWidth}
+          renderItem={renderCardItem}
           style={{ width: screenWidth }}
-          mode="parallax"
+          layout={{ type: 'parallax', scale: 0.82, offset: 80 }}
           defaultIndex={firstItem}
           loop={false}
-          modeConfig={{
-            parallaxScrollingScale: 0.82,
-            parallaxScrollingOffset: 80,
-          }}
-          onProgressChange={progressValue}
+          progress={progressValue}
         />
         {Boolean(progressValue) && (
           <View style={styles.paginationContainer}>
-            {cards.map((_, index) => {
+            {cards.map((card, index) => {
               return (
                 <PaginationItem
                   backgroundColor={'grey'}
                   animValue={progressValue}
                   index={index}
-                  key={index}
+                  key={card.id}
                   length={cards.length}
                 />
               );

@@ -1,11 +1,10 @@
-import React from 'react';
-import { StyleSheet, Text as RNText, View } from 'react-native';
-import { render } from '@testing-library/react-native';
-
 import { OptionRow } from '@app/components/card-screen/option-row';
+import { render } from '@testing-library/react-native';
+import type React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => ({
-  Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
+  Text: (props: React.ComponentProps<typeof Text>) => <Text {...props} />,
   useTheme: () => ({
     theme: {
       colors: {
@@ -27,10 +26,10 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, color }: { name: string; size: number; color: string }) => (
-    <View testID={`galoy-icon-${name}`} accessibilityHint={color}>
-      <RNText>{name}</RNText>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, color }: { name: string; size: number; color: string }) => (
+    <View testID={`blink-icon-${name}`} accessibilityHint={color}>
+      <Text>{name}</Text>
     </View>
   ),
 }));
@@ -47,63 +46,65 @@ describe('OptionRow', () => {
   beforeEach(jest.clearAllMocks);
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<OptionRow {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<OptionRow {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays the title', () => {
-      const { getByText } = render(<OptionRow {...defaultProps} />);
+    it('displays the title', async () => {
+      const { getByText } = await render(<OptionRow {...defaultProps} />);
 
       expect(getByText('Standard Delivery')).toBeTruthy();
     });
 
-    it('displays the subtitle', () => {
-      const { getByText } = render(<OptionRow {...defaultProps} />);
+    it('displays the subtitle', async () => {
+      const { getByText } = await render(<OptionRow {...defaultProps} />);
 
       expect(getByText('5-7 business days')).toBeTruthy();
     });
 
-    it('displays the value', () => {
-      const { getByText } = render(<OptionRow {...defaultProps} />);
+    it('displays the value', async () => {
+      const { getByText } = await render(<OptionRow {...defaultProps} />);
 
       expect(getByText('$5.00')).toBeTruthy();
     });
 
-    it('displays the icon', () => {
-      const { getByTestId } = render(<OptionRow {...defaultProps} />);
+    it('displays the icon', async () => {
+      const { getByTestId } = await render(<OptionRow {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-bank')).toBeTruthy();
+      expect(getByTestId('blink-icon-bank')).toBeTruthy();
     });
   });
 
   describe('props', () => {
-    it('renders without value', () => {
-      const { queryByText, getByText } = render(<OptionRow {...defaultProps} value={undefined} />);
+    it('renders without value', async () => {
+      const { queryByText, getByText } = await render(
+        <OptionRow {...defaultProps} value={undefined} />,
+      );
 
       expect(getByText('Standard Delivery')).toBeTruthy();
       expect(queryByText('$5.00')).toBeNull();
     });
 
-    it('renders with highlighted', () => {
-      const { toJSON } = render(<OptionRow {...defaultProps} highlighted={true} />);
+    it('renders with highlighted', async () => {
+      const { toJSON } = await render(<OptionRow {...defaultProps} highlighted={true} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('renders with children', () => {
-      const { getByText } = render(
+    it('renders with children', async () => {
+      const { getByText } = await render(
         <OptionRow {...defaultProps}>
-          <RNText>Child Element</RNText>
+          <Text>Child Element</Text>
         </OptionRow>,
       );
 
       expect(getByText('Child Element')).toBeTruthy();
     });
 
-    it('applies custom valueColor', () => {
-      const { getByText } = render(<OptionRow {...defaultProps} valueColor="#00FF00" />);
+    it('applies custom valueColor', async () => {
+      const { getByText } = await render(<OptionRow {...defaultProps} valueColor="#00FF00" />);
 
       const valueElement = getByText('$5.00');
       const flatStyle = Array.isArray(valueElement.props.style)
@@ -115,19 +116,19 @@ describe('OptionRow', () => {
   });
 
   describe('disabled', () => {
-    it('greys out its title, subtitle and icon', () => {
-      const { getByText, getByTestId } = render(<OptionRow {...defaultProps} isDisabled />);
+    it('greys out its title, subtitle and icon', async () => {
+      const { getByText, getByTestId } = await render(<OptionRow {...defaultProps} isDisabled />);
 
       expect(StyleSheet.flatten(getByText('Standard Delivery').props.style).color).toBe('#AEAEB8');
       expect(StyleSheet.flatten(getByText('5-7 business days').props.style).color).toBe('#AEAEB8');
-      expect(getByTestId('galoy-icon-bank').props.accessibilityHint).toBe('#AEAEB8');
+      expect(getByTestId('blink-icon-bank').props.accessibilityHint).toBe('#AEAEB8');
     });
 
-    it('keeps its own colors when enabled', () => {
-      const { getByText, getByTestId } = render(<OptionRow {...defaultProps} />);
+    it('keeps its own colors when enabled', async () => {
+      const { getByText, getByTestId } = await render(<OptionRow {...defaultProps} />);
 
       expect(StyleSheet.flatten(getByText('Standard Delivery').props.style).color).toBeUndefined();
-      expect(getByTestId('galoy-icon-bank').props.accessibilityHint).toBe('#FF0000');
+      expect(getByTestId('blink-icon-bank').props.accessibilityHint).toBe('#FF0000');
     });
   });
 });

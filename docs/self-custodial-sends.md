@@ -12,13 +12,13 @@ Tickets: [blinkbitcoin/blink-wip#2426](https://github.com/blinkbitcoin/blink-wip
 
 ## 1. The Bitcoin wallet
 
-| Rail | Amount passed | Token / conversion | Fee policy | Send-all | Review's fee | Checked at the slide |
-|---|---|---|---|---|---|---|
-| Lightning address / LNURL | sats | none | fee on top; `FeesIncluded` on a send-all | yes | the SDK's LNURL fee | send-all: what arrives moved < 100 sats |
-| Lightning invoice, no amount | sats | none | fee on top; `FeesIncluded` on a send-all | yes | the Lightning fee | send-all: < 100 sats |
-| Lightning invoice with an amount | none (the invoice's) | none | fee on top | no | the Lightning fee | no |
-| Spark address | sats | none | fee on top; `FeesIncluded` on a send-all | yes | the Spark fee (0 today) | send-all: < 100 sats |
-| Bitcoin address (on-chain) | sats | none | fee on top; `FeesIncluded` on a send-all | yes | the chosen speed's fee | send-all: < 100 sats, and a quote the SDK won't replace |
+| Rail                             | Amount passed        | Token / conversion | Fee policy                               | Send-all | Review's fee            | Checked at the slide                                    |
+| -------------------------------- | -------------------- | ------------------ | ---------------------------------------- | -------- | ----------------------- | ------------------------------------------------------- |
+| Lightning address / LNURL        | sats                 | none               | fee on top; `FeesIncluded` on a send-all | yes      | the SDK's LNURL fee     | send-all: what arrives moved < 100 sats                 |
+| Lightning invoice, no amount     | sats                 | none               | fee on top; `FeesIncluded` on a send-all | yes      | the Lightning fee       | send-all: < 100 sats                                    |
+| Lightning invoice with an amount | none (the invoice's) | none               | fee on top                               | no       | the Lightning fee       | no                                                      |
+| Spark address                    | sats                 | none               | fee on top; `FeesIncluded` on a send-all | yes      | the Spark fee (0 today) | send-all: < 100 sats                                    |
+| Bitcoin address (on-chain)       | sats                 | none               | fee on top; `FeesIncluded` on a send-all | yes      | the chosen speed's fee  | send-all: < 100 sats, and a quote the SDK won't replace |
 
 A send-all hands back what went out (`settledOf`), so Sent and the receipt show the SDK's
 figures, not review's quote.
@@ -29,13 +29,13 @@ Every Dollar send but a Spark transfer converts USDB to sats on the way out. A c
 with a token only takes `FeesIncluded`, so the wallet spends exactly the amount and the
 recipient gets that amount less the conversion's cost and the routing fee.
 
-| Rail | Amount passed | Token / conversion | Fee policy | Send-all | Review's fee | Checked at the slide |
-|---|---|---|---|---|---|---|
-| Lightning address / LNURL | USDB base units | USDB, `ToBitcoin` | `FeesIncluded` | yes | everything that does not arrive | every send: what arrives moved ≤ 1¢ |
-| Lightning invoice, no amount | USDB base units | USDB, `ToBitcoin` | `FeesIncluded` | yes | everything that does not arrive | every send: ≤ 1¢ |
-| Lightning invoice with an amount | none (the invoice's) | `ToBitcoin`, sized by the SDK | fee on top | no | everything the conversion takes that does not arrive | no |
-| Spark address | USDB base units | USDB transfer, no conversion | none | yes | 0 | send-all: the USDB it spends differs; a typed amount: no |
-| Bitcoin address (on-chain) | broken on main: cents passed as sats ([#1602](https://github.com/blinkbitcoin/blink-wip/issues/1602)) | | | no | | |
+| Rail                             | Amount passed                                                                                         | Token / conversion            | Fee policy     | Send-all | Review's fee                                         | Checked at the slide                                     |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------- | -------------- | -------- | ---------------------------------------------------- | -------------------------------------------------------- |
+| Lightning address / LNURL        | USDB base units                                                                                       | USDB, `ToBitcoin`             | `FeesIncluded` | yes      | everything that does not arrive                      | every send: what arrives moved ≤ 1¢                      |
+| Lightning invoice, no amount     | USDB base units                                                                                       | USDB, `ToBitcoin`             | `FeesIncluded` | yes      | everything that does not arrive                      | every send: ≤ 1¢                                         |
+| Lightning invoice with an amount | none (the invoice's)                                                                                  | `ToBitcoin`, sized by the SDK | fee on top     | no       | everything the conversion takes that does not arrive | no                                                       |
+| Spark address                    | USDB base units                                                                                       | USDB transfer, no conversion  | none           | yes      | 0                                                    | send-all: the USDB it spends differs; a typed amount: no |
+| Bitcoin address (on-chain)       | broken on main: cents passed as sats ([#1602](https://github.com/blinkbitcoin/blink-wip/issues/1602)) |                               |                | no       |                                                      |                                                          |
 
 - **Send-all** sends the exact USDB balance, read from the SDK (`fetchUsdbBalance`) each
   time the send is prepared, for the quote and for the send. The balance on screen is

@@ -24,14 +24,14 @@ Every adopter supplies exactly four things of its own:
 | `icon1` | yes      | Left chip glyph. Where the connection starts; on top at rest.           |
 | `icon2` | yes      | Right chip glyph. Emerges from behind `icon1`.                          |
 | `title` | yes      | `h2`, **always bold**. The caller supplies the words, never the weight. |
-| `body`  | no       | `p3`, `colors.grey1`. Omitted → the title stands alone.                 |
+| `body`  | no       | `p3`, `colors.textSecondary`. Omitted → the title stands alone.         |
 
 Plus the lifecycle (`completion`, `onDone`, §5) and, when the work fails, `error`
 (§4). Chip colour, connector colour, sizes, weights and spacing are not props:
 they are the component's, so every flow looks the same.
 
 Glyphs are sized `CHIP_GLYPH_SIZE` (32) and coloured by the caller, e.g.
-`<GaloyIcon name="key-outline" size={CHIP_GLYPH_SIZE} color={colors._green} />`.
+`<BlinkIcon name="key-outline" size={CHIP_GLYPH_SIZE} color={colors.staticSuccess} />`.
 
 ---
 
@@ -56,23 +56,23 @@ Glyphs are sized `CHIP_GLYPH_SIZE` (32) and coloured by the caller, e.g.
 
 ### Measurements (from Figma, 360pt-wide frame)
 
-| Element              | Value                                                       |
-| -------------------- | ----------------------------------------------------------- |
-| Chip                 | 52 × 52, fully round (`borderRadius: 26`)                   |
-| Chip fill            | `#1D1D1D` → `colors.grey5`                                  |
-| Glyph inside chip    | 32 × 32 box, centred (Figma: 31×32 at x/y = 10)             |
-| Connector length     | 60 (final); 0 at start                                      |
-| Connector stroke     | 1px, dash **`4 4`**, `#CCCCCC` → `colors.grey2`             |
-| Chip row total width | 52 + 60 + 52 = **164**                                      |
-| Row → text gap       | 14                                                          |
-| Title → body gap     | 8                                                           |
-| Text block width     | 264, centre-aligned                                         |
-| Title                | `Text type="h2" bold` (20/24), `colors.black` — always bold |
-| Body                 | `Text type="p3"` (14/18), `colors.grey1`                    |
-| Chip-row top padding | 10 (Figma `menu item` frame)                                |
-| Screen padding       | 20 horizontal, 20 bottom                                    |
-| Error button group   | pinned bottom; 10 top, 20 sides/bottom, 10 between buttons  |
-| Overflow             | copy scrolls; the error reserves the button group's height  |
+| Element              | Value                                                                  |
+| -------------------- | ---------------------------------------------------------------------- |
+| Chip                 | 52 × 52, fully round (`borderRadius: 26`)                              |
+| Chip fill            | `#1D1D1D` → `colors.surfaceInteractive`                                |
+| Glyph inside chip    | 32 × 32 box, centred (Figma: 31×32 at x/y = 10)                        |
+| Connector length     | 60 (final); 0 at start                                                 |
+| Connector stroke     | 1px, dash **`4 4`**, `#CCCCCC` → `colors.textMuted`                    |
+| Chip row total width | 52 + 60 + 52 = **164**                                                 |
+| Row → text gap       | 14                                                                     |
+| Title → body gap     | 8                                                                      |
+| Text block width     | 264, centre-aligned                                                    |
+| Title                | `Text type="h2" bold` (20/24), `colors.textOnBackground` — always bold |
+| Body                 | `Text type="p3"` (14/18), `colors.textSecondary`                       |
+| Chip-row top padding | 10 (Figma `menu item` frame)                                           |
+| Screen padding       | 20 horizontal, 20 bottom                                               |
+| Error button group   | pinned bottom; 10 top, 20 sides/bottom, 10 between buttons             |
+| Overflow             | copy scrolls; the error reserves the button group's height             |
 
 Every one of these is a constant in `app/components/busy-state/config.ts`.
 
@@ -80,19 +80,19 @@ Every one of these is a constant in `app/components/busy-state/config.ts`.
 
 Only themed Blink variables are used. No raw hexes in the component.
 
-| Role             | Token          | Dark      | Light     |
-| ---------------- | -------------- | --------- | --------- |
-| Chip background  | `colors.grey5` | `#1D1D1D` | `#F2F2F4` |
-| Connector stroke | `colors.grey2` | `#CCCCCC` | `#9292A0` |
-| Title            | `colors.black` | `#FFFFFF` | `#000000` |
-| Body             | `colors.grey1` | `#E9E8E8` | `#393939` |
-| Error glyph      | `colors.error` | `#FF5B5B` | `#FF5B5B` |
-| Error button bar | `colors.white` | `#000000` | `#FFFFFF` |
+| Role             | Token                       | Dark      | Light     |
+| ---------------- | --------------------------- | --------- | --------- |
+| Chip background  | `colors.surfaceInteractive` | `#1D1D1D` | `#ECECEE` |
+| Connector stroke | `colors.textMuted`          | `#CCCCCC` | `#8C8C97` |
+| Title            | `colors.textOnBackground`   | `#FFFFFF` | `#000000` |
+| Body             | `colors.textSecondary`      | `#E9E8E8` | `#393939` |
+| Error glyph      | `colors.error`              | `#FF5B5B` | `#FF5B5B` |
+| Error button bar | `colors.backgroundDefault`  | `#000000` | `#FFFFFF` |
 
-`colors.black` is this theme's _inverting foreground_ token — it is `#FFFFFF` in
-dark mode, and `colors.white` is the inverting background. Glyph colours for
-`icon1`/`icon2` are the caller's (Figma uses `colors._green` for the key and
-`colors.black` for the second glyph).
+`colors.textOnBackground` is this theme's _inverting foreground_ token — it is `#FFFFFF` in
+dark mode, and `colors.backgroundDefault` is the inverting background. Glyph colours for
+`icon1`/`icon2` are the caller's (Figma uses `colors.staticSuccess` for the key and
+`colors.textOnBackground` for the second glyph).
 
 ---
 
@@ -107,11 +107,11 @@ internal: a flow that wants this look uses the component, it does not rebuild it
 
 ```ts
 type BusyStateAnimationProps = {
-  icon1: React.ReactNode
-  icon2: React.ReactNode
+  icon1: React.ReactNode;
+  icon2: React.ReactNode;
   /** Fires once the entrance timeline has settled. */
-  onEntranceComplete?: () => void
-}
+  onEntranceComplete?: () => void;
+};
 ```
 
 ### `<BusyStateScreen />` — the full screen
@@ -119,30 +119,30 @@ type BusyStateAnimationProps = {
 ```ts
 type BusyCompletion =
   /** Real async work: ends when `done` flips true, never before MIN_VISIBLE_MS. */
-  | { kind: "pending"; done: boolean }
+  | { kind: 'pending'; done: boolean }
   /** Pure signal, no observable work: holds for `durationMs` (default SIGNAL_MS). */
-  | { kind: "timed"; durationMs?: number }
+  | { kind: 'timed'; durationMs?: number };
 
 type BusyStateError = {
-  title: string
-  body?: string
-  onRetry?: () => void // "Try Again"
+  title: string;
+  body?: string;
+  onRetry?: () => void; // "Try Again"
 } & (
   | { onBack: () => void; onClose?: () => void } // "Back" (+ "Close")
   | { onBack?: () => void; onClose: () => void } // "Close" (+ "Back")
-)
+);
 
 type BusyStateScreenProps = {
-  icon1: React.ReactNode
-  icon2: React.ReactNode
-  title: string
-  body?: string
-  completion: BusyCompletion
+  icon1: React.ReactNode;
+  icon2: React.ReactNode;
+  title: string;
+  body?: string;
+  completion: BusyCompletion;
   /** Called once, after the floor has elapsed and the work has finished. */
-  onDone: () => void
+  onDone: () => void;
   /** Set when the work failed. Clear it to retry. */
-  error?: BusyStateError
-}
+  error?: BusyStateError;
+};
 ```
 
 ### Route options
@@ -180,15 +180,15 @@ Figma [29835:120215](https://www.figma.com/design/9MQuQi8ZhXVvDibWSI3C4c/Blink?n
 ```
 
 - **Pictogram:** one chip, the `alert` glyph (`app/assets/icons-redesign/alert.svg`,
-  `GaloyIcon name="alert"`) in `colors.error`. No connector, nothing moves.
+  `BlinkIcon name="alert"`) in `colors.error`. No connector, nothing moves.
 - **Copy:** `error.title` (h2 bold) and optional `error.body` (p3 grey1), in the
   same column as the busy copy, so the title does not jump when the state flips.
 - **A way out is required.** The type demands `onBack` or `onClose`. Hardware
   back is swallowed unless one of them exists, so an error offering only Try
   Again would trap a user whose retry keeps failing.
 - **Buttons:** one per handler passed. Fixed order **Try Again → Back → Close**.
-  The first one present is `GaloyPrimaryButton`; the rest are
-  `GaloySecondaryButton`. Labels come from `LL.common.tryAgain/back/close`, so
+  The first one present is `BlinkPrimaryButton`; the rest are
+  `BlinkSecondaryButton`. Labels come from `LL.common.tryAgain/back/close`, so
   the component adds no i18n keys. The group is pinned to the bottom over the
   body, as Figma draws it.
 - **Lifecycle:** while `error` is set, `onDone` is held back. Clearing `error`
@@ -237,7 +237,7 @@ and one clipped width, all on the UI thread.
 
 - A dashed SVG `<Line>` is drawn one dash period **wider** than the connector
   (60 + 8 = 68pt), `strokeDasharray={[4, 4]}`, `strokeWidth={1}`,
-  `strokeLinecap="butt"`, colour `colors.grey2`.
+  `strokeLinecap="butt"`, colour `colors.textMuted`.
 - That strip is translated `0 → 8` (one full period) on a **linear**, infinitely
   repeating, non-reversing timing. Travel equals the period, so the wrap is
   seamless.
@@ -318,7 +318,7 @@ app/components/busy-state/
   busy-state-body.tsx        pictogram + title/body column, shared by both states
   busy-state-error.tsx       error state: alert chip + buttons
   busy-state-screen.tsx      screen chrome, completion lifecycle, hardware back
-app/assets/icons-redesign/alert.svg   error glyph, registered as GaloyIcon "alert"
+app/assets/icons-redesign/alert.svg   error glyph, registered as BlinkIcon "alert"
 __tests__/components/
   busy-state-screen.spec.tsx         lifecycle, error state, what hardware back does
   busy-state-screen.stack.spec.tsx   on a real stack: back follows focus, not mount
@@ -353,7 +353,7 @@ the group stays centred.
 **`_green` on light.** Figma's key glyph at `#00A700` on light `grey5` is ~3.0:1
 — fine for a 32pt glyph, below AA for text.
 
-**Ostrich glyph.** `galoy-icon` has no Nostr glyph; the first production adopter
+**Ostrich glyph.** `blink-icon` has no Nostr glyph; the first production adopter
 adds it.
 
 **i18n.** The component adds no keys (button labels reuse `common`). Any

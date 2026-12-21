@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MapMarker } from 'react-native-maps';
+import type { MapMarker } from 'react-native-maps';
 
 // How long the view is left tracking before it is frozen. Android gives up well
 // before this on its own (see below), so this is really just the point at which
@@ -59,10 +59,16 @@ const REDRAW_AT_MS = [SETTLE_MS, 1200];
 export const useMarkerSettle = (appearance: string) => {
   const markerRef = useRef<MapMarker>(null);
   const [tracksViewChanges, setTracksViewChanges] = useState(true);
+  const [trackedAppearance, setTrackedAppearance] = useState(appearance);
+
+  // A new appearance has to be painted again: track view changes from the
+  // render that carries it, before the effect below restarts the schedule.
+  if (trackedAppearance !== appearance) {
+    setTrackedAppearance(appearance);
+    setTracksViewChanges(true);
+  }
 
   useEffect(() => {
-    setTracksViewChanges(true);
-
     const settle = setTimeout(() => setTracksViewChanges(false), SETTLE_MS);
     // Each of these captures whatever has painted by then, whether or not the
     // native tracker is still listening.

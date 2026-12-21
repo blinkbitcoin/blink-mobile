@@ -1,61 +1,57 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
-import { View, ActivityIndicator, Animated, Easing } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { gql } from '@apollo/client';
-
-import type { InputRef } from '@app/types/themed-input';
-
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { useEqualPillWidth } from '@app/components/atomic/currency-pill/use-equal-pill-width';
+import { CurrencyInput } from '@app/components/currency-input';
+import { PERCENTAGE_OPTIONS, PercentageSelector } from '@app/components/percentage-selector';
+import { Screen } from '@app/components/screen';
+import { AmountInputScreen, ConvertInputType } from '@app/components/transfer-amount-input';
+import { WalletAmountRow, WalletToggleButton } from '@app/components/wallet-selector';
 import {
   useConversionScreenQuery,
   useRealtimePriceQuery,
   WalletCurrency,
 } from '@app/graphql/generated';
 import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useDollarBalanceRestrictionGuard } from '@app/hooks/use-dollar-balance-restriction-guard';
+import { useTransferBlockedGuard } from '@app/hooks/use-transfer-blocked-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { cappedFontScale } from '@app/rne-theme/text-scaling';
 import {
-  InputValues,
-  InputField,
+  type DrainConversionReturn,
+  useConsumeDrainConversionArmed,
+} from '@app/screens/conversion-flow/drain-conversion';
+import { resolveInitialConvertWallets } from '@app/screens/conversion-flow/migration-convert-wallets';
+import {
+  type InputField,
+  type InputValues,
   useConvertMoneyDetails,
 } from '@app/screens/conversion-flow/use-convert-money-details';
+import { useNonCustodialConversionLimits } from '@app/self-custodial/hooks';
 import {
   DisplayCurrency,
   lessThan,
-  MoneyAmount,
+  type MoneyAmount,
   toBtcMoneyAmount,
   toDisplayAmount,
   toUsdMoneyAmount,
   toWalletAmount,
   toWalletMoneyAmount,
-  WalletOrDisplayCurrency,
+  type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
-
-import { Screen } from '@app/components/screen';
-import { cappedFontScale } from '@app/rne-theme/text-scaling';
-import { testProps } from '@app/utils/testProps';
-import { haptics } from '@app/utils/haptics';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { useDollarBalanceRestrictionGuard } from '@app/hooks/use-dollar-balance-restriction-guard';
-import { useTransferBlockedGuard } from '@app/hooks/use-transfer-blocked-guard';
-import {
-  DrainConversionReturn,
-  useConsumeDrainConversionArmed,
-} from '@app/screens/conversion-flow/drain-conversion';
-import { resolveInitialConvertWallets } from '@app/screens/conversion-flow/migration-convert-wallets';
-import { CurrencyInput } from '@app/components/currency-input';
-import { PercentageSelector, PERCENTAGE_OPTIONS } from '@app/components/percentage-selector';
-import { WalletAmountRow, WalletToggleButton } from '@app/components/wallet-selector';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { useEqualPillWidth } from '@app/components/atomic/currency-pill/use-equal-pill-width';
-import { AmountInputScreen, ConvertInputType } from '@app/components/transfer-amount-input';
-
-import { useActiveWallet } from '@app/hooks/use-active-wallet';
-import { useNonCustodialConversionLimits } from '@app/self-custodial/hooks';
 import { convertDirectionFromCurrency } from '@app/types/payment';
+import type { InputRef } from '@app/types/themed-input.types';
 import { AccountType } from '@app/types/wallet';
-
+import { haptics } from '@app/utils/haptics';
+import { testProps } from '@app/utils/testProps';
+import { type NavigationProp, useNavigation } from '@react-navigation/native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Easing, View } from 'react-native';
+import { BTC_SUFFIX, findBtcSuffixIndex } from './btc-format';
 import {
   useConversionFormatting,
   useConversionOverlayFocus,
@@ -64,7 +60,6 @@ import {
   useSelfCustodialConversionGuard,
   useSyncedInputValues,
 } from './hooks';
-import { BTC_SUFFIX, findBtcSuffixIndex } from './btc-format';
 import { resolveInitialTransferInput } from './initial-transfer-input';
 
 gql`
@@ -276,6 +271,8 @@ const ConversionDetailsScreenContent = ({
   const toInputRef = useRef<InputRef | null>(null);
   const currencyInputRef = useRef<InputRef | null>(null);
   const toggleInitiated = useRef(false);
+  /** Mirrors toggleInitiated for rendering; both are set and cleared together. */
+  const [isToggleRecalculating, setIsToggleRecalculating] = useState(false);
   const pendingFocusId = useRef<ConvertInputType | null>(null);
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -319,7 +316,7 @@ const ConversionDetailsScreenContent = ({
       })
     : undefined;
 
-  const hadInitialFocus = useInitialTransferFocus({
+  useInitialTransferFocus({
     overlaysReady,
     initialId: initialFocusId,
     inputFormattedValues,
@@ -328,26 +325,32 @@ const ConversionDetailsScreenContent = ({
     setFocusedInputValues,
   });
 
-  const inputAnimations = useRef(
+  /** Whether the screen has focused an input yet, its own initial focus included. Until it
+   *  has, the input it will focus is drawn highlighted. */
+  const [hasFocusedInput, setHasFocusedInput] = useState(false);
+  if (!hasFocusedInput && focusedInputValues) setHasFocusedInput(true);
+
+  /** Created once and kept for the screen's lifetime, so the row animations never restart.
+   *  The input the screen will focus starts highlighted. */
+  const [inputAnimations] = useState(() =>
     Object.fromEntries(
       [ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY].map((type) => [
         type,
         new Animated.Value(type === initialFocusId ? 1 : 0),
       ]),
     ),
-  ).current;
-  const highlightedId =
-    focusedInputValues?.id ?? (hadInitialFocus.current ? undefined : initialFocusId);
+  );
+  const highlightedId = focusedInputValues?.id ?? (hasFocusedInput ? undefined : initialFocusId);
 
   /** The display currency (USD is the fallback) and the wallets can resolve after the first
    *  render, which moves initialFocusId. Until the initial focus lands, the highlight jumps
    *  to it before paint instead of fading over from the input it guessed first. */
   useLayoutEffect(() => {
-    if (hadInitialFocus.current) return;
-    [ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY].forEach((type) =>
-      inputAnimations[type].setValue(type === initialFocusId ? 1 : 0),
-    );
-  }, [initialFocusId, inputAnimations, hadInitialFocus]);
+    if (hasFocusedInput) return;
+    for (const type of [ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY]) {
+      inputAnimations[type].setValue(type === initialFocusId ? 1 : 0);
+    }
+  }, [initialFocusId, inputAnimations, hasFocusedInput]);
 
   useEffect(() => {
     const focusedId = highlightedId;
@@ -369,13 +372,15 @@ const ConversionDetailsScreenContent = ({
     }),
   });
 
-  useEffect(() => {
-    if (!focusedInputValues) return;
-    if (lockFormattingInputId && lockFormattingInputId !== focusedInputValues.id) {
-      setLockFormattingInputId(null);
-      setIsTyping(false);
-    }
-  }, [focusedInputValues, lockFormattingInputId]);
+  /** Moving focus to another input releases the formatting lock held by the typed one. */
+  if (
+    focusedInputValues &&
+    lockFormattingInputId &&
+    lockFormattingInputId !== focusedInputValues.id
+  ) {
+    setLockFormattingInputId(null);
+    setIsTyping(false);
+  }
 
   useEffect(() => {
     if (fromWallet || !initialWallets) return;
@@ -453,7 +458,7 @@ const ConversionDetailsScreenContent = ({
     }
   }, [displayCurrency, renderValue]);
 
-  if ((!isSelfCustodial && !data?.me?.defaultAccount) || !fromWallet) return <></>;
+  if ((!isSelfCustodial && !data?.me?.defaultAccount) || !fromWallet) return null;
 
   /** Swaps the direction and saves it, so the next visit opens the same way round. */
   const flipWallets = () => {
@@ -477,6 +482,7 @@ const ConversionDetailsScreenContent = ({
 
     if (hasValidAmountToRecalc) {
       toggleInitiated.current = true;
+      setIsToggleRecalculating(true);
       setUiLocked(true);
     }
 
@@ -613,7 +619,7 @@ const ConversionDetailsScreenContent = ({
 
   /** A recalculation in flight (a wallet toggle, live typing, or a percentage chip applying
    *  its amount), during which the amount inputs must not be re-driven. */
-  const isRecalculating = toggleInitiated.current || isTyping || Boolean(loadingPercent);
+  const isRecalculating = isToggleRecalculating || isTyping || Boolean(loadingPercent);
   const isPercentageSelectorLocked = uiLocked || isRecalculating;
 
   const isReviewDisabled =
@@ -782,7 +788,7 @@ const ConversionDetailsScreenContent = ({
         </View>
 
         <View style={styles.errorRow}>
-          <GaloyIcon name="warning" size={14} color={hasError ? colors.error : 'transparent'} />
+          <BlinkIcon name="warning" size={14} color={hasError ? colors.error : 'transparent'} />
           <Text
             type="p3"
             color={hasError ? colors.error : 'transparent'}
@@ -830,6 +836,7 @@ const ConversionDetailsScreenContent = ({
               setLoadingPercent(null);
               if (toggleInitiated.current) {
                 toggleInitiated.current = false;
+                setIsToggleRecalculating(false);
                 flipWallets();
                 if (moneyAmount) handleSetMoneyAmount(moneyAmount);
                 const id = pendingFocusId.current;
@@ -842,7 +849,7 @@ const ConversionDetailsScreenContent = ({
           />
         </View>
 
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.ConversionDetailsScreen.reviewTransfer()}
           containerStyle={styles.buttonContainer}
           disabled={isReviewDisabled}

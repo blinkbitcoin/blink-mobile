@@ -1,9 +1,9 @@
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 
 import { copyableDestination, formatDestination } from '../format-destination';
-import { PaymentDetail } from '../payment-details/index.types';
+import type { PaymentDetail } from '../payment-details/index.types';
 
 /**
  * Review reads the destination in its hero, as amount entry does, and carries the payment
@@ -23,7 +23,7 @@ export const useReviewDestination = ({
   const { LL } = useI18nContext();
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 

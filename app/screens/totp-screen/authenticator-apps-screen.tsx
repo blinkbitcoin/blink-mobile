@@ -1,21 +1,14 @@
-import React, { useCallback, useRef } from 'react';
-import { Linking, Platform, TouchableOpacity, View } from 'react-native';
-import { SvgProps } from 'react-native-svg';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
 import GoogleAuthenticatorIcon from '@app/assets/icons/authenticator-apps/google-authenticator.svg';
 import ProtonAuthenticatorIcon from '@app/assets/icons/authenticator-apps/proton-authenticator.svg';
 import TwoFasAuthIcon from '@app/assets/icons/authenticator-apps/twofas-auth.svg';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { StepLayout } from '@app/components/step-layout';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 import { AuthenticatorApp } from '@app/types/two-factor-enforcement';
 import {
   logAuthenticatorAppSelected,
@@ -23,6 +16,13 @@ import {
 } from '@app/utils/analytics';
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useRef } from 'react';
+import { Linking, Platform, TouchableOpacity, View } from 'react-native';
+import type { SvgProps } from 'react-native-svg';
 
 type AuthenticatorAppListing = {
   app: AuthenticatorApp;
@@ -35,7 +35,7 @@ type AuthenticatorAppListing = {
 };
 
 /** Free, trusted apps, in the order the onboarding recommends them. */
-const AUTHENTICATOR_APPS: ReadonlyArray<AuthenticatorAppListing> = [
+const AUTHENTICATOR_APPS: readonly AuthenticatorAppListing[] = [
   {
     app: AuthenticatorApp.GoogleAuthenticator,
     name: 'Google Authenticator',
@@ -114,7 +114,7 @@ export const AuthenticatorAppsScreen: React.FC = () => {
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.AuthenticatorOnboarding.haveAnApp()}
           onPress={handleHaveAnApp}
           {...testProps('authenticator-apps-have-an-app')}
@@ -192,7 +192,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: 10,
     borderWidth: 0.21,
     borderColor: colors.textDisabled,
-    // eslint-disable-next-line no-restricted-properties -- third-party app logos sit on white in both modes
+    // oxlint-disable-next-line color-tokens/no-static -- third-party app logos sit on white in both modes
     backgroundColor: colors.staticWhite,
   },
   appText: {

@@ -3,7 +3,7 @@ import { AccountType } from '@app/types/wallet';
 
 import type { WindDown } from '@app/types/wind-down';
 
-import { useWindDownStatus, WindDownRead } from './use-wind-down-status';
+import { useWindDownStatus, type WindDownRead } from './use-wind-down-status';
 
 /**
  * The wind-down as it applies to the ACTIVE account: null when the account is not

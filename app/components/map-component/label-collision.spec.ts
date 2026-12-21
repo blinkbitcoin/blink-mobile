@@ -1,6 +1,6 @@
-import { BtcMapPlace } from '@app/btcmap';
+import type { BtcMapPlace } from '@app/btcmap';
 import {
-  Box,
+  type Box,
   boxesIntersect,
   estimateLabelWidth,
   labelBox,
@@ -123,7 +123,7 @@ describe('estimateLabelWidth', () => {
   });
 
   it('stops at the width the view is allowed to reach', () => {
-    // Past this the label ellipsises rather than running on, so the estimate
+    // Past this the label is truncated with an ellipsis rather than running on, so the estimate
     // becomes the exact rendered width.
     expect(estimateLabelWidth('m'.repeat(200))).toBe(LABEL_MAX_WIDTH);
   });
@@ -140,14 +140,14 @@ describe('truncateLabel', () => {
   });
 
   it("keeps the budget's worth of characters and marks the rest", () => {
-    expect(truncateLabel('Pupusería Victoria')).toBe('Pupusería Victor' + LABEL_ELLIPSIS);
+    expect(truncateLabel('Pupusería Victoria')).toBe(`Pupusería Victor${LABEL_ELLIPSIS}`);
     expect([...truncateLabel('a'.repeat(40))]).toHaveLength(LABEL_MAX_CHARACTERS + 1);
   });
 
   it("does not leave the ellipsis floating a word's gap from the text", () => {
     // The cut lands on the space between "Restaurante" and "Los": keeping it
     // would draw "Restaurante Los …" with a hole before the mark.
-    expect(truncateLabel('Restaurante Los Cocos')).toBe('Restaurante Los' + LABEL_ELLIPSIS);
+    expect(truncateLabel('Restaurante Los Cocos')).toBe(`Restaurante Los${LABEL_ELLIPSIS}`);
   });
 
   it('counts code points, so an astral character is never cut in half', () => {
@@ -306,5 +306,16 @@ describe('placeLabels', () => {
         viewport: { width: 0, height: 0 },
       }).size,
     ).toBe(0);
+  });
+
+  it('settles a dead heat for the lower id, whatever order the places arrived in', () => {
+    // Two merchants registered at the very same coordinate rank identically, so
+    // only the tie-break decides which name draws.
+    const later = place(9, BERLIN_SV.latitude, BERLIN_SV.longitude);
+    const earlier = place(4, BERLIN_SV.latitude, BERLIN_SV.longitude);
+    const both = [later, earlier];
+
+    expect([...placeLabels(both, named(both), OVER_BERLIN)]).toEqual([4]);
+    expect([...placeLabels([earlier, later], named(both), OVER_BERLIN)]).toEqual([4]);
   });
 });

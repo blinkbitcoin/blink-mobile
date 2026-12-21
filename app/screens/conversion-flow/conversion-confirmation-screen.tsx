@@ -1,9 +1,7 @@
-import React, { useMemo } from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import { makeStyles, useTheme, Text } from '@rn-vui/themed';
-import { PanGestureHandler, ScrollView } from 'react-native-gesture-handler';
-import { CommonActions, NavigationProp, RouteProp, useNavigation } from '@react-navigation/native';
-
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import BlinkSliderButton from '@app/components/atomic/blink-slider-button/blink-slider-button';
+import { CurrencyPill, useEqualPillWidth } from '@app/components/atomic/currency-pill';
+import { Screen } from '@app/components/screen';
 import { useConversionScreenQuery, WalletCurrency } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
@@ -12,25 +10,34 @@ import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useIntraLedgerConversion } from '@app/hooks/use-intra-ledger-conversion';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { toBtcMoneyAmount } from '@app/types/amounts';
-import { WalletDescriptor } from '@app/types/wallets';
-
+import type { WalletDescriptor } from '@app/types/wallets.types';
+import {
+  CommonActions,
+  type NavigationProp,
+  type RouteProp,
+  useNavigation,
+} from '@react-navigation/native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useMemo } from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import { GestureDetector, ScrollView, usePanGesture } from 'react-native-gesture-handler';
 import { ConversionFeeRow } from './conversion-fee-row';
 import { useSelfCustodialConversion } from './hooks';
-
-import { Screen } from '@app/components/screen';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { CurrencyPill, useEqualPillWidth } from '@app/components/atomic/currency-pill';
-import GaloySliderButton from '@app/components/atomic/galoy-slider-button/galoy-slider-button';
-import { staticSurface } from '@app/rne-theme/surfaces';
-import { fonts } from '@app/rne-theme/fonts';
 
 type Props = {
   route: RouteProp<RootStackParamList, 'conversionConfirmation'>;
 };
 
 export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
+  // Catches horizontal drags around the slide-to-confirm button, so the screen's
+  // swipe-back cannot fire mid-slide (#3240). It needs no callbacks.
+  const sliderAreaPan = usePanGesture();
+
   const {
     theme: { colors },
   } = useTheme();
@@ -205,8 +212,8 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
           </View>
           <View style={styles.walletSeparator}>
             <View style={styles.line}></View>
-            <TouchableOpacity style={styles.switchButton} disabled>
-              <GaloyIcon name="arrow-down" color={colors.textDisabled} size={25} />
+            <TouchableOpacity style={styles.switchButton} disabled accessible={false}>
+              <BlinkIcon name="arrow-down" color={colors.textDisabled} size={25} />
             </TouchableOpacity>
           </View>
           <View style={styles.toFieldContainer}>
@@ -229,6 +236,11 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
             hasError={nonCustodialConversion.hasQuoteError}
           />
         )}
+        {visibleErrorMessage && (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>{visibleErrorMessage}</Text>
+          </View>
+        )}
         <View style={styles.infoContainer}>
           <Text style={styles.conversionInfoFieldTitle}>
             {toWallet.currency === WalletCurrency.Btc
@@ -236,15 +248,10 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
               : LL.ConversionConfirmationScreen.infoDollar()}
           </Text>
         </View>
-        {visibleErrorMessage && (
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>{visibleErrorMessage}</Text>
-          </View>
-        )}
       </ScrollView>
-      <PanGestureHandler>
+      <GestureDetector gesture={sliderAreaPan}>
         <View style={styles.sliderContainer}>
-          <GaloySliderButton
+          <BlinkSliderButton
             isLoading={isLoading}
             initialText={LL.ConversionConfirmationScreen.transferButtonText({
               fromWallet: fromWalletLabel,
@@ -255,7 +262,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
             disabled={isSliderDisabled}
           />
         </View>
-      </PanGestureHandler>
+      </GestureDetector>
     </Screen>
   );
 };

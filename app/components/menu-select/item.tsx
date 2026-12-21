@@ -1,9 +1,8 @@
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { labelledTestProps } from '@app/utils/testProps';
+import { ListItem, type ListItemProps, makeStyles, useTheme } from '@rn-vui/themed';
 import React from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-
-import { testProps } from '@app/utils/testProps';
-import { ListItem, ListItemProps, makeStyles, useTheme } from '@rn-vui/themed';
 
 export type ItemProps = {
   children: React.ReactNode;
@@ -50,9 +49,11 @@ export const Item: React.FC<ItemProps> = ({
     <ListItem {...props} key={value} bottomDivider onPress={onPress}>
       <View style={styles.iconContainer}>
         {showActivityIndicator && <ActivityIndicator />}
-        {selected && <GaloyIcon name="check-circle" size={18} color={colors.success} />}
+        {selected && <BlinkIcon name="check-circle" size={18} color={colors.success} />}
       </View>
-      <ListItem.Title {...(testPropId ? testProps(testPropId) : {})}>{children}</ListItem.Title>
+      <ListItem.Title {...(testPropId ? labelledTestProps(testPropId) : {})}>
+        {children}
+      </ListItem.Title>
     </ListItem>
   );
 };

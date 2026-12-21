@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  withSequence,
-  withTiming,
-  withSpring,
   Easing,
   type SharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
 } from 'react-native-reanimated';
 
 const BOUNCE_LOW = 0.88;
@@ -40,6 +40,10 @@ export const bounceInAnimation = ({
   );
 };
 
+const resetBounceScale = (scale: SharedValue<number>) => {
+  scale.value = 1;
+};
+
 export const useBounceInAnimation = ({
   isFocused,
   visible,
@@ -58,9 +62,17 @@ export const useBounceInAnimation = ({
   peak?: number;
 }) => {
   const [rendered, setRendered] = useState(false);
+  const [shownFor, setShownFor] = useState({ isFocused, visible });
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prevFocused = useRef(false);
   const prevVisible = useRef(false);
+
+  // Any change of focus or visibility either hides the content or restarts the
+  // bounce, and both begin from not rendered: reset during render.
+  if (shownFor.isFocused !== isFocused || shownFor.visible !== visible) {
+    setShownFor({ isFocused, visible });
+    setRendered(false);
+  }
 
   useEffect(() => {
     const screenJustFocused = !prevFocused.current && isFocused;
@@ -73,12 +85,10 @@ export const useBounceInAnimation = ({
     }
 
     if (!isFocused || !visible) {
-      setRendered(false);
-      scale.value = 1;
+      resetBounceScale(scale);
     }
 
     if (shouldStartBounce) {
-      setRendered(false);
       timerRef.current = setTimeout(() => {
         setRendered(true);
         bounceInAnimation({ scale, duration, isSingleBounce, peak });

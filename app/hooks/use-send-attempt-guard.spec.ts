@@ -1,11 +1,10 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useSendAttemptGuard } from '@app/hooks/use-send-attempt-guard';
 import { SendAnswer } from '@app/types/send-attempt';
+import { renderHook } from '@testing-library/react-native';
 
 const mockClient = { name: 'client' };
-jest.mock('@apollo/client', () => ({
-  ...jest.requireActual('@apollo/client'),
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
   useApolloClient: () => mockClient,
 }));
 
@@ -33,10 +32,10 @@ describe('useSendAttemptGuard', () => {
     jest.clearAllMocks();
   });
 
-  it("guards a custodial account's sends with the custodial guard, on the app's client", () => {
+  it("guards a custodial account's sends with the custodial guard, on the app's client", async () => {
     mockIsSelfCustodial.mockReturnValue(false);
 
-    const { result } = renderHook(() => useSendAttemptGuard());
+    const { result } = await renderHook(() => useSendAttemptGuard());
 
     expect(result.current).toBe(mockCustodialGuard);
     expect(mockCreateGuard).toHaveBeenCalledWith(mockClient);
@@ -46,7 +45,7 @@ describe('useSendAttemptGuard', () => {
     mockIsSelfCustodial.mockReturnValue(true);
     const send = jest.fn().mockResolvedValue('sent');
 
-    const { result } = renderHook(() => useSendAttemptGuard());
+    const { result } = await renderHook(() => useSendAttemptGuard());
     const guarded = await result.current({
       attempt,
       send,
@@ -57,12 +56,12 @@ describe('useSendAttemptGuard', () => {
     expect(mockCreateGuard).not.toHaveBeenCalled();
   });
 
-  it('keeps one guard across renders', () => {
+  it('keeps one guard across renders', async () => {
     mockIsSelfCustodial.mockReturnValue(false);
 
-    const { result, rerender } = renderHook(() => useSendAttemptGuard());
+    const { result, rerender } = await renderHook(() => useSendAttemptGuard());
     const first = result.current;
-    rerender({});
+    await rerender({});
 
     expect(result.current).toBe(first);
     expect(mockCreateGuard).toHaveBeenCalledTimes(1);

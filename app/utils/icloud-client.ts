@@ -1,3 +1,4 @@
+import { type AppDataFileEntry, CloudBackupErrorReason } from '@app/types/cloud-backup';
 import {
   CloudStorage,
   CloudStorageError,
@@ -5,8 +6,6 @@ import {
   CloudStorageProvider,
   CloudStorageScope,
 } from 'react-native-cloud-storage';
-
-import { type AppDataFileEntry, CloudBackupErrorReason } from '@app/types/cloud-backup';
 
 export class ICloudError extends Error {
   constructor(
@@ -83,9 +82,9 @@ export const findAppDataFile = async (fileName: string): Promise<string | undefi
 
 export const listAppDataFiles = async (
   filenamePrefix: string,
-): Promise<ReadonlyArray<AppDataFileEntry>> => {
+): Promise<readonly AppDataFileEntry[]> => {
   ensureICloudProviderConfigured();
-  let names: ReadonlyArray<string>;
+  let names: readonly string[];
   try {
     names = await CloudStorage.readdir('/', CloudStorageScope.AppData);
   } catch (err) {

@@ -2,13 +2,13 @@ import {
   getDefaultAccountModalShown,
   withDefaultAccountModalShown,
 } from '@app/store/persistent-state/default-account-modal-shown';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 import { DefaultAccountId } from '@app/types/wallet';
 
 const baseState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 describe('getDefaultAccountModalShown', () => {

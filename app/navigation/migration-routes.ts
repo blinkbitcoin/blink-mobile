@@ -1,4 +1,4 @@
-import { RootStackParamList } from './stack-param-lists';
+import type { RootStackParamList } from './stack-param-lists';
 
 /**
  * The prefix every screen in the migration flow is named with, and the single source of

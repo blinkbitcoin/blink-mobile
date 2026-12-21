@@ -1,11 +1,10 @@
-import React from 'react';
-import { render } from '@testing-library/react-native';
-
-import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import {
   AmountInputScreen,
   ConvertInputType,
 } from '@app/components/transfer-amount-input/amount-input-screen';
+import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { render } from '@testing-library/react-native';
+import React from 'react';
 
 const mockConvertMoneyAmount = jest.fn();
 const mockFormatMoneyAmount = jest.fn();
@@ -121,8 +120,8 @@ describe('AmountInputScreen', () => {
     mockFormatMoneyAmount.mockReturnValue('$0.00');
   });
 
-  it('renders AmountInputScreenUI', () => {
-    const { getByTestId } = render(
+  it('renders AmountInputScreenUI', async () => {
+    const { getByTestId } = await render(
       <AmountInputScreen
         inputValues={defaultInputValues}
         onAmountChange={mockOnAmountChange}
@@ -135,8 +134,8 @@ describe('AmountInputScreen', () => {
     expect(getByTestId('amount-input-screen-ui')).toBeTruthy();
   });
 
-  it('renders without error message when no validation errors', () => {
-    const { getByTestId } = render(
+  it('renders without error message when no validation errors', async () => {
+    const { getByTestId } = await render(
       <AmountInputScreen
         inputValues={defaultInputValues}
         onAmountChange={mockOnAmountChange}
@@ -150,8 +149,8 @@ describe('AmountInputScreen', () => {
     expect(errorElement.props.children).toBe('');
   });
 
-  it('passes the disabled flag through to the UI', () => {
-    render(
+  it('passes the disabled flag through to the UI', async () => {
+    await render(
       <AmountInputScreen
         inputValues={defaultInputValues}
         onAmountChange={mockOnAmountChange}
@@ -167,7 +166,7 @@ describe('AmountInputScreen', () => {
     );
   });
 
-  it('propagates a fresh initialAmount even when focusedInput identity changes in the same render', () => {
+  it('propagates a fresh initialAmount even when focusedInput identity changes in the same render', async () => {
     const initialFocusedInput = {
       id: ConvertInputType.FROM,
       currency: 'BTC' as const,
@@ -176,7 +175,7 @@ describe('AmountInputScreen', () => {
       amount: toBtcMoneyAmount(0),
     };
 
-    const { rerender } = render(
+    const { rerender } = await render(
       <AmountInputScreen
         inputValues={defaultInputValues}
         onAmountChange={mockOnAmountChange}
@@ -198,7 +197,7 @@ describe('AmountInputScreen', () => {
       },
     };
 
-    rerender(
+    await rerender(
       <AmountInputScreen
         inputValues={defaultInputValues}
         onAmountChange={mockOnAmountChange}

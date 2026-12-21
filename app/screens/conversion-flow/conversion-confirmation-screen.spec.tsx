@@ -1,18 +1,17 @@
-import React from 'react';
-import { Text, TouchableOpacity } from 'react-native';
-import { type PanGesture, State } from 'react-native-gesture-handler';
-import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { useNavigation } from '@react-navigation/native';
-
-import { ConversionConfirmationScreen } from '@app/screens/conversion-flow';
 import {
   SLIDER_PAN_TEST_ID,
   SLIDER_TRACK_TEST_ID,
-} from '@app/components/atomic/galoy-slider-button/galoy-slider-button';
+} from '@app/components/atomic/blink-slider-button/blink-slider-button';
 import { HomeAuthedDocument, WalletCurrency } from '@app/graphql/generated';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { ConversionConfirmationScreen } from '@app/screens/conversion-flow';
+import { useNavigation } from '@react-navigation/native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import type React from 'react';
+import { Text, TouchableOpacity } from 'react-native';
+import { State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -119,10 +118,12 @@ jest.mock('react-native-haptic-feedback', () => ({
   trigger: jest.fn(),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: jest.fn(),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: jest.fn(),
+    log: jest.fn(),
+  })),
+);
 
 jest.mock('@app/utils/toast', () => ({
   toastShow: jest.fn(),
@@ -152,23 +153,23 @@ jest.mock('@app/screens/conversion-flow/hooks/self-custodial/use-conversion', ()
  *  settles at once. */
 let mockUseRealSlider = false;
 
-jest.mock('@app/components/atomic/galoy-slider-button/galoy-slider-button', () => {
+jest.mock('@app/components/atomic/blink-slider-button/blink-slider-button', () => {
   type Props = { onSwipe: () => void; initialText: string; disabled?: boolean };
   const actual = jest.requireActual(
-    '@app/components/atomic/galoy-slider-button/galoy-slider-button',
+    '@app/components/atomic/blink-slider-button/blink-slider-button',
   );
-  const RealGaloySliderButton = actual.default as React.ComponentType<Props>;
+  const RealBlinkSliderButton = actual.default as React.ComponentType<Props>;
 
-  const MockGaloySliderButton = (props: Props) =>
+  const MockBlinkSliderButton = (props: Props) =>
     mockUseRealSlider ? (
-      <RealGaloySliderButton {...props} />
+      <RealBlinkSliderButton {...props} />
     ) : (
       <TouchableOpacity onPress={props.onSwipe} disabled={props.disabled}>
         <Text>{props.initialText}</Text>
       </TouchableOpacity>
     );
 
-  return { ...actual, __esModule: true, default: MockGaloySliderButton };
+  return { ...actual, __esModule: true, default: MockBlinkSliderButton };
 });
 
 // The real slider's busy border runs a frame loop; the arc is not under test here.
@@ -216,7 +217,7 @@ describe('conversion-confirmation-screen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
@@ -250,7 +251,7 @@ describe('conversion-confirmation-screen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
@@ -280,7 +281,7 @@ describe('conversion-confirmation-screen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
@@ -303,7 +304,7 @@ describe('conversion-confirmation-screen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
@@ -326,13 +327,13 @@ describe('conversion-confirmation-screen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.bitcoin(),
@@ -376,13 +377,13 @@ describe('conversion-confirmation-screen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.dollar(),
@@ -422,13 +423,13 @@ describe('conversion-confirmation-screen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.dollar(),
@@ -445,6 +446,68 @@ describe('conversion-confirmation-screen', () => {
       { name: 'Primary' },
       { name: 'conversionSuccess', params: { returnTo: 'migration' } },
     ]);
+  });
+});
+
+describe('conversion-confirmation-screen — prices not loaded', () => {
+  beforeAll(() => {
+    loadLocale('en');
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (useNavigation as jest.Mock).mockReturnValue({ dispatch: jest.fn() });
+    mockUseActiveWallet.mockReturnValue({ isSelfCustodial: false, wallets: [] });
+    mockSelfCustodialConversion.mockReturnValue({
+      isQuoting: false,
+      hasQuoteError: false,
+      feeText: '',
+      adjustmentText: null,
+      canExecute: false,
+      loading: false,
+      execute: jest.fn(),
+    });
+  });
+
+  it('renders nothing while no price converter is available', async () => {
+    const defaultPriceConversion = priceConversionMock();
+    priceConversionMock.mockReturnValue({
+      ...defaultPriceConversion,
+      convertMoneyAmount: undefined as never,
+    });
+    const LL = i18nObject('en');
+    const route = {
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
+      params: {
+        fromWalletCurrency: WalletCurrency.Btc,
+        moneyAmount: {
+          amount: 10000,
+          currency: WalletCurrency.Btc,
+          currencyCode: WalletCurrency.Btc,
+        },
+      },
+    } as const;
+
+    try {
+      await render(
+        <ContextForScreen>
+          <ConversionConfirmationScreen route={route} />
+        </ContextForScreen>,
+      );
+
+      expect(screen.queryByText(/1 BTC =/)).toBeNull();
+      expect(
+        screen.queryByText(
+          LL.ConversionConfirmationScreen.transferButtonText({
+            fromWallet: LL.common.bitcoin(),
+            toWallet: LL.common.dollar(),
+          }),
+        ),
+      ).toBeNull();
+    } finally {
+      priceConversionMock.mockReturnValue(defaultPriceConversion);
+    }
   });
 });
 
@@ -480,43 +543,7 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
     });
   });
 
-  /** From 0.32 the provider rounds dollars down to the cent: the quote can deliver a cent
-   *  under the amount at the price, and the confirm shows what it delivers. */
-  it('shows what the self-custodial quote delivers, not the amount at the price', () => {
-    mockSelfCustodialConversion.mockReturnValue({
-      isQuoting: false,
-      hasQuoteError: false,
-      feeText: '',
-      toAmount: { amount: 9990, currency: WalletCurrency.Usd, currencyCode: 'USD' },
-      adjustmentText: null,
-      canExecute: true,
-      loading: false,
-      execute: jest.fn(),
-    });
-
-    render(
-      <ContextForScreen>
-        <ConversionConfirmationScreen
-          route={{
-            key: 'conversionConfirmation',
-            name: 'conversionConfirmation',
-            params: {
-              fromWalletCurrency: WalletCurrency.Btc,
-              moneyAmount: {
-                amount: 10000,
-                currency: WalletCurrency.Btc,
-                currencyCode: WalletCurrency.Btc,
-              },
-            },
-          }}
-        />
-      </ContextForScreen>,
-    );
-
-    expect(screen.getByText('$9990')).toBeTruthy();
-  });
-
-  it('renders the self-custodial fee row with the feeText returned by useSelfCustodialConversion', () => {
+  it('renders the self-custodial fee row with the feeText returned by useSelfCustodialConversion', async () => {
     mockSelfCustodialConversion.mockReturnValue({
       isQuoting: false,
       hasQuoteError: false,
@@ -540,13 +567,49 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
     expect(screen.getByText('$0.05')).toBeTruthy();
+  });
+
+  /** From 0.32 the provider rounds dollars down to the cent: the quote can deliver a cent
+   *  under the amount at the price, and the confirm shows what it delivers. */
+  it('shows what the self-custodial quote delivers, not the amount at the price', async () => {
+    mockSelfCustodialConversion.mockReturnValue({
+      isQuoting: false,
+      hasQuoteError: false,
+      feeText: '',
+      toAmount: { amount: 9990, currency: WalletCurrency.Usd, currencyCode: 'USD' },
+      adjustmentText: null,
+      canExecute: true,
+      loading: false,
+      execute: jest.fn(),
+    });
+
+    await render(
+      <ContextForScreen>
+        <ConversionConfirmationScreen
+          route={{
+            key: 'conversionConfirmation',
+            name: 'conversionConfirmation',
+            params: {
+              fromWalletCurrency: WalletCurrency.Btc,
+              moneyAmount: {
+                amount: 10000,
+                currency: WalletCurrency.Btc,
+                currencyCode: WalletCurrency.Btc,
+              },
+            },
+          }}
+        />
+      </ContextForScreen>,
+    );
+
+    expect(screen.getByText('$9990')).toBeTruthy();
   });
 
   it('invokes nonCustodialConversion.execute and resets navigation to conversionSuccess on success', async () => {
@@ -580,13 +643,13 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.bitcoin(),
@@ -631,13 +694,13 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.dollar(),
@@ -679,13 +742,13 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.bitcoin(),
@@ -710,7 +773,7 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
     });
 
     // requote() returns at once, so isLoading never turns on between the two swipes.
-    const renderRequoting = () => {
+    const renderRequoting = async () => {
       const requoteMock = jest.fn();
       mockSelfCustodialConversion.mockReturnValue({
         isQuoting: false,
@@ -723,7 +786,7 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
         requote: requoteMock,
       });
 
-      render(
+      await render(
         <ContextForScreen>
           <ConversionConfirmationScreen
             route={{
@@ -745,8 +808,8 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
     };
 
     it('re-quotes again on a second drag after a requote', async () => {
-      const requoteMock = renderRequoting();
-      fireEvent(screen.getByTestId(SLIDER_TRACK_TEST_ID), 'layout', {
+      const requoteMock = await renderRequoting();
+      await fireEvent(screen.getByTestId(SLIDER_TRACK_TEST_ID), 'layout', {
         nativeEvent: { layout: { width: 350, height: 60, x: 0, y: 0 } },
       });
       // Gesture handler applies the new width on its next setImmediate.
@@ -757,9 +820,9 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
           }),
       );
 
-      const drag = () =>
-        act(async () => {
-          fireGestureHandler<PanGesture>(getByGestureTestId(SLIDER_PAN_TEST_ID), [
+      const drag = async () =>
+        await act(async () => {
+          fireGestureHandler(getByGestureTestId(SLIDER_PAN_TEST_ID), [
             { state: State.BEGAN, translationX: 0 },
             { state: State.ACTIVE, translationX: 0 },
             { state: State.ACTIVE, translationX: 290 },
@@ -774,12 +837,12 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
     });
 
     it('re-quotes again on a second activate after a requote', async () => {
-      const requoteMock = renderRequoting();
+      const requoteMock = await renderRequoting();
 
       // A screen reader's activate commits the same way a full slide does.
-      const activate = () =>
-        act(async () => {
-          fireEvent(screen.getByTestId('slider'), 'accessibilityAction', {
+      const activate = async () =>
+        await act(async () => {
+          await fireEvent(screen.getByTestId('slider'), 'accessibilityAction', {
             nativeEvent: { actionName: 'activate' },
           });
         });
@@ -791,7 +854,7 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
     });
   });
 
-  it('keeps the slider disabled while the quote is still pending', () => {
+  it('keeps the slider disabled while the quote is still pending', async () => {
     const executeMock = jest.fn();
     const requoteMock = jest.fn();
     mockSelfCustodialConversion.mockReturnValue({
@@ -818,13 +881,13 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.bitcoin(),
@@ -837,7 +900,7 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
     expect(requoteMock).not.toHaveBeenCalled();
   });
 
-  it('renders nothing while the wallets are unavailable', () => {
+  it('renders nothing while the wallets are unavailable', async () => {
     mockUseActiveWallet.mockReturnValue({ isSelfCustodial: true, wallets: [] });
 
     const route = {
@@ -853,7 +916,7 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,

@@ -5,7 +5,7 @@ import {
   SEND_ATTEMPTS_RETRY_MAX_DELAY_MS,
   SEND_ATTEMPTS_SETTLE_TIMEOUT_MS,
   SEND_ATTEMPTS_WRITE_AHEAD_TIMEOUT_MS,
-  SendAttemptStorage,
+  type SendAttemptStorage,
   sendAttemptStoreFor,
 } from '@app/custodial/send-attempts/store';
 

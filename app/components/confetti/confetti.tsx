@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import { type Colors, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { CannonConfetti, ReduceMotionConfig } from 'react-native-fast-confetti';
-import { Colors, useTheme } from '@rn-vui/themed';
+import { CannonConfetti, type ReduceMotionConfig } from 'react-native-fast-confetti';
 
 /** Most pieces leave through the sides early, so enough are thrown to keep the fall dense. */
 const DEFAULT_COUNT = 150;

@@ -1,6 +1,6 @@
 // sort-imports-ignore
 
-import { useRealtimePriceQuery } from '@app/graphql/generated';
+import type { useRealtimePriceQuery } from '@app/graphql/generated';
 import { AccountType } from '@app/types/wallet';
 
 type MockUseRealtimePriceResponse = Pick<ReturnType<typeof useRealtimePriceQuery>, 'data'>;
@@ -37,21 +37,23 @@ const mockUseFiatRates = jest.fn().mockReturnValue({
 });
 
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
-import { RateFreshness } from '@app/types/price';
 import {
-  BtcMoneyAmount,
-  DisplayAmount,
+  type BtcMoneyAmount,
+  type DisplayAmount,
   DisplayCurrency,
   toBtcMoneyAmount,
   toUsdMoneyAmount,
-  UsdMoneyAmount,
+  type UsdMoneyAmount,
 } from '@app/types/amounts';
-import { renderHook } from '@testing-library/react-hooks';
+import { RateFreshness } from '@app/types/price';
+import { renderHook } from '@testing-library/react-native';
 
 jest.mock('@app/graphql/generated', () => {
   return {
     ...jest.requireActual('@app/graphql/generated'),
-    useRealtimePriceQuery: mockUseRealtimePriceQuery,
+    get useRealtimePriceQuery() {
+      return mockUseRealtimePriceQuery;
+    },
     useRealtimePriceUnauthedQuery: (...args: unknown[]) =>
       mockUseRealtimePriceUnauthedQuery(...args),
   };
@@ -177,10 +179,10 @@ describe('usePriceConversion', () => {
     mockUseFiatRates.mockReturnValue(noSdkRates);
   });
 
-  it('should return null fields when no price is provided', () => {
+  it('should return null fields when no price is provided', async () => {
     mockUseRealtimePriceQuery.mockReturnValue({ data: undefined });
 
-    const { result } = renderHook(() => usePriceConversion());
+    const { result } = await renderHook(() => usePriceConversion());
     expect(result.current).toEqual(
       expect.objectContaining({
         convertMoneyAmount: undefined,
@@ -190,13 +192,20 @@ describe('usePriceConversion', () => {
   });
 
   describe('convertMoneyAmount', () => {
-    mockUseRealtimePriceQuery.mockReturnValue(mockPriceData);
+    let convertMoneyAmount: NonNullable<
+      ReturnType<typeof usePriceConversion>['convertMoneyAmount']
+    >;
 
-    const { result } = renderHook(() => usePriceConversion());
-    const convertMoneyAmount = result.current.convertMoneyAmount;
-    if (!convertMoneyAmount) {
-      throw new Error('convertMoneyAmount is undefined');
-    }
+    beforeEach(async () => {
+      mockUseRealtimePriceQuery.mockReturnValue(mockPriceData);
+
+      const { result } = await renderHook(() => usePriceConversion());
+      const converter = result.current.convertMoneyAmount;
+      if (!converter) {
+        throw new Error('convertMoneyAmount is undefined');
+      }
+      convertMoneyAmount = converter;
+    });
 
     it('should make proper conversions', () => {
       // test all conversions
@@ -224,7 +233,7 @@ describe('usePriceConversion', () => {
   });
 
   describe('displayCurrency', () => {
-    it('comes from the effective adapter, not from the realtime price', () => {
+    it('comes from the effective adapter, not from the realtime price', async () => {
       mockUseRealtimePriceQuery.mockReturnValue(mockPriceData);
       mockUseEffectiveDisplayCurrency.mockReturnValue({
         displayCurrency: 'EUR',
@@ -232,30 +241,30 @@ describe('usePriceConversion', () => {
         loading: false,
       });
 
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       expect(result.current.displayCurrency).toBe('EUR');
     });
   });
 
   describe('fetchPolicy', () => {
-    it('authed query uses cache-and-network so account switches refresh', () => {
+    it('authed query uses cache-and-network so account switches refresh', async () => {
       mockUseRealtimePriceQuery.mockReturnValue({ data: undefined });
 
-      renderHook(() => usePriceConversion());
+      await renderHook(() => usePriceConversion());
 
       expect(mockUseRealtimePriceQuery).toHaveBeenCalledWith(
         expect.objectContaining({ fetchPolicy: 'cache-and-network' }),
       );
     });
 
-    it('unauthed query uses cache-and-network so currency changes refresh', () => {
+    it('unauthed query uses cache-and-network so currency changes refresh', async () => {
       mockUseAccountRegistry.mockReturnValue({
         activeAccount: { id: 'self-custodial-1', type: AccountType.SelfCustodial },
       });
       mockUseRealtimePriceQuery.mockReturnValue({ data: undefined });
 
-      renderHook(() => usePriceConversion());
+      await renderHook(() => usePriceConversion());
 
       expect(mockUseRealtimePriceUnauthedQuery).toHaveBeenCalledWith(
         expect.objectContaining({ fetchPolicy: 'cache-and-network' }),
@@ -270,17 +279,17 @@ describe('usePriceConversion', () => {
       });
     });
 
-    it('skips the authed query when active account is self-custodial', () => {
+    it('skips the authed query when active account is self-custodial', async () => {
       mockUseRealtimePriceQuery.mockReturnValue({ data: undefined });
 
-      renderHook(() => usePriceConversion());
+      await renderHook(() => usePriceConversion());
 
       expect(mockUseRealtimePriceQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: true }),
       );
     });
 
-    it('forwards the effective display currency to the unauthed query', () => {
+    it('forwards the effective display currency to the unauthed query', async () => {
       mockUseRealtimePriceQuery.mockReturnValue({ data: undefined });
       mockUseEffectiveDisplayCurrency.mockReturnValue({
         displayCurrency: 'JPY',
@@ -288,7 +297,7 @@ describe('usePriceConversion', () => {
         loading: false,
       });
 
-      renderHook(() => usePriceConversion());
+      await renderHook(() => usePriceConversion());
 
       expect(mockUseRealtimePriceUnauthedQuery).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -298,11 +307,11 @@ describe('usePriceConversion', () => {
       );
     });
 
-    it('ignores a stale authed price even if the cache still serves it', () => {
+    it('ignores a stale authed price even if the cache still serves it', async () => {
       mockUseRealtimePriceQuery.mockReturnValue(mockPriceData);
       mockUseRealtimePriceUnauthedQuery.mockReturnValue({ data: undefined });
 
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       // A converter exists — it falls back to sats rather than leaving screens without
       // one — but the authed price is not what is behind it.
@@ -313,7 +322,7 @@ describe('usePriceConversion', () => {
   });
 
   describe('cached-currency guard', () => {
-    it('discards a price whose denominatorCurrency differs from the preference', () => {
+    it('discards a price whose denominatorCurrency differs from the preference', async () => {
       mockUseRealtimePriceQuery.mockReturnValue(mockPriceData);
       mockUseEffectiveDisplayCurrency.mockReturnValue({
         displayCurrency: 'EUR',
@@ -321,12 +330,12 @@ describe('usePriceConversion', () => {
         loading: false,
       });
 
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       expect(result.current.convertMoneyAmount).toBeUndefined();
     });
 
-    it('trusts a price whose denominatorCurrency matches the preference', () => {
+    it('trusts a price whose denominatorCurrency matches the preference', async () => {
       mockUseRealtimePriceQuery.mockReturnValue(mockPriceData);
       mockUseEffectiveDisplayCurrency.mockReturnValue({
         displayCurrency: 'NGN',
@@ -334,7 +343,7 @@ describe('usePriceConversion', () => {
         loading: false,
       });
 
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       expect(result.current.convertMoneyAmount).toBeDefined();
     });
@@ -349,11 +358,11 @@ describe('usePriceConversion', () => {
       mockUseRealtimePriceUnauthedQuery.mockReturnValue({ data: undefined });
     });
 
-    it('prices a self-custodial account with the backend answering nothing', () => {
+    it('prices a self-custodial account with the backend answering nothing', async () => {
       // The whole point of the phase: no Blink service is reachable here.
       mockUseFiatRates.mockReturnValue(sdkRatesAt(RateFreshness.Fresh));
 
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       const converted = result.current.convertMoneyAmount?.(
         toBtcMoneyAmount(1000),
@@ -364,17 +373,17 @@ describe('usePriceConversion', () => {
       expect(converted?.currencyCode).toBe('NGN');
     });
 
-    it('stops asking the backend for a price once the SDK has one', () => {
+    it('stops asking the backend for a price once the SDK has one', async () => {
       mockUseFiatRates.mockReturnValue(sdkRatesAt(RateFreshness.Fresh));
 
-      renderHook(() => usePriceConversion());
+      await renderHook(() => usePriceConversion());
 
       expect(mockUseRealtimePriceUnauthedQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: true }),
       );
     });
 
-    it('still asks the backend for a currency the SDK feed cannot price', () => {
+    it('still asks the backend for a currency the SDK feed cannot price', async () => {
       // The feed's own gap, not an outage: an exotic code the backend carries and the
       // SDK does not.
       mockUseEffectiveDisplayCurrency.mockReturnValue({
@@ -384,23 +393,23 @@ describe('usePriceConversion', () => {
       });
       mockUseFiatRates.mockReturnValue(sdkRatesAt(RateFreshness.Fresh));
 
-      renderHook(() => usePriceConversion());
+      await renderHook(() => usePriceConversion());
 
       expect(mockUseRealtimePriceUnauthedQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: false, variables: { currency: 'ZWL' } }),
       );
     });
 
-    it('still prices off a stale feed, and says it is stale', () => {
+    it('still prices off a stale feed, and says it is stale', async () => {
       mockUseFiatRates.mockReturnValue(sdkRatesAt(RateFreshness.Stale));
 
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       expect(result.current.convertMoneyAmount).toBeDefined();
       expect(result.current.priceFreshness).toBe(RateFreshness.Stale);
     });
 
-    it('refuses an expired feed and falls back to the backend', () => {
+    it('refuses an expired feed and falls back to the backend', async () => {
       mockUseFiatRates.mockReturnValue({
         ...sdkRatesAt(RateFreshness.Expired),
       });
@@ -408,7 +417,7 @@ describe('usePriceConversion', () => {
         data: { realtimePrice: mockUnauthedNgnPrice },
       });
 
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       expect(result.current.convertMoneyAmount).toBeDefined();
       expect(result.current.priceFreshness).toBe(RateFreshness.Fresh);
@@ -426,11 +435,11 @@ describe('usePriceConversion', () => {
         },
       });
 
-      it('is not taken for a fresh price once it is two days old', () => {
+      it('is not taken for a fresh price once it is two days old', async () => {
         mockUseFiatRates.mockReturnValue(sdkRatesAt(RateFreshness.Expired));
         mockUseRealtimePriceUnauthedQuery.mockReturnValue(backendPriceServedHoursAgo(48));
 
-        const { result } = renderHook(() => usePriceConversion());
+        const { result } = await renderHook(() => usePriceConversion());
 
         expect(result.current.isSatsOnly).toBe(true);
         expect(result.current.displayCurrency).toBe('SAT');
@@ -440,32 +449,32 @@ describe('usePriceConversion', () => {
         ).toEqual({ amount: 1000, currency: DisplayCurrency, currencyCode: 'SAT' });
       });
 
-      it('still prices the wallet within the day, and says it is stale', () => {
+      it('still prices the wallet within the day, and says it is stale', async () => {
         mockUseFiatRates.mockReturnValue(sdkRatesAt(RateFreshness.Expired));
         mockUseRealtimePriceUnauthedQuery.mockReturnValue(backendPriceServedHoursAgo(3));
 
-        const { result } = renderHook(() => usePriceConversion());
+        const { result } = await renderHook(() => usePriceConversion());
 
         expect(result.current.isSatsOnly).toBe(false);
         expect(result.current.displayCurrency).toBe('NGN');
         expect(result.current.priceFreshness).toBe(RateFreshness.Stale);
       });
 
-      it('waits rather than falling back to sats while the refresh is in flight', () => {
+      it('waits rather than falling back to sats while the refresh is in flight', async () => {
         mockUseFiatRates.mockReturnValue(sdkRatesAt(RateFreshness.Expired));
         mockUseRealtimePriceUnauthedQuery.mockReturnValue({
           ...backendPriceServedHoursAgo(48),
           loading: true,
         });
 
-        const { result } = renderHook(() => usePriceConversion());
+        const { result } = await renderHook(() => usePriceConversion());
 
         expect(result.current.isSatsOnly).toBe(false);
         expect(result.current.priceStatus).toBe('pending');
         expect(result.current.convertMoneyAmount).toBeUndefined();
       });
 
-      it('is still read as current by a custodial session, whose only source it is', () => {
+      it('is still read as current by a custodial session, whose only source it is', async () => {
         mockUseAccountRegistry.mockReturnValue({
           activeAccount: { id: 'custodial-1', type: AccountType.Custodial },
         });
@@ -487,14 +496,14 @@ describe('usePriceConversion', () => {
           },
         });
 
-        const { result } = renderHook(() => usePriceConversion());
+        const { result } = await renderHook(() => usePriceConversion());
 
         expect(result.current.convertMoneyAmount).toBeDefined();
         expect(result.current.priceFreshness).toBe(RateFreshness.Fresh);
       });
     });
 
-    it('leaves a custodial account on the backend price', () => {
+    it('leaves a custodial account on the backend price', async () => {
       mockUseAccountRegistry.mockReturnValue({
         activeAccount: { id: 'custodial-1', type: AccountType.Custodial },
       });
@@ -503,12 +512,12 @@ describe('usePriceConversion', () => {
       mockUseFiatRates.mockReturnValue(sdkRatesAt(RateFreshness.Fresh));
       mockUseRealtimePriceQuery.mockReturnValue({ data: undefined });
 
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       expect(result.current.convertMoneyAmount).toBeUndefined();
     });
 
-    it('prefers the SDK when both sources answer and they disagree', () => {
+    it('prefers the SDK when both sources answer and they disagree', async () => {
       // Both quote the same market, so preferring the source that survives an outage
       // keeps an amount from changing meaning as services come and go.
       mockUseFiatRates.mockReturnValue(sdkRatesAt(RateFreshness.Fresh));
@@ -522,17 +531,17 @@ describe('usePriceConversion', () => {
         },
       });
 
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       expect(
         result.current.convertMoneyAmount?.(toBtcMoneyAmount(1000), DisplayCurrency)?.amount,
       ).toBe(150_000);
     });
 
-    it('reads Expired when neither source can price the account', () => {
+    it('reads Expired when neither source can price the account', async () => {
       mockUseFiatRates.mockReturnValue(noSdkRates);
 
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       // Expired is about the rate, not about the converter: the sats fallback below
       // supplies one so no screen is left waiting on a price that is not coming.
@@ -555,18 +564,18 @@ describe('usePriceConversion', () => {
       mockUseFiatRates.mockReturnValue(noSdkRates);
     });
 
-    it('gives a converter instead of undefined, so no screen can spin forever', () => {
+    it('gives a converter instead of undefined, so no screen can spin forever', async () => {
       // This is the whole point: `receive-screen` and `use-payment-request` both bail
       // on a missing converter, and a healthy wallet whose currency nothing can price
       // used to sit on a loader indefinitely.
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       expect(result.current.convertMoneyAmount).toBeDefined();
       expect(result.current.isSatsOnly).toBe(true);
     });
 
-    it('states a Bitcoin amount in sats, one for one', () => {
-      const { result } = renderHook(() => usePriceConversion());
+    it('states a Bitcoin amount in sats, one for one', async () => {
+      const { result } = await renderHook(() => usePriceConversion());
 
       const converted = result.current.convertMoneyAmount?.(
         toBtcMoneyAmount(1000),
@@ -576,68 +585,69 @@ describe('usePriceConversion', () => {
       expect(converted?.currencyCode).toBe('SAT');
     });
 
-    it('round-trips back to Bitcoin without drift', () => {
-      const { result } = renderHook(() => usePriceConversion());
+    it('round-trips back to Bitcoin without drift', async () => {
+      const { result } = await renderHook(() => usePriceConversion());
       const convert = result.current.convertMoneyAmount;
 
       /** Taken off the amount rather than imported: `WalletCurrency` is a value on the
        *  mocked `@app/graphql/generated`, and importing it here would load that module
        *  before the mocks above are initialised. */
       const btc = toBtcMoneyAmount(2500);
-      const asDisplay = convert?.(btc, DisplayCurrency);
-      expect(convert?.(asDisplay!, btc.currency).amount).toBe(2500);
+      if (!convert) throw new Error('no converter');
+      const asDisplay = convert(btc, DisplayCurrency);
+      expect(convert(asDisplay, btc.currency).amount).toBe(2500);
     });
 
-    it('reports sats as the display currency, not the unpriceable preference', () => {
-      const { result } = renderHook(() => usePriceConversion());
+    it('reports sats as the display currency, not the unpriceable preference', async () => {
+      const { result } = await renderHook(() => usePriceConversion());
 
       expect(result.current.displayCurrency).toBe('SAT');
     });
 
-    it('still reports the price as unavailable', () => {
+    it('still reports the price as unavailable', async () => {
       // The converter exists, but there is no fiat price. Callers keyed on this — the
       // balance header's sats fallback — must not start behaving as though there were.
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       expect(result.current.priceStatus).toBe('unavailable');
     });
 
-    it('leaves the dollar legs unknown rather than inventing them', () => {
+    it('leaves the dollar legs unknown rather than inventing them', async () => {
       // Expressing a held USDB balance in sats needs the very rate that is missing.
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       expect(
         result.current.convertMoneyAmount?.(toUsdMoneyAmount(100), DisplayCurrency)?.amount,
       ).toBeNaN();
     });
 
-    it('does not engage while a source is still trying', () => {
+    it('does not engage while a source is still trying', async () => {
       // Sats would flash up and then be replaced by the real currency a moment later.
       mockUseFiatRates.mockReturnValue({ ...noSdkRates, hasSettled: false });
 
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       expect(result.current.isSatsOnly).toBe(false);
       expect(result.current.convertMoneyAmount).toBeUndefined();
     });
 
-    it('does not engage for a custodial account', () => {
+    it('does not engage for a custodial account', async () => {
       // Its only source is the backend, which may still be retried; today's behaviour
       // there is to keep waiting rather than change denomination.
       mockUseAccountRegistry.mockReturnValue({
         activeAccount: { id: 'custodial-1', type: AccountType.Custodial },
       });
 
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       expect(result.current.isSatsOnly).toBe(false);
       expect(result.current.convertMoneyAmount).toBeUndefined();
     });
 
-    it('steps aside the moment a real rate arrives', () => {
+    it('steps aside the moment a real rate arrives', async () => {
       mockUseFiatRates.mockReturnValue(sdkRatesAt(RateFreshness.Fresh));
 
-      const { result } = renderHook(() => usePriceConversion());
+      const { result } = await renderHook(() => usePriceConversion());
 
       expect(result.current.isSatsOnly).toBe(false);
       expect(result.current.displayCurrency).toBe('NGN');

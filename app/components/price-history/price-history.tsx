@@ -1,31 +1,31 @@
+import { gql } from '@apollo/client';
+import { type PricePoint, useBtcPriceListQuery, WalletCurrency } from '@app/graphql/generated';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { labelledTestProps, testProps } from '@app/utils/testProps';
+import { Button } from '@rn-vui/base';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
 import {
   ActivityIndicator,
-  StyleProp,
-  TextStyle,
-  View,
-  ViewStyle,
+  type StyleProp,
   TextInput,
   type TextInputProps,
+  type TextStyle,
+  View,
+  type ViewStyle,
 } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-import { CartesianChart, Line, useChartPressState } from 'victory-native';
 import Reanimated, {
+  createAnimatedComponent,
+  type SharedValue,
   useAnimatedProps,
   useDerivedValue,
-  type SharedValue,
 } from 'react-native-reanimated';
-
-import { gql } from '@apollo/client';
-import { PricePoint, WalletCurrency, useBtcPriceListQuery } from '@app/graphql/generated';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { testProps } from '@app/utils/testProps';
-import { Button } from '@rn-vui/base';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
-import { Circle } from '@shopify/react-native-skia';
-import { GaloyErrorBox } from '../atomic/galoy-error-box';
-import { useDisplayCurrency } from '@app/hooks/use-display-currency';
-import { fonts } from '@app/rne-theme/fonts';
+import { Circle } from 'react-native-skia';
+import { CartesianChart, Line, useChartPressState } from 'victory-native';
+import { BlinkErrorBox } from '../atomic/blink-error-box';
 
 const GraphRange = {
   ONE_DAY: 'ONE_DAY',
@@ -67,14 +67,6 @@ export const PriceHistory = () => {
   const { state, isActive } = useChartPressState({ x: 0, y: { y: 0 } });
 
   const { formatMoneyAmount } = useDisplayCurrency();
-
-  function ToolTip({ x, y }: { x: SharedValue<number>; y: SharedValue<number> }) {
-    return (
-      <>
-        <Circle cx={x} cy={y} r={8} color={colors.accent} />
-      </>
-    );
-  }
 
   const prices = priceList
     .filter((price) => price !== null)
@@ -167,16 +159,14 @@ export const PriceHistory = () => {
       <View style={styles.chart}>
         {!loading && data ? (
           /* eslint @typescript-eslint/ban-ts-comment: "off" */
-          // @ts-ignore-next-line no-implicit-any error
+          // @ts-expect-error-next-line no-implicit-any error
           <CartesianChart data={prices} yKeys={['y']} chartPressState={state}>
             {({ points }) => (
               <>
                 <Line points={points.y} color={colors.accent} strokeWidth={2} curveType="natural" />
 
                 {isActive && (
-                  <>
-                    <ToolTip x={state.x.position} y={state.y.y.position} />
-                  </>
+                  <ToolTip x={state.x.position} y={state.y.y.position} color={colors.accent} />
                 )}
               </>
             )}
@@ -190,63 +180,63 @@ export const PriceHistory = () => {
       <View style={styles.pricesContainer}>
         <Button
           titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
-          {...testProps(LL.PriceHistoryScreen.oneDay())}
+          {...labelledTestProps(LL.PriceHistoryScreen.oneDay())}
           title={LL.PriceHistoryScreen.oneDay()}
           /* eslint @typescript-eslint/ban-ts-comment: "off" */
-          // @ts-ignore-next-line no-implicit-any error
           buttonStyle={buttonStyleForRange(GraphRange.ONE_DAY)}
-          // @ts-ignore-next-line no-implicit-any error
           titleStyle={titleStyleForRange(GraphRange.ONE_DAY)}
           onPress={() => setGraphRange(GraphRange.ONE_DAY)}
         />
         <Button
           titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
-          {...testProps(LL.PriceHistoryScreen.oneWeek())}
+          {...labelledTestProps(LL.PriceHistoryScreen.oneWeek())}
           title={LL.PriceHistoryScreen.oneWeek()}
-          // @ts-ignore-next-line no-implicit-any error
           buttonStyle={buttonStyleForRange(GraphRange.ONE_WEEK)}
-          // @ts-ignore-next-line no-implicit-any error
           titleStyle={titleStyleForRange(GraphRange.ONE_WEEK)}
           onPress={() => setGraphRange(GraphRange.ONE_WEEK)}
         />
         <Button
           titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
-          {...testProps(LL.PriceHistoryScreen.oneMonth())}
+          {...labelledTestProps(LL.PriceHistoryScreen.oneMonth())}
           title={LL.PriceHistoryScreen.oneMonth()}
-          // @ts-ignore-next-line no-implicit-any error
           buttonStyle={buttonStyleForRange(GraphRange.ONE_MONTH)}
-          // @ts-ignore-next-line no-implicit-any error
           titleStyle={titleStyleForRange(GraphRange.ONE_MONTH)}
           onPress={() => setGraphRange(GraphRange.ONE_MONTH)}
         />
         <Button
           titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
-          {...testProps(LL.PriceHistoryScreen.oneYear())}
+          {...labelledTestProps(LL.PriceHistoryScreen.oneYear())}
           title={LL.PriceHistoryScreen.oneYear()}
-          // @ts-ignore-next-line no-implicit-any error
           buttonStyle={buttonStyleForRange(GraphRange.ONE_YEAR)}
-          // @ts-ignore-next-line no-implicit-any error
           titleStyle={titleStyleForRange(GraphRange.ONE_YEAR)}
           onPress={() => setGraphRange(GraphRange.ONE_YEAR)}
         />
         <Button
           titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
-          {...testProps(LL.PriceHistoryScreen.fiveYears())}
+          {...labelledTestProps(LL.PriceHistoryScreen.fiveYears())}
           title={LL.PriceHistoryScreen.fiveYears()}
-          // @ts-ignore-next-line no-implicit-any error
           buttonStyle={buttonStyleForRange(GraphRange.FIVE_YEARS)}
-          // @ts-ignore-next-line no-implicit-any error
           titleStyle={titleStyleForRange(GraphRange.FIVE_YEARS)}
           onPress={() => setGraphRange(GraphRange.FIVE_YEARS)}
         />
       </View>
-      {error && <GaloyErrorBox errorMessage={error.message} />}
+      {error && <BlinkErrorBox errorMessage={error.message} />}
     </View>
   );
 };
 
-const AnimText = Reanimated.createAnimatedComponent(TextInput);
+const AnimText = createAnimatedComponent(TextInput);
 Reanimated.addWhitelistedNativeProps({ text: true });
+
+type ToolTipProps = {
+  x: SharedValue<number>;
+  y: SharedValue<number>;
+  color: string;
+};
+
+function ToolTip({ x, y, color }: ToolTipProps) {
+  return <Circle cx={x} cy={y} r={8} color={color} />;
+}
 
 type AnimatedTextProps = Omit<TextInputProps, 'editable' | 'value'> & {
   text: SharedValue<string>;
@@ -265,7 +255,7 @@ function AnimatedText({ text, ...rest }: AnimatedTextProps) {
       {...rest}
       maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
       value={text.value}
-      // @ts-ignore
+      // @ts-expect-error
       animatedProps={animProps}
       editable={false}
     />

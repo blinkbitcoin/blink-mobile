@@ -1,7 +1,7 @@
 import { DefaultAccountId } from '@app/types/wallet';
 
 import { resolveActiveSelfCustodialId } from './active-self-custodial-account';
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 export const getSelfCustodialLanguage = (state: PersistentState): string => {
   const id = resolveActiveSelfCustodialId(state);

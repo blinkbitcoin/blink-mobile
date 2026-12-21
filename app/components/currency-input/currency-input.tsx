@@ -1,19 +1,17 @@
-import React, { forwardRef, useCallback, useEffect, useImperativeHandle } from 'react';
+import { fonts } from '@app/rne-theme/fonts';
+import type { InputRef } from '@app/types/themed-input.types';
+import { testProps } from '@app/utils/testProps';
+import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle } from 'react';
 import {
   Animated,
-  NativeSyntheticEvent,
-  StyleProp,
-  TargetedEvent,
-  TextInputFocusEventData,
+  type StyleProp,
+  type TextInputFocusEvent,
   TouchableOpacity,
   View,
-  ViewStyle,
+  type ViewStyle,
 } from 'react-native';
-import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { testProps } from '@app/utils/testProps';
-import type { InputRef } from '@app/types/themed-input';
-import { fonts } from '@app/rne-theme/fonts';
 
 type AnimatedViewStyle = Animated.WithAnimatedValue<StyleProp<ViewStyle>>;
 
@@ -23,8 +21,7 @@ type CurrencyInputProps = {
   value?: string;
   inputRef?: React.RefObject<InputRef | null>;
   onChangeText: (text: string) => void;
-  onFocus?: ((e: NativeSyntheticEvent<TextInputFocusEventData>) => void) &
-    ((event: NativeSyntheticEvent<TargetedEvent>) => void);
+  onFocus?: (e: TextInputFocusEvent) => void;
   isFocused?: boolean;
   testId?: string;
   AnimatedViewStyle?: AnimatedViewStyle;

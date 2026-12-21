@@ -1,9 +1,8 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { useMigrationBalancesPreview } from '@app/screens/account-migration/hooks/use-migration-balances-preview';
-import { AccountMigrationPreview } from '@app/types/migration';
+import type { AccountMigrationPreview } from '@app/types/migration';
+import { renderHook } from '@testing-library/react-native';
 
 loadLocale('en');
 const mockLL = i18nObject('en');
@@ -76,8 +75,8 @@ describe('useMigrationBalancesPreview', () => {
     mockUseCustodialWalletBalances.mockReturnValue(balancesSource(true));
   });
 
-  it("reports the server's raw receive figure once both sources are ready", () => {
-    const { result } = renderHook(() =>
+  it("reports the server's raw receive figure once both sources are ready", async () => {
+    const { result } = await renderHook(() =>
       useMigrationBalancesPreview({
         provisionedAccountId: 'sc-account-1',
         isProvisionedAccountLoading: false,
@@ -90,10 +89,10 @@ describe('useMigrationBalancesPreview', () => {
 
   /** The receive gate reads a zero as "nothing will ever arrive" and opens without waiting,
    *  so the placeholder preview's own zero must never reach a caller as a figure. */
-  it('reports no expectation while the server has not answered with a preview', () => {
+  it('reports no expectation while the server has not answered with a preview', async () => {
     mockUseMigrationPreview.mockReturnValue(previewSource(null));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useMigrationBalancesPreview({
         provisionedAccountId: 'sc-account-1',
         isProvisionedAccountLoading: false,
@@ -104,10 +103,10 @@ describe('useMigrationBalancesPreview', () => {
     expect(result.current.expectedReceiveSats).toBeNull();
   });
 
-  it('reports no expectation while the custodial balances are still loading', () => {
+  it('reports no expectation while the custodial balances are still loading', async () => {
     mockUseCustodialWalletBalances.mockReturnValue(balancesSource(false));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useMigrationBalancesPreview({
         provisionedAccountId: 'sc-account-1',
         isProvisionedAccountLoading: false,
@@ -120,10 +119,10 @@ describe('useMigrationBalancesPreview', () => {
 
   /** A zero the server actually answered is a real zero-receive migration, not the unknown
    *  the placeholder stands for, and the two must stay distinguishable. */
-  it('reports a server-answered zero as a figure, not as unknown', () => {
+  it('reports a server-answered zero as a figure, not as unknown', async () => {
     mockUseMigrationPreview.mockReturnValue(previewSource(previewOf(0)));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useMigrationBalancesPreview({
         provisionedAccountId: 'sc-account-1',
         isProvisionedAccountLoading: false,
@@ -155,7 +154,7 @@ describe('useMigrationBalancesPreview', () => {
     it('answers true once both sources have answered', async () => {
       const refetchPreview = jest.fn().mockResolvedValue(undefined);
       const refetchBalances = jest.fn().mockResolvedValue(undefined);
-      const { result } = renderWithRefetches(refetchPreview, refetchBalances);
+      const { result } = await renderWithRefetches(refetchPreview, refetchBalances);
 
       await expect(result.current.refresh()).resolves.toBe(true);
       expect(refetchPreview).toHaveBeenCalledTimes(1);
@@ -163,7 +162,7 @@ describe('useMigrationBalancesPreview', () => {
     });
 
     it('answers false when either source fails', async () => {
-      const { result } = renderWithRefetches(
+      const { result } = await renderWithRefetches(
         jest.fn().mockRejectedValue(new Error('network')),
         jest.fn().mockResolvedValue(undefined),
       );
@@ -174,7 +173,7 @@ describe('useMigrationBalancesPreview', () => {
     it('refreshes both sources on a retry and swallows a failure', async () => {
       const refetchPreview = jest.fn().mockRejectedValue(new Error('network'));
       const refetchBalances = jest.fn().mockResolvedValue(undefined);
-      const { result } = renderWithRefetches(refetchPreview, refetchBalances);
+      const { result } = await renderWithRefetches(refetchPreview, refetchBalances);
 
       result.current.retry();
       await Promise.resolve();

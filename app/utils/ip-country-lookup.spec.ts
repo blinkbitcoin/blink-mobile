@@ -1,18 +1,17 @@
-import axios from 'axios';
-import { CountryCode } from 'libphonenumber-js/mobile';
-import Config from 'react-native-config';
-
+import { reportError } from '@app/utils/error-logging';
 import {
-  IpLookupAdapter,
   DEFAULT_ADAPTERS,
+  getIpCountryLookupGeneration,
+  type IpLookupAdapter,
+  resetIpCountryLookup,
   resolveIpCountryCode,
   resolveIpCountryCodeCached,
-  resetIpCountryLookup,
-  getIpCountryLookupGeneration,
   subscribeToIpCountryLookup,
 } from '@app/utils/ip-country-lookup';
-
-import { reportError } from '@app/utils/error-logging';
+import axios from 'axios';
+import type { CountryCode } from 'libphonenumber-js/mobile';
+// oxlint-disable-next-line import/no-named-as-default -- the jest mocks of react-native-config (shared __mocks__ and spec factories) expose only the default export, so the named Config would be undefined in tests; at runtime both are the same object
+import Config from 'react-native-config';
 
 jest.mock('axios');
 jest.mock('@app/utils/error-logging', () => ({
@@ -358,7 +357,8 @@ describe('no-key warning', () => {
         PROXYCHECK_API_KEY: '',
         IPAPI_API_KEY: '',
       }));
-      require('@app/utils/ip-country-lookup'); // eslint-disable-line @typescript-eslint/no-var-requires
+      // oxlint-disable-next-line typescript/no-require-imports -- the module's load-time warning needs a fresh module instance inside isolateModules with a per-test config mock
+      require('@app/utils/ip-country-lookup');
     });
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('No API key configured'));
   });
@@ -370,7 +370,8 @@ describe('no-key warning', () => {
         IPINFO_API_KEY: '',
         IPAPI_API_KEY: '',
       }));
-      require('@app/utils/ip-country-lookup'); // eslint-disable-line @typescript-eslint/no-var-requires
+      // oxlint-disable-next-line typescript/no-require-imports -- the module's load-time warning needs a fresh module instance inside isolateModules with a per-test config mock
+      require('@app/utils/ip-country-lookup');
     });
     expect(warnSpy).not.toHaveBeenCalled();
   });

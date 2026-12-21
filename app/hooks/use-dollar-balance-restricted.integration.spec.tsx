@@ -1,18 +1,12 @@
-import React from 'react';
-import { act, renderHook } from '@testing-library/react-native';
-
-import {
-  ApolloClient,
-  ApolloLink,
-  ApolloProvider,
-  FetchResult,
-  InMemoryCache,
-  Observable,
-} from '@apollo/client';
+import { ApolloClient, ApolloLink, type FetchResult, InMemoryCache } from '@apollo/client';
+import { ApolloProvider } from '@apollo/client/react';
 import { CustodialRestrictionsProvider } from '@app/custodial/providers/restrictions';
 import { CustodialRestrictionsDocument } from '@app/graphql/generated';
 import { useDollarBalanceRestriction } from '@app/hooks/use-dollar-balance-restricted';
 import { AccountType } from '@app/types/wallet';
+import { act, renderHook } from '@testing-library/react-native';
+import type React from 'react';
+import { Observable } from 'rxjs';
 
 import { flushEffects } from '../../__tests__/helpers/flush-effects';
 
@@ -76,7 +70,7 @@ const dropRequest: Reply = (observer) => observer.error(new Error('Network reque
 
 let replies: Reply[] = [];
 
-const renderRestriction = (accountTypeOverride?: AccountType) => {
+const renderRestriction = async (accountTypeOverride?: AccountType) => {
   const link = new ApolloLink(
     () =>
       new Observable<FetchResult>((observer) => {
@@ -90,13 +84,13 @@ const renderRestriction = (accountTypeOverride?: AccountType) => {
     </ApolloProvider>
   );
   return {
-    ...renderHook(() => useDollarBalanceRestriction(accountTypeOverride), { wrapper }),
+    ...(await renderHook(() => useDollarBalanceRestriction(accountTypeOverride), { wrapper })),
     client,
   };
 };
 
 const advance = async (ms: number): Promise<void> => {
-  act(() => {
+  await act(() => {
     jest.advanceTimersByTime(ms);
   });
   await flushEffects();
@@ -115,7 +109,7 @@ describe('useDollarBalanceRestriction over the shared custodial verdict', () => 
   it('determines the region when the server restricts the dollar balance', async () => {
     replies = [answer(true)];
 
-    const { result } = renderRestriction();
+    const { result } = await renderRestriction();
     await flushEffects();
 
     expect(result.current).toEqual({
@@ -128,7 +122,7 @@ describe('useDollarBalanceRestriction over the shared custodial verdict', () => 
   it('never determines the region from a server that does not answer', async () => {
     replies = [dropRequest, dropRequest, dropRequest, dropRequest];
 
-    const { result } = renderRestriction();
+    const { result } = await renderRestriction();
     await flushEffects();
 
     expect(result.current).toEqual({
@@ -151,7 +145,7 @@ describe('useDollarBalanceRestriction over the shared custodial verdict', () => 
   it('lifts the restriction without a restart once returning to the app gets an answer', async () => {
     replies = [dropRequest, dropRequest, dropRequest, dropRequest, answer(false)];
 
-    const { result, client } = renderRestriction();
+    const { result, client } = await renderRestriction();
     await flushEffects();
     await advance(1000);
     await advance(2000);
@@ -175,7 +169,7 @@ describe('useDollarBalanceRestriction over the shared custodial verdict', () => 
   it("keeps the self-custodial evaluation off the server's verdict", async () => {
     replies = [answer(true)];
 
-    const { result } = renderRestriction(AccountType.SelfCustodial);
+    const { result } = await renderRestriction(AccountType.SelfCustodial);
     await flushEffects();
 
     expect(result.current).toEqual({

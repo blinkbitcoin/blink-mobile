@@ -1,14 +1,12 @@
-import React from 'react';
-import { Linking, Platform, StyleSheet } from 'react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
-
-import { fireEvent, render } from '@testing-library/react-native';
-import { ThemeProvider } from '@rn-vui/themed';
-import { fonts } from '@app/rne-theme/fonts';
-import theme from '@app/rne-theme/theme';
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { fonts } from '@app/rne-theme/fonts';
+import theme from '@app/rne-theme/theme';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render } from '@testing-library/react-native';
+import { Linking, Platform, StyleSheet } from 'react-native';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 const mockUseWalletOverviewScreenQuery = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
@@ -52,7 +50,7 @@ const walletsData = {
   },
 };
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
@@ -69,8 +67,8 @@ describe('RestrictedRegionScreen', () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({ data: walletsData });
   });
 
-  it('shows the fixed copy with both balances', () => {
-    const { getByText } = renderScreen();
+  it('shows the fixed copy with both balances', async () => {
+    const { getByText } = await renderScreen();
 
     expect(getByText(LL.RestrictedRegion.title())).toBeTruthy();
     expect(
@@ -101,14 +99,14 @@ describe('RestrictedRegionScreen', () => {
       expect(Number(style.fontWeight ?? 0)).toBeLessThan(700);
     };
 
-    it('renders the title in the bold face', () => {
-      const { getByText } = renderScreen();
+    it('renders the title in the bold face', async () => {
+      const { getByText } = await renderScreen();
 
       expectBoldFace(getByText(LL.RestrictedRegion.title()));
     });
 
-    it('renders the native sat amount bold and the fiat conversion plain', () => {
-      const { getByText } = renderScreen();
+    it('renders the native sat amount bold and the fiat conversion plain', async () => {
+      const { getByText } = await renderScreen();
 
       expectBoldFace(getByText('21,493 sats'));
       expect(getByText('($22.42)')).toHaveStyle({ fontFamily: fonts.regular });
@@ -116,49 +114,49 @@ describe('RestrictedRegionScreen', () => {
     });
   });
 
-  it('renders the bitcoin balance without parentheses when no fiat resolves', () => {
+  it('renders the bitcoin balance without parentheses when no fiat resolves', async () => {
     mockBtcFiat = undefined;
 
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
 
     expect(getByText('21,493 sats')).toBeTruthy();
   });
 
-  it('hosts a native modal that swallows the Android back press', () => {
-    const { getByTestId } = renderScreen();
+  it('hosts a native modal that swallows the Android back press', async () => {
+    const { getByTestId } = await renderScreen();
 
     const host = getByTestId('restricted-region-screen-host');
     expect(() => host.props.onRequestClose()).not.toThrow();
   });
 
-  it('opens the support inbox on Contact support', () => {
-    const { getByTestId } = renderScreen();
+  it('opens the support inbox on Contact support', async () => {
+    const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('restricted-region-contact-support'));
+    await fireEvent.press(getByTestId('restricted-region-contact-support'));
 
     expect(mockOpenSupport).toHaveBeenCalledTimes(1);
   });
 
-  it('opens the explanation link on Learn more', () => {
+  it('opens the explanation link on Learn more', async () => {
     const openUrlSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined as never);
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
 
-    fireEvent.press(getByText(LL.RestrictedRegion.learnMore()));
+    await fireEvent.press(getByText(LL.RestrictedRegion.learnMore()));
 
     expect(openUrlSpy).toHaveBeenCalledWith(BLOCKED_COUNTRIES_FAQ_LINK);
   });
 
-  it('skips the balances query and hides the rows when unauthenticated', () => {
+  it('skips the balances query and hides the rows when unauthenticated', async () => {
     mockIsAuthed = false;
     mockUseWalletOverviewScreenQuery.mockReturnValue({ data: undefined });
 
-    const { queryByText } = renderScreen();
+    const { queryByText } = await renderScreen();
 
     expect(mockUseWalletOverviewScreenQuery).toHaveBeenCalledWith({ skip: true });
     expect(queryByText(LL.common.btcAccount())).toBeNull();
   });
 
-  it('hides the balance rows when one wallet is missing', () => {
+  it('hides the balance rows when one wallet is missing', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: {
         me: {
@@ -169,15 +167,15 @@ describe('RestrictedRegionScreen', () => {
       },
     });
 
-    const { queryByText } = renderScreen();
+    const { queryByText } = await renderScreen();
 
     expect(queryByText(LL.common.btcAccount())).toBeNull();
   });
 
-  it('hides the balance rows while the query has no data yet', () => {
+  it('hides the balance rows while the query has no data yet', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({ data: undefined });
 
-    const { queryByText, getByText } = renderScreen();
+    const { queryByText, getByText } = await renderScreen();
 
     expect(getByText(LL.RestrictedRegion.title())).toBeTruthy();
     expect(queryByText(LL.common.btcAccount())).toBeNull();

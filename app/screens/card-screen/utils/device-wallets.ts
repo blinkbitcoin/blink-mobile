@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-import { WalletAddResult, type CardholderAddress, type DeviceWallet } from '../types';
+import { type CardholderAddress, type DeviceWallet, WalletAddResult } from '../types';
 import type { GooglePayAddress, MeaWalletSdk } from './meawallet-sdk';
 
 /** Apple reports the user or the system dismissing its sheet under this domain, with

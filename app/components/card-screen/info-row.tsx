@@ -1,7 +1,7 @@
-import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 type InfoRowProps = {
   label: string;

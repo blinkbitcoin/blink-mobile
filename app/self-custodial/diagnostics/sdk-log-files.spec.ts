@@ -1,8 +1,8 @@
 jest.mock(
   'react-native-fs',
   () =>
-    jest.requireActual<typeof import('../../../__tests__/self-custodial/diagnostics/inode-fs')>(
-      '../../../__tests__/self-custodial/diagnostics/inode-fs',
+    jest.requireActual<typeof import('../../../__tests__/helpers/inode-fs')>(
+      '../../../__tests__/helpers/inode-fs',
     ).rnfs,
 );
 
@@ -10,8 +10,8 @@ jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   Network: { Mainnet: 0, Regtest: 1 },
   initLogging: (logDir: string | undefined) =>
     jest
-      .requireActual<typeof import('../../../__tests__/self-custodial/diagnostics/inode-fs')>(
-        '../../../__tests__/self-custodial/diagnostics/inode-fs',
+      .requireActual<typeof import('../../../__tests__/helpers/inode-fs')>(
+        '../../../__tests__/helpers/inode-fs',
       )
       .initLogging(logDir),
 }));
@@ -34,7 +34,7 @@ import {
   resetDisk,
   sdkWrites,
   writeText,
-} from '../../../__tests__/self-custodial/diagnostics/inode-fs';
+} from '../../../__tests__/helpers/inode-fs';
 
 const DIR = '/caches/breez-sdk-logs';
 const CURRENT = `${DIR}/sdk.log`;
@@ -46,9 +46,12 @@ const EXPORTS = '/caches/breez-sdk-log-exports';
 const launch = () => {
   let mod: typeof import('@app/self-custodial/diagnostics/sdk-log-files') | undefined;
   jest.isolateModules(() => {
-    mod = require('@app/self-custodial/diagnostics/sdk-log-files');
+    mod = jest.requireActual<typeof import('@app/self-custodial/diagnostics/sdk-log-files')>(
+      '@app/self-custodial/diagnostics/sdk-log-files',
+    );
   });
-  return mod!;
+  if (!mod) throw new Error('the module did not load');
+  return mod;
 };
 
 const oversized = (fill: string) => fill.repeat(SDK_LOG_ROTATE_BYTES + 1);
@@ -245,6 +248,30 @@ describe('resetSdkLogs', () => {
     );
   });
 
+  it('reads nothing more this session when the held file cannot be measured', async () => {
+    const logs = launch();
+    await logs.startSdkLogger();
+    sdkWrites('wallet A');
+    failNext('stat', CURRENT, new Error('io error'));
+
+    await logs.resetSdkLogs();
+
+    await expect(logs.readSdkLogResetByte()).resolves.toBe(Number.POSITIVE_INFINITY);
+  });
+
+  it('records a removal failure that is not an Error as one', async () => {
+    writeText(PREVIOUS, 'wallet A older\n');
+    const logs = launch();
+    await logs.startSdkLogger();
+    failNext('unlink', PREVIOUS, 'busy' as unknown as Error);
+
+    await logs.resetSdkLogs();
+
+    expect(mockRecordErrorOnce).toHaveBeenCalledWith('sdk-log-reset', new Error('busy'), {
+      expected: true,
+    });
+  });
+
   it('removes the logs now when the flag cannot be written', async () => {
     writeText(PREVIOUS, 'wallet A older\n');
     const logs = launch();
@@ -286,7 +313,7 @@ describe('resetSdkLogs', () => {
     sdkWrites('wallet B');
 
     expect(readText(CURRENT)?.endsWith('wallet B\n')).toBe(true);
-    const exportable = readText(CURRENT)!.slice((await logs.readSdkLogResetByte()) ?? 0);
+    const exportable = readText(CURRENT)?.slice((await logs.readSdkLogResetByte()) ?? 0);
     expect(exportable).not.toContain('wallet A');
   });
 
@@ -452,5 +479,21 @@ describe('the next launch after a reset', () => {
       expect.objectContaining({ message: 'busy' }),
       { expected: true },
     );
+  });
+});
+
+describe('the log files', () => {
+  it('names the files the SDK writes and the reset flag beside them', () => {
+    const logs = launch();
+
+    expect([logs.SDK_LOG_FILE, logs.SDK_LOG_FILE_PREVIOUS, logs.SDK_LOG_RESET_FLAG]).toEqual([
+      'sdk.log',
+      'sdk.log.1',
+      'sdk.log.reset',
+    ]);
+  });
+
+  it('runs a step under the log lock and hands back its result', async () => {
+    await expect(launch().withSdkLogLock(async () => 'done')).resolves.toBe('done');
   });
 });

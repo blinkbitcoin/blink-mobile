@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { join, relative } from 'path';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 
 /**
  * Weight comes from the face, never from `fontWeight`. Android loads a `fontFamily` from
@@ -20,6 +20,7 @@ const WEIGHT = /\bfontWeight\s*:/;
 const LITERAL_FACE = /\bfontFamily\s*:\s*["'`]/;
 const COMMENT = /^\s*(\/\/|\/?\*)/;
 
+// App code only: the specs beside it pin styles, and are not what renders.
 const sourceFiles = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
@@ -98,13 +99,13 @@ describe('font weights', () => {
 describe('@rn-vui/base text faces', () => {
   const baseImports = sourceFiles(APP_DIR)
     .map((file) => ({ file, source: readFileSync(file, 'utf8') }))
-    .filter(({ source }) => /from "@rn-vui\/base"/.test(source));
+    .filter(({ source }) => /from ["']@rn-vui\/base["']/.test(source));
 
   // Every use in the app is self-closing, with `/>` on its own line.
   const elements = (tag: string) =>
     baseImports
       .filter(({ source }) =>
-        new RegExp(`import \\{[^}]*\\b${tag}\\b[^}]*\\} from "@rn-vui/base"`).test(source),
+        new RegExp(`import \\{[^}]*\\b${tag}\\b[^}]*\\} from ["']@rn-vui/base["']`).test(source),
       )
       .flatMap(({ file, source }) =>
         [...source.matchAll(new RegExp(`<${tag}\\b[\\s\\S]*?\\n\\s*/>`, 'g'))].map((match) => ({

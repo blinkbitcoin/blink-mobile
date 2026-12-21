@@ -1,9 +1,10 @@
-import { readdirSync, readFileSync } from 'fs';
-import { join } from 'path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 /**
- * The patch-package policy from docs/pr-review.md (Native / dependencies), for every file
- * in patches/:
+ * The patch policy from docs/pr-review.md (Native / dependencies), for every file in
+ * patches/ (pnpm's `pnpm patch` / `pnpm patch-commit`, applied through
+ * `patchedDependencies` in pnpm-workspace.yaml):
  *
  * - The dependency is pinned to exactly the patched version, so an install can't resolve a
  *   release the patch wasn't written for. A git dependency counts when it names a commit.
@@ -11,21 +12,33 @@ import { join } from 'path';
  *   condition for deleting it, so no patch outlives its reason.
  *
  * KNOWN_EXCEPTIONS lists the patches that predate the rule, with the checks each one still
- * fails: https://github.com/blinkbitcoin/blink-wip/issues/2333. Never add a new patch to
- * it. An entry that starts passing fails the spec until it is removed, so the list only
- * shrinks.
+ * fails: https://github.com/blinkbitcoin/blink-wip/issues/2333. Ported from main's
+ * patch-package version of this spec, so the list is this stack's own patches as they
+ * stood when the rule arrived. Never add a new patch to it. An entry that starts passing
+ * fails the spec until it is removed, so the list only shrinks.
  */
 
-type Check = 'exactPin' | 'linkedIssue';
+/** `declared`: uniffi-bindgen-react-native is patched where the Breez SDK pulls it in,
+ *  not as a dependency of the app's own. */
+type Check = 'declared' | 'exactPin' | 'linkedIssue';
 
 const KNOWN_EXCEPTIONS: Record<string, Check[]> = {
-  '@react-native-firebase+crashlytics+23.3.1.patch': ['exactPin', 'linkedIssue'],
-  'react-native-camera-kit+18.0.0.patch': ['exactPin', 'linkedIssue'],
-  'react-native-fingerprint-scanner+6.0.0.patch': ['linkedIssue'],
-  'react-native-image-picker+7.1.2.patch': ['exactPin', 'linkedIssue'],
-  'react-native-modal+13.0.2.patch': ['exactPin', 'linkedIssue'],
-  'react-native-nitro-modules+0.35.2.patch': ['linkedIssue'],
-  'react-native-secure-key-store+2.0.10.patch': ['exactPin', 'linkedIssue'],
+  '@react-native-firebase__crashlytics@26.4.2.patch': ['exactPin', 'linkedIssue'],
+  '@rn-vui__base@5.1.10.patch': ['exactPin', 'linkedIssue'],
+  '@rn-vui__themed@5.1.10.patch': ['exactPin', 'linkedIssue'],
+  'react-native-camera-kit@18.0.1.patch': ['exactPin', 'linkedIssue'],
+  'react-native-credentials-manager@0.9.1.patch': ['linkedIssue'],
+  'react-native-fast-confetti@2.0.2.patch': ['exactPin', 'linkedIssue'],
+  'react-native-fs@2.20.0.patch': ['exactPin'],
+  'react-native-image-picker@8.3.0.patch': ['exactPin', 'linkedIssue'],
+  'react-native-modal@13.0.2.patch': ['exactPin', 'linkedIssue'],
+  'react-native-secure-key-store@2.0.10.patch': ['exactPin', 'linkedIssue'],
+  'react-native-securerandom@1.0.1.patch': ['exactPin', 'linkedIssue'],
+  'react-native-share@12.3.1.patch': ['exactPin', 'linkedIssue'],
+  'react-native-text-size-latest@1.9.0.patch': ['exactPin', 'linkedIssue'],
+  'react-native-webview@14.0.1.patch': ['linkedIssue'],
+  'typesafe-i18n@5.27.1.patch': ['exactPin', 'linkedIssue'],
+  'uniffi-bindgen-react-native@0.29.3-1.patch': ['declared', 'exactPin', 'linkedIssue'],
 };
 
 const REPO_ROOT = join(__dirname, '..', '..');
@@ -40,17 +53,18 @@ const declaredRanges: Record<string, string> = {
   ...packageJson.devDependencies,
 };
 
-/** `@scope+name+1.2.3.patch` → `@scope/name` and `1.2.3`. */
+/** `@scope__name@1.2.3.patch` → `@scope/name` and `1.2.3`. */
 const parsePatchName = (file: string) => {
-  const parts = file.slice(0, -'.patch'.length).split('+');
-  const version = parts.pop() as string;
-  return { pkg: parts.join('/'), version };
+  const base = file.slice(0, -'.patch'.length);
+  const at = base.lastIndexOf('@');
+  return { pkg: base.slice(0, at).replace('__', '/'), version: base.slice(at + 1) };
 };
 
 const passes = (file: string): Record<Check, boolean> => {
   const { pkg, version } = parsePatchName(file);
   const range = declaredRanges[pkg] ?? '';
   return {
+    declared: declaredRanges[pkg] !== undefined,
     exactPin: range === version || GIT_COMMIT_PIN.test(range),
     linkedIssue: ISSUE_OR_PR_URL.test(readFileSync(join(PATCHES_DIR, file), 'utf8')),
   };
@@ -58,21 +72,16 @@ const passes = (file: string): Record<Check, boolean> => {
 
 const patchFiles = readdirSync(PATCHES_DIR).filter((name) => name.endsWith('.patch'));
 
-describe('patch-package policy', () => {
+describe('patch policy', () => {
   it('finds the patches', () => {
     expect(patchFiles.length).toBeGreaterThan(0);
   });
 
   for (const file of patchFiles) {
-    const { pkg } = parsePatchName(file);
     const waived = KNOWN_EXCEPTIONS[file] ?? [];
 
     describe(file, () => {
-      it('patches a dependency declared in package.json', () => {
-        expect(declaredRanges[pkg]).toBeDefined();
-      });
-
-      for (const check of ['exactPin', 'linkedIssue'] as const) {
+      for (const check of ['declared', 'exactPin', 'linkedIssue'] as const) {
         if (waived.includes(check)) {
           it(`still fails ${check}, so its exception is still needed`, () => {
             expect(passes(file)[check]).toBe(false);

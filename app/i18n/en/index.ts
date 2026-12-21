@@ -1,9 +1,9 @@
 // prettier-ignore
 
-import { BaseTranslation } from '../i18n-types';
+import type { BaseTranslation } from '../i18n-types';
 
 const en: BaseTranslation = {
-  GaloyAddressScreen: {
+  BlinkAddressScreen: {
     title: 'Receive payment by using:',
     buttonTitle: 'Set your address',
     yourLightningAddress: 'Your Lightning address',
@@ -2053,6 +2053,7 @@ const en: BaseTranslation = {
     },
   },
   GetStartedScreen: {
+    logoLabel: 'Blink logo',
     logInCreateAccount: 'Log in / create account',
     createAccount: 'Create new account',
     exploreWallet: 'Explore wallet',
@@ -2278,6 +2279,7 @@ const en: BaseTranslation = {
     redeemAmountFrom: 'Redeem {amountToRedeem: string} from {domain: string}',
   },
   ScanningQRCodeScreen: {
+    openGallery: 'Scan a QR code from your photos',
     invalidContent:
       'We found:\n\n{found: string}\n\nThis is not a valid Bitcoin address or Lightning invoice',
     expiredContent: 'We found:\n\n{found: string}\n\nThis invoice has expired',
@@ -2875,6 +2877,8 @@ const en: BaseTranslation = {
       "This payment couldn't be found in any account on this device. It may belong to an account that was logged out.",
     txLoadFailed: "Couldn't load this payment. Check your connection and try again.",
     switchedForPayment: 'Switched to {identifier: string} to show this payment',
+    copy: 'Copy {entry: string}',
+    openInBrowser: 'Open {entry: string} in browser',
   },
   FeeRatesScreen: {
     title: 'Fee rates',

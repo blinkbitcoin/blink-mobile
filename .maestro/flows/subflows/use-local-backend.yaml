@@ -1,0 +1,22 @@
+appId: ${APP_ID}
+---
+# Switch the app to the local backend (docs/local-backend.md) the way a developer
+# does: three taps on the logo open the developer screen (debug builds only), where
+# the backend is chosen. The logo has no text, so it is found by its accessibility
+# label, the name a screen reader announces.
+- tapOn:
+    text: 'Blink logo'
+    repeat: 3
+    delay: 200
+- scrollUntilVisible:
+    element: '^Local$'
+- tapOn: '^Local$'
+- scrollUntilVisible:
+    element: 'Save changes'
+    direction: UP
+- tapOn: 'Save changes'
+- back
+# The get-started screen names the backend it talks to.
+- extendedWaitUntil:
+    visible: '^Local$'
+    timeout: 30000

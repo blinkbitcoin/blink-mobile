@@ -1,22 +1,16 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import { ScrollView, View } from 'react-native';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { IconTextButton } from '@app/components/icon-text-button';
 import { Screen } from '@app/components/screen';
 import { useClipboard } from '@app/hooks/use-clipboard';
 import { useContactSupport } from '@app/hooks/use-contact-support';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { useHardwareBackGuard } from '@app/screens/account-migration/hooks';
 /** Deep import on purpose: its device-location chain stays out of the hooks barrel. */
 import { useMigrationSupportEmail } from '@app/screens/account-migration/hooks/use-migration-support-email';
@@ -26,14 +20,18 @@ import {
   RESTART_RESOLVABLE_REASONS,
 } from '@app/types/migration';
 import { testProps } from '@app/utils/testProps';
-import { staticSurface } from '@app/rne-theme/surfaces';
-import { fonts } from '@app/rne-theme/fonts';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { ScrollView, View } from 'react-native';
 
 /** One footer control. The house pattern is a primary with a single secondary underneath,
- *  so each variant names exactly two. */
+ *  so each variant names exactly two. The press handlers are chosen beside the variant rather
+ *  than carried in it: the retry claims a ref, and render-time data must not hold one. */
 type SupportAction = {
   title: string;
-  onPress: () => void;
   testID: string;
 };
 
@@ -215,12 +213,10 @@ export const MigrationContactSupportScreen: React.FC = () => {
         body: LLSupport.selfHelp.body(),
         primary: {
           title: LL.common.tryAgain(),
-          onPress: retryMigration,
           testID: 'migration-contact-support-retry',
         },
         secondary: {
           title: LLSupport.selfHelp.contactSupportCta(),
-          onPress: sendSupportEmail,
           testID: 'migration-contact-support-cta',
         },
       }
@@ -230,15 +226,15 @@ export const MigrationContactSupportScreen: React.FC = () => {
         body: supportFirstBody,
         primary: {
           title: LLSupport.contactUsCta(),
-          onPress: sendSupportEmail,
           testID: 'migration-contact-support-cta',
         },
         secondary: {
           title: supportEmailAddress,
-          onPress: copySupportEmail,
           testID: 'migration-contact-support-copy',
         },
       };
+  const handlePrimaryPress = isSelfHelp ? retryMigration : sendSupportEmail;
+  const handleSecondaryPress = isSelfHelp ? sendSupportEmail : copySupportEmail;
 
   return (
     <Screen preset="fixed">
@@ -264,14 +260,14 @@ export const MigrationContactSupportScreen: React.FC = () => {
         </ScrollView>
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={variant.primary.title}
-            onPress={variant.primary.onPress}
+            onPress={handlePrimaryPress}
             {...testProps(variant.primary.testID)}
           />
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={variant.secondary.title}
-            onPress={variant.secondary.onPress}
+            onPress={handleSecondaryPress}
             {...testProps(variant.secondary.testID)}
           />
         </View>

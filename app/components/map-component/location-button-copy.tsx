@@ -1,9 +1,7 @@
-import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import { PermissionStatus, RESULTS } from 'react-native-permissions';
-
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, useTheme } from '@rn-vui/themed';
+import { TouchableOpacity, View } from 'react-native';
+import { type PermissionStatus, RESULTS } from 'react-native-permissions';
 
 import CenterLocationAndroid from '../../assets/icons/center-location-android.svg';
 

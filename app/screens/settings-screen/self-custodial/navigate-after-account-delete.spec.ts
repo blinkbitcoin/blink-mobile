@@ -1,8 +1,7 @@
-import { CommonActions } from '@react-navigation/native';
-import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { type RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { navigateAfterAccountDelete } from '@app/screens/settings-screen/self-custodial/navigate-after-account-delete';
+import { CommonActions } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 const buildNavigation = () => {
   const dispatch = jest.fn();

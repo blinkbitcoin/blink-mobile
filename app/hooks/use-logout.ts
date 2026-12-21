@@ -1,17 +1,16 @@
-import { useCallback } from 'react';
-
 import { gql } from '@apollo/client';
 import { CACHE_OWNER_KEY, SCHEMA_VERSION_KEY } from '@app/config';
 import { useUserLogoutMutation } from '@app/graphql/generated';
-import { usePersistentStateContext } from '@app/store/persistent-state';
-import { logLogout } from '@app/utils/analytics';
-import { reportError } from '@app/utils/error-logging';
 import {
   readStoredWalletPresence,
   StoredWalletPresence,
 } from '@app/self-custodial/storage/account-index';
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import { logLogout } from '@app/utils/analytics';
+import { reportError } from '@app/utils/error-logging';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import messaging from '@react-native-firebase/messaging';
+import { getMessaging, getToken } from '@react-native-firebase/messaging';
+import { useCallback } from 'react';
 
 import KeyStoreWrapper from '../utils/storage/secureStorage';
 
@@ -117,7 +116,7 @@ const useLogout = () => {
         // and simply skipped without a device token.
         let deviceToken: string | undefined;
         try {
-          deviceToken = await messaging().getToken();
+          deviceToken = await getToken(getMessaging());
         } catch (err) {
           reportError('logout device token fetch', err);
         }
@@ -146,7 +145,7 @@ const useLogout = () => {
             /** Asked before anything is erased, so that nothing sits between
              *  the erasures below for a kill to land on. */
             isLockOwed = await isAppLockStillOwed();
-            await AsyncStorage.multiRemove([SCHEMA_VERSION_KEY, CACHE_OWNER_KEY]);
+            await AsyncStorage.removeMany([SCHEMA_VERSION_KEY, CACHE_OWNER_KEY]);
             areSavedSessionsErased = await KeyStoreWrapper.removeSessionProfiles();
           }
           const isActiveTokenErased = await clearToken();
@@ -197,6 +196,7 @@ const useLogout = () => {
       } catch (err: unknown) {
         if (err instanceof Error) {
           reportError('logout', err);
+          // biome-ignore lint/suspicious/noConsole: deliberate diagnostic log alongside reportError
           console.debug({ err }, `error logout`);
         }
       } finally {

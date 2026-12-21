@@ -1,14 +1,14 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { NumericKey, NumericKeypad } from '@app/components/numeric-keypad';
 import { Screen } from '@app/components/screen';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
 import { StepsProgressBar } from '@app/components/steps-progress-bar';
-import { NumericKeypad, NumericKey } from '@app/components/numeric-keypad';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useState } from 'react';
+import { View } from 'react-native';
 
 const PIN_LENGTH = 4;
 
@@ -47,10 +47,12 @@ export const CardPinLayout: React.FC<CardPinLayoutProps> = ({
   } = useTheme();
 
   const [pin, setPin] = useState('');
+  const [prevResetTrigger, setPrevResetTrigger] = useState(resetTrigger);
 
-  useEffect(() => {
+  if (resetTrigger !== prevResetTrigger) {
+    setPrevResetTrigger(resetTrigger);
     setPin('');
-  }, [resetTrigger]);
+  }
 
   const handleKeyPress = useCallback(
     (key: NumericKey) => {
@@ -99,7 +101,7 @@ export const CardPinLayout: React.FC<CardPinLayoutProps> = ({
 
         <View style={styles.mainContent}>
           <View style={styles.iconContainer}>
-            <GaloyIcon
+            <BlinkIcon
               name="key-outline"
               size={28}
               color={colors.accent}
@@ -119,7 +121,7 @@ export const CardPinLayout: React.FC<CardPinLayoutProps> = ({
 
       {showConfirmButton && confirmButtonLabel && onConfirm && (
         <View style={styles.buttonWrapper}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={confirmButtonLabel}
             onPress={onConfirm}
             loading={loading}

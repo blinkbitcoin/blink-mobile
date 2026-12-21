@@ -1,10 +1,9 @@
-import * as React from 'react';
-import { View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { Key } from '@app/components/amount-input-screen/number-pad-reducer';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import type { Key } from '@app/components/amount-input-screen/number-pad-reducer';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { CurrencyKeyboard } from '@app/components/currency-keyboard';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { View } from 'react-native';
 
 export type AmountInputScreenUIProps = {
   errorMessage?: string;
@@ -29,7 +28,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.errorRow}>
-        <GaloyIcon name="warning" size={14} color={hasError ? colors.error : 'transparent'} />
+        <BlinkIcon name="warning" size={14} color={hasError ? colors.error : 'transparent'} />
         <Text type="p3" color={hasError ? colors.error : 'transparent'}>
           {errorMessage || ' '}
         </Text>

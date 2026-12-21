@@ -1,6 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { View, Pressable, ActivityIndicator } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -10,8 +13,6 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
 
 const TOUCH_AREA_HEIGHT = 82;
 const MAX_SWIPE_DISTANCE = 80;
@@ -44,13 +45,13 @@ const SlideUpHandle: React.FC<SlideUpHandleProps> = ({
     }
   }, [isLoading]);
 
-  const gesture = Gesture.Pan()
-    .enabled(!disabled && !isLoading)
-    .onStart(() => {
+  const gesture = usePanGesture({
+    enabled: !disabled && !isLoading,
+    onActivate: () => {
       runOnJS(setIsLoading)(false);
       isActive.value = withTiming(1, { duration: 100 });
-    })
-    .onUpdate((event) => {
+    },
+    onUpdate: (event) => {
       if (event.translationY >= 0) {
         dragDistance.value = 0;
         return;
@@ -58,8 +59,8 @@ const SlideUpHandle: React.FC<SlideUpHandleProps> = ({
 
       const distance = Math.abs(event.translationY);
       dragDistance.value = Math.min(distance, MAX_SWIPE_DISTANCE);
-    })
-    .onEnd((event) => {
+    },
+    onDeactivate: (event) => {
       const isSwipingUp = event.translationY < 0;
       const isFullSwipe =
         isSwipingUp && dragDistance.value >= MAX_SWIPE_DISTANCE - SWIPE_COMPLETION_TOLERANCE;
@@ -71,7 +72,8 @@ const SlideUpHandle: React.FC<SlideUpHandleProps> = ({
 
       dragDistance.value = withSpring(0);
       isActive.value = withTiming(0, { duration: 120 });
-    });
+    },
+  });
 
   const containerAnimatedStyle = useAnimatedStyle(() => ({
     opacity: isActive.value,
@@ -120,7 +122,7 @@ const SlideUpHandle: React.FC<SlideUpHandleProps> = ({
                 {isLoading ? (
                   <ActivityIndicator size="small" color={colors.textMuted} />
                 ) : (
-                  <GaloyIcon name="caret-up" size={18} color={colors.textMuted} />
+                  <BlinkIcon name="caret-up" size={18} color={colors.textMuted} />
                 )}
               </Animated.View>
             )}

@@ -1,6 +1,5 @@
-import { PaymentType } from '@blinkbitcoin/blink-client';
-
 import { resolveUsername } from '@app/screens/send-bitcoin-screen/payment-destination/resolve-username';
+import { PaymentType } from '@blinkbitcoin/blink-client';
 
 const createValidResult = (paymentType: PaymentType, extra = {}) =>
   ({

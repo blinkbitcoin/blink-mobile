@@ -1,12 +1,9 @@
-import { useCallback } from 'react';
-
-import { useApolloClient } from '@apollo/client';
-
+import { useApolloClient } from '@apollo/client/react';
 import {
   DisplayCurrencyDocument,
-  DisplayCurrencyQuery,
+  type DisplayCurrencyQuery,
   LanguageDocument,
-  LanguageQuery,
+  type LanguageQuery,
   useDisplayCurrencyLazyQuery,
   useLanguageLazyQuery,
 } from '@app/graphql/generated';
@@ -15,6 +12,7 @@ import { usePersistentStateContext } from '@app/store/persistent-state';
 import { seedMigratedAccountSettings } from '@app/store/persistent-state/migrated-account-settings';
 import { chosenCustodialLanguage } from '@app/store/persistent-state/phone-language-sent';
 import { withTimeout } from '@app/utils/with-timeout';
+import { useCallback } from 'react';
 
 /** The settings copy must never delay or fail the migration it rides along with, so a
  *  slow server is abandoned for the cached values rather than waited out. */

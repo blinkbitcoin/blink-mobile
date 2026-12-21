@@ -2,15 +2,15 @@
 
 ## Project Overview
 
-| Property | Value |
-|----------|-------|
-| **Name** | blink-mobile (GaloyApp) |
-| **Type** | React Native Mobile Application |
-| **Platforms** | iOS, Android |
-| **Language** | TypeScript |
-| **Framework** | React Native 0.76.9 |
-| **Repository** | blink-mobile |
-| **Documentation Generated** | 2025-12-12 |
+| Property                    | Value                           |
+| --------------------------- | ------------------------------- |
+| **Name**                    | blink-mobile (BlinkApp)         |
+| **Type**                    | React Native Mobile Application |
+| **Platforms**               | iOS, Android                    |
+| **Language**                | TypeScript                      |
+| **Framework**               | React Native 0.76.9             |
+| **Repository**              | blink-mobile                    |
+| **Documentation Generated** | 2025-12-12                      |
 
 ## Quick Start
 
@@ -23,72 +23,73 @@ cd blink-mobile
 direnv allow
 
 # 2. Install dependencies
-yarn install
+pnpm install
 
 # 3. Start development
-yarn start           # Metro bundler (terminal 1)
-yarn android         # Android (terminal 2)
+pnpm start           # Metro bundler (terminal 1)
+pnpm android         # Android (terminal 2)
 # or
-yarn ios             # iOS (terminal 2)
+pnpm ios             # iOS (terminal 2)
 ```
 
 ## Documentation Index
 
 ### Core Documentation
 
-| Document | Description |
-|----------|-------------|
-| [Architecture](./architecture.md) | System architecture, component hierarchy, data flow |
-| [Technology Stack](./technology-stack.md) | Complete list of technologies and dependencies |
-| [Source Tree Analysis](./source-tree-analysis.md) | Directory structure and code organization |
-| [API Reference](./api-reference.md) | GraphQL API types, queries, and mutations |
+| Document                                          | Description                                         |
+| ------------------------------------------------- | --------------------------------------------------- |
+| [Architecture](./architecture.md)                 | System architecture, component hierarchy, data flow |
+| [Technology Stack](./technology-stack.md)         | Complete list of technologies and dependencies      |
+| [Source Tree Analysis](./source-tree-analysis.md) | Directory structure and code organization           |
+| [API Reference](./api-reference.md)               | GraphQL API types, queries, and mutations           |
 
 ### Existing Documentation
 
-| Document | Description |
-|----------|-------------|
-| [Development Setup](./dev.md) | Development environment setup guide |
-| [PR Review Guide](./pr-review.md) | Review conventions, checklists, and enforced standards for pull requests |
-| [E2E Testing](./e2e-testing.md) | End-to-end testing with Detox/Appium |
-| [Android env config & R8](./android-env-config-r8.md) | Verifying `react-native-config` values survive R8 in release builds |
-| [Firebase ad libraries on Android](./android-firebase-ad-libraries.md) | Why the release build leaves out Firebase's ad libraries and how to re-audit that after a Firebase upgrade |
-| [Self-Custodial Rollout](./self-custodial-rollout.md) | Release-gate checklist for promoting a self-custodial build |
-| [Self-Custodial Backend Independence](./self-custodial-backend-independence.md) | Phased plan for keeping self-custodial usable while Blink services are down |
-| [Self-custodial wallet logs](./self-custodial-logs.md) | Where users download the Breez SDK log, what it contains, and how support reads it |
-| [Self-custodial sends, rail by rail](./self-custodial-sends.md) | How each self-custodial send is built for the SDK on each rail, for both wallets: amount unit, token, conversion, fee policy, review's fee, the check at the slide |
-| [Universal busy-state screen](./universal-busy-state-screen.md) | Shared pending/error screen (`BusyStateScreen`): caller API, route options, lifecycle, design rulings |
-| [Haptics](./haptics.md) | The `haptics` helper: intent vocabulary, per-platform feel and silent-mode rules, call sites, the import lint rule, how to add and test one |
-| [README](../README.md) | Project overview and basic instructions |
-| [Contributing](../CONTRIBUTING.MD) | Contribution guidelines |
+| Document                                                                        | Description                                                                                                                                                        |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Development Setup](./dev.md)                                                   | Development environment setup guide                                                                                                                                |
+| [PR Review Guide](./pr-review.md)                                               | Review conventions, checklists, and enforced standards for pull requests                                                                                           |
+| [E2E Testing](./e2e-testing.md)                                                 | Maestro flows on Android against staging, through shared-workflows' test-e2e.yml                                                                                   |
+| [Local Backend](./local-backend.md)                                             | Blink core's quickstart in Docker Compose, the app's `Local` instance; per-checkout ports                                                                          |
+| [Android env config & R8](./android-env-config-r8.md)                           | Verifying `react-native-config` values survive R8 in release builds                                                                                                |
+| [Firebase ad libraries on Android](./android-firebase-ad-libraries.md)          | Why the release build leaves out Firebase's ad libraries and how to re-audit that after a Firebase upgrade                                                         |
+| [Self-Custodial Rollout](./self-custodial-rollout.md)                           | Release-gate checklist for promoting a self-custodial build                                                                                                        |
+| [Self-Custodial Backend Independence](./self-custodial-backend-independence.md) | Phased plan for keeping self-custodial usable while Blink services are down                                                                                        |
+| [Self-custodial wallet logs](./self-custodial-logs.md)                          | Where users download the Breez SDK log, what it contains, and how support reads it                                                                                 |
+| [Self-custodial sends, rail by rail](./self-custodial-sends.md)                 | How each self-custodial send is built for the SDK on each rail, for both wallets: amount unit, token, conversion, fee policy, review's fee, the check at the slide |
+| [CI migration QA](./CI_MIGRATION_QA.md)                                         | Device QA for the CI migration stack: behaviour changes, pinned suspected bugs, unreachable code                                                                   |
+| [Universal busy-state screen](./universal-busy-state-screen.md)                 | Shared pending/error screen (`BusyStateScreen`): caller API, route options, lifecycle, design rulings                                                              |
+| [Haptics](./haptics.md)                                                         | The `haptics` helper: intent vocabulary, per-platform feel and silent-mode rules, call sites, the import lint rule, how to add and test one                        |
+| [README](../README.md)                                                          | Project overview and basic instructions                                                                                                                            |
+| [Contributing](../CONTRIBUTING.md)                                              | Contribution guidelines                                                                                                                                            |
 
 ### Quick Reference
 
-| Topic | Location |
-|-------|----------|
+| Topic      | Location                                    |
+| ---------- | ------------------------------------------- |
 | i18n Guide | [app/i18n/README.md](../app/i18n/README.md) |
-| Android Fastlane | [android/fastlane/README.md](../android/fastlane/README.md) |
 
 ## Project Statistics
 
-| Metric | Count |
-|--------|-------|
-| Components | 55 directories |
-| Screens | 30 directories |
-| GraphQL Queries | 192 hooks |
-| GraphQL Mutations | 50 hooks |
-| Supported Languages | 28 |
-| Unit Test Files | 48 |
-| Icon Assets | 44 SVG files |
+| Metric              | Count          |
+| ------------------- | -------------- |
+| Components          | 55 directories |
+| Screens             | 30 directories |
+| GraphQL Queries     | 192 hooks      |
+| GraphQL Mutations   | 50 hooks       |
+| Supported Languages | 28             |
+| Unit Test Files     | 48             |
+| Icon Assets         | 44 SVG files   |
 
 ## Key Entry Points
 
-| File | Purpose |
-|------|---------|
-| `index.js` | React Native entry point |
-| `app/app.tsx` | Root React component |
-| `app/navigation/root-navigator.tsx` | Navigation structure |
-| `app/graphql/client.tsx` | Apollo Client setup |
-| `app/graphql/generated.ts` | Auto-generated GraphQL types |
+| File                                | Purpose                                                                    |
+| ----------------------------------- | -------------------------------------------------------------------------- |
+| `index.tsx`                         | React Native entry point                                                   |
+| `app/app.tsx`                       | Root React component                                                       |
+| `app/navigation/root-navigator.tsx` | Navigation structure                                                       |
+| `app/graphql/client.tsx`            | Apollo Client setup                                                        |
+| `app/graphql/generated.ts`          | Auto-generated GraphQL operations, hooks; re-exports `generated-schema.ts` |
 
 ## Architecture Overview
 
@@ -118,54 +119,60 @@ yarn ios             # iOS (terminal 2)
 ## Development Workflow
 
 ### Daily Development
+
 ```bash
-yarn start           # Start Metro bundler
-yarn android         # or yarn ios
+pnpm start           # Start Metro bundler
+pnpm android         # or pnpm ios
 ```
 
 ### Before Committing
+
 ```bash
-yarn check-code      # Lint + type check
-yarn test            # Unit tests
+make check-code      # Types, lint, format, unused code, spelling
+pnpm test            # Unit tests
 ```
 
 ### GraphQL Schema Updates
+
 ```bash
-yarn dev:codegen     # Regenerate types
+pnpm dev:codegen     # Regenerate types
 ```
 
 ### Adding Translations
+
 ```bash
 # Edit app/i18n/en/index.ts
-yarn update-translations
+pnpm update-translations
 ```
 
-### Running E2E Tests
-E2E runs locally only; no CI workflow runs it while the CI overhaul is pending.
-```bash
-make tilt-up         # Start local backend
-yarn e2e:build ios.sim.debug
-yarn e2e:test ios.sim.debug
-```
+## CI/CD
 
-## CI/CD Workflows
+CI runs on [blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/shared-workflows), pinned to one commit in `.github/workflows/*.yml` and in the `@blinkbitcoin/app-tooling` devDependency:
 
-| Workflow | Trigger | Purpose |
-|----------|---------|---------|
-| `check-code.yml` | PR | Lint, type check |
-| `test.yml` | PR | Unit tests |
-| `audit.yml` | Schedule | Security audit |
-| `codeql.yml` | PR | Code analysis |
+| Workflow          | Runs                | Jobs                                                                                                                                                                                                                                    |
+| ----------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`          | Push to `main`, PRs | `Checks / *` (`check.yml`): contract, types, lint, spell, generated files, audit, licenses, CI lint, secrets, commits. `Unit / Tests` (`test-unit.yml`): Jest with coverage. `E2E` (`test-e2e.yml`): Maestro on Android against staging |
+| `ci-pr-title.yml` | PR title edits      | Conventional Commits on the title                                                                                                                                                                                                       |
+| `ci-codeql.yml`   | Push, PRs, weekly   | CodeQL (informational, not a required check)                                                                                                                                                                                            |
 
-E2E tests (Detox/Appium) are not run in CI; run them locally per [E2E Testing](./e2e-testing.md).
+`make ci` runs the same gates locally, each `check-<name>` target running the `check:<name>` script CI runs. `make check-contract` reports anything the workflows need from this repo. The toolchain CI installs is pinned in `.mise.toml`; locally the Nix flake provides the same versions (Node 26, pnpm 12 via corepack, Ruby 3.3, Java 17).
+
+### Not adopted yet
+
+| Area                        | What it needs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Releases                    | a root `Gemfile` + `fastlane/Fastfile` importing the shared store lanes (`ios:build`/`verify`, `android:build`/`verify`), store secrets, the `build-*` / `publish-*` callers                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `docs` and `unused` gates   | `check:docs` (the package's check-docs) and `check:unused` (knip), each with its cleanup                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Library upgrades            | Apollo Client is on 4. TypeScript is 7.1 (beta) alone: `typescript` and the `@typescript/native` alias shared-workflows pins resolve to the same package. TypeScript 7 has no compiler API, so typesafe-i18n is patched to import the base locale's source, and the React Native CLI config is plain JavaScript (`react-native.config.mjs`). Tests compile with swc. Move both to 7.1 stable when it ships. React Native is on 0.88.1 and Jest on 30. Every other dependency is on its latest release except those [held on purpose](./dependency-holds.md), each with its reason. |
+| React Native 0.88 leftovers | iOS could move to the template's Swift `SceneDelegate` (it uses `RCTReactNativeFactory` from `AppDelegate.mm` today); the map's place sheet still uses gesture-handler's deprecated `Gesture.Pan()` builder, pending a device check (see the note in `place-sheet.tsx`)                                                                                                                                                                                                                                                                                                            |
 
 ## Backend Environments
 
-| Environment | API | Use Case |
-|-------------|-----|----------|
-| Production | api.blink.sv | Live app |
-| Staging | api.staging.blink.sv | Testing |
-| Local | localhost:4455 | Development |
+| Environment | API                  | Use Case    |
+| ----------- | -------------------- | ----------- |
+| Production  | api.blink.sv         | Live app    |
+| Staging     | api.staging.blink.sv | Testing     |
+| Local       | localhost:<Metro+1>  | Development |
 
 ## Key Features
 

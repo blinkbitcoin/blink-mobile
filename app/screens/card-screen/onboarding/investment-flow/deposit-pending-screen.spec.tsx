@@ -1,8 +1,6 @@
-import React from 'react';
-import { render, fireEvent, act } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { DepositPendingScreen } from '@app/screens/card-screen/onboarding/investment-flow/deposit-pending-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 jest.mock('@react-native-community/blur', () => ({
@@ -26,7 +24,7 @@ jest.mock('@react-navigation/native', () => {
 });
 
 const renderScreen = async () => {
-  const utils = render(
+  const utils = await render(
     <ContextForScreen>
       <DepositPendingScreen />
     </ContextForScreen>,
@@ -59,7 +57,7 @@ describe('DepositPendingScreen', () => {
   it('goes back when okay is pressed', async () => {
     const { getByText } = await renderScreen();
     await act(async () => {
-      fireEvent.press(getByText('Okay'));
+      await fireEvent.press(getByText('Okay'));
     });
     expect(mockGoBack).toHaveBeenCalledTimes(1);
   });

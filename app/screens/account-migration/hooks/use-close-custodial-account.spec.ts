@@ -1,10 +1,9 @@
-import { ApolloError } from '@apollo/client';
-import { renderHook } from '@testing-library/react-native';
-
 import {
   AccountCloseOutcome,
   useCloseCustodialAccount,
 } from '@app/screens/account-migration/hooks/use-close-custodial-account';
+import { renderHook } from '@testing-library/react-native';
+import { networkFailure, serverError } from '../../../../__tests__/helpers/apollo-errors';
 
 const mockDeleteAccount = jest.fn();
 const mockReportError = jest.fn();
@@ -30,12 +29,12 @@ const payload = (accountDelete: { success: boolean; errors: Rejection[] } | null
   data: { accountDelete },
 });
 
-const networkError = () => Object.assign(new Error('offline'), { networkError: new Error('net') });
+const networkError = () => networkFailure('offline');
 
 const close = async (
   custodialAccountId: string | null = 'custodial-1',
 ): Promise<AccountCloseOutcome> => {
-  const { result } = renderHook(() => useCloseCustodialAccount());
+  const { result } = await renderHook(() => useCloseCustodialAccount());
   return result.current.closeCustodialAccount(custodialAccountId);
 };
 
@@ -232,18 +231,14 @@ describe('useCloseCustodialAccount', () => {
    *  attempt that already deleted the account. Nothing but a successful payload is proof of
    *  a deletion, so both refuse; the report names the doubt so on-call checks first. */
   it('refuses on a 401 rather than claiming a deletion it has no proof of', async () => {
-    mockDeleteAccount.mockRejectedValue(
-      new ApolloError({
-        networkError: Object.assign(new Error('401'), { statusCode: 401 }),
-      }),
-    );
+    mockDeleteAccount.mockRejectedValue(serverError(401));
 
     expect(await close()).toBe(AccountCloseOutcome.Refused);
     expect(mockReportError).toHaveBeenCalledWith(
       'Migration account close unverifiable, account may already be deleted',
       expect.objectContaining({
         message:
-          'Migration account close unverifiable, account may already be deleted: 401 (accountId: custodial-1)',
+          'Migration account close unverifiable, account may already be deleted: Response not successful: Received status code 401 (accountId: custodial-1)',
       }),
       { alwaysRecord: true },
     );
@@ -265,13 +260,11 @@ describe('useCloseCustodialAccount', () => {
     );
   });
 
-  /** A second @apollo/client copy in the bundle makes `instanceof ApolloError` false for a
-   *  real one; the 401 must not slip into the network branch and earn a doomed retry. */
-  it('reads a 401 off an Apollo-shaped error that fails the instance check', async () => {
+  /** A second @apollo/client copy in the bundle fails an instance check for a real
+   *  ServerError; the 401 must not slip into the network branch and earn a doomed retry. */
+  it('reads a 401 off a ServerError-shaped error that fails the instance check', async () => {
     mockDeleteAccount.mockRejectedValue(
-      Object.assign(new Error('Response not successful'), {
-        networkError: Object.assign(new Error('401'), { statusCode: 401 }),
-      }),
+      Object.assign(new Error('Response not successful'), { statusCode: 401 }),
     );
 
     expect(await close()).toBe(AccountCloseOutcome.Refused);
@@ -279,11 +272,7 @@ describe('useCloseCustodialAccount', () => {
 
   /** Only a dead token is conclusive: another status is still a plain network failure. */
   it('keeps a 500 retryable rather than assuming the account is gone', async () => {
-    mockDeleteAccount.mockRejectedValue(
-      new ApolloError({
-        networkError: Object.assign(new Error('500'), { statusCode: 500 }),
-      }),
-    );
+    mockDeleteAccount.mockRejectedValue(serverError(500));
 
     expect(await close()).toBe(AccountCloseOutcome.Retryable);
   });

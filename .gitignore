@@ -36,7 +36,6 @@ local.properties
 #
 node_modules/
 npm-debug.log
-yarn-error.log
 
 # BUCK
 buck-out/
@@ -62,15 +61,14 @@ android/app/src/main/res/raw/mea_config
 ios/MeaConfig/mea_config
 
 
-ios/GaloyApp.app.dSYM.zip
+ios/BlinkApp.app.dSYM.zip
 ios/AppStore_io.galoy.app.mobileprovision
-ios/fastlane/report.xml
 app/services/lnd/generated/*
 android/api-8350101450647692243-59029-b9bec84a7e5a.json
-android/fastlane/report.xml
-android/fastlane/metadata/android/en-US/
 android/app/release/
 android/vendor/bundle
+# Kotlin 2 compiler session data, written by every Gradle build
+android/.kotlin/
 
 galoy.code-workspace
 
@@ -84,7 +82,7 @@ yalc.lock
 
 .dependencies
 ios/assets
-ios/GaloyApp/assets
+ios/BlinkApp/assets
 android/app/src/main/assets
 
 # Temporary files created by Metro to check the health of the file watcher
@@ -102,13 +100,6 @@ android-recordings
 
 **/.xcode.env.local
 
-# Yarn
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/sdks
-!.yarn/versions
 
 # As long asd we haven't agreed on an AI agent strategy, let's ignore any AI agent data
 .claude
@@ -117,3 +108,12 @@ android-recordings
 bmad-custom-src
 .beads
 .history # a defined place to dump all that intermediate stuff from AI agents
+
+# shared-workflows, checked out by CI beside the app
+/.workflows
+# local git worktrees (other checkouts of this repo); listed on their own so they
+# stay ignored whatever happens to the .claude line above
+/.claude/worktrees/
+
+# Maestro reports, recordings and forensics from local E2E runs
+.maestro/output/

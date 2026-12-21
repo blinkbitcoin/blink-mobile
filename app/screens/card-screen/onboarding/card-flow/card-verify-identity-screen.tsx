@@ -1,20 +1,19 @@
-import * as React from 'react';
-import { View } from 'react-native';
-import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Divider, makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { SettingItemRow } from '@app/components/card-screen';
 import { IconHero } from '@app/components/icon-hero';
 import { StepLayout } from '@app/components/step-layout';
 import { KycFlowType } from '@app/graphql/generated';
 import { useKycFlow } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Divider, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { View } from 'react-native';
 
 import { useCardKycStatus } from './use-card-kyc-status';
 
@@ -94,7 +93,7 @@ export const CardVerifyIdentityScreen: React.FC = () => {
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={continueTitle}
           onPress={handleContinue}
           loading={isContinueLoading}

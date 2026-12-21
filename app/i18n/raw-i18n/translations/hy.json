@@ -37,7 +37,7 @@
     "discardSecretBody": "Սա միակ անգամն է, երբ գաղտնիքը ցուցադրվում է։ Եթե հիմա դուրս գաք, բանալին հնարավոր չի լինի վերականգնել, և դուք պետք է ստեղծեք նորը։",
     "done": "Պատրաստ է"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Ստացեք վճարում՝ օգտագործելով",
     "buttonTitle": "Գրանցեք Ձեր հասցեն",
     "yourLightningAddress": "Ձեր Lightning հասցեն",
@@ -134,7 +134,11 @@
             "question": "Եվ այսպես, ի՞նչ է իրականում Բիթքոյնը։ ",
             "text": "Բիթքոյնը թվային գումար է:\n\nԱյն կարող է ակնթարթորեն և ապահով կերպով փոխանցվել աշխարհի որևէ երկու մարդկանց միջև՝ առանց բանկի կամ որևէ այլ ֆինանսական ընկերության միջնորդության։ ",
             "title": "Եվ այսպես, ի՞նչ է իրականում Բիթքոյնը։ ",
-            "answers": ["Թվային գումար", "Տեսախաղ", "Մուլտիկի նոր կերպար"],
+            "answers": [
+              "Թվային գումար",
+              "Տեսախաղ",
+              "Մուլտիկի նոր կերպար"
+            ],
             "feedback": [
               "Ճիշտ է։ Դուք վաստակեցիք 1 «սատ»։ ",
               "Սխալ է, խնդրում ենք փորձել կրկին։ ",
@@ -145,7 +149,11 @@
             "question": "Ես հենց նոր վաստակեցի մի «Սատ»։ Ի՞նչ է դա։ ",
             "text": "Մեկ «Սատ»-ը Բիթքոյնի ամենափոքր միավորն է:\n\nԲոլորս գիտենք, որ մեկ ԱՄՆ դոլարը բաժանվում է 100 ցենտի։ Նմանապես, մեկ Բիթքոյնը բաժանվում է 100,000,000 սատերի:\n\nԻրականում, Ձեզ հարկավոր չէ ունենալ մեկ ամբողջ Բիթքոյն այն օգտագործելու համար: Դուք կարող եք օգտագործել բիթքոյն՝ անկախ նրանից՝ ունեք 20 սատ, 3000 սատ, կամ 100,000,000 սատ (որն ինչպես գիտեք՝ հավասար է մեկ բիթքոյնի):",
             "title": "Ես հենց նոր վաստակեցի «Սատ»։ Ի՞նչ է դա։ ",
-            "answers": ["Բիթքոյնի ամենացածր միավորը։ ", "Փոքր արբանյակ", "Տիեզերակատու 🐱🚀"],
+            "answers": [
+              "Բիթքոյնի ամենացածր միավորը։ ",
+              "Փոքր արբանյակ",
+              "Տիեզերակատու 🐱🚀"
+            ],
             "feedback": [
               "Ճիշտ է։ Դուք վաստակեցիք երկու սատ։",
               "Գուցե․․․ բայց դա ճիշտ պատասխանը չէ այս համատեքստում 🙂",
@@ -156,7 +164,11 @@
             "question": "Որտե՞ղ գոյություն ունեն բիթքոյնները։ ",
             "text": "Բիթքոյնը գումարի նոր ձև է: Այն կարող է օգտագործվել որևէ մարդու կողմից, որևէ պահի, աշխարհի որևէ վայրում:\n\nԱյն կապված չէ կոնկրետ կառավարության կամ տարածաշրջանի հետ (ինչպես ԱՄՆ դոլարը): Չկան նաև թղթադրամներ, մետաղադրամներ կամ պլաստիկ քարտեր։\n\nԱմեն ինչ 100% թվային է: Բիթքոյնը համացանցում աշխատող համակարգիչների ցանց է:\n\nՁեր բիթքոյնը հեշտությամբ կառավարվում է Ձեր սմարթֆոնի կամ համակարգչի ծրագրային ապահովման միջոցով:",
             "title": "Որտե՞ղ գոյություն ունեն բիթքոյնները։ ",
-            "answers": ["Համացանցում", "Լուսնի վրա", "Դաշնային բանկի հաշվի վրա"],
+            "answers": [
+              "Համացանցում",
+              "Լուսնի վրա",
+              "Դաշնային բանկի հաշվի վրա"
+            ],
             "feedback": [
               "Ճիշտ է։ Դուք վաստակեցիք ևս 5 սատ։ ",
               "Սխալ է։ Դե․․․գոնե ոչ հիմա ;)",
@@ -627,7 +639,11 @@
             "question": "Which of the following is NOT a good store of value due to its difficulty in being easily divided for day-to-day trade",
             "text": "The ability to divide a good is an important attribute for it to be a good store of value.\n\nImagine you have a $100 bill and want to buy a pack of chewing gum that costs 10 cents. The success of the trade depends on the seller having $99.90 in change available in that moment.\n\nIn societies where trade is prevalent, the ability to divide a good into smaller quantities allows for more precise exchange and can make it easier to use in day-to-day transactions.\n\nBitcoin is particularly useful in this regard, as it can be divided down to a hundred millionth of a unit and transmitted in tiny and exact amounts.\n\nFiat currencies are typically divisible down to pocket change, which has little purchasing power, making fiat divisible enough in practice.\n\nGold, while physically divisible, can be difficult to use in small quantities for everyday trade.\n",
             "title": "The good must be easy to subdivide",
-            "answers": ["Gold", "Բիթքոյն", "Fiat currency"],
+            "answers": [
+              "Gold",
+              "Բիթքոյն",
+              "Fiat currency"
+            ],
             "feedback": [
               "You are correct. Gold is difficult divide into small quantities for everyday trade. Did you know that gold has been used as a store of value for thousands of years due to its rarity and durability",
               "Sorry, but that's not quite right. Bitcoin is highly divisible into its base unit 'satoshi', and it can even be divided into milli-satoshis (1/1000 of a satoshi) on the Lightning Network",
@@ -638,7 +654,11 @@
             "question": "What is the most important attribute of a store of value",
             "text": "A good store of value should have a limited supply, or be scarce.\n\nThis is because scarcity can create value, as people often desire rare or hard-to-obtain items. Bitcoin, for instance, is designed to have a maximum of 21 million units, which gives each owner a known percentage of the total possible supply.\n\nIn contrast, the supply of gold can potentially increase through new mining methods, and fiat currencies are often prone to inflation, leading to a decline in value over time.\n",
             "title": "A monetary good must scarce",
-            "answers": ["Scarcity", "Abundance", "Ease of production"],
+            "answers": [
+              "Scarcity",
+              "Abundance",
+              "Ease of production"
+            ],
             "feedback": [
               "Congratulations! You are correct. Did you know that there will only ever be a maximum of 21 million bitcoins in circulation, making it a scarce and valuable asset",
               "Sorry, but abundance is not the most important attribute for a store of value. Better luck next time",
@@ -1219,7 +1239,11 @@
             "question": "Which technology did Satoshi implement to solve issues of centralization and double spends",
             "text": "To solve the earlier mentioned issues of centralization and possible double spends, Satoshi invented a solution based on a decentralized network of nodes.\n\nNodes are computers that are in constant contact with each other. This by itself is nothing new. The internet itself has a similar infrastructure of interconnected nodes.\n\nAll bitcoin nodes, however, store a copy of the ledger of all transactions in the history of the Bitcoin network.\n\nThis new, decentralized form of bookkeeping, called blockchain, was first successfully implemented in Bitcoin and is extremely resistant to tampering.\n",
             "title": "Peer-to-Peer Network",
-            "answers": ["The blockchain", "The internet", "A decentralized network of nodes"],
+            "answers": [
+              "The blockchain",
+              "The internet",
+              "A decentralized network of nodes"
+            ],
             "feedback": [
               "Correct! Satoshi was the first to successfully implement the blockchain - a concept first described in 1991 by Stuart Haber and W. Scott Stornetta. It's a decentralized form of bookkeeping that is resistant to tampering and allows users to make and verify transactions without the need for a central authority",
               "No. The internet is a global network of interconnected computers, but it was not invented by Satoshi and does not solve issues of centralization and double spends. Try again",
@@ -1385,7 +1409,11 @@
             "question": "How long does it take for a payment to be considered secure on the Lightning Network",
             "text": "In the Bitcoin network, transactions are grouped together in blocks, and new blocks are added to the blockchain about every 10 minutes. When a payment is made using Bitcoin, it is considered secure after it has been confirmed by six blocks, or about an hour.\n\nOn the Lightning Network, payments do not have to wait for block confirmations to be considered secure. Instead, they are instant and completed all at once in a matter of few seconds.\n\nThis makes it possible to use the Lightning Network for retail transactions, peer-to-peer payments, or any other situation where you need to make a payment immediately.\n",
             "title": "Instant Payments",
-            "answers": ["A matter of seconds", "10 minutes", "1 hour"],
+            "answers": [
+              "A matter of seconds",
+              "10 minutes",
+              "1 hour"
+            ],
             "feedback": [
               "Correct! This makes the Lightning Network a great option for situations where you need to make a payment immediately, such as retail transactions or peer-to-peer payments",
               "Incorrect! On the Bitcoin network, transactions are grouped into blocks that are added to the blockchain about every 10 minutes. However, on the Lightning Network, payments do not need to wait for block confirmations to be considered secure. Try again",
@@ -1491,7 +1519,11 @@
             "question": "What is the only thing that backs any money, according to Parker Lewis",
             "text": "The idea of backed money is contradictory, as the backing itself would then be considered money. Part of the value of money comes from its rarity. Bitcoin does not need to be backed by something else that is rare because it is inherently scarce.\n\nVerifiable and auditable through independent means, bitcoin is free of counterparty risk. There is no third party that must be trusted to keep and secure commodities or assets. If anything, it is possible that the future will be backed by bitcoin.\n\nAs Parker Lewis stated, \"Ultimately, bitcoin is backed by something, and it's the only thing that backs any money: the credibility of its monetary properties.\"\n",
             "title": "Should money be backed by something?",
-            "answers": ["The credibility of its monetary properties", "Rarity", "The color purple"],
+            "answers": [
+              "The credibility of its monetary properties",
+              "Rarity",
+              "The color purple"
+            ],
             "feedback": [
               "Spot on! According to Parker Lewis, the only thing that backs any money is the credibility of its monetary properties",
               "That's not quite right. While rarity can certainly contribute to the value of money, it is not the only thing that backs it. Try again",
@@ -1567,7 +1599,11 @@
             "question": "Is it accurate to claim that bitcoin's properties have led to an overall increase in criminal activity",
             "text": "Bitcoin is a neutral tool for exchanging value, and it has no inherent beliefs, opinions, or values. Its meaning is determined by how it is used. It is not accurate to claim that bitcoin's properties have led to an overall increase in criminal activity.\n\nCrime does not stem from access to tools, but rather from individual circumstances. If bitcoin is useful, it can be used by anyone, including criminals. If it is not useful, it cannot be used by anyone, including criminals.\n\nAs Parker Lewis stated, \"There is nothing inherent about the tools used to facilitate crimes that makes them criminal in themselves. Despite criminal use, no one is calling for the ban of roads, the internet, mail, etc.\"\n",
             "title": "Bitcoin is for Criminals",
-            "answers": ["Ոչ", "Այո", "It depends on the individual circumstances"],
+            "answers": [
+              "Ոչ",
+              "Այո",
+              "It depends on the individual circumstances"
+            ],
             "feedback": [
               "Well done! You've correctly identified that it is not accurate to claim that bitcoin's properties have led to an overall increase in criminal activity.",
               "I see you're a fan of sensational headlines and jumping to conclusions. Unfortunately, that's not based in reality",
@@ -2052,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink-ի լոգոն",
     "logInCreateAccount": "Մուտք գործել / ստեղծել հաշիվ",
     "createAccount": "Ստեղծել նոր հաշիվ",
     "exploreWallet": "Բացահայտել դրամապանակը",
@@ -2262,6 +2299,7 @@
     "redeemAmountFrom": "Հետ գնել {amountToRedeem: string} {domain: string}ից "
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Սկանավորել QR կոդը ձեր լուսանկարներից",
     "invalidContent": "Գտնվել է․ \n\n{found: string}\n\nՍա Բիթքոյնի վավեր հասցե կամ Lightning վաճարման հարցումը չէ։ ",
     "expiredContent": "Գտնվել է․\n\n{found: string}\n\nԱյս վճարման հարցումն անվավեր է։ ",
     "unresolvedContent": "Մենք գտանք՝\n\n{found: string}\n\nՉկարողացանք մշակել այս ծածկագիրը։ Հնարավոր է՝ այն ժամկետանց է, կամ ծառայությունը ժամանակավորապես անհասանելի է։ Խնդրեք նոր ծածկագիր կամ փորձեք ավելի ուշ։",
@@ -2736,7 +2774,9 @@
     "findingAccount": "Որոնվում է այս վճարման հաշիվը...",
     "txNotFoundInAccounts": "Այս վճարումը չի գտնվել այս սարքի ոչ մի հաշվում։ Այն կարող է պատկանել դուրս գրված հաշվի։",
     "txLoadFailed": "Չհաջողվեց բեռնել այս վճարումը։ Ստուգեք ձեր կապը և կրկին փորձեք։",
-    "switchedForPayment": "Անցում կատարվեց {identifier: string} հաշվին՝ այս վճարումը ցուցադրելու համար"
+    "switchedForPayment": "Անցում կատարվեց {identifier: string} հաշվին՝ այս վճարումը ցուցադրելու համար",
+    "copy": "Պատճենել {entry: string}",
+    "openInBrowser": "Բացել {entry: string} դիտարկիչում"
   },
   "FeeRatesScreen": {
     "title": "Վճարների սակագներ",
@@ -4242,12 +4282,12 @@
     "title": "Սա ոչ պահպանող հաշիվ է",
     "body": "Ավելին իմանալու համար կարդացեք մեր բլոգի գրառումը",
     "cta": "Կարդալ"
-  },
+    },
   "StaleCloudBundleBulletin": {
     "title": "Թարմացրեք ամպային պահուստը",
     "body": "Ձեր արտակարգ փաթեթը {provider}-ում հնացած է։ Կրկին պահուստավորեք ձեր դրամապանակը՝ այն թարմացնելու համար։",
     "cta": "Կրկին պահուստավորել"
-  },
+    },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Արտակարգ փաթեթ դեռ չկա։ Այն ստեղծվում է ձեր առաջին գործարքից հետո։",
     "exportFailed": "Չհաջողվեց ներբեռնել արտակարգ փաթեթը։"

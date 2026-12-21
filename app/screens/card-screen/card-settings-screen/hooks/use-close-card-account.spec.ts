@@ -1,11 +1,12 @@
-import { Alert } from 'react-native';
-import { it } from '@jest/globals';
-import { renderHook, act } from '@testing-library/react-hooks';
 import { CardStatus } from '@app/graphql/generated';
 import {
   CloseCardBlock,
   useCloseCardAccount,
 } from '@app/screens/card-screen/card-settings-screen/hooks';
+import { it } from '@jest/globals';
+import { act, renderHook } from '@testing-library/react-native';
+import { Alert } from 'react-native';
+import { graphQLErrors } from '../../../../../__tests__/helpers/apollo-errors';
 
 const mockCardCloseMutation = jest.fn();
 const mockToastShow = jest.fn();
@@ -50,8 +51,9 @@ jest.mock('@app/hooks/use-display-currency', () => ({
 }));
 
 jest.mock('@app/graphql/utils', () => ({
-  getErrorMessages: (errors: readonly { message: string }[]) =>
-    errors.map((e) => e.message).join(', '),
+  getErrorMessages: (
+    input: readonly { message: string }[] | { errors: readonly { message: string }[] },
+  ) => ('errors' in input ? input.errors : input).map((e) => e.message).join(', '),
 }));
 
 jest.mock('@app/i18n/i18n-react', () => ({
@@ -119,10 +121,10 @@ describe('useCloseCardAccount', () => {
         CloseCardBlock.NegativeBalance,
       ],
       ['reading zero with nothing pending', emptyBalance, undefined],
-    ])('with a balance %s is %s', (_, balance, block) => {
+    ])('with a balance %s is %s', async (_, balance, block) => {
       mockCardBalance = balance;
 
-      const { result } = renderHook(() => useCloseCardAccount());
+      const { result } = await renderHook(() => useCloseCardAccount());
 
       expect(result.current.closeBlock).toBe(block);
     });
@@ -134,21 +136,21 @@ describe('useCloseCardAccount', () => {
       [CloseCardBlock.PendingTransactions, 'Payments pending'],
       [CloseCardBlock.PositiveBalance, 'Balance of ~50000 sats'],
       [CloseCardBlock.NegativeBalance, 'Failed to close card account'],
-    ])('tells the member why for %s', (block, message) => {
+    ])('tells the member why for %s', async (block, message) => {
       mockCardBalance = { availableSats: 50000, pendingSats: 0 };
 
-      const { result } = renderHook(() => useCloseCardAccount());
-      act(() => result.current.showCloseBlock(block));
+      const { result } = await renderHook(() => useCloseCardAccount());
+      await act(() => result.current.showCloseBlock(block));
 
       expect(alertSpy).toHaveBeenCalledWith('Warning', message);
     });
 
-    it('still tells the member about the balance when it cannot be converted', () => {
+    it('still tells the member about the balance when it cannot be converted', async () => {
       mockCardBalance = { availableSats: 50000, pendingSats: 0 };
       mockMoneyAmountToDisplayCurrencyString.mockReturnValueOnce(undefined as unknown as string);
 
-      const { result } = renderHook(() => useCloseCardAccount());
-      act(() => result.current.showCloseBlock(CloseCardBlock.PositiveBalance));
+      const { result } = await renderHook(() => useCloseCardAccount());
+      await act(() => result.current.showCloseBlock(CloseCardBlock.PositiveBalance));
 
       expect(alertSpy).toHaveBeenCalledWith('Warning', 'Balance of ');
     });
@@ -167,7 +169,7 @@ describe('useCloseCardAccount', () => {
     ])('and does not cancel when %s', async (_, latest, message) => {
       answerRefetch(latest);
 
-      const { result } = renderHook(() => useCloseCardAccount());
+      const { result } = await renderHook(() => useCloseCardAccount());
       await act(async () => {
         await result.current.closeCard();
       });
@@ -180,7 +182,7 @@ describe('useCloseCardAccount', () => {
     it('and does not cancel when the balance cannot be read', async () => {
       mockRefetchBalance.mockRejectedValue(new Error('Symphony down'));
 
-      const { result } = renderHook(() => useCloseCardAccount());
+      const { result } = await renderHook(() => useCloseCardAccount());
       await act(async () => {
         await result.current.closeCard();
       });
@@ -192,7 +194,7 @@ describe('useCloseCardAccount', () => {
     it('and does not cancel when the answer has no data', async () => {
       mockRefetchBalance.mockResolvedValue({ data: undefined });
 
-      const { result } = renderHook(() => useCloseCardAccount());
+      const { result } = await renderHook(() => useCloseCardAccount());
       await act(async () => {
         await result.current.closeCard();
       });
@@ -212,11 +214,11 @@ describe('useCloseCardAccount', () => {
         data: { cardUpdate: { id: 'card-123', status: CardStatus.Canceled } },
       });
 
-      const { result } = renderHook(() => useCloseCardAccount());
+      const { result } = await renderHook(() => useCloseCardAccount());
       expect(result.current.loading).toBe(false);
 
       let first: Promise<void> = Promise.resolve();
-      act(() => {
+      await act(() => {
         first = result.current.closeCard();
       });
       expect(result.current.loading).toBe(true);
@@ -240,7 +242,7 @@ describe('useCloseCardAccount', () => {
         data: { cardUpdate: { id: 'card-123', status: CardStatus.Canceled } },
       });
 
-      const { result } = renderHook(() => useCloseCardAccount());
+      const { result } = await renderHook(() => useCloseCardAccount());
       const { closeCard } = result.current;
       await act(async () => {
         await Promise.all([closeCard(), closeCard()]);
@@ -252,19 +254,19 @@ describe('useCloseCardAccount', () => {
     });
   });
 
-  it("reads the member's Card Balance only with a card", () => {
-    renderHook(() => useCloseCardAccount());
+  it("reads the member's Card Balance only with a card", async () => {
+    await renderHook(() => useCloseCardAccount());
     expect(mockUseCardBalance).toHaveBeenLastCalledWith({ skip: false });
 
     mockUseCardData.mockReturnValue({ card: null, hasPhysicalCard: false });
-    renderHook(() => useCloseCardAccount());
+    await renderHook(() => useCloseCardAccount());
     expect(mockUseCardBalance).toHaveBeenLastCalledWith({ skip: true });
   });
 
   it('does nothing when card is not available', async () => {
     mockUseCardData.mockReturnValue({ card: null, hasPhysicalCard: false });
 
-    const { result } = renderHook(() => useCloseCardAccount());
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     await act(async () => {
       await result.current.closeCard();
@@ -278,7 +280,7 @@ describe('useCloseCardAccount', () => {
       data: { cardUpdate: { id: 'card-123', status: CardStatus.Canceled } },
     });
 
-    const { result } = renderHook(() => useCloseCardAccount());
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     await act(async () => {
       await result.current.closeCard();
@@ -294,7 +296,7 @@ describe('useCloseCardAccount', () => {
       data: { cardUpdate: { id: 'card-123', status: CardStatus.Canceled } },
     });
 
-    const { result } = renderHook(() => useCloseCardAccount());
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     await act(async () => {
       await result.current.closeCard();
@@ -315,10 +317,10 @@ describe('useCloseCardAccount', () => {
   it('shows toast on GraphQL errors', async () => {
     mockCardCloseMutation.mockResolvedValue({
       data: null,
-      errors: [{ message: 'Card not found' }],
+      error: graphQLErrors('Card not found'),
     });
 
-    const { result } = renderHook(() => useCloseCardAccount());
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     await act(async () => {
       await result.current.closeCard();
@@ -335,7 +337,7 @@ describe('useCloseCardAccount', () => {
       data: { cardUpdate: null },
     });
 
-    const { result } = renderHook(() => useCloseCardAccount());
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     await act(async () => {
       await result.current.closeCard();
@@ -353,7 +355,7 @@ describe('useCloseCardAccount', () => {
   it('shows toast on thrown error', async () => {
     mockCardCloseMutation.mockRejectedValue(new Error('Network failure'));
 
-    const { result } = renderHook(() => useCloseCardAccount());
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     await act(async () => {
       await result.current.closeCard();
@@ -362,6 +364,20 @@ describe('useCloseCardAccount', () => {
     expect(mockToastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: 'Network failure' }),
     );
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('stays silent when the mutation throws something that is not an Error', async () => {
+    // Looks off: a non-Error rejection gives the user no feedback at all.
+    mockCardCloseMutation.mockRejectedValue('boom');
+
+    const { result } = await renderHook(() => useCloseCardAccount());
+
+    await act(async () => {
+      await result.current.closeCard();
+    });
+
+    expect(mockToastShow).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
   });
 });

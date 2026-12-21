@@ -1,11 +1,14 @@
-import { useCallback } from 'react';
-
-import { gql, useApolloClient } from '@apollo/client';
+import { gql } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import { updateCountryCode } from '@app/graphql/client-only-query';
-import { RegionCheckDocument, RegionCheckQuery, useRegionCheckQuery } from '@app/graphql/generated';
-import { CountryCode } from 'libphonenumber-js/mobile';
-
+import {
+  RegionCheckDocument,
+  type RegionCheckQuery,
+  useRegionCheckQuery,
+} from '@app/graphql/generated';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
+import type { CountryCode } from 'libphonenumber-js/mobile';
+import { useCallback } from 'react';
 
 gql`
   query regionCheck {

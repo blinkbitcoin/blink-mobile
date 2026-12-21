@@ -1,13 +1,12 @@
+import { WalletCurrency } from '@app/graphql/generated';
+import { getTransactionDescription } from '@app/self-custodial/mappers/transaction-description';
 import {
+  type NormalizedTransaction,
   PaymentType,
   TransactionDirection,
   TransactionStatus,
-  type NormalizedTransaction,
 } from '@app/types/transaction';
-import { WalletCurrency } from '@app/graphql/generated';
 import { AccountType } from '@app/types/wallet';
-
-import { getTransactionDescription } from '@app/self-custodial/mappers/transaction-description';
 
 const createTx = (overrides: Partial<NormalizedTransaction> = {}): NormalizedTransaction => ({
   id: 'tx-1',
@@ -139,5 +138,19 @@ describe('getTransactionDescription', () => {
   it('returns generic payment as fallback', () => {
     const tx = createTx({ paymentType: 'unknown' as PaymentType });
     expect(getTransactionDescription(tx, mockLL)).toBe('Payment');
+  });
+
+  it('passes an unmapped token ticker through unchanged', () => {
+    expect(getTransactionDescription(createTx({ tokenTicker: 'EURC' }), mockLL)).toBe(
+      'EURC transfer',
+    );
+    expect(
+      getTransactionDescription(createTx({ isConversion: true, tokenTicker: 'EURC' }), mockLL),
+    ).toBe('Transfer from EURC Balance');
+  });
+
+  it('falls through a whitespace-only memo to the generated description', () => {
+    const tx = createTx({ memo: '   ', paymentType: PaymentType.Spark });
+    expect(getTransactionDescription(tx, mockLL)).toBe('Spark transfer');
   });
 });

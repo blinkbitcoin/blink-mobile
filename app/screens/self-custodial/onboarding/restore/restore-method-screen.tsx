@@ -1,19 +1,18 @@
-import React, { useCallback } from 'react';
-import { Platform } from 'react-native';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
-import { PhraseStep, RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback } from 'react';
+import { Platform } from 'react-native';
 
 import { CredentialError, useCredentialBackup } from '../hooks';
 import { OnboardingScreenLayout } from '../layouts';
@@ -77,21 +76,21 @@ export const RestoreMethodScreen: React.FC = () => {
     <OnboardingScreenLayout
       footer={
         <>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={cloudProvider}
             onPress={() => navigation.navigate('selfCustodialCloudRestore')}
             {...testProps('restore-cloud-button')}
           />
           {/* TODO: disabled on iOS while credential-based restore integration is completed */}
           {Platform.OS !== 'ios' && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={LL.BackupScreen.BackupMethod.passwordManager()}
               onPress={handleCredentialRestore}
               loading={credentialLoading}
               {...testProps('restore-credential-button')}
             />
           )}
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.BackupScreen.BackupMethod.manualBackup()}
             onPress={() =>
               navigation.navigate('selfCustodialRestorePhrase', {

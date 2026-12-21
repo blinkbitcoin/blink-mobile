@@ -1,9 +1,8 @@
-import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
-
-import RedeemBitcoinDetailScreen from '@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-detail-screen';
 import { WalletCurrency } from '@app/graphql/generated';
+import RedeemBitcoinDetailScreen from '@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-detail-screen';
 import { AccountType } from '@app/types/wallet';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 
@@ -12,12 +11,14 @@ const mockReplace = jest.fn();
 const mockUsePayments = jest.fn();
 const mockUsePaymentRequestQuery = jest.fn();
 const mockUsePriceConversion = jest.fn();
+const mockSetOptions = jest.fn();
+const mockAmountInput = jest.fn();
 
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({
     navigate: mockNavigate,
     replace: mockReplace,
-    setOptions: jest.fn(),
+    setOptions: mockSetOptions,
   }),
 }));
 
@@ -71,7 +72,10 @@ jest.mock('@app/i18n/i18n-react', () => {
 });
 
 jest.mock('@app/components/amount-input', () => ({
-  AmountInput: () => null,
+  AmountInput: (props: unknown) => {
+    mockAmountInput(props);
+    return null;
+  },
 }));
 
 jest.mock('@app/components/screen', () => {
@@ -83,11 +87,11 @@ jest.mock('@app/components/screen', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => {
+jest.mock('@app/components/atomic/blink-primary-button', () => {
   const ReactActual = jest.requireActual('react');
   const { TouchableOpacity, Text } = jest.requireActual('react-native');
   return {
-    GaloyPrimaryButton: ({
+    BlinkPrimaryButton: ({
       title,
       onPress,
       disabled,
@@ -114,8 +118,15 @@ jest.mock('@rn-vui/themed', () => {
   return {
     makeStyles: (fn: (theme: { colors: Record<string, string> }) => Record<string, object>) => () =>
       fn({ colors: { error: '#f00', textMuted: '#777', surfaceInteractive: '#eee' } }),
-    Text: ({ children }: { children: React.ReactNode }) =>
-      ReactActual.createElement('Text', null, children),
+    Text: ({
+      children,
+      style,
+      testID,
+    }: {
+      children: React.ReactNode;
+      style?: object;
+      testID?: string;
+    }) => ReactActual.createElement('Text', { style, testID }, children),
     useTheme: () => ({ theme: { mode: 'dark' } }),
   };
 });
@@ -163,11 +174,11 @@ describe('RedeemBitcoinDetailScreen', () => {
     });
 
     const route = buildRoute();
-    const { getByTestId } = render(<RedeemBitcoinDetailScreen route={route} />);
+    const { getByTestId } = await render(<RedeemBitcoinDetailScreen route={route} />);
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('redeem-button'));
+    await fireEvent.press(getByTestId('redeem-button'));
 
     expect(mockReplace).toHaveBeenCalledTimes(1);
     const [name, params] = mockReplace.mock.calls[0];
@@ -183,11 +194,11 @@ describe('RedeemBitcoinDetailScreen', () => {
     mockUsePaymentRequestQuery.mockReturnValue({ data: undefined });
 
     const route = buildRoute();
-    const { getByTestId } = render(<RedeemBitcoinDetailScreen route={route} />);
+    const { getByTestId } = await render(<RedeemBitcoinDetailScreen route={route} />);
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('redeem-button'));
+    await fireEvent.press(getByTestId('redeem-button'));
 
     expect(mockReplace).toHaveBeenCalledTimes(1);
     const [name, params] = mockReplace.mock.calls[0];
@@ -202,11 +213,11 @@ describe('RedeemBitcoinDetailScreen', () => {
     mockUsePaymentRequestQuery.mockReturnValue({ data: undefined });
 
     const route = buildRoute();
-    const { getByTestId } = render(<RedeemBitcoinDetailScreen route={route} />);
+    const { getByTestId } = await render(<RedeemBitcoinDetailScreen route={route} />);
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('redeem-button'));
+    await fireEvent.press(getByTestId('redeem-button'));
 
     expect(mockReplace).not.toHaveBeenCalled();
   });
@@ -216,11 +227,11 @@ describe('RedeemBitcoinDetailScreen', () => {
     mockUsePaymentRequestQuery.mockReturnValue({ data: undefined });
 
     const route = buildRoute();
-    const { getByTestId } = render(<RedeemBitcoinDetailScreen route={route} />);
+    const { getByTestId } = await render(<RedeemBitcoinDetailScreen route={route} />);
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('redeem-button'));
+    await fireEvent.press(getByTestId('redeem-button'));
 
     expect(mockReplace).toHaveBeenCalledTimes(1);
     const [, params] = mockReplace.mock.calls[0];
@@ -255,11 +266,11 @@ describe('RedeemBitcoinDetailScreen', () => {
       },
     } as unknown as Parameters<typeof RedeemBitcoinDetailScreen>[0]['route'];
 
-    const { getByTestId } = render(<RedeemBitcoinDetailScreen route={route} />);
+    const { getByTestId } = await render(<RedeemBitcoinDetailScreen route={route} />);
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('redeem-button'));
+    await fireEvent.press(getByTestId('redeem-button'));
 
     const [, params] = mockReplace.mock.calls[0];
     expect(params.minWithdrawableSatoshis.amount).toBe(2);
@@ -270,12 +281,174 @@ describe('RedeemBitcoinDetailScreen', () => {
     mockUsePayments.mockReturnValue({ accountType: AccountType.SelfCustodial });
     mockUsePaymentRequestQuery.mockReturnValue({ data: undefined });
 
-    render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
+    await render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
 
     await flushEffects();
 
     expect(mockUsePaymentRequestQuery).toHaveBeenCalledWith(
       expect.objectContaining({ skip: true }),
     );
+  });
+
+  describe('rendering', () => {
+    const routeWith = (overrides: Record<string, unknown>) =>
+      ({
+        params: {
+          receiveDestination: {
+            validDestination: {
+              ...buildRoute().params.receiveDestination.validDestination,
+              ...overrides,
+            },
+          },
+        },
+      }) as unknown as Parameters<typeof RedeemBitcoinDetailScreen>[0]['route'];
+
+    type AmountInputProps = {
+      walletCurrency: WalletCurrency;
+      unitOfAccountAmount: { amount: number };
+      setAmount: (amount: unknown) => void;
+      canSetAmount: boolean;
+      minAmount: { amount: number };
+      maxAmount: { amount: number };
+    };
+    const lastAmountInputProps = (): AmountInputProps =>
+      mockAmountInput.mock.calls[mockAmountInput.mock.calls.length - 1][0];
+
+    beforeEach(() => {
+      mockUsePayments.mockReturnValue({ accountType: AccountType.SelfCustodial });
+      mockUsePaymentRequestQuery.mockReturnValue({ data: undefined });
+    });
+
+    it('renders nothing and logs when price conversion is unavailable', async () => {
+      const logSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+      mockUsePriceConversion.mockReturnValue({ convertMoneyAmount: undefined });
+
+      const { toJSON } = await render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
+      await flushEffects();
+
+      expect(toJSON()).toBeNull();
+      expect(logSpy).toHaveBeenCalledWith('convertMoneyAmount is undefined');
+      logSpy.mockRestore();
+    });
+
+    it('titles the screen for a bitcoin redemption', async () => {
+      await render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
+      await flushEffects();
+
+      expect(mockSetOptions).toHaveBeenCalledWith({ title: 'Redeem Bitcoin' });
+      expect(mockSetOptions).not.toHaveBeenCalledWith({
+        title: 'Redeem to Dollar account',
+      });
+    });
+
+    it('shows the description, the source domain and a flexible amount range', async () => {
+      const { getByText, getByTestId, queryByText } = await render(
+        <RedeemBitcoinDetailScreen route={buildRoute()} />,
+      );
+      await flushEffects();
+
+      expect(getByTestId('description')).toBeTruthy();
+      expect(getByText('voucher description')).toBeTruthy();
+      expect(getByText('Amount to redeem')).toBeTruthy();
+      expect(queryByText('min-max')).toBeTruthy();
+      expect(queryByText('BTC')).toBeNull();
+      expect(lastAmountInputProps()).toEqual(
+        expect.objectContaining({
+          walletCurrency: WalletCurrency.Btc,
+          canSetAmount: true,
+          unitOfAccountAmount: expect.objectContaining({ amount: 1 }),
+          minAmount: expect.objectContaining({ amount: 1 }),
+          maxAmount: expect.objectContaining({ amount: 100_000 }),
+        }),
+      );
+    });
+
+    it('hides the description and the range for a fixed-amount voucher', async () => {
+      const { queryByTestId, queryByText } = await render(
+        <RedeemBitcoinDetailScreen
+          route={routeWith({
+            defaultDescription: '',
+            minWithdrawable: 5_000_000,
+            maxWithdrawable: 5_000_000,
+          })}
+        />,
+      );
+      await flushEffects();
+
+      expect(queryByTestId('description')).toBeNull();
+      expect(queryByText('min-max')).toBeNull();
+      expect(lastAmountInputProps().canSetAmount).toBe(false);
+    });
+
+    it('styles the range as info while the amount is in range and as an error outside it', async () => {
+      const { getByText } = await render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
+      await flushEffects();
+
+      expect(getByText('min-max').props.style).toEqual({ color: '#777', fontSize: 14 });
+
+      await act(() => {
+        lastAmountInputProps().setAmount({
+          amount: 200_000,
+          currency: WalletCurrency.Btc,
+          currencyCode: 'BTC',
+        });
+      });
+
+      expect(getByText('min-max').props.style).toEqual({ color: '#f00', fontSize: 14 });
+
+      await act(() => {
+        lastAmountInputProps().setAmount({
+          amount: 0,
+          currency: WalletCurrency.Btc,
+          currencyCode: 'BTC',
+        });
+      });
+
+      expect(getByText('min-max').props.style).toEqual({ color: '#f00', fontSize: 14 });
+    });
+
+    it.each([
+      ['has no converted amount', null],
+      ['is above the maximum', 100_001],
+      ['is below the minimum', 0],
+    ])('disables the redeem button when the converted amount %s', async (_, amount) => {
+      mockUsePriceConversion.mockReturnValue({
+        convertMoneyAmount: jest
+          .fn()
+          .mockReturnValue({ amount, currency: WalletCurrency.Btc, currencyCode: 'BTC' }),
+      });
+
+      const { getByTestId } = await render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
+      await flushEffects();
+
+      expect(getByTestId('redeem-button').props.accessibilityState).toEqual({
+        disabled: true,
+      });
+    });
+
+    it('forwards the entered amount, the settlement and the display conversion', async () => {
+      const convertMoneyAmount = jest.fn().mockReturnValue(baseBtcAmount);
+      mockUsePriceConversion.mockReturnValue({ convertMoneyAmount });
+
+      const { getByTestId } = await render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
+      await flushEffects();
+
+      expect(getByTestId('redeem-button').props.accessibilityState).toEqual({
+        disabled: false,
+      });
+      await fireEvent.press(getByTestId('redeem-button'));
+
+      const [, params] = mockReplace.mock.calls[0];
+      expect(params).toEqual(
+        expect.objectContaining({
+          domain: 'example.com',
+          defaultDescription: 'voucher description',
+          unitOfAccountAmount: expect.objectContaining({ amount: 1 }),
+          settlementAmount: baseBtcAmount,
+          displayAmount: baseBtcAmount,
+        }),
+      );
+      expect(convertMoneyAmount).toHaveBeenCalledWith(baseBtcAmount, 'DisplayCurrency');
+    });
   });
 });

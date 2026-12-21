@@ -1,9 +1,7 @@
-import React from 'react';
-import { render, fireEvent, act } from '@testing-library/react-native';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { WalletCurrency } from '@app/graphql/generated';
-
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { InsufficientBalanceScreen } from '@app/screens/card-screen/onboarding/investment-flow';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 jest.mock('@react-native-community/blur', () => ({
@@ -56,7 +54,7 @@ jest.mock('@app/screens/card-screen/onboarding/investment-flow/use-investment-fu
 }));
 
 const renderScreen = async () => {
-  const utils = render(
+  const utils = await render(
     <ContextForScreen>
       <InsufficientBalanceScreen />
     </ContextForScreen>,
@@ -96,7 +94,7 @@ describe('InsufficientBalanceScreen', () => {
   it('names the dollar wallet when that is where the balance is', async () => {
     mockFunding.current = { ...mockFunding.current, balanceCurrency: WalletCurrency.Usd };
 
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = await render(
       <ContextForScreen>
         <InsufficientBalanceScreen />
       </ContextForScreen>,
@@ -112,7 +110,7 @@ describe('InsufficientBalanceScreen', () => {
   it('shows a spinner in place of the figures while the balance is loading', async () => {
     mockFunding.current = { ...mockFunding.current, isLoading: true };
 
-    const { getByTestId, queryByText, getByText } = render(
+    const { getByTestId, queryByText, getByText } = await render(
       <ContextForScreen>
         <InsufficientBalanceScreen />
       </ContextForScreen>,
@@ -124,7 +122,7 @@ describe('InsufficientBalanceScreen', () => {
     expect(queryByText(/Deposit more than/)).toBeNull();
 
     await act(async () => {
-      fireEvent.press(getByText('Deposit'));
+      await fireEvent.press(getByText('Deposit'));
     });
     expect(mockNavigate).not.toHaveBeenCalled();
   });
@@ -132,7 +130,7 @@ describe('InsufficientBalanceScreen', () => {
   /** The balance is read live: once a deposit covers the amount there is nothing left
    *  to say here, and the step underneath takes over with the money in place. */
   it('closes on its own once the balance covers the investment', async () => {
-    const { rerender } = render(
+    const { rerender } = await render(
       <ContextForScreen>
         <InsufficientBalanceScreen />
       </ContextForScreen>,
@@ -147,7 +145,7 @@ describe('InsufficientBalanceScreen', () => {
       hasEnoughBalance: true,
     };
     await act(async () => {
-      rerender(
+      await rerender(
         <ContextForScreen>
           <InsufficientBalanceScreen />
         </ContextForScreen>,
@@ -168,7 +166,7 @@ describe('InsufficientBalanceScreen', () => {
       hasEnoughBalance: true,
     };
 
-    const { rerender } = render(
+    const { rerender } = await render(
       <ContextForScreen>
         <InsufficientBalanceScreen />
       </ContextForScreen>,
@@ -178,7 +176,7 @@ describe('InsufficientBalanceScreen', () => {
 
     mockIsFocused.current = true;
     await act(async () => {
-      rerender(
+      await rerender(
         <ContextForScreen>
           <InsufficientBalanceScreen />
         </ContextForScreen>,
@@ -195,7 +193,7 @@ describe('InsufficientBalanceScreen', () => {
       isLoading: true,
     };
 
-    render(
+    await render(
       <ContextForScreen>
         <InsufficientBalanceScreen />
       </ContextForScreen>,
@@ -285,7 +283,7 @@ describe('InsufficientBalanceScreen', () => {
       const { getByText } = await renderScreen();
 
       await act(async () => {
-        fireEvent.press(getByText('Convert'));
+        await fireEvent.press(getByText('Convert'));
       });
 
       expect(mockNavigate).toHaveBeenCalledWith('conversionDetails');
@@ -295,7 +293,7 @@ describe('InsufficientBalanceScreen', () => {
   it('navigates to the receive screen when deposit is pressed', async () => {
     const { getByText } = await renderScreen();
     await act(async () => {
-      fireEvent.press(getByText('Deposit'));
+      await fireEvent.press(getByText('Deposit'));
     });
     expect(mockNavigate).toHaveBeenCalledWith('receiveBitcoin');
   });

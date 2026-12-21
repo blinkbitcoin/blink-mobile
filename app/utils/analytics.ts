@@ -1,15 +1,19 @@
 /* eslint-disable camelcase */
-import { GaloyInstanceName } from '@app/config/galoy-instances';
-import { PaymentSendResult, PhoneCodeChannelType, WalletCurrency } from '@app/graphql/generated';
-import { ValidatePhoneCodeErrorsType } from '@app/screens/phone-auth-screen';
-import { InvoiceType } from '@app/screens/receive-bitcoin-screen/payment/index.types';
-import { ParseDestinationResult } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
+import type { BlinkInstanceName } from '@app/config/blink-instances';
+import type {
+  PaymentSendResult,
+  PhoneCodeChannelType,
+  WalletCurrency,
+} from '@app/graphql/generated';
+import type { ValidatePhoneCodeErrorsType } from '@app/screens/phone-auth-screen';
+import type { InvoiceType } from '@app/screens/receive-bitcoin-screen/payment/index.types';
+import type { ParseDestinationResult } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
 import {
   isCustodialAnalyticsDomain,
   reportCustodialEvent,
 } from '@app/self-custodial/analytics-identity';
 import { measure, ScEvent } from '@app/self-custodial/measurement';
-import {
+import type {
   AuthenticatorApp,
   LoginMethod,
   SetupKeyBackupOption,
@@ -18,29 +22,29 @@ import {
   TwoFactorReminderReason,
   TwoFactorTier,
 } from '@app/types/two-factor-enforcement';
-import { PaymentType as ParsedPaymentType } from '@blinkbitcoin/blink-client';
-import analytics from '@react-native-firebase/analytics';
+import type { PaymentType as ParsedPaymentType } from '@blinkbitcoin/blink-client';
+import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
 
 export const logRequestAuthCode = ({
   instance,
   channel,
 }: {
-  instance: GaloyInstanceName;
+  instance: BlinkInstanceName;
   channel: PhoneCodeChannelType;
 }) => {
-  analytics().logEvent('request_auth_code', { instance, channel });
+  logEvent(getAnalytics(), 'request_auth_code', { instance, channel });
 };
 
 export const logCreatedDeviceAccount = () => {
-  analytics().logEvent('created_device_account');
+  logEvent(getAnalytics(), 'created_device_account');
 };
 
 export const logAttemptCreateDeviceAccount = () => {
-  analytics().logEvent('attempt_create_device_account');
+  logEvent(getAnalytics(), 'attempt_create_device_account');
 };
 
 export const logCreateDeviceAccountFailure = () => {
-  analytics().logEvent('create_device_account_failure');
+  logEvent(getAnalytics(), 'create_device_account_failure');
 };
 
 export const logGetStartedAction = ({
@@ -50,38 +54,38 @@ export const logGetStartedAction = ({
   action: 'log_in' | 'create_device_account' | 'explore_wallet' | 'login_with_email';
   createDeviceAccountEnabled: boolean;
 }) => {
-  analytics().logEvent('get_started_action', {
+  logEvent(getAnalytics(), 'get_started_action', {
     action,
     create_device_account_enabled: createDeviceAccountEnabled,
   });
 };
 
 export const logValidateAuthCodeFailure = ({ error }: { error: ValidatePhoneCodeErrorsType }) => {
-  analytics().logEvent('validate_auth_code_failure', {
+  logEvent(getAnalytics(), 'validate_auth_code_failure', {
     error,
   });
 };
 
 export const logStartCaptcha = () => {
-  analytics().logEvent('start_captcha');
+  logEvent(getAnalytics(), 'start_captcha');
 };
 
 export const logUpgradeLoginAttempt = () => {
-  analytics().logEvent('upgrade_login_attempt');
+  logEvent(getAnalytics(), 'upgrade_login_attempt');
 };
 
 export const logAddPhoneAttempt = () => {
-  analytics().logEvent('add_phone_attempt');
+  logEvent(getAnalytics(), 'add_phone_attempt');
 };
 
 export const logUpgradeLoginSuccess = () => {
-  analytics().logEvent('upgrade_login_success');
+  logEvent(getAnalytics(), 'upgrade_login_success');
 };
 
 /** A custodial-era event, sent only once GA4 is under the custodial identity (held through
  *  a transition to it) and never for a self-custodial account. */
 const logCustodialEvent = (name: string, params: Record<string, unknown>) =>
-  reportCustodialEvent(() => analytics().logEvent(name, params));
+  reportCustodialEvent(() => logEvent(getAnalytics(), name, params));
 
 /** A self-custodial parse reports as sc_payment_destination_parsed, which its own gate
  *  sends only for an Enhanced account; the payment_destination_* events stay custodial. */
@@ -181,7 +185,7 @@ type LogGeneratePaymentRequestParams = {
 };
 
 export const logGeneratePaymentRequest = (params: LogGeneratePaymentRequestParams) => {
-  analytics().logEvent('generate_payment_request', {
+  logEvent(getAnalytics(), 'generate_payment_request', {
     payment_type: params.paymentType.toLowerCase(),
     has_amount: params.hasAmount,
     receiving_wallet: params.receivingWallet,
@@ -189,15 +193,15 @@ export const logGeneratePaymentRequest = (params: LogGeneratePaymentRequestParam
 };
 
 export const logEnterForeground = () => {
-  analytics().logEvent('enter_foreground');
+  logEvent(getAnalytics(), 'enter_foreground');
 };
 
 export const logEnterBackground = () => {
-  analytics().logEvent('enter_background');
+  logEvent(getAnalytics(), 'enter_background');
 };
 
 export const logLogout = () => {
-  analytics().logEvent('logout');
+  logEvent(getAnalytics(), 'logout');
 };
 
 type LogToastShownParams = {
@@ -207,7 +211,7 @@ type LogToastShownParams = {
 };
 
 export const logToastShown = (params: LogToastShownParams) => {
-  analytics().logEvent('toast_shown', {
+  logEvent(getAnalytics(), 'toast_shown', {
     message: params.message,
     type: params.type,
     is_translated: params.isTranslated,
@@ -226,11 +230,11 @@ const twoFactorPromptEventParams = ({ tier, prompt, reason }: LogTwoFactorPrompt
   reason === undefined ? { tier, prompt } : { tier, prompt, reason };
 
 export const logTwoFactorPromptShown = (params: LogTwoFactorPromptParams) => {
-  analytics().logEvent('two_factor_prompt_shown', twoFactorPromptEventParams(params));
+  logEvent(getAnalytics(), 'two_factor_prompt_shown', twoFactorPromptEventParams(params));
 };
 
 export const logTwoFactorPromptDismissed = (params: LogTwoFactorPromptParams) => {
-  analytics().logEvent('two_factor_prompt_dismissed', twoFactorPromptEventParams(params));
+  logEvent(getAnalytics(), 'two_factor_prompt_dismissed', twoFactorPromptEventParams(params));
 };
 
 type LogTwoFactorSetupStartedParams = {
@@ -239,7 +243,7 @@ type LogTwoFactorSetupStartedParams = {
 };
 
 export const logTwoFactorSetupStarted = (params: LogTwoFactorSetupStartedParams) => {
-  analytics().logEvent('two_factor_setup_started', {
+  logEvent(getAnalytics(), 'two_factor_setup_started', {
     tier: params.tier,
     method: params.method,
   });
@@ -250,7 +254,7 @@ type LogTwoFactorNonCustodialChosenParams = {
 };
 
 export const logTwoFactorNonCustodialChosen = (params: LogTwoFactorNonCustodialChosenParams) => {
-  analytics().logEvent('two_factor_non_custodial_chosen', {
+  logEvent(getAnalytics(), 'two_factor_non_custodial_chosen', {
     tier: params.tier,
   });
 };
@@ -268,7 +272,7 @@ type LogTwoFactorSetupCompletedParams = {
  *  adoption the prompts are measured by, joinable to the prompt that led to it. */
 export const logTwoFactorSetupCompleted = (params: LogTwoFactorSetupCompletedParams) => {
   const promptParams = params.prompt === undefined ? {} : { prompt: params.prompt };
-  analytics().logEvent('two_factor_setup_completed', {
+  logEvent(getAnalytics(), 'two_factor_setup_completed', {
     tier: params.tier,
     is_enforced: params.isEnforced,
     ...promptParams,
@@ -281,13 +285,13 @@ type LogAuthenticatorAppSelectedParams = {
 
 /** A recommended authenticator app opened in its store. */
 export const logAuthenticatorAppSelected = (params: LogAuthenticatorAppSelectedParams) => {
-  analytics().logEvent('two_factor_education_app_selected', { app: params.app });
+  logEvent(getAnalytics(), 'two_factor_education_app_selected', { app: params.app });
 };
 
 /** The onboarding left for the setup itself, with an app at hand, once per
  *  registration. */
 export const logAuthenticatorEducationCompleted = () => {
-  analytics().logEvent('two_factor_education_completed');
+  logEvent(getAnalytics(), 'two_factor_education_completed');
 };
 
 type LogSetupKeyBackupOptionSelectedParams = {
@@ -296,7 +300,7 @@ type LogSetupKeyBackupOptionSelectedParams = {
 
 /** A backup option used for a new authenticator's setup key. Never the key itself. */
 export const logSetupKeyBackupOptionSelected = (params: LogSetupKeyBackupOptionSelectedParams) => {
-  analytics().logEvent('two_factor_key_backup_option_selected', {
+  logEvent(getAnalytics(), 'two_factor_key_backup_option_selected', {
     option: params.option,
   });
 };
@@ -308,13 +312,13 @@ type LogTwoFactorTurnOffParams = {
 /** Turning the authenticator off was asked for from the settings, at the tier the
  *  account reached. */
 export const logTwoFactorDisableAttempted = (params: LogTwoFactorTurnOffParams) => {
-  analytics().logEvent('two_factor_disable_attempted', { tier: params.tier });
+  logEvent(getAnalytics(), 'two_factor_disable_attempted', { tier: params.tier });
 };
 
 /** Turning the authenticator off was refused: the account reached the enforced
  *  tier, or the server found a balance that high. */
 export const logTwoFactorDisableBlocked = (params: LogTwoFactorTurnOffParams) => {
-  analytics().logEvent('two_factor_disable_blocked', { tier: params.tier });
+  logEvent(getAnalytics(), 'two_factor_disable_blocked', { tier: params.tier });
 };
 
 type LogLoginMethodCodeFailedParams = {
@@ -324,7 +328,7 @@ type LogLoginMethodCodeFailedParams = {
 /** The authenticator's code for adding the email or the phone number, refused as
  *  wrong. */
 export const logLoginMethodCodeFailed = (params: LogLoginMethodCodeFailedParams) => {
-  analytics().logEvent('login_method_code_failed', { login_method: params.loginMethod });
+  logEvent(getAnalytics(), 'login_method_code_failed', { login_method: params.loginMethod });
 };
 
 /** The splash reports one thing only: that someone turned it off, and from where. A

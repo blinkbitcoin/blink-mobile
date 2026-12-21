@@ -1,16 +1,11 @@
-import { useCallback } from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useMigrationCheckpointState } from '@app/screens/account-migration/hooks';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { measureFor, ScEvent } from '@app/self-custodial/measurement';
 import {
-  BackupMethod,
+  type BackupMethod,
   BackupStatus,
   markBackupCompletedFor,
   useBackupState,
@@ -18,6 +13,9 @@ import {
 import { AccountMode } from '@app/types/account';
 import { reportError } from '@app/utils/error-logging';
 import { toastShow } from '@app/utils/toast';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback } from 'react';
 
 type CompleteBackupOptions = {
   method: BackupMethod;

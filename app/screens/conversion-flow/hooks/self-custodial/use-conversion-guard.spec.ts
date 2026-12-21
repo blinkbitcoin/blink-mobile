@@ -1,13 +1,12 @@
-import { renderHook, waitFor } from '@testing-library/react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { useSelfCustodialConversionGuard } from '@app/screens/conversion-flow/hooks/self-custodial/use-conversion-guard';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import {
   ConvertAmountAdjustment,
-  PaymentResultStatus,
   type ConvertQuote,
+  PaymentResultStatus,
 } from '@app/types/payment';
+import { renderHook, waitFor } from '@testing-library/react-native';
 
 const mockGetQuote = jest.fn();
 const mockConvertMoneyAmount = jest.fn();
@@ -25,13 +24,18 @@ jest.mock('@app/hooks/use-price-conversion', () => ({
   usePriceConversion: () => ({ convertMoneyAmount: mockConvertMoneyAmount }),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => {
-  const recordError = jest.fn();
-  return {
-    __esModule: true,
-    default: () => ({ recordError, log: jest.fn() }),
-  };
-});
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced(
+    'getCrashlytics',
+    (() => {
+      const recordError = jest.fn();
+      return {
+        __esModule: true,
+        default: () => ({ recordError, log: jest.fn() }),
+      };
+    })(),
+  ),
+);
 
 const buildQuote = (amountAdjustment?: ConvertAmountAdjustment): ConvertQuote => ({
   feeAmount: toUsdMoneyAmount(5),
@@ -59,7 +63,7 @@ describe('useSelfCustodialConversionGuard', () => {
   });
 
   it('stays inactive and does not quote when disabled', async () => {
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSelfCustodialConversionGuard({ ...defaultParams, enabled: false }),
     );
 
@@ -69,7 +73,7 @@ describe('useSelfCustodialConversionGuard', () => {
   });
 
   it('stays inactive when amountInSourceCurrency is zero', async () => {
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSelfCustodialConversionGuard({ ...defaultParams, amountInSourceCurrency: 0 }),
     );
 
@@ -79,7 +83,7 @@ describe('useSelfCustodialConversionGuard', () => {
   });
 
   it('stays inactive when fromCurrency is undefined', async () => {
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSelfCustodialConversionGuard({ ...defaultParams, fromCurrency: undefined }),
     );
 
@@ -91,7 +95,7 @@ describe('useSelfCustodialConversionGuard', () => {
   it('returns null blockingReason for FlooredToMin — benign SDK floor must not block Review (Bug #2)', async () => {
     mockGetQuote.mockResolvedValue(buildQuote(ConvertAmountAdjustment.FlooredToMin));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSelfCustodialConversionGuard({
         ...defaultParams,
         amountInSourceCurrency: 50,
@@ -106,7 +110,7 @@ describe('useSelfCustodialConversionGuard', () => {
   it('forwards IncreasedToAvoidDust when amount is below balance', async () => {
     mockGetQuote.mockResolvedValue(buildQuote(ConvertAmountAdjustment.IncreasedToAvoidDust));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSelfCustodialConversionGuard({
         ...defaultParams,
         amountInSourceCurrency: 4_500,
@@ -122,7 +126,7 @@ describe('useSelfCustodialConversionGuard', () => {
   it('suppresses IncreasedToAvoidDust when amount equals balance (full balance guard)', async () => {
     mockGetQuote.mockResolvedValue(buildQuote(ConvertAmountAdjustment.IncreasedToAvoidDust));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSelfCustodialConversionGuard({
         ...defaultParams,
         amountInSourceCurrency: 5_000,
@@ -138,7 +142,7 @@ describe('useSelfCustodialConversionGuard', () => {
   it('suppresses IncreasedToAvoidDust when amount exceeds balance', async () => {
     mockGetQuote.mockResolvedValue(buildQuote(ConvertAmountAdjustment.IncreasedToAvoidDust));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSelfCustodialConversionGuard({
         ...defaultParams,
         amountInSourceCurrency: 5_500,
@@ -154,7 +158,7 @@ describe('useSelfCustodialConversionGuard', () => {
   it('returns IncreasedToAvoidDust defensively when fromWalletBalance is undefined', async () => {
     mockGetQuote.mockResolvedValue(buildQuote(ConvertAmountAdjustment.IncreasedToAvoidDust));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSelfCustodialConversionGuard({
         ...defaultParams,
         amountInSourceCurrency: 4_500,
@@ -170,7 +174,7 @@ describe('useSelfCustodialConversionGuard', () => {
   it('returns null blockingReason when SDK reports no adjustment', async () => {
     mockGetQuote.mockResolvedValue(buildQuote());
 
-    const { result } = renderHook(() => useSelfCustodialConversionGuard(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversionGuard(defaultParams));
 
     await waitFor(() => expect(mockGetQuote).toHaveBeenCalled());
     await waitFor(() => expect(result.current.isQuoting).toBe(false));
@@ -186,7 +190,7 @@ describe('useSelfCustodialConversionGuard', () => {
         }),
     );
 
-    const { result } = renderHook(() => useSelfCustodialConversionGuard(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversionGuard(defaultParams));
 
     await waitFor(() => expect(result.current.isQuoting).toBe(true));
     expect(result.current.blockingReason).toBeNull();
@@ -202,7 +206,7 @@ describe('useSelfCustodialConversionGuard', () => {
   it('surfaces hasQuoteError=true and keeps blockingReason null when the quote rejects', async () => {
     mockGetQuote.mockRejectedValue(new Error('pools unavailable'));
 
-    const { result } = renderHook(() => useSelfCustodialConversionGuard(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversionGuard(defaultParams));
 
     await waitFor(() => expect(result.current.hasQuoteError).toBe(true));
     expect(result.current.isQuoting).toBe(false);
@@ -212,7 +216,7 @@ describe('useSelfCustodialConversionGuard', () => {
   it('surfaces hasQuoteError=true when the SDK returns a null quote', async () => {
     mockGetQuote.mockResolvedValue(null);
 
-    const { result } = renderHook(() => useSelfCustodialConversionGuard(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversionGuard(defaultParams));
 
     await waitFor(() => expect(result.current.hasQuoteError).toBe(true));
     expect(result.current.blockingReason).toBeNull();
@@ -221,7 +225,7 @@ describe('useSelfCustodialConversionGuard', () => {
   it('keeps hasQuoteError=false on the success path', async () => {
     mockGetQuote.mockResolvedValue(buildQuote());
 
-    const { result } = renderHook(() => useSelfCustodialConversionGuard(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversionGuard(defaultParams));
 
     await waitFor(() => expect(mockGetQuote).toHaveBeenCalled());
     await waitFor(() => expect(result.current.isQuoting).toBe(false));
@@ -232,14 +236,14 @@ describe('useSelfCustodialConversionGuard', () => {
   it('keeps hasQuoteError=false while the quote is in flight', async () => {
     mockGetQuote.mockImplementation(() => new Promise<ConvertQuote>(() => {}));
 
-    const { result } = renderHook(() => useSelfCustodialConversionGuard(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversionGuard(defaultParams));
 
     await waitFor(() => expect(result.current.isQuoting).toBe(true));
     expect(result.current.hasQuoteError).toBe(false);
   });
 
   it('keeps hasQuoteError=false in the disabled and idle paths', async () => {
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSelfCustodialConversionGuard({ ...defaultParams, enabled: false }),
     );
 

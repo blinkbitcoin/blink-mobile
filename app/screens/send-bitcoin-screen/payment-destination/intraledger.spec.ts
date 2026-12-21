@@ -1,12 +1,11 @@
 // sort-imports-ignore
 
-import { ApolloError } from '@apollo/client';
-import { GraphQLError } from 'graphql';
-
-import { WalletCurrency } from '@app/graphql/generated';
-import {
-  PaymentDetail,
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
+import type { WalletCurrency } from '@app/graphql/generated';
+import { markNetworkFailure } from '@app/graphql/transport-error';
+import type {
   CreateIntraledgerPaymentDetailsParams,
+  PaymentDetail,
 } from '@app/screens/send-bitcoin-screen/payment-details';
 
 const mockCreateIntraledgerPaymentDetail = jest.fn<
@@ -16,16 +15,27 @@ const mockCreateIntraledgerPaymentDetail = jest.fn<
 
 jest.mock('@app/screens/send-bitcoin-screen/payment-details', () => {
   return {
-    createIntraledgerPaymentDetails: mockCreateIntraledgerPaymentDetail,
+    get createIntraledgerPaymentDetails() {
+      return mockCreateIntraledgerPaymentDetail;
+    },
   };
 });
+
 import {
   createIntraLedgerDestination,
   resolveIntraledgerDestination,
 } from '@app/screens/send-bitcoin-screen/payment-destination';
-import { defaultPaymentDetailParams } from '../../../../__tests__/payment-destination/helpers';
 import { InvalidDestinationReason } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
 import { ZeroBtcMoneyAmount } from '@app/types/amounts';
+import { defaultPaymentDetailParams } from '../../../../__tests__/payment-destination/helpers';
+
+/** A failure at the transport, as the link chain hands it over in Apollo Client 4: the raw
+ *  error, marked by the network-failure link. */
+const transportFailure = (message: string) => {
+  const error = new Error(message);
+  markNetworkFailure(error);
+  return error;
+};
 
 describe('resolve intraledger', () => {
   const defaultIntraledgerParams = {
@@ -59,7 +69,7 @@ describe('resolve intraledger', () => {
     it('reports a transport failure as unverifiable, not as a missing user', async () => {
       defaultIntraledgerParams.accountDefaultWalletQuery.mockResolvedValue({
         data: undefined,
-        error: new ApolloError({ networkError: new Error('Network request failed') }),
+        error: transportFailure('Network request failed'),
       });
 
       const destination = await resolveIntraledgerDestination(defaultIntraledgerParams);
@@ -105,8 +115,8 @@ describe('resolve intraledger', () => {
       // self-custodial recipient's address only on this reason.
       defaultIntraledgerParams.accountDefaultWalletQuery.mockResolvedValue({
         data: { accountDefaultWallet: null },
-        error: new ApolloError({
-          graphQLErrors: [new GraphQLError('Account does not exist for username testhandle')],
+        error: new CombinedGraphQLErrors({
+          errors: [{ message: 'Account does not exist for username testhandle' }],
         }),
       });
 
@@ -123,7 +133,7 @@ describe('resolve intraledger', () => {
       // A partial response that still carries the id is an answer.
       defaultIntraledgerParams.accountDefaultWalletQuery.mockResolvedValue({
         data: { accountDefaultWallet: { id: 'successwalletid' } },
-        error: new ApolloError({ networkError: new Error('partial failure') }),
+        error: transportFailure('partial failure'),
       });
 
       const destination = await resolveIntraledgerDestination(defaultIntraledgerParams);
@@ -176,12 +186,169 @@ describe('create intraledger destination', () => {
     const intraLedgerDestination = createIntraLedgerDestination(createIntraLedgerDestinationParams);
     intraLedgerDestination.createPaymentDetail(defaultPaymentDetailParams);
 
-    expect(mockCreateIntraledgerPaymentDetail).toBeCalledWith({
+    expect(mockCreateIntraledgerPaymentDetail).toHaveBeenCalledWith({
       handle: createIntraLedgerDestinationParams.parsedIntraledgerDestination.handle,
       recipientWalletId: createIntraLedgerDestinationParams.walletId,
       sendingWalletDescriptor: defaultPaymentDetailParams.sendingWalletDescriptor,
       convertMoneyAmount: defaultPaymentDetailParams.convertMoneyAmount,
       unitOfAccountAmount: ZeroBtcMoneyAmount,
     });
+  });
+});
+
+describe('resolve intraledger edge cases', () => {
+  const validDestination = {
+    paymentType: 'intraledger',
+    handle: 'alice',
+    valid: true,
+  } as const;
+
+  it('rejects a destination the parser marked as being on the wrong domain without a lookup', async () => {
+    const accountDefaultWalletQuery = jest.fn();
+    const invalidDestination = {
+      paymentType: 'intraledger',
+      handle: 'alice',
+      valid: false,
+      invalidReason: 'WrongDomain',
+    } as const;
+
+    const destination = await resolveIntraledgerDestination({
+      parsedIntraledgerDestination: invalidDestination,
+      accountDefaultWalletQuery,
+      myWalletIds: [],
+    });
+
+    expect(destination).toEqual({
+      valid: false,
+      invalidReason: InvalidDestinationReason.WrongDomain,
+      invalidPaymentDestination: invalidDestination,
+    });
+    expect(accountDefaultWalletQuery).not.toHaveBeenCalled();
+  });
+
+  it("asks for the username's default wallet without a currency when there is no flag", async () => {
+    const accountDefaultWalletQuery = jest
+      .fn()
+      .mockResolvedValue({ data: { accountDefaultWallet: { id: 'alice-btc' } } });
+
+    await resolveIntraledgerDestination({
+      parsedIntraledgerDestination: validDestination,
+      accountDefaultWalletQuery,
+      myWalletIds: [],
+    });
+
+    expect(accountDefaultWalletQuery).toHaveBeenCalledWith({
+      variables: { username: 'alice' },
+    });
+  });
+
+  it.each(['usd', 'USD', 'Usd'])(
+    "asks for the username's USD wallet when the flag is %s",
+    async (flag) => {
+      const accountDefaultWalletQuery = jest
+        .fn()
+        .mockResolvedValue({ data: { accountDefaultWallet: { id: 'alice-usd' } } });
+
+      const destination = await resolveIntraledgerDestination({
+        parsedIntraledgerDestination: validDestination,
+        accountDefaultWalletQuery,
+        myWalletIds: [],
+        flag,
+      });
+
+      expect(accountDefaultWalletQuery).toHaveBeenCalledWith({
+        variables: { username: 'alice', walletCurrency: 'USD' },
+      });
+      expect(destination).toEqual(
+        expect.objectContaining({
+          valid: true,
+          destinationDirection: 'Send',
+          validDestination: { ...validDestination, walletId: 'alice-usd', valid: true },
+        }),
+      );
+    },
+  );
+
+  it('ignores a flag other than USD and asks for the default wallet', async () => {
+    const accountDefaultWalletQuery = jest
+      .fn()
+      .mockResolvedValue({ data: { accountDefaultWallet: { id: 'alice-btc' } } });
+
+    await resolveIntraledgerDestination({
+      parsedIntraledgerDestination: validDestination,
+      accountDefaultWalletQuery,
+      myWalletIds: [],
+      flag: 'btc',
+    });
+
+    expect(accountDefaultWalletQuery).toHaveBeenCalledWith({
+      variables: { username: 'alice' },
+    });
+  });
+
+  it('reports the username as missing when the USD lookup returns no data', async () => {
+    const accountDefaultWalletQuery = jest.fn().mockResolvedValue({ data: undefined });
+
+    const destination = await resolveIntraledgerDestination({
+      parsedIntraledgerDestination: validDestination,
+      accountDefaultWalletQuery,
+      myWalletIds: [],
+      flag: 'usd',
+    });
+
+    expect(destination).toEqual({
+      valid: false,
+      invalidReason: InvalidDestinationReason.UsernameDoesNotExist,
+      invalidPaymentDestination: validDestination,
+    });
+  });
+
+  it('reports the username as missing when the default lookup returns no data', async () => {
+    const accountDefaultWalletQuery = jest.fn().mockResolvedValue({ data: undefined });
+
+    const destination = await resolveIntraledgerDestination({
+      parsedIntraledgerDestination: validDestination,
+      accountDefaultWalletQuery,
+      myWalletIds: [],
+    });
+
+    expect(destination).toEqual(
+      expect.objectContaining({
+        valid: false,
+        invalidReason: InvalidDestinationReason.UsernameDoesNotExist,
+      }),
+    );
+  });
+
+  it('reports a rejected lookup as unverifiable rather than letting it propagate', async () => {
+    const accountDefaultWalletQuery = jest.fn().mockRejectedValue(new Error('offline'));
+
+    await expect(
+      resolveIntraledgerDestination({
+        parsedIntraledgerDestination: validDestination,
+        accountDefaultWalletQuery,
+        myWalletIds: [],
+      }),
+    ).resolves.toEqual(
+      expect.objectContaining({
+        valid: false,
+        invalidReason: InvalidDestinationReason.DestinationUnverifiable,
+      }),
+    );
+  });
+
+  it('hands back whatever the payment detail factory builds', () => {
+    const builtDetail = {
+      destination: 'alice',
+    } as unknown as PaymentDetail<WalletCurrency>;
+    mockCreateIntraledgerPaymentDetail.mockReturnValueOnce(builtDetail);
+
+    const destination = createIntraLedgerDestination({
+      parsedIntraledgerDestination: validDestination,
+      walletId: 'alice-btc',
+    });
+
+    expect(destination.destinationDirection).toBe('Send');
+    expect(destination.createPaymentDetail(defaultPaymentDetailParams)).toBe(builtDetail);
   });
 });

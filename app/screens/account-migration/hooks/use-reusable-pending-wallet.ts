@@ -1,7 +1,6 @@
-import { useCallback } from 'react';
-
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
-import { StorageFailure } from '@app/utils/storage/storage-failure';
+import type { StorageFailure } from '@app/utils/storage/storage-failure';
+import { useCallback } from 'react';
 
 import { resolveReusablePendingAccount } from '../utils/migration-pending-account';
 

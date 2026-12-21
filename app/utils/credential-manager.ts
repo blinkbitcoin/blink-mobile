@@ -1,6 +1,5 @@
+import type { BlinkInstance } from '@app/config';
 import { signUpWithPassword } from 'react-native-credentials-manager';
-
-import { GaloyInstance } from '@app/config';
 
 export const CredentialError = {
   NoProvider: 'no-provider',
@@ -16,7 +15,7 @@ export type CredentialSaveResult =
   | { success: false; error: CredentialError; cause?: unknown };
 
 /** The codes the patched native module rejects a save with, after the exception's class
- *  (patches/react-native-credentials-manager+0.8.1.patch): its message is the provider's,
+ *  (patches/react-native-credentials-manager@0.9.1.patch): its message is the provider's,
  *  which differs per provider and language. */
 const SaveRejectionCode = {
   UserCanceled: 'USER_CANCELED',
@@ -46,7 +45,7 @@ const SETUP_KEY_CREDENTIAL_SUFFIX = ' (2FA)';
  *  entry does, so it is never taken for the production account's. */
 export const setupKeyCredentialName = (
   account: string,
-  { id, name }: Pick<GaloyInstance, 'id' | 'name'>,
+  { id, name }: Pick<BlinkInstance, 'id' | 'name'>,
 ): string => {
   const isProductionInstance = id === 'Main';
   if (isProductionInstance) return `${account}${SETUP_KEY_CREDENTIAL_SUFFIX}`;

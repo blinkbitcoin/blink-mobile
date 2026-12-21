@@ -1,8 +1,7 @@
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { createSelfCustodialScanContext } from '@app/self-custodial/adapters/scan-context';
-import { type WalletState, toWalletId } from '@app/types/wallet';
+import { toWalletId, type WalletState } from '@app/types/wallet';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 const buildWallet = (id: string): WalletState => ({
   id: toWalletId(id),

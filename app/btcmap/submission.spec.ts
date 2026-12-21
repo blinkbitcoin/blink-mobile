@@ -1,8 +1,8 @@
 import {
-  PLACE_NAME_MAX_LENGTH,
-  PlaceSubmissionDraft,
   buildPlaceSubmission,
   formatCoordinates,
+  PLACE_NAME_MAX_LENGTH,
+  type PlaceSubmissionDraft,
 } from '@app/btcmap/submission';
 
 const LOCATION = { latitude: 13.496743, longitude: -89.439462 };

@@ -1,10 +1,9 @@
-import {
-  type BreezSdkInterface,
-  type GetInfoResponse,
-  type TokenBalance,
-} from '@breeztech/breez-sdk-spark-react-native';
-
 import { toNumber } from '@app/utils/helper';
+import type {
+  BreezSdkInterface,
+  GetInfoResponse,
+  TokenBalance,
+} from '@breeztech/breez-sdk-spark-react-native';
 
 import { SparkToken, sparkTokenIdentifier } from '../config';
 import { recordErrorOnce } from '../logging';

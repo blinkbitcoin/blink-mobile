@@ -4,39 +4,42 @@
  * missing or malformed remote value, and a zero lag would call every upload in flight
  * stale, so the fallback to the shipped week is tested against the real provider.
  */
-import React from 'react';
-import { render, waitFor } from '@testing-library/react-native';
-import { Text } from 'react-native';
 
 import {
-  FeatureFlagContextProvider,
   defaultRemoteConfig,
+  FeatureFlagContextProvider,
   useRemoteConfig,
 } from '@app/config/feature-flags-context';
+import { render, waitFor } from '@testing-library/react-native';
+import type React from 'react';
+import { Text } from 'react-native';
 
 const mockAsNumber = jest.fn();
 
-jest.mock('@react-native-firebase/remote-config', () => ({
-  __esModule: true,
-  default: () => ({
-    setDefaults: jest.fn(),
-    setConfigSettings: jest.fn(),
-    getValue: (key: string) => ({
-      getSource: () => 'remote',
-      asString: () => '',
-      asBoolean: () => false,
-      asNumber: () => mockAsNumber(key),
+jest.mock('@react-native-firebase/remote-config', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getRemoteConfig', {
+    __esModule: true,
+    default: () => ({
+      setDefaults: jest.fn(),
+      setConfigSettings: jest.fn(),
+      getValue: (key: string) => ({
+        getSource: () => 'remote',
+        asString: () => '',
+        asBoolean: () => false,
+        asNumber: () => mockAsNumber(key),
+      }),
+      ensureInitialized: jest.fn().mockResolvedValue(undefined),
+      fetchAndActivate: jest.fn().mockResolvedValue(true),
     }),
-    fetchAndActivate: jest.fn().mockResolvedValue(true),
   }),
-}));
+);
 
 jest.mock('@app/graphql/level-context', () => ({
   useLevel: () => ({ currentLevel: 'ZERO' }),
 }));
 
 jest.mock('@app/hooks/use-app-config', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { id: 'Main' } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { id: 'Main' } } }),
 }));
 
 jest.mock('@app/hooks/use-has-custodial-account', () => ({
@@ -78,7 +81,7 @@ const staleAfterFromRemote = async (value: number): Promise<string> => {
     if (key === SENTINEL_KEY) return SENTINEL_VALUE;
     return 0;
   });
-  const view = render(
+  const view = await render(
     <FeatureFlagContextProvider>
       <StaleAfterProbe />
     </FeatureFlagContextProvider>,

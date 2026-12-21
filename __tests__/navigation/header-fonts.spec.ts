@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { readFileSync } from 'node:fs';
 
 // The native header and tab bar draw their own text, in the platform font unless their
 // style names a face. Rendering the full RootNavigator would require mocking dozens of
@@ -28,7 +28,7 @@ describe('navigation text faces in root-navigator', () => {
   // A `headerTitle` function is handed no `headerTitleStyle`, so the face has to travel
   // with the element it returns.
   it('gives the rendered header title the bold face', () => {
-    const renderer = /const renderHeaderTitle = [\s\S]*?\n\)\n/.exec(source)?.[0];
+    const renderer = /const renderHeaderTitle = [\s\S]*?\n\);?\n/.exec(source)?.[0];
 
     expect(renderer).toContain('style={headerTitleStyles.title}');
   });

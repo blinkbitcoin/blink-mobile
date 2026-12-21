@@ -1,21 +1,20 @@
-import { useCallback } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { useUserEmailRegistrationInitiateMutation } from '@app/graphql/generated';
 import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
   LoginMethodAddition,
-  LoginMethodAdditionParams,
+  type LoginMethodAdditionParams,
   LoginMethodAdditionResult,
-  LoginMethodRefusal,
+  type LoginMethodRefusal,
 } from '@app/types/two-factor-enforcement';
 import { reportError } from '@app/utils/error-logging';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback } from 'react';
 
 import { useEmailRemoval } from './use-email-removal';
-import { PhoneAdditionRequest, usePhoneAddition } from './use-phone-addition';
+import { type PhoneAdditionRequest, usePhoneAddition } from './use-phone-addition';
 
 export type LoginMethodAdditionOutcome =
   | {

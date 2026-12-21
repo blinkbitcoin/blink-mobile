@@ -1,6 +1,5 @@
-import { ServiceStatus } from '@breeztech/breez-sdk-spark-react-native';
-
 import { getSparkStatus } from '@app/self-custodial/bridge/status';
+import { ServiceStatus } from '@breeztech/breez-sdk-spark-react-native';
 
 const mockBreezGetSparkStatus = jest.fn();
 
@@ -12,7 +11,9 @@ jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
     Unknown: 3,
     Major: 4,
   },
-  GetSparkStatusRequest: { create: (p: object) => p },
+  GetSparkStatusRequest: {
+    create: (record: Record<string, unknown>) => ({ proxy: undefined, ...record }),
+  },
   getSparkStatus: (...args: unknown[]) => mockBreezGetSparkStatus(...args),
 }));
 

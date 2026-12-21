@@ -1,24 +1,22 @@
-import React from 'react';
-import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
-import Modal from 'react-native-modal';
-
 import { gql } from '@apollo/client';
 import {
-  WalletCurrency,
   useAccountUpdateDefaultWalletIdMutation,
   useSetDefaultAccountModalQuery,
+  WalletCurrency,
 } from '@app/graphql/generated';
-import { radius } from '@app/rne-theme/radius';
 import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
 import { useDefaultAccountModalShown } from '@app/hooks/use-default-account-modal-shown';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 import { reportError } from '@app/utils/error-logging';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-import { fonts } from '@app/rne-theme/fonts';
-
+import React from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import Modal from 'react-native-modal';
+import { BlinkIconButton } from '../atomic/blink-icon-button';
 import { CurrencyPill, useEqualPillWidth } from '../atomic/currency-pill';
-import { GaloyIconButton } from '../atomic/galoy-icon-button';
 
 gql`
   query setDefaultAccountModal {
@@ -149,7 +147,8 @@ export const SetDefaultAccountModalUI: React.FC<SetDefaultAccountModalUIProps> =
       onBackButtonPress={toggleModal}
     >
       <View style={styles.container}>
-        <GaloyIconButton
+        <BlinkIconButton
+          accessibilityLabel={LL.common.close()}
           style={styles.closeIcon}
           name="close"
           size="medium"

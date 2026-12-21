@@ -1,9 +1,9 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import { MoneyAmount, WalletOrDisplayCurrency, toWalletAmount } from '@app/types/amounts';
+import { type MoneyAmount, toWalletAmount, type WalletOrDisplayCurrency } from '@app/types/amounts';
 import type { SendAttemptTarget } from '@app/types/send-attempt';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 
-import {
+import type {
   BaseCreatePaymentDetailsParams,
   ConvertMoneyAmount,
   GetFee,

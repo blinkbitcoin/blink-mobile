@@ -1,24 +1,23 @@
-import * as React from 'react';
-import { View } from 'react-native';
-import {
-  CommonActions,
-  RouteProp,
-  useFocusEffect,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { CheckboxRow } from '@app/components/checkbox-row';
 import { IconHero } from '@app/components/icon-hero';
 import { StepLayout } from '@app/components/step-layout';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { openExternalUrl } from '@app/utils/external';
 import { toastShow } from '@app/utils/toast';
+import {
+  CommonActions,
+  type RouteProp,
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { View } from 'react-native';
 
 import { useCardApplicationSubmit } from './use-card-application-submit';
 
@@ -113,7 +112,7 @@ export const CardAcknowledgementScreen: React.FC = () => {
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={acknowledgementLL.acceptButton()}
           onPress={handleAccept}
           disabled={isAcceptDisabled}

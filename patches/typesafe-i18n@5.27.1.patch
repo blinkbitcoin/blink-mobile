@@ -1,0 +1,170 @@
+diff --git a/cli/typesafe-i18n.mjs b/cli/typesafe-i18n.mjs
+index 7667fc7d110f887baa3c99a80f78d92db168cb4b..9cdcf328aa09f7172713900759d05b562794d93a 100644
+--- a/cli/typesafe-i18n.mjs
++++ b/cli/typesafe-i18n.mjs
+@@ -22856,24 +22856,12 @@ See the example in the official docs: https://github.com/ivanhofer/typesafe-i18n
+   return "";
+ };
+ var transpileTypescriptFiles = async (outputPath, outputFormat2, languageFilePath, locale, tempPath, typesFileName) => {
+-  const program3 = ts.createProgram([languageFilePath], {
+-    outDir: tempPath,
+-    allowJs: true,
+-    resolveJsonModule: true,
+-    skipLibCheck: true,
+-    sourceMap: false,
+-    noLib: true
+-  });
+-  program3.emit();
+-  const baseTranslationPath = await detectLocationOfCompiledBaseTranslation(
+-    outputPath,
+-    outputFormat2,
+-    locale,
+-    tempPath,
+-    typesFileName
+-  );
+-  return resolve3(tempPath, baseTranslationPath, "index.js");
++  // blink patch: TypeScript 7 has no compiler API (ts.createProgram) to emit the base
++  // locale with. Node strips the types of an erasable .ts file itself, so the generator
++  // imports the source directly.
++  return languageFilePath;
+ };
++
+ var parseLanguageFile = async (outputPath, outputFormat2, typesFileName, tempPath, locale, namespace = "") => {
+   const fileName = namespace ? `${locale}/${namespace}` : locale;
+   const type2 = namespace ? "namespace" : "base locale";
+diff --git a/exporter/index.cjs b/exporter/index.cjs
+index dca0dc602e5619b99d41aa8c59cc4406562b4158..941258cda347b1b3938b0f1d8229d03b903a0a51 100644
+--- a/exporter/index.cjs
++++ b/exporter/index.cjs
+@@ -8346,24 +8346,12 @@ See the example in the official docs: https://github.com/ivanhofer/typesafe-i18n
+   return "";
+ };
+ var transpileTypescriptFiles = async (outputPath, outputFormat2, languageFilePath, locale, tempPath, typesFileName) => {
+-  const program = import_typescript.default.createProgram([languageFilePath], {
+-    outDir: tempPath,
+-    allowJs: true,
+-    resolveJsonModule: true,
+-    skipLibCheck: true,
+-    sourceMap: false,
+-    noLib: true
+-  });
+-  program.emit();
+-  const baseTranslationPath = await detectLocationOfCompiledBaseTranslation(
+-    outputPath,
+-    outputFormat2,
+-    locale,
+-    tempPath,
+-    typesFileName
+-  );
+-  return (0, import_path3.resolve)(tempPath, baseTranslationPath, "index.js");
++  // blink patch: TypeScript 7 has no compiler API (ts.createProgram) to emit the base
++  // locale with. Node strips the types of an erasable .ts file itself, so the generator
++  // imports the source directly.
++  return languageFilePath;
+ };
++
+ var parseLanguageFile = async (outputPath, outputFormat2, typesFileName, tempPath, locale, namespace = "") => {
+   const fileName = namespace ? `${locale}/${namespace}` : locale;
+   const type2 = namespace ? "namespace" : "base locale";
+diff --git a/exporter/index.mjs b/exporter/index.mjs
+index b02f86ffef7adeb3c5c6cacba16bf3ccd1d4dd4d..ca1fd74ea9c84356329fb17055884b39049f8a09 100644
+--- a/exporter/index.mjs
++++ b/exporter/index.mjs
+@@ -8342,24 +8342,12 @@ See the example in the official docs: https://github.com/ivanhofer/typesafe-i18n
+   return "";
+ };
+ var transpileTypescriptFiles = async (outputPath, outputFormat2, languageFilePath, locale, tempPath, typesFileName) => {
+-  const program = ts.createProgram([languageFilePath], {
+-    outDir: tempPath,
+-    allowJs: true,
+-    resolveJsonModule: true,
+-    skipLibCheck: true,
+-    sourceMap: false,
+-    noLib: true
+-  });
+-  program.emit();
+-  const baseTranslationPath = await detectLocationOfCompiledBaseTranslation(
+-    outputPath,
+-    outputFormat2,
+-    locale,
+-    tempPath,
+-    typesFileName
+-  );
+-  return resolve3(tempPath, baseTranslationPath, "index.js");
++  // blink patch: TypeScript 7 has no compiler API (ts.createProgram) to emit the base
++  // locale with. Node strips the types of an erasable .ts file itself, so the generator
++  // imports the source directly.
++  return languageFilePath;
+ };
++
+ var parseLanguageFile = async (outputPath, outputFormat2, typesFileName, tempPath, locale, namespace = "") => {
+   const fileName = namespace ? `${locale}/${namespace}` : locale;
+   const type2 = namespace ? "namespace" : "base locale";
+diff --git a/importer/index.cjs b/importer/index.cjs
+index 5d06fe51196c89411df5be6139175478be32ab86..f162b0e48e2bd08bd2e200d4ba0a57e99e80e635 100644
+--- a/importer/index.cjs
++++ b/importer/index.cjs
+@@ -9724,24 +9724,12 @@ See the example in the official docs: https://github.com/ivanhofer/typesafe-i18n
+   return "";
+ };
+ var transpileTypescriptFiles = async (outputPath, outputFormat2, languageFilePath, locale, tempPath, typesFileName) => {
+-  const program = import_typescript.default.createProgram([languageFilePath], {
+-    outDir: tempPath,
+-    allowJs: true,
+-    resolveJsonModule: true,
+-    skipLibCheck: true,
+-    sourceMap: false,
+-    noLib: true
+-  });
+-  program.emit();
+-  const baseTranslationPath = await detectLocationOfCompiledBaseTranslation(
+-    outputPath,
+-    outputFormat2,
+-    locale,
+-    tempPath,
+-    typesFileName
+-  );
+-  return (0, import_path5.resolve)(tempPath, baseTranslationPath, "index.js");
++  // blink patch: TypeScript 7 has no compiler API (ts.createProgram) to emit the base
++  // locale with. Node strips the types of an erasable .ts file itself, so the generator
++  // imports the source directly.
++  return languageFilePath;
+ };
++
+ var parseLanguageFile = async (outputPath, outputFormat2, typesFileName, tempPath, locale, namespace = "") => {
+   const fileName = namespace ? `${locale}/${namespace}` : locale;
+   const type2 = namespace ? "namespace" : "base locale";
+diff --git a/importer/index.mjs b/importer/index.mjs
+index 06e231be01c3d64055c4509649b4e55de6115b60..06c61a20394547927c4695abca47465d092e6629 100644
+--- a/importer/index.mjs
++++ b/importer/index.mjs
+@@ -9720,24 +9720,12 @@ See the example in the official docs: https://github.com/ivanhofer/typesafe-i18n
+   return "";
+ };
+ var transpileTypescriptFiles = async (outputPath, outputFormat2, languageFilePath, locale, tempPath, typesFileName) => {
+-  const program = ts.createProgram([languageFilePath], {
+-    outDir: tempPath,
+-    allowJs: true,
+-    resolveJsonModule: true,
+-    skipLibCheck: true,
+-    sourceMap: false,
+-    noLib: true
+-  });
+-  program.emit();
+-  const baseTranslationPath = await detectLocationOfCompiledBaseTranslation(
+-    outputPath,
+-    outputFormat2,
+-    locale,
+-    tempPath,
+-    typesFileName
+-  );
+-  return resolve3(tempPath, baseTranslationPath, "index.js");
++  // blink patch: TypeScript 7 has no compiler API (ts.createProgram) to emit the base
++  // locale with. Node strips the types of an erasable .ts file itself, so the generator
++  // imports the source directly.
++  return languageFilePath;
+ };
++
+ var parseLanguageFile = async (outputPath, outputFormat2, typesFileName, tempPath, locale, namespace = "") => {
+   const fileName = namespace ? `${locale}/${namespace}` : locale;
+   const type2 = namespace ? "namespace" : "base locale";

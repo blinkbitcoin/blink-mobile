@@ -1,11 +1,10 @@
-import { renderHook } from '@testing-library/react-native';
-
 import {
   useCustodialWindDown,
   useCustodialWindDownRead,
 } from '@app/screens/account-migration/hooks/use-custodial-wind-down';
-import { WindDown, WindDownReason, WindDownStatus } from '@app/types/wind-down';
 import { AccountType } from '@app/types/wallet';
+import { type WindDown, WindDownReason, WindDownStatus } from '@app/types/wind-down';
+import { renderHook } from '@testing-library/react-native';
 
 let mockActiveAccount: { type: AccountType } | undefined;
 let mockWindDown: WindDown | null = null;
@@ -34,32 +33,32 @@ describe('useCustodialWindDown', () => {
     mockWindDown = affectedWindDown;
   });
 
-  it('passes the wind-down through for a custodial account', () => {
-    const { result } = renderHook(() => useCustodialWindDown());
+  it('passes the wind-down through for a custodial account', async () => {
+    const { result } = await renderHook(() => useCustodialWindDown());
 
     expect(result.current).toBe(affectedWindDown);
   });
 
-  it('returns null for a self-custodial account even when the server reports a wind-down', () => {
+  it('returns null for a self-custodial account even when the server reports a wind-down', async () => {
     mockActiveAccount = { type: AccountType.SelfCustodial };
 
-    const { result } = renderHook(() => useCustodialWindDown());
+    const { result } = await renderHook(() => useCustodialWindDown());
 
     expect(result.current).toBeNull();
   });
 
-  it('returns null when no account is active, so the placeholder never arms the gate', () => {
+  it('returns null when no account is active, so the placeholder never arms the gate', async () => {
     mockActiveAccount = undefined;
 
-    const { result } = renderHook(() => useCustodialWindDown());
+    const { result } = await renderHook(() => useCustodialWindDown());
 
     expect(result.current).toBeNull();
   });
 
-  it('returns null when the server omits the wind-down (unaffected account)', () => {
+  it('returns null when the server omits the wind-down (unaffected account)', async () => {
     mockWindDown = null;
 
-    const { result } = renderHook(() => useCustodialWindDown());
+    const { result } = await renderHook(() => useCustodialWindDown());
 
     expect(result.current).toBeNull();
   });
@@ -69,21 +68,21 @@ describe('useCustodialWindDown', () => {
       mockIsPending = false;
     });
 
-    it('passes the pending state through for a custodial account', () => {
+    it('passes the pending state through for a custodial account', async () => {
       mockActiveAccount = { type: AccountType.Custodial };
       mockWindDown = null;
       mockIsPending = true;
 
-      const { result } = renderHook(() => useCustodialWindDownRead());
+      const { result } = await renderHook(() => useCustodialWindDownRead());
 
       expect(result.current).toEqual({ windDown: null, isPending: true });
     });
 
-    it('is never pending for an account the wind-down cannot apply to', () => {
+    it('is never pending for an account the wind-down cannot apply to', async () => {
       mockActiveAccount = { type: AccountType.SelfCustodial };
       mockIsPending = true;
 
-      const { result } = renderHook(() => useCustodialWindDownRead());
+      const { result } = await renderHook(() => useCustodialWindDownRead());
 
       expect(result.current).toEqual({ windDown: null, isPending: false });
     });

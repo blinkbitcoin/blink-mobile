@@ -1,19 +1,18 @@
-import * as React from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-
-import { radius } from '@app/rne-theme/radius';
 import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { haptics } from '@app/utils/haptics';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { fonts } from '@app/rne-theme/fonts';
 
-import { GaloyIcon } from '../atomic/galoy-icon/galoy-icon';
-import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
+import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { haptics } from '@app/utils/haptics';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { BlinkIcon } from '../atomic/blink-icon/blink-icon';
+import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
 import { CurrencyPill } from '../atomic/currency-pill/currency-pill';
 import { CurrencyKeyboard } from '../currency-keyboard';
-import { Key } from './number-pad-reducer';
+import type { Key } from './number-pad-reducer';
 
 export const AMOUNT_INPUT_KEYPAD_TEST_ID = 'amount-input-keypad';
 
@@ -120,7 +119,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
                   pressed && styles.toggleButtonPressed,
                 ]}
               >
-                <GaloyIcon name="transfer" size={34} color={theme.colors.accent} />
+                <BlinkIcon name="transfer" size={34} color={theme.colors.accent} />
               </Pressable>
             </View>
           </>
@@ -129,7 +128,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
 
       <View>
         <View style={styles.errorRow}>
-          <GaloyIcon
+          <BlinkIcon
             name="warning"
             size={14}
             color={hasError ? theme.colors.error : 'transparent'}
@@ -144,7 +143,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
       </View>
 
       <View style={styles.ctaSection}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           disabled={!onSetAmountPress || setAmountDisabled}
           onPress={onSetAmountPress}
           title={LL.AmountInputScreen.setAmount()}

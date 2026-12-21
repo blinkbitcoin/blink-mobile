@@ -1,7 +1,7 @@
 import { createExternalStore, useExternalStore } from '@app/utils/external-store';
 import { loadJson, saveJson } from '@app/utils/storage';
 
-import { type GaloyInstance } from './galoy-instances';
+import type { BlinkInstance } from './blink-instances';
 
 /**
  * A developer-only switch that makes the app behave as though a Blink service were down,
@@ -123,9 +123,9 @@ export const simulatedOutageHost = (mode: OutageMode): string | null => {
  * differently.
  */
 export const withSimulatedGraphqlOutage = (
-  instance: GaloyInstance,
+  instance: BlinkInstance,
   mode: OutageMode,
-): GaloyInstance => {
+): BlinkInstance => {
   const host = simulatedOutageHost(mode);
   if (!host) return instance;
   return {

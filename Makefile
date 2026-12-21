@@ -1,44 +1,46 @@
-check-code:
-	yarn check-code
+# The shell scripts check-ci's shellcheck reads (the shared default is scripts/).
+SHELLCHECK_PATHS := scripts dev/bin
 
-unit:
-	yarn test
+# The family's shared targets: setup, every check CI runs, the security scanners,
+# the test targets and `make help`. The app's own targets follow.
+include node_modules/@blinkbitcoin/app-tooling/sync/app.mk
 
-test: unit check-code
+# app-tooling:start - the gates CI runs for this app, from the contract and its
+# callers. sync-tooling rewrites these lines on every run.
+check-code: check-types check-lint check-format check-unused check-spell ## The fast gates CI runs: types, lint, format, unused, spell
+check: check-code check-licenses check-audit check-ci check-secrets check-generated ## Every static gate the check workflow runs
+ci: check test-coverage test-scripts ## Everything CI runs except E2E
+.PHONY: check-code check ci
+# app-tooling:end
 
-codegen:
-	./supergraph.sh
-	yarn dev:codegen
-	yarn update-translations
+# ---------- This app ----------
 
-reset-ios:
-	yarn cache:clear
-	yarn install
-	yarn ios
+codegen: ## Regenerate the GraphQL types and the translations
+	pnpm dev:codegen
+	pnpm update-translations
 
-start:
-	yarn start
+reset-ios: ## Clear the caches (Metro, Pods, all of Xcode's DerivedData), reinstall and run iOS
+	pnpm cache:clear
+	pnpm install
+	pnpm ios
 
-tilt-up:
-	cd dev && tilt up
+test-e2e-android: ## Maestro flows on a running emulator, with the debug build installed and Metro up (docs/e2e-testing.md)
+	pnpm test:e2e:android
 
-tilt-down:
-	cd dev && tilt down
+start: ## Start Metro
+	pnpm start
 
-emulator:
+backend-up: ## Start the local backend: blink core's quickstart on regtest, the app's Local instance (docs/local-backend.md)
+	bash dev/bin/backend.sh up
+
+backend-down: ## Stop the local backend and delete its data
+	bash dev/bin/backend.sh down
+
+backend-lock: ## Pin the local backend's images by digest in dev/docker-compose.lock.yml (new ones only; REFRESH=1 re-resolves every tag)
+	bash dev/bin/backend.sh lock
+
+backend-update: ## Vendor another core release for the local backend, then re-lock: make backend-update REF=<tag>
+	bash dev/bin/backend.sh update
+
+emulator: ## Boot the Pixel_API_36 emulator with wiped data
 	emulator -avd Pixel_API_36 -gpu swiftshader -wipe-data -no-boot-anim
-
-reset-e2e:
-	tilt trigger dev-setup
-	tilt wait --timeout 5m --for=condition=Ready uiresources dev-setup
-
-e2e-ios: reset-e2e
-	yarn e2e:build ios.sim.debug
-	yarn e2e:test ios.sim.debug
-
-e2e-android: reset-e2e
-	yarn e2e:build android.emu.debug
-	yarn e2e:test android.emu.debug
-
-make audit:
-	./audit.sh

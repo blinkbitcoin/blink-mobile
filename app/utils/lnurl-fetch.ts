@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { FetcGetArgs } from 'lnurl-pay';
+import type { FetcGetArgs } from 'lnurl-pay';
 
 /** Same budget as the app's other external HTTP (BTCMAP_REQUEST_TIMEOUT_MS). */
 export const LNURL_REQUEST_TIMEOUT_MS = 15_000;

@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
 import { gql } from '@apollo/client';
+import { usePersonalDetailsQuery } from '@app/graphql/generated';
 
 import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { usePersonalDetailsQuery } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { toastShow } from '@app/utils/toast';
+import { useEffect } from 'react';
 
 gql`
   query personalDetails {

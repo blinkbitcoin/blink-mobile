@@ -1,15 +1,14 @@
-import { useCallback, useMemo } from 'react';
-
 import { gql } from '@apollo/client';
 import { useContactsQuery, useUserContactUpdateAliasMutation } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
-import {
-  type Contact,
-  type ContactAdapter,
-  type ContactListResult,
-  type ContactTransactionsPage,
+import type {
+  Contact,
+  ContactAdapter,
+  ContactListResult,
+  ContactTransactionsPage,
 } from '@app/types/contact';
 import { AccountType } from '@app/types/wallet';
+import { useCallback, useMemo } from 'react';
 
 gql`
   mutation userContactUpdateAlias($input: UserContactUpdateAliasInput!) {
@@ -29,13 +28,13 @@ const unsupported = (operation: string): Error =>
   new Error(`Custodial contacts do not support ${operation}`);
 
 const buildContacts = (
-  raw: ReadonlyArray<{
+  raw: readonly {
     id: string;
     handle: string;
     username: string;
     alias?: string | null;
     transactionsCount: number;
-  }>,
+  }[],
 ): Contact[] =>
   raw.map((c) => ({
     id: c.id,

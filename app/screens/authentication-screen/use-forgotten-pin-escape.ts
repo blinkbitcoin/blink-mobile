@@ -1,6 +1,3 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Alert } from 'react-native';
-
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useLogoutAndRoute } from '@app/hooks/use-logout-and-route';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -9,6 +6,8 @@ import {
   readStoredWalletPresence,
   StoredWalletPresence,
 } from '@app/self-custodial/storage/account-index';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert } from 'react-native';
 
 type ForgottenPinEscape = {
   /**
@@ -77,7 +76,7 @@ export const useForgottenPinEscape = (): ForgottenPinEscape => {
   const isPresenceRead = presence !== null;
   const isLockKeptByLogout = presence !== StoredWalletPresence.Absent;
   const logoutEscape = isLockKeptByLogout ? 'removeWallets' : 'logout';
-  const escape = isPresenceRead ? logoutEscape : null;
+  const escapeRoute = isPresenceRead ? logoutEscape : null;
 
-  return { escape, confirmRemoveWallets };
+  return { escape: escapeRoute, confirmRemoveWallets };
 };

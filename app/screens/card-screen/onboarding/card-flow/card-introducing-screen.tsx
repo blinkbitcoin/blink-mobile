@@ -1,16 +1,15 @@
-import * as React from 'react';
-import { Platform, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkCard } from '@app/components/blink-card/blink-card';
 import { StepLayout } from '@app/components/step-layout';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
 import { formatDateFromNow } from '@app/utils/date';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import * as React from 'react';
+import { Platform, View } from 'react-native';
 
 const CARD_DISPLAY_PLACEHOLDER = {
   cardNumber: '2121',
@@ -26,7 +25,7 @@ export const CardIntroducingScreen: React.FC = () => {
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.CardFlow.Onboarding.CardIntroducing.buttonText()}
           onPress={() => navigation.navigate('cardOnboardingDetailsScreen')}
         />

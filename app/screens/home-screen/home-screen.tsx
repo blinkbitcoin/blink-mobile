@@ -1,97 +1,47 @@
-import * as React from 'react';
-import { useCallback, useMemo } from 'react';
-import { RefreshControl, View, Alert, Pressable } from 'react-native';
 import { gql } from '@apollo/client';
-import Modal from 'react-native-modal';
-import { useNavigation, useIsFocused, useFocusEffect } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
-import { ScrollView, TouchableWithoutFeedback } from 'react-native-gesture-handler';
-
-import { radius } from '@app/rne-theme/radius';
+import { useBadgeSlotContent } from '@app/components/amount-badge';
 import { AppUpdate } from '@app/components/app-update/app-update';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyIcon, icons } from '@app/components/atomic/galoy-icon';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { DisabledFeature } from '@app/components/disabled-feature';
-import {
-  HEADER_ICON_BUTTON_TOUCH_PADDING,
-  headerIconButtonTouchPaddingAbove,
-} from '@app/components/header-no-glass';
-import { BulletinsCard } from '@app/components/notifications/bulletins';
-import { SetDefaultAccountModal } from '@app/components/set-default-account-modal';
-import { StableSatsModal } from '@app/components/stablesats-modal';
-import { DollarBalanceRestrictionModal } from '@app/components/dollar-balance-restriction-modal';
-import { UsdConvertToBtcModal } from '@app/components/usd-convert-to-btc-modal';
-import WalletOverview from '@app/components/wallet-overview/wallet-overview';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkIcon, type icons } from '@app/components/atomic/blink-icon';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BackupNudgeBanner } from '@app/components/backup-nudge-banner';
+import { BackupNudgeModal } from '@app/components/backup-nudge-modal';
 import {
   BalanceHeader,
   usePendingReceiveAmount,
   useTotalBalance,
 } from '@app/components/balance-header';
-import { BalanceMode, useBalanceMode } from '@app/hooks/use-balance-mode';
-import { useDisplayCurrency } from '@app/hooks/use-display-currency';
-import { usePriceConversion } from '@app/hooks/use-price-conversion';
-import { CARD, toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
-import { StableTokenConvertToBtcModal } from '@app/screens/conversion-flow/stable-token-convert-to-btc-modal';
-import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
-import SlideUpHandle from '@app/components/slide-up-handle';
-import { Screen } from '@app/components/screen';
-import { UnseenTxAmountBadge, useUnseenTxBadgeState } from '@app/components/unseen-tx-amount-badge';
-import { useBadgeSlotContent } from '@app/components/amount-badge';
+import { DisabledFeature } from '@app/components/disabled-feature';
+import { DollarBalanceRestrictionModal } from '@app/components/dollar-balance-restriction-modal';
+import { useEnhancedModePrompt } from '@app/components/enhanced-mode-prompt';
+import {
+  HEADER_ICON_BUTTON_TOUCH_PADDING,
+  headerIconButtonTouchPaddingAbove,
+} from '@app/components/header-no-glass';
+import { MigrateNowModal } from '@app/components/migrate-now-modal';
+import { MigrationReminderBulletin } from '@app/components/migration-reminder-bulletin';
+import { NetworkStatusBanner } from '@app/components/network-status-banner';
+import { BulletinsCard } from '@app/components/notifications/bulletins';
+import { OffboardOnlyBulletin } from '@app/components/offboard-only-bulletin';
 import { PendingAmountBadge } from '@app/components/pending-amount-badge';
-
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
-import { BackupNudgeBanner } from '@app/components/backup-nudge-banner';
+import { useRestrictedRegion } from '@app/components/restricted-region';
+import { Screen } from '@app/components/screen';
 import { SelfCustodialInfoBulletin } from '@app/components/self-custodial-info-bulletin';
+import { SetDefaultAccountModal } from '@app/components/set-default-account-modal';
+import SlideUpHandle from '@app/components/slide-up-handle';
+import { StableSatsModal } from '@app/components/stablesats-modal';
+import { UnclaimedDepositBanner } from '@app/components/unclaimed-deposit-banner';
+import { UnseenTxAmountBadge, useUnseenTxBadgeState } from '@app/components/unseen-tx-amount-badge';
+import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
+import { UsdConvertToBtcModal } from '@app/components/usd-convert-to-btc-modal';
+import WalletOverview from '@app/components/wallet-overview/wallet-overview';
+import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
 import { TwoFactorNudgeCard } from '@app/custodial/components/two-factor-nudge-card';
 import { TwoFactorReminderBulletin } from '@app/custodial/components/two-factor-reminder-bulletin';
 import { TwoFactorSessionModal } from '@app/custodial/components/two-factor-session-modal';
-import { BackupNudgeModal } from '@app/components/backup-nudge-modal';
-import { NetworkStatusBanner } from '@app/components/network-status-banner';
-import { useHideAmount } from '@app/graphql/hide-amount-context';
-import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { useActiveWallet } from '@app/hooks/use-active-wallet';
-import { useAccountRegistry } from '@app/hooks/use-account-registry';
-import { staticSurface } from '@app/rne-theme/surfaces';
-import { useDefaultAccountModalShown } from '@app/hooks/use-default-account-modal-shown';
-import {
-  useDollarBalanceGate,
-  useDollarBalanceRestriction,
-} from '@app/hooks/use-dollar-balance-restricted';
 import { useCustodialRestrictions } from '@app/custodial/providers/restrictions';
-import { useDollarBalanceForcedConversion } from '@app/hooks/use-dollar-balance-forced-conversion';
-import { useEnhancedModePrompt } from '@app/components/enhanced-mode-prompt';
-import { useRestrictedRegion } from '@app/components/restricted-region';
-import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
-import { MigrateNowModal } from '@app/components/migrate-now-modal';
-import { MigrationReminderBulletin } from '@app/components/migration-reminder-bulletin';
-import { OffboardOnlyBulletin } from '@app/components/offboard-only-bulletin';
-/** Deep import on purpose: keeps the migration hooks barrel out of the home graph. */
-import { useWindDownHomeNudges } from '@app/screens/account-migration/hooks/use-wind-down-home-nudges';
-import { useTransferGate } from '@app/hooks/use-transfer-blocked';
-import { useSelfCustodialNetworkMismatchToast } from '@app/self-custodial/hooks/use-network-mismatch-toast';
-import { useNonCustodialConversionLimits, usePendingDeposits } from '@app/self-custodial/hooks';
-import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
-import { ConvertDirection, DepositStatus } from '@app/types/payment';
-import { TwoFactorPrompt } from '@app/types/two-factor-enforcement';
-import { useBackupNudgeState } from '@app/self-custodial/hooks/use-backup-nudge-state';
-import { useSelfCustodialInfoBulletinState } from '@app/hooks/use-self-custodial-info-bulletin-state';
-import { StaleCloudBundleBulletin } from '@app/self-custodial/components/stale-cloud-bundle-bulletin';
-import { useStaleCloudBundleBulletin } from '@app/self-custodial/hooks/use-stale-cloud-bundle-bulletin';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
-import { useTwoFactorSessionPrompt } from '@app/screens/home-screen/hooks/use-two-factor-session-prompt';
-import { getErrorMessages } from '@app/graphql/utils';
-import { AccountBalance, getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
-import { isCardUsable } from '@app/screens/card-screen/utils/card-display';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { UnclaimedDepositBanner } from '@app/components/unclaimed-deposit-banner';
-import { testProps } from '@app/utils/testProps';
-import { isIos } from '@app/utils/helper';
-import { extractLightningAddressUsername } from '@app/utils/pay-links';
-import { useAppConfig, useAutoShowUpgradeModal, useCardBalance, useCardData } from '@app/hooks';
 import {
   AccountLevel,
   useBulletinsQuery,
@@ -101,9 +51,57 @@ import {
   useSettingsScreenQuery,
   WalletCurrency,
 } from '@app/graphql/generated';
-import { GateReason } from '@app/types/account';
-import { AccountType } from '@app/types/wallet';
+import { useHideAmount } from '@app/graphql/hide-amount-context';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useLevel } from '@app/graphql/level-context';
+import { getErrorMessages } from '@app/graphql/utils';
+import { type AccountBalance, getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
+import { useAppConfig, useAutoShowUpgradeModal, useCardBalance, useCardData } from '@app/hooks';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
+import { BalanceMode, useBalanceMode } from '@app/hooks/use-balance-mode';
+import { useDefaultAccountModalShown } from '@app/hooks/use-default-account-modal-shown';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useDollarBalanceForcedConversion } from '@app/hooks/use-dollar-balance-forced-conversion';
+import {
+  useDollarBalanceGate,
+  useDollarBalanceRestriction,
+} from '@app/hooks/use-dollar-balance-restricted';
+import { usePriceConversion } from '@app/hooks/use-price-conversion';
+import { useSelfCustodialInfoBulletinState } from '@app/hooks/use-self-custodial-info-bulletin-state';
+import { useTransferGate } from '@app/hooks/use-transfer-blocked';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
+/** Deep import on purpose: keeps the migration hooks barrel out of the home graph. */
+import { useWindDownHomeNudges } from '@app/screens/account-migration/hooks/use-wind-down-home-nudges';
+import { isCardUsable } from '@app/screens/card-screen/utils/card-display';
+import { StableTokenConvertToBtcModal } from '@app/screens/conversion-flow/stable-token-convert-to-btc-modal';
+import { useTwoFactorSessionPrompt } from '@app/screens/home-screen/hooks/use-two-factor-session-prompt';
+import { StaleCloudBundleBulletin } from '@app/self-custodial/components/stale-cloud-bundle-bulletin';
+import { useNonCustodialConversionLimits, usePendingDeposits } from '@app/self-custodial/hooks';
+import { useBackupNudgeState } from '@app/self-custodial/hooks/use-backup-nudge-state';
+import { useSelfCustodialNetworkMismatchToast } from '@app/self-custodial/hooks/use-network-mismatch-toast';
+import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
+import { useStaleCloudBundleBulletin } from '@app/self-custodial/hooks/use-stale-cloud-bundle-bulletin';
+import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
+import { GateReason } from '@app/types/account';
+import { CARD, toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { ConvertDirection, DepositStatus } from '@app/types/payment';
+import { TwoFactorPrompt } from '@app/types/two-factor-enforcement';
+import { AccountType } from '@app/types/wallet';
+import { isIos } from '@app/utils/helper';
+import { extractLightningAddressUsername } from '@app/utils/pay-links';
+import { testProps } from '@app/utils/testProps';
+import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { useCallback, useMemo } from 'react';
+import { Alert, Pressable, RefreshControl, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import Modal from 'react-native-modal';
 
 const TransactionCountToTriggerSetDefaultAccountModal = 1;
 const UPGRADE_MODAL_INITIAL_DELAY_MS = 1500;
@@ -259,7 +257,7 @@ export const HomeScreen: React.FC = () => {
   const { LL } = useI18nContext();
   const {
     appConfig: {
-      galoyInstance: { id: galoyInstanceId },
+      blinkInstance: { id: blinkInstanceId },
     },
   } = useAppConfig();
 
@@ -347,7 +345,7 @@ export const HomeScreen: React.FC = () => {
    * every instance; then drop `isCardBackendAvailable` from the gate below.
    * Ref PR #3899.
    */
-  const isCardBackendAvailable = galoyInstanceId === 'Staging';
+  const isCardBackendAvailable = blinkInstanceId === 'Staging';
   /** The card belongs to the custodial account, so a self-custodial session leaves it
    *  out like the other custodial queries above, rather than adding another account's
    *  card to its own total. */
@@ -753,7 +751,7 @@ export const HomeScreen: React.FC = () => {
       target === 'receiveBitcoin' &&
       !defaultAccountModalShown &&
       numberOfTxs >= TransactionCountToTriggerSetDefaultAccountModal &&
-      galoyInstanceId === 'Main'
+      blinkInstanceId === 'Main'
     ) {
       toggleSetDefaultAccountModal();
       return;
@@ -876,15 +874,17 @@ export const HomeScreen: React.FC = () => {
       swipeThreshold={50}
     >
       <View style={styles.flex}>
-        <TouchableWithoutFeedback onPress={() => setModalVisible(false)}>
+        {/* React Native's Pressable: a modal is its own window on Android, outside
+            the gesture-handler root app.tsx sets up. */}
+        <Pressable onPress={() => setModalVisible(false)}>
           <View style={styles.cover} />
-        </TouchableWithoutFeedback>
+        </Pressable>
       </View>
       <View style={styles.viewModal}>
-        <GaloyIcon name="minus" size={64} color={colors.textDisabled} style={styles.icon} />
+        <BlinkIcon name="minus" size={64} color={colors.textDisabled} style={styles.icon} />
         <Text type="h1">{LL.common.needWallet()}</Text>
         <View style={styles.openWalletContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.GetStartedScreen.logInCreateAccount()}
             onPress={activateWallet}
           />
@@ -946,7 +946,8 @@ export const HomeScreen: React.FC = () => {
       />
       <View {...testProps('home-header')} style={styles.balanceContainer}>
         <View {...testProps('home-header-row')} style={styles.header}>
-          <GaloyIconButton
+          <BlinkIconButton
+            accessibilityLabel={LL.common.bitcoinPrice()}
             onPress={() => navigation.navigate('priceHistory')}
             size={'medium'}
             name="graph"
@@ -956,18 +957,19 @@ export const HomeScreen: React.FC = () => {
           />
           <View style={styles.headerTitle}>
             {!loading && usernameTitle && (
-              <Pressable onPress={canSwitchAccount ? handleSwitchPress : null}>
+              <Pressable onPress={canSwitchAccount ? handleSwitchPress : undefined}>
                 <View style={styles.profileContainer}>
                   <Text {...testProps('home-username')} type="p2">
                     {usernameTitle}
                   </Text>
-                  {canSwitchAccount && <GaloyIcon name={'caret-down'} size={18} />}
+                  {canSwitchAccount && <BlinkIcon name={'caret-down'} size={18} />}
                 </View>
               </Pressable>
             )}
           </View>
-          <GaloyIconButton
+          <BlinkIconButton
             {...testProps('home-settings-button')}
+            accessibilityLabel={LL.SettingsScreen.title()}
             onPress={() => navigation.navigate('settings')}
             size={'medium'}
             name="menu"
@@ -1024,8 +1026,8 @@ export const HomeScreen: React.FC = () => {
           showBtcNotification={isOutgoing ? false : hasUnseenBtcTx}
           showUsdNotification={isOutgoing ? false : hasUnseenUsdTx}
         />
-        {homeErrorMessage && <GaloyErrorBox errorMessage={homeErrorMessage} />}
-        {shownCardFailureMessage && <GaloyErrorBox errorMessage={shownCardFailureMessage} />}
+        {homeErrorMessage && <BlinkErrorBox errorMessage={homeErrorMessage} />}
+        {shownCardFailureMessage && <BlinkErrorBox errorMessage={shownCardFailureMessage} />}
         <View style={styles.listItemsContainer}>
           {buttons.map((item) => (
             <React.Fragment key={item.icon}>
@@ -1036,7 +1038,7 @@ export const HomeScreen: React.FC = () => {
                   onDisabledPress={item.onDisabledPress}
                   accessibilityLabel={item.title}
                 >
-                  <GaloyIconButton
+                  <BlinkIconButton
                     name={item.icon}
                     size="large"
                     weight="regular"

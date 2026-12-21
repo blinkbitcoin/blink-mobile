@@ -1,5 +1,5 @@
-import { PlaceCategory, SubmittablePlaceCategory } from './categories';
-import { LatLng } from './geo';
+import type { PlaceCategory, SubmittablePlaceCategory } from './categories';
+import type { LatLng } from './geo';
 
 /**
  * A place someone is adding to BTC Map, as they are filling it in. Every field

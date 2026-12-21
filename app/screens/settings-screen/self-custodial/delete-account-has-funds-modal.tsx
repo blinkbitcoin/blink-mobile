@@ -1,19 +1,17 @@
-import React from 'react';
-import { View } from 'react-native';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { isFunded, type WalletWithBalance } from '@app/utils/has-funds';
 import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 type Props = {
   isVisible: boolean;
   onClose: () => void;
-  wallets: ReadonlyArray<WalletWithBalance>;
+  wallets: readonly WalletWithBalance[];
 };
 
 export const DeleteAccountHasFundsModal: React.FC<Props> = ({ isVisible, onClose, wallets }) => {
@@ -34,7 +32,7 @@ export const DeleteAccountHasFundsModal: React.FC<Props> = ({ isVisible, onClose
       isVisible={isVisible}
       toggleModal={onClose}
       showCloseIconButton={true}
-      image={<GaloyIcon name="warning" size={48} color={colors.warning} />}
+      image={<BlinkIcon name="warning" size={48} color={colors.warning} />}
       title={LL.SelfCustodialDelete.hasFundsWarningTitle()}
       body={
         <View style={styles.body}>

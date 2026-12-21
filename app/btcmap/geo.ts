@@ -36,7 +36,7 @@ export const PRIVACY_GRID_SLACK_KM = 0.8;
 // Opening hours are stated in the place's local time, which a phone can only
 // stand in for with its own. Inside this radius the two are the same clock in
 // all but a handful of border cases; outside it, the answer is not ours to give.
-export const OPENING_HOURS_TRUSTED_RADIUS_KM = 100;
+const OPENING_HOURS_TRUSTED_RADIUS_KM = 100;
 
 export const sharesClockWith = (user: LatLng | undefined, place: LatLng): boolean =>
   Boolean(user) && distanceKm(user as LatLng, place) <= OPENING_HOURS_TRUSTED_RADIUS_KM;

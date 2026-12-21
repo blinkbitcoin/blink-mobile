@@ -38,28 +38,28 @@ const baseFlags: Flags = {
 };
 
 describe('rolloutLoggedRef once-per-session dedup', () => {
-  it('does not log while remoteConfigReady is false', () => {
+  it('does not log while remoteConfigReady is false', async () => {
     const log = jest.fn();
-    renderHook(() => useRolloutExposureLogger(false, baseFlags, log));
+    await renderHook(() => useRolloutExposureLogger(false, baseFlags, log));
 
     expect(log).not.toHaveBeenCalled();
   });
 
-  it('logs exactly once when remoteConfigReady transitions from false to true', () => {
+  it('logs exactly once when remoteConfigReady transitions from false to true', async () => {
     const log = jest.fn();
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ ready }: { ready: boolean }) => useRolloutExposureLogger(ready, baseFlags, log),
       { initialProps: { ready: false } },
     );
 
     expect(log).not.toHaveBeenCalled();
 
-    rerender({ ready: true });
+    await rerender({ ready: true });
 
     expect(log).toHaveBeenCalledTimes(1);
   });
 
-  it('logs the snapshot of flags captured at the moment of readiness', () => {
+  it('logs the snapshot of flags captured at the moment of readiness', async () => {
     const log = jest.fn();
     const flags: Flags = {
       nonCustodialEnabled: true,
@@ -67,63 +67,63 @@ describe('rolloutLoggedRef once-per-session dedup', () => {
       hasCustodialAccount: false,
     };
 
-    renderHook(() => useRolloutExposureLogger(true, flags, log));
+    await renderHook(() => useRolloutExposureLogger(true, flags, log));
 
     expect(log).toHaveBeenCalledWith(flags);
   });
 
-  it('does not re-log when nonCustodialEnabled flips after readiness', () => {
+  it('does not re-log when nonCustodialEnabled flips after readiness', async () => {
     const log = jest.fn();
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ flags }: { flags: Flags }) => useRolloutExposureLogger(true, flags, log),
       { initialProps: { flags: { ...baseFlags, nonCustodialEnabled: false } } },
     );
 
     expect(log).toHaveBeenCalledTimes(1);
 
-    rerender({ flags: { ...baseFlags, nonCustodialEnabled: true } });
-    rerender({ flags: { ...baseFlags, nonCustodialEnabled: false } });
+    await rerender({ flags: { ...baseFlags, nonCustodialEnabled: true } });
+    await rerender({ flags: { ...baseFlags, nonCustodialEnabled: false } });
 
     expect(log).toHaveBeenCalledTimes(1);
   });
 
-  it('does not re-log when stableBalanceEnabled flips after readiness', () => {
+  it('does not re-log when stableBalanceEnabled flips after readiness', async () => {
     const log = jest.fn();
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ flags }: { flags: Flags }) => useRolloutExposureLogger(true, flags, log),
       { initialProps: { flags: baseFlags } },
     );
 
-    rerender({ flags: { ...baseFlags, stableBalanceEnabled: true } });
-    rerender({ flags: { ...baseFlags, stableBalanceEnabled: false } });
+    await rerender({ flags: { ...baseFlags, stableBalanceEnabled: true } });
+    await rerender({ flags: { ...baseFlags, stableBalanceEnabled: false } });
 
     expect(log).toHaveBeenCalledTimes(1);
   });
 
-  it('does not re-log when hasCustodialAccount flips after readiness', () => {
+  it('does not re-log when hasCustodialAccount flips after readiness', async () => {
     const log = jest.fn();
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ flags }: { flags: Flags }) => useRolloutExposureLogger(true, flags, log),
       { initialProps: { flags: baseFlags } },
     );
 
-    rerender({ flags: { ...baseFlags, hasCustodialAccount: true } });
-    rerender({ flags: { ...baseFlags, hasCustodialAccount: false } });
+    await rerender({ flags: { ...baseFlags, hasCustodialAccount: true } });
+    await rerender({ flags: { ...baseFlags, hasCustodialAccount: false } });
 
     expect(log).toHaveBeenCalledTimes(1);
   });
 
-  it('does not re-log on a remote-config refresh that flips remoteConfigReady false → true after the first log', () => {
+  it('does not re-log on a remote-config refresh that flips remoteConfigReady false → true after the first log', async () => {
     const log = jest.fn();
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ ready }: { ready: boolean }) => useRolloutExposureLogger(ready, baseFlags, log),
       { initialProps: { ready: true } },
     );
 
     expect(log).toHaveBeenCalledTimes(1);
 
-    rerender({ ready: false });
-    rerender({ ready: true });
+    await rerender({ ready: false });
+    await rerender({ ready: true });
 
     expect(log).toHaveBeenCalledTimes(1);
   });

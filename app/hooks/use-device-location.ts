@@ -1,17 +1,15 @@
-import { CountryCode, parsePhoneNumber } from 'libphonenumber-js/mobile';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-
-import { useApolloClient } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import { updateCountryCode } from '@app/graphql/client-only-query';
 import { useCountryCodeQuery, useSettingsScreenQuery } from '@app/graphql/generated';
+import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import {
   getIpCountryLookupGeneration,
   resolveIpCountryCodeCached,
   subscribeToIpCountryLookup,
 } from '@app/utils/ip-country-lookup';
 import { logError } from '@app/utils/log-error';
-
-import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
+import { type CountryCode, parsePhoneNumber } from 'libphonenumber-js/mobile';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 const DEFAULT_COUNTRY_CODE: CountryCode = 'SV';
 
@@ -47,6 +45,36 @@ type DeviceLocationOptions = {
   isCustodialFlow?: boolean;
 };
 
+type CountryCodeQueryResult = ReturnType<typeof useCountryCodeQuery>;
+
+type SyncedInputs = {
+  isDetectionBlocked: boolean;
+  userPhone: string | null | undefined;
+  error: CountryCodeQueryResult['error'];
+  data: CountryCodeQueryResult['data'];
+  lookupGeneration: number;
+};
+
+type PhoneParse =
+  | { country: CountryCode; error?: undefined }
+  | { country: undefined; error: unknown };
+
+/** Pure: the logging and cache write for the result happen in an effect. */
+const parseUserPhone = (userPhone: string): PhoneParse => {
+  try {
+    const parsed = parsePhoneNumber(userPhone);
+    if (!parsed?.country) {
+      return {
+        country: undefined,
+        error: new Error('phone-parse returned no country, using fallback'),
+      };
+    }
+    return { country: parsed.country };
+  } catch (err) {
+    return { country: undefined, error: err };
+  }
+};
+
 /** Anon Mode never resolves a location: the guard lives here so no consumer can leak a lookup. */
 const useDeviceLocation = ({
   isCustodialFlow = false,
@@ -74,56 +102,92 @@ const useDeviceLocation = ({
 
   const userPhone = settingsData?.me?.phone;
 
-  /** Entering Anon discards prior results; leaving re-arms loading for the fresh resolve. */
-  useEffect(() => {
-    if (isDetectionBlocked) {
-      setCountryCode(undefined);
-      setSource(undefined);
-      setDetectionFailed(false);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-  }, [isDetectionBlocked]);
+  /** Parsed once per phone so the render-time sync and the logging effect agree. */
+  const phoneParse = useMemo(
+    () => (isDetectionBlocked || !userPhone ? undefined : parseUserPhone(userPhone)),
+    [isDetectionBlocked, userPhone],
+  );
 
-  useEffect(() => {
-    if (isDetectionBlocked || !userPhone) return;
-    setSource(LocationSource.Phone);
-    try {
-      const parsed = parsePhoneNumber(userPhone);
-      if (!parsed?.country) {
-        setCountryCode(DEFAULT_COUNTRY_CODE);
-        setDetectionFailed(true);
+  /** The inputs the location state was last synced against; `null` until the first render
+   *  so that render syncs the mount state. */
+  const [syncedInputs, setSyncedInputs] = useState<SyncedInputs | null>(null);
+  if (
+    syncedInputs === null ||
+    syncedInputs.isDetectionBlocked !== isDetectionBlocked ||
+    syncedInputs.userPhone !== userPhone ||
+    syncedInputs.error !== error ||
+    syncedInputs.data !== data ||
+    syncedInputs.lookupGeneration !== lookupGeneration
+  ) {
+    const changed = (key: keyof SyncedInputs, value: SyncedInputs[keyof SyncedInputs]) =>
+      syncedInputs === null || syncedInputs[key] !== value;
+    setSyncedInputs({ isDetectionBlocked, userPhone, error, data, lookupGeneration });
+
+    /** Entering Anon discards prior results; leaving re-arms loading for the fresh resolve. */
+    if (changed('isDetectionBlocked', isDetectionBlocked)) {
+      if (isDetectionBlocked) {
+        setCountryCode(undefined);
+        setSource(undefined);
+        setDetectionFailed(false);
         setLoading(false);
-        logError({
-          scope: 'device-location',
-          error: new Error('phone-parse returned no country, using fallback'),
-          context: { source: 'phone' },
-        });
-        return;
+      } else {
+        setLoading(true);
       }
-      setCountryCode(parsed.country);
-      setDetectionFailed(false);
-      updateCountryCode(client, parsed.country);
-    } catch (err) {
-      setCountryCode(DEFAULT_COUNTRY_CODE);
-      setDetectionFailed(true);
-      logError({
-        scope: 'device-location',
-        error: err,
-        context: { source: 'phone' },
-      });
     }
-    setLoading(false);
-  }, [isDetectionBlocked, userPhone, client]);
 
-  useEffect(() => {
-    if (isDetectionBlocked) return;
-    if (error && !userPhone) {
+    if (
+      (changed('isDetectionBlocked', isDetectionBlocked) || changed('userPhone', userPhone)) &&
+      phoneParse
+    ) {
+      setSource(LocationSource.Phone);
+      setCountryCode(phoneParse.country ?? DEFAULT_COUNTRY_CODE);
+      setDetectionFailed(!phoneParse.country);
+      setLoading(false);
+    }
+
+    if (
+      (changed('isDetectionBlocked', isDetectionBlocked) ||
+        changed('error', error) ||
+        changed('userPhone', userPhone)) &&
+      !isDetectionBlocked &&
+      error &&
+      !userPhone
+    ) {
       setCountryCode(DEFAULT_COUNTRY_CODE);
       setSource(LocationSource.Ip);
       setDetectionFailed(true);
       setLoading(false);
+    }
+
+    if (
+      (changed('isDetectionBlocked', isDetectionBlocked) ||
+        changed('data', data) ||
+        changed('userPhone', userPhone) ||
+        changed('lookupGeneration', lookupGeneration)) &&
+      !isDetectionBlocked &&
+      data &&
+      !userPhone
+    ) {
+      setSource(LocationSource.Ip);
+    }
+  }
+
+  useEffect(() => {
+    if (!phoneParse) return;
+    if (phoneParse.country) {
+      updateCountryCode(client, phoneParse.country);
+      return;
+    }
+    logError({
+      scope: 'device-location',
+      error: phoneParse.error,
+      context: { source: 'phone' },
+    });
+  }, [phoneParse, client]);
+
+  useEffect(() => {
+    if (isDetectionBlocked) return;
+    if (error && !userPhone) {
       logError({
         scope: 'device-location',
         error,
@@ -134,7 +198,6 @@ const useDeviceLocation = ({
 
   useEffect(() => {
     if (isDetectionBlocked || !data || userPhone) return;
-    setSource(LocationSource.Ip);
     /** A lookup still in flight when Anon starts must not write state or the cache. */
     let active = true;
     const getLocation = async () => {
@@ -205,14 +268,20 @@ export const useIpCountryLookup = (enabled: boolean): IpCountryLookup => {
     getIpCountryLookupGeneration,
   );
 
-  useEffect(() => {
-    if (!isLookupEnabled) {
-      setIpCountryCode(undefined);
-      setHasLookupFinished(false);
-      return undefined;
-    }
-    let active = true;
+  /** Disabling discards the stored result; each (re)start unsettles until the lookup lands. */
+  const [syncedLookup, setSyncedLookup] = useState({ isLookupEnabled, lookupGeneration });
+  if (
+    syncedLookup.isLookupEnabled !== isLookupEnabled ||
+    syncedLookup.lookupGeneration !== lookupGeneration
+  ) {
+    setSyncedLookup({ isLookupEnabled, lookupGeneration });
+    if (!isLookupEnabled) setIpCountryCode(undefined);
     setHasLookupFinished(false);
+  }
+
+  useEffect(() => {
+    if (!isLookupEnabled) return undefined;
+    let active = true;
     resolveIpCountryCodeCached().then((code) => {
       if (!active) return;
       /** Written even when the lookup comes back empty. A re-lookup that fails has to report

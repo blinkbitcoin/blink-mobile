@@ -1,12 +1,11 @@
-import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
-import { act, renderHook, waitFor } from '@testing-library/react-native';
-
 import {
   isCloudBundleStale,
   useStaleCloudBundleBulletin,
 } from '@app/self-custodial/hooks/use-stale-cloud-bundle-bulletin';
 import type { RecoveryBundleState } from '@app/self-custodial/recovery-bundle/storage';
 import { AccountType } from '@app/types/wallet';
+import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 const ACCOUNT_ID = 'account-1';
 const OTHER_ACCOUNT_ID = 'account-2';
@@ -137,7 +136,7 @@ describe('useStaleCloudBundleBulletin', () => {
   });
 
   const renderBulletin = async () => {
-    const rendered = renderHook(() => useStaleCloudBundleBulletin());
+    const rendered = await renderHook(() => useStaleCloudBundleBulletin());
     await waitFor(() => expect(mockReadRecoveryBundleState).toHaveBeenCalled());
     await act(async () => {
       await Promise.resolve();
@@ -184,7 +183,7 @@ describe('useStaleCloudBundleBulletin', () => {
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { id: 'custodial', type: AccountType.Custodial },
     });
-    const { result } = renderHook(() => useStaleCloudBundleBulletin());
+    const { result } = await renderHook(() => useStaleCloudBundleBulletin());
     await act(async () => {
       await Promise.resolve();
     });
@@ -210,7 +209,7 @@ describe('useStaleCloudBundleBulletin', () => {
   it('hides on dismiss and remembers the bundle it was dismissed for', async () => {
     const { result } = await renderBulletin();
 
-    act(() => {
+    await act(() => {
       result.current.dismiss();
     });
 
@@ -237,7 +236,7 @@ describe('useStaleCloudBundleBulletin', () => {
     mockReadRecoveryBundleState.mockResolvedValue(null);
     const { result } = await renderBulletin();
 
-    act(() => {
+    await act(() => {
       result.current.dismiss();
     });
 
@@ -264,12 +263,12 @@ describe('useStaleCloudBundleBulletin', () => {
         }),
       )
       .mockResolvedValueOnce(null);
-    const { result, rerender } = renderHook(() => useStaleCloudBundleBulletin());
+    const { result, rerender } = await renderHook(() => useStaleCloudBundleBulletin());
 
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: selfCustodialAccount(OTHER_ACCOUNT_ID),
     });
-    rerender({});
+    await rerender({});
     await act(async () => {
       await Promise.resolve();
     });

@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import ReactNativeHapticFeedback, { type HapticFeedbackTypes } from 'react-native-haptic-feedback';
+import { type HapticFeedbackTypes, trigger } from 'react-native-haptic-feedback';
 
 /** The library's type names, taken as literals so nothing is read from it at import. */
 type HapticType = keyof typeof HapticFeedbackTypes;
@@ -9,7 +9,7 @@ type HapticIntent = {
   /**
    * Ignoring them buzzes even when the phone is on silent: the library drops anything that
    * respects them while the ringer is silent. Neither value overrides the phone's haptics
-   * switch: with Touch feedback off on Android (patches/react-native-haptic-feedback+2.3.3.patch)
+   * switch: with Touch feedback off on Android (patches/react-native-haptic-feedback@2.3.3.patch)
    * or System Haptics off on iOS, nothing buzzes.
    */
   ignoreAndroidSystemSettings: boolean;
@@ -68,7 +68,7 @@ const INTENTS = {
 } satisfies Record<string, HapticIntent>;
 
 const fire = ({ type, ignoreAndroidSystemSettings }: HapticIntent) =>
-  ReactNativeHapticFeedback.trigger(type, { ignoreAndroidSystemSettings });
+  trigger(type, { ignoreAndroidSystemSettings });
 
 export const haptics = {
   tap: () => fire(INTENTS.tap),

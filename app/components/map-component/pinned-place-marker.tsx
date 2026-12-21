@@ -1,9 +1,8 @@
-import React from 'react';
+import type { LatLng } from '@app/btcmap';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
 import { View } from 'react-native';
 import { Marker } from 'react-native-maps';
-
-import { LatLng } from '@app/btcmap';
-import { makeStyles } from '@rn-vui/themed';
 
 import {
   OUTLINED_PIN_ANCHOR,

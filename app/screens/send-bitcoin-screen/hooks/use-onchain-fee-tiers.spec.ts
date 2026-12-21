@@ -1,11 +1,10 @@
+import {
+  SdkFeeError,
+  useOnchainFeeTiers,
+} from '@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tiers';
+import { FeeTierOption } from '@app/types/fee-tiers';
 import { it } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
-
-import { FeeTierOption } from '@app/types/fee-tiers';
-import {
-  useOnchainFeeTiers,
-  SdkFeeError,
-} from '@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tiers';
 
 const mockPrepareSend = jest.fn();
 const mockExtractOnchainFees = jest.fn();
@@ -57,17 +56,17 @@ describe('useOnchainFeeTiers', () => {
   });
 
   it('never quotes on its own, whatever the amount does', async () => {
-    const { rerender } = renderTiers(1);
-    rerender({ amount: 15 });
-    rerender({ amount: 150 });
+    const { rerender } = await renderTiers(1);
+    await rerender({ amount: 15 });
+    await rerender({ amount: 150 });
     await act(async () => {});
 
     // Each SDK quote reserves the wallet's funds, so one per keystroke had them fight.
     expect(mockPrepareSend).not.toHaveBeenCalled();
   });
 
-  it('holds no quote and no error until asked', () => {
-    const { result } = renderTiers();
+  it('holds no quote and no error until asked', async () => {
+    const { result } = await renderTiers();
 
     expect(result.current.hasQuote).toBe(false);
     expect(result.current.isQuoting).toBe(false);
@@ -80,7 +79,7 @@ describe('useOnchainFeeTiers', () => {
 
   it('quotes once when asked and hands back the tiers', async () => {
     mockPrepareSend.mockResolvedValue({});
-    const { result } = renderTiers();
+    const { result } = await renderTiers();
 
     let tiers: unknown;
     await act(async () => {
@@ -100,7 +99,7 @@ describe('useOnchainFeeTiers', () => {
   });
 
   it('resolves null without calling the SDK when there is nothing to quote', async () => {
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTiers({ sdk: null, address: 'bc1qtest', amountSats: 1000 }),
     );
 
@@ -116,10 +115,10 @@ describe('useOnchainFeeTiers', () => {
   it('is quoting only while the request is out', async () => {
     const request = deferred<object>();
     mockPrepareSend.mockReturnValue(request.promise);
-    const { result } = renderTiers();
+    const { result } = await renderTiers();
 
     let pending: Promise<unknown> = Promise.resolve();
-    act(() => {
+    await act(() => {
       pending = result.current.quote();
     });
     expect(result.current.isQuoting).toBe(true);
@@ -134,11 +133,11 @@ describe('useOnchainFeeTiers', () => {
   it('shares one request between two presses for the same amount', async () => {
     const request = deferred<object>();
     mockPrepareSend.mockReturnValue(request.promise);
-    const { result } = renderTiers();
+    const { result } = await renderTiers();
 
     let first: Promise<unknown> = Promise.resolve();
     let second: Promise<unknown> = Promise.resolve();
-    act(() => {
+    await act(() => {
       first = result.current.quote();
       second = result.current.quote();
     });
@@ -154,13 +153,13 @@ describe('useOnchainFeeTiers', () => {
   it('drops an answer for an amount that changed while it was out', async () => {
     const request = deferred<object>();
     mockPrepareSend.mockReturnValue(request.promise);
-    const { result, rerender } = renderTiers(5000);
+    const { result, rerender } = await renderTiers(5000);
 
     let pending: Promise<unknown> = Promise.resolve();
-    act(() => {
+    await act(() => {
       pending = result.current.quote();
     });
-    rerender({ amount: 6000 });
+    await rerender({ amount: 6000 });
 
     let tiers: unknown = 'unset';
     await act(async () => {
@@ -176,13 +175,13 @@ describe('useOnchainFeeTiers', () => {
   it('stays quoting while a quote for an earlier amount is still out', async () => {
     const request = deferred<object>();
     mockPrepareSend.mockReturnValueOnce(request.promise);
-    const { result, rerender } = renderTiers(5000);
+    const { result, rerender } = await renderTiers(5000);
 
     let pending: Promise<unknown> = Promise.resolve();
-    act(() => {
+    await act(() => {
       pending = result.current.quote();
     });
-    rerender({ amount: 6000 });
+    await rerender({ amount: 6000 });
 
     // That quote still holds the wallet's leaves, so Next must not ask again yet.
     expect(result.current.isQuoting).toBe(true);
@@ -198,16 +197,16 @@ describe('useOnchainFeeTiers', () => {
     const first = deferred<object>();
     const second = deferred<object>();
     mockPrepareSend.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
-    const { result, rerender } = renderTiers(5000);
+    const { result, rerender } = await renderTiers(5000);
 
     let firstPending: Promise<unknown> = Promise.resolve();
-    act(() => {
+    await act(() => {
       firstPending = result.current.quote();
     });
-    rerender({ amount: 6000 });
+    await rerender({ amount: 6000 });
 
     let secondPending: Promise<unknown> = Promise.resolve();
-    act(() => {
+    await act(() => {
       secondPending = result.current.quote();
     });
     await act(async () => {});
@@ -238,18 +237,18 @@ describe('useOnchainFeeTiers', () => {
   it('never asks the SDK for a queued amount that moved on while it waited', async () => {
     const first = deferred<object>();
     mockPrepareSend.mockReturnValueOnce(first.promise);
-    const { result, rerender } = renderTiers(5000);
+    const { result, rerender } = await renderTiers(5000);
 
     let firstPending: Promise<unknown> = Promise.resolve();
-    act(() => {
+    await act(() => {
       firstPending = result.current.quote();
     });
-    rerender({ amount: 6000 });
+    await rerender({ amount: 6000 });
     let secondPending: Promise<unknown> = Promise.resolve();
-    act(() => {
+    await act(() => {
       secondPending = result.current.quote();
     });
-    rerender({ amount: 7000 });
+    await rerender({ amount: 7000 });
 
     let tiers: unknown = 'unset';
     await act(async () => {
@@ -265,13 +264,13 @@ describe('useOnchainFeeTiers', () => {
 
   it('drops the quote once the amount changes', async () => {
     mockPrepareSend.mockResolvedValue({});
-    const { result, rerender } = renderTiers(5000);
+    const { result, rerender } = await renderTiers(5000);
     await act(async () => {
       await result.current.quote();
     });
     expect(result.current.hasQuote).toBe(true);
 
-    rerender({ amount: 6000 });
+    await rerender({ amount: 6000 });
 
     expect(result.current.hasQuote).toBe(false);
     expect(result.current.tiers[FeeTierOption.Fast].feeAmount).toBe(0);
@@ -279,7 +278,7 @@ describe('useOnchainFeeTiers', () => {
 
   it('keeps a failure for its amount only', async () => {
     mockPrepareSend.mockRejectedValue({ tag: 'InsufficientFunds' });
-    const { result, rerender } = renderTiers(5000);
+    const { result, rerender } = await renderTiers(5000);
 
     let tiers: unknown = 'unset';
     await act(async () => {
@@ -288,20 +287,20 @@ describe('useOnchainFeeTiers', () => {
     expect(tiers).toBeNull();
     expect(result.current.error).toBe(SdkFeeError.InsufficientFunds);
 
-    rerender({ amount: 6000 });
+    await rerender({ amount: 6000 });
     expect(result.current.error).toBeNull();
   });
 
   it('does not bring an error back when its amount is retyped', async () => {
     mockPrepareSend.mockRejectedValue({ tag: 'InvalidInput' });
-    const { result, rerender } = renderTiers(5000);
+    const { result, rerender } = await renderTiers(5000);
     await act(async () => {
       await result.current.quote();
     });
     expect(result.current.error).toBe(SdkFeeError.InvalidInput);
 
-    rerender({ amount: 50000 });
-    rerender({ amount: 5000 });
+    await rerender({ amount: 50000 });
+    await rerender({ amount: 5000 });
 
     // Only Next asks again; until then the amount on screen has no verdict.
     expect(result.current.error).toBeNull();
@@ -309,13 +308,13 @@ describe('useOnchainFeeTiers', () => {
 
   it('does not bring a quote back when its amount is retyped', async () => {
     mockPrepareSend.mockResolvedValue({});
-    const { result, rerender } = renderTiers(5000);
+    const { result, rerender } = await renderTiers(5000);
     await act(async () => {
       await result.current.quote();
     });
 
-    rerender({ amount: 6000 });
-    rerender({ amount: 5000 });
+    await rerender({ amount: 6000 });
+    await rerender({ amount: 5000 });
 
     expect(result.current.hasQuote).toBe(false);
   });
@@ -324,7 +323,7 @@ describe('useOnchainFeeTiers', () => {
    *  tell the sender the retry failed too. */
   it('counts each failure, though its reason is the same as the last', async () => {
     mockPrepareSend.mockRejectedValue({ tag: 'NetworkError' });
-    const { result } = renderTiers();
+    const { result } = await renderTiers();
     expect(result.current.failures).toBe(0);
 
     await act(async () => {
@@ -340,7 +339,7 @@ describe('useOnchainFeeTiers', () => {
 
   it('clears the error when a retry succeeds', async () => {
     mockPrepareSend.mockRejectedValueOnce(new Error('transient')).mockResolvedValue({});
-    const { result } = renderTiers();
+    const { result } = await renderTiers();
 
     await act(async () => {
       await result.current.quote();
@@ -357,7 +356,7 @@ describe('useOnchainFeeTiers', () => {
   it("reports the SDK's own error, flagging the ones the sender fixes as expected", async () => {
     const generic = new Error('Failed to select leaves after all retries');
     mockPrepareSend.mockRejectedValueOnce(generic);
-    const { result } = renderTiers();
+    const { result } = await renderTiers();
     await act(async () => {
       await result.current.quote();
     });
@@ -403,7 +402,7 @@ describe('useOnchainFeeTiers', () => {
     ['a non-Error rejection', 'string error', SdkFeeError.Generic],
   ])('classifies %s', async (_label, rejection, expected) => {
     mockPrepareSend.mockRejectedValue(rejection);
-    const { result } = renderTiers();
+    const { result } = await renderTiers();
 
     await act(async () => {
       await result.current.quote();
@@ -416,7 +415,7 @@ describe('useOnchainFeeTiers', () => {
   it('fails as Generic when the SDK answers without an on-chain quote', async () => {
     mockPrepareSend.mockResolvedValue({});
     mockExtractOnchainFees.mockReturnValue(null);
-    const { result } = renderTiers();
+    const { result } = await renderTiers();
 
     let tiers: unknown = 'unset';
     await act(async () => {
@@ -439,7 +438,7 @@ describe('useOnchainFeeTiers send-all', () => {
   });
 
   const quoteWith = async (isFeeIncluded: boolean) => {
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTiers({
         sdk: mockSdk,
         address: 'bc1qtest',
@@ -464,7 +463,7 @@ describe('useOnchainFeeTiers send-all', () => {
     ['fails', 0 /* FeesExcluded */, false],
   ])("%s a send-all's quote by the fee policy the SDK applied", async (_, applied, quoted) => {
     mockPrepareSend.mockResolvedValue({ feePolicy: applied });
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTiers({
         sdk: mockSdk,
         address: 'bc1qtest',
@@ -486,7 +485,7 @@ describe('useOnchainFeeTiers send-all', () => {
   });
 
   it('drops the quote when send-all is switched on or off', async () => {
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ isFeeIncluded }: { isFeeIncluded: boolean }) =>
         useOnchainFeeTiers({
           sdk: mockSdk,
@@ -501,7 +500,7 @@ describe('useOnchainFeeTiers send-all', () => {
     });
     expect(result.current.hasQuote).toBe(true);
 
-    rerender({ isFeeIncluded: true });
+    await rerender({ isFeeIncluded: true });
 
     expect(result.current.hasQuote).toBe(false);
   });

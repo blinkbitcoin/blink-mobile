@@ -1,7 +1,3 @@
-import { useEffect, useState } from 'react';
-
-import { useIsFocused } from '@react-navigation/native';
-
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import {
   TwoFactorPrompt,
@@ -9,6 +5,8 @@ import {
   TwoFactorTier,
 } from '@app/types/two-factor-enforcement';
 import { logTwoFactorPromptShown } from '@app/utils/analytics';
+import { useIsFocused } from '@react-navigation/native';
+import { useEffect, useState } from 'react';
 
 type TwoFactorSessionPromptOptions = {
   /** Another home modal is up or may still arrive: the session start waits for it,
@@ -59,27 +57,33 @@ export const useTwoFactorSessionPrompt = ({
   const isStartDue = isFocused && !isBlocked && isSessionStartPending;
   const isStartForHome = isStartDue && !isProtectionGateActive && !modal.isOpen;
 
-  /** The modal is logged as shown when it is raised, not when it is visible: it is
-   *  hidden and shown again with the home's focus while it stays up. */
+  /** A start owing the countdown modal raises it while rendering; one owing nothing is
+   *  taken in the effect, as the provider's state is not this hook's to set. */
+  const isModalDue = isStartForHome && sessionPrompt === TwoFactorSessionPrompt.SessionModal;
+  if (isModalDue) setModal({ isOpen: true, tier: unmetTier });
+
   useEffect(() => {
-    if (!isStartForHome) return;
-    if (sessionPrompt === TwoFactorSessionPrompt.SessionModal) {
-      setModal({ isOpen: true, tier: unmetTier });
-      logTwoFactorPromptShown({ tier: unmetTier, prompt: TwoFactorPrompt.SessionModal });
-      return;
+    if (isStartForHome && sessionPrompt !== TwoFactorSessionPrompt.SessionModal) {
+      consumeSessionStart();
     }
-    consumeSessionStart();
-  }, [isStartForHome, sessionPrompt, unmetTier, consumeSessionStart]);
+  }, [isStartForHome, sessionPrompt, consumeSessionStart]);
+
+  /** The modal is logged as shown when it is raised, not when it is visible: it is
+   *  hidden and shown again with the home's focus while it stays up. Each raise sets a
+   *  fresh state, so each is logged once. */
+  useEffect(() => {
+    if (modal.isOpen) {
+      logTwoFactorPromptShown({ tier: modal.tier, prompt: TwoFactorPrompt.SessionModal });
+    }
+  }, [modal]);
 
   /** The modal was raised for the start as read at session start, and has nothing left
    *  to ask once that start is taken, or once a fresher read says the modal no longer
-   *  applies: the effect above then takes the start, or the navigator does. */
+   *  applies: the start is then taken above, or by the navigator. */
   const isStartTaken = !isSessionStartPending;
   const isModalOutgrown = sessionPrompt !== TwoFactorSessionPrompt.SessionModal;
   const isModalStale = modal.isOpen && (isStartTaken || isModalOutgrown);
-  useEffect(() => {
-    if (isModalStale) setModal(CLOSED);
-  }, [isModalStale]);
+  if (isModalStale) setModal(CLOSED);
 
   return { isModalOpen: modal.isOpen, promptTier: modal.tier };
 };

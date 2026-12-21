@@ -1,7 +1,7 @@
-import { AccountMode } from '@app/types/account';
+import type { AccountMode } from '@app/types/account';
 
 import { resolveActiveSelfCustodialId } from './active-self-custodial-account';
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 /** Null when the active account is custodial or has not chosen a mode yet. */
 export const getSelfCustodialAccountMode = (state: PersistentState): AccountMode | null => {

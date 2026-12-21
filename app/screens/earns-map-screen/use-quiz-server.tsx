@@ -1,11 +1,10 @@
-import { useMemo } from 'react';
-
-import { gql, WatchQueryFetchPolicy } from '@apollo/client';
-import { Quiz, useMyQuizQuestionsQuery } from '@app/graphql/generated';
+import { gql, type WatchQueryFetchPolicy } from '@apollo/client';
+import { type Quiz, useMyQuizQuestionsQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
 import { useQuizCompletions } from '@app/hooks/use-quiz-completions';
 import { earnSections } from '@app/screens/earns-screen/sections';
+import { useMemo } from 'react';
 
 gql`
   query myQuizQuestions {

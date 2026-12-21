@@ -1,6 +1,5 @@
+import type { ConversionLimits, ConvertDirection } from '@app/types/payment';
 import { useEffect, useState } from 'react';
-
-import { type ConversionLimits, type ConvertDirection } from '@app/types/payment';
 
 import { fetchConversionLimits } from '../bridge';
 import { useSelfCustodialWallet } from '../providers/wallet';
@@ -21,6 +20,7 @@ export const useNonCustodialConversionLimits = (
 
   useEffect(() => {
     if (!sdk || !direction) {
+      // oxlint-disable-next-line react/set-state-in-effect -- the reset and the loading/error flips below must land after commit; moving them into render changes the hook's first-render output (loading false -> true), which use-send-dust-warning reads
       setLimits(null);
       return;
     }

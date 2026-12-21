@@ -1,13 +1,15 @@
 /* eslint-disable camelcase */
-import { createSendPayment, createGetFee } from '@app/self-custodial/adapters/payment';
+import { createGetFee, createSendPayment } from '@app/self-custodial/adapters/payment';
 import { createReceiveLightning, createReceiveOnchain } from '@app/self-custodial/bridge';
 
 const mockRecordError = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: mockRecordError, log: jest.fn() }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: mockRecordError, log: jest.fn() }),
+  }),
+);
 
 jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   BitcoinNetwork: { Bitcoin: 0, Regtest: 4 },
@@ -149,6 +151,20 @@ describe('self-custodial payment adapters', () => {
 
       expect(result.status).toBe('failed');
       expect(result.errors?.[0].message).toBe('network error');
+    });
+
+    it('describes a non-Error rejection in the failure message', async () => {
+      const sdk = createMockSdk();
+      sdk.prepareSendPayment.mockRejectedValue('socket closed');
+
+      const send = createSendPayment(sdk as never);
+      const result = await send({ destination: 'lnbc1...' });
+
+      expect(result).toEqual({
+        status: 'failed',
+        errors: [{ message: 'Send failed: socket closed' }],
+      });
+      expect(sdk.sendPayment).not.toHaveBeenCalled();
     });
 
     it('sends with tokenIdentifier + USDB-scaled amount when currency is USD', async () => {

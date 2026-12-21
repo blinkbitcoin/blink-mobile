@@ -1,7 +1,6 @@
-import * as React from 'react';
-
 import { DollarBalanceMigrationModal } from '@app/components/dollar-balance-migration-modal';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import type * as React from 'react';
 
 type AnonModeConvertModalProps = {
   isVisible: boolean;

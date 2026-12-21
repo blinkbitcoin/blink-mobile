@@ -1,13 +1,11 @@
-import { it } from '@jest/globals';
-import React from 'react';
-import { render, act } from '@testing-library/react-native';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { i18nObject } from '@app/i18n/i18n-util';
-
 import { SUCCESS_SHORT_HOLD_MS, successScreenExitMs } from '@app/components/success-screen';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { BackupSuccessScreen } from '@app/screens/self-custodial/onboarding/backup-success-screen';
-import { ContextForScreen } from '../../../../__tests__/screens/helper';
+import { it } from '@jest/globals';
+import { act, render } from '@testing-library/react-native';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
 const mockClearCheckpoint = jest.fn();
 jest.mock('@app/screens/account-migration/hooks', () => ({
@@ -35,7 +33,7 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ dispatch: mockDispatch, addListener: mockAddListener }),
   useRoute: () => ({ params: mockRouteParams() }),
   CommonActions: {
-    reset: (config: { index: number; routes: Array<{ name: string }> }) => ({
+    reset: (config: { index: number; routes: { name: string }[] }) => ({
       type: 'RESET',
       payload: config,
     }),
@@ -55,7 +53,7 @@ describe('BackupSuccessScreen', () => {
   });
 
   it('renders success message', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <BackupSuccessScreen />
       </ContextForScreen>,
@@ -68,7 +66,7 @@ describe('BackupSuccessScreen', () => {
   it('renders generic success copy when reBackup param is true', async () => {
     mockRouteParams.mockReturnValue({ reBackup: true });
 
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = await render(
       <ContextForScreen>
         <BackupSuccessScreen />
       </ContextForScreen>,
@@ -85,7 +83,7 @@ describe('BackupSuccessScreen', () => {
       message: LL.BackupScreen.ManualBackup.Success.testSuccess(),
     });
 
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = await render(
       <ContextForScreen>
         <BackupSuccessScreen />
       </ContextForScreen>,
@@ -99,7 +97,7 @@ describe('BackupSuccessScreen', () => {
   it('falls back to onboarding copy when neither reBackup nor message are set', async () => {
     mockRouteParams.mockReturnValue({});
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <BackupSuccessScreen />
       </ContextForScreen>,
@@ -110,7 +108,7 @@ describe('BackupSuccessScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <BackupSuccessScreen />
       </ContextForScreen>,
@@ -122,19 +120,19 @@ describe('BackupSuccessScreen', () => {
 
   it('holds the screen 2 s after the badge settles and then navigates home', async () => {
     jest.useFakeTimers({ doNotFake: ['setImmediate'] });
-    render(
+    await render(
       <ContextForScreen>
         <BackupSuccessScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY - 1);
     });
     expect(mockDispatch).not.toHaveBeenCalled();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1);
     });
     jest.useRealTimers();
@@ -149,14 +147,14 @@ describe('BackupSuccessScreen', () => {
 
   it('leaves any pending migration checkpoint untouched', async () => {
     jest.useFakeTimers({ doNotFake: ['setImmediate'] });
-    render(
+    await render(
       <ContextForScreen>
         <BackupSuccessScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY);
     });
     jest.useRealTimers();
@@ -172,16 +170,16 @@ describe('BackupSuccessScreen', () => {
       payload: { index: 0, routes: [{ name: 'Primary' }] },
     });
 
-    const removeWith = (type: string) => {
+    const removeWith = async (type: string) => {
       const preventDefault = jest.fn();
-      act(() => {
+      await act(() => {
         mockBeforeRemove?.({ data: { action: { type } }, preventDefault });
       });
       return preventDefault;
     };
 
     it.each(['GO_BACK', 'POP'])('goes home at once on %s', async (type) => {
-      render(
+      await render(
         <ContextForScreen>
           <BackupSuccessScreen />
         </ContextForScreen>,
@@ -189,7 +187,7 @@ describe('BackupSuccessScreen', () => {
       await flushEffects();
       mockDispatch.mockClear();
 
-      const preventDefault = removeWith(type);
+      const preventDefault = await removeWith(type);
 
       expect(preventDefault).toHaveBeenCalledTimes(1);
       expect(mockDispatch).toHaveBeenCalledTimes(1);
@@ -199,7 +197,7 @@ describe('BackupSuccessScreen', () => {
     /** The reset it dispatches is a removal too, and so is a logout or a gate: those
      *  go through untouched, or going home would refuse itself. */
     it('lets a removal the app dispatched through', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <BackupSuccessScreen />
         </ContextForScreen>,
@@ -207,21 +205,21 @@ describe('BackupSuccessScreen', () => {
       await flushEffects();
       mockDispatch.mockClear();
 
-      const preventDefault = removeWith('RESET');
+      const preventDefault = await removeWith('RESET');
 
       expect(preventDefault).not.toHaveBeenCalled();
       expect(mockDispatch).not.toHaveBeenCalled();
     });
 
     it('stops listening once the screen is gone', async () => {
-      const { unmount } = render(
+      const { unmount } = await render(
         <ContextForScreen>
           <BackupSuccessScreen />
         </ContextForScreen>,
       );
       await flushEffects();
 
-      unmount();
+      await unmount();
 
       expect(mockBeforeRemove).toBeNull();
     });

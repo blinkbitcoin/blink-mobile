@@ -1,8 +1,7 @@
+import { simulatedOutageHost, useSimulatedOutage } from '@app/config/simulated-outage';
 import { useMemo } from 'react';
 
-import { simulatedOutageHost, useSimulatedOutage } from '@app/config/simulated-outage';
-
-import { resolveLnurlServer, type LnurlServer } from '../config';
+import { type LnurlServer, resolveLnurlServer } from '../config';
 import { useSparkNetwork } from './use-spark-network';
 
 /**

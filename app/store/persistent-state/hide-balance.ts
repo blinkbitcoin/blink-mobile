@@ -1,4 +1,4 @@
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 /**
  * Balance visibility is stored device-wide rather than keyed by account like

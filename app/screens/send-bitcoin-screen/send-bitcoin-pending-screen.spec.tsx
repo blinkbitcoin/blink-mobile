@@ -1,12 +1,9 @@
-import React from 'react';
-import { act, render, screen } from '@testing-library/react-native';
-
-import { ThemeProvider } from '@rn-vui/themed';
-
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import theme from '@app/rne-theme/theme';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, render, screen } from '@testing-library/react-native';
 
 // Only the worklet hooks are replaced, as in the busy-state spec: the real module's
 // `default` has to survive for gesture-handler, which `Screen` imports.
@@ -34,7 +31,7 @@ jest.mock('@react-navigation/native', () => ({
     addListener: () => () => {},
   }),
   useRoute: () => ({ params: mockRouteParams }),
-  useFocusEffect: (callback: () => void | (() => void)) =>
+  useFocusEffect: (callback: () => undefined | (() => void)) =>
     jest.requireActual<typeof import('react')>('react').useEffect(callback, [callback]),
 }));
 
@@ -66,8 +63,8 @@ describe('SendBitcoinPendingScreen', () => {
     jest.useRealTimers();
   });
 
-  it('shows the Lightning pending copy, with no receipt', () => {
-    renderPending();
+  it('shows the Lightning pending copy, with no receipt', async () => {
+    await renderPending();
 
     expect(screen.getByText(LL.SendBitcoinScreen.pendingTitle())).toBeTruthy();
     expect(screen.getByText(LL.SendBitcoinScreen.pendingBody())).toBeTruthy();
@@ -76,31 +73,31 @@ describe('SendBitcoinPendingScreen', () => {
 
   /** The pictogram is hidden from screen readers, so the chips are only found with
    *  hidden elements included. */
-  it('joins the Lightning and QR chips', () => {
-    renderPending();
+  it('joins the Lightning and QR chips', async () => {
+    await renderPending();
 
     expect(screen.getByTestId('icon-lightning', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByTestId('icon-qr-code', { includeHiddenElements: true })).toBeTruthy();
   });
 
-  it('joins the chain and QR chips for an on-chain send', () => {
+  it('joins the chain and QR chips for an on-chain send', async () => {
     mockRouteParams = { paymentType: 'onchain' };
-    renderPending();
+    await renderPending();
 
     expect(screen.getByTestId('icon-chain', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByTestId('icon-lightning', { includeHiddenElements: true })).toBeNull();
     expect(screen.getByTestId('icon-qr-code', { includeHiddenElements: true })).toBeTruthy();
   });
 
-  it('goes Home once the standard hold has passed, and not before', () => {
-    renderPending();
+  it('goes Home once the standard hold has passed, and not before', async () => {
+    await renderPending();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SIGNAL_MS - 1);
     });
     expect(mockPopToTop).not.toHaveBeenCalled();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1);
     });
     expect(mockPopToTop).toHaveBeenCalledTimes(1);

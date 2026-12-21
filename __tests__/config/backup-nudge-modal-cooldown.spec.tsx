@@ -5,39 +5,42 @@
  * #4156 reports. The guard that falls back to the shipped default is therefore
  * load-bearing and tested here against the real provider, not a copy of it.
  */
-import React from 'react';
-import { render, waitFor } from '@testing-library/react-native';
-import { Text } from 'react-native';
 
 import {
-  FeatureFlagContextProvider,
   defaultRemoteConfig,
+  FeatureFlagContextProvider,
   useRemoteConfig,
 } from '@app/config/feature-flags-context';
+import { render, waitFor } from '@testing-library/react-native';
+import type React from 'react';
+import { Text } from 'react-native';
 
 const mockAsNumber = jest.fn();
 
-jest.mock('@react-native-firebase/remote-config', () => ({
-  __esModule: true,
-  default: () => ({
-    setDefaults: jest.fn(),
-    setConfigSettings: jest.fn(),
-    getValue: (key: string) => ({
-      getSource: () => 'remote',
-      asString: () => '',
-      asBoolean: () => false,
-      asNumber: () => mockAsNumber(key),
+jest.mock('@react-native-firebase/remote-config', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getRemoteConfig', {
+    __esModule: true,
+    default: () => ({
+      defaultConfig: {},
+      settings: {},
+      getValue: (key: string) => ({
+        getSource: () => 'remote',
+        asString: () => '',
+        asBoolean: () => false,
+        asNumber: () => mockAsNumber(key),
+      }),
+      ensureInitialized: jest.fn().mockResolvedValue(undefined),
+      fetchAndActivate: jest.fn().mockResolvedValue(true),
     }),
-    fetchAndActivate: jest.fn().mockResolvedValue(true),
   }),
-}));
+);
 
 jest.mock('@app/graphql/level-context', () => ({
   useLevel: () => ({ currentLevel: 'ZERO' }),
 }));
 
 jest.mock('@app/hooks/use-app-config', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { id: 'Main' } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { id: 'Main' } } }),
 }));
 
 jest.mock('@app/hooks/use-has-custodial-account', () => ({
@@ -69,7 +72,7 @@ const CooldownProbe: React.FC = () => {
 
 // Returns this render's own queries. Querying the global `screen` instead lets a
 // previous test's still-mounted provider answer, which hid a real failure here.
-const renderWithRemoteCooldown = (value: number) => {
+const renderWithRemoteCooldown = async (value: number) => {
   mockAsNumber.mockImplementation((key: string) => {
     if (key === COOLDOWN_KEY) return value;
     if (key === SENTINEL_KEY) return SENTINEL_VALUE;
@@ -91,7 +94,7 @@ const renderWithRemoteCooldown = (value: number) => {
  * cooldown assertion mean the fallback actually chose the default.
  */
 const expectCooldownAfterCommit = async (
-  view: ReturnType<typeof render>,
+  view: Awaited<ReturnType<typeof render>>,
   expected: number,
 ): Promise<void> => {
   await waitFor(() => {
@@ -109,19 +112,19 @@ describe('backupNudgeModalCooldownMs remote config', () => {
   // fallback assertions below would also pass if the provider silently kept its
   // defaults, so this case is what makes the rest of the suite meaningful.
   it('uses a positive remote value', async () => {
-    await expectCooldownAfterCommit(renderWithRemoteCooldown(60_000), 60_000);
+    await expectCooldownAfterCommit(await renderWithRemoteCooldown(60_000), 60_000);
   });
 
   it('falls back to the shipped default when the remote value is 0', async () => {
     await expectCooldownAfterCommit(
-      renderWithRemoteCooldown(0),
+      await renderWithRemoteCooldown(0),
       defaultRemoteConfig.backupNudgeModalCooldownMs,
     );
   });
 
   it('falls back to the shipped default when the remote value is negative', async () => {
     await expectCooldownAfterCommit(
-      renderWithRemoteCooldown(-1),
+      await renderWithRemoteCooldown(-1),
       defaultRemoteConfig.backupNudgeModalCooldownMs,
     );
   });

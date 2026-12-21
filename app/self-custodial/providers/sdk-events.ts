@@ -1,6 +1,6 @@
 import {
-  SdkEvent_Tags as SdkEventTags,
   type Payment,
+  SdkEvent_Tags as SdkEventTags,
 } from '@breeztech/breez-sdk-spark-react-native';
 
 export const REFRESH_EVENTS = new Set([
