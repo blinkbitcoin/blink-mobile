@@ -98,6 +98,7 @@ jest.mock("@app/i18n/i18n-react", () =>
     "TransactionDetailScreen.address": "bitcoin-address",
     "TransactionDetailScreen.recipient": "recipient",
     "TransactionDetailScreen.message": "message",
+    "common.lightning": "Lightning",
   }),
 )
 

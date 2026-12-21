@@ -28,6 +28,7 @@ import { useAppConfig, useClipboard, useTransactionSeenState } from "@app/hooks"
 import { useScreenshot } from "@app/hooks/use-screenshot"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import { TranslationFunctions } from "@app/i18n/i18n-types"
 import { useSelfCustodialTransactionFragments } from "@app/self-custodial/hooks/use-self-custodial-transaction-fragments"
 import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
 import { toWalletAmount } from "@app/types/amounts"
@@ -117,25 +118,23 @@ const Row = ({ label, value, onCopy, technical }: RowProps) => {
   )
 }
 
+/** The Type row: the rail the payment settled on, in the user's language. */
 export const typeDisplay = (
-  instance?: SettlementVia | DeepPartialObject<SettlementVia>,
+  instance: SettlementVia | DeepPartialObject<SettlementVia> | undefined,
+  LL: TranslationFunctions,
   selfCustodialPaymentType?: PaymentType,
-) => {
-  if (selfCustodialPaymentType === PaymentType.Spark) return "Spark"
+): string => {
+  if (selfCustodialPaymentType === PaymentType.Spark) return LL.common.spark()
 
-  if (!instance || !instance.__typename) {
-    return "Unknown"
-  }
-
-  switch (instance.__typename) {
+  switch (instance?.__typename) {
     case "SettlementViaOnChain":
-      return "OnChain"
+      return LL.common.onchain()
     case "SettlementViaLn":
-      return "Lightning"
+      return LL.common.lightning()
     case "SettlementViaIntraLedger":
-      return "IntraLedger"
+      return LL.common.intraledger()
     default:
-      return "Unknown"
+      return LL.common.unknown()
   }
 }
 
@@ -487,7 +486,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   // Self-custodial payments carry no address on the fragment yet (blink-wip#2105)
   const onChainAddress =
     initiationVia?.__typename === "InitiationViaOnChain" ? initiationVia.address : ""
-  const typeText = typeDisplay(settlementVia, selfCustodialPaymentType)
+  const typeText = typeDisplay(settlementVia, LL, selfCustodialPaymentType)
 
   // A self-custodial fragment's memo holds the list's description ("Lightning Payment"
   // without a memo), so the message comes from the payment itself
