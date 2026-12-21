@@ -106,13 +106,6 @@ auditConfig:
     # or a query-string that loads the ESM build. Reachability and impact:
     # docs/dependency-holds.md, "Accepted audit advisories".
     - GHSA-qr28-fpjm-wq7f
-    # sharp 0.32, advisories in its bundled libvips, libheif and librsvg. Only
-    # react-native-bootsplash's asset generator (pnpm splash) loads it, by hand, on the
-    # app's own logo; it is not in the app. The fixed 0.35 ships libvips as an
-    # LGPL-3.0-or-later package, which the license allowlist does not include.
-    - GHSA-f88m-g3jw-g9cj
-    - GHSA-rgj7-g3m4-5g8c
-    - GHSA-wq5f-xc86-pv6w
 
 # Dependency install scripts pnpm may run (it blocks every one not listed).
 # true: the app needs what the script produces. false: the script only prints
