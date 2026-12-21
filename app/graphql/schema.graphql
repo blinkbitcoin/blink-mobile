@@ -406,16 +406,40 @@ input CaptchaRequestAuthCodeInput {
 type Card {
   cardType: CardType!
   createdAt: DateTime!
-  dailyLimitCents: Int
+
+  """
+  The card's general daily spending limit, the `SPENDING` `DAILY` one in
+  `spendingControls`.
+  """
+  dailyLimitCents: Int @deprecated(reason: "Use spendingControls.")
   id: ID!
   lastFour: String!
-  monthlyLimitCents: Int
+
+  """
+  The card's general monthly spending limit, the `SPENDING` `MONTHLY`
+  one in `spendingControls`.
+  """
+  monthlyLimitCents: Int @deprecated(reason: "Use spendingControls.")
+
+  """
+  The card's replacement request that isn't completed, refunded or
+  canceled yet; null when there's none. A lost or stolen card its
+  replacement canceled still has it until the new card is ordered, so
+  the app can find the request, pay for it or cancel it.
+  """
+  openReplacement: CardReplacement
 
   """
   When a PIN change through `cardPinUpdate` last succeeded; null if never.
   """
   pinSetAt: DateTime
   shippingAddress: ShippingAddress
+
+  """
+  The card's limits screen: current spending per window, the limits and
+  their maxima, and the toggles.
+  """
+  spendingControls: CardSpendingControls!
   spendingLimitStatus: [SpendingLimitStatus!]!
   spendingLimits: [SpendingLimit!]!
   spendingToggles: [SpendingToggle!]!
@@ -629,11 +653,16 @@ input CardCreateInput {
   applicationId: ID!
   billingAddress: AddressInput
   cardType: CardType!
-  dailyLimitCents: Int
 
   """Max 26 characters"""
   displayName: String
-  monthlyLimitCents: Int
+
+  """
+  Where a physical card ships, by courier: required for one, and a virtual
+  card ignores it. Without a phone, the phone Rain has for the cardholder
+  is used. The account's first physical card ships free; another one comes
+  as a replacement.
+  """
   shippingAddress: ShippingAddressInput
   status: CardStatus
 }
@@ -741,23 +770,53 @@ type CardProvisioningData {
 
 input CardReplaceInput {
   cardId: ID!
-  deliveryOption: CardDeliveryOption!
+
+  """
+  How the new card is shipped. Required for a physical card; a virtual
+  card's replacement ignores it.
+  """
+  deliveryOption: CardDeliveryOption
   reason: CardReplacementReason!
 
-  """Where the new card is shipped: the KYC address or another one."""
-  shippingAddress: ShippingAddressInput!
+  """
+  Where the new card is shipped: the KYC address or another one.
+  Required for a physical card. A virtual card's replacement ships
+  nothing, so it ignores it.
+  """
+  shippingAddress: ShippingAddressInput
 }
 
 """A member's request to replace a card."""
 type CardReplacement {
   """The card being replaced."""
   cardId: ID!
-  deliveryOption: CardDeliveryOption!
+
+  """How the new card is shipped; null for a virtual card."""
+  deliveryOption: CardDeliveryOption
   id: ID!
+
+  """
+  The card ordered to replace it, once there is one. A damaged card's
+  replacement is completed when this card is activated; if it's
+  replaced in turn before that, this becomes the newer card.
+  """
+  newCardId: ID
   reason: CardReplacementReason!
   requestedAt: DateTime!
-  shippingAddress: ShippingAddress!
+
+  """Where the new card is shipped; null for a virtual card."""
+  shippingAddress: ShippingAddress
   status: CardReplacementStatus!
+}
+
+input CardReplacementCancelInput {
+  """The replacement request to cancel, which isn't paid yet."""
+  replacementId: ID!
+}
+
+input CardReplacementDispatchInput {
+  """The replacement request to pay for and send on its way."""
+  replacementId: ID!
 }
 
 """Why the member replaces their card."""
@@ -770,8 +829,32 @@ enum CardReplacementReason {
 """Where a replacement request stands."""
 enum CardReplacementStatus {
   """
-  Kept with what the member chose. Nothing is sent to Rain until the
-  replacement's payment and Rain's rule per reason are defined.
+  The member canceled it before paying, to ask again with other
+  choices.
+  """
+  CANCELED
+
+  """The new card is ordered and the old one canceled."""
+  COMPLETED
+
+  """
+  The new card of a damaged one is ordered; the old card keeps working
+  until the new one is activated, and is then canceled.
+  """
+  NEW_CARD_ORDERED
+
+  """
+  Paid, or being paid, with the new card on its way to being ordered.
+  Dispatching it again picks up where it stopped.
+  """
+  PROCESSING
+
+  """Rain refused the new card, and the fee went back to the Card Balance."""
+  REFUNDED
+
+  """
+  Kept with what the member chose, not paid yet. A refused payment
+  leaves it here.
   """
   REQUESTED
 }
@@ -785,6 +868,15 @@ type CardSecretsEncrypted {
 
   """The card's expiry year (`YYYY`); null until Rain issued the card."""
   expirationYear: String
+}
+
+"""
+Everything the card's limits screen shows: each limited window, set or
+not, and each toggle, on unless the member turned it off.
+"""
+type CardSpendingControls {
+  toggles: [SpendingToggle!]!
+  windows: [SpendingWindow!]!
 }
 
 input CardSpendingLimitRemoveInput {
@@ -819,6 +911,65 @@ input CardSpendingToggleSetInput {
 type CardSpendingToggleSetPayload {
   statuses: [SpendingLimitStatus!]!
   toggle: SpendingToggle!
+}
+
+"""One calendar month of the member's statements, in UTC."""
+type CardStatementMonth {
+  """Whether this is the month under way, whose statement isn't made yet."""
+  isCurrentPeriod: Boolean!
+
+  """The month, 1 to 12."""
+  month: Int!
+
+  """
+  What the member's card payments that settled in the month came to, at
+  the amount they settled for, in cents. A payment counts in the month
+  Rain posted it. Refunds neither count nor subtract, also when they come
+  on the payment's own transaction.
+  """
+  totalSpentCents: Int!
+  year: Int!
+}
+
+"""A month's statement as Rain's PDF."""
+type CardStatementPdf {
+  """The PDF, base64-encoded; null when not available."""
+  contentBase64: String
+
+  """The name to save the PDF under; null when not available."""
+  fileName: String
+  status: CardStatementPdfStatus!
+}
+
+"""Whether a month's statement can be downloaded."""
+enum CardStatementPdfStatus {
+  AVAILABLE
+
+  """
+  No statement for the month: it hasn't ended, the member had asked for
+  no card Rain issued with its Rain user before its end, Rain has none
+  (always so in Rain's sandbox) or doesn't know the Rain user, or Rain
+  hasn't made its PDF yet, which may come later.
+  """
+  NOT_AVAILABLE
+}
+
+"""The member's monthly statements for one year."""
+type CardStatements {
+  """The month under way, so far; null until the member has a card."""
+  currentPeriod: CardStatementMonth
+
+  """
+  The months of the year asked, from the member's first card through the
+  current month, newest first.
+  """
+  months: [CardStatementMonth!]!
+
+  """
+  The years from the member's first card through the current one, newest
+  first; empty until they have a card.
+  """
+  years: [Int!]!
 }
 
 enum CardStatus {
@@ -899,8 +1050,6 @@ enum CardType {
 input CardUpdateInput {
   billingAddress: AddressInput
   cardId: ID!
-  dailyLimitCents: Int
-  monthlyLimitCents: Int
   status: CardStatus
   virtualCardArt: String
 }
@@ -942,6 +1091,13 @@ type ConsumerAccount implements Account {
   """The member's card activation; null until they have a card."""
   cardActivation: CardActivation
   cardConsumerApplications: [ConsumerApplication!]!
+
+  """
+  The member's monthly statements: the years they cover, the months of
+  `year` (the current year when not given) and the month under way so
+  far. A month runs in UTC.
+  """
+  cardStatements(year: Int): CardStatements!
   cards: [Card!]!
 
   """
@@ -1401,17 +1557,6 @@ enum KycFlowType {
 }
 
 scalar Language
-
-type Leader {
-  name: LeaderboardName
-  points: Int!
-  rank: Int!
-}
-
-type Leaderboard {
-  leaders: [Leader!]!
-  range: WelcomeRange!
-}
 
 scalar LeaderboardName
 
@@ -1891,10 +2036,33 @@ type Mutation {
   cardPinUpdate(input: CardPinUpdateInput!): Boolean!
 
   """
-  Asks to replace the member's card: the reason, where to ship the new
-  one and how. The request is kept; blink-card doesn't call Rain yet.
+  Asks to replace the member's card: the reason and, for a physical card,
+  where to ship the new one and how. The request is kept, and no card is
+  ordered at Rain yet. For a physical card whose address comes without a
+  phone, blink-card asks Rain for the cardholder's phone. A lost or stolen
+  card its replacement canceled can be asked for again, as lost or
+  stolen, once Rain refused the new card and the fee was refunded.
   """
   cardReplace(input: CardReplaceInput!): CardReplacement!
+
+  """
+  Cancels a replacement request the member hasn't paid yet, so they can
+  ask again with another reason, address or delivery. One being paid is
+  refused with `REPLACEMENT_IN_PROGRESS`, and one paid or closed with
+  `OPERATION_NOT_PERMITTED`; canceling one already canceled returns it
+  as it is.
+  """
+  cardReplacementCancel(input: CardReplacementCancelInput!): CardReplacement!
+
+  """
+  Pays the replacement fee from the member's Card Balance and sends the
+  replacement to Rain: a lost or stolen card is canceled and the new
+  physical card ordered; a damaged card keeps working until its
+  replacement is activated, and is then canceled, with nothing more
+  dispatched by the app. Dispatching again carries on where an
+  earlier dispatch stopped, and never charges or orders twice.
+  """
+  cardReplacementDispatch(input: CardReplacementDispatchInput!): CardReplacement!
   cardSpendingLimitRemove(input: CardSpendingLimitRemoveInput!): CardSpendingLimitRemovePayload!
   cardSpendingLimitSet(input: CardSpendingLimitSetInput!): CardSpendingLimitSetPayload!
   cardSpendingToggleSet(input: CardSpendingToggleSetInput!): CardSpendingToggleSetPayload!
@@ -2399,6 +2567,23 @@ type Query {
   token that can write.
   """
   cardSecretsEncrypted(cardId: ID!, sessionId: String!): CardSecretsEncrypted!
+
+  """
+  Rain's PDF of the member's statement for `month` (1 to 12) of `year`,
+  or NOT_AVAILABLE when there is none. It's the statement of the Rain
+  user of their newest card asked for before the month ended. In the
+  month a member who applied again got their new Rain user's first card,
+  when Rain made none for it or doesn't know it, it's the Rain user
+  before's. Ask for one month at a time. SERVICE_UNAVAILABLE, worth
+  trying again, is another of the member's downloads under way, too many
+  downloads on the server, or Rain failing for a while. Only for a token
+  that can write: the statement carries the cardholder's name and
+  address. Fetch it with `fetchPolicy: 'no-cache'`. The app persists
+  its Apollo cache: a base64 PDF can take it past apollo3-cache-persist's
+  1 MB default, which purges the whole persisted cache, and the
+  statement, with the cardholder's address, would stay in AsyncStorage.
+  """
+  cardStatementPdf(month: Int!, year: Int!): CardStatementPdf!
   cardTransactionsPaginated(after: String, cardId: ID!, first: Int = 20): CardTransactionConnection!
 
   """Returns an estimated conversion rate for the given amount and currency"""
@@ -2432,7 +2617,6 @@ type Query {
   regionCheck: RegionCheck!
   userDefaultWalletId(username: Username!): WalletId! @deprecated(reason: "will be migrated to AccountDefaultWalletId")
   usernameAvailable(username: Username!): Boolean
-  welcomeLeaderboard(input: WelcomeLeaderboardInput!): Leaderboard!
   windDown: AccountWindDown
 }
 
@@ -2534,7 +2718,12 @@ type ShippingAddress {
   lastName: String
   line1: String!
   line2: String
-  phoneNumber: String!
+
+  """
+  The recipient's phone, which Rain ships with. When it's left out, the
+  phone Rain has for the cardholder is used.
+  """
+  phoneNumber: String
   postalCode: String!
   region: String!
 }
@@ -2547,7 +2736,12 @@ input ShippingAddressInput {
   lastName: String
   line1: String!
   line2: String
-  phoneNumber: String!
+
+  """
+  The recipient's phone, which Rain ships with. When it's left out, the
+  phone Rain has for the cardholder is used.
+  """
+  phoneNumber: String
   postalCode: String!
   region: String!
 }
@@ -2560,8 +2754,17 @@ A string amount (of a currency) that can be negative (e.g. in a transaction)
 """
 scalar SignedDisplayMajorAmount
 
+"""
+What a spending limit or toggle applies to. Limits take SPENDING or ATM;
+toggles take ATM, ONLINE or CONTACTLESS.
+"""
 enum SpendingCategory {
   ATM
+  CONTACTLESS
+  ONLINE
+
+  """Every card payment, ATM withdrawals included."""
+  SPENDING
 }
 
 type SpendingLimit {
@@ -2586,6 +2789,24 @@ enum SpendingPeriod {
 type SpendingToggle {
   category: SpendingCategory!
   enabled: Boolean!
+}
+
+"""One limited window of the card, whether a limit is set on it or not."""
+type SpendingWindow {
+  category: SpendingCategory!
+
+  """The member's limit; null when none is set."""
+  limitCents: Int
+
+  """The highest limit the member can set; null when there's no maximum."""
+  maximumCents: Int
+  period: SpendingPeriod!
+
+  """What remains of the limit; null when none is set."""
+  remainingCents: Int
+
+  """Spent in the rolling window (24 hours or 30 days)."""
+  spentCents: Int!
 }
 
 type StatefulNotification {
@@ -3158,10 +3379,6 @@ enum WalletCurrency {
 """Unique identifier of a wallet"""
 scalar WalletId
 
-input WelcomeLeaderboardInput {
-  range: WelcomeRange!
-}
-
 type WelcomeProfile {
   allTimePoints: Int!
   allTimeRank: Int!
@@ -3172,11 +3389,6 @@ type WelcomeProfile {
   outerCircleThisMonthCount: Int!
   thisMonthPoints: Int!
   thisMonthRank: Int!
-}
-
-enum WelcomeRange {
-  AllTime
-  ThisMonth
 }
 
 enum WindDownReason {
