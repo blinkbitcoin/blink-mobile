@@ -1,11 +1,11 @@
-import React from 'react';
-import type { ReactTestInstance } from 'react-test-renderer';
-import { AccessibilityInfo, StyleSheet } from 'react-native';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
-
 import { SUBMITTABLE_PLACE_CATEGORIES } from '@app/btcmap';
+import { CLOSE_DURATION_MS } from '@app/components/bottom-sheet';
 import { AddPlacePanel } from '@app/components/map-component/add-place-panel';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import type React from 'react';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -25,27 +25,27 @@ const sheet = (props: Partial<SheetProps> = {}) => (
 const renderSheet = (props: Partial<SheetProps> = {}) => render(sheet(props));
 
 /** Everything the helpers below touch: the form is reached by test id throughout. */
-type Queries = Pick<ReturnType<typeof renderSheet>, 'getByTestId'>;
+type Queries = Pick<Awaited<ReturnType<typeof renderSheet>>, 'getByTestId'>;
 
 // One tap: every category is a chip on the second step, so there is no list to
 // open first. The caller has to be on that step already.
-const chooseCategory = ({ getByTestId }: Queries, category: string) => {
-  fireEvent.press(getByTestId(`place-category-${category}`));
+const chooseCategory = async ({ getByTestId }: Queries, category: string) => {
+  await fireEvent.press(getByTestId(`place-category-${category}`));
 };
 
 /** Answers the first step and moves on to the categories. */
-const continueToCategories = ({ getByTestId }: Queries, name = 'Hope House') => {
-  fireEvent.changeText(getByTestId('place-name-input'), name);
-  fireEvent.press(getByTestId('continue-place'));
+const continueToCategories = async ({ getByTestId }: Queries, name = 'Hope House') => {
+  await fireEvent.changeText(getByTestId('place-name-input'), name);
+  await fireEvent.press(getByTestId('continue-place'));
 };
 
 /** Which chip is answering the question, read the way a screen reader reads it. */
 const isSelected = (chip: ReactTestInstance) => Boolean(chip.props.accessibilityState?.checked);
 
 /** Both steps answered, left standing on the one that sends. */
-const fillInForm = (queries: Queries) => {
-  continueToCategories(queries);
-  chooseCategory(queries, 'cafes');
+const fillInForm = async (queries: Queries) => {
+  await continueToCategories(queries);
+  await chooseCategory(queries, 'cafes');
 };
 
 beforeEach(() => {
@@ -58,13 +58,13 @@ describe('AddPlacePanel', () => {
   it('shows where the pin is pointing', async () => {
     // The form is the only place the coordinates are readable, so a pin left in
     // the wrong street can still be caught before it is submitted.
-    const { getByText } = renderSheet();
+    const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('13.496743, -89.439462')).toBeTruthy());
   });
 
   it('ends both rows of the first step in a pencil, so they read as editable', async () => {
-    const { getAllByTestId, getByTestId } = renderSheet();
+    const { getAllByTestId, getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
 
@@ -75,23 +75,23 @@ describe('AddPlacePanel', () => {
     // The pin is aimed while this is open, so a row still naming where the map
     // was when the form opened would be describing a different place than the
     // one about to be submitted.
-    const { getByText, rerender } = renderSheet();
+    const { getByText, rerender } = await renderSheet();
 
     await waitFor(() => expect(getByText('13.496743, -89.439462')).toBeTruthy());
 
-    rerender(sheet({ location: { latitude: 13.5, longitude: -89.44 } }));
+    await rerender(sheet({ location: { latitude: 13.5, longitude: -89.44 } }));
 
     await waitFor(() => expect(getByText('13.500000, -89.440000')).toBeTruthy());
   });
 
   it('submits where the pin was by Continue, not where it was when the form opened', async () => {
-    const { getByTestId, rerender } = renderSheet();
+    const { getByTestId, rerender } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
     // Aimed while the first step is up, which is what the first step is for.
-    rerender(sheet({ location: { latitude: 13.5, longitude: -89.44 } }));
-    fillInForm({ getByTestId });
-    fireEvent.press(getByTestId('submit-place'));
+    await rerender(sheet({ location: { latitude: 13.5, longitude: -89.44 } }));
+    await fillInForm({ getByTestId });
+    await fireEvent.press(getByTestId('submit-place'));
 
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith({
@@ -104,10 +104,10 @@ describe('AddPlacePanel', () => {
   });
 
   it('will not move past the first step without a name', async () => {
-    const { getByTestId, queryByTestId } = renderSheet();
+    const { getByTestId, queryByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('continue-place')).toBeTruthy());
-    fireEvent.press(getByTestId('continue-place'));
+    await fireEvent.press(getByTestId('continue-place'));
 
     // Still on the details: there are no categories to be seen.
     expect(queryByTestId('place-category-cafes')).toBeNull();
@@ -115,30 +115,30 @@ describe('AddPlacePanel', () => {
   });
 
   it('will not move on for a name that is only spaces', async () => {
-    const { getByTestId, queryByTestId } = renderSheet();
+    const { getByTestId, queryByTestId } = await renderSheet();
 
-    fireEvent.changeText(getByTestId('place-name-input'), '   ');
-    fireEvent.press(getByTestId('continue-place'));
+    await fireEvent.changeText(getByTestId('place-name-input'), '   ');
+    await fireEvent.press(getByTestId('continue-place'));
 
     expect(queryByTestId('place-category-cafes')).toBeNull();
   });
 
   it('will not submit a place with no category', async () => {
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    continueToCategories({ getByTestId });
-    fireEvent.press(getByTestId('submit-place'));
+    await continueToCategories({ getByTestId });
+    await fireEvent.press(getByTestId('submit-place'));
 
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('does not offer the catch-all category', () => {
+  it('does not offer the catch-all category', async () => {
     // "other" is a filter bucket for unrecognised icons, not a description of
     // a place — a submission under it would tell BTC Map nothing.
-    const { getByTestId, queryByTestId } = renderSheet();
+    const { getByTestId, queryByTestId } = await renderSheet();
 
-    continueToCategories({ getByTestId });
+    await continueToCategories({ getByTestId });
 
     // Anchored on a category that is offered: without it the absence below
     // would also pass on a form that drew no chips at all.
@@ -149,9 +149,9 @@ describe('AddPlacePanel', () => {
   it('says on the button that there is still something missing', async () => {
     // Disabled and translucent is the whole explanation, so it has to reach a
     // screen reader as well as an eye.
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
-    continueToCategories({ getByTestId });
+    await continueToCategories({ getByTestId });
 
     await waitFor(() =>
       expect(getByTestId('submit-place').props.accessibilityState).toMatchObject({
@@ -159,7 +159,7 @@ describe('AddPlacePanel', () => {
       }),
     );
 
-    chooseCategory({ getByTestId }, 'cafes');
+    await chooseCategory({ getByTestId }, 'cafes');
 
     await waitFor(() =>
       expect(getByTestId('submit-place').props.accessibilityState).toMatchObject({
@@ -169,11 +169,11 @@ describe('AddPlacePanel', () => {
   });
 
   it('submits the place once it has a name, a category and a pin', async () => {
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    fillInForm({ getByTestId });
-    fireEvent.press(getByTestId('submit-place'));
+    await fillInForm({ getByTestId });
+    await fireEvent.press(getByTestId('submit-place'));
 
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith({
@@ -197,13 +197,13 @@ describe('AddPlacePanel', () => {
           resolveSend = () => resolve('Too many places sent today.');
         }),
     );
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    fillInForm({ getByTestId });
-    fireEvent.press(getByTestId('submit-place'));
-    fireEvent.press(getByTestId('submit-place'));
-    fireEvent.press(getByTestId('submit-place'));
+    await fillInForm({ getByTestId });
+    await fireEvent.press(getByTestId('submit-place'));
+    await fireEvent.press(getByTestId('submit-place'));
+    await fireEvent.press(getByTestId('submit-place'));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
 
@@ -219,9 +219,9 @@ describe('AddPlacePanel', () => {
     // The row that showed it is on the details step, and the send is on the
     // categories one. Nothing freezes it during a send any more because there
     // is nothing on screen to freeze — see the sheet's own note.
-    const { getByTestId, queryByText } = renderSheet();
+    const { getByTestId, queryByText } = await renderSheet();
 
-    continueToCategories({ getByTestId });
+    await continueToCategories({ getByTestId });
 
     expect(queryByText('13.496743, -89.439462')).toBeNull();
   });
@@ -231,11 +231,11 @@ describe('AddPlacePanel', () => {
     // typed — a toast would put the reason at the other end of the screen from
     // both, and take it away again before the retry.
     onSubmit.mockResolvedValue('Too many places sent today. Try again tomorrow.');
-    const { getByTestId, getByText } = renderSheet();
+    const { getByTestId, getByText } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    fillInForm({ getByTestId });
-    fireEvent.press(getByTestId('submit-place'));
+    await fillInForm({ getByTestId });
+    await fireEvent.press(getByTestId('submit-place'));
 
     await waitFor(() =>
       expect(getByText('Too many places sent today. Try again tomorrow.')).toBeTruthy(),
@@ -248,26 +248,26 @@ describe('AddPlacePanel', () => {
     // Leaving it up would have a place that has just been sent still reading as
     // one that could not be.
     onSubmit.mockResolvedValueOnce('Too many places sent today.');
-    const { getByTestId, queryByTestId } = renderSheet();
+    const { getByTestId, queryByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    fillInForm({ getByTestId });
-    fireEvent.press(getByTestId('submit-place'));
+    await fillInForm({ getByTestId });
+    await fireEvent.press(getByTestId('submit-place'));
 
     await waitFor(() => expect(getByTestId('place-submission-error')).toBeTruthy());
 
     onSubmit.mockResolvedValue(null);
-    fireEvent.press(getByTestId('submit-place'));
+    await fireEvent.press(getByTestId('submit-place'));
 
     await waitFor(() => expect(queryByTestId('place-submission-error')).toBeNull());
   });
 
   it('slides out once the place has gone, the same way the X takes it', async () => {
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    fillInForm({ getByTestId });
-    fireEvent.press(getByTestId('submit-place'));
+    await fillInForm({ getByTestId });
+    await fireEvent.press(getByTestId('submit-place'));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
 
     // Still on screen while the exit plays, rather than taken off the map in
@@ -282,13 +282,13 @@ describe('AddPlacePanel', () => {
     // The attempt is open until the slide-out reports, so a second send in
     // that window would reuse the submission id — which BTC Map takes as an
     // edit of the place it has just accepted.
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    fillInForm({ getByTestId });
-    fireEvent.press(getByTestId('submit-place'));
+    await fillInForm({ getByTestId });
+    await fireEvent.press(getByTestId('submit-place'));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-    fireEvent.press(getByTestId('submit-place'));
+    await fireEvent.press(getByTestId('submit-place'));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(onSubmit).toHaveBeenCalledTimes(1);
@@ -297,21 +297,29 @@ describe('AddPlacePanel', () => {
   it("reads a failure out on both platforms, not just Android's live region", async () => {
     const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
     onSubmit.mockResolvedValue('Too many places sent today.');
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    fillInForm({ getByTestId });
-    fireEvent.press(getByTestId('submit-place'));
+    await fillInForm({ getByTestId });
+    await fireEvent.press(getByTestId('submit-place'));
 
     await waitFor(() => expect(announce).toHaveBeenCalledWith('Too many places sent today.'));
     announce.mockRestore();
   });
 
   it('slides out on the X rather than vanishing from under the map', async () => {
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    fireEvent.press(getByTestId('close-add-place'));
+    // Arrived first. A sheet closed while still off the bottom has no slide-out to
+    // travel, so it would report at once; the awaited render leaves the entry wherever
+    // the clock happened to take it.
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, CLOSE_DURATION_MS + 100);
+      });
+    });
+    await fireEvent.press(getByTestId('close-add-place'));
 
     // Still on screen and still holding its share of the layout while the exit
     // plays, which is exactly what a drag away gets. Reporting the close here
@@ -329,13 +337,13 @@ describe('AddPlacePanel', () => {
     // step behind this one. Without the freeze a brush of the map while
     // reaching for a chip would send a place the user never read, with nothing
     // on the panel disagreeing.
-    const { getByTestId, rerender } = renderSheet();
+    const { getByTestId, rerender } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    fillInForm({ getByTestId });
+    await fillInForm({ getByTestId });
 
-    rerender(sheet({ location: { latitude: 13.5, longitude: -89.44 } }));
-    fireEvent.press(getByTestId('submit-place'));
+    await rerender(sheet({ location: { latitude: 13.5, longitude: -89.44 } }));
+    await fireEvent.press(getByTestId('submit-place'));
 
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith({
@@ -351,30 +359,30 @@ describe('AddPlacePanel', () => {
     // The map draws the pin, and after Continue a crosshair asking to be moved
     // would be moving nothing — so it has to hear when that happens.
     const onPin = jest.fn();
-    const { getByTestId } = renderSheet({ onPin });
+    const { getByTestId } = await renderSheet({ onPin });
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    continueToCategories({ getByTestId });
+    await continueToCategories({ getByTestId });
     expect(onPin).toHaveBeenLastCalledWith(LOCATION);
 
-    fireEvent.press(getByTestId('back-to-place-details'));
+    await fireEvent.press(getByTestId('back-to-place-details'));
     expect(onPin).toHaveBeenLastCalledWith(null);
   });
 
   it('lets the pin go again on the way back to the details', async () => {
     // The row that shows it is on screen once more, so it follows the map
     // again — and Continue is what commits the new one.
-    const { getByTestId, getByText, rerender } = renderSheet();
+    const { getByTestId, getByText, rerender } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    fillInForm({ getByTestId });
+    await fillInForm({ getByTestId });
 
-    fireEvent.press(getByTestId('back-to-place-details'));
-    rerender(sheet({ location: { latitude: 13.5, longitude: -89.44 } }));
+    await fireEvent.press(getByTestId('back-to-place-details'));
+    await rerender(sheet({ location: { latitude: 13.5, longitude: -89.44 } }));
     await waitFor(() => expect(getByText('13.500000, -89.440000')).toBeTruthy());
 
-    fireEvent.press(getByTestId('continue-place'));
-    fireEvent.press(getByTestId('submit-place'));
+    await fireEvent.press(getByTestId('continue-place'));
+    await fireEvent.press(getByTestId('submit-place'));
 
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith({
@@ -392,15 +400,15 @@ describe('AddPlacePanel', () => {
     // the same rule would let an idle nudge wipe a message before it has been
     // read. It goes on the next send instead.
     onSubmit.mockResolvedValue('Too many places sent today.');
-    const { getByTestId, rerender } = renderSheet();
+    const { getByTestId, rerender } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    fillInForm({ getByTestId });
-    fireEvent.press(getByTestId('submit-place'));
+    await fillInForm({ getByTestId });
+    await fireEvent.press(getByTestId('submit-place'));
 
     await waitFor(() => expect(getByTestId('place-submission-error')).toBeTruthy());
 
-    rerender(sheet({ location: { latitude: 13.5, longitude: -89.44 } }));
+    await rerender(sheet({ location: { latitude: 13.5, longitude: -89.44 } }));
 
     expect(getByTestId('place-submission-error')).toBeTruthy();
   });
@@ -410,42 +418,42 @@ describe('AddPlacePanel', () => {
     // once the name or the category changes it is accusing a place that no
     // longer exists.
     onSubmit.mockResolvedValue('Too many places sent today.');
-    const { getByTestId, queryByTestId } = renderSheet();
+    const { getByTestId, queryByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    fillInForm({ getByTestId });
-    fireEvent.press(getByTestId('submit-place'));
+    await fillInForm({ getByTestId });
+    await fireEvent.press(getByTestId('submit-place'));
 
     await waitFor(() => expect(getByTestId('place-submission-error')).toBeTruthy());
 
-    chooseCategory({ getByTestId }, 'bars');
+    await chooseCategory({ getByTestId }, 'bars');
     await waitFor(() => expect(queryByTestId('place-submission-error')).toBeNull());
 
     // And stepping back off the send takes it down too: it described a send
     // that was made from a form the user has now left.
-    fireEvent.press(getByTestId('submit-place'));
+    await fireEvent.press(getByTestId('submit-place'));
     await waitFor(() => expect(getByTestId('place-submission-error')).toBeTruthy());
 
-    fireEvent.press(getByTestId('back-to-place-details'));
+    await fireEvent.press(getByTestId('back-to-place-details'));
     // Read on the step that draws it: the error is only rendered on the step
     // that sends, so being off the step is not on its own proof it was taken
     // down. Coming back to the categories is where it would still be showing.
-    fireEvent.press(getByTestId('continue-place'));
+    await fireEvent.press(getByTestId('continue-place'));
     expect(queryByTestId('place-submission-error')).toBeNull();
   });
 
-  it('lets a mis-tapped category be swapped for another', async () => {
+  it('lets a wrongly tapped category be swapped for another', async () => {
     // Every chip stays on screen, so the answer being given is which one reads
     // as selected — and only one of them may.
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
-    continueToCategories({ getByTestId });
+    await continueToCategories({ getByTestId });
     await waitFor(() => expect(getByTestId('place-category-cafes')).toBeTruthy());
-    fireEvent.press(getByTestId('place-category-cafes'));
+    await fireEvent.press(getByTestId('place-category-cafes'));
 
     await waitFor(() => expect(isSelected(getByTestId('place-category-cafes'))).toBe(true));
 
-    fireEvent.press(getByTestId('place-category-bars'));
+    await fireEvent.press(getByTestId('place-category-bars'));
 
     await waitFor(() => expect(isSelected(getByTestId('place-category-bars'))).toBe(true));
     expect(isSelected(getByTestId('place-category-cafes'))).toBe(false);
@@ -455,8 +463,8 @@ describe('AddPlacePanel', () => {
     // Read off the props rather than queried by role: the group is not itself
     // a focusable element — making it one would hide the chips inside it from
     // VoiceOver — and role queries only match focusable ones.
-    const { getByTestId } = renderSheet();
-    continueToCategories({ getByTestId });
+    const { getByTestId } = await renderSheet();
+    await continueToCategories({ getByTestId });
 
     const group = getByTestId('place-categories');
     expect(group.props.accessibilityRole).toBe('radiogroup');
@@ -469,14 +477,14 @@ describe('AddPlacePanel', () => {
   it('takes a category back off when its own chip is tapped again', async () => {
     // There is no empty row to pick in a set of chips the way there is in a
     // list, so the chip that is on has to be the way back off it.
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
-    continueToCategories({ getByTestId });
-    fireEvent.press(getByTestId('place-category-cafes'));
+    await continueToCategories({ getByTestId });
+    await fireEvent.press(getByTestId('place-category-cafes'));
 
     await waitFor(() => expect(getByTestId('submit-place')).not.toBeDisabled());
 
-    fireEvent.press(getByTestId('place-category-cafes'));
+    await fireEvent.press(getByTestId('place-category-cafes'));
 
     expect(isSelected(getByTestId('place-category-cafes'))).toBe(false);
     // And with no category there is nothing to send again.
@@ -486,17 +494,17 @@ describe('AddPlacePanel', () => {
   it('keeps what has been typed while the pin is moved', async () => {
     // Panning is a correction, not a restart: retyping the name to fix the pin
     // would make moving it not worth doing.
-    const { getByTestId, getByText, rerender } = renderSheet();
+    const { getByTestId, getByText, rerender } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-name-input')).toBeTruthy());
-    fillInForm({ getByTestId });
+    await fillInForm({ getByTestId });
 
-    rerender(sheet({ location: { latitude: 13.5, longitude: -89.44 } }));
+    await rerender(sheet({ location: { latitude: 13.5, longitude: -89.44 } }));
 
     await waitFor(() => expect(isSelected(getByTestId('place-category-cafes'))).toBe(true));
 
     // And the name is still there behind the step that was left.
-    fireEvent.press(getByTestId('back-to-place-details'));
+    await fireEvent.press(getByTestId('back-to-place-details'));
     expect(getByTestId('place-name-input').props.value).toBe('Hope House');
     expect(getByText('13.500000, -89.440000')).toBeTruthy();
   });
@@ -504,31 +512,31 @@ describe('AddPlacePanel', () => {
   it('goes back to the details without losing the category already chosen', async () => {
     // Coming back to fix a typo in the name should not cost the answer to the
     // question after it.
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
-    fillInForm({ getByTestId });
-    fireEvent.press(getByTestId('back-to-place-details'));
+    await fillInForm({ getByTestId });
+    await fireEvent.press(getByTestId('back-to-place-details'));
 
-    fireEvent.changeText(getByTestId('place-name-input'), 'Hope House Café');
-    fireEvent.press(getByTestId('continue-place'));
+    await fireEvent.changeText(getByTestId('place-name-input'), 'Hope House Café');
+    await fireEvent.press(getByTestId('continue-place'));
 
     expect(isSelected(getByTestId('place-category-cafes'))).toBe(true);
   });
 
-  it('offers no way back from the first step, which has nothing behind it', () => {
-    const { queryByTestId } = renderSheet();
+  it('offers no way back from the first step, which has nothing behind it', async () => {
+    const { queryByTestId } = await renderSheet();
 
     expect(queryByTestId('back-to-place-details')).toBeNull();
   });
   it('names the two steps by what each one asks for', async () => {
     // The button is the only thing that says which step this is, so it has to
     // say something different on each.
-    const { getByTestId, getByText } = renderSheet();
+    const { getByTestId, getByText } = await renderSheet();
 
     expect(getByText('Suggest business')).toBeTruthy();
     expect(getByTestId('continue-place').props.accessibilityLabel).toBe('Continue');
 
-    continueToCategories({ getByTestId });
+    await continueToCategories({ getByTestId });
 
     expect(getByTestId('submit-place').props.accessibilityLabel).toBe('Submit request');
   });
@@ -538,9 +546,9 @@ describe('AddPlacePanel', () => {
       jest.restoreAllMocks();
     });
 
-    it("gives the X and the back arrow a 48 target, Android's minimum and over iOS's 44", () => {
-      const { getByTestId } = renderSheet();
-      continueToCategories({ getByTestId });
+    it("gives the X and the back arrow a 48 target, Android's minimum and over iOS's 44", async () => {
+      const { getByTestId } = await renderSheet();
+      await continueToCategories({ getByTestId });
 
       for (const [testID, iconSize] of [
         ['close-add-place', 24],
@@ -551,11 +559,17 @@ describe('AddPlacePanel', () => {
         const slop = button.props.hitSlop;
         expect(iconSize + slop * 2).toBeGreaterThanOrEqual(48);
       }
-      expect(getByTestId('close-add-place').findByProps({ name: 'close' }).props.size).toBe(24);
+      // The renderer holds host elements only: the drawn icon is found by the test id
+      // BlinkIcon gives it rather than by the name prop handed to BlinkIcon.
+      const [closeIcon] = getByTestId('close-add-place').queryAll(
+        (node) => node.props.testID === 'icon-close',
+      );
+      // The icon's size reaches its host svg as the width and height it is drawn at.
+      expect(closeIcon.props).toMatchObject({ width: 24, height: 24 });
     });
 
-    it("marks the title as the panel's heading", () => {
-      const { getByText } = renderSheet();
+    it("marks the title as the panel's heading", async () => {
+      const { getByText } = await renderSheet();
 
       expect(getByText('Suggest business').props.accessibilityRole).toBe('header');
     });
@@ -574,30 +588,30 @@ describe('AddPlacePanel', () => {
           focusedIds.push(`${testID}:${event}`);
         });
       const focused = () => focusedIds;
-      const { getByTestId } = renderSheet();
+      const { getByTestId } = await renderSheet();
       expect(focus).not.toHaveBeenCalled();
 
-      continueToCategories({ getByTestId });
+      await continueToCategories({ getByTestId });
       await waitFor(() => expect(focused()).toEqual(['place-category-start:focus']));
 
-      fireEvent.press(getByTestId('back-to-place-details'));
+      await fireEvent.press(getByTestId('back-to-place-details'));
       await waitFor(() =>
         expect(focused()).toEqual(['place-category-start:focus', 'place-details-start:focus']),
       );
       expect(focus).toHaveBeenCalledTimes(2);
     });
 
-    it('makes every chip at least 44 tall, the smallest target a finger can be expected to hit', () => {
-      const { getByTestId } = renderSheet();
-      continueToCategories({ getByTestId });
+    it('makes every chip at least 44 tall, the smallest target a finger can be expected to hit', async () => {
+      const { getByTestId } = await renderSheet();
+      await continueToCategories({ getByTestId });
 
       const style = StyleSheet.flatten(getByTestId('place-category-cafes').props.style);
       expect(style.minHeight).toBeGreaterThanOrEqual(44);
     });
 
-    it('draws the review note in grey1, which holds its contrast on the light sheet', () => {
-      const { getByTestId, getByText } = renderSheet();
-      continueToCategories({ getByTestId });
+    it('draws the review note in grey1, which holds its contrast on the light sheet', async () => {
+      const { getByTestId, getByText } = await renderSheet();
+      await continueToCategories({ getByTestId });
 
       const note = getByText(/BTC Map/);
       expect(StyleSheet.flatten(note.props.style).color).toBe('#393939');

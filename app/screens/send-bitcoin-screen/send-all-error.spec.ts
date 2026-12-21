@@ -1,8 +1,5 @@
-import { it } from '@jest/globals';
-import { renderHook } from '@testing-library/react-native';
-
-import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import {
   isAmountFixableError,
   isQuoteMovedError,
@@ -18,6 +15,8 @@ import {
   useSendAllErrorCopy,
 } from '@app/screens/send-bitcoin-screen/send-all-error';
 import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
+import { it } from '@jest/globals';
+import { renderHook } from '@testing-library/react-native';
 
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
@@ -28,7 +27,8 @@ jest.mock('@app/i18n/i18n-react', () => ({
 loadLocale('en');
 const LL = i18nObject('en');
 
-const copyFor = (raw: string) => renderHook(() => useSendFailureCopy()).result.current(raw);
+const copyFor = async (raw: string) =>
+  (await renderHook(() => useSendFailureCopy())).result.current(raw);
 
 describe('custodial send-all error codes (blink-wip#2048 SA8)', () => {
   it("carries the code in the message, and keeps other errors' text", () => {
@@ -103,12 +103,12 @@ describe('custodial send-all error codes (blink-wip#2048 SA8)', () => {
     [SendAllErrorCode.AboveMaximum, LL.SendBitcoinConfirmationScreen.sendAllAddressCantReceive()],
     [SendAllErrorCode.LnurlUnreachable, LL.SendBitcoinScreen.failedToFetchLnurlInvoice()],
     [SendAllErrorCode.LnurlWrongAmount, LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount()],
-  ])('%s has its own copy', (raw, copy) => {
-    expect(copyFor(raw)).toBe(copy);
+  ])('%s has its own copy', async (raw, copy) => {
+    expect(await copyFor(raw)).toBe(copy);
   });
 
-  it("names the address's bounds when they are known", () => {
-    const copy = renderHook(() => useSendAllErrorCopy()).result.current;
+  it("names the address's bounds when they are known", async () => {
+    const copy = (await renderHook(() => useSendAllErrorCopy())).result.current;
     const bounds = { minAmount: '1,000 sats', maxAmount: '100,000 sats' };
 
     expect(copy(SendAllErrorCode.AboveMaximum, bounds)).toBe(
@@ -125,8 +125,8 @@ describe('custodial send-all error codes (blink-wip#2048 SA8)', () => {
     );
   });
 
-  it('never says the balance moved for a fee core refused', () => {
-    expect(copyFor(SendAllErrorCode.InvalidFee)).not.toBe(
+  it('never says the balance moved for a fee core refused', async () => {
+    expect(await copyFor(SendAllErrorCode.InvalidFee)).not.toBe(
       LL.SendBitcoinConfirmationScreen.sendAllKeepsMoving(),
     );
   });

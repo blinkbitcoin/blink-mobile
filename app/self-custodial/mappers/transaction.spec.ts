@@ -1,23 +1,32 @@
-import { it } from '@jest/globals';
-
 import { WalletCurrency } from '@app/graphql/generated';
-import { PaymentType, TransactionDirection, TransactionStatus } from '@app/types/transaction';
-import { AccountType } from '@app/types/wallet';
-
 import {
+  extractMemo,
+  hasConversion,
   isCompletedOwnConversionDelivery,
+  isKnownPayment,
   isPendingOwnConversionSend,
   isShownInHistory,
   mapCurrency,
   mapSelfCustodialTransaction,
   mapSelfCustodialTransactions,
 } from '@app/self-custodial/mappers/transaction';
+import { PaymentType, TransactionDirection, TransactionStatus } from '@app/types/transaction';
+import { AccountType } from '@app/types/wallet';
+import { it } from '@jest/globals';
 
 const mockRecordError = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (err: Error) => mockRecordError(err),
-  log: jest.fn(),
+const mockRecordErrorOnce = jest.fn();
+jest.mock('@app/self-custodial/logging', () => ({
+  ...jest.requireActual('@app/self-custodial/logging'),
+  recordErrorOnce: (...args: unknown[]) => mockRecordErrorOnce(...args),
 }));
+
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (err: Error) => mockRecordError(err),
+    log: jest.fn(),
+  })),
+);
 
 jest.mock('@breeztech/breez-sdk-spark-react-native', () => {
   const instanceOf = (tag: string) => ({
@@ -360,6 +369,226 @@ describe('edge cases', () => {
     const result = mapSelfCustodialTransaction(payment);
 
     expect(result.paymentType).toBe(PaymentType.Onchain);
+  });
+});
+
+describe('payments without details', () => {
+  it('maps a details-less payment as BTC with no memo, address, ticker or conversion', () => {
+    const result = mapSelfCustodialTransaction(
+      createPayment({ method: 1, details: undefined, amount: BigInt(321) }),
+    );
+
+    expect(result.amount).toEqual(
+      expect.objectContaining({ amount: 321, currency: WalletCurrency.Btc }),
+    );
+    expect(result.memo).toBeUndefined();
+    expect(result.lnAddress).toBeUndefined();
+    expect(result.tokenTicker).toBeUndefined();
+    expect(result.isConversion).toBe(false);
+    expect(result.paymentType).toBe(PaymentType.Spark);
+  });
+});
+
+describe('unhandled payment method', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('logs the raw value and falls back to Lightning for a method outside the enum', () => {
+    const result = mapSelfCustodialTransaction(
+      createPayment({ method: 42, details: { tag: 'Spark', inner: {} } }),
+    );
+
+    expect(result.paymentType).toBe(PaymentType.Lightning);
+    expect(mockRecordError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'transaction-mapper.mapPaymentMethod: unhandled SDK value 42',
+      }),
+    );
+  });
+});
+
+describe('extractMemo', () => {
+  it('reads the Spark invoice description', () => {
+    expect(
+      extractMemo(
+        createPayment({
+          details: {
+            tag: 'Spark',
+            inner: { invoiceDetails: { description: 'spark note' } },
+          },
+        }),
+      ),
+    ).toBe('spark note');
+  });
+
+  it('returns undefined for a Spark payment without invoice details', () => {
+    expect(extractMemo(createPayment({ details: { tag: 'Spark', inner: {} } }))).toBeUndefined();
+  });
+
+  it('reads the Token invoice description', () => {
+    expect(
+      extractMemo(
+        createPayment({
+          details: {
+            tag: 'Token',
+            inner: { metadata: {}, invoiceDetails: { description: 'token note' } },
+          },
+        }),
+      ),
+    ).toBe('token note');
+  });
+
+  it('returns undefined for a Token payment without invoice details', () => {
+    expect(
+      extractMemo(createPayment({ details: { tag: 'Token', inner: { metadata: {} } } })),
+    ).toBeUndefined();
+  });
+
+  it('returns undefined for a Lightning payment with neither comment nor description', () => {
+    expect(
+      extractMemo(createPayment({ details: { tag: 'Lightning', inner: {} } })),
+    ).toBeUndefined();
+  });
+
+  it('returns undefined for onchain details, which carry no memo', () => {
+    expect(extractMemo(createPayment({ details: { tag: 'Deposit', inner: {} } }))).toBeUndefined();
+  });
+});
+
+describe('lightning address and token ticker', () => {
+  it('surfaces the LNURL lightning address', () => {
+    const result = mapSelfCustodialTransaction(
+      createPayment({
+        details: {
+          tag: 'Lightning',
+          inner: { lnurlPayInfo: { lnAddress: 'bob@blink.sv' } },
+        },
+      }),
+    );
+
+    expect(result.lnAddress).toBe('bob@blink.sv');
+    expect(result.tokenTicker).toBeUndefined();
+  });
+
+  it('leaves the lightning address undefined without LNURL info', () => {
+    const result = mapSelfCustodialTransaction(createPayment());
+
+    expect(result.lnAddress).toBeUndefined();
+  });
+
+  it('leaves the lightning address undefined for non-Lightning details', () => {
+    const result = mapSelfCustodialTransaction(
+      createPayment({ method: 1, details: { tag: 'Spark', inner: {} } }),
+    );
+
+    expect(result.lnAddress).toBeUndefined();
+  });
+
+  it('surfaces the token ticker for token payments', () => {
+    const result = mapSelfCustodialTransaction(
+      createPayment({
+        method: 2,
+        details: { tag: 'Token', inner: { metadata: { ticker: 'USDB', decimals: 6 } } },
+      }),
+    );
+
+    expect(result.tokenTicker).toBe('USDB');
+    expect(result.lnAddress).toBeUndefined();
+  });
+});
+
+describe('hasConversion', () => {
+  it('is true when the payment carries conversionDetails', () => {
+    expect(hasConversion(createPayment({ conversionDetails: { from: 'x' } }))).toBe(true);
+  });
+
+  it('is true for Spark details with conversionInfo', () => {
+    expect(
+      hasConversion(
+        createPayment({
+          details: { tag: 'Spark', inner: { conversionInfo: { id: 'c' } } },
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it('is true for Token details with conversionInfo', () => {
+    expect(
+      hasConversion(
+        createPayment({
+          details: { tag: 'Token', inner: { metadata: {}, conversionInfo: { id: 'c' } } },
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it('is false for Spark or Token details without conversionInfo', () => {
+    expect(hasConversion(createPayment({ details: { tag: 'Spark', inner: {} } }))).toBe(false);
+    expect(
+      hasConversion(createPayment({ details: { tag: 'Token', inner: { metadata: {} } } })),
+    ).toBe(false);
+  });
+
+  it('is false for Lightning details, which carry no conversionInfo', () => {
+    expect(hasConversion(createPayment())).toBe(false);
+  });
+
+  it('is false without details', () => {
+    expect(hasConversion(createPayment({ details: undefined }))).toBe(false);
+  });
+});
+
+describe('isKnownPayment', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('accepts every non-token payment without consulting the token identifier', () => {
+    expect(isKnownPayment(createPayment({ method: 0 }))).toBe(true);
+    expect(isKnownPayment(createPayment({ method: 3, details: undefined }))).toBe(true);
+    expect(mockRecordErrorOnce).not.toHaveBeenCalled();
+  });
+
+  it('rejects a token-method payment without details', () => {
+    expect(isKnownPayment(createPayment({ method: 2, details: undefined }))).toBe(false);
+    expect(mockRecordErrorOnce).not.toHaveBeenCalled();
+  });
+
+  it('rejects a token-method payment whose details are not Token details', () => {
+    expect(isKnownPayment(createPayment({ method: 2, details: { tag: 'Spark', inner: {} } }))).toBe(
+      false,
+    );
+    expect(mockRecordErrorOnce).not.toHaveBeenCalled();
+  });
+
+  it('accepts a token payment for the configured token identifier', () => {
+    expect(
+      isKnownPayment(
+        createPayment({
+          method: 2,
+          details: { tag: 'Token', inner: { metadata: { identifier: 'test-token-id' } } },
+        }),
+      ),
+    ).toBe(true);
+    expect(mockRecordErrorOnce).not.toHaveBeenCalled();
+  });
+
+  it('drops a token payment for another token and records a deduped error', () => {
+    expect(
+      isKnownPayment(
+        createPayment({
+          method: 2,
+          details: { tag: 'Token', inner: { metadata: { identifier: 'other-token' } } },
+        }),
+      ),
+    ).toBe(false);
+    expect(mockRecordErrorOnce).toHaveBeenCalledWith(
+      'spark-unknown-token-payment:other-token',
+      expect.objectContaining({
+        message: 'Unknown token payment dropped: id=other-token expected=test-token-id',
+      }),
+    );
   });
 });
 

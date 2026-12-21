@@ -1,19 +1,19 @@
-import { bech32 } from 'bech32';
-
+import { CombinedGraphQLErrors } from '@apollo/client';
 import { WalletCurrency } from '@app/graphql/generated';
-import { BtcMoneyAmount } from '@app/types/amounts';
+import type { BtcMoneyAmount } from '@app/types/amounts';
 import { getLightningAddress } from '@app/utils/pay-links';
+import { bech32 } from 'bech32';
 
 import { getPaymentRequestFullUri, prToDateString } from './helpers';
 import {
-  CreatePaymentRequestParams,
-  GetFullUriFn,
+  type CreatePaymentRequestParams,
+  type GetCopyableInvoiceFn,
+  type GetFullUriFn,
   Invoice,
-  PaymentRequest,
+  type PaymentRequest,
+  type PaymentRequestInformation,
   PaymentRequestState,
-  PaymentRequestStateType,
-  PaymentRequestInformation,
-  GetCopyableInvoiceFn,
+  type PaymentRequestStateType,
 } from './index.types';
 
 export const createPaymentRequest = (params: CreatePaymentRequestParams): PaymentRequest => {
@@ -38,7 +38,7 @@ export const createPaymentRequest = (params: CreatePaymentRequestParams): Paymen
 
     // On Chain BTC
     if (pr.type === Invoice.OnChain) {
-      const { data, errors } = await mutations.onChainAddressCurrent({
+      const { data, error } = await mutations.onChainAddressCurrent({
         variables: { input: { walletId: pr.receivingWalletDescriptor.id } },
       });
 
@@ -70,7 +70,7 @@ export const createPaymentRequest = (params: CreatePaymentRequestParams): Paymen
             }
           : undefined,
         applicationErrors: data?.onChainAddressCurrent?.errors,
-        gqlErrors: errors,
+        gqlErrors: CombinedGraphQLErrors.is(error) ? error.errors : undefined,
       };
 
       // Lightning without Amount (or zero-amount)
@@ -78,7 +78,7 @@ export const createPaymentRequest = (params: CreatePaymentRequestParams): Paymen
       pr.type === Invoice.Lightning &&
       (pr.settlementAmount === undefined || pr.settlementAmount.amount === 0)
     ) {
-      const { data, errors } = await mutations.lnNoAmountInvoiceCreate({
+      const { data, error } = await mutations.lnNoAmountInvoiceCreate({
         variables: {
           input: {
             walletId: pr.receivingWalletDescriptor.id,
@@ -115,7 +115,7 @@ export const createPaymentRequest = (params: CreatePaymentRequestParams): Paymen
             }
           : undefined,
         applicationErrors: data?.lnNoAmountInvoiceCreate?.errors,
-        gqlErrors: errors,
+        gqlErrors: CombinedGraphQLErrors.is(error) ? error.errors : undefined,
       };
 
       // Lightning with BTC Amount
@@ -124,7 +124,7 @@ export const createPaymentRequest = (params: CreatePaymentRequestParams): Paymen
       pr.settlementAmount &&
       pr.settlementAmount?.currency === WalletCurrency.Btc
     ) {
-      const { data, errors } = await mutations.lnInvoiceCreate({
+      const { data, error } = await mutations.lnInvoiceCreate({
         variables: {
           input: {
             walletId: pr.receivingWalletDescriptor.id,
@@ -162,7 +162,7 @@ export const createPaymentRequest = (params: CreatePaymentRequestParams): Paymen
             }
           : undefined,
         applicationErrors: data?.lnInvoiceCreate?.errors,
-        gqlErrors: errors,
+        gqlErrors: CombinedGraphQLErrors.is(error) ? error.errors : undefined,
       };
       // Lightning with USD Amount
     } else if (
@@ -170,7 +170,7 @@ export const createPaymentRequest = (params: CreatePaymentRequestParams): Paymen
       pr.settlementAmount &&
       pr.settlementAmount?.currency === WalletCurrency.Usd
     ) {
-      const { data, errors } = await mutations.lnUsdInvoiceCreate({
+      const { data, error } = await mutations.lnUsdInvoiceCreate({
         variables: {
           input: {
             walletId: pr.receivingWalletDescriptor.id,
@@ -208,7 +208,7 @@ export const createPaymentRequest = (params: CreatePaymentRequestParams): Paymen
             }
           : undefined,
         applicationErrors: data?.lnUsdInvoiceCreate?.errors,
-        gqlErrors: errors,
+        gqlErrors: CombinedGraphQLErrors.is(error) ? error.errors : undefined,
       };
 
       // Paycode
@@ -271,6 +271,7 @@ export const createPaymentRequest = (params: CreatePaymentRequestParams): Paymen
       });
     } else {
       info = undefined;
+      // biome-ignore lint/suspicious/noConsole: deliberate diagnostic log of the unknown payment request before throwing
       console.log(JSON.stringify({ pr }, null, 2));
       throw new Error('Unknown Payment Request Type Encountered - Please Report');
     }

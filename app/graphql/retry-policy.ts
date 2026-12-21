@@ -1,5 +1,4 @@
-import type { Operation } from '@apollo/client';
-import type { NetworkError } from '@apollo/client/errors';
+import type { ErrorLike, Operation } from '@apollo/client';
 import { RetryLink } from '@apollo/client/link/retry';
 
 import { isUnauthorizedError } from './transport-error';
@@ -118,7 +117,10 @@ export const hasIdempotencyKey = (operation: Operation): boolean => {
  * genuine error, the operation is not on the no-retry list, and the failure is not a 401
  * (auth is handled by a dedicated retry link with its own backoff).
  */
-export const shouldRetryOperation = (error: NetworkError, operationName: string): boolean => {
+export const shouldRetryOperation = (
+  error: ErrorLike | null | undefined,
+  operationName: string,
+): boolean => {
   const hasError = Boolean(error);
   const isRetryableOperation = !noRetryOperations.includes(operationName);
   const isUnauthorized = isUnauthorizedError(error);
@@ -130,8 +132,10 @@ export const shouldRetryOperation = (error: NetworkError, operationName: string)
  * identical token, since nothing between the two links refreshes it, so the operations
  * above gain nothing from it and risk a second, irreversible landing.
  */
-export const shouldRetryUnauthorized = (error: NetworkError, operationName: string): boolean =>
-  isUnauthorizedError(error) && !noRetryOperations.includes(operationName);
+export const shouldRetryUnauthorized = (
+  error: ErrorLike | null | undefined,
+  operationName: string,
+): boolean => isUnauthorizedError(error) && !noRetryOperations.includes(operationName);
 
 const UNAUTHORIZED_RETRY_INITIAL_DELAY_MS = 5000;
 
@@ -142,7 +146,8 @@ export const createUnauthorizedRetryLink = (): RetryLink =>
     attempts: {
       max: 2,
       retryIf: (error, operation) =>
-        !hasIdempotencyKey(operation) && shouldRetryUnauthorized(error, operation.operationName),
+        !hasIdempotencyKey(operation) &&
+        shouldRetryUnauthorized(error, operation.operationName ?? ''),
     },
     delay: {
       initial: UNAUTHORIZED_RETRY_INITIAL_DELAY_MS,

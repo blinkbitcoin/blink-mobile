@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 
 import { useDisplayCurrencyFromRegion } from '../hooks/use-display-currency-from-region';
 

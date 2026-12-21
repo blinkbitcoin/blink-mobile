@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import type { PinFailureState } from '@app/utils/storage/secureStorage';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { MAX_PIN_ATTEMPTS, readPinLockState, verifyPin } from './pin-verification';
 import { useLockoutCountdown } from './use-lockout-countdown';
@@ -67,7 +66,9 @@ export const usePinAttempts = ({
   const [failureState, setFailureState] = useState<PinFailureState>(NO_FAILURES);
   const [hasRejectedEntry, setHasRejectedEntry] = useState(false);
   const onUnreadableRef = useRef(onUnreadable);
-  onUnreadableRef.current = onUnreadable;
+  useLayoutEffect(() => {
+    onUnreadableRef.current = onUnreadable;
+  });
 
   /** The countdown noticed its lock running longer than the schedule allows,
    *  which is a wall clock moved backward under a mounted screen. Reading the

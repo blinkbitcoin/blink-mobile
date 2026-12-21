@@ -1,14 +1,17 @@
-import { AccountDefaultWalletLazyQueryHookResult, WalletCurrency } from '@app/graphql/generated';
+import {
+  type AccountDefaultWalletLazyQueryHookResult,
+  WalletCurrency,
+} from '@app/graphql/generated';
+import { isNetworkFailure } from '@app/graphql/transport-error';
 import { ZeroBtcMoneyAmount } from '@app/types/amounts';
-import { IntraledgerPaymentDestination } from '@blinkbitcoin/blink-client';
-
+import type { IntraledgerPaymentDestination } from '@blinkbitcoin/blink-client';
 import { createIntraledgerPaymentDetails } from '../payment-details';
 import {
-  CreatePaymentDetailParams,
+  type CreatePaymentDetailParams,
   DestinationDirection,
   InvalidDestinationReason,
-  ParseDestinationResult,
-  PaymentDestination,
+  type ParseDestinationResult,
+  type PaymentDestination,
 } from './index.types';
 
 export type ResolveIntraledgerDestinationParams = {
@@ -152,7 +155,7 @@ const getUserWalletId = async ({
 
     const walletId = data?.accountDefaultWallet?.id;
     if (walletId) return { status: UserWalletLookup.Found, walletId };
-    if (error?.networkError) return { status: UserWalletLookup.Unverifiable };
+    if (isNetworkFailure(error)) return { status: UserWalletLookup.Unverifiable };
     return { status: UserWalletLookup.NotFound };
   } catch {
     return { status: UserWalletLookup.Unverifiable };

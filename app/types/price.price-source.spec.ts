@@ -1,11 +1,10 @@
-import { describe, expect, it } from '@jest/globals';
-
 import {
   firstPricedSource,
   noPriceSource,
-  RateFreshness,
   type PriceSource,
+  RateFreshness,
 } from '@app/types/price';
+import { describe, expect, it } from '@jest/globals';
 
 /**
  * The selection rule that used to be a chain of `??` in the middle of a 220-line hook.

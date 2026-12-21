@@ -1,22 +1,7 @@
-import React from 'react';
-import { BackHandler, Pressable, Text } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import {
-  createNavigationContainerRef,
-  NavigationContainer,
-  useNavigation,
-} from '@react-navigation/native';
-import {
-  createNativeStackNavigator,
-  NativeStackNavigationProp,
-  NativeStackScreenProps,
-} from '@react-navigation/native-stack';
-import { ThemeProvider } from '@rn-vui/themed';
-
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import theme from '@app/rne-theme/theme';
 import {
   AuthenticatorAppsScreen,
@@ -31,9 +16,23 @@ import {
 } from '@app/screens/two-factor-enforcement';
 import {
   TwoFactorPrompt,
-  TwoFactorPromptOrigin,
+  type TwoFactorPromptOrigin,
   TwoFactorTier,
 } from '@app/types/two-factor-enforcement';
+import {
+  createNavigationContainerRef,
+  NavigationContainer,
+  useNavigation,
+} from '@react-navigation/native';
+import {
+  createNativeStackNavigator,
+  type NativeStackNavigationProp,
+  type NativeStackScreenProps,
+} from '@react-navigation/native-stack';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import React from 'react';
+import { BackHandler, Pressable, Text } from 'react-native';
 
 /**
  * The setup on a real stack: the sibling spec mocks the navigator and the hardware
@@ -63,7 +62,8 @@ const mockEnforcement = {
 
 /** The Android back, as React Native raises it: the handlers still installed, the
  *  latest first, until one takes it. The navigator's own is among them. */
-type HardwareBackHandler = () => boolean | null | undefined;
+type HardwareBackHandler = Parameters<typeof BackHandler.addEventListener>[1];
+const HARDWARE_BACK_PRESS = { type: 'hardwareBackPress' } as Parameters<HardwareBackHandler>[0];
 const hardwareBackHandlers: HardwareBackHandler[] = [];
 jest
   .spyOn(BackHandler, 'addEventListener')
@@ -77,7 +77,7 @@ jest
     };
   });
 const pressHardwareBack = () => {
-  [...hardwareBackHandlers].reverse().some((handler) => handler());
+  [...hardwareBackHandlers].reverse().some((handler) => handler(HARDWARE_BACK_PRESS));
 };
 jest.mock('@app/custodial/providers/two-factor-enforcement', () => ({
   useTwoFactorEnforcement: () => mockEnforcement,
@@ -122,7 +122,13 @@ jest.mock('@app/components/code-input', () => {
     CodeInput: ({ send }: { send: (code: string) => void }) =>
       ReactActual.createElement(
         PressableActual,
-        { testID: 'submit-code', onPress: () => send('123456') },
+        {
+          testID: 'submit-code',
+          onPress: () => {
+            // The answer may never come: the press must not wait on it.
+            send('123456');
+          },
+        },
         ReactActual.createElement(TextActual, null, 'submit'),
       ),
   };
@@ -215,7 +221,7 @@ const TotpInitiateStub = ({
 };
 
 const renderStack = async () => {
-  render(
+  await render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
         <NavigationContainer ref={navigationRef}>
@@ -252,11 +258,11 @@ const renderStack = async () => {
 };
 
 const currentRoute = () => navigationRef.getCurrentRoute()?.name;
-const stackRouteNames = () => navigationRef.getRootState().routes.map(({ name }) => name);
+const stackRouteNames = () => navigationRef.getRootState()?.routes.map(({ name }) => name);
 
 const press = async (element: Parameters<typeof fireEvent.press>[0]) => {
   await act(async () => {
-    fireEvent.press(element);
+    await fireEvent.press(element);
   });
 };
 

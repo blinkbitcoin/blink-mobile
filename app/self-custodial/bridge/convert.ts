@@ -1,36 +1,36 @@
 /* eslint-disable camelcase */
-import {
-  AmountAdjustmentReason,
-  PaymentDetails,
-  PaymentRequest,
-  PaymentStatus,
-  PrepareSendPaymentRequest,
-  PrepareSendPaymentResponse,
-  ReceivePaymentMethod,
-  ReceivePaymentRequest,
-  SendPaymentRequest,
-  type BreezSdkInterface,
-  type ConversionEstimate,
-  type Payment,
-} from '@breeztech/breez-sdk-spark-react-native';
 
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
-import { reportError } from '@app/utils/error-logging';
-import { logBreadcrumb } from '@app/utils/error-reporting';
 import {
   ConvertAmountAdjustment,
   ConvertDirection,
   ConvertErrorCode,
-  PaymentResultStatus,
   type ConvertExecuteOptions,
   type ConvertParams,
   type ConvertQuote,
   type GetConversionQuoteAdapter,
   type PaymentAdapterResult,
+  PaymentResultStatus,
 } from '@app/types/payment';
 import { centsToTokenBaseUnits, tokenBaseUnitsToCents } from '@app/utils/amounts';
+import { reportError } from '@app/utils/error-logging';
+import { logBreadcrumb } from '@app/utils/error-reporting';
 import { toNumber } from '@app/utils/helper';
 import { withTimeout } from '@app/utils/with-timeout';
+import {
+  AmountAdjustmentReason,
+  type BreezSdkInterface,
+  type ConversionEstimate,
+  type Payment,
+  PaymentDetails,
+  PaymentRequest,
+  PaymentStatus,
+  PrepareSendPaymentRequest,
+  type PrepareSendPaymentResponse,
+  ReceivePaymentMethod,
+  ReceivePaymentRequest,
+  SendPaymentRequest,
+} from '@breeztech/breez-sdk-spark-react-native';
 
 import { MAX_SLIPPAGE_BPS, requireSparkTokenIdentifier } from '../config';
 import {
@@ -41,25 +41,25 @@ import {
   type ScEventParams,
 } from '../measurement';
 import {
-  lostAttemptsFor,
-  OWN_CONVERSIONS,
   type FoundUserTransfer,
   type LostAttemptsHandle,
   type LostConversion,
+  lostAttemptsFor,
+  OWN_CONVERSIONS,
 } from '../payment-details/lost-attempts';
 import {
   CODES_RAISED_BEFORE_DISPATCH,
+  type ExpectedDelivery,
   findLostConversion,
   findPendingOwnConversion,
-  isDeliveryOfOwnConversion,
   isAboutAmount,
   isAboutDelivered,
   isDeliveryAsExpected,
-  markReceivedHistory,
-  paidInOf,
-  type ExpectedDelivery,
+  isDeliveryOfOwnConversion,
   type LostConversionLook,
   type LostSendLookup,
+  markReceivedHistory,
+  paidInOf,
 } from '../payment-details/lost-send';
 import { classifySdkError, isPriceMovedRefusal, SelfCustodialErrorCode } from '../sdk-error';
 
@@ -621,7 +621,9 @@ const executePrepared = (
         direction: execution.params.direction,
         amountIn: toNumber(execution.estimate.amountIn),
       };
-      waiting.forEach((meanwhile) => meanwhile.push(out));
+      waiting.forEach((meanwhile) => {
+        meanwhile.push(out);
+      });
     }
     return result;
   });

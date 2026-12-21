@@ -1,12 +1,10 @@
-import { useCallback, useRef } from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { CommitPointRoute } from '@app/types/migration';
 import { toastShow } from '@app/utils/toast';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useRef } from 'react';
 
 import { RESTART_ROUTE, resolveCommitPointRoute } from '../utils/migration-checkpoint-storage';
 import {

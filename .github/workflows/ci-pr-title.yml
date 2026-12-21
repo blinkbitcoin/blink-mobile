@@ -1,0 +1,13 @@
+name: CI / PR Title
+on:
+  pull_request:
+    types: [edited]
+permissions:
+  contents: read
+jobs:
+  pr-title:
+    name: Title
+    # `edited` also fires for a body-only edit; only re-lint when the title
+    # changed (opened/synchronize are covered by ci.yml's Commits job).
+    if: github.event.changes.title != null
+    uses: blinkbitcoin/shared-workflows/.github/workflows/pr-title.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0

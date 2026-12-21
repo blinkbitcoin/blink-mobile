@@ -1,26 +1,72 @@
-import { useState, useEffect } from 'react';
-import Config from 'react-native-config';
+import type { BlinkInstanceName } from '@app/config/blink-instances';
+import { useAppConfig } from '@app/hooks/use-app-config';
+import type { LocalAppCheckKey } from '@app/utils/local-app-check';
+import { getApp } from '@react-native-firebase/app';
+import {
+  getToken,
+  initializeAppCheck,
+  ReactNativeFirebaseAppCheckProvider,
+} from '@react-native-firebase/app-check';
+import { useEffect, useState } from 'react';
+import RNConfig from 'react-native-config';
 
-import appCheck from '@react-native-firebase/app-check';
-
-const rnfbProvider = appCheck().newReactNativeFirebaseAppCheckProvider();
+const rnfbProvider = new ReactNativeFirebaseAppCheckProvider();
 rnfbProvider.configure({
   android: {
     provider: __DEV__ ? 'debug' : 'playIntegrity',
-    debugToken: Config.APP_CHECK_ANDROID_DEBUG_TOKEN,
+    debugToken: RNConfig.APP_CHECK_ANDROID_DEBUG_TOKEN,
   },
   apple: {
     provider: __DEV__ ? 'debug' : 'appAttestWithDeviceCheckFallback',
-    debugToken: Config.APP_CHECK_IOS_DEBUG_TOKEN,
+    debugToken: RNConfig.APP_CHECK_IOS_DEBUG_TOKEN,
   },
 });
 
-appCheck().initializeAppCheck({ provider: rnfbProvider, isTokenAutoRefreshEnabled: true });
+const appCheckInstance = initializeAppCheck(getApp(), {
+  provider: rnfbProvider,
+  isTokenAutoRefreshEnabled: true,
+});
+
+/**
+ * A debug build on the Local instance signs its own App Check tokens with the dev key
+ * core's quickstart ships (app/utils/local-app-check.ts), so emulators and simulators
+ * pass App Check against the local backend with no Firebase debug token. Both are
+ * required inside the __DEV__ branch, which Metro folds away in a release bundle, so
+ * a release build carries neither the key nor the signer.
+ */
+const localAppCheckToken: (() => Promise<string>) | undefined = __DEV__
+  ? () => {
+      const { signLocalAppCheckToken } =
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        require('@app/utils/local-app-check') as typeof import('@app/utils/local-app-check');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { keys } = require('../../../dev/vendor/blink-quickstart/dev/config/ory/jwks.json') as {
+        keys: LocalAppCheckKey[];
+      };
+      const [key] = keys;
+      if (key === undefined) {
+        return Promise.reject(new Error('no key in the quickstart jwks.json'));
+      }
+      return signLocalAppCheckToken(key);
+    }
+  : undefined;
 
 let isFetchingToken = false;
 const promisesToResolveOnToken: ((value: string | undefined) => void)[] = [];
 
-export const getAppCheckToken = async (): Promise<string | undefined> => {
+export const getAppCheckToken = async (
+  instanceId?: BlinkInstanceName,
+): Promise<string | undefined> => {
+  if (instanceId === 'Local' && localAppCheckToken !== undefined) {
+    try {
+      return await localAppCheckToken();
+    } catch (err) {
+      // biome-ignore lint/suspicious/noConsole: deliberate diagnostic when the local token cannot be signed
+      console.log('local App Check token error', err);
+      return undefined;
+    }
+  }
+
   // If we're already fetching the token, wait for it to be fetched
   if (isFetchingToken) {
     return new Promise((resolve) => {
@@ -30,18 +76,19 @@ export const getAppCheckToken = async (): Promise<string | undefined> => {
 
   isFetchingToken = true;
 
-  let token: string | undefined = undefined;
+  let token: string | undefined;
   try {
-    const result = await appCheck().getToken();
+    const result = await getToken(appCheckInstance);
     token = result.token;
   } catch (err) {
+    // biome-ignore lint/suspicious/noConsole: deliberate diagnostic when App Check cannot issue a token
     console.log('getDeviceToken error', err);
   }
 
   // Resolve all promises that were waiting for the token
   while (promisesToResolveOnToken.length > 0) {
     const resolve = promisesToResolveOnToken.pop();
-    resolve && resolve(token);
+    resolve?.(token);
   }
 
   if (isFetchingToken) {
@@ -53,14 +100,16 @@ export const getAppCheckToken = async (): Promise<string | undefined> => {
 
 const useAppCheckToken = ({ skip = false }: { skip?: boolean }): string | undefined => {
   const [token, setToken] = useState<string | undefined>(undefined);
+  const { appConfig } = useAppConfig();
+  const instanceId = appConfig.blinkInstance.id;
 
   useEffect(() => {
     if (skip) return;
     (async () => {
-      const result = await getAppCheckToken();
+      const result = await getAppCheckToken(instanceId);
       setToken(result);
     })();
-  }, [skip]);
+  }, [skip, instanceId]);
 
   return token;
 };

@@ -1,11 +1,10 @@
+import { createBuildTransactionsCsvBase64 } from '@app/self-custodial/adapters/export-csv';
 import {
   ConversionStatus,
   PaymentMethod,
   PaymentStatus,
   PaymentType,
 } from '@breeztech/breez-sdk-spark-react-native';
-
-import { createBuildTransactionsCsvBase64 } from '@app/self-custodial/adapters/export-csv';
 
 jest.mock('@app/self-custodial/config', () => ({
   requireSparkTokenIdentifier: () => 'test-token-id',

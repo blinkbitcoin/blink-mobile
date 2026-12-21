@@ -1,12 +1,6 @@
-import React from 'react';
-import { Linking } from 'react-native';
-import { it } from '@jest/globals';
-import { act, render, screen, fireEvent, waitFor } from '@testing-library/react-native';
-
 import { MigrationStatus } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { MigrationCheckpoint } from '@app/screens/account-migration/hooks';
 import { MigrationBalancesOverviewScreen } from '@app/screens/account-migration/to-non-custodial/balances-overview-screen';
 import {
@@ -14,15 +8,19 @@ import {
   mergeCheckpoint,
 } from '@app/screens/account-migration/utils/migration-checkpoint-storage';
 import { MigrationLnAddressOutcome, MigrationSupportReason } from '@app/types/migration';
-import { WindDown, WindDownStatus } from '@app/types/wind-down';
+import { type WindDown, WindDownStatus } from '@app/types/wind-down';
 import { StorageFailure, type StorageWriteResult } from '@app/utils/storage/storage-failure';
-import { ContextForScreen } from '../../../../__tests__/screens/helper';
+import { it } from '@jest/globals';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Linking } from 'react-native';
+import { graphQLErrors, networkFailure } from '../../../../__tests__/helpers/apollo-errors';
+import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 import {
   pendingDepositsQueryResult,
   pendingOnChainReceive,
   walletOverviewQueryResult,
 } from '../../../../__tests__/screens/account-migration/helpers';
-import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -288,7 +286,7 @@ const screenTree = () => (
   </ContextForScreen>
 );
 
-const renderScreen = () => render(screenTree());
+const renderScreen = async () => render(screenTree());
 
 const resetScreenMocks = () => {
   jest.clearAllMocks();
@@ -347,7 +345,7 @@ describe('MigrationBalancesOverviewScreen', () => {
   beforeEach(resetScreenMocks);
 
   it('renders the hero, both balance cards, fee and actions without an exchange rate', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('icon-send')).toBeTruthy();
@@ -368,7 +366,7 @@ describe('MigrationBalancesOverviewScreen', () => {
    *  deposit that landed after the last cache write must not stay invisible until the
    *  backend refuses the migration. */
   it('fetches the dollar balance fresh for the figure the user approves', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockUseWalletOverviewScreenQuery).toHaveBeenCalledWith(
@@ -385,7 +383,7 @@ describe('MigrationBalancesOverviewScreen', () => {
         receiveSats: 80,
       }),
     );
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     // Blink covers the fee below the de-minimis threshold: the whole balance moves.
@@ -395,7 +393,7 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it('holds a spinner with Approve disabled while the server preview is in flight', async () => {
     mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: true });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     /** Known balances are not enough: without the preview every bitcoin figure is
@@ -408,7 +406,7 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it('hands over to support when no migration applies to the account', async () => {
     mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     /** A settled answer with no preview never becomes one, so spinning here would
@@ -423,9 +421,9 @@ describe('MigrationBalancesOverviewScreen', () => {
     mockUseMigrationQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: { graphQLErrors: [new Error('Unexpected server error')] },
+      error: graphQLErrors('Unexpected server error'),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith(
@@ -443,7 +441,7 @@ describe('MigrationBalancesOverviewScreen', () => {
     mockIsAuthed = false;
     mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: false });
     mockUseWalletOverviewScreenQuery.mockReturnValue({ data: undefined, loading: false });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -455,7 +453,7 @@ describe('MigrationBalancesOverviewScreen', () => {
    *  can correlate the two. */
   it("reports the same code the user's ticket will carry", async () => {
     mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockReportError).toHaveBeenCalledWith(
@@ -474,9 +472,9 @@ describe('MigrationBalancesOverviewScreen', () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: { graphQLErrors: [new Error('forbidden')] },
+      error: graphQLErrors('forbidden'),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockReportError).toHaveBeenCalledWith(
@@ -488,7 +486,7 @@ describe('MigrationBalancesOverviewScreen', () => {
   /** Landing with figures is what declares the migration started server-side; that is
    *  the whole point of no return, and it must not fire before the figures exist. */
   it('declares the migration started once the figures are on screen', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(1);
@@ -497,7 +495,7 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it('does not declare a migration started while the preview is in flight', async () => {
     mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: true });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockMigrationStart).not.toHaveBeenCalled();
@@ -512,7 +510,7 @@ describe('MigrationBalancesOverviewScreen', () => {
         /* left pending on purpose */
       }),
     );
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('migration-balances-overview-approve')).toBeDisabled();
@@ -520,7 +518,7 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it('hands over to support when the server refuses to start the migration', async () => {
     mockMigrationStart.mockResolvedValue(rejectedMigrationStart);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith(
@@ -542,7 +540,7 @@ describe('MigrationBalancesOverviewScreen', () => {
    *  guess which one it is looking at. */
   it('tells support the server refused the start', async () => {
     mockMigrationStart.mockResolvedValue(rejectedMigrationStart);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -556,7 +554,7 @@ describe('MigrationBalancesOverviewScreen', () => {
   it('hands over to support when the migration already failed', async () => {
     mockMigrationStatus = MigrationStatus.Failed;
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -571,7 +569,7 @@ describe('MigrationBalancesOverviewScreen', () => {
   it('hands over to support when the server reports a phase this build does not know', async () => {
     mockMigrationStatus = 'PAUSED_FOR_REVIEW' as unknown as MigrationStatus;
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -583,7 +581,7 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it('tells support the preview never arrived', async () => {
     mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -593,11 +591,9 @@ describe('MigrationBalancesOverviewScreen', () => {
   });
 
   it('offers a retry when the connection is what stopped the start', async () => {
-    const offline = Object.assign(new Error('Network request failed'), {
-      networkError: new Error('offline'),
-    });
+    const offline = networkFailure();
     mockMigrationStart.mockRejectedValue(offline);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
@@ -607,11 +603,9 @@ describe('MigrationBalancesOverviewScreen', () => {
   /** The start can fail over a preview that loaded fine, so the balances are on screen
    *  and a bare retry underneath them would carry no reason at all. */
   it('explains the retry even when the figures loaded', async () => {
-    const offline = Object.assign(new Error('Network request failed'), {
-      networkError: new Error('offline'),
-    });
+    const offline = networkFailure();
     mockMigrationStart.mockRejectedValue(offline);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText(LLOverview.currentBitcoinBalance())).toBeTruthy();
@@ -622,9 +616,9 @@ describe('MigrationBalancesOverviewScreen', () => {
   /** One failure is one event however many times the user bounces off this screen. */
   it('reports the handover once even as the screen re-renders', async () => {
     mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false });
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
     await flushEffects();
-    rerender(
+    await rerender(
       <ContextForScreen>
         <MigrationBalancesOverviewScreen />
       </ContextForScreen>,
@@ -635,9 +629,7 @@ describe('MigrationBalancesOverviewScreen', () => {
   });
 
   it('retries the start alongside the queries', async () => {
-    const offline = Object.assign(new Error('Network request failed'), {
-      networkError: new Error('offline'),
-    });
+    const offline = networkFailure();
     mockMigrationStart.mockRejectedValueOnce(offline);
     mockUseMigrationQuery.mockReturnValue({
       ...migrationQueryResult({
@@ -652,10 +644,10 @@ describe('MigrationBalancesOverviewScreen', () => {
       ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
       refetch: mockRefetchWallets,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(2);
@@ -669,9 +661,9 @@ describe('MigrationBalancesOverviewScreen', () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: { graphQLErrors: [new Error('forbidden')] },
+      error: graphQLErrors('forbidden'),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -684,9 +676,9 @@ describe('MigrationBalancesOverviewScreen', () => {
     mockUseMigrationQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: { networkError: new Error('Network request failed') },
+      error: networkFailure(),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     /** Connectivity comes back on its own, so support must never hear about it: the
@@ -701,17 +693,17 @@ describe('MigrationBalancesOverviewScreen', () => {
     mockUseMigrationQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: { networkError: new Error('Network request failed') },
+      error: networkFailure(),
       refetch: mockRefetchMigration,
     });
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
       refetch: mockRefetchWallets,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
 
     /** Refreshing only one would leave the other stale and drop straight back into a
      *  failed state. */
@@ -726,7 +718,7 @@ describe('MigrationBalancesOverviewScreen', () => {
     mockUseMigrationQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: { networkError: new Error('Network request failed') },
+      error: networkFailure(),
       refetch: () => Promise.reject(new Error('Network request failed')),
     });
     mockUseWalletOverviewScreenQuery.mockReturnValue({
@@ -735,10 +727,10 @@ describe('MigrationBalancesOverviewScreen', () => {
     });
     const onUnhandledRejection = jest.fn();
     process.on('unhandledRejection', onUnhandledRejection);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
     await flushEffects();
     process.off('unhandledRejection', onUnhandledRejection);
 
@@ -747,10 +739,10 @@ describe('MigrationBalancesOverviewScreen', () => {
   });
 
   it('commits to the transfer when Approve is pressed', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LLOverview.approveCta()));
+    await fireEvent.press(screen.getByText(LLOverview.approveCta()));
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationTransferringFunds', {
@@ -764,7 +756,7 @@ describe('MigrationBalancesOverviewScreen', () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(
       walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 5000 }),
     );
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('dollar-balance-modal-transfer')).toBeTruthy();
@@ -775,16 +767,16 @@ describe('MigrationBalancesOverviewScreen', () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(
       walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 5000 }),
     );
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('dollar-balance-modal-transfer'));
+    await fireEvent.press(screen.getByTestId('dollar-balance-modal-transfer'));
 
     expect(mockNavigate).toHaveBeenCalledWith('conversionDetails');
   });
 
   it('shows no dollar-balance modal once the dollar balance is empty', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.queryByTestId('dollar-balance-modal-transfer')).toBeNull();
@@ -793,7 +785,7 @@ describe('MigrationBalancesOverviewScreen', () => {
   it('swallows the hardware back at the commit point', async () => {
     const { BackHandler } = jest.requireActual<typeof import('react-native')>('react-native');
     const addListenerSpy = jest.spyOn(BackHandler, 'addEventListener');
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const handler = addListenerSpy.mock.calls[0][1] as () => boolean;
@@ -807,7 +799,7 @@ describe('MigrationBalancesOverviewScreen', () => {
   it('does not offer Approve when the commit-point write is refused', async () => {
     mockSaveCheckpoint.mockResolvedValue({ isSaved: false, failure: null });
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.queryByTestId('migration-balances-overview-approve')).toBeNull();
@@ -818,7 +810,7 @@ describe('MigrationBalancesOverviewScreen', () => {
   it('offers a retry instead, rather than nothing at all', async () => {
     mockSaveCheckpoint.mockResolvedValue({ isSaved: false, failure: null });
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
@@ -839,25 +831,25 @@ describe('MigrationBalancesOverviewScreen', () => {
       ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
       refetch: jest.fn(),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     mockSaveCheckpoint.mockResolvedValue({ isSaved: true, failure: null });
-    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
     await flushEffects();
 
     expect(screen.getByTestId('migration-balances-overview-approve')).toBeEnabled();
   });
 
   it('opens Approve once that record lands', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('migration-balances-overview-approve')).toBeEnabled();
   });
 
   it("persists the commit-point checkpoint with the preview's receive figure", async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockSaveCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.BalancesOverview, {
@@ -876,7 +868,7 @@ describe('MigrationBalancesOverviewScreen', () => {
         receiveSats: 0,
       }),
     );
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockSaveCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.BalancesOverview, {
@@ -886,7 +878,7 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it('waits for the checkpoint to load before persisting the commit point', async () => {
     mockCheckpointLoading = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
@@ -894,7 +886,7 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it('does not re-save the checkpoint while the screen is unfocused', async () => {
     mockIsFocused = false;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
@@ -904,7 +896,7 @@ describe('MigrationBalancesOverviewScreen', () => {
    *  back here and bounce straight to support, with the hardware back swallowed. */
   it('does not record the commit point when no migration applies to the account', async () => {
     mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
@@ -916,23 +908,23 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it('does not record the commit point while the preview is still in flight', async () => {
     mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: true });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
   });
 
   it('opens the support email when Contact support is pressed', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LLOverview.contactSupportCta()));
+    await fireEvent.press(screen.getByText(LLOverview.contactSupportCta()));
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(`mailto:${CONTACT_EMAIL}`));
   });
 
   it('shows a zero new dollar balance when self-custodial dollars are available', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.queryByText(LLOverview.dollarBalanceNotAvailable())).toBeNull();
@@ -942,7 +934,7 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it("shows 'not available' for the new dollar balance when self-custodial dollars are restricted", async () => {
     mockDollarRestricted = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText(LLOverview.dollarBalanceNotAvailable())).toBeTruthy();
@@ -952,7 +944,7 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it('shows the Anon label for the new dollar balance when the provisioned account is Anon', async () => {
     mockStoredModes = { 'sc-account-1': 'anon' };
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText(LL.StablesatsRestriction.anonModeWalletLabel())).toBeTruthy();
@@ -963,7 +955,7 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it('keeps the zero new dollar balance when no account is provisioned yet', async () => {
     mockCheckpointAccountId = null;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getAllByText('USD 0')).toHaveLength(2);
@@ -971,7 +963,7 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it("shows 'not available' for the current dollar balance under the custodial restriction", async () => {
     mockCurrentDollarRestricted = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     /** Never zero, never blank: the restricted current row hides the amount while the
@@ -985,7 +977,7 @@ describe('MigrationBalancesOverviewScreen', () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(
       walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 5000 }),
     );
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText('USD 5000')).toBeTruthy();
@@ -995,7 +987,7 @@ describe('MigrationBalancesOverviewScreen', () => {
   it("shows 'not available' on both dollar rows in a fully restricted region", async () => {
     mockCurrentDollarRestricted = true;
     mockDollarRestricted = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getAllByText(LLOverview.dollarBalanceNotAvailable())).toHaveLength(2);
@@ -1004,7 +996,7 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it('hands over to support when wallet data settles without balances', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({ data: undefined });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.queryByText('Current Bitcoin Balance')).toBeNull();
@@ -1016,7 +1008,7 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it('holds a spinner with Approve disabled while the wallet query loads', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({ data: undefined, loading: true });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('migration-balances-overview-loading')).toBeTruthy();
@@ -1026,9 +1018,9 @@ describe('MigrationBalancesOverviewScreen', () => {
   it('hands over to support when the server rejects the wallet query', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
-      error: { graphQLErrors: [new Error('forbidden')] },
+      error: graphQLErrors('forbidden'),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith(
@@ -1040,9 +1032,9 @@ describe('MigrationBalancesOverviewScreen', () => {
   it('offers a retry when the connection is what failed on the wallet query', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
-      error: { networkError: new Error('Network request failed') },
+      error: networkFailure(),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     /** Either source losing the network earns the same retry: the preview alone
@@ -1053,7 +1045,7 @@ describe('MigrationBalancesOverviewScreen', () => {
 
   it('hides the fiat suffix when price conversion is unavailable', async () => {
     mockConvertReady = false;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText('BTC 1000')).toBeTruthy();
@@ -1068,7 +1060,7 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
     mockUseMigrationPendingDepositsQuery.mockReturnValue(
       pendingDepositsQueryResult([pendingOnChainReceive]),
     );
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('pending-deposit-modal-ok')).toBeTruthy();
@@ -1082,16 +1074,16 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
   it('checks again from the modal and lets the start out once the deposit lands', async () => {
     const pendingResult = pendingDepositsQueryResult([pendingOnChainReceive]);
     mockUseMigrationPendingDepositsQuery.mockReturnValue(pendingResult);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
+    await fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
     await flushEffects();
 
     expect(pendingResult.refetch).toHaveBeenCalledTimes(1);
 
     mockUseMigrationPendingDepositsQuery.mockReturnValue(pendingDepositsQueryResult());
-    screen.rerender(screenTree());
+    await screen.rerender(screenTree());
     await flushEffects();
 
     expect(screen.queryByTestId('pending-deposit-modal-ok')).toBeNull();
@@ -1105,10 +1097,10 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
       refetch: jest.fn().mockRejectedValue(new Error('network')),
     };
     mockUseMigrationPendingDepositsQuery.mockReturnValue(pendingResult);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
+    await fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
     await flushEffects();
 
     expect(pendingResult.refetch).toHaveBeenCalledTimes(1);
@@ -1126,24 +1118,28 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
         }),
       ),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
       expect.objectContaining({ isChecking: false }),
     );
 
-    fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
-    await flushEffects();
+    /** Not awaited: the press settles only once the check answers, so its act() is left
+     *  to run and no other is opened until it has. */
+    const okPress = fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve);
+    });
 
     expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
       expect.objectContaining({ isChecking: true }),
     );
     expect(mockMigrationStart).not.toHaveBeenCalled();
 
-    await act(async () => {
-      answerCheck({ data: pendingDepositsQueryResult([pendingOnChainReceive]).data });
-    });
+    answerCheck({ data: pendingDepositsQueryResult([pendingOnChainReceive]).data });
+    await okPress;
+    await flushEffects();
 
     expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
       expect.objectContaining({ isChecking: false }),
@@ -1153,13 +1149,13 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
   it('says the deposit is still confirming once the check OK started finds it pending', async () => {
     const pendingResult = pendingDepositsQueryResult([pendingOnChainReceive]);
     mockUseMigrationPendingDepositsQuery.mockReturnValue(pendingResult);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
     expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
       expect.objectContaining({ isStillPending: false }),
     );
 
-    fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
+    await fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
     await flushEffects();
 
     expect(pendingResult.refetch).toHaveBeenCalledTimes(1);
@@ -1175,7 +1171,7 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
     mockUseMigrationPendingDepositsQuery.mockReturnValue(
       pendingDepositsQueryResult([pendingOnChainReceive]),
     );
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('dollar-balance-modal-transfer')).toBeTruthy();
@@ -1190,10 +1186,10 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
         data: pendingDepositsQueryResult([pendingOnChainReceive]).data,
       }),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LLOverview.approveCta()));
+    await fireEvent.press(screen.getByText(LLOverview.approveCta()));
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalledWith(
@@ -1207,10 +1203,10 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
       ...pendingDepositsQueryResult(),
       refetch: jest.fn().mockRejectedValue(new Error('network')),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LLOverview.approveCta()));
+    await fireEvent.press(screen.getByText(LLOverview.approveCta()));
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalledWith(
@@ -1231,12 +1227,12 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
           }),
       ),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LLOverview.approveCta()));
+    await fireEvent.press(screen.getByText(LLOverview.approveCta()));
     mockIsFocused = false;
-    screen.rerender(screenTree());
+    await screen.rerender(screenTree());
     await flushEffects();
     await act(async () => {
       answerCheck({ data: clearResult.data });
@@ -1258,12 +1254,12 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
         }),
     );
     mockUseMigrationPendingDepositsQuery.mockReturnValue({ ...clearResult, refetch });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-balances-overview-approve'));
+    await fireEvent.press(screen.getByTestId('migration-balances-overview-approve'));
     await flushEffects();
-    fireEvent.press(screen.getByTestId('migration-balances-overview-approve'));
+    await fireEvent.press(screen.getByTestId('migration-balances-overview-approve'));
     await act(async () => {
       answerCheck({ data: clearResult.data });
     });
@@ -1277,7 +1273,7 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
       ...pendingDepositsQueryResult(),
       loading: true,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText(LLOverview.approveCta())).toBeTruthy();
@@ -1287,7 +1283,7 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
     mockUseMigrationPendingDepositsQuery.mockReturnValue(
       pendingDepositsQueryResult([pendingOnChainReceive]),
     );
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
@@ -1309,7 +1305,7 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
       },
     };
     mockMigrationStart.mockResolvedValueOnce(pendingDepositStartRefusal);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('pending-deposit-modal-ok')).toBeTruthy();
@@ -1319,7 +1315,7 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
     );
     expect(screen.getByTestId('migration-balances-overview-approve')).toBeDisabled();
 
-    fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
+    await fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(2);
@@ -1346,10 +1342,10 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
         data: pendingDepositsQueryResult([pendingOnChainReceive]).data,
       }),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
+    await fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(1);
@@ -1382,7 +1378,7 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
       ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
       refetch: mockRefetchWallets,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
     expect(screen.getByTestId('pending-deposit-modal-ok')).toBeTruthy();
 
@@ -1390,7 +1386,7 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
       ...pendingDepositsQueryResult(),
       error: new Error('network'),
     });
-    screen.rerender(screenTree());
+    await screen.rerender(screenTree());
     await flushEffects();
 
     expect(screen.queryByTestId('pending-deposit-modal-ok')).toBeNull();
@@ -1407,12 +1403,8 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
       });
 
     it('blames the connection when the check never reached the server', async () => {
-      failDepositCheckWith(
-        Object.assign(new Error('Network request failed'), {
-          networkError: new Error('offline'),
-        }),
-      );
-      renderScreen();
+      failDepositCheckWith(networkFailure());
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
@@ -1423,7 +1415,7 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
      *  check a connection that works sends them looking in the wrong place. */
     it('stays generic when the server answered the check with an error', async () => {
       failDepositCheckWith(new Error('Not authorized'));
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
@@ -1439,7 +1431,7 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
       data: undefined,
       refetch: jest.fn().mockResolvedValue(undefined),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockMigrationStart).not.toHaveBeenCalled();
@@ -1468,13 +1460,13 @@ describe('MigrationBalancesOverviewScreen, with a deposit still confirming', () 
       ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
       refetch: mockRefetchWallets,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockMigrationStart).not.toHaveBeenCalled();
     expect(screen.queryByTestId('migration-balances-overview-approve')).toBeNull();
 
-    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
     await flushEffects();
 
     expect(refetchPendingDeposits).toHaveBeenCalledTimes(1);
@@ -1496,7 +1488,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
           settleWrite = resolve;
         }),
     );
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('migration-balances-overview-approve')).toBeDisabled();
@@ -1511,12 +1503,12 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
   /** The real saveCheckpoint changes identity once its write lands; that alone must not
    *  send the same record to a store already in doubt a second time. */
   it('writes the commit point once when the landed write re-identities saveCheckpoint', async () => {
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
     await flushEffects();
     const writesBeforeReidentity = mockSaveCheckpoint.mock.calls.length;
 
     mockSaveCheckpointHandle = (...args: unknown[]) => mockSaveCheckpoint(...args);
-    rerender(screenTree());
+    await rerender(screenTree());
     await flushEffects();
 
     expect(mockSaveCheckpoint).toHaveBeenCalledTimes(writesBeforeReidentity);
@@ -1526,11 +1518,11 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
    *  saveCheckpoint changes identity and the record must be attempted again. */
   it('tries again when saveCheckpoint changes after a write that did not land', async () => {
     mockSaveCheckpoint.mockResolvedValueOnce({ isSaved: false, failure: null });
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
     await flushEffects();
 
     mockSaveCheckpointHandle = (...args: unknown[]) => mockSaveCheckpoint(...args);
-    rerender(screenTree());
+    await rerender(screenTree());
     await flushEffects();
 
     expect(mockSaveCheckpoint).toHaveBeenCalledTimes(2);
@@ -1540,7 +1532,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
   /** Every focus records the commit point again; a store that refuses a later write cannot
    *  un-record the one that already landed, so Approve must not close behind it. */
   it('keeps Approve open when a re-write after a landed one is refused', async () => {
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
     await flushEffects();
     expect(screen.getByTestId('migration-balances-overview-approve')).toBeEnabled();
     const writesBeforeRefocus = mockSaveCheckpoint.mock.calls.length;
@@ -1550,10 +1542,10 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
       failure: StorageFailure.OutOfSpace,
     });
     mockIsFocused = false;
-    rerender(screenTree());
+    await rerender(screenTree());
     await flushEffects();
     mockIsFocused = true;
-    rerender(screenTree());
+    await rerender(screenTree());
     await flushEffects();
 
     expect(mockSaveCheckpoint).toHaveBeenCalledTimes(writesBeforeRefocus + 1);
@@ -1571,7 +1563,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
       isSaved: false,
       failure: StorageFailure.OutOfSpace,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockSaveCheckpoint).toHaveBeenCalled();
@@ -1586,7 +1578,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
       isSaved: false,
       failure: StorageFailure.OutOfSpace,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.queryByTestId('migration-balances-overview-approve')).toBeNull();
@@ -1602,7 +1594,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
       isSaved: false,
       failure: StorageFailure.OutOfSpace,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.queryByTestId('migration-balances-overview-approve')).toBeNull();
@@ -1612,7 +1604,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
   /** The step is recorded before the server accepts the start; the accepted start is what
    *  later tells a flow support cleared from one that never started. */
   it('records the accepted start with the commit point once the server takes it', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockSaveCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.BalancesOverview, {
@@ -1627,7 +1619,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(
       walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 5000 }),
     );
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockSaveCheckpoint).toHaveBeenCalled();
@@ -1642,7 +1634,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
   describe('before the server has started the migration', () => {
     it('tells the store the server has not started it', async () => {
       mockMigrationStatus = MigrationStatus.NotStarted;
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockSaveCheckpoint).toHaveBeenCalledWith(
@@ -1653,11 +1645,11 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
 
     it('writes again once a status read that had not answered says it never started', async () => {
       mockMigrationStatus = null;
-      const { rerender } = renderScreen();
+      const { rerender } = await renderScreen();
       await flushEffects();
 
       mockMigrationStatus = MigrationStatus.NotStarted;
-      rerender(screenTree());
+      await rerender(screenTree());
       await flushEffects();
 
       expect(mockSaveCheckpoint).toHaveBeenLastCalledWith(
@@ -1679,7 +1671,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
           receiveSats: 0,
         }),
       );
-      const { rerender } = renderScreen();
+      const { rerender } = await renderScreen();
       await flushEffects();
 
       mockUseMigrationQuery.mockReturnValue(
@@ -1690,7 +1682,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
           receiveSats: 5000,
         }),
       );
-      rerender(screenTree());
+      await rerender(screenTree());
       await flushEffects();
 
       expect(mockSaveCheckpoint).toHaveBeenLastCalledWith(
@@ -1706,14 +1698,14 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
      *  already covers the first focus. (A conversion does not come back here: it re-enters
      *  through the entry screen onto a fresh instance, which reads on its own mount.) */
     it('asks the server again each time the user comes back, not on the first focus', async () => {
-      const { rerender } = renderScreen();
+      const { rerender } = await renderScreen();
       await flushEffects();
       expect(mockRefetchMigrationStatus).not.toHaveBeenCalled();
 
       mockIsFocused = false;
-      rerender(screenTree());
+      await rerender(screenTree());
       mockIsFocused = true;
-      rerender(screenTree());
+      await rerender(screenTree());
       await flushEffects();
 
       expect(mockRefetchMigrationStatus).toHaveBeenCalledTimes(1);
@@ -1747,7 +1739,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
 
       it('holds the start while the phase read has not answered', async () => {
         arriveAfterConversion();
-        renderScreen();
+        await renderScreen();
         await flushEffects();
 
         expect(mockMigrationStart).not.toHaveBeenCalled();
@@ -1759,11 +1751,11 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
 
       it('issues the write that replaces the figure before the one carrying the start', async () => {
         arriveAfterConversion();
-        const { rerender } = renderScreen();
+        const { rerender } = await renderScreen();
         await flushEffects();
 
         mockMigrationStatus = MigrationStatus.NotStarted;
-        rerender(screenTree());
+        await rerender(screenTree());
         await flushEffects();
 
         expect(mockMigrationStart).toHaveBeenCalledTimes(1);
@@ -1780,13 +1772,13 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
       it('offers the retry, worded as the connection, when the phase read fails', async () => {
         arriveAfterConversion();
         mockMigrationStatusError = new Error('Network request failed');
-        renderScreen();
+        await renderScreen();
         await flushEffects();
 
         expect(mockMigrationStart).not.toHaveBeenCalled();
         expect(screen.getByText(LL.errors.network.connection())).toBeTruthy();
 
-        fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+        await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
         await flushEffects();
 
         expect(mockRefetchMigrationStatus).toHaveBeenCalled();
@@ -1798,7 +1790,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
         arriveAfterConversion();
         mockMigrationStatus = MigrationStatus.NotStarted;
         mockMigrationStatusError = new Error('Network request failed');
-        renderScreen();
+        await renderScreen();
         await flushEffects();
 
         expect(mockMigrationStart).not.toHaveBeenCalled();
@@ -1811,12 +1803,12 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
     /** Past the start the phase holds nothing back, so a re-read that fails must not swap
      *  the Approve the user is about to press for a retry. */
     it('keeps Approve once the start has landed, whatever a later phase read does', async () => {
-      const { rerender } = renderScreen();
+      const { rerender } = await renderScreen();
       await flushEffects();
       expect(mockMigrationStart).toHaveBeenCalledTimes(1);
 
       mockMigrationStatusError = new Error('Network request failed');
-      rerender(screenTree());
+      await rerender(screenTree());
       await flushEffects();
 
       expect(screen.queryByTestId('migration-balances-overview-retry')).toBeNull();
@@ -1838,10 +1830,10 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
         ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
         refetch: jest.fn(),
       });
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+      await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
       await flushEffects();
 
       expect(mockRefetchMigrationStatus).toHaveBeenCalledTimes(1);
@@ -1859,7 +1851,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
 
     it.each(ANSWERS_THAT_KEEP_THE_FIGURE)('never claims it for $label', async ({ status }) => {
       mockMigrationStatus = status;
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockSaveCheckpoint).toHaveBeenCalled();
@@ -1883,7 +1875,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
 
     it("issues the step's write before the confirmed one", async () => {
       refuseConfirmedWrite();
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       const confirmations = mockSaveCheckpoint.mock.calls.map(
@@ -1895,7 +1887,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
 
     it('holds Approve and names the full disk above the retry', async () => {
       refuseConfirmedWrite();
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.queryByTestId('migration-balances-overview-approve')).toBeNull();
@@ -1918,11 +1910,11 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
         ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
         refetch: jest.fn(),
       });
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       mockSaveCheckpoint.mockResolvedValue({ isSaved: true, failure: null });
-      fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+      await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
       await flushEffects();
 
       expect(screen.getByTestId('migration-balances-overview-approve')).toBeEnabled();
@@ -1930,17 +1922,14 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
   });
 
   describe('the line above the retry', () => {
-    const offlineStart = () =>
-      Object.assign(new Error('Network request failed'), {
-        networkError: new Error('offline'),
-      });
+    const offlineStart = () => networkFailure();
 
     it('asks to free up space when the commit-point write found the disk full', async () => {
       mockSaveCheckpoint.mockResolvedValue({
         isSaved: false,
         failure: StorageFailure.OutOfSpace,
       });
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByText(LLStorage.notSavedOutOfSpaceBody())).toBeTruthy();
@@ -1954,7 +1943,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
         isSaved: false,
         failure: StorageFailure.Unknown,
       });
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByText(LLStorage.notSavedBody())).toBeTruthy();
@@ -1981,15 +1970,15 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
         ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
         refetch: jest.fn(),
       });
-      const { rerender } = renderScreen();
+      const { rerender } = await renderScreen();
       await flushEffects();
-      fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+      await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
       await flushEffects();
       /** And across a visit: leaving and coming back is the same failure, not a new one. */
       mockIsFocused = false;
-      rerender(screenTree());
+      await rerender(screenTree());
       mockIsFocused = true;
-      rerender(screenTree());
+      await rerender(screenTree());
       await flushEffects();
 
       expect(mockSaveCheckpoint.mock.calls.length).toBeGreaterThanOrEqual(3);
@@ -2004,7 +1993,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
         isSaved: false,
         failure: StorageFailure.OutOfSpace,
       });
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       const operations = mockReportError.mock.calls.map(([operation]) => operation);
@@ -2013,7 +2002,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
 
     it('keeps the connection wording when the write carries no storage kind', async () => {
       mockSaveCheckpoint.mockResolvedValue({ isSaved: false, failure: null });
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByText(LL.errors.network.connection())).toBeTruthy();
@@ -2026,7 +2015,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
         failure: StorageFailure.OutOfSpace,
       });
       mockMigrationStart.mockRejectedValue(offlineStart());
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByText(LL.errors.network.connection())).toBeTruthy();
@@ -2035,7 +2024,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
 
     it('keeps the connection wording when only the network failed', async () => {
       mockMigrationStart.mockRejectedValue(offlineStart());
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByText(LL.errors.network.connection())).toBeTruthy();
@@ -2053,7 +2042,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
 
     it('says the progress could not be read when the checkpoint read failed', async () => {
       failCheckpointRead(StorageFailure.Unknown);
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByText(LLStorage.unreadableBody())).toBeTruthy();
@@ -2062,7 +2051,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
 
     it('asks to free up space when the checkpoint read found the disk full', async () => {
       failCheckpointRead(StorageFailure.OutOfSpace);
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByText(LLStorage.outOfSpaceBody())).toBeTruthy();
@@ -2076,7 +2065,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
         isSaved: false,
         failure: StorageFailure.Unknown,
       });
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByText(LLStorage.unreadableBody())).toBeTruthy();
@@ -2091,7 +2080,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
         isSaved: false,
         failure: StorageFailure.OutOfSpace,
       });
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByText(LLStorage.notSavedOutOfSpaceBody())).toBeTruthy();
@@ -2104,7 +2093,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
         isSaved: false,
         failure: StorageFailure.Unknown,
       });
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByText(LLStorage.outOfSpaceBody())).toBeTruthy();
@@ -2114,7 +2103,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
     it('keeps the connection wording when the owner lookup failed alongside the read', async () => {
       failCheckpointRead(StorageFailure.OutOfSpace);
       mockOwnerIdError = true;
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByText(LL.errors.network.connection())).toBeTruthy();
@@ -2126,7 +2115,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
     it('keeps the connection wording for a missing account the store did read', async () => {
       mockCheckpointAccountId = null;
       mockLnAddressTransfer = unsettledLnTransfer();
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
@@ -2136,14 +2125,14 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
     /** A figure change starts a second write while the first is still out. The first one
      *  answering last must not put its stale reason back above the retry. */
     it('speaks for the latest write when two answer out of order', async () => {
-      const settleWrites: Array<(result: StorageWriteResult) => void> = [];
+      const settleWrites: ((result: StorageWriteResult) => void)[] = [];
       mockSaveCheckpoint.mockImplementation(
         () =>
           new Promise<StorageWriteResult>((resolve) => {
             settleWrites.push(resolve);
           }),
       );
-      const { rerender } = renderScreen();
+      const { rerender } = await renderScreen();
       await flushEffects();
 
       mockUseMigrationQuery.mockReturnValue(
@@ -2154,7 +2143,7 @@ describe('MigrationBalancesOverviewScreen commit-point write', () => {
           receiveSats: 980,
         }),
       );
-      rerender(screenTree());
+      await rerender(screenTree());
       await flushEffects();
 
       expect(settleWrites.length).toBeGreaterThanOrEqual(2);
@@ -2225,14 +2214,14 @@ describe('MigrationBalancesOverviewScreen converted figure', () => {
     const disk = storeZeroFromBeforeTheConversion();
     const owner = { isResolved: false };
     mockSaveCheckpoint.mockImplementation(landOn(disk, () => !owner.isResolved));
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
     await flushEffects();
 
     expect(mockMigrationStart).not.toHaveBeenCalled();
 
     owner.isResolved = true;
     swapSaveIdentity();
-    rerender(screenTree());
+    await rerender(screenTree());
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(1);
@@ -2263,14 +2252,14 @@ describe('MigrationBalancesOverviewScreen converted figure', () => {
       ...walletOverviewQueryResult({ btcBalance: 5010, usdBalance: 0 }),
       refetch: jest.fn(),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockMigrationStart).not.toHaveBeenCalled();
     expect(screen.getByText(LLStorage.notSavedOutOfSpaceBody())).toBeTruthy();
     const savesBeforeRetry = mockSaveCheckpoint.mock.calls.length;
 
-    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
     await flushEffects();
 
     expect(mockSaveCheckpoint.mock.calls.length).toBeGreaterThan(savesBeforeRetry);
@@ -2282,17 +2271,17 @@ describe('MigrationBalancesOverviewScreen converted figure', () => {
     mockSaveCheckpoint.mockImplementation(
       landOn(disk, (options) => Boolean(options.isStartConfirmed) && confirmation.isRefused),
     );
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
     await flushEffects();
     expect(mockMigrationStart).toHaveBeenCalledTimes(1);
 
     mockMigrationStatusError = new Error('Network request failed');
-    rerender(screenTree());
+    await rerender(screenTree());
     await flushEffects();
 
     confirmation.isRefused = false;
     swapSaveIdentity();
-    rerender(screenTree());
+    await rerender(screenTree());
     await flushEffects();
 
     expect(mockSaveCheckpoint).toHaveBeenLastCalledWith(
@@ -2329,10 +2318,10 @@ describe('MigrationBalancesOverviewScreen failed re-reads', () => {
       ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
       refetch: jest.fn(),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
     await flushEffects();
 
     expect(mockRefetchOwnerId).toHaveBeenCalledTimes(1);
@@ -2351,12 +2340,12 @@ describe('MigrationBalancesOverviewScreen failed re-reads', () => {
           settleStart = resolve;
         }),
     );
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
     await flushEffects();
     expect(mockMigrationStart).toHaveBeenCalledTimes(1);
 
     mockMigrationStatusError = new Error('Network request failed');
-    rerender(screenTree());
+    await rerender(screenTree());
     await flushEffects();
     expect(screen.queryByTestId('migration-balances-overview-retry')).toBeNull();
 
@@ -2372,13 +2361,13 @@ describe('MigrationBalancesOverviewScreen failed re-reads', () => {
 
   it('stays put when the status re-read on return fails', async () => {
     mockRefetchMigrationStatus.mockRejectedValue(new Error('offline'));
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
     await flushEffects();
 
     mockIsFocused = false;
-    rerender(screenTree());
+    await rerender(screenTree());
     mockIsFocused = true;
-    rerender(screenTree());
+    await rerender(screenTree());
     await flushEffects();
 
     expect(mockRefetchMigrationStatus).toHaveBeenCalledTimes(1);
@@ -2399,7 +2388,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
 
   it('does not hand over to support when the lightning-address re-point fails', async () => {
     mockLnAddressTransfer = rejectedLnAddressTransfer;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -2416,7 +2405,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
 
   it('still offers the commit when the lightning-address re-point fails', async () => {
     mockLnAddressTransfer = rejectedLnAddressTransfer;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('migration-balances-overview-approve')).not.toBeDisabled();
@@ -2426,7 +2415,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
    *  moves along with the funds. */
   it('says the address did not move when the re-point fails', async () => {
     mockLnAddressTransfer = rejectedLnAddressTransfer;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId(WARNING_TEST_ID)).toBeTruthy();
@@ -2434,7 +2423,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
   });
 
   it('says nothing about the address when the re-point succeeds', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.queryByTestId(WARNING_TEST_ID)).toBeNull();
@@ -2448,12 +2437,10 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
    * the user in silence.
    */
   it('keeps the caveat on screen next to a retry another source earned', async () => {
-    const offline = Object.assign(new Error('Network request failed'), {
-      networkError: new Error('offline'),
-    });
+    const offline = networkFailure();
     mockMigrationStart.mockRejectedValue(offline);
     mockLnAddressTransfer = rejectedLnAddressTransfer;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
@@ -2464,7 +2451,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
    *  so support gets that reason, not the generic re-point failure. */
   it('names a missing device key on the re-point as account-missing', async () => {
     mockLnAddressTransfer = lnTransferWith(MigrationLnAddressOutcome.AccountMissing);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -2481,7 +2468,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
    */
   it("hands over to support when the re-point's proof could not be built", async () => {
     mockLnAddressTransfer = lnTransferWith(MigrationLnAddressOutcome.ProofFailed);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -2494,7 +2481,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
    *  the address, so the screen must not claim it stayed behind. */
   it('does not show the address caveat when the proof could not be built', async () => {
     mockLnAddressTransfer = lnTransferWith(MigrationLnAddressOutcome.ProofFailed);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.queryByTestId(WARNING_TEST_ID)).toBeNull();
@@ -2505,7 +2492,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
   it('names the refused start when both the start and the re-point fail', async () => {
     mockMigrationStart.mockResolvedValue(rejectedMigrationStart);
     mockLnAddressTransfer = lnTransferWith(MigrationLnAddressOutcome.ProofFailed);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -2517,17 +2504,17 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
   /** In-flight is not a failure: Approve stays off, but the user is NOT sent to support. */
   it('keeps Approve off until the lightning address has moved, without a handover', async () => {
     mockLnAddressTransfer = unsettledLnTransfer();
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('migration-balances-overview-approve')).toBeDisabled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  /** The re-point signs its proof against the real Galoy owner id, not the registry's
+  /** The re-point signs its proof against the real Blink owner id, not the registry's
    *  shared placeholder, so the challenge names the account the backend verifies against. */
   it('drives the re-point with the custodial owner id and the provisioned account', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockUseLnAddressTransfer).toHaveBeenCalledWith({
@@ -2552,10 +2539,10 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
       ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
       refetch: mockRefetchWallets,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
     await flushEffects();
 
     expect(mockLnRetry).toHaveBeenCalledTimes(1);
@@ -2572,7 +2559,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
     /** The re-point cannot have moved anything without the id it signs its proof with. */
     mockLnAddressTransfer = unsettledLnTransfer();
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -2588,7 +2575,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
     mockCheckpointAccountId = null;
     mockLnAddressTransfer = unsettledLnTransfer();
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -2602,7 +2589,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
     mockOwnerIdLoading = true;
     mockLnAddressTransfer = unsettledLnTransfer();
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -2621,7 +2608,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
     mockCheckpointAccountId = null;
     mockLnAddressTransfer = unsettledLnTransfer();
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -2641,7 +2628,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
     mockCheckpointAccountId = null;
     mockLnAddressTransfer = unsettledLnTransfer();
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -2669,10 +2656,10 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
       refetch: mockRefetchWallets,
     });
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
     await flushEffects();
 
     expect(mockRefetchCheckpoint).toHaveBeenCalledTimes(1);
@@ -2696,13 +2683,49 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
       refetch: mockRefetchWallets,
     });
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
     await flushEffects();
 
     expect(mockRefetchOwnerId).toHaveBeenCalledTimes(1);
+  });
+
+  it('swallows the owner and checkpoint refetches rejecting on a retry', async () => {
+    mockOwnerId = null;
+    mockOwnerIdError = true;
+    mockCheckpointAccountId = null;
+    mockLnAddressTransfer = unsettledLnTransfer();
+    mockRefetchOwnerId.mockRejectedValue(new Error('Network request failed'));
+    mockRefetchCheckpoint.mockRejectedValue(new Error('storage unavailable'));
+    mockUseMigrationQuery.mockReturnValue({
+      ...migrationQueryResult({
+        balanceSats: 1000,
+        feeSats: 10,
+        feeCoveredByBlink: false,
+        receiveSats: 990,
+      }),
+      refetch: mockRefetchMigration,
+    });
+    mockUseWalletOverviewScreenQuery.mockReturnValue({
+      ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
+      refetch: mockRefetchWallets,
+    });
+    const onUnhandledRejection = jest.fn();
+    process.on('unhandledRejection', onUnhandledRejection);
+
+    await renderScreen();
+    await flushEffects();
+    await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await flushEffects();
+    process.off('unhandledRejection', onUnhandledRejection);
+
+    expect(mockRefetchOwnerId).toHaveBeenCalledTimes(1);
+    expect(mockRefetchCheckpoint).toHaveBeenCalledTimes(1);
+    expect(onUnhandledRejection).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
   });
 
   /**
@@ -2714,7 +2737,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
   it('keeps Approve rather than the retry when a spent id source fails', async () => {
     mockCheckpointHasError = true;
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.queryByTestId('migration-balances-overview-retry')).toBeNull();
@@ -2728,7 +2751,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
     mockLnAddressTransfer = rejectedLnAddressTransfer;
     mockCheckpointHasError = true;
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.queryByTestId('migration-balances-overview-retry')).toBeNull();
@@ -2742,7 +2765,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
     mockLnAddressTransfer = rejectedLnAddressTransfer;
     mockOwnerId = null;
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -2755,7 +2778,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
   it('does not hand over for a missing owner once the address has moved', async () => {
     mockOwnerId = null;
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -2769,7 +2792,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
     mockCheckpointHasError = true;
     mockLnAddressTransfer = unsettledLnTransfer();
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -2782,7 +2805,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
     mockOwnerId = null;
     mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: true });
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -2800,7 +2823,7 @@ describe('MigrationBalancesOverviewScreen dollar-region gating', () => {
    */
   it('shows the bitcoin figures while the dollar rows wait for the region', async () => {
     mockDollarRegionPending = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText(LLOverview.currentBitcoinBalance())).toBeTruthy();
@@ -2809,7 +2832,7 @@ describe('MigrationBalancesOverviewScreen dollar-region gating', () => {
 
   it('states no dollar figure while the region is still resolving', async () => {
     mockDollarRegionPending = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     /** Rendering it as unrestricted would promise a Dollar Balance the new account cannot
@@ -2821,7 +2844,7 @@ describe('MigrationBalancesOverviewScreen dollar-region gating', () => {
 
   it('keeps Approve disabled while the dollar region is still resolving', async () => {
     mockDollarRegionPending = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('migration-balances-overview-approve')).toBeDisabled();
@@ -2829,7 +2852,7 @@ describe('MigrationBalancesOverviewScreen dollar-region gating', () => {
 
   it('does not hand over to support while the dollar region is still resolving', async () => {
     mockDollarRegionPending = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     /** A region that has not answered yet is not a source that answered with nothing. */
@@ -2838,14 +2861,14 @@ describe('MigrationBalancesOverviewScreen dollar-region gating', () => {
 
   it('shows the restricted new dollar balance once the pending region settles', async () => {
     mockDollarRegionPending = true;
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
     await flushEffects();
 
     expect(screen.getAllByTestId('dollar-value-pending').length).toBeGreaterThan(0);
 
     mockDollarRegionPending = false;
     mockDollarRestricted = true;
-    rerender(screenTree());
+    await rerender(screenTree());
     await flushEffects();
 
     expect(screen.getByText(LLOverview.dollarBalanceNotAvailable())).toBeTruthy();
@@ -2857,7 +2880,7 @@ describe('MigrationBalancesOverviewScreen dollar-region gating', () => {
   it('keeps the re-point skipped while the start is unconfirmed', async () => {
     mockMigrationStart.mockResolvedValue(rejectedMigrationStart);
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockUseLnAddressTransfer).not.toHaveBeenCalledWith(
@@ -2886,7 +2909,7 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
 
   /** A preview refetch the case answers by hand, landing the figure it is given. */
   const deferredPreviewRefetch = (freshReceiveSats: number) => {
-    const answers: Array<() => void> = [];
+    const answers: (() => void)[] = [];
     const refetch: jest.Mock = jest.fn().mockImplementation(
       () =>
         new Promise<void>((resolve) => {
@@ -2906,9 +2929,9 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
 
   /** OK checks again and finds the deposit landed, as the shared cache then reads it. */
   const clearDepositFromOk = async () => {
-    fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
+    await fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
     mockUseMigrationPendingDepositsQuery.mockReturnValue(pendingDepositsQueryResult());
-    screen.rerender(screenTree());
+    await screen.rerender(screenTree());
     await flushEffects();
   };
 
@@ -2918,7 +2941,7 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
     const { refetch, answerNext } = deferredPreviewRefetch(4990);
     mockUseMigrationQuery.mockReturnValue(previewWith(990, refetch));
     mockUseMigrationPendingDepositsQuery.mockReturnValue(pendingThenClearCheck());
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     await clearDepositFromOk();
@@ -2929,7 +2952,7 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
     await act(async () => {
       answerNext();
     });
-    screen.rerender(screenTree());
+    await screen.rerender(screenTree());
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(1);
@@ -2944,14 +2967,14 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
   });
 
   it('holds Approve when a deposit shows up after the start was accepted', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
     expect(approveButton()).toBeEnabled();
 
     mockUseMigrationPendingDepositsQuery.mockReturnValue(
       pendingDepositsQueryResult([pendingOnChainReceive]),
     );
-    screen.rerender(screenTree());
+    await screen.rerender(screenTree());
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(1);
@@ -2961,10 +2984,10 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
   it('keeps Approve held until the save carrying the figure read again has landed', async () => {
     const { refetch, answerNext } = deferredPreviewRefetch(4990);
     mockUseMigrationQuery.mockReturnValue(previewWith(990, refetch));
-    renderScreen();
+    await renderScreen();
     await flushEffects();
     mockUseMigrationPendingDepositsQuery.mockReturnValue(pendingThenClearCheck());
-    screen.rerender(screenTree());
+    await screen.rerender(screenTree());
     await flushEffects();
 
     let landRefreshedSave: () => void = () => undefined;
@@ -2980,7 +3003,7 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
     await act(async () => {
       answerNext();
     });
-    screen.rerender(screenTree());
+    await screen.rerender(screenTree());
     await flushEffects();
 
     expect(approveButton()).toBeDisabled();
@@ -2988,7 +3011,7 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
     await act(async () => {
       landRefreshedSave();
     });
-    screen.rerender(screenTree());
+    await screen.rerender(screenTree());
     await flushEffects();
 
     expect(approveButton()).toBeEnabled();
@@ -3001,7 +3024,7 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
       .mockResolvedValue(undefined);
     mockUseMigrationQuery.mockReturnValue(previewWith(990, refetch));
     mockUseMigrationPendingDepositsQuery.mockReturnValue(pendingThenClearCheck());
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     await clearDepositFromOk();
@@ -3009,7 +3032,7 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
     expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
     expect(mockMigrationStart).not.toHaveBeenCalled();
 
-    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
     await flushEffects();
 
     expect(refetch).toHaveBeenCalledTimes(2);
@@ -3033,16 +3056,16 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
         landFreshFigure = () => resolve({ isSaved: true, failure: null });
       });
     };
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     mockUseMigrationPendingDepositsQuery.mockReturnValue(pendingDepositsQueryResult());
-    screen.rerender(screenTree());
+    await screen.rerender(screenTree());
     await flushEffects();
     await act(async () => {
       answerNext();
     });
-    screen.rerender(screenTree());
+    await screen.rerender(screenTree());
     await flushEffects();
 
     expect(mockMigrationStart).not.toHaveBeenCalled();
@@ -3050,7 +3073,7 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
     await act(async () => {
       landFreshFigure();
     });
-    screen.rerender(screenTree());
+    await screen.rerender(screenTree());
     await flushEffects();
 
     expect(mockMigrationStart).toHaveBeenCalledTimes(1);
@@ -3061,7 +3084,7 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
     const refetch = jest.fn().mockResolvedValue(undefined);
     mockUseMigrationQuery.mockReturnValue(previewWith(990, refetch));
     mockUseMigrationPendingDepositsQuery.mockReturnValue(pendingThenClearCheck());
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     await clearDepositFromOk();
@@ -3087,10 +3110,10 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
         ...pendingDepositsQueryResult(),
         refetch: checkAfterRefusal,
       });
-      renderScreen();
+      await renderScreen();
       mockUseMigrationPendingDepositsQuery.mockReturnValue(pendingThenClearCheck());
       await flushEffects();
-      screen.rerender(screenTree());
+      await screen.rerender(screenTree());
       await flushEffects();
 
       expect(checkAfterRefusal).toHaveBeenCalledTimes(1);
@@ -3102,7 +3125,7 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
     it('reads the figures again before Approve even when the deposit has landed', async () => {
       const { refetch, answerNext } = deferredPreviewRefetch(4990);
       mockUseMigrationQuery.mockReturnValue(previewWith(990, refetch));
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(refetch).toHaveBeenCalledTimes(1);
@@ -3111,7 +3134,7 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
       await act(async () => {
         answerNext();
       });
-      screen.rerender(screenTree());
+      await screen.rerender(screenTree());
       await flushEffects();
 
       expect(mockSaveCheckpoint).toHaveBeenCalledWith(
@@ -3136,7 +3159,7 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
       mockUseMigrationPendingDepositsQuery.mockReturnValue(
         pendingDepositsQueryResult([pendingOnChainReceive]),
       );
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(lastModalProps()).toEqual(
@@ -3146,7 +3169,7 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
         }),
       );
 
-      fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
+      await fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
       await flushEffects();
 
       expect(mockReset).toHaveBeenCalledWith({ index: 0, routes: [{ name: 'Primary' }] });
@@ -3159,19 +3182,19 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
       mockUseMigrationPendingDepositsQuery.mockReturnValue(
         pendingDepositsQueryResult([pendingOnChainReceive]),
       );
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(lastModalProps()).toEqual(expect.objectContaining({ showCloseIconButton: false }));
       expect(mockUseMigrationSupportEmail).toHaveBeenCalledWith(
         MigrationSupportReason.DepositPending,
       );
-      act(() => {
+      await act(() => {
         lastModalProps().onContactSupport?.();
       });
       expect(mockSendDepositSupportEmail).toHaveBeenCalledTimes(1);
 
-      fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
+      await fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
       await flushEffects();
       expect(mockReset).not.toHaveBeenCalled();
     });
@@ -3180,14 +3203,14 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
      *  the lock, whatever that read still says. */
     it('keeps a user whose start was accepted on the modal, though the read says not started', async () => {
       mockMigrationStatus = MigrationStatus.NotStarted;
-      renderScreen();
+      await renderScreen();
       await flushEffects();
       expect(mockMigrationStart).toHaveBeenCalledTimes(1);
 
       mockUseMigrationPendingDepositsQuery.mockReturnValue(
         pendingDepositsQueryResult([pendingOnChainReceive]),
       );
-      screen.rerender(screenTree());
+      await screen.rerender(screenTree());
       await flushEffects();
 
       expect(lastModalProps()).toEqual(expect.objectContaining({ showCloseIconButton: false }));
@@ -3197,11 +3220,11 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
       mockUseMigrationPendingDepositsQuery.mockReturnValue(
         pendingDepositsQueryResult([pendingOnChainReceive]),
       );
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(lastModalProps()).toEqual(expect.objectContaining({ showCloseIconButton: false }));
-      fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
+      await fireEvent.press(screen.getByTestId('pending-deposit-modal-ok'));
       await flushEffects();
       expect(mockReset).not.toHaveBeenCalled();
     });
@@ -3211,13 +3234,13 @@ describe('MigrationBalancesOverviewScreen figures read again after a deposit', (
     const refetch = jest.fn().mockResolvedValue(undefined);
     mockUseMigrationQuery.mockReturnValue(previewWith(990, refetch));
     mockUseMigrationPendingDepositsQuery.mockReturnValue(pendingThenClearCheck());
-    renderScreen();
+    await renderScreen();
     await flushEffects();
     await clearDepositFromOk();
     expect(refetch).toHaveBeenCalledTimes(1);
 
     mockUseMigrationPendingDepositsQuery.mockReturnValue(pendingThenClearCheck());
-    screen.rerender(screenTree());
+    await screen.rerender(screenTree());
     await flushEffects();
     await clearDepositFromOk();
 

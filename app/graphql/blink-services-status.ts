@@ -1,5 +1,3 @@
-import { NetworkError } from '@apollo/client/errors';
-
 import { createExternalStore, useExternalStore } from '@app/utils/external-store';
 
 /**
@@ -51,7 +49,7 @@ export const recordBlinkServiceResponse = (): void => {
  * expired token or a rejected app-check is not an outage — treating it as one would
  * report Blink down for a user whose session merely needs renewing.
  */
-export const recordBlinkServiceTransportError = (error: NetworkError): void => {
+export const recordBlinkServiceTransportError = (error: unknown): void => {
   const statusCode =
     error && typeof error === 'object' && 'statusCode' in error
       ? (error as { statusCode?: number }).statusCode

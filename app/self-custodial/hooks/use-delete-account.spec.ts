@@ -1,14 +1,12 @@
-import { it } from '@jest/globals';
-import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
-import { renderHook, act } from '@testing-library/react-native';
-
-import { AccountStatus, AccountType, DefaultAccountId } from '@app/types/wallet';
-
 import {
-  SDK_TEARDOWN_TIMEOUT_MS,
   type DeleteAccountResult,
+  SDK_TEARDOWN_TIMEOUT_MS,
   useDeleteAccount,
 } from '@app/self-custodial/hooks/use-delete-account';
+import { AccountStatus, AccountType, DefaultAccountId } from '@app/types/wallet';
+import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
+import { it } from '@jest/globals';
+import { act, renderHook } from '@testing-library/react-native';
 
 const TEST_SC_ACCOUNT_ID = 'test-self-custodial-uuid';
 
@@ -43,10 +41,12 @@ const mockReportError = jest.fn();
 const mockResetSdkLogs = jest.fn();
 const mockWaitForSdkIdle = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: mockCrashlyticsLog,
-  recordError: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: mockCrashlyticsLog,
+    recordError: jest.fn(),
+  })),
+);
 
 jest.mock('@app/utils/error-logging', () => ({
   reportError: (...args: unknown[]) => mockReportError(...args),
@@ -182,7 +182,7 @@ describe('useDeleteAccount', () => {
   beforeEach(resetDeleteAccountMocks);
 
   it("disconnects SDK, wipes mnemonic, and returns 'logged-out' when no fallback account exists", async () => {
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -194,7 +194,7 @@ describe('useDeleteAccount', () => {
     expect(mockRemoveSelfCustodialAccountId).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID);
     expect(mockRemoveBackupStateFor).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID);
     // Both networks are swept: the account may have been used on the other
-    // network under a different galoy instance.
+    // network under a different blink instance.
     for (const bundleNetwork of [mockSparkNetwork.Mainnet, mockSparkNetwork.Regtest]) {
       expect(mockDeleteRecoveryBundleFile).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID, bundleNetwork);
       expect(mockRemoveRecoveryBundleState).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID, bundleNetwork);
@@ -204,7 +204,7 @@ describe('useDeleteAccount', () => {
   });
 
   it('marks the account deleted for in-flight refreshes before sweeping the bundle files', async () => {
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -225,7 +225,7 @@ describe('useDeleteAccount', () => {
         settle = resolve;
       }),
     );
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -261,7 +261,7 @@ describe('useDeleteAccount', () => {
 
   it("wipes the active network's storage directory, not a hardcoded one, when deleting on mainnet", async () => {
     mockNetwork = mockSparkNetwork.Mainnet;
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -273,7 +273,7 @@ describe('useDeleteAccount', () => {
 
   it("switches to the custodial account and returns 'switched-to-custodial' when a custodial account exists", async () => {
     mockUseHasCustodialAccount.mockReturnValue(true);
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -297,7 +297,7 @@ describe('useDeleteAccount', () => {
       reloadSelfCustodialAccounts: mockReloadSelfCustodialAccounts,
     });
 
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -320,7 +320,7 @@ describe('useDeleteAccount', () => {
       reloadSelfCustodialAccounts: mockReloadSelfCustodialAccounts,
     });
 
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -334,7 +334,7 @@ describe('useDeleteAccount', () => {
 
   it('skips disconnect when sdk is null but still wipes the mnemonic and returns an outcome', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: null });
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -348,7 +348,7 @@ describe('useDeleteAccount', () => {
 
   it('does not abort the flow when disconnectSdk rejects (logs and continues)', async () => {
     mockDisconnectSdk.mockRejectedValue(new Error('disconnect failed'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -385,7 +385,7 @@ describe('useDeleteAccount', () => {
     ],
   ])('leaves the account out of the breadcrumb when %s fails', async (_label, fail) => {
     fail();
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -401,7 +401,7 @@ describe('useDeleteAccount', () => {
 
   it('does not fail the delete when recovery-bundle cleanup rejects (best-effort, logged)', async () => {
     mockDeleteRecoveryBundleFile.mockRejectedValue(new Error('bundle unlink failed'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -417,7 +417,7 @@ describe('useDeleteAccount', () => {
 
   it('reports the error and a failed removal when deleteMnemonicForAccount fails', async () => {
     mockDeleteMnemonicForAccount.mockRejectedValue(new Error('storage error'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -446,7 +446,7 @@ describe('useDeleteAccount', () => {
       reloadSelfCustodialAccounts: mockReloadSelfCustodialAccounts,
     });
     mockRemoveSelfCustodialAccountId.mockRejectedValue(new Error('index write failed'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -466,7 +466,7 @@ describe('useDeleteAccount', () => {
       reloadSelfCustodialAccounts: mockReloadSelfCustodialAccounts,
     });
     mockDeleteMnemonicForAccount.mockRejectedValue(new Error('storage error'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -479,7 +479,7 @@ describe('useDeleteAccount', () => {
 
   it('wraps a non-Error rejection before reporting it', async () => {
     mockRemoveSelfCustodialAccountId.mockRejectedValue('index unavailable');
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -494,7 +494,7 @@ describe('useDeleteAccount', () => {
   it('logs the best-effort cleanup steps that fail and still completes the delete', async () => {
     mockRemoveMarkedStorage.mockRejectedValue(new Error('dir busy'));
     mockWaitForRefreshesToSettle.mockRejectedValue(new Error('registry gone'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -513,7 +513,7 @@ describe('useDeleteAccount', () => {
     mockStorageDirFor.mockImplementationOnce(() => {
       throw new Error('no storage dir for this network');
     });
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -533,7 +533,7 @@ describe('useDeleteAccount', () => {
 
   it('drops the deletion mark and schedules no re-sweep when the index write fails', async () => {
     mockRemoveSelfCustodialAccountId.mockRejectedValue(new Error('index write failed'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -553,7 +553,7 @@ describe('useDeleteAccount', () => {
      *  lock. So the deletion fails, the wallet stays listed, and the lock stays with it. */
     it('keeps a wallet whose seed survived listed and reports the delete as failed', async () => {
       mockDeleteMnemonicForAccount.mockResolvedValue(false);
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       let deletion: DeleteAccountResult | undefined;
       await act(async () => {
@@ -571,7 +571,7 @@ describe('useDeleteAccount', () => {
 
     it('keeps the storage of a wallet whose seed survived, and lets its SDK connect again', async () => {
       mockDeleteMnemonicForAccount.mockResolvedValue(false);
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       await act(async () => {
         await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -585,7 +585,7 @@ describe('useDeleteAccount', () => {
     /** Anything after the seed is cleanup a failure leaves behind, and none of it may keep
      *  listed a wallet whose seed is already gone. */
     it('drops the entry right after the seed, before the cleanup that can fail', async () => {
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       await act(async () => {
         await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -599,7 +599,7 @@ describe('useDeleteAccount', () => {
 
     it('does not fail the delete when the backup record will not go (best-effort, logged)', async () => {
       mockRemoveBackupStateFor.mockRejectedValue(new Error('AsyncStorage down'));
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       let deletion: DeleteAccountResult | undefined;
       await act(async () => {
@@ -619,7 +619,7 @@ describe('useDeleteAccount', () => {
      */
     it('finishes on a retry when the first run stopped after the seed went', async () => {
       mockRemoveSelfCustodialAccountId.mockRejectedValueOnce(new Error('index write failed'));
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       let firstDeletion: DeleteAccountResult | undefined;
       await act(async () => {
@@ -652,7 +652,7 @@ describe('useDeleteAccount', () => {
       reloadSelfCustodialAccounts: mockReloadSelfCustodialAccounts,
     });
 
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -670,7 +670,7 @@ describe('useDeleteAccount', () => {
   });
 
   it('clears activeAccountId BEFORE disconnecting when no fallback exists (logged-out path)', async () => {
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -690,13 +690,13 @@ describe('useDeleteAccount', () => {
     const previousState = {
       schemaVersion: 7,
       activeAccountId: TEST_SC_ACCOUNT_ID,
-      galoyInstance: { id: 'Main' },
+      blinkInstance: { id: 'Main' },
       isAnalyticsEnabled: true,
     };
     expect(updater(previousState)).toEqual({
       schemaVersion: 7,
       activeAccountId: undefined,
-      galoyInstance: { id: 'Main' },
+      blinkInstance: { id: 'Main' },
       isAnalyticsEnabled: true,
     });
     // Undefined persistent state passes through unchanged (no crash, no write).
@@ -705,7 +705,7 @@ describe('useDeleteAccount', () => {
 
   it('switches to the custodial account BEFORE disconnecting (custodial-fallback path)', async () => {
     mockUseHasCustodialAccount.mockReturnValue(true);
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -732,7 +732,7 @@ describe('the app lock, when the deleted wallet was the last thing on the device
 
   describe('what the deletion does with the lock', () => {
     it('drops the lock once nothing is left for it to guard', async () => {
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       let deletion: DeleteAccountResult | undefined;
       await act(async () => {
@@ -745,7 +745,7 @@ describe('the app lock, when the deleted wallet was the last thing on the device
 
     /** Asked after the wipe, so the answer is about what the device holds now. */
     it('asks what is stored only once the wallet is gone', async () => {
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       await act(async () => {
         await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -759,7 +759,7 @@ describe('the app lock, when the deleted wallet was the last thing on the device
     /** The same evidence a logout goes by: a token an earlier erase missed is erased now,
      *  and the lock goes only once that erase says the token is gone. */
     it('erases the active token before deciding on the lock', async () => {
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       await act(async () => {
         await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -773,7 +773,7 @@ describe('the app lock, when the deleted wallet was the last thing on the device
 
     it('keeps the lock when the active token will not erase', async () => {
       mockClearToken.mockResolvedValue(false);
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       await act(async () => {
         await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -789,7 +789,7 @@ describe('the app lock, when the deleted wallet was the last thing on the device
     it('keeps the lock on a failed token erase even where a read would answer absent', async () => {
       mockReadActiveToken.mockResolvedValue({ status: 'absent' });
       mockClearToken.mockResolvedValue(false);
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       await act(async () => {
         await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -807,7 +807,7 @@ describe('the app lock, when the deleted wallet was the last thing on the device
      */
     it('reports a lock that survived, and keeps it off the landing screen', async () => {
       mockClearAppLock.mockResolvedValue(false);
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       let deletion: DeleteAccountResult | undefined;
       await act(async () => {
@@ -825,7 +825,7 @@ describe('the app lock, when the deleted wallet was the last thing on the device
      *  the screen that opens a new account. */
     it('keeps a wallet whose lock was never dropped off the landing screen', async () => {
       mockClearToken.mockResolvedValue(false);
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       let deletion: DeleteAccountResult | undefined;
       await act(async () => {
@@ -845,7 +845,7 @@ describe('the app lock, when the deleted wallet was the last thing on the device
         status: 'found',
         profiles: [{ token: 'live-token' }],
       });
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       await act(async () => {
         await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -860,7 +860,7 @@ describe('the app lock, when the deleted wallet was the last thing on the device
         status: 'failed',
         err: new Error('keystore locked'),
       });
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       await act(async () => {
         await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -871,7 +871,7 @@ describe('the app lock, when the deleted wallet was the last thing on the device
 
     it('drops the lock when the saved session list is readable and empty', async () => {
       mockReadSessionProfiles.mockResolvedValue({ status: 'found', profiles: [] });
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       await act(async () => {
         await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -884,7 +884,7 @@ describe('the app lock, when the deleted wallet was the last thing on the device
      *  would drop the lock over whatever it failed to name. */
     it('keeps the lock when the index cannot be read', async () => {
       mockReadStoredWalletPresence.mockResolvedValue('unknown');
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       await act(async () => {
         await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -895,7 +895,7 @@ describe('the app lock, when the deleted wallet was the last thing on the device
 
     it('keeps the lock when another wallet is still stored', async () => {
       mockReadStoredWalletPresence.mockResolvedValue('present');
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       await act(async () => {
         await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -907,7 +907,7 @@ describe('the app lock, when the deleted wallet was the last thing on the device
     /** The lock still guards the session that is left, so it stays whatever the index says. */
     it('keeps the lock when a custodial account remains', async () => {
       mockUseHasCustodialAccount.mockReturnValue(true);
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       let deletion: DeleteAccountResult | undefined;
       await act(async () => {
@@ -931,7 +931,7 @@ describe('the app lock, when the deleted wallet was the last thing on the device
         setActiveAccountId: mockSetActiveAccountId,
         reloadSelfCustodialAccounts: mockReloadSelfCustodialAccounts,
       });
-      const { result } = renderHook(() => useDeleteAccount());
+      const { result } = await renderHook(() => useDeleteAccount());
 
       await act(async () => {
         await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -942,11 +942,84 @@ describe('the app lock, when the deleted wallet was the last thing on the device
   });
 });
 
+describe('useDeleteAccount — persistent state, storage and odd errors', () => {
+  beforeEach(resetDeleteAccountMocks);
+
+  const deleteActive = async () => {
+    const { result } = await renderHook(() => useDeleteAccount());
+    let deleted: DeleteAccountResult | undefined;
+    await act(async () => {
+      deleted = await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
+    });
+    return { result, deleted };
+  };
+
+  it('clears activeAccountId and keeps the rest of the persistent state on the logged-out path', async () => {
+    await deleteActive();
+
+    const updater = mockUpdateState.mock.calls[0][0];
+    expect(updater({ schemaVersion: 9, activeAccountId: TEST_SC_ACCOUNT_ID })).toEqual({
+      schemaVersion: 9,
+      activeAccountId: undefined,
+    });
+  });
+
+  it('leaves a missing persistent state untouched on the logged-out path', async () => {
+    await deleteActive();
+
+    const updater = mockUpdateState.mock.calls[0][0];
+    expect(updater(undefined)).toBeUndefined();
+  });
+
+  it("logs, without aborting, when the wallet's storage removal fails twice", async () => {
+    mockRemoveMarkedStorage.mockRejectedValue(new Error('ENOENT'));
+
+    const { deleted } = await deleteActive();
+    await act(async () => {});
+
+    expect(mockRemoveMarkedStorage).toHaveBeenCalledWith(`/tmp/${TEST_SC_ACCOUNT_ID}`);
+    expect(mockCrashlyticsLog).toHaveBeenCalledWith(
+      '[self-custodial delete] storage removal failed (Error)',
+    );
+    expect(mockCrashlyticsLog).toHaveBeenCalledWith(
+      '[self-custodial delete] storage removal retry failed (Error)',
+    );
+    expect(mockRemoveSelfCustodialAccountId).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID);
+    expect(mockReloadSelfCustodialAccounts).toHaveBeenCalledTimes(1);
+    expect(deleted).toEqual({ removed: true, outcome: 'logged-out' });
+  });
+
+  it('logs, without failing, when a kept wallet cannot be unmarked', async () => {
+    mockDeleteMnemonicForAccount.mockResolvedValue(false);
+    mockUnmarkStorageForRemoval.mockRejectedValue(new Error('io'));
+
+    await deleteActive();
+
+    expect(mockReadmitSdkStorage).toHaveBeenCalledWith(`/tmp/${TEST_SC_ACCOUNT_ID}`);
+    expect(mockCrashlyticsLog).toHaveBeenCalledWith(
+      '[self-custodial delete] storage unmark failed (Error)',
+    );
+    expect(mockRemoveSelfCustodialAccountId).not.toHaveBeenCalled();
+  });
+
+  it('wraps a non-Error failure into an Error and reports the removal as not done', async () => {
+    mockDeleteMnemonicForAccount.mockRejectedValue('backup store locked');
+
+    const { deleted } = await deleteActive();
+
+    expect(deleted).toEqual({ removed: false, outcome: 'logged-out-locked' });
+    const [context, reported] = mockReportError.mock.calls.at(-1) ?? [];
+    expect(context).toBe('Self-custodial wallet delete');
+    expect(reported).toBeInstanceOf(Error);
+    expect(reported?.message).toBe('backup store locked');
+  });
+});
+
 describe("useDeleteAccount: the SDK log and the wallet's storage", () => {
   beforeEach(resetDeleteAccountMocks);
 
   it("resets the SDK logs before the wallet's mnemonic is deleted", async () => {
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -967,7 +1040,7 @@ describe("useDeleteAccount: the SDK log and the wallet's storage", () => {
       }),
     );
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: null });
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deleting: Promise<unknown> = Promise.resolve();
     await act(async () => {
@@ -989,7 +1062,7 @@ describe("useDeleteAccount: the SDK log and the wallet's storage", () => {
   });
 
   it('waits for the SDK after disconnecting it, and before the reset', async () => {
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -1004,7 +1077,7 @@ describe("useDeleteAccount: the SDK log and the wallet's storage", () => {
 
   it("exports nothing more this session when the SDK doesn't go idle in time", async () => {
     mockWaitForSdkIdle.mockResolvedValue(false);
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -1016,7 +1089,7 @@ describe("useDeleteAccount: the SDK log and the wallet's storage", () => {
   });
 
   it("refuses the wallet's SDK connects before waiting for it to go idle", async () => {
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -1030,7 +1103,7 @@ describe("useDeleteAccount: the SDK log and the wallet's storage", () => {
   });
 
   it('records the storage removal before the mnemonic goes, and removes it at once when idle', async () => {
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -1051,7 +1124,7 @@ describe("useDeleteAccount: the SDK log and the wallet's storage", () => {
         idleAtLast = resolve;
       }),
     );
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -1071,7 +1144,7 @@ describe("useDeleteAccount: the SDK log and the wallet's storage", () => {
 
   it('retries once the SDK is idle when the first storage removal fails', async () => {
     mockRemoveMarkedStorage.mockRejectedValueOnce(new Error('busy'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -1082,7 +1155,7 @@ describe("useDeleteAccount: the SDK log and the wallet's storage", () => {
 
   it("keeps the wallet, readmitted and unmarked, when its storage removal can't be recorded", async () => {
     mockMarkStorageForRemoval.mockRejectedValue(new Error('disk full'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -1098,7 +1171,7 @@ describe("useDeleteAccount: the SDK log and the wallet's storage", () => {
 
   it("keeps a wallet's storage retired and marked once its seed is gone, even if a later step fails", async () => {
     mockRemoveSelfCustodialAccountId.mockRejectedValue(new Error('index write failed'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -1113,7 +1186,7 @@ describe("useDeleteAccount: the SDK log and the wallet's storage", () => {
 
   it('keeps the wallet when its logs could be neither reset nor removed', async () => {
     mockResetSdkLogs.mockRejectedValue(new Error('SDK logs could be neither marked'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -1129,7 +1202,7 @@ describe("useDeleteAccount: the SDK log and the wallet's storage", () => {
 
   it('resets the SDK logs when only a custodial account is left', async () => {
     mockUseHasCustodialAccount.mockReturnValue(true);
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -1148,7 +1221,7 @@ describe("useDeleteAccount: the SDK log and the wallet's storage", () => {
       setActiveAccountId: mockSetActiveAccountId,
       reloadSelfCustodialAccounts: mockReloadSelfCustodialAccounts,
     });
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -1164,7 +1237,7 @@ describe("useDeleteAccount, the wallet's lost attempts", () => {
   beforeEach(resetDeleteAccountMocks);
 
   it("forgets the wallet's lost attempts on both networks", async () => {
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -1179,7 +1252,7 @@ describe("useDeleteAccount, the wallet's lost attempts", () => {
 
   it('forgets them right after the seed and its index entry went, ahead of the steps that can fail', async () => {
     mockRemoveMarkedStorage.mockRejectedValue(new Error('storage removal failed'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -1193,7 +1266,7 @@ describe("useDeleteAccount, the wallet's lost attempts", () => {
 
   it('keeps them when the seed could not be deleted and the wallet stays', async () => {
     mockDeleteMnemonicForAccount.mockResolvedValue(false);
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -1206,7 +1279,7 @@ describe("useDeleteAccount, the wallet's lost attempts", () => {
     mockRemoveLostAttempts.mockImplementation(() => {
       throw new Error('not ready');
     });
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {
@@ -1221,7 +1294,7 @@ describe("useDeleteAccount, the wallet's lost attempts", () => {
 
   it('does not fail the delete when the lost attempts will not go (best-effort, logged)', async () => {
     mockRemoveLostAttempts.mockRejectedValue(new Error('AsyncStorage down'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let deletion: DeleteAccountResult | undefined;
     await act(async () => {

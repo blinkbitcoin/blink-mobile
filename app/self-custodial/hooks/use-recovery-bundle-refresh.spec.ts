@@ -1,14 +1,12 @@
-import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
-import { renderHook, act } from '@testing-library/react-native';
-
-import { AccountStatus, AccountType, ActiveWalletStatus } from '@app/types/wallet';
-
+import { useRecoveryBundleRefresh } from '@app/self-custodial/hooks/use-recovery-bundle-refresh';
 import {
   RecoveryBundleExportError,
   RecoveryBundleExportErrorReason,
 } from '@app/self-custodial/recovery-bundle/exporter';
-import { useRecoveryBundleRefresh } from '@app/self-custodial/hooks/use-recovery-bundle-refresh';
 import type { RefreshBundleResult } from '@app/self-custodial/recovery-bundle/refresh';
+import { AccountStatus, AccountType, ActiveWalletStatus } from '@app/types/wallet';
+import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
+import { act, renderHook } from '@testing-library/react-native';
 
 const PAYMENT_DEBOUNCE_MS = 15_000;
 const STARTUP_DELAY_MS = 15_000;
@@ -31,10 +29,12 @@ const mockUseBackupState = jest.fn();
 const mockCrashlyticsLog = jest.fn();
 const mockRecordError = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: mockCrashlyticsLog,
-  recordError: mockRecordError,
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: mockCrashlyticsLog,
+    recordError: mockRecordError,
+  })),
+);
 
 let mockNetwork = mockSparkNetwork.Regtest;
 jest.mock('@app/self-custodial/hooks/use-spark-network', () => ({
@@ -178,7 +178,7 @@ describe('useRecoveryBundleRefresh', () => {
     it('schedules exactly one refresh 15s after a new payment id, not before', async () => {
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
 
       await advance(PAYMENT_DEBOUNCE_MS - 1);
       expect(mockRefreshRecoveryBundle).not.toHaveBeenCalled();
@@ -199,7 +199,7 @@ describe('useRecoveryBundleRefresh', () => {
     it('marks the bundle as not covering the wallet as soon as a payment arrives, before the debounce', async () => {
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
 
       expect(mockMarkRecoveryBundleStale).toHaveBeenCalledWith(
@@ -213,7 +213,7 @@ describe('useRecoveryBundleRefresh', () => {
       mockMarkRecoveryBundleStale.mockRejectedValue(new Error('storage unavailable'));
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
       await advance(PAYMENT_DEBOUNCE_MS);
 
@@ -227,7 +227,7 @@ describe('useRecoveryBundleRefresh', () => {
 
     it('does not schedule a second refresh after the same payment id was handled', async () => {
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      const { rerender } = renderHook(() => useRecoveryBundleRefresh());
+      const { rerender } = await renderHook(() => useRecoveryBundleRefresh());
 
       await advance(PAYMENT_DEBOUNCE_MS);
       expect(mockRefreshRecoveryBundle).toHaveBeenCalledTimes(1);
@@ -235,9 +235,9 @@ describe('useRecoveryBundleRefresh', () => {
       // The first debounce already fired, so a reconnect that re-emits the
       // same last payment id must not refresh it a second time.
       setWallet(ActiveWalletStatus.Loading, 'payment-1');
-      rerender(undefined);
+      await rerender(undefined);
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      rerender(undefined);
+      await rerender(undefined);
 
       await flushMicrotasks();
       await advance(PAYMENT_DEBOUNCE_MS);
@@ -249,13 +249,13 @@ describe('useRecoveryBundleRefresh', () => {
       // event key includes the tag, so settlement reschedules and the bundle
       // snapshots post-settlement leaf state instead of waiting 24h.
       setWallet(ActiveWalletStatus.Ready, 'PaymentPending:payment-1');
-      const { rerender } = renderHook(() => useRecoveryBundleRefresh());
+      const { rerender } = await renderHook(() => useRecoveryBundleRefresh());
 
       await advance(PAYMENT_DEBOUNCE_MS);
       expect(mockRefreshRecoveryBundle).toHaveBeenCalledTimes(1);
 
       setWallet(ActiveWalletStatus.Ready, 'PaymentSucceeded:payment-1');
-      rerender(undefined);
+      await rerender(undefined);
 
       await advance(PAYMENT_DEBOUNCE_MS);
       expect(mockRefreshRecoveryBundle).toHaveBeenCalledTimes(2);
@@ -263,10 +263,10 @@ describe('useRecoveryBundleRefresh', () => {
 
     it('does not fire a pending refresh after unmount', async () => {
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      const { unmount } = renderHook(() => useRecoveryBundleRefresh());
+      const { unmount } = await renderHook(() => useRecoveryBundleRefresh());
 
       await advance(PAYMENT_DEBOUNCE_MS - 1);
-      unmount();
+      await unmount();
 
       await advance(PAYMENT_DEBOUNCE_MS + STARTUP_DELAY_MS);
       expect(mockRefreshRecoveryBundle).not.toHaveBeenCalled();
@@ -278,14 +278,14 @@ describe('useRecoveryBundleRefresh', () => {
       // and let the new network's own staleness check schedule a fresh one.
       setWallet(ActiveWalletStatus.Ready, null);
       mockReadRecoveryBundleState.mockResolvedValue(null);
-      const { rerender } = renderHook(() => useRecoveryBundleRefresh());
+      const { rerender } = await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
 
       await advance(STARTUP_DELAY_MS - 2_000);
       expect(mockRefreshRecoveryBundle).not.toHaveBeenCalled();
 
       mockNetwork = mockSparkNetwork.Mainnet;
-      rerender(undefined);
+      await rerender(undefined);
       await flushMicrotasks();
 
       // The old network's deadline passes without firing: its timer was
@@ -302,11 +302,11 @@ describe('useRecoveryBundleRefresh', () => {
 
     it('debounces a burst of payment ids into a single refresh', async () => {
       setWallet(ActiveWalletStatus.Ready, 'payment-a');
-      const { rerender } = renderHook(() => useRecoveryBundleRefresh());
+      const { rerender } = await renderHook(() => useRecoveryBundleRefresh());
 
       await advance(10_000);
       setWallet(ActiveWalletStatus.Ready, 'payment-b');
-      rerender(undefined);
+      await rerender(undefined);
 
       // Payment A's original deadline (15s after A) passes without a run:
       // the timer was rescheduled, not duplicated.
@@ -322,7 +322,7 @@ describe('useRecoveryBundleRefresh', () => {
 
     it('retries the same payment event after readiness cancels its pending debounce', async () => {
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      const { rerender } = renderHook(() => useRecoveryBundleRefresh());
+      const { rerender } = await renderHook(() => useRecoveryBundleRefresh());
 
       // The 15s debounce timer is pending but has not fired yet.
       await advance(PAYMENT_DEBOUNCE_MS - 5_000);
@@ -331,7 +331,7 @@ describe('useRecoveryBundleRefresh', () => {
       // Wallet leaves Ready before the deadline: the pending timer must be
       // cleared, and nothing may be scheduled while not ready.
       setWallet(ActiveWalletStatus.Loading, 'payment-1');
-      rerender(undefined);
+      await rerender(undefined);
       await flushMicrotasks();
 
       await advance(PAYMENT_DEBOUNCE_MS + STARTUP_DELAY_MS);
@@ -343,7 +343,7 @@ describe('useRecoveryBundleRefresh', () => {
       // Returning to Ready with the same latest event must schedule a fresh
       // debounce because the previous one never reached its run decision.
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      rerender(undefined);
+      await rerender(undefined);
 
       await advance(PAYMENT_DEBOUNCE_MS - 1);
       expect(mockRefreshRecoveryBundle).not.toHaveBeenCalled();
@@ -358,7 +358,7 @@ describe('useRecoveryBundleRefresh', () => {
       setWallet(ActiveWalletStatus.Ready, null);
       mockReadRecoveryBundleState.mockResolvedValue(null);
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
 
       await advance(STARTUP_DELAY_MS - 1);
@@ -378,7 +378,7 @@ describe('useRecoveryBundleRefresh', () => {
         bundleState({ savedAt: Date.now() - STALE_AFTER_MS - 1 }),
       );
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
 
       await advance(STARTUP_DELAY_MS);
@@ -391,7 +391,7 @@ describe('useRecoveryBundleRefresh', () => {
         bundleState({ savedAt: Date.now() - STALE_AFTER_MS + 60_000 }),
       );
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
 
       await advance(STALE_AFTER_MS);
@@ -402,7 +402,7 @@ describe('useRecoveryBundleRefresh', () => {
   describe('account switch', () => {
     it("clears account A's pending timer and resets payment dedupe when switching to account B", async () => {
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      const { rerender } = renderHook(() => useRecoveryBundleRefresh());
+      const { rerender } = await renderHook(() => useRecoveryBundleRefresh());
 
       // A's refresh is pending, 5s away from firing.
       await advance(10_000);
@@ -410,7 +410,7 @@ describe('useRecoveryBundleRefresh', () => {
 
       // Switch account; the same payment id is still the wallet's last one.
       setActiveAccount(ACCOUNT_B_ID);
-      rerender(undefined);
+      await rerender(undefined);
 
       // A's original deadline passes: its timer must have been cleared.
       await advance(5_000);
@@ -433,7 +433,7 @@ describe('useRecoveryBundleRefresh', () => {
       setActiveAccount(null);
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
       await advance(PAYMENT_DEBOUNCE_MS + STARTUP_DELAY_MS);
 
@@ -445,7 +445,7 @@ describe('useRecoveryBundleRefresh', () => {
       mockGetMnemonicForAccount.mockResolvedValue(null);
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await advance(PAYMENT_DEBOUNCE_MS);
       await flushMicrotasks();
       await advance(RETRY_MAX_DELAY_MS);
@@ -461,10 +461,10 @@ describe('useRecoveryBundleRefresh', () => {
           resolveState = resolve;
         }),
       );
-      const { rerender } = renderHook(() => useRecoveryBundleRefresh());
+      const { rerender } = await renderHook(() => useRecoveryBundleRefresh());
 
       setActiveAccount(null);
-      rerender(undefined);
+      await rerender(undefined);
       await act(async () => {
         resolveState(null);
       });
@@ -476,7 +476,7 @@ describe('useRecoveryBundleRefresh', () => {
     it('logs a staleness read that fails instead of scheduling from it', async () => {
       mockReadRecoveryBundleState.mockRejectedValue(new Error('storage unavailable'));
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
       await advance(STARTUP_DELAY_MS);
 
@@ -490,7 +490,7 @@ describe('useRecoveryBundleRefresh', () => {
       mockRefreshRecoveryBundle.mockResolvedValue({ success: false, error: 'timeout' });
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await advance(PAYMENT_DEBOUNCE_MS);
       await flushMicrotasks();
 
@@ -504,7 +504,7 @@ describe('useRecoveryBundleRefresh', () => {
       mockGetMnemonicForAccount.mockRejectedValueOnce('keychain unreadable');
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await advance(PAYMENT_DEBOUNCE_MS);
       await flushMicrotasks();
 
@@ -519,7 +519,7 @@ describe('useRecoveryBundleRefresh', () => {
       mockRefreshRecoveryBundle.mockResolvedValue({ success: false, error: failure });
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await advance(PAYMENT_DEBOUNCE_MS);
 
       expect(mockRefreshRecoveryBundle).toHaveBeenCalledTimes(1);
@@ -536,7 +536,7 @@ describe('useRecoveryBundleRefresh', () => {
       });
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await advance(PAYMENT_DEBOUNCE_MS);
 
       expect(mockRefreshRecoveryBundle).toHaveBeenCalledTimes(1);
@@ -548,7 +548,7 @@ describe('useRecoveryBundleRefresh', () => {
     it('retries a failed payment refresh after a minute although the saved bundle still reads fresh', async () => {
       mockRefreshRecoveryBundle.mockResolvedValueOnce(failedRefresh());
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
 
       await advance(PAYMENT_DEBOUNCE_MS);
       await flushMicrotasks();
@@ -571,7 +571,7 @@ describe('useRecoveryBundleRefresh', () => {
     it('doubles the retry delay per failure up to a 30 minute cap, then stops after six retries', async () => {
       mockRefreshRecoveryBundle.mockResolvedValue(failedRefresh());
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await advance(PAYMENT_DEBOUNCE_MS);
 
       const expectedDelays = [
@@ -598,7 +598,7 @@ describe('useRecoveryBundleRefresh', () => {
     it('retries a refresh whose mnemonic read throws before reaching the operators', async () => {
       mockGetMnemonicForAccount.mockRejectedValueOnce(new Error('keychain unavailable'));
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
 
       await advance(PAYMENT_DEBOUNCE_MS);
       await flushMicrotasks();
@@ -615,7 +615,7 @@ describe('useRecoveryBundleRefresh', () => {
     it('retries a failed startup refresh, which covers no payment', async () => {
       mockReadRecoveryBundleState.mockResolvedValue(null);
       mockRefreshRecoveryBundle.mockResolvedValueOnce(failedRefresh());
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
 
       await advance(STARTUP_DELAY_MS);
@@ -631,13 +631,13 @@ describe('useRecoveryBundleRefresh', () => {
       const firstRun = deferredRefresh();
       mockRefreshRecoveryBundle.mockReturnValueOnce(firstRun.promise);
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      const { rerender } = renderHook(() => useRecoveryBundleRefresh());
+      const { rerender } = await renderHook(() => useRecoveryBundleRefresh());
       await advance(PAYMENT_DEBOUNCE_MS);
       await flushMicrotasks();
       expect(mockRefreshRecoveryBundle).toHaveBeenCalledTimes(1);
 
       setWallet(ActiveWalletStatus.Ready, 'payment-2');
-      rerender(undefined);
+      await rerender(undefined);
       await settleRefresh(firstRun, failedRefresh());
 
       await advance(PAYMENT_DEBOUNCE_MS);
@@ -655,12 +655,12 @@ describe('useRecoveryBundleRefresh', () => {
       const run = deferredRefresh();
       mockRefreshRecoveryBundle.mockReturnValueOnce(run.promise);
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      const { rerender } = renderHook(() => useRecoveryBundleRefresh());
+      const { rerender } = await renderHook(() => useRecoveryBundleRefresh());
       await advance(PAYMENT_DEBOUNCE_MS);
       await flushMicrotasks();
 
       setWallet(ActiveWalletStatus.Loading, 'payment-1');
-      rerender(undefined);
+      await rerender(undefined);
       await settleRefresh(run, failedRefresh());
       await advance(RETRY_BASE_DELAY_MS);
       expect(mockRefreshRecoveryBundle).toHaveBeenCalledTimes(1);
@@ -670,7 +670,7 @@ describe('useRecoveryBundleRefresh', () => {
         bundleState({ uncoveredChangeAt: Date.now() - PAYMENT_DEBOUNCE_MS }),
       );
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      rerender(undefined);
+      await rerender(undefined);
       await flushMicrotasks();
       await advance(STARTUP_DELAY_MS);
       expect(mockRefreshRecoveryBundle).toHaveBeenCalledTimes(2);
@@ -678,11 +678,11 @@ describe('useRecoveryBundleRefresh', () => {
 
     it("keeps a scheduled refresh when the wallet's last payment key clears before it fires", async () => {
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      const { rerender } = renderHook(() => useRecoveryBundleRefresh());
+      const { rerender } = await renderHook(() => useRecoveryBundleRefresh());
       await advance(PAYMENT_DEBOUNCE_MS - 5_000);
 
       setWallet(ActiveWalletStatus.Ready, null);
-      rerender(undefined);
+      await rerender(undefined);
       await flushMicrotasks();
 
       await advance(5_000);
@@ -694,16 +694,16 @@ describe('useRecoveryBundleRefresh', () => {
       const run = deferredRefresh();
       mockRefreshRecoveryBundle.mockReturnValueOnce(run.promise);
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      const { rerender } = renderHook(() => useRecoveryBundleRefresh());
+      const { rerender } = await renderHook(() => useRecoveryBundleRefresh());
       await advance(PAYMENT_DEBOUNCE_MS);
       await flushMicrotasks();
 
       setWallet(ActiveWalletStatus.Loading, 'payment-1');
-      rerender(undefined);
+      await rerender(undefined);
       await settleRefresh(run, { success: true, state: bundleState() });
 
       setWallet(ActiveWalletStatus.Ready, 'payment-1');
-      rerender(undefined);
+      await rerender(undefined);
       await flushMicrotasks();
       await advance(PAYMENT_DEBOUNCE_MS + RETRY_BASE_DELAY_MS);
       expect(mockRefreshRecoveryBundle).toHaveBeenCalledTimes(1);
@@ -719,7 +719,7 @@ describe('useRecoveryBundleRefresh', () => {
       });
       mockReadRecoveryBundleState.mockResolvedValue(bundleState({ cloudSyncedAt: null }));
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
 
       expect(mockSyncExistingBundleToCloud).toHaveBeenCalledTimes(1);
@@ -736,11 +736,42 @@ describe('useRecoveryBundleRefresh', () => {
       mockReadRecoveryBundleState.mockResolvedValue(bundleState({ cloudSyncedAt: null }));
       mockSyncExistingBundleToCloud.mockRejectedValue(new Error('drive unreachable'));
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
       await flushMicrotasks();
 
       expect(mockCrashlyticsLog).toHaveBeenCalledWith(expect.stringContaining('cloud sync failed'));
+    });
+
+    it('does not sync when no bundle has been saved yet', async () => {
+      mockUseBackupState.mockReturnValue({
+        backupState: { status: 'completed', method: 'cloud' },
+      });
+      mockReadRecoveryBundleState.mockResolvedValue(null);
+
+      await renderHook(() => useRecoveryBundleRefresh());
+      await flushMicrotasks();
+
+      expect(mockSyncExistingBundleToCloud).not.toHaveBeenCalled();
+    });
+
+    it('drops a state read that lands after the hook unmounted', async () => {
+      mockUseBackupState.mockReturnValue({
+        backupState: { status: 'completed', method: 'cloud' },
+      });
+      let resolveRead: (value: unknown) => void = () => {};
+      mockReadRecoveryBundleState.mockReturnValue(
+        new Promise((resolve) => {
+          resolveRead = resolve;
+        }),
+      );
+
+      const { unmount } = await renderHook(() => useRecoveryBundleRefresh());
+      await unmount();
+      resolveRead(bundleState({ cloudSyncedAt: null }));
+      await flushMicrotasks();
+
+      expect(mockSyncExistingBundleToCloud).not.toHaveBeenCalled();
     });
 
     it('does not sync when the bundle on disk is the one already uploaded', async () => {
@@ -755,7 +786,7 @@ describe('useRecoveryBundleRefresh', () => {
         }),
       );
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
 
       expect(mockSyncExistingBundleToCloud).not.toHaveBeenCalled();
@@ -773,7 +804,7 @@ describe('useRecoveryBundleRefresh', () => {
         }),
       );
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
 
       expect(mockSyncExistingBundleToCloud).toHaveBeenCalledTimes(1);
@@ -782,7 +813,7 @@ describe('useRecoveryBundleRefresh', () => {
     it('does not sync when cloud seed backup is not completed', async () => {
       mockReadRecoveryBundleState.mockResolvedValue(bundleState({ cloudSyncedAt: null }));
 
-      renderHook(() => useRecoveryBundleRefresh());
+      await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
 
       expect(mockSyncExistingBundleToCloud).not.toHaveBeenCalled();
@@ -791,14 +822,14 @@ describe('useRecoveryBundleRefresh', () => {
     it('syncs as soon as a cloud seed backup completes', async () => {
       mockReadRecoveryBundleState.mockResolvedValue(bundleState({ cloudSyncedAt: null }));
 
-      const { rerender } = renderHook(() => useRecoveryBundleRefresh());
+      const { rerender } = await renderHook(() => useRecoveryBundleRefresh());
       await flushMicrotasks();
       expect(mockSyncExistingBundleToCloud).not.toHaveBeenCalled();
 
       mockUseBackupState.mockReturnValue({
         backupState: { status: 'completed', method: 'cloud' },
       });
-      rerender(undefined);
+      await rerender(undefined);
       await flushMicrotasks();
 
       expect(mockSyncExistingBundleToCloud).toHaveBeenCalledTimes(1);

@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach, jest } from '@jest/globals';
+import { BLINK_INSTANCES } from '@app/config/blink-instances';
 
 import {
   getSimulatedOutage,
@@ -11,8 +11,7 @@ import {
   withSimulatedGraphqlOutage,
 } from '@app/config/simulated-outage';
 import { loadJson } from '@app/utils/storage';
-
-import { GALOY_INSTANCES } from '@app/config/galoy-instances';
+import { beforeEach, describe, expect, it } from '@jest/globals';
 
 jest.mock('@app/utils/storage', () => ({
   loadJson: jest.fn(async () => null),
@@ -21,8 +20,8 @@ jest.mock('@app/utils/storage', () => ({
 
 const mockedLoadJson = loadJson as jest.MockedFunction<typeof loadJson>;
 
-const mainInstance = GALOY_INSTANCES.find((instance) => instance.id === 'Main');
-if (!mainInstance) throw new Error('Main instance missing from GALOY_INSTANCES');
+const mainInstance = BLINK_INSTANCES.find((instance) => instance.id === 'Main');
+if (!mainInstance) throw new Error('Main instance missing from BLINK_INSTANCES');
 
 describe('simulatedOutageHost', () => {
   it('maps Off to no host, so callers keep the real address', () => {

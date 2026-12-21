@@ -1,9 +1,7 @@
-import React from 'react';
-import { Pressable, View } from 'react-native';
-
-import { Text, makeStyles } from '@rn-vui/themed';
-
 import { radius } from '@app/rne-theme/radius';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { Pressable, View } from 'react-native';
 
 type SuggestionBarProps = {
   suggestions: readonly string[];

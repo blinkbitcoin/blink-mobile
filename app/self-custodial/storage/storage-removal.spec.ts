@@ -1,8 +1,8 @@
 jest.mock(
   'react-native-fs',
   () =>
-    jest.requireActual<typeof import('../../../__tests__/self-custodial/diagnostics/inode-fs')>(
-      '../../../__tests__/self-custodial/diagnostics/inode-fs',
+    jest.requireActual<typeof import('../../../__tests__/helpers/inode-fs')>(
+      '../../../__tests__/helpers/inode-fs',
     ).rnfs,
 );
 
@@ -22,7 +22,7 @@ import {
   readText,
   resetDisk,
   writeText,
-} from '../../../__tests__/self-custodial/diagnostics/inode-fs';
+} from '../../../__tests__/helpers/inode-fs';
 
 const MAINNET = '/documents/breez-sdk-spark-mainnet';
 const REGTEST = '/documents/breez-sdk-spark-regtest';
@@ -40,9 +40,12 @@ const makeWalletStorage = (dir: string) => {
 const launch = () => {
   let mod: typeof import('@app/self-custodial/storage/storage-removal') | undefined;
   jest.isolateModules(() => {
-    mod = require('@app/self-custodial/storage/storage-removal');
+    mod = jest.requireActual<typeof import('@app/self-custodial/storage/storage-removal')>(
+      '@app/self-custodial/storage/storage-removal',
+    );
   });
-  return mod!;
+  if (!mod) throw new Error('the module did not load');
+  return mod;
 };
 
 describe('storage removal', () => {
@@ -147,5 +150,41 @@ describe('storage removal', () => {
     failNext('readDir', MAINNET, new Error('io error'));
 
     await expect(launch().finishPendingStorageRemovals()).resolves.toBeUndefined();
+  });
+
+  it('marks a removal with the .removing suffix beside the storage', () => {
+    expect(launch().STORAGE_REMOVAL_SUFFIX).toBe('.removing');
+  });
+
+  it('unmarks a wallet that was never marked without touching anything', async () => {
+    makeWalletStorage(WALLET_A);
+
+    await expect(launch().unmarkStorageForRemoval(WALLET_A)).resolves.toBeUndefined();
+
+    expect(hasPath(WALLET_A)).toBe(true);
+  });
+
+  it('sweeps nothing on a network that has no storage directory yet', async () => {
+    resetDisk();
+    makeDir(REGTEST);
+    makeWalletStorage(WALLET_C);
+    await launch().markStorageForRemoval(WALLET_C);
+
+    await expect(launch().finishPendingStorageRemovals()).resolves.toBeUndefined();
+
+    expect(hasPath(WALLET_C)).toBe(false);
+    expect(mockRecordErrorOnce).not.toHaveBeenCalled();
+  });
+
+  it('records a failure that is not an Error as one', async () => {
+    makeWalletStorage(WALLET_A);
+    await launch().markStorageForRemoval(WALLET_A);
+    failNext('unlink', WALLET_A, 'busy' as unknown as Error);
+
+    await launch().finishPendingStorageRemovals();
+
+    expect(mockRecordErrorOnce).toHaveBeenCalledWith('sdk-storage-removal', new Error('busy'), {
+      expected: true,
+    });
   });
 });

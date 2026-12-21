@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 
 import {
-  CardKycStatusQuery,
+  type CardKycStatusQuery,
   KycFlowType,
   OnboardingStatus,
   useCardKycStatusLazyQuery,
@@ -27,7 +27,7 @@ type KycAccount = NonNullable<CardKycStatusQuery['me']>['defaultAccount'] | unde
 /** The issuer's review has the documents once it leaves AWAITING_INPUT: Sumsub reports
  *  a submitted applicant as processing, an applicant on hold as review, and a green
  *  answer as approved. */
-const SUBMITTED_STATUSES: ReadonlyArray<OnboardingStatus> = [
+const SUBMITTED_STATUSES: readonly OnboardingStatus[] = [
   OnboardingStatus.Processing,
   OnboardingStatus.Review,
   OnboardingStatus.Approved,

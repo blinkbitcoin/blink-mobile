@@ -1,6 +1,15 @@
-import React, {
-  PropsWithChildren,
+import {
+  defaultHeaderBack,
+  suppressedHeaderBack,
+} from '@app/components/header-back-control/header-back-control';
+import { useI18nContext } from '@app/i18n/i18n-react';
+
+import { useNavigation, usePreventRemove } from '@react-navigation/native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import {
   createContext,
+  type PropsWithChildren,
   useCallback,
   useContext,
   useMemo,
@@ -8,15 +17,6 @@ import React, {
   useState,
 } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-
-import { useNavigation, usePreventRemove } from '@react-navigation/native';
-
-import {
-  defaultHeaderBack,
-  suppressedHeaderBack,
-} from '@app/components/header-back-control/header-back-control';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
 
 type AccountDeleteContextType = {
   /** `identifier` names the account on the lock screen: a removal switches the active
@@ -33,6 +33,7 @@ type AccountDeleteContextType = {
  *  account in plain view. Development builds say so. */
 const warnMissingProvider = () => {
   if (__DEV__) {
+    // biome-ignore lint/suspicious/noConsole: a development-only warning that a screen forgot the provider
     console.warn(
       'An account removal ran outside AccountDeleteContextProvider: the screen is not covered and its exits are not blocked.',
     );

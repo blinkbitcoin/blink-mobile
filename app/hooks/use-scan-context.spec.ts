@@ -1,8 +1,7 @@
-import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
-import { renderHook } from '@testing-library/react-native';
-
 import { Network } from '@app/graphql/generated';
 import { useScanContext } from '@app/hooks/use-scan-context';
+import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
+import { renderHook } from '@testing-library/react-native';
 
 jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   Network: { Mainnet: 0, Regtest: 1 },
@@ -24,7 +23,7 @@ jest.mock('@app/hooks/use-active-wallet', () => ({
 
 jest.mock('@app/hooks/use-app-config', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { lnAddressHostname: 'blink.sv' } },
+    appConfig: { blinkInstance: { lnAddressHostname: 'blink.sv' } },
   }),
 }));
 
@@ -55,7 +54,7 @@ describe('useScanContext', () => {
   });
 
   describe('custodial', () => {
-    it('maps wallet ids and network from the authed query', () => {
+    it('maps wallet ids and network from the authed query', async () => {
       mockActiveWallet.mockReturnValue({ isSelfCustodial: false, wallets: [] });
       mockScanningQuery.mockReturnValue({
         data: {
@@ -77,33 +76,33 @@ describe('useScanContext', () => {
         },
       });
 
-      const { result } = renderHook(() => useScanContext());
+      const { result } = await renderHook(() => useScanContext());
 
       expect(result.current.myWalletIds).toEqual(['btc-1', 'usd-1']);
       expect(result.current.bitcoinNetwork).toBe(Network.Mainnet);
     });
 
-    it('falls back to the unauthed query network when the authed query is unavailable', () => {
+    it('falls back to the unauthed query network when the authed query is unavailable', async () => {
       mockUseIsAuthed.mockReturnValue(false);
       mockHomeUnauthedQuery.mockReturnValue({
         data: { globals: { network: Network.Regtest } },
       });
 
-      const { result } = renderHook(() => useScanContext());
+      const { result } = await renderHook(() => useScanContext());
 
       expect(result.current.myWalletIds).toEqual([]);
       expect(result.current.bitcoinNetwork).toBe(Network.Regtest);
     });
 
-    it('skips the authed query when the user is not authed', () => {
+    it('skips the authed query when the user is not authed', async () => {
       mockUseIsAuthed.mockReturnValue(false);
-      renderHook(() => useScanContext());
+      await renderHook(() => useScanContext());
 
       expect(mockScanningQuery).toHaveBeenCalledWith({ skip: true });
     });
 
-    it('exposes lnurlDomains with [lnAddressHostname, ...LNURL_DOMAINS]', () => {
-      const { result } = renderHook(() => useScanContext());
+    it('exposes lnurlDomains with [lnAddressHostname, ...LNURL_DOMAINS]', async () => {
+      const { result } = await renderHook(() => useScanContext());
 
       expect(result.current.lnurlDomains).toEqual([
         'blink.sv',
@@ -115,7 +114,7 @@ describe('useScanContext', () => {
   });
 
   describe('self-custodial', () => {
-    it('maps wallet ids from useActiveWallet and uses the spark network label', () => {
+    it('maps wallet ids from useActiveWallet and uses the spark network label', async () => {
       mockActiveWallet.mockReturnValue({
         isSelfCustodial: true,
         wallets: [
@@ -134,24 +133,24 @@ describe('useScanContext', () => {
         ],
       });
 
-      const { result } = renderHook(() => useScanContext());
+      const { result } = await renderHook(() => useScanContext());
 
       expect(result.current.myWalletIds).toEqual(['self-custodial-btc', 'self-custodial-usd']);
       expect(result.current.bitcoinNetwork).toBe('regtest');
     });
 
-    it("exposes the network's own domains, address domain first", () => {
+    it("exposes the network's own domains, address domain first", async () => {
       mockActiveWallet.mockReturnValue({
         isSelfCustodial: true,
         wallets: [{ id: 'self-custodial', walletCurrency: 'BTC', balance: {}, transactions: [] }],
       });
 
-      const { result } = renderHook(() => useScanContext());
+      const { result } = await renderHook(() => useScanContext());
 
       expect(result.current.lnurlDomains).toEqual(['staging.blink.sv', 'pay.staging.blink.sv']);
     });
 
-    it('ignores the custodial GraphQL query when self-custodial is active', () => {
+    it('ignores the custodial GraphQL query when self-custodial is active', async () => {
       mockActiveWallet.mockReturnValue({
         isSelfCustodial: true,
         wallets: [
@@ -173,7 +172,7 @@ describe('useScanContext', () => {
         },
       });
 
-      const { result } = renderHook(() => useScanContext());
+      const { result } = await renderHook(() => useScanContext());
 
       expect(result.current.myWalletIds).toEqual(['self-custodial-only']);
     });

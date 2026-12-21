@@ -1,8 +1,7 @@
-import { useCallback, useMemo } from 'react';
-
-import { GaloyInstance, resolveGaloyInstanceOrDefault } from '@app/config';
+import { type BlinkInstance, resolveBlinkInstanceOrDefault } from '@app/config';
 import { useSimulatedOutage, withSimulatedGraphqlOutage } from '@app/config/simulated-outage';
 import { usePersistentStateContext } from '@app/store/persistent-state';
+import { useCallback, useMemo } from 'react';
 
 export const useAppConfig = () => {
   const { persistentState, updateState } = usePersistentStateContext();
@@ -11,22 +10,22 @@ export const useAppConfig = () => {
 
   const appConfig = useMemo(
     () => ({
-      token: persistentState.galoyAuthToken,
-      galoyInstance: withSimulatedGraphqlOutage(
-        resolveGaloyInstanceOrDefault(persistentState.galoyInstance),
+      token: persistentState.blinkAuthToken,
+      blinkInstance: withSimulatedGraphqlOutage(
+        resolveBlinkInstanceOrDefault(persistentState.blinkInstance),
         simulatedOutage.graphql,
       ),
     }),
-    [persistentState.galoyAuthToken, persistentState.galoyInstance, simulatedOutage],
+    [persistentState.blinkAuthToken, persistentState.blinkInstance, simulatedOutage],
   );
 
-  const setGaloyInstance = useCallback(
-    (newInstance: GaloyInstance) => {
+  const setBlinkInstance = useCallback(
+    (newInstance: BlinkInstance) => {
       updateState((state) => {
         if (state)
           return {
             ...state,
-            galoyInstance: newInstance,
+            blinkInstance: newInstance,
           };
         return undefined;
       });
@@ -40,7 +39,7 @@ export const useAppConfig = () => {
         if (state)
           return {
             ...state,
-            galoyAuthToken: token,
+            blinkAuthToken: token,
           };
         return undefined;
       });
@@ -49,13 +48,13 @@ export const useAppConfig = () => {
   );
 
   const saveTokenAndInstance = useCallback(
-    async ({ token, instance }: { token: string; instance: GaloyInstance }) => {
+    async ({ token, instance }: { token: string; instance: BlinkInstance }) => {
       updateState((state) => {
         if (state)
           return {
             ...state,
-            galoyInstance: instance,
-            galoyAuthToken: token,
+            blinkInstance: instance,
+            blinkAuthToken: token,
           };
         return undefined;
       });
@@ -65,7 +64,7 @@ export const useAppConfig = () => {
 
   return {
     appConfig,
-    setGaloyInstance,
+    setBlinkInstance,
     saveToken,
     saveTokenAndInstance,
   };

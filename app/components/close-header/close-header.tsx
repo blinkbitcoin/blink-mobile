@@ -1,17 +1,16 @@
-import React from 'react';
-import { View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { makeStyles, useTheme } from '@rn-vui/themed';
-
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
 import {
   HEADER_ICON_BUTTON_TOUCH_PADDING,
   headerIconButtonTouchPaddingAbove,
 } from '@app/components/header-no-glass';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import React from 'react';
+import { View } from 'react-native';
 
 type CloseHeaderProps = {
   /** Where the control leads. Defaults to leaving the flow for the home tabs. */
@@ -33,6 +32,7 @@ type CloseHeaderProps = {
  */
 export const CloseHeader: React.FC<CloseHeaderProps> = ({ onClose, isHidden = false, testID }) => {
   const styles = useStyles();
+  const { LL } = useI18nContext();
   const {
     theme: { colors },
   } = useTheme();
@@ -43,13 +43,14 @@ export const CloseHeader: React.FC<CloseHeaderProps> = ({ onClose, isHidden = fa
   return (
     <View style={styles.header}>
       {isHidden ? null : (
-        <GaloyIconButton
+        <BlinkIconButton
           name="close"
           size="medium"
           backgroundColor={colors.surfaceInteractive}
           onPress={onClose ?? leaveFlow}
           touchPadding={headerIconButtonTouchPaddingAbove}
           {...testProps(testID)}
+          accessibilityLabel={LL.common.close()}
         />
       )}
     </View>

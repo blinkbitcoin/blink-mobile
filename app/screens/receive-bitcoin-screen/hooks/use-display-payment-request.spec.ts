@@ -1,11 +1,10 @@
-import { renderHook } from '@testing-library/react-hooks';
-
 import { useDisplayPaymentRequest } from '@app/screens/receive-bitcoin-screen/hooks/use-display-payment-request';
 import { Invoice } from '@app/screens/receive-bitcoin-screen/payment/index.types';
+import { renderHook } from '@testing-library/react-native';
 
 const mockGetLightningAddress = jest.fn();
 jest.mock('@app/utils/pay-links', () => ({
-  getLightningAddress: (...args: ReadonlyArray<string>) => mockGetLightningAddress(...args),
+  getLightningAddress: (...args: readonly string[]) => mockGetLightningAddress(...args),
 }));
 
 const mockTruncateMiddle = jest.fn((s: string) => s);
@@ -62,8 +61,8 @@ describe('useDisplayPaymentRequest', () => {
   });
 
   describe('lightning invoice', () => {
-    it('returns truncated full URI for lightning invoice', () => {
-      const { result } = renderHook(() =>
+    it('returns truncated full URI for lightning invoice', async () => {
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           baseLightningRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           false,
@@ -75,8 +74,8 @@ describe('useDisplayPaymentRequest', () => {
       expect(result.current.displayPaymentRequest).toBeTruthy();
     });
 
-    it('shows actions for lightning invoice', () => {
-      const { result } = renderHook(() =>
+    it('shows actions for lightning invoice', async () => {
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           baseLightningRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           false,
@@ -89,8 +88,8 @@ describe('useDisplayPaymentRequest', () => {
   });
 
   describe('paycode', () => {
-    it('returns lightning address for paycode', () => {
-      const { result } = renderHook(() =>
+    it('returns lightning address for paycode', async () => {
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           basePayCodeRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           false,
@@ -102,8 +101,8 @@ describe('useDisplayPaymentRequest', () => {
       expect(result.current.displayPaymentRequest).toBe('testuser@blink.sv');
     });
 
-    it('shows actions when canUsePaycode is true', () => {
-      const { result } = renderHook(() =>
+    it('shows actions when canUsePaycode is true', async () => {
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           basePayCodeRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           false,
@@ -114,9 +113,9 @@ describe('useDisplayPaymentRequest', () => {
       expect(result.current.showActions).toBe(true);
     });
 
-    it('hides actions when canUsePaycode is false', () => {
+    it('hides actions when canUsePaycode is false', async () => {
       const request = { ...basePayCodeRequest, canUsePaycode: false };
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           request as Parameters<typeof useDisplayPaymentRequest>[0],
           false,
@@ -129,8 +128,8 @@ describe('useDisplayPaymentRequest', () => {
   });
 
   describe('onchain', () => {
-    it('returns truncated onchain address', () => {
-      const { result } = renderHook(() =>
+    it('returns truncated onchain address', async () => {
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           baseLightningRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           true,
@@ -142,8 +141,8 @@ describe('useDisplayPaymentRequest', () => {
       expect(result.current.displayPaymentRequest).toBeTruthy();
     });
 
-    it('shows actions when onchain address exists', () => {
-      const { result } = renderHook(() =>
+    it('shows actions when onchain address exists', async () => {
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           baseLightningRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           true,
@@ -154,10 +153,10 @@ describe('useDisplayPaymentRequest', () => {
       expect(result.current.showActions).toBe(true);
     });
 
-    it('keeps the actions while there is no onchain address yet', () => {
+    it('keeps the actions while there is no onchain address yet', async () => {
       // The screen disables Copy and Share until there is an address; hiding the row
       // instead made it jump on every load and wallet switch.
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           basePayCodeRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           true,
@@ -170,8 +169,8 @@ describe('useDisplayPaymentRequest', () => {
   });
 
   describe('previous value caching', () => {
-    it('preserves previous payment request when current becomes null', () => {
-      const { result, rerender } = renderHook(
+    it('preserves previous payment request when current becomes null', async () => {
+      const { result, rerender } = await renderHook(
         ({
           request,
           isOnChain,
@@ -218,31 +217,31 @@ describe('useDisplayPaymentRequest', () => {
         { initialProps },
       );
 
-    it('never shows the Lightning request on the on-chain page', () => {
-      const { result, rerender } = renderOnRails({ isOnChain: false, onchain: null });
+    it('never shows the Lightning request on the on-chain page', async () => {
+      const { result, rerender } = await renderOnRails({ isOnChain: false, onchain: null });
       expect(result.current.displayPaymentRequest).toBe('lnbc1...quest');
 
-      rerender({ isOnChain: true, onchain: null });
+      await rerender({ isOnChain: true, onchain: null });
       expect(result.current.displayPaymentRequest).toBe('');
     });
 
-    it('never shows an on-chain address the hook no longer holds', () => {
+    it('never shows an on-chain address the hook no longer holds', async () => {
       // A wallet switch clears the address while the new wallet's loads: showing the
       // previous one meanwhile would hand out the other wallet's address.
-      const { result, rerender } = renderOnRails({
+      const { result, rerender } = await renderOnRails({
         isOnChain: true,
         onchain: 'bc1qfirstaddress',
       });
       expect(result.current.displayPaymentRequest).toBe('bc1qf...dress');
 
-      rerender({ isOnChain: true, onchain: null });
+      await rerender({ isOnChain: true, onchain: null });
       expect(result.current.displayPaymentRequest).toBe('');
     });
 
-    it('shows the Lightning request again after visiting the on-chain page', () => {
-      const { result, rerender } = renderOnRails({ isOnChain: false, onchain: null });
-      rerender({ isOnChain: true, onchain: 'bc1qfirstaddress' });
-      rerender({ isOnChain: false, onchain: 'bc1qfirstaddress' });
+    it('shows the Lightning request again after visiting the on-chain page', async () => {
+      const { result, rerender } = await renderOnRails({ isOnChain: false, onchain: null });
+      await rerender({ isOnChain: true, onchain: 'bc1qfirstaddress' });
+      await rerender({ isOnChain: false, onchain: 'bc1qfirstaddress' });
 
       expect(result.current.displayPaymentRequest).toBe('lnbc1...quest');
     });

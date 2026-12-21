@@ -1,27 +1,26 @@
-import { CountryCode as PhoneNumberCountryCode } from 'libphonenumber-js/mobile';
-import * as React from 'react';
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { CountryCode } from 'react-native-country-picker-modal';
-
-import { radius } from '@app/rne-theme/radius';
-import { CountryCodePicker } from '@app/components/phone-input/country-code-picker';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
 import { ContactSupportButton } from '@app/components/contact-support-button/contact-support-button';
+import { CountryCodePicker } from '@app/components/phone-input/country-code-picker';
 import { PhoneCodeChannelType } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
+import type { InputRef } from '@app/types/themed-input.types';
 import { testProps } from '@app/utils/testProps';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, useTheme, Text, Input } from '@rn-vui/themed';
-import type { InputRef } from '@app/types/themed-input';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type { CountryCode as PhoneNumberCountryCode } from 'libphonenumber-js/mobile';
+import type * as React from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import type { CountryCode } from 'react-native-country-picker-modal';
 
 import { Screen } from '../../components/screen';
+import type { PhoneValidationStackParamList } from '../../navigation/stack-param-lists';
 import { PhoneChannelButton } from './phone-channel-buttons';
 import { PhoneLoginInitiateType } from './phone-login-initiate-type';
-import type { PhoneValidationStackParamList } from '../../navigation/stack-param-lists';
 import {
   ErrorType,
   RequestPhoneCodeStatus,
@@ -197,11 +196,16 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
   ]);
 
   useEffect(() => {
-    if (!appConfig || appConfig.galoyInstance.id !== 'Local') {
+    if (appConfig?.blinkInstance.id !== 'Local') {
       return;
     }
 
-    setTimeout(() => setPhoneNumber('66667777'), 0);
+    // The backend's test number is Salvadoran: choose its country with it, or a detected
+    // country would make it invalid.
+    setTimeout(() => {
+      setCountryCode('SV');
+      setPhoneNumber('66667777');
+    }, 0);
     // we intentionally do not want to add setPhoneNumber so that we can use other phone if needed
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appConfig]);
@@ -243,7 +247,7 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
     errorMessage = LL.PhoneLoginInitiateScreen.errorUnsupportedCountry();
   }
 
-  let info: string | undefined = undefined;
+  let info: string | undefined;
   if (phoneInputInfo?.countryCode && phoneInputInfo.countryCode === 'AR') {
     info = LL.PhoneLoginInitiateScreen.infoArgentina();
   }
@@ -270,6 +274,7 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
           />
           <Input
             {...testProps('telephoneNumber')}
+            accessibilityLabel={LL.common.phoneNumber()}
             ref={phoneInputRef}
             placeholder={PLACEHOLDER_PHONE_NUMBER}
             containerStyle={styles.inputComponentContainerStyle}
@@ -289,12 +294,12 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
         </View>
         {info && (
           <View style={styles.infoContainer}>
-            <GaloyInfo>{info}</GaloyInfo>
+            <BlinkInfo>{info}</BlinkInfo>
           </View>
         )}
         {errorMessage && (
           <View style={styles.errorContainer}>
-            <GaloyErrorBox errorMessage={errorMessage} />
+            <BlinkErrorBox errorMessage={errorMessage} />
             <ContactSupportButton containerStyle={styles.contactSupportButton} />
           </View>
         )}

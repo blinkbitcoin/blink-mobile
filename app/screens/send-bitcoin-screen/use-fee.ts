@@ -1,10 +1,6 @@
-import { useCallback, useState, useEffect } from 'react';
-
 import { gql } from '@apollo/client';
 import {
-  GraphQlApplicationError,
-  WalletCurrency,
-  useSendBitcoinConfirmationScreenLazyQuery,
+  type GraphQlApplicationError,
   useLnInvoiceFeeProbeMutation,
   useLnInvoiceSendAllFeeProbeMutation,
   useLnNoAmountInvoiceFeeProbeMutation,
@@ -13,13 +9,16 @@ import {
   useOnChainTxFeeLazyQuery,
   useOnChainUsdTxFeeAsBtcDenominatedLazyQuery,
   useOnChainUsdTxFeeLazyQuery,
+  useSendBitcoinConfirmationScreenLazyQuery,
+  type WalletCurrency,
 } from '@app/graphql/generated';
 import type { SelfCustodialFeeResult } from '@app/self-custodial/payment-details/send-helpers';
-import { WalletAmount } from '@app/types/amounts';
-import { ConvertAmountAdjustment } from '@app/types/payment';
+import type { WalletAmount } from '@app/types/amounts';
+import type { ConvertAmountAdjustment } from '@app/types/payment';
 import { reportError } from '@app/utils/error-logging';
+import { useCallback, useEffect, useState } from 'react';
 
-import { GetFee } from './payment-details/index.types';
+import type { GetFee } from './payment-details/index.types';
 
 export type FeeType =
   | {

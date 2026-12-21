@@ -1,21 +1,16 @@
-import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { TwoFactorSetupScreen } from '@app/screens/two-factor-enforcement';
 import {
-  TwoFactorFlowParams,
+  type TwoFactorFlowParams,
   TwoFactorPrompt,
-  TwoFactorPromptOrigin,
+  type TwoFactorPromptOrigin,
   TwoFactorReminderReason,
   TwoFactorTier,
 } from '@app/types/two-factor-enforcement';
-
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -71,7 +66,7 @@ const BULLETIN_ORIGIN: TwoFactorPromptOrigin = {
 };
 
 const renderScreen = async () => {
-  const rendered = render(
+  const rendered = await render(
     <ContextForScreen>
       <TwoFactorSetupScreen />
     </ContextForScreen>,
@@ -80,8 +75,8 @@ const renderScreen = async () => {
   return rendered;
 };
 
-const rerenderScreen = async (rendered: ReturnType<typeof render>) => {
-  rendered.rerender(
+const rerenderScreen = async (rendered: Awaited<ReturnType<typeof render>>) => {
+  await rendered.rerender(
     <ContextForScreen>
       <TwoFactorSetupScreen />
     </ContextForScreen>,
@@ -89,10 +84,39 @@ const rerenderScreen = async (rendered: ReturnType<typeof render>) => {
   await flushEffects();
 };
 
-// eslint-disable-next-line camelcase
-const primaryButton = () => screen.UNSAFE_getByType(GaloyPrimaryButton);
-// eslint-disable-next-line camelcase
-const secondaryButton = () => screen.UNSAFE_getByType(GaloySecondaryButton);
+/** Test Renderer exposes host elements only, so each real button renders inside a probe
+ *  that records the props it was last given. */
+type ButtonProps = { title?: string; loading?: boolean; disabled?: boolean };
+const mockPrimaryButtonProps = jest.fn();
+jest.mock('@app/components/atomic/blink-primary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/blink-primary-button');
+  const { createElement } = jest.requireActual('react');
+  return {
+    ...actual,
+    BlinkPrimaryButton: (props: Record<string, unknown>) => {
+      mockPrimaryButtonProps(props);
+      return createElement(actual.BlinkPrimaryButton, props);
+    },
+  };
+});
+const mockSecondaryButtonProps = jest.fn();
+jest.mock('@app/components/atomic/blink-secondary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/blink-secondary-button');
+  const { createElement } = jest.requireActual('react');
+  return {
+    ...actual,
+    BlinkSecondaryButton: (props: Record<string, unknown>) => {
+      mockSecondaryButtonProps(props);
+      return createElement(actual.BlinkSecondaryButton, props);
+    },
+  };
+});
+const primaryButton = (): { props: ButtonProps } => ({
+  props: mockPrimaryButtonProps.mock.lastCall?.[0],
+});
+const secondaryButton = (): { props: ButtonProps } => ({
+  props: mockSecondaryButtonProps.mock.lastCall?.[0],
+});
 
 describe('TwoFactorSetupScreen', () => {
   beforeEach(() => {
@@ -139,7 +163,7 @@ describe('TwoFactorSetupScreen', () => {
     mockEnforcement.unmetTier = TwoFactorTier.Recommended;
     await renderScreen();
 
-    fireEvent.press(screen.getByText(LL.TwoFactorEnforcement.setAuthenticator()));
+    await fireEvent.press(screen.getByText(LL.TwoFactorEnforcement.setAuthenticator()));
 
     expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationIntro', {
       isOpenedFromSetupScreen: true,
@@ -155,7 +179,7 @@ describe('TwoFactorSetupScreen', () => {
   it('opens the screen that explains leaving custody over the setup, reporting nothing itself', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByText(LL.AccountMigration.moveToNonCustodial()));
+    await fireEvent.press(screen.getByText(LL.AccountMigration.moveToNonCustodial()));
 
     expect(mockNavigate).toHaveBeenCalledWith('twoFactorNonCustodial', {
       isOpenedFromSetupScreen: true,
@@ -181,7 +205,7 @@ describe('TwoFactorSetupScreen', () => {
     mockEnforcement.unmetTier = TwoFactorTier.Recommended;
     await renderScreen();
 
-    fireEvent.press(screen.getByTestId('two-factor-setup-close'));
+    await fireEvent.press(screen.getByTestId('two-factor-setup-close'));
 
     expect(mockRegisterDismissal).toHaveBeenCalledWith(TwoFactorTier.Recommended, BANNER_ORIGIN);
     expect(mockGoBack).toHaveBeenCalledTimes(1);

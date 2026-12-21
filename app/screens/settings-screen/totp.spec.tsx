@@ -1,10 +1,8 @@
-import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { TotpSetting } from '@app/screens/settings-screen/totp';
 import { AccountType } from '@app/types/wallet';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
@@ -17,20 +15,26 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
 }));
 
-let mockAccountType: string = AccountType.Custodial;
+let mockAccountType: string | undefined = AccountType.Custodial;
 jest.mock('@app/hooks/use-account-registry', () => ({
   ...jest.requireActual('@app/hooks/use-account-registry'),
-  useAccountRegistry: () => ({ activeAccount: { type: mockAccountType } }),
+  useAccountRegistry: () => ({
+    activeAccount: mockAccountType === undefined ? undefined : { type: mockAccountType },
+  }),
 }));
 
-let mockTotpEnabled = true;
+let mockTotpEnabled: boolean | undefined = true;
 let mockIsAccountLoading = false;
+const mockSettingsQueryOptions = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
   ...jest.requireActual('@app/graphql/generated'),
-  useSettingsScreenQuery: () => ({
-    data: { me: { totpEnabled: mockTotpEnabled } },
-    loading: mockIsAccountLoading,
-  }),
+  useSettingsScreenQuery: (options: unknown) => {
+    mockSettingsQueryOptions(options);
+    return {
+      data: mockTotpEnabled === undefined ? undefined : { me: { totpEnabled: mockTotpEnabled } },
+      loading: mockIsAccountLoading,
+    };
+  },
 }));
 
 let mockIsTurnOffBlocked = false;
@@ -54,7 +58,7 @@ loadLocale('en');
 const LL = i18nObject('en');
 
 const renderRow = async () => {
-  render(
+  await render(
     <ContextForScreen>
       <TotpSetting />
     </ContextForScreen>,
@@ -63,9 +67,10 @@ const renderRow = async () => {
 };
 
 /** The X the row draws where the other rows have their arrow. */
-const closeIcons = () => screen.UNSAFE_queryAllByProps({ name: 'close' });
+const closeIcons = () => screen.queryAllByTestId('icon-close');
 
-const pressTurnOff = () => fireEvent.press(screen.getByText(LL.TwoFactorTurnOff.statusEnabled()));
+const pressTurnOff = async () =>
+  await fireEvent.press(screen.getByText(LL.TwoFactorTurnOff.statusEnabled()));
 
 describe('TotpSetting', () => {
   beforeEach(() => {
@@ -88,7 +93,7 @@ describe('TotpSetting', () => {
     mockTotpEnabled = false;
     await renderRow();
 
-    fireEvent.press(screen.getByText(LL.TwoFactorTurnOff.statusDisabled()));
+    await fireEvent.press(screen.getByText(LL.TwoFactorTurnOff.statusDisabled()));
 
     expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationInitiate', {
       offersOnboarding: true,
@@ -114,6 +119,27 @@ describe('TotpSetting', () => {
     expect(screen.queryByText(LL.TwoFactorTurnOff.statusEnabled())).toBeNull();
   });
 
+  it('reads the settings query from the cache only', async () => {
+    await renderRow();
+
+    expect(mockSettingsQueryOptions).toHaveBeenCalledWith({ fetchPolicy: 'cache-only' });
+  });
+
+  it('renders the row when there is no active account', async () => {
+    mockAccountType = undefined;
+    await renderRow();
+
+    expect(screen.getByText(LL.TwoFactorTurnOff.statusEnabled())).toBeTruthy();
+  });
+
+  it('treats missing data as off', async () => {
+    mockTotpEnabled = undefined;
+    await renderRow();
+
+    expect(screen.getByText(LL.TwoFactorTurnOff.statusDisabled())).toBeTruthy();
+    expect(closeIcons()).toHaveLength(0);
+  });
+
   it('is not there for a self-custodial account', async () => {
     mockAccountType = AccountType.SelfCustodial;
     await renderRow();
@@ -125,7 +151,7 @@ describe('TotpSetting', () => {
     it('recommends keeping it, and reports the attempt', async () => {
       await renderRow();
 
-      pressTurnOff();
+      await pressTurnOff();
 
       expect(screen.getByText(LL.TwoFactorTurnOff.modalTitle())).toBeTruthy();
       expect(mockReportAttempt).toHaveBeenCalledTimes(1);
@@ -134,9 +160,9 @@ describe('TotpSetting', () => {
 
     it('keeps it from Keep me protected', async () => {
       await renderRow();
-      pressTurnOff();
+      await pressTurnOff();
 
-      fireEvent.press(screen.getByText(LL.TwoFactorTurnOff.keepProtected()));
+      await fireEvent.press(screen.getByText(LL.TwoFactorTurnOff.keepProtected()));
 
       expect(screen.queryByText(LL.TwoFactorTurnOff.modalTitle())).toBeNull();
       expect(mockNavigate).not.toHaveBeenCalled();
@@ -145,9 +171,9 @@ describe('TotpSetting', () => {
     /** Opened once the modal is off the screen, so its field takes the focus. */
     it('goes on to the code from Continue, once the modal is down', async () => {
       await renderRow();
-      pressTurnOff();
+      await pressTurnOff();
 
-      fireEvent.press(screen.getByText(LL.common.continue()));
+      await fireEvent.press(screen.getByText(LL.common.continue()));
       await flushEffects();
 
       expect(screen.queryByText(LL.TwoFactorTurnOff.modalTitle())).toBeNull();
@@ -157,9 +183,9 @@ describe('TotpSetting', () => {
 
     it('opens nothing once the modal is down from Keep me protected', async () => {
       await renderRow();
-      pressTurnOff();
+      await pressTurnOff();
 
-      fireEvent.press(screen.getByText(LL.TwoFactorTurnOff.keepProtected()));
+      await fireEvent.press(screen.getByText(LL.TwoFactorTurnOff.keepProtected()));
       await flushEffects();
 
       expect(mockNavigate).not.toHaveBeenCalled();
@@ -174,7 +200,7 @@ describe('TotpSetting', () => {
     it('points to support instead, and reports the attempt as blocked', async () => {
       await renderRow();
 
-      pressTurnOff();
+      await pressTurnOff();
 
       expect(screen.getByText(LL.TwoFactorTurnOff.manualResetTitle())).toBeTruthy();
       expect(screen.queryByText(LL.TwoFactorTurnOff.modalTitle())).toBeNull();
@@ -184,9 +210,9 @@ describe('TotpSetting', () => {
 
     it('closes the sheet from Close, leaving the authenticator on', async () => {
       await renderRow();
-      pressTurnOff();
+      await pressTurnOff();
 
-      fireEvent.press(screen.getByText(LL.common.close()));
+      await fireEvent.press(screen.getByText(LL.common.close()));
 
       expect(screen.queryByText(LL.TwoFactorTurnOff.manualResetTitle())).toBeNull();
       expect(mockNavigate).not.toHaveBeenCalled();

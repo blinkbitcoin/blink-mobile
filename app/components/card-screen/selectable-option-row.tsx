@@ -1,8 +1,7 @@
-import React from 'react';
-import { Pressable } from 'react-native';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
+import type React from 'react';
+import { Pressable } from 'react-native';
 
 import { OptionRow } from './option-row';
 
@@ -56,7 +55,7 @@ export const SelectableOptionRow: React.FC<SelectableOptionRowProps> = ({
         highlighted={isSelected}
         isDisabled={isDisabled}
       >
-        <GaloyIcon name="caret-right" size={16} color={caretColor} />
+        <BlinkIcon name="caret-right" size={16} color={caretColor} />
       </OptionRow>
     </Pressable>
   );

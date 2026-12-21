@@ -1,18 +1,17 @@
-import * as React from 'react';
-import { Linking, Platform, Pressable, View } from 'react-native';
-import DeviceInfo from 'react-native-device-info';
-import ReactNativeModal from 'react-native-modal';
-
 import { gql } from '@apollo/client';
 import { VersionComponent } from '@app/components/version';
 import { APP_STORE_LINK, PLAY_STORE_LINK } from '@app/config';
 import { useMobileUpdateQuery } from '@app/graphql/generated';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { Linking, Platform, Pressable, View } from 'react-native';
+import { getBuildNumber } from 'react-native-device-info';
+import Modal from 'react-native-modal';
 
 import { isIos } from '../../utils/helper';
-import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
 import { isUpdateAvailableOrRequired } from './app-update.logic';
 
 gql`
@@ -57,7 +56,7 @@ export const AppUpdate: React.FC = () => {
     fetchPolicy: 'no-cache',
   });
 
-  const buildNumber = Number(DeviceInfo.getBuildNumber());
+  const buildNumber = Number(getBuildNumber());
   const mobileVersions = data?.mobileVersions;
 
   const { available, required } = isUpdateAvailableOrRequired({
@@ -77,6 +76,7 @@ export const AppUpdate: React.FC = () => {
 
   const linkUpgrade = () =>
     openInStore().catch((err) => {
+      // biome-ignore lint/suspicious/noConsole: deliberate diagnostic when the store link fails to open
       console.log({ err }, 'error app link on link');
     });
 
@@ -109,15 +109,11 @@ export const AppUpdateModal = ({
   const styles = useStyles();
 
   return (
-    <ReactNativeModal
-      isVisible={isVisible}
-      backdropColor={colors.backgroundDefault}
-      backdropOpacity={0.92}
-    >
+    <Modal isVisible={isVisible} backdropColor={colors.backgroundDefault} backdropOpacity={0.92}>
       <View style={styles.main}>
         <Text style={styles.lightningText}>{LL.AppUpdate.versionNotSupported()}</Text>
         <Text style={styles.lightningText}>{LL.AppUpdate.updateMandatory()}</Text>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           buttonStyle={styles.button}
           onPress={linkUpgrade}
           title={LL.AppUpdate.tapHereUpdate()}
@@ -126,6 +122,6 @@ export const AppUpdateModal = ({
       <View style={styles.versionComponent}>
         <VersionComponent />
       </View>
-    </ReactNativeModal>
+    </Modal>
   );
 };

@@ -1,11 +1,10 @@
-import React from 'react';
-import { View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
-import { staticSurface } from '@app/rne-theme/surfaces';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 const InfoCardSize = {
   Default: 'default',
@@ -49,7 +48,7 @@ export const InfoCard: React.FC<InfoCardProps> = ({
   const styles = useStyles({ titleColor: resolvedTitleColor, isLg, bulletSpacing });
 
   const renderIcon = () => {
-    return <GaloyIcon name={icon} size={16} color={resolvedIconColor} />;
+    return <BlinkIcon name={icon} size={16} color={resolvedIconColor} />;
   };
 
   const renderBulletItems = () => {

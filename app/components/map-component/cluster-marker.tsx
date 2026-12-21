@@ -1,10 +1,9 @@
+import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
 import { View } from 'react-native';
 import { Marker } from 'react-native-maps';
 import Svg, { Circle } from 'react-native-svg';
-
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
-import { fonts } from '@app/rne-theme/fonts';
 
 import { useMarkerSettle } from './use-marker-settle';
 

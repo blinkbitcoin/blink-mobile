@@ -1,7 +1,7 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import { type WalletBalance } from '@app/graphql/wallets-utils';
+import type { WalletBalance } from '@app/graphql/wallets-utils';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
-import { type NormalizedTransaction } from '@app/types/transaction';
+import type { NormalizedTransaction } from '@app/types/transaction';
 import { toWalletId, type WalletState } from '@app/types/wallet';
 
 const toBalance = (amount: number, currency: WalletCurrency) => {

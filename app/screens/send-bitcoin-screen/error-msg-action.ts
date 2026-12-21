@@ -1,9 +1,8 @@
+import type { WalletCurrency } from '@app/graphql/generated';
 import { useCallback } from 'react';
 
-import { WalletCurrency } from '@app/graphql/generated';
-
 import { isAmountFixableError } from './amount-fixable-error';
-import { PaymentDetail } from './payment-details/index.types';
+import type { PaymentDetail } from './payment-details/index.types';
 import { SendAllErrorCode } from './send-all-error';
 import { SendAttemptRefusal } from './send-attempt';
 import { IDEMPOTENCY_KEY_UNAVAILABLE } from './use-send-payment';
@@ -25,7 +24,7 @@ const NOTHING_SENT_CODES: ReadonlySet<string> = new Set([
 
 /** True only for a failure certain to be raised before the send. Server text, a
  *  classified code or no reason at all may have moved money. */
-export const isNothingSentFailure = (raw: string | undefined): boolean =>
+const isNothingSentFailure = (raw: string | undefined): boolean =>
   raw !== undefined && NOTHING_SENT_CODES.has(raw);
 
 /**

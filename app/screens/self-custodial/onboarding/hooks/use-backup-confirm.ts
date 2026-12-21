@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
 import { getBip39Suggestions } from '@app/utils/bip39-wordlist';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 type Challenge = { index: number; word: string };
 

@@ -12,19 +12,19 @@
 
 export const RECOVERY_BUNDLE_SCHEMA = 'spark.unilateral-exit-bundle.v1';
 
-export type RecoveryBundleLeaf = {
+type RecoveryBundleLeaf = {
   id: string;
   status: string;
   valueSats: number;
   treeNodeHex: string;
 };
 
-export type RecoveryBundleNode = {
+type RecoveryBundleNode = {
   id: string;
   treeNodeHex: string;
 };
 
-export type RecoveryBundleBalances = {
+type RecoveryBundleBalances = {
   btcSats: string;
   usdb: {
     amount: string;

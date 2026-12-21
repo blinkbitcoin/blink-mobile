@@ -1,24 +1,18 @@
-import { createClient } from 'graphql-ws';
-import jsSha256 from 'js-sha256';
-import React, { PropsWithChildren, useCallback, useEffect, useRef, useState } from 'react';
-import DeviceInfo from 'react-native-device-info';
-
 import {
   ApolloClient,
   ApolloLink,
-  ApolloProvider,
+  CombinedGraphQLErrors,
+  type ErrorLike,
   HttpLink,
-  NormalizedCacheObject,
-  split,
+  ServerError,
 } from '@apollo/client';
-import { NetworkError } from '@apollo/client/errors';
-import { setContext } from '@apollo/client/link/context';
-import { onError } from '@apollo/client/link/error';
+import { SetContextLink } from '@apollo/client/link/context';
+import { ErrorLink } from '@apollo/client/link/error';
 import { createPersistedQueryLink } from '@apollo/client/link/persisted-queries';
 import { RetryLink } from '@apollo/client/link/retry';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
+import { ApolloProvider } from '@apollo/client/react';
 import { getMainDefinition } from '@apollo/client/utilities';
-
 import { useAppConfig } from '@app/hooks';
 import { AccountRegistryProvider } from '@app/hooks/use-account-registry';
 import { useEffectiveLanguage } from '@app/hooks/use-effective-language';
@@ -27,22 +21,25 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import { ensureLocaleLoaded } from '@app/i18n/lazy-locale-loader';
 import { getAppCheckToken } from '@app/screens/get-started-screen/use-device-token';
 import { getLanguageFromString, getLocaleFromLanguage } from '@app/utils/locale-detector';
+import type { GraphQLFormattedError } from 'graphql';
+import { createClient } from 'graphql-ws';
+import jsSha256 from 'js-sha256';
+import type React from 'react';
+import { type PropsWithChildren, useCallback, useEffect, useRef, useState } from 'react';
+import { getReadableVersion } from 'react-native-device-info';
 
 import { isIos } from '../utils/helper';
-
-import { useApolloRebuildLifecycle } from './hooks/use-apollo-rebuild-lifecycle';
-import { useEffectiveAuthToken } from './hooks/use-effective-auth-token';
 import { AnalyticsContainer } from './analytics';
 import {
   recordBlinkServiceTransportError,
   resetBlinkServicesStatus,
 } from './blink-services-status';
 import { createCache } from './cache';
-import { createPersistedCache, PersistedCache } from './cache-persistence';
+import { createPersistedCache, type PersistedCache } from './cache-persistence';
 import { useRealtimePriceQuery } from './generated';
-import { createServerTimeLink } from './server-time';
-import { sendFaultInjectionLinksFor } from './send-fault-injection-link';
 import { HideAmountContainer } from './hide-amount-component';
+import { useApolloRebuildLifecycle } from './hooks/use-apollo-rebuild-lifecycle';
+import { useEffectiveAuthToken } from './hooks/use-effective-auth-token';
 import { IsAuthedContextProvider, useIsAuthed } from './is-authed-context';
 import { LevelContainer } from './level-component';
 import { MessagingContainer } from './messaging';
@@ -52,16 +49,31 @@ import {
   hasIdempotencyKey,
   shouldRetryOperation,
 } from './retry-policy';
+import { sendFaultInjectionLinksFor } from './send-fault-injection-link';
+import { createServerTimeLink } from './server-time';
+import { createNetworkFailureLink } from './transport-error';
+
+/** The GraphQL errors in a response body, if it is a GraphQL response at all. */
+const graphQLErrorsInBody = (bodyText: string): GraphQLFormattedError[] => {
+  try {
+    const body: unknown = JSON.parse(bodyText);
+    return body && typeof body === 'object' && 'errors' in body && Array.isArray(body.errors)
+      ? body.errors
+      : [];
+  } catch {
+    return [];
+  }
+};
 
 const getAuthorizationHeader = (token: string): string => {
   return `Bearer ${token}`;
 };
 
-const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
+const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
   const { appConfig } = useAppConfig();
   const effectiveToken = useEffectiveAuthToken();
 
-  const [networkError, setNetworkError] = useState<NetworkError | undefined>(undefined);
+  const [networkError, setNetworkError] = useState<ErrorLike | undefined>(undefined);
   const hasNetworkErrorRef = useRef<boolean>(false);
 
   const clearNetworkError = useCallback(() => {
@@ -70,7 +82,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
   }, []);
 
   const [apolloClient, setApolloClient] = useState<{
-    client: ApolloClient<NormalizedCacheObject>;
+    client: ApolloClient;
     isAuthed: boolean;
   }>();
 
@@ -84,14 +96,15 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
     (async () => {
       const token = effectiveToken;
 
+      // biome-ignore lint/suspicious/noConsole: deliberate diagnostic of each client rebuild, asserted by the spec
       console.log(
         `creating new apollo client, token: ${Boolean(token)}, uri: ${
-          appConfig.galoyInstance.graphqlUri
+          appConfig.blinkInstance.graphqlUri
         }`,
       );
 
-      const appCheckLink = setContext(async (_, { headers }) => {
-        const appCheckToken = await getAppCheckToken();
+      const appCheckLink = new SetContextLink(async ({ headers }) => {
+        const appCheckToken = await getAppCheckToken(appConfig.blinkInstance.id);
         return appCheckToken
           ? {
               headers: {
@@ -106,7 +119,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
 
       const wsLinkConnectionParams = async () => {
         const authHeaders = token ? { Authorization: getAuthorizationHeader(token) } : {};
-        const appCheckToken = await getAppCheckToken();
+        const appCheckToken = await getAppCheckToken(appConfig.blinkInstance.id);
         const appCheckHeaders = appCheckToken ? { Appcheck: appCheckToken } : {};
 
         return {
@@ -117,10 +130,11 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
 
       const wsLink = new GraphQLWsLink(
         createClient({
-          url: appConfig.galoyInstance.graphqlWsUri,
+          url: appConfig.blinkInstance.graphqlWsUri,
           retryAttempts: 12,
           connectionParams: wsLinkConnectionParams,
           shouldRetry: (errOrCloseEvent) => {
+            // biome-ignore lint/suspicious/noConsole: deliberate warning on websocket reconnection, asserted by the spec
             console.warn({ errOrCloseEvent }, 'entering shouldRetry function for websocket');
             // TODO: understand how the backend is closing the connection
             // for instance during a new version rollout or k8s upgrade
@@ -138,28 +152,37 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
         }),
       );
 
-      const errorLink = onError(({ graphQLErrors, networkError }) => {
-        // graphqlErrors should be managed locally
-        if (graphQLErrors)
-          graphQLErrors.forEach(({ message, locations, path }) => {
-            if (message === 'PersistedQueryNotFound') {
-              console.log(`[GraphQL info]: Message: ${message}, Path: ${path}}`, {
-                locations,
-              });
-            } else {
-              console.warn(`[GraphQL error]: Message: ${message}, Path: ${path}}`, {
-                locations,
-              });
-            }
-          });
-        // only network error are managed globally
-        if (networkError) {
-          console.log(`[Network error]: ${networkError}`);
-          recordBlinkServiceTransportError(networkError);
-          if (!hasNetworkErrorRef.current) {
-            setNetworkError(networkError);
-            hasNetworkErrorRef.current = true;
+      const logGraphQLErrors = (errors: readonly GraphQLFormattedError[]) =>
+        errors.forEach(({ message, locations, path }) => {
+          if (message === 'PersistedQueryNotFound') {
+            // biome-ignore lint/suspicious/noConsole: deliberate GraphQL info log, asserted by the spec
+            console.log(`[GraphQL info]: Message: ${message}, Path: ${path}}`, {
+              locations,
+            });
+          } else {
+            // biome-ignore lint/suspicious/noConsole: deliberate GraphQL error report, asserted by the spec
+            console.warn(`[GraphQL error]: Message: ${message}, Path: ${path}}`, {
+              locations,
+            });
           }
+        });
+
+      const errorLink = new ErrorLink(({ error }) => {
+        // graphqlErrors should be managed locally
+        if (CombinedGraphQLErrors.is(error)) {
+          logGraphQLErrors(error.errors);
+          return;
+        }
+        // A non-2xx response's GraphQL errors, logged as Apollo Client 3 did before
+        // reporting the network error.
+        if (ServerError.is(error)) logGraphQLErrors(graphQLErrorsInBody(error.bodyText));
+        // only network error are managed globally
+        // biome-ignore lint/suspicious/noConsole: deliberate network error report, asserted by the spec
+        console.log(`[Network error]: ${error}`);
+        recordBlinkServiceTransportError(error);
+        if (!hasNetworkErrorRef.current) {
+          setNetworkError(error);
+          hasNetworkErrorRef.current = true;
         }
       });
 
@@ -167,9 +190,11 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
         attempts: {
           max: 5,
           retryIf: (error, operation) => {
+            // biome-ignore lint/suspicious/noConsole: deliberate retry diagnostic, asserted by the spec
             console.debug(JSON.stringify(error), 'retry on error');
             return (
-              !hasIdempotencyKey(operation) && shouldRetryOperation(error, operation.operationName)
+              !hasIdempotencyKey(operation) &&
+              shouldRetryOperation(error, operation.operationName ?? '')
             );
           },
         },
@@ -179,14 +204,14 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
 
       let authLink: ApolloLink;
       if (token) {
-        authLink = setContext((request, { headers }) => ({
+        authLink = new SetContextLink(({ headers }) => ({
           headers: {
             authorization: getAuthorizationHeader(token),
             ...headers,
           },
         }));
       } else {
-        authLink = setContext((request, { headers }) => ({
+        authLink = new SetContextLink(({ headers }) => ({
           headers: {
             authorization: '',
             ...headers,
@@ -202,13 +227,18 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
       //
       // we are using "js-sha256" because crypto-hash has compatibility issue with react-native
       // from "@apollo/client/link/persisted-queries/types" but not exporterd
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      type SHA256Function = (...args: any[]) => string | PromiseLike<string>;
+      type SHA256Function = (...args: unknown[]) => string | PromiseLike<string>;
       const sha256: SHA256Function = jsSha256 as unknown as SHA256Function;
       const persistedQueryLink = createPersistedQueryLink({ sha256 });
 
       const httpLink = new HttpLink({
-        uri: appConfig.galoyInstance.graphqlUri,
+        uri: appConfig.blinkInstance.graphqlUri,
+        // Apollo Client 4 asks for application/graphql-response+json by default, and it
+        // reads such a response's errors as GraphQL errors whatever the HTTP status: a 401
+        // or 5xx would stop being a ServerError, and the 401 retry, the transient retries
+        // and the network-error banner all key off that. Ask for what Apollo Client 3 did,
+        // so the server answers exactly as before.
+        headers: { accept: '*/*' },
       });
 
       /** Records the server clock from each response's Date header, so a migration proof
@@ -217,9 +247,9 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
 
       /** Dev builds against staging only: breaks custodial sends on the developer
        *  screen's say, to try a lost outcome on a real backend. */
-      const sendFaultLinks = sendFaultInjectionLinksFor(appConfig.galoyInstance.id);
+      const sendFaultLinks = sendFaultInjectionLinksFor(appConfig.blinkInstance.id);
 
-      const link = split(
+      const link = ApolloLink.split(
         ({ query }) => {
           const definition = getMainDefinition(query);
           return (
@@ -249,21 +279,32 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
       const cachePersistence = createPersistedCache(cache);
       persistedCache = cachePersistence;
 
-      const readableVersion = DeviceInfo.getReadableVersion();
+      const readableVersion = getReadableVersion();
 
       const client = new ApolloClient({
         cache,
-        link,
-        name: isIos ? 'iOS' : 'Android',
-        version: readableVersion,
-        connectToDevTools: true,
+        // First, so every error the chain emits (subscriptions included) is marked as the
+        // network failure Apollo Client 3 called networkError; see transport-error.ts.
+        link: ApolloLink.from([createNetworkFailureLink(), link]),
+        clientAwareness: {
+          name: isIos ? 'iOS' : 'Android',
+          version: readableVersion,
+        },
+        // Apollo Client 4 adds its own name and version to every request body; Apollo
+        // Client 3 sent only the headers above.
+        enhancedClientAwareness: { transport: false },
+        // Apollo Client 4 turned this on by default, which flips `loading` on every refetch
+        // and poll. Off, as in Apollo Client 3; a query that wants it still opts in.
+        defaultOptions: { watchQuery: { notifyOnNetworkStatusChange: false } },
+        devtools: { enabled: true },
       });
 
       await cachePersistence.open(token, () => cancelled);
       if (cancelled) return;
 
       if (token) {
-        client.onClearStore(cachePersistence.persistor.purge);
+        // Bound: passed bare, purge would run without its `this` and throw.
+        client.onClearStore(() => cachePersistence.persistor.purge());
       }
 
       registerActiveClient(client);
@@ -278,7 +319,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
       cancelled = true;
       persistedCache?.retire();
     };
-  }, [effectiveToken, appConfig.galoyInstance, clearNetworkError, registerActiveClient]);
+  }, [effectiveToken, appConfig.blinkInstance, clearNetworkError, registerActiveClient]);
 
   // Before we show the app, we have to wait for our state to be ready.
   // In the meantime, don't render anything. This will be the background
@@ -289,7 +330,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
   // You're welcome to swap in your own component to render if your boot up
   // sequence is too slow though.
   if (!apolloClient) {
-    return <></>;
+    return null;
   }
 
   return (
@@ -355,7 +396,7 @@ const LanguageSync = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userPreferredLocale, locale]);
 
-  return <></>;
+  return null;
 };
 
-export { GaloyClient };
+export { BlinkClient };

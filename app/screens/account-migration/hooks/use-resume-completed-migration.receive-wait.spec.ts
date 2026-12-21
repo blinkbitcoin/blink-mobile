@@ -1,7 +1,3 @@
-import { describe } from '@jest/globals';
-import { act, renderHook } from '@testing-library/react-native';
-import type { AppStateStatus } from 'react-native';
-
 import { MigrationStatus } from '@app/graphql/generated';
 import { useResumeCompletedMigration } from '@app/screens/account-migration/hooks/use-resume-completed-migration';
 import {
@@ -16,6 +12,9 @@ import {
 } from '@app/screens/account-migration/utils/migration-receive-wait';
 import { MigrationSdkStatus } from '@app/self-custodial/migration-transfer-request';
 import { MigrationCompletion } from '@app/types/migration';
+import { describe } from '@jest/globals';
+import { act, renderHook } from '@testing-library/react-native';
+import type { AppStateStatus } from 'react-native';
 
 /**
  * The resume hook, its receive gate and the shared wait record together, with only the
@@ -93,7 +92,7 @@ jest.mock('@app/utils/error-logging', () => ({
   reportError: jest.fn(),
 }));
 
-const mockAppStateListeners: Array<(state: AppStateStatus) => void> = [];
+const mockAppStateListeners: ((state: AppStateStatus) => void)[] = [];
 
 jest.mock('react-native/Libraries/AppState/AppState', () => ({
   __esModule: true,
@@ -124,8 +123,8 @@ const offline = {
 };
 
 /** Lets a released check's promise chain settle and the effects it sets off run. */
-const settle = () =>
-  act(async () => {
+const settle = async () =>
+  await act(async () => {
     await Promise.resolve();
     await Promise.resolve();
   });
@@ -139,7 +138,7 @@ const advance = async (ms: number) => {
 
 const returnToForeground = async () => {
   await act(async () => {
-    mockAppStateListeners.forEach((listener) => listener('active'));
+    for (const listener of mockAppStateListeners) listener('active');
   });
   await settle();
 };
@@ -147,7 +146,7 @@ const returnToForeground = async () => {
 /** Past the notice window with the funds still missing: what the screens see before the
  *  app goes to the background in each case below. */
 const reachOverdueWait = async () => {
-  renderHook(() => useResumeCompletedMigration());
+  await renderHook(() => useResumeCompletedMigration());
   await settle();
   await advance(DELAYED_NOTICE_MS);
   expect(isMigrationReceiveOverdue()).toBe(true);
@@ -258,7 +257,7 @@ describe('useResumeCompletedMigration on a run restarted onto the same wallet', 
 
   /** The second run completes server-side and its first look finds nothing yet. */
   const reachSecondRunsFirstLook = async () => {
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     for (let turn = 0; turn < 4; turn += 1) {
       // eslint-disable-next-line no-await-in-loop -- the stored read settles over turns
       await settle();

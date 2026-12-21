@@ -1,12 +1,18 @@
-import React from 'react';
-import { Linking } from 'react-native';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { ApiScreen } from '@app/screens/settings-screen/api-screen';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-jest.spyOn(Linking, 'openURL').mockImplementation(() => Promise.resolve(true));
+jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+
+const mockNavigate = jest.fn();
+
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useNavigation: () => ({ navigate: mockNavigate }),
+}));
 
 describe('ApiScreen', () => {
   let LL: ReturnType<typeof i18nObject>;
@@ -20,7 +26,7 @@ describe('ApiScreen', () => {
   /** The screen lists the account's API keys on mount; settling that query inside
    *  the test keeps its state update from landing after the assertions. */
   const renderSettled = async () => {
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -44,7 +50,7 @@ describe('ApiScreen', () => {
     await renderSettled();
 
     const documentationItem = screen.getByText(LL.SettingsScreen.apiDocumentation());
-    fireEvent.press(documentationItem);
+    await fireEvent.press(documentationItem);
 
     expect(Linking.openURL).toHaveBeenCalledWith('https://dashboard.blink.sv');
   });
@@ -53,8 +59,19 @@ describe('ApiScreen', () => {
     await renderSettled();
 
     const dashboardItem = screen.getByText(LL.SettingsScreen.apiDashboard());
-    fireEvent.press(dashboardItem);
+    await fireEvent.press(dashboardItem);
 
     expect(Linking.openURL).toHaveBeenCalledWith('https://dashboard.blink.sv');
+  });
+  it('navigates to the create key screen when pressing Create key', async () => {
+    await render(
+      <ContextForScreen>
+        <ApiScreen />
+      </ContextForScreen>,
+    );
+
+    await fireEvent.press(screen.getByText(LL.ApiScreen.createKey()));
+
+    expect(mockNavigate).toHaveBeenCalledWith('apiKeyCreateScreen');
   });
 });

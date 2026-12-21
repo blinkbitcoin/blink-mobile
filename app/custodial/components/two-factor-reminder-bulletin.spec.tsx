@@ -1,8 +1,7 @@
-import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
-
 import { TwoFactorReminderBulletin } from '@app/custodial/components/two-factor-reminder-bulletin';
-import { TwoFactorReminderReason, TwoFactorPrompt } from '@app/types/two-factor-enforcement';
+import { TwoFactorPrompt, TwoFactorReminderReason } from '@app/types/two-factor-enforcement';
+import { fireEvent, render } from '@testing-library/react-native';
+import React from 'react';
 
 const mockNavigate = jest.fn();
 
@@ -28,17 +27,17 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
-jest.mock('@app/components/atomic/galoy-icon-button', () => ({
-  GaloyIconButton: ({ onPress }: { onPress: () => void }) =>
+jest.mock('@app/components/atomic/blink-icon-button', () => ({
+  BlinkIconButton: ({ onPress }: { onPress: () => void }) =>
     React.createElement('Pressable', { onPress, testID: 'dismiss-button' }),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
     React.createElement(
       'Pressable',
       { onPress, testID: 'cta-button' },
@@ -62,6 +61,7 @@ const DESCRIPTION =
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
+      common: { close: () => 'Close' },
       TwoFactorEnforcement: {
         reminderTitle: () => 'Add an authenticator to protect your funds',
         reminderDescription: () =>
@@ -77,8 +77,8 @@ describe('TwoFactorReminderBulletin', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the title, the text and Set authenticator, with no amount and no countdown', () => {
-    const { getByText, queryByText } = render(
+  it('renders the title, the text and Set authenticator, with no amount and no countdown', async () => {
+    const { getByText, queryByText } = await render(
       <TwoFactorReminderBulletin reason={TwoFactorReminderReason.FirstSessions} />,
     );
 
@@ -88,8 +88,8 @@ describe('TwoFactorReminderBulletin', () => {
     expect(queryByText(/dismiss this/)).toBeNull();
   });
 
-  it('reports itself as shown with the reason it is up for', () => {
-    render(<TwoFactorReminderBulletin reason={TwoFactorReminderReason.NewAllTimeHigh} />);
+  it('reports itself as shown with the reason it is up for', async () => {
+    await render(<TwoFactorReminderBulletin reason={TwoFactorReminderReason.NewAllTimeHigh} />);
 
     expect(mockMarkPromptShown).toHaveBeenCalledTimes(1);
     expect(mockMarkPromptShown).toHaveBeenCalledWith(
@@ -99,12 +99,12 @@ describe('TwoFactorReminderBulletin', () => {
   });
 
   /** Its button names the authenticator, so it skips the setup's choice of ways. */
-  it('opens the authenticator onboarding from Set authenticator, telling it the bulletin opened it and why', () => {
-    const { getByTestId } = render(
+  it('opens the authenticator onboarding from Set authenticator, telling it the bulletin opened it and why', async () => {
+    const { getByTestId } = await render(
       <TwoFactorReminderBulletin reason={TwoFactorReminderReason.FirstSessions} />,
     );
 
-    fireEvent.press(getByTestId('cta-button'));
+    await fireEvent.press(getByTestId('cta-button'));
 
     expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationIntro', {
       origin: {
@@ -114,12 +114,12 @@ describe('TwoFactorReminderBulletin', () => {
     });
   });
 
-  it("hands the X to the enforcement's dismissal", () => {
-    const { getByTestId } = render(
+  it("hands the X to the enforcement's dismissal", async () => {
+    const { getByTestId } = await render(
       <TwoFactorReminderBulletin reason={TwoFactorReminderReason.FirstSessions} />,
     );
 
-    fireEvent.press(getByTestId('dismiss-button'));
+    await fireEvent.press(getByTestId('dismiss-button'));
 
     expect(mockDismissReminderBulletin).toHaveBeenCalledTimes(1);
   });

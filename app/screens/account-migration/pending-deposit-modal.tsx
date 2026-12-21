@@ -1,10 +1,8 @@
-import * as React from 'react';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
 
 type PendingDepositModalProps = {
   isVisible: boolean;
@@ -46,7 +44,7 @@ export const PendingDepositModal: React.FC<PendingDepositModalProps> = ({
     <CustomModal
       isVisible={isVisible}
       toggleModal={onAcknowledge}
-      image={<GaloyIcon name="warning" size={80} color={colors.warning} />}
+      image={<BlinkIcon name="warning" size={80} color={colors.warning} />}
       title={LL.AccountMigration.pendingDepositModal.title()}
       body={
         <>

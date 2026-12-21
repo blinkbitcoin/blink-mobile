@@ -1,4 +1,4 @@
-import { WindDown, WindDownReason, WindDownStatus } from '@app/types/wind-down';
+import { type WindDown, type WindDownReason, WindDownStatus } from '@app/types/wind-down';
 
 import { useAccountSessionDismissal } from './use-account-session-dismissal';
 import { useCustodialWindDownRead } from './use-custodial-wind-down';

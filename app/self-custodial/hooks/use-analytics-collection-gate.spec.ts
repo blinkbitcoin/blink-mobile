@@ -1,10 +1,9 @@
-import { it } from '@jest/globals';
-import { renderHook } from '@testing-library/react-native';
-
 import { AnalyticsDomain } from '@app/self-custodial/analytics-identity';
 import { useAnalyticsCollectionGate } from '@app/self-custodial/hooks/use-analytics-collection-gate';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 import { AccountMode } from '@app/types/account';
+import { it } from '@jest/globals';
+import { renderHook } from '@testing-library/react-native';
 
 const mockSetAnalyticsDomain = jest.fn();
 
@@ -15,12 +14,12 @@ jest.mock('@app/self-custodial/analytics-identity', () => ({
 
 const custodialState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
   activeAccountId: 'custodial-default',
 };
 
-let mockPersistentState: PersistentState = custodialState;
+let mockPersistentState: PersistentState | undefined = custodialState;
 
 jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
@@ -60,22 +59,32 @@ describe('useAnalyticsCollectionGate', () => {
       () => withSelfCustodialActive(null),
       AnalyticsDomain.Unset,
     ],
-  ])('reports %s', (_label, arrange, expected) => {
+  ])('reports %s', async (_label, arrange, expected) => {
     arrange();
 
-    renderHook(() => useAnalyticsCollectionGate());
+    await renderHook(() => useAnalyticsCollectionGate());
 
     expect(mockSetAnalyticsDomain).toHaveBeenCalledTimes(1);
     expect(mockSetAnalyticsDomain).toHaveBeenCalledWith(expected);
   });
 
-  it('reports again when the active account switches, and not on a plain re-render', () => {
-    const { rerender } = renderHook(() => useAnalyticsCollectionGate());
-    rerender({});
+  /** Before the persisted state loads no self-custodial account is known to be active,
+   *  which reads as custodial. */
+  it('reports custodial while the persisted state has not loaded', async () => {
+    mockPersistentState = undefined;
+
+    await renderHook(() => useAnalyticsCollectionGate());
+
+    expect(mockSetAnalyticsDomain).toHaveBeenCalledWith(AnalyticsDomain.Custodial);
+  });
+
+  it('reports again when the active account switches, and not on a plain re-render', async () => {
+    const { rerender } = await renderHook(() => useAnalyticsCollectionGate());
+    await rerender({});
     expect(mockSetAnalyticsDomain).toHaveBeenCalledTimes(1);
 
     withSelfCustodialActive(AccountMode.Enhanced);
-    rerender({});
+    await rerender({});
 
     expect(mockSetAnalyticsDomain).toHaveBeenLastCalledWith(AnalyticsDomain.Enhanced);
     expect(mockSetAnalyticsDomain).toHaveBeenCalledTimes(2);

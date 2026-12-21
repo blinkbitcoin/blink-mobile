@@ -1,13 +1,11 @@
-import { it } from '@jest/globals';
-import { renderHook, act } from '@testing-library/react-native';
-
-import { wrapDestination } from '@app/self-custodial/payment-details/wrap-destination';
-
-import { FeeTierOption, FeeUnit } from '@app/types/fee-tiers';
-import { SdkFeeError } from '@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tiers';
-import { useOnchainFeeTierOptions } from '@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tier-options';
 import { PayoutSpeed, WalletCurrency } from '@app/graphql/generated';
+import { useOnchainFeeTierOptions } from '@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tier-options';
+import { SdkFeeError } from '@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tiers';
 import { OnchainFeeQuote } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import { wrapDestination } from '@app/self-custodial/payment-details/wrap-destination';
+import { FeeTierOption, FeeUnit } from '@app/types/fee-tiers';
+import { it } from '@jest/globals';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockSdk = { id: 'sdk' } as never;
 let mockActiveSdk: unknown = mockSdk;
@@ -188,8 +186,8 @@ describe('useOnchainFeeTierOptions', () => {
     };
   });
 
-  it('starts self-custodial on Medium, matching the SDK wrapper default', () => {
-    const { result } = renderHook(() =>
+  it('starts self-custodial on Medium, matching the SDK wrapper default', async () => {
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: null,
         isSelfCustodial: true,
@@ -201,8 +199,8 @@ describe('useOnchainFeeTierOptions', () => {
     expect(result.current.feeTier).toBe(FeeTierOption.Medium);
   });
 
-  it('starts custodial on Fast, matching the schema default the mutation would use', () => {
-    const { result } = renderHook(() =>
+  it('starts custodial on Fast, matching the schema default the mutation would use', async () => {
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: null,
         isSelfCustodial: false,
@@ -214,8 +212,8 @@ describe('useOnchainFeeTierOptions', () => {
     expect(result.current.feeTier).toBe(FeeTierOption.Fast);
   });
 
-  it('follows the rail once isSelfCustodial resolves after the first render', () => {
-    const { result, rerender } = renderHook(
+  it('follows the rail once isSelfCustodial resolves after the first render', async () => {
+    const { result, rerender } = await renderHook(
       (props: Parameters<typeof useOnchainFeeTierOptions>[0]) => useOnchainFeeTierOptions(props),
       {
         // The wallet is still initializing here, so isSelfCustodial reads false.
@@ -230,7 +228,7 @@ describe('useOnchainFeeTierOptions', () => {
 
     expect(result.current.feeTier).toBe(FeeTierOption.Fast);
 
-    rerender({
+    await rerender({
       paymentDetail: null,
       isSelfCustodial: true,
       paymentDestination: undefined,
@@ -240,8 +238,8 @@ describe('useOnchainFeeTierOptions', () => {
     expect(result.current.feeTier).toBe(FeeTierOption.Medium);
   });
 
-  it('keeps an explicit choice when the rail resolves afterwards', () => {
-    const { result, rerender } = renderHook(
+  it('keeps an explicit choice when the rail resolves afterwards', async () => {
+    const { result, rerender } = await renderHook(
       (props: Parameters<typeof useOnchainFeeTierOptions>[0]) => useOnchainFeeTierOptions(props),
       {
         initialProps: {
@@ -253,11 +251,11 @@ describe('useOnchainFeeTierOptions', () => {
       },
     );
 
-    act(() => {
+    await act(() => {
       result.current.setFeeTier(FeeTierOption.Slow, null);
     });
 
-    rerender({
+    await rerender({
       paymentDetail: null,
       isSelfCustodial: true,
       paymentDestination: undefined,
@@ -267,8 +265,8 @@ describe('useOnchainFeeTierOptions', () => {
     expect(result.current.feeTier).toBe(FeeTierOption.Slow);
   });
 
-  it('isOnchain follows the payment type for both custodial and self-custodial', () => {
-    const { result, rerender } = renderHook(
+  it('isOnchain follows the payment type for both custodial and self-custodial', async () => {
+    const { result, rerender } = await renderHook(
       (props: Parameters<typeof useOnchainFeeTierOptions>[0]) => useOnchainFeeTierOptions(props),
       {
         initialProps: {
@@ -282,7 +280,7 @@ describe('useOnchainFeeTierOptions', () => {
 
     expect(result.current.isOnchain).toBe(true);
 
-    rerender({
+    await rerender({
       paymentDetail: buildCustodialOnchainDetail(),
       isSelfCustodial: false,
       paymentDestination: undefined,
@@ -290,7 +288,7 @@ describe('useOnchainFeeTierOptions', () => {
     });
     expect(result.current.isOnchain).toBe(true);
 
-    rerender({
+    await rerender({
       paymentDetail: { ...buildOnchainDetailRaw(), paymentType: 'lightning' } as never,
       isSelfCustodial: true,
       paymentDestination: undefined,
@@ -299,8 +297,8 @@ describe('useOnchainFeeTierOptions', () => {
     expect(result.current.isOnchain).toBe(false);
   });
 
-  it('maps each SdkFeeError to its user-facing message', () => {
-    const cases: Array<[SdkFeeError, string]> = [
+  it('maps each SdkFeeError to its user-facing message', async () => {
+    const cases: [SdkFeeError, string][] = [
       [SdkFeeError.InsufficientFunds, 'Insufficient funds'],
       [SdkFeeError.InvalidInput, 'Amount too low'],
       [SdkFeeError.NetworkError, 'Network error'],
@@ -309,7 +307,7 @@ describe('useOnchainFeeTierOptions', () => {
 
     for (const [err, expected] of cases) {
       mockFeeError = err;
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         useOnchainFeeTierOptions({
           paymentDetail: null,
           isSelfCustodial: true,
@@ -322,8 +320,8 @@ describe('useOnchainFeeTierOptions', () => {
   });
 
   /** The one fee error amount entry buzzes a refusal for: the sender fixes it in place. */
-  it("calls only the SDK's invalid input an amount that is too low", () => {
-    const cases: Array<[SdkFeeError, boolean]> = [
+  it("calls only the SDK's invalid input an amount that is too low", async () => {
+    const cases: [SdkFeeError, boolean][] = [
       [SdkFeeError.InsufficientFunds, false],
       [SdkFeeError.InvalidInput, true],
       [SdkFeeError.NetworkError, false],
@@ -332,7 +330,7 @@ describe('useOnchainFeeTierOptions', () => {
 
     for (const [err, expected] of cases) {
       mockFeeError = err;
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         useOnchainFeeTierOptions({
           paymentDetail: null,
           isSelfCustodial: true,
@@ -344,8 +342,8 @@ describe('useOnchainFeeTierOptions', () => {
     }
   });
 
-  it('hands the self-custodial rail nothing to quote on a custodial payment', () => {
-    renderHook(() =>
+  it('hands the self-custodial rail nothing to quote on a custodial payment', async () => {
+    await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildOnchainDetailRaw() as never,
         isSelfCustodial: false,
@@ -360,8 +358,8 @@ describe('useOnchainFeeTierOptions', () => {
     );
   });
 
-  it('hands the self-custodial rail the payment once the rail is its own', () => {
-    renderHook(() =>
+  it('hands the self-custodial rail the payment once the rail is its own', async () => {
+    await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildOnchainDetailRaw() as never,
         isSelfCustodial: true,
@@ -375,10 +373,10 @@ describe('useOnchainFeeTierOptions', () => {
     );
   });
 
-  it('labels the tiers off the wallet amount while the display price is loading', () => {
+  it('labels the tiers off the wallet amount while the display price is loading', async () => {
     mockDisplayPriceReady = false;
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildOnchainDetailRaw() as never,
         isSelfCustodial: true,
@@ -391,8 +389,8 @@ describe('useOnchainFeeTierOptions', () => {
     expect(result.current.feeTierOptions[0].label).toBe('Priority (30 BTC)');
   });
 
-  it('formats self-custodial fees in sats even when the usd wallet is sending', () => {
-    const { result } = renderHook(() =>
+  it('formats self-custodial fees in sats even when the usd wallet is sending', async () => {
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: {
           ...buildOnchainDetailRaw(),
@@ -408,9 +406,9 @@ describe('useOnchainFeeTierOptions', () => {
     expect(result.current.feeTierOptions[0].label).toBe('Priority (30 BTC display)');
   });
 
-  it('ignores a self-custodial fee error while on a custodial account', () => {
+  it('ignores a self-custodial fee error while on a custodial account', async () => {
     mockFeeError = SdkFeeError.NetworkError;
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildCustodialOnchainDetail(),
         isSelfCustodial: false,
@@ -422,9 +420,9 @@ describe('useOnchainFeeTierOptions', () => {
     expect(result.current.feeTierErrorMessage).toBeUndefined();
   });
 
-  it('returns no errorMessage when there is no fee error', () => {
+  it('returns no errorMessage when there is no fee error', async () => {
     mockFeeError = null;
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: null,
         isSelfCustodial: true,
@@ -436,8 +434,8 @@ describe('useOnchainFeeTierOptions', () => {
     expect(result.current.feeTierErrorMessage).toBeUndefined();
   });
 
-  it('setFeeTier updates state but returns null when not onchain', () => {
-    const { result } = renderHook(() =>
+  it('setFeeTier updates state but returns null when not onchain', async () => {
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: null,
         isSelfCustodial: true,
@@ -447,16 +445,16 @@ describe('useOnchainFeeTierOptions', () => {
     );
 
     let returned: unknown;
-    act(() => {
+    await act(() => {
       returned = result.current.setFeeTier(FeeTierOption.Fast, null);
     });
     expect(returned).toBeNull();
     expect(result.current.feeTier).toBe(FeeTierOption.Fast);
   });
 
-  it('setFeeTier rebuilds the payment detail when onchain + destination + convertMoneyAmount available', () => {
+  it('setFeeTier rebuilds the payment detail when onchain + destination + convertMoneyAmount available', async () => {
     const convertMoneyAmount = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildOnchainDetail(),
         isSelfCustodial: true,
@@ -465,7 +463,7 @@ describe('useOnchainFeeTierOptions', () => {
       }),
     );
 
-    act(() => {
+    await act(() => {
       result.current.setFeeTier(FeeTierOption.Slow, buildOnchainDetail());
     });
 
@@ -475,10 +473,10 @@ describe('useOnchainFeeTierOptions', () => {
   });
 
   /** Rebuilding starts from the destination, which carries no note of its own. */
-  it("carries the sender's note onto the rebuilt detail", () => {
+  it("carries the sender's note onto the rebuilt detail", async () => {
     const noted = { ...buildOnchainDetailRaw(), memo: 'rent' } as never;
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: noted,
         isSelfCustodial: true,
@@ -487,7 +485,7 @@ describe('useOnchainFeeTierOptions', () => {
       }),
     );
 
-    act(() => {
+    await act(() => {
       result.current.setFeeTier(FeeTierOption.Slow, noted);
     });
 
@@ -500,10 +498,10 @@ describe('useOnchainFeeTierOptions', () => {
   it.each([
     ['without a note', undefined],
     ['with a note', 'rent'],
-  ])('keeps a send-all a send-all when the priority changes, %s', (_, memo) => {
+  ])('keeps a send-all a send-all when the priority changes, %s', async (_, memo) => {
     const sendAll = { ...buildOnchainDetailRaw(), memo, isSendingMax: true } as never;
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: sendAll,
         isSelfCustodial: true,
@@ -512,7 +510,7 @@ describe('useOnchainFeeTierOptions', () => {
       }),
     );
 
-    act(() => {
+    await act(() => {
       result.current.setFeeTier(FeeTierOption.Fast, sendAll);
     });
 
@@ -520,8 +518,8 @@ describe('useOnchainFeeTierOptions', () => {
     expect(mockSetAmount).toHaveBeenCalledWith(expect.objectContaining({ amount: 5000 }), true);
   });
 
-  it('keeps a typed amount a plain amount when the priority changes', () => {
-    const { result } = renderHook(() =>
+  it('keeps a typed amount a plain amount when the priority changes', async () => {
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildOnchainDetail(),
         isSelfCustodial: true,
@@ -530,7 +528,7 @@ describe('useOnchainFeeTierOptions', () => {
       }),
     );
 
-    act(() => {
+    await act(() => {
       result.current.setFeeTier(FeeTierOption.Fast, buildOnchainDetail());
     });
 
@@ -538,8 +536,8 @@ describe('useOnchainFeeTierOptions', () => {
     expect(mockSetAmount.mock.calls[0][1]).toBeFalsy();
   });
 
-  it('leaves the rebuilt detail alone when the sender wrote no note', () => {
-    const { result } = renderHook(() =>
+  it('leaves the rebuilt detail alone when the sender wrote no note', async () => {
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildOnchainDetail(),
         isSelfCustodial: true,
@@ -548,14 +546,14 @@ describe('useOnchainFeeTierOptions', () => {
       }),
     );
 
-    act(() => {
+    await act(() => {
       result.current.setFeeTier(FeeTierOption.Slow, buildOnchainDetail());
     });
 
     expect(mockSetMemo).not.toHaveBeenCalled();
   });
 
-  it('returns the rebuilt detail without an amount when none has been entered yet', () => {
+  it('returns the rebuilt detail without an amount when none has been entered yet', async () => {
     const amountless = {
       ...buildOnchainDetailRaw(),
       unitOfAccountAmount: {
@@ -565,7 +563,7 @@ describe('useOnchainFeeTierOptions', () => {
       },
     } as never;
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: amountless,
         isSelfCustodial: true,
@@ -575,7 +573,7 @@ describe('useOnchainFeeTierOptions', () => {
     );
 
     let returned: unknown;
-    act(() => {
+    await act(() => {
       returned = result.current.setFeeTier(FeeTierOption.Slow, amountless);
     });
 
@@ -584,8 +582,8 @@ describe('useOnchainFeeTierOptions', () => {
     expect((returned as { paymentType?: string }).paymentType).toBe('onchain');
   });
 
-  it('returns null when the detail handed in is no longer an on-chain payment', () => {
-    const { result } = renderHook(() =>
+  it('returns null when the detail handed in is no longer an on-chain payment', async () => {
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildOnchainDetail(),
         isSelfCustodial: true,
@@ -595,7 +593,7 @@ describe('useOnchainFeeTierOptions', () => {
     );
 
     let returned: unknown;
-    act(() => {
+    await act(() => {
       returned = result.current.setFeeTier(FeeTierOption.Slow, {
         ...buildOnchainDetailRaw(),
         paymentType: 'lightning',
@@ -606,9 +604,9 @@ describe('useOnchainFeeTierOptions', () => {
     expect(mockCreatePaymentDetail).not.toHaveBeenCalled();
   });
 
-  it('returns null when the sdk is not ready', () => {
+  it('returns null when the sdk is not ready', async () => {
     mockActiveSdk = null;
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildOnchainDetail(),
         isSelfCustodial: true,
@@ -618,17 +616,17 @@ describe('useOnchainFeeTierOptions', () => {
     );
 
     let returned: unknown;
-    act(() => {
+    await act(() => {
       returned = result.current.setFeeTier(FeeTierOption.Slow, buildOnchainDetail());
     });
 
     expect(returned).toBeNull();
   });
 
-  it('returns null when the destination no longer wraps into a payment detail', () => {
+  it('returns null when the destination no longer wraps into a payment detail', async () => {
     jest.mocked(wrapDestination).mockReturnValueOnce({ valid: false } as never);
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildOnchainDetail(),
         isSelfCustodial: true,
@@ -638,15 +636,15 @@ describe('useOnchainFeeTierOptions', () => {
     );
 
     let returned: unknown;
-    act(() => {
+    await act(() => {
       returned = result.current.setFeeTier(FeeTierOption.Slow, buildOnchainDetail());
     });
 
     expect(returned).toBeNull();
   });
 
-  it('setFeeTier returns null when sdk/destination/convertMoneyAmount are missing', () => {
-    const { result } = renderHook(() =>
+  it('setFeeTier returns null when sdk/destination/convertMoneyAmount are missing', async () => {
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildOnchainDetail(),
         isSelfCustodial: true,
@@ -656,15 +654,15 @@ describe('useOnchainFeeTierOptions', () => {
     );
 
     let returned: unknown;
-    act(() => {
+    await act(() => {
       returned = result.current.setFeeTier(FeeTierOption.Fast, buildOnchainDetail());
     });
 
     expect(returned).toBeNull();
   });
 
-  it('leaves the selector on the applied tier when the rebuild fails', () => {
-    const { result } = renderHook(() =>
+  it('leaves the selector on the applied tier when the rebuild fails', async () => {
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildOnchainDetail(),
         isSelfCustodial: true,
@@ -674,7 +672,7 @@ describe('useOnchainFeeTierOptions', () => {
     );
 
     const tierBefore = result.current.feeTier;
-    act(() => {
+    await act(() => {
       result.current.setFeeTier(FeeTierOption.Slow, buildOnchainDetail());
     });
 
@@ -682,8 +680,8 @@ describe('useOnchainFeeTierOptions', () => {
     expect(result.current.feeTier).toBe(tierBefore);
   });
 
-  it('still remembers the choice while there is no payment to rebuild', () => {
-    const { result } = renderHook(() =>
+  it('still remembers the choice while there is no payment to rebuild', async () => {
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: null,
         isSelfCustodial: true,
@@ -692,7 +690,7 @@ describe('useOnchainFeeTierOptions', () => {
       }),
     );
 
-    act(() => {
+    await act(() => {
       result.current.setFeeTier(FeeTierOption.Slow, null);
     });
 
@@ -700,8 +698,8 @@ describe('useOnchainFeeTierOptions', () => {
   });
 
   describe('custodial tier selection', () => {
-    it('maps each tier onto its payout speed and returns the rebuilt detail', () => {
-      const cases: Array<[FeeTierOption, PayoutSpeed]> = [
+    it('maps each tier onto its payout speed and returns the rebuilt detail', async () => {
+      const cases: [FeeTierOption, PayoutSpeed][] = [
         [FeeTierOption.Fast, PayoutSpeed.Fast],
         [FeeTierOption.Medium, PayoutSpeed.Medium],
         [FeeTierOption.Slow, PayoutSpeed.Slow],
@@ -709,7 +707,7 @@ describe('useOnchainFeeTierOptions', () => {
 
       for (const [tier, expectedSpeed] of cases) {
         mockSetPayoutSpeed.mockClear();
-        const { result } = renderHook(() =>
+        const { result } = await renderHook(() =>
           useOnchainFeeTierOptions({
             paymentDetail: buildCustodialOnchainDetail(),
             isSelfCustodial: false,
@@ -719,7 +717,7 @@ describe('useOnchainFeeTierOptions', () => {
         );
 
         let returned: unknown;
-        act(() => {
+        await act(() => {
           returned = result.current.setFeeTier(tier, buildCustodialOnchainDetail());
         });
 
@@ -729,8 +727,8 @@ describe('useOnchainFeeTierOptions', () => {
       }
     });
 
-    it('never rebuilds through the self-custodial wrapper', () => {
-      const { result } = renderHook(() =>
+    it('never rebuilds through the self-custodial wrapper', async () => {
+      const { result } = await renderHook(() =>
         useOnchainFeeTierOptions({
           paymentDetail: buildCustodialOnchainDetail(),
           isSelfCustodial: false,
@@ -739,15 +737,15 @@ describe('useOnchainFeeTierOptions', () => {
         }),
       );
 
-      act(() => {
+      await act(() => {
         result.current.setFeeTier(FeeTierOption.Slow, buildCustodialOnchainDetail());
       });
 
       expect(mockCreatePaymentDetail).not.toHaveBeenCalled();
     });
 
-    it('returns null when the detail predates payout speed support', () => {
-      const { result } = renderHook(() =>
+    it('returns null when the detail predates payout speed support', async () => {
+      const { result } = await renderHook(() =>
         useOnchainFeeTierOptions({
           paymentDetail: buildOnchainDetail(),
           isSelfCustodial: false,
@@ -757,15 +755,15 @@ describe('useOnchainFeeTierOptions', () => {
       );
 
       let returned: unknown;
-      act(() => {
+      await act(() => {
         returned = result.current.setFeeTier(FeeTierOption.Slow, buildOnchainDetail());
       });
 
       expect(returned).toBeNull();
     });
 
-    it('quotes through the endpoint the payment detail declares', () => {
-      renderHook(() =>
+    it('quotes through the endpoint the payment detail declares', async () => {
+      await renderHook(() =>
         useOnchainFeeTierOptions({
           paymentDetail: buildCustodialOnchainDetail({
             sendingWalletDescriptor: { currency: WalletCurrency.Usd, id: 'usd-w' },
@@ -792,8 +790,8 @@ describe('useOnchainFeeTierOptions', () => {
       );
     });
 
-    it('quotes the destination-specified amount rather than the settled one', () => {
-      renderHook(() =>
+    it('quotes the destination-specified amount rather than the settled one', async () => {
+      await renderHook(() =>
         useOnchainFeeTierOptions({
           paymentDetail: buildCustodialOnchainDetail({
             sendingWalletDescriptor: { currency: WalletCurrency.Usd, id: 'usd-w' },
@@ -825,8 +823,8 @@ describe('useOnchainFeeTierOptions', () => {
       );
     });
 
-    it('does not quote custodial fees while on a self-custodial account', () => {
-      renderHook(() =>
+    it('does not quote custodial fees while on a self-custodial account', async () => {
+      await renderHook(() =>
         useOnchainFeeTierOptions({
           paymentDetail: buildOnchainDetail(),
           isSelfCustodial: true,
@@ -841,8 +839,8 @@ describe('useOnchainFeeTierOptions', () => {
     });
   });
 
-  it('includes feeTierOptions for fast/medium/slow with the formatted sats label', () => {
-    const { result } = renderHook(() =>
+  it('includes feeTierOptions for fast/medium/slow with the formatted sats label', async () => {
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: null,
         isSelfCustodial: true,
@@ -859,10 +857,10 @@ describe('useOnchainFeeTierOptions', () => {
     ]);
   });
 
-  it('reports quoting only while the custodial rail is fetching', () => {
+  it('reports quoting only while the custodial rail is fetching', async () => {
     mockCustodialIsQuoting = true;
 
-    const { result: custodial } = renderHook(() =>
+    const { result: custodial } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildCustodialOnchainDetail(),
         isSelfCustodial: false,
@@ -873,7 +871,7 @@ describe('useOnchainFeeTierOptions', () => {
     expect(custodial.current.isQuotingFees).toBe(true);
 
     // The SDK answers locally, so a self-custodial send never shows the spinner.
-    const { result: selfCustodial } = renderHook(() =>
+    const { result: selfCustodial } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildOnchainDetail(),
         isSelfCustodial: true,
@@ -884,8 +882,8 @@ describe('useOnchainFeeTierOptions', () => {
     expect(selfCustodial.current.isQuotingFees).toBe(false);
   });
 
-  it('labels custodial options from the custodial quote, not the SDK one', () => {
-    const { result } = renderHook(() =>
+  it('labels custodial options from the custodial quote, not the SDK one', async () => {
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildCustodialOnchainDetail(),
         isSelfCustodial: false,
@@ -917,7 +915,7 @@ describe('useOnchainFeeTierOptions on Next', () => {
 
   it('quotes a self-custodial on-chain send on Next and judges it by the picked tier', async () => {
     mockSelfCustodialQuote.mockResolvedValueOnce(mockFeeTiers);
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildOnchainDetail(),
         isSelfCustodial: true,
@@ -944,7 +942,7 @@ describe('useOnchainFeeTierOptions on Next', () => {
 
   it('stops Next when the self-custodial quote fails', async () => {
     mockSelfCustodialQuote.mockResolvedValueOnce(null);
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildOnchainDetail(),
         isSelfCustodial: true,
@@ -962,7 +960,7 @@ describe('useOnchainFeeTierOptions on Next', () => {
   });
 
   it('never quotes the self-custodial rail on a custodial account', async () => {
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildCustodialOnchainDetail(),
         isSelfCustodial: false,
@@ -987,27 +985,29 @@ describe('useOnchainFeeTierOptions on Next', () => {
     });
   });
 
-  it('spins Next only while a self-custodial quote is out', () => {
+  it('spins Next only while a self-custodial quote is out', async () => {
     mockSelfCustodialIsQuoting = true;
-    const render = (isSelfCustodial: boolean) =>
-      renderHook(() =>
-        useOnchainFeeTierOptions({
-          paymentDetail: isSelfCustodial ? buildOnchainDetail() : buildCustodialOnchainDetail(),
-          isSelfCustodial,
-          paymentDestination: undefined,
-          convertMoneyAmount: undefined,
-        }),
+    const render = async (isSelfCustodial: boolean) =>
+      (
+        await renderHook(() =>
+          useOnchainFeeTierOptions({
+            paymentDetail: isSelfCustodial ? buildOnchainDetail() : buildCustodialOnchainDetail(),
+            isSelfCustodial,
+            paymentDestination: undefined,
+            convertMoneyAmount: undefined,
+          }),
+        )
       ).result.current;
 
-    expect(render(true).isQuotingFeesForNext).toBe(true);
-    expect(render(true).isQuotingFees).toBe(false);
-    expect(render(false).isQuotingFeesForNext).toBe(false);
+    expect((await render(true)).isQuotingFeesForNext).toBe(true);
+    expect((await render(true)).isQuotingFees).toBe(false);
+    expect((await render(false)).isQuotingFeesForNext).toBe(false);
   });
 
   it('shows a custodial quote failure without stopping Next', async () => {
     mockCustodialHasError = true;
     mockHasCustodialQuote = false;
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildCustodialOnchainDetail(),
         isSelfCustodial: false,
@@ -1025,11 +1025,11 @@ describe('useOnchainFeeTierOptions on Next', () => {
   });
 
   /** blink-mobile#4261: the address is the sending wallet's own, which no amount can fix. */
-  it('names a custodial self-payment and flags it, instead of the generic fee error', () => {
+  it('names a custodial self-payment and flags it, instead of the generic fee error', async () => {
     mockCustodialHasError = true;
     mockCustodialIsSelfPayment = true;
     mockHasCustodialQuote = false;
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildCustodialOnchainDetail(),
         isSelfCustodial: false,
@@ -1042,10 +1042,10 @@ describe('useOnchainFeeTierOptions on Next', () => {
     expect(result.current.isSelfPayment).toBe(true);
   });
 
-  it('never flags a self-payment for any other custodial fee failure', () => {
+  it('never flags a self-payment for any other custodial fee failure', async () => {
     mockCustodialHasError = true;
     mockHasCustodialQuote = false;
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainFeeTierOptions({
         paymentDetail: buildCustodialOnchainDetail(),
         isSelfCustodial: false,

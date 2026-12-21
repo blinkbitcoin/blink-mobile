@@ -1,8 +1,4 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import { toWalletMoneyAmount } from '@app/types/amounts';
-import type { NormalizedTransaction } from '@app/types/transaction';
-import { AccountType, toWalletId, type WalletState } from '@app/types/wallet';
-
 import {
   appendTransactions,
   findLatestOnchainReceiptId,
@@ -10,14 +6,19 @@ import {
   loadMoreTransactions,
   mergeOrderedTransactions,
 } from '@app/self-custodial/providers/wallet-snapshot';
+import { toWalletMoneyAmount } from '@app/types/amounts';
+import type { NormalizedTransaction } from '@app/types/transaction';
+import { AccountType, toWalletId, type WalletState } from '@app/types/wallet';
 
 const mockRecordError = jest.fn();
 const mockLog = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: mockRecordError, log: mockLog }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: mockRecordError, log: mockLog }),
+  }),
+);
 
 jest.mock('@app/self-custodial/config', () => ({
   SparkToken: { Label: 'USDB', Ticker: 'USDB' },
@@ -29,9 +30,12 @@ jest.mock('@app/self-custodial/config', () => ({
 const loadFreshSnapshotModule = () => {
   let mod: typeof import('@app/self-custodial/providers/wallet-snapshot') | undefined;
   jest.isolateModules(() => {
-    mod = require('@app/self-custodial/providers/wallet-snapshot');
+    mod = jest.requireActual<typeof import('@app/self-custodial/providers/wallet-snapshot')>(
+      '@app/self-custodial/providers/wallet-snapshot',
+    );
   });
-  return mod!;
+  if (!mod) throw new Error('wallet-snapshot failed to load in isolation');
+  return mod;
 };
 
 const createMockSdk = (overrides = {}) => ({
@@ -605,5 +609,21 @@ describe('findLatestOnchainReceiptId', () => {
     } as never;
 
     await expect(findLatestOnchainReceiptId(sdk)).rejects.toThrow('sdk offline');
+  });
+});
+
+describe('USDB token without decimals metadata', () => {
+  it('treats the raw token balance as cents when decimals are missing', async () => {
+    const sdk = createMockSdk({
+      tokenBalances: {
+        token1: { balance: 150000, tokenMetadata: { identifier: 'test-token-id' } },
+      },
+    });
+
+    const { wallets } = await getSelfCustodialWalletSnapshot(sdk as never);
+
+    // Looks off: falling back to 0 decimals shows 150000 base units as $1500.00, while
+    // fetchUsdbDecimals falls back to SparkToken.DefaultDecimals (6) for the same case.
+    expect(wallets[1].balance.amount).toBe(150000);
   });
 });

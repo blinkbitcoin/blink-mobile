@@ -1,7 +1,7 @@
-import { TotpCodeCheckParams } from '@app/types/two-factor-enforcement';
+import type { TotpCodeCheckParams } from '@app/types/two-factor-enforcement';
 
-import { isMigrationRoute, MigrationRouteName } from './migration-routes';
-import { RootStackParamList } from './stack-param-lists';
+import { isMigrationRoute, type MigrationRouteName } from './migration-routes';
+import type { RootStackParamList } from './stack-param-lists';
 import { isUnlockInProgress } from './unlock-routes';
 
 /** Every screen of the authenticator registration, from the onboarding to its done
@@ -48,7 +48,7 @@ const SETUP_KEY_BACKUP_ROUTE = 'totpRegistrationBackup' satisfies keyof RootStac
  * authenticator is on yet.
  */
 export const isSetupKeyAtStake = (
-  routes: ReadonlyArray<StackRoute & { params?: object }>,
+  routes: readonly (StackRoute & { params?: object })[],
 ): boolean => {
   const registrationTop = [...routes]
     .reverse()
@@ -64,7 +64,7 @@ export const isSetupKeyAtStake = (
  *  `lastIndex` when that route is no part of one. What lies below it is where the
  *  registration was started from. */
 export const totpRegistrationStart = (
-  routes: ReadonlyArray<StackRoute>,
+  routes: readonly StackRoute[],
   lastIndex = routes.length - 1,
 ): number => {
   const routesToLast = routes.slice(0, lastIndex + 1);
@@ -79,7 +79,7 @@ export const totpRegistrationStart = (
  *  From the first remedy up the stack is the gate's own, whatever the flow pushed after
  *  it. The gate stands in for the home only while there is no such screen, so it never
  *  tears one down; it waits for the user to come back. */
-export const hasWorkingScreenAboveHome = (routes: ReadonlyArray<StackRoute>): boolean => {
+export const hasWorkingScreenAboveHome = (routes: readonly StackRoute[]): boolean => {
   const homeIndex = routes.findIndex((route) => route.name === HOME_ROUTE);
   if (homeIndex === -1) return false;
   const routesAboveHome = routes.slice(homeIndex + 1);

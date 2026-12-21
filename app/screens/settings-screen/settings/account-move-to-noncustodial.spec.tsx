@@ -1,8 +1,6 @@
-import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react-native';
-
 import { MoveToNonCustodialSetting } from '@app/screens/settings-screen/settings/account-move-to-noncustodial';
 import { AccountType } from '@app/types/wallet';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 const mockNavigate = jest.fn();
 const mockActiveAccount = jest.fn();
@@ -63,44 +61,44 @@ describe('MoveToNonCustodialSetting', () => {
     };
   });
 
-  it('renders for custodial accounts', () => {
-    render(<MoveToNonCustodialSetting />);
+  it('renders for custodial accounts', async () => {
+    await render(<MoveToNonCustodialSetting />);
 
     expect(screen.getByTestId('settings-row')).toBeTruthy();
   });
 
-  it('does not render for self-custodial accounts', () => {
+  it('does not render for self-custodial accounts', async () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial });
 
-    render(<MoveToNonCustodialSetting />);
+    await render(<MoveToNonCustodialSetting />);
 
     expect(screen.queryByTestId('settings-row')).toBeNull();
   });
 
-  it('renders when no active account', () => {
+  it('renders when no active account', async () => {
     mockActiveAccount.mockReturnValue(undefined);
 
-    render(<MoveToNonCustodialSetting />);
+    await render(<MoveToNonCustodialSetting />);
 
     expect(screen.getByTestId('settings-row')).toBeTruthy();
   });
 
-  it('routes every entry through the migration dispatcher instead of deciding resume here', () => {
-    render(<MoveToNonCustodialSetting />);
+  it('routes every entry through the migration dispatcher instead of deciding resume here', async () => {
+    await render(<MoveToNonCustodialSetting />);
 
-    fireEvent.press(screen.getByTestId('settings-row'));
+    await fireEvent.press(screen.getByTestId('settings-row'));
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationEntry');
   });
 
-  it('hides the entry while the self-custodial kill-switch is off', () => {
+  it('hides the entry while the self-custodial kill-switch is off', async () => {
     mockFeatureFlags = {
       nonCustodialEnabled: false,
       remoteConfigReady: true,
       isNonCustodialFlagSettled: true,
     };
 
-    render(<MoveToNonCustodialSetting />);
+    await render(<MoveToNonCustodialSetting />);
 
     expect(screen.queryByTestId('settings-row')).toBeNull();
   });

@@ -1,14 +1,3 @@
-import React from 'react';
-
-import { ScrollView, StyleSheet } from 'react-native';
-import { act, render, screen, within } from '@testing-library/react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
-import { ThemeProvider } from '@rn-vui/themed';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { HeaderHeightContext } from '@react-navigation/elements';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { Screen } from '@app/components/screen';
 import theme from '@app/rne-theme/theme';
 import { AMOUNT_SLIDER_TEST_ID } from '@app/screens/send-bitcoin-screen/amount-entry/amount-slider';
 import {
@@ -16,12 +5,11 @@ import {
   createIntraledgerPaymentDetails,
   createNoAmountLightningPaymentDetails,
 } from '@app/screens/send-bitcoin-screen/payment-details';
-import { FeeTierSelector } from '@app/screens/send-bitcoin-screen/fee-tier-selector';
 import SendBitcoinDetailsScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-details-screen';
 import {
+  type MoneyAmount,
   toBtcMoneyAmount,
   toDisplayAmount,
-  type MoneyAmount,
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 import { SATS_DISPLAY_CURRENCY } from '@app/types/price';
@@ -30,6 +18,13 @@ import {
   priceOfCurrencyInCurrencyFromRates,
   satsOnlyPriceOfCurrencyInCurrency,
 } from '@app/utils/price-conversion';
+import { HeaderHeightContext } from '@react-navigation/elements';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, render, screen, within } from '@testing-library/react-native';
+import type React from 'react';
+import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 const mockSendWallets = jest.fn();
 const mockCreatePaymentDetail = jest.fn();
@@ -58,6 +53,22 @@ const RESTRICTED_WALLETS = {
   usdWallet: undefined,
   loading: false,
 };
+
+/** Test Renderer exposes host elements only, so the real button renders inside a probe
+ *  that records the props it was given. */
+const mockPrimaryButtonProps = jest.fn();
+jest.mock('@app/components/atomic/blink-primary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/blink-primary-button');
+  const { createElement } = jest.requireActual('react');
+  return {
+    ...actual,
+    BlinkPrimaryButton: (props: Record<string, unknown>) => {
+      mockPrimaryButtonProps(props);
+      return createElement(actual.BlinkPrimaryButton, props);
+    },
+  };
+});
+const primaryButtonProps = (): { disabled?: boolean } => mockPrimaryButtonProps.mock.lastCall?.[0];
 
 jest.mock('@app/screens/send-bitcoin-screen/hooks/use-send-wallets', () => ({
   useSendWallets: () => mockSendWallets(),
@@ -130,7 +141,7 @@ jest.mock('@app/hooks/use-clipboard', () => ({
 }));
 
 const PERSISTENT_STATE = {
-  persistentState: { galoyInstance: { id: 'Main' } },
+  persistentState: { blinkInstance: { id: 'Main' } },
   updateState: jest.fn(),
 };
 
@@ -164,8 +175,10 @@ jest.mock('@app/components/currency-keyboard', () => ({
     return <View testID="currency-keyboard" />;
   },
 }));
+const mockHeroProps = jest.fn();
 jest.mock('@app/screens/send-bitcoin-screen/send-hero', () => ({
-  SendHero: () => {
+  SendHero: (props: Record<string, unknown>) => {
+    mockHeroProps(props);
     const { View } = jest.requireActual('react-native');
     return <View testID="send-hero" />;
   },
@@ -192,12 +205,16 @@ jest.mock('@app/screens/send-bitcoin-screen/send-bitcoin-details-extra-info', ()
   },
 }));
 
+/** Screen stands in as a host view; the props it is handed are recorded. */
+const mockScreenProps = jest.fn();
 jest.mock('@app/components/screen', () => {
   const ReactActual = jest.requireActual('react');
   const { View } = jest.requireActual('react-native');
   return {
-    Screen: ({ children }: { children?: React.ReactNode }) =>
-      ReactActual.createElement(View, { testID: 'screen' }, children),
+    Screen: ({ children, ...props }: { children?: React.ReactNode }) => {
+      mockScreenProps(props);
+      return ReactActual.createElement(View, { testID: 'screen' }, children);
+    },
   };
 });
 
@@ -272,26 +289,26 @@ describe('SendBitcoinDetailsScreen region gate', () => {
    * region has answered is what left a restricted user sending from the dollar wallet the
    * verdict had just withdrawn.
    */
-  it('does not choose a sending wallet while the region is still resolving', () => {
+  it('does not choose a sending wallet while the region is still resolving', async () => {
     mockSendWallets.mockReturnValue(PENDING_WALLETS);
 
-    renderScreen();
+    await renderScreen();
 
     expect(mockCreatePaymentDetail).not.toHaveBeenCalled();
   });
 
   /** Holding is not blanking: the wait has to be visible, or the user stares at an empty
    *  screen for as long as the country takes. */
-  it('shows a loader while the region is still resolving', () => {
+  it('shows a loader while the region is still resolving', async () => {
     mockSendWallets.mockReturnValue(PENDING_WALLETS);
 
-    const { getByTestId } = renderScreen();
+    const { getByTestId } = await renderScreen();
 
     expect(getByTestId(PENDING_TEST_ID)).toBeTruthy();
   });
 
-  it('chooses the sending wallet once the region resolves', () => {
-    renderScreen();
+  it('chooses the sending wallet once the region resolves', async () => {
+    await renderScreen();
 
     expect(mockCreatePaymentDetail).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -302,12 +319,12 @@ describe('SendBitcoinDetailsScreen region gate', () => {
 
   /** The whole point of the hold: the wallet the screen commits to is the one that survived
    *  the verdict, not the one that was on offer before it. */
-  it('never seeds from the dollar wallet the restriction withdrew', () => {
+  it('never seeds from the dollar wallet the restriction withdrew', async () => {
     mockSendWallets.mockReturnValue(PENDING_WALLETS);
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
 
     mockSendWallets.mockReturnValue(RESTRICTED_WALLETS);
-    rerender(
+    await rerender(
       <Wrapper>
         <SendBitcoinDetailsScreen route={route} />
       </Wrapper>,
@@ -323,11 +340,11 @@ describe('SendBitcoinDetailsScreen region gate', () => {
 
   /** A caller that judged which wallet can pay names it, and the screen seeds from that
    *  one rather than from the flow's default, as long as the flow still offers it. */
-  it('seeds from the wallet the caller asked for when the flow offers it', () => {
+  it('seeds from the wallet the caller asked for when the flow offers it', async () => {
     mockSendWallets.mockReturnValue({ ...PENDING_WALLETS, loading: false });
     const requested = routeAskingFor(BTC_WALLET.id);
 
-    render(
+    await render(
       <Wrapper>
         <SendBitcoinDetailsScreen route={requested} />
       </Wrapper>,
@@ -342,10 +359,10 @@ describe('SendBitcoinDetailsScreen region gate', () => {
 
   /** A wallet the flow no longer offers, the dollar wallet a restriction withdrew, is not
    *  brought back by naming it: the default stands. */
-  it('falls back to the default when the wallet asked for is not offered', () => {
+  it('falls back to the default when the wallet asked for is not offered', async () => {
     const requested = routeAskingFor(USD_WALLET.id);
 
-    render(
+    await render(
       <Wrapper>
         <SendBitcoinDetailsScreen route={requested} />
       </Wrapper>,
@@ -358,8 +375,8 @@ describe('SendBitcoinDetailsScreen region gate', () => {
     );
   });
 
-  it('stops showing the loader once the region resolves', () => {
-    const { queryByTestId } = renderScreen();
+  it('stops showing the loader once the region resolves', async () => {
+    const { queryByTestId } = await renderScreen();
 
     expect(queryByTestId(PENDING_TEST_ID)).toBeNull();
   });
@@ -430,35 +447,44 @@ describe('SendBitcoinDetailsScreen when a rate arrives after an amount was typed
     });
   });
 
-  it('keeps the amount, what it settles to, and the way forward', () => {
-    const { rerender } = renderScreen();
-    act(() => {
+  it('keeps the amount, what it settles to, and the way forward', async () => {
+    const { rerender } = await renderScreen();
+    await act(() => {
       lastOnAmountChange()(toDisplayAmount({ amount: 1000, currencyCode: SATS_DISPLAY_CURRENCY }));
     });
-    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.disabled).toBe(false);
+    expect(primaryButtonProps().disabled).toBe(false);
 
     PRICE_CONVERSION.convertMoneyAmount = inUsd;
     PRICE_CONVERSION.displayCurrency = 'USD';
-    rerender(
+    await rerender(
       <Wrapper>
         <SendBitcoinDetailsScreen route={route} />
       </Wrapper>,
     );
 
     expect(amountsSet[amountsSet.length - 1]).toEqual(toBtcMoneyAmount(1000));
-    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.disabled).toBe(false);
+    expect(primaryButtonProps().disabled).toBe(false);
   });
 });
+
+/** The screen's one scroll view, as the host element the ScrollView renders. */
+const scrollView = () => {
+  const [found] = screen.container.queryAll((node) => node.type === 'RCTScrollView');
+  if (!found) throw new Error('no scroll view rendered');
+  return found;
+};
 
 /** A short phone spaces the fields, the keypad and the CTA an even 10 apart. */
 describe('SendBitcoinDetailsScreen spacing', () => {
   const styleOf = (testID: string) =>
     StyleSheet.flatten(screen.getByTestId(testID).props.style) ?? {};
   const aboveCta = () =>
-    StyleSheet.flatten(screen.UNSAFE_getByType(GaloyPrimaryButton).props.containerStyle)?.marginTop;
+    StyleSheet.flatten(
+      (mockPrimaryButtonProps.mock.lastCall?.[0] as { containerStyle?: StyleProp<ViewStyle> })
+        ?.containerStyle,
+    )?.marginTop;
   const gaps = () => ({
-    blocks: StyleSheet.flatten(screen.UNSAFE_getByType(ScrollView).props.contentContainerStyle)
-      ?.rowGap,
+    blocks: StyleSheet.flatten(scrollView().props.contentContainerStyle)?.rowGap,
     fields: styleOf('send-amount-fields').rowGap,
     abovePad: styleOf('send-amount-keypad').paddingTop,
     aboveCta: aboveCta(),
@@ -485,33 +511,33 @@ describe('SendBitcoinDetailsScreen spacing', () => {
     FEE_TIER_OPTIONS.isOnchain = false;
   });
 
-  it('keeps 14 between blocks and fields, 14 above the keypad and 20 above the CTA', () => {
-    renderScreen();
+  it('keeps 14 between blocks and fields, 14 above the keypad and 20 above the CTA', async () => {
+    await renderScreen();
 
     expect(gaps()).toEqual({ blocks: 14, fields: 14, abovePad: 14, aboveCta: 20 });
   });
 
-  it('sets every gap to 10 on a small device', () => {
+  it('sets every gap to 10 on a small device', async () => {
     mockIsSmallDevice = true;
-    renderScreen();
+    await renderScreen();
 
     expect(gaps()).toEqual({ blocks: 10, fields: 10, abovePad: 10, aboveCta: 10 });
   });
 
   /** On-chain adds the fee tiers above the note: the tallest amount step. */
-  it('spaces the on-chain fee tiers 10 apart with the other fields on a small device', () => {
+  it('spaces the on-chain fee tiers 10 apart with the other fields on a small device', async () => {
     mockIsSmallDevice = true;
     FEE_TIER_OPTIONS.isOnchain = true;
-    renderScreen();
+    await renderScreen();
 
     expect(
-      within(screen.getByTestId('send-amount-fields')).UNSAFE_getByType(FeeTierSelector),
+      within(screen.getByTestId('send-amount-fields')).getByTestId('fee-tier-dropdown'),
     ).toBeTruthy();
     expect(gaps()).toEqual({ blocks: 10, fields: 10, abovePad: 10, aboveCta: 10 });
   });
 
   /** A fixed-amount invoice has no keypad; the CTA still sits 10 under the fields. */
-  it('keeps the CTA 10 under the fields when a fixed amount leaves no keypad', () => {
+  it('keeps the CTA 10 under the fields when a fixed amount leaves no keypad', async () => {
     mockIsSmallDevice = true;
     mockCreatePaymentDetail.mockImplementation(({ convertMoneyAmount, sendingWalletDescriptor }) =>
       createAmountLightningPaymentDetails({
@@ -521,7 +547,7 @@ describe('SendBitcoinDetailsScreen spacing', () => {
         sendingWalletDescriptor,
       }),
     );
-    renderScreen();
+    await renderScreen();
 
     expect(screen.queryByTestId('send-amount-keypad')).toBeNull();
     expect(styleOf('send-amount-fields').rowGap).toBe(10);
@@ -555,27 +581,26 @@ describe('SendBitcoinDetailsScreen under its back arrow', () => {
     );
   });
 
-  const scrollTop = () =>
-    StyleSheet.flatten(screen.UNSAFE_getByType(ScrollView).props.style)?.marginTop;
+  const scrollTop = () => StyleSheet.flatten(scrollView().props.style)?.marginTop;
 
-  it("starts the scroll 20 above the foot of the header's band", () => {
-    renderUnderHeader(47 + 56);
+  it("starts the scroll 20 above the foot of the header's band", async () => {
+    await renderUnderHeader(47 + 56);
 
     expect(scrollTop()).toBe(47 + 56 - 20);
   });
 
-  it("starts it at the screen's top where no header is drawn", () => {
-    renderUnderHeader(undefined);
+  it("starts it at the screen's top where no header is drawn", async () => {
+    await renderUnderHeader(undefined);
 
     expect(scrollTop()).toBe(0);
   });
 
   /** The screen is no longer pushed down by a header, so the keyboard is measured from
    *  the window's top: no offset of either kind, which Screen takes as 0. */
-  it("offsets the keyboard from the window's top", () => {
-    renderUnderHeader(47 + 56);
+  it("offsets the keyboard from the window's top", async () => {
+    await renderUnderHeader(47 + 56);
 
-    const { keyboardOffset, keyboardVerticalOffset } = screen.UNSAFE_getByType(Screen).props;
+    const { keyboardOffset, keyboardVerticalOffset } = mockScreenProps.mock.lastCall?.[0] ?? {};
     expect(keyboardOffset).toBeUndefined();
     expect(keyboardVerticalOffset).toBeUndefined();
   });
@@ -586,7 +611,7 @@ describe('SendBitcoinDetailsScreen under its back arrow', () => {
 describe('SendBitcoinDetailsScreen field order', () => {
   const FIELDS = ['fee-tier-dropdown', 'note-input', 'send-wallet-summary', 'currency-keyboard'];
 
-  type Node = { props?: { testID?: string }; children?: Array<Node | string> | null };
+  type Node = { props?: { testID?: string }; children?: (Node | string)[] | null };
 
   /** The fields in the order the screen lays them out, top to bottom. */
   const fieldOrder = () => {
@@ -619,15 +644,15 @@ describe('SendBitcoinDetailsScreen field order', () => {
     FEE_TIER_OPTIONS.isOnchain = false;
   });
 
-  it('puts the priority and the note above the wallet card on an on-chain send', () => {
+  it('puts the priority and the note above the wallet card on an on-chain send', async () => {
     FEE_TIER_OPTIONS.isOnchain = true;
-    renderScreen();
+    await renderScreen();
 
     expect(fieldOrder()).toEqual(FIELDS);
   });
 
-  it('puts the note above the wallet card where there is no priority to pick', () => {
-    renderScreen();
+  it('puts the note above the wallet card where there is no priority to pick', async () => {
+    await renderScreen();
 
     expect(fieldOrder()).toEqual(['note-input', 'send-wallet-summary', 'currency-keyboard']);
   });
@@ -636,7 +661,7 @@ describe('SendBitcoinDetailsScreen field order', () => {
 /** Errors sit in a slot under the amount, above the slider: empty by default, one line high,
  *  and the only gap between the two, so a one-line error moves nothing (blink-wip#2354). */
 describe('SendBitcoinDetailsScreen error slot', () => {
-  type Node = { props?: { testID?: string }; children?: Array<Node | string> | null };
+  type Node = { props?: { testID?: string }; children?: (Node | string)[] | null };
 
   const ORDER = ['send-hero', 'send-extra-info', AMOUNT_SLIDER_TEST_ID, 'note-input'];
 
@@ -667,14 +692,14 @@ describe('SendBitcoinDetailsScreen error slot', () => {
     );
   });
 
-  it('puts the error between the amount and the slider, above the fields', () => {
-    renderScreen();
+  it('puts the error between the amount and the slider, above the fields', async () => {
+    await renderScreen();
 
     expect(order()).toEqual(ORDER);
   });
 
-  it('holds one 24-high line flush between the amount and the slider', () => {
-    renderScreen();
+  it('holds one 24-high line flush between the amount and the slider', async () => {
+    await renderScreen();
 
     /** The nearest native view above a node, past the components that wrap it. */
     const viewAbove = (node: ReactTestInstance | null) => {
@@ -699,13 +724,13 @@ describe('SendBitcoinDetailsScreen destination copy', () => {
   });
 
   /** The hero stands in as a bare view; the tap is the one the screen hands it. */
-  const tapCaption = () => {
-    let hero: ReactTestInstance | null = screen.getByTestId('send-hero');
-    while (hero && !hero.props.onCaptionPress) hero = hero.parent;
-    act(() => hero?.props.onCaptionPress());
+  const tapCaption = async () => {
+    const hero = mockHeroProps.mock.lastCall?.[0] as { onCaptionPress?: () => void } | undefined;
+    if (!hero?.onCaptionPress) throw new Error('the hero was handed no caption press');
+    await act(async () => hero.onCaptionPress?.());
   };
 
-  it("copies a username with the instance's host", () => {
+  it("copies a username with the instance's host", async () => {
     mockCreatePaymentDetail.mockImplementation(({ convertMoneyAmount, sendingWalletDescriptor }) =>
       createIntraledgerPaymentDetails({
         handle: 'alice',
@@ -715,16 +740,16 @@ describe('SendBitcoinDetailsScreen destination copy', () => {
         sendingWalletDescriptor,
       }),
     );
-    renderScreen();
+    await renderScreen();
 
-    tapCaption();
+    await tapCaption();
 
     expect(CLIPBOARD.copyToClipboard).toHaveBeenCalledWith(
       expect.objectContaining({ content: 'alice@blink.sv' }),
     );
   });
 
-  it('copies an invoice whole', () => {
+  it('copies an invoice whole', async () => {
     mockCreatePaymentDetail.mockImplementation(({ convertMoneyAmount, sendingWalletDescriptor }) =>
       createNoAmountLightningPaymentDetails({
         paymentRequest: 'lnbc1noamount',
@@ -733,9 +758,9 @@ describe('SendBitcoinDetailsScreen destination copy', () => {
         sendingWalletDescriptor,
       }),
     );
-    renderScreen();
+    await renderScreen();
 
-    tapCaption();
+    await tapCaption();
 
     expect(CLIPBOARD.copyToClipboard).toHaveBeenCalledWith(
       expect.objectContaining({ content: 'lnbc1noamount' }),

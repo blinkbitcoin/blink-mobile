@@ -1,10 +1,9 @@
-import React, { PropsWithChildren } from 'react';
-
-import { renderHook } from '@testing-library/react-native';
-import { createTheme, ThemeProvider } from '@rn-vui/themed';
-
 import { useScreenSecurity } from '@app/hooks/use-screen-security';
 import { dark, light } from '@app/rne-theme/colors';
+import { createTheme, ThemeProvider } from '@rn-vui/themed';
+import { renderHook } from '@testing-library/react-native';
+import type React from 'react';
+import type { PropsWithChildren } from 'react';
 
 import { flushEffects } from '../../__tests__/helpers/flush-effects';
 
@@ -64,7 +63,7 @@ describe('useScreenSecurity through the real screen-guard manager', () => {
     const pendingDark = deferred();
     mockRegister.mockReturnValueOnce(pendingLight.promise).mockReturnValueOnce(pendingDark.promise);
 
-    const { result, rerender, unmount } = renderHook(() => useScreenSecurity(), {
+    const { result, rerender, unmount } = await renderHook(() => useScreenSecurity(), {
       wrapper: ThemedWrapper,
     });
     await flushEffects();
@@ -74,7 +73,7 @@ describe('useScreenSecurity through the real screen-guard manager', () => {
     });
 
     mode = 'dark';
-    rerender({});
+    await rerender({});
     pendingLight.resolve();
     await flushEffects();
 
@@ -91,7 +90,7 @@ describe('useScreenSecurity through the real screen-guard manager', () => {
     await flushEffects();
     expect(result.current).toBe('active');
 
-    unmount();
+    await unmount();
     await flushEffects();
     expect(mockUnregister).toHaveBeenCalledTimes(1);
     expect(mockReportError).not.toHaveBeenCalled();

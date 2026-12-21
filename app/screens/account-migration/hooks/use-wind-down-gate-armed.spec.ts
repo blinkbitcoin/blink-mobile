@@ -1,8 +1,7 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useWindDownGateArmed } from '@app/screens/account-migration/hooks/use-wind-down-gate-armed';
-import { WindDownStatus } from '@app/types/wind-down';
 import { AccountType } from '@app/types/wallet';
+import { WindDownStatus } from '@app/types/wind-down';
+import { renderHook } from '@testing-library/react-native';
 
 let mockAccountType: AccountType = AccountType.Custodial;
 
@@ -25,33 +24,33 @@ describe('useWindDownGateArmed', () => {
     mockStatus = WindDownStatus.PreCutoff;
   });
 
-  it('arms for a custodial account once the server reports the closure', () => {
+  it('arms for a custodial account once the server reports the closure', async () => {
     mockStatus = WindDownStatus.GatedClosed;
 
-    const { result } = renderHook(() => useWindDownGateArmed());
+    const { result } = await renderHook(() => useWindDownGateArmed());
 
     expect(result.current).toBe(true);
   });
 
-  it('stays unarmed before the closure', () => {
-    const { result } = renderHook(() => useWindDownGateArmed());
+  it('stays unarmed before the closure', async () => {
+    const { result } = await renderHook(() => useWindDownGateArmed());
 
     expect(result.current).toBe(false);
   });
 
-  it('stays unarmed for an account the wind-down does not affect', () => {
+  it('stays unarmed for an account the wind-down does not affect', async () => {
     mockStatus = null;
 
-    const { result } = renderHook(() => useWindDownGateArmed());
+    const { result } = await renderHook(() => useWindDownGateArmed());
 
     expect(result.current).toBe(false);
   });
 
-  it('never arms for a self-custodial account', () => {
+  it('never arms for a self-custodial account', async () => {
     mockAccountType = AccountType.SelfCustodial;
     mockStatus = WindDownStatus.GatedClosed;
 
-    const { result } = renderHook(() => useWindDownGateArmed());
+    const { result } = await renderHook(() => useWindDownGateArmed());
 
     expect(result.current).toBe(false);
   });

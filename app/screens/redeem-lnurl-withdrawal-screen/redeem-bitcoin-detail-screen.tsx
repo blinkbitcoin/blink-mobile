@@ -1,13 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { TouchableWithoutFeedback } from 'react-native-gesture-handler';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
 import { AmountInput } from '@app/components/amount-input';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { usePaymentRequestQuery, WalletCurrency } from '@app/graphql/generated';
 import { getBtcWallet } from '@app/graphql/wallets-utils';
@@ -15,16 +7,24 @@ import { usePriceConversion } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { usePayments } from '@app/hooks/use-payments';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import {
   DisplayCurrency,
-  MoneyAmount,
+  type MoneyAmount,
   toBtcMoneyAmount,
-  WalletOrDisplayCurrency,
+  type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 import { AccountType } from '@app/types/wallet';
 import { msatsToSats } from '@app/utils/amounts';
 import { testProps } from '@app/utils/testProps';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { Pressable } from 'react-native-gesture-handler';
 
 type Prop = {
   route: RouteProp<RootStackParamList, 'redeemBitcoinDetail'>;
@@ -77,6 +77,7 @@ const RedeemBitcoinDetailScreen: React.FC<Prop> = ({ route }) => {
   const { convertMoneyAmount } = usePriceConversion();
 
   if (!convertMoneyAmount) {
+    // biome-ignore lint/suspicious/noConsole: deliberate diagnostic when price conversion is unavailable (pinned by a test)
     console.log('convertMoneyAmount is undefined');
     return null;
   }
@@ -119,16 +120,16 @@ const RedeemBitcoinDetailScreen: React.FC<Prop> = ({ route }) => {
     <Screen preset="scroll" style={styles.contentContainer}>
       {usdWalletId && (
         <View style={styles.tabRow}>
-          <TouchableWithoutFeedback onPress={() => setReceiveCurrency(WalletCurrency.Btc)}>
+          <Pressable onPress={() => setReceiveCurrency(WalletCurrency.Btc)}>
             <View>
               <Text>BTC</Text>
             </View>
-          </TouchableWithoutFeedback>
-          <TouchableWithoutFeedback onPress={() => setReceiveCurrency(WalletCurrency.Usd)}>
+          </Pressable>
+          <Pressable onPress={() => setReceiveCurrency(WalletCurrency.Usd)}>
             <View>
               <Text>USD</Text>
             </View>
-          </TouchableWithoutFeedback>
+          </Pressable>
         </View>
       )}
       <View style={[styles.inputForm, styles.container]}>
@@ -171,7 +172,7 @@ const RedeemBitcoinDetailScreen: React.FC<Prop> = ({ route }) => {
           )}
         </View>
 
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.RedeemBitcoinScreen.redeemBitcoin()}
           disabled={!validAmount}
           onPress={navigate}

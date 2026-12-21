@@ -1,8 +1,7 @@
-import React from 'react';
-import { View } from 'react-native';
-
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { Text, makeStyles } from '@rn-vui/themed';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 import { NewPlacePinShape, OUTLINED_PIN_HEIGHT, OUTLINED_PIN_TIP_Y } from './pin-shape';
 

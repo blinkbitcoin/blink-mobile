@@ -21,7 +21,7 @@ import {
 } from '@app/custodial/two-factor-enforcement';
 import { WalletCurrency } from '@app/graphql/generated';
 import {
-  TwoFactorEnforcementRecord,
+  type TwoFactorEnforcementRecord,
   TwoFactorReminderReason,
   TwoFactorSessionPrompt,
   TwoFactorTier,

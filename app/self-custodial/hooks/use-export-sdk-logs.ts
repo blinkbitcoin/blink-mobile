@@ -1,15 +1,14 @@
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useAppConfig } from '@app/hooks/use-app-config';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { AccountType } from '@app/types/wallet';
+import { shareTextFile } from '@app/utils/share-file';
 import { useState } from 'react';
 import { Platform } from 'react-native';
 import { getReadableVersion } from 'react-native-device-info';
 
-import { useAppConfig } from '@app/hooks/use-app-config';
-import { useAccountRegistry } from '@app/hooks/use-account-registry';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { AccountType } from '@app/types/wallet';
-import { shareTextFile } from '@app/utils/share-file';
-
 import { networkLabelFor } from '../config';
-import { SDK_LOG_EXPORT_BASENAME, exportSdkLogs } from '../diagnostics/export-sdk-logs';
+import { exportSdkLogs, SDK_LOG_EXPORT_BASENAME } from '../diagnostics/export-sdk-logs';
 import { buildLogExportHeader } from '../diagnostics/log-export-header';
 
 import { useSelfCustodialAccountMode } from './use-self-custodial-account-mode';
@@ -62,7 +61,7 @@ export const useExportSdkLogs = () => {
 
     const shared = await shareTextFile(path, {
       title: SDK_LOG_EXPORT_BASENAME,
-      subject: LL.support.defaultEmailSubject({ bankName: appConfig.galoyInstance.name }),
+      subject: LL.support.defaultEmailSubject({ bankName: appConfig.blinkInstance.name }),
     });
     return shared ? ExportLogsOutcome.Shared : ExportLogsOutcome.Dismissed;
   };

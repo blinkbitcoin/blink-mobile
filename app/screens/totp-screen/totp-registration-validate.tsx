@@ -1,6 +1,3 @@
-import React, { useCallback, useState } from 'react';
-import { Alert } from 'react-native';
-
 import { gql } from '@apollo/client';
 import { CodeInput } from '@app/components/code-input';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
@@ -13,10 +10,13 @@ import { isNetworkFailure } from '@app/graphql/transport-error';
 import { useAppConfig } from '@app/hooks';
 import { useCodeCheckHold } from '@app/hooks/use-code-check-hold';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { logTwoFactorSetupCompleted } from '@app/utils/analytics';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
+import { useCallback, useState } from 'react';
+import { Alert } from 'react-native';
 
 import { useTotpRegistrationFlow } from './hooks/use-totp-registration-flow';
 
@@ -140,6 +140,7 @@ export const TotpRegistrationValidateScreen: React.FC<Props> = ({ route }) => {
           complete(userId);
           return;
         }
+        // biome-ignore lint/suspicious/noConsole: intentional error diagnostic for a failed 2FA registration; the spec pins it
         console.error(err);
         Alert.alert(LL.common.error());
       } finally {

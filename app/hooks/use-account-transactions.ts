@@ -1,13 +1,12 @@
-import { useCallback, useMemo } from 'react';
-import { useApolloClient } from '@apollo/client';
-
+import { useApolloClient } from '@apollo/client/react';
 import {
   HomeAuthedDocument,
-  HomeAuthedQuery,
-  TransactionFragment,
+  type HomeAuthedQuery,
+  type TransactionFragment,
   TxDirection,
   TxStatus,
 } from '@app/graphql/generated';
+import { useCallback, useMemo } from 'react';
 
 type AccountTransactionsParams = {
   isSelfCustodial: boolean;

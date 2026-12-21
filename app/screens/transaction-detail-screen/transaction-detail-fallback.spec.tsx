@@ -1,9 +1,6 @@
-import React from 'react';
-
-import { fireEvent, render } from '@testing-library/react-native';
-
 import type { ResolveTransactionAccountStatus } from '@app/hooks/use-resolve-transaction-account';
 import { TransactionDetailScreen } from '@app/screens/transaction-detail-screen/transaction-detail-screen';
+import { fireEvent, render } from '@testing-library/react-native';
 
 jest.mock('@rn-vui/themed', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockThemedText(),
@@ -27,17 +24,17 @@ jest.mock('@app/components/transaction-date', () => ({
   TransactionDate: () => null,
 }));
 
-jest.mock('@app/components/atomic/galoy-info', () => ({
-  GaloyInfo: () => null,
+jest.mock('@app/components/atomic/blink-info', () => ({
+  BlinkInfo: () => null,
 }));
 
-jest.mock('@app/components/atomic/galoy-icon-button', () =>
-  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockGaloyIconButton(),
+jest.mock('@app/components/atomic/blink-icon-button', () =>
+  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockBlinkIconButton(),
 );
-jest.mock('@app/components/atomic/galoy-primary-button', () =>
+jest.mock('@app/components/atomic/blink-primary-button', () =>
   jest
     .requireActual('../../../__tests__/helpers/transaction-detail-mocks')
-    .mockGaloyPrimaryButton(),
+    .mockBlinkPrimaryButton(),
 );
 
 jest.mock('@app/components/transaction-item', () => ({
@@ -45,8 +42,8 @@ jest.mock('@app/components/transaction-item', () => ({
 }));
 
 const mockUseFragment = jest.fn();
-jest.mock('@apollo/client', () => ({
-  ...jest.requireActual('@apollo/client'),
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
   useFragment: () => mockUseFragment(),
 }));
 
@@ -107,7 +104,7 @@ const route = {
   params: { txid: 'tx-1', recipientUserId: 'user-b' },
 } as never;
 
-const renderWithStatus = (status: ResolveTransactionAccountStatus) => {
+const renderWithStatus = async (status: ResolveTransactionAccountStatus) => {
   mockResolveStatus = status;
   mockUseFragment.mockReturnValue({ data: {} });
   return render(<TransactionDetailScreen route={route} />);
@@ -122,8 +119,8 @@ describe('TransactionDetailScreen resolver fallback', () => {
     mockSelfCustodialWallet.allTransactions = [];
   });
 
-  it('passes txid, cache state and the payload hint to the resolver', () => {
-    renderWithStatus('resolving');
+  it('passes txid, cache state and the payload hint to the resolver', async () => {
+    await renderWithStatus('resolving');
 
     expect(mockUseResolveTransactionAccount).toHaveBeenCalledWith({
       txid: 'tx-1',
@@ -132,49 +129,49 @@ describe('TransactionDetailScreen resolver fallback', () => {
     });
   });
 
-  it('shows the finding-account state while resolving', () => {
-    const { getByText, queryByText } = renderWithStatus('resolving');
+  it('shows the finding-account state while resolving', async () => {
+    const { getByText, queryByText } = await renderWithStatus('resolving');
 
     expect(getByText('finding-account')).toBeTruthy();
     expect(queryByText('tx-not-found')).toBeNull();
   });
 
-  it('shows the finding-account state while switching accounts', () => {
-    const { getByText } = renderWithStatus('switching');
+  it('shows the finding-account state while switching accounts', async () => {
+    const { getByText } = await renderWithStatus('switching');
 
     expect(getByText('finding-account')).toBeTruthy();
   });
 
-  it('shows the not-found message when no account owns the tx', () => {
-    const { getByText, queryByText } = renderWithStatus('notFound');
+  it('shows the not-found message when no account owns the tx', async () => {
+    const { getByText, queryByText } = await renderWithStatus('notFound');
 
     expect(getByText('tx-not-found')).toBeTruthy();
     expect(queryByText('try-again')).toBeNull();
   });
 
-  it('shows the failure message with a working retry when probing failed', () => {
-    const { getByText, getByTestId } = renderWithStatus('probeFailed');
+  it('shows the failure message with a working retry when probing failed', async () => {
+    const { getByText, getByTestId } = await renderWithStatus('probeFailed');
 
     expect(getByText('tx-load-failed')).toBeTruthy();
 
-    fireEvent.press(getByTestId('primary-button'));
+    await fireEvent.press(getByTestId('primary-button'));
     expect(mockRetry).toHaveBeenCalledTimes(1);
   });
 
-  it('falls back to the failure message when resolved but the fragment stayed empty', () => {
-    const { getByText } = renderWithStatus('resolved');
+  it('falls back to the failure message when resolved but the fragment stayed empty', async () => {
+    const { getByText } = await renderWithStatus('resolved');
 
     expect(getByText('tx-load-failed')).toBeTruthy();
   });
 
-  it('reports hasTx when the active self-custodial wallet holds the tx in memory', () => {
+  it('reports hasTx when the active self-custodial wallet holds the tx in memory', async () => {
     // hasTx keeps the resolver settled on "resolved"; with the fragment still
     // empty the screen must show the actionable failure state, not a spinner.
     mockResolveStatus = 'resolved';
     mockActiveWallet = { isSelfCustodial: true, wallets: [] };
     mockSelfCustodialWallet.allTransactions = [{ id: 'tx-1', paymentType: 'spark' }];
     mockUseFragment.mockReturnValue({ data: {} });
-    const { getByText, queryByText } = render(<TransactionDetailScreen route={route} />);
+    const { getByText, queryByText } = await render(<TransactionDetailScreen route={route} />);
 
     expect(mockUseResolveTransactionAccount).toHaveBeenCalledWith(
       expect.objectContaining({ hasTx: true }),
@@ -183,12 +180,12 @@ describe('TransactionDetailScreen resolver fallback', () => {
     expect(queryByText('finding-account')).toBeNull();
   });
 
-  it('reports hasTx to the resolver when the fragment is populated', () => {
+  it('reports hasTx to the resolver when the fragment is populated', async () => {
     mockResolveStatus = 'idle';
     mockUseFragment.mockReturnValue({
       data: { __typename: 'Transaction', id: 'tx-1' },
     });
-    render(<TransactionDetailScreen route={route} />);
+    await render(<TransactionDetailScreen route={route} />);
 
     expect(mockUseResolveTransactionAccount).toHaveBeenCalledWith(
       expect.objectContaining({ hasTx: true }),

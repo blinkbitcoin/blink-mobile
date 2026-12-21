@@ -2,12 +2,12 @@ import {
   isStableBalanceAnonPaused,
   withStableBalanceAnonPaused,
 } from '@app/store/persistent-state/stable-balance-anon-pause';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 
 const baseState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 describe('withStableBalanceAnonPaused', () => {

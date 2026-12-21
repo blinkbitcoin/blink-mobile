@@ -1,18 +1,17 @@
-import { useMemo } from 'react';
-
-import { TransactionFragment, TxDirection, WalletCurrency } from '@app/graphql/generated';
+import { type TransactionFragment, TxDirection, type WalletCurrency } from '@app/graphql/generated';
 import { usePriceConversion } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import {
   addMoneyAmounts,
   DisplayCurrency,
-  MoneyAmount,
+  type MoneyAmount,
   toBtcMoneyAmount,
   toWalletMoneyAmount,
 } from '@app/types/amounts';
 import { DepositStatus, type PendingDeposit } from '@app/types/payment';
 import { AccountType } from '@app/types/wallet';
+import { useMemo } from 'react';
 
 type Params = {
   pendingIncomingTransactions?: readonly TransactionFragment[] | null;

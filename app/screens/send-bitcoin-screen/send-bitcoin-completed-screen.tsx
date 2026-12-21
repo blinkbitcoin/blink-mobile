@@ -1,38 +1,36 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, View, ScrollView } from 'react-native';
-import ViewShot, { type ViewShotRef } from 'react-native-view-shot';
-
-import { radius } from '@app/rne-theme/radius';
-import { staticSurface } from '@app/rne-theme/surfaces';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import LogoDarkMode from '@app/assets/logo/app-logo-dark.svg';
+import LogoLightMode from '@app/assets/logo/blink-logo-light.svg';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { Screen } from '@app/components/screen';
-import { CompletedTextAnimation, SuccessIconAnimation } from '@app/components/success-animation';
 import { SuccessActionComponent } from '@app/components/success-action';
+import { SuccessActionTag } from '@app/components/success-action/success-action';
+import { CompletedTextAnimation, SuccessIconAnimation } from '@app/components/success-animation';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useSettingsScreenQuery } from '@app/graphql/generated';
 import { useScreenshot } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { testProps } from '../../utils/testProps';
-import { PaymentSendCompletedStatus } from './use-send-payment';
-import LogoLightMode from '@app/assets/logo/blink-logo-light.svg';
-import LogoDarkMode from '@app/assets/logo/app-logo-dark.svg';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
-import { SuccessActionTag } from '@app/components/success-action/success-action';
-import { LNURLPaySuccessAction, utils } from 'lnurl-pay';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { formatUnixTimestampYMDHM } from '@app/utils/date';
-import { formatTimeToMempool, timeToMempool } from '../transaction-detail-screen/format-time';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
-import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { PaymentType } from '@blinkbitcoin/blink-client';
-
-import { PaymentDetailType } from './payment-details/index.types';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { type LNURLPaySuccessAction, utils } from 'lnurl-pay';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, ScrollView, View } from 'react-native';
+import ViewShot, { type ViewShotRef } from 'react-native-view-shot';
+import { testProps } from '../../utils/testProps';
+import { formatTimeToMempool, timeToMempool } from '../transaction-detail-screen/format-time';
+import type { PaymentDetailType } from './payment-details/index.types';
 import { receiptDestination } from './receipt-destination';
+import type { PaymentSendCompletedStatus } from './use-send-payment';
 
 type StatusProcessed = 'SUCCESS' | 'QUEUED';
 
@@ -111,26 +109,27 @@ const SuccessIconComponent: React.FC<{
   const { LL, locale } = useI18nContext();
 
   const getStatusIcon = () => {
-    const iconMap = {
-      SUCCESS: () => <GaloyIcon name="payment-success" size={100} />,
-      QUEUED: () => <GaloyIcon name="payment-pending" size={100} />,
-    };
-    return iconMap[status]();
+    switch (status) {
+      case 'SUCCESS':
+        return <BlinkIcon name="payment-success" size={100} />;
+      case 'QUEUED':
+        return <BlinkIcon name="payment-pending" size={100} />;
+    }
   };
 
   const getStatusText = () => {
-    const textMap = {
-      SUCCESS: () => LL.SendBitcoinScreen.success(),
-      QUEUED: () =>
-        LL.TransactionDetailScreen.txNotBroadcast({
+    switch (status) {
+      case 'SUCCESS':
+        return LL.SendBitcoinScreen.success();
+      case 'QUEUED':
+        return LL.TransactionDetailScreen.txNotBroadcast({
           countdown: formatTimeToMempool(
             timeToMempool(arrivalAtMempoolEstimate as number),
             LL,
             locale,
           ),
-        }),
-    };
-    return textMap[status]();
+        });
+    }
   };
 
   return (
@@ -248,13 +247,20 @@ const HeaderSection: React.FC<{
   isTakingScreenshot: boolean;
   onClose: () => void;
 }> = ({ isTakingScreenshot, onClose }) => {
+  const { LL } = useI18nContext();
   const styles = useStyles();
 
   if (isTakingScreenshot) return null;
 
   return (
     <View style={styles.headerContainer}>
-      <GaloyIconButton iconOnly size="large" name="close" onPress={onClose} />
+      <BlinkIconButton
+        accessibilityLabel={LL.common.close()}
+        iconOnly
+        size="large"
+        name="close"
+        onPress={onClose}
+      />
     </View>
   );
 };
@@ -376,12 +382,12 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
 
           {!isTakingScreenshot && (
             <View style={styles.actions}>
-              <GaloyPrimaryButton
+              <BlinkPrimaryButton
                 onPress={captureAndShare}
                 title={LL.common.share()}
                 underlayColor="transparent"
               />
-              <GaloySecondaryButton title={LL.common.close()} onPress={handleNavigateHome} />
+              <BlinkSecondaryButton title={LL.common.close()} onPress={handleNavigateHome} />
             </View>
           )}
         </View>

@@ -7,6 +7,6 @@ export * from './card-shipping-address-screen';
 export * from './card-statements-screen';
 export * from './card-status-screen';
 export * from './card-transaction-details-screen';
-export * from './pin-screens';
 export * from './order-card-screens';
+export * from './pin-screens';
 export * from './replace-card-screens';

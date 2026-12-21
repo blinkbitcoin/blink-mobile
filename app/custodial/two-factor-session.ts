@@ -1,15 +1,15 @@
-import { WalletBalance } from '@app/graphql/wallets-utils';
+import type { WalletBalance } from '@app/graphql/wallets-utils';
 import {
-  TwoFactorEnforcementRecord,
+  type TwoFactorEnforcementRecord,
   TwoFactorPrompt,
-  TwoFactorPromptOrigin,
-  TwoFactorReminderReason,
+  type TwoFactorPromptOrigin,
+  type TwoFactorReminderReason,
   TwoFactorSessionPrompt,
   TwoFactorTier,
 } from '@app/types/two-factor-enforcement';
 
 import {
-  EnforcedCrossing,
+  type EnforcedCrossing,
   isSessionStartHighChange,
   withAllTimeHigh,
   withDismissal,
@@ -32,7 +32,7 @@ export const SessionStart = {
 export type SessionStart = (typeof SessionStart)[keyof typeof SessionStart];
 
 /** The prompt events the session reports. */
-export type PromptEvent = {
+type PromptEvent = {
   tier: TwoFactorTier;
   prompt: TwoFactorPrompt;
   reason?: TwoFactorReminderReason;

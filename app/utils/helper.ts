@@ -1,6 +1,5 @@
-import { Platform } from 'react-native';
-
 import { MASK_CHAR } from '@app/config/appinfo';
+import { Platform } from 'react-native';
 
 // https://stackoverflow.com/questions/2450954/how-to-randomize-shuffle-a-javascript-array
 export const shuffle = <T>(array: T[]): T[] => {
@@ -46,7 +45,7 @@ export const ellipsizeMiddle = (
   const { maxLength, maxResultLeft, maxResultRight } = options;
   if (text.length <= maxLength) return text;
 
-  return text.slice(0, maxResultLeft) + '...' + text.slice(text.length - maxResultRight);
+  return `${text.slice(0, maxResultLeft)}...${text.slice(text.length - maxResultRight)}`;
 };
 
 export const isIos = Platform.OS === 'ios';

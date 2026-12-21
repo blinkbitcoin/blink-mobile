@@ -1,4 +1,4 @@
-import { Colors } from '@rn-vui/themed';
+import type { Colors } from '@rn-vui/themed';
 
 /**
  * A surface that is never a press target: a read-only field, an info card, a banner.

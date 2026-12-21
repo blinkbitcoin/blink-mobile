@@ -1,16 +1,15 @@
-import { useCallback, useMemo } from 'react';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
-
-import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { type TransactionFragment, TxDirection, WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency, usePriceConversion } from '@app/hooks';
 import {
   isAnnounceableTransaction,
   useAccountTransactions,
 } from '@app/hooks/use-account-transactions';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { toWalletAmount } from '@app/types/amounts';
-import { TransactionFragment, TxDirection, WalletCurrency } from '@app/graphql/generated';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useMemo } from 'react';
 
 type UnseenTxAmountBadgeParams = {
   transactions?: readonly TransactionFragment[] | null;

@@ -1,8 +1,7 @@
-import { type BreezSdkInterface, type Network } from '@breeztech/breez-sdk-spark-react-native';
-
-import { type WalletState } from '@app/types/wallet';
+import type { WalletState } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import type { BreezSdkInterface, Network } from '@breeztech/breez-sdk-spark-react-native';
 
 import { disconnectSdk, initSdk } from './bridge';
 import { storageDirFor } from './config';

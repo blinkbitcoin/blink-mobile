@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { View, TouchableOpacity, TouchableWithoutFeedback, ScrollView } from 'react-native';
-import { makeStyles, useTheme, Text } from '@rn-vui/themed';
-import Icon from 'react-native-vector-icons/Ionicons';
-import ReactNativeModal from 'react-native-modal';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { radius } from '@app/rne-theme/radius';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { ScrollView, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
+import Modal from 'react-native-modal';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 export interface DropdownOption {
   value: string;
@@ -85,13 +85,13 @@ export const DropdownComponent: React.FC<DropdownProps> = ({
             </View>
 
             <View style={styles.iconContainer}>
-              <GaloyIcon name="caret-down" size={16} color={colors.accent} />
+              <BlinkIcon name="caret-down" size={16} color={colors.accent} />
             </View>
           </View>
         </View>
       </TouchableWithoutFeedback>
 
-      <ReactNativeModal
+      <Modal
         style={styles.modal}
         animationInTiming={200}
         animationOutTiming={200}
@@ -126,7 +126,7 @@ export const DropdownComponent: React.FC<DropdownProps> = ({
             </TouchableOpacity>
           ))}
         </ScrollView>
-      </ReactNativeModal>
+      </Modal>
     </>
   );
 };

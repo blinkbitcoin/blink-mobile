@@ -1,40 +1,51 @@
-import React from 'react';
-import { it } from '@jest/globals';
-import { ApolloError } from '@apollo/client';
-import { GraphQLError } from 'graphql';
-import { Satoshis, type LnUrlPayServiceResponse } from 'lnurl-pay';
-import type { ReactTestInstance } from 'react-test-renderer';
-
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { i18nObject } from '@app/i18n/i18n-util';
-
+import { SCRIM_TEST_ID } from '@app/components/bottom-sheet';
 import { WalletCurrency } from '@app/graphql/generated';
 import { AccountLevel, LevelContextProvider } from '@app/graphql/level-context';
-import SendBitcoinDetailsScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-details-screen';
-import { SCRIM_TEST_ID } from '@app/components/bottom-sheet';
-import { AmountSlider } from '@app/screens/send-bitcoin-screen/amount-entry/amount-slider';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import {
-  ConvertMoneyAmount,
-  PaymentDetail,
-} from '@app/screens/send-bitcoin-screen/payment-details/index.types';
-import {
-  CreatePaymentDetailParams,
+  type CreatePaymentDetailParams,
   DestinationDirection,
-  PaymentDestination,
-  ResolvedIntraledgerPaymentDestination,
+  type PaymentDestination,
+  type ResolvedIntraledgerPaymentDestination,
 } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
 import {
   createIntraledgerPaymentDetails,
   createNoAmountOnchainPaymentDetails,
 } from '@app/screens/send-bitcoin-screen/payment-details';
+import type {
+  ConvertMoneyAmount,
+  PaymentDetail,
+} from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import SendBitcoinDetailsScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-details-screen';
 import { ZeroBtcMoneyAmount } from '@app/types/amounts';
 import { fetchLnurlPayJson } from '@app/utils/lnurl-fetch';
 import { PaymentType } from '@blinkbitcoin/blink-client';
+import { it } from '@jest/globals';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import type { LnUrlPayServiceResponse, Satoshis } from 'lnurl-pay';
+import React from 'react';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
+import { graphQLErrors } from '../../../__tests__/helpers/apollo-errors';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 /** react-native-modal grabs an InteractionManager handle on open, which RN warns is deprecated. */
+/** RNTL 14 renders host elements only, so the real slider renders inside a probe that
+ *  records the props the screen gave it. */
+const mockAmountSliderProps = jest.fn();
+jest.mock('@app/screens/send-bitcoin-screen/amount-entry/amount-slider', () => {
+  const actual = jest.requireActual('@app/screens/send-bitcoin-screen/amount-entry/amount-slider');
+  const { createElement } = jest.requireActual('react');
+  return {
+    ...actual,
+    AmountSlider: (props: Record<string, unknown>) => {
+      mockAmountSliderProps(props);
+      return createElement(actual.AmountSlider, props);
+    },
+  };
+});
+
 jest.mock('react-native-modal', () => {
   const MockModal = ({ children, isVisible }: { children: React.ReactNode; isVisible: boolean }) =>
     isVisible ? React.createElement('View', { testID: 'modal' }, children) : null;
@@ -85,8 +96,8 @@ jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
     persistentState: {
       schemaVersion: 12,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: '',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: '',
     },
     updateState: jest.fn(),
     resetState: jest.fn(),
@@ -174,7 +185,7 @@ jest.mock('@app/graphql/generated', () => ({
     const [, rerender] = jest.requireActual('react').useReducer((n: number) => n + 1, 0);
     const refetch = async () => {
       await mockWithdrawalLimitsQuery.refetch();
-      rerender();
+      await rerender({});
     };
     // A skipped query asks nothing: no data, no error, never loading.
     if (skip) return { data: undefined, loading: false, error: undefined, refetch };
@@ -242,8 +253,8 @@ jest.mock('react-native-config', () => {
   };
 });
 
-const flushAsync = () =>
-  act(
+const flushAsync = async () =>
+  await act(
     () =>
       new Promise<void>((resolve) => {
         setTimeout(resolve, 0);
@@ -326,7 +337,7 @@ const onchainRoute = {
 const Onchain = () => <SendBitcoinDetailsScreen route={onchainRoute} />;
 
 it('SendScreen Details', async () => {
-  render(
+  await render(
     <ContextForScreen>
       <Intraledger />
     </ContextForScreen>,
@@ -338,7 +349,7 @@ it('applies the amount typed on the in-screen keypad', async () => {
   loadLocale('en');
   const LL = i18nObject('en');
 
-  render(
+  await render(
     <ContextForScreen>
       <Intraledger />
     </ContextForScreen>,
@@ -350,7 +361,7 @@ it('applies the amount typed on the in-screen keypad', async () => {
   await flushAsync();
   await flushAsync();
 
-  fireEvent.press(screen.getByTestId('Key 1'));
+  await fireEvent.press(screen.getByTestId('Key 1'));
   await flushAsync();
 
   await waitFor(() => {
@@ -455,7 +466,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
     const detail = buildLnurlPaymentDetail({ withSendMutation: true });
     const LL = i18nObject('en');
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDetailsScreen route={buildRoute(detail)} />
       </ContextForScreen>,
@@ -464,7 +475,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
     await flushAsync();
     await flushAsync();
 
-    fireEvent.press(screen.getByText(LL.common.next()));
+    await fireEvent.press(screen.getByText(LL.common.next()));
     await flushAsync();
 
     expect(mockRequestInvoice).not.toHaveBeenCalled();
@@ -483,7 +494,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
       successAction: undefined,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDetailsScreen route={buildRoute(detail)} />
       </ContextForScreen>,
@@ -492,7 +503,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
     await flushAsync();
     await flushAsync();
 
-    fireEvent.press(screen.getByText(LL.common.next()));
+    await fireEvent.press(screen.getByText(LL.common.next()));
     await flushAsync();
 
     expect(mockRequestInvoiceWithServiceParams).toHaveBeenCalledTimes(1);
@@ -514,7 +525,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
         successAction: undefined,
       });
 
-      render(
+      await render(
         <ContextForScreen>
           <SendBitcoinDetailsScreen route={buildRoute(detail)} />
         </ContextForScreen>,
@@ -522,7 +533,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByText(i18nObject('en').common.next()));
+      await fireEvent.press(screen.getByText(i18nObject('en').common.next()));
       await flushAsync();
     };
 
@@ -556,7 +567,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
       successAction: undefined,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDetailsScreen route={buildRoute(detail)} />
       </ContextForScreen>,
@@ -565,7 +576,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
     await flushAsync();
     await flushAsync();
 
-    fireEvent.press(screen.getByText(LL.common.next()));
+    await fireEvent.press(screen.getByText(LL.common.next()));
     await flushAsync();
 
     const args = mockRequestInvoiceWithServiceParams.mock.calls[0][0];
@@ -583,7 +594,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
       successAction: undefined,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDetailsScreen route={buildRoute(detail)} />
       </ContextForScreen>,
@@ -592,7 +603,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
     await flushAsync();
     await flushAsync();
 
-    fireEvent.press(screen.getByText(i18nObject('en').common.next()));
+    await fireEvent.press(screen.getByText(i18nObject('en').common.next()));
     await flushAsync();
 
     expect(mockRequestInvoiceWithServiceParams).toHaveBeenCalledWith(
@@ -656,7 +667,7 @@ describe('SendBitcoinDetailsScreen — LNURL invoice errors', () => {
 
   const renderLnurl = async () => {
     const detail = lnurlDetail();
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDetailsScreen
           route={
@@ -680,7 +691,7 @@ describe('SendBitcoinDetailsScreen — LNURL invoice errors', () => {
 
   const pressNext = async (LL: ReturnType<typeof i18nObject>) => {
     await act(async () => {
-      fireEvent.press(screen.getByText(LL.common.next()));
+      await fireEvent.press(screen.getByText(LL.common.next()));
     });
     await flushAsync();
   };
@@ -704,7 +715,7 @@ describe('SendBitcoinDetailsScreen — LNURL invoice errors', () => {
     expect(mockRequestInvoiceWithServiceParams).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      fireEvent.press(sheet.getByText(LL.SendBitcoinConfirmationScreen.tryAgain()));
+      await fireEvent.press(sheet.getByText(LL.SendBitcoinConfirmationScreen.tryAgain()));
     });
     await flushAsync();
 
@@ -730,7 +741,7 @@ describe('SendBitcoinDetailsScreen — LNURL invoice errors', () => {
 
     // Asking the same service again could only bring another wrong invoice.
     await act(async () => {
-      fireEvent.press(sheet.getByText(LL.SendBitcoinScreen.changeDestination()));
+      await fireEvent.press(sheet.getByText(LL.SendBitcoinScreen.changeDestination()));
     });
 
     expect(mockDispatch).toHaveBeenCalledTimes(1);
@@ -747,12 +758,12 @@ describe('SendBitcoinDetailsScreen — LNURL invoice errors', () => {
     await renderLnurl();
     await pressNext(LL);
     await act(async () => {
-      fireEvent.press(screen.getByTestId(SCRIM_TEST_ID, { includeHiddenElements: true }));
+      await fireEvent.press(screen.getByTestId(SCRIM_TEST_ID, { includeHiddenElements: true }));
     });
     expect(screen.getByText(LL.SendBitcoinConfirmationScreen.somethingWentWrong())).toBeTruthy();
 
     await act(async () => {
-      screen.UNSAFE_getByType(AmountSlider).props.onSlide(50);
+      mockAmountSliderProps.mock.calls.at(-1)?.[0].onSlide(50);
     });
     await flushAsync();
 
@@ -770,14 +781,14 @@ describe('SendBitcoinDetailsScreen — LNURL invoice errors', () => {
     await renderLnurl();
     await pressNext(LL);
     await act(async () => {
-      fireEvent.press(screen.getByTestId(SCRIM_TEST_ID, { includeHiddenElements: true }));
+      await fireEvent.press(screen.getByTestId(SCRIM_TEST_ID, { includeHiddenElements: true }));
     });
     expect(errorSheet()).toBeNull();
 
     // $5 left today, under the 5,000 the invoice was for.
     mockWithdrawalAllowance.remaining = 500;
     await act(async () => {
-      fireEvent.press(screen.getByTestId('Key 1'));
+      await fireEvent.press(screen.getByTestId('Key 1'));
     });
     await flushAsync();
 
@@ -792,7 +803,7 @@ describe('SendBitcoinDetailsScreen — Change amount from review', () => {
   it('empties the amount when review sends a fresh resetAmountAt, and not on a plain return', async () => {
     loadLocale('en');
     const LL = i18nObject('en');
-    const { rerender } = render(
+    const { rerender } = await render(
       <ContextForScreen>
         <SendBitcoinDetailsScreen route={intraledgerRoute} />
       </ContextForScreen>,
@@ -801,14 +812,14 @@ describe('SendBitcoinDetailsScreen — Change amount from review', () => {
     await flushAsync();
     await flushAsync();
 
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
     await waitFor(() => {
       expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(false);
     });
 
     // The back arrow: same params, the amount stays.
-    rerender(
+    await rerender(
       <ContextForScreen>
         <SendBitcoinDetailsScreen route={{ ...intraledgerRoute }} />
       </ContextForScreen>,
@@ -816,7 +827,7 @@ describe('SendBitcoinDetailsScreen — Change amount from review', () => {
     await flushAsync();
     expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(false);
 
-    rerender(
+    await rerender(
       <ContextForScreen>
         <SendBitcoinDetailsScreen
           route={{
@@ -835,7 +846,7 @@ describe('SendBitcoinDetailsScreen — Change amount from review', () => {
 
 describe('onchain fee tier gating', () => {
   it('renders the speed selector for a custodial onchain send', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
@@ -846,7 +857,7 @@ describe('onchain fee tier gating', () => {
   });
 
   it('keeps the speed selector off an intraledger send', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger />
       </ContextForScreen>,
@@ -860,7 +871,7 @@ describe('onchain fee tier gating', () => {
     loadLocale('en');
     const LL = i18nObject('en');
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
@@ -877,7 +888,7 @@ describe('onchain fee tier gating', () => {
     loadLocale('en');
     const LL = i18nObject('en');
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
@@ -885,8 +896,8 @@ describe('onchain fee tier gating', () => {
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
 
-    fireEvent.press(screen.getByTestId('fee-tier-dropdown'));
-    fireEvent.press(screen.getByTestId('fee-tier-slow'));
+    await fireEvent.press(screen.getByTestId('fee-tier-dropdown'));
+    await fireEvent.press(screen.getByTestId('fee-tier-slow'));
     await flushAsync();
 
     expect(screen.getByText(new RegExp(`^${LL.SendBitcoinScreen.slow()} ~ `))).toBeTruthy();
@@ -896,7 +907,7 @@ describe('onchain fee tier gating', () => {
     loadLocale('en');
     const LL = i18nObject('en');
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
@@ -907,7 +918,7 @@ describe('onchain fee tier gating', () => {
     // Custodial sends wait on the payout queues, so Standard is ~ 4h here, not the
     // self-custodial ~ 30m.
     expect(screen.getByText(`${LL.SendBitcoinScreen.fast()} ~ 10m`)).toBeTruthy();
-    fireEvent.press(screen.getByTestId('fee-tier-dropdown'));
+    await fireEvent.press(screen.getByTestId('fee-tier-dropdown'));
     expect(screen.getByText('~ 4h')).toBeTruthy();
     expect(screen.getByText('~ 24h')).toBeTruthy();
     expect(screen.queryByText('~ 30m')).toBeNull();
@@ -917,14 +928,14 @@ describe('onchain fee tier gating', () => {
     loadLocale('en');
     const LL = i18nObject('en');
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
     );
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
     await flushAsync();
 
@@ -933,7 +944,7 @@ describe('onchain fee tier gating', () => {
       expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(false);
     });
     expect(screen.getByText(new RegExp(`^${LL.SendBitcoinScreen.fast()} ~ `))).toBeTruthy();
-    fireEvent.press(screen.getByTestId('fee-tier-dropdown'));
+    await fireEvent.press(screen.getByTestId('fee-tier-dropdown'));
     expect(screen.queryByText(new RegExp(`^${LL.SendBitcoinScreen.fast()} \\(`))).toBeNull();
     expect(screen.queryByText(LL.common.feeError())).toBeNull();
     expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(false);
@@ -944,14 +955,14 @@ describe('onchain fee tier gating', () => {
     const LL = i18nObject('en');
     mockQuoteFees.mockResolvedValue(failedQuote);
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
     );
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
     await flushAsync();
 
@@ -973,23 +984,20 @@ describe('onchain fee tier gating', () => {
     mockDispatch.mockClear();
     mockQuoteFees.mockResolvedValue({
       data: undefined,
-      error: new ApolloError({
-        graphQLErrors: [
-          new GraphQLError('User tried to pay themselves', {
-            extensions: { code: 'CANT_PAY_SELF' },
-          }),
-        ],
+      error: graphQLErrors({
+        message: 'User tried to pay themselves',
+        extensions: { code: 'CANT_PAY_SELF' },
       }),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
     );
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
     await flushAsync();
 
@@ -999,7 +1007,7 @@ describe('onchain fee tier gating', () => {
     expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(true);
 
     await act(async () => {
-      fireEvent.press(sheet.getByText(LL.SendBitcoinScreen.changeDestination()));
+      await fireEvent.press(sheet.getByText(LL.SendBitcoinScreen.changeDestination()));
     });
     expect(mockDispatch).toHaveBeenCalledTimes(1);
   });
@@ -1014,22 +1022,34 @@ describe('onchain fee tier gating', () => {
     const LL = i18nObject('en');
     mockQuoteFees.mockResolvedValue(failedQuote);
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
     );
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    // Held open: the awaited press would otherwise settle an already-resolved quote first.
+    const pendingQuotes: ((value: unknown) => void)[] = [];
+    mockQuoteFees.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          pendingQuotes.push(resolve);
+        }),
+    );
+    await fireEvent.press(screen.getByTestId('Key 1'));
 
-    // Asserted before flushing: the quote goes out on this render and nothing is back yet.
+    // Asserted before the quote lands: it goes out on this render and nothing is back yet.
+    expect(pendingQuotes.length).toBeGreaterThan(0);
     const next = screen.getByTestId(LL.common.next());
     expect(next.props.accessibilityState?.busy).toBe(true);
     mockNavigate.mockClear();
-    fireEvent.press(next);
+    await fireEvent.press(next);
     expect(mockNavigate).not.toHaveBeenCalled();
 
+    await act(async () => {
+      for (const resolve of pendingQuotes) resolve(failedQuote);
+    });
     await waitFor(() => {
       expect(screen.getByText(LL.common.feeError())).toBeTruthy();
     });
@@ -1049,7 +1069,7 @@ describe('onchain fee tier gating', () => {
     mockWithdrawalAllowance.remaining = 500;
     mockQuoteFees.mockResolvedValue(failedQuote);
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
@@ -1057,10 +1077,10 @@ describe('onchain fee tier gating', () => {
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
     // Against the mocked price 9,999 NGN is $99.99, well past the $5 left on the limit.
-    fireEvent.press(screen.getByTestId('Key 9'));
-    fireEvent.press(screen.getByTestId('Key 9'));
-    fireEvent.press(screen.getByTestId('Key 9'));
-    fireEvent.press(screen.getByTestId('Key 9'));
+    await fireEvent.press(screen.getByTestId('Key 9'));
+    await fireEvent.press(screen.getByTestId('Key 9'));
+    await fireEvent.press(screen.getByTestId('Key 9'));
+    await fireEvent.press(screen.getByTestId('Key 9'));
     await flushAsync();
     await flushAsync();
 
@@ -1084,14 +1104,14 @@ describe('onchain fee tier gating', () => {
     const LL = i18nObject('en');
     mockWithdrawalAllowance.remaining = 500;
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
     );
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
-    for (let i = 0; i < 4; i += 1) fireEvent.press(screen.getByTestId('Key 9'));
+    for (let i = 0; i < 4; i += 1) await fireEvent.press(screen.getByTestId('Key 9'));
     await flushAsync();
     await flushAsync();
 
@@ -1099,7 +1119,7 @@ describe('onchain fee tier gating', () => {
     expect(sheet.getByText(LL.SendBitcoinScreen.problemSheetTitle())).toBeTruthy();
 
     await act(async () => {
-      fireEvent.press(sheet.getByText(LL.SendBitcoinConfirmationScreen.changeAmount()));
+      await fireEvent.press(sheet.getByText(LL.SendBitcoinConfirmationScreen.changeAmount()));
     });
     await flushAsync();
 
@@ -1115,27 +1135,27 @@ describe('onchain fee tier gating', () => {
     const LL = i18nObject('en');
     mockWithdrawalAllowance.remaining = 500;
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
     );
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
-    for (let i = 0; i < 4; i += 1) fireEvent.press(screen.getByTestId('Key 9'));
+    for (let i = 0; i < 4; i += 1) await fireEvent.press(screen.getByTestId('Key 9'));
     await flushAsync();
     await flushAsync();
 
     await screen.findByTestId(ERROR_SHEET_TEST_ID);
     await act(async () => {
-      fireEvent.press(screen.getByTestId(SCRIM_TEST_ID, { includeHiddenElements: true }));
+      await fireEvent.press(screen.getByTestId(SCRIM_TEST_ID, { includeHiddenElements: true }));
     });
     await flushAsync();
     expect(errorSheet()).toBeNull();
 
     const line = screen.getByText(LL.SendBitcoinScreen.exceedsDailyLimit());
     await act(async () => {
-      fireEvent.press(line);
+      await fireEvent.press(line);
     });
 
     const sheet = within(await screen.findByTestId(ERROR_SHEET_TEST_ID));
@@ -1173,10 +1193,10 @@ describe("daily limit's way up while the account level is read", () => {
       const LL = i18nObject('en');
       mockWithdrawalAllowance.remaining = 500;
 
-      const { rerender } = render(<OnchainAtLevel level={AccountLevel.NonAuth} />);
+      const { rerender } = await render(<OnchainAtLevel level={AccountLevel.NonAuth} />);
       await screen.findByTestId('fee-tier-dropdown');
       await flushAsync();
-      for (let i = 0; i < 4; i += 1) fireEvent.press(screen.getByTestId('Key 9'));
+      for (let i = 0; i < 4; i += 1) await fireEvent.press(screen.getByTestId('Key 9'));
       await flushAsync();
       await flushAsync();
 
@@ -1185,7 +1205,7 @@ describe("daily limit's way up while the account level is read", () => {
       expect(before.getByText(new RegExp(`^${limitOpening}`))).toBeTruthy();
       expect(before.queryByRole('link')).toBeNull();
 
-      rerender(<OnchainAtLevel level={level} />);
+      await rerender(<OnchainAtLevel level={level} />);
       await flushAsync();
 
       const after = within(await screen.findByTestId(ERROR_SHEET_TEST_ID));
@@ -1196,7 +1216,7 @@ describe("daily limit's way up while the account level is read", () => {
 
 describe('daily limit that could not be read', () => {
   const renderOnchain = async () => {
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
@@ -1211,7 +1231,7 @@ describe('daily limit that could not be read', () => {
     mockWithdrawalLimitsQuery.error = new Error('limits unavailable');
 
     await renderOnchain();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
 
     const sheet = within(await screen.findByTestId(ERROR_SHEET_TEST_ID));
@@ -1227,7 +1247,7 @@ describe('daily limit that could not be read', () => {
     await renderOnchain();
     const sheet = within(await screen.findByTestId(ERROR_SHEET_TEST_ID));
     await act(async () => {
-      fireEvent.press(sheet.getByText(LL.SendBitcoinConfirmationScreen.tryAgain()));
+      await fireEvent.press(sheet.getByText(LL.SendBitcoinConfirmationScreen.tryAgain()));
     });
 
     expect(mockWithdrawalLimitsQuery.refetch).toHaveBeenCalledTimes(1);
@@ -1241,7 +1261,7 @@ describe('daily limit that could not be read', () => {
     await renderOnchain();
     const sheet = within(await screen.findByTestId(ERROR_SHEET_TEST_ID));
     await act(async () => {
-      fireEvent.press(sheet.getByText(LL.SendBitcoinConfirmationScreen.tryAgain()));
+      await fireEvent.press(sheet.getByText(LL.SendBitcoinConfirmationScreen.tryAgain()));
     });
 
     // The sheet may still hold its copy as it slides out; the error slot keeps the short
@@ -1263,7 +1283,7 @@ describe('daily limit that could not be read', () => {
     mockWithdrawalLimitsQuery.error = new Error('limits unavailable');
 
     await renderOnchain();
-    for (let i = 0; i < 4; i += 1) fireEvent.press(screen.getByTestId('Key 9'));
+    for (let i = 0; i < 4; i += 1) await fireEvent.press(screen.getByTestId('Key 9'));
     await flushAsync();
     await flushAsync();
 
@@ -1275,14 +1295,14 @@ describe('daily limit that could not be read', () => {
     const LL = i18nObject('en');
     mockWithdrawalLimitsQuery.loading = true;
 
-    const view = render(
+    const view = await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
     );
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
     await flushAsync();
 
@@ -1292,7 +1312,7 @@ describe('daily limit that could not be read', () => {
     expect(screen.queryByText(LL.SendBitcoinScreen.limitsUnavailable())).toBeNull();
 
     mockWithdrawalLimitsQuery.loading = false;
-    view.rerender(
+    await view.rerender(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
@@ -1313,7 +1333,7 @@ describe('daily limit that could not be read', () => {
     mockWithdrawalLimitsQuery.error = new Error('limits unavailable');
 
     await renderOnchain();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
     await flushAsync();
 
@@ -1331,12 +1351,12 @@ describe('daily limit that could not be read', () => {
     });
 
     await renderOnchain();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
     await flushAsync();
     const sheet = within(await screen.findByTestId(ERROR_SHEET_TEST_ID));
     await act(async () => {
-      fireEvent.press(sheet.getByText(LL.SendBitcoinConfirmationScreen.tryAgain()));
+      await fireEvent.press(sheet.getByText(LL.SendBitcoinConfirmationScreen.tryAgain()));
     });
     await flushAsync();
 
@@ -1359,21 +1379,21 @@ describe('high-fee sheet (blink-wip#1323)', () => {
 
   const pressNextOnHighFeeSend = async () => {
     const LL = i18nObject('en');
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
     );
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
     await flushAsync();
     await waitFor(() => {
       expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(false);
     });
     await act(async () => {
-      fireEvent.press(screen.getByTestId(LL.common.next()));
+      await fireEvent.press(screen.getByTestId(LL.common.next()));
     });
     await flushAsync();
   };
@@ -1401,7 +1421,7 @@ describe('high-fee sheet (blink-wip#1323)', () => {
 
     const sheet = within(await screen.findByTestId(HIGH_FEE_SHEET_TEST_ID));
     await act(async () => {
-      fireEvent.press(sheet.getByText(LL.SendBitcoinScreen.highFeeSheet.acceptFee()));
+      await fireEvent.press(sheet.getByText(LL.SendBitcoinScreen.highFeeSheet.acceptFee()));
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('sendBitcoinConfirmation', expect.anything());
@@ -1413,7 +1433,7 @@ describe('high-fee sheet (blink-wip#1323)', () => {
 
     const sheet = within(await screen.findByTestId(HIGH_FEE_SHEET_TEST_ID));
     await act(async () => {
-      fireEvent.press(sheet.getByText(LL.SendBitcoinScreen.highFeeSheet.cancelPayment()));
+      await fireEvent.press(sheet.getByText(LL.SendBitcoinScreen.highFeeSheet.cancelPayment()));
     });
 
     expect(mockDispatch).toHaveBeenCalledTimes(1);

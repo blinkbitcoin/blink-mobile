@@ -1,7 +1,6 @@
-import React from 'react';
-
 import { ErrorMsgBottomSheet } from '@app/components/error-msg-bottom-sheet';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import type React from 'react';
 
 import { useReviewExits } from './hooks/use-review-exits';
 

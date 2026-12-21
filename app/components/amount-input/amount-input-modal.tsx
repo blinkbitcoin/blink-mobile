@@ -1,12 +1,11 @@
-import * as React from 'react';
+import type { WalletCurrency } from '@app/graphql/generated';
+import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import { makeStyles } from '@rn-vui/themed';
+import type * as React from 'react';
 import { useCallback, useRef } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { makeStyles } from '@rn-vui/themed';
-
-import { WalletCurrency } from '@app/graphql/generated';
-import { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
-import { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
 
 import { AmountInputScreen } from '../amount-input-screen';
 

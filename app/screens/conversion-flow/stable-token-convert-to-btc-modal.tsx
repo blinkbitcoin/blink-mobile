@@ -1,5 +1,3 @@
-import * as React from 'react';
-
 import { ConvertToBtcModalUI } from '@app/components/usd-convert-to-btc-modal';
 import { WalletCurrency } from '@app/graphql/generated';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
@@ -7,7 +5,8 @@ import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { deactivateStableBalanceAndRefresh } from '@app/self-custodial/stable-balance';
-import { toUsdMoneyAmount, UsdMoneyAmount } from '@app/types/amounts';
+import { toUsdMoneyAmount, type UsdMoneyAmount } from '@app/types/amounts';
+import type * as React from 'react';
 
 import { useSelfCustodialConversion } from './hooks/self-custodial/use-conversion';
 

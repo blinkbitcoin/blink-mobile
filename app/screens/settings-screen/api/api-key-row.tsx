@@ -1,8 +1,8 @@
-import * as React from 'react';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import type * as React from 'react';
 
 import { SettingsRow } from '../row';
-import { ApiKeyItem, apiKeyStatus, formatScopes } from './use-api-keys';
+import { type ApiKeyItem, apiKeyStatus, formatScopes } from './use-api-keys';
 
 const formatDate = (timestamp: number): string => new Date(timestamp * 1000).toLocaleDateString();
 
@@ -46,6 +46,7 @@ export const ApiKeyRow: React.FC<Props> = ({ apiKey, onRevoke }) => {
       action={null}
       rightIcon="close"
       rightIconAction={() => onRevoke(apiKey)}
+      rightIconLabel={LL.ApiScreen.revoke()}
     />
   );
 };

@@ -1,10 +1,9 @@
-import React from 'react';
-import { it } from '@jest/globals';
-import { render, renderHook } from '@testing-library/react-native';
-import { ThemeProvider } from '@rn-vui/themed';
-
 import { IsAuthedContextProvider } from '@app/graphql/is-authed-context';
 import theme from '@app/rne-theme/theme';
+import { it } from '@jest/globals';
+import { ThemeProvider } from '@rn-vui/themed';
+import { render, renderHook } from '@testing-library/react-native';
+import type React from 'react';
 
 const mockUseSettingsScreenQuery = jest.fn();
 const mockUseUnacknowledgedNotificationCountQuery = jest.fn();
@@ -57,7 +56,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
         logInOrCreateAccount: () => 'Login',
       },
       DefaultWalletScreen: { title: () => 'Default wallet' },
-      GaloyAddressScreen: { copiedLightningAddressToClipboard: () => 'Copied' },
+      BlinkAddressScreen: { copiedLightningAddressToClipboard: () => 'Copied' },
     },
   }),
 }));
@@ -65,7 +64,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: {
+      blinkInstance: {
         lnAddressHostname: 'blink.sv',
         posUrl: 'https://pos.test',
       },
@@ -89,8 +88,8 @@ jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
     persistentState: {
       schemaVersion: 12,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: '',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: '',
     },
     updateState: jest.fn(),
     resetState: jest.fn(),
@@ -121,35 +120,49 @@ jest.mock('@app/components/set-lightning-address-modal', () => ({
   SetLightningAddressModal: () => null,
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: jest.fn(),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: jest.fn(),
+    log: jest.fn(),
+  })),
+);
 
 jest.mock('react-native-share', () => ({
   __esModule: true,
   default: { open: jest.fn() },
 }));
 
+import { useCustodialSecuritySignals } from '@app/custodial/hooks/use-security-signals';
 import { AccountBanner } from '@app/screens/settings-screen/account/banner';
 import { useLoginMethods } from '@app/screens/settings-screen/account/login-methods-hook';
-import { useCustodialSecuritySignals } from '@app/custodial/hooks/use-security-signals';
+import { AccountBtcpay } from '@app/screens/settings-screen/settings/account-btcpay';
 import { DefaultWallet } from '@app/screens/settings-screen/settings/account-default-wallet';
+import { AccountDonationButton } from '@app/screens/settings-screen/settings/account-donation-button';
 import { AccountLNAddress } from '@app/screens/settings-screen/settings/account-ln-address';
 import { AccountPOS } from '@app/screens/settings-screen/settings/account-pos';
 import { AccountStaticQR } from '@app/screens/settings-screen/settings/account-static-qr';
-import { AccountDonationButton } from '@app/screens/settings-screen/settings/account-donation-button';
-import { AccountBtcpay } from '@app/screens/settings-screen/settings/account-btcpay';
 import { AccountWoocommerce } from '@app/screens/settings-screen/settings/account-woocommerce';
 import { ExportCsvSetting } from '@app/screens/settings-screen/settings/advanced-export-csv';
 import { LanguageSetting } from '@app/screens/settings-screen/settings/preferences-language';
 
-const renderWithAuth = (component: React.ReactElement, isAuthed: boolean) =>
+const renderWithAuth = async (component: React.ReactElement, isAuthed: boolean) =>
   render(
     <ThemeProvider theme={theme}>
       <IsAuthedContextProvider value={isAuthed}>{component}</IsAuthedContextProvider>
     </ThemeProvider>,
   );
+
+const AuthedWrapper = ({ children }: { children: React.ReactNode }) => (
+  <IsAuthedContextProvider value={true}>{children}</IsAuthedContextProvider>
+);
+AuthedWrapper.displayName = 'AuthWrapper';
+
+const UnauthedWrapper = ({ children }: { children: React.ReactNode }) => (
+  <IsAuthedContextProvider value={false}>{children}</IsAuthedContextProvider>
+);
+UnauthedWrapper.displayName = 'AuthWrapper';
+
+const wrap = (isAuthed: boolean) => (isAuthed ? AuthedWrapper : UnauthedWrapper);
 
 describe('settings skips graphql queries when unauthenticated', () => {
   beforeEach(() => {
@@ -171,16 +184,16 @@ describe('settings skips graphql queries when unauthenticated', () => {
       { name: 'ExportCsvSetting', make: () => <ExportCsvSetting /> },
     ];
 
-    it.each(consumers)('$name passes skip: true when unauthed', ({ make }) => {
-      renderWithAuth(make(), false);
+    it.each(consumers)('$name passes skip: true when unauthed', async ({ make }) => {
+      await renderWithAuth(make(), false);
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: true }),
       );
     });
 
-    it.each(consumers)('$name passes skip: false when authed', ({ make }) => {
-      renderWithAuth(make(), true);
+    it.each(consumers)('$name passes skip: false when authed', async ({ make }) => {
+      await renderWithAuth(make(), true);
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: false }),
@@ -189,22 +202,22 @@ describe('settings skips graphql queries when unauthenticated', () => {
   });
 
   describe('LanguageSetting (uses useLanguageQuery via the effective-language adapter)', () => {
-    it('passes skip: true when unauthed', () => {
-      renderWithAuth(<LanguageSetting />, false);
+    it('passes skip: true when unauthed', async () => {
+      await renderWithAuth(<LanguageSetting />, false);
 
       expect(mockUseLanguageQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
     });
 
-    it('passes skip: false when authed', () => {
-      renderWithAuth(<LanguageSetting />, true);
+    it('passes skip: false when authed', async () => {
+      await renderWithAuth(<LanguageSetting />, true);
 
       expect(mockUseLanguageQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: false }));
     });
   });
 
   describe('AccountBanner', () => {
-    it('applies skip: !isAuthed while preserving fetchPolicy: cache-first', () => {
-      renderWithAuth(<AccountBanner />, false);
+    it('applies skip: !isAuthed while preserving fetchPolicy: cache-first', async () => {
+      await renderWithAuth(<AccountBanner />, false);
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
         skip: true,
@@ -212,8 +225,8 @@ describe('settings skips graphql queries when unauthenticated', () => {
       });
     });
 
-    it('does not skip when authed and keeps fetchPolicy: cache-first', () => {
-      renderWithAuth(<AccountBanner />, true);
+    it('does not skip when authed and keeps fetchPolicy: cache-first', async () => {
+      await renderWithAuth(<AccountBanner />, true);
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
         skip: false,
@@ -223,16 +236,8 @@ describe('settings skips graphql queries when unauthenticated', () => {
   });
 
   describe('useLoginMethods', () => {
-    const wrap = (isAuthed: boolean) => {
-      const Wrapper = ({ children }: { children: React.ReactNode }) => (
-        <IsAuthedContextProvider value={isAuthed}>{children}</IsAuthedContextProvider>
-      );
-      Wrapper.displayName = 'AuthWrapper';
-      return Wrapper;
-    };
-
-    it('applies skip: !isAuthed while preserving fetchPolicy: cache-and-network', () => {
-      renderHook(() => useLoginMethods(), { wrapper: wrap(false) });
+    it('applies skip: !isAuthed while preserving fetchPolicy: cache-and-network', async () => {
+      await renderHook(() => useLoginMethods(), { wrapper: wrap(false) });
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
         skip: true,
@@ -240,8 +245,8 @@ describe('settings skips graphql queries when unauthenticated', () => {
       });
     });
 
-    it('does not skip when authed and keeps fetchPolicy: cache-and-network', () => {
-      renderHook(() => useLoginMethods(), { wrapper: wrap(true) });
+    it('does not skip when authed and keeps fetchPolicy: cache-and-network', async () => {
+      await renderHook(() => useLoginMethods(), { wrapper: wrap(true) });
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
         skip: false,
@@ -251,16 +256,8 @@ describe('settings skips graphql queries when unauthenticated', () => {
   });
 
   describe('useCustodialSecuritySignals', () => {
-    const wrap = (isAuthed: boolean) => {
-      const Wrapper = ({ children }: { children: React.ReactNode }) => (
-        <IsAuthedContextProvider value={isAuthed}>{children}</IsAuthedContextProvider>
-      );
-      Wrapper.displayName = 'AuthWrapper';
-      return Wrapper;
-    };
-
-    it('applies skip: !isAuthed while preserving fetchPolicy: cache-and-network', () => {
-      renderHook(() => useCustodialSecuritySignals(), { wrapper: wrap(false) });
+    it('applies skip: !isAuthed while preserving fetchPolicy: cache-and-network', async () => {
+      await renderHook(() => useCustodialSecuritySignals(), { wrapper: wrap(false) });
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
         skip: true,
@@ -268,8 +265,8 @@ describe('settings skips graphql queries when unauthenticated', () => {
       });
     });
 
-    it('does not skip when authed and keeps fetchPolicy: cache-and-network', () => {
-      renderHook(() => useCustodialSecuritySignals(), { wrapper: wrap(true) });
+    it('does not skip when authed and keeps fetchPolicy: cache-and-network', async () => {
+      await renderHook(() => useCustodialSecuritySignals(), { wrapper: wrap(true) });
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
         skip: false,

@@ -1,21 +1,21 @@
-/**
- * The @wdio/mocha-framework types in tsconfig.jest.json shadow jest's, and
- * mocha's `describe` has no `.each`; same import the screen specs use.
- */
-import { describe, it } from '@jest/globals';
-
-import { WalletCurrency } from '@app/graphql/generated';
-import { CurrencyInfo } from '@app/hooks/use-display-currency';
-import { WalletOrDisplayCurrency } from '@app/types/amounts';
 import {
-  parseStringToNumberPad,
-  numberPadToString,
   formatNumberPadNumber,
-  NumberPadNumber,
-  NumberPadReducerState,
+  getDisabledKeys,
   isKeyAccepted,
   Key,
+  type NumberPadNumber,
+  type NumberPadReducerAction,
+  NumberPadReducerActionType,
+  type NumberPadReducerState,
+  numberPadReducer,
+  numberPadToString,
+  parseStringToNumberPad,
 } from '@app/components/amount-input-screen/number-pad-reducer';
+
+import { WalletCurrency } from '@app/graphql/generated';
+import type { CurrencyInfo } from '@app/hooks/use-display-currency';
+import type { WalletOrDisplayCurrency } from '@app/types/amounts';
+import { describe, it } from '@jest/globals';
 import { groupedInLocale, withDeviceLocale } from '../../../__tests__/helpers/device-locale';
 
 const currencyInfo: Record<WalletOrDisplayCurrency, CurrencyInfo> = {
@@ -88,6 +88,20 @@ describe('parseStringToNumberPad', () => {
       majorAmount: '0',
       minorAmount: '',
       hasDecimal: false,
+    });
+  });
+
+  it('returns an empty number for anything that is not a plain decimal', () => {
+    expect(parseStringToNumberPad('12a')).toEqual(emptyNumber);
+    expect(parseStringToNumberPad('1.2.3')).toEqual(emptyNumber);
+    expect(parseStringToNumberPad('-5')).toEqual(emptyNumber);
+  });
+
+  it('trims surrounding whitespace before parsing', () => {
+    expect(parseStringToNumberPad('  7.5 ')).toEqual({
+      majorAmount: '7',
+      minorAmount: '5',
+      hasDecimal: true,
     });
   });
 
@@ -345,6 +359,182 @@ describe('formatNumberPadNumber follows the device locale', () => {
 
     it('does not fall back to en-US grouping', () => {
       expect(formatBtc('100000')).not.toBe('100,000 SAT');
+    });
+  });
+});
+
+const stateOf = (
+  numberPadNumber: Partial<NumberPadNumber>,
+  numberOfDecimalsAllowed = 2,
+): NumberPadReducerState => ({
+  numberPadNumber: { ...emptyNumber, ...numberPadNumber },
+  numberOfDecimalsAllowed,
+  currency: 'DisplayCurrency',
+});
+
+const press = (state: NumberPadReducerState, key: Key) =>
+  numberPadReducer(state, {
+    action: NumberPadReducerActionType.HandleKeyPress,
+    payload: { key },
+  });
+
+const paste = (state: NumberPadReducerState, keys: number) =>
+  numberPadReducer(state, {
+    action: NumberPadReducerActionType.HandlePaste,
+    payload: { keys },
+  });
+
+describe('getDisabledKeys', () => {
+  it('disables backspace on an empty number', () => {
+    expect([...getDisabledKeys(stateOf({}))]).toEqual([Key.Backspace]);
+  });
+
+  it('disables the decimal key when the currency has no decimals', () => {
+    expect([...getDisabledKeys(stateOf({ majorAmount: '5' }, 0))]).toEqual([Key.Decimal]);
+  });
+
+  it('disables the decimal key once a decimal has been typed', () => {
+    expect([...getDisabledKeys(stateOf({ hasDecimal: true }))]).toEqual([Key.Decimal]);
+  });
+
+  it('disables both on an empty number in a currency without decimals', () => {
+    expect([...getDisabledKeys(stateOf({}, 0))]).toEqual([Key.Backspace, Key.Decimal]);
+  });
+
+  it('disables nothing while an amount without decimal is being typed', () => {
+    expect(getDisabledKeys(stateOf({ majorAmount: '12' })).size).toBe(0);
+    expect(getDisabledKeys(stateOf({ minorAmount: '3' })).size).toBe(0);
+  });
+});
+
+describe('numberPadReducer', () => {
+  it('replaces the whole state on SetAmount', () => {
+    const next = stateOf({ majorAmount: '9' }, 0);
+
+    expect(
+      numberPadReducer(stateOf({ majorAmount: '1' }), {
+        action: NumberPadReducerActionType.SetAmount,
+        payload: next,
+      }),
+    ).toBe(next);
+  });
+
+  it('empties the number on ClearAmount, keeping the currency and decimals', () => {
+    expect(
+      numberPadReducer(stateOf({ majorAmount: '1', minorAmount: '5', hasDecimal: true }), {
+        action: NumberPadReducerActionType.ClearAmount,
+      }),
+    ).toEqual(stateOf({}));
+  });
+
+  it('leaves the state alone for an unknown action', () => {
+    const state = stateOf({ majorAmount: '1' });
+
+    expect(
+      numberPadReducer(state, { action: 'Unknown' } as unknown as NumberPadReducerAction),
+    ).toBe(state);
+  });
+
+  describe('typing digits', () => {
+    it('appends digits to the major amount', () => {
+      expect(press(press(stateOf({}), Key[1]), Key[0]).numberPadNumber).toEqual({
+        majorAmount: '10',
+        minorAmount: '',
+        hasDecimal: false,
+      });
+    });
+
+    it('appends digits to the minor amount after the decimal', () => {
+      expect(
+        press(stateOf({ majorAmount: '1', hasDecimal: true }), Key[5]).numberPadNumber,
+      ).toEqual({ majorAmount: '1', minorAmount: '5', hasDecimal: true });
+    });
+
+    it('ignores digits once the allowed decimals are used up', () => {
+      const state = stateOf({ majorAmount: '1', minorAmount: '25', hasDecimal: true });
+
+      expect(press(state, Key[9])).toBe(state);
+    });
+
+    // Pinned as-is: leading zeros are kept, so "0" then "5" reads "05".
+    it('keeps a leading zero in the major amount', () => {
+      expect(press(stateOf({ majorAmount: '0' }), Key[5]).numberPadNumber.majorAmount).toBe('05');
+    });
+  });
+
+  describe('the decimal key', () => {
+    it('starts the minor amount when decimals are allowed', () => {
+      expect(press(stateOf({ majorAmount: '3' }), Key.Decimal).numberPadNumber).toEqual({
+        majorAmount: '3',
+        minorAmount: '',
+        hasDecimal: true,
+      });
+    });
+
+    it('does nothing when the currency has no decimals', () => {
+      const state = stateOf({ majorAmount: '3' }, 0);
+
+      expect(press(state, Key.Decimal)).toBe(state);
+    });
+  });
+
+  describe('backspace', () => {
+    it('removes the last minor digit first', () => {
+      expect(
+        press(stateOf({ majorAmount: '3', minorAmount: '45', hasDecimal: true }), Key.Backspace)
+          .numberPadNumber,
+      ).toEqual({ majorAmount: '3', minorAmount: '4', hasDecimal: true });
+    });
+
+    it('then removes the decimal point', () => {
+      expect(
+        press(stateOf({ majorAmount: '3', hasDecimal: true }), Key.Backspace).numberPadNumber,
+      ).toEqual({ majorAmount: '3', minorAmount: '', hasDecimal: false });
+    });
+
+    it('then removes the last major digit', () => {
+      expect(press(stateOf({ majorAmount: '34' }), Key.Backspace).numberPadNumber).toEqual({
+        majorAmount: '3',
+        minorAmount: '',
+        hasDecimal: false,
+      });
+    });
+
+    it('leaves an empty number empty', () => {
+      expect(press(stateOf({}), Key.Backspace).numberPadNumber).toEqual(emptyNumber);
+    });
+  });
+
+  describe('pasting', () => {
+    it('takes a whole number as the major amount', () => {
+      expect(paste(stateOf({ majorAmount: '1' }), 250).numberPadNumber).toEqual({
+        majorAmount: '250',
+        minorAmount: '',
+        hasDecimal: false,
+      });
+    });
+
+    it('rounds a fraction to the allowed decimals', () => {
+      expect(paste(stateOf({}), 12.345).numberPadNumber).toEqual({
+        majorAmount: '12',
+        minorAmount: '35',
+        hasDecimal: true,
+      });
+    });
+
+    it('rounds a fraction to a whole number when no decimals are allowed', () => {
+      expect(paste(stateOf({}, 0), 12.6).numberPadNumber).toEqual({
+        majorAmount: '13',
+        minorAmount: '',
+        hasDecimal: false,
+      });
+    });
+
+    it('keeps the currency and decimals allowed', () => {
+      const next = paste(stateOf({}, 2), 1);
+
+      expect(next.currency).toBe('DisplayCurrency');
+      expect(next.numberOfDecimalsAllowed).toBe(2);
     });
   });
 });

@@ -1,11 +1,9 @@
-import { useMemo } from 'react';
-
 import {
-  Network,
-  WalletCurrency,
+  type Network,
   useHomeUnauthedQuery,
   useSendBitcoinConfirmationScreenQuery,
   useSendBitcoinDetailsScreenQuery,
+  WalletCurrency,
 } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import {
@@ -18,7 +16,8 @@ import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useDollarBalanceGate } from '@app/hooks/use-dollar-balance-restricted';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { getSelfCustodialDefaultCurrency } from '@app/store/persistent-state/self-custodial-default-currency';
-import { type WalletState } from '@app/types/wallet';
+import type { WalletState } from '@app/types/wallet';
+import { useMemo } from 'react';
 
 export const toWalletBalances = (wallets: WalletState[]): WalletBalance[] =>
   wallets.map(({ id, balance, walletCurrency }) => ({

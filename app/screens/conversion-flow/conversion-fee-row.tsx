@@ -1,11 +1,9 @@
-import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
-
-import { makeStyles, Text } from '@rn-vui/themed';
-
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 type Props = {
   feeText: string;

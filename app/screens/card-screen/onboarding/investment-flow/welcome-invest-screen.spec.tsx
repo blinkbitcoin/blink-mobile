@@ -1,8 +1,6 @@
-import React from 'react';
-import { render, fireEvent, act } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { WelcomeInvestScreen } from '@app/screens/card-screen/onboarding/investment-flow/welcome-invest-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 jest.mock('@react-native-community/blur', () => ({
@@ -32,7 +30,7 @@ describe('WelcomeInvestScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <WelcomeInvestScreen />
       </ContextForScreen>,
@@ -44,7 +42,7 @@ describe('WelcomeInvestScreen', () => {
   });
 
   it('displays welcome title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeInvestScreen />
       </ContextForScreen>,
@@ -56,7 +54,7 @@ describe('WelcomeInvestScreen', () => {
   });
 
   it('displays body1 text', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeInvestScreen />
       </ContextForScreen>,
@@ -68,7 +66,7 @@ describe('WelcomeInvestScreen', () => {
   });
 
   it('displays body2 text', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeInvestScreen />
       </ContextForScreen>,
@@ -82,7 +80,7 @@ describe('WelcomeInvestScreen', () => {
   });
 
   it('displays continue button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeInvestScreen />
       </ContextForScreen>,
@@ -94,7 +92,7 @@ describe('WelcomeInvestScreen', () => {
   });
 
   it('navigates to company valuation screen on button press', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeInvestScreen />
       </ContextForScreen>,
@@ -104,7 +102,7 @@ describe('WelcomeInvestScreen', () => {
 
     const button = getByText('Continue');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardOnboardingCompanyValuationScreen');

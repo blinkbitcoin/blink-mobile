@@ -1,5 +1,3 @@
-import { it } from '@jest/globals';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import {
   isAmountFixableError,
@@ -12,6 +10,7 @@ import {
 } from '@app/screens/send-bitcoin-screen/amount-fixable-error';
 import { SendAllErrorCode } from '@app/screens/send-bitcoin-screen/send-all-error';
 import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
+import { it } from '@jest/globals';
 
 const amountErrors = [
   SelfCustodialErrorCode.InsufficientFunds,

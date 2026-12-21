@@ -1,22 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { type BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-
-import { getRecommendedFees } from '@app/self-custodial/bridge';
-
 import {
   classifySdkFeeError,
   ETA_MINUTES,
-  SdkFeeError,
+  type SdkFeeError,
 } from '@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tiers';
+import { useQuoteStatus } from '@app/screens/send-bitcoin-screen/hooks/use-quote-status';
+
+import { getRecommendedFees } from '@app/self-custodial/bridge';
 import {
   buildZeroTiers,
-  FeeUnit,
   type FeeTierInfo,
-  FeeTierOption,
+  type FeeTierOption,
+  FeeUnit,
   FeeTierOption as Tier,
 } from '@app/types/fee-tiers';
-import { useQuoteStatus } from '@app/screens/send-bitcoin-screen/hooks/use-quote-status';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const DEFAULT_TIERS = buildZeroTiers(ETA_MINUTES, FeeUnit.SatPerVbyte);
 
@@ -85,6 +83,7 @@ export const useRecommendedFeeTiers = (
   }, [sdk, enabled, discardQuote, markQuoted, markFailed]);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- fetchFees starts the getRecommendedFees SDK call and, in the same tick, discards the previous quote and resets tiers to zero so no stale rate survives a refund-mode toggle or SDK change; deriving the reset in render would change which commit still carries the old rates
     fetchFees();
   }, [fetchFees]);
 

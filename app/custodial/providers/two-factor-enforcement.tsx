@@ -1,14 +1,3 @@
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useReducer,
-  useRef,
-} from 'react';
-
 import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
 import { FreshAccountRead, useFreshAccountRead } from '@app/custodial/hooks/use-fresh-account-read';
 import { useSettingsScreenQuery, WalletCurrency } from '@app/graphql/generated';
@@ -18,8 +7,8 @@ import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useMigrateNowRemedy } from '@app/screens/account-migration/hooks/use-migrate-now-prompt';
 import {
   TwoFactorPrompt,
-  TwoFactorPromptOrigin,
-  TwoFactorReminderReason,
+  type TwoFactorPromptOrigin,
+  type TwoFactorReminderReason,
   TwoFactorSessionPrompt,
   TwoFactorTier,
 } from '@app/types/two-factor-enforcement';
@@ -27,6 +16,17 @@ import { AccountType } from '@app/types/wallet';
 import { logTwoFactorPromptDismissed, logTwoFactorPromptShown } from '@app/utils/analytics';
 import { reportError } from '@app/utils/error-logging';
 import { loadJsonOrThrow, saveJson } from '@app/utils/storage';
+import type React from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+} from 'react';
 
 import {
   DEFAULT_TWO_FACTOR_ENFORCEMENT,
@@ -41,8 +41,8 @@ import {
 } from '../two-factor-enforcement';
 import {
   INITIAL_SESSION_STATE,
-  SessionEffect,
-  SessionRead,
+  type SessionEffect,
+  type SessionRead,
   SessionStart,
   twoFactorSessionReducer,
 } from '../two-factor-session';
@@ -270,7 +270,8 @@ export const TwoFactorEnforcementProvider: React.FC<React.PropsWithChildren> = (
   const balanceTier = isAwaitingFreshRead
     ? TwoFactorTier.None
     : resolveBalanceTier(wallets, thresholds);
-  const tier = balanceTier > record.highestTier ? balanceTier : record.highestTier;
+  /** The larger of two tiers is one of them, so it is a tier too. */
+  const tier = Math.max(balanceTier, record.highestTier) as TwoFactorTier;
 
   const isTierRaised = balanceTier > record.highestTier;
   const isRaiseDue = isLoadedForAccount && isBalanceConfirmed && isTierRaised;

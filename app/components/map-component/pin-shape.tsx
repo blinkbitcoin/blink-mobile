@@ -1,7 +1,6 @@
-import React from 'react';
-import Svg, { Path } from 'react-native-svg';
-
 import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import Svg, { Path } from 'react-native-svg';
 
 // BTC Map's marker silhouette, taken from the sprite generator its web map uses,
 // so the pin reads as the same shape as the one on btcmap.org. The fill does not

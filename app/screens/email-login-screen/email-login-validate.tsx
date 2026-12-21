@@ -1,14 +1,13 @@
-import axios, { isAxiosError } from 'axios';
-import * as React from 'react';
-import { useCallback, useState } from 'react';
-
 import { CodeInput } from '@app/components/code-input';
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import analytics from '@react-native-firebase/analytics';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { getAnalytics, logLogin } from '@react-native-firebase/analytics';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import axios, { isAxiosError } from 'axios';
+import * as React from 'react';
+import { useCallback, useState } from 'react';
 
 type EmailLoginValidateScreenProps = {
   route: RouteProp<RootStackParamList, 'emailLoginValidate'>;
@@ -22,7 +21,7 @@ export const EmailLoginValidateScreen: React.FC<EmailLoginValidateScreenProps> =
 
   const {
     appConfig: {
-      galoyInstance: { authUrl },
+      blinkInstance: { authUrl },
     },
   } = useAppConfig();
 
@@ -57,7 +56,7 @@ export const EmailLoginValidateScreen: React.FC<EmailLoginValidateScreenProps> =
               authToken,
             });
           } else {
-            analytics().logLogin({ method: 'email' });
+            logLogin(getAnalytics(), { method: 'email' });
             saveProfile(authToken);
             navigation.replace('Primary');
           }
@@ -65,8 +64,10 @@ export const EmailLoginValidateScreen: React.FC<EmailLoginValidateScreenProps> =
           throw new Error(LL.common.errorAuthToken());
         }
       } catch (err) {
+        // biome-ignore lint/suspicious/noConsole: deliberate error report for a failed login validation, pinned by the spec
         console.error(err, 'error axios');
         if (isAxiosError(err)) {
+          // biome-ignore-start lint/suspicious/noConsole: deliberate diagnostics of the failed axios request (status and payload are pinned by the spec)
           console.log(err.message); // Gives you the basic error message
           console.log(err.response?.data); // Gives you the response payload from the server
           console.log(err.response?.status); // Gives you the HTTP status code
@@ -76,6 +77,7 @@ export const EmailLoginValidateScreen: React.FC<EmailLoginValidateScreenProps> =
           if (!err.response) {
             console.log(err.request);
           }
+          // biome-ignore-end lint/suspicious/noConsole: end of the axios diagnostics
 
           if (err.response?.data?.error) {
             setErrorMessage(err.response?.data?.error);

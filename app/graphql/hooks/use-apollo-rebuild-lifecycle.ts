@@ -1,16 +1,12 @@
-import { useEffect, useRef } from 'react';
-
-import { ApolloClient, NormalizedCacheObject } from '@apollo/client';
+import type { ApolloClient } from '@apollo/client';
 import { reportError } from '@app/utils/error-logging';
 import { logBreadcrumb } from '@app/utils/error-reporting';
+import { useCallback, useEffect, useRef } from 'react';
 
-type RegisterActiveClient = (client: ApolloClient<NormalizedCacheObject>) => void;
+type RegisterActiveClient = (client: ApolloClient) => void;
 
 /** Logs the token-swap as a breadcrumb and aborts the outgoing client; `stop()` failures are reported but never block the new client's build. */
-const handleRebuild = (
-  previousClient: ApolloClient<NormalizedCacheObject> | null,
-  nextTokenPresent: boolean,
-): void => {
+const handleRebuild = (previousClient: ApolloClient | null, nextTokenPresent: boolean): void => {
   if (!previousClient) return;
   logBreadcrumb(`Apollo client rebuild: token present=${nextTokenPresent}`);
   try {
@@ -23,15 +19,15 @@ const handleRebuild = (
 export const useApolloRebuildLifecycle = (
   effectiveToken: string,
 ): { registerActiveClient: RegisterActiveClient } => {
-  const previousClientRef = useRef<ApolloClient<NormalizedCacheObject> | null>(null);
+  const previousClientRef = useRef<ApolloClient | null>(null);
 
   useEffect(() => {
     handleRebuild(previousClientRef.current, Boolean(effectiveToken));
   }, [effectiveToken]);
 
-  const registerActiveClient = useRef<RegisterActiveClient>((client) => {
+  const registerActiveClient = useCallback<RegisterActiveClient>((client) => {
     previousClientRef.current = client;
-  }).current;
+  }, []);
 
   return { registerActiveClient };
 };

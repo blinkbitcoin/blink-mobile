@@ -1,12 +1,19 @@
-import React from 'react';
-import { Alert, AlertButton } from 'react-native';
-
-import { act, fireEvent, render } from '@testing-library/react-native';
-
+import { dark, light } from '@app/rne-theme/colors';
 import { LogOut } from '@app/screens/settings-screen/account/settings/logout';
+import { createTheme, ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert, type AlertButton } from 'react-native';
+
+type LoginMethods = {
+  phone?: string;
+  email?: string;
+  emailVerified: boolean;
+  bothEmailAndPhoneVerified: boolean;
+};
 
 const mockLogout = jest.fn();
 const mockRouteAfterLogout = jest.fn();
+let mockLoginMethods: LoginMethods;
 
 jest.mock('@app/hooks/use-logout', () => ({
   __esModule: true,
@@ -18,77 +25,209 @@ jest.mock('@app/hooks/use-logout-and-route', () => ({
 }));
 
 jest.mock('@app/screens/settings-screen/account/login-methods-hook', () => ({
-  useLoginMethods: () => ({
-    phone: '+50312345678',
-    email: undefined,
-    emailVerified: false,
-    bothEmailAndPhoneVerified: false,
-  }),
-}));
-
-jest.mock('@app/screens/settings-screen/button', () => ({
-  SettingsButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
-    React.createElement('Pressable', { onPress, testID: 'logout-row' }, title),
+  useLoginMethods: () => mockLoginMethods,
 }));
 
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
-      AccountScreen: {
-        logOutAndDeleteLocalData: () => 'Log out',
-        logoutAlertTitle: () => 'Are you sure?',
-        logoutAlertContentPhone: () => 'phone content',
-        logoutAlertContentEmail: () => 'email content',
-        logoutAlertContentPhoneEmail: () => 'both content',
-        IUnderstand: () => 'I understand',
-      },
       common: {
         cancel: () => 'Cancel',
         loggedOut: () => 'Logged out',
         ok: () => 'OK',
       },
+      AccountScreen: {
+        IUnderstand: () => 'I understand',
+        logOutAndDeleteLocalData: () => 'Log out',
+        logoutAlertTitle: () => 'Log out?',
+        logoutAlertContentPhoneEmail: ({
+          phoneNumber,
+          email,
+        }: {
+          phoneNumber: string;
+          email: string;
+        }) => `phone ${phoneNumber} and email ${email}`,
+        logoutAlertContentEmail: ({ email }: { email: string }) => `email ${email}`,
+        logoutAlertContentPhone: ({ phoneNumber }: { phoneNumber: string }) =>
+          `phone ${phoneNumber}`,
+      },
     },
   }),
 }));
 
-/** Both steps of the logout are Alert buttons, so the spy has to hand them back rather than
- *  just record that an alert happened. */
-const alertCalls: Array<{ title: string; body?: string; buttons?: AlertButton[] }> = [];
+const theme = createTheme({ lightColors: light, darkColors: dark, mode: 'light' });
 
-const pressAlertButton = async (call: number, label: string) => {
-  const button = alertCalls[call]?.buttons?.find((candidate) => candidate.text === label);
-  await act(async () => {
-    await button?.onPress?.();
-  });
+const renderLogOut = async () =>
+  render(
+    <ThemeProvider theme={theme}>
+      <LogOut />
+    </ThemeProvider>,
+  );
+
+const pressLogOut = async () => fireEvent.press(screen.getByText('Log out'));
+
+const lastAlert = (spy: jest.SpyInstance) => {
+  const call = spy.mock.calls[spy.mock.calls.length - 1];
+  return {
+    title: call[0] as string,
+    message: call[1] as string | undefined,
+    buttons: call[2] as AlertButton[],
+  };
 };
 
 describe('LogOut', () => {
+  let alertSpy: jest.SpyInstance;
+
   beforeEach(() => {
     jest.clearAllMocks();
-    alertCalls.length = 0;
+    alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     mockLogout.mockResolvedValue({ isAppLockKept: false });
-    jest
-      .spyOn(Alert, 'alert')
-      .mockImplementation((title, body, buttons) => alertCalls.push({ title, body, buttons }));
+    mockLoginMethods = {
+      phone: '+50370000000',
+      email: 'a@b.com',
+      emailVerified: true,
+      bothEmailAndPhoneVerified: true,
+    };
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    alertSpy.mockRestore();
   });
 
-  it('asks for confirmation before signing out', () => {
-    const { getByTestId } = render(<LogOut />);
+  it('renders the log out button', async () => {
+    await renderLogOut();
 
-    fireEvent.press(getByTestId('logout-row'));
+    expect(screen.getByTestId('Log out')).toBeTruthy();
+    expect(alertSpy).not.toHaveBeenCalled();
+  });
 
-    expect(alertCalls).toHaveLength(1);
-    expect(alertCalls[0].title).toBe('Are you sure?');
+  it('mentions both phone and email when both are verified', async () => {
+    await renderLogOut();
+    await pressLogOut();
+
+    const alert = lastAlert(alertSpy);
+    expect(alert.title).toBe('Log out?');
+    expect(alert.message).toBe('phone +50370000000 and email a@b.com');
+    expect(alert.buttons.map((b) => b.text)).toEqual(['Cancel', 'I understand']);
+    expect(alert.buttons[0].style).toBe('cancel');
+    expect(alert.buttons[0].onPress).toBeUndefined();
+  });
+
+  it('mentions only the email when only the email is verified', async () => {
+    mockLoginMethods = {
+      phone: undefined,
+      email: 'a@b.com',
+      emailVerified: true,
+      bothEmailAndPhoneVerified: false,
+    };
+    await renderLogOut();
+    await pressLogOut();
+
+    expect(lastAlert(alertSpy).message).toBe('email a@b.com');
+  });
+
+  it('mentions only the phone when the email is present but unverified', async () => {
+    mockLoginMethods = {
+      phone: '+50370000000',
+      email: 'a@b.com',
+      emailVerified: false,
+      bothEmailAndPhoneVerified: false,
+    };
+    await renderLogOut();
+    await pressLogOut();
+
+    expect(lastAlert(alertSpy).message).toBe('phone +50370000000');
+  });
+
+  it('mentions only the phone when there is no email', async () => {
+    mockLoginMethods = {
+      phone: '+50370000000',
+      email: undefined,
+      emailVerified: false,
+      bothEmailAndPhoneVerified: false,
+    };
+    await renderLogOut();
+    await pressLogOut();
+
+    expect(lastAlert(alertSpy).message).toBe('phone +50370000000');
+  });
+
+  it('logs an error and shows no message when neither phone nor email is verified', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockLoginMethods = {
+      phone: undefined,
+      email: undefined,
+      emailVerified: false,
+      bothEmailAndPhoneVerified: false,
+    };
+    await renderLogOut();
+    await pressLogOut();
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      'Phone and email both not verified - Impossible to reach',
+    );
+    expect(lastAlert(alertSpy).message).toBeUndefined();
+    errorSpy.mockRestore();
+  });
+
+  it('logs out and confirms when the user accepts, routing only once the farewell is acknowledged', async () => {
+    await renderLogOut();
+    await pressLogOut();
+    const { buttons } = lastAlert(alertSpy);
+
+    await act(async () => {
+      await buttons[1].onPress?.();
+    });
+
+    expect(mockLogout).toHaveBeenCalledTimes(1);
+    const confirmation = lastAlert(alertSpy);
+    expect(confirmation.title).toBe('Logged out');
+    expect(confirmation.message).toBe('');
+    expect(confirmation.buttons).toHaveLength(1);
+    expect(confirmation.buttons[0].text).toBe('OK');
+    expect(mockRouteAfterLogout).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await confirmation.buttons[0].onPress?.();
+    });
+
+    expect(mockRouteAfterLogout).toHaveBeenCalledWith(false);
+  });
+
+  it('does not route when logout rejects', async () => {
+    mockLogout.mockRejectedValue(new Error('boom'));
+    await renderLogOut();
+    await pressLogOut();
+    const { buttons } = lastAlert(alertSpy);
+
+    await expect(buttons[1].onPress?.()).rejects.toThrow('boom');
+
+    expect(mockRouteAfterLogout).not.toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledTimes(1);
+  });
+
+  /** Presses the button labelled `label` on the alert raised `call`-th (0-based). */
+  const pressAlertButton = async (call: number, label: string) => {
+    const buttons = alertSpy.mock.calls[call]?.[2] as AlertButton[] | undefined;
+    const button = buttons?.find((candidate) => candidate.text === label);
+    await act(async () => {
+      await button?.onPress?.();
+    });
+  };
+
+  it('asks for confirmation before signing out', async () => {
+    await renderLogOut();
+
+    await pressLogOut();
+
+    expect(alertSpy).toHaveBeenCalledTimes(1);
+    expect(lastAlert(alertSpy).title).toBe('Log out?');
     expect(mockLogout).not.toHaveBeenCalled();
   });
 
   it('signs out of nothing when the confirmation is cancelled', async () => {
-    const { getByTestId } = render(<LogOut />);
-    fireEvent.press(getByTestId('logout-row'));
+    await renderLogOut();
+    await pressLogOut();
 
     await pressAlertButton(0, 'Cancel');
 
@@ -102,8 +241,8 @@ describe('LogOut', () => {
    */
   it("leaves the way out to the shared logout route, carrying the logout's answer", async () => {
     mockLogout.mockResolvedValue({ isAppLockKept: true });
-    const { getByTestId } = render(<LogOut />);
-    fireEvent.press(getByTestId('logout-row'));
+    await renderLogOut();
+    await pressLogOut();
 
     await pressAlertButton(0, 'I understand');
     await pressAlertButton(1, 'OK');
@@ -113,8 +252,8 @@ describe('LogOut', () => {
 
   it('passes a dropped lock through as well', async () => {
     mockLogout.mockResolvedValue({ isAppLockKept: false });
-    const { getByTestId } = render(<LogOut />);
-    fireEvent.press(getByTestId('logout-row'));
+    await renderLogOut();
+    await pressLogOut();
 
     await pressAlertButton(0, 'I understand');
     await pressAlertButton(1, 'OK');
@@ -128,13 +267,13 @@ describe('LogOut', () => {
    * and the route is taken from its own callback.
    */
   it('says goodbye before routing, never after', async () => {
-    const { getByTestId } = render(<LogOut />);
-    fireEvent.press(getByTestId('logout-row'));
+    await renderLogOut();
+    await pressLogOut();
 
     await pressAlertButton(0, 'I understand');
 
-    expect(alertCalls).toHaveLength(2);
-    expect(alertCalls[1].title).toBe('Logged out');
+    expect(alertSpy).toHaveBeenCalledTimes(2);
+    expect(lastAlert(alertSpy).title).toBe('Logged out');
     expect(mockRouteAfterLogout).not.toHaveBeenCalled();
 
     await pressAlertButton(1, 'OK');

@@ -1,13 +1,3 @@
-import React, { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import { makeStyles, Text } from '@rn-vui/themed';
-
 import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
 import { WalletSwitch } from '@app/components/wallet-switch';
 import { WalletCurrency } from '@app/graphql/generated';
@@ -17,7 +7,18 @@ import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect } from 'react';
+import { Pressable, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
+/** @public The card's test ID, for E2E flows; no unit spec reads it by name. */
 export const SEND_WALLET_SUMMARY_TEST_ID = 'choose-wallet-to-send-from';
 export const SEND_WALLET_SECONDARY_TEST_ID = 'send-wallet-balance-secondary';
 export const SEND_WALLET_SIZER_TEST_ID = 'send-wallet-balance-sizer';

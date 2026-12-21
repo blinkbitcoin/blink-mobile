@@ -1,9 +1,9 @@
-import React, { forwardRef, useMemo } from 'react';
-import { StyleSheet, useWindowDimensions, View, ViewStyle } from 'react-native';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import Animated, { interpolate, SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-
 import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { forwardRef, useMemo } from 'react';
+import { StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import Animated, { interpolate, type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
+import Carousel, { type ICarouselInstance } from 'react-native-reanimated-carousel';
 
 // Ratios based on design spec (360px reference width)
 const QR_TO_SCREEN_RATIO = 250 / 360;

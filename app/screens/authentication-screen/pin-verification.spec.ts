@@ -1,11 +1,10 @@
-import { it } from '@jest/globals';
-
 import {
   MAX_PIN_ATTEMPTS,
   readPinLockState,
   verifyPin,
 } from '@app/screens/authentication-screen/pin-verification';
-import KeyStoreWrapper, { PinFailureState } from '@app/utils/storage/secureStorage';
+import KeyStoreWrapper, { type PinFailureState } from '@app/utils/storage/secureStorage';
+import { it } from '@jest/globals';
 
 const mockRecordAppError = jest.fn();
 

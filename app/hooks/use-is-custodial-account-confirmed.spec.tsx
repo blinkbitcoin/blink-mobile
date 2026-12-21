@@ -1,7 +1,6 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { AccountRegistryProvider } from '@app/hooks/use-account-registry';
 import { useIsCustodialAccountConfirmed } from '@app/hooks/use-is-custodial-account-confirmed';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockUseIsAuthed = jest.fn();
 const mockGetSessionProfiles = jest.fn();
@@ -25,7 +24,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
 
 jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
-    persistentState: { activeAccountId: mockActiveAccountId, galoyAuthToken: 'token' },
+    persistentState: { activeAccountId: mockActiveAccountId, blinkAuthToken: 'token' },
     updateState: jest.fn(),
   }),
 }));
@@ -41,7 +40,7 @@ jest.mock('@app/self-custodial/storage/account-index', () => ({
 }));
 
 const renderConfirmed = async () => {
-  const rendered = renderHook(() => useIsCustodialAccountConfirmed(), {
+  const rendered = await renderHook(() => useIsCustodialAccountConfirmed(), {
     wrapper: AccountRegistryProvider,
   });
   await act(async () => {
@@ -67,9 +66,9 @@ describe('useIsCustodialAccountConfirmed', () => {
     expect(result.current).toBe(true);
   });
 
-  it('confirms nothing while the registry is still loading', () => {
+  it('confirms nothing while the registry is still loading', async () => {
     mockListSelfCustodialAccounts.mockReturnValue(new Promise(() => {}));
-    const { result } = renderHook(() => useIsCustodialAccountConfirmed(), {
+    const { result } = await renderHook(() => useIsCustodialAccountConfirmed(), {
       wrapper: AccountRegistryProvider,
     });
 

@@ -1,7 +1,6 @@
+import { BIP39_WORDLIST_EN, getBip39Suggestions, splitWords } from '@app/utils/bip39-wordlist';
 import { useCallback, useEffect, useState } from 'react';
 import { Keyboard } from 'react-native';
-
-import { BIP39_WORDLIST_EN, getBip39Suggestions, splitWords } from '@app/utils/bip39-wordlist';
 
 /** Built on first use instead of at module evaluation: with inline requires this module
  *  evaluates at the phrase screen's first render, and eagerly materializing the 2048-word

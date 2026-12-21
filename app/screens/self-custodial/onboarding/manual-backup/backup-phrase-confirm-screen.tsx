@@ -1,12 +1,5 @@
-import React, { useCallback, useEffect, useRef } from 'react';
-import { View } from 'react-native';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import {
   MnemonicWordInput,
   type MnemonicWordInputHandle,
@@ -15,12 +8,18 @@ import { Screen } from '@app/components/screen';
 import { ScreenSecurityGate } from '@app/components/screen-security-gate';
 import { SuggestionBar } from '@app/components/suggestion-bar';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { PhraseStep, RootStackParamList } from '@app/navigation/stack-param-lists';
+import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useMigrationCheckpoint } from '@app/screens/account-migration/hooks';
 import { logSelfCustodialBackupCompleted } from '@app/self-custodial/analytics';
 import { BackupMethod } from '@app/self-custodial/providers/backup-state';
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { View } from 'react-native';
 
 import { useBackupConfirm, useCompleteBackup } from '../hooks';
 import { type Challenge, isValidChallenges } from '../utils';
@@ -68,7 +67,7 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
   const anyWrong = challenges.some((_, i) => isWordWrong(i));
   const isConfirmDisabled = !allCorrect || checkpointLoading;
 
-  const inputRefs = useRef<Array<MnemonicWordInputHandle | null>>([]);
+  const inputRefs = useRef<(MnemonicWordInputHandle | null)[]>([]);
 
   useEffect(() => {
     if (focusRequest === null) return;
@@ -107,7 +106,7 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
           <View style={styles.errorContainer}>
             {anyWrong && (
               <>
-                <GaloyIcon name="warning" size={14} color={colors.error} />
+                <BlinkIcon name="warning" size={14} color={colors.error} />
                 <Text style={styles.errorText}>
                   {LL.BackupScreen.ManualBackup.Confirm.incorrectWord()}
                 </Text>
@@ -124,7 +123,7 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
         )}
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={
               allFilled
                 ? LL.BackupScreen.ManualBackup.Confirm.confirm()

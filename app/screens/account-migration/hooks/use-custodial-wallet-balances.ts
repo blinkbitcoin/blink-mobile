@@ -1,7 +1,8 @@
-import { WatchQueryFetchPolicy } from '@apollo/client';
+import type { WatchQueryFetchPolicy } from '@apollo/client';
 
 import { useWalletOverviewScreenQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { isNetworkFailure } from '@app/graphql/transport-error';
 import { getBtcWallet, getUsdWallet, getWalletIds } from '@app/graphql/wallets-utils';
 
 type UseCustodialWalletBalancesOptions = {
@@ -42,7 +43,7 @@ export const useCustodialWalletBalances = ({
     walletIds: getWalletIds(wallets),
     isReady: !loading && !error && wallets !== undefined,
     isSkipped,
-    hasConnectionIssue: Boolean(error?.networkError),
+    hasConnectionIssue: isNetworkFailure(error),
     hasError: Boolean(error),
     loading,
     refetch,

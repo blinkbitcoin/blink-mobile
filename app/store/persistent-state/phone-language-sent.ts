@@ -1,4 +1,4 @@
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 type CustodialLanguage = { id: string; language: string };
 

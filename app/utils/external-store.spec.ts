@@ -1,6 +1,5 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { createExternalStore, useExternalStore } from '@app/utils/external-store';
+import { act, renderHook } from '@testing-library/react-native';
 
 describe('createExternalStore', () => {
   it('serves the initial value until it is replaced', () => {
@@ -60,18 +59,18 @@ describe('createExternalStore', () => {
 });
 
 describe('useExternalStore', () => {
-  it('re-renders with the value the store moves to', () => {
+  it('re-renders with the value the store moves to', async () => {
     const store = createExternalStore('unknown');
-    const { result } = renderHook(() => useExternalStore(store));
+    const { result } = await renderHook(() => useExternalStore(store));
 
-    act(() => store.set('reachable'));
+    await act(() => store.set('reachable'));
 
     expect(result.current).toBe('reachable');
   });
 
-  it('reads through the gate it is given', () => {
+  it('reads through the gate it is given', async () => {
     const store = createExternalStore('on');
-    const { result } = renderHook(() => useExternalStore(store, () => 'off'));
+    const { result } = await renderHook(() => useExternalStore(store, () => 'off'));
 
     expect(result.current).toBe('off');
   });

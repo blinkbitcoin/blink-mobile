@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo } from 'react';
-import { useApolloClient } from '@apollo/client';
-
+import { useApolloClient } from '@apollo/client/react';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { markTxLastSeenId } from '@app/graphql/client-only-query';
-import { TransactionFragment, useTxLastSeenQuery, WalletCurrency } from '@app/graphql/generated';
+import {
+  type TransactionFragment,
+  useTxLastSeenQuery,
+  WalletCurrency,
+} from '@app/graphql/generated';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import {
   getTxLastSeenIds,
@@ -11,11 +13,12 @@ import {
   withTxLastSeenId,
   withTxSeenBaseline,
 } from '@app/store/persistent-state/tx-last-seen';
+import { useCallback, useEffect, useMemo } from 'react';
 
 import { isAnnounceableTransaction, useAccountTransactions } from './use-account-transactions';
 
 const getLatestTransaction = (
-  transactions: ReadonlyArray<TransactionFragment>,
+  transactions: readonly TransactionFragment[],
   currency: WalletCurrency,
   feeReimbursementMemo: string,
 ): TransactionFragment | undefined => {
@@ -35,7 +38,7 @@ type TransactionSeenStateParams = {
   /** Keys the custodial store only; self-custodial keys off the active account. */
   accountId: string;
   isSelfCustodial: boolean;
-  transactions?: ReadonlyArray<TransactionFragment>;
+  transactions?: readonly TransactionFragment[];
 };
 
 /**

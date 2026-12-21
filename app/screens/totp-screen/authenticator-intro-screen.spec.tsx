@@ -1,26 +1,23 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import {
-  DefaultTheme as navigationDefaultTheme,
-  ThemeProvider as NavigationThemeProvider,
-} from '@react-navigation/native';
-import { ThemeProvider } from '@rn-vui/themed';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { light } from '@app/rne-theme/colors';
 import theme from '@app/rne-theme/theme';
 import { AuthenticatorIntroScreen } from '@app/screens/totp-screen';
 import {
-  TwoFactorFlowParams,
+  type TwoFactorFlowParams,
   TwoFactorPrompt,
-  TwoFactorPromptOrigin,
+  type TwoFactorPromptOrigin,
   TwoFactorTier,
 } from '@app/types/two-factor-enforcement';
-
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import {
+  ThemeProvider as NavigationThemeProvider,
+  DefaultTheme as navigationDefaultTheme,
+} from '@react-navigation/native';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -70,7 +67,7 @@ const BULLETIN_ORIGIN: TwoFactorPromptOrigin = {
 };
 
 const renderScreen = async () => {
-  render(
+  await render(
     <ContextForScreen>
       <AuthenticatorIntroScreen />
     </ContextForScreen>,
@@ -79,9 +76,9 @@ const renderScreen = async () => {
 };
 
 /** The back control as the navigator shows it now, rendered on its own. */
-const renderInstalledBackControl = () => {
+const renderInstalledBackControl = async () => {
   const { headerLeft } = mockSetOptions.mock.calls.at(-1)?.[0] ?? {};
-  render(
+  await render(
     <NavigationThemeProvider value={navigationDefaultTheme}>
       <ThemeProvider theme={theme}>{headerLeft({ canGoBack: true })}</ThemeProvider>
     </NavigationThemeProvider>,
@@ -129,7 +126,7 @@ describe('AuthenticatorIntroScreen', () => {
   it('moves on to the apps from Get started', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.getStarted()));
+    await fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.getStarted()));
 
     expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationApps');
   });
@@ -146,8 +143,8 @@ describe('AuthenticatorIntroScreen', () => {
   it('installs a back control that leaves the same way', async () => {
     await renderScreen();
 
-    renderInstalledBackControl();
-    fireEvent.press(screen.getByLabelText('Go back'));
+    await renderInstalledBackControl();
+    await fireEvent.press(screen.getByLabelText('Go back'));
 
     await waitFor(() =>
       expect(mockRegisterDismissal).toHaveBeenCalledWith(

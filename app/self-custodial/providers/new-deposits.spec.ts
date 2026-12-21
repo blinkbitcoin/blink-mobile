@@ -1,11 +1,10 @@
-import { it } from '@jest/globals';
-import { type DepositInfo } from '@breeztech/breez-sdk-spark-react-native';
-
 import {
   depositsToAnnounce,
   emitNewDeposits,
   onNewDeposits,
 } from '@app/self-custodial/providers/new-deposits';
+import type { DepositInfo } from '@breeztech/breez-sdk-spark-react-native';
+import { it } from '@jest/globals';
 
 const deposits = [{ txid: 't1', vout: 0 }] as unknown as DepositInfo[];
 

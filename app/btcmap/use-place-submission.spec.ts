@@ -1,9 +1,8 @@
-import { ApolloError } from '@apollo/client';
+import { CombinedGraphQLErrors } from '@apollo/client';
+import type { PlaceSubmission } from '@app/btcmap/submission';
+import { useSubmitBtcMapPlace } from '@app/btcmap/use-place-submission';
 import { act, renderHook } from '@testing-library/react-native';
 import { GraphQLError } from 'graphql';
-
-import { PlaceSubmission } from '@app/btcmap/submission';
-import { useSubmitBtcMapPlace } from '@app/btcmap/use-place-submission';
 
 const mockMutate = jest.fn();
 
@@ -28,7 +27,7 @@ const submission: PlaceSubmission = {
 
 const submissionId = 'c6f2c4c0-3c41-4f2e-9f0a-9b9c2f0c6f2c';
 
-const renderSubmit = () => renderHook(() => useSubmitBtcMapPlace()).result.current;
+const renderSubmit = async () => (await renderHook(() => useSubmitBtcMapPlace())).result.current;
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -44,7 +43,7 @@ describe('useSubmitBtcMapPlace', () => {
         },
       },
     });
-    const { submitPlace } = renderSubmit();
+    const { submitPlace } = await renderSubmit();
 
     let outcome: Awaited<ReturnType<typeof submitPlace>> | undefined;
     await act(async () => {
@@ -79,7 +78,7 @@ describe('useSubmitBtcMapPlace', () => {
         },
       },
     });
-    const { submitPlace } = renderSubmit();
+    const { submitPlace } = await renderSubmit();
 
     let outcome: Awaited<ReturnType<typeof submitPlace>> | undefined;
     await act(async () => {
@@ -98,7 +97,7 @@ describe('useSubmitBtcMapPlace', () => {
 
   it('does not call a request that never got an answer a refusal', async () => {
     mockMutate.mockRejectedValue(new Error('network down'));
-    const { submitPlace } = renderSubmit();
+    const { submitPlace } = await renderSubmit();
 
     let outcome: Awaited<ReturnType<typeof submitPlace>> | undefined;
     await act(async () => {
@@ -116,11 +115,11 @@ describe('useSubmitBtcMapPlace', () => {
     // connection" would send the user retrying something that can never go
     // through.
     mockMutate.mockRejectedValue(
-      new ApolloError({
-        graphQLErrors: [new GraphQLError('Cannot query field "btcMapPlaceSubmit"')],
+      new CombinedGraphQLErrors({
+        errors: [new GraphQLError('Cannot query field "btcMapPlaceSubmit"')],
       }),
     );
-    const { submitPlace } = renderSubmit();
+    const { submitPlace } = await renderSubmit();
 
     let outcome: Awaited<ReturnType<typeof submitPlace>> | undefined;
     await act(async () => {
@@ -128,14 +127,19 @@ describe('useSubmitBtcMapPlace', () => {
     });
 
     expect(outcome).toEqual({ submitted: false, refused: true });
-    expect(mockReportError).toHaveBeenCalledWith('btcMapPlaceSubmit', expect.any(ApolloError), {
-      expected: true,
-    });
+    expect(mockReportError).toHaveBeenCalledWith(
+      'btcMapPlaceSubmit',
+      expect.any(CombinedGraphQLErrors),
+      {
+        expected: true,
+      },
+    );
   });
 
   it('does not call a bare network failure a refusal', async () => {
-    mockMutate.mockRejectedValue(new ApolloError({ networkError: new Error('offline') }));
-    const { submitPlace } = renderSubmit();
+    // Apollo 4 rejects with the transport's own error.
+    mockMutate.mockRejectedValue(new Error('offline'));
+    const { submitPlace } = await renderSubmit();
 
     let outcome: Awaited<ReturnType<typeof submitPlace>> | undefined;
     await act(async () => {
@@ -159,7 +163,7 @@ describe('useSubmitBtcMapPlace', () => {
         },
       },
     });
-    const { submitPlace } = renderSubmit();
+    const { submitPlace } = await renderSubmit();
 
     let outcome: Awaited<ReturnType<typeof submitPlace>> | undefined;
     await act(async () => {

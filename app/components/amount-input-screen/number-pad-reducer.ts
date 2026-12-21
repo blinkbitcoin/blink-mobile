@@ -1,6 +1,6 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import { CurrencyInfo } from '@app/hooks/use-display-currency';
-import { WalletOrDisplayCurrency } from '@app/types/amounts';
+import type { CurrencyInfo } from '@app/hooks/use-display-currency';
+import type { WalletOrDisplayCurrency } from '@app/types/amounts';
 
 export type NumberPadNumber = {
   majorAmount: string;

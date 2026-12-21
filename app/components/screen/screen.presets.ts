@@ -1,4 +1,4 @@
-import { ViewStyle } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 /**
  * All screen keyboard offsets.
@@ -60,5 +60,5 @@ export type ScreenPresets = keyof typeof presets | undefined;
  */
 export function isNonScrolling(preset: ScreenPresets): boolean {
   // any of these things will make you scroll
-  return !preset || !preset.length || !presets[preset] || preset === 'fixed';
+  return !preset?.length || !presets[preset] || preset === 'fixed';
 }

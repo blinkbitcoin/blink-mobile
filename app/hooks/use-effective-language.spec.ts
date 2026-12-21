@@ -1,6 +1,5 @@
-import { renderHook, act } from '@testing-library/react-native';
-
 import { AccountType } from '@app/types/wallet';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockUseIsAuthed = jest.fn();
 const mockUseAccountRegistry = jest.fn();
@@ -15,8 +14,8 @@ const mockUseUserUpdateLanguageMutation = jest.fn(
 const mockUpdateState = jest.fn();
 let mockPersistentState = {
   schemaVersion: 12,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
   activeAccountId: undefined as string | undefined,
   selfCustodialLanguageByAccountId: undefined as Record<string, string> | undefined,
   phoneLanguageSentByUserId: undefined as Record<string, string> | undefined,
@@ -49,8 +48,8 @@ describe('useEffectiveLanguage', () => {
     jest.clearAllMocks();
     mockPersistentState = {
       schemaVersion: 12,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: '',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: '',
       activeAccountId: undefined,
       selfCustodialLanguageByAccountId: undefined,
       phoneLanguageSentByUserId: undefined,
@@ -67,31 +66,31 @@ describe('useEffectiveLanguage', () => {
       });
     });
 
-    it('reads language from the GraphQL query', () => {
+    it('reads language from the GraphQL query', async () => {
       mockUseLanguageQuery.mockReturnValue({
         data: { me: { language: 'es' } },
         loading: false,
       });
 
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       expect(result.current.language).toBe('es');
     });
 
-    it('falls back to DEFAULT when query data is missing', () => {
-      const { result } = renderHook(() => useEffectiveLanguage());
+    it('falls back to DEFAULT when query data is missing', async () => {
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       expect(result.current.language).toBe('DEFAULT');
     });
 
-    it('does not skip the query when authed and custodial', () => {
-      renderHook(() => useEffectiveLanguage());
+    it('does not skip the query when authed and custodial', async () => {
+      await renderHook(() => useEffectiveLanguage());
 
       expect(mockUseLanguageQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: false }));
     });
 
     it('setLanguage runs the GraphQL mutation', async () => {
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       await act(async () => {
         await result.current.setLanguage('fr');
@@ -103,7 +102,7 @@ describe('useEffectiveLanguage', () => {
     });
 
     it('setLanguage does not write to persistent state', async () => {
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       await act(async () => {
         await result.current.setLanguage('fr');
@@ -135,26 +134,26 @@ describe('useEffectiveLanguage', () => {
       });
     });
 
-    it('reads core holding it as Default, so the app keeps following the phone', () => {
-      const { result } = renderHook(() => useEffectiveLanguage());
+    it('reads core holding it as Default, so the app keeps following the phone', async () => {
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       expect(result.current.language).toBe('DEFAULT');
     });
 
-    it('reads a language picked since as the pick', () => {
+    it('reads a language picked since as the pick', async () => {
       mockUseLanguageQuery.mockReturnValue({
         data: { me: { id: 'user-1', language: 'fr' } },
         loading: false,
       });
 
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       expect(result.current.language).toBe('fr');
     });
 
     it('forgets it once a pick is saved, so a pick of the same language stays a pick', async () => {
       mockUpdateLanguageMutation.mockResolvedValue(savedFor('es'));
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       await act(async () => {
         await result.current.setLanguage('es');
@@ -176,7 +175,7 @@ describe('useEffectiveLanguage', () => {
           },
         },
       });
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       await act(async () => {
         await result.current.setLanguage('lg');
@@ -195,7 +194,7 @@ describe('useEffectiveLanguage', () => {
         ...mockPersistentState,
         phoneLanguageSentByUserId: { 'user-1': 'es', 'user-2': 'de' },
       };
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       await act(async () => {
         await result.current.setLanguage('fr');
@@ -211,7 +210,7 @@ describe('useEffectiveLanguage', () => {
       mockUpdateLanguageMutation.mockResolvedValue({
         data: { userUpdateLanguage: { errors: [], user: null } },
       });
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       await act(async () => {
         await result.current.setLanguage('fr');
@@ -237,7 +236,7 @@ describe('useEffectiveLanguage', () => {
           userUpdateLanguage: { errors: [], user: { id: 'user-1', language: 'fr' } },
         },
       });
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       await act(async () => {
         await result.current.setLanguage('fr');
@@ -260,28 +259,28 @@ describe('useEffectiveLanguage', () => {
       };
     });
 
-    it('reads language from the per-account persistent map', () => {
+    it('reads language from the per-account persistent map', async () => {
       mockPersistentState.selfCustodialLanguageByAccountId = { 'self-custodial-1': 'ja' };
 
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       expect(result.current.language).toBe('ja');
     });
 
-    it('falls back to DEFAULT when no per-account value is set', () => {
-      const { result } = renderHook(() => useEffectiveLanguage());
+    it('falls back to DEFAULT when no per-account value is set', async () => {
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       expect(result.current.language).toBe('DEFAULT');
     });
 
-    it('skips the GraphQL query in self-custodial mode', () => {
-      renderHook(() => useEffectiveLanguage());
+    it('skips the GraphQL query in self-custodial mode', async () => {
+      await renderHook(() => useEffectiveLanguage());
 
       expect(mockUseLanguageQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
     });
 
     it('setLanguage writes to persistent state under the active id', async () => {
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       await act(async () => {
         await result.current.setLanguage('ja');
@@ -294,7 +293,7 @@ describe('useEffectiveLanguage', () => {
     });
 
     it('setLanguage does not call the GraphQL mutation', async () => {
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       await act(async () => {
         await result.current.setLanguage('ja');
@@ -303,16 +302,16 @@ describe('useEffectiveLanguage', () => {
       expect(mockUpdateLanguageMutation).not.toHaveBeenCalled();
     });
 
-    it('loading is false even while custodial query reports loading', () => {
+    it('loading is false even while custodial query reports loading', async () => {
       mockUseLanguageQuery.mockReturnValue({ data: undefined, loading: true });
 
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       expect(result.current.loading).toBe(false);
     });
   });
 
-  it('isolates per-account language when switching active self-custodial accounts', () => {
+  it('isolates per-account language when switching active self-custodial accounts', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { id: 'self-custodial-1', type: AccountType.SelfCustodial },
@@ -326,7 +325,7 @@ describe('useEffectiveLanguage', () => {
       },
     };
 
-    const { result: a } = renderHook(() => useEffectiveLanguage());
+    const { result: a } = await renderHook(() => useEffectiveLanguage());
     expect(a.current.language).toBe('es');
 
     mockUseAccountRegistry.mockReturnValue({
@@ -334,7 +333,7 @@ describe('useEffectiveLanguage', () => {
     });
     mockPersistentState = { ...mockPersistentState, activeAccountId: 'self-custodial-2' };
 
-    const { result: b } = renderHook(() => useEffectiveLanguage());
+    const { result: b } = await renderHook(() => useEffectiveLanguage());
     expect(b.current.language).toBe('fr');
   });
 });

@@ -1,7 +1,6 @@
-import { renderHook, waitFor } from '@testing-library/react-native';
-
 import { useScreenSecurity } from '@app/hooks/use-screen-security';
-import { ScreenSecurityLease } from '@app/utils/screen-security';
+import type { ScreenSecurityLease } from '@app/utils/screen-security';
+import { renderHook, waitFor } from '@testing-library/react-native';
 
 const mockAcquireScreenSecurity = jest.fn();
 jest.mock('@app/utils/screen-security', () => ({
@@ -41,10 +40,10 @@ describe('useScreenSecurity', () => {
     themeBlack = '#000000';
   });
 
-  it("starts activating and acquires a lease with the theme's background color", () => {
+  it("starts activating and acquires a lease with the theme's background color", async () => {
     mockAcquireScreenSecurity.mockReturnValue(leaseWith(new Promise(() => {})));
 
-    const { result } = renderHook(() => useScreenSecurity());
+    const { result } = await renderHook(() => useScreenSecurity());
 
     expect(result.current).toBe('activating');
     expect(mockAcquireScreenSecurity).toHaveBeenCalledWith('#000000');
@@ -54,7 +53,7 @@ describe('useScreenSecurity', () => {
     const registration = deferred<void>();
     mockAcquireScreenSecurity.mockReturnValue(leaseWith(registration.promise));
 
-    const { result } = renderHook(() => useScreenSecurity());
+    const { result } = await renderHook(() => useScreenSecurity());
 
     registration.resolve(undefined);
     await waitFor(() => expect(result.current).toBe('active'));
@@ -65,19 +64,19 @@ describe('useScreenSecurity', () => {
     const failure = new Error('native failure');
     mockAcquireScreenSecurity.mockReturnValue(leaseWith(registration.promise));
 
-    const { result } = renderHook(() => useScreenSecurity());
+    const { result } = await renderHook(() => useScreenSecurity());
 
     registration.reject(failure);
     await waitFor(() => expect(result.current).toBe('failed'));
     expect(mockReportError).toHaveBeenCalledWith('Enable screen security', failure);
   });
 
-  it('releases the lease exactly once on unmount', () => {
+  it('releases the lease exactly once on unmount', async () => {
     const lease = leaseWith(new Promise(() => {}));
     mockAcquireScreenSecurity.mockReturnValue(lease);
 
-    const { unmount } = renderHook(() => useScreenSecurity());
-    unmount();
+    const { unmount } = await renderHook(() => useScreenSecurity());
+    await unmount();
 
     expect(lease.release).toHaveBeenCalledTimes(1);
   });
@@ -86,8 +85,8 @@ describe('useScreenSecurity', () => {
     const registration = deferred<void>();
     mockAcquireScreenSecurity.mockReturnValue(leaseWith(registration.promise));
 
-    const { result, unmount } = renderHook(() => useScreenSecurity());
-    unmount();
+    const { result, unmount } = await renderHook(() => useScreenSecurity());
+    await unmount();
 
     registration.resolve(undefined);
     await Promise.resolve();
@@ -102,8 +101,8 @@ describe('useScreenSecurity', () => {
     lease.release.mockRejectedValue(failure);
     mockAcquireScreenSecurity.mockReturnValue(lease);
 
-    const { unmount } = renderHook(() => useScreenSecurity());
-    unmount();
+    const { unmount } = await renderHook(() => useScreenSecurity());
+    await unmount();
 
     await waitFor(() =>
       expect(mockReportError).toHaveBeenCalledWith('Disable screen security', failure),
@@ -119,14 +118,14 @@ describe('useScreenSecurity', () => {
     const firstLease = leaseWith(first.promise);
     mockAcquireScreenSecurity.mockReturnValue(firstLease);
 
-    const { result, rerender } = renderHook(() => useScreenSecurity());
+    const { result, rerender } = await renderHook(() => useScreenSecurity());
     first.resolve(undefined);
     await waitFor(() => expect(result.current).toBe('active'));
 
     const second = deferred<void>();
     mockAcquireScreenSecurity.mockReturnValue(leaseWith(second.promise));
     themeBlack = '#111111';
-    rerender({});
+    await rerender({});
 
     await waitFor(() => expect(result.current).toBe('activating'));
     expect(firstLease.release).toHaveBeenCalledTimes(1);

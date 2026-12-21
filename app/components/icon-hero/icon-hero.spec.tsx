@@ -1,16 +1,14 @@
-import React from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { ReactTestInstance } from 'react-test-renderer';
-import { render } from '@testing-library/react-native';
-
 import { IconHero } from '@app/components/icon-hero';
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import { render } from '@testing-library/react-native';
+import { StyleSheet, Text } from 'react-native';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-jest.mock('@app/components/atomic/galoy-icon', () => {
+jest.mock('@app/components/atomic/blink-icon', () => {
   const { Text } = jest.requireActual('react-native');
   return {
-    GaloyIcon: ({ name }: { name: string }) => <Text testID={`icon-${name}`}>{name}</Text>,
+    BlinkIcon: ({ name }: { name: string }) => <Text testID={`icon-${name}`}>{name}</Text>,
   };
 });
 
@@ -28,7 +26,7 @@ const iconFrameStyle = (glyph: ReactTestInstance) => {
 
 describe('IconHero', () => {
   it('renders title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <IconHero icon="cloud-arrow-up" iconColor="green" title="Test Title" />
       </ContextForScreen>,
@@ -38,7 +36,7 @@ describe('IconHero', () => {
   });
 
   it('lets a title wrap by default, because a heading is a sentence', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <IconHero icon="cloud-arrow-up" iconColor="green" title="Test Title" />
       </ContextForScreen>,
@@ -51,7 +49,7 @@ describe('IconHero', () => {
   it('cuts a title short when the caller caps its lines', async () => {
     // A lightning address is one unbreakable thing: wrapping it mid-address reads as two
     // addresses, so a screen showing one asks for a single line instead.
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <IconHero
           icon="cloud-arrow-up"
@@ -71,7 +69,7 @@ describe('IconHero', () => {
   /** A long title used to clip at the icon's width: the text block stretches to the
    *  container and the title fills it, so the title wraps on the screen's margin. */
   it('gives the title the full width of the container', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <IconHero icon="btc-outline" iconColor="#000" title="Test Title" />
       </ContextForScreen>,
@@ -95,7 +93,7 @@ describe('IconHero', () => {
   });
 
   it('renders subtitle when provided', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <IconHero icon="cloud-arrow-up" iconColor="green" title="Title" subtitle="Test Subtitle" />
       </ContextForScreen>,
@@ -105,7 +103,7 @@ describe('IconHero', () => {
   });
 
   it('renders a React node subtitle as-is', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <IconHero
           icon="cloud-arrow-up"
@@ -120,7 +118,7 @@ describe('IconHero', () => {
   });
 
   it('does not render subtitle when not provided', async () => {
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ContextForScreen>
         <IconHero icon="cloud-arrow-up" iconColor="green" title="Title" />
       </ContextForScreen>,
@@ -138,15 +136,19 @@ describe('IconHero', () => {
       return children.reduce<number>((sum, child) => sum + countHostTexts(child), selfCount);
     };
 
-    const emptyTree = render(
-      <ContextForScreen>
-        <IconHero icon="cloud-arrow-up" iconColor="green" title="Title" subtitle="" />
-      </ContextForScreen>,
+    const emptyTree = (
+      await render(
+        <ContextForScreen>
+          <IconHero icon="cloud-arrow-up" iconColor="green" title="Title" subtitle="" />
+        </ContextForScreen>,
+      )
     ).toJSON();
-    const noSubtitleTree = render(
-      <ContextForScreen>
-        <IconHero icon="cloud-arrow-up" iconColor="green" title="Title" />
-      </ContextForScreen>,
+    const noSubtitleTree = (
+      await render(
+        <ContextForScreen>
+          <IconHero icon="cloud-arrow-up" iconColor="green" title="Title" />
+        </ContextForScreen>,
+      )
     ).toJSON();
     await flushEffects();
 
@@ -154,7 +156,7 @@ describe('IconHero', () => {
   });
 
   it('renders the icon', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <IconHero icon="cloud-arrow-up" iconColor="green" title="Title" />
       </ContextForScreen>,
@@ -164,7 +166,7 @@ describe('IconHero', () => {
   });
 
   it('marks a text title as a heading, so a screen reader can jump to it', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <IconHero icon="warning" iconColor="orange" title="A small problem" />
       </ContextForScreen>,
@@ -174,7 +176,7 @@ describe('IconHero', () => {
     expect(getByText('A small problem').props.accessibilityRole).toBe('header');
   });
   it("draws the caller's own node in place of a glyph", async () => {
-    const { getByTestId, queryByTestId } = render(
+    const { getByTestId, queryByTestId } = await render(
       <ContextForScreen>
         <IconHero icon={<Text testID="own-icon">badge</Text>} iconColor="green" title="Sent" />
       </ContextForScreen>,
@@ -186,7 +188,7 @@ describe('IconHero', () => {
   });
 
   it("lays the caller's frame style over the icon frame", async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <IconHero icon="send" iconColor="green" title="Sent" iconFrameStyle={GROWN_FRAME} />
       </ContextForScreen>,
@@ -201,7 +203,7 @@ describe('IconHero', () => {
   });
 
   it('keeps the 44 icon frame when the caller passes no frame style', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <IconHero icon="send" iconColor="green" title="Sent" />
       </ContextForScreen>,
@@ -216,7 +218,7 @@ describe('IconHero', () => {
 
   describe('hasIcon', () => {
     it('draws the icon by default', async () => {
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <IconHero icon="send" iconColor="green" title="Sent" />
         </ContextForScreen>,
@@ -227,7 +229,7 @@ describe('IconHero', () => {
     });
 
     it('leaves the icon and its frame out when the caller turns it off', async () => {
-      const { queryByTestId, getByText } = render(
+      const { queryByTestId, getByText } = await render(
         <ContextForScreen>
           <IconHero icon="send" iconColor="green" title="Sent" hasIcon={false} />
         </ContextForScreen>,

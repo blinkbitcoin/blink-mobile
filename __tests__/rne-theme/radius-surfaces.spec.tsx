@@ -1,18 +1,18 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { render } from '@testing-library/react-native';
-
-import { PasswordInput } from '@app/components/password-input';
-import { WarningCard } from '@app/components/warning-card';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
 import { IconTextButton } from '@app/components/icon-text-button';
 import { OptionCardGroup } from '@app/components/option-card-group';
+
+import { PasswordInput } from '@app/components/password-input';
 import { SuggestionBar } from '@app/components/suggestion-bar';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { WarningCard } from '@app/components/warning-card';
+import { render } from '@testing-library/react-native';
+import type React from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { ContextForScreen } from '../screens/helper';
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
 /**
@@ -21,10 +21,10 @@ jest.mock('@app/components/atomic/galoy-icon', () => ({
  * left on the deprecated 8 or the old 10 (blink-wip#2106).
  */
 
-const cornerRadii = (element: React.ReactElement): number[] => {
-  const { UNSAFE_root: root } = render(<ContextForScreen>{element}</ContextForScreen>);
-  return root
-    .findAll((node) => typeof node.type === 'string')
+const cornerRadii = async (element: React.ReactElement): Promise<number[]> => {
+  const { container } = await render(<ContextForScreen>{element}</ContextForScreen>);
+  return container
+    .queryAll((node) => typeof node.type === 'string')
     .map((node) => StyleSheet.flatten(node.props.style)?.borderRadius)
     .filter((value): value is number => typeof value === 'number');
 };
@@ -51,21 +51,19 @@ const surfaces: [string, React.ReactElement][] = [
     />,
   ],
   ['suggestion chip', <SuggestionBar key="chip" suggestions={['abandon']} onSelect={jest.fn()} />],
-  ['error box', <GaloyErrorBox key="error" errorMessage="Something went wrong" />],
+  ['error box', <BlinkErrorBox key="error" errorMessage="Something went wrong" />],
 ];
 
 describe('default radius on shared surfaces', () => {
-  surfaces.forEach(([name, element]) => {
-    it(`draws the ${name} at 12`, () => {
-      const radii = cornerRadii(element);
+  it.each(surfaces)('draws the %s at 12', async (_name, element) => {
+    const radii = await cornerRadii(element);
 
-      expect(radii).toContain(12);
-      expect(radii).not.toContain(8);
-      expect(radii).not.toContain(10);
-    });
+    expect(radii).toContain(12);
+    expect(radii).not.toContain(8);
+    expect(radii).not.toContain(10);
   });
 
-  it("reads a host view's corner, so a missing radius doesn't pass", () => {
-    expect(cornerRadii(<View style={probe.oldCorner} />)).toEqual([8]);
+  it("reads a host view's corner, so a missing radius doesn't pass", async () => {
+    expect(await cornerRadii(<View style={probe.oldCorner} />)).toEqual([8]);
   });
 });

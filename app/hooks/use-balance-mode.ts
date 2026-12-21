@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { reportError } from '@app/utils/error-logging';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import { reportError } from '@app/utils/error-logging';
+import { useCallback, useEffect, useState } from 'react';
 
 export const BalanceMode = {
   Btc: 'btc',

@@ -1,7 +1,6 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useCustodialOwnerId } from '@app/screens/account-migration/hooks/use-custodial-owner-id';
 import { AccountType } from '@app/types/wallet';
+import { renderHook } from '@testing-library/react-native';
 
 let mockIsAuthed = true;
 let mockActiveAccount: { type: string } | undefined;
@@ -33,15 +32,15 @@ describe('useCustodialOwnerId', () => {
     }));
   });
 
-  it('returns the Galoy account id for a custodial session', () => {
+  it('returns the Blink account id for a custodial session', async () => {
     mockQueryResult = {
-      data: { me: { defaultAccount: { id: 'galoy-account-1' } } },
+      data: { me: { defaultAccount: { id: 'blink-account-1' } } },
       loading: false,
     };
 
-    const { result } = renderHook(() => useCustodialOwnerId());
+    const { result } = await renderHook(() => useCustodialOwnerId());
 
-    expect(result.current.ownerId).toBe('galoy-account-1');
+    expect(result.current.ownerId).toBe('blink-account-1');
     expect(result.current.loading).toBe(false);
     expect(mockUseMigrationOwnerQuery).toHaveBeenCalledWith({
       skip: false,
@@ -50,28 +49,28 @@ describe('useCustodialOwnerId', () => {
     });
   });
 
-  it('stays loading while the custodial owner query is in flight', () => {
+  it('stays loading while the custodial owner query is in flight', async () => {
     mockQueryResult = { data: undefined, loading: true };
 
-    const { result } = renderHook(() => useCustodialOwnerId());
+    const { result } = await renderHook(() => useCustodialOwnerId());
 
     expect(result.current.ownerId).toBeNull();
     expect(result.current.loading).toBe(true);
   });
 
-  it('returns null when the query resolves without an account', () => {
+  it('returns null when the query resolves without an account', async () => {
     mockQueryResult = { data: { me: null }, loading: false };
 
-    const { result } = renderHook(() => useCustodialOwnerId());
+    const { result } = await renderHook(() => useCustodialOwnerId());
 
     expect(result.current.ownerId).toBeNull();
   });
 
-  it('returns null and never loads for a non-custodial session', () => {
+  it('returns null and never loads for a non-custodial session', async () => {
     mockActiveAccount = { type: AccountType.SelfCustodial };
     mockQueryResult = { data: undefined, loading: true };
 
-    const { result } = renderHook(() => useCustodialOwnerId());
+    const { result } = await renderHook(() => useCustodialOwnerId());
 
     expect(result.current.ownerId).toBeNull();
     expect(result.current.loading).toBe(false);
@@ -82,10 +81,10 @@ describe('useCustodialOwnerId', () => {
     });
   });
 
-  it('skips the query until the session is authenticated', () => {
+  it('skips the query until the session is authenticated', async () => {
     mockIsAuthed = false;
 
-    const { result } = renderHook(() => useCustodialOwnerId());
+    const { result } = await renderHook(() => useCustodialOwnerId());
 
     expect(result.current.isSkipped).toBe(true);
     expect(mockUseMigrationOwnerQuery).toHaveBeenCalledWith({
@@ -100,14 +99,14 @@ describe('useCustodialOwnerId', () => {
    * spend the difference on an irreversible step, so a failure travels apart from an
    * answer: it earns a retry, where an answer with no owner is what they hand to support.
    */
-  it('names a failed query as the reason the owner is unknown', () => {
+  it('names a failed query as the reason the owner is unknown', async () => {
     mockQueryResult = {
       data: undefined,
       loading: false,
       error: { networkError: new Error('offline') },
     };
 
-    const { result } = renderHook(() => useCustodialOwnerId());
+    const { result } = await renderHook(() => useCustodialOwnerId());
 
     expect(result.current.ownerId).toBeNull();
     expect(result.current.hasError).toBe(true);
@@ -116,32 +115,32 @@ describe('useCustodialOwnerId', () => {
 
   /** An authenticated custodial session always has an owner, so a server error is a failed
    *  request like any other, never the answer that this account has none. */
-  it('reports a server error the same as a dropped one', () => {
+  it('reports a server error the same as a dropped one', async () => {
     mockQueryResult = {
       data: { me: null },
       loading: false,
       error: { graphQLErrors: [{ message: 'nope' }] },
     };
 
-    const { result } = renderHook(() => useCustodialOwnerId());
+    const { result } = await renderHook(() => useCustodialOwnerId());
 
     expect(result.current.ownerId).toBeNull();
     expect(result.current.hasError).toBe(true);
   });
 
-  it('reports no error on a query that answered', () => {
+  it('reports no error on a query that answered', async () => {
     mockQueryResult = {
-      data: { me: { defaultAccount: { id: 'galoy-account-1' } } },
+      data: { me: { defaultAccount: { id: 'blink-account-1' } } },
       loading: false,
     };
 
-    const { result } = renderHook(() => useCustodialOwnerId());
+    const { result } = await renderHook(() => useCustodialOwnerId());
 
     expect(result.current.hasError).toBe(false);
   });
 
   it("hands the query's own refetch to callers", async () => {
-    const { result } = renderHook(() => useCustodialOwnerId());
+    const { result } = await renderHook(() => useCustodialOwnerId());
 
     await result.current.refetch();
 
@@ -153,7 +152,7 @@ describe('useCustodialOwnerId', () => {
   it('does not run the query on a refetch while it is skipped', async () => {
     mockActiveAccount = { type: AccountType.SelfCustodial };
 
-    const { result } = renderHook(() => useCustodialOwnerId());
+    const { result } = await renderHook(() => useCustodialOwnerId());
     await result.current.refetch();
 
     expect(mockRefetch).not.toHaveBeenCalled();
