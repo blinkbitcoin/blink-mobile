@@ -5,8 +5,9 @@ import { dirname, join } from 'node:path';
 /**
  * Guards the hand-pinned helper library of the Breez SDK.
  *
- * Breez 0.29 depends on uniffi-bindgen-react-native through a git commit of Breez's own
- * fork (upstream 0.29.3-1 plus one RustBuffer.h fix for 32-bit ARM). pnpm refuses a git
+ * Breez 0.32 depends on uniffi-bindgen-react-native through a git commit of Breez's own
+ * fork (upstream 0.29.3-1 plus the RustBuffer.h fix for 32-bit ARM and a build-time
+ * codegen template change in 0da551c7 with no runtime cpp/ changes). pnpm refuses a git
  * subdependency, so pnpm-workspace.yaml overrides it with the registry 0.29.3-1, and
  * patches/uniffi-bindgen-react-native@0.29.3-1.patch adds the same fix. That override
  * wins silently: a later Breez asking for another helper would still get this one, and a
@@ -24,7 +25,7 @@ const HELPER = 'uniffi-bindgen-react-native';
 
 /** The fork commit the override and patch were checked against. */
 const VETTED_FORK_REF =
-  'git+https://github.com/breez/uniffi-bindgen-react-native.git#309bc8fa7fc56d4358dc75a78135a54d8225786b';
+  'git+https://github.com/breez/uniffi-bindgen-react-native.git#0da551c7d401820aaea2068864f140a03a93b8ab';
 
 const read = (...parts: string[]) => readFileSync(join(...parts), 'utf8');
 const breezDir = realpathSync(join(REPO_ROOT, 'node_modules', ...BREEZ.split('/')));
