@@ -2180,7 +2180,6 @@
         "send": "Enviar",
         "title": "Inicio",
         "scan": "Escanear",
-        "updateAvailable": "Hay una actualización disponible.\nToque para actualizar ahora",
         "useLightning": "Usamos la red Lightning.",
         "myAccounts": "Saldos",
         "walletCountNotTwo": "El recuento de billeteras no es 2. Utilice el panel para ver todas las billeteras y fondos de esta cuenta."
@@ -3207,10 +3206,26 @@
     },
     "AppUpdate": {
         "needToUpdateSupportMessage": "Necesito actualizar la aplicación a la última versión. Utilizo la aplicación para {os: string} con la versión {version: string}.",
-        "versionNotSupported": "Esta versión para móviles ya no es compatible",
-        "updateMandatory": "La actualización es obligatoria",
-        "tapHereUpdate": "Pulse para actualizar ahora",
-        "contactSupport": "Contacte con soporte"
+        "versionNotSupported": "Esta versión para móviles ya no es compatible.",
+        "title": "Nueva versión disponible",
+        "dismissModalTimes": "Puedes cerrar esta ventana {times}.",
+        "twoMoreTimes": "2 veces más",
+        "optionalDescription": "Te recomendamos actualizar a la última versión.",
+        "updateNow": "Actualizar ahora",
+        "dismissLast": "Esta es la última vez que puedes descartar esto.",
+        "contactSupport": "Contacte con soporte",
+        "requiredTitle": "Actualización necesaria",
+        "requiredLead": "Por qué mantenemos a todos en la última versión:",
+        "securityFixesTitle": "Correcciones de seguridad más rápidas",
+        "securityFixesDescription": "Las actualizaciones de seguridad te llegan en cuanto salen",
+        "noOutdatedTitle": "Sin versiones antiguas",
+        "noOutdatedDescription": "Nadie se queda en una versión con fallos conocidos",
+        "betterSupportTitle": "Mejor soporte",
+        "betterSupportDescription": "Nuestro equipo puede ayudarte más rápido en la última versión",
+        "requiredStoreLineAppStore": "Toca Actualizar para obtener la última versión desde el App Store.",
+        "requiredStoreLine": "Toca Actualizar para obtener la última versión.",
+        "requiredVersion": "Versión {version}",
+        "update": "Actualizar"
     },
     "Circles": {
         "title": "Mis círculos",

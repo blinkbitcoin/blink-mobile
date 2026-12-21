@@ -36,6 +36,7 @@ import {
   TransactionStatus,
 } from "@app/types/transaction"
 import { WindDownReason, WindDownStatus } from "@app/types/wind-down"
+import { IncomingTransactionSplashContext } from "@app/screens/receive-bitcoin-screen/incoming-transaction-splash/incoming-transaction-splash-context"
 
 let currentMocks: MockedResponse[] = []
 
@@ -140,6 +141,37 @@ const mockTwoFactorSessionModal = jest.fn<null, [TwoFactorSessionModalProps]>(()
 jest.mock("@app/custodial/components/two-factor-session-modal", () => ({
   TwoFactorSessionModal: (props: TwoFactorSessionModalProps) =>
     mockTwoFactorSessionModal(props),
+}))
+
+/** The update prompt's own rules are its hook's spec; here, only what the home hands
+ *  it and does with its answer. */
+type AppUpdatePromptOptions = {
+  isBlocked: boolean
+  isFocused: boolean
+  accountId: string | undefined
+  latestTransaction: { id: string; createdAt: number } | undefined
+}
+const mockAppUpdatePrompt = { isVisible: false }
+const mockUseAppUpdatePrompt = jest.fn((_options: AppUpdatePromptOptions) => ({
+  prompt: "mandatory",
+  isVisible: mockAppUpdatePrompt.isVisible,
+  remainingDismissals: 2,
+  dismiss: jest.fn(),
+  openUpdate: jest.fn(),
+}))
+jest.mock("@app/components/app-update/use-app-update-prompt", () => ({
+  useAppUpdatePrompt: (options: AppUpdatePromptOptions) =>
+    mockUseAppUpdatePrompt(options),
+}))
+const mockAppUpdateModal = jest.fn<null, [{ isVisible: boolean }]>(() => null)
+jest.mock("@app/components/app-update/app-update", () => ({
+  AppUpdateModal: (props: { isVisible: boolean }) => mockAppUpdateModal(props),
+}))
+const lastAppUpdateOptions = () => mockUseAppUpdatePrompt.mock.calls.at(-1)?.[0]
+/** Whether the update holds the other prompts, which read it from the provider. */
+const mockAppUpdateState = { isHolding: false }
+jest.mock("@app/components/app-update/app-update-prompt-provider", () => ({
+  useAppUpdate: () => mockAppUpdateState,
 }))
 
 let mockIsFocused = true
@@ -330,6 +362,7 @@ type ForcedConversionParams = {
   isRestricted: boolean
   usdWalletBalance: number
   minimumBalance: number | null
+  isFocused: boolean
 }
 let mockForcedConversionParams: ForcedConversionParams | null = null
 
@@ -1113,6 +1146,8 @@ const resetHomeScreenMocks = () => {
   mockRefetchCardBalance.mockResolvedValue(undefined)
   mockTwoFactorSessionPrompt.isModalOpen = false
   mockTwoFactorEnforcement.isSessionStartPending = false
+  mockAppUpdatePrompt.isVisible = false
+  mockAppUpdateState.isHolding = false
   jest.clearAllMocks()
   mockUseNonCustodialConversionLimits.mockReturnValue({
     limits: null,
@@ -3942,6 +3977,169 @@ describe("HomeScreen layout under font scaling (blink-wip#931)", () => {
   })
 })
 
+describe("HomeScreen app update prompt", () => {
+  beforeEach(resetHomeScreenMocks)
+
+  const renderHome = (isSplashOnScreen = false) =>
+    render(
+      <ContextForScreen>
+        <IncomingTransactionSplashContext.Provider
+          value={{
+            showSplash: () => false,
+            showSplashes: () => {},
+            refresh: () => {},
+            isSplashShownForHash: () => false,
+            isSplashOnScreen,
+          }}
+        >
+          <HomeScreen />
+        </IncomingTransactionSplashContext.Provider>
+      </ContextForScreen>,
+    )
+
+  /** Control for the guards below: without it a broken setup would make them pass for
+   *  the wrong reason. */
+  it("lets the prompt present on a home with nothing else up", async () => {
+    renderHome()
+    await flushEffects()
+
+    expect(lastAppUpdateOptions()?.isBlocked).toBe(false)
+    expect(lastAppUpdateOptions()?.isFocused).toBe(true)
+  })
+
+  it("holds the prompt while the two-factor session modal is up", async () => {
+    mockTwoFactorSessionPrompt.isModalOpen = true
+    renderHome()
+    await flushEffects()
+
+    expect(lastAppUpdateOptions()?.isBlocked).toBe(true)
+  })
+
+  it("goes before a pending two-factor session start, which waits for it", async () => {
+    mockTwoFactorEnforcement.isSessionStartPending = true
+    mockAppUpdateState.isHolding = true
+    renderHome()
+    await flushEffects()
+
+    expect(lastAppUpdateOptions()?.isBlocked).toBe(false)
+    expect(mockUseTwoFactorSessionPrompt.mock.calls.at(-1)?.[0].isBlocked).toBe(true)
+  })
+
+  it("lets the two-factor session start go once the update lets go", async () => {
+    mockTwoFactorEnforcement.isSessionStartPending = true
+    renderHome()
+    await flushEffects()
+
+    expect(mockUseTwoFactorSessionPrompt.mock.calls.at(-1)?.[0].isBlocked).toBe(false)
+  })
+
+  it("holds the migrate-now prompt, and waits for one already up", async () => {
+    mockMigratePromptVisible = true
+    mockAppUpdateState.isHolding = true
+    const view = renderHome()
+    await flushEffects()
+    expect(mockMigrateNowModal.mock.calls.at(-1)?.[0].isVisible).toBe(false)
+
+    mockAppUpdateState.isHolding = false
+    view.rerender(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+    expect(mockMigrateNowModal.mock.calls.at(-1)?.[0].isVisible).toBe(true)
+    expect(lastAppUpdateOptions()?.isBlocked).toBe(true)
+  })
+
+  it("holds the backup nudge modal", async () => {
+    mockBackupNudgeState.shouldShowModal = true
+    mockAppUpdateState.isHolding = true
+    renderHome()
+    await flushEffects()
+
+    expect(mockBackupNudgeModal.mock.calls.at(-1)?.[0].isVisible).toBe(false)
+    mockBackupNudgeState.shouldShowModal = false
+  })
+
+  it("holds the forced conversion", async () => {
+    mockAppUpdateState.isHolding = true
+    renderHome()
+    await flushEffects()
+
+    expect(mockForcedConversionParams?.isFocused).toBe(false)
+  })
+
+  it("holds the prompt while the incoming payment splash is on screen", async () => {
+    renderHome(true)
+    await flushEffects()
+
+    expect(lastAppUpdateOptions()?.isBlocked).toBe(true)
+  })
+
+  it("tells the prompt the home is not in front", async () => {
+    mockIsFocused = false
+    renderHome()
+    await flushEffects()
+
+    expect(lastAppUpdateOptions()?.isFocused).toBe(false)
+    mockIsFocused = true
+  })
+
+  const selfCustodialPayment: NormalizedTransaction = {
+    id: "sc-payment",
+    amount: { amount: 1000, currency: "BTC", currencyCode: "BTC" },
+    direction: TransactionDirection.Receive,
+    status: TransactionStatus.Completed,
+    timestamp: 1_765_000_000,
+    paymentType: PaymentType.Lightning,
+  }
+
+  it("hands it the newest self-custodial payment with its time", async () => {
+    mockActiveWalletOverride = {
+      wallets: [],
+      status: "ready",
+      accountType: "self-custodial",
+      isReady: true,
+      isSelfCustodial: true,
+      needsBackendAuth: false,
+    }
+    mockSelfCustodialWalletOverride = {
+      sdk: null,
+      wallets: [],
+      allTransactions: [
+        { ...selfCustodialPayment, id: "sc-newest", timestamp: 1_765_000_200 },
+        { ...selfCustodialPayment, id: "sc-older", timestamp: 1_765_000_100 },
+      ],
+      status: "ready",
+      isStableBalanceActive: false,
+      lastReceivedPaymentId: null,
+      hasMoreTransactions: false,
+      loadingMore: false,
+      loadMore: jest.fn(),
+      refreshWallets: jest.fn(),
+      refreshStableBalanceActive: jest.fn(),
+      retry: jest.fn(),
+    }
+    renderHome()
+    await flushEffects()
+
+    expect(lastAppUpdateOptions()?.latestTransaction).toEqual({
+      id: "sc-newest",
+      createdAt: 1_765_000_200,
+    })
+    mockActiveWalletOverride = null
+    mockSelfCustodialWalletOverride = null
+  })
+
+  it("renders the modal with the prompt's answer", async () => {
+    mockAppUpdatePrompt.isVisible = true
+    renderHome()
+    await flushEffects()
+
+    expect(mockAppUpdateModal.mock.calls.at(-1)?.[0].isVisible).toBe(true)
+  })
+})
+
 describe("useRemoteConfig mock completeness", () => {
   it("covers every real remote-config key so a new key cannot crash unrelated tests", () => {
     const actual = jest.requireActual<typeof import("@app/config/feature-flags-context")>(
@@ -4146,6 +4344,22 @@ describe("HomeScreen sanctioned session", () => {
     })
 
     expect(view.queryByTestId("trial-account-limits-modal")).toBeTruthy()
+  })
+
+  it("keeps the upgrade modal away while the update holds the other prompts", async () => {
+    mockAppUpdateState.isHolding = true
+
+    const { queryByTestId } = await renderAndSettleUpgradeDelay()
+
+    expect(queryByTestId("trial-account-limits-modal")).toBeNull()
+  })
+
+  it("keeps the upgrade modal away while the update popup is up, so only one modal presents", async () => {
+    mockAppUpdatePrompt.isVisible = true
+
+    const { queryByTestId } = await renderAndSettleUpgradeDelay()
+
+    expect(queryByTestId("trial-account-limits-modal")).toBeNull()
   })
 
   it("keeps the upgrade modal away while the region is restricted", async () => {

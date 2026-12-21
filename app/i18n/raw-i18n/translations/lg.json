@@ -2180,7 +2180,6 @@
     "send": "Sindika",
     "title": "Ewaka",
     "scan": "Sikaani",
-    "updateAvailable": "Ekipya wekiri.\nKoona wano okufuna ekipya kati",
     "useLightning": "Tukozesa Lightning Network.",
     "myAccounts": "Bbalansi",
     "walletCountNotTwo": "Embala ya waleti teri 2. Nsaba okozese dashboard olabe waleti zonna ne ssente za akawunti eno"
@@ -3207,10 +3206,26 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Nneetaaga okukyuusa app yange okutuuka ku nkyusa eyasembyeyo. Ndi mukozesa {os: string} eya app n'e nkyusa eya {version: string}.",
-    "versionNotSupported": "Enkyusa eno ey'oku ssimu tekyawagiddwa",
-    "updateMandatory": "Okufuna ekipya teekwa",
-    "tapHereUpdate": "Koona wano okufuna ekipya ekyifulumiziddwa kati",
-    "contactSupport": "Tuukirira Obuyambi"
+    "versionNotSupported": "Enkyusa eno ey'oku ssimu tekyawagiddwa.",
+    "title": "Enkyusa empya eriwo",
+    "dismissModalTimes": "Osobola okuggalawo kino {times}.",
+    "twoMoreTimes": "emirundi 2 emirala",
+    "optionalDescription": "Tukuwa amagezi okuzza obupya ku nkyusa esembyeyo.",
+    "updateNow": "Zza obupya kati",
+    "dismissLast": "Guno gwe mulundi ogusembayo gw'osobola okugaana kino.",
+    "contactSupport": "Tuukirira Obuyambi",
+    "requiredTitle": "Okuzza obupya kwetaagisa",
+    "requiredLead": "Lwaki tukuuma buli muntu ku nkyusa empya:",
+    "securityFixesTitle": "Okutereeza eby'obukuumi mangu",
+    "securityFixesDescription": "Enkyusa z'obukuumi zikutuukako amangu ddala nga zifulumye",
+    "noOutdatedTitle": "Tewali nkyusa nkadde",
+    "noOutdatedDescription": "Tewali asigala ku nkyusa erina ebizibu ebimanyiddwa",
+    "betterSupportTitle": "Obuyambi obulungi",
+    "betterSupportDescription": "Ttiimu yaffe esobola okukuyamba amangu ku nkyusa empya",
+    "requiredStoreLineAppStore": "Nyiga Zza obupya ofune enkyusa empya okuva ku App Store.",
+    "requiredStoreLine": "Nyiga Zza obupya ofune enkyusa empya.",
+    "requiredVersion": "Enkyusa {version}",
+    "update": "Zza obupya"
   },
   "Circles": {
     "title": "Enkulungo Zange",

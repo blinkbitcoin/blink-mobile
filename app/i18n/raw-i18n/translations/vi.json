@@ -2180,7 +2180,6 @@
     "send": "Gửi",
     "title": "Nhà",
     "scan": "Scan",
-    "updateAvailable": "Bản cập nhật mới đã có.\nNhấn để cập nhật ngay",
     "useLightning": "Chúng tôi sử dụng Lightning Network.",
     "myAccounts": "Số dư",
     "walletCountNotTwo": "Số ví không phải là 2. Vui lòng sử dụng bảng điều khiển để xem tất cả các ví và tiền trong tài khoản này"
@@ -3207,10 +3206,26 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "I need to update my app to the latest version. I'm using the {os: string} app with version {version: string}.",
-    "versionNotSupported": "This mobile version is no longer supported",
-    "updateMandatory": "Update is mandatory",
-    "tapHereUpdate": "Tap here to update now",
-    "contactSupport": "Contact Support"
+    "versionNotSupported": "Phiên bản di động này không còn được hỗ trợ.",
+    "title": "Đã có phiên bản mới",
+    "dismissModalTimes": "Bạn có thể đóng cửa sổ này thêm {times}.",
+    "twoMoreTimes": "2 lần",
+    "optionalDescription": "Chúng tôi khuyên bạn nên cập nhật lên phiên bản mới nhất.",
+    "updateNow": "Cập nhật ngay",
+    "dismissLast": "Đây là lần cuối cùng bạn có thể bỏ qua điều này.",
+    "contactSupport": "Contact Support",
+    "requiredTitle": "Cần cập nhật",
+    "requiredLead": "Vì sao chúng tôi giữ mọi người ở phiên bản mới nhất:",
+    "securityFixesTitle": "Sửa lỗi bảo mật nhanh hơn",
+    "securityFixesDescription": "Bản cập nhật bảo mật đến với bạn ngay khi phát hành",
+    "noOutdatedTitle": "Không còn phiên bản cũ",
+    "noOutdatedDescription": "Không ai phải ở lại phiên bản có lỗi đã biết",
+    "betterSupportTitle": "Hỗ trợ tốt hơn",
+    "betterSupportDescription": "Đội ngũ của chúng tôi có thể giúp bạn nhanh hơn trên phiên bản mới nhất",
+    "requiredStoreLineAppStore": "Nhấn Cập nhật để tải phiên bản mới nhất từ App Store.",
+    "requiredStoreLine": "Nhấn Cập nhật để tải phiên bản mới nhất.",
+    "requiredVersion": "Phiên bản {version}",
+    "update": "Cập nhật"
   },
   "Circles": {
     "title": "My Circles",

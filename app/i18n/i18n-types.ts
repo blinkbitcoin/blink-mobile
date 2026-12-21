@@ -6802,11 +6802,6 @@ type RootTranslation = {
 		 */
 		scan: string
 		/**
-		 * A​n​ ​u​p​d​a​t​e​ ​i​s​ ​a​v​a​i​l​a​b​l​e​.​
-	​T​a​p​ ​t​o​ ​u​p​d​a​t​e​ ​n​o​w
-		 */
-		updateAvailable: string
-		/**
 		 * W​e​ ​u​s​e​ ​t​h​e​ ​L​i​g​h​t​n​i​n​g​ ​N​e​t​w​o​r​k​.
 		 */
 		useLightning: string
@@ -10783,21 +10778,87 @@ type RootTranslation = {
 		 */
 		needToUpdateSupportMessage: RequiredParams<'os' | 'version'>
 		/**
-		 * T​h​i​s​ ​m​o​b​i​l​e​ ​v​e​r​s​i​o​n​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​s​u​p​p​o​r​t​e​d
+		 * N​e​w​ ​v​e​r​s​i​o​n​ ​a​v​a​i​l​a​b​l​e
+		 */
+		title: string
+		/**
+		 * W​e​ ​r​e​c​o​m​m​e​n​d​ ​y​o​u​ ​u​p​g​r​a​d​e​ ​t​o​ ​t​h​e​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n​.
+		 */
+		optionalDescription: string
+		/**
+		 * T​h​i​s​ ​m​o​b​i​l​e​ ​v​e​r​s​i​o​n​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​s​u​p​p​o​r​t​e​d​.
 		 */
 		versionNotSupported: string
 		/**
-		 * U​p​d​a​t​e​ ​i​s​ ​m​a​n​d​a​t​o​r​y
+		 * Y​o​u​ ​c​a​n​ ​d​i​s​m​i​s​s​ ​t​h​i​s​ ​m​o​d​a​l​ ​{​t​i​m​e​s​}
+		 * @param {string} times
 		 */
-		updateMandatory: string
+		dismissModalTimes: RequiredParams<'times'>
 		/**
-		 * T​a​p​ ​h​e​r​e​ ​t​o​ ​u​p​d​a​t​e​ ​n​o​w
+		 * 2​ ​m​o​r​e​ ​t​i​m​e​s
 		 */
-		tapHereUpdate: string
+		twoMoreTimes: string
+		/**
+		 * T​h​i​s​ ​i​s​ ​t​h​e​ ​l​a​s​t​ ​t​i​m​e​ ​y​o​u​ ​c​a​n​ ​d​i​s​m​i​s​s​ ​t​h​i​s​.
+		 */
+		dismissLast: string
+		/**
+		 * U​p​d​a​t​e​ ​n​o​w
+		 */
+		updateNow: string
 		/**
 		 * C​o​n​t​a​c​t​ ​S​u​p​p​o​r​t
 		 */
 		contactSupport: string
+		/**
+		 * U​p​d​a​t​e​ ​r​e​q​u​i​r​e​d
+		 */
+		requiredTitle: string
+		/**
+		 * W​e​ ​k​e​e​p​ ​e​v​e​r​y​o​n​e​ ​o​n​ ​t​h​e​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n​ ​s​o​ ​t​h​a​t​:
+		 */
+		requiredLead: string
+		/**
+		 * F​a​s​t​e​r​ ​s​e​c​u​r​i​t​y​ ​f​i​x​e​s
+		 */
+		securityFixesTitle: string
+		/**
+		 * S​e​c​u​r​i​t​y​ ​u​p​d​a​t​e​s​ ​r​e​a​c​h​ ​y​o​u​ ​a​s​ ​s​o​o​n​ ​a​s​ ​t​h​e​y​'​r​e​ ​o​u​t
+		 */
+		securityFixesDescription: string
+		/**
+		 * N​o​ ​o​u​t​d​a​t​e​d​ ​v​e​r​s​i​o​n​s
+		 */
+		noOutdatedTitle: string
+		/**
+		 * N​o​b​o​d​y​ ​s​t​a​y​s​ ​o​n​ ​a​ ​v​e​r​s​i​o​n​ ​w​i​t​h​ ​k​n​o​w​n​ ​i​s​s​u​e​s
+		 */
+		noOutdatedDescription: string
+		/**
+		 * B​e​t​t​e​r​ ​s​u​p​p​o​r​t
+		 */
+		betterSupportTitle: string
+		/**
+		 * O​u​r​ ​t​e​a​m​ ​c​a​n​ ​h​e​l​p​ ​y​o​u​ ​f​a​s​t​e​r​ ​o​n​ ​t​h​e​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n
+		 */
+		betterSupportDescription: string
+		/**
+		 * T​a​p​ ​U​p​d​a​t​e​ ​t​o​ ​g​e​t​ ​t​h​e​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n​ ​f​r​o​m​ ​t​h​e​ ​A​p​p​ ​S​t​o​r​e​.
+		 */
+		requiredStoreLineAppStore: string
+		/**
+		 * T​a​p​ ​U​p​d​a​t​e​ ​t​o​ ​g​e​t​ ​t​h​e​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n​.
+		 */
+		requiredStoreLine: string
+		/**
+		 * V​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}
+		 * @param {string} version
+		 */
+		requiredVersion: RequiredParams<'version'>
+		/**
+		 * U​p​d​a​t​e
+		 */
+		update: string
 	}
 	Circles: {
 		/**
@@ -21542,11 +21603,6 @@ export type TranslationFunctions = {
 		 */
 		scan: () => LocalizedString
 		/**
-		 * An update is available.
-	Tap to update now
-		 */
-		updateAvailable: () => LocalizedString
-		/**
 		 * We use the Lightning Network.
 		 */
 		useLightning: () => LocalizedString
@@ -25397,21 +25453,85 @@ export type TranslationFunctions = {
 		 */
 		needToUpdateSupportMessage: (arg: { os: string, version: string }) => LocalizedString
 		/**
-		 * This mobile version is no longer supported
+		 * New version available
+		 */
+		title: () => LocalizedString
+		/**
+		 * We recommend you upgrade to the latest version.
+		 */
+		optionalDescription: () => LocalizedString
+		/**
+		 * This mobile version is no longer supported.
 		 */
 		versionNotSupported: () => LocalizedString
 		/**
-		 * Update is mandatory
+		 * You can dismiss this modal {times}
 		 */
-		updateMandatory: () => LocalizedString
+		dismissModalTimes: (arg: { times: string }) => LocalizedString
 		/**
-		 * Tap here to update now
+		 * 2 more times
 		 */
-		tapHereUpdate: () => LocalizedString
+		twoMoreTimes: () => LocalizedString
+		/**
+		 * This is the last time you can dismiss this.
+		 */
+		dismissLast: () => LocalizedString
+		/**
+		 * Update now
+		 */
+		updateNow: () => LocalizedString
 		/**
 		 * Contact Support
 		 */
 		contactSupport: () => LocalizedString
+		/**
+		 * Update required
+		 */
+		requiredTitle: () => LocalizedString
+		/**
+		 * We keep everyone on the latest version so that:
+		 */
+		requiredLead: () => LocalizedString
+		/**
+		 * Faster security fixes
+		 */
+		securityFixesTitle: () => LocalizedString
+		/**
+		 * Security updates reach you as soon as they're out
+		 */
+		securityFixesDescription: () => LocalizedString
+		/**
+		 * No outdated versions
+		 */
+		noOutdatedTitle: () => LocalizedString
+		/**
+		 * Nobody stays on a version with known issues
+		 */
+		noOutdatedDescription: () => LocalizedString
+		/**
+		 * Better support
+		 */
+		betterSupportTitle: () => LocalizedString
+		/**
+		 * Our team can help you faster on the latest version
+		 */
+		betterSupportDescription: () => LocalizedString
+		/**
+		 * Tap Update to get the latest version from the App Store.
+		 */
+		requiredStoreLineAppStore: () => LocalizedString
+		/**
+		 * Tap Update to get the latest version.
+		 */
+		requiredStoreLine: () => LocalizedString
+		/**
+		 * Version {version}
+		 */
+		requiredVersion: (arg: { version: string }) => LocalizedString
+		/**
+		 * Update
+		 */
+		update: () => LocalizedString
 	}
 	Circles: {
 		/**

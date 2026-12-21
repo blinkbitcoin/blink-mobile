@@ -2180,7 +2180,6 @@
     "send": "Gönder",
     "title": "Ev",
     "scan": "Tara",
-    "updateAvailable": "Bir güncelleme mevcut\nGüncellemek için dokun",
     "useLightning": "Lightning ağını kullanıyoruz. ",
     "myAccounts": "Bakiyeler",
     "walletCountNotTwo": "Cüzdan sayısı 2 değil. Bu hesabın tüm cüzdanlarını ve fonlarını görmek için lütfen kontrol panelini kullanın"
@@ -3207,10 +3206,26 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Uygulamamı en son sürüme güncellemem gerekiyor. {os: string} uygulamasının {version: string} sürümünü kullanıyorum.",
-    "versionNotSupported": "Bu mobil sürüm artık desteklenmiyor",
-    "updateMandatory": "Güncelleme gerekli",
-    "tapHereUpdate": "Güncellemek için buraya tıkla",
-    "contactSupport": "Desteğe danışınız"
+    "versionNotSupported": "Bu mobil sürüm artık desteklenmiyor.",
+    "title": "Yeni sürüm mevcut",
+    "dismissModalTimes": "Bu pencereyi {times} daha kapatabilirsiniz.",
+    "twoMoreTimes": "2 kez",
+    "optionalDescription": "En son sürüme güncellemenizi öneririz.",
+    "updateNow": "Şimdi güncelle",
+    "dismissLast": "Bu, bunu reddedebileceğiniz son seferdir.",
+    "contactSupport": "Desteğe danışınız",
+    "requiredTitle": "Güncelleme gerekli",
+    "requiredLead": "Herkesi neden en son sürümde tutuyoruz:",
+    "securityFixesTitle": "Daha hızlı güvenlik düzeltmeleri",
+    "securityFixesDescription": "Güvenlik güncellemeleri çıkar çıkmaz size ulaşır",
+    "noOutdatedTitle": "Eski sürüm yok",
+    "noOutdatedDescription": "Kimse bilinen sorunları olan bir sürümde kalmaz",
+    "betterSupportTitle": "Daha iyi destek",
+    "betterSupportDescription": "Ekibimiz en son sürümde size daha hızlı yardım edebilir",
+    "requiredStoreLineAppStore": "En son sürümü App Store'dan almak için Güncelle'ye dokunun.",
+    "requiredStoreLine": "En son sürümü almak için Güncelle'ye dokunun.",
+    "requiredVersion": "Sürüm {version}",
+    "update": "Güncelle"
   },
   "Circles": {
     "title": "Çevrem",

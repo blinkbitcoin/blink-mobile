@@ -30,6 +30,7 @@ import { AccountType } from "@app/types/wallet"
 
 import { AccountBanner } from "./account/banner"
 import { TwoFactorBanner } from "./two-factor-banner"
+import { AppUpdateBanner } from "./app-update-banner"
 import { EmailSetting } from "./account/settings/email"
 import { PhoneSetting } from "./account/settings/phone"
 import { SettingsGroup } from "./group"
@@ -195,6 +196,7 @@ export const SettingsScreen: React.FC = () => {
       <ScrollView contentContainerStyle={styles.outer}>
         {isRestrictedRegion && <RestrictedRegionBanner />}
         <AccountBanner />
+        <AppUpdateBanner />
         {shouldShowSettingsBanner && (
           <SettingsCard
             title={LL.BackupNudge.title()}

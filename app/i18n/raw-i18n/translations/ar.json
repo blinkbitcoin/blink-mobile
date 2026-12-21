@@ -2180,7 +2180,6 @@
     "send": "إرسال",
     "title": "الرئيسية",
     "scan": "Scan",
-    "updateAvailable": "تحديث متاح.\nانقر للتحديث الآن",
     "useLightning": "نحن نستخدم شبكة البرق.",
     "myAccounts": "أرصدة",
     "walletCountNotTwo": "عدد المحافظ ليس 2. يرجى استخدام لوحة التحكم لعرض جميع المحافظ وأموال هذا الحساب"
@@ -3207,10 +3206,26 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "أحتاج إلى تحديث تطبيقي إلى أحدث إصدار. أنا أستخدم تطبيق {os: string} مع الإصدار {version: string}.",
-    "versionNotSupported": "لم يعد إصدار جوالك هذا مدعومًا",
-    "updateMandatory": "هذا التحديث إلزامي",
-    "tapHereUpdate": "إضغط هنا للتحديث الان",
-    "contactSupport": "اتصل بالدعم الفني"
+    "versionNotSupported": "لم يعد إصدار جوالك هذا مدعومًا.",
+    "title": "يتوفر إصدار جديد",
+    "dismissModalTimes": "يمكنك تجاهل هذه النافذة {times}.",
+    "twoMoreTimes": "مرتين أخريين",
+    "optionalDescription": "ننصحك بالترقية إلى أحدث إصدار.",
+    "updateNow": "حدّث الآن",
+    "dismissLast": "هذه آخر مرة يمكنك فيها تجاهل هذا.",
+    "contactSupport": "اتصل بالدعم الفني",
+    "requiredTitle": "التحديث مطلوب",
+    "requiredLead": "لماذا نُبقي الجميع على أحدث إصدار:",
+    "securityFixesTitle": "إصلاحات أمنية أسرع",
+    "securityFixesDescription": "تصلك التحديثات الأمنية فور صدورها",
+    "noOutdatedTitle": "لا إصدارات قديمة",
+    "noOutdatedDescription": "لا يبقى أحد على إصدار به مشكلات معروفة",
+    "betterSupportTitle": "دعم أفضل",
+    "betterSupportDescription": "يستطيع فريقنا مساعدتك بشكل أسرع على أحدث إصدار",
+    "requiredStoreLineAppStore": "اضغط على «تحديث» للحصول على أحدث إصدار من App Store.",
+    "requiredStoreLine": "اضغط على «تحديث» للحصول على أحدث إصدار.",
+    "requiredVersion": "الإصدار {version}",
+    "update": "تحديث"
   },
   "Circles": {
     "title": "My Circles",

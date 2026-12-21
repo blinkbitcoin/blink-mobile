@@ -2180,7 +2180,6 @@
     "send": "Stuur",
     "title": "Tuis",
     "scan": "Skandeer",
-    "updateAvailable": "'n Opdatering is beskikbaar.\nTik om nou op te dateer",
     "useLightning": "Ons gebruik die Lightning-network - Bliksemnet ",
     "myAccounts": "Saldo's",
     "walletCountNotTwo": "Beursietelling is nie 2 nie. Gebruik asseblief die kontroleskerm om al die beursies en fondse van hierdie rekening te sien"
@@ -3207,10 +3206,26 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Ek moet opgradeer na die nuutste weergawe. Ek gebruik tans die {os: string} toepassing met die weergawe {version: string}.",
-    "versionNotSupported": "Die sellulêre weergawe word nie meer ondersteun nie. ",
-    "updateMandatory": "Opgradering is verpligtent ",
-    "tapHereUpdate": "Tik hier om op te gradeer",
-    "contactSupport": "Kontak Ondersteuning"
+    "versionNotSupported": "Die sellulêre weergawe word nie meer ondersteun nie.",
+    "title": "Nuwe weergawe beskikbaar",
+    "dismissModalTimes": "Jy kan hierdie venster {times} afwys.",
+    "twoMoreTimes": "nog 2 keer",
+    "optionalDescription": "Ons beveel aan dat jy na die nuutste weergawe opgradeer.",
+    "updateNow": "Dateer nou op",
+    "dismissLast": "Dit is die laaste keer dat jy dit kan afwys.",
+    "contactSupport": "Kontak Ondersteuning",
+    "requiredTitle": "Opdatering nodig",
+    "requiredLead": "Waarom ons almal op die nuutste weergawe hou:",
+    "securityFixesTitle": "Vinniger sekuriteitsoplossings",
+    "securityFixesDescription": "Sekuriteitsopdaterings bereik jou sodra hulle uit is",
+    "noOutdatedTitle": "Geen verouderde weergawes nie",
+    "noOutdatedDescription": "Niemand bly op 'n weergawe met bekende probleme nie",
+    "betterSupportTitle": "Beter ondersteuning",
+    "betterSupportDescription": "Ons span kan jou vinniger help op die nuutste weergawe",
+    "requiredStoreLineAppStore": "Tik op Dateer op om die nuutste weergawe uit die App Store te kry.",
+    "requiredStoreLine": "Tik op Dateer op om die nuutste weergawe te kry.",
+    "requiredVersion": "Weergawe {version}",
+    "update": "Dateer op"
   },
   "Circles": {
     "title": "My Sirkels",

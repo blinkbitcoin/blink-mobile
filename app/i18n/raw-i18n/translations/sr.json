@@ -2180,7 +2180,6 @@
     "send": "Пошаљи",
     "title": "Почетна",
     "scan": "Скенирај",
-    "updateAvailable": "Доступно је ажурирање.\nДодирните да ажурирате сада",
     "useLightning": "Користимо мрежу Lightning.",
     "myAccounts": "Стања",
     "walletCountNotTwo": "Број новчаника није 2. Молимо користите контролну таблу да видите све новчанике и средства овог налога"
@@ -3207,10 +3206,26 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Морам да ажурирам апликацију на најновију верзију. Користим {os: string} апликацију са верзијом {version: string}.",
-    "versionNotSupported": "Ова верзија мобилне апликације више није подржана",
-    "updateMandatory": "Ажурирање је обавезно",
-    "tapHereUpdate": "Додирните овде да бисте ажурирали сада",
-    "contactSupport": "Контактирајте Подршку"
+    "versionNotSupported": "Ова верзија мобилне апликације више није подржана.",
+    "title": "Доступна је нова верзија",
+    "dismissModalTimes": "Овај прозор можете затворити још {times}.",
+    "twoMoreTimes": "2 пута",
+    "optionalDescription": "Препоручујемо да ажурирате на најновију верзију.",
+    "updateNow": "Ажурирај сада",
+    "dismissLast": "Ово је последњи пут да ово можете одбацити.",
+    "contactSupport": "Контактирајте Подршку",
+    "requiredTitle": "Потребно ажурирање",
+    "requiredLead": "Зашто све држимо на најновијој верзији:",
+    "securityFixesTitle": "Брже безбедносне исправке",
+    "securityFixesDescription": "Безбедносна ажурирања стижу до вас чим изађу",
+    "noOutdatedTitle": "Нема застарелих верзија",
+    "noOutdatedDescription": "Нико не остаје на верзији са познатим грешкама",
+    "betterSupportTitle": "Боља подршка",
+    "betterSupportDescription": "Наш тим може брже да вам помогне на најновијој верзији",
+    "requiredStoreLineAppStore": "Додирните Ажурирај да бисте преузели најновију верзију из App Store-а.",
+    "requiredStoreLine": "Додирните Ажурирај да бисте преузели најновију верзију.",
+    "requiredVersion": "Верзија {version}",
+    "update": "Ажурирај"
   },
   "Circles": {
     "title": "My Circles",

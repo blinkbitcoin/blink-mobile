@@ -2180,7 +2180,6 @@
     "send": "Odoslať",
     "title": "Domov",
     "scan": "Skenovať",
-    "updateAvailable": "K dispozícii je aktualizácia.\nKliknite na aktualizáciu",
     "useLightning": "Používame Lightning Network.",
     "myAccounts": "Zostatky",
     "walletCountNotTwo": "Počet peňaženiek nie je 2. Na zobrazenie všetkých peňaženiek a prostriedkov tohto účtu použite informačný panel"
@@ -3207,10 +3206,26 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Potrebujem aktualizovať aplikáciu na najnovšiu verziu. Používam aplikáciu {os: string} s verziou {version: string}.",
-    "versionNotSupported": "Táto mobilná verzia už nie je podporovaná",
-    "updateMandatory": "Aktualizácia je povinná",
-    "tapHereUpdate": "Kliknite sem pre aktualizáciu",
-    "contactSupport": "Kontaktovať podporu"
+    "versionNotSupported": "Táto mobilná verzia už nie je podporovaná.",
+    "title": "Je dostupná nová verzia",
+    "dismissModalTimes": "Toto okno môžete zavrieť ešte {times}.",
+    "twoMoreTimes": "2-krát",
+    "optionalDescription": "Odporúčame aktualizovať na najnovšiu verziu.",
+    "updateNow": "Aktualizovať",
+    "dismissLast": "Toto je naposledy, čo to môžete odmietnuť.",
+    "contactSupport": "Kontaktovať podporu",
+    "requiredTitle": "Vyžaduje sa aktualizácia",
+    "requiredLead": "Prečo všetkých držíme na najnovšej verzii:",
+    "securityFixesTitle": "Rýchlejšie bezpečnostné opravy",
+    "securityFixesDescription": "Bezpečnostné aktualizácie sa k vám dostanú hneď, ako vyjdú",
+    "noOutdatedTitle": "Žiadne zastarané verzie",
+    "noOutdatedDescription": "Nikto nezostane na verzii so známymi chybami",
+    "betterSupportTitle": "Lepšia podpora",
+    "betterSupportDescription": "Na najnovšej verzii vám náš tím pomôže rýchlejšie",
+    "requiredStoreLineAppStore": "Ťuknite na Aktualizovať a stiahnite si najnovšiu verziu z App Store.",
+    "requiredStoreLine": "Ťuknite na Aktualizovať a stiahnite si najnovšiu verziu.",
+    "requiredVersion": "Verzia {version}",
+    "update": "Aktualizovať"
   },
   "Circles": {
     "title": "Moje Kruhy",

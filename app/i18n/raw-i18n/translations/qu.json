@@ -2180,7 +2180,6 @@
     "send": "Kawsaynin",
     "title": "Ayllu",
     "scan": "Scan",
-    "updateAvailable": "Qallarina kani, imapaspaqmi kani.\nTapchuytaqmi, qallarina kani.",
     "useLightning": "\"Lightning Networkpiqa kawsayninkunawan kani.\"",
     "myAccounts": "Saldo",
     "walletCountNotTwo": "Walleta yupayqa mana 2 kanchu. Ama hina kaspa dashboard nisqata llamk'achiy tukuy walletakunata qullqikunatapas qhawanaykipaq"
@@ -3207,10 +3206,26 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Kaypiyta yachayninta munanichu, hamut'a kachun {os: string} app qallarichkanmi, versiyonqa {version: string} nisqan.",
-    "versionNotSupported": "Kay warmi versiónqa kanmanmi kaypiyta munanki",
-    "updateMandatory": "Yachaynin rurasqanmi hamurqan",
-    "tapHereUpdate": "Chimpuykachun qhipaqa imanallaqachu",
-    "contactSupport": "Kausaynin yachaykuna"
+    "versionNotSupported": "Kay warmi versiónqa kanmanmi kaypiyta munanki.",
+    "title": "Musuq versión kachkan",
+    "dismissModalTimes": "Kay ventanata {times} wichq'ayta atinki.",
+    "twoMoreTimes": "iskay kutita aswan",
+    "optionalDescription": "Qhipa versiónman musuqchanaykita munayku.",
+    "updateNow": "Kunan musuqchay",
+    "dismissLast": "Kayqa qhipa kuti kayta saqiyta atinki.",
+    "contactSupport": "Kausaynin yachaykuna",
+    "requiredTitle": "Musuqchayqa necesitakun",
+    "requiredLead": "Imaraykum llapanta qhipa kaq versiónpi waqaychayku:",
+    "securityFixesTitle": "Utqaylla seguridad allichaykuna",
+    "securityFixesDescription": "Seguridad musuqchaykuna lluqsisqanmanta pacha chayamusunki",
+    "noOutdatedTitle": "Mana mawk'a versionkuna",
+    "noOutdatedDescription": "Mana pipas sasachakuyniyuq versiónpi qhipakunchu",
+    "betterSupportTitle": "Aswan allin yanapay",
+    "betterSupportDescription": "Equipoyku qhipa kaq versiónpi aswan utqaylla yanapasunkiman",
+    "requiredStoreLineAppStore": "Musuqchay ñit'iy App Storemanta qhipa kaq versionta chaskinaykipaq.",
+    "requiredStoreLine": "Musuqchay ñit'iy qhipa kaq versionta chaskinaykipaq.",
+    "requiredVersion": "Versión {version}",
+    "update": "Musuqchay"
   },
   "Circles": {
     "title": "My Circles",

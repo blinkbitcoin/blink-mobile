@@ -2180,7 +2180,6 @@
     "send": "Odeslat",
     "title": "Domů",
     "scan": "Číst QR",
-    "updateAvailable": "K dispozici je aktualizace.\nKlepnutím aktualizujte",
     "useLightning": "Používáme Lightning Network. ",
     "myAccounts": "Zůstatky",
     "walletCountNotTwo": "Počet peněženek není 2. K zobrazení všech peněženek a prostředků tohoto účtu použijte prosím nástěnku"
@@ -3207,10 +3206,26 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Potřebuji aktualizovat aplikaci na nejnovější verzi. Používám aplikaci {os: string} s verzí {version: string}.",
-    "versionNotSupported": "Tato mobilní verze již není podporována",
-    "updateMandatory": "Aktualizace je povinná",
-    "tapHereUpdate": "Klepněte zde pro aktualizaci",
-    "contactSupport": "Kontaktovat podporu"
+    "versionNotSupported": "Tato mobilní verze již není podporována.",
+    "title": "Je dostupná nová verze",
+    "dismissModalTimes": "Toto okno můžete zavřít ještě {times}.",
+    "twoMoreTimes": "2krát",
+    "optionalDescription": "Doporučujeme aktualizovat na nejnovější verzi.",
+    "updateNow": "Aktualizovat",
+    "dismissLast": "Toto je naposledy, co to můžete odmítnout.",
+    "contactSupport": "Kontaktovat podporu",
+    "requiredTitle": "Je potřeba aktualizace",
+    "requiredLead": "Proč všechny držíme na nejnovější verzi:",
+    "securityFixesTitle": "Rychlejší bezpečnostní opravy",
+    "securityFixesDescription": "Bezpečnostní aktualizace k vám dorazí hned, jak vyjdou",
+    "noOutdatedTitle": "Žádné zastaralé verze",
+    "noOutdatedDescription": "Nikdo nezůstane na verzi se známými chybami",
+    "betterSupportTitle": "Lepší podpora",
+    "betterSupportDescription": "Na nejnovější verzi vám náš tým pomůže rychleji",
+    "requiredStoreLineAppStore": "Klepněte na Aktualizovat a stáhněte si nejnovější verzi z App Store.",
+    "requiredStoreLine": "Klepněte na Aktualizovat a stáhněte si nejnovější verzi.",
+    "requiredVersion": "Verze {version}",
+    "update": "Aktualizovat"
   },
   "Circles": {
     "title": "Moje Kruhy",

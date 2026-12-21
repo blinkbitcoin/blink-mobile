@@ -1,131 +1,120 @@
 import * as React from "react"
-import { Linking, Platform, Pressable, View } from "react-native"
-import DeviceInfo from "react-native-device-info"
-import ReactNativeModal from "react-native-modal"
 
-import { gql } from "@apollo/client"
-import { VersionComponent } from "@app/components/version"
-import { APP_STORE_LINK, PLAY_STORE_LINK } from "@app/config"
-import { useMobileUpdateQuery } from "@app/graphql/generated"
-import { useActiveWallet } from "@app/hooks/use-active-wallet"
+import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+
 import { useI18nContext } from "@app/i18n/i18n-react"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+import { testProps } from "@app/utils/testProps"
 
-import { isIos } from "../../utils/helper"
-import { GaloyPrimaryButton } from "../atomic/galoy-primary-button"
-import { isUpdateAvailableOrRequired } from "./app-update.logic"
+import { GaloyIcon } from "../atomic/galoy-icon"
+import CustomModal from "../custom-modal/custom-modal"
+import { UpdatePrompt } from "./app-update.logic"
 
-gql`
-  query mobileUpdate {
-    mobileVersions {
-      platform
-      currentSupported
-      minSupported
-    }
-  }
-`
-
-const useStyles = makeStyles(() => ({
-  bottom: {
-    alignItems: "center",
-  },
-
-  lightningText: {
-    fontSize: 20,
-    marginBottom: 12,
-    textAlign: "center",
-  },
-
-  versionComponent: { flex: 1, justifyContent: "flex-end", marginVertical: 48 },
-  main: { flex: 5, justifyContent: "center" },
-  button: { marginVertical: 12 },
-}))
-
-export const AppUpdate: React.FC = () => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
-
-  /**
-   * The minimum supported build is a property of the Blink backend the app talks to, so
-   * an account that does not talk to it has no version to be behind. Skipping keeps a
-   * self-custodial home mount from firing a `no-cache` request whose answer it would
-   * not act on.
-   */
-  const { isSelfCustodial } = useActiveWallet()
-  const { data } = useMobileUpdateQuery({
-    skip: isSelfCustodial,
-    fetchPolicy: "no-cache",
-  })
-
-  const buildNumber = Number(DeviceInfo.getBuildNumber())
-  const mobileVersions = data?.mobileVersions
-
-  const { available, required } = isUpdateAvailableOrRequired({
-    buildNumber,
-    mobileVersions,
-    OS: Platform.OS,
-  })
-
-  const openInStore = async () => {
-    if (isIos) {
-      Linking.openURL(APP_STORE_LINK)
-    } else {
-      // TODO: differentiate between PlayStore and Huawei AppGallery
-      Linking.openURL(PLAY_STORE_LINK)
-    }
-  }
-
-  const linkUpgrade = () =>
-    openInStore().catch((err) => {
-      console.log({ err }, "error app link on link")
-    })
-
-  if (available) {
-    return (
-      <View style={styles.bottom}>
-        <Pressable onPress={linkUpgrade}>
-          <Text style={styles.lightningText}>{LL.HomeScreen.updateAvailable()}</Text>
-        </Pressable>
-      </View>
-    )
-  }
-
-  return <AppUpdateModal isVisible={required} linkUpgrade={linkUpgrade} />
+type AppUpdateModalProps = {
+  prompt: UpdatePrompt
+  isVisible: boolean
+  /** The mandatory update's dismissals left, the one the user is looking at included. */
+  remainingDismissals: number
+  onDismiss: () => void
+  onUpdate: () => void
 }
 
-export const AppUpdateModal = ({
-  linkUpgrade,
+/**
+ * The update prompt: suggested while the build is older than the current one, mandatory
+ * once it is older than the minimum supported. The mandatory modal is waved away a set
+ * number of times, one per session; once none is left, the Update required screen takes
+ * its place.
+ */
+export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
+  prompt,
   isVisible,
-}: {
-  linkUpgrade: () => void
-  isVisible: boolean
+  remainingDismissals,
+  onDismiss,
+  onUpdate,
 }) => {
+  const styles = useStyles()
   const {
     theme: { colors },
   } = useTheme()
-
   const { LL } = useI18nContext()
 
-  const styles = useStyles()
+  const isMandatory = prompt === UpdatePrompt.Mandatory
 
   return (
-    <ReactNativeModal
-      isVisible={isVisible}
-      backdropColor={colors.backgroundDefault}
-      backdropOpacity={0.92}
-    >
-      <View style={styles.main}>
-        <Text style={styles.lightningText}>{LL.AppUpdate.versionNotSupported()}</Text>
-        <Text style={styles.lightningText}>{LL.AppUpdate.updateMandatory()}</Text>
-        <GaloyPrimaryButton
-          buttonStyle={styles.button}
-          onPress={linkUpgrade}
-          title={LL.AppUpdate.tapHereUpdate()}
-        />
-      </View>
-      <View style={styles.versionComponent}>
-        <VersionComponent />
-      </View>
-    </ReactNativeModal>
+    <CustomModal
+      isVisible={isVisible && prompt !== UpdatePrompt.None}
+      toggleModal={onDismiss}
+      showCloseIconButton
+      image={
+        isMandatory ? (
+          <GaloyIcon
+            name="warning"
+            size={52}
+            color={colors.warning}
+            {...testProps("app-update-mandatory-icon")}
+          />
+        ) : (
+          <GaloyIcon
+            name="caret-up-circle"
+            size={52}
+            color={colors.accent}
+            {...testProps("app-update-optional-icon")}
+          />
+        )
+      }
+      title={LL.AppUpdate.title()}
+      body={
+        <Text type="p2" style={styles.description}>
+          {isMandatory ? (
+            <MandatoryDescription remainingDismissals={remainingDismissals} />
+          ) : (
+            LL.AppUpdate.optionalDescription()
+          )}
+        </Text>
+      }
+      primaryButtonTitle={LL.AppUpdate.updateNow()}
+      primaryButtonOnPress={onUpdate}
+      secondaryButtonTitle={LL.common.later()}
+      secondaryButtonOnPress={onDismiss}
+      {...testProps(
+        isMandatory ? "app-update-mandatory-modal" : "app-update-optional-modal",
+      )}
+    />
   )
 }
+
+/** Marks where the bold count goes in the translated sentence, so each locale keeps its
+ *  own word order. */
+const TIMES_SLOT = "\u0000"
+
+/** The two-factor modal's countdown: what is left, the dismissal the user is looking at
+ *  included. */
+const MandatoryDescription: React.FC<{ remainingDismissals: number }> = ({
+  remainingDismissals,
+}) => {
+  const { LL } = useI18nContext()
+  const notSupported = LL.AppUpdate.versionNotSupported()
+
+  if (remainingDismissals >= 2) {
+    const [before, after = ""] = LL.AppUpdate.dismissModalTimes({
+      times: TIMES_SLOT,
+    }).split(TIMES_SLOT)
+    return (
+      <>
+        {`${notSupported} ${before}`}
+        <Text type="p2" bold>
+          {LL.AppUpdate.twoMoreTimes()}
+        </Text>
+        {after}
+      </>
+    )
+  }
+  return <>{`${notSupported} ${LL.AppUpdate.dismissLast()}`}</>
+}
+
+const useStyles = makeStyles(({ colors }) => ({
+  description: {
+    textAlign: "center",
+    color: colors.textOnBackground,
+    marginBottom: 20,
+  },
+}))

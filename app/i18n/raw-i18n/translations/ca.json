@@ -2180,7 +2180,6 @@
     "send": "Enviar",
     "title": "Inici",
     "scan": "Escaneja",
-    "updateAvailable": "Hi ha una actualització.\nToca per actualitzar ara",
     "useLightning": "Utilitzem la xaxa Lightning.",
     "myAccounts": "Saldos",
     "walletCountNotTwo": "El recompte de moneders no és 2. Utilitza el tauler per veure tots els moneders i els fons d'aquest compte"
@@ -3207,10 +3206,26 @@
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Necessito actualitzar l'aplicació a la última versió. Utilitzo  la aplicació per a {os: string} versió {version: string}.",
-    "versionNotSupported": "Aquesta versió per a mòbils ja no s'admet",
-    "updateMandatory": "L'actualització és obligatòria",
-    "tapHereUpdate": "Prem aquí per actualitzar ara",
-    "contactSupport": "Contacta amb suport"
+    "versionNotSupported": "Aquesta versió per a mòbils ja no s'admet.",
+    "title": "Nova versió disponible",
+    "dismissModalTimes": "Pots descartar aquesta finestra {times}.",
+    "twoMoreTimes": "2 vegades més",
+    "optionalDescription": "Et recomanem que actualitzis a l'última versió.",
+    "updateNow": "Actualitza ara",
+    "dismissLast": "Aquesta és l'última vegada que pots descartar això.",
+    "contactSupport": "Contacta amb suport",
+    "requiredTitle": "Cal actualitzar",
+    "requiredLead": "Per què mantenim tothom a la darrera versió:",
+    "securityFixesTitle": "Correccions de seguretat més ràpides",
+    "securityFixesDescription": "Les actualitzacions de seguretat t'arriben tan bon punt surten",
+    "noOutdatedTitle": "Cap versió obsoleta",
+    "noOutdatedDescription": "Ningú no es queda en una versió amb problemes coneguts",
+    "betterSupportTitle": "Millor assistència",
+    "betterSupportDescription": "El nostre equip et pot ajudar més ràpid amb la darrera versió",
+    "requiredStoreLineAppStore": "Toca Actualitza per obtenir la darrera versió de l'App Store.",
+    "requiredStoreLine": "Toca Actualitza per obtenir la darrera versió.",
+    "requiredVersion": "Versió {version}",
+    "update": "Actualitza"
   },
   "Circles": {
     "title": "Els meus Cercles",
