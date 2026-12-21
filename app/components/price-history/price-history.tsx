@@ -7,7 +7,6 @@ import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { labelledTestProps, testProps } from '@app/utils/testProps';
 import { Button } from '@rn-vui/base';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-import { Circle } from '@shopify/react-native-skia';
 import * as React from 'react';
 import {
   ActivityIndicator,
@@ -24,6 +23,7 @@ import Reanimated, {
   useAnimatedProps,
   useDerivedValue,
 } from 'react-native-reanimated';
+import { Circle } from 'react-native-skia';
 import { CartesianChart, Line, useChartPressState } from 'victory-native';
 import { BlinkErrorBox } from '../atomic/blink-error-box';
 
