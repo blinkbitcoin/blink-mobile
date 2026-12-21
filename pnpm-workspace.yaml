@@ -161,6 +161,7 @@ patchedDependencies:
   # main's #4405, ported from its 2.3.3 patch-package patch: Android haptics obey the
   # phone's Touch feedback switch, which 3.0.0 still ignores when a trigger overrides the
   # ringer mode. Guarded by __tests__/utils/haptics-native-patch.spec.ts.
+  'react-native-haptic-feedback@3.0.0': patches/react-native-haptic-feedback@3.0.0.patch
   # Android hands the picker's result to its callback once, and Android and iOS decode a
   # large gallery photo downsampled (the gallery QR scan); none of it is upstream as of
   # 8.3.0. Guarded by __tests__/patches/image-picker-patch.spec.ts.

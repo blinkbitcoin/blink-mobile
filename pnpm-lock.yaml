@@ -251,6 +251,7 @@ patchedDependencies:
   react-native-fast-confetti@2.0.2: d383d3a1c7f5ff76a0289d0b9143b9f60c3571237c8d363ccda16043d18903b2
   react-native-fingerprint-scanner@6.0.0: f6fe6dece8d07bace9768a69ca7ced5955c26924f0954790e9713b20bc4914ac
   react-native-fs@2.20.0: a470a2e4bbd731c075bb4df5890408efa834eae6a94f1415456c2024e9a48f24
+  react-native-haptic-feedback@3.0.0: d095fddfa8a100107b70983ea1c47c68a5e1bef7bddb6a562f22742aa97f34ad
   react-native-modal@13.0.2: d85044694f7bafa7728d00c96937c722f3269ffd900d80273ea330b8ad114b37
   react-native-nitro-modules@0.37.2: ab4b166c05e61c4421694832c9b85fba93bc5c36722f3dd3d244df1673d7fa6f
   react-native-screenguard@2.0.0-beta5: 2af3e6dfff810c10b6d672a2fe29169f3a25c77165ef5b3eed6fc005fdf01e13
@@ -453,8 +454,8 @@ importers:
         specifier: 3.5.1
         version: 3.5.1(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-haptic-feedback:
-        specifier: ^2.3.3
-        version: 2.3.4(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))
+        specifier: 3.0.0
+        version: 3.0.0(patch_hash=d095fddfa8a100107b70983ea1c47c68a5e1bef7bddb6a562f22742aa97f34ad)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-image-picker:
         specifier: ^7.1.2
         version: 7.2.3(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
@@ -7403,10 +7404,14 @@ packages:
       react: '*'
       react-native: '*'
 
-  react-native-haptic-feedback@2.3.4:
-    resolution: {integrity: sha512-3nHECsi+pL1c2TKNpOD5aPtAfFzrkjpABjioi6OUBb6OVeuUObQlx9idoXSbj1h/L7TCaC13LqKT5ILl0xxHjQ==}
+  react-native-haptic-feedback@3.0.0:
+    resolution: {integrity: sha512-yxBQFHhXU8S0xupGtzDRToGw5yMWezUdLzxtlx2Oi9YpjPwprWZWCw8foPt0S2t84B0ZikzZYyOHiMSXIelUxg==}
     peerDependencies:
-      react-native: '>=0.60.0'
+      react: '>=18.0.0'
+      react-native: '>=0.71.0'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   react-native-image-picker@7.2.3:
     resolution: {integrity: sha512-zKIZUlQNU3EtqizsXSH92zPeve4vpUrsqHu2kkpCxWE9TZhJFZBb+irDsBOY8J21k0+Edgt06TMQGJ+iPUIXyA==}
@@ -16342,9 +16347,11 @@ snapshots:
       react: 19.3.1
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
 
-  react-native-haptic-feedback@2.3.4(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)):
+  react-native-haptic-feedback@3.0.0(patch_hash=d095fddfa8a100107b70983ea1c47c68a5e1bef7bddb6a562f22742aa97f34ad)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1):
     dependencies:
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
+    optionalDependencies:
+      react: 19.3.1
 
   react-native-image-picker@7.2.3(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1):
     dependencies:
