@@ -56,13 +56,13 @@ export const PayCodeExplainerModal = ({ modalVisible, toggleModal }: SetAddressM
       <View style={styles.modalView}>
         <View style={styles.titleContainer}>
           <Text type="h1" bold>
-            {LL.GaloyAddressScreen.howToUseYourPaycode()}
+            {LL.BlinkAddressScreen.howToUseYourPaycode()}
           </Text>
           <TouchableOpacity onPress={toggleModal}>
             <GaloyIcon name="close" size={32} color={colors.textOnBackground} />
           </TouchableOpacity>
         </View>
-        <Text style={styles.bodyText}>{LL.GaloyAddressScreen.howToUseYourPaycodeExplainer()}</Text>
+        <Text style={styles.bodyText}>{LL.BlinkAddressScreen.howToUseYourPaycodeExplainer()}</Text>
         <Text style={styles.bodyText}>
           {wallets.map((wallet) => (
             <Text key={wallet} style={styles.bodyText}>

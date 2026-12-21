@@ -64,13 +64,13 @@ export const AddressExplainerModal = ({ modalVisible, toggleModal }: SetAddressM
       <View style={styles.modalView}>
         <View style={styles.titleContainer}>
           <Text type="h1" bold>
-            {LL.GaloyAddressScreen.howToUseYourAddress()}
+            {LL.BlinkAddressScreen.howToUseYourAddress()}
           </Text>
           <TouchableOpacity onPress={toggleModal}>
             <GaloyIcon name="close" size={32} color={colors.textOnBackground} />
           </TouchableOpacity>
         </View>
-        <Text style={styles.bodyText}>{LL.GaloyAddressScreen.howToUseYourAddressExplainer()}</Text>
+        <Text style={styles.bodyText}>{LL.BlinkAddressScreen.howToUseYourAddressExplainer()}</Text>
         <Text style={styles.walletsContainer}>
           {wallets.map((wallet) => (
             <Text key={wallet} style={styles.bodyText}>

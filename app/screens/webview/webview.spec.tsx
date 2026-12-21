@@ -211,7 +211,7 @@ describe('WebViewScreen', () => {
 
       expect(alertSpy).toHaveBeenCalledWith(
         LL.common.error(),
-        LL.GaloyAddressScreen.somethingWentWrong(),
+        LL.BlinkAddressScreen.somethingWentWrong(),
       );
       expect(mockInjectJavaScript).not.toHaveBeenCalled();
     });

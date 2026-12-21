@@ -37,7 +37,7 @@
     "discardSecretBody": "Ini satu-satunya kali rahasia ditampilkan. Jika Anda pergi sekarang, kunci tidak dapat dipulihkan dan Anda harus membuat yang baru.",
     "done": "Selesai"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Terima pembayaran dengan menggunakan:",
     "buttonTitle": "Tetapkan alamat anda",
     "yourLightningAddress": "Alamat Lightning anda",
@@ -100,7 +100,7 @@
     "frequentContacts": "Kontak yang sering dihubungi"
   },
   "ContactDetailsScreen": {
-    "title": "Transaksi dengan {nama pengguna: string}"
+    "title": "Transaksi dengan {username: string}"
   },
   "ConversionDetailsScreen": {
     "title": "Konversi",
@@ -125,7 +125,7 @@
   "EarnScreen": {
     "satoshi": "sat",
     "satoshis": "sats",
-    "earnSats": "mendapatkan {formatNumber | sats: string}",
+    "earnSats": "mendapatkan {formattedNumber | sats}",
     "earnSections": {
       "bitcoinWhatIsIt": {
         "title": "Bitcoin: Apa itu?",
@@ -134,7 +134,11 @@
             "question": "Jadi apa sebenarnya Bitcoin itu?",
             "text": "Bitcoin adalah uang digital. \n\nBitcoin dapat ditransfer secara instan dan aman antara dua orang di seluruh dunia - tanpa memerlukan bank atau perusahaan keuangan lainnya sebagai perantara.",
             "title": "Jadi apa sebenarnya Bitcoin itu?",
-            "answers": ["Uang digital", "Sebuah video game", "Sebuah karakter kartun baru"],
+            "answers": [
+              "Uang digital",
+              "Sebuah video game",
+              "Sebuah karakter kartun baru"
+            ],
             "feedback": [
               "Benar. Anda baru saja mendapatkan 1 \"sat\"!",
               "Salah, silakan coba lagi.",
@@ -160,7 +164,11 @@
             "question": "Di mana bitcoin eksis?",
             "text": "Bitcoin adalah bentuk uang yang baru. Bitcoin dapat digunakan oleh siapa saja, kapan saja - di mana saja di seluruh dunia. Tidak terikat pada pemerintah atau wilayah tertentu (seperti Dolar AS). Juga tidak ada uang kertas, koin logam, atau kartu plastik. Semuanya 100% digital. Bitcoin adalah jaringan komputer yang beroprasi di internet. Bitcoin anda dapat dikelola dengan mudah menggunakan perangkat lunak di ponsel  atau komputer anda!",
             "title": "Di mana bitcoin eksis?",
-            "answers": ["Di Internet", "Di Bulan", "Di dalam akun bank Federal"],
+            "answers": [
+              "Di Internet",
+              "Di Bulan",
+              "Di dalam akun bank Federal"
+            ],
             "feedback": [
               "Benar. Anda baru saja mendapatkan 5 sat lagi.",
               "Salah. Yah... setidaknya belum;)",
@@ -631,7 +639,11 @@
             "question": "Manakah dari yang berikut ini yang bukan merupakan penyimpan nilai yang baik karena sulit untuk dibagi dengan mudah untuk perdagangan sehari-hari",
             "text": "Kemampuan untuk membagi merupakan atribut penting agar sesuatu barang tersebut menjadi penyimpan nilai yang baik.\n\nBayangkan Anda memiliki uang kertas 100 dolar dan ingin membeli sebungkus permen karet seharga 10 sen. Keberhasilan perdagangan tergantung pada penjual yang memiliki uang kembalian sebesar $99,90 pada saat itu.\n\nDalam masyarakat di mana perdagangan lazim dilakukan, kemampuan untuk membagi sesuatu ke dalam jumlah yang lebih kecil memungkinkan terjadinya pertukaran yang lebih akurat dan membuatnya lebih mudah digunakan dalam transaksi sehari-hari. \n\nBitcoin sangat berguna dalam hal ini, karena dapat dibagi hingga seperseratus juta unit dan ditransmisikan dalam jumlah yang sangat kecil dan tepat.\n\nMata uang fiat biasanya dapat dibagi menjadi uang receh, yang memiliki daya beli yang rendah, sehingga dalam praktiknya, mata uang fiat cukup mudah untuk dibagi-bagi.\n\nMata uang emas, meskipun dapat dibagi-bagi secara fisik, namun sulit untuk digunakan dalam jumlah yang sedikit dalam transaksi sehari-hari.\n",
             "title": "Barangnya harus mudah dibagi-bagi",
-            "answers": ["Emas", "Bitcoin", "Mata Uang Fiat"],
+            "answers": [
+              "Emas",
+              "Bitcoin",
+              "Mata Uang Fiat"
+            ],
             "feedback": [
               "Anda benar. Emas sulit dibagi menjadi jumlah kecil untuk perdagangan sehari-hari. Tahukah Anda bahwa emas telah digunakan sebagai penyimpan nilai selama ribuan tahun karena kelangkaan dan daya tahannya",
               "Maaf, tapi itu kurang tepat. Bitcoin sangat mudah dibagi ke dalam satuan dasar 'satoshi', dan bahkan dapat dibagi menjadi mili-satoshi (1/1000 satoshi) di Lightning Network",
@@ -642,7 +654,11 @@
             "question": "Apa atribut yang paling penting pada tempat penyimpan nilai",
             "text": "Tempat penyimpan nilai yang baik harus memiliki pasokan yang terbatas, atau kelangkaan.\n\nIni karena kelangkaan dapat menciptakan nilai, karena orang sering kali menginginkan barang yang langka atau sulit didapat. Bitcoin, misalnya, dirancang untuk memiliki maksimum 21 juta unit, yang memberikan setiap pemilik persentase yang diketahui dari total supply yang mungkin ada. \n\nSebaliknya, supply emas berpotensi meningkat melalui metode penambangan baru, dan mata uang fiat sering kali rentan terhadap inflasi, yang menyebabkan penurunan nilai dari waktu ke waktu.\n",
             "title": "Suatu barang moneter harus memiliki kelangkaan ",
-            "answers": ["Kelangkaan", "Kelimpahan", "Kemudahan produksi"],
+            "answers": [
+              "Kelangkaan",
+              "Kelimpahan",
+              "Kemudahan produksi"
+            ],
             "feedback": [
               "Selamat! Anda benar. Tahukah Anda bahwa hanya akan ada maksimal 21 juta bitcoin yang beredar, menjadikannya aset yang langka dan berharga",
               "Maaf, tetapi jumlah yang berlimpah bukanlah atribut yang paling penting untuk suatu tempat penyimpanan nilai. Semoga lebih beruntung lain kali",
@@ -1223,7 +1239,11 @@
             "question": "Teknologi apa yang diimplementasikan Satoshi untuk menyelesaikan masalah sentralisasi dan pembelanjaan ganda",
             "text": "Untuk menyelesaikan masalah sentralisasi dan kemungkinan pembelanjaan ganda yang disebutkan sebelumnya, Satoshi menemukan solusi berdasarkan jaringan node yang terdesentralisasi.\n\nNode adalah komputer yang terus-menerus berhubungan satu sama lain. Ini sendiri bukanlah hal baru. Internet sendiri memiliki infrastruktur node yang saling terhubung yang serupa.\n\nNamun, semua node bitcoin menyimpan salinan buku besar semua transaksi dalam sejarah jaringan Bitcoin.\n\nBentuk pembukuan baru yang terdesentralisasi ini, yang disebut blockchain, pertama kali berhasil diimplementasikan di Bitcoin dan sangat tahan terhadap gangguan.\n",
             "title": "Jaringan Peer-to-Peer",
-            "answers": ["Blockchain", "Internet", "Jaringan node yang terdesentralisasi"],
+            "answers": [
+              "Blockchain",
+              "Internet",
+              "Jaringan node yang terdesentralisasi"
+            ],
             "feedback": [
               "Benar! Satoshi adalah orang pertama yang berhasil mengimplementasikan blockchain - sebuah konsep yang pertama kali dijelaskan pada tahun 1991 oleh Stuart Haber dan W. Scott Stornetta. Ini adalah bentuk pembukuan terdesentralisasi yang tahan terhadap gangguan dan memungkinkan pengguna untuk membuat dan memverifikasi transaksi tanpa memerlukan otoritas pusat",
               "Tidak. Internet adalah jaringan global komputer yang saling terhubung, tetapi tidak ditemukan oleh Satoshi dan tidak menyelesaikan masalah sentralisasi dan pembelanjaan ganda. Coba lagi",
@@ -1389,7 +1409,11 @@
             "question": "Berapa lama waktu yang dibutuhkan agar pembayaran dianggap aman di Lightning Network",
             "text": "Di jaringan Bitcoin, transaksi dikelompokkan bersama dalam blok, dan blok baru ditambahkan ke blockchain setiap sekitar 10 menit. Ketika pembayaran dilakukan menggunakan Bitcoin, itu dianggap aman setelah dikonfirmasi oleh enam blok, atau sekitar satu jam.\n\nDi Lightning Network, pembayaran tidak harus menunggu konfirmasi blok untuk dianggap aman. Sebaliknya, pembayaran bersifat instan dan diselesaikan sekaligus dalam hitungan beberapa detik.\n\nHal ini memungkinkan Lightning Network digunakan untuk transaksi ritel, pembayaran peer-to-peer, atau situasi lainnya di mana Anda perlu melakukan pembayaran segera.\n",
             "title": "Pembayaran Instan",
-            "answers": ["Beberapa detik", "10 menit", "1 jam"],
+            "answers": [
+              "Beberapa detik",
+              "10 menit",
+              "1 jam"
+            ],
             "feedback": [
               "Benar! Ini membuat Lightning Network menjadi pilihan yang sangat baik untuk situasi di mana Anda perlu melakukan pembayaran segera, seperti transaksi ritel atau pembayaran peer-to-peer",
               "Salah! Di jaringan Bitcoin, transaksi dikelompokkan ke dalam blok yang ditambahkan ke blockchain setiap sekitar 10 menit. Namun, di Lightning Network, pembayaran tidak perlu menunggu konfirmasi blok untuk dianggap aman. Coba lagi",
@@ -1495,7 +1519,11 @@
             "question": "Menurut Parker Lewis, apa satu-satunya hal yang mendukung setiap uang",
             "text": "Gagasan uang yang didukung adalah kontradiktif, karena dukungan itu sendiri kemudian akan dianggap sebagai uang. Sebagian dari nilai uang berasal dari kelangkaannya. Bitcoin tidak perlu didukung oleh sesuatu yang langka lainnya karena secara inheren langka.\n\nDapat diverifikasi dan diaudit melalui cara independen, bitcoin bebas dari risiko pihak ketiga. Tidak ada pihak ketiga yang harus dipercaya untuk menyimpan dan mengamankan komoditas atau aset. Jika ada, mungkin masa depan akan didukung oleh bitcoin.\n\nSeperti yang dinyatakan Parker Lewis, \"Pada akhirnya, bitcoin didukung oleh sesuatu, dan itu satu-satunya hal yang mendukung setiap uang: kredibilitas properti moneternya.\"\n",
             "title": "Haruskah uang didukung oleh sesuatu?",
-            "answers": ["Kredibilitas properti moneternya", "Kelangkaan", "Warna ungu"],
+            "answers": [
+              "Kredibilitas properti moneternya",
+              "Kelangkaan",
+              "Warna ungu"
+            ],
             "feedback": [
               "Tepat sekali! Menurut Parker Lewis, satu-satunya hal yang mendukung setiap uang adalah kredibilitas properti moneternya",
               "Itu kurang tepat. Meskipun kelangkaan tentu dapat berkontribusi pada nilai uang, itu bukan satu-satunya hal yang mendukungnya. Coba lagi",
@@ -1571,7 +1599,11 @@
             "question": "Apakah akurat untuk mengklaim bahwa properti bitcoin telah menyebabkan peningkatan aktivitas kriminal secara keseluruhan",
             "text": "Bitcoin adalah alat netral untuk bertukar nilai, dan tidak memiliki keyakinan, pendapat, atau nilai yang melekat. Maknanya ditentukan oleh bagaimana ia digunakan. Tidak akurat untuk mengklaim bahwa properti bitcoin telah menyebabkan peningkatan aktivitas kriminal secara keseluruhan.\n\nKejahatan tidak berasal dari akses ke alat, tetapi dari keadaan individu. Jika bitcoin berguna, ia dapat digunakan oleh siapa saja, termasuk kriminal. Jika tidak berguna, tidak dapat digunakan oleh siapa pun, termasuk kriminal.\n\nSeperti yang dinyatakan Parker Lewis, \"Tidak ada yang melekat tentang alat yang digunakan untuk memfasilitasi kejahatan yang membuatnya kriminal dengan sendirinya. Terlepas dari penggunaan kriminal, tidak ada yang menyerukan pelarangan jalan, internet, surat, dll.\"\n",
             "title": "Bitcoin adalah untuk Kriminal",
-            "answers": ["Tidak", "Ya", "Tergantung pada keadaan individu"],
+            "answers": [
+              "Tidak",
+              "Ya",
+              "Tergantung pada keadaan individu"
+            ],
             "feedback": [
               "Bagus sekali! Anda telah dengan tepat mengidentifikasi bahwa tidak akurat untuk mengklaim bahwa properti bitcoin telah menyebabkan peningkatan aktivitas kriminal secara keseluruhan.",
               "Saya lihat Anda penggemar berita sensasional dan melompat ke kesimpulan. Sayangnya, itu tidak berdasarkan realitas",
@@ -1897,7 +1929,11 @@
             "question": "Apa itu prinsip Pareto, juga dikenal sebagai aturan 80/20, sebuah contoh dari?",
             "text": "Hukum daya adalah cara untuk memahami bagaimana dua hal saling terkait. Ketika satu hal berubah, hal lainnya berubah dengan cara yang terkait dengan perubahan pertama. Hukum daya dapat muncul di berbagai bidang, seperti bahasa, biologi, dan ruang angkasa. Perubahan kecil dalam satu hal sering kali dapat menyebabkan perubahan yang lebih besar dalam hal lainnya.\n\nDalam ekonomi, hukum daya sering ditampilkan dalam grafik. Salah satu contoh hukum daya adalah prinsip Pareto, yang menyatakan bahwa sekitar 80% hasil berasal dari 20% hal yang menyebabkannya. Dalam pasar, ini mungkin berarti bahwa 20% produsen menghasilkan 80% pasar.\n\nHukum daya juga dapat terlihat di bagian lain dari bitcoin, seperti seberapa banyak kekuatan yang dimiliki oleh kolam penambangan atau berapa banyak dompet perangkat keras yang dijual oleh berbagai perusahaan. Hukum daya juga terlihat dalam bagaimana bitcoin didistribusikan di antara berbagai alamat.\n",
             "title": "Hukum Daya",
-            "answers": ["Hukum daya dalam ekonomi", "Jenis hidangan pasta", "Cara melipat pakaian"],
+            "answers": [
+              "Hukum daya dalam ekonomi",
+              "Jenis hidangan pasta",
+              "Cara melipat pakaian"
+            ],
             "feedback": [
               "Kerja bagus! Prinsip Pareto, juga dikenal sebagai aturan 80/20, adalah hukum daya yang menjelaskan bagaimana sebagian kecil sesuatu (seperti 20% produsen) dapat memiliki dampak besar (seperti 80% pangsa pasar).",
               "Maaf, tetapi sepertinya kamu perlu belajar lebih banyak tentang ekonomi dan bukan tentang masakan. Prinsip Pareto bukanlah jenis pasta, meskipun itu mungkin cara yang enak untuk mengingatnya.",
@@ -2052,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Logo Blink",
     "logInCreateAccount": "Masuk / buat akun",
     "createAccount": "Buat akun baru",
     "exploreWallet": "Jelajahi dompet",
@@ -2262,6 +2299,7 @@
     "redeemAmountFrom": "Tukarkan {amountToRedeem: string} dari {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Pindai kode QR dari foto Anda",
     "invalidContent": "Kami menemukan:\n\n{found: string}\n\nIni bukan alamat Bitcoin atau faktur Lightning yang valid",
     "expiredContent": "Kami menemukan:\n\n{found: string}\n\nFaktur ini telah kedaluwarsa",
     "unresolvedContent": "Kami menemukan:\n\n{found: string}\n\nKami tidak dapat memproses kode ini. Kode mungkin sudah kedaluwarsa, atau layanan sedang tidak tersedia untuk sementara. Mintalah kode baru atau coba lagi nanti.",
@@ -2736,7 +2774,9 @@
     "findingAccount": "Mencari akun untuk pembayaran ini...",
     "txNotFoundInAccounts": "Pembayaran ini tidak ditemukan di akun mana pun di perangkat ini. Mungkin milik akun yang telah keluar.",
     "txLoadFailed": "Tidak dapat memuat pembayaran ini. Periksa koneksi Anda dan coba lagi.",
-    "switchedForPayment": "Beralih ke {identifier: string} untuk menampilkan pembayaran ini"
+    "switchedForPayment": "Beralih ke {identifier: string} untuk menampilkan pembayaran ini",
+    "copy": "Salin {entry: string}",
+    "openInBrowser": "Buka {entry: string} di peramban"
   },
   "FeeRatesScreen": {
     "title": "Tarif biaya",
@@ -4242,12 +4282,12 @@
     "title": "Ini adalah akun non-kustodial",
     "body": "Untuk mempelajari lebih lanjut, baca postingan blog kami",
     "cta": "Baca"
-  },
+    },
   "StaleCloudBundleBulletin": {
     "title": "Perbarui cadangan cloud-mu",
     "body": "Paket darurat kamu di {provider} sudah usang. Cadangkan dompetmu lagi untuk memperbaruinya.",
     "cta": "Cadangkan lagi"
-  },
+    },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Belum ada paket darurat. Paket dibuat setelah transaksi pertamamu.",
     "exportFailed": "Tidak dapat mengunduh paket darurat."

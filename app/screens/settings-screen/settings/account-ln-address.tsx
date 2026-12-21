@@ -55,7 +55,7 @@ const LightningAddressRow: React.FC<LightningAddressRowProps> = ({
   const copyAddress = (value: string) =>
     copyToClipboard({
       content: value,
-      message: LL.GaloyAddressScreen.copiedLightningAddressToClipboard(),
+      message: LL.BlinkAddressScreen.copiedLightningAddressToClipboard(),
     });
 
   const isAddressCopyable = Boolean(address) && !isDisabled;
