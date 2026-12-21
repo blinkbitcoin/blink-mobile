@@ -252,6 +252,7 @@ patchedDependencies:
   react-native-fingerprint-scanner@6.0.0: f6fe6dece8d07bace9768a69ca7ced5955c26924f0954790e9713b20bc4914ac
   react-native-fs@2.20.0: a470a2e4bbd731c075bb4df5890408efa834eae6a94f1415456c2024e9a48f24
   react-native-haptic-feedback@3.0.0: d095fddfa8a100107b70983ea1c47c68a5e1bef7bddb6a562f22742aa97f34ad
+  react-native-image-picker@8.3.0: 36c08fda0526274c0d0eea8e10553d1ed225b489828d2b85018c69e9d56d017b
   react-native-modal@13.0.2: d85044694f7bafa7728d00c96937c722f3269ffd900d80273ea330b8ad114b37
   react-native-nitro-modules@0.37.2: ab4b166c05e61c4421694832c9b85fba93bc5c36722f3dd3d244df1673d7fa6f
   react-native-screenguard@2.0.0-beta5: 2af3e6dfff810c10b6d672a2fe29169f3a25c77165ef5b3eed6fc005fdf01e13
@@ -457,8 +458,8 @@ importers:
         specifier: 3.0.0
         version: 3.0.0(patch_hash=d095fddfa8a100107b70983ea1c47c68a5e1bef7bddb6a562f22742aa97f34ad)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-image-picker:
-        specifier: ^7.1.2
-        version: 7.2.3(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
+        specifier: ^8.3.0
+        version: 8.3.0(patch_hash=36c08fda0526274c0d0eea8e10553d1ed225b489828d2b85018c69e9d56d017b)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-inappbrowser-reborn:
         specifier: ^3.7.1
         version: 3.7.1(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))
@@ -550,8 +551,8 @@ importers:
         specifier: 0.14.1
         version: 0.14.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)
       rn-qr-generator:
-        specifier: ^1.4.5
-        version: 1.4.6(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))
+        specifier: ^2.0.0
+        version: 2.0.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
@@ -7421,8 +7422,8 @@ packages:
       react:
         optional: true
 
-  react-native-image-picker@7.2.3:
-    resolution: {integrity: sha512-zKIZUlQNU3EtqizsXSH92zPeve4vpUrsqHu2kkpCxWE9TZhJFZBb+irDsBOY8J21k0+Edgt06TMQGJ+iPUIXyA==}
+  react-native-image-picker@8.3.0:
+    resolution: {integrity: sha512-f45QERBBWAFS8BEIKeQ9bcuBQFr3myWaNlkTnG4bY8BtsYJa/ChM0jzN6V9xBKzNPjMo9uFyUuNKjQWddNKZ9w==}
     peerDependencies:
       react: '*'
       react-native: '*'
@@ -7808,10 +7809,11 @@ packages:
   ripemd160@2.0.2:
     resolution: {integrity: sha512-ii4iagi25WusVoiC4B4lq7pbXfAp3D9v5CwfkY33vffw2+pkDjY1D8GaN7spsxvCSx8dkPqOZCEZyfxcmJG2IA==}
 
-  rn-qr-generator@1.4.6:
-    resolution: {integrity: sha512-FCQ9Mq9ouNAg2My5SOuWOPF+P19vzNxv/17xL5FYzrGM9YAc/Dl17t2ud5o8w5hx6ORdFPrjzyhvtasd9r/PvA==}
+  rn-qr-generator@2.0.0:
+    resolution: {integrity: sha512-iaJp/EfAd2f8YHDDN6UwXS+WLPpIsGTtAGMIR36u+IxT4xOFsVVowfM1Bvfh3YsGvn+eV8vx6Fm2MIC/PT6Mtg==}
     peerDependencies:
-      react-native: '>=0.55'
+      react: '*'
+      react-native: '>=0.71.0'
 
   run-applescript@7.1.0:
     resolution: {integrity: sha512-DPe5pVFaAsinSaV6QjQ6gdiedWDcRCbUuiQfQa2wmWV7+xC9bGulGI8+TdRmoFkAPaBXk8CrAbnlY2ISniJ47Q==}
@@ -16277,7 +16279,7 @@ snapshots:
     optionalDependencies:
       react: 19.3.1
 
-  react-native-image-picker@7.2.3(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1):
+  react-native-image-picker@8.3.0(patch_hash=36c08fda0526274c0d0eea8e10553d1ed225b489828d2b85018c69e9d56d017b)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
@@ -16674,8 +16676,9 @@ snapshots:
       hash-base: 3.1.0
       inherits: 2.0.4
 
-  rn-qr-generator@1.4.6(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)):
+  rn-qr-generator@2.0.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1):
     dependencies:
+      react: 19.3.1
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
 
   run-applescript@7.1.0: {}

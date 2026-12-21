@@ -158,6 +158,7 @@ patchedDependencies:
   # Android hands the picker's result to its callback once, and Android and iOS decode a
   # large gallery photo downsampled (the gallery QR scan); none of it is upstream as of
   # 8.3.0. Guarded by __tests__/patches/image-picker-patch.spec.ts.
+  'react-native-image-picker@8.3.0': patches/react-native-image-picker@8.3.0.patch
   'react-native-modal@13.0.2': patches/react-native-modal@13.0.2.patch
   # Upstream margelo/nitro#2046 (merged, unreleased): keeps cxxreact out of Nitro's
   # public headers, which breaks iOS builds on RN 0.88 (margelo/nitro#2052). Drop at 0.37.3.

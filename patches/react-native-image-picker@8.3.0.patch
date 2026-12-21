@@ -1,8 +1,8 @@
 diff --git a/android/src/main/java/com/imagepicker/ImagePickerModuleImpl.java b/android/src/main/java/com/imagepicker/ImagePickerModuleImpl.java
-index afe4b3e..b39b12d 100644
+index 4bd87325d520c1be6a2ab7ec66bd24c59cc3e342..1ddb6f3ee3335ba3ca8597e50a493a64cd42d041 100644
 --- a/android/src/main/java/com/imagepicker/ImagePickerModuleImpl.java
 +++ b/android/src/main/java/com/imagepicker/ImagePickerModuleImpl.java
-@@ -166,17 +166,47 @@ public class ImagePickerModuleImpl implements ActivityEventListener {
+@@ -173,17 +173,47 @@ public class ImagePickerModuleImpl implements ActivityEventListener {
      }
  
      void onAssetsObtained(List<Uri> fileUris) {
@@ -55,7 +55,7 @@ index afe4b3e..b39b12d 100644
      }
  
      @Override
-@@ -191,14 +221,32 @@ public class ImagePickerModuleImpl implements ActivityEventListener {
+@@ -198,14 +228,32 @@ public class ImagePickerModuleImpl implements ActivityEventListener {
              if (requestCode == REQUEST_LAUNCH_IMAGE_CAPTURE) {
                  deleteFile(fileUri);
              }
@@ -95,17 +95,13 @@ index afe4b3e..b39b12d 100644
  
          switch (requestCode) {
 diff --git a/android/src/main/java/com/imagepicker/Utils.java b/android/src/main/java/com/imagepicker/Utils.java
-index 1e9078d..87707ae 100644
+index 9b035ac97e477ade3e171ad37615a1dc1c9eb32d..decc99bdae3529158eb349c9d007cdda13359113 100644
 --- a/android/src/main/java/com/imagepicker/Utils.java
 +++ b/android/src/main/java/com/imagepicker/Utils.java
-@@ -202,6 +202,23 @@ public class Utils {
-                 || orientation.equals(String.valueOf(ExifInterface.ORIENTATION_ROTATE_270));
+@@ -206,6 +206,19 @@ public class Utils {
+         return options.convertToJpeg && mimeType != null && (mimeType.equals("image/heic") || mimeType.equals("image/heif"));
      }
  
-+    /**
-+     * Largest power-of-two subsampling factor that still leaves the decoded bitmap at or
-+     * above the requested size, so the scaling that follows only ever shrinks.
-+     */
 +    static int calculateInSampleSize(int origWidth, int origHeight, int reqWidth, int reqHeight) {
 +        if (reqWidth <= 0 || reqHeight <= 0) {
 +            return 1;
@@ -119,21 +115,14 @@ index 1e9078d..87707ae 100644
 +        return inSampleSize;
 +    }
 +
-     // Resize image
+     // Resize image and/or convert it from HEIC/HEIF to JPEG
      // When decoding a jpg to bitmap all exif meta data will be lost, so make sure to copy orientation exif to new file else image might have wrong orientations
-     public static Uri resizeImage(Uri uri, Context context, Options options) {
-@@ -216,7 +233,17 @@ public class Utils {
+     public static Uri resizeOrConvertImage(Uri uri, Context context, Options options) {
+@@ -229,7 +242,10 @@ public class Utils {
+             int[] newDimens = getImageDimensBasedOnConstraints(origDimens[0], origDimens[1], options);
  
              try (InputStream imageStream = context.getContentResolver().openInputStream(uri)) {
-                 String mimeType = getMimeType(uri, context);
 -                Bitmap b = BitmapFactory.decodeStream(imageStream);
-+                /**
-+                 * Decoded straight to a size near the requested one. Reading the stream at
-+                 * full resolution first allocates the entire source bitmap, four bytes per
-+                 * pixel, which for a high-megapixel photo exceeds the heap and raises an
-+                 * OutOfMemoryError. That is an Error rather than an Exception, so nothing
-+                 * here catches it and the caller is left without a response.
-+                 */
 +                BitmapFactory.Options decodeOptions = new BitmapFactory.Options();
 +                decodeOptions.inSampleSize =
 +                        calculateInSampleSize(origDimens[0], origDimens[1], newDimens[0], newDimens[1]);
@@ -141,7 +130,7 @@ index 1e9078d..87707ae 100644
                  String originalOrientation = getOrientation(uri, context);
  
                  if (needToSwapDimension(originalOrientation)) {
-@@ -246,7 +273,15 @@ public class Utils {
+@@ -259,7 +275,15 @@ public class Utils {
  
      static String getOrientation(Uri uri, Context context) throws IOException {
          ExifInterface exifInterface = new ExifInterface(context.getContentResolver().openInputStream(uri));
@@ -159,10 +148,10 @@ index 1e9078d..87707ae 100644
  
      // ExifInterface.saveAttributes is costly operation so don't set exif for unnecessary orientations
 diff --git a/ios/ImagePickerManager.mm b/ios/ImagePickerManager.mm
-index 93e99be..5157930 100644
+index 437228827845a3c595337eaabe852f8c70c50cf3..88193b8e57c18382fd9861c2e7b54865ff27c6b3 100644
 --- a/ios/ImagePickerManager.mm
 +++ b/ios/ImagePickerManager.mm
-@@ -165,9 +165,20 @@ NSData* extractImageData(UIImage* image){
+@@ -166,9 +166,20 @@ -(NSMutableDictionary *)mapImageToAsset:(UIImage *)image data:(NSData *)data phA
  
      UIImage* newImage = image;
      if (![fileType isEqualToString:@"gif"]) {
@@ -187,7 +176,7 @@ index 93e99be..5157930 100644
  
      float quality = [self.options[@"quality"] floatValue];
 diff --git a/ios/ImagePickerUtils.h b/ios/ImagePickerUtils.h
-index 3cd8bfc..90dea80 100644
+index 3cd8bfc539f7e0728ad4fc8b3294ececddee9a71..90dea80e824695c506e998e0249ee2ab37b9c06d 100644
 --- a/ios/ImagePickerUtils.h
 +++ b/ios/ImagePickerUtils.h
 @@ -13,6 +13,8 @@
@@ -200,7 +189,7 @@ index 3cd8bfc..90dea80 100644
  
  + (CGSize)getVideoDimensionsFromUrl:(NSURL *)url;
 diff --git a/ios/ImagePickerUtils.mm b/ios/ImagePickerUtils.mm
-index 443500d..20b213e 100644
+index 2376f8aba0e4119bc1c2095e0f46d1c38516cbf2..bdc5d9ffab2d2a58884357dfd530e6b1fd1c5e69 100644
 --- a/ios/ImagePickerUtils.mm
 +++ b/ios/ImagePickerUtils.mm
 @@ -1,5 +1,6 @@
@@ -210,7 +199,7 @@ index 443500d..20b213e 100644
  #import <PhotosUI/PhotosUI.h>
  
  @implementation ImagePickerUtils
-@@ -145,6 +146,51 @@
+@@ -145,6 +146,51 @@ + (CGSize)getVideoDimensionsFromUrl:(NSURL *)url {
      return CGSizeMake(0, 0);
  }
  
