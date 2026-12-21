@@ -1,14 +1,12 @@
-import React from 'react';
-import { View } from 'react-native';
-
-import { makeStyles } from '@rn-vui/themed';
-
 import { InfoRow } from '@app/components/card-screen/info-row';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useCustodialWalletBalances } from '@app/screens/account-migration/hooks';
 import { DisplayCurrency, toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 /**
  * The gate's balances block: owns its query and formatting, and renders nothing until

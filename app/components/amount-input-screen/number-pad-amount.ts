@@ -1,7 +1,7 @@
-import { CurrencyInfo } from '@app/hooks/use-display-currency';
-import { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import type { CurrencyInfo } from '@app/hooks/use-display-currency';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
 
-import { NumberPadNumber, NumberPadReducerState } from './number-pad-reducer';
+import type { NumberPadNumber, NumberPadReducerState } from './number-pad-reducer';
 
 export const numberPadNumberToMoneyAmount = ({
   numberPadNumber,
@@ -15,15 +15,14 @@ export const numberPadNumberToMoneyAmount = ({
   const { majorAmount, minorAmount } = numberPadNumber;
   const { minorUnitToMajorUnitOffset, currencyCode } = currencyInfo[currency];
 
-  const majorAmountInMinorUnit = Math.pow(10, minorUnitToMajorUnitOffset) * Number(majorAmount);
+  const majorAmountInMinorUnit = 10 ** minorUnitToMajorUnitOffset * Number(majorAmount);
 
   // if minorUnitToMajorUnitOffset is 2, slice 234354 to 23
   const slicedMinorAmount = minorAmount.slice(0, minorUnitToMajorUnitOffset);
   // if minorAmount is 4 and minorUnitToMajorUnitOffset is 2, then missing zeros is 1
   const minorAmountMissingZeros = minorUnitToMajorUnitOffset - slicedMinorAmount.length;
 
-  const amount =
-    majorAmountInMinorUnit + Number(minorAmount) * Math.pow(10, minorAmountMissingZeros);
+  const amount = majorAmountInMinorUnit + Number(minorAmount) * 10 ** minorAmountMissingZeros;
 
   return {
     amount,

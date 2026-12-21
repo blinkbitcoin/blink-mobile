@@ -1,4 +1,6 @@
-import nodeCrypto from 'crypto';
+import nodeCrypto from 'node:crypto';
+
+const mockCreateDecipheriv = jest.fn();
 
 jest.mock('react-native-quick-crypto', () => {
   const crypto = jest.requireActual('crypto') as typeof import('crypto');
@@ -9,7 +11,8 @@ jest.mock('react-native-quick-crypto', () => {
       randomBytes: crypto.randomBytes,
       pbkdf2Sync: crypto.pbkdf2Sync,
       createCipheriv: crypto.createCipheriv,
-      createDecipheriv: crypto.createDecipheriv,
+      createDecipheriv: (...args: Parameters<typeof crypto.createDecipheriv>) =>
+        mockCreateDecipheriv(...args),
       publicEncrypt: crypto.publicEncrypt,
       constants: crypto.constants,
     },
@@ -26,6 +29,12 @@ import {
   parseBackupPayload,
   parseEncryptedBackupPayload,
 } from '@app/utils/backup-payload';
+
+beforeEach(() => {
+  const crypto = jest.requireActual('crypto') as typeof import('crypto');
+  mockCreateDecipheriv.mockReset();
+  mockCreateDecipheriv.mockImplementation(crypto.createDecipheriv);
+});
 
 describe('spark backup format', () => {
   const mnemonic =
@@ -398,5 +407,70 @@ describe('spark backup format', () => {
 
       expect(parseBackupMetadata(raw)).toBeNull();
     });
+
+    it('parseBackupMetadata returns null when walletIdentifier is an empty string', () => {
+      expect(parseBackupMetadata(JSON.stringify({ walletIdentifier: '' }))).toBeNull();
+    });
+
+    it('parseBackupMetadata defaults a missing version and createdAt to 0 and encrypted to false', () => {
+      const raw = JSON.stringify({
+        walletIdentifier,
+        version: '1',
+        createdAt: 'yesterday',
+        encrypted: 'true',
+      });
+
+      expect(parseBackupMetadata(raw)).toEqual({
+        version: 0,
+        walletIdentifier,
+        lightningAddress: undefined,
+        createdAt: 0,
+        encrypted: false,
+      });
+    });
+
+    it('stores a custom version when one is given', () => {
+      const raw = buildBackupPayload(mnemonic, { walletIdentifier, version: 7 });
+
+      expect(parseBackupMetadata(raw)?.version).toBe(7);
+    });
+  });
+
+  it('reports an Error decrypt failure as wrong-password using its message', () => {
+    const raw = buildBackupPayload(mnemonic, {
+      walletIdentifier,
+      password: 'ValidPass1234!',
+    });
+    mockCreateDecipheriv.mockImplementationOnce(() => {
+      throw new Error('Unsupported state or unable to authenticate data');
+    });
+
+    expect(() => parseEncryptedBackupPayload(raw, 'ValidPass1234!')).toThrow(
+      'AES-GCM decrypt failed: Unsupported state or unable to authenticate data',
+    );
+  });
+
+  it('reports a non-Error decrypt failure as wrong-password using its string form', () => {
+    const raw = buildBackupPayload(mnemonic, {
+      walletIdentifier,
+      password: 'ValidPass1234!',
+    });
+    const notAnError: unknown = 'native decrypt exploded';
+    mockCreateDecipheriv.mockImplementationOnce(() => {
+      throw notAnError;
+    });
+
+    let caught: unknown;
+    try {
+      parseEncryptedBackupPayload(raw, 'ValidPass1234!');
+    } catch (err) {
+      caught = err;
+    }
+
+    expect(caught).toBeInstanceOf(BackupPayloadError);
+    expect((caught as BackupPayloadError).reason).toBe(BackupPayloadErrorReason.WrongPassword);
+    expect((caught as BackupPayloadError).message).toBe(
+      'AES-GCM decrypt failed: native decrypt exploded',
+    );
   });
 });

@@ -1,22 +1,3 @@
-import * as React from 'react';
-import { useCallback, useEffect, useRef } from 'react';
-import { Linking } from 'react-native';
-import RNBootSplash from 'react-native-bootsplash';
-
-import { bootSplashGate } from './boot-splash-gate';
-
-import analytics from '@react-native-firebase/analytics';
-import {
-  createNavigationContainerRef,
-  getStateFromPath,
-  LinkingOptions,
-  NavigationContainer,
-  NavigationState,
-  PartialState,
-  DarkTheme,
-} from '@react-navigation/native';
-import { useTheme } from '@rn-vui/themed';
-
 import { Action, useActionsContext } from '@app/components/actions';
 import { PREFIX_LINKING, TELEGRAM_CALLBACK_PATH } from '@app/config';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
@@ -25,10 +6,26 @@ import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useIsCustodialAccountConfirmed } from '@app/hooks/use-is-custodial-account-confirmed';
 import { useMigrationBlocker } from '@app/screens/account-migration/hooks/use-migration-blocker';
 import { TwoFactorSessionPrompt } from '@app/types/two-factor-enforcement';
+import { getAnalytics, logScreenView } from '@react-native-firebase/analytics';
+import {
+  createNavigationContainerRef,
+  DarkTheme,
+  getStateFromPath,
+  type LinkingOptions,
+  NavigationContainer,
+  type NavigationState,
+  type PartialState,
+} from '@react-navigation/native';
+import { useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { Linking } from 'react-native';
+import { hide as hideBootSplash } from 'react-native-bootsplash';
+import { bootSplashGate } from './boot-splash-gate';
 
 import { DEEP_LINK_SCREENS, isCardDeepLinkPath } from './deep-link-screens';
 import { isMigrationRoute } from './migration-routes';
-import { RootStackParamList } from './stack-param-lists';
+import type { RootStackParamList } from './stack-param-lists';
 import { isSetupKeyAtStake } from './two-factor-remedy-routes';
 import { isUnlockInProgress } from './unlock-routes';
 
@@ -112,10 +109,10 @@ export type AuthenticationContextType = {
 
 // The initial value will never be null because the provider will always pass a non null value
 // eslint-disable-next-line
-// @ts-ignore
+// @ts-expect-error
 const AuthenticationContext = React.createContext<AuthenticationContextType>(null);
 
-export const AuthenticationContextProvider = AuthenticationContext.Provider;
+const AuthenticationContextProvider = AuthenticationContext.Provider;
 
 export const useAuthenticationContext = () => React.useContext(AuthenticationContext);
 
@@ -281,6 +278,7 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({ 
   useEffect(() => {
     if (canOpenQueuedUrl && urlAfterUnlockAndAuth) {
       Linking.openURL(urlAfterUnlockAndAuth);
+      // oxlint-disable-next-line react/set-state-in-effect -- consuming the held url belongs with handing it to Linking once unlock, auth and payments readiness all line up; those flip from hooks and other providers, so there is no single event to move this into, and deriving it would reopen the url on every render
       setUrlAfterUnlockAndAuth(null);
     }
   }, [canOpenQueuedUrl, urlAfterUnlockAndAuth]);
@@ -351,7 +349,7 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({ 
     },
     getInitialURL: async () => {
       const url = await Linking.getInitialURL();
-      setUrlAfterUnlockAndAuth(url);
+      setUrlAfterUnlockAndAuth(url ?? null);
       return null;
     },
     subscribe: (listener) => {
@@ -400,7 +398,8 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({ 
         onReady={() => {
           /** Cold-start gates (restricted-region verdict) may still be resolving; the
            *  gate self-releases at its cap, so this can never defer the hide unbounded. */
-          bootSplashGate.whenReleased().then(() => RNBootSplash.hide({ fade: true }));
+          bootSplashGate.whenReleased().then(() => hideBootSplash({ fade: true }));
+          // biome-ignore lint/suspicious/noConsole: deliberate lifecycle diagnostic marking when the navigation container is ready
           console.log('NavigationContainer onReady');
           /** Cold-started already gated: reset now that the container is ready, since the
            *  effect above may have run before isReady() turned true. */
@@ -414,7 +413,7 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({ 
 
           if (routeName.current !== currentRouteName && currentRouteName) {
             /* eslint-disable camelcase */
-            analytics().logScreenView({
+            logScreenView(getAnalytics(), {
               screen_name: currentRouteName,
               screen_class: currentRouteName,
               is_manual_log: true,

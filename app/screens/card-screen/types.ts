@@ -23,17 +23,6 @@ export const Delivery = {
 
 export type DeliveryType = (typeof Delivery)[keyof typeof Delivery];
 
-export const EMPTY_ADDRESS: ShippingAddress = {
-  firstName: '',
-  lastName: '',
-  line1: '',
-  line2: '',
-  city: '',
-  region: '',
-  postalCode: '',
-  countryCode: '',
-};
-
 export const WalletAddResult = {
   Added: 'added',
   Cancelled: 'cancelled',

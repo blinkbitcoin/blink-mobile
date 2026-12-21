@@ -1,20 +1,23 @@
-import { FeePolicy, type BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-import { PaymentType } from '@blinkbitcoin/blink-client';
-
 import { WalletCurrency } from '@app/graphql/generated';
-import {
+import type {
+  BaseCreatePaymentDetailsParams,
   ConvertMoneyAmount,
+  IdempotencyKeyRef,
   PaymentDetail,
   PaymentDetailSendPaymentGetFee,
   PaymentDetailSetMemo,
   SetAmount,
   SetSendingWalletDescriptor,
-  BaseCreatePaymentDetailsParams,
-  IdempotencyKeyRef,
 } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
-import { MoneyAmount, toUsdMoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import {
+  type MoneyAmount,
+  toUsdMoneyAmount,
+  type WalletOrDisplayCurrency,
+} from '@app/types/amounts';
 import { ConvertDirection } from '@app/types/payment';
 import { tokenBaseUnitsToCentsExact } from '@app/utils/amounts';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import { type BreezSdkInterface, FeePolicy } from '@breeztech/breez-sdk-spark-react-native';
 
 import {
   buildConversionType,
@@ -29,9 +32,9 @@ import { centMovedSats } from './dollar-quote';
 import {
   createGetFee,
   createSendMutation,
+  type DollarQuotePolicy,
   requestedAsOf,
   sendAllFeePolicy,
-  type DollarQuotePolicy,
 } from './send-helpers';
 
 type CreateLightningParams<T extends WalletCurrency> = {

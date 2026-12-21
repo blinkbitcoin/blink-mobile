@@ -1,5 +1,3 @@
-import { useCallback } from 'react';
-
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { resolveActiveSelfCustodialId } from '@app/store/persistent-state/active-self-custodial-account';
 import {
@@ -7,6 +5,7 @@ import {
   withSelfCustodialAccountMode,
 } from '@app/store/persistent-state/self-custodial-account-mode';
 import { AccountMode } from '@app/types/account';
+import { useCallback } from 'react';
 
 type SelfCustodialAccountModeReturn = {
   /** The active self-custodial account; null while custodial is active. */

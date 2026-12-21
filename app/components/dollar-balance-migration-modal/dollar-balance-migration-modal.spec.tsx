@@ -1,9 +1,9 @@
-import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
-
-import { ThemeProvider } from '@rn-vui/themed';
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
 
 jest.mock('react-native-modal', () => jest.requireActual('@mocks/react-native-modal-mock'));
 
@@ -20,8 +20,8 @@ const wrap = (ui: React.ReactElement) => (
 );
 
 describe('DollarBalanceMigrationModal', () => {
-  it('renders the title and body', () => {
-    const { getByText } = render(
+  it('renders the title and body', async () => {
+    const { getByText } = await render(
       wrap(
         <DollarBalanceMigrationModal
           isVisible={true}
@@ -41,10 +41,10 @@ describe('DollarBalanceMigrationModal', () => {
 
   /** The two-button variant is gone: the only action is the conversion, offered to every
    *  affected user, so a dead-end Close is never shown. */
-  it('runs the transfer action from the single primary button', () => {
+  it('runs the transfer action from the single primary button', async () => {
     const toggleModal = jest.fn();
     const onTransfer = jest.fn();
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = await render(
       wrap(
         <DollarBalanceMigrationModal
           isVisible={true}
@@ -55,15 +55,15 @@ describe('DollarBalanceMigrationModal', () => {
     );
 
     expect(queryByText('Close')).toBeNull();
-    fireEvent.press(getByText('Transfer'));
+    await fireEvent.press(getByText('Transfer'));
 
     expect(onTransfer).toHaveBeenCalledTimes(1);
     expect(toggleModal).not.toHaveBeenCalled();
   });
 
-  it('closes the modal from the X icon', () => {
+  it('closes the modal from the X icon', async () => {
     const toggleModal = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       wrap(
         <DollarBalanceMigrationModal
           isVisible={true}
@@ -73,15 +73,15 @@ describe('DollarBalanceMigrationModal', () => {
       ),
     );
 
-    fireEvent.press(getByTestId('icon-close'));
+    await fireEvent.press(getByTestId('icon-close'));
 
     expect(toggleModal).toHaveBeenCalledTimes(1);
   });
 
   /** On a screen whose only way forward is the conversion (the commit screen), the close is
    *  suppressed so the modal cannot be dismissed into a dead end. */
-  it('hides the X icon when the close button is suppressed', () => {
-    const { queryByTestId } = render(
+  it('hides the X icon when the close button is suppressed', async () => {
+    const { queryByTestId } = await render(
       wrap(
         <DollarBalanceMigrationModal
           isVisible={true}
@@ -95,8 +95,8 @@ describe('DollarBalanceMigrationModal', () => {
     expect(queryByTestId('icon-close')).toBeNull();
   });
 
-  it('renders nothing when isVisible is false', () => {
-    const { queryByText } = render(
+  it('renders nothing when isVisible is false', async () => {
+    const { queryByText } = await render(
       wrap(
         <DollarBalanceMigrationModal
           isVisible={false}

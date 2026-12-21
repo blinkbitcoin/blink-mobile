@@ -1,11 +1,11 @@
-import React from 'react';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { StackActions, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
 
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-
-import { GaloyIconButton } from '../atomic/galoy-icon-button';
+import { BlinkIconButton } from '../atomic/blink-icon-button';
 import { HEADER_ICON_BUTTON_TOUCH_PADDING, headerRightNoGlass } from '../header-no-glass';
 
 type HeaderCloseControlParams = {
@@ -37,6 +37,7 @@ const HeaderCloseButton: React.FC<Required<HeaderCloseControlParams>> = ({
     theme: { colors },
   } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { LL } = useI18nContext();
 
   const close = () => {
     if (shouldPopTo) {
@@ -47,7 +48,8 @@ const HeaderCloseButton: React.FC<Required<HeaderCloseControlParams>> = ({
   };
 
   return (
-    <GaloyIconButton
+    <BlinkIconButton
+      accessibilityLabel={LL.common.close()}
       onPress={close}
       size="medium"
       name="close"

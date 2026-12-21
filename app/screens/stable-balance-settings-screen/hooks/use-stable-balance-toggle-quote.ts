@@ -1,10 +1,9 @@
-import { useMemo } from 'react';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import { buildConvertParams } from '@app/screens/conversion-flow/build-convert-params';
 import { useConversionQuote } from '@app/screens/conversion-flow/hooks/use-conversion-quote';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { useMemo } from 'react';
 
 type Params = {
   fromCurrency: WalletCurrency;

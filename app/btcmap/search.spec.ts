@@ -1,6 +1,6 @@
-import { PlaceCategory } from '@app/btcmap/categories';
+import type { PlaceCategory } from '@app/btcmap/categories';
 import { foldForSearch, searchPlaces } from '@app/btcmap/search';
-import { BtcMapNamedPlace } from '@app/btcmap/types';
+import type { BtcMapNamedPlace } from '@app/btcmap/types';
 
 const ORIGIN = { latitude: 51.5, longitude: -0.12 };
 

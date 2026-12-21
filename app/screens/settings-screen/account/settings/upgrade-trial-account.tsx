@@ -1,14 +1,13 @@
-import React, { useRef, useState, useCallback } from 'react';
-import { View } from 'react-native';
-
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { makeStyles, Text } from '@rn-vui/themed';
-import { useFocusEffect } from '@react-navigation/native';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
 import { AccountLevel, useLevel } from '@app/graphql/level-context';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { useFocusEffect } from '@react-navigation/native';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { View } from 'react-native';
 
 import { useShowWarningSecureAccount } from '../show-warning-secure-account-hook';
 
@@ -32,7 +31,7 @@ export const UpgradeTrialAccount: React.FC = () => {
     }, []),
   );
 
-  if (currentLevel !== AccountLevel.Zero) return <></>;
+  if (currentLevel !== AccountLevel.Zero) return null;
 
   return (
     <>
@@ -48,11 +47,11 @@ export const UpgradeTrialAccount: React.FC = () => {
           <Text type="h2" bold>
             {LL.common.trialAccount()}
           </Text>
-          <GaloyIcon name="warning" size={20} />
+          <BlinkIcon name="warning" size={20} />
         </View>
         <Text type="p3">{LL.AccountScreen.itsATrialAccount()}</Text>
         {hasBalance && <Text type="p3">⚠️ {LL.AccountScreen.fundsMoreThan5Dollars()}</Text>}
-        <GaloySecondaryButton
+        <BlinkSecondaryButton
           title={LL.common.backupAccount()}
           iconName="caret-right"
           iconPosition="right"

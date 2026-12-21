@@ -1,8 +1,7 @@
-import React from 'react';
-
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { TwoFactorPrompt, TwoFactorReminderReason } from '@app/types/two-factor-enforcement';
+import { TwoFactorPrompt, type TwoFactorReminderReason } from '@app/types/two-factor-enforcement';
+import type React from 'react';
 
 import { TwoFactorHomeCard } from './two-factor-home-card';
 

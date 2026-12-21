@@ -4,7 +4,7 @@ How a self-custodial user gets the Breez SDK's log to support, and how to read i
 
 ## Where users find it
 
-**Settings → Advanced → Download logs**, next to *Export CSV*. The row shows whenever
+**Settings → Advanced → Download logs**, next to _Export CSV_. The row shows whenever
 the active account is self-custodial, in Incognito and Enhanced mode alike. It is not
 in the Contact us modal, which Incognito disables.
 
@@ -18,11 +18,11 @@ the header gives the number of self-custodial wallets on the device.
 
 ## What is on the device
 
-| Path (app cache directory) | What |
-|---|---|
-| `breez-sdk-logs/sdk.log` | Written by the SDK itself (`initLogging(logDir, …)`), appended for the whole process |
-| `breez-sdk-logs/sdk.log.1` | The previous generation |
-| `breez-sdk-log-exports/blink-wallet-logs-<yyyyMMdd-HHmm>.txt` | The last export, removed when the next one is built |
+| Path (app cache directory)                                    | What                                                                                 |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `breez-sdk-logs/sdk.log`                                      | Written by the SDK itself (`initLogging(logDir, …)`), appended for the whole process |
+| `breez-sdk-logs/sdk.log.1`                                    | The previous generation                                                              |
+| `breez-sdk-log-exports/blink-wallet-logs-<yyyyMMdd-HHmm>.txt` | The last export, removed when the next one is built                                  |
 
 - `sdk.log` is moved to `sdk.log.1` at launch once it passes 2 MB, so at most two
   files exist. The SDK holds the file open while the app runs, so launch is the only
@@ -36,7 +36,7 @@ the header gives the number of self-custodial wallets on the device.
   go through `eraseWalletFromDevice`: deleting it from settings, and the forgotten-PIN
   escape that removes every wallet. The SDK holds `sdk.log` open for the rest of the process
   and can't reopen it, so the reset runs in steps that hold wherever the process stops:
-  - `sdk.log.reset` is written *before* the wallet's backup phrase is removed. Only its
+  - `sdk.log.reset` is written _before_ the wallet's backup phrase is removed. Only its
     existence counts, so a write torn by a crash can't make it keep anything.
   - With no logger holding the file, everything (logs, exports, flag) goes at once.
   - With the logger running, the export folder and `sdk.log.1` go at once, and `sdk.log`
@@ -102,7 +102,7 @@ header's device offset converts what the user reports in local time.
 
 Worth grepping for:
 
-- ` ERROR ` and ` WARN `: failures, with the crate path that raised them.
+- `ERROR` and `WARN`: failures, with the crate path that raised them.
 - `Synced payment:` and `Emitting payment event:`: the full payment as the SDK saw it.
 - `sync_wallet_internal` and `Failed to sync`: sync and LNURL metadata failures.
 - `Making POST request to` / `Making GET request to`: every HTTP call, with its URL.
@@ -116,7 +116,7 @@ file, and where, is not decided yet.
 It holds:
 
 - payment history: amounts, invoices, destinations, Lightning addresses, txids;
-- the wallet's identity public key (the *Wallet identifier* on the account screen), in
+- the wallet's identity public key (the _Wallet identifier_ on the account screen), in
   debug lines such as LNURL request URLs (`/lnurlpay/<pubkey>`) and
   `Balance updated for identity <pubkey>`.
 
@@ -132,10 +132,10 @@ only warn and error lines reach Crashlytics, scrubbed (`scrubSdkLogLine`);
 
 ## Code
 
-| Piece | File |
-|---|---|
-| Log directory, rotation, deletion | `app/self-custodial/diagnostics/sdk-log-files.ts` |
-| Logger start-up (once per process, retried without a file) | `app/self-custodial/bridge/lifecycle.ts` |
-| Export file and header | `app/self-custodial/diagnostics/export-sdk-logs.ts`, `log-export-header.ts`, `build-sdk-log-export.ts` |
-| Share | `app/utils/share-file.ts`, `app/self-custodial/hooks/use-export-sdk-logs.ts` |
-| Settings row and disclosure | `app/screens/settings-screen/settings/advanced-export-logs.tsx` |
+| Piece                                                      | File                                                                                                   |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Log directory, rotation, deletion                          | `app/self-custodial/diagnostics/sdk-log-files.ts`                                                      |
+| Logger start-up (once per process, retried without a file) | `app/self-custodial/bridge/lifecycle.ts`                                                               |
+| Export file and header                                     | `app/self-custodial/diagnostics/export-sdk-logs.ts`, `log-export-header.ts`, `build-sdk-log-export.ts` |
+| Share                                                      | `app/utils/share-file.ts`, `app/self-custodial/hooks/use-export-sdk-logs.ts`                           |
+| Settings row and disclosure                                | `app/screens/settings-screen/settings/advanced-export-logs.tsx`                                        |

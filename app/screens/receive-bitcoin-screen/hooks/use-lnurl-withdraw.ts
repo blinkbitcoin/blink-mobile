@@ -1,11 +1,10 @@
-import { useCallback } from 'react';
-import { Alert } from 'react-native';
-import fetch from 'cross-fetch';
-
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { isHttpsUrl } from '@app/utils/lnurl';
+import fetch from 'cross-fetch';
+import { useCallback } from 'react';
+import { Alert } from 'react-native';
 
-import { ReceiveDestination } from '../../send-bitcoin-screen/payment-destination/index.types';
+import type { ReceiveDestination } from '../../send-bitcoin-screen/payment-destination/index.types';
 import { Invoice } from '../payment/index.types';
 
 type LnurlWithdrawablePr = {
@@ -45,6 +44,7 @@ export const useLnurlWithdraw = (pr: LnurlWithdrawablePr | null | undefined) => 
 
       const result = await fetch(url);
       if (!result.ok) {
+        // biome-ignore lint/suspicious/noConsole: deliberate error report of a failed LNURL withdraw submission (asserted by the spec)
         console.error(result.text(), 'error with submitting withdrawalRequest');
         Alert.alert(LL.RedeemBitcoinScreen.submissionError());
         return;
@@ -52,6 +52,7 @@ export const useLnurlWithdraw = (pr: LnurlWithdrawablePr | null | undefined) => 
 
       const lnurlResponse = await result.json();
       if (lnurlResponse?.status?.toLowerCase() !== 'ok') {
+        // biome-ignore lint/suspicious/noConsole: deliberate error report of a rejected LNURL withdraw redemption (asserted by the spec)
         console.error(lnurlResponse, 'error with redeeming');
         Alert.alert(LL.RedeemBitcoinScreen.redeemingError(), lnurlResponse.reason);
       }

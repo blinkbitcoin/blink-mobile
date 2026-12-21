@@ -1,8 +1,3 @@
-import React from 'react';
-import { StyleProp, StyleSheet, Text, TextStyle } from 'react-native';
-import { render } from '@testing-library/react-native';
-import { ThemeProvider } from '@rn-vui/themed';
-
 import { ActionField } from '@app/components/action-field';
 import { InfoSection, InputField } from '@app/components/card-screen';
 import { PasswordInput } from '@app/components/password-input';
@@ -11,6 +6,10 @@ import { fonts } from '@app/rne-theme/fonts';
 import theme from '@app/rne-theme/theme';
 import { groupTitleGap } from '@app/rne-theme/tokens';
 import { SettingsGroup } from '@app/screens/settings-screen/group';
+import { ThemeProvider } from '@rn-vui/themed';
+import { render } from '@testing-library/react-native';
+import type React from 'react';
+import { type StyleProp, StyleSheet, Text, type TextStyle } from 'react-native';
 
 /**
  * The title gap spec reads the style source. This one renders the shared components under
@@ -42,8 +41,8 @@ const Row: React.FC = () => <Text>Row</Text>;
 
 describe('group titles render textSecondary, 5px above their content', () => {
   describe('SettingsGroup', () => {
-    it('draws the title in textSecondary, Source Sans 14/20, without a titleStyle', () => {
-      const { getByText } = renderThemed(<SettingsGroup name="Account" items={[Row]} />);
+    it('draws the title in textSecondary, Source Sans 14/20, without a titleStyle', async () => {
+      const { getByText } = await renderThemed(<SettingsGroup name="Account" items={[Row]} />);
 
       expect(styleOf(getByText('Account'))).toMatchObject({
         color: light.textSecondary,
@@ -53,23 +52,23 @@ describe('group titles render textSecondary, 5px above their content', () => {
       });
     });
 
-    it("lets the caller's titleStyle win", () => {
-      const { getByText } = renderThemed(
+    it("lets the caller's titleStyle win", async () => {
+      const { getByText } = await renderThemed(
         <SettingsGroup name="Danger zone" items={[Row]} titleStyle={{ color: light.error }} />,
       );
 
       expect(styleOf(getByText('Danger zone')).color).toBe(light.error);
     });
 
-    it('puts the card 5px below the title', () => {
-      const { getByText } = renderThemed(<SettingsGroup name="Account" items={[Row]} />);
+    it('puts the card 5px below the title', async () => {
+      const { getByText } = await renderThemed(<SettingsGroup name="Account" items={[Row]} />);
 
       expect(ancestorStyle(getByText('Row'), 'marginTop')).toBe(groupTitleGap);
     });
   });
 
-  it('InfoSection', () => {
-    const { getByText } = renderThemed(
+  it('InfoSection', async () => {
+    const { getByText } = await renderThemed(
       <InfoSection title="Card information" items={[{ label: 'Time', value: '10:58' }]} />,
     );
     const title = getByText('Card information');
@@ -78,8 +77,8 @@ describe('group titles render textSecondary, 5px above their content', () => {
     expect(ancestorStyle(title, 'gap')).toBe(groupTitleGap);
   });
 
-  it('ActionField', () => {
-    const { getByText } = renderThemed(
+  it('ActionField', async () => {
+    const { getByText } = await renderThemed(
       <ActionField label="API key" value="blink_123" icon="copy-paste" />,
     );
     const label = getByText('API key');
@@ -88,8 +87,8 @@ describe('group titles render textSecondary, 5px above their content', () => {
     expect(ancestorStyle(label, 'gap')).toBe(groupTitleGap);
   });
 
-  it('card InputField puts 5px under the label and keeps 3px above helper text', () => {
-    const { getByText } = renderThemed(
+  it('card InputField puts 5px under the label and keeps 3px above helper text', async () => {
+    const { getByText } = await renderThemed(
       <InputField label="Daily spending" value="100" helperText="Optional" />,
     );
     const label = getByText('Daily spending');
@@ -102,8 +101,8 @@ describe('group titles render textSecondary, 5px above their content', () => {
     expect(styleOf(getByText('Optional')).marginTop).toBe(3);
   });
 
-  it('card InputField keeps 3px under an editable field', () => {
-    const { getByText } = renderThemed(
+  it('card InputField keeps 3px under an editable field', async () => {
+    const { getByText } = await renderThemed(
       <InputField
         label="Daily spending"
         value="100"
@@ -116,8 +115,8 @@ describe('group titles render textSecondary, 5px above their content', () => {
     expect(ancestorStyle(getByText('Optional'), 'marginTop')).toBe(3);
   });
 
-  it('PasswordInput', () => {
-    const { getByText } = renderThemed(
+  it('PasswordInput', async () => {
+    const { getByText } = await renderThemed(
       <PasswordInput label="Password" value="" onChangeText={jest.fn()} />,
     );
 

@@ -1,7 +1,6 @@
-import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
-
 import { light } from '@app/rne-theme/colors';
+import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 /** The two fills an auth field shows, from the light palette the screen tests render with.
  *  They differ, so a field stuck in either state fails. */
@@ -27,13 +26,13 @@ type FocusFill = {
   /** Every surface that must show the field's fill: the field, and the country picker on the
    *  phone screens. Read again after each event. */
   surfaces: () => ViewStyle[];
-  focus: () => void;
-  blur: () => void;
+  focus: () => unknown;
+  blur: () => unknown;
 };
 
 /** The field pattern: the fill alone follows focus. No border in either state, and nothing
  *  else changes, so neither the box nor the text moves. */
-export const expectFocusFill = ({ startsFocused, surfaces, focus, blur }: FocusFill) => {
+export const expectFocusFill = async ({ startsFocused, surfaces, focus, blur }: FocusFill) => {
   expect(RESTING_FILL).not.toBe(FOCUSED_FILL);
 
   const expectFill = (fill: string) =>
@@ -48,13 +47,13 @@ export const expectFocusFill = ({ startsFocused, surfaces, focus, blur }: FocusF
   expectFill(startsFocused ? FOCUSED_FILL : RESTING_FILL);
 
   // Focused before each blur, so the blur has a state to undo whichever way it started.
-  focus();
+  await focus();
   expectFill(FOCUSED_FILL);
 
-  blur();
+  await blur();
   const resting = expectFill(RESTING_FILL);
 
-  focus();
+  await focus();
   const focused = expectFill(FOCUSED_FILL);
 
   expect(focused).toEqual(resting);

@@ -4,7 +4,7 @@ const mockTrigger = jest.fn();
 
 jest.mock('react-native-haptic-feedback', () => ({
   __esModule: true,
-  default: { trigger: (...args: unknown[]) => mockTrigger(...args) },
+  trigger: (...args: unknown[]) => mockTrigger(...args),
 }));
 
 type Haptics = typeof import('@app/utils/haptics').haptics;

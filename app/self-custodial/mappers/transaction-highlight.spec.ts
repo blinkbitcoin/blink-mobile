@@ -1,17 +1,16 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import {
-  PaymentType,
-  TransactionDirection,
-  TransactionStatus,
-  type NormalizedTransaction,
-} from '@app/types/transaction';
-import { AccountType } from '@app/types/wallet';
-
 import { toTransactionFragments } from '@app/self-custodial/mappers/to-transaction-fragment';
 import {
   resolveHighlightBaseline,
   shouldHighlightByTimestamp,
 } from '@app/self-custodial/mappers/transaction-highlight';
+import {
+  type NormalizedTransaction,
+  PaymentType,
+  TransactionDirection,
+  TransactionStatus,
+} from '@app/types/transaction';
+import { AccountType } from '@app/types/wallet';
 
 const createTx = (overrides: Partial<NormalizedTransaction> = {}): NormalizedTransaction => ({
   id: 'tx-1',

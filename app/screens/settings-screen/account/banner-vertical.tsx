@@ -4,31 +4,30 @@
  * If the user isn't logged in, it shows Login or Create Account
  * Later on, this will support switching between accounts
  */
-import React from 'react';
-import { View } from 'react-native';
-
-import { TouchableWithoutFeedback } from 'react-native-gesture-handler';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Text, makeStyles, Skeleton, Avatar } from '@rn-vui/themed';
 
 import { useSettingsScreenQuery } from '@app/graphql/generated';
 import { AccountLevel, useLevel } from '@app/graphql/level-context';
 import { useAppConfig } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { useLightningAddressGated } from '@app/self-custodial/hooks/use-lightning-address-gate';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { AccountType } from '@app/types/wallet';
-import { fonts } from '@app/rne-theme/fonts';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Avatar, makeStyles, Skeleton, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
+import { Pressable } from 'react-native-gesture-handler';
 
 export const AccountBannerVertical: React.FC = () => {
   const styles = useStyles();
   const { LL } = useI18nContext();
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 
@@ -81,7 +80,7 @@ export const AccountBannerVertical: React.FC = () => {
   const usernameTitle = hasUsername ? custodialLnAddress : LL.common.blinkUser();
 
   return (
-    <TouchableWithoutFeedback
+    <Pressable
       onPress={() =>
         !isUserLoggedIn &&
         navigation.reset({
@@ -109,7 +108,7 @@ export const AccountBannerVertical: React.FC = () => {
           <Text type="p2">{LL.AccountScreen.level({ level: currentLevel })}</Text>
         </View>
       </View>
-    </TouchableWithoutFeedback>
+    </Pressable>
   );
 };
 

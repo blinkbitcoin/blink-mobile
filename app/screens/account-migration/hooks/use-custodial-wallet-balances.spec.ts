@@ -1,7 +1,6 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { useCustodialWalletBalances } from '@app/screens/account-migration/hooks/use-custodial-wallet-balances';
+import { renderHook } from '@testing-library/react-native';
 
 const mockUseWalletOverviewScreenQuery = jest.fn();
 let mockIsAuthed = true;
@@ -39,8 +38,8 @@ describe('useCustodialWalletBalances', () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(queryResult(1000, 500));
   });
 
-  it('extracts the BTC/USD balances and wallet ids from the shared query', () => {
-    const { result } = renderHook(() => useCustodialWalletBalances());
+  it('extracts the BTC/USD balances and wallet ids from the shared query', async () => {
+    const { result } = await renderHook(() => useCustodialWalletBalances());
 
     expect(result.current.btcBalanceSats).toBe(1000);
     expect(result.current.usdBalanceCents).toBe(500);
@@ -49,7 +48,7 @@ describe('useCustodialWalletBalances', () => {
     expect(result.current.hasError).toBe(false);
   });
 
-  it('defaults balances to zero but stays not-ready when the wallets are absent', () => {
+  it('defaults balances to zero but stays not-ready when the wallets are absent', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: { me: { defaultAccount: {} } },
       loading: false,
@@ -57,7 +56,7 @@ describe('useCustodialWalletBalances', () => {
       refetch: jest.fn(),
     });
 
-    const { result } = renderHook(() => useCustodialWalletBalances());
+    const { result } = await renderHook(() => useCustodialWalletBalances());
 
     expect(result.current.btcBalanceSats).toBe(0);
     expect(result.current.usdBalanceCents).toBe(0);
@@ -65,7 +64,7 @@ describe('useCustodialWalletBalances', () => {
     expect(result.current.isReady).toBe(false);
   });
 
-  it('stays not-ready while the query loads', () => {
+  it('stays not-ready while the query loads', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
       loading: true,
@@ -73,13 +72,13 @@ describe('useCustodialWalletBalances', () => {
       refetch: jest.fn(),
     });
 
-    const { result } = renderHook(() => useCustodialWalletBalances());
+    const { result } = await renderHook(() => useCustodialWalletBalances());
 
     expect(result.current.loading).toBe(true);
     expect(result.current.isReady).toBe(false);
   });
 
-  it('reports the error and stays not-ready when the query fails', () => {
+  it('reports the error and stays not-ready when the query fails', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
       loading: false,
@@ -87,43 +86,43 @@ describe('useCustodialWalletBalances', () => {
       refetch: jest.fn(),
     });
 
-    const { result } = renderHook(() => useCustodialWalletBalances());
+    const { result } = await renderHook(() => useCustodialWalletBalances());
 
     expect(result.current.hasError).toBe(true);
     expect(result.current.isReady).toBe(false);
   });
 
-  it('skips the query when unauthenticated', () => {
+  it('skips the query when unauthenticated', async () => {
     mockIsAuthed = false;
 
-    renderHook(() => useCustodialWalletBalances());
+    await renderHook(() => useCustodialWalletBalances());
 
     expect(mockUseWalletOverviewScreenQuery).toHaveBeenCalledWith(
       expect.objectContaining({ skip: true }),
     );
   });
 
-  it('skips the query when skip is requested', () => {
-    renderHook(() => useCustodialWalletBalances({ skip: true }));
+  it('skips the query when skip is requested', async () => {
+    await renderHook(() => useCustodialWalletBalances({ skip: true }));
 
     expect(mockUseWalletOverviewScreenQuery).toHaveBeenCalledWith(
       expect.objectContaining({ skip: true }),
     );
   });
 
-  it('forwards the fetchPolicy override so the commit screen can read a fresh figure', () => {
-    renderHook(() => useCustodialWalletBalances({ fetchPolicy: 'cache-and-network' }));
+  it('forwards the fetchPolicy override so the commit screen can read a fresh figure', async () => {
+    await renderHook(() => useCustodialWalletBalances({ fetchPolicy: 'cache-and-network' }));
 
     expect(mockUseWalletOverviewScreenQuery).toHaveBeenCalledWith(
       expect.objectContaining({ fetchPolicy: 'cache-and-network' }),
     );
   });
 
-  it('passes the query refetch through', () => {
+  it('passes the query refetch through', async () => {
     const refetch = jest.fn();
     mockUseWalletOverviewScreenQuery.mockReturnValue({ ...queryResult(1, 1), refetch });
 
-    const { result } = renderHook(() => useCustodialWalletBalances());
+    const { result } = await renderHook(() => useCustodialWalletBalances());
 
     expect(result.current.refetch).toBe(refetch);
   });

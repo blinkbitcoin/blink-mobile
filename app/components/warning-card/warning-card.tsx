@@ -1,11 +1,11 @@
-import React from 'react';
-import { Animated, Easing, Pressable, StyleProp, View, ViewStyle } from 'react-native';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
 
 import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-import { fonts } from '@app/rne-theme/fonts';
+import React from 'react';
+import { Animated, Easing, Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 
 type WarningCardProps = {
   // Bold heading rendered above the body, alongside the warning icon.
@@ -28,13 +28,13 @@ export const WarningCard: React.FC<React.PropsWithChildren<WarningCardProps>> = 
   const {
     theme: { colors },
   } = useTheme();
-  const scaleAnim = React.useRef(new Animated.Value(1)).current;
+  const [scaleAnim] = React.useState(() => new Animated.Value(1));
 
   const content = (
     <View style={styles.content}>
       {title ? (
         <View style={styles.titleBox}>
-          <GaloyIcon name="warning" size={16} color={colors.warning} />
+          <BlinkIcon name="warning" size={16} color={colors.warning} />
           <Text color={colors.warning} style={styles.titleText}>
             {title}
           </Text>
@@ -42,7 +42,7 @@ export const WarningCard: React.FC<React.PropsWithChildren<WarningCardProps>> = 
       ) : null}
       {children ? (
         <View style={styles.row}>
-          {!title && <GaloyIcon name="warning" size={18} color={colors.warning} />}
+          {!title && <BlinkIcon name="warning" size={18} color={colors.warning} />}
           <Text type="p3" style={styles.body} numberOfLines={numberOfLines} ellipsizeMode="tail">
             {children}
           </Text>

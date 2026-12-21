@@ -1,14 +1,13 @@
-import React from 'react';
-import { render, act, fireEvent } from '@testing-library/react-native';
-
 import { MigrationGate } from '@app/screens/account-migration/to-non-custodial/migration-gate';
 import {
   MigrationSupportOrigin,
   MigrationSupportReason,
   PendingDepositCheckStatus,
 } from '@app/types/migration';
-import { WindDown, WindDownReason, WindDownStatus } from '@app/types/wind-down';
+import { type WindDown, WindDownReason, WindDownStatus } from '@app/types/wind-down';
 import { StorageFailure } from '@app/utils/storage/storage-failure';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import type React from 'react';
 
 import { walletOverviewQueryResult } from '../../../../__tests__/screens/account-migration/helpers';
 
@@ -300,17 +299,17 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: (props: { title: string; onPress: () => void }) => mockPrimaryButton(props),
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: (props: { title: string; onPress: () => void }) => mockPrimaryButton(props),
 }));
 
-jest.mock('@app/components/atomic/galoy-secondary-button', () => ({
-  GaloySecondaryButton: (props: { title: string; onPress: () => void }) =>
+jest.mock('@app/components/atomic/blink-secondary-button', () => ({
+  BlinkSecondaryButton: (props: { title: string; onPress: () => void }) =>
     mockSecondaryButton(props),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
 jest.mock('@app/utils/error-logging', () => ({
@@ -352,13 +351,13 @@ const resetGateMocks = (): void => {
 describe('MigrationGate', () => {
   beforeEach(resetGateMocks);
 
-  it('shows the temporarily-unavailable screen while the kill-switch is on, whatever the entry', () => {
+  it('shows the temporarily-unavailable screen while the kill-switch is on, whatever the entry', async () => {
     mockSelfCustodialDisabled = true;
     mockWindDown = windDownWith(WindDownStatus.GatedClosed);
     mockUseActiveApiKeys.mockReturnValue(apiKeysState({ hasActiveApiKeys: true }));
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockUnavailableScreen).toHaveBeenCalled();
     expect(mockRequiredScreen).not.toHaveBeenCalled();
@@ -366,10 +365,10 @@ describe('MigrationGate', () => {
     expect(mockDollarBalanceModal).not.toHaveBeenCalled();
   });
 
-  it('holds a loading screen while the API-key check loads', () => {
+  it('holds a loading screen while the API-key check loads', async () => {
     mockUseActiveApiKeys.mockReturnValue(apiKeysState({ loading: true, isReady: false }));
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
 
     expect(getByTestId('migration-gate-loading')).toBeTruthy();
     expect(mockDollarBalanceModal).not.toHaveBeenCalled();
@@ -377,37 +376,37 @@ describe('MigrationGate', () => {
     expect(mockRequiredScreen).not.toHaveBeenCalled();
   });
 
-  it('holds a loading screen while the wallet balances load', () => {
+  it('holds a loading screen while the wallet balances load', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({ loading: true, data: undefined });
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
 
     expect(getByTestId('migration-gate-loading')).toBeTruthy();
     expect(mockDollarBalanceModal).not.toHaveBeenCalled();
     expect(mockRequiredScreen).not.toHaveBeenCalled();
   });
 
-  it('waits instead of assuming zero when the wallet balance is not yet available', () => {
+  it('waits instead of assuming zero when the wallet balance is not yet available', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({ loading: false, data: undefined });
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
 
     expect(getByTestId('migration-gate-loading')).toBeTruthy();
     expect(mockRequiredScreen).not.toHaveBeenCalled();
     expect(mockDollarBalanceModal).not.toHaveBeenCalled();
   });
 
-  it('shows a retry instead of waving the user in when the API-keys query fails', () => {
+  it('shows a retry instead of waving the user in when the API-keys query fails', async () => {
     mockUseActiveApiKeys.mockReturnValue(apiKeysState({ hasError: true, isReady: false }));
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockPrimaryButton).toHaveBeenCalled();
     expect(mockRequiredScreen).not.toHaveBeenCalled();
     expect(mockApiServiceScreen).not.toHaveBeenCalled();
   });
 
-  it('shows a retry instead of assuming zero when the balance query fails', () => {
+  it('shows a retry instead of assuming zero when the balance query fails', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       loading: false,
       error: new Error('network'),
@@ -415,7 +414,7 @@ describe('MigrationGate', () => {
       refetch: jest.fn(),
     });
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockPrimaryButton).toHaveBeenCalled();
     expect(mockRequiredScreen).not.toHaveBeenCalled();
@@ -435,8 +434,8 @@ describe('MigrationGate', () => {
       refetch: refetchBalances,
     });
 
-    const { getByTestId } = render(<MigrationGate />);
-    fireEvent.press(getByTestId('gate-retry-button'));
+    const { getByTestId } = await render(<MigrationGate />);
+    await fireEvent.press(getByTestId('gate-retry-button'));
     await act(async () => {});
 
     expect(refetchApiKeys).toHaveBeenCalledTimes(1);
@@ -461,17 +460,23 @@ describe('MigrationGate', () => {
       refetch: jest.fn().mockResolvedValue(undefined),
     });
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
     expect(mockPrimaryButton).toHaveBeenLastCalledWith(
       expect.objectContaining({ disabled: false }),
     );
 
-    fireEvent.press(getByTestId('gate-retry-button'));
-    await act(async () => {});
-    expect(mockPrimaryButton).toHaveBeenLastCalledWith(expect.objectContaining({ disabled: true }));
+    // The press's act only settles once the retry does, so it is started, not awaited,
+    // and the in-flight state is asserted while the retry is still unresolved.
+    const pressing = fireEvent.press(getByTestId('gate-retry-button'));
+    await waitFor(() =>
+      expect(mockPrimaryButton).toHaveBeenLastCalledWith(
+        expect.objectContaining({ disabled: true }),
+      ),
+    );
 
     await act(async () => {
       resolveRetry();
+      await pressing;
     });
     expect(mockPrimaryButton).toHaveBeenLastCalledWith(
       expect.objectContaining({ disabled: false }),
@@ -493,8 +498,8 @@ describe('MigrationGate', () => {
       refetch: jest.fn().mockResolvedValue(undefined),
     });
 
-    const { getByTestId } = render(<MigrationGate />);
-    fireEvent.press(getByTestId('gate-retry-button'));
+    const { getByTestId } = await render(<MigrationGate />);
+    await fireEvent.press(getByTestId('gate-retry-button'));
     await act(async () => {});
 
     expect(mockReportError).toHaveBeenCalledWith(
@@ -506,65 +511,65 @@ describe('MigrationGate', () => {
     );
   });
 
-  it('refetches balances when the gate regains focus after the dollar transfer', () => {
+  it('refetches balances when the gate regains focus after the dollar transfer', async () => {
     const refetchBalances = jest.fn().mockResolvedValue(undefined);
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       ...walletOverviewQueryResult({ usdBalance: 20 }),
       refetch: refetchBalances,
     });
 
-    const { rerender } = render(<MigrationGate />);
+    const { rerender } = await render(<MigrationGate />);
     expect(refetchBalances).not.toHaveBeenCalled();
 
     mockIsFocused = false;
-    rerender(<MigrationGate />);
+    await rerender(<MigrationGate />);
     mockIsFocused = true;
-    rerender(<MigrationGate />);
+    await rerender(<MigrationGate />);
 
     expect(refetchBalances).toHaveBeenCalledTimes(1);
   });
 
-  it('blocks entry with the dollar-balance modal when the custodial Dollar Balance is above zero', () => {
+  it('blocks entry with the dollar-balance modal when the custodial Dollar Balance is above zero', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockDollarBalanceModal).toHaveBeenCalled();
     expect(mockApiServiceScreen).not.toHaveBeenCalled();
   });
 
-  it('keeps the required screen behind the dollar-balance modal instead of a blank background', () => {
+  it('keeps the required screen behind the dollar-balance modal instead of a blank background', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockDollarBalanceModal).toHaveBeenCalled();
     expect(mockRequiredScreen).toHaveBeenCalled();
   });
 
-  it('shows the dollar-balance modal only while the gate has focus', () => {
+  it('shows the dollar-balance modal only while the gate has focus', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockDollarBalanceModal.mock.calls[0][0].isVisible).toBe(true);
   });
 
-  it('hides the dollar-balance modal while a pushed screen has focus', () => {
+  it('hides the dollar-balance modal while a pushed screen has focus', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
     mockIsFocused = false;
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockDollarBalanceModal.mock.calls[0][0].isVisible).toBe(false);
   });
 
-  it('arms the migration flag and opens the convert flow from the transfer action', () => {
+  it('arms the migration flag and opens the convert flow from the transfer action', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
 
-    fireEvent.press(getByTestId('gate-modal-transfer'));
+    await fireEvent.press(getByTestId('gate-modal-transfer'));
 
     expect(mockArmMigrationConversion).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith('conversionDetails');
@@ -572,22 +577,22 @@ describe('MigrationGate', () => {
 
   /** Restricted regions used to get a dead-end Close; now every affected user converts from
    *  here, since the convert screen waives its region bounce for a migration step. */
-  it('still offers the conversion in a region that blocks or restricts the transfer', () => {
+  it('still offers the conversion in a region that blocks or restricts the transfer', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
     mockUseTransferBlocked.mockReturnValue(true);
     mockUseDollarBalanceRestricted.mockReturnValue(true);
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockDollarBalanceModal.mock.calls[0][0].onTransfer).toBeDefined();
   });
 
-  it('exits the flow when the dollar-balance modal is dismissed', () => {
+  it('exits the flow when the dollar-balance modal is dismissed', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
 
-    fireEvent.press(getByTestId('gate-modal-dismiss'));
+    await fireEvent.press(getByTestId('gate-modal-dismiss'));
 
     expect(mockGoBack).toHaveBeenCalledTimes(1);
   });
@@ -595,51 +600,51 @@ describe('MigrationGate', () => {
   /** The backend rejects a migration whose USD wallet holds anything and never converts
    *  it, so letting the armed gate through would only move the refusal to a screen the
    *  user cannot leave. Every phase blocks on the same precondition. */
-  it('blocks on the dollar balance after the gate arms too', () => {
+  it('blocks on the dollar balance after the gate arms too', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
     mockWindDown = windDownWith(WindDownStatus.GatedClosed);
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockDollarBalanceModal).toHaveBeenCalled();
   });
 
   /** The armed gate has no way back, so the modal drops its close: Transfer is the only
    *  action, matching the non-dismissible gate behind it. */
-  it('hides the modal close icon once the gate is armed', () => {
+  it('hides the modal close icon once the gate is armed', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
     mockWindDown = windDownWith(WindDownStatus.GatedClosed);
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockDollarBalanceModal.mock.calls[0][0].showCloseIconButton).toBe(false);
   });
 
   /** A locked migration is as final as the armed gate, so its modal drops the close too. */
-  it('hides the modal close icon while the migration is locked', () => {
+  it('hides the modal close icon while the migration is locked', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
     mockIsMigrationLocked = true;
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockDollarBalanceModal.mock.calls[0][0].showCloseIconButton).toBe(false);
   });
 
   /** The voluntary flow, reached from Settings, can still be left, so the close stays. */
-  it('keeps the modal close icon in the voluntary flow', () => {
+  it('keeps the modal close icon in the voluntary flow', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockDollarBalanceModal.mock.calls[0][0].showCloseIconButton).toBe(true);
   });
 
   /** The intro exists to convince someone who has not started. The server already
    *  recorded this account as migrating, so it resumes instead of re-pitching. */
-  it('resumes a locked migration at its checkpoint instead of showing the intro', () => {
+  it('resumes a locked migration at its checkpoint instead of showing the intro', async () => {
     mockIsMigrationLocked = true;
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1);
     expect(mockRequiredScreen).not.toHaveBeenCalled();
@@ -647,10 +652,10 @@ describe('MigrationGate', () => {
 
   /** The gate must not decide before it knows: rendering the intro while the lock is
    *  still in flight is what flashed the pitch at a user about to be resumed. */
-  it('holds a loading screen while the lock is still in flight', () => {
+  it('holds a loading screen while the lock is still in flight', async () => {
     mockLockLoading = true;
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
 
     expect(getByTestId('migration-gate-loading')).toBeTruthy();
     expect(mockRequiredScreen).not.toHaveBeenCalled();
@@ -658,10 +663,10 @@ describe('MigrationGate', () => {
 
   /** A failed lock read must block with a retry, not read as unlocked and re-pitch the intro
    *  to a user the server has already locked into the migration. */
-  it('shows a retry instead of the intro when the lock read fails', () => {
+  it('shows a retry instead of the intro when the lock read fails', async () => {
     mockLockError = true;
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockPrimaryButton).toHaveBeenCalled();
     expect(mockRequiredScreen).not.toHaveBeenCalled();
@@ -677,18 +682,18 @@ describe('MigrationGate', () => {
       refetch: refetchBalances,
     });
 
-    const { getByTestId } = render(<MigrationGate />);
-    fireEvent.press(getByTestId('gate-retry-button'));
+    const { getByTestId } = await render(<MigrationGate />);
+    await fireEvent.press(getByTestId('gate-retry-button'));
     await act(async () => {});
 
     expect(mockRefetchLock).toHaveBeenCalledTimes(1);
   });
 
-  it('waits for the checkpoint to load before resuming a locked migration', () => {
+  it('waits for the checkpoint to load before resuming a locked migration', async () => {
     mockIsMigrationLocked = true;
     mockCheckpointLoading = true;
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockNavigateToCheckpoint).not.toHaveBeenCalled();
   });
@@ -698,12 +703,12 @@ describe('MigrationGate', () => {
    * has to be emptied whatever the phase, or the commit is refused. The intro shows
    * behind the modal, in the wind-down's own mode, with no way out.
    */
-  it('empties the dollars before resuming, even for a locked migration', () => {
+  it('empties the dollars before resuming, even for a locked migration', async () => {
     mockIsMigrationLocked = true;
     mockWindDown = windDownWith(WindDownStatus.PreCutoff);
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockNavigateToCheckpoint).not.toHaveBeenCalled();
     expect(mockDollarBalanceModal).toHaveBeenCalled();
@@ -715,11 +720,11 @@ describe('MigrationGate', () => {
   /** A locked account with nothing to resume and no wallet to reuse would restart at the
    *  explainer and provision a fresh orphan every crash-reinstall cycle (#4070); only
    *  support can release the server-side lock, so the gate hands over instead. */
-  it('hands a locked migration with nothing to resume over to support', () => {
+  it('hands a locked migration with nothing to resume over to support', async () => {
     mockIsMigrationLocked = true;
     mockHasResumableCheckpoint = false;
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -730,11 +735,11 @@ describe('MigrationGate', () => {
     expect(mockRequiredScreen).not.toHaveBeenCalled();
   });
 
-  it('records the lockout once when handing over to support', () => {
+  it('records the lockout once when handing over to support', async () => {
     mockIsMigrationLocked = true;
     mockHasResumableCheckpoint = false;
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockReportError).toHaveBeenCalledTimes(1);
     expect(mockReportError).toHaveBeenCalledWith(
@@ -749,34 +754,34 @@ describe('MigrationGate', () => {
 
   /** A crash or 48h checkpoint expiry without a reinstall keeps the pending record and its
    *  wallet: the restart at the explainer reuses that wallet, so no handover is needed. */
-  it('restarts a locked migration normally when a provisioned wallet is still reusable', () => {
+  it('restarts a locked migration normally when a provisioned wallet is still reusable', async () => {
     mockIsMigrationLocked = true;
     mockHasResumableCheckpoint = false;
     mockReusablePendingAccountId = 'sc-account-1';
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('waits for the pending-wallet read before deciding between resume and handover', () => {
+  it('waits for the pending-wallet read before deciding between resume and handover', async () => {
     mockIsMigrationLocked = true;
     mockHasResumableCheckpoint = false;
     mockPendingWalletLoading = true;
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockNavigateToCheckpoint).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('hands over to support only once per mount', () => {
+  it('hands over to support only once per mount', async () => {
     mockIsMigrationLocked = true;
     mockHasResumableCheckpoint = false;
 
-    const { rerender } = render(<MigrationGate />);
-    rerender(<MigrationGate />);
+    const { rerender } = await render(<MigrationGate />);
+    await rerender(<MigrationGate />);
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
   });
@@ -784,12 +789,12 @@ describe('MigrationGate', () => {
   /** A failed checkpoint read is indistinguishable from a wiped device by its data alone,
    *  and reading it as one would hand a resumable user to terminal support; the gate
    *  blocks with a retry instead, the same treatment its network reads get. */
-  it('shows a retry instead of handing over when the checkpoint read fails while locked', () => {
+  it('shows a retry instead of handing over when the checkpoint read fails while locked', async () => {
     mockIsMigrationLocked = true;
     mockHasResumableCheckpoint = false;
     mockCheckpointError = true;
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
 
     expect(getByTestId('gate-retry-button')).toBeTruthy();
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -797,12 +802,12 @@ describe('MigrationGate', () => {
     expect(mockReportError).not.toHaveBeenCalled();
   });
 
-  it('shows a retry instead of handing over when the pending-wallet read fails while locked', () => {
+  it('shows a retry instead of handing over when the pending-wallet read fails while locked', async () => {
     mockIsMigrationLocked = true;
     mockHasResumableCheckpoint = false;
     mockPendingWalletError = true;
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
 
     expect(getByTestId('gate-retry-button')).toBeTruthy();
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -812,12 +817,12 @@ describe('MigrationGate', () => {
   /** A checkpoint that answered with somewhere to resume decides the route alone: the
    *  pending wallet is only the fallback for a checkpoint that is gone, so a failed read of
    *  it must not hold this user on a retry, or hand them to support after three. */
-  it('resumes from a good checkpoint when only the pending-wallet read fails', () => {
+  it('resumes from a good checkpoint when only the pending-wallet read fails', async () => {
     mockIsMigrationLocked = true;
     mockHasResumableCheckpoint = true;
     mockPendingWalletError = true;
 
-    const { queryByTestId } = render(<MigrationGate />);
+    const { queryByTestId } = await render(<MigrationGate />);
 
     expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1);
     expect(queryByTestId('gate-retry-button')).toBeNull();
@@ -826,20 +831,20 @@ describe('MigrationGate', () => {
 
   /** Until the checkpoint has answered, nobody knows yet whether the pending read matters,
    *  so the gate waits on its spinner rather than flashing the error screen first. */
-  it('waits for the checkpoint before letting a failed pending-wallet read block', () => {
+  it('waits for the checkpoint before letting a failed pending-wallet read block', async () => {
     mockIsMigrationLocked = true;
     mockCheckpointLoading = true;
     mockHasResumableCheckpoint = false;
     mockPendingWalletError = true;
 
-    const { getByTestId, queryByTestId, rerender } = render(<MigrationGate />);
+    const { getByTestId, queryByTestId, rerender } = await render(<MigrationGate />);
 
     expect(getByTestId('migration-gate-loading')).toBeTruthy();
     expect(queryByTestId('gate-retry-button')).toBeNull();
 
     mockCheckpointLoading = false;
     mockHasResumableCheckpoint = true;
-    rerender(<MigrationGate />);
+    await rerender(<MigrationGate />);
 
     expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1);
     expect(queryByTestId('gate-retry-button')).toBeNull();
@@ -847,12 +852,12 @@ describe('MigrationGate', () => {
 
   /** The checkpoint's own failure still blocks whatever it last held: a refetch that fails
    *  after an earlier good read leaves the old record in state, and that is no answer. */
-  it('still blocks on a failed checkpoint read even with a resumable record in state', () => {
+  it('still blocks on a failed checkpoint read even with a resumable record in state', async () => {
     mockIsMigrationLocked = true;
     mockHasResumableCheckpoint = true;
     mockCheckpointError = true;
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
 
     expect(getByTestId('gate-retry-button')).toBeTruthy();
     expect(mockNavigateToCheckpoint).not.toHaveBeenCalled();
@@ -860,16 +865,16 @@ describe('MigrationGate', () => {
 
   /** The once-per-mount claim must not be spent while the reads are in error: a retry that
    *  then succeeds still owes the user its resume-or-handover decision. */
-  it('still decides after a retry recovers from a failed checkpoint read', () => {
+  it('still decides after a retry recovers from a failed checkpoint read', async () => {
     mockIsMigrationLocked = true;
     mockHasResumableCheckpoint = false;
     mockCheckpointError = true;
 
-    const { rerender } = render(<MigrationGate />);
+    const { rerender } = await render(<MigrationGate />);
     expect(mockNavigate).not.toHaveBeenCalled();
 
     mockCheckpointError = false;
-    rerender(<MigrationGate />);
+    await rerender(<MigrationGate />);
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -882,8 +887,8 @@ describe('MigrationGate', () => {
     mockIsMigrationLocked = true;
     mockCheckpointError = true;
 
-    const { getByTestId } = render(<MigrationGate />);
-    fireEvent.press(getByTestId('gate-retry-button'));
+    const { getByTestId } = await render(<MigrationGate />);
+    await fireEvent.press(getByTestId('gate-retry-button'));
     await act(async () => {});
 
     expect(mockRefetchCheckpoint).toHaveBeenCalledTimes(1);
@@ -895,125 +900,125 @@ describe('MigrationGate', () => {
 
   /** The local reads only feed the locked resume-or-handover decision, so their failure
    *  must not block an unlocked entry the way a failed lock or balance read does. */
-  it('ignores a failed checkpoint read when nothing is locked', () => {
+  it('ignores a failed checkpoint read when nothing is locked', async () => {
     mockCheckpointError = true;
     mockPendingWalletError = true;
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockRequiredScreen).toHaveBeenCalled();
     expect(mockPrimaryButton).not.toHaveBeenCalled();
   });
 
-  it('does not resume an account the server has not locked', () => {
-    render(<MigrationGate />);
+  it('does not resume an account the server has not locked', async () => {
+    await render(<MigrationGate />);
 
     expect(mockNavigateToCheckpoint).not.toHaveBeenCalled();
     expect(mockRequiredScreen).toHaveBeenCalled();
   });
 
-  it('leaves the way out open when nothing is locked or gated', () => {
-    render(<MigrationGate />);
+  it('leaves the way out open when nothing is locked or gated', async () => {
+    await render(<MigrationGate />);
 
     expect(mockRequiredScreen).toHaveBeenCalledWith(
       expect.objectContaining({ isExitBlocked: false }),
     );
   });
 
-  it('keeps the API-service warning unclosable for a locked migration', () => {
+  it('keeps the API-service warning unclosable for a locked migration', async () => {
     mockIsMigrationLocked = true;
     mockUseActiveApiKeys.mockReturnValue(apiKeysState({ hasActiveApiKeys: true }));
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockApiServiceScreen).toHaveBeenCalledWith(
       expect.objectContaining({ onClose: undefined }),
     );
   });
 
-  it('shows the API-service warning when there are active API keys', () => {
+  it('shows the API-service warning when there are active API keys', async () => {
     mockUseActiveApiKeys.mockReturnValue(apiKeysState({ hasActiveApiKeys: true }));
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockApiServiceScreen).toHaveBeenCalled();
     expect(mockRequiredScreen).not.toHaveBeenCalled();
   });
 
-  it('warns about the API keys before the dollar-balance check', () => {
+  it('warns about the API keys before the dollar-balance check', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
     mockUseActiveApiKeys.mockReturnValue(apiKeysState({ hasActiveApiKeys: true }));
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockApiServiceScreen).toHaveBeenCalled();
     expect(mockDollarBalanceModal).not.toHaveBeenCalled();
   });
 
-  it('shows the required screen directly when there are no active API keys', () => {
-    render(<MigrationGate />);
+  it('shows the required screen directly when there are no active API keys', async () => {
+    await render(<MigrationGate />);
 
     expect(mockRequiredScreen).toHaveBeenCalled();
     expect(mockApiServiceScreen).not.toHaveBeenCalled();
   });
 
-  it('closes the API-service warning through goBack on the voluntary route', () => {
+  it('closes the API-service warning through goBack on the voluntary route', async () => {
     mockUseActiveApiKeys.mockReturnValue(apiKeysState({ hasActiveApiKeys: true }));
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
 
-    fireEvent.press(getByTestId('gate-api-close'));
+    await fireEvent.press(getByTestId('gate-api-close'));
 
     expect(mockGoBack).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the API-service warning unclosable after the gate arms', () => {
+  it('keeps the API-service warning unclosable after the gate arms', async () => {
     mockUseActiveApiKeys.mockReturnValue(apiKeysState({ hasActiveApiKeys: true }));
     mockWindDown = windDownWith(WindDownStatus.GatedClosed);
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockApiServiceScreen.mock.calls[0][0].onClose).toBeUndefined();
   });
 
-  it('moves on to the required screen once the API warning is acknowledged', () => {
+  it('moves on to the required screen once the API warning is acknowledged', async () => {
     mockUseActiveApiKeys.mockReturnValue(apiKeysState({ hasActiveApiKeys: true }));
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
 
-    fireEvent.press(getByTestId('gate-api-continue'));
+    await fireEvent.press(getByTestId('gate-api-continue'));
 
     expect(mockRequiredScreen).toHaveBeenCalled();
   });
 
-  it('uses the voluntary mode for an unaffected account with no wind-down', () => {
+  it('uses the voluntary mode for an unaffected account with no wind-down', async () => {
     mockWindDown = null;
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockRequiredScreen.mock.calls[0][0].mode).toBe('voluntary');
   });
 
-  it('uses the gate mode once the account is closed', () => {
+  it('uses the gate mode once the account is closed', async () => {
     mockWindDown = windDownWith(WindDownStatus.GatedClosed);
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockRequiredScreen.mock.calls[0][0].mode).toBe('gate');
   });
 
-  it('uses the forced pre-deadline mode while the account is still before the cutoff', () => {
+  it('uses the forced pre-deadline mode while the account is still before the cutoff', async () => {
     mockWindDown = windDownWith(WindDownStatus.PreCutoff);
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockRequiredScreen.mock.calls[0][0].mode).toBe('forcedPreDeadline');
   });
 
-  it('keeps the forced pre-deadline mode once receiving is disabled but before closure', () => {
+  it('keeps the forced pre-deadline mode once receiving is disabled but before closure', async () => {
     mockWindDown = windDownWith(WindDownStatus.ReceiveDisabled);
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockRequiredScreen.mock.calls[0][0].mode).toBe('forcedPreDeadline');
   });
@@ -1022,24 +1027,24 @@ describe('MigrationGate', () => {
 describe('MigrationGate, with a deposit still confirming', () => {
   beforeEach(resetGateMocks);
 
-  it('holds a loading screen while the pending-deposit check loads', () => {
+  it('holds a loading screen while the pending-deposit check loads', async () => {
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ loading: true, isReady: false }),
     );
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
 
     expect(getByTestId('migration-gate-loading')).toBeTruthy();
     expect(mockRequiredScreen).not.toHaveBeenCalled();
     expect(mockPendingDepositModal).not.toHaveBeenCalled();
   });
 
-  it('shows a retry instead of the intro when the pending-deposit check fails', () => {
+  it('shows a retry instead of the intro when the pending-deposit check fails', async () => {
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasError: true, isReady: false }),
     );
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockPrimaryButton).toHaveBeenCalled();
     expect(mockRequiredScreen).not.toHaveBeenCalled();
@@ -1056,19 +1061,19 @@ describe('MigrationGate, with a deposit still confirming', () => {
       }),
     );
 
-    const { getByTestId } = render(<MigrationGate />);
-    fireEvent.press(getByTestId('gate-retry-button'));
+    const { getByTestId } = await render(<MigrationGate />);
+    await fireEvent.press(getByTestId('gate-retry-button'));
     await act(async () => {});
 
     expect(check).toHaveBeenCalledTimes(1);
   });
 
-  it('blocks entry with the pending-deposit modal over the intro', () => {
+  it('blocks entry with the pending-deposit modal over the intro', async () => {
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasPendingDeposit: true }),
     );
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockRequiredScreen).toHaveBeenCalledWith(
       expect.objectContaining({ mode: 'voluntary', isExitBlocked: false }),
@@ -1078,38 +1083,38 @@ describe('MigrationGate, with a deposit still confirming', () => {
     );
   });
 
-  it('warns about the API keys before the pending deposit', () => {
+  it('warns about the API keys before the pending deposit', async () => {
     mockUseActiveApiKeys.mockReturnValue(apiKeysState({ hasActiveApiKeys: true }));
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasPendingDeposit: true }),
     );
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockApiServiceScreen).toHaveBeenCalled();
     expect(mockPendingDepositModal).not.toHaveBeenCalled();
   });
 
-  it('asks for the dollar balance to be emptied before the pending deposit', () => {
+  it('asks for the dollar balance to be emptied before the pending deposit', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasPendingDeposit: true }),
     );
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockDollarBalanceModal).toHaveBeenCalled();
     expect(mockPendingDepositModal).not.toHaveBeenCalled();
   });
 
-  it('leaves the flow from OK where the user can still leave', () => {
+  it('leaves the flow from OK where the user can still leave', async () => {
     const check = jest.fn().mockResolvedValue({ status: PendingDepositCheckStatus.Clear });
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasPendingDeposit: true, check }),
     );
 
-    const { getByTestId } = render(<MigrationGate />);
-    fireEvent.press(getByTestId('gate-pending-deposit-ok'));
+    const { getByTestId } = await render(<MigrationGate />);
+    await fireEvent.press(getByTestId('gate-pending-deposit-ok'));
 
     expect(mockGoBack).toHaveBeenCalledTimes(1);
     expect(check).not.toHaveBeenCalled();
@@ -1118,13 +1123,13 @@ describe('MigrationGate, with a deposit still confirming', () => {
     );
   });
 
-  it('offers support from the modal where the user cannot leave', () => {
+  it('offers support from the modal where the user cannot leave', async () => {
     mockWindDown = windDownWith(WindDownStatus.GatedClosed);
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasPendingDeposit: true }),
     );
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
       expect.objectContaining({ onContactSupport: mockSendDepositSupportEmail }),
@@ -1141,13 +1146,13 @@ describe('MigrationGate, with a deposit still confirming', () => {
       pendingDepositsState({ hasPendingDeposit: true, recheck }),
     );
 
-    const { getByTestId, rerender } = render(<MigrationGate />);
+    const { getByTestId, rerender } = await render(<MigrationGate />);
 
     expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
       expect.objectContaining({ showCloseIconButton: false }),
     );
 
-    fireEvent.press(getByTestId('gate-pending-deposit-ok'));
+    await fireEvent.press(getByTestId('gate-pending-deposit-ok'));
     await act(async () => {});
 
     expect(recheck).toHaveBeenCalledTimes(1);
@@ -1155,7 +1160,7 @@ describe('MigrationGate, with a deposit still confirming', () => {
 
     mockPendingDepositModal.mockClear();
     mockUseCustodialPendingDeposits.mockReturnValue(pendingDepositsState());
-    rerender(<MigrationGate />);
+    await rerender(<MigrationGate />);
 
     expect(mockPendingDepositModal).not.toHaveBeenCalled();
     expect(mockRequiredScreen).toHaveBeenLastCalledWith(
@@ -1173,21 +1178,21 @@ describe('MigrationGate, with a deposit still confirming', () => {
       pendingDepositsState({ hasPendingDeposit: true, recheck }),
     );
 
-    const { getByTestId } = render(<MigrationGate />);
-    fireEvent.press(getByTestId('gate-pending-deposit-ok'));
+    const { getByTestId } = await render(<MigrationGate />);
+    await fireEvent.press(getByTestId('gate-pending-deposit-ok'));
     await act(async () => {});
 
     expect(recheck).toHaveBeenCalledTimes(1);
     expect(getByTestId('gate-pending-deposit-ok')).toBeTruthy();
   });
 
-  it('holds a locked migration on the modal instead of resuming it', () => {
+  it('holds a locked migration on the modal instead of resuming it', async () => {
     mockIsMigrationLocked = true;
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasPendingDeposit: true }),
     );
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockNavigateToCheckpoint).not.toHaveBeenCalled();
     expect(mockPendingDepositModal).toHaveBeenCalledWith(
@@ -1198,13 +1203,13 @@ describe('MigrationGate, with a deposit still confirming', () => {
     );
   });
 
-  it('shows the check running on the modal instead of the loading screen', () => {
+  it('shows the check running on the modal instead of the loading screen', async () => {
     mockWindDown = windDownWith(WindDownStatus.GatedClosed);
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasPendingDeposit: true, isRecheckRunning: true }),
     );
 
-    const { queryByTestId } = render(<MigrationGate />);
+    const { queryByTestId } = await render(<MigrationGate />);
 
     expect(queryByTestId('migration-gate-loading')).toBeNull();
     expect(mockPendingDepositModal).toHaveBeenCalledWith(
@@ -1212,18 +1217,18 @@ describe('MigrationGate, with a deposit still confirming', () => {
     );
   });
 
-  it('checks the deposits again when the gate regains focus after the dollar transfer', () => {
+  it('checks the deposits again when the gate regains focus after the dollar transfer', async () => {
     const check = jest.fn().mockResolvedValue({ status: PendingDepositCheckStatus.Clear });
     mockUseCustodialPendingDeposits.mockReturnValue(pendingDepositsState({ check }));
 
-    const { rerender } = render(<MigrationGate />);
+    const { rerender } = await render(<MigrationGate />);
     mockIsFocused = false;
-    rerender(<MigrationGate />);
+    await rerender(<MigrationGate />);
 
     expect(check).not.toHaveBeenCalled();
 
     mockIsFocused = true;
-    rerender(<MigrationGate />);
+    await rerender(<MigrationGate />);
 
     expect(check).toHaveBeenCalledTimes(1);
   });
@@ -1231,67 +1236,67 @@ describe('MigrationGate, with a deposit still confirming', () => {
   describe('asking for the deposits only where the answer is used', () => {
     /** The lock is read fresh on every mount, so asking alongside it would spend a request
      *  on every resume of a committed migration, which ignores the answer. */
-    it('waits for the lock before asking', () => {
+    it('waits for the lock before asking', async () => {
       mockLockLoading = true;
 
-      render(<MigrationGate />);
+      await render(<MigrationGate />);
 
       expect(mockUseCustodialPendingDeposits).toHaveBeenLastCalledWith({ skip: true });
     });
 
-    it('never asks for a committed migration', () => {
+    it('never asks for a committed migration', async () => {
       mockIsMigrationLocked = true;
       mockIsMigrationCommitted = true;
 
-      render(<MigrationGate />);
+      await render(<MigrationGate />);
 
       expect(mockUseCustodialPendingDeposits).toHaveBeenLastCalledWith({ skip: true });
     });
 
-    it('asks once the lock says nothing has been committed', () => {
-      render(<MigrationGate />);
+    it('asks once the lock says nothing has been committed', async () => {
+      await render(<MigrationGate />);
 
       expect(mockUseCustodialPendingDeposits).toHaveBeenLastCalledWith({ skip: false });
     });
 
     /** A refetch runs even on a skipped query, so the focus check has to hold back too. */
-    it('does not ask again on focus for a committed migration', () => {
+    it('does not ask again on focus for a committed migration', async () => {
       mockIsMigrationLocked = true;
       mockIsMigrationCommitted = true;
       const check = jest.fn().mockResolvedValue({ status: PendingDepositCheckStatus.Clear });
       mockUseCustodialPendingDeposits.mockReturnValue(pendingDepositsState({ check }));
 
-      const { rerender } = render(<MigrationGate />);
+      const { rerender } = await render(<MigrationGate />);
       mockIsFocused = false;
-      rerender(<MigrationGate />);
+      await rerender(<MigrationGate />);
       mockIsFocused = true;
-      rerender(<MigrationGate />);
+      await rerender(<MigrationGate />);
 
       expect(check).not.toHaveBeenCalled();
     });
   });
 
-  it('resumes a committed migration past a pending deposit, since the balance has left', () => {
+  it('resumes a committed migration past a pending deposit, since the balance has left', async () => {
     mockIsMigrationLocked = true;
     mockIsMigrationCommitted = true;
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasPendingDeposit: true }),
     );
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockPendingDepositModal).not.toHaveBeenCalled();
     expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1);
   });
 
-  it('resumes a committed migration without waiting on, or failing with, the deposit check', () => {
+  it('resumes a committed migration without waiting on, or failing with, the deposit check', async () => {
     mockIsMigrationLocked = true;
     mockIsMigrationCommitted = true;
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasError: true, isReady: false }),
     );
 
-    const { queryByTestId } = render(<MigrationGate />);
+    const { queryByTestId } = await render(<MigrationGate />);
 
     expect(queryByTestId('gate-retry-button')).toBeNull();
     expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1);
@@ -1312,8 +1317,8 @@ describe('MigrationGate, with a deposit still confirming', () => {
     );
     mockUseCustodialPendingDeposits.mockReturnValue(pendingDepositsState({ check }));
 
-    const { getByTestId } = render(<MigrationGate />);
-    fireEvent.press(getByTestId('gate-retry-button'));
+    const { getByTestId } = await render(<MigrationGate />);
+    await fireEvent.press(getByTestId('gate-retry-button'));
     await act(async () => {});
 
     expect(refetchApiKeys).toHaveBeenCalledTimes(1);
@@ -1331,8 +1336,8 @@ describe('MigrationGate, with a deposit still confirming', () => {
       );
       mockUseCustodialPendingDeposits.mockReturnValue(pendingDepositsState({ check }));
 
-      const { getByTestId } = render(<MigrationGate />);
-      fireEvent.press(getByTestId('gate-retry-button'));
+      const { getByTestId } = await render(<MigrationGate />);
+      await fireEvent.press(getByTestId('gate-retry-button'));
       await act(async () => {});
     };
 
@@ -1362,76 +1367,76 @@ describe('MigrationGate, with a deposit still confirming', () => {
     });
   });
 
-  it('keeps the spinner off on the armed gate until the user checks again', () => {
+  it('keeps the spinner off on the armed gate until the user checks again', async () => {
     mockWindDown = windDownWith(WindDownStatus.GatedClosed);
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasPendingDeposit: true, loading: true }),
     );
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
       expect.objectContaining({ isChecking: false }),
     );
   });
 
-  it('says the deposit is still confirming once the check OK started finds it pending', () => {
+  it('says the deposit is still confirming once the check OK started finds it pending', async () => {
     mockWindDown = windDownWith(WindDownStatus.GatedClosed);
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasPendingDeposit: true, isStillPending: true }),
     );
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
       expect.objectContaining({ isStillPending: true }),
     );
   });
 
-  it('leaves the still confirming line out until the check OK started finds the deposit pending', () => {
+  it('leaves the still confirming line out until the check OK started finds the deposit pending', async () => {
     mockWindDown = windDownWith(WindDownStatus.GatedClosed);
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasPendingDeposit: true }),
     );
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
       expect.objectContaining({ isStillPending: false }),
     );
   });
 
-  it('leaves the still confirming line out where OK only leaves', () => {
+  it('leaves the still confirming line out where OK only leaves', async () => {
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasPendingDeposit: true, isStillPending: true }),
     );
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
       expect.objectContaining({ isStillPending: false }),
     );
   });
 
-  it('keeps the OK spinner off where OK only leaves', () => {
+  it('keeps the OK spinner off where OK only leaves', async () => {
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasPendingDeposit: true, isRecheckRunning: true }),
     );
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockPendingDepositModal).toHaveBeenCalledWith(
       expect.objectContaining({ isChecking: false }),
     );
   });
 
-  it('hides the pending-deposit modal while a pushed screen has focus', () => {
+  it('hides the pending-deposit modal while a pushed screen has focus', async () => {
     mockIsFocused = false;
     mockUseCustodialPendingDeposits.mockReturnValue(
       pendingDepositsState({ hasPendingDeposit: true }),
     );
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     expect(mockPendingDepositModal).toHaveBeenCalledWith(
       expect.objectContaining({ isVisible: false }),
@@ -1454,45 +1459,45 @@ describe('MigrationGate, with an unreadable device store', () => {
     for (let attempt = 0; attempt < times; attempt += 1) {
       // eslint-disable-next-line no-await-in-loop -- each retry must settle before the next
       await act(async () => {
-        fireEvent.press(getByTestId('gate-retry-button') as never);
+        await fireEvent.press(getByTestId('gate-retry-button') as never);
       });
     }
   };
 
-  it('says the device is full when the failure was about space', () => {
+  it('says the device is full when the failure was about space', async () => {
     arriveAtStorageError();
     mockCheckpointStorageFailure = StorageFailure.OutOfSpace;
 
-    const { getByText } = render(<MigrationGate />);
+    const { getByText } = await render(<MigrationGate />);
 
     expect(getByText('no space left')).toBeTruthy();
   });
 
-  it('reads the failure off the pending-wallet source too', () => {
+  it('reads the failure off the pending-wallet source too', async () => {
     arriveAtStorageError();
     mockPendingWalletError = true;
     mockPendingWalletStorageFailure = StorageFailure.OutOfSpace;
 
-    const { getByText } = render(<MigrationGate />);
+    const { getByText } = await render(<MigrationGate />);
 
     expect(getByText('no space left')).toBeTruthy();
   });
 
-  it('says the device could not be read when the message could not say why', () => {
+  it('says the device could not be read when the message could not say why', async () => {
     arriveAtStorageError();
     mockCheckpointStorageFailure = StorageFailure.Unknown;
 
-    const { getByText, queryByText } = render(<MigrationGate />);
+    const { getByText, queryByText } = await render(<MigrationGate />);
 
     expect(getByText('could not read your progress')).toBeTruthy();
     expect(queryByText('no space left')).toBeNull();
   });
 
-  it("keeps the generic wording for a failure that was not the device's", () => {
+  it("keeps the generic wording for a failure that was not the device's", async () => {
     mockIsMigrationLocked = true;
     mockLockError = true;
 
-    const { getByText, queryByText } = render(<MigrationGate />);
+    const { getByText, queryByText } = await render(<MigrationGate />);
 
     expect(getByText('generic error')).toBeTruthy();
     expect(queryByText('could not read your progress')).toBeNull();
@@ -1501,7 +1506,7 @@ describe('MigrationGate, with an unreadable device store', () => {
   it('offers only the retry while retrying is still worth a try', async () => {
     arriveAtStorageError();
 
-    const { getByTestId, queryByTestId } = render(<MigrationGate />);
+    const { getByTestId, queryByTestId } = await render(<MigrationGate />);
     await pressRetry(getByTestId, 2);
 
     expect(mockRefetchCheckpoint).toHaveBeenCalledTimes(2);
@@ -1511,7 +1516,7 @@ describe('MigrationGate, with an unreadable device store', () => {
   it('offers support once retrying has failed enough times to stop being a fix', async () => {
     arriveAtStorageError();
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
     await pressRetry(getByTestId, 3);
 
     /** Three real round-trips, not three taps on a retry that threw before fetching. */
@@ -1523,7 +1528,7 @@ describe('MigrationGate, with an unreadable device store', () => {
   it('holds the retry and the handover while a retry is still in flight', async () => {
     arriveAtStorageError();
     let settleRefetch: () => void = () => undefined;
-    const { getByTestId, queryByTestId } = render(<MigrationGate />);
+    const { getByTestId, queryByTestId } = await render(<MigrationGate />);
     await pressRetry(getByTestId, 2);
 
     mockRefetchCheckpoint.mockImplementationOnce(
@@ -1532,11 +1537,12 @@ describe('MigrationGate, with an unreadable device store', () => {
           settleRefetch = resolve;
         }),
     );
-    await act(async () => {
-      fireEvent.press(getByTestId('gate-retry-button'));
-    });
+    // The press's act only settles once the refetch does, so it is started, not awaited,
+    // and the in-flight state is asserted while the refetch is still unresolved.
+    const pressing = fireEvent.press(getByTestId('gate-retry-button'));
+    await waitFor(() => expect(getByTestId('gate-retry-button')).toBeDisabled());
     /** A tap while the third attempt is out must not start a fourth. */
-    fireEvent.press(getByTestId('gate-retry-button'));
+    await fireEvent.press(getByTestId('gate-retry-button'));
 
     expect(getByTestId('gate-retry-button')).toBeDisabled();
     expect(mockRefetchCheckpoint).toHaveBeenCalledTimes(3);
@@ -1544,6 +1550,7 @@ describe('MigrationGate, with an unreadable device store', () => {
 
     await act(async () => {
       settleRefetch();
+      await pressing;
     });
 
     expect(getByTestId('gate-retry-button')).toBeEnabled();
@@ -1559,7 +1566,7 @@ describe('MigrationGate, with an unreadable device store', () => {
     mockUseActiveApiKeys.mockReturnValue(
       apiKeysState({ refetch: jest.fn().mockRejectedValue(offline) }),
     );
-    const { getByTestId, queryByTestId } = render(<MigrationGate />);
+    const { getByTestId, queryByTestId } = await render(<MigrationGate />);
     await pressRetry(getByTestId, 2);
 
     let settleCheckpointRead: () => void = () => undefined;
@@ -1570,10 +1577,10 @@ describe('MigrationGate, with an unreadable device store', () => {
         }),
     );
 
-    await act(async () => {
-      fireEvent.press(getByTestId('gate-retry-button'));
-    });
-    fireEvent.press(getByTestId('gate-retry-button'));
+    // Started, not awaited: the press's act settles only once the checkpoint read does.
+    const pressing = fireEvent.press(getByTestId('gate-retry-button'));
+    await waitFor(() => expect(getByTestId('gate-retry-button')).toBeDisabled());
+    await fireEvent.press(getByTestId('gate-retry-button'));
 
     expect(getByTestId('gate-retry-button')).toBeDisabled();
     expect(mockRefetchCheckpoint).toHaveBeenCalledTimes(3);
@@ -1581,6 +1588,7 @@ describe('MigrationGate, with an unreadable device store', () => {
 
     await act(async () => {
       settleCheckpointRead();
+      await pressing;
     });
 
     expect(getByTestId('gate-retry-button')).toBeEnabled();
@@ -1591,9 +1599,9 @@ describe('MigrationGate, with an unreadable device store', () => {
   it('hands over saying the store was unreadable, never that the records are gone', async () => {
     arriveAtStorageError();
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
     await pressRetry(getByTestId, 3);
-    fireEvent.press(getByTestId('migration-gate-storage-support'));
+    await fireEvent.press(getByTestId('migration-gate-storage-support'));
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
       reason: MigrationSupportReason.StorageUnreadable,
@@ -1608,10 +1616,10 @@ describe('MigrationGate, with an unreadable device store', () => {
     arriveAtStorageError();
     mockCheckpointStorageFailure = StorageFailure.OutOfSpace;
 
-    const { getByTestId, getByText } = render(<MigrationGate />);
+    const { getByTestId, getByText } = await render(<MigrationGate />);
     expect(getByText('no space left')).toBeTruthy();
     await pressRetry(getByTestId, 3);
-    fireEvent.press(getByTestId('migration-gate-storage-support'));
+    await fireEvent.press(getByTestId('migration-gate-storage-support'));
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
       reason: MigrationSupportReason.StorageOutOfSpace,
@@ -1625,9 +1633,9 @@ describe('MigrationGate, with an unreadable device store', () => {
     mockPendingWalletError = true;
     mockPendingWalletStorageFailure = StorageFailure.OutOfSpace;
 
-    const { getByTestId } = render(<MigrationGate />);
+    const { getByTestId } = await render(<MigrationGate />);
     await pressRetry(getByTestId, 3);
-    fireEvent.press(getByTestId('migration-gate-storage-support'));
+    await fireEvent.press(getByTestId('migration-gate-storage-support'));
 
     expect(mockNavigate).toHaveBeenCalledWith(
       'accountMigrationContactSupport',
@@ -1637,23 +1645,23 @@ describe('MigrationGate, with an unreadable device store', () => {
 
   /** The rule this screen cannot honestly test lives in the hook's own spec: an unlocked
    *  account never renders this screen at all. */
-  it('says the store is unreadable only when the network sources answered', () => {
+  it('says the store is unreadable only when the network sources answered', async () => {
     arriveAtStorageError();
     mockLockError = true;
 
-    const { getByText, queryByText } = render(<MigrationGate />);
+    const { getByText, queryByText } = await render(<MigrationGate />);
 
     expect(getByText('generic error')).toBeTruthy();
     expect(queryByText('could not read your progress')).toBeNull();
   });
 
-  it('prefers the failure the user can act on when the two sources disagree', () => {
+  it('prefers the failure the user can act on when the two sources disagree', async () => {
     arriveAtStorageError();
     mockCheckpointStorageFailure = StorageFailure.Unknown;
     mockPendingWalletError = true;
     mockPendingWalletStorageFailure = StorageFailure.OutOfSpace;
 
-    const { getByText } = render(<MigrationGate />);
+    const { getByText } = await render(<MigrationGate />);
 
     expect(getByText('no space left')).toBeTruthy();
   });

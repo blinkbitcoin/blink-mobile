@@ -1,16 +1,18 @@
 import {
-  findUsdbToken,
   fetchUsdbBalance,
   fetchUsdbDecimals,
+  findUsdbToken,
 } from '@app/self-custodial/bridge/token-balance';
 
 const mockRecordError = jest.fn();
 const mockLog = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: mockRecordError, log: mockLog }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: mockRecordError, log: mockLog }),
+  }),
+);
 
 let mockTokenIdentifier: string | null = 'test-token-id';
 jest.mock('@app/self-custodial/config', () => ({
@@ -22,9 +24,12 @@ jest.mock('@app/self-custodial/config', () => ({
 const loadFreshModule = () => {
   let mod: typeof import('@app/self-custodial/bridge/token-balance') | undefined;
   jest.isolateModules(() => {
-    mod = require('@app/self-custodial/bridge/token-balance');
+    mod = jest.requireActual<typeof import('@app/self-custodial/bridge/token-balance')>(
+      '@app/self-custodial/bridge/token-balance',
+    );
   });
-  return mod!;
+  if (!mod) throw new Error('token-balance did not load');
+  return mod;
 };
 
 const usdbToken = {

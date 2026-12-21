@@ -1,8 +1,7 @@
-import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
-
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { PaymentErrorActions } from '@app/screens/send-bitcoin-screen/payment-error-actions';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -36,15 +35,15 @@ describe('PaymentErrorActions', () => {
     jest.clearAllMocks();
   });
 
-  it('offers nothing for a send that said nothing about itself', () => {
-    const screen = renderActions({ failedSend: undefined, onSendAnyway: jest.fn() });
+  it('offers nothing for a send that said nothing about itself', async () => {
+    const screen = await renderActions({ failedSend: undefined, onSendAnyway: jest.fn() });
 
     expect(screen.queryByText('View transaction')).toBeNull();
     expect(screen.queryByText('I checked my history, send anyway')).toBeNull();
   });
 
-  it('offers nothing for a send with only a preimage to its name', () => {
-    const screen = renderActions({
+  it('offers nothing for a send with only a preimage to its name', async () => {
+    const screen = await renderActions({
       failedSend: { preimage: 'pre' },
       onSendAnyway: jest.fn(),
     });
@@ -52,46 +51,46 @@ describe('PaymentErrorActions', () => {
     expect(screen.queryByText('View transaction')).toBeNull();
   });
 
-  it('opens the earlier payment that went through', () => {
-    const screen = renderActions({
+  it('opens the earlier payment that went through', async () => {
+    const screen = await renderActions({
       failedSend: { earlierPaymentId: 'p-earlier' },
       onSendAnyway: jest.fn(),
     });
 
-    fireEvent.press(screen.getByText('View transaction'));
+    await fireEvent.press(screen.getByText('View transaction'));
 
     expect(mockNavigate).toHaveBeenCalledWith('transactionDetail', { txid: 'p-earlier' });
     expect(screen.queryByText('I checked my history, send anyway')).toBeNull();
   });
 
-  it('opens the transaction history after an outcome that could not be checked', () => {
-    const screen = renderActions({
+  it('opens the transaction history after an outcome that could not be checked', async () => {
+    const screen = await renderActions({
       failedSend: { checkHistory: true, sendAnyway: jest.fn() },
       onSendAnyway: jest.fn(),
     });
 
-    fireEvent.press(screen.getByText('Transaction History'));
+    await fireEvent.press(screen.getByText('Transaction History'));
 
     expect(mockNavigate).toHaveBeenCalledWith('transactionHistory');
   });
 
-  it('releases the destination and clears the error when the sender sends anyway', () => {
+  it('releases the destination and clears the error when the sender sends anyway', async () => {
     const sendAnyway = jest.fn();
     const onSendAnyway = jest.fn();
-    const screen = renderActions({
+    const screen = await renderActions({
       failedSend: { checkHistory: true, sendAnyway },
       onSendAnyway,
     });
 
-    fireEvent.press(screen.getByText('I checked my history, send anyway'));
+    await fireEvent.press(screen.getByText('I checked my history, send anyway'));
 
     expect(sendAnyway).toHaveBeenCalledTimes(1);
     expect(onSendAnyway).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('offers no send anyway while the screen could not send, only the history', () => {
-    const screen = renderActions({
+  it('offers no send anyway while the screen could not send, only the history', async () => {
+    const screen = await renderActions({
       failedSend: { checkHistory: true, sendAnyway: jest.fn() },
       canSendAnyway: false,
       onSendAnyway: jest.fn(),
@@ -101,11 +100,11 @@ describe('PaymentErrorActions', () => {
     expect(screen.queryByText('I checked my history, send anyway')).toBeNull();
   });
 
-  it('points at the history alone when there is no way past the outcome yet', () => {
+  it('points at the history alone when there is no way past the outcome yet', async () => {
     const onSendAnyway = jest.fn();
-    const screen = renderActions({ failedSend: { checkHistory: true }, onSendAnyway });
+    const screen = await renderActions({ failedSend: { checkHistory: true }, onSendAnyway });
 
-    fireEvent.press(screen.getByText('Transaction History'));
+    await fireEvent.press(screen.getByText('Transaction History'));
 
     expect(mockNavigate).toHaveBeenCalledWith('transactionHistory');
     expect(screen.queryByText('I checked my history, send anyway')).toBeNull();

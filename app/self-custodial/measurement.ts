@@ -1,13 +1,13 @@
 /* eslint-disable camelcase */
+
+import { AccountMode } from '@app/types/account';
 import {
+  type Payment,
   PaymentMethod,
   PaymentStatus,
   PaymentType,
-  type Payment,
 } from '@breeztech/breez-sdk-spark-react-native';
-import analytics from '@react-native-firebase/analytics';
-
-import { AccountMode } from '@app/types/account';
+import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
 
 import { isEnhancedIdentityApplied, onEnhancedIdentityApplied } from './analytics-identity';
 import type { SparkNetworkLabel } from './config';
@@ -129,7 +129,7 @@ const PENDING_DELIVERY_CAP = 50;
 let pendingDeliveries: Delivery[] = [];
 
 const send = ({ event, payload, hooks }: Delivery) => {
-  Promise.resolve(analytics().logEvent(event, payload)).then(
+  Promise.resolve(logEvent(getAnalytics(), event, payload)).then(
     () => hooks.onDelivered?.(),
     () => hooks.onDropped?.(),
   );
@@ -278,6 +278,7 @@ const commitKey = (key: string) => {
   reservedKeys.delete(key);
   if (deliveredKeys.size >= MEASURED_ONCE_CAP) {
     const oldest = deliveredKeys.values().next().value;
+    /* istanbul ignore else -- the set is full here, so it has a first key; the check only narrows the iterator's type */
     if (oldest !== undefined) deliveredKeys.delete(oldest);
   }
   deliveredKeys.add(key);
@@ -314,7 +315,7 @@ type MeasuredEvent = { event: ScEvent; params?: ScEventParams };
 /** What a dispatched payment reports once its outcome is known: every event in
  *  `settled` on completion, `failed` (with an error code) on failure. */
 export type SettlementTelemetry = {
-  settled: ReadonlyArray<MeasuredEvent>;
+  settled: readonly MeasuredEvent[];
   failed: MeasuredEvent;
 };
 
@@ -329,6 +330,7 @@ const observedOutcomes = new Map<string, TerminalStatus>();
 const remember = <V>(map: Map<string, V>, key: string, value: V) => {
   if (map.size >= SETTLEMENT_TRACK_CAP) {
     const oldest = map.keys().next().value;
+    /* istanbul ignore else -- the map is full here, so it has a first key; the check only narrows the iterator's type */
     if (oldest !== undefined) map.delete(oldest);
   }
   map.set(key, value);
@@ -336,9 +338,9 @@ const remember = <V>(map: Map<string, V>, key: string, value: V) => {
 
 const emitOutcome = (paymentId: string, status: TerminalStatus, telemetry: SettlementTelemetry) => {
   if (status === PaymentStatus.Completed) {
-    telemetry.settled.forEach(({ event, params }) =>
-      measureOnce(`${paymentId}:${event}`, event, params),
-    );
+    for (const { event, params } of telemetry.settled) {
+      measureOnce(`${paymentId}:${event}`, event, params);
+    }
     return;
   }
   const { event, params } = telemetry.failed;

@@ -1,33 +1,31 @@
-import React, { useCallback, useEffect, useRef } from 'react';
-import {
-  ActivityIndicator,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  RefreshControl,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BackendFeatureGate } from '@app/components/backend-feature-gate';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
 import { BlinkCard } from '@app/components/blink-card';
-import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
 import {
   CardActionButtons,
   CardBalanceSection,
   CardTransactionsSection,
 } from '@app/components/card-screen';
+import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
 import { Screen } from '@app/components/screen';
+import { useCardBalance, useCardData } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { toastShow } from '@app/utils/toast';
-
-import { useCardData, useCardBalance } from '@app/hooks';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import {
+  ActivityIndicator,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  RefreshControl,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { isCardFrozen, isCardUsable } from '../utils/card-display';
 
 import { useCardFreeze, useCardTransactions } from './hooks';
@@ -72,7 +70,7 @@ const CardDashboardScreenContent: React.FC = () => {
     navigation.setOptions(
       headerRightNoGlass(() => (
         <TouchableOpacity style={styles.headerRight} onPress={handleSettingsPress}>
-          <GaloyIcon name="settings" size={24} color={colors.textOnBackground} />
+          <BlinkIcon name="settings" size={24} color={colors.textOnBackground} />
         </TouchableOpacity>
       )),
     );
@@ -81,6 +79,10 @@ const CardDashboardScreenContent: React.FC = () => {
   useEffect(() => {
     if (isFocused) refetch();
   }, [isFocused, refetch]);
+
+  const handleRefresh = useCallback(async () => {
+    await refetch();
+  }, [refetch]);
 
   const handleScrollEnd = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -125,7 +127,7 @@ const CardDashboardScreenContent: React.FC = () => {
         refreshControl={
           <RefreshControl
             refreshing={txLoading && isFocused}
-            onRefresh={refetch}
+            onRefresh={handleRefresh}
             colors={[colors.accent]}
             tintColor={colors.accent}
           />
@@ -137,7 +139,10 @@ const CardDashboardScreenContent: React.FC = () => {
           balancePrimary={balancePrimary}
           balanceSecondary={balanceSecondary}
           isDisabled={isFrozen}
-          onAddFunds={() => console.log('Add funds pressed')}
+          onAddFunds={() =>
+            // biome-ignore lint/suspicious/noConsole: placeholder handler until the feature ships; the spec pins this log as today's behaviour
+            console.log('Add funds pressed')
+          }
         />
 
         <CardActionButtons
@@ -203,7 +208,7 @@ export const CardDashboardScreen: React.FC = () => {
   return (
     <BackendFeatureGate
       featureName={LL.BackendFeatureGate.featureCard()}
-      icon={<GaloyIcon name="physical-card" size={64} />}
+      icon={<BlinkIcon name="physical-card" size={64} />}
     >
       <CardDashboardScreenContent />
     </BackendFeatureGate>

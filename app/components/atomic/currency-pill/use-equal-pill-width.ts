@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
-import { LayoutChangeEvent } from 'react-native';
-import rnTextSize from 'react-native-text-size-latest';
-
 import type { WalletCurrency } from '@app/graphql/generated';
 import type { CardCurrency } from '@app/types/amounts';
+import { useEffect, useState } from 'react';
+import type { LayoutChangeEvent } from 'react-native';
+import rnTextSize from 'react-native-text-size-latest';
 import {
   CURRENCY_PILL_BORDER_WIDTH,
   CURRENCY_PILL_PADDING_HORIZONTAL,
@@ -30,15 +29,16 @@ export const useEqualPillWidth = (options?: UseEqualPillWidthOptions) => {
   const usdWidth = pillWidths[USD] ?? 0;
   const cardWidth = pillWidths[CARD] ?? 0;
   const maxWidth = btcWidth > 0 && usdWidth > 0 ? Math.max(btcWidth, usdWidth, cardWidth) : 0;
+  const hasLabels = Boolean(btcLabel || usdLabel || cardLabel);
+
+  // Drop the last measurement as soon as the labels are removed.
+  if (!hasLabels && measuredWidth !== 0) setMeasuredWidth(0);
 
   useEffect(() => {
     let isMounted = true;
     const labelValues = [btcLabel, usdLabel, cardLabel].filter(Boolean);
 
-    if (!labelValues.length) {
-      setMeasuredWidth(0);
-      return;
-    }
+    if (!labelValues.length) return;
 
     const measureLabels = async () => {
       try {

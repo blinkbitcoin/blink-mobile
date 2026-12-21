@@ -1,11 +1,5 @@
-// The real in-memory mock: the persistor and the markers share one store, as on a device.
-jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
-
-import { gql, InMemoryCache } from '@apollo/client';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
+// AsyncStorage is the real in-memory mock (__mocks__/): the persistor and the markers share one store, as on a device.
+import { ApolloClient, ApolloLink, gql, InMemoryCache } from '@apollo/client';
 import { CACHE_OWNER_KEY, SCHEMA_VERSION_KEY } from '@app/config';
 import {
   cacheOwnerTag,
@@ -13,6 +7,8 @@ import {
   shouldRestorePersistedCache,
   stripUnpersistableEntries,
 } from '@app/graphql/cache-persistence';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { of } from 'rxjs';
 
 const mockReportError = jest.fn();
 jest.mock('@app/utils/error-logging', () => ({
@@ -127,9 +123,23 @@ describe('createPersistedCache', () => {
     }
   `;
 
+  /** async-storage 3's mock has plain methods; v2's are already jest.fn().
+   *  Capture the underlying implementation so a test can swap it and restore it. */
+  const spyStorageMethod = <T extends (...args: never[]) => unknown>(
+    key: 'getItem' | 'setItem' | 'removeItem',
+  ): T => {
+    const fn = AsyncStorage[key] as unknown as T;
+    if (jest.isMockFunction(fn)) {
+      return (fn.getMockImplementation() ?? fn) as T;
+    }
+    const bound = fn.bind(AsyncStorage) as T;
+    jest.spyOn(AsyncStorage, key).mockImplementation(bound as never);
+    return bound;
+  };
+  const realGetItem = spyStorageMethod<typeof AsyncStorage.getItem>('getItem');
+  const realSetItem = spyStorageMethod<typeof AsyncStorage.setItem>('setItem');
+  const realRemoveItem = spyStorageMethod<typeof AsyncStorage.removeItem>('removeItem');
   const storage = AsyncStorage as jest.Mocked<typeof AsyncStorage>;
-  const realSetItem = storage.setItem.getMockImplementation();
-  const realRemoveItem = storage.removeItem.getMockImplementation();
   const neverSuperseded = () => false;
 
   const writeMe = (cache: InMemoryCache, username: string) =>
@@ -239,6 +249,41 @@ describe('createPersistedCache', () => {
     expect(await storedOwner()).toBe(cacheOwnerTag(TOKEN_A));
   });
 
+  // Through a real Apollo Client 4 (ours; main is on 3). keepRootFields keeps the result
+  // under ROOT_MUTATION after the mutation, as a mutation that is still cached would:
+  // even then its secret never reaches disk.
+  it("keeps a mutation's secret out of what a client persists", async () => {
+    const { cache } = await openSession(TOKEN_A);
+    const client = new ApolloClient({
+      cache,
+      link: new ApolloLink(() =>
+        of({
+          data: {
+            apiKeyCreate: { __typename: 'ApiKeyCreatePayload', apiKeySecret: 'blink_SECRET' },
+          },
+        }),
+      ),
+    });
+
+    await client.mutate({
+      mutation: gql`
+        mutation ApiKeyCreate {
+          apiKeyCreate {
+            apiKeySecret
+          }
+        }
+      `,
+      keepRootFields: true,
+    });
+    expect(JSON.stringify(cache.extract())).toContain('blink_SECRET');
+    writeMe(cache, 'alice');
+    await persistAfterWrite();
+
+    const blob = await storedBlob();
+    expect(blob).toContain('alice');
+    expect(blob).not.toContain('blink_SECRET');
+  });
+
   it('restores the cache into the session that wrote it', async () => {
     await persistAccountA();
 
@@ -257,7 +302,7 @@ describe('createPersistedCache', () => {
     expect(await storedOwner()).toBe(cacheOwnerTag(TOKEN_B));
   });
 
-  const markerFailures: Array<[string, string[], string[]]> = [
+  const markerFailures: [string, string[], string[]][] = [
     ['its owner cannot be stored', [CACHE_OWNER_KEY], []],
     ['its schema version cannot be stored', [SCHEMA_VERSION_KEY], []],
     [
@@ -376,7 +421,7 @@ describe('createPersistedCache', () => {
     expect(await storedBlob()).toBeNull();
   });
 
-  const unownedCaches: Array<[string, () => Promise<void>]> = [
+  const unownedCaches: [string, () => Promise<void>][] = [
     [
       'a full logout removed its markers',
       () => storage.multiRemove([SCHEMA_VERSION_KEY, CACHE_OWNER_KEY]),
@@ -494,10 +539,9 @@ describe('createPersistedCache', () => {
   it('does not turn persistence on when superseded as it restores', async () => {
     await persistAccountA();
     let isSuperseded = false;
-    const realGetItem = storage.getItem.getMockImplementation();
     storage.getItem.mockImplementation(async (key: string) => {
       if (key === BLOB_KEY) isSuperseded = true;
-      return (await realGetItem?.(key)) ?? null;
+      return (await realGetItem(key)) ?? null;
     });
 
     const { cache } = await openSession(TOKEN_A, () => isSuperseded);

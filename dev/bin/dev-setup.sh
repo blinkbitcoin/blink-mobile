@@ -7,7 +7,7 @@ REPO_ROOT=$(git rev-parse --show-toplevel)
 source ${REPO_ROOT}/dev/vendor/galoy-quickstart/bin/helpers.sh
 source ${REPO_ROOT}/dev/vendor/galoy-quickstart/dev/helpers/cli.sh
 
-ALICE_SUFFIX=$(LC_ALL=C cat /dev/urandom | od -An -tu1 | tr -d ' ' | tr -cd '0-9' | head -c 6)
+ALICE_SUFFIX=$(env LC_ALL=C cat /dev/urandom | od -An -tu1 | tr -d ' ' | tr -cd '0-9' | head -c 6)
 ALICE_PHONE="+919836$ALICE_SUFFIX"
 ALICE_USERNAME="alice_$ALICE_SUFFIX"
 
@@ -34,7 +34,7 @@ done
 exec_graphql 'alice' 'user-update-username' "{\"input\": {\"username\": \"$ALICE_USERNAME\"}}"
 echo "alice funded & set up"
 
-BOB_SUFFIX=$(LC_ALL=C cat /dev/urandom | od -An -tu1 | tr -d ' ' | tr -cd '0-9' | head -c 6)
+BOB_SUFFIX=$(env LC_ALL=C cat /dev/urandom | od -An -tu1 | tr -d ' ' | tr -cd '0-9' | head -c 6)
 BOB_PHONE="+919836$BOB_SUFFIX"
 BOB_USERNAME="bob_$BOB_SUFFIX"
 

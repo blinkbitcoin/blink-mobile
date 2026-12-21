@@ -1,8 +1,8 @@
-import { Network } from '@app/graphql/generated';
+import type { Network } from '@app/graphql/generated';
 import { buildBitcoinUri } from '@app/utils/bitcoin-uri';
-import { decodeInvoiceString, Network as NetworkLibGaloy } from '@blinkbitcoin/blink-client';
+import { decodeInvoiceString, type Network as NetworkLibBlink } from '@blinkbitcoin/blink-client';
 
-import { Invoice, GetFullUriInput } from './index.types';
+import { type GetFullUriInput, Invoice } from './index.types';
 
 export const getPaymentRequestFullUri = ({
   input,
@@ -32,7 +32,7 @@ export const getDefaultMemo = (bankName: string) => {
 export const secondsToH = (seconds: number): string => {
   const h = Math.floor(seconds / 3600);
 
-  const hDisplay = h > 0 ? h + 'h' : '';
+  const hDisplay = h > 0 ? `${h}h` : '';
 
   return hDisplay;
 };
@@ -42,11 +42,11 @@ export const secondsToHMS = (seconds: number): string => {
   const m = Math.floor((seconds % 3600) / 60);
   const s = seconds % 60;
 
-  const hDisplay = h > 0 ? h + 'h' : '';
-  const mDisplay = m > 0 ? m + 'm' : '';
-  const sDisplay = s > 0 ? s + 's' : '';
+  const hDisplay = h > 0 ? `${h}h` : '';
+  const mDisplay = m > 0 ? `${m}m` : '';
+  const sDisplay = s > 0 ? `${s}s` : '';
 
-  return hDisplay + mDisplay + sDisplay;
+  return `${hDisplay}${mDisplay}${sDisplay}`;
 };
 
 export const generateFutureLocalTime = (secondsToAdd: number): string => {
@@ -76,13 +76,14 @@ export const truncateMiddle = (
 };
 
 export const prToDateString = (paymentRequest: string, network: Network) => {
-  let dateString;
+  let dateString: ReturnType<typeof decodeInvoiceString>['timeExpireDateString'];
   try {
     dateString = decodeInvoiceString(
       paymentRequest,
-      network as NetworkLibGaloy,
+      network as NetworkLibBlink,
     ).timeExpireDateString;
   } catch (e) {
+    // biome-ignore lint/suspicious/noConsole: intentional error report when an invoice cannot be decoded
     console.error(e);
   }
   return dateString;

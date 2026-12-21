@@ -1,15 +1,15 @@
 import {
+  type TransactionFragment,
   TxDirection,
   TxStatus,
-  WalletCurrency,
-  type TransactionFragment,
+  type WalletCurrency,
 } from '@app/graphql/generated';
 import { toWalletMoneyAmount } from '@app/types/amounts';
 import {
+  type NormalizedTransaction,
   PaymentType,
   TransactionDirection,
   TransactionStatus,
-  type NormalizedTransaction,
 } from '@app/types/transaction';
 import { AccountType } from '@app/types/wallet';
 
@@ -56,11 +56,11 @@ export const mapCustodialTransaction = (
 });
 
 export const mapCustodialTransactions = (
-  txs: ReadonlyArray<TransactionFragment>,
+  txs: readonly TransactionFragment[],
   walletCurrency: WalletCurrency,
 ): NormalizedTransaction[] => txs.map((tx) => mapCustodialTransaction(tx, walletCurrency));
 
 export const filterTransactionsByCurrency = (
-  txs: ReadonlyArray<TransactionFragment>,
+  txs: readonly TransactionFragment[],
   currency: WalletCurrency,
 ): TransactionFragment[] => txs.filter((tx) => tx.settlementCurrency === currency);

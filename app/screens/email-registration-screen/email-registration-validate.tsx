@@ -1,16 +1,15 @@
+import { gql } from '@apollo/client';
+import { CodeInput } from '@app/components/code-input';
+import { SuccessScreen } from '@app/components/success-screen';
+import { useUserEmailRegistrationValidateMutation } from '@app/graphql/generated';
+import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as React from 'react';
 import { useCallback, useState } from 'react';
 import { Keyboard, Modal } from 'react-native';
-
-import { gql } from '@apollo/client';
-import { CodeInput } from '@app/components/code-input';
-import { useUserEmailRegistrationValidateMutation } from '@app/graphql/generated';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { SuccessScreen } from '@app/components/success-screen';
-import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
 
 gql`
   mutation userEmailRegistrationValidate($input: UserEmailRegistrationValidateInput!) {
@@ -85,6 +84,7 @@ export const EmailRegistrationValidateScreen: React.FC<Props> = ({ route }) => {
           throw new Error(LL.common.errorAuthToken());
         }
       } catch (err) {
+        // biome-ignore lint/suspicious/noConsole: deliberate error report for a failed registration validation, pinned by email-registration-validate.spec.tsx
         console.error(err);
       } finally {
         setLoading(false);

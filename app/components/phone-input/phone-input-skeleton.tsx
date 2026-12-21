@@ -1,6 +1,6 @@
-import * as React from 'react';
-import ContentLoader, { Rect } from 'react-content-loader/native';
 import { makeStyles } from '@rn-vui/themed';
+import type * as React from 'react';
+import ContentLoader, { Rect } from 'react-content-loader/native';
 
 type PhoneInputSkeletonProps = {
   height?: number;

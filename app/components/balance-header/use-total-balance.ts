@@ -1,19 +1,19 @@
+import { WalletCurrency } from '@app/graphql/generated';
 import {
-  AccountBalance,
+  type AccountBalance,
   getBtcWallet,
   getCardAccount,
   getUsdWallet,
   getWallets,
 } from '@app/graphql/wallets-utils';
-import { WalletCurrency } from '@app/graphql/generated';
-import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { usePriceConversion } from '@app/hooks';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { PriceStatus } from '@app/hooks/use-price-conversion';
 import {
   addMoneyAmounts,
+  DisplayCurrency,
   toBtcMoneyAmount,
   toUsdMoneyAmount,
-  DisplayCurrency,
 } from '@app/types/amounts';
 
 export const useTotalBalance = (
@@ -105,8 +105,8 @@ export const useTotalBalance = (
 
   return {
     formattedBalance: formatMoneyAmount({ moneyAmount: totalDisplay }),
-    numericBalance: isNaN(numericBalance) ? 0 : numericBalance,
-    satsBalance: isNaN(satsBalance) ? 0 : satsBalance,
+    numericBalance: Number.isNaN(numericBalance) ? 0 : numericBalance,
+    satsBalance: Number.isNaN(Number(satsBalance)) ? 0 : satsBalance,
     isLoading,
   };
 };

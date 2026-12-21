@@ -1,0 +1,42 @@
+appId: ${APP_ID}
+tags: [local]
+---
+# Log in on the local backend with a phone number. The app asks for no code there
+# (the backend's is always 000000), and a number it has not seen becomes an account,
+# so this needs no captcha, no SMS and no App Check.
+#
+# Restarted with its data kept: back on the get-started screen, wherever the flow
+# before this one left it.
+- launchApp:
+    stopApp: true
+- tapOn:
+    text: 'Dismiss'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Create new account'
+    timeout: 180000
+- runFlow: subflows/use-local-backend.yaml
+- tapOn: 'Log in / Restore'
+- tapOn: 'Custodial'
+- tapOn: 'Choose method|Continue'
+# The local backend's feature flags offer a choice of channel first.
+- tapOn: '^SMS$'
+- tapOn: 'Use SMS'
+- extendedWaitUntil:
+    visible: 'Enter your phone number.*'
+    timeout: 30000
+# On the local backend the app fills in a number of the old quickstart's, a
+# Salvadoran one, so El Salvador is chosen for it.
+- tapOn: '\+[0-9]{1,4}'
+- inputText: 'salv'
+- tapOn: 'El Salvador \(\+503\)'
+# The number pad covers the button.
+- hideKeyboard
+- tapOn: 'Send via SMS'
+# Android asks about notifications on the first home screen.
+- tapOn:
+    text: 'Don.t allow'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Balances'
+    timeout: 60000

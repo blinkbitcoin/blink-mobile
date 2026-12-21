@@ -7,6 +7,7 @@ Keep `yarn start` running in the background.
 
 Run an emulator or use `make emulator` to get it up.
 Then, run:
+
 ```
 yarn e2e:build android.emu.debug
 yarn e2e:test android.emu.debug
@@ -15,12 +16,14 @@ yarn e2e:test android.emu.debug
 ### Testing on iOS
 
 Make sure you are on a Mac. Run:
+
 ```
 yarn e2e:build ios.sim.debug
 yarn e2e:test ios.sim.debug
 ```
 
 ### TMUX one liner
+
 Remove the make emulator line if you don't want to run on android emulator.
 
 ```
@@ -34,7 +37,6 @@ tmux new-session \; \
   split-window -v \; \
   select-pane -t 3
 ```
-
 
 # E2E Testing using Appium (Legacy)
 
@@ -140,8 +142,8 @@ export const testProps = (testID: string) => {
     testID,
     accessible: true,
     accessibilityLabel: testID,
-  }
-}
+  };
+};
 ```
 
 You can install `appium inspector` https://github.com/appium/appium-inspector to find elements in the GUI. It can be configured by setting the `remote path` to `/wd/hub` and then using the `Desired Capabilities JSON representation`, example below. (make sure to input your simulator or android emulator settings):
@@ -183,4 +185,5 @@ ios on browserstack - choose 'select cloud providers' then 'browserstack'
 
 To disable state reset between tests, you can set the `NO_RESET` env variable to `true`
 
+```
 ```

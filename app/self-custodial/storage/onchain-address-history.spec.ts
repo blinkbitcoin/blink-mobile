@@ -1,11 +1,10 @@
-import { it } from '@jest/globals';
-
 import {
   appendToAddressHistory,
   includesAddress,
   loadAddressHistory,
   mergeAddressHistory,
 } from '@app/self-custodial/storage/onchain-address-history';
+import { it } from '@jest/globals';
 
 const mockRecordAppError = jest.fn();
 

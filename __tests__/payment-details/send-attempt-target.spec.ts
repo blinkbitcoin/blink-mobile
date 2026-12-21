@@ -1,6 +1,3 @@
-import { it } from '@jest/globals';
-import { LnUrlPayServiceResponse } from 'lnurl-pay';
-
 import {
   createAmountLightningPaymentDetails,
   createAmountOnchainPaymentDetails,
@@ -10,6 +7,8 @@ import {
   createNoAmountOnchainPaymentDetails,
 } from '@app/screens/send-bitcoin-screen/payment-details';
 import { toBtcMoneyAmount } from '@app/types/amounts';
+import { it } from '@jest/globals';
+import type { LnUrlPayServiceResponse } from 'lnurl-pay';
 
 import { btcSendingWalletDescriptor, convertMoneyAmountMock, createGetFeeMocks } from './helpers';
 

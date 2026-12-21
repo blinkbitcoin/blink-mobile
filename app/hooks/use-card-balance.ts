@@ -1,7 +1,6 @@
 import { gql } from '@apollo/client';
-
-import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useCardCollateralBalanceQuery } from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { toBtcMoneyAmount } from '@app/types/amounts';
 

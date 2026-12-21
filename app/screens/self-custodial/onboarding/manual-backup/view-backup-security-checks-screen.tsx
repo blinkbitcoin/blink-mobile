@@ -1,9 +1,8 @@
-import React from 'react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
 
 import { BackupPhraseSecurityChecks } from './backup-phrase-security-checks';
 

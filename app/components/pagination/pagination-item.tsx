@@ -1,13 +1,12 @@
-import * as React from 'react';
+import { makeStyles } from '@rn-vui/themed';
+import type * as React from 'react';
 import { View } from 'react-native';
 import Animated, {
   Extrapolate,
   interpolate,
-  SharedValue,
+  type SharedValue,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-
-import { makeStyles } from '@rn-vui/themed';
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -44,7 +43,6 @@ export const PaginationItem: React.FC<{
 
   // not sure why it's needed. maybe need to look into when upgrading react native reanimated
   /* eslint @typescript-eslint/ban-ts-comment: "off" */
-  // @ts-ignore-next-line
   const animStyle = useAnimatedStyle(() => {
     let inputRange = [index - 1, index, index + 1];
     let outputRange = [-width, 0, width];

@@ -1,18 +1,18 @@
-import { LnUrlPayServiceResponse, LNURLPaySuccessAction } from 'lnurl-pay';
-import {
+import type {
   GraphQlApplicationError,
   IntraLedgerPaymentSendMutationHookResult,
   IntraLedgerUsdPaymentSendMutationHookResult,
-  LnInvoicePaymentSendMutationHookResult,
   LnInvoicePaymentSendAllMutationHookResult,
+  LnInvoicePaymentSendMutationHookResult,
   LnNoAmountInvoicePaymentSendMutationHookResult,
   LnNoAmountUsdInvoicePaymentSendMutationHookResult,
-  OnChainPaymentSendMutationHookResult,
   OnChainPaymentSendAllMutationHookResult,
+  OnChainPaymentSendMutationHookResult,
   OnChainUsdPaymentSendAsBtcDenominatedMutationHookResult,
   OnChainUsdPaymentSendMutationHookResult,
   PaymentSendResult,
   PayoutSpeed,
+  Transaction,
   useLnInvoiceFeeProbeMutation,
   useLnInvoiceSendAllFeeProbeMutation,
   useLnNoAmountInvoiceFeeProbeMutation,
@@ -22,24 +22,24 @@ import {
   useOnChainUsdTxFeeAsBtcDenominatedLazyQuery,
   useOnChainUsdTxFeeLazyQuery,
   WalletCurrency,
-  Transaction,
 } from '@app/graphql/generated';
-import {
+import type {
   BtcMoneyAmount,
+  ConvertMoneyAmount,
   MoneyAmount,
   WalletAmount,
   WalletOrDisplayCurrency,
 } from '@app/types/amounts';
+import type { FeeTierOption } from '@app/types/fee-tiers';
+import type { PaymentSendExtraInfo, PaymentSettled } from '@app/types/payment';
 import type { SendAttemptTarget } from '@app/types/send-attempt';
-import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
-import { WalletDescriptor } from '@app/types/wallets';
-import { FeeTierOption } from '@app/types/fee-tiers';
-import { PaymentType } from '@blinkbitcoin/blink-client';
+import type { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
+import type { WalletDescriptor } from '@app/types/wallets.types';
+import type { PaymentType } from '@blinkbitcoin/blink-client';
+import type { LNURLPaySuccessAction, LnUrlPayServiceResponse } from 'lnurl-pay';
 
-export type ConvertMoneyAmount = <W extends WalletOrDisplayCurrency>(
-  moneyAmount: MoneyAmount<WalletOrDisplayCurrency>,
-  toCurrency: W,
-) => MoneyAmount<W>;
+/** Lives in app/types, so shared code reaches it without a screen. */
+export type { ConvertMoneyAmount, PaymentSendExtraInfo, PaymentSettled };
 
 /**
  * Carrier for the payment's X-Idempotency-Key. It is a mutable holder rather than a
@@ -115,33 +115,12 @@ export type SendPaymentMutation = (
   extraInfo?: PaymentSendExtraInfo;
 }>;
 
-/** What the self-custodial SDK says went out: the amount that reached the recipient and
- *  the fee, in sats. */
-export type PaymentSettled = { amountSats: number; feeSats: number };
-
-export type PaymentSendExtraInfo = {
-  arrivalAtMempoolEstimate?: number;
-  preimage?: string | null;
-  successAction?: LNURLPaySuccessAction;
-  /** A self-custodial send found that an earlier attempt to the destination paid, for
-   *  another amount: that payment's id, for the sender to look at. It is not this send. */
-  earlierPaymentId?: string;
-  /** A self-custodial send whose outcome could not be checked: the sender is pointed at
-   *  their history. */
-  checkHistory?: boolean;
-  /** ...and, when their history is what can answer it, lets them send to the destination
-   *  again once they have checked. */
-  sendAnyway?: () => void;
-  /** Set for a send whose fee came out of the amount, where review only had a quote. */
-  settled?: PaymentSettled;
-};
-
 export type SetAmount<T extends WalletCurrency> = (
   unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>,
   sendMax?: boolean,
 ) => PaymentDetail<T>;
 
-export type SetMemo<T extends WalletCurrency> = (memo: string) => PaymentDetail<T>;
+type SetMemo<T extends WalletCurrency> = (memo: string) => PaymentDetail<T>;
 
 export type SetInvoice<T extends WalletCurrency> = (params: {
   paymentRequest: string;
@@ -152,9 +131,7 @@ export type SetSuccessAction<T extends WalletCurrency> = (
   successAction: LNURLPaySuccessAction | undefined,
 ) => PaymentDetail<T>;
 
-export type SetPayoutSpeed<T extends WalletCurrency> = (
-  payoutSpeed: PayoutSpeed,
-) => PaymentDetail<T>;
+type SetPayoutSpeed<T extends WalletCurrency> = (payoutSpeed: PayoutSpeed) => PaymentDetail<T>;
 
 export type PaymentDetailType =
   | typeof PaymentType.Intraledger
@@ -231,13 +208,13 @@ export type PaymentDetailSetAmount<T extends WalletCurrency> =
       destinationSpecifiedAmount: BtcMoneyAmount; // the amount that comes from the destination
     };
 
-export type PaymentDetailSetSuccessAction<T extends WalletCurrency> = {
+type PaymentDetailSetSuccessAction<T extends WalletCurrency> = {
   setSuccessAction?: SetSuccessAction<T>;
   successAction?: LNURLPaySuccessAction;
 };
 
 /** Only custodial on-chain sends carry a payout speed; every other rail leaves it unset. */
-export type PaymentDetailSetPayoutSpeed<T extends WalletCurrency> = {
+type PaymentDetailSetPayoutSpeed<T extends WalletCurrency> = {
   setPayoutSpeed?: SetPayoutSpeed<T>;
   payoutSpeed?: PayoutSpeed;
   /** Self-custodial on-chain only: the tier the fee was quoted and the send is made on.
@@ -258,7 +235,7 @@ export const OnchainFeeQuote = {
 
 export type OnchainFeeQuote = (typeof OnchainFeeQuote)[keyof typeof OnchainFeeQuote];
 
-export type PaymentDetailOnchainFeeQuote = {
+type PaymentDetailOnchainFeeQuote = {
   feeQuote?: OnchainFeeQuote;
 };
 

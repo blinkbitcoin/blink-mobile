@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Region } from 'react-native-maps';
-import Supercluster from 'supercluster';
-
-import { BtcMapPlace } from '@app/btcmap';
+import type { BtcMapPlace } from '@app/btcmap';
 import { recordAppError } from '@app/utils/error-reporting';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import type { Region } from 'react-native-maps';
+import Supercluster, { type AnyProps, type ClusterFeature, type PointFeature } from 'supercluster';
 
-import { ClusterMarkerData } from './cluster-marker';
-import { MAX_ZOOM, longitudeDeltaForZoom, zoomForRegion } from './viewport';
+import type { ClusterMarkerData } from './cluster-marker';
+import { longitudeDeltaForZoom, MAX_ZOOM, zoomForRegion } from './viewport';
 
 // BTC Map stops clustering at zoom 17 and draws every pin from there in;
 // supercluster's `maxZoom` is the last level it still clusters at.
@@ -43,9 +42,7 @@ const SCOPE_PADDING = 3;
 
 type PlaceProperties = { place: BtcMapPlace };
 
-type ClusterOrPlace =
-  | Supercluster.ClusterFeature<Supercluster.AnyProps>
-  | Supercluster.PointFeature<PlaceProperties>;
+type ClusterOrPlace = ClusterFeature<AnyProps> | PointFeature<PlaceProperties>;
 
 /** West, south, east, north — the order supercluster wants them in. */
 type Bounds = [number, number, number, number];
@@ -97,6 +94,27 @@ type Scope = {
 };
 
 /**
+ * The slice to index for a viewport: the cached one while the viewport stays
+ * inside it and the list is the same, otherwise a fresh padded slice, which
+ * replaces the cache.
+ */
+const scopeFor = (
+  cache: { current: Scope | null },
+  places: BtcMapPlace[],
+  region: Region,
+): Scope => {
+  const cached = cache.current;
+  if (cached && cached.source === places && boundsContain(cached.bounds, boundsForRegion(region))) {
+    return cached;
+  }
+
+  const bounds = boundsForRegion(region, SCOPE_PADDING);
+  const next: Scope = { source: places, bounds, places: placesWithin(places, bounds) };
+  cache.current = next;
+  return next;
+};
+
+/**
  * How far a place sits from the middle of the screen, for ranking only.
  *
  * Planar and squared — the real distance is never needed, just the order — with
@@ -122,23 +140,11 @@ export const usePlaceClusters = (places: BtcMapPlace[], region: Region | undefin
   // index does not already reflect, so recomputing it can only reproduce it.
   const scopeRef = useRef<Scope | null>(null);
 
-  const scope = useMemo(() => {
-    if (!region) return null;
-
-    const cached = scopeRef.current;
-    if (
-      cached &&
-      cached.source === places &&
-      boundsContain(cached.bounds, boundsForRegion(region))
-    ) {
-      return cached;
-    }
-
-    const bounds = boundsForRegion(region, SCOPE_PADDING);
-    const next: Scope = { source: places, bounds, places: placesWithin(places, bounds) };
-    scopeRef.current = next;
-    return next;
-  }, [places, region]);
+  const scope = useMemo(
+    // oxlint-disable-next-line react/refs -- a render-time cache of the last slice indexed: state would need a second render per rebuild and loops when `places` is a new array each render, while the ref only ever reproduces what the index already reflects (pinned by the "slice of the world" specs' load counts)
+    () => (region ? scopeFor(scopeRef, places, region) : null),
+    [places, region],
+  );
 
   const index = useMemo(() => {
     if (!scope?.places.length) return null;

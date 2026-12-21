@@ -1,7 +1,7 @@
 import {
+  type BreezSdkInterface,
   StableBalanceActiveLabel,
   UpdateUserSettingsRequest,
-  type BreezSdkInterface,
 } from '@breeztech/breez-sdk-spark-react-native';
 
 /** Built through the generated factory rather than an object literal: the factory fills in

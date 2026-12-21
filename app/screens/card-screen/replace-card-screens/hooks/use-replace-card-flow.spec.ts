@@ -1,7 +1,9 @@
-import { act, renderHook } from '@testing-library/react-hooks';
-
-import { useReplaceCardFlow } from '@app/screens/card-screen/replace-card-screens/hooks/use-replace-card-flow';
-import { ShippingAddress } from '@app/screens/card-screen/types';
+import {
+  Step,
+  useReplaceCardFlow,
+} from '@app/screens/card-screen/replace-card-screens/hooks/use-replace-card-flow';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockAddListener = jest.fn();
 const mockNavigate = jest.fn();
@@ -33,10 +35,10 @@ jest.mock('@app/hooks/use-device-location', () => ({
   default: () => ({ countryCode: 'US', loading: false }),
 }));
 
-const renderPhysicalFlow = () =>
+const renderPhysicalFlow = async () =>
   renderHook(() => useReplaceCardFlow({ isVirtualCard: false, initialAddress: mockAddress }));
 
-const renderVirtualFlow = () =>
+const renderVirtualFlow = async () =>
   renderHook(() => useReplaceCardFlow({ isVirtualCard: true, initialAddress: mockAddress }));
 
 describe('useReplaceCardFlow', () => {
@@ -46,53 +48,70 @@ describe('useReplaceCardFlow', () => {
   });
 
   describe('initial state', () => {
-    it('starts at ReportIssue step', () => {
-      const { result } = renderPhysicalFlow();
+    it('starts at ReportIssue step', async () => {
+      const { result } = await renderPhysicalFlow();
 
       expect(result.current.currentStep).toBe('ReportIssue');
     });
 
-    it('has stepNumber 1', () => {
-      const { result } = renderPhysicalFlow();
+    it('has stepNumber 1', async () => {
+      const { result } = await renderPhysicalFlow();
 
       expect(result.current.stepNumber).toBe(1);
     });
 
-    it('has totalSteps 3 for physical card', () => {
-      const { result } = renderPhysicalFlow();
+    it('has totalSteps 3 for physical card', async () => {
+      const { result } = await renderPhysicalFlow();
 
       expect(result.current.totalSteps).toBe(3);
     });
 
-    it('has totalSteps 2 for virtual card', () => {
-      const { result } = renderVirtualFlow();
+    it('orders ReportIssue, Delivery, Confirm for a physical card', async () => {
+      const { result } = await renderPhysicalFlow();
+
+      expect(result.current.stepOrder).toEqual([Step.ReportIssue, Step.Delivery, Step.Confirm]);
+      expect(Step).toEqual({
+        ReportIssue: 'ReportIssue',
+        Delivery: 'Delivery',
+        Confirm: 'Confirm',
+      });
+    });
+
+    it('orders ReportIssue, Confirm for a virtual card', async () => {
+      const { result } = await renderVirtualFlow();
+
+      expect(result.current.stepOrder).toEqual([Step.ReportIssue, Step.Confirm]);
+    });
+
+    it('has totalSteps 2 for virtual card', async () => {
+      const { result } = await renderVirtualFlow();
 
       expect(result.current.totalSteps).toBe(2);
     });
 
-    it('has null selectedIssue', () => {
-      const { result } = renderPhysicalFlow();
+    it('has null selectedIssue', async () => {
+      const { result } = await renderPhysicalFlow();
 
       expect(result.current.state.selectedIssue).toBeNull();
     });
 
     /** The courier is the only delivery offered, so it starts chosen. */
-    it('starts with the courier chosen', () => {
-      const { result } = renderPhysicalFlow();
+    it('starts with the courier chosen', async () => {
+      const { result } = await renderPhysicalFlow();
 
       expect(result.current.state.selectedDelivery).toBe('courier');
     });
 
     /** The KYC address is a choice, unticked by default (D42, D123). */
-    it('starts without the KYC address chosen', () => {
-      const { result } = renderPhysicalFlow();
+    it('starts without the KYC address chosen', async () => {
+      const { result } = await renderPhysicalFlow();
 
       expect(result.current.state.useKycAddress).toBe(false);
     });
 
     /** A new address, never the one on file: only the cardholder's name carries over. */
-    it("starts the address form with the cardholder's name and empty lines", () => {
-      const { result } = renderPhysicalFlow();
+    it("starts the address form with the cardholder's name and empty lines", async () => {
+      const { result } = await renderPhysicalFlow();
 
       expect(result.current.state.customAddress).toEqual({
         firstName: 'Satoshi',
@@ -108,30 +127,30 @@ describe('useReplaceCardFlow', () => {
   });
 
   describe('setSelectedIssue', () => {
-    it('sets lost issue', () => {
-      const { result } = renderPhysicalFlow();
+    it('sets lost issue', async () => {
+      const { result } = await renderPhysicalFlow();
 
-      act(() => {
+      await act(() => {
         result.current.setSelectedIssue('lost');
       });
 
       expect(result.current.state.selectedIssue).toBe('lost');
     });
 
-    it('sets stolen issue', () => {
-      const { result } = renderPhysicalFlow();
+    it('sets stolen issue', async () => {
+      const { result } = await renderPhysicalFlow();
 
-      act(() => {
+      await act(() => {
         result.current.setSelectedIssue('stolen');
       });
 
       expect(result.current.state.selectedIssue).toBe('stolen');
     });
 
-    it('sets damaged issue', () => {
-      const { result } = renderPhysicalFlow();
+    it('sets damaged issue', async () => {
+      const { result } = await renderPhysicalFlow();
 
-      act(() => {
+      await act(() => {
         result.current.setSelectedIssue('damaged');
       });
 
@@ -140,10 +159,10 @@ describe('useReplaceCardFlow', () => {
   });
 
   describe('setSelectedDelivery', () => {
-    it('sets the chosen delivery', () => {
-      const { result } = renderPhysicalFlow();
+    it('sets the chosen delivery', async () => {
+      const { result } = await renderPhysicalFlow();
 
-      act(() => {
+      await act(() => {
         result.current.setSelectedDelivery('snailMail');
       });
 
@@ -152,15 +171,15 @@ describe('useReplaceCardFlow', () => {
   });
 
   describe('toggleUseKycAddress', () => {
-    it('chooses the KYC address, then lets it go', () => {
-      const { result } = renderPhysicalFlow();
+    it('chooses the KYC address, then lets it go', async () => {
+      const { result } = await renderPhysicalFlow();
 
-      act(() => {
+      await act(() => {
         result.current.toggleUseKycAddress();
       });
       expect(result.current.state.useKycAddress).toBe(true);
 
-      act(() => {
+      await act(() => {
         result.current.toggleUseKycAddress();
       });
       expect(result.current.state.useKycAddress).toBe(false);
@@ -168,8 +187,8 @@ describe('useReplaceCardFlow', () => {
   });
 
   describe('setCustomAddress', () => {
-    it('updates custom address', () => {
-      const { result } = renderPhysicalFlow();
+    it('updates custom address', async () => {
+      const { result } = await renderPhysicalFlow();
 
       const newAddress: ShippingAddress = {
         firstName: 'Joe',
@@ -182,7 +201,7 @@ describe('useReplaceCardFlow', () => {
         countryCode: 'US',
       };
 
-      act(() => {
+      await act(() => {
         result.current.setCustomAddress(newAddress);
       });
 
@@ -191,10 +210,10 @@ describe('useReplaceCardFlow', () => {
   });
 
   describe('goToNextStep - physical', () => {
-    it('advances from ReportIssue to Delivery', () => {
-      const { result } = renderPhysicalFlow();
+    it('advances from ReportIssue to Delivery', async () => {
+      const { result } = await renderPhysicalFlow();
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -202,14 +221,14 @@ describe('useReplaceCardFlow', () => {
       expect(result.current.stepNumber).toBe(2);
     });
 
-    it('advances from Delivery to Confirm', () => {
-      const { result } = renderPhysicalFlow();
+    it('advances from Delivery to Confirm', async () => {
+      const { result } = await renderPhysicalFlow();
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -217,18 +236,18 @@ describe('useReplaceCardFlow', () => {
       expect(result.current.stepNumber).toBe(3);
     });
 
-    it('does not advance past Confirm', () => {
-      const { result } = renderPhysicalFlow();
+    it('does not advance past Confirm', async () => {
+      const { result } = await renderPhysicalFlow();
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -238,10 +257,10 @@ describe('useReplaceCardFlow', () => {
   });
 
   describe('goToNextStep - virtual', () => {
-    it('advances from ReportIssue to Confirm (skips Delivery)', () => {
-      const { result } = renderVirtualFlow();
+    it('advances from ReportIssue to Confirm (skips Delivery)', async () => {
+      const { result } = await renderVirtualFlow();
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -249,14 +268,14 @@ describe('useReplaceCardFlow', () => {
       expect(result.current.stepNumber).toBe(2);
     });
 
-    it('does not advance past Confirm', () => {
-      const { result } = renderVirtualFlow();
+    it('does not advance past Confirm', async () => {
+      const { result } = await renderVirtualFlow();
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -266,39 +285,52 @@ describe('useReplaceCardFlow', () => {
   });
 
   describe('completeFlow', () => {
-    it('marks flow as complete', () => {
-      const { result } = renderPhysicalFlow();
+    it('lets the screen be removed without stepping back once complete', async () => {
+      const { result } = await renderPhysicalFlow();
 
-      act(() => {
+      await act(() => {
+        result.current.goToNextStep();
+        result.current.goToNextStep();
+      });
+      await act(() => {
         result.current.completeFlow();
       });
 
-      expect(result.current).toBeTruthy();
+      const listener = mockAddListener.mock.calls[mockAddListener.mock.calls.length - 1][1];
+      const event = { preventDefault: jest.fn() };
+
+      await act(() => {
+        listener(event);
+      });
+
+      expect(event.preventDefault).not.toHaveBeenCalled();
+      expect(result.current.currentStep).toBe('Confirm');
+      expect(result.current.stepNumber).toBe(3);
     });
   });
 
   describe('navigation listener', () => {
-    it('registers beforeRemove listener', () => {
-      renderPhysicalFlow();
+    it('registers beforeRemove listener', async () => {
+      await renderPhysicalFlow();
 
       expect(mockAddListener).toHaveBeenCalledWith('beforeRemove', expect.any(Function));
     });
 
-    it('returns unsubscribe function', () => {
+    it('returns unsubscribe function', async () => {
       const unsubscribe = jest.fn();
       mockAddListener.mockReturnValue(unsubscribe);
 
-      const { unmount } = renderPhysicalFlow();
+      const { unmount } = await renderPhysicalFlow();
 
-      unmount();
+      await unmount();
 
       expect(unsubscribe).toHaveBeenCalled();
     });
 
-    it('prevents back at Delivery (physical), goes to ReportIssue', () => {
-      const { result } = renderPhysicalFlow();
+    it('prevents back at Delivery (physical), goes to ReportIssue', async () => {
+      const { result } = await renderPhysicalFlow();
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -307,7 +339,7 @@ describe('useReplaceCardFlow', () => {
       const listener = mockAddListener.mock.calls[mockAddListener.mock.calls.length - 1][1];
       const event = { preventDefault: jest.fn() };
 
-      act(() => {
+      await act(() => {
         listener(event);
       });
 
@@ -315,10 +347,10 @@ describe('useReplaceCardFlow', () => {
       expect(result.current.currentStep).toBe('ReportIssue');
     });
 
-    it('prevents back at Confirm (virtual), goes to ReportIssue', () => {
-      const { result } = renderVirtualFlow();
+    it('prevents back at Confirm (virtual), goes to ReportIssue', async () => {
+      const { result } = await renderVirtualFlow();
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -327,7 +359,7 @@ describe('useReplaceCardFlow', () => {
       const listener = mockAddListener.mock.calls[mockAddListener.mock.calls.length - 1][1];
       const event = { preventDefault: jest.fn() };
 
-      act(() => {
+      await act(() => {
         listener(event);
       });
 
@@ -335,13 +367,13 @@ describe('useReplaceCardFlow', () => {
       expect(result.current.currentStep).toBe('ReportIssue');
     });
 
-    it('does not prevent back at ReportIssue', () => {
-      renderPhysicalFlow();
+    it('does not prevent back at ReportIssue', async () => {
+      await renderPhysicalFlow();
 
       const listener = mockAddListener.mock.calls[0][1];
       const event = { preventDefault: jest.fn() };
 
-      act(() => {
+      await act(() => {
         listener(event);
       });
 
@@ -350,13 +382,13 @@ describe('useReplaceCardFlow', () => {
   });
 
   describe('multi-step flow', () => {
-    it('physical: progresses through all 3 steps', () => {
-      const { result } = renderPhysicalFlow();
+    it('physical: progresses through all 3 steps', async () => {
+      const { result } = await renderPhysicalFlow();
 
       expect(result.current.currentStep).toBe('ReportIssue');
       expect(result.current.stepNumber).toBe(1);
 
-      act(() => {
+      await act(() => {
         result.current.setSelectedIssue('lost');
         result.current.goToNextStep();
       });
@@ -365,7 +397,7 @@ describe('useReplaceCardFlow', () => {
       expect(result.current.stepNumber).toBe(2);
       expect(result.current.state.selectedIssue).toBe('lost');
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -374,13 +406,13 @@ describe('useReplaceCardFlow', () => {
       expect(result.current.state.selectedDelivery).toBe('courier');
     });
 
-    it('virtual: progresses through 2 steps (skips Delivery)', () => {
-      const { result } = renderVirtualFlow();
+    it('virtual: progresses through 2 steps (skips Delivery)', async () => {
+      const { result } = await renderVirtualFlow();
 
       expect(result.current.currentStep).toBe('ReportIssue');
       expect(result.current.stepNumber).toBe(1);
 
-      act(() => {
+      await act(() => {
         result.current.setSelectedIssue('stolen');
         result.current.goToNextStep();
       });

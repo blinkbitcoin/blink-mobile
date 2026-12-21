@@ -1,6 +1,5 @@
-import { type BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-
-import { type NormalizedTransaction } from '@app/types/transaction';
+import type { NormalizedTransaction } from '@app/types/transaction';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
 import { listPayments } from '../bridge';
 import { isShownInHistory, mapSelfCustodialTransactions } from '../mappers/transaction';

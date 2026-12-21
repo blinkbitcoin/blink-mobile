@@ -1,5 +1,5 @@
 import { resolveAccountKey } from './account-key';
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 /** The currency an amount keypad opens in: the display currency, or the wallet's own
  *  unit (SAT for Bitcoin, USD for Dollar). */

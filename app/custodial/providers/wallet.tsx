@@ -1,8 +1,8 @@
-import React, { createContext, useContext, useMemo } from 'react';
-
 import { useHomeAuthedQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { AccountType, ActiveWalletStatus, type ActiveWalletState } from '@app/types/wallet';
+import { AccountType, type ActiveWalletState, ActiveWalletStatus } from '@app/types/wallet';
+import type React from 'react';
+import { createContext, useContext, useMemo } from 'react';
 
 import { mapHomeDataToWalletState } from '../mappers/wallet-state';
 

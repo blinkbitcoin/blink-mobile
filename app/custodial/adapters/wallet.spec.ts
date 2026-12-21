@@ -1,12 +1,11 @@
+import { mapCustodialWalletToWalletState } from '@app/custodial/adapters/wallet';
 import { WalletCurrency } from '@app/graphql/generated';
 import {
+  type NormalizedTransaction,
   PaymentType,
   TransactionDirection,
   TransactionStatus,
-  type NormalizedTransaction,
 } from '@app/types/transaction';
-
-import { mapCustodialWalletToWalletState } from '@app/custodial/adapters/wallet';
 
 describe('mapCustodialWalletToWalletState', () => {
   const mockTransactions: NormalizedTransaction[] = [];

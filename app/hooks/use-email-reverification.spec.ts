@@ -1,8 +1,7 @@
-import { Alert, AlertButton } from 'react-native';
-import { act, renderHook } from '@testing-library/react-native';
-
 import { useEmailReverification } from '@app/hooks/use-email-reverification';
 import { LoginMethodAddition } from '@app/types/two-factor-enforcement';
+import { act, renderHook } from '@testing-library/react-native';
+import { Alert, type AlertButton } from 'react-native';
 
 import { flushEffects } from '../../__tests__/helpers/flush-effects';
 
@@ -46,7 +45,7 @@ jest.mock('@react-navigation/native', () => ({
 
 jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
-    persistentState: { galoyAuthToken: mockToken, activeAccountId: mockAccountId },
+    persistentState: { blinkAuthToken: mockToken, activeAccountId: mockAccountId },
   }),
 }));
 
@@ -103,7 +102,7 @@ const registrationResult = (data: Record<string, unknown>): { data: Record<strin
 
 /** The requests held back by a test, released after it so the sequence in flight,
  *  which outlives the hook, never leaks into the next test. */
-let heldAnswers: Array<() => void> = [];
+let heldAnswers: (() => void)[] = [];
 
 /** A delete that answers only when the test says so. */
 const deletionHeld = () => {
@@ -153,14 +152,14 @@ describe('useEmailReverification', () => {
   });
 
   afterEach(async () => {
-    heldAnswers.forEach((finish) => finish());
+    for (const finish of heldAnswers) finish();
     heldAnswers = [];
     await flushEffects();
     jest.useRealTimers();
   });
 
-  it('asks before touching the address already on the account', () => {
-    const { result } = renderHook(() => useEmailReverification());
+  it('asks before touching the address already on the account', async () => {
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
 
@@ -176,7 +175,7 @@ describe('useEmailReverification', () => {
    *  so the code screen runs both. */
   it('hands both requests to the code screen on an account with an authenticator', async () => {
     mockTotpEnabled = true;
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     await pressAlertButton('OK');
@@ -195,11 +194,11 @@ describe('useEmailReverification', () => {
 
     it('ignores a prompt answered under a session switched to since', async () => {
       mockTotpEnabled = true;
-      const { result, rerender } = renderHook(() => useEmailReverification());
+      const { result, rerender } = await renderHook(() => useEmailReverification());
       result.current.promptReverification(EMAIL);
 
       mockToken = sessionB;
-      rerender({});
+      await rerender({});
       await pressAlertButton('OK');
 
       expect(codeScreenCalls()).toHaveLength(0);
@@ -207,10 +206,10 @@ describe('useEmailReverification', () => {
 
     it('ignores a prompt answered once its screen is gone', async () => {
       mockTotpEnabled = true;
-      const { result, unmount } = renderHook(() => useEmailReverification());
+      const { result, unmount } = await renderHook(() => useEmailReverification());
       result.current.promptReverification(EMAIL);
 
-      unmount();
+      await unmount();
       await pressAlertButton('OK');
 
       expect(codeScreenCalls()).toHaveLength(0);
@@ -219,12 +218,12 @@ describe('useEmailReverification', () => {
     /** A sequence started before the authenticator was read may still register. */
     it('ignores a prompt raised over a sequence still running', async () => {
       deletionHeld();
-      const starter = renderHook(() => useEmailReverification());
+      const starter = await renderHook(() => useEmailReverification());
       starter.result.current.promptReverification(EMAIL);
       await pressOkAndLeaveRunning();
 
       mockTotpEnabled = true;
-      const other = renderHook(() => useEmailReverification());
+      const other = await renderHook(() => useEmailReverification());
       other.result.current.promptReverification(EMAIL);
       await pressAlertButton('OK', 1);
 
@@ -233,10 +232,10 @@ describe('useEmailReverification', () => {
 
     /** Its removal would take the address from under the code screen shown since. */
     it('ignores a prompt overtaken by a sequence shown since', async () => {
-      const { result, rerender } = renderHook(() => useEmailReverification());
+      const { result, rerender } = await renderHook(() => useEmailReverification());
       result.current.promptReverification(EMAIL);
       mockTotpEnabled = true;
-      rerender({});
+      await rerender({});
       result.current.promptReverification(EMAIL);
 
       await pressAlertButton('OK', 0);
@@ -257,7 +256,7 @@ describe('useEmailReverification', () => {
         emailRegistrationId: null,
       }),
     );
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     await pressAlertButton('OK');
@@ -280,7 +279,7 @@ describe('useEmailReverification', () => {
       }),
     );
     const finishDeletion = deletionHeld();
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
     result.current.promptReverification(EMAIL);
@@ -303,7 +302,7 @@ describe('useEmailReverification', () => {
         emailRegistrationId: null,
       }),
     );
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
 
     mockIsFocused.mockReturnValue(false);
@@ -316,7 +315,7 @@ describe('useEmailReverification', () => {
   /** Registration is refused while any address sits on the identity, so the
    *  stale one has to go first — and it must not be cached away. */
   it('deletes the stale address, registers it again and moves to the code screen', async () => {
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     await pressAlertButton('OK');
@@ -336,7 +335,7 @@ describe('useEmailReverification', () => {
   it('reports the sequence as running from the first request until the last has answered', async () => {
     const finishDeletion = deletionHeld();
     const finishRegistration = registrationHeld();
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
     expect(result.current.spinner).toBe(false);
 
     result.current.promptReverification(EMAIL);
@@ -356,7 +355,7 @@ describe('useEmailReverification', () => {
   /** Two taps before the native alert takes over raise two prompts from the same
    *  render; answering both must not run the delete a second time mid-registration. */
   it('runs one sequence when two prompts are answered before the first is done', async () => {
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     result.current.promptReverification(EMAIL);
@@ -375,12 +374,12 @@ describe('useEmailReverification', () => {
    *  is the one to move on, since the screen that started the sequence was left. */
   it('joins a sequence in flight on mount, and moves on in place of the screen that was left', async () => {
     const finishDeletion = deletionHeld();
-    const left = renderHook(() => useEmailReverification());
+    const left = await renderHook(() => useEmailReverification());
     left.result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
-    left.unmount();
+    await left.unmount();
 
-    const reopened = renderHook(() => useEmailReverification());
+    const reopened = await renderHook(() => useEmailReverification());
     await flushEffects();
 
     expect(reopened.result.current.spinner).toBe(true);
@@ -402,12 +401,12 @@ describe('useEmailReverification', () => {
    *  the sequence only when it comes to the front again. */
   it('joins a sequence in flight when its screen comes to the front, not only on mount', async () => {
     const finishDeletion = deletionHeld();
-    const beneath = renderHook(() => useEmailReverification());
+    const beneath = await renderHook(() => useEmailReverification());
     const [joinOnFocus] = focusListeners();
-    const starter = renderHook(() => useEmailReverification());
+    const starter = await renderHook(() => useEmailReverification());
     starter.result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
-    starter.unmount();
+    await starter.unmount();
     expect(beneath.result.current.spinner).toBe(false);
 
     await act(async () => joinOnFocus());
@@ -423,10 +422,10 @@ describe('useEmailReverification', () => {
 
   it('moves on once per sequence, however many screens waited on it', async () => {
     const finishDeletion = deletionHeld();
-    const starter = renderHook(() => useEmailReverification());
+    const starter = await renderHook(() => useEmailReverification());
     starter.result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
-    const joiner = renderHook(() => useEmailReverification());
+    const joiner = await renderHook(() => useEmailReverification());
     await flushEffects();
     expect(joiner.result.current.spinner).toBe(true);
 
@@ -443,13 +442,13 @@ describe('useEmailReverification', () => {
    *  on by, and nothing runs alongside it, since its register may still land here. */
   it('neither joins nor runs alongside a sequence another session started, and moves on by it for nobody', async () => {
     const finishDeletion = deletionHeld();
-    const previous = renderHook(() => useEmailReverification());
+    const previous = await renderHook(() => useEmailReverification());
     previous.result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
-    previous.unmount();
+    await previous.unmount();
 
     mockToken = sessionB;
-    const next = renderHook(() => useEmailReverification());
+    const next = await renderHook(() => useEmailReverification());
     await flushEffects();
     expect(next.result.current.spinner).toBe(false);
 
@@ -468,13 +467,13 @@ describe('useEmailReverification', () => {
    *  the profile is part of the session, not the token alone. */
   it('treats a sequence of a profile switched away from under the same token as absent', async () => {
     const finishDeletion = deletionHeld();
-    const custodial = renderHook(() => useEmailReverification());
+    const custodial = await renderHook(() => useEmailReverification());
     custodial.result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
-    custodial.unmount();
+    await custodial.unmount();
 
     mockAccountId = 'self-custodial-1';
-    const selfCustodial = renderHook(() => useEmailReverification());
+    const selfCustodial = await renderHook(() => useEmailReverification());
     await flushEffects();
     expect(selfCustodial.result.current.spinner).toBe(false);
 
@@ -492,14 +491,14 @@ describe('useEmailReverification', () => {
   it('ends a sequence for every screen at its deadline, holds its place until its requests settle, and drops what they still answer', async () => {
     jest.useFakeTimers({ doNotFake: ['setImmediate'] });
     const finishStalledDeletion = deletionHeld();
-    const starter = renderHook(() => useEmailReverification());
+    const starter = await renderHook(() => useEmailReverification());
     starter.result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
-    const waiter = renderHook(() => useEmailReverification());
+    const waiter = await renderHook(() => useEmailReverification());
     await flushEffects();
     expect(waiter.result.current.spinner).toBe(true);
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(60_000);
     });
     await flushEffects();
@@ -553,10 +552,10 @@ describe('useEmailReverification', () => {
   it('still shows the error of a register refused past the deadline', async () => {
     jest.useFakeTimers({ doNotFake: ['setImmediate'] });
     const finishRefusedRegistration = registrationRefusedHeld();
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(60_000);
     });
     await flushEffects();
@@ -575,12 +574,12 @@ describe('useEmailReverification', () => {
   it('keeps the sequence when the custodial profile id is first saved under the screen', async () => {
     mockAccountId = undefined;
     const finishDeletion = deletionHeld();
-    const { result, rerender } = renderHook(() => useEmailReverification());
+    const { result, rerender } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
 
     mockAccountId = 'custodial-default';
-    rerender({});
+    await rerender({});
     finishDeletion();
     await flushEffects();
 
@@ -590,14 +589,14 @@ describe('useEmailReverification', () => {
 
   it('shows no error of a registration answered under a session switched to meanwhile', async () => {
     const finishRefusedRegistration = registrationRefusedHeld();
-    const { result, rerender } = renderHook(() => useEmailReverification());
+    const { result, rerender } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
     await flushEffects();
     expect(mockRegistrationInitiate).toHaveBeenCalledTimes(1);
 
     mockToken = sessionB;
-    rerender({});
+    await rerender({});
     finishRefusedRegistration();
     await flushEffects();
 
@@ -607,7 +606,7 @@ describe('useEmailReverification', () => {
   /** Another account's sequence touches its own address only. */
   it('keeps a code screen owed under one session when another session starts a sequence', async () => {
     const finishDeletion = deletionHeld();
-    const covered = renderHook(() => useEmailReverification());
+    const covered = await renderHook(() => useEmailReverification());
     covered.result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
     mockIsFocused.mockReturnValue(false);
@@ -618,14 +617,14 @@ describe('useEmailReverification', () => {
 
     mockToken = sessionB;
     mockEmailDelete.mockResolvedValue({ data: {} });
-    const other = renderHook(() => useEmailReverification());
+    const other = await renderHook(() => useEmailReverification());
     other.result.current.promptReverification('other@example.com');
     await pressAlertButton('OK', 1);
     expect(mockNavigate).toHaveBeenCalledTimes(1);
 
     mockToken = sessionA;
-    covered.rerender({});
-    act(() => moveOnOnFocus?.());
+    await covered.rerender({});
+    await act(() => moveOnOnFocus?.());
 
     expect(mockNavigate).toHaveBeenCalledTimes(2);
     expect(mockNavigate).toHaveBeenLastCalledWith(
@@ -636,7 +635,7 @@ describe('useEmailReverification', () => {
 
   it('lets a newer sequence of the session take the place of an older one owed, whatever another session ran in between', async () => {
     const finishDeletion = deletionHeld();
-    const covered = renderHook(() => useEmailReverification());
+    const covered = await renderHook(() => useEmailReverification());
     covered.result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
     mockIsFocused.mockReturnValue(false);
@@ -647,29 +646,29 @@ describe('useEmailReverification', () => {
 
     mockToken = sessionB;
     mockEmailDelete.mockResolvedValue({ data: {} });
-    const other = renderHook(() => useEmailReverification());
+    const other = await renderHook(() => useEmailReverification());
     other.result.current.promptReverification('other@example.com');
     await pressAlertButton('OK', 1);
-    other.unmount();
+    await other.unmount();
 
     mockToken = sessionA;
-    covered.rerender({});
-    const newer = renderHook(() => useEmailReverification());
+    await covered.rerender({});
+    const newer = await renderHook(() => useEmailReverification());
     newer.result.current.promptReverification(EMAIL);
     await pressAlertButton('OK', 2);
     expect(mockNavigate).toHaveBeenCalledTimes(2);
 
-    act(() => moveOnOnFocus?.());
+    await act(() => moveOnOnFocus?.());
 
     expect(mockNavigate).toHaveBeenCalledTimes(2);
   });
 
   it('waits on the sequence it already joined when it is asked for from that screen too', async () => {
     const finishDeletion = deletionHeld();
-    const starter = renderHook(() => useEmailReverification());
+    const starter = await renderHook(() => useEmailReverification());
     starter.result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
-    const joiner = renderHook(() => useEmailReverification());
+    const joiner = await renderHook(() => useEmailReverification());
     await flushEffects();
     expect(joiner.result.current.spinner).toBe(true);
 
@@ -687,7 +686,7 @@ describe('useEmailReverification', () => {
 
   it('keeps only the latest pending focus of a covered screen, and lets it go on unmount', async () => {
     const finishFirst = deletionHeld();
-    const { result, unmount } = renderHook(() => useEmailReverification());
+    const { result, unmount } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
     mockIsFocused.mockReturnValue(false);
@@ -703,16 +702,16 @@ describe('useEmailReverification', () => {
     const removeSecond = lastFocusUnsubscribe();
     expect(removeFirst).toHaveBeenCalledTimes(1);
 
-    unmount();
+    await unmount();
 
     expect(removeSecond).toHaveBeenCalledTimes(1);
   });
 
   it('starts nothing from a prompt answered after the app removed its screen', async () => {
-    const { result, unmount } = renderHook(() => useEmailReverification());
+    const { result, unmount } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
 
-    unmount();
+    await unmount();
     await pressAlertButton('OK');
 
     expect(mockEmailDelete).not.toHaveBeenCalled();
@@ -723,10 +722,10 @@ describe('useEmailReverification', () => {
   it('keeps the running state of a screen that moved on to a newer sequence when an older one ends', async () => {
     jest.useFakeTimers({ doNotFake: ['setImmediate'] });
     const finishOldDeletion = deletionHeld();
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(60_000);
     });
     await flushEffects();
@@ -752,7 +751,7 @@ describe('useEmailReverification', () => {
    *  is covered, and be undone later. */
   it('keeps a covered screen waiting through a focus under another session, and moves on once back under its own', async () => {
     const finishDeletion = deletionHeld();
-    const { result, rerender } = renderHook(() => useEmailReverification());
+    const { result, rerender } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
     mockIsFocused.mockReturnValue(false);
@@ -762,14 +761,14 @@ describe('useEmailReverification', () => {
     const removeMoveOn = lastFocusUnsubscribe();
 
     mockToken = sessionB;
-    rerender({});
-    act(() => moveOnOnFocus?.());
+    await rerender({});
+    await act(() => moveOnOnFocus?.());
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(removeMoveOn).not.toHaveBeenCalled();
 
     mockToken = sessionA;
-    rerender({});
-    act(() => moveOnOnFocus?.());
+    await rerender({});
+    await act(() => moveOnOnFocus?.());
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
     expect(removeMoveOn).toHaveBeenCalledTimes(1);
@@ -778,13 +777,13 @@ describe('useEmailReverification', () => {
   /** In front, the screen has no later focus to wait for. */
   it('shows nothing on a screen in front when the register answers under a session switched to meanwhile', async () => {
     const finishRegistration = registrationHeld();
-    const { result, rerender } = renderHook(() => useEmailReverification());
+    const { result, rerender } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
     await flushEffects();
 
     mockToken = sessionB;
-    rerender({});
+    await rerender({});
     finishRegistration();
     await flushEffects();
 
@@ -794,7 +793,7 @@ describe('useEmailReverification', () => {
 
   /** The second tap's prompt is answered over the code screen the first one led to. */
   it('starts nothing from a prompt answered after a sequence started since it was raised', async () => {
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
     result.current.promptReverification(EMAIL);
     await pressAlertButton('OK', 0);
@@ -809,10 +808,10 @@ describe('useEmailReverification', () => {
 
   it('starts nothing from a prompt raised over a sequence in flight that has been shown since', async () => {
     const finishDeletion = deletionHeld();
-    const starter = renderHook(() => useEmailReverification());
+    const starter = await renderHook(() => useEmailReverification());
     starter.result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
-    const other = renderHook(() => useEmailReverification());
+    const other = await renderHook(() => useEmailReverification());
     other.result.current.promptReverification(EMAIL);
     finishDeletion();
     await flushEffects();
@@ -826,12 +825,12 @@ describe('useEmailReverification', () => {
 
   it('keeps waiting on its own sequence when the screen comes to the front again', async () => {
     const finishDeletion = deletionHeld();
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
     const joinOnFocus = focusListeners()[0];
 
-    act(() => joinOnFocus?.());
+    await act(() => joinOnFocus?.());
 
     expect(result.current.spinner).toBe(true);
     finishDeletion();
@@ -843,7 +842,7 @@ describe('useEmailReverification', () => {
    *  covered screen can be undone before the screen is back. */
   it('keeps a code screen that landed on a covered screen while the session was switched away, once it is back', async () => {
     const finishRegistration = registrationHeld();
-    const { result, rerender } = renderHook(() => useEmailReverification());
+    const { result, rerender } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
     await flushEffects();
@@ -851,15 +850,15 @@ describe('useEmailReverification', () => {
 
     mockIsFocused.mockReturnValue(false);
     mockToken = sessionB;
-    rerender({});
+    await rerender({});
     finishRegistration();
     await flushEffects();
     const moveOnOnFocus = focusListeners().at(-1);
     expect(mockNavigate).not.toHaveBeenCalled();
 
     mockToken = sessionA;
-    rerender({});
-    act(() => moveOnOnFocus?.());
+    await rerender({});
+    await act(() => moveOnOnFocus?.());
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenLastCalledWith(
@@ -872,12 +871,12 @@ describe('useEmailReverification', () => {
    *  the two would register the address on the other account. */
   it('stops between the delete and the register when the session was switched meanwhile', async () => {
     const finishDeletion = deletionHeld();
-    const { result, rerender } = renderHook(() => useEmailReverification());
+    const { result, rerender } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
 
     mockToken = sessionB;
-    rerender({});
+    await rerender({});
     finishDeletion();
     await flushEffects();
 
@@ -887,11 +886,11 @@ describe('useEmailReverification', () => {
   });
 
   it('starts nothing from a prompt answered after the session was switched', async () => {
-    const { result, rerender } = renderHook(() => useEmailReverification());
+    const { result, rerender } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
 
     mockToken = sessionB;
-    rerender({});
+    await rerender({});
     await pressAlertButton('OK');
 
     expect(mockEmailDelete).not.toHaveBeenCalled();
@@ -901,7 +900,7 @@ describe('useEmailReverification', () => {
   /** Covered, not left: the lock on a resume or a route pushed over the screen. */
   it('waits for its screen to be in front again before moving on, when it is covered as the sequence ends', async () => {
     const finishDeletion = deletionHeld();
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
 
@@ -913,7 +912,7 @@ describe('useEmailReverification', () => {
     expect(result.current.spinner).toBe(false);
 
     const moveOnOnFocus = focusListeners().at(-1);
-    act(() => moveOnOnFocus?.());
+    await act(() => moveOnOnFocus?.());
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
   });
@@ -922,7 +921,7 @@ describe('useEmailReverification', () => {
    *  owes a covered screen can no longer be validated. */
   it('drops a code screen still owed by an older sequence once a newer one has started', async () => {
     const finishDeletion = deletionHeld();
-    const covered = renderHook(() => useEmailReverification());
+    const covered = await renderHook(() => useEmailReverification());
     covered.result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
     mockIsFocused.mockReturnValue(false);
@@ -933,19 +932,19 @@ describe('useEmailReverification', () => {
 
     mockIsFocused.mockReturnValue(true);
     mockEmailDelete.mockResolvedValue({ data: {} });
-    const newer = renderHook(() => useEmailReverification());
+    const newer = await renderHook(() => useEmailReverification());
     newer.result.current.promptReverification(EMAIL);
     await pressAlertButton('OK', 1);
     expect(mockNavigate).toHaveBeenCalledTimes(1);
 
-    act(() => moveOnOnFocus?.());
+    await act(() => moveOnOnFocus?.());
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
   });
 
   it('shows nothing on a screen the user left while it was waiting to be in front again', async () => {
     const finishDeletion = deletionHeld();
-    const { result, unmount } = renderHook(() => useEmailReverification());
+    const { result, unmount } = await renderHook(() => useEmailReverification());
     result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
     mockIsFocused.mockReturnValue(false);
@@ -954,7 +953,7 @@ describe('useEmailReverification', () => {
     const removeMoveOn = lastFocusUnsubscribe();
     expect(removeMoveOn).not.toHaveBeenCalled();
 
-    unmount();
+    await unmount();
 
     expect(removeMoveOn).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -968,10 +967,10 @@ describe('useEmailReverification', () => {
         emailRegistrationId: null,
       }),
     );
-    const starter = renderHook(() => useEmailReverification());
+    const starter = await renderHook(() => useEmailReverification());
     starter.result.current.promptReverification(EMAIL);
     await pressOkAndLeaveRunning();
-    const joiner = renderHook(() => useEmailReverification());
+    const joiner = await renderHook(() => useEmailReverification());
     await flushEffects();
 
     finishDeletion();
@@ -992,7 +991,7 @@ describe('useEmailReverification', () => {
   });
 
   it('lets a new sequence start once the previous one has moved on to the code screen', async () => {
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     await pressAlertButton('OK');
@@ -1005,7 +1004,7 @@ describe('useEmailReverification', () => {
 
   it('lets a new sequence start once the previous one has failed', async () => {
     mockEmailDelete.mockRejectedValueOnce(new Error('network down'));
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     await pressAlertButton('OK');
@@ -1017,7 +1016,7 @@ describe('useEmailReverification', () => {
   });
 
   it('leaves the address alone when the prompt is cancelled', async () => {
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     await pressAlertButton('Cancel');
@@ -1034,7 +1033,7 @@ describe('useEmailReverification', () => {
       }),
     );
 
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     await pressAlertButton('OK');
@@ -1048,7 +1047,7 @@ describe('useEmailReverification', () => {
       registrationResult({ errors: [], emailRegistrationId: null }),
     );
 
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     await pressAlertButton('OK');
@@ -1059,7 +1058,7 @@ describe('useEmailReverification', () => {
   it('swallows a failing delete rather than leaving the screen half-navigated', async () => {
     mockEmailDelete.mockRejectedValue(new Error('network down'));
 
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     await pressAlertButton('OK');

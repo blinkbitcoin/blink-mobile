@@ -1,21 +1,20 @@
-import React, { useCallback, useState } from 'react';
-import { Platform } from 'react-native';
-
-import { useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
+import { StepLayout } from '@app/components/step-layout';
 import { useExportTransactionsCsv } from '@app/custodial/hooks/use-export-transactions-csv';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import {
   useCustodialWalletBalances,
   useMigrationNextStep,
 } from '@app/screens/account-migration/hooks';
-import { StepLayout } from '@app/components/step-layout';
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useState } from 'react';
+import { Platform } from 'react-native';
 
 /** Android's share chooser reports success as soon as the user picks a target app, before
  *  that app saves or sends the file, so a cancelled Drive or Gmail upload still reads as
@@ -63,7 +62,7 @@ export const MigrationDownloadHistoryScreen: React.FC = () => {
     <StepLayout
       footer={
         <>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={
               hasDownloaded
                 ? LL.common.continue()
@@ -77,7 +76,7 @@ export const MigrationDownloadHistoryScreen: React.FC = () => {
           {/** Once the history is downloaded the primary CTA is the way forward, so the
            *  screen drops Skip rather than offering it twice. */}
           {!hasDownloaded && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={LL.common.skip()}
               disabled={isBusy}
               onPress={continuePastHistory}
@@ -85,7 +84,7 @@ export const MigrationDownloadHistoryScreen: React.FC = () => {
             />
           )}
           {hasDownloaded && canRedownloadAfterExport() && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={LL.AccountMigration.downloadHistoryDownloadCta()}
               loading={isDownloading}
               disabled={isDownloadDisabled}

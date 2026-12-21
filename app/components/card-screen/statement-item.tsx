@@ -1,10 +1,10 @@
-import React, { useCallback, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useState } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 
 const DOWNLOADED_OPACITY = 0.4;
 
@@ -38,7 +38,7 @@ export const StatementItem: React.FC<StatementItemProps> = ({
 
   return (
     <View style={styles.container}>
-      <GaloyIcon name="document-outline" size={18} color={colors.textOnBackground} />
+      <BlinkIcon name="document-outline" size={18} color={colors.textOnBackground} />
       <View style={styles.content}>
         <Text style={styles.title}>{title}</Text>
         {subtitle1 && <Text style={styles.subtitle1}>{subtitle1}</Text>}
@@ -52,7 +52,7 @@ export const StatementItem: React.FC<StatementItemProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Download statement"
         >
-          <GaloyIcon
+          <BlinkIcon
             name="download"
             size={20}
             color={colors.accent}

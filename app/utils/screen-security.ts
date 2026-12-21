@@ -1,6 +1,5 @@
-import ScreenGuard from 'react-native-screenguard';
-
 import { reportError } from '@app/utils/error-logging';
+import ScreenGuard from 'react-native-screenguard';
 
 export type ScreenSecurityLease = {
   /** Settles with the guard itself: resolves once register has succeeded
@@ -41,7 +40,7 @@ export type ScreenSecurityLease = {
  *
  *  A resolved register is taken as the guard being on. On Android the library's
  *  `activateShield` returned without applying `FLAG_SECURE` when there was no
- *  current Activity, so `patches/react-native-screenguard+2.0.0-beta5.patch` makes
+ *  current Activity, so `patches/react-native-screenguard@2.0.0-beta5.patch` makes
  *  it reject instead, which the retries treat as any failed attempt. */
 let leaseCount = 0;
 let registered = false;

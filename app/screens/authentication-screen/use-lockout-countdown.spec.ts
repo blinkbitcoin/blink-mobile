@@ -1,7 +1,6 @@
-import { useLayoutEffect } from 'react';
-import { act, renderHook } from '@testing-library/react-native';
-
 import { useLockoutCountdown } from '@app/screens/authentication-screen/use-lockout-countdown';
+import { act, renderHook } from '@testing-library/react-native';
+import { useLayoutEffect } from 'react';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 
@@ -21,7 +20,9 @@ const ignoreRepair = () => {};
 describe('useLockoutCountdown', () => {
   beforeEach(() => {
     // flushEffects relies on setImmediate; keep it real so effects settle.
-    jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+    /** queueMicrotask stays real: the renderer schedules its work through it, and a faked
+     *  one would count those microtasks as timers in the getTimerCount assertions below. */
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'queueMicrotask'] });
   });
 
   afterEach(() => {
@@ -48,22 +49,22 @@ describe('useLockoutCountdown', () => {
       initialProps: lock,
     });
 
-  it('reports no lock when there is none', () => {
-    const { result } = renderCountdown(NO_LOCK);
+  it('reports no lock when there is none', async () => {
+    const { result } = await renderCountdown(NO_LOCK);
 
     expect(result.current.isLocked).toBe(false);
     expect(result.current.remainingSeconds).toBe(0);
   });
 
-  it('reports the remaining seconds straight away, without waiting a tick', () => {
-    const { result } = renderCountdown(secondFailureLock());
+  it('reports the remaining seconds straight away, without waiting a tick', async () => {
+    const { result } = await renderCountdown(secondFailureLock());
 
     expect(result.current.isLocked).toBe(true);
     expect(result.current.remainingSeconds).toBe(30);
   });
 
   it('counts down as time passes', async () => {
-    const { result } = renderCountdown(secondFailureLock());
+    const { result } = await renderCountdown(secondFailureLock());
 
     await advance(10 * SECOND_MS);
 
@@ -71,7 +72,7 @@ describe('useLockoutCountdown', () => {
   });
 
   it('counts the long waits past the attempt budget in full', async () => {
-    const { result } = renderCountdown({
+    const { result } = await renderCountdown({
       attempts: 6,
       lockedUntil: Date.now() + 60 * MINUTE_MS,
     });
@@ -87,7 +88,7 @@ describe('useLockoutCountdown', () => {
   it('repairs a live expiry once when the wall clock moves backward', async () => {
     const start = Date.now();
     const onLockedUntilRepaired = jest.fn();
-    const { result } = renderCountdown(
+    const { result } = await renderCountdown(
       { attempts: SECOND_FAILURE, lockedUntil: start + SECOND_FAILURE_WAIT_MS },
       onLockedUntilRepaired,
     );
@@ -96,7 +97,7 @@ describe('useLockoutCountdown', () => {
     expect(result.current.remainingSeconds).toBe(25);
 
     const steppedBack = start - 60 * MINUTE_MS;
-    act(() => {
+    await act(() => {
       jest.setSystemTime(steppedBack);
     });
     await advance(250);
@@ -116,12 +117,12 @@ describe('useLockoutCountdown', () => {
     /** The first failure waits ten seconds. A clock stepping back an hour under it must
      *  cost ten seconds again, never the hour the schedule keeps for the sixth failure. */
     const start = Date.now();
-    const { result } = renderCountdown({
+    const { result } = await renderCountdown({
       attempts: 1,
       lockedUntil: start + 10 * SECOND_MS,
     });
 
-    act(() => {
+    await act(() => {
       jest.setSystemTime(start - 60 * MINUTE_MS);
     });
     await advance(250);
@@ -132,7 +133,7 @@ describe('useLockoutCountdown', () => {
   it('keeps the lock up, and the label off zero, in the final part-second', async () => {
     // Flooring here would both unlock early and render a zero for a whole
     // second while the keypad was still dead.
-    const { result } = renderCountdown(secondFailureLock());
+    const { result } = await renderCountdown(secondFailureLock());
 
     await advance(SECOND_FAILURE_WAIT_MS - 1);
 
@@ -141,7 +142,7 @@ describe('useLockoutCountdown', () => {
   });
 
   it('lifts the lock once the moment arrives, and not before', async () => {
-    const { result } = renderCountdown(secondFailureLock());
+    const { result } = await renderCountdown(secondFailureLock());
 
     await advance(SECOND_FAILURE_WAIT_MS);
 
@@ -151,9 +152,9 @@ describe('useLockoutCountdown', () => {
 
   describe('a lock that arrives with a render', () => {
     /** Every frame React commits, in order: what a keypad reading the hook is shown. */
-    const renderRecordingCommits = (initial: Lock) => {
-      const committed: Array<{ isLocked: boolean; remainingSeconds: number }> = [];
-      const rendered = renderHook(
+    const renderRecordingCommits = async (initial: Lock) => {
+      const committed: { isLocked: boolean; remainingSeconds: number }[] = [];
+      const rendered = await renderHook(
         (lock: Lock) => {
           const { isLocked, remainingSeconds } = useLockoutCountdown(lock, ignoreRepair);
           useLayoutEffect(() => {
@@ -166,37 +167,37 @@ describe('useLockoutCountdown', () => {
       return { ...rendered, committed };
     };
 
-    it('is never committed as unlocked first', () => {
+    it('is never committed as unlocked first', async () => {
       /** A frame that still reported no lock would leave the keypad live for as long as
        *  it was on screen, and a digit tapped into it stays for the whole wait. */
-      const { rerender, committed } = renderRecordingCommits(NO_LOCK);
+      const { rerender, committed } = await renderRecordingCommits(NO_LOCK);
       committed.length = 0;
 
-      rerender(secondFailureLock());
+      await rerender(secondFailureLock());
 
       expect(committed.length).toBeGreaterThan(0);
       expect(committed.every((frame) => frame.isLocked)).toBe(true);
       expect(committed.every((frame) => frame.remainingSeconds === 30)).toBe(true);
     });
 
-    it('is never committed with the countdown of the lock before it', () => {
+    it('is never committed with the countdown of the lock before it', async () => {
       const start = Date.now();
-      const { rerender, committed } = renderRecordingCommits({
+      const { rerender, committed } = await renderRecordingCommits({
         attempts: 1,
         lockedUntil: start + 10 * SECOND_MS,
       });
       committed.length = 0;
 
-      rerender({ attempts: SECOND_FAILURE, lockedUntil: start + SECOND_FAILURE_WAIT_MS });
+      await rerender({ attempts: SECOND_FAILURE, lockedUntil: start + SECOND_FAILURE_WAIT_MS });
 
       expect(committed.every((frame) => frame.remainingSeconds === 30)).toBe(true);
     });
   });
 
-  it('settles on a lock whose numbers are not numbers, rather than rendering without end', () => {
+  it('settles on a lock whose numbers are not numbers, rather than rendering without end', async () => {
     /** The store never hands one out, but this is the lock screen: a render loop here is
      *  an app nobody can open. */
-    const { result } = renderCountdown({ attempts: Number.NaN, lockedUntil: Number.NaN });
+    const { result } = await renderCountdown({ attempts: Number.NaN, lockedUntil: Number.NaN });
 
     expect(result.current.isLocked).toBe(false);
   });
@@ -206,12 +207,12 @@ describe('useLockoutCountdown', () => {
      *  countdown follows the two numbers in it, so the same lock is the same countdown. */
     const start = Date.now();
     const lock = { attempts: SECOND_FAILURE, lockedUntil: start + SECOND_FAILURE_WAIT_MS };
-    const { result, rerender } = renderCountdown(lock);
+    const { result, rerender } = await renderCountdown(lock);
     await advance(10 * SECOND_MS);
     const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
     const setIntervalSpy = jest.spyOn(global, 'setInterval');
 
-    rerender({ ...lock });
+    await rerender({ ...lock });
 
     expect(clearIntervalSpy).not.toHaveBeenCalled();
     expect(setIntervalSpy).not.toHaveBeenCalled();
@@ -225,16 +226,16 @@ describe('useLockoutCountdown', () => {
     const start = Date.now();
     const onLockedUntilRepaired = jest.fn();
     const lock = { attempts: 1, lockedUntil: start + 10 * SECOND_MS };
-    const { result } = renderCountdown(lock, onLockedUntilRepaired);
+    const { result } = await renderCountdown(lock, onLockedUntilRepaired);
     await advance(10 * SECOND_MS);
     expect(result.current.isLocked).toBe(false);
 
-    act(() => {
+    await act(() => {
       jest.setSystemTime(start + 4 * SECOND_MS);
     });
     expect(result.current.isLocked).toBe(false);
 
-    act(() => {
+    await act(() => {
       result.current.resync(lock);
     });
 
@@ -250,7 +251,7 @@ describe('useLockoutCountdown', () => {
      *  last an hour: a render per tick would redraw the whole screen for all of it. */
     let renders = 0;
     const lock = secondFailureLock();
-    renderHook(() => {
+    await renderHook(() => {
       renders += 1;
       return useLockoutCountdown(lock, ignoreRepair);
     });
@@ -269,7 +270,7 @@ describe('useLockoutCountdown', () => {
   it('stops ticking once the lock has elapsed', async () => {
     let renders = 0;
     const lock = { attempts: 1, lockedUntil: Date.now() + SECOND_MS };
-    renderHook(() => {
+    await renderHook(() => {
       renders += 1;
       return useLockoutCountdown(lock, ignoreRepair);
     });
@@ -282,17 +283,17 @@ describe('useLockoutCountdown', () => {
     expect(renders).toBe(rendersAtExpiry);
   });
 
-  it('schedules nothing at all when there is no lock', () => {
-    renderCountdown(NO_LOCK);
+  it('schedules nothing at all when there is no lock', async () => {
+    await renderCountdown(NO_LOCK);
 
     expect(jest.getTimerCount()).toBe(0);
   });
 
-  it('clears its interval on unmount', () => {
-    const { unmount } = renderCountdown(secondFailureLock());
+  it('clears its interval on unmount', async () => {
+    const { unmount } = await renderCountdown(secondFailureLock());
     expect(jest.getTimerCount()).toBeGreaterThan(0);
 
-    unmount();
+    await unmount();
 
     expect(jest.getTimerCount()).toBe(0);
   });

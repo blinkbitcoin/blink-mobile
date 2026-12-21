@@ -1,6 +1,13 @@
 import { WalletCurrency } from '@app/graphql/generated';
 
-import { BtcMoneyAmount, MoneyAmount, UsdMoneyAmount } from './amounts';
+import type { LNURLPaySuccessAction } from 'lnurl-pay';
+
+import type {
+  BtcMoneyAmount,
+  MoneyAmount,
+  UsdMoneyAmount,
+  WalletOrDisplayCurrency,
+} from './amounts';
 
 export type PaymentError = {
   message: string;
@@ -41,14 +48,14 @@ export const FEE_TIER_ETA_MINUTES = {
   slow: 60,
 } as const;
 
-export type SendPaymentParams = {
+type SendPaymentParams = {
   destination: string;
   amount?: MoneyAmount<WalletCurrency>;
   memo?: string;
   feeTier?: FeeTier;
 };
 
-export type ReceiveLightningParams = {
+type ReceiveLightningParams = {
   amount?: MoneyAmount<WalletCurrency>;
   memo?: string;
   /** Invoice lifetime in seconds. Omitted, the SDK applies its own default. */
@@ -69,7 +76,7 @@ export const FeeMode = {
 
 export type FeeMode = (typeof FeeMode)[keyof typeof FeeMode];
 
-export type FeeQuote =
+type FeeQuote =
   | {
       paymentType: typeof FeeQuoteType.Lightning;
       feeAmount: MoneyAmount<WalletCurrency>;
@@ -138,12 +145,12 @@ export type PendingDeposit = {
   errorMessage?: string;
 };
 
-export type ClaimDepositParams = {
+type ClaimDepositParams = {
   depositId: string;
   maxFeeSats?: number;
 };
 
-export type RefundDepositParams = {
+type RefundDepositParams = {
   depositId: string;
   destinationAddress: string;
   feeRateSatPerVb: number;
@@ -162,7 +169,7 @@ export const convertDirectionFromCurrency = (fromCurrency: WalletCurrency): Conv
 export const oppositeWalletCurrency = (currency: WalletCurrency): WalletCurrency =>
   currency === WalletCurrency.Btc ? WalletCurrency.Usd : WalletCurrency.Btc;
 
-export type ConvertSource = 'manual' | 'auto_convert';
+type ConvertSource = 'manual' | 'auto_convert';
 
 export type ConvertParams = {
   fromAmount: MoneyAmount<WalletCurrency>;
@@ -220,7 +227,7 @@ export type ReceiveLightningAdapter = (params: ReceiveLightningParams) => Promis
   errors?: PaymentError[];
 }>;
 
-export type LnurlWithdrawParams = {
+type LnurlWithdrawParams = {
   amountSats: number;
   callback: string;
   k1: string;
@@ -233,7 +240,7 @@ export type LnurlWithdrawParams = {
 
 export type LnurlWithdrawAdapter = (params: LnurlWithdrawParams) => Promise<PaymentAdapterResult>;
 
-export type ReceiveOnchainParams = {
+type ReceiveOnchainParams = {
   /**
    * Rotate to a fresh deposit address instead of reusing the existing one.
    *
@@ -298,3 +305,37 @@ export type ConvertQuote = {
 };
 
 export type GetConversionQuoteAdapter = (params: ConvertParams) => Promise<ConvertQuote | null>;
+
+/** Whether sending leaves a USD remainder too small to keep, which the SDK sweeps into the
+ *  send; what review shows for it. */
+export type SendDustWarning =
+  | { status: 'hidden' }
+  | { status: 'pending' }
+  | { status: 'blocked' }
+  | {
+      status: 'visible';
+      remaining: MoneyAmount<WalletOrDisplayCurrency>;
+      remainingSats: BtcMoneyAmount;
+      minimum: UsdMoneyAmount;
+    };
+
+/** What the self-custodial SDK says went out: the amount that reached the recipient and
+ *  the fee, in sats. */
+export type PaymentSettled = { amountSats: number; feeSats: number };
+
+export type PaymentSendExtraInfo = {
+  arrivalAtMempoolEstimate?: number;
+  preimage?: string | null;
+  successAction?: LNURLPaySuccessAction;
+  /** A self-custodial send found that an earlier attempt to the destination paid, for
+   *  another amount: that payment's id, for the sender to look at. It is not this send. */
+  earlierPaymentId?: string;
+  /** A self-custodial send whose outcome could not be checked: the sender is pointed at
+   *  their history. */
+  checkHistory?: boolean;
+  /** ...and, when their history is what can answer it, lets them send to the destination
+   *  again once they have checked. */
+  sendAnyway?: () => void;
+  /** Set for a send whose fee came out of the amount, where review only had a quote. */
+  settled?: PaymentSettled;
+};

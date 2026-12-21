@@ -1,11 +1,8 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-
 import { gql } from '@apollo/client';
-
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { MigrationStatus, useMigrationCommitMutation } from '@app/graphql/generated';
-import { isNetworkFailure } from '@app/graphql/transport-error';
 import { isDeviceClockSkewed } from '@app/graphql/server-time';
+import { isNetworkFailure } from '@app/graphql/transport-error';
 import { useLnurlServer } from '@app/self-custodial/hooks/use-lnurl-server';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import {
@@ -15,6 +12,7 @@ import {
 import { MigrationRejectionCode, MigrationSupportReason } from '@app/types/migration';
 import { reportError } from '@app/utils/error-logging';
 import { createExternalStore } from '@app/utils/external-store';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { buildMigrationProofChallenge, currentProofTimestamp } from '../utils/migration-proof';
 
@@ -209,11 +207,10 @@ export const useMigrationTransfer = ({
 
   /** Stops on the server's terminal phase, not on isTransferred: the phase can no longer
    *  change while the receive gate waits, so polling on would only re-run the server's
-   *  resume routine for the length of the wait. */
-  useEffect(() => {
-    const hasServerSettled = isServerCompleted || hasServerFailed;
-    if (hasServerSettled || hasFailed) setHasStopped(true);
-  }, [isServerCompleted, hasServerFailed, hasFailed]);
+   *  resume routine for the length of the wait. Latched during render, so it holds even if
+   *  the phase later reads differently. */
+  const hasServerSettled = isServerCompleted || hasServerFailed;
+  if (!hasStopped && (hasServerSettled || hasFailed)) setHasStopped(true);
 
   /** A phase past IN_PROGRESS means the commit did land (the drop hit the response, not the
    *  request): the transfer is under way, so the notice clears and the screen watches it. */

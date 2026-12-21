@@ -1,19 +1,18 @@
-import React, { Dispatch, useCallback, useState } from 'react';
-import { View, TouchableOpacity } from 'react-native';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { CheckBox, Text, makeStyles, useTheme } from '@rn-vui/themed';
-
-import { testProps } from '../../utils/testProps';
+import { radius } from '@app/rne-theme/radius';
+import { labelledTestProps } from '@app/utils/testProps';
+import { CheckBox, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { type Dispatch, useCallback, useState } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import {
   DestinationState,
   SendBitcoinActions,
-  SendBitcoinDestinationAction,
-  SendBitcoinDestinationState,
+  type SendBitcoinDestinationAction,
+  type SendBitcoinDestinationState,
 } from './send-bitcoin-reducer';
 
 export type ConfirmDestinationModalProps = {
@@ -31,7 +30,7 @@ export const ConfirmDestinationModal: React.FC<ConfirmDestinationModalProps> = (
   } = useTheme();
   const { LL } = useI18nContext();
   const { appConfig } = useAppConfig();
-  const { lnAddressHostname: lnDomain, name: bankName } = appConfig.galoyInstance;
+  const { lnAddressHostname: lnDomain, name: bankName } = appConfig.blinkInstance;
   const [confirmationEnabled, setConfirmationEnabled] = useState(false);
   const confirmDestination = useCallback(() => {
     dispatchDestinationStateAction({
@@ -43,7 +42,7 @@ export const ConfirmDestinationModal: React.FC<ConfirmDestinationModalProps> = (
   if (destinationState.destinationState !== DestinationState.RequiresUsernameConfirmation)
     return null;
 
-  const lnAddress = destinationState?.confirmationUsernameType?.username + '@' + lnDomain;
+  const lnAddress = `${destinationState?.confirmationUsernameType?.username}@${lnDomain}`;
 
   const goBack = () => {
     dispatchDestinationStateAction({
@@ -59,7 +58,7 @@ export const ConfirmDestinationModal: React.FC<ConfirmDestinationModalProps> = (
       }
       toggleModal={goBack}
       title={LL.SendBitcoinDestinationScreen.confirmUsernameModal.title()}
-      image={<GaloyIcon name="info" size={100} color={colors.accent} />}
+      image={<BlinkIcon name="info" size={100} color={colors.accent} />}
       body={
         <View style={styles.body}>
           <Text type={'p2'} color={colors.warning} style={styles.warningText}>
@@ -76,7 +75,7 @@ export const ConfirmDestinationModal: React.FC<ConfirmDestinationModalProps> = (
         >
           <View style={styles.checkBoxContainer}>
             <CheckBox
-              {...testProps(
+              {...labelledTestProps(
                 LL.SendBitcoinDestinationScreen.confirmUsernameModal.checkBox({
                   lnAddress,
                 }),

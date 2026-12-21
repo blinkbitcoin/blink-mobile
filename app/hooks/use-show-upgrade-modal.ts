@@ -1,12 +1,11 @@
-import * as React from 'react';
-import { useApolloClient } from '@apollo/client';
-
-import {
-  useUpgradeModalLastShownAtQuery,
-  useDeviceSessionCountQuery,
-} from '@app/graphql/generated';
-import { setUpgradeModalLastShownAt } from '@app/graphql/client-only-query';
+import { useApolloClient } from '@apollo/client/react';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { setUpgradeModalLastShownAt } from '@app/graphql/client-only-query';
+import {
+  useDeviceSessionCountQuery,
+  useUpgradeModalLastShownAtQuery,
+} from '@app/graphql/generated';
+import * as React from 'react';
 
 interface UseAutoShowUpgradeModalReturn {
   canShowUpgradeModal: boolean;
@@ -19,6 +18,14 @@ interface UseAutoShowUpgradeModalOptions {
   cooldownDays?: number;
   enabled?: boolean;
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Reads the clock when called; the memo below decides when that is, as before. */
+const hasCooldownElapsed = (lastShownAt: string, cooldownDays: number): boolean => {
+  const last = new Date(lastShownAt).getTime();
+  return Date.now() - last >= cooldownDays * DAY_MS;
+};
 
 export const useAutoShowUpgradeModal = (
   options: UseAutoShowUpgradeModalOptions = {},
@@ -44,8 +51,7 @@ export const useAutoShowUpgradeModal = (
     if (!enabled || sessions < upgradeModalShowAtSessionNumber) return false;
     if (!lastShownAt) return true;
 
-    const last = new Date(lastShownAt).getTime();
-    return Date.now() - last >= cooldownDays * 24 * 60 * 60 * 1000;
+    return hasCooldownElapsed(lastShownAt, cooldownDays);
   }, [enabled, sessions, lastShownAt, cooldownDays, upgradeModalShowAtSessionNumber]);
 
   const markShownUpgradeModal = React.useCallback(() => {

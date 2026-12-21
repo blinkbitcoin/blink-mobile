@@ -1,23 +1,23 @@
-import React, { useState } from 'react';
-import { Pressable, View } from 'react-native';
-import { makeStyles, Text } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
 import { AmountInputModal } from '@app/components/amount-input/amount-input-modal';
-import { WalletCurrency } from '@app/graphql/generated';
 import { WalletSwitch } from '@app/components/wallet-switch';
+import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
 import {
   DisplayCurrency,
   isNonZeroMoneyAmount,
-  MoneyAmount,
-  WalletOrDisplayCurrency,
+  type MoneyAmount,
+  type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
-import { fonts } from '@app/rne-theme/fonts';
 import { haptics } from '@app/utils/haptics';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 export const RECEIVE_AMOUNT_ROW_TEST_ID = 'receive-amount-row';
 

@@ -1,33 +1,32 @@
-import * as React from 'react';
-import { useCallback, useEffect, useMemo, useReducer } from 'react';
-
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { usePreferredAmountCurrency } from '@app/hooks/use-preferred-amount-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
+import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
 import { PreferredAmountCurrency } from '@app/store/persistent-state/preferred-amount-currency';
 import {
   DisplayCurrency,
   greaterThan,
   lessThan,
-  MoneyAmount,
-  WalletOrDisplayCurrency,
+  type MoneyAmount,
+  type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
+import type * as React from 'react';
+import { useCallback, useEffect, useMemo, useReducer } from 'react';
 
 import { AmountInputScreenUI } from './amount-input-screen-ui';
-import {
-  formatNumberPadNumber,
-  getDisabledKeys,
-  isKeyAccepted,
-  Key,
-  numberPadReducer,
-  NumberPadReducerActionType,
-} from './number-pad-reducer';
 import {
   moneyAmountToNumberPadReducerState,
   numberPadNumberToMoneyAmount,
 } from './number-pad-amount';
+import {
+  formatNumberPadNumber,
+  getDisabledKeys,
+  isKeyAccepted,
+  type Key,
+  NumberPadReducerActionType,
+  numberPadReducer,
+} from './number-pad-reducer';
 
 export type AmountInputScreenProps = {
   initialAmount?: MoneyAmount<WalletOrDisplayCurrency>;

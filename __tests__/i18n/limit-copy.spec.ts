@@ -1,6 +1,5 @@
-import fs from 'fs';
-import path from 'path';
-
+import fs from 'node:fs';
+import path from 'node:path';
 import en from '@app/i18n/en';
 
 const TRANSLATIONS_DIR = path.resolve(

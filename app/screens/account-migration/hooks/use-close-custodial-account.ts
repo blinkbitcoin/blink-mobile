@@ -1,10 +1,9 @@
-import { useCallback } from 'react';
-
 import { useAccountDeleteMutation } from '@app/graphql/generated';
 import { isNetworkFailure, isUnauthorizedError } from '@app/graphql/transport-error';
 import { MigrationRejectionCode } from '@app/types/migration';
 import { reportError } from '@app/utils/error-logging';
-import { RecordAppErrorOptions, toError } from '@app/utils/error-reporting';
+import { type RecordAppErrorOptions, toError } from '@app/utils/error-reporting';
+import { useCallback } from 'react';
 
 const UNKNOWN_ACCOUNT_ID = 'unknown';
 

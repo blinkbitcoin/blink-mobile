@@ -1,12 +1,6 @@
-import React, { useCallback, useEffect } from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
-import { IconNamesType } from '@app/components/atomic/galoy-icon';
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { CloseHeader } from '@app/components/close-header';
 import { IconHero } from '@app/components/icon-hero';
 import { StepLayout } from '@app/components/step-layout';
@@ -14,12 +8,17 @@ import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enf
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useHardwareBackGuard } from '@app/screens/account-migration/hooks/use-hardware-back-guard';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { TwoFactorPrompt } from '@app/types/two-factor-enforcement';
 import { logTwoFactorNonCustodialChosen, logTwoFactorPromptShown } from '@app/utils/analytics';
 import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect } from 'react';
 
 /** The hero names the wallet that crossed, as the title does: the warning sign for the
  *  bitcoin wallet, the dollar sign for the dollar wallet. */
@@ -100,13 +99,13 @@ export const TwoFactorProtectionRequiredScreen: React.FC = () => {
       header={<CloseHeader isHidden testID="two-factor-protection-close" />}
       footer={
         <>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.TwoFactorEnforcement.setAuthenticator()}
             onPress={handleSetAuthenticator}
             {...testProps('two-factor-protection-authenticator')}
           />
           {isCustodyExitOffered && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={LL.AccountMigration.moveToNonCustodial()}
               onPress={handleMove}
               {...testProps('two-factor-protection-move')}

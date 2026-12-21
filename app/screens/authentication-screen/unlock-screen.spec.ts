@@ -1,12 +1,11 @@
-import { BackHandler } from 'react-native';
-import { act, renderHook } from '@testing-library/react-native';
-
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
   unlockScreenOptions,
   useUnlockScreen,
 } from '@app/screens/authentication-screen/unlock-screen';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { RouteProp } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
+import { act, renderHook } from '@testing-library/react-native';
+import { BackHandler } from 'react-native';
 
 const mockGoBack = jest.fn();
 const mockReset = jest.fn();
@@ -28,7 +27,7 @@ jest.mock('@react-navigation/native', () => {
     useNavigation: () => mockNavigation,
     /** The hook is rendered on its own, with no navigator around it to focus, so being
      *  mounted is what stands in for being focused. */
-    useFocusEffect: (effect: () => void | (() => void)) => useEffect(effect, [effect]),
+    useFocusEffect: (effect: () => undefined | (() => void)) => useEffect(effect, [effect]),
   };
 });
 
@@ -79,7 +78,7 @@ const deviceHolds = ({
 }: {
   session?: boolean;
   chosenAccountId?: string;
-  storedWalletIds?: ReadonlyArray<string>;
+  storedWalletIds?: readonly string[];
 }) => {
   mockIsAuthed = session;
   mockActiveAccountId = chosenAccountId;
@@ -134,7 +133,7 @@ describe('useUnlockScreen', () => {
    *  hands back where it was told to land. */
   const completeColdStart = async (isResume = false) => {
     const navigateOnColdStart = jest.fn();
-    const rendered = renderHook(() => useUnlockScreen({ isResume }));
+    const rendered = await renderHook(() => useUnlockScreen({ isResume }));
     await act(async () => {
       rendered.result.current.completeUnlock(navigateOnColdStart);
     });
@@ -202,7 +201,7 @@ describe('useUnlockScreen', () => {
   describe('while what the device stores is being read', () => {
     /** Holds the read open and hands back what settles it. */
     const holdStoredWalletRead = () => {
-      let settle: (ids: ReadonlyArray<string>) => void = () => {};
+      let settle: (ids: readonly string[]) => void = () => {};
       mockListSelfCustodialAccounts.mockReturnValue(
         new Promise((resolve) => {
           settle = (ids) =>
@@ -212,7 +211,7 @@ describe('useUnlockScreen', () => {
             });
         }),
       );
-      return (ids: ReadonlyArray<string>) => act(async () => settle(ids));
+      return (ids: readonly string[]) => act(async () => settle(ids));
     };
 
     /** A payment link parked behind the lock is released the moment the flag drops. Lowered
@@ -244,7 +243,7 @@ describe('useUnlockScreen', () => {
       const settleRead = holdStoredWalletRead();
       const { navigateOnColdStart, unmount } = await completeColdStart();
 
-      unmount();
+      await unmount();
       await settleRead([]);
 
       expect(navigateOnColdStart).not.toHaveBeenCalled();
@@ -260,7 +259,7 @@ describe('useUnlockScreen', () => {
       const { navigateOnColdStart, rerender } = await completeColdStart();
 
       mockIsAuthed = true;
-      rerender({});
+      await rerender({});
       await settleRead([]);
 
       expect(navigateOnColdStart).toHaveBeenCalledTimes(1);
@@ -273,7 +272,7 @@ describe('useUnlockScreen', () => {
       const { navigateOnColdStart, result } = await completeColdStart();
       const laterNavigate = jest.fn();
 
-      act(() => result.current.completeUnlock(laterNavigate));
+      await act(() => result.current.completeUnlock(laterNavigate));
       await settleRead([]);
 
       expect(navigateOnColdStart).toHaveBeenCalledTimes(1);
@@ -309,7 +308,7 @@ describe('useUnlockScreen', () => {
       it('routes forward only the first time', async () => {
         const { navigateOnColdStart, result } = await completeColdStart();
 
-        act(() => result.current.completeUnlock(navigateOnColdStart));
+        await act(() => result.current.completeUnlock(navigateOnColdStart));
 
         expect(navigateOnColdStart).toHaveBeenCalledTimes(1);
         expect(mockSetAppUnlocked).toHaveBeenCalledTimes(1);
@@ -318,7 +317,7 @@ describe('useUnlockScreen', () => {
       it('steps back only the first time on a resume', async () => {
         const { navigateOnColdStart, result } = await completeColdStart(true);
 
-        act(() => result.current.completeUnlock(navigateOnColdStart));
+        await act(() => result.current.completeUnlock(navigateOnColdStart));
 
         expect(mockGoBack).toHaveBeenCalledTimes(1);
       });
@@ -330,11 +329,11 @@ describe('useUnlockScreen', () => {
        *  passed. */
       deviceHolds({});
       const navigateOnColdStart = jest.fn();
-      const { result, rerender } = renderHook(() => useUnlockScreen({ isResume: false }));
+      const { result, rerender } = await renderHook(() => useUnlockScreen({ isResume: false }));
       const completeUnlockFromFirstRender = result.current.completeUnlock;
 
       deviceHolds({ session: true });
-      rerender({});
+      await rerender({});
       await act(async () => {
         completeUnlockFromFirstRender(navigateOnColdStart);
       });
@@ -345,30 +344,32 @@ describe('useUnlockScreen', () => {
   });
 
   describe('the hardware back press', () => {
-    it('is swallowed while a resume lock is up', () => {
+    it('is swallowed while a resume lock is up', async () => {
       const addListener = jest.spyOn(BackHandler, 'addEventListener');
 
-      renderHook(() => useUnlockScreen({ isResume: true }));
+      await renderHook(() => useUnlockScreen({ isResume: true }));
 
       const [eventName, onBackPress] = addListener.mock.calls[0];
       expect(eventName).toBe('hardwareBackPress');
-      expect(onBackPress()).toBe(true);
+      expect(onBackPress({ type: 'hardwareBackPress' } as Parameters<typeof onBackPress>[0])).toBe(
+        true,
+      );
     });
 
-    it('is left alone on a cold start, which has nothing behind it', () => {
+    it('is left alone on a cold start, which has nothing behind it', async () => {
       const addListener = jest.spyOn(BackHandler, 'addEventListener');
 
-      renderHook(() => useUnlockScreen({ isResume: false }));
+      await renderHook(() => useUnlockScreen({ isResume: false }));
 
       expect(addListener).not.toHaveBeenCalled();
     });
 
-    it('stops being swallowed once the lock screen is gone', () => {
+    it('stops being swallowed once the lock screen is gone', async () => {
       const remove = jest.fn();
       jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove });
 
-      const { unmount } = renderHook(() => useUnlockScreen({ isResume: true }));
-      unmount();
+      const { unmount } = await renderHook(() => useUnlockScreen({ isResume: true }));
+      await unmount();
 
       expect(remove).toHaveBeenCalledTimes(1);
     });
@@ -403,7 +404,7 @@ describe('useUnlockScreen', () => {
         throw routingFailure;
       });
 
-      const { result } = renderHook(() => useUnlockScreen({ isResume: false }));
+      const { result } = await renderHook(() => useUnlockScreen({ isResume: false }));
       await act(async () => {
         result.current.completeUnlock(navigateOnColdStart);
       });

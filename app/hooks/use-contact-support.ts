@@ -1,8 +1,7 @@
-import { useCallback } from 'react';
-import { Linking } from 'react-native';
-
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useClipboard } from '@app/hooks/use-clipboard';
+import { useCallback } from 'react';
+import { Linking } from 'react-native';
 
 type SupportEmailDraft = {
   subject: string;

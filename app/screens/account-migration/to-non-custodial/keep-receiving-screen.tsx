@@ -1,25 +1,24 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { Screen } from '@app/components/screen';
+import { StepLayout } from '@app/components/step-layout';
 import { useAddressScreenQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useMigrationNextStep } from '@app/screens/account-migration/hooks';
-import { StepLayout } from '@app/components/step-layout';
-import { getLightningAddress } from '@app/utils/pay-links';
 import { reportError } from '@app/utils/error-logging';
+import { getLightningAddress } from '@app/utils/pay-links';
 import { testProps } from '@app/utils/testProps';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 export const MigrationKeepReceivingScreen: React.FC = () => {
   const { LL } = useI18nContext();
@@ -31,7 +30,7 @@ export const MigrationKeepReceivingScreen: React.FC = () => {
 
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 
@@ -111,18 +110,18 @@ export const MigrationKeepReceivingScreen: React.FC = () => {
     return (
       <Screen preset="fixed">
         <View style={styles.messageContainer}>
-          <GaloyIcon name="warning" size={64} color={colors.warning} />
+          <BlinkIcon name="warning" size={64} color={colors.warning} />
           <Text type="p1" style={styles.messageText}>
             {LL.errors.generic()}
           </Text>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.common.tryAgain()}
             onPress={retryAddress}
             loading={isRetrying}
             disabled={isRetrying}
             {...testProps('migration-keep-receiving-retry')}
           />
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.common.continue()}
             onPress={goToNextStep}
             disabled={isRetrying}
@@ -138,7 +137,7 @@ export const MigrationKeepReceivingScreen: React.FC = () => {
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.AccountMigration.keepReceivingCta()}
           onPress={goToMerchantTools}
           {...testProps('migration-keep-receiving-cta')}

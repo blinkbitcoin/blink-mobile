@@ -1,9 +1,5 @@
-import React, { useRef, useState, useCallback } from 'react';
-import { ActivityIndicator, Button, View } from 'react-native';
-import { LocalizedString } from 'typesafe-i18n';
-
 import { gql } from '@apollo/client';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
 import { useAccountLimitsQuery } from '@app/graphql/generated';
@@ -12,12 +8,15 @@ import { AccountLevel, useLevel } from '@app/graphql/level-context';
 import { useAppConfig, usePriceConversion } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { DisplayCurrency, toUsdMoneyAmount } from '@app/types/amounts';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
+import { DisplayCurrency, toUsdMoneyAmount } from '@app/types/amounts';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { useCallback, useRef, useState } from 'react';
+import { ActivityIndicator, Button, View } from 'react-native';
+import type { LocalizedString } from 'typesafe-i18n';
 
 const useStyles = makeStyles(({ colors }) => ({
   limitWrapper: {
@@ -121,7 +120,7 @@ export const TransactionLimitsScreen = () => {
   });
 
   const { appConfig } = useAppConfig();
-  const { name: bankName } = appConfig.galoyInstance;
+  const { name: bankName } = appConfig.blinkInstance;
   const { currentLevel } = useLevel();
 
   const [isUpgradeModalVisible, setIsUpgradeModalVisible] = useState(false);
@@ -189,6 +188,7 @@ export const TransactionLimitsScreen = () => {
           {LL.TransactionLimitsScreen.withdraw()}
         </Text>
         {data?.me?.defaultAccount.limits?.withdrawal.map((data, index: number) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: limit periods carry no unique id (interval is nullable); a new key would change reconciliation
           <TransactionLimitsPeriod key={index} {...data} />
         ))}
       </View>
@@ -200,6 +200,7 @@ export const TransactionLimitsScreen = () => {
           {LL.TransactionLimitsScreen.internalSend({ bankName })}
         </Text>
         {data?.me?.defaultAccount.limits?.internalSend.map((data, index: number) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: limit periods carry no unique id (interval is nullable); a new key would change reconciliation
           <TransactionLimitsPeriod key={index} {...data} />
         ))}
       </View>
@@ -211,11 +212,12 @@ export const TransactionLimitsScreen = () => {
           {LL.TransactionLimitsScreen.stablesatTransfers()}
         </Text>
         {data?.me?.defaultAccount.limits?.convert.map((data, index: number) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: limit periods carry no unique id (interval is nullable); a new key would change reconciliation
           <TransactionLimitsPeriod key={index} {...data} />
         ))}
       </View>
       {currentLevel === AccountLevel.Zero && (
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.TransactionLimitsScreen.increaseLimits()}
           onPress={() => {
             openUpgradeModal();
@@ -224,7 +226,7 @@ export const TransactionLimitsScreen = () => {
         />
       )}
       {currentLevel === AccountLevel.One && (
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.TransactionLimitsScreen.increaseLimits()}
           onPress={() => navigation.navigate('fullOnboardingFlow')}
           containerStyle={styles.increaseLimitsButtonContainer}

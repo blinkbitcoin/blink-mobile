@@ -28,7 +28,7 @@ import React from 'react';
  *
  *   jest.mock("react-native-modal", () => jest.requireActual("@mocks/react-native-modal-mock"))
  *
- * The `@mocks/` alias (jest.config.js moduleNameMapper, tsconfig paths) keeps the
+ * The `@mocks/` alias (jest.config.ts moduleNameMapper, tsconfig paths) keeps the
  * wiring identical no matter how deep the spec file sits.
  */
 const RN = jest.requireActual<typeof import('react-native')>('react-native');

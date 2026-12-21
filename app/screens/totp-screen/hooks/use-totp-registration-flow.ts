@@ -1,10 +1,9 @@
-import { useCallback } from 'react';
-import { CommonActions, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { totpRegistrationStart } from '@app/navigation/two-factor-remedy-routes';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { TwoFactorFlowParams, TwoFactorPrompt } from '@app/types/two-factor-enforcement';
+import type { TwoFactorFlowParams, TwoFactorPrompt } from '@app/types/two-factor-enforcement';
+import { CommonActions, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback } from 'react';
 
 type SetupKeyBackupParams = RootStackParamList['totpRegistrationBackup'];
 

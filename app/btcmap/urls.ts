@@ -1,5 +1,5 @@
 import { BTCMAP_SITE_URL } from './config';
-import { BtcMapPlaceDetails } from './types';
+import type { BtcMapPlaceDetails } from './types';
 
 // Any scheme, not just the ones with an authority: "mailto:" and "lightning:"
 // have no "//" and must not be treated as schemeless.

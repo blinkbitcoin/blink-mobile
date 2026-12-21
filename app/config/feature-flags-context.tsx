@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { AppState, AppStateStatus } from 'react-native';
-import remoteConfigInstance from '@react-native-firebase/remote-config';
-
+import {
+  deriveSelfCustodialFlags,
+  useFeatureFlagOverrides,
+} from '@app/config/feature-flag-overrides';
 import {
   isUsableThresholdSet,
   thresholdsFromConsole,
@@ -13,12 +13,11 @@ import { useBackoffRetry } from '@app/hooks/use-backoff-retry';
 import { useHasCustodialAccount } from '@app/hooks/use-has-custodial-account';
 import { logSelfCustodialRolloutExposed } from '@app/self-custodial/analytics';
 import { hasSparkTokenFor, networkForInstance } from '@app/self-custodial/config';
-import { TwoFactorConsoleThresholds, TwoFactorThresholds } from '@app/types/two-factor-enforcement';
+import type {
+  TwoFactorConsoleThresholds,
+  TwoFactorThresholds,
+} from '@app/types/two-factor-enforcement';
 import { logError } from '@app/utils/log-error';
-import {
-  deriveSelfCustodialFlags,
-  useFeatureFlagOverrides,
-} from '@app/config/feature-flag-overrides';
 import {
   getRemoteConfigNumericObject,
   getRemoteConfigObject,
@@ -27,6 +26,15 @@ import {
   serializeRemoteConfigDefault,
 } from '@app/utils/remote-config';
 import { withTimeout } from '@app/utils/with-timeout';
+import {
+  ensureInitialized,
+  fetchAndActivate,
+  getRemoteConfig,
+  getValue,
+} from '@react-native-firebase/remote-config';
+import type React from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { AppState, type AppStateStatus } from 'react-native';
 
 const DeviceAccountEnabledKey = 'deviceAccountEnabledRestAuth';
 const BalanceLimitToTriggerUpgradeModalKey = 'balanceLimitToTriggerUpgradeModal';
@@ -390,29 +398,25 @@ const defaultFeatureFlags: FeatureFlags = {
   isNonCustodialFlagSettled: false,
 };
 
-/** Applied asynchronously: until it lands Firebase reports every key as static, values it
- *  activated on an earlier launch included. */
-const defaultsApplied = Promise.resolve(
-  remoteConfigInstance().setDefaults({
-    ...defaultRemoteConfig,
-    replaceCardDeliveryConfig: serializeRemoteConfigDefault(defaultReplaceCardDeliveryConfig),
-    custodialFirstSignupBlockedCountries: serializeRemoteConfigDefault(
-      custodialFirstSignupBlockedDefault,
-    ),
-    selfCustodialDollarBalanceBlockedCountries: serializeRemoteConfigDefault(
-      defaultRemoteConfig.selfCustodialDollarBalanceBlockedCountries,
-    ),
-    selfCustodialTransferBlockedCountries: serializeRemoteConfigDefault(
-      defaultRemoteConfig.selfCustodialTransferBlockedCountries,
-    ),
-    selfCustodialCreationBlockedCountries: serializeRemoteConfigDefault(
-      defaultRemoteConfig.selfCustodialCreationBlockedCountries,
-    ),
-    offboardOnlyCountries: serializeRemoteConfigDefault(defaultRemoteConfig.offboardOnlyCountries),
-    custodialTwoFactorThresholds: serializeRemoteConfigDefault(defaultTwoFactorConsoleThresholds),
-    feeRatesConfig: serializeRemoteConfigDefault(defaultFeeRatesConfig),
-  }),
-);
+getRemoteConfig().defaultConfig = {
+  ...defaultRemoteConfig,
+  replaceCardDeliveryConfig: serializeRemoteConfigDefault(defaultReplaceCardDeliveryConfig),
+  custodialFirstSignupBlockedCountries: serializeRemoteConfigDefault(
+    custodialFirstSignupBlockedDefault,
+  ),
+  selfCustodialDollarBalanceBlockedCountries: serializeRemoteConfigDefault(
+    defaultRemoteConfig.selfCustodialDollarBalanceBlockedCountries,
+  ),
+  selfCustodialTransferBlockedCountries: serializeRemoteConfigDefault(
+    defaultRemoteConfig.selfCustodialTransferBlockedCountries,
+  ),
+  selfCustodialCreationBlockedCountries: serializeRemoteConfigDefault(
+    defaultRemoteConfig.selfCustodialCreationBlockedCountries,
+  ),
+  offboardOnlyCountries: serializeRemoteConfigDefault(defaultRemoteConfig.offboardOnlyCountries),
+  custodialTwoFactorThresholds: serializeRemoteConfigDefault(defaultTwoFactorConsoleThresholds),
+  feeRatesConfig: serializeRemoteConfigDefault(defaultFeeRatesConfig),
+};
 
 /** A fetch that has not answered in this long settles as failed, and the app goes on
  *  with what an earlier launch activated: what waits on the fetch, as the two-factor
@@ -442,10 +446,17 @@ const DEFAULTS_WAIT_MS = 1_000;
 /** Whether a fetch ever landed, on this launch or an earlier one. Firebase keeps -1 until
  *  a native call hands over the time of the last one, which a wait for the defaults that
  *  ran out may not have seen yet, so it is read again whenever it decides anything. */
-const hasEverFetched = (): boolean => remoteConfigInstance().fetchTimeMillis > 0;
+const hasEverFetched = (): boolean => getRemoteConfig().fetchTimeMillis > 0;
 
+/** The defaults setter above applies them natively in the background; ensureInitialized
+ *  waits for that (and loads what was activated). Asked lazily, so a call that throws
+ *  rejects instead. */
 const waitForShippedDefaults = (): Promise<void> =>
-  withTimeout(defaultsApplied, DEFAULTS_WAIT_MS, 'setDefaults').then(
+  withTimeout(
+    Promise.resolve().then(() => ensureInitialized(getRemoteConfig())),
+    DEFAULTS_WAIT_MS,
+    'setDefaults',
+  ).then(
     () => undefined,
     () => undefined,
   );
@@ -457,7 +468,7 @@ const waitForShippedDefaults = (): Promise<void> =>
  *  never mark the config ready and would stay on an empty screen. */
 const fetchConsoleConfig = async ({ isReported }: { isReported: boolean }): Promise<boolean> => {
   try {
-    await remoteConfigInstance().fetchAndActivate();
+    await fetchAndActivate(getRemoteConfig());
     return true;
   } catch (err) {
     if (isReported) {
@@ -472,16 +483,17 @@ const fetchConsoleConfig = async ({ isReported }: { isReported: boolean }): Prom
   }
 };
 
-remoteConfigInstance().setConfigSettings({
+getRemoteConfig().settings = {
+  ...getRemoteConfig().settings,
   minimumFetchIntervalMillis: 0,
-  fetchTimeMillis: FETCH_TIMEOUT_MS,
-});
+  fetchTimeoutMillis: FETCH_TIMEOUT_MS,
+};
 
 /** A value Firebase holds for the key, or none while it holds only the static empty
  *  one: the shipped defaults above are applied asynchronously, and a read before that
  *  lands sees every key as an empty static value, which is no value at all. */
 const activatedValue = (key: string) => {
-  const value = remoteConfigInstance().getValue(key);
+  const value = getValue(getRemoteConfig(), key);
   return value.getSource() === 'static' ? null : value;
 };
 
@@ -524,7 +536,7 @@ const readCalendarDate = (key: string, fallback: string): string => {
 /** Whether Firebase holds a value the console set for the key, activated on this
  *  launch or an earlier one, rather than the shipped default. */
 const isFromConsole = (key: string): boolean =>
-  remoteConfigInstance().getValue(key).getSource() === 'remote';
+  getValue(getRemoteConfig(), key).getSource() === 'remote';
 
 /** The tier thresholds as the console sets them, read and checked once, as a set: a
  *  set the two-factor rules cannot use, incomplete or out of bounds, falls back to the
@@ -912,7 +924,7 @@ export const FeatureFlagContextProvider: React.FC<React.PropsWithChildren> = ({ 
   const rolloutLoggedRef = useRef(false);
 
   const {
-    appConfig: { galoyInstance },
+    appConfig: { blinkInstance },
   } = useAppConfig();
   const hasCustodialAccount = useHasCustodialAccount();
   const { schedule: scheduleFetchRetry } = useBackoffRetry(FETCH_RETRY_DELAYS_MS);
@@ -924,8 +936,10 @@ export const FeatureFlagContextProvider: React.FC<React.PropsWithChildren> = ({ 
     let isMounted = true;
     /** Once the shipped defaults land, what an earlier launch activated is readable:
      *  the config is read again from it, so the flag that says it is the console's
-     *  never runs ahead of the values it vouches for. */
-    defaultsApplied
+     *  never runs ahead of the values it vouches for. The defaults setter above applies
+     *  them natively in the background; ensureInitialized waits for that and loads what
+     *  was activated. */
+    ensureInitialized(getRemoteConfig())
       .then(() => {
         if (!isMounted) return;
         setRemoteConfig(readRemoteConfig());
@@ -1033,13 +1047,13 @@ export const FeatureFlagContextProvider: React.FC<React.PropsWithChildren> = ({ 
   );
 
   const featureFlags: FeatureFlags = {
-    deviceAccountEnabled: remoteConfig.deviceAccountEnabledRestAuth || galoyInstance.id === 'Local',
+    deviceAccountEnabled: remoteConfig.deviceAccountEnabledRestAuth || blinkInstance.id === 'Local',
     nonCustodialEnabled: selfCustodialFlags.nonCustodialEnabled,
     /** Off on a network with no dollar token, where the SDK has no Stable Balance. No
      *  override lifts this: 0.27 refuses to connect with another network's token. */
     stableBalanceEnabled:
       selfCustodialFlags.stableBalanceEnabled &&
-      hasSparkTokenFor(networkForInstance(galoyInstance.id)),
+      hasSparkTokenFor(networkForInstance(blinkInstance.id)),
     remoteConfigReady,
     isNonCustodialFlagSettled,
   };

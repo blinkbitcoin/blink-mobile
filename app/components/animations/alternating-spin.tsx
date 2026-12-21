@@ -1,11 +1,29 @@
 import { useCallback, useRef } from 'react';
 import {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  Easing,
   cancelAnimation,
+  Easing,
+  type SharedValue,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
 } from 'react-native-reanimated';
+
+// Writes the shared value outside the hook, like bounceInAnimation does, so the
+// hook never mutates a value it got from useSharedValue.
+const spinTo = ({
+  rotation,
+  target,
+  duration,
+}: {
+  rotation: SharedValue<number>;
+  target: number;
+  duration: number;
+}) => {
+  rotation.value = withTiming(target, {
+    duration,
+    easing: Easing.bezier(0.42, 0, 0.58, 1),
+  });
+};
 
 export const useAlternatingSpin = (duration = 200) => {
   const rotation = useSharedValue(0);
@@ -16,10 +34,7 @@ export const useAlternatingSpin = (duration = 200) => {
     cancelAnimation(rotation);
     target.current += 360 * direction.current;
     direction.current = -direction.current;
-    rotation.value = withTiming(target.current, {
-      duration,
-      easing: Easing.bezier(0.42, 0, 0.58, 1),
-    });
+    spinTo({ rotation, target: target.current, duration });
   }, [duration, rotation]);
 
   const spinStyle = useAnimatedStyle(

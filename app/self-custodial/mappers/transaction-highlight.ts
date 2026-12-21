@@ -1,4 +1,4 @@
-import { type TransactionFragment } from '@app/graphql/generated';
+import type { TransactionFragment } from '@app/graphql/generated';
 
 export type HighlightBaseline = {
   btc: number | null;
@@ -10,7 +10,7 @@ export const resolveHighlightBaseline = ({
   baselineBtcId,
   baselineUsdId,
 }: {
-  fragments: ReadonlyArray<TransactionFragment>;
+  fragments: readonly TransactionFragment[];
   baselineBtcId: string | undefined;
   baselineUsdId: string | undefined;
 }): HighlightBaseline => {

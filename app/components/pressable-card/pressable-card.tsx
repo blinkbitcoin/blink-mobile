@@ -9,7 +9,7 @@ export const PressableCard: React.FC<React.PropsWithChildren<PressableCardProps>
   children,
   onPress,
 }) => {
-  const scaleAnim = React.useRef(new Animated.Value(1)).current;
+  const [scaleAnim] = React.useState(() => new Animated.Value(1));
 
   const breatheIn = () => {
     Animated.timing(scaleAnim, {

@@ -138,7 +138,11 @@ const prepareSdkLogDir = async (): Promise<string | undefined> => {
  */
 const openLogger = async (): Promise<void> => {
   // prepareSdkLogDir does not reject; the catch keeps a future change from failing connects
-  const logDir = await prepareSdkLogDir().catch(() => undefined);
+  const logDir = await prepareSdkLogDir().catch(
+    /* istanbul ignore next -- prepareSdkLogDir catches every failure itself, so this
+     * guard against a future change is unreachable today */
+    () => undefined,
+  );
   try {
     initLogging(logDir, createSdkLogListener(), undefined);
     isLogFileOpen = logDir !== undefined;
@@ -156,8 +160,16 @@ const openLogger = async (): Promise<void> => {
 
 const startLogging = async (): Promise<void> => {
   // neither rejects; the catches keep a future change from failing connects
-  await finishPendingSdkLogReset().catch(() => undefined);
-  await withSdkLogLock(openLogger).catch(() => undefined);
+  await finishPendingSdkLogReset().catch(
+    /* istanbul ignore next -- finishPendingSdkLogReset never rejects (it records and
+     * leaves the reset to the next launch), so this guard is unreachable today */
+    () => undefined,
+  );
+  await withSdkLogLock(openLogger).catch(
+    /* istanbul ignore next -- openLogger catches every initLogging failure itself, so
+     * this guard is unreachable today */
+    () => undefined,
+  );
 };
 
 /** Holds the promise rather than a flag: two connects racing (an account switch) must

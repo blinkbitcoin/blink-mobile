@@ -1,13 +1,3 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-
-import {
-  GetPaymentRequest,
-  ListPaymentsRequest,
-  PaymentDetails,
-  type BreezSdkInterface,
-  type Payment,
-} from '@breeztech/breez-sdk-spark-react-native';
-
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { WalletCurrency } from '@app/graphql/generated';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
@@ -16,6 +6,14 @@ import { useHasSparkToken } from '@app/self-custodial/hooks/use-spark-network';
 import { addBounded } from '@app/utils/bounded-collections';
 import { reportError } from '@app/utils/error-logging';
 import { toNumber } from '@app/utils/helper';
+import {
+  type BreezSdkInterface,
+  GetPaymentRequest,
+  ListPaymentsRequest,
+  type Payment,
+  PaymentDetails,
+} from '@breeztech/breez-sdk-spark-react-native';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import {
   AutoConvertStatus,
@@ -25,14 +23,14 @@ import {
   listAutoConvertPairings,
   listPendingAutoConverts,
   markAutoConvertPairing,
+  type PendingAutoConvert,
   pruneExpiredAutoConvertPairings,
   pruneExpiredAutoConverts,
   recordAutoConvertAttempt,
   releaseAutoConvertAttempt,
   removePendingAutoConvert,
-  waitForPaymentCompleted,
-  type PendingAutoConvert,
   type WaitForPaymentOptions,
+  waitForPaymentCompleted,
 } from '../auto-convert';
 import { useAutoConvertStatusActions } from '../providers/auto-convert-status';
 import { useSelfCustodialWallet } from '../providers/wallet';
@@ -332,7 +330,9 @@ export const useAutoConvertListener = (): void => {
   useEffect(() => {
     const timers = retryTimersRef.current;
     return () => {
-      timers.forEach((timer) => clearTimeout(timer));
+      timers.forEach((timer) => {
+        clearTimeout(timer);
+      });
       timers.clear();
     };
   }, []);

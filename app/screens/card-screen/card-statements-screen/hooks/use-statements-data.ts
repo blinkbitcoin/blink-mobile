@@ -1,12 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-
 import { TransactionStatus, useCardTransactionsPaginatedQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { useDisplayCurrency } from '@app/hooks/use-display-currency';
-import { toastShow } from '@app/utils/toast';
-
 import { useCardData } from '@app/hooks';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { toastShow } from '@app/utils/toast';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { groupTransactionsByMonth } from '../group-transactions-by-month';
 
 const PAGE_SIZE = 100;
@@ -33,17 +31,18 @@ export const useStatementsData = () => {
   const cardTransactions = data?.cardTransactionsPaginated;
   const pageInfo = cardTransactions?.pageInfo;
   const hasNextPage = pageInfo?.hasNextPage ?? false;
+  const endCursor = pageInfo?.endCursor;
 
   const fetchNextPage = useCallback(() => {
-    if (fetchingMoreRef.current || !hasNextPage || !pageInfo?.endCursor) return;
+    if (fetchingMoreRef.current || !hasNextPage || !endCursor) return;
 
     fetchingMoreRef.current = true;
     fetchMore({
-      variables: { after: pageInfo.endCursor },
+      variables: { after: endCursor },
     }).finally(() => {
       fetchingMoreRef.current = false;
     });
-  }, [hasNextPage, pageInfo?.endCursor, fetchMore]);
+  }, [hasNextPage, endCursor, fetchMore]);
 
   useEffect(() => {
     fetchNextPage();
@@ -81,7 +80,7 @@ export const useStatementsData = () => {
     };
   }, [edges, formatCurrency, locale]);
 
-  const currentYear = new Date().getFullYear();
+  const [currentYear] = useState(() => new Date().getFullYear());
 
   return {
     statements,

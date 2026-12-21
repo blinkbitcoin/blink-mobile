@@ -1,12 +1,11 @@
-import { renderHook } from '@testing-library/react-hooks';
-
 import { useNotificationPermission } from '@app/hooks/use-notification-permission';
+import { renderHook } from '@testing-library/react-native';
 
 const mockRequestNotificationPermission = jest.fn();
 const mockAddDeviceToken = jest.fn();
 jest.mock('@app/utils/notifications', () => ({
   requestNotificationPermission: () => mockRequestNotificationPermission(),
-  addDeviceToken: (...args: ReadonlyArray<Record<string, unknown>>) => mockAddDeviceToken(...args),
+  addDeviceToken: (...args: readonly Record<string, unknown>[]) => mockAddDeviceToken(...args),
 }));
 
 const mockUseIsAuthed = jest.fn();
@@ -20,21 +19,23 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 const mockClient = { link: 'mock-client' };
-jest.mock('@apollo/client', () => ({
+jest.mock('@apollo/client/react', () => ({
   useApolloClient: () => mockClient,
 }));
 
-jest.mock('@react-native-firebase/messaging', () => ({
-  __esModule: true,
-  default: {
-    AuthorizationStatus: {
-      AUTHORIZED: 1,
-      PROVISIONAL: 3,
-      DENIED: 0,
-      NOT_DETERMINED: -1,
+jest.mock('@react-native-firebase/messaging', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getMessaging', {
+    __esModule: true,
+    default: {
+      AuthorizationStatus: {
+        AUTHORIZED: 1,
+        PROVISIONAL: 3,
+        DENIED: 0,
+        NOT_DETERMINED: -1,
+      },
     },
-  },
-}));
+  }),
+);
 
 describe('useNotificationPermission', () => {
   beforeEach(() => {
@@ -49,20 +50,20 @@ describe('useNotificationPermission', () => {
     jest.useRealTimers();
   });
 
-  it('does not prompt when not authed', () => {
+  it('does not prompt when not authed', async () => {
     mockUseIsAuthed.mockReturnValue(false);
 
-    renderHook(() => useNotificationPermission());
+    await renderHook(() => useNotificationPermission());
 
     jest.advanceTimersByTime(6000);
 
     expect(mockRequestNotificationPermission).not.toHaveBeenCalled();
   });
 
-  it('does not prompt when not focused', () => {
+  it('does not prompt when not focused', async () => {
     mockUseIsFocused.mockReturnValue(false);
 
-    renderHook(() => useNotificationPermission());
+    await renderHook(() => useNotificationPermission());
 
     jest.advanceTimersByTime(6000);
 
@@ -73,7 +74,7 @@ describe('useNotificationPermission', () => {
     mockRequestNotificationPermission.mockResolvedValue(1);
     mockAddDeviceToken.mockResolvedValue(undefined);
 
-    renderHook(() => useNotificationPermission());
+    await renderHook(() => useNotificationPermission());
 
     expect(mockRequestNotificationPermission).not.toHaveBeenCalled();
 
@@ -88,7 +89,7 @@ describe('useNotificationPermission', () => {
     mockRequestNotificationPermission.mockResolvedValue(1);
     mockAddDeviceToken.mockResolvedValue(undefined);
 
-    renderHook(() => useNotificationPermission());
+    await renderHook(() => useNotificationPermission());
 
     jest.advanceTimersByTime(5000);
 
@@ -102,7 +103,7 @@ describe('useNotificationPermission', () => {
     mockRequestNotificationPermission.mockResolvedValue(3);
     mockAddDeviceToken.mockResolvedValue(undefined);
 
-    renderHook(() => useNotificationPermission());
+    await renderHook(() => useNotificationPermission());
 
     jest.advanceTimersByTime(5000);
 
@@ -115,7 +116,7 @@ describe('useNotificationPermission', () => {
   it('does not add device token when permission is denied', async () => {
     mockRequestNotificationPermission.mockResolvedValue(0);
 
-    renderHook(() => useNotificationPermission());
+    await renderHook(() => useNotificationPermission());
 
     jest.advanceTimersByTime(5000);
 
@@ -125,10 +126,10 @@ describe('useNotificationPermission', () => {
     expect(mockAddDeviceToken).not.toHaveBeenCalled();
   });
 
-  it('clears timeout on unmount', () => {
-    const { unmount } = renderHook(() => useNotificationPermission());
+  it('clears timeout on unmount', async () => {
+    const { unmount } = await renderHook(() => useNotificationPermission());
 
-    unmount();
+    await unmount();
 
     jest.advanceTimersByTime(6000);
 

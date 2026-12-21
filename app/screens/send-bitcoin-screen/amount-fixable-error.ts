@@ -1,13 +1,13 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
+import { SelfCustodialErrorCode } from '@app/types/sdk-error-code';
 
 import {
   isSendAllErrorCode,
   MAX_SEND_ALL_REQUOTES,
+  type RequoteReason,
   requoteReasonFor,
   SEND_ALL_REQUOTE_CODES,
   SendAllErrorCode,
-  type RequoteReason,
 } from './send-all-error';
 
 const AMOUNT_ERROR_CODES: ReadonlySet<string> = new Set([

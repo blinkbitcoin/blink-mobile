@@ -1,7 +1,7 @@
 /* eslint-disable camelcase */
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 import { selfCustodialCreateWallet, selfCustodialRestoreWallet } from '@app/self-custodial/bridge';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 /** Threaded explicitly since the config functions stopped reading a global; the real
  *  value comes from `useLnurlServer()` at the calling hook. */
@@ -56,7 +56,9 @@ jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   StableBalanceActiveLabel: {
     Set: jest.fn().mockImplementation((args) => ({ tag: 'Set', inner: args })),
   },
-  MaxFee: { create: (p: Record<string, unknown>) => p },
+  MaxFee: {
+    create: (record: Record<string, unknown>) => ({ proportionalPpm: undefined, ...record }),
+  },
   MaxOnchainFee: {
     NetworkRecommended: jest
       .fn()
@@ -90,10 +92,12 @@ jest.mock('@app/self-custodial/storage/account-index', () => ({
   addSelfCustodialAccountId: jest.fn(),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: Error[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: Error[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 jest.mock('@app/self-custodial/logging', () => ({
   createSdkLogListener: jest.fn().mockReturnValue({ log: jest.fn() }),

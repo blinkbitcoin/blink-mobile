@@ -1,13 +1,13 @@
-import { RefObject, useCallback, useEffect, useRef } from 'react';
-import { AccessibilityInfo, TextInput, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { type RefObject, useCallback, useEffect, useRef } from 'react';
+import { AccessibilityInfo, type HostInstance } from 'react-native';
 
 /** Lets the screen transition settle first: TalkBack and VoiceOver land on the first
  *  element of a new screen themselves and would otherwise take the focus straight back. */
 export const INITIAL_FOCUS_DELAY_MS = 500;
 
 const focusForScreenReader = async (
-  target: RefObject<View | null> | undefined,
+  target: RefObject<HostInstance | null> | undefined,
   isStillFocused: () => boolean,
 ) => {
   const isScreenReaderOn = await AccessibilityInfo.isScreenReaderEnabled();
@@ -28,14 +28,19 @@ const focusForScreenReader = async (
  * focused as it arrives. A no-op when no screen reader runs.
  */
 export const useInitialAccessibilityFocus = (
-  target: RefObject<View | TextInput | null> | undefined,
+  target: RefObject<HostInstance | null> | undefined,
 ) => {
   const latestTargetRef = useRef(target);
-  latestTargetRef.current = target;
-  const focusTargetRef = useRef<RefObject<View | null> | undefined>(undefined);
-  if (!focusTargetRef.current) focusTargetRef.current = target;
+  const focusTargetRef = useRef<RefObject<HostInstance | null> | undefined>(target);
   const isAwaitingTargetRef = useRef(false);
   const isFocusedRef = useRef(false);
+
+  /** Kept in step after each render rather than during it (refs are not read or written
+   *  in render). Declared ahead of the effects below, so they see this render's target. */
+  useEffect(() => {
+    latestTargetRef.current = target;
+    if (!focusTargetRef.current) focusTargetRef.current = target;
+  });
 
   useFocusEffect(
     useCallback(() => {

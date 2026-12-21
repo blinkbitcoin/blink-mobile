@@ -1,12 +1,15 @@
-import React from 'react';
-import { View } from 'react-native';
-import { Text, useTheme } from '@rn-vui/themed';
-
 import { InfoSection, MultiLineField } from '@app/components/card-screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useCourierDelivery } from '@app/screens/card-screen/hooks';
-import { CardDesign, CardDesignType, ShippingAddress } from '@app/screens/card-screen/types';
+import {
+  CardDesign,
+  type CardDesignType,
+  type ShippingAddress,
+} from '@app/screens/card-screen/types';
 import { addressToLines } from '@app/screens/card-screen/utils';
+import { Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 import { useSharedStepStyles } from './shared-styles';
 

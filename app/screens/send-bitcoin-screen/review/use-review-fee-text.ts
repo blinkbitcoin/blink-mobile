@@ -1,16 +1,15 @@
-import { PaymentType } from '@blinkbitcoin/blink-client';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks';
+import { useTranslateSdkError } from '@app/hooks/use-translate-sdk-error';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { useTranslateSdkError } from '@app/self-custodial/hooks';
-import { isSelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
 import { DisplayCurrency, toBtcMoneyAmount, ZeroUsdMoneyAmount } from '@app/types/amounts';
 import { SATS_DISPLAY_CURRENCY } from '@app/types/price';
+import { isSelfCustodialErrorCode } from '@app/types/sdk-error-code';
+import { PaymentType } from '@blinkbitcoin/blink-client';
 
-import { PaymentDetail, PaymentDetailType } from '../payment-details/index.types';
+import type { PaymentDetail, PaymentDetailType } from '../payment-details/index.types';
 import { useSendAllErrorCopy } from '../send-all-error';
-import { FeeType } from '../use-fee';
+import type { FeeType } from '../use-fee';
 
 /** A Lightning fee is the route's estimate, so even a zero can end up costing something. */
 const ESTIMATED_FEE_PAYMENT_TYPES: ReadonlySet<PaymentDetailType> = new Set([

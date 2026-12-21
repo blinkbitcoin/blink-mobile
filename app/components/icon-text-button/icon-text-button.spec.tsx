@@ -1,8 +1,7 @@
-import React from 'react';
-import { Text as RNText, View } from 'react-native';
-import { render, fireEvent } from '@testing-library/react-native';
-
 import { IconTextButton } from '@app/components/icon-text-button';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
+import { Text as RNText, View } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => ({
   Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
@@ -21,11 +20,11 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, color }: { name: string; size: number; color: string }) => (
-    <View testID={`galoy-icon-${name}`}>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, color }: { name: string; size: number; color: string }) => (
+    <View testID={`blink-icon-${name}`}>
       <RNText>{name}</RNText>
-      <RNText testID={`galoy-icon-${name}-color`}>{color}</RNText>
+      <RNText testID={`blink-icon-${name}-color`}>{color}</RNText>
     </View>
   ),
 }));
@@ -44,122 +43,126 @@ describe('IconTextButton', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<IconTextButton {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<IconTextButton {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays the label text', () => {
-      const { getByText } = render(<IconTextButton {...defaultProps} />);
+    it('displays the label text', async () => {
+      const { getByText } = await render(<IconTextButton {...defaultProps} />);
 
       expect(getByText('View on map')).toBeTruthy();
     });
 
-    it('renders the icon', () => {
-      const { getByTestId } = render(<IconTextButton {...defaultProps} />);
+    it('renders the icon', async () => {
+      const { getByTestId } = await render(<IconTextButton {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-map')).toBeTruthy();
+      expect(getByTestId('blink-icon-map')).toBeTruthy();
     });
 
-    it('renders with different icon', () => {
-      const { getByTestId } = render(<IconTextButton {...defaultProps} icon="download" />);
+    it('renders with different icon', async () => {
+      const { getByTestId } = await render(<IconTextButton {...defaultProps} icon="download" />);
 
-      expect(getByTestId('galoy-icon-download')).toBeTruthy();
+      expect(getByTestId('blink-icon-download')).toBeTruthy();
     });
 
-    it('renders with different label', () => {
-      const { getByText } = render(<IconTextButton {...defaultProps} label="Download receipt" />);
+    it('renders with different label', async () => {
+      const { getByText } = await render(
+        <IconTextButton {...defaultProps} label="Download receipt" />,
+      );
 
       expect(getByText('Download receipt')).toBeTruthy();
     });
   });
 
   describe('interactions', () => {
-    it('calls onPress when pressed', () => {
-      const { getByText } = render(<IconTextButton {...defaultProps} />);
+    it('calls onPress when pressed', async () => {
+      const { getByText } = await render(<IconTextButton {...defaultProps} />);
 
-      fireEvent.press(getByText('View on map'));
+      await fireEvent.press(getByText('View on map'));
 
       expect(mockOnPress).toHaveBeenCalledTimes(1);
     });
 
-    it('calls onPress multiple times when pressed multiple times', () => {
-      const { getByText } = render(<IconTextButton {...defaultProps} />);
+    it('calls onPress multiple times when pressed multiple times', async () => {
+      const { getByText } = await render(<IconTextButton {...defaultProps} />);
 
       const button = getByText('View on map');
-      fireEvent.press(button);
-      fireEvent.press(button);
-      fireEvent.press(button);
+      await fireEvent.press(button);
+      await fireEvent.press(button);
+      await fireEvent.press(button);
 
       expect(mockOnPress).toHaveBeenCalledTimes(3);
     });
 
-    it('calls updated callback when reference changes', () => {
+    it('calls updated callback when reference changes', async () => {
       const firstOnPress = jest.fn();
       const secondOnPress = jest.fn();
 
-      const { getByText, rerender } = render(
+      const { getByText, rerender } = await render(
         <IconTextButton {...defaultProps} onPress={firstOnPress} />,
       );
 
-      fireEvent.press(getByText('View on map'));
+      await fireEvent.press(getByText('View on map'));
       expect(firstOnPress).toHaveBeenCalledTimes(1);
 
-      rerender(<IconTextButton {...defaultProps} onPress={secondOnPress} />);
+      await rerender(<IconTextButton {...defaultProps} onPress={secondOnPress} />);
 
-      fireEvent.press(getByText('View on map'));
+      await fireEvent.press(getByText('View on map'));
       expect(secondOnPress).toHaveBeenCalledTimes(1);
       expect(firstOnPress).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('custom colors', () => {
-    it('renders with custom icon color', () => {
-      const { getByTestId } = render(<IconTextButton {...defaultProps} iconColor="#FF0000" />);
+    it('renders with custom icon color', async () => {
+      const { getByTestId } = await render(
+        <IconTextButton {...defaultProps} iconColor="#FF0000" />,
+      );
 
-      expect(getByTestId('galoy-icon-map-color').props.children).toBe('#FF0000');
+      expect(getByTestId('blink-icon-map-color').props.children).toBe('#FF0000');
     });
 
-    it('renders with custom text color', () => {
-      const { getByText } = render(<IconTextButton {...defaultProps} textColor="#FF0000" />);
+    it('renders with custom text color', async () => {
+      const { getByText } = await render(<IconTextButton {...defaultProps} textColor="#FF0000" />);
 
       expect(getByText('View on map')).toBeTruthy();
     });
 
-    it('renders with both custom icon and text colors', () => {
-      const { getByText, getByTestId } = render(
+    it('renders with both custom icon and text colors', async () => {
+      const { getByText, getByTestId } = await render(
         <IconTextButton {...defaultProps} iconColor="#FF0000" textColor="#FF0000" />,
       );
 
       expect(getByText('View on map')).toBeTruthy();
-      expect(getByTestId('galoy-icon-map-color').props.children).toBe('#FF0000');
+      expect(getByTestId('blink-icon-map-color').props.children).toBe('#FF0000');
     });
 
-    it('uses default colors when not provided', () => {
-      const { getByTestId } = render(<IconTextButton {...defaultProps} />);
+    it('uses default colors when not provided', async () => {
+      const { getByTestId } = await render(<IconTextButton {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-map-color').props.children).toBe('#F7931A');
+      expect(getByTestId('blink-icon-map-color').props.children).toBe('#F7931A');
     });
   });
 
   describe('accessibility', () => {
-    it('has correct accessibility role', () => {
-      const { getByRole } = render(<IconTextButton {...defaultProps} />);
+    it('has correct accessibility role', async () => {
+      const { getByRole } = await render(<IconTextButton {...defaultProps} />);
 
       expect(getByRole('button')).toBeTruthy();
     });
 
-    it('has correct accessibility label', () => {
-      const { getByLabelText } = render(<IconTextButton {...defaultProps} />);
+    it('has correct accessibility label', async () => {
+      const { getByLabelText } = await render(<IconTextButton {...defaultProps} />);
 
       expect(getByLabelText('View on map')).toBeTruthy();
     });
   });
 
   describe('report issue button', () => {
-    it('renders report issue button with error color', () => {
-      const { getByText, getByTestId } = render(
+    it('renders report issue button with error color', async () => {
+      const { getByText, getByTestId } = await render(
         <IconTextButton
           icon="report-flag"
           label="Report issue"
@@ -170,7 +173,7 @@ describe('IconTextButton', () => {
       );
 
       expect(getByText('Report issue')).toBeTruthy();
-      expect(getByTestId('galoy-icon-report-flag')).toBeTruthy();
+      expect(getByTestId('blink-icon-report-flag')).toBeTruthy();
     });
   });
 });

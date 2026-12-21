@@ -1,11 +1,13 @@
-import * as React from 'react';
-import { RouteProp, useNavigation, useFocusEffect } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { useI18nContext } from '@app/i18n/i18n-react';
 import { useSettingsScreenQuery } from '@app/graphql/generated';
 import { useLevel1DailyLimit } from '@app/hooks';
-import { OnboardingStackParamList, RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type {
+  OnboardingStackParamList,
+  RootStackParamList,
+} from '@app/navigation/stack-param-lists';
+import { type RouteProp, useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import * as React from 'react';
 
 import { OnboardingLayout } from './onboarding-layout';
 

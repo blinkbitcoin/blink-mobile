@@ -27,94 +27,94 @@ describe('useTransferBlockedGuard', () => {
     jest.clearAllMocks();
   });
 
-  it('returns false and does not dispatch when transfers are not blocked', () => {
+  it('returns false and does not dispatch when transfers are not blocked', async () => {
     mockUseTransferGate.mockReturnValue(NOT_BLOCKED);
 
-    const { result } = renderHook(() => useTransferBlockedGuard());
+    const { result } = await renderHook(() => useTransferBlockedGuard());
 
     expect(result.current).toEqual({ isGated: false, isRegionPending: false });
     expect(mockDispatch).not.toHaveBeenCalled();
     expect(mockReset).not.toHaveBeenCalled();
   });
 
-  it('returns true and dispatches a reset to Primary when transfers are blocked', () => {
+  it('returns true and dispatches a reset to Primary when transfers are blocked', async () => {
     mockUseTransferGate.mockReturnValue(BLOCKED);
 
-    const { result } = renderHook(() => useTransferBlockedGuard());
+    const { result } = await renderHook(() => useTransferBlockedGuard());
 
     expect(result.current).toEqual({ isGated: true, isRegionPending: false });
     expect(mockReset).toHaveBeenCalledWith({ index: 0, routes: [{ name: 'Primary' }] });
     expect(mockDispatch).toHaveBeenCalledWith(mockResetAction);
   });
 
-  it('reports a wait, not a block, while the region is still resolving', () => {
+  it('reports a wait, not a block, while the region is still resolving', async () => {
     mockUseTransferGate.mockReturnValue(REGION_PENDING);
 
-    const { result } = renderHook(() => useTransferBlockedGuard());
+    const { result } = await renderHook(() => useTransferBlockedGuard());
 
     expect(result.current).toEqual({ isGated: false, isRegionPending: true });
     expect(mockDispatch).not.toHaveBeenCalled();
   });
 
-  it('bounces only once the pending region resolves to a block', () => {
+  it('bounces only once the pending region resolves to a block', async () => {
     mockUseTransferGate.mockReturnValue(REGION_PENDING);
-    const { rerender } = renderHook(() => useTransferBlockedGuard());
+    const { rerender } = await renderHook(() => useTransferBlockedGuard());
 
     expect(mockDispatch).not.toHaveBeenCalled();
 
     mockUseTransferGate.mockReturnValue(BLOCKED);
-    rerender({});
+    await rerender({});
 
     expect(mockDispatch).toHaveBeenCalledTimes(1);
   });
 
-  it('never bounces when the pending region resolves to no block', () => {
+  it('never bounces when the pending region resolves to no block', async () => {
     mockUseTransferGate.mockReturnValue(REGION_PENDING);
-    const { result, rerender } = renderHook(() => useTransferBlockedGuard());
+    const { result, rerender } = await renderHook(() => useTransferBlockedGuard());
 
     mockUseTransferGate.mockReturnValue(NOT_BLOCKED);
-    rerender({});
+    await rerender({});
 
     expect(result.current).toEqual({ isGated: false, isRegionPending: false });
     expect(mockDispatch).not.toHaveBeenCalled();
   });
 
-  it('dispatches exactly once even after re-renders with the same blocked value', () => {
+  it('dispatches exactly once even after re-renders with the same blocked value', async () => {
     mockUseTransferGate.mockReturnValue(BLOCKED);
 
-    const { rerender } = renderHook(() => useTransferBlockedGuard());
-    rerender({});
+    const { rerender } = await renderHook(() => useTransferBlockedGuard());
+    await rerender({});
 
     expect(mockDispatch).toHaveBeenCalledTimes(1);
   });
 
-  it('dispatches when transfers become blocked after mount', () => {
+  it('dispatches when transfers become blocked after mount', async () => {
     mockUseTransferGate.mockReturnValue(NOT_BLOCKED);
-    const { rerender } = renderHook(() => useTransferBlockedGuard());
+    const { rerender } = await renderHook(() => useTransferBlockedGuard());
 
     expect(mockDispatch).not.toHaveBeenCalled();
 
     mockUseTransferGate.mockReturnValue(BLOCKED);
-    rerender({});
+    await rerender({});
 
     expect(mockDispatch).toHaveBeenCalledTimes(1);
   });
 
   /** The migration conversion turns the guard off so a blocked-transfer user can empty
    *  their dollar balance instead of being bounced home. */
-  it('stays off and never bounces when disabled, even while blocked', () => {
+  it('stays off and never bounces when disabled, even while blocked', async () => {
     mockUseTransferGate.mockReturnValue(BLOCKED);
 
-    const { result } = renderHook(() => useTransferBlockedGuard({ enabled: false }));
+    const { result } = await renderHook(() => useTransferBlockedGuard({ enabled: false }));
 
     expect(result.current).toEqual({ isGated: false, isRegionPending: false });
     expect(mockDispatch).not.toHaveBeenCalled();
   });
 
-  it('stays off when disabled while the region is still resolving', () => {
+  it('stays off when disabled while the region is still resolving', async () => {
     mockUseTransferGate.mockReturnValue(REGION_PENDING);
 
-    const { result } = renderHook(() => useTransferBlockedGuard({ enabled: false }));
+    const { result } = await renderHook(() => useTransferBlockedGuard({ enabled: false }));
 
     expect(result.current).toEqual({ isGated: false, isRegionPending: false });
     expect(mockDispatch).not.toHaveBeenCalled();

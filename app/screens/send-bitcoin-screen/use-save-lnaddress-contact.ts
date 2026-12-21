@@ -1,13 +1,12 @@
-import React from 'react';
 import { gql } from '@apollo/client';
-import { utils as lnurlUtils } from 'lnurl-pay';
-import { PaymentType } from '@blinkbitcoin/blink-client';
-
 import { ContactType, useContactCreateMutation } from '@app/graphql/generated';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { findOrCreateContact as bridgeFindOrCreateContact } from '@app/self-custodial/bridge';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { errorKind, logBreadcrumb } from '@app/utils/error-reporting';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import { utils as lnurlUtils } from 'lnurl-pay';
+import React from 'react';
 
 gql`
   mutation contactCreate($input: ContactCreateInput!) {

@@ -1,11 +1,10 @@
-import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
-import { staticSurface } from '@app/rne-theme/surfaces';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { TouchableOpacity, View } from 'react-native';
 
 type MultiLineFieldProps = {
   lines: string[];
@@ -27,15 +26,16 @@ export const MultiLineField: React.FC<MultiLineFieldProps> = ({
 
   const content = (
     <View style={[styles.container, !onPress && styles.static]}>
-      {leftIcon && <GaloyIcon name={leftIcon} size={16} />}
+      {leftIcon && <BlinkIcon name={leftIcon} size={16} />}
       <View style={styles.textContainer}>
         {lines.map((line, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: lines are plain strings that may repeat; a content key would change reconciliation
           <Text key={index} style={styles.text}>
             {line}
           </Text>
         ))}
       </View>
-      {rightIcon && <GaloyIcon name={rightIcon} size={20} color={colors.accent} />}
+      {rightIcon && <BlinkIcon name={rightIcon} size={20} color={colors.accent} />}
     </View>
   );
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback, DependencyList } from 'react';
+import { type DependencyList, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
 export type DebouncedControl = {
   cancel: () => void;
@@ -28,7 +28,9 @@ export const useDebouncedEffect: (...args: UseDebouncedEffectArgs) => DebouncedC
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const leadingCalledRef = useRef(false);
   const cbRef = useRef(callback);
-  cbRef.current = callback;
+  useLayoutEffect(() => {
+    cbRef.current = callback;
+  });
 
   useEffect(() => {
     if (!enabled) {

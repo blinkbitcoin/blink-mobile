@@ -1,20 +1,27 @@
+import { recordAppError, toError } from '@app/utils/error-reporting';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { recordAppError, toError } from '@app/utils/error-reporting';
-
 import { fetchPlaceDetails } from './api';
-import { BtcMapPlaceDetails } from './types';
+import type { BtcMapPlaceDetails } from './types';
 
 type State = {
-  // The place this state describes, so a consumer can tell whether what it is
-  // holding belongs to the place it is currently drawing.
+  // The place (and attempt) this state describes, so a consumer can tell whether
+  // what it is holding belongs to the place it is currently drawing.
   id?: number;
+  attempt: number;
   details: BtcMapPlaceDetails | null;
   isLoading: boolean;
   hasError: boolean;
 };
 
-const IDLE: State = { id: undefined, details: null, isLoading: false, hasError: false };
+/** What a request for `id` starts from: idle without an id, loading with one. */
+const initialStateFor = (id: number | undefined, attempt: number): State => ({
+  id,
+  attempt,
+  details: null,
+  isLoading: Boolean(id),
+  hasError: false,
+});
 
 /**
  * Everything about one place beyond its pin.
@@ -24,8 +31,13 @@ const IDLE: State = { id: undefined, details: null, isLoading: false, hasError: 
  * BTC Map has no batch endpoint, which makes on-demand the only option anyway.
  */
 export const useBtcMapPlaceDetails = (id?: number) => {
-  const [state, setState] = useState<State>(IDLE);
   const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState<State>(() => initialStateFor(id, attempt));
+
+  // A new id or a retry starts over from idle or loading before anything is shown.
+  if (state.id !== id || state.attempt !== attempt) {
+    setState(initialStateFor(id, attempt));
+  }
 
   // Identifies the request, not the place: tapping A then B then A again leaves
   // two live requests for A, and only the newest of them may write state.
@@ -35,24 +47,17 @@ export const useBtcMapPlaceDetails = (id?: number) => {
     requestRef.current += 1;
     const request = requestRef.current;
 
-    if (!id) {
-      setState(IDLE);
-      return;
-    }
-
-    // Set synchronously with the id change rather than in a later effect, so no
-    // frame ever pairs one place's identity with another's details.
-    setState({ id, details: null, isLoading: true, hasError: false });
+    if (!id) return;
 
     const load = async () => {
       try {
         const details = await fetchPlaceDetails(id);
         if (requestRef.current !== request) return;
-        setState({ id, details, isLoading: false, hasError: false });
+        setState({ id, attempt, details, isLoading: false, hasError: false });
       } catch (error) {
         recordAppError(toError(error), { dedupKey: 'btcmap-place-details' });
         if (requestRef.current !== request) return;
-        setState({ id, details: null, isLoading: false, hasError: true });
+        setState({ id, attempt, details: null, isLoading: false, hasError: true });
       }
     };
 
@@ -63,7 +68,7 @@ export const useBtcMapPlaceDetails = (id?: number) => {
 
   // A render can run before the effect that reacts to a new id, so anything the
   // previous place loaded is withheld until the state catches up.
-  const isCurrent = state.id === id;
+  const isCurrent = state.id === id && state.attempt === attempt;
   return {
     details: isCurrent ? state.details : null,
     isLoading: isCurrent ? state.isLoading : Boolean(id),

@@ -1,25 +1,24 @@
-import { CountryCode } from 'libphonenumber-js/mobile';
-import { Region } from 'react-native-maps';
-
-import { ApolloClient, gql } from '@apollo/client';
+import { type ApolloClient, gql } from '@apollo/client';
+import type { CountryCode } from 'libphonenumber-js/mobile';
+import type { Region } from 'react-native-maps';
 
 import {
   BetaDocument,
-  BetaQuery,
+  type BetaQuery,
   CountryCodeDocument,
-  CountryCodeQuery,
-  InnerCircleValueDocument,
-  InnerCircleValueQuery,
-  IntroducingCirclesModalShownDocument,
-  IntroducingCirclesModalShownQuery,
-  RegionDocument,
-  RegionQuery,
-  UpgradeModalLastShownAtDocument,
-  UpgradeModalLastShownAtQuery,
+  type CountryCodeQuery,
   DeviceSessionCountDocument,
-  DeviceSessionCountQuery,
+  type DeviceSessionCountQuery,
+  InnerCircleValueDocument,
+  type InnerCircleValueQuery,
+  IntroducingCirclesModalShownDocument,
+  type IntroducingCirclesModalShownQuery,
+  RegionDocument,
+  type RegionQuery,
   TxLastSeenDocument,
-  TxLastSeenQuery,
+  type TxLastSeenQuery,
+  UpgradeModalLastShownAtDocument,
+  type UpgradeModalLastShownAtQuery,
   WalletCurrency,
 } from './generated';
 
@@ -80,7 +79,7 @@ export default gql`
   }
 `;
 
-export const activateBeta = (client: ApolloClient<unknown>, status: boolean) => {
+export const activateBeta = (client: ApolloClient, status: boolean) => {
   try {
     client.writeQuery<BetaQuery>({
       query: BetaDocument,
@@ -90,11 +89,12 @@ export const activateBeta = (client: ApolloClient<unknown>, status: boolean) => 
       },
     });
   } catch {
+    // biome-ignore lint/suspicious/noConsole: intentional diagnostic for a failed Apollo cache write
     console.warn('impossible to update beta');
   }
 };
 
-export const updateCountryCode = (client: ApolloClient<unknown>, countryCode: CountryCode) => {
+export const updateCountryCode = (client: ApolloClient, countryCode: CountryCode) => {
   try {
     client.writeQuery<CountryCodeQuery>({
       query: CountryCodeDocument,
@@ -104,11 +104,12 @@ export const updateCountryCode = (client: ApolloClient<unknown>, countryCode: Co
       },
     });
   } catch {
+    // biome-ignore lint/suspicious/noConsole: intentional diagnostic for a failed Apollo cache write
     console.warn('impossible to update country code');
   }
 };
 
-export const updateMapLastCoords = (client: ApolloClient<unknown>, region: Region) => {
+export const updateMapLastCoords = (client: ApolloClient, region: Region) => {
   try {
     client.writeQuery<RegionQuery>({
       query: RegionDocument,
@@ -121,11 +122,12 @@ export const updateMapLastCoords = (client: ApolloClient<unknown>, region: Regio
       },
     });
   } catch {
+    // biome-ignore lint/suspicious/noConsole: intentional diagnostic for a failed Apollo cache write
     console.warn('impossible to update map last coords');
   }
 };
 
-export const setIntroducingCirclesModalShown = (client: ApolloClient<unknown>) => {
+export const setIntroducingCirclesModalShown = (client: ApolloClient) => {
   try {
     client.writeQuery<IntroducingCirclesModalShownQuery>({
       query: IntroducingCirclesModalShownDocument,
@@ -135,14 +137,12 @@ export const setIntroducingCirclesModalShown = (client: ApolloClient<unknown>) =
       },
     });
   } catch {
+    // biome-ignore lint/suspicious/noConsole: intentional diagnostic for a failed Apollo cache write
     console.warn('unable to update introducingCirclesModalShown');
   }
 };
 
-export const setInnerCircleCachedValue = (
-  client: ApolloClient<unknown>,
-  innerCircleValue: number,
-) => {
+export const setInnerCircleCachedValue = (client: ApolloClient, innerCircleValue: number) => {
   try {
     client.writeQuery<InnerCircleValueQuery>({
       query: InnerCircleValueDocument,
@@ -152,12 +152,13 @@ export const setInnerCircleCachedValue = (
       },
     });
   } catch {
+    // biome-ignore lint/suspicious/noConsole: intentional diagnostic for a failed Apollo cache write
     console.warn('unable to update InnerCircleValueDocument');
   }
 };
 
 export const setUpgradeModalLastShownAt = (
-  client: ApolloClient<unknown>,
+  client: ApolloClient,
   isoDatetime: string | null,
 ): string | null => {
   try {
@@ -174,10 +175,7 @@ export const setUpgradeModalLastShownAt = (
   }
 };
 
-export const setDeviceSessionCount = (
-  client: ApolloClient<unknown>,
-  count: number,
-): number | null => {
+export const setDeviceSessionCount = (client: ApolloClient, count: number): number | null => {
   try {
     client.writeQuery<DeviceSessionCountQuery>({
       query: DeviceSessionCountDocument,
@@ -190,7 +188,7 @@ export const setDeviceSessionCount = (
 };
 
 export const updateDeviceSessionCount = (
-  client: ApolloClient<unknown>,
+  client: ApolloClient,
   { reset = false }: { reset?: boolean } = {},
 ): number | null => {
   if (reset) return setDeviceSessionCount(client, 0);
@@ -209,7 +207,7 @@ export const markTxLastSeenId = ({
   currency,
   id,
 }: {
-  client: ApolloClient<unknown>;
+  client: ApolloClient;
   accountId: string;
   currency: WalletCurrency;
   id: string;
@@ -238,6 +236,7 @@ export const markTxLastSeenId = ({
 
     return id;
   } catch (err) {
+    // biome-ignore lint/suspicious/noConsole: intentional diagnostic for a failed Apollo cache write
     console.error('Failed to mark transaction as seen:', err);
     return null;
   }

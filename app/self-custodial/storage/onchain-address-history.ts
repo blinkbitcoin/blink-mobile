@@ -1,7 +1,6 @@
+import { recordAppError } from '@app/utils/error-reporting';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { address as bitcoinAddress } from 'bitcoinjs-lib';
-
-import { recordAppError } from '@app/utils/error-reporting';
 
 /**
  * Every on-chain address the receive screen handed out, per account, newest last. Kept
