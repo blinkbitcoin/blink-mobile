@@ -24,7 +24,7 @@ import {
   SendAttempt,
   SendAttemptTarget,
 } from "@app/types/send-attempt"
-import { TxDirection, TxStatus } from "@app/graphql/generated"
+import { TxDirection, TxStatus, WalletCurrency } from "@app/graphql/generated"
 import { destinationKeyOf } from "@app/utils/send-destination-key"
 import type { ApolloClient } from "@apollo/client"
 
@@ -90,7 +90,10 @@ const paymentFound: FoundPayment = {
   createdAt: 1_799_999_500,
 }
 
-const FOUND: LedgerLookup = { status: "found", payment: paymentFound }
+/** The attempt's own payment, as the history ties it to the attempt. */
+const FOUND: LedgerLookup = { status: "found", payment: paymentFound, isOwn: true }
+/** A payment to the destination the history doesn't tie to the attempt. */
+const FOUND_THERE: LedgerLookup = { status: "found", payment: paymentFound, isOwn: false }
 const NOT_FOUND: LedgerLookup = { status: "notFound" }
 const UNREADABLE: LedgerLookup = { status: "unreadable" }
 
@@ -387,9 +390,9 @@ describe("guardSendWith, a send after an earlier attempt to the destination", ()
     expect(lookUp).toHaveBeenCalledTimes(1)
   })
 
-  /** #4504 review, round 4: a Blink user takes other payments too, so a payment found
-   *  there, past the wait, is never told as the attempt's: the sender checks their
-   *  history, and the next send is theirs to make. */
+  /** A Blink user takes other payments too, so a payment found there that the history
+   *  doesn't tie to the attempt is, past the wait, never told as the attempt's: the
+   *  sender checks their history, and the next send is theirs to make. */
   it.each([
     {
       which: "the same amount",
@@ -397,10 +400,10 @@ describe("guardSendWith, a send after an earlier attempt to the destination", ()
     },
     { which: "another amount", request: { entered: "SAT:500", settlement: "BTC:500" } },
   ])(
-    "sends the sender to their history over a payment found at a Blink user, for $which",
+    "sends the sender to their history over an untied payment found at a Blink user, for $which",
     async ({ request }) => {
       const store = withEarlier({ request })
-      const lookUp = jest.fn(async () => FOUND)
+      const lookUp = jest.fn(async () => FOUND_THERE)
       const { send, answerOf } = sendAnswering(SendAnswer.Unknown)
       const guard = guardSendWith(depsWith(store, { lookUp }))
 
@@ -414,10 +417,10 @@ describe("guardSendWith, a send after an earlier attempt to the destination", ()
   )
 
   it.each([
-    ["has landed", FOUND],
+    ["has landed", FOUND_THERE],
     [
       "is still on its way",
-      { status: "found", payment: { ...paymentFound, status: "PENDING" } },
+      { status: "found", payment: { ...paymentFound, status: "PENDING" }, isOwn: false },
     ],
   ] as [string, LedgerLookup][])(
     "keeps an attempt to a Blink user that could still land over another payment there that %s",
@@ -805,17 +808,16 @@ describe("guardSendWith, a send answered with a 409", () => {
     expect(store.held.size).toBe(0)
   })
 
-  /** #4504 review, round 4: a Blink user takes other payments too, so a payment found
-   *  there is never this attempt's outcome: the attempt reached the backend and may still
-   *  be landing behind it, so it stays held, and nothing is told as paid. */
+  /** A payment there the history doesn't tie to the attempt is never its outcome while
+   *  it could still be landing behind it: it stays held, and nothing is told as paid. */
   it.each([
-    ["has landed", FOUND],
+    ["has landed", FOUND_THERE],
     [
       "is still on its way",
-      { status: "found", payment: { ...paymentFound, status: "PENDING" } },
+      { status: "found", payment: { ...paymentFound, status: "PENDING" }, isOwn: false },
     ],
   ] as [string, LedgerLookup][])(
-    "keeps the attempt to a Blink user whose 409 turns up a payment there that %s",
+    "keeps the attempt to a Blink user whose 409 turns up an untied payment there that %s",
     async (_, lookup) => {
       const store = fakeStore()
       const deps = depsWith(store, { lookUp: jest.fn(async () => lookup) })
@@ -929,13 +931,16 @@ describe("guardSendWith, no second payment while the first is on its way", () =>
   const pendingSend = (overrides: Partial<CustodialSendAttempt> = {}) =>
     storedAttempt({
       request: sameRequest,
-      answeredPendingAtMs: NOW_MS - 60_000,
       ...overrides,
     })
+  /** A payment there on its way that the history doesn't tie to the attempt. */
   const stillPending: LedgerLookup = {
     status: "found",
     payment: { ...paymentFound, status: "PENDING" },
+    isOwn: false,
   }
+  /** The attempt's own payment, still on its way. */
+  const ownStillPending: LedgerLookup = { ...stillPending, isOwn: true }
 
   it("keeps a send answered as pending, apart from the attempt it takes back", async () => {
     const store = fakeStore()
@@ -948,7 +953,6 @@ describe("guardSendWith, no second payment while the first is on its way", () =>
       expect.objectContaining({
         idempotencyKey: KEY,
         request: sameRequest,
-        answeredPendingAtMs: NOW_MS,
       }),
     ])
   })
@@ -971,7 +975,7 @@ describe("guardSendWith, no second payment while the first is on its way", () =>
       [],
       [[INVOICE_DESTINATION, pendingSend({ finder: BY_PAYMENT_HASH })]],
     )
-    const deps = depsWith(store, { lookUp: jest.fn(async () => stillPending) })
+    const deps = depsWith(store, { lookUp: jest.fn(async () => ownStillPending) })
     const { send } = sendAnswering()
 
     const guarded = await guardSendWith(deps)({ attempt: toInvoice(), send, answerOf })
@@ -982,11 +986,10 @@ describe("guardSendWith, no second payment while the first is on its way", () =>
     })
   })
 
-  /** #4504 review, round 4: to a Blink user, another payment there that settled, or this
-   *  one missing from the history, never releases a pending send that could still be
-   *  landing. */
+  /** To a Blink user, an untied payment there that settled, or this one missing from the
+   *  history, never releases a pending send that could still be landing. */
   it.each([
-    ["only another payment there has settled", FOUND],
+    ["only another payment there has settled", FOUND_THERE],
     ["it is missing from the history", NOT_FOUND],
   ])(
     "keeps a pending send to a Blink user that could still land while %s",
@@ -1099,7 +1102,7 @@ describe("guardSendWith, no second payment while the first is on its way", () =>
     expect(guarded).toEqual({ kind: "earlierPaymentPending" })
     expect(store.held.size).toBe(0)
     expect(store.pendingTo("user:alice")).toEqual([
-      expect.objectContaining({ idempotencyKey: OTHER_KEY, answeredPendingAtMs: NOW_MS }),
+      expect.objectContaining({ idempotencyKey: OTHER_KEY }),
     ])
     /** A Blink user takes other payments too: the one found may not be this attempt's. */
     expect(store.pendingTo("user:alice")[0].pendingTransactionId).toBeUndefined()
@@ -1115,7 +1118,7 @@ describe("guardSendWith, no second payment while the first is on its way", () =>
         }),
       ],
     ])
-    const deps = depsWith(store, { lookUp: jest.fn(async () => stillPending) })
+    const deps = depsWith(store, { lookUp: jest.fn(async () => ownStillPending) })
     const { send } = sendAnswering()
 
     await guardSendWith(deps)({ attempt: toInvoice(), send, answerOf })
@@ -1163,7 +1166,7 @@ describe("guardSendWith, no second payment while the first is on its way", () =>
 
   it("keeps an invoice send whose 409 turns up its payment still pending", async () => {
     const store = fakeStore()
-    const deps = depsWith(store, { lookUp: jest.fn(async () => stillPending) })
+    const deps = depsWith(store, { lookUp: jest.fn(async () => ownStillPending) })
     const send = jest.fn().mockRejectedValue(CONFLICT)
 
     const guarded = await guardSendWith(deps)({
@@ -1180,10 +1183,10 @@ describe("guardSendWith, no second payment while the first is on its way", () =>
 })
 
 /**
- * #4504 review, rounds 3 and 4: an address or a Blink user takes other payments too, so a
- * lost or pending send there is never bound to, settled by, released by or told as paid
- * by another payment there. Driven through the real ledger lookup, against the history
- * the backend answers with.
+ * An address or a Blink user takes other payments too, so a lost or pending send there is
+ * never bound to, settled by, released by or told as paid by another payment there; only
+ * the one send there for its amount is its own. Driven through the real ledger lookup,
+ * against the history the backend answers with.
  */
 describe("guardSendWith, sends to an address or a Blink user over the real ledger lookup", () => {
   const ADDRESS = "bc1qaddress"
@@ -1204,19 +1207,28 @@ describe("guardSendWith, sends to an address or a Blink user over the real ledge
       ...overrides,
     })
 
-  /** A send of the wallet's to the address, after the attempt went out. */
-  const sendTx = (id: string, status: TxStatus) => ({
+  /** Sats no attempt here asks for. */
+  const ANOTHER_AMOUNT = 700
+  const ONCHAIN_FEE = 150
+  /** A send of the wallet's to the address, after the attempt went out: the history counts
+   *  its fee into the amount that left the wallet. */
+  const sendTx = (id: string, status: TxStatus, sats = ANOTHER_AMOUNT) => ({
     __typename: "Transaction" as const,
     id,
     status,
     direction: TxDirection.Send,
     createdAt: 1_799_999_500,
+    settlementAmount: -(sats + ONCHAIN_FEE),
+    settlementFee: ONCHAIN_FEE,
+    settlementCurrency: WalletCurrency.Btc,
     initiationVia: { __typename: "InitiationViaOnChain" as const },
   })
   /** A send of the wallet's to Alice, stamped after an attempt made now went out. */
-  const sendToAliceTx = (id: string, status: TxStatus) => ({
+  const sendToAliceTx = (id: string, status: TxStatus, sats = ANOTHER_AMOUNT) => ({
     ...sendTx(id, status),
     createdAt: 1_800_000_000,
+    settlementAmount: -sats,
+    settlementFee: 0,
     initiationVia: {
       __typename: "InitiationViaIntraLedger" as const,
       counterPartyWalletId: "wallet-alice",
@@ -1255,6 +1267,17 @@ describe("guardSendWith, sends to an address or a Blink user over the real ledge
       }),
     )
   const THIRD_KEY = "33333333-3333-4333-8333-333333333333"
+  /** What finds a send to the attempt's target, as its stored attempt keeps it. */
+  const storedFinderOf = ({ target }: SendAttempt): CustodialSendAttempt["finder"] =>
+    target.kind === "address"
+      ? { kind: "address", address: target.address }
+      : target.kind === "user"
+        ? {
+            kind: "user",
+            recipientWalletId: target.recipientWalletId,
+            username: target.username,
+          }
+        : BY_PAYMENT_HASH
 
   it("binds no other payment's id to a lost send, and waits for its own to settle", async () => {
     const store = fakeStore([[ADDRESS_DESTINATION, lostToAddress()]])
@@ -1369,7 +1392,6 @@ describe("guardSendWith, sends to an address or a Blink user over the real ledge
           ADDRESS_DESTINATION,
           lostToAddress({
             lastSentAtMs: NOW_MS - 60_000,
-            answeredPendingAtMs: NOW_MS - 60_000,
           }),
         ],
       ],
@@ -1448,6 +1470,136 @@ describe("guardSendWith, sends to an address or a Blink user over the real ledge
     expect(send).not.toHaveBeenCalled()
   })
 
+  /** A retry under its key answered 409, after the network dropped a payment the backend
+   *  made: the one send there for its amount is its own. */
+  conflictCases.forEach(({ to, attempt, destination }) => {
+    it(`reports a retry to ${to} answered 409 as sent once the one send there for its amount shows`, async () => {
+      const store = fakeStore([
+        [
+          destination,
+          { ...lostToAddress(), idempotencyKey: KEY, finder: storedFinderOf(attempt()) },
+        ],
+      ])
+      history = [
+        to === "an address"
+          ? sendTx("tx-own", TxStatus.Success, 1_000)
+          : sendToAliceTx("tx-own", TxStatus.Success, 1_000),
+        to === "an address"
+          ? sendTx("tx-other", TxStatus.Pending)
+          : sendToAliceTx("tx-other", TxStatus.Pending),
+      ]
+
+      const retried = await overLedger(store)({
+        attempt: attempt(),
+        send: jest.fn().mockRejectedValue(CONFLICT),
+        answerOf: () => SendAnswer.Unknown,
+      })
+
+      expect(retried).toEqual({
+        kind: "foundThisSend",
+        payment: expect.objectContaining({ transactionId: "tx-own", status: "SUCCESS" }),
+      })
+      expect(store.held.size).toBe(0)
+    })
+  })
+
+  it("tells a lost send to a Blink user found as the one send there for its amount, even while it could still land", async () => {
+    const store = fakeStore([
+      [
+        "user:alice",
+        storedAttempt({ request: sameRequest, lastSentAtMs: NOW_MS - 60_000 }),
+      ],
+    ])
+    history = [sendToAliceTx("tx-own", TxStatus.Success, 1_000)]
+    const { send } = sendAnswering()
+
+    const guarded = await overLedger(store)({
+      attempt: attemptTo({ request: { entered: "SAT:2000", settlement: "BTC:2000" } }),
+      send,
+      answerOf,
+    })
+
+    expect(guarded).toEqual({
+      kind: "foundEarlierPayment",
+      payment: expect.objectContaining({ transactionId: "tx-own" }),
+    })
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it("never ties a payment to a send to a Blink user with two sends there for its amount", async () => {
+    const store = fakeStore([["user:alice", storedAttempt({ request: sameRequest })]])
+    history = [
+      sendToAliceTx("tx-a", TxStatus.Success, 1_000),
+      sendToAliceTx("tx-b", TxStatus.Success, 1_000),
+    ]
+    const { send } = sendAnswering()
+
+    const guarded = await overLedger(store)({ attempt: attemptTo(), send, answerOf })
+
+    expect(guarded).toEqual({ kind: "foundPaymentThere" })
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it("measures a retry answered 409 from its tries before, so it is told once it could no longer land", async () => {
+    const triedAtMs = NOW_MS - RULE_OUT_AFTER_MS + 60_000
+    const store = fakeStore([
+      [
+        "user:alice",
+        storedAttempt({
+          idempotencyKey: KEY,
+          request: sameRequest,
+          firstSentAtMs: triedAtMs,
+          lastSentAtMs: triedAtMs,
+        }),
+      ],
+    ])
+    const guard = overLedger(store)
+    /** Two sends there for its amount: which one is its own can't be told. */
+    history = [
+      sendToAliceTx("tx-a", TxStatus.Success, 1_000),
+      sendToAliceTx("tx-b", TxStatus.Success, 1_000),
+    ]
+    const retry = () =>
+      guard({
+        attempt: attemptTo(),
+        send: jest.fn().mockRejectedValue(CONFLICT),
+        answerOf: () => SendAnswer.Unknown,
+      })
+
+    expect(await retry()).toEqual({ kind: "mayStillLand" })
+    expect(store.held.get("user:alice")?.lastSentAtMs).toBe(triedAtMs)
+
+    clock.nowMs = triedAtMs + RULE_OUT_AFTER_MS
+    expect(await retry()).toEqual({ kind: "foundPaymentThere" })
+    expect(store.held.size).toBe(0)
+  })
+
+  it("counts a retry that threw as a try that could still land", async () => {
+    const triedAtMs = NOW_MS - 60_000
+    const store = fakeStore([
+      [
+        "user:alice",
+        storedAttempt({
+          idempotencyKey: KEY,
+          request: sameRequest,
+          firstSentAtMs: triedAtMs,
+          lastSentAtMs: triedAtMs,
+        }),
+      ],
+    ])
+    const lost = new Error("Network request failed")
+
+    await expect(
+      overLedger(store)({
+        attempt: attemptTo(),
+        send: jest.fn().mockRejectedValue(lost),
+        answerOf: () => SendAnswer.Unknown,
+      }),
+    ).rejects.toBe(lost)
+
+    expect(store.held.get("user:alice")?.lastSentAtMs).toBe(NOW_MS)
+  })
+
   it("never settles a kept send by another payment when its own is missing from the history", async () => {
     const store = fakeStore(
       [],
@@ -1455,7 +1607,6 @@ describe("guardSendWith, sends to an address or a Blink user over the real ledge
         [
           ADDRESS_DESTINATION,
           lostToAddress({
-            answeredPendingAtMs: NOW_MS - 60_000,
             pendingTransactionId: "tx-a",
           }),
         ],

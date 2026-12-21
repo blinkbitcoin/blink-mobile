@@ -1,6 +1,5 @@
 import { Network } from "@app/graphql/generated"
 import {
-  FoundPayment,
   GuardedSend,
   GuardSendParams,
   SendAnswer,
@@ -85,6 +84,8 @@ const FOUND_PAYMENT_THERE = { kind: "foundPaymentThere" } as const
 
 type Refusal = Exclude<GuardedSend<never>, { kind: "sent" }>
 
+type Found = Extract<LedgerLookup, { status: "found" }>
+
 /** One send's place: what it reads and writes through, and the destination it goes to. */
 type SendPlace = { deps: GuardDeps; store: SendAttemptStore; destination: string }
 
@@ -155,23 +156,10 @@ const lookBackFromSec = (
 const couldStillLand = (deps: GuardDeps, attempt: CustodialSendAttempt): boolean =>
   deps.nowMs() - attempt.lastSentAtMs < RULE_OUT_AFTER_MS
 
-/**
- * Whether what the history shows settles nothing for the attempt yet: an address or a
- * Blink user takes other payments too, so a payment found there may be another one, and
- * one missing may still be on its way, until the attempt could no longer be landing.
- */
-const isUntiedWhileLanding = (deps: GuardDeps, attempt: CustodialSendAttempt): boolean =>
-  !isFoundExactly(attempt) && couldStillLand(deps, attempt)
-
 /** A refusal over a payment still on its way, which shows that payment only when it is
- *  the attempt's own: to an address or a Blink user it may be another one there. */
-const pendingRefusalOf = (
-  attempt: CustodialSendAttempt,
-  payment: FoundPayment,
-): Refusal =>
-  isFoundExactly(attempt)
-    ? { kind: "earlierPaymentPending", payment }
-    : EARLIER_PAYMENT_PENDING
+ *  the attempt's own: otherwise it may be another one to the destination. */
+const pendingRefusalOf = ({ payment, isOwn }: Found): Refusal =>
+  isOwn ? { kind: "earlierPaymentPending", payment } : EARLIER_PAYMENT_PENDING
 
 /** The same send asked again: for the same amount as entered, or as it leaves the
  *  wallet, so a switch of wallet for the same amount is still the same send. */
@@ -244,17 +232,17 @@ const guardTurn = async <R>(
   const isStored = await store.writeAhead(destination, record)
   if (!isStored) return NOT_STARTED
 
-  return sendRecorded(place, record, { send, answerOf })
+  const earlierTryAtMs = retried?.lastSentAtMs ?? record.lastSentAtMs
+  return sendRecorded(place, record, { send, answerOf, earlierTryAtMs })
 }
 
 /**
- * A send to the destination for the same request that was answered as still on its way:
+ * A send to the destination for the same request whose payment is still on its way:
  * nothing more goes out for it until the history shows it settled or failed. A history
- * that can't be read is no answer, and holds the send back too. An address or a Blink
- * user takes other payments too, so a pending send there is read from any send to the
- * destination still on its way since (see `lookUpSendAttempt`), and none on its way
- * releases it only once it could no longer be landing itself: a payment there that
- * settled may be another one, with this one still to show.
+ * that can't be read is no answer, and holds the send back too. Without its own payment
+ * to read (see `lookUpSendAttempt`), any send to the destination still on its way holds
+ * it, and none on its way releases it only once it could no longer be landing itself: a
+ * payment there that settled may be another one, with this one still to show.
  */
 const waitForPending = async (
   { deps, store, destination }: SendPlace,
@@ -266,10 +254,10 @@ const waitForPending = async (
   for (const pending of samePending) {
     const lookup = await deps.lookUp(pending)
     if (lookup.status === "unreadable") return HISTORY_UNREADABLE
-    const isStillPending =
-      lookup.status === "found" && lookup.payment.status === "PENDING"
-    if (isStillPending) return pendingRefusalOf(pending, lookup.payment)
-    if (isUntiedWhileLanding(deps, pending)) return EARLIER_PAYMENT_PENDING
+    const found = lookup.status === "found" ? lookup : undefined
+    if (found?.payment.status === "PENDING") return pendingRefusalOf(found)
+    const isTied = found ? found.isOwn : isFoundExactly(pending)
+    if (!isTied && couldStillLand(deps, pending)) return EARLIER_PAYMENT_PENDING
     await store.settlePending(destination, pending.idempotencyKey)
   }
   return undefined
@@ -277,23 +265,23 @@ const waitForPending = async (
 
 /**
  * Keeps a send whose payment is still on its way, for the next send of the same request
- * to wait for: answered pending (`true`), or found pending in the history. Found by its
- * payment hash, it is kept with that payment's id, the one transaction its settling is
- * read from. To an address or a Blink user, the payment found may be another one there,
- * so it is kept without one, and any send there still on its way holds it.
+ * to wait for: answered so (`true`), or found pending in the history. Found as its own,
+ * it is kept with that payment's id, the one transaction its settling is read from. A
+ * payment found that may be another one there is no such tie: it is kept without one,
+ * and read again by what finds it.
  */
 const holdIfPending = (
-  { deps, store, destination }: SendPlace,
+  { store, destination }: SendPlace,
   attempt: CustodialSendAttempt,
-  pending: boolean | FoundPayment,
+  pending: boolean | Found,
 ): Promise<void> => {
-  const isPending = typeof pending === "boolean" ? pending : pending.status === "PENDING"
+  const isPending =
+    typeof pending === "boolean" ? pending : pending.payment.status === "PENDING"
   if (!isPending) return Promise.resolve()
-  const isOwnPayment = typeof pending !== "boolean" && isFoundExactly(attempt)
-  const transactionId = isOwnPayment ? pending.transactionId : undefined
+  const isOwnPayment = typeof pending !== "boolean" && pending.isOwn
+  const transactionId = isOwnPayment ? pending.payment.transactionId : undefined
   return store.holdPending(destination, {
     ...attempt,
-    answeredPendingAtMs: deps.nowMs(),
     ...(transactionId ? { pendingTransactionId: transactionId } : {}),
   })
 }
@@ -319,12 +307,6 @@ const retriedAttemptOf = (
  * landed long enough ago. A history that can't be read is no answer: nothing is sent over
  * it, and the attempt stays to be looked for again.
  *
- * To an address or a Blink user, nothing ties a payment found there to the attempt. While
- * the attempt could still be landing, what is found settles nothing: the attempt stays,
- * and the send waits as for one not found yet. Past that, its payment, had it landed, is
- * among those found, but which one can't be told: one still on its way holds the same
- * request back, and otherwise the sender is sent to check their history, never told this
- * send went through.
  */
 const clearEarlier = async (
   place: SendPlace,
@@ -339,20 +321,39 @@ const clearEarlier = async (
     await store.settle(destination, earlier.idempotencyKey)
     return undefined
   }
-  if (isUntiedWhileLanding(deps, earlier)) return MAY_STILL_LAND
+  return answerFound(place, earlier, { found: lookup, request })
+}
 
-  const { payment } = lookup
-  await holdIfPending(place, earlier, payment)
+/**
+ * What a payment found for an earlier attempt leaves in the way of a send for `request`:
+ * the attempt's own payment, while it is within `HELD_AFTER_LANDING_MS`; or nothing once
+ * it landed long enough ago.
+ *
+ * A payment the history doesn't tie to the attempt (none, or several, sent there for its
+ * amount) may be another one. While the attempt could still be landing, it settles
+ * nothing: the attempt stays, and the send waits as for one not found yet. Past that,
+ * one still on its way holds the same request back, and otherwise the sender is sent to
+ * check their history, never told this send went through.
+ */
+const answerFound = async (
+  place: SendPlace,
+  earlier: CustodialSendAttempt,
+  { found, request }: { found: Found; request: SendAttemptRequest },
+): Promise<Refusal | undefined> => {
+  const { deps, store, destination } = place
+  const { payment, isOwn } = found
+  if (!isOwn && couldStillLand(deps, earlier)) return MAY_STILL_LAND
+
+  await holdIfPending(place, earlier, found)
   await store.settle(destination, earlier.idempotencyKey)
   const isSame = isSameRequest(earlier.request, request)
-  const isExact = isFoundExactly(earlier)
   /** A payment still on its way holds the same request back however long ago it went
    *  out, as one answered pending does; only a landed one stops holding. */
   const isHeldPending = isSame && payment.status === "PENDING"
   const isPastHold = deps.nowMs() - earlier.lastSentAtMs >= HELD_AFTER_LANDING_MS
-  if (isHeldPending && (isPastHold || !isExact)) return pendingRefusalOf(earlier, payment)
+  if (isHeldPending && (isPastHold || !isOwn)) return pendingRefusalOf(found)
   if (isPastHold) return undefined
-  if (!isExact) return FOUND_PAYMENT_THERE
+  if (!isOwn) return FOUND_PAYMENT_THERE
   const kind = isSame ? "foundThisSend" : "foundEarlierPayment"
   return { kind, payment }
 }
@@ -380,16 +381,20 @@ const recordOf = async (
 
 /**
  * Sends, with the attempt stored. An answer that settles the outcome either way takes it
- * back; one that doesn't, or a throw, leaves it for the next send to look for. A 409 says
- * a request under the key already reached the backend, so its payment is looked for
- * before the 409 is reported. To an address or a Blink user, a payment found there may be
- * another one, with this attempt still landing behind it: it stays held, and the send
- * waits as for one not found yet.
+ * back, and one that leaves its payment on its way keeps it for the same request to wait
+ * for; an answer that doesn't, or a throw, leaves it for the next send to look for. A 409
+ * says a request under the key already reached the backend, so its payment is looked for
+ * before the 409 is reported, and told as an earlier attempt's would be. `earlierTryAtMs`:
+ * when the attempt last went out before this try.
  */
 const sendRecorded = async <R>(
   place: SendPlace,
   record: CustodialSendAttempt,
-  { send, answerOf }: Pick<GuardSendParams<R>, "send" | "answerOf">,
+  {
+    send,
+    answerOf,
+    earlierTryAtMs,
+  }: Pick<GuardSendParams<R>, "send" | "answerOf"> & { earlierTryAtMs: number },
 ): Promise<GuardedSend<R>> => {
   const { deps, store, destination } = place
   const outcome = await send().then(
@@ -408,20 +413,25 @@ const sendRecorded = async <R>(
   const isConflict = deps.isIdempotencyConflict(outcome.error)
   const found = isConflict ? await findAfterConflict(deps, record) : undefined
   if (!found) throw outcome.error
-  if (!isFoundExactly(record)) return MAY_STILL_LAND
-  await holdIfPending(place, record, found)
-  await store.settle(destination, record.idempotencyKey)
-  return { kind: "foundThisSend", payment: found }
+  /** The request the 409 answers reached the backend before this one, which paid nothing
+   *  more: the attempt can only be landing from its tries before this one. */
+  const answered = { ...record, lastSentAtMs: earlierTryAtMs }
+  await store.writeAhead(destination, answered)
+  /** Past the hold, which a retry under a key still remembered never is, the payment no
+   *  longer stands for the send, and the 409 is all there is to tell. */
+  const refusal = await answerFound(place, answered, { found, request: record.request })
+  if (!refusal) throw outcome.error
+  return refusal
 }
 
 const findAfterConflict = async (
   deps: GuardDeps,
   record: CustodialSendAttempt,
-): Promise<FoundPayment | undefined> => {
+): Promise<Found | undefined> => {
   for (let look = 0; look < CONFLICT_LOOKS; look += 1) {
     if (look > 0) await deps.wait(CONFLICT_LOOK_DELAY_MS)
     const lookup = await deps.lookUp(record)
-    if (lookup.status === "found") return lookup.payment
+    if (lookup.status === "found") return lookup
   }
   return undefined
 }

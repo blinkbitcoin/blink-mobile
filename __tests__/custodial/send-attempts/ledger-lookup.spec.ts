@@ -12,6 +12,7 @@ import {
   SendAttemptsToAddressDocument,
   TxDirection,
   TxStatus,
+  WalletCurrency,
 } from "@app/graphql/generated"
 
 const LOOK_BACK_FROM = 1_800_000_000
@@ -22,6 +23,9 @@ type Tx = {
   status: TxStatus
   direction: TxDirection
   createdAt: number
+  settlementAmount: number
+  settlementFee: number
+  settlementCurrency: WalletCurrency
   initiationVia:
     | {
         __typename: "InitiationViaIntraLedger"
@@ -38,6 +42,10 @@ const tx = (overrides: Partial<Tx> = {}): Tx => ({
   status: TxStatus.Success,
   direction: TxDirection.Send,
   createdAt: LOOK_BACK_FROM + 60,
+  /** For an amount no attempt here asks for, unless a test says otherwise. */
+  settlementAmount: -700,
+  settlementFee: 0,
+  settlementCurrency: WalletCurrency.Btc,
   initiationVia: { __typename: "InitiationViaOnChain" },
   ...overrides,
 })
@@ -136,6 +144,7 @@ describe("lookUpSendAttempt, an invoice by its payment hash", () => {
         status: "SUCCESS",
         createdAt: LOOK_BACK_FROM + 60,
       },
+      isOwn: true,
     })
   })
 
@@ -384,14 +393,12 @@ describe("lookUpSendAttempt, a Blink user among the wallet's sends", () => {
   })
 })
 
-/** #4504 review: an address or a Blink user takes other payments too. A later one for
- *  another amount that landed first must not read as the pending send having landed. */
+/** An address or a Blink user takes other payments too. A later one for another amount
+ *  that landed first must not read as the pending send having landed. */
 describe("lookUpSendAttempt, a send kept as pending", () => {
-  const PENDING_TO_ADDRESS = attemptFinding(
-    { kind: "address", address: "bc1qaddress" },
-    { answeredPendingAtMs: 1_800_000_000_000 },
-  )
+  const PENDING_TO_ADDRESS = attemptFinding({ kind: "address", address: "bc1qaddress" })
   const laterSettled = tx({ id: "tx-later", status: TxStatus.Success })
+  /** Its own payment, once the history showed it; on its way. */
   const ownPending = tx({ id: "tx-own", status: TxStatus.Pending })
 
   it("stays pending while another send to the address has landed", async () => {
@@ -402,6 +409,7 @@ describe("lookUpSendAttempt, a send kept as pending", () => {
     expect(lookup).toEqual({
       status: "found",
       payment: expect.objectContaining({ transactionId: "tx-own", status: "PENDING" }),
+      isOwn: false,
     })
   })
 
@@ -420,6 +428,7 @@ describe("lookUpSendAttempt, a send kept as pending", () => {
     expect(lookup).toEqual({
       status: "found",
       payment: expect.objectContaining({ transactionId: "tx-own", status: "PENDING" }),
+      isOwn: true,
     })
   })
 
@@ -441,6 +450,7 @@ describe("lookUpSendAttempt, a send kept as pending", () => {
     expect(lookup).toEqual({
       status: "found",
       payment: expect.objectContaining({ transactionId: "tx-own", status: "SUCCESS" }),
+      isOwn: true,
     })
   })
 
@@ -480,19 +490,17 @@ describe("lookUpSendAttempt, a send kept as pending", () => {
         ]),
       )
 
-    const lookup = await lookUpSendAttempt(clientAnswering(query), {
-      ...TO_ALICE,
-      answeredPendingAtMs: 1_800_000_000_000,
-    })
+    const lookup = await lookUpSendAttempt(clientAnswering(query), TO_ALICE)
 
     expect(lookup).toEqual({
       status: "found",
       payment: expect.objectContaining({ transactionId: "tx-own", status: "PENDING" }),
+      isOwn: false,
     })
   })
 })
 
-/** #4504 review, round 3: a lost send to an address or a Blink user may be any send
+/** A lost send to an address or a Blink user that no send there ties to may be any send
  *  there since, so one still on its way stands for it over one that landed. */
 describe("lookUpSendAttempt, a lost send to an address or a Blink user", () => {
   it("takes a send to the address still on its way over one that landed", async () => {
@@ -508,6 +516,7 @@ describe("lookUpSendAttempt, a lost send to an address or a Blink user", () => {
     expect(await lookUpSendAttempt(clientAnswering(query), TO_ADDRESS)).toEqual({
       status: "found",
       payment: expect.objectContaining({ transactionId: "tx-own", status: "PENDING" }),
+      isOwn: false,
     })
   })
 
@@ -524,6 +533,123 @@ describe("lookUpSendAttempt, a lost send to an address or a Blink user", () => {
     expect(await lookUpSendAttempt(clientAnswering(query), TO_ALICE)).toEqual({
       status: "found",
       payment: expect.objectContaining({ transactionId: "tx-own", status: "PENDING" }),
+      isOwn: false,
+    })
+  })
+})
+
+/** To an address or a Blink user, the one send there since the attempt went out for the
+ *  amount it was asked for is its own; with none or several, which one can't be told. */
+describe("lookUpSendAttempt, the one send there for the attempt's amount", () => {
+  /** 1,000 sats as they left the wallet: the history counts an on-chain fee in. */
+  const forTheAmount = (overrides: Partial<Tx> = {}) =>
+    tx({ settlementAmount: -1_150, settlementFee: 150, ...overrides })
+
+  it("takes it for the attempt's own over another send to the address on its way", async () => {
+    const query = jest
+      .fn()
+      .mockResolvedValue(
+        addressAnswer([
+          tx({ id: "tx-other", status: TxStatus.Pending }),
+          forTheAmount({ id: "tx-own" }),
+        ]),
+      )
+
+    expect(await lookUpSendAttempt(clientAnswering(query), TO_ADDRESS)).toEqual({
+      status: "found",
+      payment: expect.objectContaining({ transactionId: "tx-own", status: "SUCCESS" }),
+      isOwn: true,
+    })
+  })
+
+  it("takes the one send to the Blink user for the amount for the attempt's own", async () => {
+    const query = jest
+      .fn()
+      .mockResolvedValue(
+        walletAnswer([
+          toAlice({ id: "tx-other" }),
+          toAlice({ id: "tx-own", status: TxStatus.Pending, settlementAmount: -1_000 }),
+        ]),
+      )
+
+    expect(await lookUpSendAttempt(clientAnswering(query), TO_ALICE)).toEqual({
+      status: "found",
+      payment: expect.objectContaining({ transactionId: "tx-own", status: "PENDING" }),
+      isOwn: true,
+    })
+  })
+
+  it("reads a Dollar send's amount in cents", async () => {
+    const query = jest.fn().mockResolvedValue(
+      addressAnswer([
+        forTheAmount({
+          id: "tx-own",
+          settlementAmount: -70,
+          settlementFee: 5,
+          settlementCurrency: WalletCurrency.Usd,
+        }),
+      ]),
+    )
+
+    const lookup = await lookUpSendAttempt(clientAnswering(query), {
+      ...TO_ADDRESS,
+      request: { entered: "USD:65", settlement: "USD:65" },
+    })
+
+    expect(lookup).toEqual(expect.objectContaining({ isOwn: true }))
+  })
+
+  it.each([
+    [
+      "two sends there for the amount",
+      [
+        forTheAmount({ id: "tx-a" }),
+        forTheAmount({ id: "tx-b", status: TxStatus.Pending }),
+      ],
+      "tx-b",
+    ],
+    [
+      "a send for the same number of cents",
+      [forTheAmount({ id: "tx-a", settlementCurrency: WalletCurrency.Usd })],
+      "tx-a",
+    ],
+    [
+      "a send for the amount without its fee",
+      [tx({ id: "tx-a", settlementAmount: -1_000, settlementFee: 150 })],
+      "tx-a",
+    ],
+  ])("ties nothing to the attempt over %s", async (_, sends, expectedId) => {
+    const query = jest.fn().mockResolvedValue(addressAnswer(sends))
+
+    expect(await lookUpSendAttempt(clientAnswering(query), TO_ADDRESS)).toEqual({
+      status: "found",
+      payment: expect.objectContaining({ transactionId: expectedId }),
+      isOwn: false,
+    })
+  })
+
+  it("counts no send the account already held when the attempt went out", async () => {
+    const query = jest
+      .fn()
+      .mockResolvedValue(addressAnswer([forTheAmount({ id: "tx-known" })]))
+
+    expect(await lookUpSendAttempt(clientAnswering(query), TO_ADDRESS)).toEqual({
+      status: "notFound",
+    })
+  })
+
+  it("reads the attempt as given back once its own send failed, whatever else landed there", async () => {
+    const query = jest
+      .fn()
+      .mockResolvedValue(
+        addressAnswer([
+          tx({ id: "tx-other" }),
+          forTheAmount({ id: "tx-own", status: TxStatus.Failure }),
+        ]),
+      )
+
+    expect(await lookUpSendAttempt(clientAnswering(query), TO_ADDRESS)).toEqual({
+      status: "notFound",
     })
   })
 })

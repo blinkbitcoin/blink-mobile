@@ -230,7 +230,7 @@ describe("sendAttemptStoreFor", () => {
     const store = sendAttemptStoreFor(nextAccount(), storage)
     await store.isRead()
     await store.writeAhead("to:kept", NEW)
-    const pending = { ...KEPT, answeredPendingAtMs: 1_800_000_000_000 }
+    const pending = { ...KEPT, pendingTransactionId: "tx-own" }
 
     await store.holdPending("to:kept", pending)
 
