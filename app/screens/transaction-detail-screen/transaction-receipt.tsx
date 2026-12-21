@@ -83,7 +83,7 @@ export const TransactionReceipt = React.forwardRef<ViewShotRef, TransactionRecei
                 paymentType={paymentType}
                 LL={LL}
               />
-              <NoteSection noteMessage={note?.trim() ?? ""} LL={LL} />
+              <NoteSection noteMessage={note ?? ""} LL={LL} />
             </ScrollView>
           </View>
         </View>

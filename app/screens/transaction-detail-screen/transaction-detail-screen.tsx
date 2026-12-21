@@ -161,7 +161,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const { hideAmount, toggleHideAmount } = useHideAmount()
-  const { formatMoneyAmount } = useDisplayCurrency()
+  const { formatMoneyAmount, formatCurrency } = useDisplayCurrency()
   const {
     appConfig: { galoyInstance },
   } = useAppConfig()
@@ -193,7 +193,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const { isSelfCustodial } = useActiveWallet()
   const { allTransactions: selfCustodialAllTransactions } = useSelfCustodialWallet()
   const { copyToClipboard } = useClipboard()
-  const { formatCurrency } = useDisplayCurrency()
 
   /** The same list home reads, so both screens resolve the same newest transaction and
    *  therefore agree on the seen-state id they write and compare. */
@@ -219,18 +218,15 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     recipientUserId: route.params.recipientUserId,
   })
 
+  // A null transaction hash marks an on-chain send that is still queued
+  const onChainSettlement =
+    tx.settlementVia?.__typename === "SettlementViaOnChain" ? tx.settlementVia : undefined
   const onChainTxBroadcasted =
-    tx.settlementVia?.__typename === "SettlementViaOnChain" &&
-    tx.settlementVia.transactionHash !== null
-
-  const onChainTxNotBroadcasted =
-    tx.settlementVia?.__typename === "SettlementViaOnChain" &&
-    tx.settlementVia.transactionHash === null
+    Boolean(onChainSettlement) && onChainSettlement?.transactionHash !== null
+  const onChainTxNotBroadcasted = onChainSettlement?.transactionHash === null
 
   const arrivalInMempoolEstimatedAt =
-    onChainTxNotBroadcasted &&
-    tx.settlementVia?.__typename === "SettlementViaOnChain" &&
-    tx.settlementVia.arrivalInMempoolEstimatedAt
+    onChainTxNotBroadcasted && onChainSettlement?.arrivalInMempoolEstimatedAt
 
   const timeDiff =
     typeof arrivalInMempoolEstimatedAt === "number"
@@ -256,10 +252,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   React.useEffect(() => {
     let intervalId: NodeJS.Timeout
 
-    const onChainTxNotBroadcasted =
-      tx?.settlementVia?.__typename === "SettlementViaOnChain" &&
-      tx?.settlementVia?.transactionHash === null
-
     if (onChainTxNotBroadcasted) {
       intervalId = setInterval(() => {
         if (timer % 30 === 0) {
@@ -277,7 +269,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         clearInterval(intervalId)
       }
     }
-  }, [tx, refetch, timer, timeDiff])
+  }, [onChainTxNotBroadcasted, refetch, timer, timeDiff])
 
   React.useEffect(() => {
     if (!txid || !tx.settlementCurrency) return
