@@ -1,7 +1,7 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import { AccountLevel, useLevel } from '@app/graphql/level-context';
 import { type RefObject, useCallback, useRef, useState } from 'react';
-import type { ICarouselInstance } from 'react-native-reanimated-carousel';
+import type { CarouselRef } from 'react-native-reanimated-carousel';
 
 import type { ReceivePaymentRequestState } from '../payment/request-state.types';
 
@@ -13,7 +13,7 @@ enum CarouselPage {
 }
 
 type CarouselReturn = {
-  ref: RefObject<ICarouselInstance | null>;
+  ref: RefObject<CarouselRef | null>;
   isOnChainPage: boolean;
   onchainWalletCurrency: WalletCurrency;
   syncOnchainWallet: (currency: WalletCurrency) => void;
@@ -27,7 +27,7 @@ export const useReceiveCarousel = (
   const { currentLevel } = useLevel();
   const isLevelZero = currentLevel === AccountLevel.Zero;
 
-  const carouselRef = useRef<ICarouselInstance>(null);
+  const carouselRef = useRef<CarouselRef>(null);
   const [activePage, setActivePage] = useState(CarouselPage.Lightning);
   const isOnChainPage = activePage === CarouselPage.OnChain;
 
