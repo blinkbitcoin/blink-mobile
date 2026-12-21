@@ -188,7 +188,7 @@ export const PhoneRegistrationInitiateScreen: React.FC = () => {
         )}
         {errorMessage && (
           <View style={styles.errorContainer}>
-            <GaloyErrorBox errorMessage={errorMessage} />
+            <GaloyErrorBox errorMessage={errorMessage} announce />
             <ContactSupportButton containerStyle={styles.contactSupportButton} />
           </View>
         )}

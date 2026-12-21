@@ -353,7 +353,7 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
         <>
           {errorMessage && (
             <View style={styles.marginBottom}>
-              <GaloyErrorBox errorMessage={errorMessage} />
+              <GaloyErrorBox errorMessage={errorMessage} announce />
             </View>
           )}
           {error?.type ===

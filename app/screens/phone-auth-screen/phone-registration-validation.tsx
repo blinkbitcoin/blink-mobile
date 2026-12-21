@@ -222,7 +222,7 @@ export const PhoneRegistrationValidateScreen: React.FC<
         <>
           {errorMessage && (
             <View style={styles.marginBottom}>
-              <GaloyErrorBox errorMessage={errorMessage} />
+              <GaloyErrorBox errorMessage={errorMessage} announce />
             </View>
           )}
           <View style={styles.marginBottom}>

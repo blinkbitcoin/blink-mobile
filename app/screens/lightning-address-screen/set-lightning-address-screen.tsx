@@ -210,7 +210,7 @@ export const SetLightningAddressScreen: React.FC<{
           <Text type={"p1"}>{`@${lnAddressHostname}`}</Text>
         </View>
 
-        {errorMessage && <GaloyErrorBox errorMessage={errorMessage} />}
+        {errorMessage && <GaloyErrorBox errorMessage={errorMessage} announce />}
       </View>
 
       <View style={styles.bottom}>
