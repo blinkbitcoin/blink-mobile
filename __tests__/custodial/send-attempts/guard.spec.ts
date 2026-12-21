@@ -16,7 +16,11 @@ import {
   type LedgerLookup,
 } from "@app/custodial/send-attempts/ledger-lookup"
 import type { CustodialSendAttempt } from "@app/custodial/send-attempts/storage"
-import type { SendAttemptStore } from "@app/custodial/send-attempts/store"
+import {
+  sendAttemptStoreFor,
+  type SendAttemptStorage,
+  type SendAttemptStore,
+} from "@app/custodial/send-attempts/store"
 import { createDestinationTurns } from "@app/custodial/send-attempts/turns"
 import {
   FoundPayment,
@@ -1598,6 +1602,128 @@ describe("guardSendWith, sends to an address or a Blink user over the real ledge
     ).rejects.toBe(lost)
 
     expect(store.held.get("user:alice")?.lastSentAtMs).toBe(NOW_MS)
+  })
+
+  /** The backend answers an on-chain send as gone out once it is queued for payout; the
+   *  history keeps it pending until it confirms. */
+  describe("a send to an address answered as gone out", () => {
+    /** A send of the wallet's to the address, stamped after one made now went out. */
+    const sentSince = (id: string, status: TxStatus, sats: number) => ({
+      ...sendTx(id, status, sats),
+      createdAt: 1_800_000_000,
+    })
+
+    it("holds the same request back until its payment confirms, showing that payment", async () => {
+      const store = fakeStore()
+      const guard = overLedger(store)
+      history = []
+      const first = sendAnswering(SendAnswer.WentOut)
+
+      expect((await guard({ attempt: toAddress(), ...first })).kind).toBe("sent")
+      expect(store.held.size).toBe(0)
+      expect(store.pendingTo(ADDRESS_DESTINATION)).toEqual([
+        expect.objectContaining({ idempotencyKey: KEY, request: sameRequest }),
+      ])
+
+      /** Scanned again while it is unconfirmed, from the Dollar wallet too. */
+      history = [sentSince("tx-own", TxStatus.Pending, 1_000)]
+      const again = sendAnswering()
+      const refused = await guard({
+        attempt: toAddress({ idempotencyKey: OTHER_KEY }),
+        ...again,
+      })
+      expect(refused).toEqual({
+        kind: "earlierPaymentPending",
+        payment: expect.objectContaining({ transactionId: "tx-own", status: "PENDING" }),
+      })
+      const fromDollar = await guard({
+        attempt: toAddress({
+          idempotencyKey: OTHER_KEY,
+          sendingWalletId: "wallet-usd",
+          request: { entered: "SAT:1000", settlement: "USD:70" },
+        }),
+        ...again,
+      })
+      expect(fromDollar.kind).toBe("earlierPaymentPending")
+      expect(again.send).not.toHaveBeenCalled()
+
+      /** Another amount to the address goes out meanwhile. */
+      const other = sendAnswering(SendAnswer.WentOut)
+      const otherAmount = await guard({
+        attempt: toAddress({
+          idempotencyKey: THIRD_KEY,
+          request: { entered: "SAT:2000", settlement: "BTC:2000" },
+        }),
+        ...other,
+      })
+      expect(otherAmount.kind).toBe("sent")
+
+      /** Confirmed: the same request goes out again. */
+      history = [
+        sentSince("tx-other", TxStatus.Pending, 2_000),
+        sentSince("tx-own", TxStatus.Success, 1_000),
+      ]
+      const later = sendAnswering()
+      const sent = await guard({
+        attempt: toAddress({ idempotencyKey: "44444444-4444-4444-8444-444444444444" }),
+        ...later,
+      })
+      expect(sent.kind).toBe("sent")
+      expect(later.send).toHaveBeenCalledTimes(1)
+    })
+
+    it("still holds it back after the app is closed and opened again", async () => {
+      /** The device's storage, as JSON between launches. */
+      let kept = "{}"
+      const storage: SendAttemptStorage = {
+        load: async () => new Map(Object.entries(JSON.parse(kept))),
+        save: async (_, attempts) => {
+          kept = JSON.stringify(Object.fromEntries(attempts))
+        },
+      }
+      const launch = (accountKey: string) =>
+        guardSendWith(
+          depsWith(fakeStore(), {
+            storeFor: () => sendAttemptStoreFor(accountKey, storage),
+            lookUp: (attempt) => lookUpSendAttempt(client, attempt),
+            turns: createDestinationTurns(),
+          }),
+        )
+      history = []
+      await launch("relaunch-first")({
+        attempt: toAddress(),
+        ...sendAnswering(SendAnswer.WentOut),
+      })
+
+      history = [sentSince("tx-own", TxStatus.Pending, 1_000)]
+      const again = sendAnswering()
+      const refused = await launch("relaunch-second")({
+        attempt: toAddress({ idempotencyKey: OTHER_KEY }),
+        ...again,
+      })
+
+      expect(refused).toEqual({
+        kind: "earlierPaymentPending",
+        payment: expect.objectContaining({ transactionId: "tx-own" }),
+      })
+      expect(again.send).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      ["a Blink user", () => attemptTo(), "user:alice"],
+      ["an invoice", () => toInvoice(), INVOICE_DESTINATION],
+    ] as const)(
+      "holds nothing for a send to %s answered as gone out",
+      async (_, attempt, destination) => {
+        const store = fakeStore()
+        const { send } = sendAnswering(SendAnswer.WentOut)
+
+        await overLedger(store)({ attempt: attempt(), send, answerOf })
+
+        expect(store.pendingTo(destination)).toEqual([])
+        expect(store.held.size).toBe(0)
+      },
+    )
   })
 
   it("never settles a kept send by another payment when its own is missing from the history", async () => {

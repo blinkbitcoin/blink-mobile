@@ -161,6 +161,15 @@ const couldStillLand = (deps: GuardDeps, attempt: CustodialSendAttempt): boolean
 const pendingRefusalOf = ({ payment, isOwn }: Found): Refusal =>
   isOwn ? { kind: "earlierPaymentPending", payment } : EARLIER_PAYMENT_PENDING
 
+/**
+ * Whether a send's answer leaves its payment on its way: answered pending, or, to an
+ * address, answered as gone out, since an on-chain payment is answered once it is queued
+ * and stays pending in the history until it confirms.
+ */
+const isOnItsWay = (record: CustodialSendAttempt, answer: SendAnswer): boolean =>
+  answer === SendAnswer.Pending ||
+  (answer === SendAnswer.WentOut && record.finder.kind === "address")
+
 /** The same send asked again: for the same amount as entered, or as it leaves the
  *  wallet, so a switch of wallet for the same amount is still the same send. */
 const isSameRequest = (earlier: SendAttemptRequest, now: SendAttemptRequest): boolean =>
@@ -403,7 +412,7 @@ const sendRecorded = async <R>(
   )
   if ("result" in outcome) {
     const answer = answerOf(outcome.result)
-    await holdIfPending(place, record, answer === SendAnswer.Pending)
+    await holdIfPending(place, record, isOnItsWay(record, answer))
     if (answer !== SendAnswer.Unknown) {
       await store.settle(destination, record.idempotencyKey)
     }
