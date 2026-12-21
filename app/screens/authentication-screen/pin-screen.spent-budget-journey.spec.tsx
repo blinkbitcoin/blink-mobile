@@ -173,7 +173,7 @@ jest.mock('@react-native-firebase/messaging', () =>
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
-  default: { multiRemove: async () => undefined },
+  default: { removeMany: async () => undefined },
 }));
 
 const Stack = createNativeStackNavigator<RootStackParamList>();

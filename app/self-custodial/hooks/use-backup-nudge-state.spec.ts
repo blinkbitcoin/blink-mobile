@@ -5,7 +5,7 @@ const mockBackupState = jest.fn();
 const mockActiveWallet = jest.fn();
 const mockRemoteConfig = jest.fn();
 const mockAccountRegistry = jest.fn();
-const mockMultiGet = jest.fn();
+const mockGetMany = jest.fn();
 const mockSetItem = jest.fn();
 const mockReportError = jest.fn();
 const mockUseTotalBalance = jest.fn();
@@ -43,7 +43,7 @@ jest.mock('@app/components/balance-header/use-total-balance', () => ({
 }));
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
-  multiGet: (keys: string[]) => mockMultiGet(keys),
+  getMany: (keys: string[]) => mockGetMany(keys),
   setItem: (...args: string[]) => mockSetItem(...args),
 }));
 
@@ -57,18 +57,9 @@ const MODAL_KEY = `backupNudgeModalDismissedAt:${ACCOUNT_ID}`;
 
 let storage: Record<string, string> = {};
 
-// `multiGet` does NOT echo the requested key order on Android. The legacy module
-// runs `SELECT key,value ... WHERE key IN (...)` with no ORDER BY, pushes the
-// cursor rows first, then appends every key it did not find as [key, null].
-// Reproducing that here keeps the suite honest about the platform we ship on.
-const androidMultiGetOrder = (keys: string[]): [string, string | null][] => {
-  const found = keys.filter((key) => storage[key] !== undefined);
-  const missing = keys.filter((key) => storage[key] === undefined);
-  return [
-    ...found.map((key): [string, string | null] => [key, storage[key]]),
-    ...missing.map((key): [string, string | null] => [key, null]),
-  ];
-};
+// `getMany` answers by key: every requested key, with null for the ones not stored.
+const getManyReply = (keys: string[]): Record<string, string | null> =>
+  Object.fromEntries(keys.map((key) => [key, storage[key] ?? null]));
 
 const defaultBackupState = { backupState: { status: 'none', method: null } };
 const completedBackupState = { backupState: { status: 'completed', method: 'manual' } };
@@ -103,14 +94,12 @@ describe('useBackupNudgeState', () => {
     mockActiveWallet.mockReturnValue(selfCustodialWallet);
     mockAccountRegistry.mockReturnValue({ activeAccount: selfCustodialAccount });
     mockRemoteConfig.mockReturnValue(defaultConfig);
-    mockMultiGet.mockImplementation((keys: string[]) =>
-      Promise.resolve(androidMultiGetOrder(keys)),
-    );
+    mockGetMany.mockImplementation((keys: string[]) => Promise.resolve(getManyReply(keys)));
     mockSetItem.mockResolvedValue(undefined);
   });
 
   it('hides banner and modal while dismissal-load is pending', async () => {
-    mockMultiGet.mockReturnValue(new Promise(() => {}));
+    mockGetMany.mockReturnValue(new Promise(() => {}));
 
     const { result } = await renderHook(() => useBackupNudgeState());
 
@@ -119,7 +108,7 @@ describe('useBackupNudgeState', () => {
   });
 
   it('shows settings banner without waiting for dismissal-load', async () => {
-    mockMultiGet.mockReturnValue(new Promise(() => {}));
+    mockGetMany.mockReturnValue(new Promise(() => {}));
 
     const { result } = await renderHook(() => useBackupNudgeState());
 
@@ -253,18 +242,17 @@ describe('useBackupNudgeState', () => {
     expect(result.current.shouldShowBanner).toBe(true);
   });
 
-  it('keeps the modal dismissed when only the modal key exists (Android key order)', async () => {
-    // The reported scenario: dismissed the modal, never dismissed the banner.
-    // Android returns [[MODAL_KEY, ts], [BANNER_KEY, null]] - the reverse of the
-    // request - so reading the reply positionally swaps the two timestamps and
-    // brings the blocking modal back on every launch.
+  it('keeps the modal dismissed when only the modal key exists', async () => {
+    // The reported scenario: dismissed the modal, never dismissed the banner. Each
+    // timestamp is read by its own key, so the two never swap and the blocking
+    // modal stays dismissed.
     mockActiveWallet.mockReturnValue(aboveModalThresholdWallet);
     storage[MODAL_KEY] = String(Date.now());
 
-    expect(await mockMultiGet([BANNER_KEY, MODAL_KEY])).toEqual([
-      [MODAL_KEY, expect.any(String)],
-      [BANNER_KEY, null],
-    ]);
+    expect(await mockGetMany([BANNER_KEY, MODAL_KEY])).toEqual({
+      [BANNER_KEY]: null,
+      [MODAL_KEY]: expect.any(String),
+    });
 
     const { result } = await renderHook(() => useBackupNudgeState());
 
@@ -326,7 +314,7 @@ describe('useBackupNudgeState', () => {
 
   it('fails open and reports when the dismissal read rejects', async () => {
     mockActiveWallet.mockReturnValue(aboveModalThresholdWallet);
-    mockMultiGet.mockRejectedValue(new Error('SQLiteDiskIOException'));
+    mockGetMany.mockRejectedValue(new Error('SQLiteDiskIOException'));
 
     const { result } = await renderHook(() => useBackupNudgeState());
 
@@ -382,7 +370,7 @@ describe('useBackupNudgeState', () => {
     await act(async () => {});
 
     // No account-scoped key to read, so storage is never touched...
-    expect(mockMultiGet).not.toHaveBeenCalled();
+    expect(mockGetMany).not.toHaveBeenCalled();
     // ...but `loaded` must still flip, or every threshold-gated surface stays
     // hidden forever. shouldShowBanner is the one that proves it: it is gated on
     // `loaded`, unlike shouldShowSettingsBanner.
@@ -397,10 +385,10 @@ describe('useBackupNudgeState', () => {
     storage[MODAL_KEY] = String(Date.now());
 
     let landAccountARead: () => void = () => {};
-    mockMultiGet.mockImplementationOnce(
+    mockGetMany.mockImplementationOnce(
       (keys: string[]) =>
         new Promise((resolve) => {
-          landAccountARead = () => resolve(androidMultiGetOrder(keys));
+          landAccountARead = () => resolve(getManyReply(keys));
         }),
     );
 
@@ -432,7 +420,7 @@ describe('useBackupNudgeState', () => {
     mockActiveWallet.mockReturnValue(aboveModalThresholdWallet);
 
     let failAccountARead: () => void = () => {};
-    mockMultiGet.mockImplementationOnce(
+    mockGetMany.mockImplementationOnce(
       () =>
         new Promise((_resolve, reject) => {
           failAccountARead = () => reject(new Error('SQLiteDiskIOException'));
