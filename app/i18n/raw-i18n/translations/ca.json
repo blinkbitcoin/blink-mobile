@@ -2839,7 +2839,8 @@
     "received": "Rebudes",
     "searchPlaceholder": "Busca...",
     "expandingSearch": "Ampliant la cerca",
-    "nothingCameBack": "No s'ha trobat res"
+    "nothingCameBack": "No s'ha trobat res",
+    "clearSearch": "Esborra la cerca"
   },
   "TransferScreen": {
     "title": "Transferència",

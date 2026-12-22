@@ -2839,7 +2839,8 @@
     "received": "Diterima",
     "searchPlaceholder": "Cari...",
     "expandingSearch": "Memperluas pencarian",
-    "nothingCameBack": "Tidak ada hasil"
+    "nothingCameBack": "Tidak ada hasil",
+    "clearSearch": "Hapus pencarian"
   },
   "TransferScreen": {
     "title": "Transfer",

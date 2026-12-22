@@ -2839,7 +2839,8 @@
     "received": "Primite",
     "searchPlaceholder": "Caută...",
     "expandingSearch": "Se extinde căutarea",
-    "nothingCameBack": "Niciun rezultat"
+    "nothingCameBack": "Niciun rezultat",
+    "clearSearch": "Șterge căutarea"
   },
   "TransferScreen": {
     "title": "Transfer",

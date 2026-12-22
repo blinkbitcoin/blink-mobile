@@ -1,5 +1,5 @@
 import React from "react"
-import { ActivityIndicator, TextInput, View } from "react-native"
+import { ActivityIndicator, TextInput, TouchableOpacity, View } from "react-native"
 import Animated, { FadeInUp, FadeOutUp } from "react-native-reanimated"
 import { Divider, makeStyles, Text, useTheme } from "@rn-vui/themed"
 
@@ -14,6 +14,10 @@ import { testProps } from "@app/utils/testProps"
 const PANEL_IN_MS = 200
 const PANEL_OUT_MS = 150
 const DIVIDER_WIDTH = 1
+const SEARCH_ICON_SIZE = 16
+const SEARCH_PADDING_RIGHT = 10
+const SEARCH_PADDING_VERTICAL = 5
+const CLEAR_TOUCH_WIDTH = 48
 
 export type DirectionFilter = {
   sent: boolean
@@ -83,7 +87,11 @@ export const TransactionHistoryFilters: React.FC<Props> = ({
         />
       </View>
       <View style={[styles.search, searchFocused && styles.searchFocused]}>
-        <GaloyIcon name="magnifying-glass" size={16} color={colors.textMuted} />
+        <GaloyIcon
+          name="magnifying-glass"
+          size={SEARCH_ICON_SIZE}
+          color={colors.textMuted}
+        />
         <TextInput
           {...testProps("transaction-history-search")}
           accessibilityLabel={LL.common.search()}
@@ -98,8 +106,23 @@ export const TransactionHistoryFilters: React.FC<Props> = ({
           autoCorrect={false}
           autoCapitalize="none"
           returnKeyType="search"
-          clearButtonMode="while-editing"
         />
+        {searchText ? (
+          <TouchableOpacity
+            {...testProps("transaction-history-search-clear")}
+            style={styles.searchClear}
+            onPress={() => onSearchTextChange("")}
+            accessibilityRole="button"
+            accessibilityLabel={LL.TransactionScreen.clearSearch()}
+          >
+            <GaloyIcon
+              name="close"
+              size={SEARCH_ICON_SIZE}
+              color={colors.accent}
+              weight="bold"
+            />
+          </TouchableOpacity>
+        ) : null}
       </View>
       <Divider color={colors.neutral} width={DIVIDER_WIDTH} style={styles.divider} />
     </Animated.View>
@@ -140,8 +163,8 @@ const useStyles = makeStyles(({ colors }) => ({
     columnGap: 12,
     minHeight: 50,
     paddingLeft: 14,
-    paddingRight: 10,
-    paddingVertical: 5,
+    paddingRight: SEARCH_PADDING_RIGHT,
+    paddingVertical: SEARCH_PADDING_VERTICAL,
     borderRadius: radius.default,
     backgroundColor: colors.surfaceInteractive,
   },
@@ -152,6 +175,18 @@ const useStyles = makeStyles(({ colors }) => ({
   // Figma draws the line in the gap (height 0, stroke above), so it takes no room.
   divider: {
     marginTop: -DIVIDER_WIDTH,
+  },
+  // The X stays where Figma draws it, but its touch box spans the field's full height and
+  // reaches its right edge. Android drops touches outside the field, so no hitSlop.
+  searchClear: {
+    alignSelf: "stretch",
+    justifyContent: "center",
+    alignItems: "flex-end",
+    width: CLEAR_TOUCH_WIDTH,
+    marginLeft: SEARCH_ICON_SIZE - CLEAR_TOUCH_WIDTH + SEARCH_PADDING_RIGHT,
+    marginRight: -SEARCH_PADDING_RIGHT,
+    marginVertical: -SEARCH_PADDING_VERTICAL,
+    paddingRight: SEARCH_PADDING_RIGHT,
   },
   searchInput: {
     flex: 1,

@@ -2839,7 +2839,8 @@
     "received": "Chaskisqa",
     "searchPlaceholder": "Riqsichiy...",
     "expandingSearch": "Maskayta mast'arichkan",
-    "nothingCameBack": "Manam imapas tarikunchu"
+    "nothingCameBack": "Manam imapas tarikunchu",
+    "clearSearch": "Maskayta pichay"
   },
   "TransferScreen": {
     "title": "Kawsayniy",

@@ -2839,7 +2839,8 @@
     "received": "Modtagne",
     "searchPlaceholder": "Søg...",
     "expandingSearch": "Udvider søgningen",
-    "nothingCameBack": "Ingen resultater"
+    "nothingCameBack": "Ingen resultater",
+    "clearSearch": "Ryd søgning"
   },
   "TransferScreen": {
     "title": "Overfør",

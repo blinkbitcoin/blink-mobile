@@ -2839,7 +2839,8 @@
     "received": "Fogadott",
     "searchPlaceholder": "Keresés...",
     "expandingSearch": "Keresés bővítése",
-    "nothingCameBack": "Nincs találat"
+    "nothingCameBack": "Nincs találat",
+    "clearSearch": "Keresés törlése"
   },
   "TransferScreen": {
     "title": "Átutalás",

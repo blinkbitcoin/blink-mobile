@@ -2839,7 +2839,8 @@
     "received": "Ստացված",
     "searchPlaceholder": "Փնտրել...",
     "expandingSearch": "Որոնումն ընդլայնվում է",
-    "nothingCameBack": "Ոչինչ չի գտնվել"
+    "nothingCameBack": "Ոչինչ չի գտնվել",
+    "clearSearch": "Մաքրել որոնումը"
   },
   "TransferScreen": {
     "title": "Փոխանցել",

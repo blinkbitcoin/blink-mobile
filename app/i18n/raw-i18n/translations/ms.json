@@ -2839,7 +2839,8 @@
     "received": "Diterima",
     "searchPlaceholder": "Carian...",
     "expandingSearch": "Meluaskan carian",
-    "nothingCameBack": "Tiada hasil"
+    "nothingCameBack": "Tiada hasil",
+    "clearSearch": "Kosongkan carian"
   },
   "TransferScreen": {
     "title": "Pindahkan",

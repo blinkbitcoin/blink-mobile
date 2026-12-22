@@ -2986,6 +2986,7 @@ const en: BaseTranslation = {
     searchPlaceholder: "Search...",
     expandingSearch: "Expanding search",
     nothingCameBack: "Nothing came back",
+    clearSearch: "Clear search",
   },
   TransferScreen: {
     title: "Transfer",

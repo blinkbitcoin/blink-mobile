@@ -2839,7 +2839,8 @@
     "received": "Ontvangen",
     "searchPlaceholder": "Zoek...",
     "expandingSearch": "Zoekopdracht wordt uitgebreid",
-    "nothingCameBack": "Niets gevonden"
+    "nothingCameBack": "Niets gevonden",
+    "clearSearch": "Zoekopdracht wissen"
   },
   "TransferScreen": {
     "title": "Overmaking",

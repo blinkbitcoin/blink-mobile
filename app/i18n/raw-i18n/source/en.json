@@ -2852,7 +2852,8 @@
         "received": "Received",
         "searchPlaceholder": "Search...",
         "expandingSearch": "Expanding search",
-        "nothingCameBack": "Nothing came back"
+        "nothingCameBack": "Nothing came back",
+        "clearSearch": "Clear search"
     },
     "TransferScreen": {
         "title": "Transfer",

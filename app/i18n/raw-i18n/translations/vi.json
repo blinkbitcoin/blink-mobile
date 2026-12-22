@@ -2839,7 +2839,8 @@
     "received": "Đã nhận",
     "searchPlaceholder": "Tìm kiếm...",
     "expandingSearch": "Đang mở rộng tìm kiếm",
-    "nothingCameBack": "Không tìm thấy kết quả"
+    "nothingCameBack": "Không tìm thấy kết quả",
+    "clearSearch": "Xóa tìm kiếm"
   },
   "TransferScreen": {
     "title": "Chuyển khoản",

@@ -106,6 +106,22 @@ describe("TransactionHistoryFilters", () => {
     expect(screen.getByTestId("transaction-history-search").props.value).toBe("coffee")
   })
 
+  it("shows no clear button while the search is empty", () => {
+    renderPanel()
+
+    expect(screen.queryByTestId("transaction-history-search-clear")).toBeNull()
+  })
+
+  it("empties the search with the clear button", () => {
+    const { onSearchTextChange } = renderPanel(ALL_DIRECTIONS, "coffee")
+
+    const clear = screen.getByTestId("transaction-history-search-clear")
+    expect(clear.props.accessibilityLabel).toBe("Clear search")
+    fireEvent.press(clear)
+
+    expect(onSearchTextChange).toHaveBeenCalledWith("")
+  })
+
   it("reads each control by its translated name, not its test id", () => {
     renderPanel()
 

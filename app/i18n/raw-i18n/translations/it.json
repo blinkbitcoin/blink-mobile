@@ -2839,7 +2839,8 @@
         "received": "Ricevute",
         "searchPlaceholder": "Cerca...",
         "expandingSearch": "Ampliamento della ricerca",
-        "nothingCameBack": "Nessun risultato"
+        "nothingCameBack": "Nessun risultato",
+        "clearSearch": "Cancella ricerca"
     },
     "TransferScreen": {
         "title": "Trasferisci",

@@ -2839,7 +2839,8 @@
     "received": "Ληφθείσες",
     "searchPlaceholder": "Εύρεση...",
     "expandingSearch": "Επέκταση αναζήτησης",
-    "nothingCameBack": "Δεν βρέθηκε τίποτα"
+    "nothingCameBack": "Δεν βρέθηκε τίποτα",
+    "clearSearch": "Καθαρισμός αναζήτησης"
   },
   "TransferScreen": {
     "title": "Μεταφορά",

@@ -2839,7 +2839,8 @@
         "received": "受金",
         "searchPlaceholder": "検索...",
         "expandingSearch": "検索範囲を広げています",
-        "nothingCameBack": "結果がありません"
+        "nothingCameBack": "結果がありません",
+        "clearSearch": "検索をクリア"
     },
     "TransferScreen": {
         "title": "送金",

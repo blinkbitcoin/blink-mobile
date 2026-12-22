@@ -2839,7 +2839,8 @@
     "received": "Prijaté",
     "searchPlaceholder": "Hľadať...",
     "expandingSearch": "Rozširujem vyhľadávanie",
-    "nothingCameBack": "Nič sa nenašlo"
+    "nothingCameBack": "Nič sa nenašlo",
+    "clearSearch": "Vymazať hľadanie"
   },
   "TransferScreen": {
     "title": "Prevod",

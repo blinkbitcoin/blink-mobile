@@ -2839,7 +2839,8 @@
     "received": "المُستلمة",
     "searchPlaceholder": "البحث...",
     "expandingSearch": "جارٍ توسيع البحث",
-    "nothingCameBack": "لا توجد نتائج"
+    "nothingCameBack": "لا توجد نتائج",
+    "clearSearch": "مسح البحث"
   },
   "TransferScreen": {
     "title": "تحويل",

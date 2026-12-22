@@ -2839,7 +2839,8 @@
     "received": "Zilizopokelewa",
     "searchPlaceholder": "Tafuta...",
     "expandingSearch": "Inapanua utafutaji",
-    "nothingCameBack": "Hakuna kilichopatikana"
+    "nothingCameBack": "Hakuna kilichopatikana",
+    "clearSearch": "Futa utafutaji"
   },
   "TransferScreen": {
     "title": "Hamisha",

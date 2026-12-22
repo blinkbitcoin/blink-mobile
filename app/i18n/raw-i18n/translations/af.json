@@ -2839,7 +2839,8 @@
     "received": "Ontvang",
     "searchPlaceholder": "Soek...",
     "expandingSearch": "Soektog word uitgebrei",
-    "nothingCameBack": "Niks gevind nie"
+    "nothingCameBack": "Niks gevind nie",
+    "clearSearch": "Wis soektog uit"
   },
   "TransferScreen": {
     "title": "Plaas Oor",

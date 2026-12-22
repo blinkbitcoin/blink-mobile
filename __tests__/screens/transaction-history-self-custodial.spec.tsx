@@ -268,6 +268,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
         searchPlaceholder: () => "Search...",
         expandingSearch: () => "Expanding search",
         nothingCameBack: () => "Nothing came back",
+        clearSearch: () => "Clear search",
       },
     },
     locale: "en",

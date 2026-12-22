@@ -2839,7 +2839,8 @@
     "received": "Ezifunyenweyo",
     "searchPlaceholder": "Khangela...",
     "expandingSearch": "Ukwandisa ukukhangela",
-    "nothingCameBack": "Akukho nto ifunyenweyo"
+    "nothingCameBack": "Akukho nto ifunyenweyo",
+    "clearSearch": "Cima ukhangelo"
   },
   "TransferScreen": {
     "title": "Udluliselo",

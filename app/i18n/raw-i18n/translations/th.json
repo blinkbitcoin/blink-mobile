@@ -2839,7 +2839,8 @@
     "received": "ได้รับ",
     "searchPlaceholder": "ค้นหา...",
     "expandingSearch": "กำลังขยายการค้นหา",
-    "nothingCameBack": "ไม่พบผลลัพธ์"
+    "nothingCameBack": "ไม่พบผลลัพธ์",
+    "clearSearch": "ล้างการค้นหา"
   },
   "TransferScreen": {
     "title": "แลกเปลี่ยน",

@@ -2839,7 +2839,8 @@
     "received": "Primljene",
     "searchPlaceholder": "Traži...",
     "expandingSearch": "Proširujem pretragu",
-    "nothingCameBack": "Ništa nije pronađeno"
+    "nothingCameBack": "Ništa nije pronađeno",
+    "clearSearch": "Očisti pretragu"
   },
   "TransferScreen": {
     "title": "Prijenos",

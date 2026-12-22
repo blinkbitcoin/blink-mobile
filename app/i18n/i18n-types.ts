@@ -9476,6 +9476,10 @@ type RootTranslation = {
 		 * N​o​t​h​i​n​g​ ​c​a​m​e​ ​b​a​c​k
 		 */
 		nothingCameBack: string
+		/**
+		 * C​l​e​a​r​ ​s​e​a​r​c​h
+		 */
+		clearSearch: string
 	}
 	TransferScreen: {
 		/**
@@ -24231,6 +24235,10 @@ export type TranslationFunctions = {
 		 * Nothing came back
 		 */
 		nothingCameBack: () => LocalizedString
+		/**
+		 * Clear search
+		 */
+		clearSearch: () => LocalizedString
 	}
 	TransferScreen: {
 		/**

@@ -2839,7 +2839,8 @@
     "received": "Přijaté",
     "searchPlaceholder": "Hledat...",
     "expandingSearch": "Rozšiřuji hledání",
-    "nothingCameBack": "Nic nenalezeno"
+    "nothingCameBack": "Nic nenalezeno",
+    "clearSearch": "Vymazat hledání"
   },
   "TransferScreen": {
     "title": "Převod",

@@ -2839,7 +2839,8 @@
     "received": "Примљене",
     "searchPlaceholder": "Претрага...",
     "expandingSearch": "Проширујем претрагу",
-    "nothingCameBack": "Ништа није пронађено"
+    "nothingCameBack": "Ништа није пронађено",
+    "clearSearch": "Обриши претрагу"
   },
   "TransferScreen": {
     "title": "Трансфер",

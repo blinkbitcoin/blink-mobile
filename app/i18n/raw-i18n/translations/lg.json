@@ -2839,7 +2839,8 @@
     "received": "Ebifuniddwa",
     "searchPlaceholder": "Noonya...",
     "expandingSearch": "Okunoonya kugaziwa",
-    "nothingCameBack": "Tewali kizuuliddwa"
+    "nothingCameBack": "Tewali kizuuliddwa",
+    "clearSearch": "Sazaamu okunoonya"
   },
   "TransferScreen": {
     "title": "Sindika",
