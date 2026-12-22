@@ -35,8 +35,8 @@ export type AccountResult = {
   /** The number without its country code, as the app's phone field takes it. */
   readonly nationalNumber?: string;
   /**
-   * The account's session token on the local backend, which account.yaml gives the app on its
-   * developer screen: logged in without the login screens. A local backend's token is
+   * The account's session token on the local backend, which account.yaml starts the
+   * app with: logged in without the login screens. A local backend's token is
    * worthless anywhere else.
    */
   readonly token?: string;

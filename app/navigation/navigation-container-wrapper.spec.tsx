@@ -1203,6 +1203,21 @@ describe('NavigationContainerWrapper linking', () => {
     expect(openURLSpy).toHaveBeenCalledTimes(1);
   });
 
+  it('leaves a developer login link to the state loader, never opening it as a screen', async () => {
+    getInitialURLSpy.mockResolvedValue('blink://dev-login?token=t');
+    await renderWrapper(<LockProbe />);
+
+    await act(async () => {
+      await currentLinking().getInitialURL();
+    });
+    const { listener, receive } = subscribe();
+    await receive('blink://dev-login?token=t');
+    await unlockApp();
+
+    expect(openURLSpy).not.toHaveBeenCalled();
+    expect(listener).not.toHaveBeenCalled();
+  });
+
   it('opens nothing after unlock when the app was not launched from a url', async () => {
     await renderWrapper(<LockProbe />);
 
