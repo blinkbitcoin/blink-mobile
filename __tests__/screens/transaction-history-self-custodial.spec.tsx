@@ -686,6 +686,38 @@ describe("TransactionHistoryScreen — self-custodial behavior", () => {
     expect(getByTestId("tx-tx-2").props.noteToSelf).toBeUndefined()
   })
 
+  it("finds a payment by its note to self, ignoring case", async () => {
+    jest.useFakeTimers()
+    try {
+      mockSelfCustodialState.allTransactions = [
+        { id: "tx-1", amount: { currency: "BTC" }, timestamp: 2 },
+        { id: "tx-2", amount: { currency: "BTC" }, timestamp: 1 },
+      ]
+      mockToTransactionFragments.mockReturnValue([
+        buildFragment("tx-1", "BTC", 2),
+        buildFragment("tx-2", "BTC", 1),
+      ])
+      mockNotesToSelf = new Map([["tx-1", "Rent for March"]])
+      setActiveWallet(true)
+
+      const screen = render(<TransactionHistoryScreen route={route} />)
+      const options = mockSetOptions.mock.calls[mockSetOptions.mock.calls.length - 1][0]
+      await act(async () => {
+        options.headerRight().props.onPress()
+      })
+      fireEvent.changeText(screen.getByTestId("transaction-history-search"), "RENT")
+      // The search waits 300 ms after typing.
+      await act(async () => {
+        jest.advanceTimersByTime(300)
+      })
+
+      expect(screen.getByTestId("tx-tx-1")).toBeTruthy()
+      expect(screen.queryByTestId("tx-tx-2")).toBeNull()
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
   describe("expanding search", () => {
     // Switching Received off on a list with no sent payments filters it down to nothing.
     const filterToNothing = async (screen: ReturnType<typeof render>) => {

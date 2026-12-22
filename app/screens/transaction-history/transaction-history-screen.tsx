@@ -305,15 +305,23 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
     return pendingIncomingTransactions ? [...pendingIncomingTransactions] : []
   }, [activeWallet.isSelfCustodial, selfCustodialPending, pendingIncomingTransactions])
 
+  // Search reads what a row can be titled by: the user's own note to self, then the memo.
+  const matchesSearch = React.useCallback(
+    (tx: TransactionFragment) =>
+      [notesToSelf.get(tx.id), tx.memo].some((text) =>
+        (text ?? "").toLowerCase().includes(searchQuery),
+      ),
+    [notesToSelf, searchQuery],
+  )
+
   const matchesFilters = React.useCallback(
     (tx: TransactionFragment) => {
       if (!directions.sent && tx.direction === TxDirection.Send) return false
       if (!directions.received && tx.direction === TxDirection.Receive) return false
-      if (searchQuery && !(tx.memo ?? "").toLowerCase().includes(searchQuery))
-        return false
+      if (searchQuery && !matchesSearch(tx)) return false
       return true
     },
-    [directions, searchQuery],
+    [directions, searchQuery, matchesSearch],
   )
 
   const visibleSettledTxs = React.useMemo(
