@@ -2833,7 +2833,7 @@
     "noTransaction": "Δεν υπάρχει συναλλαγή για να εμφανιστεί",
     "title": "Όλες οι συναλλαγές",
     "recentTransactions": "Πρόσφατες συναλλαγές",
-    "transactionHistoryTitle": "Ιστορικό Συναλλαγών"
+    "transactionHistoryTitle": "Ιστορικό συναλλαγών"
   },
   "TransferScreen": {
     "title": "Μεταφορά",
@@ -3126,7 +3126,7 @@
       "other": "Ημέρες"
     },
     "dollar": "Δολάριο",
-    "all": "ΟΛΑ",
+    "all": "Όλα",
     "allAccounts": "Όλοι οι λογαριασμοί",
     "some": "Μερικά",
     "support": "Υποστήριξη",

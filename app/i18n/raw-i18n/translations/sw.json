@@ -2833,7 +2833,7 @@
     "noTransaction": "Hakuna malipo ya kuonyesha",
     "title": "Mihamala yote",
     "recentTransactions": "Mihamala ya hivi karibuni",
-    "transactionHistoryTitle": "Historia ya Malipo"
+    "transactionHistoryTitle": "Historia ya malipo"
   },
   "TransferScreen": {
     "title": "Hamisha",
@@ -3126,7 +3126,7 @@
       "other": "Siku"
     },
     "dollar": "Dola",
-    "all": "ZOTE",
+    "all": "Zote",
     "allAccounts": "Akaunti zote",
     "some": "Baadhi",
     "support": "Msaada",

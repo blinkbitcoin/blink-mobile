@@ -70,7 +70,7 @@ describe("PaymentErrorActions", () => {
       onSendAnyway: jest.fn(),
     })
 
-    fireEvent.press(screen.getByText("Transaction History"))
+    fireEvent.press(screen.getByText("Transaction history"))
 
     expect(mockNavigate).toHaveBeenCalledWith("transactionHistory")
   })
@@ -97,7 +97,7 @@ describe("PaymentErrorActions", () => {
       onSendAnyway: jest.fn(),
     })
 
-    expect(screen.getByText("Transaction History")).toBeTruthy()
+    expect(screen.getByText("Transaction history")).toBeTruthy()
     expect(screen.queryByText("I checked my history, send anyway")).toBeNull()
   })
 
@@ -105,7 +105,7 @@ describe("PaymentErrorActions", () => {
     const onSendAnyway = jest.fn()
     const screen = renderActions({ failedSend: { checkHistory: true }, onSendAnyway })
 
-    fireEvent.press(screen.getByText("Transaction History"))
+    fireEvent.press(screen.getByText("Transaction history"))
 
     expect(mockNavigate).toHaveBeenCalledWith("transactionHistory")
     expect(screen.queryByText("I checked my history, send anyway")).toBeNull()
