@@ -67,6 +67,11 @@ jest.mock('@app/utils/storage/secureStorage', () => ({
   },
 }));
 
+const mockApplyStartLogin = jest.fn();
+jest.mock('@app/config/start-login', () => ({
+  applyStartLogin: (...args: unknown[]) => mockApplyStartLogin(...args),
+}));
+
 const PERSISTENT_STATE_KEY = 'persistentState';
 
 // Every string the fake storage holds, keyed the way production asks for it:
@@ -127,6 +132,7 @@ const TestConsumer: React.FC = () => {
 const setupStorageMockDefaults = () => {
   jest.clearAllMocks();
   storedStrings.clear();
+  mockApplyStartLogin.mockResolvedValue(null);
   mockSweepMnemonicMigration.mockResolvedValue({ status: 'ok', migrated: 0 });
   // A real reinstall clears the index, so absence is the default here.
   mockReadSelfCustodialIndexPresence.mockResolvedValue('absent');
@@ -189,6 +195,30 @@ describe('PersistentStateProvider', () => {
     // The point is that an old state migrates all the way up, so track the latest
     // version rather than a literal that every schema bump would have to chase.
     expect(screen.getByTestId('schema').props.children).toBe(defaultPersistentState.schemaVersion);
+  });
+
+  it('starts in the account a developer link names, and saves it', async () => {
+    setPersistedBlob(scrubbedBlob);
+    mockGetActiveToken.mockResolvedValue('saved-token');
+    mockApplyStartLogin.mockImplementation(async (state: object) => ({
+      ...state,
+      blinkInstance: { id: 'Local' },
+      blinkAuthToken: 'start-token',
+    }));
+
+    await render(
+      <PersistentStateProvider>
+        <TestConsumer />
+      </PersistentStateProvider>,
+    );
+
+    // The first render already has it: the app picks its first screen from that.
+    expect((await screen.findByTestId('token')).props.children).toBe('start-token');
+    await waitFor(() => expect(mockSetActiveToken).toHaveBeenCalledWith('start-token'));
+    expect(mockSaveJson).toHaveBeenCalledWith(
+      PERSISTENT_STATE_KEY,
+      expect.objectContaining({ [STORED_INSTANCE_FIELD]: { id: 'Local' } }),
+    );
   });
 
   it('runs the mnemonic migration sweep once the boot interactions settle', async () => {

@@ -1,3 +1,4 @@
+import { applyStartLogin } from '@app/config/start-login';
 import {
   readSelfCustodialAccountIds,
   readSelfCustodialIndexPresence,
@@ -729,10 +730,13 @@ export const PersistentStateProvider: React.FC<PropsWithChildren> = ({ children 
       } = await loadPersistentState();
       holdBlobWritesRef.current = Boolean(holdBlobWrites);
       lastPersistedTokenRef.current = persistedToken;
+      // Developer-only, always null in a release build. Applied before the first
+      // render, because the app picks its first screen from this state.
+      const startLoginState = await applyStartLogin(loadedState);
       // The load itself changed the state, so the save effect below has to run
       // without waiting for the user to touch anything.
-      if (stateChanged) hasModified.current = true;
-      setPersistentState(loadedState);
+      if (stateChanged || startLoginState) hasModified.current = true;
+      setPersistentState(startLoginState ?? loadedState);
       // Off the critical path and never awaited: the mnemonics of accounts the
       // user does not open would otherwise migrate only if something happened
       // to read them, and would be stranded when the legacy store is dropped.

@@ -1,5 +1,6 @@
 import { Action, useActionsContext } from '@app/components/actions';
 import { PREFIX_LINKING, TELEGRAM_CALLBACK_PATH } from '@app/config';
+import { isStartLoginLink } from '@app/config/start-login';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
@@ -349,12 +350,12 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({ 
     },
     getInitialURL: async () => {
       const url = await Linking.getInitialURL();
-      setUrlAfterUnlockAndAuth(url ?? null);
+      setUrlAfterUnlockAndAuth(url && !isStartLoginLink(url) ? url : null);
       return null;
     },
     subscribe: (listener) => {
       const onReceiveURL = ({ url }: { url: string }) => {
-        if (url.includes(TELEGRAM_CALLBACK_PATH)) return;
+        if (url.includes(TELEGRAM_CALLBACK_PATH) || isStartLoginLink(url)) return;
 
         /** With the account-closed gate armed, only the migration deeplink is honoured; any
          *  other would open a working screen on top of the blocker, so it is dropped: that
