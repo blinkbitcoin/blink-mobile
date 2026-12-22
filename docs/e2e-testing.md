@@ -37,7 +37,9 @@ Each story flow starts in a fresh account made for it on the local backend, whic
 account flow logs the app in to by starting it with the account's session token in a link,
 `blink://dev-login?token=…&scenario=…` (`app/config/start-login.ts`; `@blinkbitcoin/story-contract`
 fixtures). Only a debug build reads that link, only when it starts, and always for the Local
-instance; without a token the app starts logged out. With `make backend-up` and Metro
+instance; without a token the app starts logged out. A story that needs a developer switch (a
+dev scenario, a feature flag, an outage) sets it the same way in the running app:
+`blink://dev-switch?scenario=card:active` (`app/config/dev-switch-link.ts`). With `make backend-up` and Metro
 running, `pnpm stories:fixtures` serves the fixtures that make those accounts
 (`user-stories/adapter/fixtures`) and prints its URL. `pnpm stories:run` with
 `STORY_FIXTURES_URL=<url>` then runs every ready story flow on the attached device and

@@ -3,40 +3,32 @@ import { describe, it } from 'node:test';
 import { devSwitchFixture } from './dev-switch.mts';
 
 describe('dev-switch fixture', () => {
-  it('answers the developer screen’s row and button for the state asked for', async () => {
-    assert.deepEqual(await devSwitchFixture({ name: 'non-custodial', on: 'true' }), {
-      flag: 'nonCustodialEnabled',
-      choice: 'On',
-    });
-    assert.deepEqual(await devSwitchFixture({ name: 'stable-balance', on: 'false' }), {
-      flag: 'stableBalanceEnabled',
-      choice: 'Off',
-    });
-    assert.deepEqual(await devSwitchFixture({ name: 'graphql-outage', on: 'true' }), {
-      flag: 'GraphQL API',
-      choice: 'Refused',
-    });
-    assert.deepEqual(await devSwitchFixture({ name: 'lnurl-outage', on: 'false' }), {
-      flag: 'LNURL server',
-      choice: 'Up',
-    });
-    assert.deepEqual(await devSwitchFixture({ name: 'send-fault', on: 'drop' }), {
-      flag: 'Break custodial sends (staging)',
-      choice: 'Drop the answer',
-    });
-    assert.deepEqual(await devSwitchFixture({ name: 'sanctioned-region', on: 'true' }), {
-      flag: 'Sanctioned region',
-      choice: 'On',
-    });
+  it('answers the link that sets the switch in the running app', async () => {
+    const links: [string, string, string][] = [
+      ['non-custodial', 'true', 'nonCustodialEnabled=on'],
+      ['stable-balance', 'false', 'stableBalanceEnabled=off'],
+      ['region-gate', 'true', 'restrictedRegion=on'],
+      ['sanctioned-region', 'true', 'sanctionedRegion=on'],
+      ['graphql-outage', 'true', 'graphql=refused'],
+      ['lnurl-outage', 'false', 'lnurlServer=off'],
+      ['send-fault', 'drop', 'sendFault=dropAnswer'],
+      ['send-fault', 'fail', 'sendFault=failBeforeSend'],
+      ['send-fault', 'history', 'sendFault=historyDown'],
+      ['send-fault', 'off', 'sendFault=off'],
+      ['btcmap-fixture', 'true', 'btcMapFixture=on'],
+      ['circles-fixture', 'quiet', 'circlesFixture=quiet'],
+      ['dev-scenario', 'card:active', 'scenario=card%3Aactive'],
+    ];
+    for (const [name, on, query] of links)
+      assert.deepEqual(await devSwitchFixture({ name, on }), {
+        link: `blink://dev-switch?${query}`,
+      });
+  });
+
+  it('asks for a location near the merchants with the nearby map', async () => {
     assert.deepEqual(await devSwitchFixture({ name: 'btcmap-fixture', on: 'nearby' }), {
-      flag: 'BTC Map fixture',
-      choice: 'On',
+      link: 'blink://dev-switch?btcMapFixture=on',
       nearby: 'true',
-    });
-    assert.deepEqual(await devSwitchFixture({ name: 'dev-scenario', on: 'card:active' }), {
-      flag: 'Apply dev scenario',
-      choice: 'Apply dev scenario',
-      scenario: 'card:active',
     });
   });
 
