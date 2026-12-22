@@ -119,6 +119,21 @@ const FILTER_TOUCH_PADDING = {
 
 const keyExtractor = (item: TransactionFragment) => item.id
 
+/**
+ * The Blink username on the other side of an intraledger payment, as stored: never the
+ * row's "Blink User" stand-in, or searching "blink" would match every payment without one.
+ * The list reads partial cache data, so either field can still be missing.
+ */
+const counterPartyUsername = (tx: TransactionFragment): string | null => {
+  if (tx.settlementVia?.__typename === "SettlementViaIntraLedger") {
+    return tx.settlementVia.counterPartyUsername ?? null
+  }
+  if (tx.initiationVia?.__typename === "InitiationViaIntraLedger") {
+    return tx.initiationVia.counterPartyUsername ?? null
+  }
+  return null
+}
+
 type TransactionHistoryScreenProps = {
   route: RouteProp<RootStackParamList, "transactionHistory">
 }
@@ -311,11 +326,12 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
     return pendingIncomingTransactions ? [...pendingIncomingTransactions] : []
   }, [activeWallet.isSelfCustodial, selfCustodialPending, pendingIncomingTransactions])
 
-  // Search reads what a row can be titled by: the user's own note to self, then the memo.
-  // It ignores case and accents and forgives one typo in a longer search.
+  // Search reads what a row can be titled by: the user's own note to self, the memo, and
+  // the other side's username. It ignores case and accents and forgives one typo in a
+  // longer search.
   const matchesSearch = React.useCallback(
     (tx: TransactionFragment) =>
-      [notesToSelf.get(tx.id), tx.memo].some((text) =>
+      [notesToSelf.get(tx.id), tx.memo, counterPartyUsername(tx)].some((text) =>
         fuzzyIncludes(text ?? "", searchQuery),
       ),
     [notesToSelf, searchQuery],

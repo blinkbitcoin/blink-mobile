@@ -656,6 +656,37 @@ describe("TransactionHistoryScreen", () => {
       }
     })
 
+    it("finds a payment by the username on the other side", async () => {
+      jest.useFakeTimers()
+      try {
+        currentTxLastSeen = {
+          btcId: "507f1f77bcf86cd799439010",
+          usdId: "507f1f77bcf86cd799439010",
+        }
+        currentMocks = buildTransactionMocks({
+          btcTxId: "507f1f77bcf86cd799439011",
+          usdTxId: "507f1f77bcf86cd799439012",
+        })
+
+        const screen = render(
+          <ContextForScreen>
+            <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
+          </ContextForScreen>,
+        )
+        await waitFor(() => expect(shownTxIds(screen)).toHaveLength(2))
+
+        await openFilters(screen)
+        fireEvent.changeText(screen.getByTestId("transaction-history-search"), "User_USD")
+        await act(() => jest.advanceTimersByTime(300))
+
+        await waitFor(() =>
+          expect(shownTxIds(screen)).toEqual(["507f1f77bcf86cd799439012"]),
+        )
+      } finally {
+        jest.useRealTimers()
+      }
+    })
+
     it("clears the filters when the panel closes", async () => {
       currentTxLastSeen = {
         btcId: "507f1f77bcf86cd799439010",
