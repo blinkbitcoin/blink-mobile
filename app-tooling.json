@@ -21,7 +21,7 @@
   },
   "testScripts": {
     "sources": ["scripts/*.mts", "utils/*.mts", "utils/*.ts"],
-    "tests": ["scripts/*.test.mts", "utils/*.test.mts"]
+    "tests": ["scripts/*.test.mts", "utils/*.test.mts", "dev/bin/*.test.mts"]
   },
   "dependencyAge": {
     "exceptions": [
