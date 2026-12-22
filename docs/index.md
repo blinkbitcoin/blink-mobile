@@ -2,15 +2,15 @@
 
 ## Project Overview
 
-| Property                    | Value                           |
-| --------------------------- | ------------------------------- |
-| **Name**                    | blink-mobile (BlinkApp)         |
-| **Type**                    | React Native Mobile Application |
-| **Platforms**               | iOS, Android                    |
-| **Language**                | TypeScript                      |
-| **Framework**               | React Native 0.76.9             |
-| **Repository**              | blink-mobile                    |
-| **Documentation Generated** | 2025-12-12                      |
+| Property                  | Value                           |
+| ------------------------- | ------------------------------- |
+| **Name**                  | blink-mobile (BlinkApp)         |
+| **Type**                  | React Native Mobile Application |
+| **Platforms**             | iOS, Android                    |
+| **Language**              | TypeScript                      |
+| **Framework**             | React Native 0.88.1             |
+| **Repository**            | blink-mobile                    |
+| **Documentation Updated** | 2026-12-22                      |
 
 ## Quick Start
 
@@ -18,7 +18,7 @@
 # Prerequisites: Nix with flakes, Direnv
 
 # 1. Clone and enter directory
-git clone git@github.com:GaloyMoney/blink-mobile.git
+git clone git@github.com:blinkbitcoin/blink-mobile.git
 cd blink-mobile
 direnv allow
 
@@ -71,15 +71,16 @@ pnpm ios             # iOS (terminal 2)
 
 ## Project Statistics
 
-| Metric              | Count          |
-| ------------------- | -------------- |
-| Components          | 55 directories |
-| Screens             | 30 directories |
-| GraphQL Queries     | 192 hooks      |
-| GraphQL Mutations   | 50 hooks       |
-| Supported Languages | 28             |
-| Unit Test Files     | 48             |
-| Icon Assets         | 44 SVG files   |
+| Metric              | Count                          |
+| ------------------- | ------------------------------ |
+| Components          | 55 directories                 |
+| Screens             | 30 directories                 |
+| GraphQL Queries     | 192 hooks                      |
+| GraphQL Mutations   | 50 hooks                       |
+| Supported Languages | 29                             |
+| Unit Test Suites    | 1,330                          |
+| User Stories        | 1,152 (1,560 Maestro variants) |
+| Icon Assets         | 44 SVG files                   |
 
 ## Key Entry Points
 
@@ -149,22 +150,24 @@ pnpm update-translations
 
 CI runs on [blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/shared-workflows), pinned to one commit in `.github/workflows/*.yml` and in the `@blinkbitcoin/app-tooling` devDependency:
 
-| Workflow          | Runs                | Jobs                                                                                                                                                                                                                                    |
-| ----------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ci.yml`          | Push to `main`, PRs | `Checks / *` (`check.yml`): contract, types, lint, spell, generated files, audit, licenses, CI lint, secrets, commits. `Unit / Tests` (`test-unit.yml`): Jest with coverage. `E2E` (`test-e2e.yml`): Maestro on Android against staging |
-| `ci-pr-title.yml` | PR title edits      | Conventional Commits on the title                                                                                                                                                                                                       |
-| `ci-codeql.yml`   | Push, PRs, weekly   | CodeQL (informational, not a required check)                                                                                                                                                                                            |
+| Workflow                | Runs                | Jobs                                                                                                                                                                                                                                                                                                                     |
+| ----------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ci.yml`                | Push to `main`, PRs | `Checks / *` (`check.yml`): contract, types, lint (Biome + Oxlint), format, unused (Knip), spell, generated files, audit, licenses, CI lint, secrets, commits. `Unit / Tests` (`test-unit.yml`): Jest with 95% coverage floor + script tests. `E2E` (`test-e2e.yml`): Maestro on Android against staging + local backend |
+| `ci-security.yml`       | Push to `main`, PRs | `osv-scanner`, `semgrep`, `mobsfscan`, security policy verdict                                                                                                                                                                                                                                                           |
+| `ci-dependency-age.yml` | Push to `main`, PRs | Supply-chain minimum release age check                                                                                                                                                                                                                                                                                   |
+| `ci-pr-title.yml`       | PR title edits      | Conventional Commits on the title                                                                                                                                                                                                                                                                                        |
+| `ci-codeql.yml`         | Push, PRs, weekly   | CodeQL (informational, not a required check)                                                                                                                                                                                                                                                                             |
 
 `make ci` runs the same gates locally, each `check-<name>` target running the `check:<name>` script CI runs. `make check-contract` reports anything the workflows need from this repo. The toolchain CI installs is pinned in `.mise.toml`; locally the Nix flake provides the same versions (Node 26, pnpm 12 via corepack, Ruby 3.3, Java 17).
 
 ### Not adopted yet
 
-| Area                        | What it needs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Releases                    | a root `Gemfile` + `fastlane/Fastfile` importing the shared store lanes (`ios:build`/`verify`, `android:build`/`verify`), store secrets, the `build-*` / `publish-*` callers                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `docs` and `unused` gates   | `check:docs` (the package's check-docs) and `check:unused` (knip), each with its cleanup                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Library upgrades            | Apollo Client is on 4. TypeScript is 7.1 (beta) alone: `typescript` and the `@typescript/native` alias shared-workflows pins resolve to the same package. TypeScript 7 has no compiler API, so typesafe-i18n is patched to import the base locale's source, and the React Native CLI config is plain JavaScript (`react-native.config.mjs`). Tests compile with swc. Move both to 7.1 stable when it ships. React Native is on 0.88.1 and Jest on 30. Every other dependency is on its latest release except those [held on purpose](./dependency-holds.md), each with its reason. |
-| React Native 0.88 leftovers | iOS could move to the template's Swift `SceneDelegate` (it uses `RCTReactNativeFactory` from `AppDelegate.mm` today); the map's place sheet still uses gesture-handler's deprecated `Gesture.Pan()` builder, pending a device check (see the note in `place-sheet.tsx`)                                                                                                                                                                                                                                                                                                            |
+| Area                        | What it needs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Releases                    | a root `Gemfile` + `fastlane/Fastfile` importing the shared store lanes (`ios:build`/`verify`, `android:build`/`verify`), store secrets, the `build-*` / `publish-*` callers                                                                                                                                                                                                                                                                                                                                                               |
+| `docs` gate                 | `check:docs` (the package's check-docs) and its cleanup (`check:unused` via Knip is now live)                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Library upgrades            | Apollo Client is on 4. TypeScript is on 7.1.2 stable: `typescript` and the `@typescript/native` alias shared-workflows pins resolve to the same package. TypeScript 7 has no compiler API, so typesafe-i18n is patched to import the base locale's source, and the React Native CLI config is plain JavaScript (`react-native.config.mjs`). Tests compile with swc. React Native is on 0.88.1 and Jest on 30. Every other dependency is on its latest release except those [held on purpose](./dependency-holds.md), each with its reason. |
+| React Native 0.88 leftovers | iOS could move to the template's Swift `SceneDelegate` (it uses `RCTReactNativeFactory` from `AppDelegate.mm` today); the map's place sheet still uses gesture-handler's deprecated `Gesture.Pan()` builder, pending a device check (see the note in `place-sheet.tsx`)                                                                                                                                                                                                                                                                    |
 
 ## Backend Environments
 
