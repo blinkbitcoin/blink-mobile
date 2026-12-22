@@ -52,6 +52,7 @@ import { useDebouncedEffect } from "@app/hooks/use-debounce"
 import { useRemoteConfig } from "@app/config/feature-flags-context"
 import { reportError } from "@app/utils/error-logging"
 import { testProps } from "@app/utils/testProps"
+import { fuzzyIncludes } from "@app/utils/text-search"
 
 import {
   MemoizedTransactionItem,
@@ -68,7 +69,6 @@ import {
   toggleDirection,
   type DirectionFilter,
 } from "./transaction-history-filters"
-import { fuzzyIncludes } from "./fuzzy-match"
 import { useHistoryWalletSummary } from "./use-history-wallet-summary"
 
 gql`

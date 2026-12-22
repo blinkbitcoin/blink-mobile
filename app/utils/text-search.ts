@@ -1,4 +1,26 @@
-import { foldForSearch } from "@app/btcmap/search"
+/**
+ * Text search shared across features. The map's place search folds names with
+ * foldForSearch and matches substrings only; transaction history also forgives one typo
+ * with fuzzyIncludes.
+ */
+
+/**
+ * Fold a name down to what someone typing at speed on a phone will actually
+ * produce: case and accents dropped, so "cafe" finds "Café Olé" — place names come
+ * from OpenStreetMap and payment notes from anyone, in whatever script and diacritics
+ * they were written, while the keyboard is whatever the user happens to have.
+ *
+ * Only the marks are stripped, never the letters carrying them, so scripts with
+ * no decomposition (Cyrillic, Thai, CJK) are left exactly as typed rather than
+ * mangled into something that matches nothing.
+ */
+export const foldForSearch = (text: string): string =>
+  text
+    .normalize("NFD")
+    // The combining diacritical marks block, i.e. the accents NFD just split off.
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
 
 /** Shorter searches match exactly: one typo in two or three letters matches almost anything. */
 export const FUZZY_MIN_LENGTH = 4

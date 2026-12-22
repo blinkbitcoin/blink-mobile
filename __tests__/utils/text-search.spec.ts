@@ -1,7 +1,17 @@
-import {
-  FUZZY_MIN_LENGTH,
-  fuzzyIncludes,
-} from "@app/screens/transaction-history/fuzzy-match"
+import { FUZZY_MIN_LENGTH, foldForSearch, fuzzyIncludes } from "@app/utils/text-search"
+
+describe("foldForSearch", () => {
+  it("drops case and accents so a plain keyboard reaches an accented name", () => {
+    expect(foldForSearch("  Café Olé ")).toBe("cafe ole")
+  })
+
+  it("leaves scripts that do not decompose exactly as they were typed", () => {
+    // Stripping marks must not touch the letters carrying them, or a Thai or
+    // Cyrillic name would fold into something no keystroke can match.
+    expect(foldForSearch("Кафе")).toBe("кафе")
+    expect(foldForSearch("ร้านกาแฟ")).toBe("ร้านกาแฟ")
+  })
+})
 
 describe("fuzzyIncludes", () => {
   it("finds an exact part of the text", () => {
