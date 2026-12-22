@@ -101,9 +101,10 @@ What app code the story flows reach, and what none does
   one can see or name proves less about the app. The suite runs in English, against staging,
   so write the text staging shows (a button can differ between backends: staging's
   "Continue" is production's "Choose method").
-- Flows that log in or move money are not written yet. They are meant to run against the
-  local backend ([Local backend](./local-backend.md)): any phone number logs in there, no
-  captcha or SMS, and regtest funds are free.
+- Flows that log in or move money run against the local backend
+  ([Local backend](./local-backend.md)): any phone number logs in there, no captcha or SMS, and
+  regtest funds are free. `local-phone-login` covers the smoke login path, and the full story
+  corpus lives in `.maestro/stories/` (executable in shards via `@blinkbitcoin/shard-runner`).
 
 ## Running locally
 

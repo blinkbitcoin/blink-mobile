@@ -95,3 +95,12 @@ further Firebase iOS updates, security fixes included. Plan the switch as real w
 - [ ] Get the debug app running on iOS 27 simulators again: GT3Captcha has no arm64
       simulator slice, so the Podfile excludes arm64 and the app builds x86_64 only, which
       iOS 27 simulators cannot run. Ties in with the Geetest v4 discussion.
+
+## Shared Workflows & Story Contract
+
+- [ ] Scaffold an app-specific `.agents/skills/<app>-story-contract/SKILL.md` for new apps
+      from `shared-workflows` (via `story-contract` CLI or `app-tooling` sync), pre-populating
+      the canonical step/fixture reference from the app's registered adapter steps.
+- [ ] Publish `@blinkbitcoin/story-contract` (and `@blinkbitcoin/shard-runner`) to GitHub
+      Packages / npm from `shared-workflows` CI, switch consumers from `github:...#<sha>` git
+      deps to versioned packages, and `.gitignore` `dist/` in `shared-workflows`.

@@ -80,19 +80,22 @@ missing pieces as findings:
 CI is [blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/shared-workflows), called from
 `.github/workflows/ci.yml`. `make ci` runs the same gates locally.
 
-| Check                     | What it runs                                                                           | Hard gate?                                                                             |
-| ------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **Checks / Contract**     | everything the shared workflows need from this repo (`make check-contract`)            | Yes                                                                                    |
-| **Checks / Code**         | `check:types`, `check:lint` (ESLint + Prettier), `check:spell` (typos)                 | Yes                                                                                    |
-| **Checks / Generated**    | `check:generated`: i18n and GraphQL output match their sources, `graphql-check`        | Yes. Also goes red when the staging schema changes: regenerate with `pnpm gen:graphql` |
-| **Checks / Dependencies** | `check:audit` (critical advisories), `check:licenses`                                  | Audit is advisory on PRs, blocking on `main`                                           |
-| **Checks / CI**           | `check:ci`: actionlint, zizmor, shellcheck                                             | Yes                                                                                    |
-| **Checks / Secrets**      | `check:secrets`: gitleaks over the whole history (`.gitleaks.toml`, `.gitleaksignore`) | Yes                                                                                    |
-| **Checks / Commits**      | Conventional Commits on the PR title                                                   | Yes                                                                                    |
-| **Unit / Tests**          | Jest with coverage (`pnpm test:coverage`)                                              | Yes: the gate reviewers cite                                                           |
-| **CI / CodeQL**           | static analysis                                                                        | Informational                                                                          |
+| Check                     | What it runs                                                                                                       | Hard gate?                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| **Checks / Contract**     | everything the shared workflows need from this repo (`make check-contract`)                                        | Yes                                                                                    |
+| **Checks / Code**         | `check:types`, `check:lint` (Biome + Oxlint), `check:format` (Biome), `check:unused` (Knip), `check:spell` (typos) | Yes                                                                                    |
+| **Checks / Generated**    | `check:generated`: i18n, GraphQL, app-map, and story flows match their sources, `graphql-check`                    | Yes. Also goes red when the staging schema changes: regenerate with `pnpm gen:graphql` |
+| **Checks / Dependencies** | `check:audit` (high/critical advisories), `check:licenses`                                                         | Audit is advisory on PRs, blocking on `main`                                           |
+| **Checks / CI**           | `check:ci`: actionlint, zizmor, shellcheck                                                                         | Yes                                                                                    |
+| **Checks / Secrets**      | `check:secrets`: gitleaks over the whole history (`.gitleaks.toml`, `.gitleaksignore`)                             | Yes                                                                                    |
+| **Checks / Commits**      | Conventional Commits on the PR title                                                                               | Yes                                                                                    |
+| **Unit / Tests**          | Jest with 95% coverage floor (`pnpm test:coverage`) + script tests (`pnpm test:scripts`)                           | Yes: the gate reviewers cite                                                           |
+| **E2E / Android**         | Maestro Android smoke suite against staging + local backend (`test-e2e.yml`)                                       | Yes (skipped on test-only or docs-only PRs)                                            |
+| **CI / Security**         | `osv-scanner`, `semgrep`, `mobsfscan`, policy verdict (`ci-security.yml`)                                          | Yes                                                                                    |
+| **CI / Dependency Age**   | Supply-chain minimum release age check (`ci-dependency-age.yml`)                                                   | Yes                                                                                    |
+| **CI / CodeQL**           | static analysis                                                                                                    | Informational                                                                          |
 
-E2E is not in CI until the Maestro suite lands (see [e2e-testing.md](./e2e-testing.md)).
+See [e2e-testing.md](./e2e-testing.md) for the Maestro smoke suite and compiled user-story flows.
 
 Most common Tests failure: **stale copy assertions after an i18n/copy change** (#3862,
 #3882). If a PR changes user-facing strings, check that test assertions were updated in the
@@ -522,7 +525,8 @@ name them again. Add a component there only when its own source passes the rule;
 | `app/graphql/generated.ts`, `generated-schema.ts`, `app/graphql/generated.gql`                  | `pnpm dev:codegen`              |
 | `app/graphql/schema.graphql`                                                                    | `pnpm update-schema`            |
 | `app/i18n/i18n-types.ts`, `app/i18n/<locale>/` (all non-en), `app/i18n/raw-i18n/source/en.json` | `pnpm update-translations`      |
-| `supergraph.graphql`                                                                            | `supergraph.sh`                 |
+| `user-stories/adapter/app-map.json`                                                             | `pnpm stories:app-map`          |
+| `.maestro/stories/`                                                                             | `pnpm stories:compile`          |
 | `dev/vendor/`                                                                                   | `make backend-update REF=<tag>` |
 | `dev/docker-compose.lock.yml`                                                                   | `make backend-lock`             |
 
