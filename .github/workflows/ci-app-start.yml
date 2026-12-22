@@ -1,0 +1,86 @@
+name: CI / App start
+# Scratch, never merged: times one full-length shard of story flows on a hosted runner.
+on:
+  push:
+    branches: [scratch/app-start]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ci-app-start
+  cancel-in-progress: true
+env:
+  WORKFLOWS_REF: 6c51b606d5e2fc920d95fb52176d64a278699b12
+  WORKING_DIRECTORY: '.'
+  WORKFLOWS_NATIVE_STACK_INPUT: bare
+  WORKFLOWS_DEV_CLIENT: 'false'
+  APK: android/app/build/outputs/apk/debug/app-debug.apk
+jobs:
+  start:
+    name: Shard (${{ matrix.image }}, start)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        # The same flows four ways, to see what a flow's two minutes are spent on.
+        image: [plain, google-pixel]
+    env:
+      VARIANT: ${{ matrix.image }}, start
+      WORKFLOWS_MOCK_API_PORT: '8082'
+      APP_PORT_BASE: '8080'
+      STORY_COVERAGE: '1'
+      STORY_FIXTURES_URL: http://127.0.0.1:8084
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: blinkbitcoin/shared-workflows
+          ref: ${{ env.WORKFLOWS_REF }}
+          path: .workflows
+          persist-credentials: false
+      - uses: ./.workflows/.github/actions/free-disk
+      - run: bash .workflows/scripts/e2e/env-publish.sh
+      - uses: ./.workflows/.github/actions/setup
+        with:
+          skip-tools: ruby
+      - uses: ./.workflows/.github/actions/maestro
+        with:
+          save-cache: 'false'
+      - run: bash "$WORKFLOWS_DIR/scripts/ci/enable-kvm.sh"
+      - run: bash "$WORKFLOWS_DIR/scripts/e2e/metro-start.sh"
+      - uses: actions/download-artifact@v8
+        with:
+          name: measure-apk
+          path: android/app/build/outputs/apk/debug
+          run-id: 51083380748
+          github-token: ${{ github.token }}
+      - run: bash .github/scratch/embed.sh
+      - run: bash "$WORKFLOWS_DIR/scripts/ci/android-sdk-install.sh" emulator
+        env:
+          WORKFLOWS_ANDROID_API_LEVEL: '37.0'
+          WORKFLOWS_ANDROID_TARGET: ${{ matrix.image == 'plain' && 'default' || 'google_apis' }}
+          WORKFLOWS_ANDROID_ARCH: x86_64
+      - run: bash "$WORKFLOWS_DIR/scripts/e2e/metro-wait.sh" android
+        timeout-minutes: 10
+      - uses: ReactiveCircus/android-emulator-runner@v2
+        timeout-minutes: 60
+        with:
+          api-level: '37.0'
+          target: ${{ matrix.image == 'plain' && 'default' || 'google_apis' }}
+          profile: ${{ matrix.image == 'google-pixel' && 'pixel_7' || '' }}
+          arch: x86_64
+          cores: 4
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scratch/app-start.sh
+      - if: always()
+        run: |
+          cp "$WORKFLOWS_OUT/metro.log" "$WORKFLOWS_OUT/forensics/" || true
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: measure-${{ matrix.image }}-start
+          path: ${{ env.WORKFLOWS_OUT }}/forensics
+          retention-days: 7
