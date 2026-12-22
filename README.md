@@ -17,7 +17,7 @@ Please contact our team by email at security@blink.sv .
 
 ## Developing
 
-The development docs are in [DEV.md](./docs/dev.md)
+The development docs are in [docs/dev.md](./docs/dev.md).
 
 ## Contributing
 
@@ -27,13 +27,13 @@ If you wish to contribute see [CONTRIBUTING.md](./CONTRIBUTING.md)
 
 The app currently only builds for x86_64 simulators. Simulators prior to IOS 13.7 are x86_64 by default, however starting with 13.7 they become platform specific. In order to get an x86_64 simulator of a newer IOS version, one must set XCode to open in [emulation using Rosetta](https://www.macworld.com/article/338843/how-to-force-a-native-m1-mac-app-to-run-as-an-intel-app-instead.html). To run the project, open [BlinkApp.xcworkspace](./ios/BlinkApp.xcworkspace/) in XCode, choose an x86_64 simulator, and click the play button. This should start the Metro bundler in a new terminal as well as launch the simulator with the app.
 
-## E2E testing:
+## E2E testing
 
-The legacy suites have been removed; see [docs/e2e-testing.md](docs/e2e-testing.md) for the status.
+Android E2E runs with Maestro (smoke flows in `.maestro/flows/` and compiled user-story flows in `.maestro/stories/`); see [docs/e2e-testing.md](docs/e2e-testing.md).
 
 ## Local development with libraries
 
-The mobile app uses the [galoy-client](https://github.com/GaloyMoney/galoy-client) for generic functions, such as parsing bitcoin transactions, lightning invoice, or managing translations across the different frontend of the Galoy stack. If you want to make changes to the galoy-client locally to test changes in the app e.g. you want to add a key to the translations file this is the steps you should take. Since the metro bundler [does not support](https://github.com/facebook/metro/issues/68) `pnpm link`, we have to use [yalc](https://www.npmjs.com/package/yalc).
+The mobile app uses [@blinkbitcoin/blink-client](https://github.com/blinkbitcoin/blink-client) for generic functions, such as parsing bitcoin transactions, lightning invoice, or managing translations across the different frontend of the Blink stack. If you want to make changes to the client locally to test changes in the app e.g. you want to add a key to the translations file these are the steps you should take. Since the metro bundler [does not support](https://github.com/facebook/metro/issues/68) `pnpm link`, we have to use [yalc](https://www.npmjs.com/package/yalc).
 
 **Before you run these commands the client will need to be published using `yalc`. Instructions for this are included in the readme for the client.**
 
@@ -44,8 +44,6 @@ When you are finished developing locally and are ready to push to github you wil
 `npx yalc remove @blinkbitcoin/blink-client`
 
 ## Adding new fonts
-
-**These instructions are correct as of react-native 0.69. If you are using a different version, you may need to adjust the instructions.**
 
 1. Add the new fonts to the `app/assets/fonts` directory.
 2. Run `pnpm fonts` to link the font files to the native projects.

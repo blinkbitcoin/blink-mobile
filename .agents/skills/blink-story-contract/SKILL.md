@@ -165,7 +165,7 @@ When simplifying an imported or drafted `.feature` file so it compiles determini
 ## 3. Adding Deterministic Matchers & Routes
 
 1. **Add screen routes** in `user-stories/adapter/app-map.overrides.json`, then regenerate with `pnpm stories:app-map`.
-2. **Add step definitions** in `user-stories/adapter/steps/` (`canonical.mts`, `preconditions.mts`, `assertions.mts`, `interaction.mts`, `navigation.mts`, `state.mts`, `money.mts`, `gestures.mts`).
+2. **Add step definitions** in `user-stories/adapter/steps/` (`canonical.mts`, `preconditions.mts`, `screens.mts`, or internal slices under `user-stories/adapter/steps/internal/` — `assertions.mts`, `device.mts`, `gestures.mts`, `interaction.mts`, `money.mts`, `navigation.mts`, `state.mts` — which are re-exported by `steps.mts`).
    - Use `appString('Section.key')` for static UI labels so renames fail at compile time.
    - Use `dynamicText(value)` ONLY for runtime/fixture data (usernames, addresses, amounts).
    - Add unit tests in `steps.test.mts` — **100% line/branch/function coverage is enforced**.
