@@ -34,8 +34,10 @@ hand-written `app-map.overrides.json` on top; `make ci` fails when it is stale, 
 the navigators, a screen's title or a control's label means running it again.
 
 Each story flow starts in a fresh account made for it on the local backend, which its
-account flow logs the app in to by handing the developer screen the account's session token
-(`@blinkbitcoin/story-contract` fixtures). With `make backend-up` and Metro
+account flow logs the app in to by starting it with the account's session token in a link,
+`blink://dev-login?token=…&scenario=…` (`app/config/start-login.ts`; `@blinkbitcoin/story-contract`
+fixtures). Only a debug build reads that link, only when it starts, and always for the Local
+instance; without a token the app starts logged out. With `make backend-up` and Metro
 running, `pnpm stories:fixtures` serves the fixtures that make those accounts
 (`user-stories/adapter/fixtures`) and prints its URL. `pnpm stories:run` with
 `STORY_FIXTURES_URL=<url>` then runs every ready story flow on the attached device and
@@ -84,7 +86,7 @@ What app code the story flows reach, and what none does
 2. `APP_PORT_BASE=8080 pnpm stories:fixtures --coverage`: the fixtures, and the coverage
    service, which clears what an earlier run collected.
 3. `STORY_FIXTURES_URL=<url> pnpm stories:run --coverage`: the flows say which story runs, and
-   where their setup (the developer-screen login) and their steps begin and end, so only
+   where their setup (the login) and their steps begin and end, so only
    what each story's own steps run counts; what only setup ran is marked "setup only".
 4. `pnpm test:coverage` (Jest's report, to compare with), then `pnpm stories:coverage`: the
    reports in `coverage-e2e/` (`stories.json` by story) and

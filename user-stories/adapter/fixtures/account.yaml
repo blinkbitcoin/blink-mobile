@@ -7,68 +7,23 @@ appId: ${APP_ID}
 # person does: non-custodial accounts on, Create new account, Non-custodial, the mode, the
 # terms. It needs a build with BREEZ_API_KEY (docs/e2e-testing.md).
 #
-# It hands the app the account's session token on the developer screen (debug builds only),
-# as a developer does, instead of typing a phone number through the login screens: a story's
-# flow tests the story, not the login, which .maestro/flows/local-phone-login.yaml covers.
+# It starts the app with a link that holds the account's session token (debug builds only),
+# instead of typing a phone number through the login screens: a story's flow tests the
+# story, not the login, which .maestro/flows/local-phone-login.yaml covers.
 # No optional taps for dialogs that may show: each waits seconds when there is none, and
 # Maestro grants the app's permissions at launch, so Android asks about none.
 - runFlow:
     when:
       true: ${output.account.kind == 'custodial'}
     commands:
-      - extendedWaitUntil:
-          visible: 'Create new account'
-          timeout: 180000
-      - tapOn:
-          text: 'Blink logo'
-          repeat: 3
-          delay: 200
-      - scrollUntilVisible:
-          centerElement: true
-          element: '^Local$'
-          speed: 50
-          timeout: 60000
-      - tapOn: '^Local$'
-      - scrollUntilVisible:
-          centerElement: true
-          element:
-            id: 'Input access token'
-          speed: 75
-          timeout: 20000
-      - tapOn:
-          id: 'Input access token'
-      - inputText: ${output.account.token}
-      # Closes the keyboard (hideKeyboard presses Back on Android, which would leave the
-      # screen unsaved); a tap on a button while it is open only closes it.
-      - pressKey: Enter
-      - runFlow:
-          when:
-            true: ${output.account.devScenario != null}
-          commands:
-            - scrollUntilVisible:
-                element: 'Apply dev scenario'
-                direction: UP
-                speed: 55
-                timeout: 60000
-                centerElement: true
-            - tapOn:
-                id: 'Input dev scenario'
-            - eraseText: 50
-            - inputText: ${output.account.devScenario}
-            - pressKey: Enter
-      - scrollUntilVisible:
-          element: 'Save changes'
-          direction: UP
-          speed: 80
-          timeout: 30000
-      - tapOn: 'Save changes'
-      # The app picks its first screen at start: restarted, with what was saved kept, it
-      # opens logged in.
-      - launchApp:
-          stopApp: true
+      # Started again with the account's token in the link, the app opens logged in
+      # (app/config/start-login.ts, debug builds only). stopApp first: a running app
+      # ignores the link.
+      - stopApp
+      - openLink: ${'blink://dev-login?token=' + encodeURIComponent(output.account.token) + '&scenario=' + encodeURIComponent(output.account.devScenario || '')}
       - extendedWaitUntil:
           visible: 'Balances|Set two-factor authentication.*'
-          timeout: 120000
+          timeout: 180000
       - runFlow:
           when:
             true: ${output.account.upgradeToLevel1 == 'true'}
@@ -111,30 +66,12 @@ appId: ${APP_ID}
     when:
       true: ${output.account.kind == 'logged-out'}
     commands:
+      # No token: the app starts on the local backend, logged out.
+      - stopApp
+      - openLink: 'blink://dev-login'
       - extendedWaitUntil:
           visible: 'Create new account'
           timeout: 180000
-      - tapOn:
-          text: 'Blink logo'
-          repeat: 3
-          delay: 200
-      - scrollUntilVisible:
-          centerElement: true
-          element: '^Local$'
-          speed: 50
-          timeout: 60000
-      - tapOn: '^Local$'
-      - scrollUntilVisible:
-          element: 'Save changes'
-          direction: UP
-          speed: 80
-          timeout: 30000
-      - tapOn: 'Save changes'
-      - launchApp:
-          stopApp: true
-      - extendedWaitUntil:
-          visible: 'Create new account'
-          timeout: 120000
       - runFlow:
           when:
             true: ${output.account.loggedOutTabs == 'true'}
