@@ -4,7 +4,7 @@ import {
   type MoneyAmount,
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Invoice, PaymentRequestState } from '../payment/index.types';
 import type { ReceivePaymentRequestState } from '../payment/request-state.types';
 import { useLnurlWithdraw } from './use-lnurl-withdraw';
@@ -87,8 +87,15 @@ export const useReceiveFlow = (
     }
   }, [setMemo, setType, memoChangeText, requestType, canUsePaycode, unitOfAccountAmount]);
 
+  /** A tap while the request loads: kept until it is ready, since switching now would
+   *  replace a request still being made. */
+  const isToggleWaitingRef = useRef(false);
+
   const handleToggleWallet = useCallback(() => {
-    if (!isReady) return;
+    if (!isReady) {
+      isToggleWaitingRef.current = !isToggleWaitingRef.current;
+      return;
+    }
 
     const current = isOnChainPage ? onchainWalletCurrency : receivingWalletDescriptor.currency;
     const next = current === WalletCurrency.Btc ? WalletCurrency.Usd : WalletCurrency.Btc;
@@ -109,6 +116,12 @@ export const useReceiveFlow = (
     unitOfAccountAmount,
     memoChangeText,
   ]);
+
+  useEffect(() => {
+    if (!isReady || !isToggleWaitingRef.current) return;
+    isToggleWaitingRef.current = false;
+    handleToggleWallet();
+  }, [isReady, handleToggleWallet]);
 
   return {
     handleSetAmount,
