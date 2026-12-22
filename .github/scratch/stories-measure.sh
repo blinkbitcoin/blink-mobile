@@ -12,7 +12,7 @@ budget=2700
 rounds=2
 
 bash "$WORKFLOWS_DIR/scripts/e2e/android-emulator.sh" prepare || exit 1
-bash "$WORKFLOWS_DIR/scripts/e2e/app-launch.sh" android || exit 1
+adb install -r -g "$WORKFLOWS_OUT/embedded.apk" || exit 1
 
 # Memory, load and disk every 10 s, and every host name looked up while flows run.
 (
@@ -35,6 +35,9 @@ echo 'flow,exit,wall_s,flow_s,reason' > "$out/flows.csv"
 # Every flow once, then every flow again: a flow that changes its result between rounds is unstable.
 n=0
 total=$(wc -l < "$root/.github/scratch/flows.txt")
+if [ "${MAESTRO_MODE:-}" = kept ]; then
+  python3 "$root/.github/scratch/kept.py" "$root" "$out" "$rounds" "$budget" "$flow_limit"
+else
 while IFS= read -r flow <&3; do
   n=$((n + 1))
   round=$(((n - 1) / total + 1))
@@ -62,6 +65,7 @@ while IFS= read -r flow <&3; do
   echo "$flow,$code,$wall,${inner:-0},$reason" | tee -a "$out/flows.csv"
   rm -rf "$scratch"
 done 3< <(for _ in $(seq "$rounds"); do cat "$root/.github/scratch/flows.txt"; done)
+fi
 
 kill "$sampler" 2>/dev/null
 sudo pkill -x tcpdump

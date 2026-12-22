@@ -1,4 +1,4 @@
-import { NativeModules, TurboModuleRegistry } from 'react-native';
+import { NativeModules, Platform, TurboModuleRegistry } from 'react-native';
 
 interface SourceCodeTurboModule {
   getConstants(): {
@@ -18,7 +18,8 @@ const scriptURL = (): string | undefined => {
 /** The bundle URL parsed, or undefined when there is none or it is not a full URL. */
 const parsedScriptURL = (): URL | undefined => {
   const urlToUse = scriptURL();
-  if (!urlToUse) return undefined;
+  // JavaScript built into the app has an address too (assets://...), but no server behind it.
+  if (!urlToUse || !/^https?:/.test(urlToUse)) return undefined;
   try {
     return new URL(urlToUse);
   } catch {
@@ -28,7 +29,8 @@ const parsedScriptURL = (): URL | undefined => {
 
 // this is used for local development
 // will typically return localhost
-const scriptHostname = (): string => parsedScriptURL()?.hostname || 'localhost';
+const scriptHostname = (): string =>
+  parsedScriptURL()?.hostname || (Platform.OS === 'android' ? '10.0.2.2' : 'localhost');
 
 /** Metro's default port; the local backend's follows it (LOCAL_API_OFFSET). */
 const METRO_DEFAULT_PORT = 8081;

@@ -1,12 +1,13 @@
-name: CI / Stories measure
+name: CI / Stories built in
 # Scratch, never merged: times one full-length shard of story flows on a hosted runner.
 on:
   push:
-    branches: [scratch/stories-measure]
+    branches: [scratch/stories-built-in]
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: ci-stories-measure
+  group: ci-stories-built-in
   cancel-in-progress: true
 env:
   WORKFLOWS_REF: 6c51b606d5e2fc920d95fb52176d64a278699b12
@@ -15,59 +16,20 @@ env:
   WORKFLOWS_DEV_CLIENT: 'false'
   APK: android/app/build/outputs/apk/debug/app-debug.apk
 jobs:
-  build:
-    name: Build Android
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
-        with:
-          repository: blinkbitcoin/shared-workflows
-          ref: ${{ env.WORKFLOWS_REF }}
-          path: .workflows
-          persist-credentials: false
-      - id: keys
-        uses: ./.workflows/.github/actions/native-key
-      - id: restore
-        uses: actions/cache/restore@v6
-        with:
-          path: ${{ env.APK }}
-          key: ${{ steps.keys.outputs.android-key }}
-      - if: ${{ steps.restore.outputs.cache-hit != 'true' }}
-        uses: ./.workflows/.github/actions/setup
-        with:
-          skip-tools: ruby
-      - if: ${{ steps.restore.outputs.cache-hit != 'true' }}
-        run: |
-          bash "$WORKFLOWS_DIR/scripts/native/prebuild.sh" android
-          bash "$WORKFLOWS_DIR/scripts/ci/android-sdk-install.sh" "cmake;3.22.1"
-          bash "$WORKFLOWS_DIR/scripts/native/android-build.sh"
-      - if: ${{ steps.restore.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@v6
-        with:
-          path: ${{ env.APK }}
-          key: ${{ steps.keys.outputs.android-key }}
-      - uses: actions/upload-artifact@v7
-        with:
-          name: measure-apk
-          path: ${{ env.APK }}
-          compression-level: 0
-          retention-days: 1
-          if-no-files-found: error
   shard:
-    name: Shard (${{ matrix.image }}, run ${{ matrix.run }})
-    needs: build
+    name: Stories (Maestro ${{ matrix.maestro }}, run ${{ matrix.run }})
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         # The same flows four ways, to see what a flow's two minutes are spent on.
-        image: [plain, google-pixel]
+        image: [google-pixel]
+        maestro: [restarted, kept]
         run: [1, 2]
     env:
-      VARIANT: ${{ matrix.image }}, run ${{ matrix.run }}
+      MAESTRO_MODE: ${{ matrix.maestro }}
+      VARIANT: ${{ matrix.maestro }}, ${{ matrix.image }}, run ${{ matrix.run }}
       WORKFLOWS_MOCK_API_PORT: '8082'
       APP_PORT_BASE: '8080'
       STORY_COVERAGE: '1'
@@ -89,7 +51,6 @@ jobs:
         with:
           save-cache: 'false'
       - run: bash "$WORKFLOWS_DIR/scripts/ci/enable-kvm.sh"
-      - run: bash "$WORKFLOWS_DIR/scripts/e2e/metro-start.sh"
       - run: bash dev/bin/e2e-setup.sh
       - name: Fixture service with the coverage collector
         run: |
@@ -105,13 +66,14 @@ jobs:
         with:
           name: measure-apk
           path: android/app/build/outputs/apk/debug
+          run-id: 51083380748
+          github-token: ${{ github.token }}
+      - run: bash .github/scratch/embed.sh
       - run: bash "$WORKFLOWS_DIR/scripts/ci/android-sdk-install.sh" emulator
         env:
           WORKFLOWS_ANDROID_API_LEVEL: '37.0'
           WORKFLOWS_ANDROID_TARGET: ${{ matrix.image == 'plain' && 'default' || 'google_apis' }}
           WORKFLOWS_ANDROID_ARCH: x86_64
-      - run: bash "$WORKFLOWS_DIR/scripts/e2e/metro-wait.sh" android
-        timeout-minutes: 10
       - uses: ReactiveCircus/android-emulator-runner@v2
         timeout-minutes: 60
         with:
@@ -132,6 +94,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: measure-${{ matrix.image }}-run-${{ matrix.run }}
+          name: measure-${{ matrix.maestro }}-run-${{ matrix.run }}
           path: ${{ env.WORKFLOWS_OUT }}/forensics
           retention-days: 7
