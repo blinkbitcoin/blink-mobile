@@ -100,6 +100,9 @@ three together. Never edit `dev/vendor/` by hand: the next sync overwrites it.
   nothing again by itself. `make backend-up` starts it on its existing data.
 - **A port is taken:** something else listens on this checkout's base+2. Set
   `APP_PORT_BASE` to another value for this shell, or stop the other process.
+- **`up` stops with "the API is not ready":** before it seeds a fresh stack, `up` waits, for
+  up to 60 tries, until a user can log in and get a Bitcoin address. The message ends with the
+  API's last answer; `bash dev/bin/backend.sh logs` shows the service behind it.
 - **`up` stops at an image without a digest:** core added or renamed an image. Run
   `make backend-lock` and commit the lock.
 - **`failed to register layer ... file exists` on pull:** a stale entry in Docker's own
