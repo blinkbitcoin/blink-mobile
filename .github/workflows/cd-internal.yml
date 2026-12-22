@@ -1,0 +1,63 @@
+name: CD / Internal
+# Every non-docs commit on main becomes a built, verified internal release:
+# prepare -> build iOS & Android -> verify signed artifacts -> upload to
+# TestFlight internal & Google Play internal -> vX.Y.Z-build.N GitHub pre-release.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**.md'
+      - '**.prompt.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-internal-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  internal:
+    name: Internal
+    uses: blinkbitcoin/shared-workflows/.github/workflows/publish-internal.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0
+    permissions:
+      contents: write
+      actions: read
+    with:
+      native-stack: bare
+      ios-bundle-id: ${{ vars.IOS_BUNDLE_ID || 'io.galoy.bitcoinbeach' }}
+      ios-scheme: ${{ vars.IOS_SCHEME || 'BlinkApp' }}
+      android-package: ${{ vars.ANDROID_PACKAGE || 'com.galoyapp' }}
+      build-number-offset: ${{ fromJSON(vars.BUILD_NUMBER_OFFSET || '1000') }}
+      green-workflow: ci.yml
+      store-uploads-enabled: ${{ vars.STORE_UPLOADS_ENABLED == 'true' }}
+      ios-signing-enabled: ${{ vars.IOS_SIGNING_ENABLED == 'true' }}
+      android-signing-enabled: ${{ vars.ANDROID_SIGNING_ENABLED == 'true' }}
+      xcode-version: ${{ vars.XCODE_VERSION }}
+      macos-runner: ${{ vars.WORKFLOWS_MACOS_RUNNER || 'xcode-27' }}
+      testflight-internal-group: ${{ vars.TESTFLIGHT_INTERNAL_GROUP }}
+      play-update-priority: ${{ vars.PLAY_UPDATE_PRIORITY }}
+      play-release-status: ${{ vars.PLAY_RELEASE_STATUS }}
+      app-env-file: .env
+      environment-variables: >-
+        {"APP_VARIANT":"production",
+        "ANDROID_MIN_SDK":"26",
+        "ANDROID_UPLOAD_CERT_SHA256":"${{ vars.ANDROID_UPLOAD_CERT_SHA256 }}",
+        "STORE_NOTES_INCLUDE_CHANGELOG":"${{ vars.STORE_NOTES_INCLUDE_CHANGELOG }}"}
+      huawei-uploads-enabled: ${{ vars.HUAWEI_UPLOADS_ENABLED == 'true' }}
+      huawei-environment-variables: '{"APP_VARIANT":"production","HUAWEI_APP_ID":"${{ vars.HUAWEI_APP_ID }}","HUAWEI_UPLOADS_ENABLED":"${{ vars.HUAWEI_UPLOADS_ENABLED }}"}'
+    secrets:
+      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+      MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+      MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+      ANDROID_UPLOAD_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+      ANDROID_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+      ANDROID_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+      ANDROID_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      HUAWEI_CLIENT_ID: ${{ secrets.HUAWEI_CLIENT_ID }}
+      HUAWEI_CLIENT_SECRET: ${{ secrets.HUAWEI_CLIENT_SECRET }}
+      APP_ENV_FILE: ${{ secrets.APP_ENV_FILE }}

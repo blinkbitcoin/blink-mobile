@@ -1,0 +1,4 @@
+# The store lanes (build, verify, upload, promote, release, and store-listing sync)
+# come from @blinkbitcoin/app-tooling, shared across every Blink app. This file is
+# the single import that brings them in.
+import '../node_modules/@blinkbitcoin/app-tooling/fastlane/Fastfile'
