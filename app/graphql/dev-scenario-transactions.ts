@@ -17,7 +17,7 @@ import { AccountType } from '@app/types/wallet';
 const nowSec = () => Math.floor(Date.now() / 1000);
 
 const BASE_PRICE = {
-  __typename: 'PriceOfOneSatInMinorUnit',
+  __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit',
   base: 50000,
   offset: 6,
   currencyUnit: 'USDCENT',
