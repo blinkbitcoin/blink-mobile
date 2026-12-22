@@ -591,7 +591,7 @@ const useStyles = makeStyles(({ colors }) => ({
     fontFamily: fonts.regular,
     color: colors.textSecondary,
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 18,
     marginBottom: groupTitleGap,
   },
 }))

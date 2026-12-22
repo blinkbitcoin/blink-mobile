@@ -23,7 +23,6 @@ import { useI18nContext } from "@app/i18n/i18n-react"
 import { useBounceInAnimation } from "@app/components/animations"
 import { toWalletAmount } from "@app/types/amounts"
 import { radius } from "@app/rne-theme/radius"
-import { staticSurface } from "@app/rne-theme/surfaces"
 import { testProps } from "@app/utils/testProps"
 import { fonts } from "@app/rne-theme/fonts"
 
@@ -237,14 +236,6 @@ const TransactionItem: React.FC<Props> = ({
       : formattedSettlementAmount
 
   if (variant === "card") {
-    // Only the wallet-currency amount carries the sign; the display amount above it reads
-    // as a plain price, unless it is the only line.
-    const cardDisplayAmount = formattedSecondaryAmount
-      ? formatCurrency({
-          amountInMajorUnits: Math.abs(Number(tx.settlementDisplayAmount)),
-          currency: tx.settlementDisplayCurrency,
-        })
-      : formattedDisplayAmount
     const cardAmountStyle = isReceive ? cardStyles.receive : cardStyles.send
     const iconName =
       walletCurrency === WalletCurrency.Usd
@@ -292,7 +283,7 @@ const TransactionItem: React.FC<Props> = ({
             ) : (
               <>
                 <Text style={[cardStyles.amountPrimary, cardAmountStyle]}>
-                  {cardDisplayAmount}
+                  {formattedDisplayAmount}
                 </Text>
                 {formattedSecondaryAmount && (
                   <Text style={[cardStyles.amountSecondary, cardAmountStyle]}>
@@ -433,7 +424,7 @@ const useCardStyles = makeStyles(({ colors }, props: UseStyleProps) => ({
     columnGap: 10,
     padding: 10,
     overflow: "hidden",
-    ...(props.highlight ? { backgroundColor: colors.neutral } : staticSurface(colors)),
+    backgroundColor: props.highlight ? colors.neutral : colors.surfaceInteractive,
     borderTopLeftRadius: props.isFirst ? radius.default : 0,
     borderTopRightRadius: props.isFirst ? radius.default : 0,
     borderBottomLeftRadius: props.isLast ? radius.default : 0,

@@ -422,6 +422,25 @@ describe("MemoizedTransactionItem", () => {
         .UNSAFE_getAllByType(View)
         .filter((node) => StyleSheet.flatten(node.props.style)?.position === "absolute")
 
+    it("signs a send on both lines, the display amount as well as the wallet amount", () => {
+      mockUseFragment.mockReturnValue({
+        data: makeTx({ settlementAmount: -1000, settlementDisplayAmount: "-10.00" }),
+      })
+      mockUseDisplayCurrency.mockReturnValue({
+        formatMoneyAmount: () => "-1,000 SAT",
+        formatCurrency: ({
+          amountInMajorUnits,
+        }: {
+          amountInMajorUnits: string | number
+        }) => (Number(amountInMajorUnits) < 0 ? "-$10.00" : "$10.00"),
+      })
+
+      const screen = render(<MemoizedTransactionItem txid="tx-1" variant="card" />)
+
+      expect(screen.getByText("-$10.00")).toBeTruthy()
+      expect(screen.getByText("-1,000 SAT")).toBeTruthy()
+    })
+
     it("rounds the top corners of the first row only", () => {
       const screen = render(
         <MemoizedTransactionItem txid="tx-1" variant="card" isFirst />,
