@@ -100,9 +100,6 @@ jest.mock('@app/components/blink-toast', () => ({ BlinkToast: mockLeaf('BlinkToa
 jest.mock('@app/components/notifications/index', () => ({
   NotificationsProvider: mockProvider('NotificationsProvider'),
 }));
-jest.mock('@app/components/start-login-mount', () => ({
-  StartLoginMount: mockLeaf('StartLoginMount'),
-}));
 jest.mock('@app/components/push-notification', () => ({
   PushNotificationComponent: mockLeaf('PushNotificationComponent'),
 }));
@@ -253,7 +250,6 @@ const SCREEN_LEAVES = [
   'DisplayCurrencyFromRegionMount',
   'RecoveryBundleListenerMount',
   'LaunchCleanupMount',
-  'StartLoginMount',
   'RootStack',
   'NetworkErrorComponent',
   'ActionModals',
