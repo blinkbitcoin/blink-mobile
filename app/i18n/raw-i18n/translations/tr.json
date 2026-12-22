@@ -2833,7 +2833,13 @@
     "noTransaction": "Gösterilecek işlem bulunamadı",
     "title": "Tüm işlemler",
     "recentTransactions": "Güncel işlemler",
-    "transactionHistoryTitle": "İşlem geçmişi"
+    "transactionHistoryTitle": "İşlem geçmişi",
+    "filters": "Filtreler",
+    "sent": "Gönderilen",
+    "received": "Alınan",
+    "searchPlaceholder": "Ara...",
+    "expandingSearch": "Arama genişletiliyor",
+    "nothingCameBack": "Sonuç bulunamadı"
   },
   "TransferScreen": {
     "title": "Transfer",

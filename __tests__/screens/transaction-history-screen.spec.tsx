@@ -546,7 +546,7 @@ describe("TransactionHistoryScreen", () => {
     })
     await waitForStableRender(screen)
 
-    // Rebuild the list, as a wallet switch does: the rows render again from scratch.
+    // Rebuild the list, as a wallet switch or a filter tap does: the rows render again.
     await act(() => fireEvent.press(screen.getByTestId(WALLET_CARD)))
     await waitForStableRender(screen)
 
@@ -556,5 +556,136 @@ describe("TransactionHistoryScreen", () => {
     expect(btcRenders.length).toBeGreaterThan(1)
     expect(btcRenders[0].bounce).toBe(true)
     expect(btcRenders.slice(1).every(({ bounce }) => bounce === false)).toBe(true)
+  })
+
+  describe("filters", () => {
+    const openFilters = async (screen: ReturnType<typeof render>) => {
+      await act(() =>
+        fireEvent.press(screen.getByTestId("transaction-history-filter-button")),
+      )
+      await screen.findByTestId("transaction-history-filters")
+    }
+
+    const shownTxIds = (screen: ReturnType<typeof render>) =>
+      screen
+        .queryAllByTestId(/^transaction-by-index-/)
+        .map((node) => String(node.props.children).split(":")[0])
+
+    it("hides received payments when Received is switched off", async () => {
+      currentTxLastSeen = {
+        btcId: "507f1f77bcf86cd799439010",
+        usdId: "507f1f77bcf86cd799439010",
+      }
+      currentMocks = buildTransactionMocks({
+        btcTxId: "507f1f77bcf86cd799439011",
+        usdTxId: "507f1f77bcf86cd799439012",
+        usdDirection: "SEND",
+      })
+
+      const screen = render(
+        <ContextForScreen>
+          <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
+        </ContextForScreen>,
+      )
+      await waitFor(() => expect(shownTxIds(screen)).toHaveLength(2))
+      await waitForStableRender(screen)
+
+      await openFilters(screen)
+      await act(() => fireEvent.press(screen.getByTestId("filter-received")))
+      await waitForStableRender(screen)
+
+      expect(shownTxIds(screen)).toEqual(["507f1f77bcf86cd799439012"])
+    })
+
+    it("hides sent payments when Sent is switched off", async () => {
+      currentTxLastSeen = {
+        btcId: "507f1f77bcf86cd799439010",
+        usdId: "507f1f77bcf86cd799439010",
+      }
+      currentMocks = buildTransactionMocks({
+        btcTxId: "507f1f77bcf86cd799439011",
+        usdTxId: "507f1f77bcf86cd799439012",
+        usdDirection: "SEND",
+      })
+
+      const screen = render(
+        <ContextForScreen>
+          <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
+        </ContextForScreen>,
+      )
+      await waitFor(() => expect(shownTxIds(screen)).toHaveLength(2))
+      await waitForStableRender(screen)
+
+      await openFilters(screen)
+      await act(() => fireEvent.press(screen.getByTestId("filter-sent")))
+      await waitForStableRender(screen)
+
+      expect(shownTxIds(screen)).toEqual(["507f1f77bcf86cd799439011"])
+    })
+
+    it("keeps only payments whose note contains the search, ignoring case", async () => {
+      jest.useFakeTimers()
+      try {
+        currentTxLastSeen = {
+          btcId: "507f1f77bcf86cd799439010",
+          usdId: "507f1f77bcf86cd799439010",
+        }
+        currentMocks = buildTransactionMocks({
+          btcTxId: "507f1f77bcf86cd799439011",
+          usdTxId: "507f1f77bcf86cd799439012",
+          btcMemo: "Morning Coffee",
+        })
+
+        const screen = render(
+          <ContextForScreen>
+            <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
+          </ContextForScreen>,
+        )
+        await waitFor(() => expect(shownTxIds(screen)).toHaveLength(2))
+
+        await openFilters(screen)
+        fireEvent.changeText(screen.getByTestId("transaction-history-search"), "coffee")
+        // The search waits 300 ms after typing.
+        await act(() => jest.advanceTimersByTime(300))
+
+        await waitFor(() =>
+          expect(shownTxIds(screen)).toEqual(["507f1f77bcf86cd799439011"]),
+        )
+      } finally {
+        jest.useRealTimers()
+      }
+    })
+
+    it("clears the filters when the panel closes", async () => {
+      currentTxLastSeen = {
+        btcId: "507f1f77bcf86cd799439010",
+        usdId: "507f1f77bcf86cd799439010",
+      }
+      currentMocks = buildTransactionMocks({
+        btcTxId: "507f1f77bcf86cd799439011",
+        usdTxId: "507f1f77bcf86cd799439012",
+        usdDirection: "SEND",
+      })
+
+      const screen = render(
+        <ContextForScreen>
+          <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
+        </ContextForScreen>,
+      )
+      await waitFor(() => expect(shownTxIds(screen)).toHaveLength(2))
+      await waitForStableRender(screen)
+
+      await openFilters(screen)
+      await act(() => fireEvent.press(screen.getByTestId("filter-received")))
+      await waitForStableRender(screen)
+      expect(shownTxIds(screen)).toHaveLength(1)
+
+      await act(() =>
+        fireEvent.press(screen.getByTestId("transaction-history-filter-button")),
+      )
+      await waitForStableRender(screen)
+
+      expect(shownTxIds(screen)).toHaveLength(2)
+    })
   })
 })

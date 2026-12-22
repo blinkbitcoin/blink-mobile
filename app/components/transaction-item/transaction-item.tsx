@@ -121,9 +121,9 @@ type Props = {
   highlight?: boolean
   /**
    * Whether a highlighted row may bounce. Read once, when the row mounts: a list that
-   * remounts its rows (switching the wallet rebuilds the sections) passes false for a row
-   * that has already bounced, and a bounce in progress is never cut short by the value
-   * changing.
+   * remounts its rows (switching the wallet or a filter rebuilds the sections) passes false
+   * for a row that has already bounced, and a bounce in progress is never cut short by the
+   * value changing.
    */
   bounce?: boolean
   /** The user's own note to self on the payment; when set, it is the row's title. */

@@ -2833,7 +2833,13 @@
     "noTransaction": "Mana kaniyta rikuchiy kawsayniyta qillqata sutichinaqin",
     "title": "Willanakuy ",
     "recentTransactions": "Qhipa willanakuykuna",
-    "transactionHistoryTitle": "P'anqa"
+    "transactionHistoryTitle": "P'anqa",
+    "filters": "Ch'uyanchaqkuna",
+    "sent": "Apachisqa",
+    "received": "Chaskisqa",
+    "searchPlaceholder": "Riqsichiy...",
+    "expandingSearch": "Maskayta mast'arichkan",
+    "nothingCameBack": "Manam imapas tarikunchu"
   },
   "TransferScreen": {
     "title": "Kawsayniy",

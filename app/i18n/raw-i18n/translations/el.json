@@ -2833,7 +2833,13 @@
     "noTransaction": "Δεν υπάρχει συναλλαγή για να εμφανιστεί",
     "title": "Όλες οι συναλλαγές",
     "recentTransactions": "Πρόσφατες συναλλαγές",
-    "transactionHistoryTitle": "Ιστορικό συναλλαγών"
+    "transactionHistoryTitle": "Ιστορικό συναλλαγών",
+    "filters": "Φίλτρα",
+    "sent": "Απεσταλμένες",
+    "received": "Ληφθείσες",
+    "searchPlaceholder": "Εύρεση...",
+    "expandingSearch": "Επέκταση αναζήτησης",
+    "nothingCameBack": "Δεν βρέθηκε τίποτα"
   },
   "TransferScreen": {
     "title": "Μεταφορά",

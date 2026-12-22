@@ -2833,7 +2833,13 @@
     "noTransaction": "Nema transakcija za prikaz",
     "title": "Transakcije",
     "recentTransactions": "Nedavne transakcije",
-    "transactionHistoryTitle": "Povijest transakcija"
+    "transactionHistoryTitle": "Povijest transakcija",
+    "filters": "Filtri",
+    "sent": "Poslane",
+    "received": "Primljene",
+    "searchPlaceholder": "Traži...",
+    "expandingSearch": "Proširujem pretragu",
+    "nothingCameBack": "Ništa nije pronađeno"
   },
   "TransferScreen": {
     "title": "Prijenos",
