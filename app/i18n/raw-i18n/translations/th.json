@@ -2779,6 +2779,8 @@
     "receivedTo": "รับเข้า",
     "sentFrom": "ส่งจาก",
     "addNoteToSelf": "เพิ่มบันทึกส่วนตัว",
+    "noteToSelfNoticeTitle": "บันทึกของคุณอยู่บนโทรศัพท์เครื่องนี้เท่านั้น",
+    "noteToSelfNoticeBody": "หากคุณติดตั้งแอปใหม่ บันทึกทั้งหมดจะหายไป",
     "openInExplorer": "เปิดใน Explorer",
     "openInDecoder": "เปิดในตัวถอดรหัส",
     "sparkTransferId": "รหัสการโอน Spark",

@@ -2779,6 +2779,8 @@
     "receivedTo": "Ontvang in",
     "sentFrom": "Gestuur vanaf",
     "addNoteToSelf": "Voeg persoonlike nota by",
+    "noteToSelfNoticeTitle": "Jou nota bly op hierdie foon",
+    "noteToSelfNoticeBody": "As jy die app herinstalleer, gaan hulle almal verlore.",
     "openInExplorer": "Maak oop in verkenner",
     "openInDecoder": "Maak oop in dekodeerder",
     "sparkTransferId": "Spark-oordrag-ID",

@@ -2779,6 +2779,8 @@
     "receivedTo": "Diterima di",
     "sentFrom": "Dikirim dari",
     "addNoteToSelf": "Tambah catatan pribadi",
+    "noteToSelfNoticeTitle": "Catatan Anda tetap di ponsel ini",
+    "noteToSelfNoticeBody": "Jika Anda memasang ulang aplikasi, semuanya akan hilang.",
     "openInExplorer": "Buka di explorer",
     "openInDecoder": "Buka di dekoder",
     "sparkTransferId": "ID transfer Spark",

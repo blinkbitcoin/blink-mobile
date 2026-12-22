@@ -2779,6 +2779,8 @@
         "receivedTo": "Recebido em",
         "sentFrom": "Enviado de",
         "addNoteToSelf": "Adicionar nota pessoal",
+        "noteToSelfNoticeTitle": "Sua nota fica neste telefone",
+        "noteToSelfNoticeBody": "Se você reinstalar o app, todas serão perdidas.",
         "openInExplorer": "Abrir no explorador",
         "openInDecoder": "Abrir no decodificador",
         "sparkTransferId": "ID da transferência Spark",

@@ -2779,6 +2779,8 @@
     "receivedTo": "Ստացվել է",
     "sentFrom": "Ուղարկվել է",
     "addNoteToSelf": "Ավելացնել անձնական նշում",
+    "noteToSelfNoticeTitle": "Ձեր նշումը մնում է այս հեռախոսում",
+    "noteToSelfNoticeBody": "Եթե վերատեղադրեք հավելվածը, դրանք բոլորը կկորչեն։",
     "openInExplorer": "Բացել explorer-ում",
     "openInDecoder": "Բացել ապակոդավորիչում",
     "sparkTransferId": "Spark փոխանցման ID",

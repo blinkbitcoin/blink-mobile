@@ -2779,6 +2779,8 @@
     "receivedTo": "Primljeno na",
     "sentFrom": "Poslano s",
     "addNoteToSelf": "Dodaj osobnu bilješku",
+    "noteToSelfNoticeTitle": "Vaša bilješka ostaje na ovom telefonu",
+    "noteToSelfNoticeBody": "Ako ponovno instalirate aplikaciju, sve će se izgubiti.",
     "openInExplorer": "Otvori u pregledniku",
     "openInDecoder": "Otvori u dekoderu",
     "sparkTransferId": "ID Spark prijenosa",
