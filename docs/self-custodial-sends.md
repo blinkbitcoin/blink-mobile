@@ -70,3 +70,25 @@ recipient gets that amount less the conversion's cost and the routing fee.
   Bitcoin wallet and the sheet offers Transfer. A send whose outcome is unknown is left to
   say so, and so is one while the wallet holds a send it has not described yet: it may be
   this one, still spending the sats.
+
+## 3. Who a Lightning address or LNURL send is named for
+
+A pay request's `text/identifier` is the paid server's own claim: any endpoint can name
+itself `someone@blink.sv` while its callback is paid
+([#2561](https://github.com/blinkbitcoin/blink-wip/issues/2561)). Amount entry, review,
+the receipt, the contact auto-save, the history label (the SDK's `address`) and the Blink
+referral event all name the recipient from what the app resolved instead
+(`lnurlRecipientOf`, `lnurl-recipient.ts`):
+
+- A typed Lightning address (or a Blink pay code the parser reads as one) is named as
+  typed, whatever the server calls itself.
+- A scanned `lnurl1…` or `lnurlp://` code is named by its identifier when the identifier's
+  domain is the host the code decodes to, or when both are Blink LNURL hosts
+  (`isBlinkLnurlHost` in `config.ts`; blink-lnurl-server answers on `lnurl.*` for
+  addresses at the bare domain).
+- Anything else is named by that host. Its description is still on review, as the
+  prefilled note, which is what LUD-06 asks a wallet to show.
+
+The SDK's `domain` is the fetched host (a typed address's domain), as the SDK documents
+it, not the callback's. Lost attempts are kept under the input itself, never under a name
+another endpoint could share.
