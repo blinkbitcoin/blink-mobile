@@ -2,6 +2,7 @@ import { Network } from "@breeztech/breez-sdk-spark-react-native"
 
 import {
   hasSparkAddressShape,
+  isBlinkLnurlHost,
   isOwnLnurlAddress,
   isRegtestNetwork,
   lnurlDomainFor,
@@ -291,6 +292,23 @@ describe("isOwnLnurlAddress", () => {
     expect(isOwnLnurlAddress("alice@walletofsatoshi.com")).toBe(false)
     expect(isOwnLnurlAddress("lnurl1dp68gurn8ghj7um9wfmxj")).toBe(false)
     expect(isOwnLnurlAddress("")).toBe(false)
+  })
+})
+
+describe("isBlinkLnurlHost", () => {
+  it("recognizes every host Blink serves LNURL-pay from, on both networks", () => {
+    expect(isBlinkLnurlHost("blink.sv")).toBe(true)
+    expect(isBlinkLnurlHost("lnurl.blink.sv")).toBe(true)
+    expect(isBlinkLnurlHost("pay.blink.sv")).toBe(true)
+    expect(isBlinkLnurlHost("lnurl.staging.blink.sv")).toBe(true)
+    expect(isBlinkLnurlHost("pay.staging.blinkbtc.com")).toBe(true)
+  })
+
+  it("rejects other hosts, lookalikes included", () => {
+    expect(isBlinkLnurlHost("evil.example")).toBe(false)
+    expect(isBlinkLnurlHost("blink.sv.evil.example")).toBe(false)
+    expect(isBlinkLnurlHost("evilblink.sv")).toBe(false)
+    expect(isBlinkLnurlHost("")).toBe(false)
   })
 })
 

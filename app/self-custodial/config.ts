@@ -72,6 +72,29 @@ export const isOwnLnurlAddress = (identifier: string): boolean => {
 }
 
 /**
+ * Every host Blink serves LNURL-pay from, on any network: blink-lnurl-server answers on
+ * the address domain and on `lnurl.*`, and the pay app on `pay.*`
+ * (blink-deployments, each environment's `shared` and `addons`). An identifier at one of these
+ * domains is shown as the recipient when one of these hosts served it, since only Blink
+ * could have. Apart from `LNURL_DOMAINS` on purpose: that list collapses an LNURL to an
+ * intraledger payment, and `lnurl.*` names no account.
+ */
+const BLINK_LNURL_HOSTS: ReadonlySet<string> = new Set([
+  "blink.sv",
+  "lnurl.blink.sv",
+  "pay.blink.sv",
+  "pay.bbw.sv",
+  "pay.mainnet.blink.sv",
+  "staging.blink.sv",
+  "lnurl.staging.blink.sv",
+  "pay.staging.blink.sv",
+  "pay.staging.blinkbtc.com",
+])
+
+/** Whether a normalised (lowercase) host is one Blink serves LNURL-pay from. */
+export const isBlinkLnurlHost = (host: string): boolean => BLINK_LNURL_HOSTS.has(host)
+
+/**
  * Where an account's Lightning Address lives: the base URL the app makes its own signed
  * requests against, and the domain the SDK registers and resolves against at connect.
  * Both spell the same host — not the custodial `lnAddressHostname`, since `pay.*` fronts

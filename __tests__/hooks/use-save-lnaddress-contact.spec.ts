@@ -172,6 +172,35 @@ describe("useSaveLnAddressContact", () => {
       expect(mockContactCreate).not.toHaveBeenCalled()
     })
 
+    /** blink-wip#2561: an LNURL whose server's name the app could not stand behind is
+     *  named by its host, which saves nothing, while an address on the same wallet does. */
+    it("saves nothing for an LNURL named by its host", async () => {
+      mockIsSelfCustodial = true
+      mockSdk = { id: "sdk-1" }
+      mockBridgeFindOrCreateContact.mockResolvedValue(undefined)
+      const { result } = renderHook(() => useSaveLnAddressContact())
+
+      const forHost = await result.current({
+        paymentType: PaymentType.Lnurl,
+        destination: "evil.example",
+        isMerchant: false,
+      })
+      const forAddress = await result.current({
+        paymentType: PaymentType.Lnurl,
+        destination: "user@example.com",
+        isMerchant: false,
+      })
+
+      expect(forHost).toEqual({ saved: false })
+      expect(forAddress.saved).toBe(true)
+      expect(mockBridgeFindOrCreateContact).toHaveBeenCalledTimes(1)
+      expect(mockBridgeFindOrCreateContact).toHaveBeenCalledWith(
+        mockSdk,
+        "user@example.com",
+        "user@example.com",
+      )
+    })
+
     it("returns saved=false without a handle when sdk is null (no bridge call, no Apollo fallback)", async () => {
       mockIsSelfCustodial = true
       mockSdk = null

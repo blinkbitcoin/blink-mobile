@@ -408,6 +408,9 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
         wrappedDestination.validDestination.paymentType === PaymentType.Lnurl &&
         activeInputRef.current === InputType.Phone
       ) {
+        // A phone number resolves on our own phone address domain (pay.blink.sv), so this
+        // identifier comes from our own server. Elsewhere an identifier is the paid
+        // server's own claim, and is not shown unchecked (blink-wip#2561).
         const identifier = wrappedDestination.validDestination.lnurlParams.identifier
         const normalizedHandle = normalizeString(identifier)
         const hasConfirmedUsername =
