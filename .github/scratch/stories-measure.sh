@@ -7,7 +7,7 @@ root="$PWD"
 out="$WORKFLOWS_OUT/forensics"
 mkdir -p "$out/flows"
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=120000
-flow_limit=180
+flow_limit=300
 budget=2700
 
 bash "$WORKFLOWS_DIR/scripts/e2e/android-emulator.sh" prepare || exit 1
