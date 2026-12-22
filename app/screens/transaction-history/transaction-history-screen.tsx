@@ -7,6 +7,8 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { useNavigation, RouteProp } from "@react-navigation/native"
 
 import { Screen } from "@app/components/screen"
+import { WalletSummary } from "@app/components/wallet-summary"
+import { type WalletSwitchValue as WalletValues } from "@app/components/wallet-switch"
 import {
   TransactionFragment,
   useTransactionListForDefaultAccountQuery,
@@ -15,10 +17,12 @@ import {
   TxDirection,
   TxStatus,
 } from "@app/graphql/generated"
+import { useHideAmount } from "@app/graphql/hide-amount-context"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { groupTransactionsByDate } from "@app/graphql/transactions"
 import { useActiveWallet } from "@app/hooks/use-active-wallet"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import { groupTitleGap } from "@app/rne-theme/tokens"
 import { shouldHighlightById } from "@app/custodial/mappers/transaction-highlight"
 import { useSelfCustodialTransactionFragments } from "@app/self-custodial/hooks/use-self-custodial-transaction-fragments"
 import { NO_TRANSACTIONS } from "@app/types/transaction"
@@ -28,10 +32,6 @@ import {
   type HighlightBaseline,
 } from "@app/self-custodial/mappers/transaction-highlight"
 import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
-import {
-  WalletFilterDropdown,
-  WalletValues,
-} from "@app/components/wallet-filter-dropdown"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { useHasTransitioned, useTransactionSeenState } from "@app/hooks"
 import { useRemoteConfig } from "@app/config/feature-flags-context"
@@ -45,6 +45,7 @@ import { fonts } from "@app/rne-theme/fonts"
 import { toastShow } from "../../utils/toast"
 
 import TransactionHistorySkeleton from "./transaction-history-skeleton"
+import { useHistoryWalletSummary } from "./use-history-wallet-summary"
 
 gql`
   query transactionListForDefaultAccount(
@@ -83,9 +84,12 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   const styles = useStyles()
   const { LL, locale } = useI18nContext()
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const [walletFilter, setWalletFilter] = React.useState<WalletValues>(
+  const { hideAmount } = useHideAmount()
+  const [selectedWallet, setSelectedWallet] = React.useState<WalletValues>(
     route.params?.currencyFilter ?? "ALL",
   )
+  const walletSummary = useHistoryWalletSummary(selectedWallet)
+  const walletFilter = walletSummary.wallet
 
   const isAuthed = useIsAuthed()
   const activeWallet = useActiveWallet()
@@ -386,6 +390,10 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
     [navigation],
   )
 
+  // A highlighted row bounces once per visit. Switching the wallet rebuilds the sections and
+  // remounts the rows, which would otherwise bounce the newest transaction again.
+  const bouncedTxIdsRef = React.useRef<Set<string>>(new Set())
+
   const renderItem = React.useCallback(
     ({
       item,
@@ -395,24 +403,32 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
       item: TransactionFragment
       index: number
       section: { data: readonly TransactionFragment[] }
-    }) => (
-      <MemoizedTransactionItem
-        key={`txn-${item.id}`}
-        isFirst={index === 0}
-        isLast={index === section.data.length - 1}
-        txid={item.id}
-        subtitle
-        testId={`transaction-by-index-${index}`}
-        highlight={shouldHighlightTransactionId({
-          txId: item.id,
-          createdAt: item.createdAt,
-          settlementCurrency: item.settlementCurrency,
-          memo: item.memo,
-          direction: item.direction,
-        })}
-        onPress={handleItemPress}
-      />
-    ),
+    }) => {
+      const highlight = shouldHighlightTransactionId({
+        txId: item.id,
+        createdAt: item.createdAt,
+        settlementCurrency: item.settlementCurrency,
+        memo: item.memo,
+        direction: item.direction,
+      })
+      const bounce = !bouncedTxIdsRef.current.has(item.id)
+      if (highlight) bouncedTxIdsRef.current.add(item.id)
+
+      return (
+        <MemoizedTransactionItem
+          key={`txn-${item.id}`}
+          variant="card"
+          isFirst={index === 0}
+          isLast={index === section.data.length - 1}
+          txid={item.id}
+          subtitle
+          testId={`transaction-by-index-${index}`}
+          highlight={highlight}
+          bounce={bounce}
+          onPress={handleItemPress}
+        />
+      )
+    },
     [shouldHighlightTransactionId, handleItemPress],
   )
 
@@ -449,14 +465,26 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
     (!transactions && !activeWallet.isSelfCustodial) ||
     selfCustodialSettling
 
+  const { nextWallet } = walletSummary
+
+  const topBar = (
+    <View style={styles.topBar}>
+      <WalletSummary
+        currency={walletFilter}
+        balancePrimary={walletSummary.balancePrimary}
+        balanceSecondary={walletSummary.balanceSecondary}
+        balanceHidden={hideAmount}
+        balanceLoading={walletSummary.balanceLoading}
+        onSwitch={nextWallet ? () => setSelectedWallet(nextWallet) : undefined}
+        switchTo={nextWallet}
+      />
+    </View>
+  )
+
   if (showLoadingSkeleton) {
     return (
       <Screen>
-        <WalletFilterDropdown
-          selected={walletFilter}
-          onSelectionChange={setWalletFilter}
-          loading={true}
-        />
+        {topBar}
         <View style={styles.skeletonWrapper}>
           <TransactionHistorySkeleton />
         </View>
@@ -497,41 +525,53 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
 
   return (
     <Screen>
-      <WalletFilterDropdown
-        selected={walletFilter}
-        onSelectionChange={setWalletFilter}
-        loading={refreshing}
-      />
-      <SectionList
-        showsVerticalScrollIndicator={false}
-        maxToRenderPerBatch={RENDER_BATCH_SIZE}
-        initialNumToRender={INITIAL_ITEMS_TO_RENDER}
-        windowSize={TRANSACTION_LIST_WINDOW_SIZE}
-        renderItem={renderItem}
-        renderSectionHeader={renderSectionHeader}
-        ListEmptyComponent={
-          <View style={styles.noTransactionView}>
-            <Text
-              maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-              style={styles.noTransactionText}
-            >
-              {LL.TransactionScreen.noTransaction()}
-            </Text>
-          </View>
-        }
-        sections={sections}
-        keyExtractor={keyExtractor}
-        onEndReached={fetchNextTransactionsPage}
-        onEndReachedThreshold={0.5}
-        onRefresh={handleRefresh}
-        refreshing={refreshing}
-      />
+      {topBar}
+      <View style={styles.list}>
+        <SectionList
+          contentContainerStyle={styles.listContent}
+          stickySectionHeadersEnabled={false}
+          showsVerticalScrollIndicator={false}
+          maxToRenderPerBatch={RENDER_BATCH_SIZE}
+          initialNumToRender={INITIAL_ITEMS_TO_RENDER}
+          windowSize={TRANSACTION_LIST_WINDOW_SIZE}
+          renderItem={renderItem}
+          renderSectionHeader={renderSectionHeader}
+          ListEmptyComponent={
+            <View style={styles.noTransactionView}>
+              <Text
+                maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                style={styles.noTransactionText}
+              >
+                {LL.TransactionScreen.noTransaction()}
+              </Text>
+            </View>
+          }
+          sections={sections}
+          keyExtractor={keyExtractor}
+          onEndReached={fetchNextTransactionsPage}
+          onEndReachedThreshold={0.5}
+          onRefresh={handleRefresh}
+          refreshing={refreshing}
+        />
+      </View>
     </Screen>
   )
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  skeletonWrapper: { flex: 1, alignSelf: "stretch" },
+  skeletonWrapper: { flex: 1, alignSelf: "stretch", paddingHorizontal: 20 },
+  topBar: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 10,
+  },
+  list: {
+    flex: 1,
+  },
+  listContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+  },
   noTransactionText: {
     fontFamily: fonts.regular,
     fontSize: 24,
@@ -544,15 +584,14 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   sectionHeaderContainer: {
-    backgroundColor: colors.backgroundDefault,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    padding: 18,
+    paddingTop: 20,
   },
 
   sectionHeaderText: {
     fontFamily: fonts.regular,
-    color: colors.textOnBackground,
-    fontSize: 18,
+    color: colors.textSecondary,
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: groupTitleGap,
   },
 }))
