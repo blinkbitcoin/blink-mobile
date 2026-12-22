@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+---
+# Hides the keyboard if one is open. On Android hiding it is a press of Back, which leaves the
+# screen when there is none: a slow emulator does not always open one for a field that takes text.
+- runFlow:
+    when:
+      platform: Android
+      visible:
+        id: '.*inputmethod.*'
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - hideKeyboard
