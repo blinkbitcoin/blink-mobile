@@ -240,6 +240,13 @@ const TransactionItem: React.FC<Props> = ({
       : formattedSettlementAmount
 
   if (variant === "card") {
+    // A card row signs the display amount by direction: the backend writes a send
+    // negative, but the self-custodial mapper writes it unsigned.
+    const cardDisplayAmount = formatCurrency({
+      amountInMajorUnits:
+        Math.abs(Number(tx.settlementDisplayAmount)) * (isReceive ? 1 : -1),
+      currency: tx.settlementDisplayCurrency,
+    })
     const cardAmountStyle = isReceive ? cardStyles.receive : cardStyles.send
     const iconName =
       walletCurrency === WalletCurrency.Usd
@@ -287,7 +294,7 @@ const TransactionItem: React.FC<Props> = ({
             ) : (
               <>
                 <Text style={[cardStyles.amountPrimary, cardAmountStyle]}>
-                  {formattedDisplayAmount}
+                  {cardDisplayAmount}
                 </Text>
                 {formattedSecondaryAmount && (
                   <Text style={[cardStyles.amountSecondary, cardAmountStyle]}>

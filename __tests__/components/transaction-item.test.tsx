@@ -441,6 +441,46 @@ describe("MemoizedTransactionItem", () => {
       expect(screen.getByText("-1,000 SAT")).toBeTruthy()
     })
 
+    it("signs a send's display amount even when it arrives unsigned, as self-custodial ones do", () => {
+      mockUseFragment.mockReturnValue({
+        data: makeTx({ settlementAmount: -1000, settlementDisplayAmount: "10.00" }),
+      })
+      mockUseDisplayCurrency.mockReturnValue({
+        formatMoneyAmount: () => "-1,000 SAT",
+        formatCurrency: ({
+          amountInMajorUnits,
+        }: {
+          amountInMajorUnits: string | number
+        }) => (Number(amountInMajorUnits) < 0 ? "-$10.00" : "$10.00"),
+      })
+
+      const screen = render(<MemoizedTransactionItem txid="tx-1" variant="card" />)
+
+      expect(screen.getByText("-$10.00")).toBeTruthy()
+    })
+
+    it("keeps a receive's display amount unsigned", () => {
+      mockUseFragment.mockReturnValue({
+        data: makeTx({
+          direction: "RECEIVE",
+          settlementAmount: 1000,
+          settlementDisplayAmount: "10.00",
+        }),
+      })
+      mockUseDisplayCurrency.mockReturnValue({
+        formatMoneyAmount: () => "1,000 SAT",
+        formatCurrency: ({
+          amountInMajorUnits,
+        }: {
+          amountInMajorUnits: string | number
+        }) => (Number(amountInMajorUnits) < 0 ? "-$10.00" : "$10.00"),
+      })
+
+      const screen = render(<MemoizedTransactionItem txid="tx-1" variant="card" />)
+
+      expect(screen.getByText("$10.00")).toBeTruthy()
+    })
+
     it("titles the row with the note to self over the payment's own memo", () => {
       mockUseFragment.mockReturnValue({ data: makeTx({ memo: "Invoice 42" }) })
 
