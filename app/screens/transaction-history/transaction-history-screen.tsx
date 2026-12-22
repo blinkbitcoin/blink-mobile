@@ -151,7 +151,12 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
     [searchText],
   )
 
-  const filtersActive = !directions.sent || !directions.received || searchQuery.length > 0
+  // The pills follow `directions` at once; the list follows this copy, which React fills
+  // in after the pills have repainted, so a tap never waits for the list to rebuild.
+  const listDirections = React.useDeferredValue(directions)
+
+  const filtersActive =
+    !listDirections.sent || !listDirections.received || searchQuery.length > 0
 
   const toggleFilters = React.useCallback(() => {
     setFiltersOpen((open) => {
@@ -316,12 +321,12 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
 
   const matchesFilters = React.useCallback(
     (tx: TransactionFragment) => {
-      if (!directions.sent && tx.direction === TxDirection.Send) return false
-      if (!directions.received && tx.direction === TxDirection.Receive) return false
+      if (!listDirections.sent && tx.direction === TxDirection.Send) return false
+      if (!listDirections.received && tx.direction === TxDirection.Receive) return false
       if (searchQuery && !matchesSearch(tx)) return false
       return true
     },
-    [directions, searchQuery, matchesSearch],
+    [listDirections, searchQuery, matchesSearch],
   )
 
   const visibleSettledTxs = React.useMemo(
@@ -527,7 +532,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
 
   // A round that fails or reads nothing stalls the search it was for. Changing the filters
   // or the wallet starts a new search; pulling to refresh retries the stalled one.
-  const searchKey = `${walletFilter}|${directions.sent}|${directions.received}|${searchQuery}`
+  const searchKey = `${walletFilter}|${listDirections.sent}|${listDirections.received}|${searchQuery}`
   const [stalledSearchKey, setStalledSearchKey] = React.useState<string | null>(null)
 
   const isExpandingSearch =

@@ -79,7 +79,7 @@ export const groupTransactionsByDate = ({
   }
 
   Object.keys(transactionsByRelativeDate).forEach((key) => {
-    sections.push({ title: key, data: transactionsByRelativeDate[key] })
+    sections.push({ title: key, key, data: transactionsByRelativeDate[key] })
   })
 
   return sections
