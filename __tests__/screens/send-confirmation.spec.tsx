@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   Text,
 } from "react-native"
+import { bech32 } from "bech32"
 import { LNURLPaySuccessAction, Satoshis } from "lnurl-pay"
 import {
   act,
@@ -42,6 +43,7 @@ import * as PaymentDetailsLightning from "@app/screens/send-bitcoin-screen/payme
 import * as PriceConversion from "@app/hooks/use-price-conversion"
 import * as PaymentDetailsOnchain from "@app/screens/send-bitcoin-screen/payment-details/onchain"
 import { createSelfCustodialSparkPaymentDetails } from "@app/self-custodial/payment-details/spark"
+import { createSelfCustodialLnurlPaymentDetails } from "@app/self-custodial/payment-details/lnurl"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { i18nObject } from "@app/i18n/i18n-util"
 import SendBitcoinConfirmationScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-confirmation-screen"
@@ -999,6 +1001,86 @@ describe("SendBitcoinConfirmationScreen", () => {
       paymentType: "lnurl",
       destination: defaultLightningParams.lnurl,
       isMerchant: false,
+    })
+  })
+
+  /** blink-wip#2561: a pay code on someone else's host whose server names itself as a
+   *  Blink user. Review names the host it was fetched from, not the claimed user, and the
+   *  contact auto-save gets the host, which is no address to save. */
+  describe("a self-custodial LNURL whose server names someone else", () => {
+    const spoofedDetail = () =>
+      createSelfCustodialLnurlPaymentDetails<WalletCurrency>({
+        sdk: {} as never,
+        lnurl: bech32.encode(
+          "lnurl",
+          bech32.toWords(
+            Buffer.from("https://evil.example/.well-known/lnurlp/x", "utf8"),
+          ),
+          20000,
+        ),
+        lnurlParams: {
+          ...lnUrlMock,
+          callback: "https://evil.example/cb",
+          domain: "evil.example",
+          identifier: "knownperson@blink.sv",
+        },
+        unitOfAccountAmount: toBtcMoneyAmount(1000),
+        convertMoneyAmount: convertMoneyAmountMock,
+        sendingWalletDescriptor: { currency: WalletCurrency.Btc, id: "btc-wallet-id" },
+        isMerchant: false,
+      })
+
+    const routeOf = (paymentDetail: PaymentDetail<WalletCurrency>) =>
+      ({
+        key: "sendBitcoinConfirmationScreen",
+        name: "sendBitcoinConfirmation",
+        params: { paymentDetail },
+      }) as const
+
+    beforeEach(() => {
+      useActiveWalletMock.mockReturnValue({
+        isSelfCustodial: true,
+        isReady: true,
+        needsBackendAuth: false,
+        wallets: [],
+        status: "ready",
+        accountType: "SelfCustodial",
+      })
+    })
+
+    it("names the host it was fetched from, never the claimed Blink user", async () => {
+      await renderSettled(
+        <ContextForScreen>
+          <SendBitcoinConfirmationScreen route={routeOf(spoofedDetail())} />
+        </ContextForScreen>,
+      )
+
+      expect(screen.getByText("evil.example")).toBeTruthy()
+      expect(screen.queryByText(/knownperson/)).toBeNull()
+    })
+
+    it("hands the contact auto-save the host, not the claimed user", async () => {
+      sendPaymentMock.mockResolvedValueOnce({
+        status: "SUCCESS",
+        extraInfo: { preimage: "preimagetest" },
+      })
+
+      render(
+        <ContextForScreen>
+          <SendBitcoinConfirmationScreen route={routeOf(spoofedDetail())} />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {
+        fireEvent.press(screen.getByTestId("slider"))
+      })
+
+      expect(sendPaymentMock).toHaveBeenCalledTimes(1)
+      expect(saveLnAddressContactMock).toHaveBeenCalledWith({
+        paymentType: "lnurl",
+        destination: "evil.example",
+        isMerchant: false,
+      })
     })
   })
 
