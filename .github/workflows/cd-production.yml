@@ -1,0 +1,79 @@
+name: CD / Production
+# Manually dispatched promotion/rollout control for a soaked beta release.
+# Protected by the `production` GitHub Environment required reviewer.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to act on (e.g. v3.0.70)
+        type: string
+        required: true
+      action:
+        description: What to do with that release
+        type: choice
+        required: true
+        default: release
+        options: [release, rollout, halt, resume, complete]
+      play_rollout_percent:
+        description: Play staged-rollout percentage (rollout/resume; release uses it as the initial fraction)
+        type: string
+        required: false
+        default: '10'
+      ios_phased_release:
+        description: Use App Store phased release for action=release
+        type: boolean
+        required: false
+        default: true
+      platforms:
+        description: Which stores to act on
+        type: choice
+        required: false
+        default: both
+        options: [both, ios, android]
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  production:
+    name: Production
+    uses: blinkbitcoin/shared-workflows/.github/workflows/publish-production.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0
+    permissions:
+      contents: write
+      actions: read
+      security-events: write
+      pages: write
+      id-token: write
+    with:
+      native-stack: bare
+      tag: ${{ inputs.tag }}
+      action: ${{ inputs.action }}
+      platforms: ${{ inputs.platforms }}
+      play-rollout-percent: ${{ inputs.play_rollout_percent }}
+      ios-phased-release: ${{ inputs.ios_phased_release }}
+      ios-bundle-id: ${{ vars.IOS_BUNDLE_ID || 'io.galoy.bitcoinbeach' }}
+      ios-scheme: ${{ vars.IOS_SCHEME || 'BlinkApp' }}
+      android-package: ${{ vars.ANDROID_PACKAGE || 'com.galoyapp' }}
+      build-number-offset: ${{ fromJSON(vars.BUILD_NUMBER_OFFSET || '1000') }}
+      store-uploads-enabled: ${{ vars.STORE_UPLOADS_ENABLED == 'true' }}
+      play-update-priority: ${{ vars.PLAY_UPDATE_PRIORITY }}
+      security-enabled: ${{ vars.SECURITY_ENABLED != 'false' }}
+      web: false
+      environment-variables: '{"APP_VARIANT":"production"}'
+      huawei-uploads-enabled: ${{ vars.HUAWEI_UPLOADS_ENABLED == 'true' }}
+      huawei-environment-variables: '{"APP_VARIANT":"production","HUAWEI_APP_ID":"${{ vars.HUAWEI_APP_ID }}","HUAWEI_UPLOADS_ENABLED":"${{ vars.HUAWEI_UPLOADS_ENABLED }}"}'
+    secrets:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+      APP_REVIEW_EMAIL: ${{ secrets.APP_REVIEW_EMAIL }}
+      APP_REVIEW_FIRST_NAME: ${{ secrets.APP_REVIEW_FIRST_NAME }}
+      APP_REVIEW_LAST_NAME: ${{ secrets.APP_REVIEW_LAST_NAME }}
+      APP_REVIEW_PHONE: ${{ secrets.APP_REVIEW_PHONE }}
+      APP_REVIEW_DEMO_USER: ${{ secrets.APP_REVIEW_DEMO_USER }}
+      APP_REVIEW_DEMO_PASSWORD: ${{ secrets.APP_REVIEW_DEMO_PASSWORD }}
+      APP_REVIEW_NOTES: ${{ secrets.APP_REVIEW_NOTES }}
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      HUAWEI_CLIENT_ID: ${{ secrets.HUAWEI_CLIENT_ID }}
+      HUAWEI_CLIENT_SECRET: ${{ secrets.HUAWEI_CLIENT_SECRET }}

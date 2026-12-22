@@ -11,6 +11,8 @@ hace = "hace"
 "Thier" = "Thier"
 # i18n key and route name (apiAcess / ApiAcess); renaming means touching every locale.
 apiAcess = "apiAcess"
+# Apple Developer Portal Team ID in fastlane/Appfile.
+UL7ND37VAD = "UL7ND37VAD"
 
 [default.extend-words]
 # A valid spelling.

@@ -119,3 +119,10 @@ bmad-custom-src
 
 # Maestro reports, recordings and forensics from local E2E runs
 .maestro/output/
+
+# Fastlane generated docs/reports and local Bundler installs
+**/fastlane/README.md
+fastlane/report.xml
+/vendor/bundle
+
+!android/app/debug.keystore

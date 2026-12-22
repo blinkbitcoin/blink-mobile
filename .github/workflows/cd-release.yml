@@ -1,0 +1,47 @@
+name: CD / Release
+# Keeps one "chore(main): release X.Y.Z" PR open against main. Merging that PR
+# cuts a release tag vX.Y.Z and dispatches cd-beta.yml to promote the already-built
+# internal binary.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-please-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release-please:
+    name: Release
+    uses: blinkbitcoin/shared-workflows/.github/workflows/pr-release.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    with:
+      ci-workflow: ci.yml
+      dispatch-on-release: |
+        cd-beta.yml tag={tag}
+
+  store-notes:
+    name: Store notes
+    needs: release-please
+    if: ${{ needs.release-please.outputs.pr-number != '' }}
+    uses: blinkbitcoin/shared-workflows/.github/workflows/pr-store-notes.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0
+    permissions:
+      contents: read
+      pull-requests: write
+    with:
+      pr-number: ${{ needs.release-please.outputs.pr-number }}
+      ref: ${{ needs.release-please.outputs.pr-branch }}
+      environment-variables: >-
+        {"STORE_NOTES_INCLUDE_CHANGELOG":"${{ vars.STORE_NOTES_INCLUDE_CHANGELOG }}",
+        "STORE_NOTES_LLM_PROVIDER":"${{ vars.STORE_NOTES_LLM_PROVIDER }}",
+        "STORE_NOTES_LLM_MODEL":"${{ vars.STORE_NOTES_LLM_MODEL }}",
+        "STORE_NOTES_LLM_EFFORT":"${{ vars.STORE_NOTES_LLM_EFFORT }}",
+        "STORE_NOTES_LLM_EXTRA_PARAMS":${{ toJSON(vars.STORE_NOTES_LLM_EXTRA_PARAMS || '') }},
+        "OPENAI_BASE_URL":"${{ vars.OPENAI_BASE_URL }}"}
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

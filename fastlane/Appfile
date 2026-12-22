@@ -1,0 +1,7 @@
+# Identifiers come from the workflow environment (falling back to Blink's
+# production bundle ID / package name for local invocations).
+app_identifier(ENV['IOS_BUNDLE_ID'] || 'io.galoy.bitcoinbeach')
+package_name(ENV['ANDROID_PACKAGE'] || 'com.galoyapp')
+
+itc_team_id('127610288')
+team_id('UL7ND37VAD')
