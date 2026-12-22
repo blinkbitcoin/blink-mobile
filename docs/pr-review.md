@@ -90,6 +90,7 @@ CI is [blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/shared-wor
 | **Checks / Secrets**      | `check:secrets`: gitleaks over the whole history (`.gitleaks.toml`, `.gitleaksignore`) | Yes                                                                                    |
 | **Checks / Commits**      | Conventional Commits on the PR title                                                   | Yes                                                                                    |
 | **Unit / Tests**          | Jest with coverage (`pnpm test:coverage`)                                              | Yes: the gate reviewers cite                                                           |
+| **CI / Live schema** | nightly: every request the app sends against staging's and production's live schema | Not on PRs (see [api-reference.md](./api-reference.md), "Schema") |
 | **CI / CodeQL**           | static analysis                                                                        | Informational                                                                          |
 
 E2E is not in CI until the Maestro suite lands (see [e2e-testing.md](./e2e-testing.md)).

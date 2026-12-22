@@ -1,0 +1,30 @@
+name: CI / Live schema
+# Nightly, never on a pull request: the verdict moves with backend deploys, not with the change.
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-schema:
+    name: ${{ matrix.backend }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [staging, production]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Node and pnpm at the versions .mise.toml and package.json pin.
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: node pnpm
+      # No install scripts: the check only reads the schema and the app's requests.
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm "check:schema-$BACKEND"
+        env:
+          BACKEND: ${{ matrix.backend }}

@@ -367,10 +367,19 @@ that says so.
 - **Why staging:** the app is built ahead of production. Card operations, for instance,
   exist on staging only and stay behind feature flags until the backend releases them,
   so codegen against production's schema would fail.
-- **Before a release**, `pnpm check:schema-production` validates every operation the app
-  sends against production's live schema and lists the ones it doesn't support. Each one
-  must be unreachable in the release (behind a flag) or the backend must ship it first.
-  It reads a live server, so it is not part of CI.
+- **Every night** `CI / Live schema` checks every request the app sends against the schema
+  staging and production serve that night, so a field the backend renames or removes is found
+  before a user finds it. Staging must support all of them (`pnpm check:schema-staging`).
+- **Production lacks what is not released.** `app/graphql/production-unsupported.json` lists
+  the requests it does not support yet, each with its reason; any other fails
+  (`pnpm check:schema-production`). Add one only when the app cannot reach it in a release
+  (behind a flag), and remove it once the check says production supports it.
+- **Before a release**, run `pnpm check:schema-production` and go through that list: each
+  request on it must be unreachable in the release, or the backend must ship it first.
+- These checks read live servers, so they never run on a pull request.
+- **The answers dev scenarios make up** (`app/graphql/dev-scenario-*.ts`) are held to the
+  committed schema by `app/graphql/dev-scenario-schema.spec.ts`: one the API could not return
+  fails the unit tests. It proves their shape, not that the backend behaves that way.
 
 ## API Environments
 
