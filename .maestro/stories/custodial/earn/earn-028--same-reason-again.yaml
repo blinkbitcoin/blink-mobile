@@ -148,6 +148,8 @@ tags:
     commands:
       - tapOn:
           text: Keep digging!
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     direction: LEFT
 - tapOn:

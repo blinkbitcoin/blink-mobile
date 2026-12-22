@@ -110,6 +110,8 @@ tags:
     commands:
       - tapOn:
           text: Notifications
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     direction: DOWN
 - extendedWaitUntil:

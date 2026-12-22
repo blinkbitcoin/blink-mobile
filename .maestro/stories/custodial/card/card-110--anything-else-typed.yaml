@@ -240,7 +240,18 @@ tags:
       - tapOn:
           text: close
 - inputText: cl
-- hideKeyboard
+- runFlow:
+    when:
+      platform: Android
+      visible:
+        id: .*inputmethod.*
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - hideKeyboard
 - assertVisible:
     text: Confirm
     enabled: false
@@ -267,7 +278,18 @@ tags:
       - tapOn:
           text: close
 - inputText: ose
-- hideKeyboard
+- runFlow:
+    when:
+      platform: Android
+      visible:
+        id: .*inputmethod.*
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - hideKeyboard
 - assertVisible:
     text: Confirm
     enabled: true

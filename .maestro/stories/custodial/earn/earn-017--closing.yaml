@@ -138,6 +138,8 @@ tags:
           text: Keep digging!
 - waitForAnimationToEnd:
     timeout: 500
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     direction: LEFT
 - tapOn:
@@ -207,6 +209,8 @@ tags:
           text: Keep digging!
 - waitForAnimationToEnd:
     timeout: 500
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     direction: LEFT
 - tapOn:
@@ -276,6 +280,8 @@ tags:
           text: Keep digging!
 - waitForAnimationToEnd:
     timeout: 500
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     direction: LEFT
 - tapOn:
@@ -345,6 +351,8 @@ tags:
           text: Keep digging!
 - waitForAnimationToEnd:
     timeout: 500
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     direction: LEFT
 - tapOn:

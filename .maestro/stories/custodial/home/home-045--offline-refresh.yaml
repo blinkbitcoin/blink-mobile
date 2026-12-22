@@ -103,6 +103,8 @@ onFlowComplete:
     commands:
       - evalScript: ${true}
 - setAirplaneMode: enabled
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     direction: DOWN
 - extendedWaitUntil:

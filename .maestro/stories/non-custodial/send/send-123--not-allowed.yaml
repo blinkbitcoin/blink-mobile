@@ -139,7 +139,18 @@ tags:
       - tapOn:
           text: Invoice or Address
 - inputText: bitcoin:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080?message=Coffee
-- hideKeyboard
+- runFlow:
+    when:
+      platform: Android
+      visible:
+        id: .*inputmethod.*
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

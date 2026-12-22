@@ -169,7 +169,18 @@ tags:
       - tapOn:
           text: Password
 - inputText: wrongpassword
-- hideKeyboard
+- runFlow:
+    when:
+      platform: Android
+      visible:
+        id: .*inputmethod.*
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

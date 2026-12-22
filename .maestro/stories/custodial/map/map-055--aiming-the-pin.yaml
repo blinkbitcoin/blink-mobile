@@ -88,6 +88,8 @@ tags:
     commands:
       - tapOn:
           text: Add to map
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     direction: DOWN
 - extendedWaitUntil:

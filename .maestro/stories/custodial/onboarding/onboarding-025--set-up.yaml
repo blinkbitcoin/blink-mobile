@@ -71,7 +71,18 @@ tags:
     commands:
       - tapOn:
           text: Set up email login
-- hideKeyboard
+- runFlow:
+    when:
+      platform: Android
+      visible:
+        id: .*inputmethod.*
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - hideKeyboard
 - extendedWaitUntil:
     visible:
       text: Send code

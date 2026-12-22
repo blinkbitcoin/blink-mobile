@@ -173,7 +173,18 @@ tags:
       "true": ${!output.storyContractExactCase}
     commands:
       - evalScript: ${true}
-- hideKeyboard
+- runFlow:
+    when:
+      platform: Android
+      visible:
+        id: .*inputmethod.*
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - hideKeyboard
 - extendedWaitUntil:
     visible:
       text: Next

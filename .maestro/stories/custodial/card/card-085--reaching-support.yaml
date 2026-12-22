@@ -173,6 +173,8 @@ tags:
                 element:
                   text: Transaction help
                 centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     direction: UP
 - extendedWaitUntil:

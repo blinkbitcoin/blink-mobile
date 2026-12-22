@@ -71,6 +71,8 @@ tags:
     commands:
       - tapOn:
           text: "Bitcoin: What is it\\?"
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     direction: LEFT
 - extendedWaitUntil:

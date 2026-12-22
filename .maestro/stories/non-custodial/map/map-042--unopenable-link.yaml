@@ -147,6 +147,8 @@ tags:
     commands:
       - tapOn:
           text: Café Lolita
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     from:
       text: Navigate

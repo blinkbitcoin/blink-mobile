@@ -139,7 +139,18 @@ tags:
       - tapOn:
           text: Invoice or Address
 - inputText: mar
-- hideKeyboard
+- runFlow:
+    when:
+      platform: Android
+      visible:
+        id: .*inputmethod.*
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - hideKeyboard
 - extendedWaitUntil:
     visible:
       text: maria@(blink\.sv|pay\.staging\.blink\.sv|staging\.blink\.sv|10\.0\.2\.2:3000)

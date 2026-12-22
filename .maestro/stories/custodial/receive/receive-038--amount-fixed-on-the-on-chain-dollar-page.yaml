@@ -138,6 +138,8 @@ tags:
     commands:
       - tapOn:
           text: Bitcoin
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     from:
       text: QR-Code

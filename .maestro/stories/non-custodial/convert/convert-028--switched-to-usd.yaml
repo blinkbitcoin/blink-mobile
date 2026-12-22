@@ -130,7 +130,18 @@ tags:
       - tapOn:
           text: Search
 - inputText: EUR
-- hideKeyboard
+- runFlow:
+    when:
+      platform: Android
+      visible:
+        id: .*inputmethod.*
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - hideKeyboard
 - extendedWaitUntil:
     visible:
       text: EUR - Euro - 🇪🇺
@@ -311,7 +322,18 @@ tags:
       - tapOn:
           text: Search
 - inputText: USD
-- hideKeyboard
+- runFlow:
+    when:
+      platform: Android
+      visible:
+        id: .*inputmethod.*
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - hideKeyboard
 - extendedWaitUntil:
     visible:
       text: USD - US Dollar - 🇺🇸

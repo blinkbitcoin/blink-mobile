@@ -98,7 +98,18 @@ tags:
       - tapOn:
           text: bcrt1q\.\.\.
 - inputText: bc1qtestaddress
-- hideKeyboard
+- runFlow:
+    when:
+      platform: Android
+      visible:
+        id: .*inputmethod.*
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - hideKeyboard
 - extendedWaitUntil:
     visible:
       text: Couldn't load network fees\. Please check your connection and try again\.

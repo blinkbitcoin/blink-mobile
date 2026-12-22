@@ -140,6 +140,8 @@ tags:
     commands:
       - tapOn:
           text: Café Lolita
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     from:
       text: Navigate
@@ -148,6 +150,8 @@ tags:
     visible: __story_contract_sleep__
     timeout: 2000
     optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     from:
       text: Pay this merchant

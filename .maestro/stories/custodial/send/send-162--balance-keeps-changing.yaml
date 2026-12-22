@@ -318,6 +318,8 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 500
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     from:
       text: Slide to send
@@ -341,6 +343,8 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 500
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     from:
       text: Slide to send
@@ -364,6 +368,8 @@ tags:
       - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 500
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     from:
       text: Slide to send

@@ -182,6 +182,8 @@ tags:
     visible: __story_contract_sleep__
     timeout: 1500
     optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     from:
       text: Transfer .+ to .+

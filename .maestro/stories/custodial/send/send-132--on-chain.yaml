@@ -146,7 +146,18 @@ tags:
       - tapOn:
           text: Invoice or Address
 - inputText: bcrt1qhnx2y7xgdypncx07dxzhuv5ud43607maevkc3d
-- hideKeyboard
+- runFlow:
+    when:
+      platform: Android
+      visible:
+        id: .*inputmethod.*
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

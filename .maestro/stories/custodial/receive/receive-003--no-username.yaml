@@ -116,6 +116,8 @@ tags:
       "true": ${!output.storyContractExactCase}
     commands:
       - evalScript: ${true}
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     from:
       text: QR-Code
@@ -124,6 +126,8 @@ tags:
     visible: __story_contract_sleep__
     timeout: 2000
     optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     from:
       text: QR-Code

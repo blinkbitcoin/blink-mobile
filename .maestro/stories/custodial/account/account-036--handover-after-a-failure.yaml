@@ -213,6 +213,8 @@ tags:
       "true": ${!output.storyContractExactCase}
     commands:
       - evalScript: ${true}
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     from:
       text: pubKey
