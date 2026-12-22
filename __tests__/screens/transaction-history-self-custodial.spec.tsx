@@ -160,6 +160,11 @@ jest.mock("@app/hooks/use-active-wallet", () => ({
   useActiveWallet: () => mockUseActiveWallet(),
 }))
 
+let mockHistorySyncing = false
+jest.mock("@app/hooks/use-self-custodial-history-syncing", () => ({
+  useSelfCustodialHistorySyncing: () => mockHistorySyncing,
+}))
+
 const mockRefreshSelfCustodialWallets = jest.fn().mockResolvedValue(undefined)
 const mockSelfCustodialLoadMore = jest.fn().mockResolvedValue(undefined)
 const mockSelfCustodialState: { allTransactions: unknown[] } = { allTransactions: [] }
@@ -286,6 +291,7 @@ describe("TransactionHistoryScreen — self-custodial behavior", () => {
     jest.clearAllMocks()
     mockTransitionState.hasTransitioned = true
     mockSelfCustodialState.allTransactions = []
+    mockHistorySyncing = false
     mockNotesToSelf = new Map()
     mockToTransactionFragments.mockReturnValue([])
     /** An account that already has its seen record, so these tests read the seen state
@@ -584,6 +590,44 @@ describe("TransactionHistoryScreen — self-custodial behavior", () => {
     expect(queryByTestId("transaction-history-skeleton")).toBeNull()
     expect(UNSAFE_getByType(SectionList)).toBeTruthy()
   })
+  it("shows a spinner, not the empty message, while the wallet's first sync is on its way", () => {
+    mockHistorySyncing = true
+    setActiveWallet(true)
+
+    const { getByTestId, queryByText } = render(
+      <TransactionHistoryScreen route={route} />,
+    )
+
+    expect(getByTestId("transaction-history-loading")).toBeTruthy()
+    expect(queryByText("No transactions")).toBeNull()
+  })
+
+  it("custodial: shows the spinner while an empty list is still loading", () => {
+    setActiveWallet(false)
+    mockUseTransactionListQuery.mockReturnValue({
+      ...custodialQueryWithData,
+      loading: true,
+    })
+
+    const { getByTestId, queryByText } = render(
+      <TransactionHistoryScreen route={route} />,
+    )
+
+    expect(getByTestId("transaction-history-loading")).toBeTruthy()
+    expect(queryByText("No transactions")).toBeNull()
+  })
+
+  it("says there are no transactions once the synced wallet has none", () => {
+    setActiveWallet(true)
+
+    const { queryByTestId, getByText } = render(
+      <TransactionHistoryScreen route={route} />,
+    )
+
+    expect(queryByTestId("transaction-history-loading")).toBeNull()
+    expect(getByText("No transactions")).toBeTruthy()
+  })
+
   it("titles a row with its note to self, and leaves a row without one to its own title", () => {
     mockSelfCustodialState.allTransactions = [
       { id: "tx-1", amount: { currency: "BTC" }, timestamp: 2 },

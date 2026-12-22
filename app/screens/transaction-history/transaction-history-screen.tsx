@@ -1,7 +1,13 @@
 import * as React from "react"
-import { InteractionManager, SectionList, Text, View } from "react-native"
+import {
+  ActivityIndicator,
+  InteractionManager,
+  SectionList,
+  Text,
+  View,
+} from "react-native"
 import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
-import { makeStyles } from "@rn-vui/themed"
+import { makeStyles, useTheme } from "@rn-vui/themed"
 import { gql } from "@apollo/client"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { useNavigation, RouteProp } from "@react-navigation/native"
@@ -21,6 +27,7 @@ import { useHideAmount } from "@app/graphql/hide-amount-context"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { groupTransactionsByDate } from "@app/graphql/transactions"
 import { useActiveWallet } from "@app/hooks/use-active-wallet"
+import { useSelfCustodialHistorySyncing } from "@app/hooks/use-self-custodial-history-syncing"
 import { useTransactionNotesToSelf } from "@app/hooks/use-transaction-notes-to-self"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { groupTitleGap } from "@app/rne-theme/tokens"
@@ -83,6 +90,9 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   route,
 }) => {
   const styles = useStyles()
+  const {
+    theme: { colors },
+  } = useTheme()
   const { LL, locale } = useI18nContext()
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const { hideAmount } = useHideAmount()
@@ -103,6 +113,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   const [selfCustodialRefreshing, setSelfCustodialRefreshing] = React.useState(false)
   const { feeReimbursementMemo } = useRemoteConfig()
   const hasTransitioned = useHasTransitioned()
+  const selfCustodialHistorySyncing = useSelfCustodialHistorySyncing()
 
   const [deferQueries, setDeferQueries] = React.useState(true)
 
@@ -461,6 +472,12 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
 
   const refreshing = activeWallet.isSelfCustodial ? selfCustodialRefreshing : loading
 
+  // An empty list is "still loading" until the history has arrived: after a reinstall the
+  // self-custodial wallet syncs from scratch for several seconds first.
+  const historyLoading = activeWallet.isSelfCustodial
+    ? selfCustodialHistorySyncing
+    : loading
+
   const selfCustodialSettling = activeWallet.isSelfCustodial && !hasTransitioned
 
   const showLoadingSkeleton =
@@ -540,14 +557,23 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
           renderItem={renderItem}
           renderSectionHeader={renderSectionHeader}
           ListEmptyComponent={
-            <View style={styles.noTransactionView}>
-              <Text
-                maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-                style={styles.noTransactionText}
+            historyLoading ? (
+              <View
+                style={styles.activityIndicatorView}
+                testID="transaction-history-loading"
               >
-                {LL.TransactionScreen.noTransaction()}
-              </Text>
-            </View>
+                <ActivityIndicator size="large" color={colors.accent} />
+              </View>
+            ) : (
+              <View style={styles.noTransactionView}>
+                <Text
+                  maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                  style={styles.noTransactionText}
+                >
+                  {LL.TransactionScreen.noTransaction()}
+                </Text>
+              </View>
+            )
           }
           sections={sections}
           keyExtractor={keyExtractor}
@@ -583,6 +609,13 @@ const useStyles = makeStyles(({ colors }) => ({
   noTransactionView: {
     alignItems: "center",
     flex: 1,
+    marginVertical: 48,
+  },
+
+  // Same spinner and spacing as the contact screen's list while it loads.
+  activityIndicatorView: {
+    alignItems: "center",
+    justifyContent: "center",
     marginVertical: 48,
   },
 
