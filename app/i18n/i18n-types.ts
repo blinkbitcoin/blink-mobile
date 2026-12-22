@@ -9248,6 +9248,19 @@ type RootTranslation = {
 		 */
 		noteToSelfNoticeBody: string
 		/**
+		 * T​u​r​n​ ​o​n​ ​b​a​c​k​u​p
+		 */
+		noteToSelfNoticeTurnOnBackup: string
+		/**
+		 * Y​o​u​r​ ​n​o​t​e​s​ ​a​r​e​ ​b​a​c​k​e​d​ ​u​p
+		 */
+		noteToSelfNoticeBackedUpTitle: string
+		/**
+		 * T​h​e​y​'​r​e​ ​s​a​v​e​d​ ​o​n​ ​t​h​i​s​ ​p​h​o​n​e​ ​a​n​d​ ​i​n​ ​y​o​u​r​ ​{​p​r​o​v​i​d​e​r​}​ ​b​a​c​k​u​p​,​ ​s​o​ ​t​h​e​y​ ​c​o​m​e​ ​b​a​c​k​ ​w​h​e​n​ ​y​o​u​ ​r​e​s​t​o​r​e​ ​y​o​u​r​ ​w​a​l​l​e​t​.
+		 * @param {string} provider
+		 */
+		noteToSelfNoticeBackedUpBody: RequiredParams<'provider'>
+		/**
 		 * O​p​e​n​ ​i​n​ ​e​x​p​l​o​r​e​r
 		 */
 		openInExplorer: string
@@ -23976,6 +23989,18 @@ export type TranslationFunctions = {
 		 * If you reinstall the app, they will all be lost.
 		 */
 		noteToSelfNoticeBody: () => LocalizedString
+		/**
+		 * Turn on backup
+		 */
+		noteToSelfNoticeTurnOnBackup: () => LocalizedString
+		/**
+		 * Your notes are backed up
+		 */
+		noteToSelfNoticeBackedUpTitle: () => LocalizedString
+		/**
+		 * They're saved on this phone and in your {provider} backup, so they come back when you restore your wallet.
+		 */
+		noteToSelfNoticeBackedUpBody: (arg: { provider: string }) => LocalizedString
 		/**
 		 * Open in explorer
 		 */
