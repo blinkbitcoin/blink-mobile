@@ -1,0 +1,26 @@
+name: CD / Beta Retry
+# Re-runs failed jobs of a cd-beta.yml run for the same commit once CD / Internal
+# finishes green.
+on:
+  # Safe: only listens to CD / Internal on main and only calls publish-retry.yml
+  # (`gh run rerun --failed`); never checks out untrusted PR code.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [CD / Internal]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: release-retry-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+jobs:
+  retry-beta:
+    name: Retry Beta
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    uses: blinkbitcoin/shared-workflows/.github/workflows/publish-retry.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0
+    permissions:
+      contents: read
+      actions: write
+    with:
+      workflow: cd-beta.yml
+      head-sha: ${{ github.event.workflow_run.head_sha }}

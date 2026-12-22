@@ -1,0 +1,7 @@
+# Code signing is read-only everywhere: certificates and provisioning profiles
+# are managed by a human running `bundle exec fastlane match appstore` locally,
+# never mutated by CI.
+git_url(ENV['MATCH_GIT_URL'])
+storage_mode('git')
+type('appstore')
+readonly(true)
