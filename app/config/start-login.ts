@@ -16,8 +16,6 @@ import { Linking } from 'react-native';
  */
 const START_LOGIN_HOST = 'dev-login';
 
-let startedWithToken: string | null = null;
-
 const parseStartLogin = (url: string): URLSearchParams | null => {
   try {
     const { protocol, hostname, searchParams } = new URL(url);
@@ -38,7 +36,6 @@ export const applyStartLogin = async (state: PersistentState): Promise<Persisten
     if (!params) return null;
 
     const token = params.get('token') || '';
-    startedWithToken = token || null;
     setDevScenario(params.get('scenario') || null);
     return {
       ...state,
@@ -50,16 +47,4 @@ export const applyStartLogin = async (state: PersistentState): Promise<Persisten
     reportError('start-login', err);
     return null;
   }
-};
-
-/** The token the app was started with, once: for the session profile saved after the start. */
-export const takeStartLoginToken = (): string | null => {
-  const token = startedWithToken;
-  startedWithToken = null;
-  return token;
-};
-
-/** Test seam: as if the app had just started. */
-export const resetStartLoginForTests = (): void => {
-  startedWithToken = null;
 };

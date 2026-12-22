@@ -19,7 +19,6 @@ import { BlinkThemeProvider } from './components/blink-theme-provider';
 import { BlinkToast } from './components/blink-toast';
 import { NotificationsProvider } from './components/notifications/index';
 import { PushNotificationComponent } from './components/push-notification';
-import { StartLoginMount } from './components/start-login-mount';
 import { hydrateDevScenario } from './config/dev-scenario';
 import { hydrateFeatureFlagOverrides } from './config/feature-flag-overrides';
 import { FeatureFlagContextProvider } from './config/feature-flags-context';
@@ -122,7 +121,6 @@ export const App = () => (
                                                     <DisplayCurrencyFromRegionMount />
                                                     <RecoveryBundleListenerMount />
                                                     <LaunchCleanupMount />
-                                                    <StartLoginMount />
                                                     {/* Every screen that sizes itself to the
                                                         device reads its usable height from here. */}
                                                     <UsableHeightProvider>

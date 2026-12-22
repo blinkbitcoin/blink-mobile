@@ -1,11 +1,6 @@
 import { Linking } from 'react-native';
 import { getDevScenario, setDevScenario } from './dev-scenario';
-import {
-  applyStartLogin,
-  isStartLoginLink,
-  resetStartLoginForTests,
-  takeStartLoginToken,
-} from './start-login';
+import { applyStartLogin, isStartLoginLink } from './start-login';
 
 const globals = global as unknown as { __DEV__: boolean };
 const LINK = 'blink://dev-login?token=ory_st_a%2Bb%3D&scenario=card%3Aactive';
@@ -16,7 +11,6 @@ describe('start login', () => {
 
   beforeEach(() => {
     globals.__DEV__ = true;
-    resetStartLoginForTests();
     setDevScenario(null);
     getInitialURL = jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(null);
   });
@@ -38,14 +32,6 @@ describe('start login', () => {
     expect(getDevScenario()).toBe('card:active');
   });
 
-  it('hands the token over once, for the session profile', async () => {
-    getInitialURL.mockResolvedValue(LINK);
-    await applyStartLogin(state);
-
-    expect(takeStartLoginToken()).toBe('ory_st_a+b=');
-    expect(takeStartLoginToken()).toBeNull();
-  });
-
   it('opens logged out on the Local instance when the link has no token', async () => {
     getInitialURL.mockResolvedValue('blink://dev-login');
 
@@ -61,7 +47,6 @@ describe('start login', () => {
       blinkAuthToken: '',
       activeAccountId: undefined,
     });
-    expect(takeStartLoginToken()).toBeNull();
     expect(getDevScenario()).toBeNull();
   });
 
@@ -71,7 +56,6 @@ describe('start login', () => {
       getInitialURL.mockResolvedValue(url);
 
       expect(await applyStartLogin(state)).toBeNull();
-      expect(takeStartLoginToken()).toBeNull();
     },
   );
 
@@ -87,7 +71,6 @@ describe('start login', () => {
 
     expect(await applyStartLogin(state)).toBeNull();
     expect(isStartLoginLink(LINK)).toBe(false);
-    expect(takeStartLoginToken()).toBeNull();
     expect(getInitialURL).not.toHaveBeenCalled();
   });
 });
