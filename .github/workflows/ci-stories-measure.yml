@@ -56,7 +56,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
   shard:
-    name: Shard (coverage ${{ matrix.coverage }}, cores ${{ matrix.cores }})
+    name: Shard (${{ matrix.image }}, run ${{ matrix.run }})
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -64,13 +64,13 @@ jobs:
       fail-fast: false
       matrix:
         # The same flows four ways, to see what a flow's two minutes are spent on.
-        coverage: ['on', 'off']
-        cores: [2, 4]
+        image: [plain, google-pixel]
+        run: [1, 2]
     env:
-      VARIANT: coverage ${{ matrix.coverage }}, cores ${{ matrix.cores }}
+      VARIANT: ${{ matrix.image }}, run ${{ matrix.run }}
       WORKFLOWS_MOCK_API_PORT: '8082'
       APP_PORT_BASE: '8080'
-      STORY_COVERAGE: ${{ matrix.coverage == 'on' && '1' || '0' }}
+      STORY_COVERAGE: '1'
       STORY_FIXTURES_URL: http://127.0.0.1:8084
     steps:
       - uses: actions/checkout@v7
@@ -108,7 +108,7 @@ jobs:
       - run: bash "$WORKFLOWS_DIR/scripts/ci/android-sdk-install.sh" emulator
         env:
           WORKFLOWS_ANDROID_API_LEVEL: '37.0'
-          WORKFLOWS_ANDROID_TARGET: default
+          WORKFLOWS_ANDROID_TARGET: ${{ matrix.image == 'plain' && 'default' || 'google_apis' }}
           WORKFLOWS_ANDROID_ARCH: x86_64
       - run: bash "$WORKFLOWS_DIR/scripts/e2e/metro-wait.sh" android
         timeout-minutes: 10
@@ -116,9 +116,10 @@ jobs:
         timeout-minutes: 60
         with:
           api-level: '37.0'
-          target: default
+          target: ${{ matrix.image == 'plain' && 'default' || 'google_apis' }}
+          profile: ${{ matrix.image == 'google-pixel' && 'pixel_7' || '' }}
           arch: x86_64
-          cores: ${{ matrix.cores }}
+          cores: 4
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
@@ -131,6 +132,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: measure-coverage-${{ matrix.coverage }}-cores-${{ matrix.cores }}
+          name: measure-${{ matrix.image }}-run-${{ matrix.run }}
           path: ${{ env.WORKFLOWS_OUT }}/forensics
           retention-days: 7
