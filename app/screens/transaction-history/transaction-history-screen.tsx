@@ -68,6 +68,7 @@ import {
   toggleDirection,
   type DirectionFilter,
 } from "./transaction-history-filters"
+import { fuzzyIncludes } from "./fuzzy-match"
 import { useHistoryWalletSummary } from "./use-history-wallet-summary"
 
 gql`
@@ -311,10 +312,11 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   }, [activeWallet.isSelfCustodial, selfCustodialPending, pendingIncomingTransactions])
 
   // Search reads what a row can be titled by: the user's own note to self, then the memo.
+  // It ignores case and accents and forgives one typo in a longer search.
   const matchesSearch = React.useCallback(
     (tx: TransactionFragment) =>
       [notesToSelf.get(tx.id), tx.memo].some((text) =>
-        (text ?? "").toLowerCase().includes(searchQuery),
+        fuzzyIncludes(text ?? "", searchQuery),
       ),
     [notesToSelf, searchQuery],
   )
