@@ -31,7 +31,7 @@ tags: [local]
 - inputText: 'salv'
 - tapOn: 'El Salvador \(\+503\)'
 # The number pad covers the button.
-- hideKeyboard
+- runFlow: ../../user-stories/adapter/fixtures/hide-keyboard.yaml
 - tapOn: 'Send via SMS'
 # Android asks about notifications on the first home screen.
 - tapOn:

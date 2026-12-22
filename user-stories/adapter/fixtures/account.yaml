@@ -52,7 +52,7 @@ appId: ${APP_ID}
                 point: '95%,50%'
             - eraseText: 30
             - inputText: ${output.account.nationalNumber}
-            - hideKeyboard
+            - runFlow: hide-keyboard.yaml
             - tapOn: 'Send via SMS'
             - extendedWaitUntil:
                 visible: '6 Digit Code'
@@ -202,7 +202,7 @@ appId: ${APP_ID}
                 timeout: 90000
             - tapOn: 'Seed contacts input'
             - inputText: ${output.account.contacts}
-            - hideKeyboard
+            - runFlow: hide-keyboard.yaml
             - tapOn: 'Seed contacts'
             - extendedWaitUntil:
                 visible: 'Contacts seeded'
@@ -243,7 +243,7 @@ appId: ${APP_ID}
             - tapOn:
                 id: 'Input non-custodial username'
             - inputText: ${output.account.username}
-            - hideKeyboard
+            - runFlow: hide-keyboard.yaml
             - tapOn: 'Set non-custodial username'
             - back
             - runFlow:
