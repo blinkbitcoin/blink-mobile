@@ -15,3 +15,5 @@ tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | ta
 keytool -genkeypair -keystore "$work/key" -storepass android -keypass android -alias test \
   -keyalg RSA -validity 30 -dname CN=test
 "$tools/apksigner" sign --ks "$work/key" --ks-pass pass:android --out "$WORKFLOWS_OUT/embedded.apk" "$work/aligned.apk"
+# The only app the runner installs from here on.
+cp "$WORKFLOWS_OUT/embedded.apk" android/app/build/outputs/apk/debug/app-debug.apk

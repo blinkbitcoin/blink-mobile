@@ -12,7 +12,7 @@ budget=2700
 rounds=2
 
 bash "$WORKFLOWS_DIR/scripts/e2e/android-emulator.sh" prepare || exit 1
-adb install -r -g "$WORKFLOWS_OUT/embedded.apk" || exit 1
+adb shell am start -W -n com.galoyapp/.MainActivity || exit 1
 
 # Memory, load and disk every 10 s, and every host name looked up while flows run.
 (
