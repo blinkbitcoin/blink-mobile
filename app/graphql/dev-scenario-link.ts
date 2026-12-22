@@ -1,7 +1,8 @@
 /* istanbul ignore file -- __DEV__ E2E scenario fixtures */
-import { ApolloLink } from '@apollo/client';
+import { type ApolloClient, ApolloLink } from '@apollo/client';
 import { getDevScenario, setDevScenario } from '@app/config/dev-scenario';
-import { map, NEVER, Observable, of, throwError } from 'rxjs';
+import { parse } from 'graphql';
+import { catchError, concatMap, from, map, NEVER, Observable, of, throwError } from 'rxjs';
 import { handleCardScenario } from './dev-scenario-card';
 import { buildFixtureTransactionList } from './dev-scenario-transactions';
 
@@ -1267,113 +1268,155 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
 export const isDevScenarioAvailable = (instanceId: string): boolean =>
   __DEV__ && (instanceId === 'Staging' || instanceId === 'Local');
 
+const FIXTURE_USER_ID = 'fixture-user-1';
+const FIXTURE_ACCOUNT_ID = 'fixture-account-1';
+
+type LoggedInUser = { me?: { id: string; defaultAccount?: { id: string } | null } | null };
+
+/** `parse`, not `gql`: codegen writes a hook for every `gql` query, and no screen uses this. */
+const LOGGED_IN_USER = parse('query devScenarioUser { me { id defaultAccount { id } } }');
+
+/**
+ * Gives a scenario's made-up user the ids of the one logged in. The cache holds one `me`:
+ * under an id of its own, the scenario's user and the real one replaced each other with
+ * every query, and a card screen that lost its card that way closed itself.
+ */
+const asLoggedInUser = (
+  answer: Observable<ApolloLink.Result>,
+  client: ApolloClient,
+): Observable<ApolloLink.Result> =>
+  answer.pipe(
+    concatMap((result) => {
+      const text = JSON.stringify(result);
+      if (!text.includes(FIXTURE_USER_ID)) return of(result);
+      return from(client.query<LoggedInUser>({ query: LOGGED_IN_USER })).pipe(
+        map(({ data }) => {
+          if (!data?.me) return result;
+          const { id, defaultAccount } = data.me;
+          return JSON.parse(
+            text
+              .replaceAll(FIXTURE_USER_ID, id)
+              .replaceAll(FIXTURE_ACCOUNT_ID, defaultAccount?.id ?? FIXTURE_ACCOUNT_ID),
+          ) as ApolloLink.Result;
+        }),
+        catchError(() => of(result)),
+      );
+    }),
+  );
+
 const createDevScenarioLink = (): ApolloLink =>
   new ApolloLink((operation, forward) => {
-    const key = getDevScenario();
-    if (key !== 'tx:onchain-broadcast') onchainBroadcastFetches = 0;
-    if (key !== 'map:submit-fail-once') btcMapSubmitFails = 0;
-    if (!key) return forward(operation);
-    if (
-      key.startsWith('send:onchain-fee:') ||
-      key.startsWith('send:outcome:') ||
-      key.startsWith('send:payment-')
-    ) {
-      const amount = key.startsWith('send:onchain-fee:')
-        ? Number(key.slice('send:onchain-fee:'.length)) || 500
-        : 10;
-      if (operation.operationName === 'onChainTxFee') {
-        return of({
-          data: { onChainTxFee: { __typename: 'OnChainTxFee', amount } },
-        });
-      }
-      if (operation.operationName === 'onChainTxFeeBySpeed') {
-        return of({
-          data: {
-            fast: { __typename: 'OnChainTxFee', amount },
-            medium: { __typename: 'OnChainTxFee', amount },
-            slow: { __typename: 'OnChainTxFee', amount },
-          },
-        });
-      }
+    const answer = answerScenario(operation, forward);
+    return getDevScenario() ? asLoggedInUser(answer, operation.client) : answer;
+  });
+
+const answerScenario = (
+  operation: ApolloLink.Operation,
+  forward: ApolloLink.ForwardFunction,
+): Observable<ApolloLink.Result> => {
+  const key = getDevScenario();
+  if (key !== 'tx:onchain-broadcast') onchainBroadcastFetches = 0;
+  if (key !== 'map:submit-fail-once') btcMapSubmitFails = 0;
+  if (!key) return forward(operation);
+  if (
+    key.startsWith('send:onchain-fee:') ||
+    key.startsWith('send:outcome:') ||
+    key.startsWith('send:payment-')
+  ) {
+    const amount = key.startsWith('send:onchain-fee:')
+      ? Number(key.slice('send:onchain-fee:'.length)) || 500
+      : 10;
+    if (operation.operationName === 'onChainTxFee') {
+      return of({
+        data: { onChainTxFee: { __typename: 'OnChainTxFee', amount } },
+      });
     }
-    if (
-      (key.startsWith('account:wind-down:') || key === 'account:migration-pending-deposit-gated') &&
-      operation.operationName === 'windDown'
-    ) {
-      const now = Math.floor(Date.now() / 1000);
-      const isTrial = key.includes('trial');
-      const status =
-        key.includes('gated-closed') || key === 'account:migration-pending-deposit-gated'
-          ? 'GATED_CLOSED'
-          : key.includes('receive-disabled')
-            ? 'RECEIVE_DISABLED'
-            : 'PRE_CUTOFF';
+    if (operation.operationName === 'onChainTxFeeBySpeed') {
       return of({
         data: {
-          windDown: {
-            __typename: 'AccountWindDown',
-            status,
-            reason: isTrial ? 'LEVEL_ZERO' : 'REGION',
-            receiveDisabledAt: now + 86_400 * 7,
-            finalDeadline: now + 86_400 * 30,
-            gateArmsAt: now + 86_400 * 30,
-            timezone: 'UTC',
-          },
+          fast: { __typename: 'OnChainTxFee', amount },
+          medium: { __typename: 'OnChainTxFee', amount },
+          slow: { __typename: 'OnChainTxFee', amount },
         },
       });
     }
-    if (
-      key === 'send:low-daily-limit' &&
-      (operation.operationName === 'sendBitcoinDetailsScreen' ||
-        SEND_LIMIT_OPS.has(operation.operationName ?? ''))
-    ) {
-      return forward(operation).pipe(
-        map((result) => {
-          const me = result.data?.me as
-            | {
-                defaultAccount?: {
-                  limits?: {
-                    internalSend?: { remainingLimit?: number | null }[];
-                    withdrawal?: { remainingLimit?: number | null }[];
-                  };
+  }
+  if (
+    (key.startsWith('account:wind-down:') || key === 'account:migration-pending-deposit-gated') &&
+    operation.operationName === 'windDown'
+  ) {
+    const now = Math.floor(Date.now() / 1000);
+    const isTrial = key.includes('trial');
+    const status =
+      key.includes('gated-closed') || key === 'account:migration-pending-deposit-gated'
+        ? 'GATED_CLOSED'
+        : key.includes('receive-disabled')
+          ? 'RECEIVE_DISABLED'
+          : 'PRE_CUTOFF';
+    return of({
+      data: {
+        windDown: {
+          __typename: 'AccountWindDown',
+          status,
+          reason: isTrial ? 'LEVEL_ZERO' : 'REGION',
+          receiveDisabledAt: now + 86_400 * 7,
+          finalDeadline: now + 86_400 * 30,
+          gateArmsAt: now + 86_400 * 30,
+          timezone: 'UTC',
+        },
+      },
+    });
+  }
+  if (
+    key === 'send:low-daily-limit' &&
+    (operation.operationName === 'sendBitcoinDetailsScreen' ||
+      SEND_LIMIT_OPS.has(operation.operationName ?? ''))
+  ) {
+    return forward(operation).pipe(
+      map((result) => {
+        const me = result.data?.me as
+          | {
+              defaultAccount?: {
+                limits?: {
+                  internalSend?: { remainingLimit?: number | null }[];
+                  withdrawal?: { remainingLimit?: number | null }[];
                 };
-              }
-            | undefined;
-          const limits = me?.defaultAccount?.limits;
-          if (!limits) return result;
-          const cap = (arr?: { remainingLimit?: number | null }[]) =>
-            arr?.map((item) => ({ ...item, remainingLimit: 500 }));
-          return {
-            ...result,
-            data: {
-              ...result.data,
-              me: {
-                ...me,
-                defaultAccount: {
-                  ...me?.defaultAccount,
-                  limits: {
-                    ...limits,
-                    internalSend: cap(limits.internalSend),
-                    withdrawal: cap(limits.withdrawal),
-                  },
+              };
+            }
+          | undefined;
+        const limits = me?.defaultAccount?.limits;
+        if (!limits) return result;
+        const cap = (arr?: { remainingLimit?: number | null }[]) =>
+          arr?.map((item) => ({ ...item, remainingLimit: 500 }));
+        return {
+          ...result,
+          data: {
+            ...result.data,
+            me: {
+              ...me,
+              defaultAccount: {
+                ...me?.defaultAccount,
+                limits: {
+                  ...limits,
+                  internalSend: cap(limits.internalSend),
+                  withdrawal: cap(limits.withdrawal),
                 },
               },
             },
-          };
-        }),
-      );
-    }
-    const cardHandled = handleCardScenario(key, operation);
-    if (cardHandled) return cardHandled;
-    const handler =
-      SCENARIOS[
-        key === 'account:migration-pending-deposit-gated'
-          ? 'account:migration-pending-deposit'
-          : key
-      ];
-    const handled = handler?.(operation, forward);
-    return handled ?? forward(operation);
-  });
+          },
+        };
+      }),
+    );
+  }
+  const cardHandled = handleCardScenario(key, operation);
+  if (cardHandled) return cardHandled;
+  const handler =
+    SCENARIOS[
+      key === 'account:migration-pending-deposit-gated' ? 'account:migration-pending-deposit' : key
+    ];
+  const handled = handler?.(operation, forward);
+  return handled ?? forward(operation);
+};
 
 export const devScenarioLinksFor = (instanceId: string): ApolloLink[] =>
   isDevScenarioAvailable(instanceId) ? [createDevScenarioLink()] : [];
