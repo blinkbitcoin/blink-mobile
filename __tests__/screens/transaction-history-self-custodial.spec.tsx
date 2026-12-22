@@ -37,6 +37,7 @@ jest.mock("@rn-vui/themed", () => {
         fn({ colors }, params),
     Text: ({ children, ...props }: { children: React.ReactNode }) =>
       React.createElement("Text", props, children),
+    Divider: (props: Record<string, unknown>) => React.createElement("Divider", props),
     useTheme: () => ({ theme: { colors, mode: "light" } }),
   }
 })

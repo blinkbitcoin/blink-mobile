@@ -1,7 +1,7 @@
 import React from "react"
 import { ActivityIndicator, TextInput, View } from "react-native"
 import Animated, { FadeInUp, FadeOutUp } from "react-native-reanimated"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { Divider, makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { GaloyTertiaryButton } from "@app/components/atomic/galoy-tertiary-button"
@@ -13,6 +13,7 @@ import { testProps } from "@app/utils/testProps"
 
 const PANEL_IN_MS = 200
 const PANEL_OUT_MS = 150
+const DIVIDER_WIDTH = 1
 
 export type DirectionFilter = {
   sent: boolean
@@ -42,7 +43,7 @@ type Props = {
   onSearchTextChange: (text: string) => void
 }
 
-/** Figma `filter-wrap`: the Sent / Received tabs over the search field. */
+/** Figma `filter-wrap`: the Sent / Received tabs over the search field and a divider. */
 export const TransactionHistoryFilters: React.FC<Props> = ({
   directions,
   onToggleDirection,
@@ -100,6 +101,7 @@ export const TransactionHistoryFilters: React.FC<Props> = ({
           clearButtonMode="while-editing"
         />
       </View>
+      <Divider color={colors.neutral} width={DIVIDER_WIDTH} style={styles.divider} />
     </Animated.View>
   )
 }
@@ -126,7 +128,7 @@ export const NoResultsCard: React.FC<{ expanding: boolean }> = ({ expanding }) =
 
 const useStyles = makeStyles(({ colors }) => ({
   panel: {
-    rowGap: 10,
+    rowGap: 20,
   },
   tabs: {
     flexDirection: "row",
@@ -146,6 +148,10 @@ const useStyles = makeStyles(({ colors }) => ({
   // Focus fills the field; Blink inputs never outline it.
   searchFocused: {
     backgroundColor: colors.surfaceFocused,
+  },
+  // Figma draws the line in the gap (height 0, stroke above), so it takes no room.
+  divider: {
+    marginTop: -DIVIDER_WIDTH,
   },
   searchInput: {
     flex: 1,
