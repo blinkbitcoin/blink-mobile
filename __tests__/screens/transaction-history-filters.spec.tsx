@@ -27,13 +27,15 @@ describe("toggleDirection", () => {
     )
   })
 
-  it("brings both back when the last one on is switched off", () => {
-    expect(toggleDirection({ sent: false, received: true }, "received")).toEqual(
-      ALL_DIRECTIONS,
-    )
-    expect(toggleDirection({ sent: true, received: false }, "sent")).toEqual(
-      ALL_DIRECTIONS,
-    )
+  it("switches to the other direction when the only one on is tapped", () => {
+    expect(toggleDirection({ sent: false, received: true }, "received")).toEqual({
+      sent: true,
+      received: false,
+    })
+    expect(toggleDirection({ sent: true, received: false }, "sent")).toEqual({
+      sent: false,
+      received: true,
+    })
   })
 
   it("does not change the filter it was given", () => {

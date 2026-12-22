@@ -22,15 +22,17 @@ export type DirectionFilter = {
 export const ALL_DIRECTIONS: DirectionFilter = { sent: true, received: true }
 
 /**
- * Turns one direction on or off. Both can't be off: switching off the last one that is on
- * brings both back, which is the same as showing everything.
+ * Turns one direction on or off. Both can't be off: tapping the only one that is on
+ * switches to the other, so Sent only becomes Received only and the other way round.
  */
 export const toggleDirection = (
   current: DirectionFilter,
   direction: keyof DirectionFilter,
 ): DirectionFilter => {
   const next = { ...current, [direction]: !current[direction] }
-  return next.sent || next.received ? next : ALL_DIRECTIONS
+  return next.sent || next.received
+    ? next
+    : { sent: !current.sent, received: !current.received }
 }
 
 type Props = {
