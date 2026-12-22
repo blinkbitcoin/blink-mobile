@@ -9,6 +9,7 @@ import {
   readTransactionNotesToSelf,
   removeTransactionNotesToSelf,
   resetTransactionNotesToSelfCacheForTests,
+  subscribeTransactionNotesToSelf,
   type TransactionNotesToSelf,
   writeTransactionNoteToSelf,
 } from "@app/self-custodial/storage/transaction-notes-to-self"
@@ -276,6 +277,59 @@ describe("self-custodial transaction notes to self", () => {
     expect(files.has(FILE)).toBe(false)
     expect(keychain.has(KEY_SLOT)).toBe(false)
     expect(peekTransactionNotesToSelf(ACCOUNT)).toBeUndefined()
+  })
+
+  describe("its listeners", () => {
+    it("are told the account when its notes to self are read, written or erased", async () => {
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+      relaunch()
+      const listener = jest.fn()
+      subscribeTransactionNotesToSelf(listener)
+
+      await preloadTransactionNotesToSelf(ACCOUNT)
+      expect(listener).toHaveBeenLastCalledWith(ACCOUNT)
+
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-2", "Coffee")
+      expect(listener).toHaveBeenCalledTimes(2)
+      // Told after the cache holds the write, so a reader sees it
+      expect(textsOf(peekTransactionNotesToSelf(ACCOUNT))).toEqual({
+        "tx-1": "Rent",
+        "tx-2": "Coffee",
+      })
+
+      await removeTransactionNotesToSelf(ACCOUNT)
+      expect(listener.mock.calls.length).toBeGreaterThan(2)
+      expect(peekTransactionNotesToSelf(ACCOUNT)).toBeUndefined()
+    })
+
+    it("are told when a cloud merge brings notes, though no note was saved by the user", async () => {
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+      const changed = jest.fn()
+      const saved = jest.fn()
+      subscribeTransactionNotesToSelf(changed)
+      const stopSaved = onTransactionNoteToSelfSaved(saved)
+
+      await mergeCloudTransactionNotesToSelf(
+        ACCOUNT,
+        { "tx-9": { text: "From the cloud", updatedAt: 1 } },
+        () => false,
+      )
+      stopSaved()
+
+      expect(changed).toHaveBeenCalledWith(ACCOUNT)
+      // A merge is not a save: telling the upload would send the cloud its own notes back
+      expect(saved).not.toHaveBeenCalled()
+    })
+
+    it("are not told once they unsubscribe", async () => {
+      const listener = jest.fn()
+      const unsubscribe = subscribeTransactionNotesToSelf(listener)
+      unsubscribe()
+
+      await writeTransactionNoteToSelf(ACCOUNT, "tx-1", "Rent")
+
+      expect(listener).not.toHaveBeenCalled()
+    })
   })
 
   describe("the session cache", () => {

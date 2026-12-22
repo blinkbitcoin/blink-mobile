@@ -2,10 +2,15 @@ import { createSelfCustodialTransactionNoteToSelfStore } from "@app/self-custodi
 import { type TransactionNotesToSelf } from "@app/self-custodial/storage/transaction-notes-to-self"
 
 let mockNotesToSelf: TransactionNotesToSelf | undefined
+const mockListeners = new Set<(accountId: string) => void>()
 jest.mock("@app/self-custodial/storage/transaction-notes-to-self", () => ({
   readTransactionNotesToSelf: async () => mockNotesToSelf,
   peekTransactionNotesToSelf: () => mockNotesToSelf,
   writeTransactionNoteToSelf: async () => true,
+  subscribeTransactionNotesToSelf: (listener: (accountId: string) => void) => {
+    mockListeners.add(listener)
+    return () => mockListeners.delete(listener)
+  },
 }))
 
 describe("self-custodial transaction note to self store", () => {
@@ -46,5 +51,35 @@ describe("self-custodial transaction note to self store", () => {
     mockNotesToSelf = undefined
     expect(await store.load("tx-1")).toBeUndefined()
     expect(store.cached("tx-1")).toBeUndefined()
+    expect(await store.loadAll()).toBeUndefined()
+    expect(store.cachedAll()).toBeUndefined()
+  })
+
+  it("lists every note to self with text, leaving a cleared one out", async () => {
+    expect([...((await store.loadAll()) ?? [])]).toEqual([["tx-1", "Rent"]])
+    expect([...(store.cachedAll() ?? [])]).toEqual([["tx-1", "Rent"]])
+  })
+
+  it("lists only the map's own entries", async () => {
+    mockNotesToSelf = {
+      version: 1,
+      notes: Object.create({ "tx-9": { text: "inherited", updatedAt: 1 } }),
+    }
+
+    expect((await store.loadAll())?.size).toBe(0)
+  })
+
+  it("tells its subscriber about its own account's changes only, until unsubscribed", () => {
+    const onChange = jest.fn()
+    const unsubscribe = store.subscribe(onChange)
+
+    mockListeners.forEach((listener) => listener("account-2"))
+    expect(onChange).not.toHaveBeenCalled()
+
+    mockListeners.forEach((listener) => listener("account-1"))
+    expect(onChange).toHaveBeenCalledTimes(1)
+
+    unsubscribe()
+    expect(mockListeners.size).toBe(0)
   })
 })

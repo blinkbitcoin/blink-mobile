@@ -441,6 +441,28 @@ describe("MemoizedTransactionItem", () => {
       expect(screen.getByText("-1,000 SAT")).toBeTruthy()
     })
 
+    it("titles the row with the note to self over the payment's own memo", () => {
+      mockUseFragment.mockReturnValue({ data: makeTx({ memo: "Invoice 42" }) })
+
+      const screen = render(
+        <MemoizedTransactionItem
+          txid="tx-1"
+          variant="card"
+          noteToSelf="Rent for March"
+        />,
+      )
+
+      expect(screen.getByTestId("tx-description").props.children).toBe("Rent for March")
+    })
+
+    it("keeps the payment's own title without a note to self", () => {
+      mockUseFragment.mockReturnValue({ data: makeTx({ memo: "Invoice 42" }) })
+
+      const screen = render(<MemoizedTransactionItem txid="tx-1" variant="card" />)
+
+      expect(screen.getByTestId("tx-description").props.children).toBe("Invoice 42")
+    })
+
     it("rounds the top corners of the first row only", () => {
       const screen = render(
         <MemoizedTransactionItem txid="tx-1" variant="card" isFirst />,

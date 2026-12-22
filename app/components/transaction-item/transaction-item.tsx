@@ -126,6 +126,8 @@ type Props = {
    * changing.
    */
   bounce?: boolean
+  /** The user's own note to self on the payment; when set, it is the row's title. */
+  noteToSelf?: string
   onPress?: (txid: string) => void
 }
 
@@ -139,6 +141,7 @@ const TransactionItem: React.FC<Props> = ({
   testId = "transaction-item",
   highlight = false,
   bounce = true,
+  noteToSelf,
   onPress,
 }) => {
   // makeStyles memoizes on the props object identity, so an object literal here
@@ -185,10 +188,11 @@ const TransactionItem: React.FC<Props> = ({
 
   const { hideAmount } = useHideAmount()
 
-  const description = useDescriptionDisplay({
+  const paymentDescription = useDescriptionDisplay({
     tx,
     bankName: galoyInstance.name,
   })
+  const description = noteToSelf || paymentDescription
 
   const handlePress = React.useCallback(() => onPress?.(txid), [onPress, txid])
 

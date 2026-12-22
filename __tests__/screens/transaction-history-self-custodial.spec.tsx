@@ -47,10 +47,18 @@ jest.mock("@app/components/screen", () => ({
 }))
 
 jest.mock("@app/components/transaction-item", () => ({
-  MemoizedTransactionItem: ({ txid, highlight }: { txid: string; highlight?: boolean }) =>
+  MemoizedTransactionItem: ({
+    txid,
+    highlight,
+    noteToSelf,
+  }: {
+    txid: string
+    highlight?: boolean
+    noteToSelf?: string
+  }) =>
     React.createElement(
       "Text",
-      { testID: `tx-${txid}` },
+      { testID: `tx-${txid}`, noteToSelf },
       highlight ? "highlight" : "no-highlight",
     ),
   useDescriptionDisplay: () => "",
@@ -174,6 +182,11 @@ jest.mock("@app/hooks/use-price-conversion", () => ({
   }),
 }))
 
+let mockNotesToSelf: ReadonlyMap<string, string> = new Map()
+jest.mock("@app/hooks/use-transaction-notes-to-self", () => ({
+  useTransactionNotesToSelf: () => mockNotesToSelf,
+}))
+
 const mockTransitionState = { hasTransitioned: true }
 /** The screen reads the seen state through the barrel; only that hook stays real here. */
 jest.mock("@app/hooks", () => ({
@@ -273,6 +286,7 @@ describe("TransactionHistoryScreen — self-custodial behavior", () => {
     jest.clearAllMocks()
     mockTransitionState.hasTransitioned = true
     mockSelfCustodialState.allTransactions = []
+    mockNotesToSelf = new Map()
     mockToTransactionFragments.mockReturnValue([])
     /** An account that already has its seen record, so these tests read the seen state
      *  itself rather than the start of a new or restored account. */
@@ -569,5 +583,22 @@ describe("TransactionHistoryScreen — self-custodial behavior", () => {
 
     expect(queryByTestId("transaction-history-skeleton")).toBeNull()
     expect(UNSAFE_getByType(SectionList)).toBeTruthy()
+  })
+  it("titles a row with its note to self, and leaves a row without one to its own title", () => {
+    mockSelfCustodialState.allTransactions = [
+      { id: "tx-1", amount: { currency: "BTC" }, timestamp: 2 },
+      { id: "tx-2", amount: { currency: "BTC" }, timestamp: 1 },
+    ]
+    mockToTransactionFragments.mockReturnValue([
+      buildFragment("tx-1", "BTC", 2),
+      buildFragment("tx-2", "BTC", 1),
+    ])
+    mockNotesToSelf = new Map([["tx-1", "Rent for March"]])
+    setActiveWallet(true)
+
+    const { getByTestId } = render(<TransactionHistoryScreen route={route} />)
+
+    expect(getByTestId("tx-tx-1").props.noteToSelf).toBe("Rent for March")
+    expect(getByTestId("tx-tx-2").props.noteToSelf).toBeUndefined()
   })
 })

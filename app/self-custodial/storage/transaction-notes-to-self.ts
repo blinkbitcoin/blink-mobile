@@ -146,6 +146,25 @@ const readWithKey = async (accountId: string): Promise<NotesToSelfRead> => {
 const cache = new Map<string, TransactionNotesToSelf>()
 const pendingReads = new Map<string, Promise<NotesToSelfRead>>()
 
+/** Told the account whenever what this session holds for it changes: read, written or erased. */
+type NotesToSelfListener = (accountId: string) => void
+const changeListeners = new Set<NotesToSelfListener>()
+
+const remember = (accountId: string, notesToSelf: TransactionNotesToSelf) => {
+  cache.set(accountId, notesToSelf)
+  changeListeners.forEach((listener) => listener(accountId))
+}
+
+/** Calls `listener` with the account each time its notes to self change; returns the unsubscribe. */
+export const subscribeTransactionNotesToSelf = (
+  listener: NotesToSelfListener,
+): (() => void) => {
+  changeListeners.add(listener)
+  return () => {
+    changeListeners.delete(listener)
+  }
+}
+
 const readCached = (accountId: string): Promise<NotesToSelfRead> => {
   const cached = cache.get(accountId)
   if (cached)
@@ -158,7 +177,7 @@ const readCached = (accountId: string): Promise<NotesToSelfRead> => {
     // A write or a removal while this was reading has made it stale: keep nothing.
     if (pendingReads.get(accountId) !== read) return result
     pendingReads.delete(accountId)
-    if (result.status === "ok") cache.set(accountId, result.notesToSelf)
+    if (result.status === "ok") remember(accountId, result.notesToSelf)
     return result
   })
   pendingReads.set(accountId, read)
@@ -185,6 +204,7 @@ export const preloadTransactionNotesToSelf = (accountId: string): Promise<void> 
 export const resetTransactionNotesToSelfCacheForTests = (): void => {
   cache.clear()
   pendingReads.clear()
+  changeListeners.clear()
 }
 
 /** One write at a time per account, so two quick edits can't land over each other. */
@@ -233,7 +253,7 @@ const persist = async (
     const encrypted = encryptAesGcm(JSON.stringify(notesToSelf), key)
     await AsyncStorage.setItem(fileKeyFor(accountId), JSON.stringify(encrypted))
     pendingReads.delete(accountId)
-    cache.set(accountId, notesToSelf)
+    remember(accountId, notesToSelf)
     return true
   } catch (err) {
     recordAppError(toError(err, "Transaction notes to self write failed"))
@@ -345,6 +365,7 @@ export const markTransactionNotesToSelfCloudSynced = (
 const forget = (accountId: string) => {
   cache.delete(accountId)
   pendingReads.delete(accountId)
+  changeListeners.forEach((listener) => listener(accountId))
 }
 
 /**

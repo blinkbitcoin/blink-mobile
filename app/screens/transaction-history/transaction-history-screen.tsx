@@ -21,6 +21,7 @@ import { useHideAmount } from "@app/graphql/hide-amount-context"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { groupTransactionsByDate } from "@app/graphql/transactions"
 import { useActiveWallet } from "@app/hooks/use-active-wallet"
+import { useTransactionNotesToSelf } from "@app/hooks/use-transaction-notes-to-self"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { groupTitleGap } from "@app/rne-theme/tokens"
 import { shouldHighlightById } from "@app/custodial/mappers/transaction-highlight"
@@ -90,6 +91,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   )
   const walletSummary = useHistoryWalletSummary(selectedWallet)
   const walletFilter = walletSummary.wallet
+  const notesToSelf = useTransactionNotesToSelf()
 
   const isAuthed = useIsAuthed()
   const activeWallet = useActiveWallet()
@@ -425,11 +427,12 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
           testId={`transaction-by-index-${index}`}
           highlight={highlight}
           bounce={bounce}
+          noteToSelf={notesToSelf.get(item.id)}
           onPress={handleItemPress}
         />
       )
     },
-    [shouldHighlightTransactionId, handleItemPress],
+    [shouldHighlightTransactionId, handleItemPress, notesToSelf],
   )
 
   const renderSectionHeader = React.useCallback(
