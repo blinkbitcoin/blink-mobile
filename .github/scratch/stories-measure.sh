@@ -5,7 +5,7 @@
 set -uo pipefail
 root="$PWD"
 out="$WORKFLOWS_OUT/forensics"
-mkdir -p "$out/red"
+mkdir -p "$out/flows"
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=120000
 flow_limit=180
 budget=2700
@@ -39,7 +39,7 @@ while IFS= read -r flow <&3; do
   scratch="$(mktemp -d)"
   from=$(date +%s%N)
   timeout -k 10 "$flow_limit" maestro test \
-    -e APP_ID=com.galoyapp -e "STORY_FIXTURES_URL=$STORY_FIXTURES_URL" -e STORY_COVERAGE=1 \
+    -e APP_ID=com.galoyapp -e "STORY_FIXTURES_URL=$STORY_FIXTURES_URL" -e "STORY_COVERAGE=$STORY_COVERAGE" \
     --format junit --output "$scratch/report.xml" --test-output-dir "$scratch/debug" \
     "$root/.maestro/stories/$flow.yaml" > "$scratch/stdout.txt" 2>&1 < /dev/null
   code=$?
@@ -49,10 +49,10 @@ while IFS= read -r flow <&3; do
   if [ "$code" -ne 0 ]; then
     reason=$(grep -rhoE 'CommandFailed: .*' "$scratch/debug" 2>/dev/null | tail -1 | tr ',"' '; ' | cut -c1-200)
     [ "$code" -ne 124 ] || reason="deadline ${flow_limit}s; $reason"
-    kept="$out/red/${flow//\//_}"
-    mkdir -p "$kept"
-    cp -R "$scratch/." "$kept/" || true
   fi
+  # Every flow's own command timings, which say where the time goes. Packed, because
+  # Maestro names folders after the flow and an artifact path may not hold a colon.
+  tar -czf "$out/flows/${flow//\//_}.tar.gz" -C "$scratch" . || true
   echo "$flow,$code,$wall,${inner:-0},$reason" | tee -a "$out/flows.csv"
   rm -rf "$scratch"
 done 3< "$root/.github/scratch/flows.txt"
@@ -67,7 +67,7 @@ if [ -d user-stories/.cache/coverage ]; then
 fi
 
 {
-  echo "### Runner ${RUNNER_COPY:-}: $(nproc) CPUs, $(awk '/MemTotal/ { printf "%.1f GB", $2 / 1048576 }' /proc/meminfo)"
+  echo "### ${VARIANT:-}: $(nproc) CPUs, $(awk '/MemTotal/ { printf "%.1f GB", $2 / 1048576 }' /proc/meminfo)"
   awk -F, 'NR > 1 { c[$2 == "not-run" ? "not run" : ($2 == 0 ? "green" : ($2 == 124 ? "deadline" : "red"))]++ }
     END { for (k in c) printf "- %s: %d\n", k, c[k] }' "$out/flows.csv"
   awk -F, 'NR > 1 && $2 != "not-run" { print $3 }' "$out/flows.csv" | sort -n |

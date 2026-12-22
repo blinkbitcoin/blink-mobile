@@ -56,20 +56,21 @@ jobs:
           retention-days: 1
           if-no-files-found: error
   shard:
-    name: Shard ${{ matrix.copy }}
+    name: Shard (coverage ${{ matrix.coverage }}, cores ${{ matrix.cores }})
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        # The same flows on two runners: one that differs between them is random.
-        copy: [1, 2]
+        # The same flows four ways, to see what a flow's two minutes are spent on.
+        coverage: ['on', 'off']
+        cores: [2, 4]
     env:
-      RUNNER_COPY: ${{ matrix.copy }}
+      VARIANT: coverage ${{ matrix.coverage }}, cores ${{ matrix.cores }}
       WORKFLOWS_MOCK_API_PORT: '8082'
       APP_PORT_BASE: '8080'
-      STORY_COVERAGE: '1'
+      STORY_COVERAGE: ${{ matrix.coverage == 'on' && '1' || '0' }}
       STORY_FIXTURES_URL: http://127.0.0.1:8084
     steps:
       - uses: actions/checkout@v7
@@ -117,6 +118,7 @@ jobs:
           api-level: '37.0'
           target: default
           arch: x86_64
+          cores: ${{ matrix.cores }}
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
@@ -129,6 +131,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: measure-${{ matrix.copy }}
+          name: measure-coverage-${{ matrix.coverage }}-cores-${{ matrix.cores }}
           path: ${{ env.WORKFLOWS_OUT }}/forensics
           retention-days: 7
