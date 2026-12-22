@@ -2,7 +2,7 @@
 import React from "react"
 
 import { act, render, waitFor } from "@testing-library/react-native"
-import { InteractionManager, SectionList } from "react-native"
+import { InteractionManager, SectionList, StyleSheet } from "react-native"
 
 import { markTxLastSeenId } from "@app/graphql/client-only-query"
 import { TransactionHistoryScreen } from "@app/screens/transaction-history"
@@ -625,7 +625,10 @@ describe("TransactionHistoryScreen — self-custodial behavior", () => {
     )
 
     expect(queryByTestId("transaction-history-loading")).toBeNull()
-    expect(getByText("No transactions")).toBeTruthy()
+    // A theme colour, or it is black on the dark theme.
+    expect(StyleSheet.flatten(getByText("No transactions").props.style).color).toBe(
+      "#000",
+    )
   })
 
   it("titles a row with its note to self, and leaves a row without one to its own title", () => {

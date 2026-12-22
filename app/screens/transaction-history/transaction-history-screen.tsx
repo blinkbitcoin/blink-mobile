@@ -601,9 +601,11 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
+  // React Native's Text has no theme colour: without one it is black on the dark theme.
   noTransactionText: {
     fontFamily: fonts.regular,
     fontSize: 24,
+    color: colors.textOnBackground,
   },
 
   noTransactionView: {
