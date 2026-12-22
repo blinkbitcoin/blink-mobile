@@ -615,7 +615,21 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     return Clipboard.getString();
   };
 
+  useEffect(() => {
+    console.log('[e2e] send screen mounted', Date.now());
+    return () => console.log('[e2e] send screen unmounted', Date.now());
+  }, []);
+  useEffect(() => {
+    console.log(
+      '[e2e] destination',
+      Date.now(),
+      destinationState.destinationState,
+      JSON.stringify(destinationState.unparsedDestination),
+    );
+  }, [destinationState]);
+
   const handlePaste = useCallback(async () => {
+    console.log('[e2e] paste', Date.now(), destinationState.destinationState, getDevScenario());
     if (destinationState.destinationState === DestinationState.Validating) return;
     onFocusedInput(InputType.Search);
     try {

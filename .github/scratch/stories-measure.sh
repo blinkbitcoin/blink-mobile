@@ -9,6 +9,7 @@ mkdir -p "$out/flows"
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=120000
 flow_limit=300
 budget=2700
+rounds=2
 
 bash "$WORKFLOWS_DIR/scripts/e2e/android-emulator.sh" prepare || exit 1
 bash "$WORKFLOWS_DIR/scripts/e2e/app-launch.sh" android || exit 1
@@ -31,7 +32,12 @@ free -m > "$out/memory-start.txt"
 
 started=$SECONDS
 echo 'flow,exit,wall_s,flow_s,reason' > "$out/flows.csv"
+# Every flow once, then every flow again: a flow that changes its result between rounds is unstable.
+n=0
+total=$(wc -l < "$root/.github/scratch/flows.txt")
 while IFS= read -r flow <&3; do
+  n=$((n + 1))
+  round=$(((n - 1) / total + 1))
   if [ $((SECONDS - started)) -ge "$budget" ]; then
     echo "$flow,not-run,0,0,time budget" >> "$out/flows.csv"
     continue
@@ -52,10 +58,10 @@ while IFS= read -r flow <&3; do
   fi
   # Every flow's own command timings, which say where the time goes. Packed, because
   # Maestro names folders after the flow and an artifact path may not hold a colon.
-  tar -czf "$out/flows/${flow//\//_}.tar.gz" -C "$scratch" . || true
+  tar -czf "$out/flows/${flow//\//_}.round-$round.tar.gz" -C "$scratch" . || true
   echo "$flow,$code,$wall,${inner:-0},$reason" | tee -a "$out/flows.csv"
   rm -rf "$scratch"
-done 3< "$root/.github/scratch/flows.txt"
+done 3< <(for _ in $(seq "$rounds"); do cat "$root/.github/scratch/flows.txt"; done)
 
 kill "$sampler" 2>/dev/null
 sudo pkill -x tcpdump

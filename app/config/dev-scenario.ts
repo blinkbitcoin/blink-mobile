@@ -26,6 +26,7 @@ export const getDevScenario = (): string | null => (__DEV__ ? store.get() : null
 
 export const setDevScenario = (scenario: string | null): void => {
   if (!__DEV__) return;
+  console.log('[e2e] scenario', Date.now(), scenario);
   store.set(scenario);
   saveJson(DEV_SCENARIO_STORAGE_KEY, scenario).catch(() => {});
 };
