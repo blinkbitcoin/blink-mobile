@@ -12,7 +12,7 @@ const FIXTURE_CARD = {
   dailyLimitCents: 100_000,
   monthlyLimitCents: 500_000,
   shippingAddress: {
-    __typename: 'CardShippingAddress',
+    __typename: 'ShippingAddress',
     firstName: 'Satoshi',
     lastName: 'Nakamoto',
     line1: '100 Bitcoin Way',
@@ -26,7 +26,7 @@ const FIXTURE_CARD = {
   },
   spendingLimits: [
     {
-      __typename: 'CardSpendingLimit',
+      __typename: 'SpendingLimit',
       category: 'ATM',
       period: 'DAILY',
       limitCents: 20_000,
@@ -34,17 +34,17 @@ const FIXTURE_CARD = {
   ],
   spendingToggles: [
     {
-      __typename: 'CardSpendingToggle',
+      __typename: 'SpendingToggle',
       category: 'ATM',
       enabled: true,
     },
     {
-      __typename: 'CardSpendingToggle',
+      __typename: 'SpendingToggle',
       category: 'ONLINE',
       enabled: true,
     },
     {
-      __typename: 'CardSpendingToggle',
+      __typename: 'SpendingToggle',
       category: 'CONTACTLESS',
       enabled: true,
     },
@@ -62,7 +62,7 @@ const FIXTURE_CARD_TX = {
   merchantCategoryCode: '5814',
   merchantCity: 'El Zonte',
   merchantCountry: 'SV',
-  status: 'SUCCESS',
+  status: 'COMPLETED',
   createdAt: new Date(Date.now() - 3600 * 1000).toISOString(),
   cardId: FIXTURE_CARD.id,
   satsAmount: 15_000,
@@ -120,7 +120,7 @@ export const handleCardScenario = (
                   ? []
                   : [
                       {
-                        __typename: 'CardConsumerApplication',
+                        __typename: 'ConsumerApplication',
                         id: 'fixture-app-1',
                         applicationStatus: 'APPROVED',
                       },
@@ -258,7 +258,10 @@ export const handleCardScenario = (
           cardHolder: {
             __typename: 'CardHolder',
             dateOfBirth: '1975-04-05',
-            address: scenario === 'card:no-address' ? null : FIXTURE_CARD.shippingAddress,
+            address:
+              scenario === 'card:no-address'
+                ? null
+                : { ...FIXTURE_CARD.shippingAddress, __typename: 'CardholderAddress' },
           },
         },
       });
@@ -266,7 +269,7 @@ export const handleCardScenario = (
       return of({
         data: {
           kycFlowStart: {
-            __typename: 'KycFlowStartPayload',
+            __typename: 'OnboardingFlowStartResult',
             workflowRunId: 'fixture-kyc-run-1',
             tokenWeb: 'fixture-token-web',
           },
@@ -301,7 +304,7 @@ export const handleCardScenario = (
       return of({
         data: {
           cardConsumerApplicationCreate: {
-            __typename: 'CardConsumerApplication',
+            __typename: 'ConsumerApplication',
             id: 'fixture-app-1',
             applicationStatus: 'APPROVED',
           },
@@ -321,7 +324,7 @@ export const handleCardScenario = (
                   ? []
                   : [
                       {
-                        __typename: 'CardConsumerApplication',
+                        __typename: 'ConsumerApplication',
                         id: 'fixture-app-1',
                         applicationStatus: 'APPROVED',
                       },
@@ -371,7 +374,7 @@ export const handleCardScenario = (
           cardSpendingLimitSet: {
             __typename: 'CardSpendingLimitSetPayload',
             limit: {
-              __typename: 'CardSpendingLimit',
+              __typename: 'SpendingLimit',
               category: input?.category ?? 'ATM',
               period: input?.period ?? 'DAILY',
               limitCents: input?.limitCents ?? 20_000,
@@ -387,7 +390,7 @@ export const handleCardScenario = (
           cardSpendingLimitRemove: {
             __typename: 'CardSpendingLimitRemovePayload',
             removedLimit: {
-              __typename: 'CardSpendingLimit',
+              __typename: 'SpendingLimit',
               category: input?.category ?? 'ATM',
               period: input?.period ?? 'DAILY',
               limitCents: 20_000,
@@ -403,7 +406,7 @@ export const handleCardScenario = (
           cardSpendingToggleSet: {
             __typename: 'CardSpendingToggleSetPayload',
             toggle: {
-              __typename: 'CardSpendingToggle',
+              __typename: 'SpendingToggle',
               category: input?.category ?? 'ATM',
               enabled: input?.enabled ?? true,
             },

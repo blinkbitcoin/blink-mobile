@@ -98,6 +98,12 @@ const CONVERT_OPS: ReadonlySet<string> = new Set([
   'intraLedgerUsdPaymentSend',
 ]);
 
+/** The type a phone code is answered with: a login, or a number added to the account. */
+const loginPayload = (operationName: string) =>
+  operationName === 'userLogin'
+    ? { __typename: 'AuthTokenPayload' }
+    : { __typename: 'UserPhoneRegistrationValidatePayload', me: null };
+
 const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
   'earn:empty-reward': quizClaimError('NOT_ENOUGH_BALANCE_FOR_QUIZ', 'Not enough balance for quiz'),
   'earn:telco-restricted': quizClaimError('INVALID_PHONE_FOR_QUIZ', 'Invalid phone for quiz'),
@@ -151,7 +157,8 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
     return of({
       data: {
         [field]: {
-          __typename: 'LnNoAmountInvoicePayload',
+          __typename:
+            field === 'lnNoAmountInvoiceCreate' ? 'LnNoAmountInvoicePayload' : 'LnInvoicePayload',
           invoice: null,
           errors: [
             {
@@ -207,6 +214,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
           errors: [
             { __typename: 'GraphQLApplicationError', message: 'Transfer refused by server' },
           ],
+          transaction: null,
         },
       },
     });
@@ -220,6 +228,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
           __typename: 'PaymentSendPayload',
           status: null,
           errors: [],
+          transaction: null,
         },
       },
     });
@@ -639,7 +648,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
                 settlementDisplayAmount: '25.00',
                 settlementDisplayCurrency: 'USD',
                 settlementPrice: {
-                  __typename: 'PriceOfOneSettlementMinorUnitInDisplay',
+                  __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit',
                   base: 100000,
                   offset: 6,
                   currencyUnit: 'USDCENT',
@@ -688,7 +697,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       settlementDisplayAmount: '-1.00',
       settlementDisplayCurrency: 'USD',
       settlementPrice: {
-        __typename: 'PriceOfOneSettlementMinorUnitInDisplay',
+        __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit',
         base: 100000,
         offset: 6,
         currencyUnit: 'USDCENT',
@@ -704,6 +713,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
           ? '4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b'
           : null,
         vout: isRefetch ? 0 : null,
+        arrivalInMempoolEstimatedAt: null,
       },
     };
     return forward(op).pipe(
@@ -1018,7 +1028,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       return of({
         data: {
           [name]: {
-            __typename: 'AuthTokenPayload',
+            ...loginPayload(name),
             authToken: null,
             totpRequired: false,
             errors: [
@@ -1043,7 +1053,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       return of({
         data: {
           [name]: {
-            __typename: 'AuthTokenPayload',
+            ...loginPayload(name),
             authToken: null,
             totpRequired: false,
             errors: [
@@ -1068,7 +1078,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       return of({
         data: {
           [name]: {
-            __typename: 'AuthTokenPayload',
+            ...loginPayload(name),
             authToken: null,
             totpRequired: false,
             errors: [
@@ -1093,7 +1103,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       return of({
         data: {
           [name]: {
-            __typename: 'AuthTokenPayload',
+            ...loginPayload(name),
             authToken: 'dev-totp-token',
             totpRequired: true,
             errors: [],
@@ -1140,7 +1150,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       ? of({
           data: {
             userLoginUpgrade: {
-              __typename: 'AuthTokenPayload',
+              __typename: 'UpgradePayload',
               errors: [
                 {
                   __typename: 'GraphQLApplicationError',
@@ -1193,6 +1203,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
               errors: [
                 {
                   __typename: 'GraphQLApplicationError',
+                  code: 'ACCOUNT_CLOSE_FAILED',
                   message: 'Account close failed',
                 },
               ],
@@ -1206,7 +1217,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       ? of({
           data: {
             accountDefaultWallet: {
-              __typename: 'BTCWallet',
+              __typename: 'PublicWallet',
               id: 'fixture-phone-wallet-1',
               walletCurrency: 'BTC',
             },

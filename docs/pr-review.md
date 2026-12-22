@@ -93,6 +93,7 @@ CI is [blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/shared-wor
 | **E2E / Android**         | Maestro Android smoke suite against staging + local backend (`test-e2e.yml`)                                       | Yes (skipped on test-only or docs-only PRs)                                            |
 | **CI / Security**         | `osv-scanner`, `semgrep`, `mobsfscan`, policy verdict (`ci-security.yml`)                                          | Yes                                                                                    |
 | **CI / Dependency Age**   | Supply-chain minimum release age check (`ci-dependency-age.yml`)                                                   | Yes                                                                                    |
+| **CI / Live schema**      | nightly: every request the app sends against staging's and production's live schema                                | Not on PRs (see [api-reference.md](./api-reference.md), "Schema")                      |
 | **CI / CodeQL**           | static analysis                                                                                                    | Informational                                                                          |
 
 See [e2e-testing.md](./e2e-testing.md) for the Maestro smoke suite and compiled user-story flows.
