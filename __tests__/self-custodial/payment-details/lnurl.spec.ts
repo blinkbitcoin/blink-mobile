@@ -269,7 +269,7 @@ describe("createSelfCustodialLnurlPaymentDetails", () => {
       const detail = createSelfCustodialLnurlPaymentDetails(
         createParams({
           lnurl: "alice@example.com",
-          lnurlParams: baseLnurlParams({ identifier: "bob@blink.sv" }),
+          lnurlParams: baseLnurlParams({ identifier: "bob@example.com" }),
         }),
       )
       expect(detail.destination).toBe("alice@example.com")

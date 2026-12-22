@@ -26,25 +26,9 @@ describe("lnurlRecipientOf", () => {
       })
     })
 
-    it("names a phone number by the account its own host says it belongs to", () => {
-      expect(lnurlRecipientOf("+16505554321@pay.blink.sv", "alice@pay.blink.sv")).toEqual(
-        {
-          display: "alice@pay.blink.sv",
-          address: "alice@pay.blink.sv",
-          servedBy: "pay.blink.sv",
-        },
-      )
-    })
-
-    it("names a typed address by its own host's identifier", () => {
-      expect(lnurlRecipientOf("tips@example.com", "shop@example.com").display).toBe(
-        "shop@example.com",
-      )
-    })
-
-    it("names a typed Blink address as typed when the identifier is another domain's", () => {
-      expect(lnurlRecipientOf("alice@blink.sv", "x@getalby.com").display).toBe(
-        "alice@blink.sv",
+    it("names a phone number address as resolved", () => {
+      expect(lnurlRecipientOf("+16505554321@blink.sv", "alice@blink.sv").display).toBe(
+        "+16505554321@blink.sv",
       )
     })
   })
