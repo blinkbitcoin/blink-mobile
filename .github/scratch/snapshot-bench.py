@@ -35,8 +35,40 @@ def shot(name):
         f.write(sp.run(['adb', '-s', serial, 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
 
 
+GRANT = f"for p in $(dumpsys package {app} | sed -n '/requested permissions:/,/install permissions:/p' | grep -oE '[a-z][A-Za-z.]+permission\\.[A-Z_0-9]+' | sort -u); do pm grant {app} $p 2>/dev/null; done"
+
+
+def clear():
+    """Clearing the app's data revokes its permissions, and Android 17 then opens on a dialog."""
+    adb('shell', 'am', 'force-stop', app); adb('shell', 'pm', 'clear', app); adb('shell', GRANT)
+
+
+class Server:
+    """One Maestro that stays running."""
+
+    def __init__(self):
+        self.id = 0
+        self.p = sp.Popen(['maestro', 'mcp', '--no-viewer'], stdin=sp.PIPE, stdout=sp.PIPE, stderr=sp.DEVNULL, text=True)
+        self.call('initialize', protocolVersion='2024-11-05', capabilities={}, clientInfo=dict(name='bench', version='1'))
+        self.p.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n'); self.p.stdin.flush()
+
+    def call(self, method, **params):
+        self.id += 1
+        self.p.stdin.write(json.dumps(dict(jsonrpc='2.0', id=self.id, method=method, params=params)) + '\n'); self.p.stdin.flush()
+        while True:
+            line = self.p.stdout.readline()
+            if not line: raise RuntimeError('maestro stopped')
+            m = json.loads(line)
+            if m.get('id') == self.id: return m
+
+    def run(self, flow):
+        r = self.call('tools/call', name='run', arguments=dict(device_id=serial, files=[flow])).get('result', {})
+        if r.get('isError'): print(json.dumps(r)[:500], flush=True)
+        return not r.get('isError')
+
+
 def cold():
-    adb('shell', 'am', 'force-stop', app); adb('shell', 'pm', 'clear', app); adb('logcat', '-c')
+    clear(); adb('logcat', '-c')
     t = time.monotonic()
     adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', 'blink://dev-login', app)
     while time.monotonic() - t < 120:
@@ -65,7 +97,7 @@ shot('warm')
 pid = adb('shell', 'pidof', app).stdout.strip()
 
 flow = tempfile.mkdtemp()
-body = f'appId: {app}\n---\n- assertVisible: Create new account\n- tapOn: Create new account\n- assertNotVisible: Create new account\n- back\n- assertVisible: Create new account\n'
+body = f'appId: {app}\n---\n- extendedWaitUntil:\n    visible: Create new account\n    timeout: 60000\n- tapOn: Create new account\n- assertNotVisible: Create new account\n- back\n- assertVisible: Create new account\n'
 for i in range(5): open(f'{flow}/f{i}.yaml', 'w').write(body)
 
 
@@ -80,6 +112,21 @@ note('maestro: a process per flow', [maestro(f'{flow}/f0.yaml') for _ in range(5
 note('maestro: a process per flow, driver kept', [maestro('--no-reinstall-driver', f'{flow}/f0.yaml') for _ in range(5)])
 whole = maestro(flow)
 note('maestro: one process, per flow', [whole and whole / 5])
+
+
+def clean_flow(server=None):
+    t = time.monotonic()
+    clear(); adb('shell', 'am', 'start', '-n', f'{app}/.MainActivity')
+    good = server.run(f'{flow}/f0.yaml') if server else maestro('--no-reinstall-driver', f'{flow}/f0.yaml')
+    return time.monotonic() - t if good else None
+
+
+note('clean start and flow, maestro restarted', [clean_flow() for _ in range(5)])
+server = Server()
+note('clean start and flow, maestro kept', [clean_flow(server) for _ in range(10)])
+server.p.kill()
+cold(); time.sleep(5)
+pid = adb('shell', 'pidof', app).stdout.strip()
 
 adb('shell', 'am', 'force-stop', 'dev.mobile.maestro')
 time.sleep(2)
