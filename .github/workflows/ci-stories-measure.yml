@@ -1,0 +1,134 @@
+name: CI / Stories measure
+# Scratch, never merged: times one full-length shard of story flows on a hosted runner.
+on:
+  push:
+    branches: [scratch/stories-measure]
+permissions:
+  contents: read
+concurrency:
+  group: ci-stories-measure
+  cancel-in-progress: true
+env:
+  WORKFLOWS_REF: 6c51b606d5e2fc920d95fb52176d64a278699b12
+  WORKING_DIRECTORY: '.'
+  WORKFLOWS_NATIVE_STACK_INPUT: bare
+  WORKFLOWS_DEV_CLIENT: 'false'
+  APK: android/app/build/outputs/apk/debug/app-debug.apk
+jobs:
+  build:
+    name: Build Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: blinkbitcoin/shared-workflows
+          ref: ${{ env.WORKFLOWS_REF }}
+          path: .workflows
+          persist-credentials: false
+      - id: keys
+        uses: ./.workflows/.github/actions/native-key
+      - id: restore
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.APK }}
+          key: ${{ steps.keys.outputs.android-key }}
+      - if: ${{ steps.restore.outputs.cache-hit != 'true' }}
+        uses: ./.workflows/.github/actions/setup
+        with:
+          skip-tools: ruby
+      - if: ${{ steps.restore.outputs.cache-hit != 'true' }}
+        run: |
+          bash "$WORKFLOWS_DIR/scripts/native/prebuild.sh" android
+          bash "$WORKFLOWS_DIR/scripts/ci/android-sdk-install.sh" "cmake;3.22.1"
+          bash "$WORKFLOWS_DIR/scripts/native/android-build.sh"
+      - if: ${{ steps.restore.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.APK }}
+          key: ${{ steps.keys.outputs.android-key }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: measure-apk
+          path: ${{ env.APK }}
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+  shard:
+    name: Shard ${{ matrix.copy }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        # The same flows on two runners: one that differs between them is random.
+        copy: [1, 2]
+    env:
+      RUNNER_COPY: ${{ matrix.copy }}
+      WORKFLOWS_MOCK_API_PORT: '8082'
+      APP_PORT_BASE: '8080'
+      STORY_COVERAGE: '1'
+      STORY_FIXTURES_URL: http://127.0.0.1:8084
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: blinkbitcoin/shared-workflows
+          ref: ${{ env.WORKFLOWS_REF }}
+          path: .workflows
+          persist-credentials: false
+      - uses: ./.workflows/.github/actions/free-disk
+      - run: bash .workflows/scripts/e2e/env-publish.sh
+      - uses: ./.workflows/.github/actions/setup
+        with:
+          skip-tools: ruby
+      - uses: ./.workflows/.github/actions/maestro
+        with:
+          save-cache: 'false'
+      - run: bash "$WORKFLOWS_DIR/scripts/ci/enable-kvm.sh"
+      - run: bash "$WORKFLOWS_DIR/scripts/e2e/metro-start.sh"
+      - run: bash dev/bin/e2e-setup.sh
+      - name: Fixture service with the coverage collector
+        run: |
+          mkdir -p "$WORKFLOWS_OUT/forensics"
+          nohup bash user-stories/adapter/fixtures/serve.sh --coverage > "$WORKFLOWS_OUT/forensics/fixtures.log" 2>&1 &
+          for _ in $(seq 60); do
+            if (exec 3<>/dev/tcp/127.0.0.1/8084) 2>/dev/null; then echo "fixture service up"; exit 0; fi
+            sleep 1
+          done
+          cat "$WORKFLOWS_OUT/forensics/fixtures.log"
+          exit 1
+      - uses: actions/download-artifact@v8
+        with:
+          name: measure-apk
+          path: android/app/build/outputs/apk/debug
+      - run: bash "$WORKFLOWS_DIR/scripts/ci/android-sdk-install.sh" emulator
+        env:
+          WORKFLOWS_ANDROID_API_LEVEL: '37.0'
+          WORKFLOWS_ANDROID_TARGET: default
+          WORKFLOWS_ANDROID_ARCH: x86_64
+      - run: bash "$WORKFLOWS_DIR/scripts/e2e/metro-wait.sh" android
+        timeout-minutes: 10
+      - uses: ReactiveCircus/android-emulator-runner@v2
+        timeout-minutes: 60
+        with:
+          api-level: '37.0'
+          target: default
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scratch/stories-measure.sh
+      - if: always()
+        run: |
+          cp "$WORKFLOWS_OUT/metro.log" "$WORKFLOWS_OUT/forensics/" || true
+          bash dev/bin/e2e-teardown.sh || true
+          cp "$WORKFLOWS_OUT/backend.log" "$WORKFLOWS_OUT/forensics/" || true
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: measure-${{ matrix.copy }}
+          path: ${{ env.WORKFLOWS_OUT }}/forensics
+          retention-days: 7
