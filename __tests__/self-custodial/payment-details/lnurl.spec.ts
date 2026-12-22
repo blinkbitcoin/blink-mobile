@@ -1,5 +1,6 @@
 /* eslint-disable camelcase */
 import { it } from "@jest/globals"
+import { bech32 } from "bech32"
 import { LnUrlPayServiceResponse, Satoshis } from "lnurl-pay"
 
 import { PaymentSendResult, WalletCurrency } from "@app/graphql/generated"
@@ -212,6 +213,20 @@ const baseLnurlParams = (overrides: Partial<LnUrlPayServiceResponse> = {}) =>
     ...overrides,
   }) as LnUrlPayServiceResponse
 
+/** A bech32 LNURL, as a scanned pay code carries it. */
+const lnurlFor = (url: string): string =>
+  bech32.encode("lnurl", bech32.toWords(Buffer.from(url, "utf8")), 20000)
+
+/** A pay code on someone else's host whose server names itself as a Blink user. */
+const SPOOFED = {
+  lnurl: lnurlFor("https://evil.example/.well-known/lnurlp/x"),
+  lnurlParams: baseLnurlParams({
+    callback: "https://evil.example/cb",
+    domain: "evil.example",
+    identifier: "knownperson@blink.sv",
+  }),
+}
+
 const convertMoneyAmount = jest.fn((amount, target) => ({
   amount: amount.amount,
   currency: target,
@@ -249,18 +264,47 @@ describe("createSelfCustodialLnurlPaymentDetails", () => {
     expect(detail.paymentType).toBe(PaymentType.Lnurl)
   })
 
-  it("uses the LN address identifier as the display destination when present", () => {
-    const detail = createSelfCustodialLnurlPaymentDetails(createParams())
-    expect(detail.destination).toBe("user@example.com")
-  })
+  describe("the recipient it names (blink-wip#2561)", () => {
+    it("names a typed address as typed, not as the server names itself", () => {
+      const detail = createSelfCustodialLnurlPaymentDetails(
+        createParams({
+          lnurl: "alice@example.com",
+          lnurlParams: baseLnurlParams({ identifier: "bob@example.com" }),
+        }),
+      )
+      expect(detail.destination).toBe("alice@example.com")
+    })
 
-  it("falls back to the bech32 lnurl when no identifier is present (raw LNURL pay)", () => {
-    const detail = createSelfCustodialLnurlPaymentDetails(
-      createParams({
-        lnurlParams: baseLnurlParams({ identifier: "" }),
-      }),
-    )
-    expect(detail.destination).toBe("lnurl1abc")
+    it("names a scanned code by its identifier when the code's own host stands behind it", () => {
+      const detail = createSelfCustodialLnurlPaymentDetails(
+        createParams({ lnurl: lnurlFor("https://example.com/lnurlp/user") }),
+      )
+      expect(detail.destination).toBe("user@example.com")
+    })
+
+    it("names a scanned code by its host when the identifier is another domain's", () => {
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams(SPOOFED))
+      expect(detail.destination).toBe("evil.example")
+    })
+
+    it("names a scanned code with no identifier by its host", () => {
+      const detail = createSelfCustodialLnurlPaymentDetails(
+        createParams({
+          lnurl: lnurlFor("https://example.com/lnurlp/user"),
+          lnurlParams: baseLnurlParams({ identifier: "" }),
+        }),
+      )
+      expect(detail.destination).toBe("example.com")
+    })
+
+    it("falls back to the input when it names no host", () => {
+      const detail = createSelfCustodialLnurlPaymentDetails(
+        createParams({
+          lnurlParams: baseLnurlParams({ identifier: "" }),
+        }),
+      )
+      expect(detail.destination).toBe("lnurl1abc")
+    })
   })
 
   it("propagates lnurlParams + isMerchant + setInvoice + setSuccessAction (lnurl-specific shape)", () => {
@@ -500,6 +544,49 @@ describe("createSelfCustodialLnurlPaymentDetails", () => {
       expect(mockPrepareLnurl).toHaveBeenCalledWith(
         expect.any(Object),
         expect.objectContaining({ payRequest: expect.objectContaining({ domain: "" }) }),
+      )
+    })
+
+    /** The SDK keeps `address` with the payment, and history names it by that. */
+    it("hands the SDK no address and the fetched host for a code naming another domain", async () => {
+      mockPrepareLnurl.mockResolvedValue(quote())
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams(SPOOFED))
+      if (!detail.canGetFee) throw new Error("expected canGetFee")
+
+      await detail.getFee({} as never)
+
+      const { payRequest } = mockPrepareLnurl.mock.calls[0][1] as {
+        payRequest: { address?: string; domain: string; callback: string }
+      }
+      expect(payRequest.callback).toBe("https://evil.example/cb")
+      expect(payRequest.domain).toBe("evil.example")
+      expect(payRequest.address).toBeUndefined()
+    })
+
+    it("hands the SDK the typed address, and its domain as the endpoint's", async () => {
+      mockPrepareLnurl.mockResolvedValue(quote())
+      const detail = createSelfCustodialLnurlPaymentDetails(
+        createParams({
+          lnurl: "alice@blink.sv",
+          lnurlParams: baseLnurlParams({
+            callback: "https://lnurl.blink.sv/lnurlp/blink.sv/alice/invoice",
+            domain: "lnurl.blink.sv",
+            identifier: "alice@blink.sv",
+          }),
+        }),
+      )
+      if (!detail.canGetFee) throw new Error("expected canGetFee")
+
+      await detail.getFee({} as never)
+
+      expect(mockPrepareLnurl).toHaveBeenCalledWith(
+        expect.any(Object),
+        expect.objectContaining({
+          payRequest: expect.objectContaining({
+            address: "alice@blink.sv",
+            domain: "blink.sv",
+          }),
+        }),
       )
     })
 
@@ -1763,11 +1850,20 @@ describe("createSelfCustodialLnurlPaymentDetails send telemetry", () => {
   const observe = (status: number) =>
     measureObservedPayment({ id: "p1", status, paymentType: SEND, method: 0 } as never)
 
-  const sendTo = async (identifier: string, status: number) => {
+  /** A send to a typed address, whose server names it the same way. */
+  const sendTo = async (
+    address: string,
+    status: number,
+    overrides: Partial<ReturnType<typeof createParams>> = {},
+  ) => {
     mockPrepareLnurl.mockResolvedValue(quote())
     mockExecuteLnurl.mockResolvedValue({ payment: { id: "p1", status } })
     const detail = createSelfCustodialLnurlPaymentDetails(
-      createParams({ lnurlParams: baseLnurlParams({ identifier }) }),
+      createParams({
+        lnurl: address,
+        lnurlParams: baseLnurlParams({ identifier: address }),
+        ...overrides,
+      }),
     )
     if (!detail.canSendPayment) throw new Error("expected canSendPayment")
     return detail.sendPaymentMutation({} as never)
@@ -1809,6 +1905,25 @@ describe("createSelfCustodialLnurlPaymentDetails send telemetry", () => {
     expect(loggedEvents()).toEqual(["sc_payment_send_initiated"])
 
     observe(COMPLETED)
+
+    expect(loggedEvents()).toEqual([
+      "sc_payment_send_initiated",
+      "sc_payment_send_settled",
+      "sc_blink_payment_sent",
+    ])
+  })
+
+  it("counts no Blink payment for a code on another host that names a Blink user", async () => {
+    await sendTo("unused@example.com", COMPLETED, SPOOFED)
+
+    expect(loggedEvents()).toEqual([
+      "sc_payment_send_initiated",
+      "sc_payment_send_settled",
+    ])
+  })
+
+  it("counts a Blink payment for a send to a typed Blink address that settles", async () => {
+    await sendTo("alice@blink.sv", COMPLETED)
 
     expect(loggedEvents()).toEqual([
       "sc_payment_send_initiated",

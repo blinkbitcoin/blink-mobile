@@ -47,6 +47,7 @@ import { isOwnLnurlAddress } from "../config"
 import { ScEvent, ScRail } from "../measurement"
 import { classifySdkError } from "../sdk-error"
 
+import { lnurlRecipientOf, type LnurlRecipient } from "./lnurl-recipient"
 import { htlcDetailsOf } from "./lost-send"
 import {
   assertDollarQuoteHolds,
@@ -78,18 +79,25 @@ const extractMetadataStr = (lnurlParams: LnUrlPayServiceResponse): string => {
   return JSON.stringify(lnurlParams.metadata)
 }
 
+/**
+ * The SDK keeps `address` with the payment as its Lightning address, which history then
+ * names it by, so only an address the app resolved goes there, never the server's own
+ * claim. `domain` is the LNURL endpoint's host, which the SDK documents as "not the
+ * domain of the callback": lnurl-pay's `domain` is the callback's.
+ */
 const lnurlParamsToPayRequest = (
   lnurlParams: LnUrlPayServiceResponse,
   lnurl: string,
+  recipient: LnurlRecipient,
 ): LnurlPayRequestDetails => ({
   callback: lnurlParams.callback,
   minSendable: BigInt(lnurlParams.min) * SAT_TO_MILLISAT,
   maxSendable: BigInt(lnurlParams.max) * SAT_TO_MILLISAT,
   metadataStr: extractMetadataStr(lnurlParams),
   commentAllowed: lnurlParams.commentAllowed,
-  domain: lnurlParams.domain ?? "",
+  domain: recipient.servedBy ?? lnurlParams.domain ?? "",
   url: lnurl,
-  address: lnurlParams.identifier || undefined,
+  address: recipient.address,
   allowsNostr: undefined,
   nostrPubkey: undefined,
 })
@@ -206,13 +214,14 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
   }
 
   /**
-   * The destination is shown by the identifier the pay-request names itself by, but that
-   * is the server's word and two unrelated endpoints may give the same one. Lost attempts
-   * are kept under what the sender scanned or typed, which is what was resolved to this
-   * endpoint: never under a name another endpoint could share, which would report its
-   * payment as this send's.
+   * The pay request's identifier is the server's word: any endpoint can name itself
+   * `someone@blink.sv` while its own callback is paid (blink-wip#2561). The recipient is
+   * named from what the sender scanned or typed instead (see `lnurlRecipientOf`), and
+   * lost attempts are kept under that input too, never under a name another endpoint
+   * could share, which would report its payment as this send's.
    */
-  const destination = lnurlParams.identifier || lnurl
+  const recipient = lnurlRecipientOf(lnurl, lnurlParams.identifier)
+  const destination = recipient.display
   const lostAttemptsKey = lnurl
 
   const destinationSpecifiedAmount =
@@ -238,7 +247,7 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
   const dollarQuoteRef: DollarQuoteRef = { movedSats: centMovedSats(convertMoneyAmount) }
   /** In sats at the display price: a dollar send's fee is all of it that does not arrive. */
   const dollarSpentSats = convertMoneyAmount(settlementAmount, WalletCurrency.Btc).amount
-  const payRequest = lnurlParamsToPayRequest(lnurlParams, lnurl)
+  const payRequest = lnurlParamsToPayRequest(lnurlParams, lnurl, recipient)
 
   // Only the note the user typed travels as the comment. The destination's description
   // just prefills the note field, and the receiver shows the comment as the payer's note,
@@ -307,7 +316,7 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
    *  recipient's account creation is the server's, keyed on the address it serves. */
   const sendSettlementTelemetry = sendSettlement(
     sendTelemetry,
-    isOwnLnurlAddress(destination)
+    recipient.address && isOwnLnurlAddress(recipient.address)
       ? [
           {
             event: ScEvent.BlinkPaymentSent,
