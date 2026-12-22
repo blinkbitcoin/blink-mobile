@@ -414,6 +414,7 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({ 
           if (isBlockerVisibleRef.current) resetToBlocker('gate-armed');
         }}
         onStateChange={(state) => {
+        console.log('[nav]', Date.now(), JSON.stringify(state?.routes.map((r) => r.name)), new Error().stack?.split('\n').slice(2, 9).map((l) => l.trim().slice(0, 60)).join(' < '));
           const currentRouteName = getActiveRouteName(state);
           const isKeyAtStakeNow = isSetupKeyAtStake(state?.routes ?? []);
           isKeyAtStakeRef.current = isKeyAtStakeNow;
