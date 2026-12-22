@@ -1,5 +1,7 @@
+import { useApolloClient } from '@apollo/client/react';
 import { Action, useActionsContext } from '@app/components/actions';
 import { PREFIX_LINKING, TELEGRAM_CALLBACK_PATH } from '@app/config';
+import { applyDevSwitchLink } from '@app/config/dev-switch-link';
 import { isStartLoginLink } from '@app/config/start-login';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
@@ -141,6 +143,7 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({ 
   const [isAppLocked, setIsAppLocked] = React.useState(true);
   const [urlAfterUnlockAndAuth, setUrlAfterUnlockAndAuth] = React.useState<string | null>(null);
   const { setActiveAction } = useActionsContext();
+  const client = useApolloClient();
 
   /** Keyed on the blocker's own visibility, not the raw armed status: when the kill-switch
    *  hides the blocker the app functions normally, so payment deeplinks must keep working
@@ -324,6 +327,10 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({ 
     return route.name;
   };
 
+  /** Debug builds only: a developer login is applied as the state loads, a developer switch
+   *  here, and neither is a screen to open. */
+  const isDevLink = (url: string) => isStartLoginLink(url) || applyDevSwitchLink(url, client);
+
   const linking: LinkingOptions<RootStackParamList> = {
     prefixes: [
       ...PREFIX_LINKING,
@@ -350,12 +357,12 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({ 
     },
     getInitialURL: async () => {
       const url = await Linking.getInitialURL();
-      setUrlAfterUnlockAndAuth(url && !isStartLoginLink(url) ? url : null);
+      setUrlAfterUnlockAndAuth(url && !isDevLink(url) ? url : null);
       return null;
     },
     subscribe: (listener) => {
       const onReceiveURL = ({ url }: { url: string }) => {
-        if (url.includes(TELEGRAM_CALLBACK_PATH) || isStartLoginLink(url)) return;
+        if (url.includes(TELEGRAM_CALLBACK_PATH) || isDevLink(url)) return;
 
         /** With the account-closed gate armed, only the migration deeplink is honoured; any
          *  other would open a working screen on top of the blocker, so it is dropped: that
