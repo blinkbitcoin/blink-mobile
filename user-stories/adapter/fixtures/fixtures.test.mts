@@ -21,8 +21,7 @@ describe('blinkFixtures', () => {
     const account = await fixtures.account({ kind: 'custodial' });
     assert.match(account.phone ?? '', /^\+5037\d{7}$/);
     assert.deepEqual(await fixtures['dev-switch']({ name: 'non-custodial', on: 'false' }), {
-      flag: 'nonCustodialEnabled',
-      choice: 'Off',
+      link: 'blink://dev-switch?nonCustodialEnabled=off',
     });
     await assert.rejects(
       fixtures.card({ status: 'frozen' }),

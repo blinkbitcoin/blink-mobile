@@ -37,7 +37,8 @@ export default {
     params: { username: 'the username' },
   },
   'dev-switch': {
-    description: 'Sets a feature flag on the app’s developer screen before the steps.',
+    description:
+      'Sets a developer switch of the app (a feature flag, a fixture, an outage) before the steps.',
     params: {
       name: 'non-custodial | stable-balance | region-gate | sanctioned-region | graphql-outage | lnurl-outage | send-fault | btcmap-fixture | circles-fixture | dev-scenario',
       on: 'true | false | off | drop | fail | history | nearby | active | quiet | <scenario-key>',
