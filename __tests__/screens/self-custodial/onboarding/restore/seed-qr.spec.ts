@@ -1,7 +1,9 @@
+import { it } from "@jest/globals"
 import { entropyToMnemonic, mnemonicToEntropy, wordlists } from "bip39"
 
 import {
   decodeSeedQr,
+  encodeStandardSeedQr,
   SeedQrStatus,
 } from "@app/screens/self-custodial/onboarding/restore/seed-qr"
 
@@ -162,5 +164,34 @@ describe("decodeSeedQr", () => {
   it("returns no payload on a rejection", () => {
     const result = decodeSeedQr({ text: `${standardDigits(PHRASE_12).slice(0, 44)}0000` })
     expect(Object.keys(result)).toEqual(["status"])
+  })
+})
+
+describe("encodeStandardSeedQr", () => {
+  it("writes each word's wordlist index as four digits", () => {
+    expect(encodeStandardSeedQr(PHRASE_12.split(" "))).toBe(standardDigits(PHRASE_12))
+  })
+
+  it("is undone by decodeSeedQr, word for word and in order", () => {
+    const digits = encodeStandardSeedQr(PHRASE_12.split(" "))
+    expect(decodeSeedQr({ text: digits ?? "" })).toEqual({
+      status: SeedQrStatus.Ok,
+      words: PHRASE_12.split(" "),
+    })
+  })
+
+  it("keeps the leading zeros of a low index", () => {
+    // "abandon" is index 0, "about" index 3.
+    const words = `${"abandon ".repeat(11)}about`.split(" ")
+    expect(encodeStandardSeedQr(words)).toBe(`${"0000".repeat(11)}0003`)
+  })
+
+  it.each([
+    ["a 24-word phrase", PHRASE_24.split(" ")],
+    ["11 words", PHRASE_12.split(" ").slice(1)],
+    ["a word off the wordlist", [...PHRASE_12.split(" ").slice(1), "bitcoinz"]],
+    ["a bad checksum", [...PHRASE_12.split(" ").slice(0, 11), "attack"]],
+  ])("refuses %s", (_case, words) => {
+    expect(encodeStandardSeedQr(words)).toBeNull()
   })
 })

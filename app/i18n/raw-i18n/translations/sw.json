@@ -3861,7 +3861,11 @@
         "copy": "Nakili",
         "continueButton": "Endelea",
         "testBackup": "Jaribu hifadhi yako",
-        "doNotShareWarning": "Usimwonyeshe mtu yeyote ikiwa ni pamoja na timu ya usaidizi"
+        "doNotShareWarning": "Usimwonyeshe mtu yeyote ikiwa ni pamoja na timu ya usaidizi",
+        "showAsQr": "Onyesha kama msimbo wa QR",
+        "showAsWords": "Onyesha kama maneno",
+        "seedQrLabel": "Msimbo wa QR wa kifungu cha akiba",
+        "seedQrInfo": "Kupiga QR hii kunaingiza funguo zako kwenye kifaa kingine"
       },
       "Confirm": {
         "headerTitle": "Thibitisha maneno ya nakala",

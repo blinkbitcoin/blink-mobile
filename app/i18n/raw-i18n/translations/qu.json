@@ -3861,7 +3861,11 @@
         "copy": "Kopiyay",
         "continueButton": "Hinaspa",
         "testBackup": "Bakuyniykita pruwaspay",
-        "doNotShareWarning": "Aman pimanpas rikuchiychu, yanapaqkunamanpas"
+        "doNotShareWarning": "Aman pimanpas rikuchiychu, yanapaqkunamanpas",
+        "showAsQr": "QR code hina rikuchiy",
+        "showAsWords": "Simikuna hina rikuchiy",
+        "seedQrLabel": "Waqaychana rimaypa QR coden",
+        "seedQrInfo": "Kay QR kaniyqa huk aparatopi llavekunaykita yaykuchin"
       },
       "Confirm": {
         "headerTitle": "Waqaychay rimayta takyachiy",

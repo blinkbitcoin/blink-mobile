@@ -3861,7 +3861,11 @@
         "copy": "Kopieer",
         "continueButton": "Gaan voort",
         "testBackup": "Toets jou rugsteun",
-        "doNotShareWarning": "Moenie dit vir enigiemand wys nie, ook nie ondersteuning nie"
+        "doNotShareWarning": "Moenie dit vir enigiemand wys nie, ook nie ondersteuning nie",
+        "showAsQr": "Wys as QR-kode",
+        "showAsWords": "Wys as woorde",
+        "seedQrLabel": "QR-kode van rugsteunfrase",
+        "seedQrInfo": "Wie hierdie QR skandeer, voer jou sleutels op 'n ander toestel in"
       },
       "Confirm": {
         "headerTitle": "Bevestig rugsteunfrase",

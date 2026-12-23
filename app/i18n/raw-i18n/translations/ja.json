@@ -3861,7 +3861,11 @@
                 "copy": "コピー",
                 "continueButton": "続行",
                 "testBackup": "バックアップをテスト",
-                "doNotShareWarning": "サポートを含め、誰にも見せないでください"
+                "doNotShareWarning": "サポートを含め、誰にも見せないでください",
+                "showAsQr": "QRコードで表示",
+                "showAsWords": "単語で表示",
+                "seedQrLabel": "リカバリーフレーズのQRコード",
+                "seedQrInfo": "このQRをスキャンすると、別の端末にキーがインポートされます"
             },
             "Confirm": {
                 "headerTitle": "バックアップフレーズの確認",

@@ -3861,7 +3861,11 @@
         "copy": "Kopa",
         "continueButton": "Qhubeka",
         "testBackup": "Vavanya ugcino lwakho",
-        "doNotShareWarning": "Musa ukuyibonisa nakubani na, kuquka nenkxaso"
+        "doNotShareWarning": "Musa ukuyibonisa nakubani na, kuquka nenkxaso",
+        "showAsQr": "Bonisa njengekhowudi ye-QR",
+        "showAsWords": "Bonisa njengamagama",
+        "seedQrLabel": "Ikhowudi ye-QR yebinzana lokugcina",
+        "seedQrInfo": "Ukuskena le QR kungenisa izitshixo zakho kwesinye isixhobo"
       },
       "Confirm": {
         "headerTitle": "Qinisekisa ibinzana lokugcina",

@@ -3861,7 +3861,11 @@
         "copy": "Kopiëren",
         "continueButton": "Doorgaan",
         "testBackup": "Test je back-up",
-        "doNotShareWarning": "Laat dit aan niemand zien, ook niet aan support"
+        "doNotShareWarning": "Laat dit aan niemand zien, ook niet aan support",
+        "showAsQr": "Toon als QR-code",
+        "showAsWords": "Toon als woorden",
+        "seedQrLabel": "QR-code van herstelzin",
+        "seedQrInfo": "Wie deze QR scant, importeert je sleutels op een ander apparaat"
       },
       "Confirm": {
         "headerTitle": "Bevestig back-upzin",

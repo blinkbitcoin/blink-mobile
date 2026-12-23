@@ -3861,7 +3861,11 @@
         "copy": "Kopiraj",
         "continueButton": "Nastavi",
         "testBackup": "Testirajte sigurnosnu kopiju",
-        "doNotShareWarning": "Nemojte ovo pokazivati nikome, uključujući podršku"
+        "doNotShareWarning": "Nemojte ovo pokazivati nikome, uključujući podršku",
+        "showAsQr": "Prikaži kao QR kod",
+        "showAsWords": "Prikaži kao riječi",
+        "seedQrLabel": "QR kod pričuvne fraze",
+        "seedQrInfo": "Skeniranjem ovog QR-a vaši se ključevi uvoze na drugi uređaj"
       },
       "Confirm": {
         "headerTitle": "Potvrdite sigurnosnu frazu",

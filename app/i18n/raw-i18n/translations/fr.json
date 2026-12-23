@@ -3861,7 +3861,11 @@
                 "copy": "Copier",
                 "continueButton": "Continuer",
                 "testBackup": "Tester votre sauvegarde",
-                "doNotShareWarning": "Ne montrez ceci à personne, y compris au support"
+                "doNotShareWarning": "Ne montrez ceci à personne, y compris au support",
+                "showAsQr": "Afficher en QR code",
+                "showAsWords": "Afficher en mots",
+                "seedQrLabel": "QR code de la phrase de sauvegarde",
+                "seedQrInfo": "Scanner ce QR importe vos clés sur un autre appareil"
             },
             "Confirm": {
                 "headerTitle": "Confirmer la phrase de sauvegarde",

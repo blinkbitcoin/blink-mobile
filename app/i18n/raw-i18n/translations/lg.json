@@ -3861,7 +3861,11 @@
         "copy": "Koppa",
         "continueButton": "Weyongerawo",
         "testBackup": "Gezza okukuumako",
-        "doNotShareWarning": "Tokiraga muntu yenna, n'abawagizi ba support"
+        "doNotShareWarning": "Tokiraga muntu yenna, n'abawagizi ba support",
+        "showAsQr": "Laga nga QR code",
+        "showAsWords": "Laga nga ebigambo",
+        "seedQrLabel": "QR code y'ebigambo by'enkalakkalira",
+        "seedQrInfo": "Okusikaaninga QR eno kuyingiza ebisumuluzo byo ku ssimu endala"
       },
       "Confirm": {
         "headerTitle": "Kakasa ekigambo eky'okukoppa",

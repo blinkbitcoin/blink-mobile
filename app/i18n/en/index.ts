@@ -4096,6 +4096,10 @@ const en: BaseTranslation = {
         copy: "Copy",
         testBackup: "Test your backup",
         doNotShareWarning: "Do not show this to anyone, including support",
+        showAsQr: "Show as QR code",
+        showAsWords: "Show as words",
+        seedQrLabel: "Backup phrase QR code",
+        seedQrInfo: "Scanning this QR imports your keys on another device",
       },
       Confirm: {
         headerTitle: "Confirm backup phrase",

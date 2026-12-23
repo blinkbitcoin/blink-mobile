@@ -3861,7 +3861,11 @@
         "copy": "Salin",
         "continueButton": "Lanjutkan",
         "testBackup": "Uji cadanganmu",
-        "doNotShareWarning": "Jangan tunjukkan ini kepada siapa pun, termasuk tim dukungan"
+        "doNotShareWarning": "Jangan tunjukkan ini kepada siapa pun, termasuk tim dukungan",
+        "showAsQr": "Tampilkan sebagai kode QR",
+        "showAsWords": "Tampilkan sebagai kata",
+        "seedQrLabel": "Kode QR frasa cadangan",
+        "seedQrInfo": "Memindai QR ini akan mengimpor kunci Anda di perangkat lain"
       },
       "Confirm": {
         "headerTitle": "Konfirmasi frasa cadangan",

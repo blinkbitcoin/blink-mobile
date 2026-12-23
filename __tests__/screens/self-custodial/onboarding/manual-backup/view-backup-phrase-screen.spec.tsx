@@ -1,12 +1,20 @@
 import React from "react"
 import { StyleSheet } from "react-native"
+import { Path } from "react-native-svg"
 
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native"
+import AsyncStorage from "@react-native-async-storage/async-storage"
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native"
+import { wordlists } from "bip39"
+import jsQR from "jsqr"
 
 import { i18nObject } from "@app/i18n/i18n-util"
 import { HEADER_ICON_TOUCH_SIZE } from "@app/components/header-no-glass"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { ViewBackupPhraseScreen } from "@app/screens/self-custodial/onboarding/manual-backup/view-backup-phrase-screen"
+import {
+  decodeSeedQr,
+  SeedQrStatus,
+} from "@app/screens/self-custodial/onboarding/restore/seed-qr"
 import KeyStoreWrapper from "@app/utils/storage/secureStorage"
 
 import { ContextForScreen, ContextForScreenWithTheme } from "../../../helper"
@@ -84,6 +92,14 @@ const headerRightWasInstalled = () =>
     ([options]) => options?.headerRight || options?.unstable_headerRightItems,
   )
 
+/** The library's own jest mock, so any write the screen makes is a call to see. */
+jest.mock("@react-native-async-storage/async-storage", () => ({
+  __esModule: true,
+  default: jest.requireActual(
+    "@react-native-async-storage/async-storage/jest/async-storage-mock",
+  ),
+}))
+
 const mockCopyToClipboard = jest.fn()
 jest.mock("@app/hooks", () => ({
   useClipboard: () => ({ copyToClipboard: mockCopyToClipboard }),
@@ -142,11 +158,11 @@ describe("ViewBackupPhraseScreen", () => {
     mockLeaseReady = Promise.resolve()
   })
 
-  /** Until the screen guard is actually on, neither the words nor the header Copy
-   *  action may exist — a pending or failed registration must not paint the
+  /** Until the screen guard is actually on, neither the words, the SeedQR nor the
+   *  header toggle may exist — a pending or failed registration must not paint the
    *  mnemonic. */
   describe("screen security gate", () => {
-    it("shows no words and installs no Copy action while registration is pending", async () => {
+    it("shows no words and installs no header toggle while registration is pending", async () => {
       const registration = deferred<void>()
       mockLeaseReady = registration.promise
 
@@ -270,7 +286,7 @@ describe("ViewBackupPhraseScreen", () => {
     expect(getByText("genuine")).toBeTruthy()
   })
 
-  it("shows the Copy button in the header and the spark-compatible wallet link", async () => {
+  it("shows the Copy button under the words and the spark-compatible wallet link", async () => {
     const { getByText } = render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
@@ -281,12 +297,26 @@ describe("ViewBackupPhraseScreen", () => {
     expect(
       getByText(LL.BackupScreen.ManualBackup.Phrase.sparkCompatibleLink()),
     ).toBeTruthy()
-
-    const { getByText: getHeaderText } = renderHeaderRight()
-    expect(getHeaderText(LL.BackupScreen.ManualBackup.Phrase.copy())).toBeTruthy()
+    expect(getByText(LL.BackupScreen.ManualBackup.Phrase.copy())).toBeTruthy()
   })
 
   it("announces the Copy button by its visible label, not the test id", async () => {
+    const { getByText, getByTestId } = render(
+      <ContextForScreen>
+        <ViewBackupPhraseScreen />
+      </ContextForScreen>,
+    )
+
+    await waitFor(() => expect(getByText("youth")).toBeTruthy())
+
+    // `testProps` sets accessibilityLabel to the test id; the explicit
+    // accessibilityLabel after the spread must win.
+    expect(getByTestId("backup-phrase-copy").props.accessibilityLabel).toBe(
+      LL.BackupScreen.ManualBackup.Phrase.copy(),
+    )
+  })
+
+  it("puts the words-to-QR toggle in the header, announced by its action", async () => {
     const { getByText } = render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
@@ -296,19 +326,15 @@ describe("ViewBackupPhraseScreen", () => {
     await waitFor(() => expect(getByText("youth")).toBeTruthy())
 
     const { getByTestId } = renderHeaderRight()
-    const button = getByTestId("backup-phrase-copy")
-    // `testProps` sets accessibilityLabel to the test id; the explicit
-    // accessibilityLabel after the spread must win.
-    expect(button.props.accessibilityLabel).toBe(
-      LL.BackupScreen.ManualBackup.Phrase.copy(),
+    const toggle = getByTestId("backup-phrase-view-toggle")
+    expect(toggle.props.accessibilityLabel).toBe(
+      LL.BackupScreen.ManualBackup.Phrase.showAsQr(),
     )
     // `hitSlop` never reaches past the native header item, so the box itself is 48dp.
-    expect(button.props.hitSlop).toBeUndefined()
-    expect(StyleSheet.flatten(button.props.style)).toMatchObject({
-      minWidth: HEADER_ICON_TOUCH_SIZE,
-      minHeight: HEADER_ICON_TOUCH_SIZE,
-      alignItems: "flex-end",
-      justifyContent: "center",
+    expect(toggle.props.hitSlop).toBeUndefined()
+    expect(StyleSheet.flatten(toggle.props.style)).toMatchObject({
+      width: HEADER_ICON_TOUCH_SIZE,
+      height: HEADER_ICON_TOUCH_SIZE,
     })
   })
 
@@ -333,8 +359,7 @@ describe("ViewBackupPhraseScreen", () => {
     )
 
     await waitFor(() => expect(getByText("youth")).toBeTruthy())
-    const { getByText: getHeaderText } = renderHeaderRight()
-    fireEvent.press(getHeaderText(LL.BackupScreen.ManualBackup.Phrase.copy()))
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.copy()))
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -462,7 +487,7 @@ describe("ViewBackupPhraseScreen", () => {
     expect(mockUseWalletMnemonic).not.toHaveBeenCalled()
   })
 
-  it("does not install the header Copy button while biometric auth is pending", async () => {
+  it("does not install the header toggle while biometric auth is pending", async () => {
     mockReadIsBiometricsEnabled.mockResolvedValue({ status: "yes" })
     mockAuthenticate.mockImplementation(() => {
       // user has not responded to the prompt yet
@@ -477,13 +502,13 @@ describe("ViewBackupPhraseScreen", () => {
     await waitFor(() => expect(mockAuthenticate).toHaveBeenCalledTimes(1))
 
     // The header is installed from a useLayoutEffect that sits above the
-    // `!authenticated` early return, so an ungated version would mount a Copy
-    // button that hands out the whole mnemonic before the prompt is answered.
+    // `!authenticated` early return, so an ungated version would mount the
+    // words-to-QR toggle before the prompt is answered.
     expect(headerRightWasInstalled()).toBe(false)
     expect(mockCopyToClipboard).not.toHaveBeenCalled()
   })
 
-  it("does not install the header Copy button when biometric auth fails", async () => {
+  it("does not install the header toggle when biometric auth fails", async () => {
     mockReadIsBiometricsEnabled.mockResolvedValue({ status: "yes" })
     mockAuthenticate.mockImplementation(
       (_desc: string, _onSuccess: () => void, onFail: () => void) => {
@@ -501,7 +526,7 @@ describe("ViewBackupPhraseScreen", () => {
     expect(headerRightWasInstalled()).toBe(false)
   })
 
-  it("installs the header Copy button once biometric auth succeeds", async () => {
+  it("shows Copy and installs the header toggle once biometric auth succeeds", async () => {
     mockReadIsBiometricsEnabled.mockResolvedValue({ status: "yes" })
     mockAuthenticate.mockImplementation((_desc: string, onSuccess: () => void) => {
       onSuccess()
@@ -514,9 +539,9 @@ describe("ViewBackupPhraseScreen", () => {
     )
 
     await waitFor(() => expect(getByText("youth")).toBeTruthy())
+    expect(headerRightWasInstalled()).toBe(true)
 
-    const { getByText: getHeaderText } = renderHeaderRight()
-    fireEvent.press(getHeaderText(LL.BackupScreen.ManualBackup.Phrase.copy()))
+    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.copy()))
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -604,6 +629,158 @@ describe("ViewBackupPhraseScreen", () => {
       expect(mockToastShow).toHaveBeenCalledTimes(1)
       expect(queryByText("youth")).toBeNull()
       expect(mockUseWalletMnemonic).not.toHaveBeenCalled()
+    })
+  })
+
+  /** US-1 to US-3 of #4498: the SeedQR is a toggle inside the gated subtree, drawn
+   *  from the in-memory phrase, and leaves through nothing but the screen. */
+  describe("SeedQR view", () => {
+    /** A public test phrase from BIP39 tooling (valid checksum): never holds funds. */
+    const PHRASE =
+      "attack pizza motion avocado network gather crop fresh patrol unusual wild holiday"
+    const WORDS = PHRASE.split(" ")
+    const DIGITS = WORDS.map((word) =>
+      String(wordlists.english.indexOf(word)).padStart(4, "0"),
+    ).join("")
+
+    const originalFetch = global.fetch
+    const originalXhr = global.XMLHttpRequest
+    const mockFetch = jest.fn(() => {
+      throw new Error("no network on the backup phrase screen")
+    })
+    const mockXhr = jest.fn(() => {
+      throw new Error("no network on the backup phrase screen")
+    })
+
+    beforeEach(() => {
+      mockUseWalletMnemonic.mockReturnValue(PHRASE)
+      global.fetch = mockFetch as unknown as typeof fetch
+      global.XMLHttpRequest = mockXhr as unknown as typeof XMLHttpRequest
+    })
+
+    afterEach(() => {
+      global.fetch = originalFetch
+      global.XMLHttpRequest = originalXhr
+    })
+
+    const pressHeaderToggle = () => {
+      const { getByTestId, unmount } = renderHeaderRight()
+      const toggle = getByTestId("backup-phrase-view-toggle")
+      const label = toggle.props.accessibilityLabel
+      act(() => fireEvent.press(toggle))
+      unmount()
+      return label
+    }
+
+    const renderSeedQr = async () => {
+      const screen = render(
+        <ContextForScreen>
+          <ViewBackupPhraseScreen />
+        </ContextForScreen>,
+      )
+      await waitFor(() => expect(screen.getByText(WORDS[0])).toBeTruthy())
+      pressHeaderToggle()
+      await waitFor(() =>
+        expect(screen.getByTestId("backup-phrase-seed-qr")).toBeTruthy(),
+      )
+      return screen
+    }
+
+    /** Back from the drawn path to the modules, then read as a camera would. */
+    const readDrawnQr = (d: string) => {
+      const runs = [...d.matchAll(/M(\d+) (\d+)h(\d+)v1h-\d+z/g)].map((m) =>
+        m.slice(1, 4).map(Number),
+      )
+      const size = 25
+      const scale = 4
+      const side = (size + 8) * scale
+      const pixels = new Uint8ClampedArray(side * side * 4).fill(255)
+      runs.forEach(([col, row, run]) => {
+        for (let y = (row + 4) * scale; y < (row + 5) * scale; y += 1) {
+          for (let x = (col + 4) * scale; x < (col + 4 + run) * scale; x += 1) {
+            pixels.fill(0, (y * side + x) * 4, (y * side + x) * 4 + 3)
+          }
+        }
+      })
+      return jsQR(pixels, side, side)?.data
+    }
+
+    it("switches from the words to the SeedQR and back", async () => {
+      const { getByText, queryByText, queryByTestId } = await renderSeedQr()
+
+      expect(
+        getByText(LL.BackupScreen.ManualBackup.Phrase.doNotShareWarning()),
+      ).toBeTruthy()
+      expect(getByText(LL.BackupScreen.ManualBackup.Phrase.seedQrInfo())).toBeTruthy()
+      expect(queryByText(WORDS[0])).toBeNull()
+      expect(queryByTestId("backup-phrase-copy")).toBeNull()
+      expect(queryByText(LL.BackupScreen.ManualBackup.Phrase.testBackup())).toBeNull()
+
+      expect(pressHeaderToggle()).toBe(LL.BackupScreen.ManualBackup.Phrase.showAsWords())
+
+      await waitFor(() => expect(getByText(WORDS[0])).toBeTruthy())
+      expect(queryByTestId("backup-phrase-seed-qr")).toBeNull()
+      expect(getByText(LL.BackupScreen.ManualBackup.Phrase.copy())).toBeTruthy()
+      expect(getByText(LL.BackupScreen.ManualBackup.Phrase.testBackup())).toBeTruthy()
+    })
+
+    it("draws a QR that Blink's own scanner reads back as the same 12 words", async () => {
+      const { getByTestId } = await renderSeedQr()
+
+      const text = readDrawnQr(
+        within(getByTestId("backup-phrase-seed-qr")).UNSAFE_getByType(Path).props.d,
+      )
+      expect(text).toBe(DIGITS)
+      expect(decodeSeedQr({ text })).toEqual({ status: SeedQrStatus.Ok, words: WORDS })
+    })
+
+    it("gives the QR a fixed label and hides the modules from screen readers on both platforms", async () => {
+      const { getByTestId } = await renderSeedQr()
+
+      const qr = getByTestId("backup-phrase-seed-qr")
+      expect(qr.props).toMatchObject({
+        accessible: true,
+        accessibilityRole: "image",
+        accessibilityLabel: LL.BackupScreen.ManualBackup.Phrase.seedQrLabel(),
+      })
+      expect(qr.props.children.props).toMatchObject({
+        accessibilityElementsHidden: true,
+        importantForAccessibility: "no-hide-descendants",
+      })
+    })
+
+    it("sends the SeedQR digits nowhere: no network, storage, clipboard, toast or navigation", async () => {
+      const { toJSON } = await renderSeedQr()
+
+      expect(mockFetch).not.toHaveBeenCalled()
+      expect(mockXhr).not.toHaveBeenCalled()
+      expect(AsyncStorage.setItem).not.toHaveBeenCalled()
+      expect(AsyncStorage.multiSet).not.toHaveBeenCalled()
+      expect(AsyncStorage.mergeItem).not.toHaveBeenCalled()
+      expect(AsyncStorage.multiMerge).not.toHaveBeenCalled()
+      expect(mockCopyToClipboard).not.toHaveBeenCalled()
+      expect(mockToastShow).not.toHaveBeenCalled()
+      expect(mockNavigate).not.toHaveBeenCalled()
+      expect(mockPush).not.toHaveBeenCalled()
+      // Navigation options are persisted and logged state: the digits never go there.
+      expect(JSON.stringify(mockSetOptions.mock.calls)).not.toContain(DIGITS)
+      // Nor into any rendered prop or text.
+      expect(JSON.stringify(toJSON())).not.toContain(DIGITS)
+    })
+
+    it("draws no QR while the screen guard is still registering", async () => {
+      const registration = deferred<void>()
+      mockLeaseReady = registration.promise
+
+      const { queryByTestId } = render(
+        <ContextForScreen>
+          <ViewBackupPhraseScreen />
+        </ContextForScreen>,
+      )
+      await act(async () => {})
+
+      expect(queryByTestId("backup-phrase-seed-qr")).toBeNull()
+      expect(headerRightWasInstalled()).toBe(false)
     })
   })
 })

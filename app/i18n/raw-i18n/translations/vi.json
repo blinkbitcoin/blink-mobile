@@ -3861,7 +3861,11 @@
         "copy": "Sao chép",
         "continueButton": "Tiếp tục",
         "testBackup": "Kiểm tra bản sao lưu của bạn",
-        "doNotShareWarning": "Không cho bất kỳ ai xem điều này, kể cả bộ phận hỗ trợ"
+        "doNotShareWarning": "Không cho bất kỳ ai xem điều này, kể cả bộ phận hỗ trợ",
+        "showAsQr": "Hiển thị dưới dạng mã QR",
+        "showAsWords": "Hiển thị dưới dạng từ",
+        "seedQrLabel": "Mã QR của cụm từ sao lưu",
+        "seedQrInfo": "Quét mã QR này sẽ nhập khóa của bạn vào thiết bị khác"
       },
       "Confirm": {
         "headerTitle": "Xác nhận cụm từ sao lưu",

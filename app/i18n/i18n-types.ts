@@ -12996,6 +12996,22 @@ type RootTranslation = {
 				 * D​o​ ​n​o​t​ ​s​h​o​w​ ​t​h​i​s​ ​t​o​ ​a​n​y​o​n​e​,​ ​i​n​c​l​u​d​i​n​g​ ​s​u​p​p​o​r​t
 				 */
 				doNotShareWarning: string
+				/**
+				 * S​h​o​w​ ​a​s​ ​Q​R​ ​c​o​d​e
+				 */
+				showAsQr: string
+				/**
+				 * S​h​o​w​ ​a​s​ ​w​o​r​d​s
+				 */
+				showAsWords: string
+				/**
+				 * B​a​c​k​u​p​ ​p​h​r​a​s​e​ ​Q​R​ ​c​o​d​e
+				 */
+				seedQrLabel: string
+				/**
+				 * S​c​a​n​n​i​n​g​ ​t​h​i​s​ ​Q​R​ ​i​m​p​o​r​t​s​ ​y​o​u​r​ ​k​e​y​s​ ​o​n​ ​a​n​o​t​h​e​r​ ​d​e​v​i​c​e
+				 */
+				seedQrInfo: string
 			}
 			Confirm: {
 				/**
@@ -27270,6 +27286,22 @@ export type TranslationFunctions = {
 				 * Do not show this to anyone, including support
 				 */
 				doNotShareWarning: () => LocalizedString
+				/**
+				 * Show as QR code
+				 */
+				showAsQr: () => LocalizedString
+				/**
+				 * Show as words
+				 */
+				showAsWords: () => LocalizedString
+				/**
+				 * Backup phrase QR code
+				 */
+				seedQrLabel: () => LocalizedString
+				/**
+				 * Scanning this QR imports your keys on another device
+				 */
+				seedQrInfo: () => LocalizedString
 			}
 			Confirm: {
 				/**
