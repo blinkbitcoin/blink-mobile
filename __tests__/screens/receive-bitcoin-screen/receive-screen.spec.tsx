@@ -51,6 +51,7 @@ jest.mock("@react-native-firebase/analytics", () => () => ({
 }))
 
 jest.mock("@react-navigation/native", () => ({
+  NavigationContext: jest.requireActual("@react-navigation/native").NavigationContext,
   useNavigation: () => ({ navigate: jest.fn() }),
   useFocusEffect: (cb: () => void) => cb(),
 }))
