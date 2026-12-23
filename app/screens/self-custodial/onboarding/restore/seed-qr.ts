@@ -42,6 +42,16 @@ const decodeStandard = (digits: string): SeedQrResult => {
     : { status: SeedQrStatus.Invalid }
 }
 
+/** The Standard SeedQR digits for a 12-word phrase, the inverse of `decodeStandard`.
+ *  Null for anything `decodeStandard` would reject: a wrong length, a word off the
+ *  wordlist or a bad checksum. */
+export const encodeStandardSeedQr = (words: readonly string[]): string | null => {
+  if (words.length * DIGITS_PER_WORD !== STANDARD_12_LENGTH) return null
+  if (!validateMnemonic(words.join(" "), WORDLIST)) return null
+  const indexes = words.map((word) => WORDLIST.indexOf(word))
+  return indexes.map((index) => String(index).padStart(DIGITS_PER_WORD, "0")).join("")
+}
+
 const PRINTABLE_ASCII_MIN = 0x20
 const PRINTABLE_ASCII_MAX = 0x7e
 

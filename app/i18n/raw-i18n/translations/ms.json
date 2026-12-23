@@ -3861,7 +3861,11 @@
         "copy": "Salin",
         "continueButton": "Teruskan",
         "testBackup": "Uji sandaran anda",
-        "doNotShareWarning": "Jangan tunjukkan ini kepada sesiapa termasuk sokongan"
+        "doNotShareWarning": "Jangan tunjukkan ini kepada sesiapa termasuk sokongan",
+        "showAsQr": "Tunjukkan sebagai kod QR",
+        "showAsWords": "Tunjukkan sebagai perkataan",
+        "seedQrLabel": "Kod QR frasa sandaran",
+        "seedQrInfo": "Mengimbas QR ini mengimport kunci anda ke peranti lain"
       },
       "Confirm": {
         "headerTitle": "Sahkan frasa sandaran",

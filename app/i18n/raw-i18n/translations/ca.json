@@ -3861,7 +3861,11 @@
         "copy": "Copiar",
         "continueButton": "Continua",
         "testBackup": "Prova la teva còpia de seguretat",
-        "doNotShareWarning": "No ho mostris a ningú, ni tan sols a l'assistència"
+        "doNotShareWarning": "No ho mostris a ningú, ni tan sols a l'assistència",
+        "showAsQr": "Mostra com a codi QR",
+        "showAsWords": "Mostra com a paraules",
+        "seedQrLabel": "Codi QR de la frase de còpia de seguretat",
+        "seedQrInfo": "Escanejar aquest QR importa les teves claus en un altre dispositiu"
       },
       "Confirm": {
         "headerTitle": "Confirma la frase de còpia de seguretat",

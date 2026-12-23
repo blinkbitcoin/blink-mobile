@@ -3861,7 +3861,11 @@
         "copy": "Kopírovat",
         "continueButton": "Pokračovat",
         "testBackup": "Otestujte zálohu",
-        "doNotShareWarning": "Neukazujte to nikomu, ani podpoře"
+        "doNotShareWarning": "Neukazujte to nikomu, ani podpoře",
+        "showAsQr": "Zobrazit jako QR kód",
+        "showAsWords": "Zobrazit jako slova",
+        "seedQrLabel": "QR kód záložní fráze",
+        "seedQrInfo": "Naskenováním tohoto QR se vaše klíče importují do jiného zařízení"
       },
       "Confirm": {
         "headerTitle": "Potvrďte záložní frázi",

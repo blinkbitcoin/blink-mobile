@@ -3861,7 +3861,11 @@
                 "copy": "Copia",
                 "continueButton": "Continua",
                 "testBackup": "Verifica il tuo backup",
-                "doNotShareWarning": "Non mostrarlo a nessuno, nemmeno all'assistenza"
+                "doNotShareWarning": "Non mostrarlo a nessuno, nemmeno all'assistenza",
+                "showAsQr": "Mostra come codice QR",
+                "showAsWords": "Mostra come parole",
+                "seedQrLabel": "Codice QR della frase di recupero",
+                "seedQrInfo": "Scansionando questo QR importi le tue chiavi su un altro dispositivo"
             },
             "Confirm": {
                 "headerTitle": "Conferma frase di backup",

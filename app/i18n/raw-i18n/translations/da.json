@@ -3861,7 +3861,11 @@
         "copy": "Kopiér",
         "continueButton": "Fortsæt",
         "testBackup": "Test din backup",
-        "doNotShareWarning": "Vis ikke dette til nogen, heller ikke support"
+        "doNotShareWarning": "Vis ikke dette til nogen, heller ikke support",
+        "showAsQr": "Vis som QR-kode",
+        "showAsWords": "Vis som ord",
+        "seedQrLabel": "QR-kode til gendannelsesfrase",
+        "seedQrInfo": "Hvis denne QR scannes, importeres dine nøgler på en anden enhed"
       },
       "Confirm": {
         "headerTitle": "Bekræft backup-sætning",
