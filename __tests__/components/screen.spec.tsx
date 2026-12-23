@@ -144,6 +144,7 @@ const createNavigation = (initiallyFocused: boolean) => {
     navigation: navigation as unknown as React.ContextType<typeof NavigationContext>,
     focus: () => emit("focus"),
     blur: () => emit("blur"),
+    listenerCount: () => listeners.focus.size + listeners.blur.size,
   }
 }
 
@@ -182,6 +183,19 @@ describe("Screen status bar", () => {
       </NavigationContext.Provider>,
     )
     expect(statusBars(view)).toEqual([])
+  })
+
+  it("stops listening for focus changes once unmounted", () => {
+    const { navigation, listenerCount } = createNavigation(true)
+    const view = render(
+      <NavigationContext.Provider value={navigation}>
+        <Screen />
+      </NavigationContext.Provider>,
+    )
+    expect(listenerCount()).toBe(2)
+
+    view.unmount()
+    expect(listenerCount()).toBe(0)
   })
 
   /** Tabs stay mounted, and React Native applies the last mounted StatusBar entry. */
