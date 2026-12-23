@@ -3,11 +3,36 @@ import { KeyboardAvoidingView, StatusBar, View } from "react-native"
 import { SafeAreaView, Edge } from "react-native-safe-area-context"
 import { ScrollView } from "react-native-gesture-handler"
 
+import { NavigationContext } from "@react-navigation/native"
 import { useTheme } from "@rn-vui/themed"
 
 import { isIos } from "../../utils/helper"
 import { isNonScrolling, offsets, presets } from "./screen.presets"
 import { ScreenProps } from "./screen.props"
+
+/**
+ * React Native's StatusBar applies the most recently mounted entry, and tab and stack
+ * screens stay mounted once they lose focus. A screen that has gone to the background
+ * would keep its bar style on top of the one in front, so only the focused screen renders
+ * an entry. Outside a navigator there is nothing to lose focus to.
+ */
+const useIsScreenFocused = (): boolean => {
+  const navigation = React.useContext(NavigationContext)
+  const [isFocused, setIsFocused] = React.useState(() => navigation?.isFocused() ?? true)
+
+  React.useEffect(() => {
+    if (!navigation) return
+    setIsFocused(navigation.isFocused())
+    const unsubscribeFocus = navigation.addListener("focus", () => setIsFocused(true))
+    const unsubscribeBlur = navigation.addListener("blur", () => setIsFocused(false))
+    return () => {
+      unsubscribeFocus()
+      unsubscribeBlur()
+    }
+  }, [navigation])
+
+  return isFocused
+}
 
 function ScreenWithoutScrolling(props: ScreenProps) {
   const {
@@ -15,6 +40,7 @@ function ScreenWithoutScrolling(props: ScreenProps) {
   } = useTheme()
 
   const statusBarContent = mode === "light" ? "dark-content" : "light-content"
+  const isFocused = useIsScreenFocused()
 
   const preset = presets.fixed
   const style = props.style || {}
@@ -40,10 +66,12 @@ function ScreenWithoutScrolling(props: ScreenProps) {
         props.keyboardVerticalOffset ?? offsets[props.keyboardOffset || "none"]
       }
     >
-      <StatusBar
-        barStyle={props.statusBar || statusBarContent}
-        backgroundColor={colors.backgroundDefault}
-      />
+      {isFocused && (
+        <StatusBar
+          barStyle={props.statusBar || statusBarContent}
+          backgroundColor={colors.backgroundDefault}
+        />
+      )}
       <Wrapper style={[preset.inner, style]} edges={edges}>
         {props.children}
       </Wrapper>
@@ -57,6 +85,7 @@ function ScreenWithScrolling(props: ScreenProps) {
   } = useTheme()
 
   const statusBarContent = mode === "light" ? "dark-content" : "light-content"
+  const isFocused = useIsScreenFocused()
 
   const preset = presets.scroll
   const style = props.style || {}
@@ -81,10 +110,12 @@ function ScreenWithScrolling(props: ScreenProps) {
         props.keyboardVerticalOffset ?? offsets[props.keyboardOffset || "none"]
       }
     >
-      <StatusBar
-        barStyle={props.statusBar || statusBarContent}
-        backgroundColor={colors.backgroundDefault}
-      />
+      {isFocused && (
+        <StatusBar
+          barStyle={props.statusBar || statusBarContent}
+          backgroundColor={colors.backgroundDefault}
+        />
+      )}
       <Wrapper style={[preset.outer, backgroundStyle]} edges={edges}>
         <ScrollView
           {...props}

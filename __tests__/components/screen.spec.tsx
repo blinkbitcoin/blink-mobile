@@ -1,6 +1,8 @@
+import { it } from "@jest/globals"
 import React from "react"
-import { KeyboardAvoidingView, Text } from "react-native"
-import { render } from "@testing-library/react-native"
+import { KeyboardAvoidingView, StatusBar, Text } from "react-native"
+import { act, render } from "@testing-library/react-native"
+import { NavigationContext } from "@react-navigation/native"
 
 import { Screen } from "@app/components/screen"
 
@@ -116,5 +118,93 @@ describe("Screen keyboard avoidance", () => {
     expect(
       keyboardAvoidingProps({ preset: "scroll", avoidKeyboardEnabled: false }).enabled,
     ).toBe(false)
+  })
+})
+
+type FocusEvent = "focus" | "blur"
+
+const createNavigation = (initiallyFocused: boolean) => {
+  let focused = initiallyFocused
+  const listeners: Record<FocusEvent, Set<() => void>> = {
+    focus: new Set(),
+    blur: new Set(),
+  }
+  const navigation = {
+    isFocused: () => focused,
+    addListener: (event: FocusEvent, listener: () => void) => {
+      listeners[event].add(listener)
+      return () => listeners[event].delete(listener)
+    },
+  }
+  const emit = (event: FocusEvent) => {
+    focused = event === "focus"
+    act(() => listeners[event].forEach((listener) => listener()))
+  }
+  return {
+    navigation: navigation as unknown as React.ContextType<typeof NavigationContext>,
+    focus: () => emit("focus"),
+    blur: () => emit("blur"),
+  }
+}
+
+describe("Screen status bar", () => {
+  const statusBars = (view: ReturnType<typeof render>) =>
+    view.UNSAFE_queryAllByType(StatusBar).map((bar) => bar.props.barStyle)
+
+  it("renders the theme's bar style outside a navigator", () => {
+    expect(statusBars(renderScreen())).toEqual(["dark-content"])
+  })
+
+  it.each(["fixed", "scroll"] as const)(
+    "renders its bar only while focused (%s preset)",
+    (preset) => {
+      const { navigation, focus, blur } = createNavigation(true)
+      const view = render(
+        <NavigationContext.Provider value={navigation}>
+          <Screen preset={preset} statusBar="light-content" />
+        </NavigationContext.Provider>,
+      )
+      expect(statusBars(view)).toEqual(["light-content"])
+
+      blur()
+      expect(statusBars(view)).toEqual([])
+
+      focus()
+      expect(statusBars(view)).toEqual(["light-content"])
+    },
+  )
+
+  it("renders no bar for a screen mounted in the background", () => {
+    const { navigation } = createNavigation(false)
+    const view = render(
+      <NavigationContext.Provider value={navigation}>
+        <Screen />
+      </NavigationContext.Provider>,
+    )
+    expect(statusBars(view)).toEqual([])
+  })
+
+  /** Tabs stay mounted, and React Native applies the last mounted StatusBar entry. */
+  it("gives Home its own bar style back after leaving the Earn tab", () => {
+    const home = createNavigation(true)
+    const earn = createNavigation(false)
+    const view = render(
+      <>
+        <NavigationContext.Provider value={home.navigation}>
+          <Screen />
+        </NavigationContext.Provider>
+        <NavigationContext.Provider value={earn.navigation}>
+          <Screen statusBar="light-content" />
+        </NavigationContext.Provider>
+      </>,
+    )
+
+    home.blur()
+    earn.focus()
+    expect(statusBars(view)).toEqual(["light-content"])
+
+    earn.blur()
+    home.focus()
+    expect(statusBars(view)).toEqual(["dark-content"])
   })
 })
