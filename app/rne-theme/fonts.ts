@@ -12,5 +12,4 @@ export const fonts = {
   regular: "SourceSansPro-Regular",
   bold: "SourceSansPro-Bold",
   italic: "SourceSansPro-Italic",
-  boldItalic: "SourceSansPro-BoldItalic",
 } as const
