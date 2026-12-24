@@ -11,6 +11,7 @@ import {
   ConvertErrorCode,
   PaymentResultStatus,
   type ConvertParams,
+  type ConvertQuote,
   type PaymentError,
 } from "@app/types/payment"
 import { reportError } from "@app/utils/error-logging"
@@ -35,6 +36,7 @@ const conversionErrorMessage = (
     [ConvertErrorCode.HistoryUnavailable]: LL.errors.generic,
     [ConvertErrorCode.ConversionFailed]: LL.errors.generic,
     [ConvertErrorCode.AlreadyConverted]: LL.SelfCustodialError.convertedMeanwhile,
+    [ConvertErrorCode.PriceMoved]: LL.SendBitcoinConfirmationScreen.priceMovedBody,
   }
   const translate = error?.code === undefined ? undefined : ownWords[error.code]
   return translate?.() ?? error?.message ?? LL.errors.generic()
@@ -51,6 +53,8 @@ export type SelfCustodialConversionFlow = {
   isQuoting: boolean
   hasQuoteError: boolean
   feeText: string
+  /** What the quote shown delivers, once there is one. */
+  toAmount?: ConvertQuote["toAmount"]
   canExecute: boolean
   execute: () => Promise<void>
   requote: () => void
@@ -153,6 +157,7 @@ export const useSelfCustodialConversion = ({
     isQuoting,
     hasQuoteError,
     feeText,
+    toAmount: quote?.toAmount,
     canExecute: quote !== null,
     execute,
     requote,

@@ -307,5 +307,12 @@ export const executeAutoConvert = async (
   if (isEarlierSettledNow) {
     return { status: AutoConvertStatus.Deferred, retryAfterMs: 0 }
   }
+  /** Nothing went out: the SDK refused its quote as the price moved, at the send and once
+   *  more (0.32). Tried again after the cooldown on a new quote, as the user slides again
+   *  on theirs, rather than spend one of the receive's attempts. */
+  const isPriceMoved = errorCode === ConvertErrorCode.PriceMoved
+  if (isPriceMoved) {
+    return { status: AutoConvertStatus.Deferred, retryAfterMs: 0 }
+  }
   return { status: AutoConvertStatus.Failed }
 }

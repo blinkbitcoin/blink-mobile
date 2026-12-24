@@ -133,11 +133,12 @@ describe("buildMigrationTransferRequest", () => {
       paymentMethod: {
         tag: "Bolt11Invoice",
         inner: {
-          description: "",
+          description: { tag: "Memo", inner: { memo: "" } },
           amountSats: undefined,
           expirySecs: 24 * 60 * 60,
           paymentHash: undefined,
           receiverIdentityPublicKey: undefined,
+          preimage: undefined,
         },
       },
     })

@@ -7,6 +7,9 @@ import {
 } from "@app/self-custodial/bridge/receive"
 
 jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
+  Bolt11InvoiceDescription: {
+    Memo: jest.fn().mockImplementation((inner: unknown) => ({ tag: "Memo", inner })),
+  },
   ReceivePaymentRequest: { create: (p: Record<string, unknown>) => p },
   ReceivePaymentMethod: {
     BitcoinAddress: jest
@@ -105,7 +108,7 @@ describe("createReceiveLightning", () => {
     currencyCode: "BTC" as const,
   })
 
-  it("passes amount, memo and expiry through to the SDK, naming no other receiver", async () => {
+  it("passes amount, memo and expiry through to the SDK, naming no other receiver and no preimage", async () => {
     const { sdk, receivePayment } = buildSdk("lnbc1invoice")
 
     const result = await createReceiveLightning(sdk)({
@@ -116,11 +119,12 @@ describe("createReceiveLightning", () => {
 
     expect(result).toEqual({ invoice: "lnbc1invoice" })
     expect(methodInnerOf(receivePayment)).toStrictEqual({
-      description: "coffee",
+      description: { tag: "Memo", inner: { memo: "coffee" } },
       amountSats: BigInt(5000),
       expirySecs: 600,
       paymentHash: undefined,
       receiverIdentityPublicKey: undefined,
+      preimage: undefined,
     })
   })
 
@@ -130,11 +134,12 @@ describe("createReceiveLightning", () => {
     await createReceiveLightning(sdk)({})
 
     expect(methodInnerOf(receivePayment)).toStrictEqual({
-      description: "",
+      description: { tag: "Memo", inner: { memo: "" } },
       amountSats: undefined,
       expirySecs: undefined,
       paymentHash: undefined,
       receiverIdentityPublicKey: undefined,
+      preimage: undefined,
     })
   })
 

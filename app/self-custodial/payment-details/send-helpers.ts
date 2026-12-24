@@ -57,7 +57,12 @@ import {
   type ScRail,
   type SettlementTelemetry,
 } from "../measurement"
-import { classifySdkError, QuoteMovedError, SelfCustodialErrorCode } from "../sdk-error"
+import {
+  classifySdkError,
+  isPriceMovedRefusal,
+  QuoteMovedError,
+  SelfCustodialErrorCode,
+} from "../sdk-error"
 
 import {
   grantSendAnyway,
@@ -415,7 +420,11 @@ const reportSendFailure = (
   err: unknown,
 ): { __typename: "GraphQLApplicationError"; message: string } => {
   // A moved quote is the rule working, not a failure to report.
-  if (!(err instanceof QuoteMovedError)) reportError(scope, err)
+  if (isPriceMovedRefusal(err)) {
+    measure(ScEvent.ConversionPriceMoved, { source: "payment", attempt: "1" })
+  } else if (!(err instanceof QuoteMovedError)) {
+    reportError(scope, err)
+  }
   return { __typename: "GraphQLApplicationError", message: classifySdkError(err) }
 }
 

@@ -54,6 +54,16 @@ jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
   connect: (...args: unknown[]) => mockConnect(...args),
   defaultConfig: (...args: unknown[]) => mockDefaultConfig(...args),
   initLogging: jest.fn(),
+  PaymentType: { Send: 0, Receive: 1 },
+  PaymentDetails: {
+    Spark: { instanceOf: (obj: { tag?: string }) => obj?.tag === "Spark" },
+    Token: { instanceOf: (obj: { tag?: string }) => obj?.tag === "Token" },
+  },
+  ConversionInfo: { Amm: { instanceOf: (obj: { tag?: string }) => obj?.tag === "Amm" } },
+  ConversionPurpose: {
+    SelfTransfer: { instanceOf: (obj: { tag?: string }) => obj?.tag === "SelfTransfer" },
+  },
+  ConversionStatus: { Pending: 0, Completed: 1, Failed: 2, RefundNeeded: 3, Refunded: 4 },
 }))
 
 const mockGenerateMnemonic = jest.fn().mockReturnValue("word1 word2 word3")
@@ -100,6 +110,7 @@ jest.mock("@app/self-custodial/logging", () => ({
   createSdkLogListener: jest.fn().mockReturnValue({ log: jest.fn() }),
 }))
 
+import { it } from "@jest/globals"
 import { Network } from "@breeztech/breez-sdk-spark-react-native"
 
 import {
@@ -249,7 +260,9 @@ describe("initSdk", () => {
     expect(config).not.toHaveProperty("stableBalanceConfig")
   })
 
-  it("configures Stable Balance with the regtest token a build names", async () => {
+  /** 0.32 converts on mainnet only, so a regtest token would open a dollar wallet that
+   *  cannot convert. */
+  it("leaves Stable Balance out on regtest even when the build names a token", async () => {
     mockConfig.SPARK_REGTEST_TOKEN_IDENTIFIER = "btknrt1-test"
     mockConnect.mockResolvedValue(makeSdk())
 
@@ -266,11 +279,7 @@ describe("initSdk", () => {
     }
 
     const { config } = mockConnect.mock.calls[0][0]
-    expect(config.stableBalanceConfig).toEqual(
-      expect.objectContaining({
-        tokens: [{ label: "USDB", tokenIdentifier: "btknrt1-test" }],
-      }),
-    )
+    expect(config).not.toHaveProperty("stableBalanceConfig")
   })
 
   /** The bridge and mappers read the token without being handed the network. */
@@ -421,13 +430,70 @@ describe("addSdkEventListener / removeSdkEventListener", () => {
     jest.clearAllMocks()
   })
 
-  it("addSdkEventListener forwards the onEvent callback", () => {
-    const sdk = makeSdk()
-    const onEvent = jest.fn()
+  const RECEIVE = 1
+  const COMPLETED = 1
+  const PENDING = 0
 
-    addSdkEventListener(sdk as never, onEvent)
+  /** A payment received as the leg of a conversion, with the purpose and status given. */
+  const conversionReceive = (purpose: string, status: number) => ({
+    id: "rcv-conversion",
+    paymentType: RECEIVE,
+    details: {
+      tag: "Token",
+      inner: {
+        conversionInfo: { tag: "Amm", inner: { status, purpose: { tag: purpose } } },
+      },
+    },
+  })
 
-    expect(mockAddEventListener).toHaveBeenCalledWith({ onEvent })
+  /** What the app's listener hears once an event went through the bridge's own. */
+  const heardOf = async (event: unknown) => {
+    const onEvent = jest.fn().mockResolvedValue(undefined)
+    addSdkEventListener(makeSdk() as never, onEvent)
+    const [{ onEvent: sdkListener }] = mockAddEventListener.mock.calls[0]
+    await sdkListener(event)
+    return onEvent
+  }
+
+  it("addSdkEventListener passes the SDK's events on", async () => {
+    const synced = { tag: "Synced" }
+
+    const onEvent = await heardOf(synced)
+
+    expect(onEvent).toHaveBeenCalledWith(synced)
+  })
+
+  /** 0.32 lets these through where 0.31 kept every conversion leg's events back
+   *  (`is_reported_self_transfer`); the app would take one for a payment received. */
+  it.each([
+    "PaymentSucceeded",
+    "PaymentPending",
+    "PaymentFailed",
+    "PaymentMetadataUpdated",
+  ])(
+    "keeps back %s for the delivery of a completed transfer of the user's own",
+    async (tag) => {
+      const event = {
+        tag,
+        inner: { payment: conversionReceive("SelfTransfer", COMPLETED) },
+      }
+
+      const onEvent = await heardOf(event)
+
+      expect(onEvent).not.toHaveBeenCalled()
+    },
+  )
+
+  it.each([
+    ["a payment received from someone", { id: "rcv", paymentType: RECEIVE }],
+    ["a Stable Balance sweep's delivery", conversionReceive("AutoConversion", COMPLETED)],
+    ["a transfer's delivery still settling", conversionReceive("SelfTransfer", PENDING)],
+  ])("passes on the event of %s", async (_label, payment) => {
+    const event = { tag: "PaymentSucceeded", inner: { payment } }
+
+    const onEvent = await heardOf(event)
+
+    expect(onEvent).toHaveBeenCalledWith(event)
   })
 
   it("removeSdkEventListener forwards the listener id", () => {
