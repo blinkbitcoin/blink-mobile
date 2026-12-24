@@ -66,6 +66,7 @@ const SdkError_Tags = {
   CrossChainDisabled: "CrossChainDisabled",
   DepositTooSmall: "DepositTooSmall",
   TokenAllowance: "TokenAllowance",
+  ConversionAmountOutOfRange: "ConversionAmountOutOfRange",
   Generic: "Generic",
 }
 
@@ -143,6 +144,9 @@ module.exports = {
     }),
   },
   ReceivePaymentRequest: { create: (p) => p },
+  Bolt11InvoiceDescription: {
+    Memo: jest.fn().mockImplementation((args) => ({ tag: "Memo", inner: args })),
+  },
   ReceivePaymentMethod: {
     SparkAddress: jest.fn().mockImplementation(() => ({ tag: "SparkAddress" })),
     SparkInvoice: jest

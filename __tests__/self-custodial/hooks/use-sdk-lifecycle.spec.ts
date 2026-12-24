@@ -1,8 +1,14 @@
 import { Network as mockSparkNetwork } from "@breeztech/breez-sdk-spark-react-native"
 import { renderHook, act, waitFor } from "@testing-library/react-native"
+import { AppState } from "react-native"
 
 import { ActiveWalletStatus } from "@app/types/wallet"
 import { useSdkLifecycle } from "@app/self-custodial/hooks/use-sdk-lifecycle"
+import { onNewDeposits } from "@app/self-custodial/providers/new-deposits"
+import {
+  emitSucceededPayment,
+  onSucceededPayment,
+} from "@app/self-custodial/providers/succeeded-payments"
 
 jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
   Network: { Mainnet: 0, Regtest: 1 },
@@ -22,6 +28,13 @@ jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
 
 jest.mock("@app/self-custodial/hooks/use-spark-network", () => ({
   useSparkNetwork: () => mockSparkNetwork.Regtest,
+}))
+
+/** Whether the account's SDK storage directory was there before connect. */
+const mockStorageExists = jest.fn()
+jest.mock("react-native-fs", () => ({
+  __esModule: true,
+  default: { exists: (...args: unknown[]) => mockStorageExists(...args) },
 }))
 
 const mockScopeLostAttemptsTo = jest.fn()
@@ -139,6 +152,7 @@ const buildSdk = (id: string) => ({ id }) as unknown as object
 
 const resetMocks = () => {
   jest.clearAllMocks()
+  mockStorageExists.mockResolvedValue(true)
   mockDepositClaimLeewayVbyte = 7
   mockReadMnemonicWithStatus.mockResolvedValue({
     status: "found",
@@ -956,6 +970,43 @@ describe("useSdkLifecycle: connectivity and retries", () => {
     })
   })
 
+  /** A sync that failed is tried again on the SDK's own interval, a minute, in 0.27.1 as
+   *  in 0.32 (a failed wallet sync still resolves, `sdk/runtime/client.rs`): the app's
+   *  10-second poll only refreshes what the wallets show. */
+  describe("the 10-second poll", () => {
+    const pollOf = (setIntervalSpy: jest.SpyInstance) =>
+      setIntervalSpy.mock.calls.find(([, ms]) => ms === 10000)?.[0] as () => void
+
+    /** The jest setup mocks `currentState` as a function, so the test sets the state it
+     *  runs in and puts the mock back afterwards. */
+    const appState = AppState as unknown as { currentState: unknown }
+    const mockedCurrentState = appState.currentState
+
+    afterEach(() => {
+      appState.currentState = mockedCurrentState
+      jest.restoreAllMocks()
+    })
+
+    it("asks the SDK for no sync while the app is active", async () => {
+      appState.currentState = "active"
+      const setIntervalSpy = jest.spyOn(global, "setInterval")
+      const sdk = { id: "sdk-1", getInfo: jest.fn(), syncWallet: jest.fn() }
+      mockInitSdk.mockResolvedValue(sdk)
+      const listener = captureListener()
+
+      renderHook(() => useSdkLifecycle("acct-1", 0))
+      await waitFor(() => {
+        expect(listener.current).not.toBeNull()
+      })
+      await act(async () => {
+        pollOf(setIntervalSpy)()
+      })
+
+      expect(sdk.syncWallet).not.toHaveBeenCalled()
+      expect(sdk.getInfo).not.toHaveBeenCalled()
+    })
+  })
+
   describe("retryCount as effect dependency", () => {
     it("retries the entire init flow when retryCount changes", async () => {
       mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
@@ -1165,5 +1216,204 @@ describe("useSdkLifecycle paging when the account switches or a page fails", () 
     expect(result.current.loadingMore).toBe(false)
     expect(result.current.hasMoreTransactions).toBe(false)
     expect(result.current.allTransactions).toEqual([{ id: "older-payment-of-b" }])
+  })
+})
+
+describe("useSdkLifecycle: payment observers", () => {
+  beforeEach(resetMocks)
+
+  /** The splash hears a payment ahead of the refresh. The refresh and the id behind the
+   *  stable-balance conversion must land whatever that observer does. */
+  it("refreshes and surfaces the payment when a succeeded-payment observer throws", async () => {
+    mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
+    const listener = captureListener()
+    const unsubscribe = onSucceededPayment(() => {
+      throw new Error("observer broke")
+    })
+
+    const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+
+    await waitFor(() => {
+      expect(listener.current).not.toBeNull()
+    })
+
+    const snapshotCallsBefore = mockGetSnapshot.mock.calls.length
+
+    await act(async () => {
+      await listener.current?.({
+        tag: "PaymentSucceeded",
+        inner: { payment: { id: "p1", paymentType: 1, method: 0, status: 0 } },
+      })
+    })
+    unsubscribe()
+
+    expect(mockGetSnapshot.mock.calls).toHaveLength(snapshotCallsBefore + 1)
+    expect(result.current.lastReceivedPaymentId).toBe("p1")
+  })
+
+  it("refreshes when a new-deposits observer throws", async () => {
+    mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
+    const listener = captureListener()
+    const unsubscribe = onNewDeposits(() => {
+      throw new Error("observer broke")
+    })
+
+    renderHook(() => useSdkLifecycle("acct-1", 0))
+
+    await waitFor(() => {
+      expect(listener.current).not.toBeNull()
+    })
+    await act(async () => {
+      await listener.current?.({ tag: "Synced" })
+    })
+
+    const snapshotCallsBefore = mockGetSnapshot.mock.calls.length
+
+    await act(async () => {
+      await listener.current?.({
+        tag: "NewDeposits",
+        inner: { newDeposits: [{ txid: "t1", vout: 0 }] },
+      })
+    })
+    unsubscribe()
+
+    expect(mockGetSnapshot.mock.calls).toHaveLength(snapshotCallsBefore + 1)
+  })
+
+  const payment = (id: string) => ({ id, paymentType: 1, method: 0, status: 0 })
+  const deposit = (txid: string, isMature: boolean) => ({ txid, vout: 0, isMature })
+
+  /** Connects, and hands back what the splash's `NewDeposits` observer heard. */
+  const connectWithDepositObserver = async () => {
+    mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
+    const listener = captureListener()
+    const heard: Array<Array<{ txid: string }>> = []
+    const unsubscribe = onNewDeposits((deposits) => {
+      heard.push([...deposits] as Array<{ txid: string }>)
+    })
+    const hook = renderHook(() => useSdkLifecycle("acct-1", 0))
+    await waitFor(() => {
+      expect(listener.current).not.toBeNull()
+    })
+    const send = async (event: { tag: string; inner?: unknown }) => {
+      await act(async () => {
+        await listener.current?.(event)
+      })
+    }
+    return { heard, send, unsubscribe, hook }
+  }
+
+  it("drops the deposits the first sync turns up and forwards later ones", async () => {
+    const { heard, send, unsubscribe } = await connectWithDepositObserver()
+
+    await send({ tag: "NewDeposits", inner: { newDeposits: [deposit("old", false)] } })
+    await send({ tag: "Synced" })
+    await send({ tag: "NewDeposits", inner: { newDeposits: [deposit("new", false)] } })
+    unsubscribe()
+
+    expect(heard).toEqual([[expect.objectContaining({ txid: "new" })]])
+  })
+
+  /** A restore whose first deposit scan failed: the next scan reports the old unclaimed
+   *  deposits as new. A live one comes from the mempool, immature. */
+  it("on storage created by this connect, forwards only immature deposits", async () => {
+    mockStorageExists.mockResolvedValue(false)
+    const { heard, send, unsubscribe } = await connectWithDepositObserver()
+
+    await send({ tag: "Synced" })
+    await send({
+      tag: "NewDeposits",
+      inner: { newDeposits: [deposit("old", true), deposit("live", false)] },
+    })
+    await send({ tag: "NewDeposits", inner: { newDeposits: [deposit("old-2", true)] } })
+    unsubscribe()
+
+    expect(mockStorageExists).toHaveBeenCalledWith("/tmp/acct-1")
+    expect(heard).toEqual([[expect.objectContaining({ txid: "live" })]])
+  })
+
+  /** It confirmed while the app was in the background: a real arrival. */
+  it("on storage that already existed, forwards a mature deposit", async () => {
+    const { heard, send, unsubscribe } = await connectWithDepositObserver()
+
+    await send({ tag: "Synced" })
+    await send({
+      tag: "NewDeposits",
+      inner: { newDeposits: [deposit("confirmed", true)] },
+    })
+    unsubscribe()
+
+    expect(heard).toEqual([[expect.objectContaining({ txid: "confirmed" })]])
+  })
+
+  it("treats storage it cannot check as existing", async () => {
+    mockStorageExists.mockRejectedValue(new Error("unreadable"))
+    const { heard, send, unsubscribe, hook } = await connectWithDepositObserver()
+
+    await send({ tag: "Synced" })
+    await send({
+      tag: "NewDeposits",
+      inner: { newDeposits: [deposit("confirmed", true)] },
+    })
+    unsubscribe()
+
+    expect(hook.result.current.sdk).not.toBeNull()
+    expect(heard).toEqual([[expect.objectContaining({ txid: "confirmed" })]])
+  })
+
+  it("marks a success live when the same payment was reported pending first", async () => {
+    mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
+    const listener = captureListener()
+    const live: boolean[] = []
+    const unsubscribe = onSucceededPayment((_payment, info) => {
+      live.push(info.claimSeenLive)
+    })
+    renderHook(() => useSdkLifecycle("acct-1", 0))
+    await waitFor(() => {
+      expect(listener.current).not.toBeNull()
+    })
+
+    await act(async () => {
+      await listener.current?.({
+        tag: "PaymentPending",
+        inner: { payment: payment("p1") },
+      })
+      await listener.current?.({
+        tag: "PaymentSucceeded",
+        inner: { payment: payment("p1") },
+      })
+      await listener.current?.({
+        tag: "PaymentSucceeded",
+        inner: { payment: payment("p2") },
+      })
+    })
+    unsubscribe()
+
+    expect(live).toEqual([true, false])
+  })
+
+  it("forgets the pending payments of a wallet that disconnects", async () => {
+    mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
+    const listener = captureListener()
+    const live: boolean[] = []
+    const unsubscribe = onSucceededPayment((_payment, info) => {
+      live.push(info.claimSeenLive)
+    })
+    const { unmount } = renderHook(() => useSdkLifecycle("acct-1", 0))
+    await waitFor(() => {
+      expect(listener.current).not.toBeNull()
+    })
+
+    await act(async () => {
+      await listener.current?.({
+        tag: "PaymentPending",
+        inner: { payment: payment("p1") },
+      })
+    })
+    unmount()
+    emitSucceededPayment(payment("p1") as never)
+    unsubscribe()
+
+    expect(live).toEqual([false])
   })
 })

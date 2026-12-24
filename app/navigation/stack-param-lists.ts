@@ -179,6 +179,7 @@ export type RootStackParamList = {
     /** Review already played Sent, so the receipt opens straight away. */
     hasShownSuccess?: boolean
   }
+  sendBitcoinPending: { paymentType?: PaymentDetailType } | undefined
   setLightningAddress: { onboarding?: boolean }
   language: undefined
   currency: undefined
@@ -292,7 +293,8 @@ export type RootStackParamList = {
   cardPersonalDetailsScreen: undefined
   cardSettingsScreen: undefined
   cardStatementsScreen: undefined
-  cardTransactionDetailsScreen: { transactionId: string }
+  /** `cardId` is the card whose list the transaction was opened from; a link carries none. */
+  cardTransactionDetailsScreen: { transactionId: string; cardId?: string }
   cardStatusScreen: {
     title: string
     subtitle: string
@@ -302,6 +304,9 @@ export type RootStackParamList = {
     iconColor?: string
     showCard?: boolean
     showAddToWallet?: boolean
+    /** The wallet button is the screen's main action, and the action above moves
+     *  under it as text while the wallet can take the card. */
+    isWalletPrimary?: boolean
     lastFour?: string
     cardId?: string
   }
@@ -321,8 +326,6 @@ export type RootStackParamList = {
   cardOnboardingWelcomeScreen: undefined
   cardOnboardingSubscribeScreen: undefined
   cardOnboardingVerifyIdentityScreen: undefined
-  cardOnboardingPaymentScreen: undefined
-  cardOnboardingLoadingScreen: undefined
   cardOnboardingWelcomeInvestScreen: undefined
   cardOnboardingSelectInvestScreen: undefined
   cardOnboardingTermSheetScreen: { selectedAmountUsd: number }

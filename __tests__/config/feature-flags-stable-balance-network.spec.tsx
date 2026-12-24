@@ -73,10 +73,11 @@ describe("stableBalanceEnabled per network", () => {
     await expect(readStableBalanceEnabled()).resolves.toBe(false)
   })
 
-  it("follows the console on Staging when the build names a regtest token", async () => {
+  /** From 0.32 the SDK converts on mainnet only, so a regtest token opens nothing. */
+  it("stays off on Staging even when the build names a regtest token", async () => {
     mockInstanceId = "Staging"
     mockRegtestToken = "btknrt1-test"
 
-    await expect(readStableBalanceEnabled()).resolves.toBe(true)
+    await expect(readStableBalanceEnabled()).resolves.toBe(false)
   })
 })

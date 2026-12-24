@@ -16,6 +16,7 @@ jest.mock("@app/self-custodial/bridge", () => ({
   extractOnchainFees: (...args: unknown[]) => mockExtractOnchainFees(...args),
   assertFeePolicyApplied: jest.requireActual("@app/self-custodial/bridge/send")
     .assertFeePolicyApplied,
+  sdkErrorTagOf: jest.requireActual("@app/self-custodial/sdk-error").sdkErrorTagOf,
 }))
 
 jest.mock("@app/utils/error-logging", () => ({
@@ -319,6 +320,24 @@ describe("useOnchainFeeTiers", () => {
     expect(result.current.hasQuote).toBe(false)
   })
 
+  /** blink-wip#2357: the same reason twice is still two failures, so amount entry can
+   *  tell the sender the retry failed too. */
+  it("counts each failure, though its reason is the same as the last", async () => {
+    mockPrepareSend.mockRejectedValue({ tag: "NetworkError" })
+    const { result } = renderTiers()
+    expect(result.current.failures).toBe(0)
+
+    await act(async () => {
+      await result.current.quote()
+    })
+    await act(async () => {
+      await result.current.quote()
+    })
+
+    expect(result.current.error).toBe(SdkFeeError.NetworkError)
+    expect(result.current.failures).toBe(2)
+  })
+
   it("clears the error when a retry succeeds", async () => {
     mockPrepareSend.mockRejectedValueOnce(new Error("transient")).mockResolvedValue({})
     const { result } = renderTiers()
@@ -376,6 +395,21 @@ describe("useOnchainFeeTiers", () => {
     ["a typed InvalidInput", { tag: "InvalidInput" }, SdkFeeError.InvalidInput],
     ["a typed NetworkError", { tag: "NetworkError" }, SdkFeeError.NetworkError],
     ["an unmapped typed tag", { tag: "SparkError" }, SdkFeeError.Generic],
+    [
+      "an unreachable operator, which 0.32 raises as NetworkError and 0.27 as SparkError",
+      { tag: "NetworkError", inner: ["Operator RPC error: Transport error"] },
+      SdkFeeError.Generic,
+    ],
+    [
+      "a conversion behind the send under the provider's minimum (0.32)",
+      { tag: "ConversionAmountOutOfRange", inner: { tooSmall: true } },
+      SdkFeeError.InvalidInput,
+    ],
+    [
+      "a conversion behind the send over the provider's maximum (0.32)",
+      { tag: "ConversionAmountOutOfRange", inner: { tooSmall: false } },
+      SdkFeeError.Generic,
+    ],
     ["a non-Error rejection", "string error", SdkFeeError.Generic],
   ])("classifies %s", async (_label, rejection, expected) => {
     mockPrepareSend.mockRejectedValue(rejection)

@@ -11,6 +11,7 @@ import {
   assertFeePolicyApplied,
   extractOnchainFees,
   prepareSend,
+  sdkErrorTagOf,
 } from "@app/self-custodial/bridge"
 import {
   buildZeroTiers,
@@ -41,6 +42,9 @@ type OnchainFeeTiers = Record<FeeTierOption, FeeTierInfo>
 type OnchainFeeTiersResult = {
   tiers: OnchainFeeTiers
   error: SdkFeeError | null
+  /** How many quotes have failed, so a failure for the same reason as the last is still
+   *  told apart from it. */
+  failures: number
   hasQuote: boolean
   isQuoting: boolean
   /** Quotes the inputs on screen once. Resolves to the tiers, or null when it failed or
@@ -55,10 +59,13 @@ const SDK_ERROR_TAG_MAP: Partial<Record<SdkErrorTags, SdkFeeError>> = {
 }
 
 export const classifySdkFeeError = (err: unknown): SdkFeeError => {
-  if (SdkError.instanceOf(err)) {
-    return SDK_ERROR_TAG_MAP[err.tag] ?? SdkFeeError.Generic
-  }
-  return SdkFeeError.Generic
+  if (!SdkError.instanceOf(err)) return SdkFeeError.Generic
+  /** A conversion behind the send under the provider's minimum (0.32): the sender's to
+   *  fix by the amount, as a too-low amount is. */
+  const isConversionTooSmall =
+    err.tag === SdkErrorTags.ConversionAmountOutOfRange && err.inner.tooSmall
+  if (isConversionTooSmall) return SdkFeeError.InvalidInput
+  return SDK_ERROR_TAG_MAP[sdkErrorTagOf(err)] ?? SdkFeeError.Generic
 }
 
 /** Causes the sender fixes by changing the amount; anything else is worth a look. */
@@ -112,6 +119,7 @@ export const useOnchainFeeTiers = ({
   const [quotedTiers, setQuotedTiers] = useState(DEFAULT_TIERS)
   /** Holds only the reason; whether it still applies is decided by the keyed failure flag. */
   const [failureReason, setFailureReason] = useState<SdkFeeError | null>(null)
+  const [failures, setFailures] = useState(0)
   const [quotingKey, setQuotingKey] = useState<string | null>(null)
   /** The SDK instance cannot be keyed by value, so its absence gates the quote instead. */
   const inputsKey =
@@ -175,6 +183,7 @@ export const useOnchainFeeTiers = ({
             new Error("prepareSend returned no BitcoinAddress fee quote"),
           )
           setFailureReason(SdkFeeError.Generic)
+          setFailures((count) => count + 1)
           markFailed()
           return null
         }
@@ -191,6 +200,7 @@ export const useOnchainFeeTiers = ({
         if (isStale()) return null
 
         setFailureReason(reason)
+        setFailures((count) => count + 1)
         markFailed()
         return null
       } finally {
@@ -210,5 +220,5 @@ export const useOnchainFeeTiers = ({
   /** Tiers quoted for other inputs are not this payment's, so they read as unquoted. */
   const tiers = hasQuote ? quotedTiers : DEFAULT_TIERS
 
-  return { tiers, error, hasQuote, isQuoting, quote }
+  return { tiers, error, failures, hasQuote, isQuoting, quote }
 }
