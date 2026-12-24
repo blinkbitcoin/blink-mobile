@@ -3,6 +3,7 @@ import { type TransactionNoteToSelfStore } from "@app/types/transaction-note-to-
 import {
   peekTransactionNotesToSelf,
   readTransactionNotesToSelf,
+  subscribeTransactionNotesToSelf,
   type TransactionNotesToSelf,
   writeTransactionNoteToSelf,
 } from "../storage/transaction-notes-to-self"
@@ -15,6 +16,16 @@ const noteToSelfOf = (notesToSelf: TransactionNotesToSelf | undefined, txId: str
   return notesToSelf.notes[txId].text
 }
 
+/** The notes to self that have text, by payment id. A cleared note's marker is left out. */
+const notesToSelfByIdOf = (notesToSelf: TransactionNotesToSelf | undefined) => {
+  if (!notesToSelf) return undefined
+  const byId = new Map<string, string>()
+  Object.entries(notesToSelf.notes).forEach(([txId, { text }]) => {
+    if (text) byId.set(txId, text)
+  })
+  return byId
+}
+
 /** A {@link TransactionNoteToSelfStore} over the account's encrypted notes to self on this device. */
 export const createSelfCustodialTransactionNoteToSelfStore = (
   accountId: string,
@@ -22,4 +33,10 @@ export const createSelfCustodialTransactionNoteToSelfStore = (
   load: async (txId) => noteToSelfOf(await readTransactionNotesToSelf(accountId), txId),
   cached: (txId) => noteToSelfOf(peekTransactionNotesToSelf(accountId), txId),
   save: (txId, noteToSelf) => writeTransactionNoteToSelf(accountId, txId, noteToSelf),
+  loadAll: async () => notesToSelfByIdOf(await readTransactionNotesToSelf(accountId)),
+  cachedAll: () => notesToSelfByIdOf(peekTransactionNotesToSelf(accountId)),
+  subscribe: (onChange) =>
+    subscribeTransactionNotesToSelf((changedAccountId) => {
+      if (changedAccountId === accountId) onChange()
+    }),
 })

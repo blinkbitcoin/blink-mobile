@@ -18,6 +18,12 @@ export type TransactionNoteToSelfStore = {
   cached: (txId: string) => string | undefined
   /** Whether the note to self was stored. An empty one clears it. */
   save: (txId: string, noteToSelf: string) => Promise<boolean>
+  /** Every note to self by payment id, empty ones left out; undefined when the store can't be read now. */
+  loadAll: () => Promise<ReadonlyMap<string, string> | undefined>
+  /** The same without waiting, when the store already holds them in memory; else undefined. */
+  cachedAll: () => ReadonlyMap<string, string> | undefined
+  /** Calls `onChange` whenever the notes to self change; returns the unsubscribe. */
+  subscribe: (onChange: () => void) => () => void
 }
 
 /** The self-custodial note popup's two versions: without a cloud backup, and with one (cloud restores included). */

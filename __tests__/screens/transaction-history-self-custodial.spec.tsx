@@ -2,7 +2,7 @@
 import React from "react"
 
 import { act, render, waitFor } from "@testing-library/react-native"
-import { InteractionManager, SectionList } from "react-native"
+import { InteractionManager, SectionList, StyleSheet } from "react-native"
 
 import { markTxLastSeenId } from "@app/graphql/client-only-query"
 import { TransactionHistoryScreen } from "@app/screens/transaction-history"
@@ -46,16 +46,19 @@ jest.mock("@app/components/screen", () => ({
     React.createElement("View", { testID: "screen" }, children),
 }))
 
-jest.mock("@app/components/wallet-filter-dropdown", () => ({
-  WalletFilterDropdown: () =>
-    React.createElement("View", { testID: "wallet-filter-dropdown" }),
-}))
-
 jest.mock("@app/components/transaction-item", () => ({
-  MemoizedTransactionItem: ({ txid, highlight }: { txid: string; highlight?: boolean }) =>
+  MemoizedTransactionItem: ({
+    txid,
+    highlight,
+    noteToSelf,
+  }: {
+    txid: string
+    highlight?: boolean
+    noteToSelf?: string
+  }) =>
     React.createElement(
       "Text",
-      { testID: `tx-${txid}` },
+      { testID: `tx-${txid}`, noteToSelf },
       highlight ? "highlight" : "no-highlight",
     ),
   useDescriptionDisplay: () => "",
@@ -157,6 +160,11 @@ jest.mock("@app/hooks/use-active-wallet", () => ({
   useActiveWallet: () => mockUseActiveWallet(),
 }))
 
+let mockHistorySyncing = false
+jest.mock("@app/hooks/use-self-custodial-history-syncing", () => ({
+  useSelfCustodialHistorySyncing: () => mockHistorySyncing,
+}))
+
 const mockRefreshSelfCustodialWallets = jest.fn().mockResolvedValue(undefined)
 const mockSelfCustodialLoadMore = jest.fn().mockResolvedValue(undefined)
 const mockSelfCustodialState: { allTransactions: unknown[] } = { allTransactions: [] }
@@ -179,6 +187,11 @@ jest.mock("@app/hooks/use-price-conversion", () => ({
   }),
 }))
 
+let mockNotesToSelf: ReadonlyMap<string, string> = new Map()
+jest.mock("@app/hooks/use-transaction-notes-to-self", () => ({
+  useTransactionNotesToSelf: () => mockNotesToSelf,
+}))
+
 const mockTransitionState = { hasTransitioned: true }
 /** The screen reads the seen state through the barrel; only that hook stays real here. */
 jest.mock("@app/hooks", () => ({
@@ -190,6 +203,29 @@ jest.mock("@app/hooks", () => ({
 jest.mock("@app/config/feature-flags-context", () => ({
   useRemoteConfig: () => ({ feeReimbursementMemo: "" }),
 }))
+
+jest.mock("@app/components/wallet-summary", () => {
+  const { Pressable } = jest.requireActual("react-native")
+  return {
+    SEND_WALLET_SUMMARY_TEST_ID: "choose-wallet-to-send-from",
+    WalletSummary: ({ onSwitch }: { onSwitch?: () => void }) => (
+      <Pressable testID="choose-wallet-to-send-from" onPress={onSwitch} />
+    ),
+  }
+})
+
+// The wallet card's balances come through the send wallets and the dollar-balance gate, which
+// these behaviour tests don't exercise. A fixed All → Bitcoin → Dollar cycle stands in.
+jest.mock("@app/screens/transaction-history/use-history-wallet-summary", () => {
+  const next = { ALL: "BTC", BTC: "USD", USD: "ALL" } as const
+  return {
+    useHistoryWalletSummary: (selected: keyof typeof next) => ({
+      wallet: selected,
+      balancePrimary: "0 SAT",
+      nextWallet: next[selected],
+    }),
+  }
+})
 
 jest.mock("@app/i18n/i18n-react", () => ({
   useI18nContext: () => ({
@@ -255,6 +291,8 @@ describe("TransactionHistoryScreen — self-custodial behavior", () => {
     jest.clearAllMocks()
     mockTransitionState.hasTransitioned = true
     mockSelfCustodialState.allTransactions = []
+    mockHistorySyncing = false
+    mockNotesToSelf = new Map()
     mockToTransactionFragments.mockReturnValue([])
     /** An account that already has its seen record, so these tests read the seen state
      *  itself rather than the start of a new or restored account. */
@@ -551,5 +589,63 @@ describe("TransactionHistoryScreen — self-custodial behavior", () => {
 
     expect(queryByTestId("transaction-history-skeleton")).toBeNull()
     expect(UNSAFE_getByType(SectionList)).toBeTruthy()
+  })
+  it("shows a spinner, not the empty message, while the wallet's first sync is on its way", () => {
+    mockHistorySyncing = true
+    setActiveWallet(true)
+
+    const { getByTestId, queryByText } = render(
+      <TransactionHistoryScreen route={route} />,
+    )
+
+    expect(getByTestId("transaction-history-loading")).toBeTruthy()
+    expect(queryByText("No transactions")).toBeNull()
+  })
+
+  it("custodial: shows the spinner while an empty list is still loading", () => {
+    setActiveWallet(false)
+    mockUseTransactionListQuery.mockReturnValue({
+      ...custodialQueryWithData,
+      loading: true,
+    })
+
+    const { getByTestId, queryByText } = render(
+      <TransactionHistoryScreen route={route} />,
+    )
+
+    expect(getByTestId("transaction-history-loading")).toBeTruthy()
+    expect(queryByText("No transactions")).toBeNull()
+  })
+
+  it("says there are no transactions once the synced wallet has none", () => {
+    setActiveWallet(true)
+
+    const { queryByTestId, getByText } = render(
+      <TransactionHistoryScreen route={route} />,
+    )
+
+    expect(queryByTestId("transaction-history-loading")).toBeNull()
+    // A theme colour, or it is black on the dark theme.
+    expect(StyleSheet.flatten(getByText("No transactions").props.style).color).toBe(
+      "#000",
+    )
+  })
+
+  it("titles a row with its note to self, and leaves a row without one to its own title", () => {
+    mockSelfCustodialState.allTransactions = [
+      { id: "tx-1", amount: { currency: "BTC" }, timestamp: 2 },
+      { id: "tx-2", amount: { currency: "BTC" }, timestamp: 1 },
+    ]
+    mockToTransactionFragments.mockReturnValue([
+      buildFragment("tx-1", "BTC", 2),
+      buildFragment("tx-2", "BTC", 1),
+    ])
+    mockNotesToSelf = new Map([["tx-1", "Rent for March"]])
+    setActiveWallet(true)
+
+    const { getByTestId } = render(<TransactionHistoryScreen route={route} />)
+
+    expect(getByTestId("tx-tx-1").props.noteToSelf).toBe("Rent for March")
+    expect(getByTestId("tx-tx-2").props.noteToSelf).toBeUndefined()
   })
 })
