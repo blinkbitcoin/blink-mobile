@@ -219,9 +219,10 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
   const movedAmount = isCardMovePriced ? toBtcMoneyAmount(cardMoveSats) : moneyAmount
   const fromAmount = convertMoneyAmount(movedAmount, fromCurrency)
   /** A self-custodial transfer shows what its quote delivers once it has one: from 0.32
-   *  the provider rounds dollars down to the cent, under the amount entered. */
-  const toAmount =
-    nonCustodialConversion.toAmount ?? convertMoneyAmount(movedAmount, toCurrency)
+   *  the provider rounds dollars down to the cent, under the amount entered. A card move
+   *  is custodial and goes out in its own sats, so a quote never sets it. */
+  const quotedToAmount = isCardMove ? undefined : nonCustodialConversion.toAmount
+  const toAmount = quotedToAmount ?? convertMoneyAmount(movedAmount, toCurrency)
 
   const balanceLabels: Record<TransferBalance, string> = {
     [WalletCurrency.Btc]: LL.common.bitcoin(),

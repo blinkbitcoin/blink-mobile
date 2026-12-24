@@ -1058,6 +1058,38 @@ describe("conversion-confirmation-screen with the Card Balance", () => {
     expect(intraLedgerMutationMock).not.toHaveBeenCalled()
   })
 
+  /** A card move is custodial: a self-custodial quote still held from another session
+   *  never sets the sats it sends. */
+  it("tops the card up with its own sats while a self-custodial quote is still held", async () => {
+    mockSelfCustodialConversion.mockReturnValue({
+      isQuoting: false,
+      hasQuoteError: false,
+      feeText: "",
+      toAmount: { amount: 9990, currency: WalletCurrency.Usd, currencyCode: "USD" },
+      adjustmentText: null,
+      canExecute: false,
+      loading: false,
+      execute: jest.fn(),
+    })
+    renderWith(routeFor("BTC", "CARD"))
+
+    fireEvent.press(
+      screen.getByText(
+        LL.ConversionConfirmationScreen.transferButtonText({
+          fromWallet: LL.common.bitcoin(),
+          toWallet: LL.common.card(),
+        }),
+      ),
+    )
+
+    await waitFor(() => {
+      expect(mockCardTopUpExecute).toHaveBeenCalledWith({
+        walletId: "btc-wallet-id",
+        amountSats: 21420,
+      })
+    })
+  })
+
   const successRouteAfter = (outcome?: "done" | "onItsWay") => {
     const [{ onSuccess }] = mockCardTopUp.mock.calls[0] as [
       { onSuccess: (outcome?: "done" | "onItsWay") => void },
