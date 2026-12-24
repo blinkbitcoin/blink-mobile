@@ -4,7 +4,7 @@ import { MockedResponse } from "@apollo/client/testing"
 import { RouteProp } from "@react-navigation/native"
 import { act, fireEvent, render, waitFor, cleanup } from "@testing-library/react-native"
 
-import { SEND_WALLET_SUMMARY_TEST_ID as WALLET_CARD } from "@app/components/wallet-summary"
+import { WALLET_SUMMARY_TEST_ID as WALLET_CARD } from "@app/components/wallet-summary"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { TransactionHistoryScreen } from "@app/screens/transaction-history"
 import {

@@ -18,10 +18,10 @@ import { radius } from "@app/rne-theme/radius"
 import { staticSurface } from "@app/rne-theme/surfaces"
 import { testProps } from "@app/utils/testProps"
 
-export const SEND_WALLET_SUMMARY_TEST_ID = "choose-wallet-to-send-from"
-export const SEND_WALLET_SECONDARY_TEST_ID = "send-wallet-balance-secondary"
-export const SEND_WALLET_SIZER_TEST_ID = "send-wallet-balance-sizer"
-export const SEND_WALLET_LINES_TEST_ID = "send-wallet-balance-lines"
+export const WALLET_SUMMARY_TEST_ID = "wallet-summary"
+export const WALLET_SUMMARY_SECONDARY_TEST_ID = "wallet-summary-balance-secondary"
+export const WALLET_SUMMARY_SIZER_TEST_ID = "wallet-summary-balance-sizer"
+export const WALLET_SUMMARY_LINES_TEST_ID = "wallet-summary-balance-lines"
 export const WALLET_SUMMARY_LOADER_TEST_ID = "wallet-summary-balance-loader"
 
 const SWITCH_ANIMATION_MS = 180
@@ -106,7 +106,7 @@ export const WalletSummary: React.FC<WalletSummaryProps> = ({
 
   return (
     <Pressable
-      {...testProps(SEND_WALLET_SUMMARY_TEST_ID)}
+      {...testProps(WALLET_SUMMARY_TEST_ID)}
       style={({ pressed }) => [
         styles.card,
         onSwitch && styles.cardSwitch,
@@ -123,7 +123,7 @@ export const WalletSummary: React.FC<WalletSummaryProps> = ({
             without a second denomination and still grows with the system text size. */}
         <View
           style={styles.sizer}
-          testID={SEND_WALLET_SIZER_TEST_ID}
+          testID={WALLET_SUMMARY_SIZER_TEST_ID}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
@@ -158,7 +158,7 @@ export const WalletSummary: React.FC<WalletSummaryProps> = ({
         ) : (
           <Animated.View
             style={[styles.balancesVisible, balancesAnimatedStyle]}
-            testID={SEND_WALLET_LINES_TEST_ID}
+            testID={WALLET_SUMMARY_LINES_TEST_ID}
           >
             <Text
               style={styles.balancePrimary}
@@ -169,7 +169,7 @@ export const WalletSummary: React.FC<WalletSummaryProps> = ({
             {balanceSecondary ? (
               <Text
                 style={styles.balanceSecondary}
-                {...testProps(SEND_WALLET_SECONDARY_TEST_ID)}
+                {...testProps(WALLET_SUMMARY_SECONDARY_TEST_ID)}
               >
                 {balanceSecondary}
               </Text>

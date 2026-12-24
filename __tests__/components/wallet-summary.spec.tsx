@@ -4,10 +4,10 @@ import { fireEvent, render, screen, within } from "@testing-library/react-native
 import { ThemeProvider } from "@rn-vui/themed"
 
 import {
-  SEND_WALLET_LINES_TEST_ID,
-  SEND_WALLET_SECONDARY_TEST_ID,
-  SEND_WALLET_SIZER_TEST_ID,
-  SEND_WALLET_SUMMARY_TEST_ID,
+  WALLET_SUMMARY_LINES_TEST_ID,
+  WALLET_SUMMARY_SECONDARY_TEST_ID,
+  WALLET_SUMMARY_SIZER_TEST_ID,
+  WALLET_SUMMARY_TEST_ID,
   WALLET_SUMMARY_LOADER_TEST_ID,
   WalletSummary,
 } from "@app/components/wallet-summary"
@@ -44,7 +44,7 @@ const renderCard = (props: Partial<React.ComponentProps<typeof WalletSummary>> =
     </ThemeProvider>,
   )
 
-const card = () => screen.getByTestId(SEND_WALLET_SUMMARY_TEST_ID)
+const card = () => screen.getByTestId(WALLET_SUMMARY_TEST_ID)
 
 beforeEach(() => mockWalletSwitch.mockClear())
 
@@ -107,7 +107,7 @@ describe("WalletSummary", () => {
       renderCard({ balanceHidden: true, balanceSecondary: "~ $1.50" })
 
       expect(screen.getByTestId("hidden-balance-placeholder")).toBeTruthy()
-      expect(screen.queryByTestId(SEND_WALLET_LINES_TEST_ID)).toBeNull()
+      expect(screen.queryByTestId(WALLET_SUMMARY_LINES_TEST_ID)).toBeNull()
     })
 
     it("keeps the amount out of the screen-reader label", () => {
@@ -122,7 +122,7 @@ describe("WalletSummary", () => {
       renderCard({ balancePrimary: "", balanceLoading: true })
 
       expect(screen.getByTestId(WALLET_SUMMARY_LOADER_TEST_ID)).toBeTruthy()
-      expect(screen.queryByTestId(SEND_WALLET_LINES_TEST_ID)).toBeNull()
+      expect(screen.queryByTestId(WALLET_SUMMARY_LINES_TEST_ID)).toBeNull()
     })
 
     it("keeps the dots when balances are hidden", () => {
@@ -143,7 +143,7 @@ describe("WalletSummary", () => {
         balanceSecondary: "~ $0.57",
       })
 
-      expect(screen.getByTestId(SEND_WALLET_SECONDARY_TEST_ID)).toBeTruthy()
+      expect(screen.getByTestId(WALLET_SUMMARY_SECONDARY_TEST_ID)).toBeTruthy()
     })
 
     it("shows a single line when there is no second denomination", () => {
@@ -153,7 +153,7 @@ describe("WalletSummary", () => {
         balancePrimary: "$0.57",
       })
 
-      expect(screen.queryByTestId(SEND_WALLET_SECONDARY_TEST_ID)).toBeNull()
+      expect(screen.queryByTestId(WALLET_SUMMARY_SECONDARY_TEST_ID)).toBeNull()
     })
 
     /** The single line sits in the middle of a card as tall as the two-line one. */
@@ -164,7 +164,7 @@ describe("WalletSummary", () => {
         balancePrimary: "$0.57",
       })
 
-      const hiddenCopy = screen.getByTestId(SEND_WALLET_SIZER_TEST_ID, {
+      const hiddenCopy = screen.getByTestId(WALLET_SUMMARY_SIZER_TEST_ID, {
         includeHiddenElements: true,
       })
       expect(StyleSheet.flatten(hiddenCopy.props.style).opacity).toBe(0)
