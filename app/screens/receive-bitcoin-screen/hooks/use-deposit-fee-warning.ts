@@ -15,7 +15,8 @@ type AmountWarning = (amount: MoneyAmount<WalletOrDisplayCurrency>) => string | 
  * flat deposit fee would swallow (blink-wip#1261). It reads the typed amount
  * in sats, so a display-currency amount is converted on every keystroke.
  * Under the backend's minimum, or at or under the fee, the deposit never
- * arrives; under `depositFeeWarningMultiplier` fees it arrives with most gone. Self-custodial deposits carry no `feesInformation` and never warn.
+ * arrives; under `depositFeeWarningMultiplier` fees it arrives with most gone.
+ * Self-custodial deposits carry no `feesInformation` and never warn.
  */
 export const useDepositFeeWarning = (
   requestState: ReceivePaymentRequestState,
