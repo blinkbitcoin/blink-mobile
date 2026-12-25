@@ -17,6 +17,7 @@ import "react-native-url-polyfill/auto"
 import "@react-native-firebase/app"
 import "@react-native-firebase/crashlytics"
 
+import { BootSplashOverlay } from "./components/boot-splash-overlay"
 import { GaloyThemeProvider } from "./components/galoy-theme-provider"
 import { GaloyToast } from "./components/galoy-toast"
 import { NotificationsProvider } from "./components/notifications/index"
@@ -153,5 +154,7 @@ export const App = () => (
         </TypesafeI18n>
       </PersistentStateProvider>
     </SafeAreaProvider>
+    {/* Above every provider, so it draws on the first frame while they load. */}
+    <BootSplashOverlay />
   </GestureHandlerRootView>
 )
