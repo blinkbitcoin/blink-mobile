@@ -57,6 +57,28 @@ jest.mock("@app/hooks/use-display-currency", () => ({
 
 jest.mock("@app/components/success-glow", () => ({ SuccessGlow: () => null }))
 jest.mock("@app/components/success-badge", () => ({ SuccessBadge: () => null }))
+jest.mock(
+  "@app/screens/receive-bitcoin-screen/incoming-transaction-splash/pending-hourglass",
+  () => ({ PendingHourglass: () => null }),
+)
+
+const mockIsLowEndDevice = jest.fn(() => false)
+jest.mock("@app/utils/low-end-device", () => ({
+  isLowEndDevice: () => mockIsLowEndDevice(),
+}))
+
+/** Counts bursts: the real one plays once per mount. */
+const mockConfettiMounts = jest.fn()
+jest.mock("@app/components/confetti", () => {
+  const { useEffect } = jest.requireActual<typeof import("react")>("react")
+  const { View } = jest.requireActual<typeof import("react-native")>("react-native")
+  return {
+    Confetti: () => {
+      useEffect(() => mockConfettiMounts(), [])
+      return <View testID="confetti" />
+    },
+  }
+})
 
 /** One frame: the iris waits a frame after the window is up. */
 const FRAME_MS = 16
@@ -325,5 +347,58 @@ describe("IncomingTransactionSplashOverlay", () => {
 
     expect(screen.getByText("$1.00")).toBeTruthy()
     expect(screen.getByText("1,000 SAT")).toBeTruthy()
+  })
+
+  it("bursts confetti as the iris starts, and Close still works under it", async () => {
+    renderOverlay(payment("a", 1_000))
+    expect(mockConfettiMounts).not.toHaveBeenCalled()
+
+    await layOutAmount()
+    expect(mockConfettiMounts).toHaveBeenCalledTimes(1)
+    expect(haptic).not.toHaveBeenCalled()
+
+    finishNext()
+    expect(mockConfettiMounts).toHaveBeenCalledTimes(1)
+    expect(haptic).toHaveBeenCalledTimes(1)
+
+    act(() => jest.runOnlyPendingTimers())
+    expect(screen.getByTestId("confetti", { includeHiddenElements: true })).toBeTruthy()
+    fireEvent.press(screen.getByText("Close"))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it("throws no confetti for a pending on-chain receive", async () => {
+    renderOverlay({ ...payment("a", 1_000), paymentType: "onchain" } as ShownSplash)
+    await landAndSettle()
+
+    expect(screen.getByText("Pending OnChain")).toBeTruthy()
+    expect(mockConfettiMounts).not.toHaveBeenCalled()
+  })
+
+  it("throws no confetti on a low-end phone, and the entrance still lands", async () => {
+    mockIsLowEndDevice.mockReturnValue(true)
+    renderOverlay(payment("a", 1_000))
+    await landAndSettle()
+
+    expect(mockConfettiMounts).not.toHaveBeenCalled()
+    expect(haptic).toHaveBeenCalledTimes(1)
+    expect(screen.getByText("$1.00")).toBeTruthy()
+    mockIsLowEndDevice.mockReturnValue(false)
+  })
+
+  it("bursts again when a new payment replaces the one shown", async () => {
+    const { rerender } = renderOverlay(payment("a", 1_000))
+    await landAndSettle()
+    expect(mockConfettiMounts).toHaveBeenCalledTimes(1)
+
+    rerender(payment("b", 2_000))
+    expect(mockConfettiMounts).toHaveBeenCalledTimes(1)
+    // The old payment has faded out: the burst starts with the ring closing in.
+    finishNext()
+    expect(mockConfettiMounts).toHaveBeenCalledTimes(2)
+    finishNext()
+
+    expect(mockConfettiMounts).toHaveBeenCalledTimes(2)
+    expect(screen.getByText(/2,000/, { includeHiddenElements: true })).toBeTruthy()
   })
 })
