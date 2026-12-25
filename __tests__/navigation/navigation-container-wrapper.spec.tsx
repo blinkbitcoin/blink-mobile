@@ -1,6 +1,6 @@
-jest.mock("react-native-bootsplash", () => ({
-  __esModule: true,
-  default: { hide: jest.fn() },
+jest.mock("@app/components/boot-splash-overlay", () => ({
+  markBootAppReady: jest.fn(),
+  markBootRouted: jest.fn(),
 }))
 
 jest.mock("@react-native-firebase/analytics", () => () => ({
@@ -136,7 +136,7 @@ jest.mock("@rn-vui/themed", () => ({
 import * as React from "react"
 import { Linking, Text } from "react-native"
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native"
-import RNBootSplash from "react-native-bootsplash"
+import { markBootAppReady } from "@app/components/boot-splash-overlay"
 
 import { Action } from "@app/components/actions"
 import {
@@ -452,13 +452,13 @@ describe("NavigationContainerWrapper boot splash", () => {
     act(() => mockOnReady?.())
 
     await waitFor(() => expect(mockWhenReleased).toHaveBeenCalled())
-    expect(RNBootSplash.hide).not.toHaveBeenCalled()
+    expect(markBootAppReady).not.toHaveBeenCalled()
 
     await act(async () => {
       releaseBootSplashGate()
     })
 
-    expect(RNBootSplash.hide).toHaveBeenCalledWith({ fade: true })
+    expect(markBootAppReady).toHaveBeenCalled()
   })
 })
 

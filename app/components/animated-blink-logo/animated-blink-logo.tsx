@@ -26,7 +26,8 @@ const MARK_TRAVEL = VIEWBOX_WIDTH / 2 - MARK_CENTER_X
 /** Starts the wordmark wholly behind the right edge of the mark. */
 const WORDMARK_TRAVEL = WORDMARK_RIGHT_X - MARK_RIGHT_X
 
-const DURATION_MS = 550
+/** How long the logo takes to open from the mark. */
+export const LOGO_OPEN_MS = 550
 const EASE_OUT = Easing.bezier(0.22, 1, 0.36, 1)
 
 const RING_PATH =
@@ -49,8 +50,6 @@ type AnimatedBlinkLogoProps = {
   /** Holds the centred mark this long, then plays once. The wait runs on the UI thread,
    *  so a JS thread busy mounting the app cannot hold the logo back. */
   delayMs: number
-  /** Called once the full logo is showing. */
-  onOpened?: () => void
 }
 
 /**
@@ -62,7 +61,6 @@ export const AnimatedBlinkLogo: React.FC<AnimatedBlinkLogoProps> = ({
   width,
   color,
   delayMs,
-  onOpened,
 }) => {
   const reducedMotion = useReducedMotion()
   const progress = useSharedValue(0)
@@ -81,15 +79,11 @@ export const AnimatedBlinkLogo: React.FC<AnimatedBlinkLogoProps> = ({
     }
     progress.value = withDelay(
       delayMs,
-      withTiming(1, { duration: DURATION_MS, easing: EASE_OUT }, (done) => {
+      withTiming(1, { duration: LOGO_OPEN_MS, easing: EASE_OUT }, (done) => {
         if (done) runOnJS(setIsOpen)(true)
       }),
     )
   }, [delayMs, reducedMotion, progress])
-
-  useEffect(() => {
-    if (isOpen) onOpened?.()
-  }, [isOpen, onOpened])
 
   const logoStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: MARK_TRAVEL * scale * (1 - progress.value) }],

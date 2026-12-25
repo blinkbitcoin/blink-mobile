@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from "react"
 import { StyleSheet } from "react-native"
 import RNBootSplash from "react-native-bootsplash"
 import Animated, {
-  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -10,7 +9,7 @@ import Animated, {
 
 import { BOOT_START_MS } from "@app/utils/boot-clock"
 
-import { AnimatedBlinkLogo } from "../animated-blink-logo"
+import { AnimatedBlinkLogo, LOGO_OPEN_MS } from "../animated-blink-logo"
 
 /** The mark alone holds until this long after launch, then the logo opens. If the app
  *  draws its first frame later than this, the logo opens as soon as it does. */
@@ -21,6 +20,8 @@ const MIN_SPLASH_MS = 3000
 const OPEN_LOGO_HOLD_MS = 300
 /** As long as the native splash fade it replaces, so the reveal costs nothing new. */
 const REVEAL_FADE_MS = 220
+/** Lets the fade's last UI-thread frame land before the overlay unmounts. */
+const REVEAL_UNMOUNT_SLACK_MS = 50
 /** Puts the mark at 66dp, the size of the native splash mark it takes over from. */
 const LOGO_WIDTH = 284
 /** Once the app is ready, how long to wait for the launch screen to route away. */
@@ -71,15 +72,29 @@ export const BootSplashOverlay: React.FC = () => {
   const [untilOpenMs] = useState(() =>
     Math.max(0, BOOT_START_MS + MARK_HOLD_MS - Date.now()),
   )
+  const [isRevealing, setIsRevealing] = useState(false)
   const [isGone, setIsGone] = useState(false)
   const opacity = useSharedValue(1)
 
+  /** Timed from mount rather than from the animation finishing, so an interrupted
+   *  animation can never keep the splash up. */
+  useEffect(() => {
+    const untilSeen = Math.max(
+      untilOpenMs + LOGO_OPEN_MS + OPEN_LOGO_HOLD_MS,
+      BOOT_START_MS + MIN_SPLASH_MS - Date.now(),
+    )
+    const timer = setTimeout(markLogoSeen, untilSeen)
+    return () => clearTimeout(timer)
+  }, [untilOpenMs])
+
+  /** Stops taking touches as the fade starts, and unmounts on a timer rather than on the
+   *  fade's callback, so a missed callback can never leave an invisible layer on top. */
   useEffect(() => {
     onRevealable = () => {
       onRevealable = null
-      opacity.value = withTiming(0, { duration: REVEAL_FADE_MS }, (done) => {
-        if (done) runOnJS(setIsGone)(true)
-      })
+      setIsRevealing(true)
+      opacity.value = withTiming(0, { duration: REVEAL_FADE_MS })
+      setTimeout(() => setIsGone(true), REVEAL_FADE_MS + REVEAL_UNMOUNT_SLACK_MS)
     }
     notifyIfRevealable()
     return () => {
@@ -92,26 +107,17 @@ export const BootSplashOverlay: React.FC = () => {
     requestAnimationFrame(() => RNBootSplash.hide())
   }, [])
 
-  const handleLogoOpened = useCallback(() => {
-    const untilSeen = Math.max(
-      OPEN_LOGO_HOLD_MS,
-      BOOT_START_MS + MIN_SPLASH_MS - Date.now(),
-    )
-    setTimeout(markLogoSeen, untilSeen)
-  }, [])
-
   const fadeStyle = useAnimatedStyle(() => ({ opacity: opacity.value }))
 
   if (isGone) return null
 
   return (
-    <Animated.View style={[styles.overlay, fadeStyle]} onLayout={handleLayout}>
-      <AnimatedBlinkLogo
-        width={LOGO_WIDTH}
-        color={LOGO_INK}
-        delayMs={untilOpenMs}
-        onOpened={handleLogoOpened}
-      />
+    <Animated.View
+      style={[styles.overlay, fadeStyle]}
+      pointerEvents={isRevealing ? "none" : "auto"}
+      onLayout={handleLayout}
+    >
+      <AnimatedBlinkLogo width={LOGO_WIDTH} color={LOGO_INK} delayMs={untilOpenMs} />
     </Animated.View>
   )
 }
