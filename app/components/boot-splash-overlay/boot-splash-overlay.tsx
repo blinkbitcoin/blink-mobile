@@ -14,7 +14,11 @@ import { AnimatedBlinkLogo } from "../animated-blink-logo"
 
 /** The mark alone holds until this long after launch, then the logo opens. If the app
  *  draws its first frame later than this, the logo opens as soon as it does. */
-const MARK_HOLD_MS = 2000
+const MARK_HOLD_MS = 800
+/** The splash stays at least this long after launch, so the logo always opens in full. */
+const MIN_SPLASH_MS = 2000
+/** The open logo stays at least this long, for when the first frame came late. */
+const OPEN_LOGO_HOLD_MS = 300
 /** As long as the native splash fade it replaces, so the reveal costs nothing new. */
 const REVEAL_FADE_MS = 220
 /** Puts the mark at 66dp, the size of the native splash mark it takes over from. */
@@ -26,17 +30,23 @@ const SPLASH_BACKGROUND = "#000000"
 const LOGO_INK = "#FFFFFF"
 
 /**
- * The reveal waits for two things: the app being ready (navigation up and the cold-start
- * gate released, the old moment the native splash hid) and the launch screen having
- * routed on, so the logo-only launch screen never flashes between the two. It never
- * waits for the logo: a ready app reveals at once, mid-animation or before it.
+ * The reveal waits for three things: the app being ready (navigation up and the cold-start
+ * gate released, the old moment the native splash hid), the launch screen having routed
+ * on, so the logo-only launch screen never flashes between the two, and the logo having
+ * opened and been seen, at least MIN_SPLASH_MS after launch.
  */
 let isAppReady = false
 let hasRouted = false
+let hasLogoBeenSeen = false
 let onRevealable: (() => void) | null = null
 
 const notifyIfRevealable = () => {
-  if (isAppReady && hasRouted) onRevealable?.()
+  if (isAppReady && hasRouted && hasLogoBeenSeen) onRevealable?.()
+}
+
+const markLogoSeen = () => {
+  hasLogoBeenSeen = true
+  notifyIfRevealable()
 }
 
 export const markBootAppReady = () => {
@@ -86,13 +96,26 @@ export const BootSplashOverlay: React.FC = () => {
     requestAnimationFrame(() => RNBootSplash.hide())
   }, [])
 
+  const handleLogoOpened = useCallback(() => {
+    const untilSeen = Math.max(
+      OPEN_LOGO_HOLD_MS,
+      BOOT_START_MS + MIN_SPLASH_MS - Date.now(),
+    )
+    setTimeout(markLogoSeen, untilSeen)
+  }, [])
+
   const fadeStyle = useAnimatedStyle(() => ({ opacity: opacity.value }))
 
   if (isGone) return null
 
   return (
     <Animated.View style={[styles.overlay, fadeStyle]} onLayout={handleLayout}>
-      <AnimatedBlinkLogo width={LOGO_WIDTH} color={LOGO_INK} play={isOpening} />
+      <AnimatedBlinkLogo
+        width={LOGO_WIDTH}
+        color={LOGO_INK}
+        play={isOpening}
+        onOpened={handleLogoOpened}
+      />
     </Animated.View>
   )
 }

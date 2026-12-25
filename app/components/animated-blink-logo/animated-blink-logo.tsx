@@ -47,6 +47,8 @@ type AnimatedBlinkLogoProps = {
   color: string
   /** Held on the centred mark until true, then plays once. */
   play: boolean
+  /** Called once the full logo is showing. */
+  onOpened?: () => void
 }
 
 /**
@@ -58,6 +60,7 @@ export const AnimatedBlinkLogo: React.FC<AnimatedBlinkLogoProps> = ({
   width,
   color,
   play,
+  onOpened,
 }) => {
   const reducedMotion = useReducedMotion()
   const progress = useSharedValue(0)
@@ -83,6 +86,10 @@ export const AnimatedBlinkLogo: React.FC<AnimatedBlinkLogoProps> = ({
       },
     )
   }, [play, reducedMotion, progress])
+
+  useEffect(() => {
+    if (isOpen) onOpened?.()
+  }, [isOpen, onOpened])
 
   const logoStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: MARK_TRAVEL * scale * (1 - progress.value) }],
