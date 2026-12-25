@@ -2833,7 +2833,14 @@
     "noTransaction": "Nie sú k dispozícii žiadne transakcie na zobrazenie",
     "title": "Všetky transakcie",
     "recentTransactions": "Nedávne transakcie",
-    "transactionHistoryTitle": "História transakcií"
+    "transactionHistoryTitle": "História transakcií",
+    "filters": "Filtre",
+    "sent": "Odoslané",
+    "received": "Prijaté",
+    "searchPlaceholder": "Hľadať...",
+    "expandingSearch": "Rozširujem vyhľadávanie",
+    "nothingCameBack": "Nič sa nenašlo",
+    "clearSearch": "Vymazať hľadanie"
   },
   "TransferScreen": {
     "title": "Prevod",

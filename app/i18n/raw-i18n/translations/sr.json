@@ -2833,7 +2833,14 @@
     "noTransaction": "Нема трансакција за приказ",
     "title": "Трансакције",
     "recentTransactions": "Недавне трансакције",
-    "transactionHistoryTitle": "Историја трансакција"
+    "transactionHistoryTitle": "Историја трансакција",
+    "filters": "Филтери",
+    "sent": "Послате",
+    "received": "Примљене",
+    "searchPlaceholder": "Претрага...",
+    "expandingSearch": "Проширујем претрагу",
+    "nothingCameBack": "Ништа није пронађено",
+    "clearSearch": "Обриши претрагу"
   },
   "TransferScreen": {
     "title": "Трансфер",

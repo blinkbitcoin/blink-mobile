@@ -75,7 +75,7 @@ Apollo / GraphQL             app/self-custodial/bridge → Breez SDK
 | Port and app types | `app/types/` | Never imports GraphQL types, the SDK, hooks, screens or an account namespace |
 | Adapter | `app/custodial/adapters/`, `app/self-custodial/adapters/` | Implements a port. Its namespace's `mappers/` turn GraphQL or SDK shapes into app types at the boundary |
 | SDK access | `app/self-custodial/bridge/` | Wraps the Breez SDK calls. Only the self-custodial namespace imports the SDK (see Enforcement for which files the lint checks) |
-| Shared logic | `app/utils/` | Logic that is the same for both kinds of account, such as `selectPrice` |
+| Shared logic | `app/utils/` | Logic that is the same for both kinds of account, such as `selectPrice`, or used by more than one feature, such as the text search in `text-search.ts` (map places and transaction history). When a second feature needs one feature's helper, move the helper here rather than import across features |
 | Routing hook | `app/hooks/` | Chooses the adapter for the active account. It is what a shared screen uses for account data |
 | Screen | `app/screens/<flow>/` | UI. Account-specific UI lives in its namespace's `components/` and is rendered from here |
 

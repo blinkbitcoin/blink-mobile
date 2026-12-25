@@ -2833,7 +2833,14 @@
     "noTransaction": "Žádná transakce k zobrazení",
     "title": "Transakce",
     "recentTransactions": "Nedávné transakce",
-    "transactionHistoryTitle": "Transakční historie"
+    "transactionHistoryTitle": "Transakční historie",
+    "filters": "Filtry",
+    "sent": "Odeslané",
+    "received": "Přijaté",
+    "searchPlaceholder": "Hledat...",
+    "expandingSearch": "Rozšiřuji hledání",
+    "nothingCameBack": "Nic nenalezeno",
+    "clearSearch": "Vymazat hledání"
   },
   "TransferScreen": {
     "title": "Převod",

@@ -2980,6 +2980,13 @@ const en: BaseTranslation = {
     title: "All transactions",
     recentTransactions: "Recent transactions",
     transactionHistoryTitle: "Transaction history",
+    filters: "Filters",
+    sent: "Sent",
+    received: "Received",
+    searchPlaceholder: "Search...",
+    expandingSearch: "Expanding search",
+    nothingCameBack: "Nothing came back",
+    clearSearch: "Clear search",
   },
   TransferScreen: {
     title: "Transfer",

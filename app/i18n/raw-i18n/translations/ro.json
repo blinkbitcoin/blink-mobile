@@ -2833,7 +2833,14 @@
     "noTransaction": "Nicio tranzacție de afișat",
     "title": "Toate tranzacțiile",
     "recentTransactions": "Tranzacții recente",
-    "transactionHistoryTitle": "Istoricul tranzacțiilor"
+    "transactionHistoryTitle": "Istoricul tranzacțiilor",
+    "filters": "Filtre",
+    "sent": "Trimise",
+    "received": "Primite",
+    "searchPlaceholder": "Caută...",
+    "expandingSearch": "Se extinde căutarea",
+    "nothingCameBack": "Niciun rezultat",
+    "clearSearch": "Șterge căutarea"
   },
   "TransferScreen": {
     "title": "Transfer",

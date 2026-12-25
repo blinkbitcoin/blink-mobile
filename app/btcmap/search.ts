@@ -1,24 +1,8 @@
+import { foldForSearch } from "@app/utils/text-search"
+
 import { PlaceCategory, categoryOf } from "./categories"
 import { LatLng, distanceKm } from "./geo"
 import { BtcMapNamedPlace } from "./types"
-
-/**
- * Fold a name down to what someone typing at speed on a phone will actually
- * produce: case and accents dropped, so "cafe" finds "Café Olé" — the names come
- * from OpenStreetMap in whatever script and diacritics the place uses locally,
- * while the keyboard is whatever the user happens to have.
- *
- * Only the marks are stripped, never the letters carrying them, so scripts with
- * no decomposition (Cyrillic, Thai, CJK) are left exactly as typed rather than
- * mangled into something that matches nothing.
- */
-export const foldForSearch = (text: string): string =>
-  text
-    .normalize("NFD")
-    // The combining diacritical marks block, i.e. the accents NFD just split off.
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim()
 
 export type PlaceSearchResult = {
   place: BtcMapNamedPlace

@@ -2833,7 +2833,14 @@
     "noTransaction": "Չկա որևէ գործառնություն",
     "title": "Գործառնություններ",
     "recentTransactions": "Վերջին գործառնությունները",
-    "transactionHistoryTitle": "Գործառնությունների պատմություն"
+    "transactionHistoryTitle": "Գործառնությունների պատմություն",
+    "filters": "Զտիչներ",
+    "sent": "Ուղարկված",
+    "received": "Ստացված",
+    "searchPlaceholder": "Փնտրել...",
+    "expandingSearch": "Որոնումն ընդլայնվում է",
+    "nothingCameBack": "Ոչինչ չի գտնվել",
+    "clearSearch": "Մաքրել որոնումը"
   },
   "TransferScreen": {
     "title": "Փոխանցել",

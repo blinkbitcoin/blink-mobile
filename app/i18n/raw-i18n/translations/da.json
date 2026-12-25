@@ -2833,7 +2833,14 @@
     "noTransaction": "Ingen transaktion at vise",
     "title": "Alle transaktioner",
     "recentTransactions": "Seneste transaktioner",
-    "transactionHistoryTitle": "Transaktionshistorik"
+    "transactionHistoryTitle": "Transaktionshistorik",
+    "filters": "Filtre",
+    "sent": "Sendte",
+    "received": "Modtagne",
+    "searchPlaceholder": "Søg...",
+    "expandingSearch": "Udvider søgningen",
+    "nothingCameBack": "Ingen resultater",
+    "clearSearch": "Ryd søgning"
   },
   "TransferScreen": {
     "title": "Overfør",

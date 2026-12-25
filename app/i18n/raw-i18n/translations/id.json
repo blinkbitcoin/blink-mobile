@@ -2833,7 +2833,14 @@
     "noTransaction": "Tidak ada transaksi untuk ditampilkan",
     "title": "Semua transaksi",
     "recentTransactions": "Transaksi terbaru",
-    "transactionHistoryTitle": "Riwayat transaksi"
+    "transactionHistoryTitle": "Riwayat transaksi",
+    "filters": "Filter",
+    "sent": "Terkirim",
+    "received": "Diterima",
+    "searchPlaceholder": "Cari...",
+    "expandingSearch": "Memperluas pencarian",
+    "nothingCameBack": "Tidak ada hasil",
+    "clearSearch": "Hapus pencarian"
   },
   "TransferScreen": {
     "title": "Transfer",

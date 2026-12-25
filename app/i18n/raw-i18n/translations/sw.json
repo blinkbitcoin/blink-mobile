@@ -2833,7 +2833,14 @@
     "noTransaction": "Hakuna malipo ya kuonyesha",
     "title": "Mihamala yote",
     "recentTransactions": "Mihamala ya hivi karibuni",
-    "transactionHistoryTitle": "Historia ya malipo"
+    "transactionHistoryTitle": "Historia ya malipo",
+    "filters": "Vichujio",
+    "sent": "Zilizotumwa",
+    "received": "Zilizopokelewa",
+    "searchPlaceholder": "Tafuta...",
+    "expandingSearch": "Inapanua utafutaji",
+    "nothingCameBack": "Hakuna kilichopatikana",
+    "clearSearch": "Futa utafutaji"
   },
   "TransferScreen": {
     "title": "Hamisha",

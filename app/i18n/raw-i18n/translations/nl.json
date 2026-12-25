@@ -2833,7 +2833,14 @@
     "noTransaction": "Geen transactie om weer te geven",
     "title": "Transacties",
     "recentTransactions": "Recente transacties",
-    "transactionHistoryTitle": "Transactiegeschiedenis"
+    "transactionHistoryTitle": "Transactiegeschiedenis",
+    "filters": "Filters",
+    "sent": "Verzonden",
+    "received": "Ontvangen",
+    "searchPlaceholder": "Zoek...",
+    "expandingSearch": "Zoekopdracht wordt uitgebreid",
+    "nothingCameBack": "Niets gevonden",
+    "clearSearch": "Zoekopdracht wissen"
   },
   "TransferScreen": {
     "title": "Overmaking",
