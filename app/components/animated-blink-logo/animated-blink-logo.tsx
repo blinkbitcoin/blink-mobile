@@ -6,6 +6,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withTiming,
 } from "react-native-reanimated"
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg"
@@ -45,8 +46,9 @@ type AnimatedBlinkLogoProps = {
   width: number
   /** Ink of the bitcoin glyph and the wordmark: near-black on light, white on dark. */
   color: string
-  /** Held on the centred mark until true, then plays once. */
-  play: boolean
+  /** Holds the centred mark this long, then plays once. The wait runs on the UI thread,
+   *  so a JS thread busy mounting the app cannot hold the logo back. */
+  delayMs: number
   /** Called once the full logo is showing. */
   onOpened?: () => void
 }
@@ -59,7 +61,7 @@ type AnimatedBlinkLogoProps = {
 export const AnimatedBlinkLogo: React.FC<AnimatedBlinkLogoProps> = ({
   width,
   color,
-  play,
+  delayMs,
   onOpened,
 }) => {
   const reducedMotion = useReducedMotion()
@@ -73,19 +75,17 @@ export const AnimatedBlinkLogo: React.FC<AnimatedBlinkLogoProps> = ({
   const clipLeft = MARK_RIGHT_X * scale
 
   useEffect(() => {
-    if (!play) return
     if (reducedMotion) {
-      setIsOpen(true)
-      return
+      const timer = setTimeout(() => setIsOpen(true), delayMs)
+      return () => clearTimeout(timer)
     }
-    progress.value = withTiming(
-      1,
-      { duration: DURATION_MS, easing: EASE_OUT },
-      (done) => {
+    progress.value = withDelay(
+      delayMs,
+      withTiming(1, { duration: DURATION_MS, easing: EASE_OUT }, (done) => {
         if (done) runOnJS(setIsOpen)(true)
-      },
+      }),
     )
-  }, [play, reducedMotion, progress])
+  }, [delayMs, reducedMotion, progress])
 
   useEffect(() => {
     if (isOpen) onOpened?.()

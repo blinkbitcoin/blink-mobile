@@ -16,7 +16,7 @@ import { AnimatedBlinkLogo } from "../animated-blink-logo"
  *  draws its first frame later than this, the logo opens as soon as it does. */
 const MARK_HOLD_MS = 800
 /** The splash stays at least this long after launch, so the logo always opens in full. */
-const MIN_SPLASH_MS = 2000
+const MIN_SPLASH_MS = 3000
 /** The open logo stays at least this long, for when the first frame came late. */
 const OPEN_LOGO_HOLD_MS = 300
 /** As long as the native splash fade it replaces, so the reveal costs nothing new. */
@@ -68,15 +68,11 @@ export const markBootRouted = () => {
  * provider, so nothing it needs is still loading.
  */
 export const BootSplashOverlay: React.FC = () => {
-  const [isOpening, setIsOpening] = useState(false)
+  const [untilOpenMs] = useState(() =>
+    Math.max(0, BOOT_START_MS + MARK_HOLD_MS - Date.now()),
+  )
   const [isGone, setIsGone] = useState(false)
   const opacity = useSharedValue(1)
-
-  useEffect(() => {
-    const untilOpen = Math.max(0, BOOT_START_MS + MARK_HOLD_MS - Date.now())
-    const timer = setTimeout(() => setIsOpening(true), untilOpen)
-    return () => clearTimeout(timer)
-  }, [])
 
   useEffect(() => {
     onRevealable = () => {
@@ -113,7 +109,7 @@ export const BootSplashOverlay: React.FC = () => {
       <AnimatedBlinkLogo
         width={LOGO_WIDTH}
         color={LOGO_INK}
-        play={isOpening}
+        delayMs={untilOpenMs}
         onOpened={handleLogoOpened}
       />
     </Animated.View>
