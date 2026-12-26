@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react"
-import { StyleSheet } from "react-native"
+import { Platform, StyleSheet } from "react-native"
 import RNBootSplash from "react-native-bootsplash"
 import Animated, {
   useAnimatedStyle,
@@ -29,6 +29,11 @@ const ROUTE_WAIT_CAP_MS = 1000
 
 const SPLASH_BACKGROUND = "#000000"
 
+/** Android only: iOS is ready well before MIN_SPLASH_MS, so any hold there would make
+ *  launch slower. iOS keeps the native full-logo splash and hides it as soon as the app
+ *  is ready, as before. */
+export const isBootSplashAnimated = Platform.OS === "android"
+
 /**
  * The reveal waits for three things: the app being ready (navigation up and the cold-start
  * gate released, the old moment the native splash hid), the launch screen having routed
@@ -52,6 +57,10 @@ const markMinSplashPassed = () => {
 export const markBootAppReady = () => {
   if (isAppReady) return
   isAppReady = true
+  if (!isBootSplashAnimated) {
+    RNBootSplash.hide({ fade: true })
+    return
+  }
   setTimeout(markBootRouted, ROUTE_WAIT_CAP_MS)
   notifyIfRevealable()
 }

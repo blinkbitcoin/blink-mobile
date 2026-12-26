@@ -53,7 +53,7 @@
     "ios:prepareAssets": "react-native bundle --entry-file index.js --bundle-output ./ios/main.jsbundle --assets-dest ./ios/ --platform ios --dev false",
     "bundle-visualizer": "yarn run react-native-bundle-visualizer",
     "splash": "yarn splash:ios && yarn splash:android",
-    "splash:ios": "yarn react-native generate-bootsplash --platforms ios --background \"#000\" --logo-width 66 app/assets/logo/blink-logo-mark-dark.svg",
+    "splash:ios": "yarn react-native generate-bootsplash --platforms ios --background \"#000\" --logo-width 288 app/assets/logo/app-logo-dark.svg",
     "splash:android": "yarn react-native generate-bootsplash --platforms android --background \"#000\" --logo-width 66 app/assets/logo/blink-logo-mark-dark.svg",
     "e2e:build": "detox build --configuration",
     "e2e:test": "detox test --configuration",
