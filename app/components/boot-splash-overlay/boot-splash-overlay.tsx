@@ -9,15 +9,15 @@ import Animated, {
 
 import { BOOT_START_MS } from "@app/utils/boot-clock"
 
-import { AnimatedBlinkLogo, LOGO_OPEN_MS } from "../animated-blink-logo"
+import { AnimatedBlinkLogo } from "../animated-blink-logo"
 
 /** The mark alone holds until this long after launch, then the logo opens. If the app
  *  draws its first frame later than this, the logo opens as soon as it does. */
 const MARK_HOLD_MS = 800
-/** The splash stays at least this long after launch, so the logo always opens in full. */
-const MIN_SPLASH_MS = 3000
-/** The open logo stays at least this long, for when the first frame came late. */
-const OPEN_LOGO_HOLD_MS = 300
+/** The splash stays at least this long after launch, so the logo opens in full whenever
+ *  the first frame lands on time. A later first frame lets a ready app cut the opening
+ *  short rather than wait for it. */
+const MIN_SPLASH_MS = 2000
 /** As long as the native splash fade it replaces, so the reveal costs nothing new. */
 const REVEAL_FADE_MS = 220
 /** Lets the fade's last UI-thread frame land before the overlay unmounts. */
@@ -32,20 +32,20 @@ const SPLASH_BACKGROUND = "#000000"
 /**
  * The reveal waits for three things: the app being ready (navigation up and the cold-start
  * gate released, the old moment the native splash hid), the launch screen having routed
- * on, so the logo-only launch screen never flashes between the two, and the logo having
- * opened and been seen, at least MIN_SPLASH_MS after launch.
+ * on, so the logo-only launch screen never flashes between the two, and MIN_SPLASH_MS
+ * having passed since launch.
  */
 let isAppReady = false
 let hasRouted = false
-let hasLogoBeenSeen = false
+let hasMinSplashPassed = false
 let onRevealable: (() => void) | null = null
 
 const notifyIfRevealable = () => {
-  if (isAppReady && hasRouted && hasLogoBeenSeen) onRevealable?.()
+  if (isAppReady && hasRouted && hasMinSplashPassed) onRevealable?.()
 }
 
-const markLogoSeen = () => {
-  hasLogoBeenSeen = true
+const markMinSplashPassed = () => {
+  hasMinSplashPassed = true
   notifyIfRevealable()
 }
 
@@ -75,16 +75,15 @@ export const BootSplashOverlay: React.FC = () => {
   const [isGone, setIsGone] = useState(false)
   const opacity = useSharedValue(1)
 
-  /** Timed from mount rather than from the animation finishing, so an interrupted
-   *  animation can never keep the splash up. */
+  /** Timed from launch rather than from the animation finishing, so an interrupted or
+   *  late animation can never keep the splash up. */
   useEffect(() => {
-    const untilSeen = Math.max(
-      untilOpenMs + LOGO_OPEN_MS + OPEN_LOGO_HOLD_MS,
-      BOOT_START_MS + MIN_SPLASH_MS - Date.now(),
+    const timer = setTimeout(
+      markMinSplashPassed,
+      Math.max(0, BOOT_START_MS + MIN_SPLASH_MS - Date.now()),
     )
-    const timer = setTimeout(markLogoSeen, untilSeen)
     return () => clearTimeout(timer)
-  }, [untilOpenMs])
+  }, [])
 
   /** Stops taking touches as the fade starts, and unmounts on a timer rather than on the
    *  fade's callback, so a missed callback can never leave an invisible layer on top. */
