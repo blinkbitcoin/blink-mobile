@@ -3318,14 +3318,10 @@
       "monthlySpending": "Okusaasaanya kw'omwezi",
       "spendingLimitsTitle": "Ensalo z'okusaasaanya",
       "dailyLimit": "Ensalo y'olunaku",
-      "dailyLimitHelper": "Omuwendo gw'ensonga ogusinga gy'osobola okusaasaanyiza ku lunaku",
       "monthlyLimit": "Obukwakkulizo bw'omwezi",
-      "monthlyLimitHelper": "Omuwendo gw'ensonga ogusinga gy'osobola okusaasaanyiza mu mwezi",
       "atmLimitsTitle": "Ensalo z'okuggya ku ATM",
       "dailyAtmLimit": "Obukwakkulizo bwa ATM bwa buli lunaku",
-      "dailyAtmLimitHelper": "Okuggya ku ATM okusinga ku lunaku",
       "monthlyAtmLimit": "Ensalo y'ATM ey'omwezi",
-      "monthlyAtmLimitHelper": "Okuggya ku ATM okusinga mu mwezi",
       "transactionTypesTitle": "Ebika by'okutunda",
       "TransactionTypes": {
         "ecommerce": "Okugula ku mukutu",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Kkomo ekyusiddwa obulungi",
       "limitUpdateError": "Kkomo tesobodde kukyusibwa",
       "limitMustBePositive": "Kkomo erina okusinga zeero",
-      "atmToggleError": "Okuggya ku ATM tekusobodde kukyusibwa",
-      "atmControlsLoadError": "Ebikomo bya ATM tebisobodde kufunibwa",
-      "invalidLimitAmount": "Yingiza omuwendo omutuufu ogulina desimolo 2 zokka"
+      "invalidLimitAmount": "Yingiza omuwendo omutuufu ogulina desimolo 2 zokka",
+      "spentLast24Hours": "Ebisaasaanyiziddwa mu ssaawa 24 eziyise: {spent}",
+      "spentLast30Days": "Ebisaasaanyiziddwa mu nnaku 30 eziyise: {spent}",
+      "maximumAmount": "Ekisinga obungi {maximum}",
+      "limitAboveMaximum": "Ekkomo terisobola kusukka {maximum}",
+      "toggleUpdateError": "Enteekateeka eno tesobodde kukyusibwa",
+      "controlsLoadError": "Ebikomo bya kaadi tebisobodde kufunibwa"
     },
     "CardFeeSchedule": {
       "title": "Enteekera y'ebisale bya kaadi ya Blink",

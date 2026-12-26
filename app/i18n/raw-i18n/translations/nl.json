@@ -3318,14 +3318,10 @@
       "monthlySpending": "Maandelijkse uitgaven",
       "spendingLimitsTitle": "Uitgavenlimieten",
       "dailyLimit": "Dagelijks limiet",
-      "dailyLimitHelper": "Maximaal bedrag dat u per dag kunt uitgeven",
       "monthlyLimit": "Maandelijkse bestedingslimieten",
-      "monthlyLimitHelper": "Maximaal bedrag dat u per maand kunt uitgeven",
       "atmLimitsTitle": "Geldautomaat opnamelimieten",
       "dailyAtmLimit": "Dagelijkse geldautomaat limieten",
-      "dailyAtmLimitHelper": "Maximale geldautomaat opname per dag",
       "monthlyAtmLimit": "Maandelijks geldautomaat limiet",
-      "monthlyAtmLimitHelper": "Maximale geldautomaat opname per maand",
       "transactionTypesTitle": "Transactietypen",
       "TransactionTypes": {
         "ecommerce": "Online aankopen",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Limiet succesvol bijgewerkt",
       "limitUpdateError": "Limiet bijwerken mislukt",
       "limitMustBePositive": "Limiet moet groter zijn dan nul",
-      "atmToggleError": "Geldautomaatopnames bijwerken mislukt",
-      "atmControlsLoadError": "Geldautomaatlimieten laden mislukt",
-      "invalidLimitAmount": "Voer een geldig bedrag in met maximaal 2 decimalen"
+      "invalidLimitAmount": "Voer een geldig bedrag in met maximaal 2 decimalen",
+      "spentLast24Hours": "Uitgegeven in de afgelopen 24 uur: {spent}",
+      "spentLast30Days": "Uitgegeven in de afgelopen 30 dagen: {spent}",
+      "maximumAmount": "Maximaal {maximum}",
+      "limitAboveMaximum": "De limiet mag maximaal {maximum} zijn",
+      "toggleUpdateError": "Kon deze instelling niet bijwerken",
+      "controlsLoadError": "Kon je kaartlimieten niet laden"
     },
     "CardFeeSchedule": {
       "title": "Blink Card-tariefoverzicht",

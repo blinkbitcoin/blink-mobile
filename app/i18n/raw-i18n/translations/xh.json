@@ -3318,14 +3318,10 @@
       "monthlySpending": "Ukuchitha ngenyanga",
       "spendingLimitsTitle": "Imida yokuchitha",
       "dailyLimit": "Umda wosuku",
-      "dailyLimitHelper": "Eyona mali oyichithayo ngosuku",
       "monthlyLimit": "Imida yokuchitha yenyanga",
-      "monthlyLimitHelper": "Eyona mali oyichithayo ngenyanga",
       "atmLimitsTitle": "Imida yokukhupha kwi-ATM",
       "dailyAtmLimit": "Imida ye-ATM yemihla ngemihla",
-      "dailyAtmLimitHelper": "Eyona mali oyikhuphayo kwi-ATM ngosuku",
       "monthlyAtmLimit": "Umda we-ATM ngenyanga",
-      "monthlyAtmLimitHelper": "Eyona mali oyikhuphayo kwi-ATM ngenyanga",
       "transactionTypesTitle": "Iintlobo zotshintshiselwano",
       "TransactionTypes": {
         "ecommerce": "Ukuthenga ku-intanethi",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Umda uhlaziywe ngempumelelo",
       "limitUpdateError": "Ayiphumelelanga ukuhlaziya umda",
       "limitMustBePositive": "Umda kufuneka ube ngaphezu kwezero",
-      "atmToggleError": "Ayiphumelelanga ukuhlaziya ukukhupha kwi-ATM",
-      "atmControlsLoadError": "Ayiphumelelanga ukulayisha imida ye-ATM",
-      "invalidLimitAmount": "Faka isixa esichanekileyo esinamadesimali ama-2 kuphela"
+      "invalidLimitAmount": "Faka isixa esichanekileyo esinamadesimali ama-2 kuphela",
+      "spentLast24Hours": "Okusetyenzisiweyo kwiiyure ezingama-24 ezidlulileyo: {spent}",
+      "spentLast30Days": "Okusetyenzisiweyo kwiintsuku ezingama-30 ezidlulileyo: {spent}",
+      "maximumAmount": "Ubuninzi {maximum}",
+      "limitAboveMaximum": "Umda unokuba ngu-{maximum} ubuninzi",
+      "toggleUpdateError": "Ayiphumelelanga ukuhlaziya olu seto",
+      "controlsLoadError": "Ayiphumelelanga ukulayisha imida yekhadi"
     },
     "CardFeeSchedule": {
       "title": "Uludwe lweentlawulo zeKhadi leBlink",

@@ -3318,14 +3318,10 @@
       "monthlySpending": "Matumizi ya kila mwezi",
       "spendingLimitsTitle": "Vipimo vya matumizi",
       "dailyLimit": "Kipimo cha kila siku",
-      "dailyLimitHelper": "Kiasi cha juu unachoweza kutumia kwa siku",
       "monthlyLimit": "Vikomo vya matumizi ya mwezi",
-      "monthlyLimitHelper": "Kiasi cha juu unachoweza kutumia kwa mwezi",
       "atmLimitsTitle": "Vipimo vya kutoa ATM",
       "dailyAtmLimit": "Vikomo vya ATM vya kila siku",
-      "dailyAtmLimitHelper": "Kutoa kwa juu ATM kwa siku",
       "monthlyAtmLimit": "Kipimo cha ATM kwa mwezi",
-      "monthlyAtmLimitHelper": "Kutoa kwa juu ATM kwa mwezi",
       "transactionTypesTitle": "Aina za miamala",
       "TransactionTypes": {
         "ecommerce": "Ununuzi wa mtandaoni",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Kikomo kimesasishwa kwa mafanikio",
       "limitUpdateError": "Imeshindikana kusasisha kikomo",
       "limitMustBePositive": "Kikomo lazima kiwe kikubwa kuliko sifuri",
-      "atmToggleError": "Imeshindikana kusasisha utoaji wa ATM",
-      "atmControlsLoadError": "Imeshindikana kupakia vikomo vya ATM",
-      "invalidLimitAmount": "Weka kiasi sahihi chenye desimali 2 au chache"
+      "invalidLimitAmount": "Weka kiasi sahihi chenye desimali 2 au chache",
+      "spentLast24Hours": "Iliyotumika katika saa 24 zilizopita: {spent}",
+      "spentLast30Days": "Iliyotumika katika siku 30 zilizopita: {spent}",
+      "maximumAmount": "Kiwango cha juu {maximum}",
+      "limitAboveMaximum": "Kikomo kinaweza kuwa hadi {maximum}",
+      "toggleUpdateError": "Imeshindwa kusasisha mpangilio huu",
+      "controlsLoadError": "Imeshindwa kupakia vikomo vya kadi yako"
     },
     "CardFeeSchedule": {
       "title": "Ratiba ya ada za Kadi ya Blink",

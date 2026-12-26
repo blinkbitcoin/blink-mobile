@@ -3318,14 +3318,10 @@
       "monthlySpending": "Měsíční útrata",
       "spendingLimitsTitle": "Limity útraty",
       "dailyLimit": "Denní limit",
-      "dailyLimitHelper": "Maximální částka, kterou můžete utratit za den",
       "monthlyLimit": "Měsíční limity útraty",
-      "monthlyLimitHelper": "Maximální částka, kterou můžete utratit za měsíc",
       "atmLimitsTitle": "Limity výběru z bankomatu",
       "dailyAtmLimit": "Denní limity bankomatu",
-      "dailyAtmLimitHelper": "Maximální výběr z bankomatu za den",
       "monthlyAtmLimit": "Měsíční limit bankomatu",
-      "monthlyAtmLimitHelper": "Maximální výběr z bankomatu za měsíc",
       "transactionTypesTitle": "Typy transakcí",
       "TransactionTypes": {
         "ecommerce": "Online nákupy",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Limit úspěšně aktualizován",
       "limitUpdateError": "Nepodařilo se aktualizovat limit",
       "limitMustBePositive": "Limit musí být větší než nula",
-      "atmToggleError": "Nepodařilo se aktualizovat výběry z bankomatu",
-      "atmControlsLoadError": "Nepodařilo se načíst limity pro bankomat",
-      "invalidLimitAmount": "Zadejte platnou částku s nejvýše 2 desetinnými místy"
+      "invalidLimitAmount": "Zadejte platnou částku s nejvýše 2 desetinnými místy",
+      "spentLast24Hours": "Utraceno za posledních 24 hodin: {spent}",
+      "spentLast30Days": "Utraceno za posledních 30 dní: {spent}",
+      "maximumAmount": "Maximum {maximum}",
+      "limitAboveMaximum": "Limit může být nejvýše {maximum}",
+      "toggleUpdateError": "Toto nastavení se nepodařilo aktualizovat",
+      "controlsLoadError": "Limity karty se nepodařilo načíst"
     },
     "CardFeeSchedule": {
       "title": "Sazebník poplatků karty Blink",

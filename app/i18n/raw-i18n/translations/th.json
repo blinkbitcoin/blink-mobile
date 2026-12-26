@@ -3318,14 +3318,10 @@
       "monthlySpending": "การใช้จ่ายรายเดือน",
       "spendingLimitsTitle": "วงเงินการใช้จ่าย",
       "dailyLimit": "วงเงินรายวัน",
-      "dailyLimitHelper": "จำนวนเงินสูงสุดที่คุณสามารถใช้ได้ต่อวัน",
       "monthlyLimit": "ขีดจำกัดการใช้จ่ายรายเดือน",
-      "monthlyLimitHelper": "จำนวนเงินสูงสุดที่คุณสามารถใช้ได้ต่อเดือน",
       "atmLimitsTitle": "วงเงินถอน ATM",
       "dailyAtmLimit": "ขีดจำกัด ATM รายวัน",
-      "dailyAtmLimitHelper": "การถอน ATM สูงสุดต่อวัน",
       "monthlyAtmLimit": "วงเงิน ATM รายเดือน",
-      "monthlyAtmLimitHelper": "การถอน ATM สูงสุดต่อเดือน",
       "transactionTypesTitle": "ประเภทธุรกรรม",
       "TransactionTypes": {
         "ecommerce": "การซื้อออนไลน์",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "อัปเดตขีดจำกัดสำเร็จ",
       "limitUpdateError": "ไม่สามารถอัปเดตขีดจำกัดได้",
       "limitMustBePositive": "ขีดจำกัดต้องมากกว่าศูนย์",
-      "atmToggleError": "ไม่สามารถอัปเดตการถอน ATM ได้",
-      "atmControlsLoadError": "ไม่สามารถโหลดขีดจำกัด ATM ได้",
-      "invalidLimitAmount": "ป้อนจำนวนเงินที่ถูกต้อง ทศนิยมไม่เกิน 2 ตำแหน่ง"
+      "invalidLimitAmount": "ป้อนจำนวนเงินที่ถูกต้อง ทศนิยมไม่เกิน 2 ตำแหน่ง",
+      "spentLast24Hours": "ใช้ไปใน 24 ชั่วโมงที่ผ่านมา: {spent}",
+      "spentLast30Days": "ใช้ไปใน 30 วันที่ผ่านมา: {spent}",
+      "maximumAmount": "สูงสุด {maximum}",
+      "limitAboveMaximum": "วงเงินกำหนดได้สูงสุด {maximum}",
+      "toggleUpdateError": "ไม่สามารถอัปเดตการตั้งค่านี้ได้",
+      "controlsLoadError": "ไม่สามารถโหลดวงเงินบัตรได้"
     },
     "CardFeeSchedule": {
       "title": "ตารางค่าธรรมเนียมบัตร Blink",

@@ -3318,14 +3318,10 @@
       "monthlySpending": "Månedligt forbrug",
       "spendingLimitsTitle": "Forbrugsgrænser",
       "dailyLimit": "Daglig grænse",
-      "dailyLimitHelper": "Maksimalt beløb du kan bruge om dagen",
       "monthlyLimit": "Månedlige forbrugsgrænser",
-      "monthlyLimitHelper": "Maksimalt beløb du kan bruge om måneden",
       "atmLimitsTitle": "Hævegrænser",
       "dailyAtmLimit": "Daglige hæveautomatgrænser",
-      "dailyAtmLimitHelper": "Maksimal hævning om dagen",
       "monthlyAtmLimit": "Månedlig hævegrænse",
-      "monthlyAtmLimitHelper": "Maksimal hævning om måneden",
       "transactionTypesTitle": "Transaktionstyper",
       "TransactionTypes": {
         "ecommerce": "Online køb",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Grænse opdateret",
       "limitUpdateError": "Kunne ikke opdatere grænsen",
       "limitMustBePositive": "Grænsen skal være større end nul",
-      "atmToggleError": "Kunne ikke opdatere hævninger i hæveautomater",
-      "atmControlsLoadError": "Kunne ikke indlæse dine hæveautomatgrænser",
-      "invalidLimitAmount": "Indtast et gyldigt beløb med højst 2 decimaler"
+      "invalidLimitAmount": "Indtast et gyldigt beløb med højst 2 decimaler",
+      "spentLast24Hours": "Brugt de seneste 24 timer: {spent}",
+      "spentLast30Days": "Brugt de seneste 30 dage: {spent}",
+      "maximumAmount": "Maksimum {maximum}",
+      "limitAboveMaximum": "Grænsen kan højst være {maximum}",
+      "toggleUpdateError": "Kunne ikke opdatere denne indstilling",
+      "controlsLoadError": "Kunne ikke indlæse dine kortgrænser"
     },
     "CardFeeSchedule": {
       "title": "Blink-kortets gebyrplan",

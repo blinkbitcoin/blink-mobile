@@ -10,19 +10,39 @@ import { Screen } from "@app/components/screen"
 import { InputField, SwitchRow } from "@app/components/card-screen"
 import { SettingsGroup } from "@app/screens/settings-screen/group"
 import { useI18nContext } from "@app/i18n/i18n-react"
-import { SpendingPeriod, WalletCurrency } from "@app/graphql/generated"
+import { SpendingCategory, SpendingPeriod, WalletCurrency } from "@app/graphql/generated"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { parseDollarsToCents, toMajorUnit } from "@app/utils/helper"
+import { toMajorUnit } from "@app/utils/helper"
 import { staticSurface } from "@app/rne-theme/surfaces"
 
 import { useCardData } from "@app/hooks"
 
-import { LimitField, useCardAtmControls, useCardLimits } from "./hooks"
+import { useCardSpendingControls, type LimitSlot, type ToggleCategory } from "./hooks"
 import { createCurrencyFormatters } from "../utils"
 import { groupTitleGap } from "@app/rne-theme/tokens"
 import { fonts } from "@app/rne-theme/fonts"
 
-const toAtmLimitValue = (cents: number | null) =>
+const SPENDING_DAILY: LimitSlot = {
+  category: SpendingCategory.Spending,
+  period: SpendingPeriod.Daily,
+}
+const SPENDING_MONTHLY: LimitSlot = {
+  category: SpendingCategory.Spending,
+  period: SpendingPeriod.Monthly,
+}
+const ATM_DAILY: LimitSlot = {
+  category: SpendingCategory.Atm,
+  period: SpendingPeriod.Daily,
+}
+const ATM_MONTHLY: LimitSlot = {
+  category: SpendingCategory.Atm,
+  period: SpendingPeriod.Monthly,
+}
+
+const isSameSlot = (slot: LimitSlot, other: LimitSlot | null) =>
+  other !== null && slot.category === other.category && slot.period === other.period
+
+const toLimitValue = (cents: number | null) =>
   cents === null ? "" : toMajorUnit(cents).toString()
 
 export const CardLimitsScreen: React.FC = () => {
@@ -36,22 +56,18 @@ export const CardLimitsScreen: React.FC = () => {
   const navigation = useNavigation()
 
   const { card, loading } = useCardData()
-  const { handleUpdateDailyLimit, handleUpdateMonthlyLimit, updatingField } =
-    useCardLimits(card?.id ?? "")
   const {
-    atmDailyLimitCents,
-    atmMonthlyLimitCents,
-    isAtmEnabled,
-    hasAtmControls,
-    isAtmControlsLoading,
-    hasAtmControlsFailed,
-    retryAtmControls,
-    updatingAtmLimit,
-    isTogglingAtm,
-    handleUpdateAtmDailyLimit,
-    handleUpdateAtmMonthlyLimit,
-    handleToggleAtm,
-  } = useCardAtmControls(card?.id ?? "")
+    windowOf,
+    isToggleEnabled,
+    isSaving,
+    hasControls,
+    isControlsLoading,
+    hasControlsFailed,
+    retryControls,
+    updatingLimit,
+    updateLimit,
+    setToggle,
+  } = useCardSpendingControls(card?.id ?? "")
 
   const { formatAmount } = createCurrencyFormatters(currencySymbol)
 
@@ -73,180 +89,159 @@ export const CardLimitsScreen: React.FC = () => {
     )
   }
 
+  const formatCents = (cents: number) => formatAmount(toMajorUnit(cents).toString())
+
   const formatLimitCents = (cents: number | null) =>
-    cents === null
-      ? LL.CardFlow.CardLimits.noLimit()
-      : formatAmount(toMajorUnit(cents).toString())
+    cents === null ? LL.CardFlow.CardLimits.noLimit() : formatCents(cents)
 
-  /** An ATM limit is optional, so an empty field keeps its "No limit" placeholder
-   *  instead of being formatted as a zero amount. */
-  const formatAtmLimit = (value: string) => (value ? formatAmount(value) : value)
+  /** A limit is optional, so an empty field keeps its "No limit" placeholder instead of
+   *  being formatted as a zero amount. */
+  const formatLimitInput = (value: string) => (value ? formatAmount(value) : value)
 
-  /** Compared as the parsed amount, so a value typed with a comma that matches the saved
-   *  limit is not sent again. An emptied field reads as zero, as it always has, so leaving
-   *  it empty where no limit is set changes nothing. */
-  const isSpendingLimitUnchanged = (
-    value: string,
-    savedCents: number | null | undefined,
-  ) => {
-    const isBlank = value.trim() === ""
-    const typedCents = isBlank ? 0 : parseDollarsToCents(value)
-    return typedCents === (savedCents ?? 0)
+  /** The windows are rolling: the last 24 hours or the last 30 days, not the calendar. */
+  const limitHelper = (slot: LimitSlot) => {
+    const window = windowOf(slot)
+    const spent = formatCents(window?.spentCents ?? 0)
+    const isDaily = slot.period === SpendingPeriod.Daily
+    const spentText = isDaily
+      ? LL.CardFlow.CardLimits.spentLast24Hours({ spent })
+      : LL.CardFlow.CardLimits.spentLast30Days({ spent })
+    const maximumCents = window?.maximumCents ?? null
+    if (maximumCents === null) return spentText
+    const maximumText = LL.CardFlow.CardLimits.maximumAmount({
+      maximum: formatCents(maximumCents),
+    })
+    return `${spentText} · ${maximumText}`
   }
 
-  const isSavingAtmLimit = updatingAtmLimit !== null
-  const isSavingAtmDailyLimit = updatingAtmLimit === SpendingPeriod.Daily
-  const isSavingAtmMonthlyLimit = updatingAtmLimit === SpendingPeriod.Monthly
+  /** One save at a time: a save lost on the network hides every control until they are
+   *  read again, so nothing can be typed or switched while one is out. */
+  const renderLimitField = (slot: LimitSlot, testID: string, label: string) => {
+    const limitValue = toLimitValue(windowOf(slot)?.limitCents ?? null)
+    const isSavingThisLimit = isSameSlot(slot, updatingLimit)
+    return (
+      <InputField
+        testID={testID}
+        label={label}
+        value={limitValue}
+        placeholder={LL.CardFlow.CardLimits.noLimit()}
+        helperText={limitHelper(slot)}
+        size="large"
+        keyboardType="decimal-pad"
+        formatDisplay={formatLimitInput}
+        onBlur={(value) => updateLimit(slot, value)}
+        loading={isSavingThisLimit}
+        disabled={isSaving}
+      />
+    )
+  }
 
-  /** Only once the ATM controls load: the group drops a row that renders nothing. */
-  const atmWithdrawalsRow = hasAtmControls ? (
-    <SwitchRow
-      title={LL.CardFlow.CardLimits.TransactionTypes.atm()}
-      description={LL.CardFlow.CardLimits.TransactionTypes.atmDescription()}
-      value={isAtmEnabled}
-      onValueChange={handleToggleAtm}
-      disabled={isTogglingAtm}
-    />
-  ) : null
+  const renderToggle = (category: ToggleCategory, title: string, description: string) =>
+    function ToggleRow() {
+      const isEnabled = isToggleEnabled(category)
+      return (
+        <SwitchRow
+          title={title}
+          description={description}
+          value={isEnabled}
+          onValueChange={(enabled) => setToggle(category, enabled)}
+          disabled={isSaving}
+        />
+      )
+    }
 
   return (
     <Screen preset="scroll">
       <View style={styles.content}>
-        <View>
-          <Text style={styles.currentLimitsTitle}>
-            {LL.CardFlow.CardLimits.currentLimitsTitle()}
-          </Text>
-          <View style={styles.currentLimitsCard}>
-            <View style={styles.currentLimitColumn}>
-              <Text style={styles.currentLimitValue}>
-                {formatLimitCents(card.dailyLimitCents ?? null)}
-              </Text>
-              <Text type="p4" style={styles.currentLimitLabel}>
-                {LL.CardFlow.CardLimits.dailySpending()}
-              </Text>
-            </View>
-            <View style={styles.currentLimitColumn}>
-              <Text style={styles.currentLimitValue}>
-                {formatLimitCents(card.monthlyLimitCents ?? null)}
-              </Text>
-              <Text type="p4" style={styles.currentLimitLabel}>
-                {LL.CardFlow.CardLimits.monthlySpending()}
-              </Text>
-            </View>
+        {isControlsLoading && (
+          <ActivityIndicator testID="limits-loading" color={colors.accent} />
+        )}
+        {hasControlsFailed && (
+          <View style={styles.controlsFailure}>
+            <GaloyErrorBox errorMessage={LL.CardFlow.CardLimits.controlsLoadError()} />
+            <GaloyPrimaryButton title={LL.common.tryAgain()} onPress={retryControls} />
           </View>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            {LL.CardFlow.CardLimits.spendingLimitsTitle()}
-          </Text>
-          <InputField
-            testID="daily-limit-input"
-            label={LL.CardFlow.CardLimits.dailySpending()}
-            value={toMajorUnit(card.dailyLimitCents ?? 0).toString()}
-            helperText={LL.CardFlow.CardLimits.dailyLimitHelper()}
-            size="large"
-            keyboardType="decimal-pad"
-            formatDisplay={formatAmount}
-            onBlur={(value) => {
-              if (!isSpendingLimitUnchanged(value, card.dailyLimitCents))
-                handleUpdateDailyLimit(value)
-            }}
-            loading={updatingField === LimitField.Daily}
-            disabled={updatingField !== null}
-          />
-          <InputField
-            testID="monthly-limit-input"
-            label={LL.CardFlow.CardLimits.monthlyLimit()}
-            value={toMajorUnit(card.monthlyLimitCents ?? 0).toString()}
-            helperText={LL.CardFlow.CardLimits.monthlyLimitHelper()}
-            size="large"
-            keyboardType="decimal-pad"
-            formatDisplay={formatAmount}
-            onBlur={(value) => {
-              if (!isSpendingLimitUnchanged(value, card.monthlyLimitCents))
-                handleUpdateMonthlyLimit(value)
-            }}
-            loading={updatingField === LimitField.Monthly}
-            disabled={updatingField !== null}
-          />
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            {LL.CardFlow.CardLimits.atmLimitsTitle()}
-          </Text>
-          {/* The ATM controls load on their own, so the spending limits above stay
-              usable while they load or after they fail. */}
-          {isAtmControlsLoading && (
-            <ActivityIndicator testID="atm-controls-loading" color={colors.accent} />
-          )}
-          {hasAtmControlsFailed && (
-            <View style={styles.atmControlsFailure}>
-              <GaloyErrorBox
-                errorMessage={LL.CardFlow.CardLimits.atmControlsLoadError()}
-              />
-              <GaloyPrimaryButton
-                title={LL.common.tryAgain()}
-                onPress={retryAtmControls}
-              />
+        )}
+        {hasControls && (
+          <>
+            <View>
+              <Text style={styles.currentLimitsTitle}>
+                {LL.CardFlow.CardLimits.currentLimitsTitle()}
+              </Text>
+              <View style={styles.currentLimitsCard}>
+                <View style={styles.currentLimitColumn}>
+                  <Text style={styles.currentLimitValue}>
+                    {formatLimitCents(windowOf(SPENDING_DAILY)?.limitCents ?? null)}
+                  </Text>
+                  <Text type="p4" style={styles.currentLimitLabel}>
+                    {LL.CardFlow.CardLimits.dailySpending()}
+                  </Text>
+                </View>
+                <View style={styles.currentLimitColumn}>
+                  <Text style={styles.currentLimitValue}>
+                    {formatLimitCents(windowOf(SPENDING_MONTHLY)?.limitCents ?? null)}
+                  </Text>
+                  <Text type="p4" style={styles.currentLimitLabel}>
+                    {LL.CardFlow.CardLimits.monthlySpending()}
+                  </Text>
+                </View>
+              </View>
             </View>
-          )}
-          {hasAtmControls && (
-            <>
-              <InputField
-                testID="atm-daily-limit-input"
-                label={LL.CardFlow.CardLimits.dailyAtmLimit()}
-                value={toAtmLimitValue(atmDailyLimitCents)}
-                placeholder={LL.CardFlow.CardLimits.noLimit()}
-                helperText={LL.CardFlow.CardLimits.dailyAtmLimitHelper()}
-                size="large"
-                keyboardType="decimal-pad"
-                formatDisplay={formatAtmLimit}
-                onBlur={handleUpdateAtmDailyLimit}
-                loading={isSavingAtmDailyLimit}
-                disabled={isSavingAtmLimit}
-              />
-              <InputField
-                testID="atm-monthly-limit-input"
-                label={LL.CardFlow.CardLimits.monthlyAtmLimit()}
-                value={toAtmLimitValue(atmMonthlyLimitCents)}
-                placeholder={LL.CardFlow.CardLimits.noLimit()}
-                helperText={LL.CardFlow.CardLimits.monthlyAtmLimitHelper()}
-                size="large"
-                keyboardType="decimal-pad"
-                formatDisplay={formatAtmLimit}
-                onBlur={handleUpdateAtmMonthlyLimit}
-                loading={isSavingAtmMonthlyLimit}
-                disabled={isSavingAtmLimit}
-              />
-            </>
-          )}
-        </View>
 
-        {/* Online and contactless wait on the card service, so they stay coming soon. */}
-        <SettingsGroup
-          name={LL.CardFlow.CardLimits.transactionTypesTitle()}
-          items={[
-            () => (
-              <SwitchRow
-                title={LL.CardFlow.CardLimits.TransactionTypes.ecommerce()}
-                description={LL.CardFlow.CardLimits.TransactionTypes.ecommerceDescription()}
-                badge={LL.common.soon()}
-                disabled
-              />
-            ),
-            () => atmWithdrawalsRow,
-            () => (
-              <SwitchRow
-                title={LL.CardFlow.CardLimits.TransactionTypes.contactless()}
-                description={LL.CardFlow.CardLimits.TransactionTypes.contactlessDescription()}
-                badge={LL.common.soon()}
-                disabled
-              />
-            ),
-          ]}
-        />
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>
+                {LL.CardFlow.CardLimits.spendingLimitsTitle()}
+              </Text>
+              {renderLimitField(
+                SPENDING_DAILY,
+                "daily-limit-input",
+                LL.CardFlow.CardLimits.dailySpending(),
+              )}
+              {renderLimitField(
+                SPENDING_MONTHLY,
+                "monthly-limit-input",
+                LL.CardFlow.CardLimits.monthlyLimit(),
+              )}
+            </View>
+
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>
+                {LL.CardFlow.CardLimits.atmLimitsTitle()}
+              </Text>
+              {renderLimitField(
+                ATM_DAILY,
+                "atm-daily-limit-input",
+                LL.CardFlow.CardLimits.dailyAtmLimit(),
+              )}
+              {renderLimitField(
+                ATM_MONTHLY,
+                "atm-monthly-limit-input",
+                LL.CardFlow.CardLimits.monthlyAtmLimit(),
+              )}
+            </View>
+
+            <SettingsGroup
+              name={LL.CardFlow.CardLimits.transactionTypesTitle()}
+              items={[
+                renderToggle(
+                  SpendingCategory.Online,
+                  LL.CardFlow.CardLimits.TransactionTypes.ecommerce(),
+                  LL.CardFlow.CardLimits.TransactionTypes.ecommerceDescription(),
+                ),
+                renderToggle(
+                  SpendingCategory.Atm,
+                  LL.CardFlow.CardLimits.TransactionTypes.atm(),
+                  LL.CardFlow.CardLimits.TransactionTypes.atmDescription(),
+                ),
+                renderToggle(
+                  SpendingCategory.Contactless,
+                  LL.CardFlow.CardLimits.TransactionTypes.contactless(),
+                  LL.CardFlow.CardLimits.TransactionTypes.contactlessDescription(),
+                ),
+              ]}
+            />
+          </>
+        )}
       </View>
     </Screen>
   )
@@ -300,7 +295,7 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 16,
     marginTop: 5,
   },
-  atmControlsFailure: {
+  controlsFailure: {
     gap: 10,
   },
   loader: {

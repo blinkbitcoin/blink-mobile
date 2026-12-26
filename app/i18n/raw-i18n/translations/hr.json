@@ -3318,14 +3318,10 @@
       "monthlySpending": "Mjesečna potrošnja",
       "spendingLimitsTitle": "Ograničenja potrošnje",
       "dailyLimit": "Dnevno ograničenje",
-      "dailyLimitHelper": "Maksimalni iznos koji možete potrošiti dnevno",
       "monthlyLimit": "Mjesečna ograničenja potrošnje",
-      "monthlyLimitHelper": "Maksimalni iznos koji možete potrošiti mjesečno",
       "atmLimitsTitle": "Ograničenja podizanja na bankomatu",
       "dailyAtmLimit": "Dnevna ograničenja bankomata",
-      "dailyAtmLimitHelper": "Maksimalno podizanje na bankomatu dnevno",
       "monthlyAtmLimit": "Mjesečno ograničenje bankomata",
-      "monthlyAtmLimitHelper": "Maksimalno podizanje na bankomatu mjesečno",
       "transactionTypesTitle": "Vrste transakcija",
       "TransactionTypes": {
         "ecommerce": "Online kupnje",
@@ -3340,9 +3336,13 @@
       "limitUpdateSuccess": "Ograničenje uspješno ažurirano",
       "limitUpdateError": "Nije moguće ažurirati ograničenje",
       "limitMustBePositive": "Ograničenje mora biti veće od nule",
-      "atmToggleError": "Nije moguće ažurirati podizanja na bankomatu",
-      "atmControlsLoadError": "Nije moguće učitati ograničenja za bankomat",
-      "invalidLimitAmount": "Unesite ispravan iznos s najviše 2 decimale"
+      "invalidLimitAmount": "Unesite ispravan iznos s najviše 2 decimale",
+      "spentLast24Hours": "Potrošeno u posljednja 24 sata: {spent}",
+      "spentLast30Days": "Potrošeno u posljednjih 30 dana: {spent}",
+      "maximumAmount": "Najviše {maximum}",
+      "limitAboveMaximum": "Limit može biti najviše {maximum}",
+      "toggleUpdateError": "Nije moguće ažurirati ovu postavku",
+      "controlsLoadError": "Nije moguće učitati limite kartice"
     },
     "CardFeeSchedule": {
       "title": "Raspored naknada Blink kartice",
