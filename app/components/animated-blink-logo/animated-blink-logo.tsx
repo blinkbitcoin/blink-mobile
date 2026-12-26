@@ -29,6 +29,8 @@ const WORDMARK_TRAVEL = WORDMARK_RIGHT_X - MARK_RIGHT_X
 /** How long the logo takes to open from the mark. */
 export const LOGO_OPEN_MS = 550
 const EASE_OUT = Easing.bezier(0.22, 1, 0.36, 1)
+/** Ink of the bitcoin glyph and the wordmark on the black splash. */
+const INK = "#FFFFFF"
 
 const RING_PATH =
   "M257.76 97.27C257.66 97.24 257.55 97.21 257.44 97.19C248.01 94.85 238.57 93.73 229.27 93.73H229.23C176.88 93.75 129.27 129.25 116.1 182.36C100.59 244.91 138.72 308.2 201.27 323.71C210.7 326.05 220.15 327.17 229.45 327.17C281.82 327.17 329.45 291.66 342.62 238.54C358.1 176.11 320.15 112.93 257.76 97.27ZM333.46 236.27C321.57 284.23 278.79 317.73 229.45 317.73C220.77 317.73 212.05 316.66 203.54 314.55C175.73 307.66 152.28 290.35 137.49 265.81C122.7 241.27 118.36 212.44 125.26 184.64C137.15 136.69 179.97 103.2 229.3 103.17C237.97 103.17 246.67 104.24 255.25 106.37L255.36 106.4L255.47 106.43C312.67 120.78 347.65 179.03 333.46 236.27Z"
@@ -45,8 +47,6 @@ const WORDMARK_PATHS = [
 
 type AnimatedBlinkLogoProps = {
   width: number
-  /** Ink of the bitcoin glyph and the wordmark: near-black on light, white on dark. */
-  color: string
   /** Holds the centred mark this long, then plays once. The wait runs on the UI thread,
    *  so a JS thread busy mounting the app cannot hold the logo back. */
   delayMs: number
@@ -59,7 +59,6 @@ type AnimatedBlinkLogoProps = {
  */
 export const AnimatedBlinkLogo: React.FC<AnimatedBlinkLogoProps> = ({
   width,
-  color,
   delayMs,
 }) => {
   const reducedMotion = useReducedMotion()
@@ -105,7 +104,7 @@ export const AnimatedBlinkLogo: React.FC<AnimatedBlinkLogoProps> = ({
           >
             <Svg width={width} height={height} viewBox={VIEWBOX}>
               {WORDMARK_PATHS.map((d) => (
-                <Path key={d} d={d} fill={color} />
+                <Path key={d} d={d} fill={INK} />
               ))}
             </Svg>
           </Animated.View>
@@ -126,7 +125,7 @@ export const AnimatedBlinkLogo: React.FC<AnimatedBlinkLogoProps> = ({
             </LinearGradient>
           </Defs>
           <Path d={RING_PATH} fill="url(#blinkRing)" />
-          <Path d={BITCOIN_PATH} fill={color} />
+          <Path d={BITCOIN_PATH} fill={INK} />
         </Svg>
       </Animated.View>
     </View>

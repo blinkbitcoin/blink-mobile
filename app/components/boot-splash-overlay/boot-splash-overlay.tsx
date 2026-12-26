@@ -28,7 +28,6 @@ const LOGO_WIDTH = 284
 const ROUTE_WAIT_CAP_MS = 1000
 
 const SPLASH_BACKGROUND = "#000000"
-const LOGO_INK = "#FFFFFF"
 
 /**
  * The reveal waits for three things: the app being ready (navigation up and the cold-start
@@ -117,7 +116,7 @@ export const BootSplashOverlay: React.FC = () => {
       pointerEvents={isRevealing ? "none" : "auto"}
       onLayout={handleLayout}
     >
-      <AnimatedBlinkLogo width={LOGO_WIDTH} color={LOGO_INK} delayMs={untilOpenMs} />
+      <AnimatedBlinkLogo width={LOGO_WIDTH} delayMs={untilOpenMs} />
     </Animated.View>
   )
 }
