@@ -1,7 +1,8 @@
 import * as React from "react"
 import { useCallback, useEffect, useRef } from "react"
 import { Linking } from "react-native"
-import RNBootSplash from "react-native-bootsplash"
+
+import { markBootAppReady, markBootRouted } from "@app/components/boot-splash-overlay"
 
 import { bootSplashGate } from "./boot-splash-gate"
 
@@ -30,7 +31,7 @@ import { DEEP_LINK_SCREENS, isCardDeepLinkPath } from "./deep-link-screens"
 import { isMigrationRoute } from "./migration-routes"
 import { RootStackParamList } from "./stack-param-lists"
 import { isSetupKeyAtStake } from "./two-factor-remedy-routes"
-import { isUnlockInProgress } from "./unlock-routes"
+import { isUnlockInProgress, LAUNCH_ROUTE } from "./unlock-routes"
 
 export const navigationRef = createNavigationContainerRef<RootStackParamList>()
 
@@ -407,7 +408,7 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({
         onReady={() => {
           /** Cold-start gates (restricted-region verdict) may still be resolving; the
            *  gate self-releases at its cap, so this can never defer the hide unbounded. */
-          bootSplashGate.whenReleased().then(() => RNBootSplash.hide({ fade: true }))
+          bootSplashGate.whenReleased().then(markBootAppReady)
           console.log("NavigationContainer onReady")
           /** Cold-started already gated: reset now that the container is ready, since the
            *  effect above may have run before isReady() turned true. */
@@ -415,6 +416,7 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({
         }}
         onStateChange={(state) => {
           const currentRouteName = getActiveRouteName(state)
+          if (currentRouteName && currentRouteName !== LAUNCH_ROUTE) markBootRouted()
           const isKeyAtStakeNow = isSetupKeyAtStake(state?.routes ?? [])
           isKeyAtStakeRef.current = isKeyAtStakeNow
           setIsKeyAtStake(isKeyAtStakeNow)

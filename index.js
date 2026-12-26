@@ -7,6 +7,8 @@
 // side effect of breaking other tooling like mobile-center and react-native-rename.
 //
 // It's easier just to leave it here.
+// First, so the boot clock starts before any other module runs.
+import "./app/utils/boot-clock"
 import "@react-native-firebase/app"
 import * as React from "react"
 
