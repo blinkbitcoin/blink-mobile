@@ -714,6 +714,49 @@ export const CardCollateralLateCreditStatus = {
 } as const;
 
 export type CardCollateralLateCreditStatus = typeof CardCollateralLateCreditStatus[keyof typeof CardCollateralLateCreditStatus];
+export type CardCollateralWithdrawInput = {
+  /** The sats to move from the Card Balance to the member's Bitcoin wallet. */
+  readonly amountSats: Scalars['Int']['input'];
+  /**
+   * A key the app makes for this withdrawal, such as a UUID, and sends again
+   * when it retries it. The same key returns the same withdrawal instead of
+   * moving the sats twice.
+   */
+  readonly idempotencyKey: Scalars['String']['input'];
+};
+
+/**
+ * Sats moved from the Card Balance to the member's Bitcoin wallet, and how far
+ * they got.
+ */
+export type CardCollateralWithdrawal = {
+  readonly __typename: 'CardCollateralWithdrawal';
+  readonly amountSats: Scalars['Int']['output'];
+  readonly id: Scalars['ID']['output'];
+  readonly requestedAt: Scalars['DateTime']['output'];
+  readonly status: CardCollateralWithdrawalStatus;
+};
+
+export const CardCollateralWithdrawalStatus = {
+  /** The sats reached the member's Bitcoin wallet. */
+  Completed: 'COMPLETED',
+  /**
+   * It isn't known whether the Card Balance was debited or the member's
+   * wallet was paid, so support looks at it. The Card Balance may have been
+   * debited.
+   */
+  InReview: 'IN_REVIEW',
+  /** On its way from the Card Balance to the Bitcoin wallet. */
+  Processing: 'PROCESSING',
+  /**
+   * Symphony refused to debit the Card Balance, so nothing moved. When the
+   * balance couldn't cover it, the withdrawal mutation answers
+   * INSUFFICIENT_CARD_BALANCE.
+   */
+  Refused: 'REFUSED'
+} as const;
+
+export type CardCollateralWithdrawalStatus = typeof CardCollateralWithdrawalStatus[keyof typeof CardCollateralWithdrawalStatus];
 export type CardConsumerApplicationCreateInput = {
   readonly accountPurpose: Scalars['String']['input'];
   readonly annualSalary: Scalars['String']['input'];
@@ -1017,6 +1060,63 @@ export type CardSpendingToggleSetPayload = {
   readonly toggle: SpendingToggle;
 };
 
+/** One calendar month of the member's statements, in UTC. */
+export type CardStatementMonth = {
+  readonly __typename: 'CardStatementMonth';
+  /** Whether this is the month under way, whose statement isn't made yet. */
+  readonly isCurrentPeriod: Scalars['Boolean']['output'];
+  /** The month, 1 to 12. */
+  readonly month: Scalars['Int']['output'];
+  /**
+   * What the member's card payments that settled in the month came to, at
+   * the amount they settled for, in cents. A payment counts in the month
+   * Rain posted it. Refunds neither count nor subtract, also when they come
+   * on the payment's own transaction.
+   */
+  readonly totalSpentCents: Scalars['Int']['output'];
+  readonly year: Scalars['Int']['output'];
+};
+
+/** A month's statement as Rain's PDF. */
+export type CardStatementPdf = {
+  readonly __typename: 'CardStatementPdf';
+  /** The PDF, base64-encoded; null when not available. */
+  readonly contentBase64?: Maybe<Scalars['String']['output']>;
+  /** The name to save the PDF under; null when not available. */
+  readonly fileName?: Maybe<Scalars['String']['output']>;
+  readonly status: CardStatementPdfStatus;
+};
+
+/** Whether a month's statement can be downloaded. */
+export const CardStatementPdfStatus = {
+  Available: 'AVAILABLE',
+  /**
+   * No statement for the month: it hasn't ended, the member had asked for
+   * no card Rain issued with its Rain user before its end, Rain has none
+   * (always so in Rain's sandbox) or doesn't know the Rain user, or Rain
+   * hasn't made its PDF yet, which may come later.
+   */
+  NotAvailable: 'NOT_AVAILABLE'
+} as const;
+
+export type CardStatementPdfStatus = typeof CardStatementPdfStatus[keyof typeof CardStatementPdfStatus];
+/** The member's monthly statements for one year. */
+export type CardStatements = {
+  readonly __typename: 'CardStatements';
+  /** The month under way, so far; null until the member has a card. */
+  readonly currentPeriod?: Maybe<CardStatementMonth>;
+  /**
+   * The months of the year asked, from the member's first card through the
+   * current month, newest first.
+   */
+  readonly months: ReadonlyArray<CardStatementMonth>;
+  /**
+   * The years from the member's first card through the current one, newest
+   * first; empty until they have a card.
+   */
+  readonly years: ReadonlyArray<Scalars['Int']['output']>;
+};
+
 export const CardStatus = {
   Active: 'ACTIVE',
   Canceled: 'CANCELED',
@@ -1133,6 +1233,12 @@ export type ConsumerAccount = Account & {
   /** The member's card activation; null until they have a card. */
   readonly cardActivation?: Maybe<CardActivation>;
   readonly cardConsumerApplications: ReadonlyArray<ConsumerApplication>;
+  /**
+   * The member's monthly statements: the years they cover, the months of
+   * `year` (the current year when not given) and the month under way so
+   * far. A month runs in UTC.
+   */
+  readonly cardStatements: CardStatements;
   readonly cards: ReadonlyArray<Card>;
   /** return CSV stream, base64 encoded, of the list of transactions in the wallet */
   readonly csvTransactions: Scalars['String']['output'];
@@ -1159,6 +1265,11 @@ export type ConsumerAccount = Account & {
   readonly walletById: Wallet;
   readonly wallets: ReadonlyArray<Wallet>;
   readonly welcomeProfile?: Maybe<WelcomeProfile>;
+};
+
+
+export type ConsumerAccountCardStatementsArgs = {
+  year?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -1535,19 +1646,6 @@ export const KycFlowType = {
 } as const;
 
 export type KycFlowType = typeof KycFlowType[keyof typeof KycFlowType];
-export type Leader = {
-  readonly __typename: 'Leader';
-  readonly name?: Maybe<Scalars['LeaderboardName']['output']>;
-  readonly points: Scalars['Int']['output'];
-  readonly rank: Scalars['Int']['output'];
-};
-
-export type Leaderboard = {
-  readonly __typename: 'Leaderboard';
-  readonly leaders: ReadonlyArray<Leader>;
-  readonly range: WelcomeRange;
-};
-
 export const LimitTimeWindow = {
   Annual: 'ANNUAL',
   Daily: 'DAILY',
@@ -1957,6 +2055,17 @@ export type Mutation = {
    */
   readonly cardActivationStepUpdate: CardActivation;
   readonly cardCollateralDepositIntentCreate: CardCollateralDepositIntentCreatePayload;
+  /**
+   * Moves sats from the member's Card Balance to their Bitcoin wallet.
+   * Errors that end the withdrawal, which the same idempotency key answers
+   * again: INSUFFICIENT_CARD_BALANCE when the Card Balance doesn't cover the
+   * amount, and CARD_WITHDRAWAL_REFUSED when Symphony refused the debit for
+   * another reason; nothing moved either way. CARD_WITHDRAWALS_DISABLED: new
+   * withdrawals are turned off, or the omnibus wallet that pays them isn't
+   * ready, and nothing is recorded; a retry of a withdrawal already made
+   * still gets it.
+   */
+  readonly cardCollateralWithdraw: CardCollateralWithdrawal;
   readonly cardConsumerApplicationCreate: ConsumerApplication;
   readonly cardConsumerApplicationManualCreate: ConsumerApplication;
   readonly cardConsumerApplicationUpdate: ConsumerApplication;
@@ -2138,6 +2247,7 @@ export type Mutation = {
   readonly userEmailRegistrationValidate: UserEmailRegistrationValidatePayload;
   readonly userLogin: AuthTokenPayload;
   readonly userLoginUpgrade: UpgradePayload;
+  /** @deprecated Telegram login was removed. This mutation always fails. */
   readonly userLoginUpgradeTelegram: UpgradePayload;
   readonly userLogout: SuccessPayload;
   readonly userPhoneDelete: UserPhoneDeletePayload;
@@ -2229,6 +2339,11 @@ export type MutationCardActivationStepUpdateArgs = {
 
 export type MutationCardCollateralDepositIntentCreateArgs = {
   input: CardCollateralDepositIntentCreateInput;
+};
+
+
+export type MutationCardCollateralWithdrawArgs = {
+  input: CardCollateralWithdrawInput;
 };
 
 
@@ -2856,6 +2971,11 @@ export type Query = {
    */
   readonly cardCollateralDepositIntent?: Maybe<CardCollateralDepositIntent>;
   /**
+   * Where the member's withdrawal from the Card Balance stands; null when
+   * the member has no withdrawal with this id.
+   */
+  readonly cardCollateralWithdrawal?: Maybe<CardCollateralWithdrawal>;
+  /**
    * Rain's public key, which encrypts the secret the app sends as
    * `cardSecretsEncrypted`'s `sessionId`; only for a token that can write.
    */
@@ -2876,6 +2996,22 @@ export type Query = {
    * token that can write.
    */
   readonly cardSecretsEncrypted: CardSecretsEncrypted;
+  /**
+   * Rain's PDF of the member's statement for `month` (1 to 12) of `year`,
+   * or NOT_AVAILABLE when there is none. It's the statement of the Rain
+   * user of their newest card asked for before the month ended. In the
+   * month a member who applied again got their new Rain user's first card,
+   * when Rain made none for it or doesn't know it, it's the Rain user
+   * before's. Ask for one month at a time. SERVICE_UNAVAILABLE, worth
+   * trying again, is another of the member's downloads under way, too many
+   * downloads on the server, or Rain failing for a while. Only for a token
+   * that can write: the statement carries the cardholder's name and
+   * address. Fetch it with `fetchPolicy: 'no-cache'`. The app persists
+   * its Apollo cache: a base64 PDF can take it past apollo3-cache-persist's
+   * 1 MB default, which purges the whole persisted cache, and the
+   * statement, with the cardholder's address, would stay in AsyncStorage.
+   */
+  readonly cardStatementPdf: CardStatementPdf;
   readonly cardTransactionsPaginated: CardTransactionConnection;
   readonly countryCode: Scalars['String']['output'];
   /** Returns an estimated conversion rate for the given amount and currency */
@@ -2910,7 +3046,6 @@ export type Query = {
   /** @deprecated will be migrated to AccountDefaultWalletId */
   readonly userDefaultWalletId: Scalars['WalletId']['output'];
   readonly usernameAvailable?: Maybe<Scalars['Boolean']['output']>;
-  readonly welcomeLeaderboard: Leaderboard;
   readonly windDown?: Maybe<AccountWindDown>;
 };
 
@@ -2936,6 +3071,11 @@ export type QueryCardCollateralDepositIntentArgs = {
 };
 
 
+export type QueryCardCollateralWithdrawalArgs = {
+  withdrawalId: Scalars['ID']['input'];
+};
+
+
 export type QueryCardHolderArgs = {
   cardId: Scalars['ID']['input'];
 };
@@ -2949,6 +3089,12 @@ export type QueryCardProvisioningDataArgs = {
 export type QueryCardSecretsEncryptedArgs = {
   cardId: Scalars['ID']['input'];
   sessionId: Scalars['String']['input'];
+};
+
+
+export type QueryCardStatementPdfArgs = {
+  month: Scalars['Int']['input'];
+  year: Scalars['Int']['input'];
 };
 
 
@@ -3021,11 +3167,6 @@ export type QueryUserDefaultWalletIdArgs = {
 
 export type QueryUsernameAvailableArgs = {
   username: Scalars['Username']['input'];
-};
-
-
-export type QueryWelcomeLeaderboardArgs = {
-  input: WelcomeLeaderboardInput;
 };
 
 export type Quiz = {
@@ -3829,10 +3970,6 @@ export const WalletCurrency = {
 } as const;
 
 export type WalletCurrency = typeof WalletCurrency[keyof typeof WalletCurrency];
-export type WelcomeLeaderboardInput = {
-  readonly range: WelcomeRange;
-};
-
 export type WelcomeProfile = {
   readonly __typename: 'WelcomeProfile';
   readonly allTimePoints: Scalars['Int']['output'];
@@ -3846,12 +3983,6 @@ export type WelcomeProfile = {
   readonly thisMonthRank: Scalars['Int']['output'];
 };
 
-export const WelcomeRange = {
-  AllTime: 'AllTime',
-  ThisMonth: 'ThisMonth'
-} as const;
-
-export type WelcomeRange = typeof WelcomeRange[keyof typeof WelcomeRange];
 export const WindDownReason = {
   LevelZero: 'LEVEL_ZERO',
   Region: 'REGION'
@@ -4056,6 +4187,25 @@ export type LevelQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type LevelQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly level: AccountLevel } } | null };
+
+export type CardActivationQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CardActivationQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cardActivation?: { readonly __typename: 'CardActivation', readonly step: CardActivationStep, readonly setupCompletedAt?: string | null } | null, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly cardType: CardType, readonly status: CardStatus, readonly pinSetAt?: string | null }> } } | null };
+
+export type CardActivationStepUpdateMutationVariables = Exact<{
+  input: CardActivationStepUpdateInput;
+}>;
+
+
+export type CardActivationStepUpdateMutation = { readonly __typename: 'Mutation', readonly cardActivationStepUpdate: { readonly __typename: 'CardActivation', readonly step: CardActivationStep, readonly setupCompletedAt?: string | null } };
+
+export type CardActivationCompleteMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CardActivationCompleteMutation = { readonly __typename: 'Mutation', readonly cardActivationComplete: { readonly __typename: 'CardActivation', readonly step: CardActivationStep, readonly setupCompletedAt?: string | null } };
+
+export type CardActivationOnAccountFragment = { readonly __typename: 'ConsumerAccount', readonly cardActivation?: { readonly __typename: 'CardActivation', readonly step: CardActivationStep, readonly setupCompletedAt?: string | null } | null };
 
 export type CardCollateralBalanceQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -4984,6 +5134,14 @@ export const TransactionListFragmentDoc = gql`
   }
 }
     ${TransactionFragmentDoc}`;
+export const CardActivationOnAccountFragmentDoc = gql`
+    fragment CardActivationOnAccount on ConsumerAccount {
+  cardActivation {
+    step
+    setupCompletedAt
+  }
+}
+    `;
 export const CardSpendingControlsFragmentDoc = gql`
     fragment CardSpendingControls on Card {
   id
@@ -6389,6 +6547,127 @@ export type LevelQueryHookResult = ReturnType<typeof useLevelQuery>;
 export type LevelLazyQueryHookResult = ReturnType<typeof useLevelLazyQuery>;
 export type LevelSuspenseQueryHookResult = ReturnType<typeof useLevelSuspenseQuery>;
 export type LevelQueryResult = Apollo.QueryResult<LevelQuery, LevelQueryVariables>;
+export const CardActivationDocument = gql`
+    query cardActivation {
+  me {
+    id
+    defaultAccount {
+      id
+      ... on ConsumerAccount {
+        cardActivation {
+          step
+          setupCompletedAt
+        }
+        cards {
+          id
+          cardType
+          status
+          pinSetAt
+        }
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useCardActivationQuery__
+ *
+ * To run a query within a React component, call `useCardActivationQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCardActivationQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCardActivationQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useCardActivationQuery(baseOptions?: Apollo.QueryHookOptions<CardActivationQuery, CardActivationQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<CardActivationQuery, CardActivationQueryVariables>(CardActivationDocument, options);
+      }
+export function useCardActivationLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardActivationQuery, CardActivationQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<CardActivationQuery, CardActivationQueryVariables>(CardActivationDocument, options);
+        }
+export function useCardActivationSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardActivationQuery, CardActivationQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<CardActivationQuery, CardActivationQueryVariables>(CardActivationDocument, options);
+        }
+export type CardActivationQueryHookResult = ReturnType<typeof useCardActivationQuery>;
+export type CardActivationLazyQueryHookResult = ReturnType<typeof useCardActivationLazyQuery>;
+export type CardActivationSuspenseQueryHookResult = ReturnType<typeof useCardActivationSuspenseQuery>;
+export type CardActivationQueryResult = Apollo.QueryResult<CardActivationQuery, CardActivationQueryVariables>;
+export const CardActivationStepUpdateDocument = gql`
+    mutation cardActivationStepUpdate($input: CardActivationStepUpdateInput!) {
+  cardActivationStepUpdate(input: $input) {
+    step
+    setupCompletedAt
+  }
+}
+    `;
+export type CardActivationStepUpdateMutationFn = Apollo.MutationFunction<CardActivationStepUpdateMutation, CardActivationStepUpdateMutationVariables>;
+
+/**
+ * __useCardActivationStepUpdateMutation__
+ *
+ * To run a mutation, you first call `useCardActivationStepUpdateMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardActivationStepUpdateMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardActivationStepUpdateMutation, { data, loading, error }] = useCardActivationStepUpdateMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCardActivationStepUpdateMutation(baseOptions?: Apollo.MutationHookOptions<CardActivationStepUpdateMutation, CardActivationStepUpdateMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CardActivationStepUpdateMutation, CardActivationStepUpdateMutationVariables>(CardActivationStepUpdateDocument, options);
+      }
+export type CardActivationStepUpdateMutationHookResult = ReturnType<typeof useCardActivationStepUpdateMutation>;
+export type CardActivationStepUpdateMutationResult = Apollo.MutationResult<CardActivationStepUpdateMutation>;
+export type CardActivationStepUpdateMutationOptions = Apollo.BaseMutationOptions<CardActivationStepUpdateMutation, CardActivationStepUpdateMutationVariables>;
+export const CardActivationCompleteDocument = gql`
+    mutation cardActivationComplete {
+  cardActivationComplete {
+    step
+    setupCompletedAt
+  }
+}
+    `;
+export type CardActivationCompleteMutationFn = Apollo.MutationFunction<CardActivationCompleteMutation, CardActivationCompleteMutationVariables>;
+
+/**
+ * __useCardActivationCompleteMutation__
+ *
+ * To run a mutation, you first call `useCardActivationCompleteMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardActivationCompleteMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardActivationCompleteMutation, { data, loading, error }] = useCardActivationCompleteMutation({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useCardActivationCompleteMutation(baseOptions?: Apollo.MutationHookOptions<CardActivationCompleteMutation, CardActivationCompleteMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CardActivationCompleteMutation, CardActivationCompleteMutationVariables>(CardActivationCompleteDocument, options);
+      }
+export type CardActivationCompleteMutationHookResult = ReturnType<typeof useCardActivationCompleteMutation>;
+export type CardActivationCompleteMutationResult = Apollo.MutationResult<CardActivationCompleteMutation>;
+export type CardActivationCompleteMutationOptions = Apollo.BaseMutationOptions<CardActivationCompleteMutation, CardActivationCompleteMutationVariables>;
 export const CardCollateralBalanceDocument = gql`
     query cardCollateralBalance {
   cardCollateralBalance {
@@ -12409,6 +12688,9 @@ export type ResolversTypes = {
   CardCollateralDepositMethod: CardCollateralDepositMethod;
   CardCollateralLateCredit: ResolverTypeWrapper<CardCollateralLateCredit>;
   CardCollateralLateCreditStatus: CardCollateralLateCreditStatus;
+  CardCollateralWithdrawInput: CardCollateralWithdrawInput;
+  CardCollateralWithdrawal: ResolverTypeWrapper<CardCollateralWithdrawal>;
+  CardCollateralWithdrawalStatus: CardCollateralWithdrawalStatus;
   CardConsumerApplicationCreateInput: CardConsumerApplicationCreateInput;
   CardConsumerApplicationManualCreateInput: CardConsumerApplicationManualCreateInput;
   CardConsumerApplicationUpdateInput: CardConsumerApplicationUpdateInput;
@@ -12434,6 +12716,10 @@ export type ResolversTypes = {
   CardSpendingLimitSetPayload: ResolverTypeWrapper<CardSpendingLimitSetPayload>;
   CardSpendingToggleSetInput: CardSpendingToggleSetInput;
   CardSpendingToggleSetPayload: ResolverTypeWrapper<CardSpendingToggleSetPayload>;
+  CardStatementMonth: ResolverTypeWrapper<CardStatementMonth>;
+  CardStatementPdf: ResolverTypeWrapper<CardStatementPdf>;
+  CardStatementPdfStatus: CardStatementPdfStatus;
+  CardStatements: ResolverTypeWrapper<CardStatements>;
   CardStatus: CardStatus;
   CardTransaction: ResolverTypeWrapper<CardTransaction>;
   CardTransactionConnection: ResolverTypeWrapper<CardTransactionConnection>;
@@ -12496,8 +12782,6 @@ export type ResolversTypes = {
   KycFlowStartInput: KycFlowStartInput;
   KycFlowType: KycFlowType;
   Language: ResolverTypeWrapper<Scalars['Language']['output']>;
-  Leader: ResolverTypeWrapper<Leader>;
-  Leaderboard: ResolverTypeWrapper<Leaderboard>;
   LeaderboardName: ResolverTypeWrapper<Scalars['LeaderboardName']['output']>;
   LimitTimeWindow: LimitTimeWindow;
   LnAddressPaymentSendInput: LnAddressPaymentSendInput;
@@ -12679,9 +12963,7 @@ export type ResolversTypes = {
   Wallet: ResolverTypeWrapper<ResolversInterfaceTypes<ResolversTypes>['Wallet']>;
   WalletCurrency: WalletCurrency;
   WalletId: ResolverTypeWrapper<Scalars['WalletId']['output']>;
-  WelcomeLeaderboardInput: WelcomeLeaderboardInput;
   WelcomeProfile: ResolverTypeWrapper<WelcomeProfile>;
-  WelcomeRange: WelcomeRange;
   WindDownReason: WindDownReason;
   WindDownStatus: WindDownStatus;
 };
@@ -12745,6 +13027,8 @@ export type ResolversParentTypes = {
   CardCollateralDepositIntentCreateInput: CardCollateralDepositIntentCreateInput;
   CardCollateralDepositIntentCreatePayload: CardCollateralDepositIntentCreatePayload;
   CardCollateralLateCredit: CardCollateralLateCredit;
+  CardCollateralWithdrawInput: CardCollateralWithdrawInput;
+  CardCollateralWithdrawal: CardCollateralWithdrawal;
   CardConsumerApplicationCreateInput: CardConsumerApplicationCreateInput;
   CardConsumerApplicationManualCreateInput: CardConsumerApplicationManualCreateInput;
   CardConsumerApplicationUpdateInput: CardConsumerApplicationUpdateInput;
@@ -12765,6 +13049,9 @@ export type ResolversParentTypes = {
   CardSpendingLimitSetPayload: CardSpendingLimitSetPayload;
   CardSpendingToggleSetInput: CardSpendingToggleSetInput;
   CardSpendingToggleSetPayload: CardSpendingToggleSetPayload;
+  CardStatementMonth: CardStatementMonth;
+  CardStatementPdf: CardStatementPdf;
+  CardStatements: CardStatements;
   CardTransaction: CardTransaction;
   CardTransactionConnection: CardTransactionConnection;
   CardTransactionEdge: CardTransactionEdge;
@@ -12820,8 +13107,6 @@ export type ResolversParentTypes = {
   InvoiceEdge: InvoiceEdge;
   KycFlowStartInput: KycFlowStartInput;
   Language: Scalars['Language']['output'];
-  Leader: Leader;
-  Leaderboard: Leaderboard;
   LeaderboardName: Scalars['LeaderboardName']['output'];
   LnAddressPaymentSendInput: LnAddressPaymentSendInput;
   LnInvoice: LnInvoice;
@@ -12984,7 +13269,6 @@ export type ResolversParentTypes = {
   Username: Scalars['Username']['output'];
   Wallet: ResolversInterfaceTypes<ResolversParentTypes>['Wallet'];
   WalletId: Scalars['WalletId']['output'];
-  WelcomeLeaderboardInput: WelcomeLeaderboardInput;
   WelcomeProfile: WelcomeProfile;
 };
 
@@ -13281,6 +13565,14 @@ export type CardCollateralLateCreditResolvers<ContextType = any, ParentType exte
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type CardCollateralWithdrawalResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardCollateralWithdrawal'] = ResolversParentTypes['CardCollateralWithdrawal']> = {
+  amountSats?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  requestedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['CardCollateralWithdrawalStatus'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export type CardHolderResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardHolder'] = ResolversParentTypes['CardHolder']> = {
   address?: Resolver<Maybe<ResolversTypes['CardholderAddress']>, ParentType, ContextType>;
   dateOfBirth?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -13358,6 +13650,28 @@ export type CardSpendingToggleSetPayloadResolvers<ContextType = any, ParentType 
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type CardStatementMonthResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardStatementMonth'] = ResolversParentTypes['CardStatementMonth']> = {
+  isCurrentPeriod?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  month?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  totalSpentCents?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  year?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type CardStatementPdfResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardStatementPdf'] = ResolversParentTypes['CardStatementPdf']> = {
+  contentBase64?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  fileName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['CardStatementPdfStatus'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type CardStatementsResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardStatements'] = ResolversParentTypes['CardStatements']> = {
+  currentPeriod?: Resolver<Maybe<ResolversTypes['CardStatementMonth']>, ParentType, ContextType>;
+  months?: Resolver<ReadonlyArray<ResolversTypes['CardStatementMonth']>, ParentType, ContextType>;
+  years?: Resolver<ReadonlyArray<ResolversTypes['Int']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export type CardTransactionResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardTransaction'] = ResolversParentTypes['CardTransaction']> = {
   amount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   btcRate?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
@@ -13431,6 +13745,7 @@ export type ConsumerAccountResolvers<ContextType = any, ParentType extends Resol
   callbackPortalUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   cardActivation?: Resolver<Maybe<ResolversTypes['CardActivation']>, ParentType, ContextType>;
   cardConsumerApplications?: Resolver<ReadonlyArray<ResolversTypes['ConsumerApplication']>, ParentType, ContextType>;
+  cardStatements?: Resolver<ResolversTypes['CardStatements'], ParentType, ContextType, Partial<ConsumerAccountCardStatementsArgs>>;
   cards?: Resolver<ReadonlyArray<ResolversTypes['Card']>, ParentType, ContextType>;
   csvTransactions?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<ConsumerAccountCsvTransactionsArgs, 'walletIds'>>;
   defaultWallet?: Resolver<ResolversTypes['PublicWallet'], ParentType, ContextType>;
@@ -13692,19 +14007,6 @@ export interface LanguageScalarConfig extends GraphQLScalarTypeConfig<ResolversT
   name: 'Language';
 }
 
-export type LeaderResolvers<ContextType = any, ParentType extends ResolversParentTypes['Leader'] = ResolversParentTypes['Leader']> = {
-  name?: Resolver<Maybe<ResolversTypes['LeaderboardName']>, ParentType, ContextType>;
-  points?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  rank?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type LeaderboardResolvers<ContextType = any, ParentType extends ResolversParentTypes['Leaderboard'] = ResolversParentTypes['Leaderboard']> = {
-  leaders?: Resolver<ReadonlyArray<ResolversTypes['Leader']>, ParentType, ContextType>;
-  range?: Resolver<ResolversTypes['WelcomeRange'], ParentType, ContextType>;
-  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
 export interface LeaderboardNameScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['LeaderboardName'], any> {
   name: 'LeaderboardName';
 }
@@ -13868,6 +14170,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   cardActivationComplete?: Resolver<ResolversTypes['CardActivation'], ParentType, ContextType>;
   cardActivationStepUpdate?: Resolver<ResolversTypes['CardActivation'], ParentType, ContextType, RequireFields<MutationCardActivationStepUpdateArgs, 'input'>>;
   cardCollateralDepositIntentCreate?: Resolver<ResolversTypes['CardCollateralDepositIntentCreatePayload'], ParentType, ContextType, RequireFields<MutationCardCollateralDepositIntentCreateArgs, 'input'>>;
+  cardCollateralWithdraw?: Resolver<ResolversTypes['CardCollateralWithdrawal'], ParentType, ContextType, RequireFields<MutationCardCollateralWithdrawArgs, 'input'>>;
   cardConsumerApplicationCreate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationCreateArgs, 'input'>>;
   cardConsumerApplicationManualCreate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationManualCreateArgs, 'input'>>;
   cardConsumerApplicationUpdate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationUpdateArgs, 'input'>>;
@@ -14126,10 +14429,12 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   cardBalance?: Resolver<ResolversTypes['CardBalance'], ParentType, ContextType, RequireFields<QueryCardBalanceArgs, 'cardId'>>;
   cardCollateralBalance?: Resolver<ResolversTypes['CardCollateralBalance'], ParentType, ContextType>;
   cardCollateralDepositIntent?: Resolver<Maybe<ResolversTypes['CardCollateralDepositIntent']>, ParentType, ContextType, RequireFields<QueryCardCollateralDepositIntentArgs, 'intentId'>>;
+  cardCollateralWithdrawal?: Resolver<Maybe<ResolversTypes['CardCollateralWithdrawal']>, ParentType, ContextType, RequireFields<QueryCardCollateralWithdrawalArgs, 'withdrawalId'>>;
   cardEncryptionPublicKey?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   cardHolder?: Resolver<ResolversTypes['CardHolder'], ParentType, ContextType, RequireFields<QueryCardHolderArgs, 'cardId'>>;
   cardProvisioningData?: Resolver<ResolversTypes['CardProvisioningData'], ParentType, ContextType, RequireFields<QueryCardProvisioningDataArgs, 'cardId'>>;
   cardSecretsEncrypted?: Resolver<ResolversTypes['CardSecretsEncrypted'], ParentType, ContextType, RequireFields<QueryCardSecretsEncryptedArgs, 'cardId' | 'sessionId'>>;
+  cardStatementPdf?: Resolver<ResolversTypes['CardStatementPdf'], ParentType, ContextType, RequireFields<QueryCardStatementPdfArgs, 'month' | 'year'>>;
   cardTransactionsPaginated?: Resolver<ResolversTypes['CardTransactionConnection'], ParentType, ContextType, RequireFields<QueryCardTransactionsPaginatedArgs, 'cardId' | 'first'>>;
   countryCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   currencyConversionEstimation?: Resolver<ResolversTypes['CurrencyConversionEstimation'], ParentType, ContextType, RequireFields<QueryCurrencyConversionEstimationArgs, 'amount' | 'currency'>>;
@@ -14159,7 +14464,6 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   upgradeModalLastShownAt?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   userDefaultWalletId?: Resolver<ResolversTypes['WalletId'], ParentType, ContextType, RequireFields<QueryUserDefaultWalletIdArgs, 'username'>>;
   usernameAvailable?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<QueryUsernameAvailableArgs, 'username'>>;
-  welcomeLeaderboard?: Resolver<ResolversTypes['Leaderboard'], ParentType, ContextType, RequireFields<QueryWelcomeLeaderboardArgs, 'input'>>;
   windDown?: Resolver<Maybe<ResolversTypes['AccountWindDown']>, ParentType, ContextType>;
 };
 
@@ -14630,6 +14934,7 @@ export type Resolvers<ContextType = any> = {
   CardCollateralDepositIntent?: CardCollateralDepositIntentResolvers<ContextType>;
   CardCollateralDepositIntentCreatePayload?: CardCollateralDepositIntentCreatePayloadResolvers<ContextType>;
   CardCollateralLateCredit?: CardCollateralLateCreditResolvers<ContextType>;
+  CardCollateralWithdrawal?: CardCollateralWithdrawalResolvers<ContextType>;
   CardHolder?: CardHolderResolvers<ContextType>;
   CardMerchant?: CardMerchantResolvers<ContextType>;
   CardProvisioningData?: CardProvisioningDataResolvers<ContextType>;
@@ -14639,6 +14944,9 @@ export type Resolvers<ContextType = any> = {
   CardSpendingLimitRemovePayload?: CardSpendingLimitRemovePayloadResolvers<ContextType>;
   CardSpendingLimitSetPayload?: CardSpendingLimitSetPayloadResolvers<ContextType>;
   CardSpendingToggleSetPayload?: CardSpendingToggleSetPayloadResolvers<ContextType>;
+  CardStatementMonth?: CardStatementMonthResolvers<ContextType>;
+  CardStatementPdf?: CardStatementPdfResolvers<ContextType>;
+  CardStatements?: CardStatementsResolvers<ContextType>;
   CardTransaction?: CardTransactionResolvers<ContextType>;
   CardTransactionConnection?: CardTransactionConnectionResolvers<ContextType>;
   CardTransactionEdge?: CardTransactionEdgeResolvers<ContextType>;
@@ -14686,8 +14994,6 @@ export type Resolvers<ContextType = any> = {
   InvoiceConnection?: InvoiceConnectionResolvers<ContextType>;
   InvoiceEdge?: InvoiceEdgeResolvers<ContextType>;
   Language?: GraphQLScalarType;
-  Leader?: LeaderResolvers<ContextType>;
-  Leaderboard?: LeaderboardResolvers<ContextType>;
   LeaderboardName?: GraphQLScalarType;
   LnInvoice?: LnInvoiceResolvers<ContextType>;
   LnInvoicePayload?: LnInvoicePayloadResolvers<ContextType>;
