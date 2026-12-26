@@ -12532,6 +12532,29 @@ type RootTranslation = {
 				 * S​u​b​m​i​t​ ​r​e​q​u​e​s​t
 				 */
 				submitRequest: string
+				/**
+				 * R​e​p​l​a​c​e​m​e​n​t​ ​f​e​e
+				 */
+				replacementFee: string
+				/**
+				 * T​h​e​ ​{​f​e​e​}​ ​f​e​e​ ​i​s​ ​p​a​i​d​ ​f​r​o​m​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e
+				 * @param {string} fee
+				 */
+				paidFromCardBalance: RequiredParams<'fee'>
+				/**
+				 * P​a​y​ ​{​f​e​e​}
+				 * @param {string} fee
+				 */
+				pay: RequiredParams<'fee'>
+				/**
+				 * N​o​t​ ​e​n​o​u​g​h​ ​i​n​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e
+				 */
+				shortOfBalanceTitle: string
+				/**
+				 * A​d​d​ ​f​u​n​d​s​ ​t​o​ ​c​o​v​e​r​ ​t​h​e​ ​{​f​e​e​}​ ​f​e​e​,​ ​t​h​e​n​ ​p​a​y​ ​a​g​a​i​n​.
+				 * @param {string} fee
+				 */
+				shortOfBalanceDescription: RequiredParams<'fee'>
 			}
 			Status: {
 				/**
@@ -12564,6 +12587,30 @@ type RootTranslation = {
 				 * Y​o​u​ ​a​l​r​e​a​d​y​ ​a​s​k​e​d​ ​t​o​ ​r​e​p​l​a​c​e​ ​t​h​i​s​ ​c​a​r​d​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​r​e​q​u​e​s​t​.
 				 */
 				alreadyRequested: string
+				/**
+				 * Y​o​u​r​ ​r​e​p​l​a​c​e​m​e​n​t​ ​i​s​n​'​t​ ​f​i​n​i​s​h​e​d​ ​y​e​t​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​f​e​w​ ​m​i​n​u​t​e​s​.​ ​Y​o​u​ ​w​o​n​'​t​ ​b​e​ ​c​h​a​r​g​e​d​ ​t​w​i​c​e​.
+				 */
+				paymentUnavailable: string
+				/**
+				 * Y​o​u​r​ ​r​e​p​l​a​c​e​m​e​n​t​ ​i​s​ ​s​t​i​l​l​ ​g​o​i​n​g​ ​t​h​r​o​u​g​h​.​ ​W​a​i​t​ ​a​ ​m​o​m​e​n​t​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.​ ​Y​o​u​ ​w​o​n​'​t​ ​b​e​ ​c​h​a​r​g​e​d​ ​t​w​i​c​e​.
+				 */
+				paymentInProgress: string
+				/**
+				 * T​h​i​s​ ​c​a​r​d​ ​a​c​c​o​u​n​t​ ​c​a​n​'​t​ ​p​a​y​ ​f​o​r​ ​a​ ​r​e​p​l​a​c​e​m​e​n​t​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​.
+				 */
+				paymentCardBlocked: string
+				/**
+				 * Y​o​u​r​ ​r​e​p​l​a​c​e​m​e​n​t​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​f​i​n​i​s​h​e​d​.​ ​T​r​y​ ​a​g​a​i​n​,​ ​o​r​ ​c​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​i​f​ ​i​t​ ​k​e​e​p​s​ ​f​a​i​l​i​n​g​.​ ​Y​o​u​ ​w​o​n​'​t​ ​b​e​ ​c​h​a​r​g​e​d​ ​t​w​i​c​e​.
+				 */
+				paymentFailed: string
+				/**
+				 * W​e​ ​c​o​u​l​d​n​'​t​ ​c​o​n​f​i​r​m​ ​y​o​u​r​ ​p​a​y​m​e​n​t​.​ ​T​r​y​ ​a​g​a​i​n​.​ ​Y​o​u​ ​w​o​n​'​t​ ​b​e​ ​c​h​a​r​g​e​d​ ​t​w​i​c​e​.
+				 */
+				paymentUnconfirmed: string
+				/**
+				 * Y​o​u​r​ ​n​e​w​ ​c​a​r​d​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​o​r​d​e​r​e​d​,​ ​a​n​d​ ​t​h​e​ ​f​e​e​ ​w​e​n​t​ ​b​a​c​k​ ​t​o​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​.​ ​T​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
+				 */
+				paymentRefunded: string
 			}
 		}
 		OrderPhysicalCard: {
@@ -27270,6 +27317,26 @@ export type TranslationFunctions = {
 				 * Submit request
 				 */
 				submitRequest: () => LocalizedString
+				/**
+				 * Replacement fee
+				 */
+				replacementFee: () => LocalizedString
+				/**
+				 * The {fee} fee is paid from your Card Balance
+				 */
+				paidFromCardBalance: (arg: { fee: string }) => LocalizedString
+				/**
+				 * Pay {fee}
+				 */
+				pay: (arg: { fee: string }) => LocalizedString
+				/**
+				 * Not enough in your Card Balance
+				 */
+				shortOfBalanceTitle: () => LocalizedString
+				/**
+				 * Add funds to cover the {fee} fee, then pay again.
+				 */
+				shortOfBalanceDescription: (arg: { fee: string }) => LocalizedString
 			}
 			Status: {
 				/**
@@ -27302,6 +27369,30 @@ export type TranslationFunctions = {
 				 * You already asked to replace this card. Contact support to change the request.
 				 */
 				alreadyRequested: () => LocalizedString
+				/**
+				 * Your replacement isn't finished yet. Try again in a few minutes. You won't be charged twice.
+				 */
+				paymentUnavailable: () => LocalizedString
+				/**
+				 * Your replacement is still going through. Wait a moment and try again. You won't be charged twice.
+				 */
+				paymentInProgress: () => LocalizedString
+				/**
+				 * This card account can't pay for a replacement. Contact support.
+				 */
+				paymentCardBlocked: () => LocalizedString
+				/**
+				 * Your replacement couldn't be finished. Try again, or contact support if it keeps failing. You won't be charged twice.
+				 */
+				paymentFailed: () => LocalizedString
+				/**
+				 * We couldn't confirm your payment. Try again. You won't be charged twice.
+				 */
+				paymentUnconfirmed: () => LocalizedString
+				/**
+				 * Your new card couldn't be ordered, and the fee went back to your Card Balance. Try again later.
+				 */
+				paymentRefunded: () => LocalizedString
 			}
 		}
 		OrderPhysicalCard: {

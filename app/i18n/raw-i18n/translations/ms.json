@@ -3712,6 +3712,11 @@
         "requestSummary": "Ringkasan permintaan",
         "delivery": "Penghantaran",
         "submitRequest": "Hantar permintaan",
+        "replacementFee": "Yuran penggantian",
+        "paidFromCardBalance": "Yuran {fee} dibayar daripada baki kad anda",
+        "pay": "Bayar {fee}",
+        "shortOfBalanceTitle": "Baki kad anda tidak mencukupi",
+        "shortOfBalanceDescription": "Tambah dana untuk menampung yuran {fee}, kemudian bayar semula.",
         "importantInformation": "Maklumat penting",
         "samePin": "Kad baru anda akan mempunyai PIN yang sama",
         "shippingAddress": "Alamat penghantaran",
@@ -3729,7 +3734,13 @@
         "lockFailed": "Gagal mengunci kad anda. Sila cuba lagi.",
         "replaceFailed": "Gagal menggantikan kad anda. Sila cuba lagi.",
         "replaceFailedCardLocked": "Kad anda telah dikunci tetapi penggantian gagal. Sila hubungi sokongan untuk bantuan.",
-        "alreadyRequested": "Anda sudah meminta penggantian kad ini. Hubungi sokongan untuk menukar permintaan."
+        "alreadyRequested": "Anda sudah meminta penggantian kad ini. Hubungi sokongan untuk menukar permintaan.",
+        "paymentUnavailable": "Penggantian anda belum selesai. Cuba lagi dalam beberapa minit. Anda tidak akan dicaj dua kali.",
+        "paymentInProgress": "Penggantian anda masih diproses. Tunggu sebentar dan cuba lagi. Anda tidak akan dicaj dua kali.",
+        "paymentCardBlocked": "Akaun kad ini tidak boleh membayar penggantian. Hubungi sokongan.",
+        "paymentFailed": "Penggantian anda tidak dapat diselesaikan. Cuba lagi, atau hubungi sokongan jika ia terus gagal. Anda tidak akan dicaj dua kali.",
+        "paymentUnconfirmed": "Kami tidak dapat mengesahkan pembayaran anda. Cuba lagi. Anda tidak akan dicaj dua kali.",
+        "paymentRefunded": "Kad baharu anda tidak dapat dipesan, dan yuran telah dikembalikan ke baki kad anda. Cuba lagi kemudian."
       }
     },
     "OrderPhysicalCard": {

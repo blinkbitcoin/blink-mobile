@@ -3712,6 +3712,11 @@
         "requestSummary": "Resum de la sol·licitud",
         "delivery": "Lliurament",
         "submitRequest": "Enviar sol·licitud",
+        "replacementFee": "Comissió de reemplaçament",
+        "paidFromCardBalance": "La comissió de {fee} es paga del saldo de la teva targeta",
+        "pay": "Paga {fee}",
+        "shortOfBalanceTitle": "No hi ha prou saldo a la teva targeta",
+        "shortOfBalanceDescription": "Afegeix fons per cobrir la comissió de {fee} i torna a pagar.",
         "importantInformation": "Informació important",
         "samePin": "La teva nova targeta tindrà el mateix PIN",
         "shippingAddress": "Adreça d'enviament",
@@ -3729,7 +3734,13 @@
         "lockFailed": "No s'ha pogut bloquejar la teva targeta. Si us plau, torna-ho a provar.",
         "replaceFailed": "No s'ha pogut reemplaçar la teva targeta. Si us plau, torna-ho a provar.",
         "replaceFailedCardLocked": "La teva targeta va ser bloquejada però el reemplaçament va fallar. Si us plau contacta amb suport per obtenir assistència.",
-        "alreadyRequested": "Ja has demanat reemplaçar aquesta targeta. Contacta amb suport per canviar la sol·licitud."
+        "alreadyRequested": "Ja has demanat reemplaçar aquesta targeta. Contacta amb suport per canviar la sol·licitud.",
+        "paymentUnavailable": "El reemplaçament encara no s'ha completat. Torna-ho a provar d'aquí a uns minuts. No et cobrarem dues vegades.",
+        "paymentInProgress": "El reemplaçament encara està en curs. Espera un moment i torna-ho a provar. No et cobrarem dues vegades.",
+        "paymentCardBlocked": "Aquest compte de targeta no pot pagar un reemplaçament. Contacta amb el suport.",
+        "paymentFailed": "No s'ha pogut completar el reemplaçament. Torna-ho a provar o contacta amb el suport si continua fallant. No et cobrarem dues vegades.",
+        "paymentUnconfirmed": "No hem pogut confirmar el pagament. Torna-ho a provar. No et cobrarem dues vegades.",
+        "paymentRefunded": "No s'ha pogut demanar la teva targeta nova i la comissió ha tornat al saldo de la targeta. Torna-ho a provar més tard."
       }
     },
     "OrderPhysicalCard": {

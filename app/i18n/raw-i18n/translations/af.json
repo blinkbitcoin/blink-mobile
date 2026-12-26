@@ -3712,6 +3712,11 @@
         "requestSummary": "Versoekoopsomming",
         "delivery": "Aflewering",
         "submitRequest": "Dien versoek in",
+        "replacementFee": "Vervangingsfooi",
+        "paidFromCardBalance": "Die {fee}-fooi word uit jou kaartsaldo betaal",
+        "pay": "Betaal {fee}",
+        "shortOfBalanceTitle": "Nie genoeg in jou kaartsaldo nie",
+        "shortOfBalanceDescription": "Voeg fondse by om die {fee}-fooi te dek, en betaal dan weer.",
         "importantInformation": "Belangrike inligting",
         "samePin": "Jou nuwe kaart sal dieselfde PIN hê",
         "shippingAddress": "Versendingsadres",
@@ -3729,7 +3734,13 @@
         "lockFailed": "Kon nie jou kaart sluit nie. Probeer asseblief weer.",
         "replaceFailed": "Kon nie jou kaart vervang nie. Probeer asseblief weer.",
         "replaceFailedCardLocked": "Jou kaart is gesluit maar die vervanging het misluk. Kontak asseblief ondersteuning vir hulp.",
-        "alreadyRequested": "Jy het reeds gevra om hierdie kaart te vervang. Kontak ondersteuning om die versoek te verander."
+        "alreadyRequested": "Jy het reeds gevra om hierdie kaart te vervang. Kontak ondersteuning om die versoek te verander.",
+        "paymentUnavailable": "Jou vervanging is nog nie klaar nie. Probeer oor 'n paar minute weer. Jy sal nie twee keer gehef word nie.",
+        "paymentInProgress": "Jou vervanging is nog aan die gang. Wag 'n oomblik en probeer weer. Jy sal nie twee keer gehef word nie.",
+        "paymentCardBlocked": "Hierdie kaartrekening kan nie vir 'n vervanging betaal nie. Kontak ondersteuning.",
+        "paymentFailed": "Jou vervanging kon nie voltooi word nie. Probeer weer, of kontak ondersteuning as dit aanhou misluk. Jy sal nie twee keer gehef word nie.",
+        "paymentUnconfirmed": "Ons kon nie jou betaling bevestig nie. Probeer weer. Jy sal nie twee keer gehef word nie.",
+        "paymentRefunded": "Jou nuwe kaart kon nie bestel word nie, en die fooi is terug in jou kaartsaldo. Probeer later weer."
       }
     },
     "OrderPhysicalCard": {

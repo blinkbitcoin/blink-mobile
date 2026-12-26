@@ -3712,6 +3712,11 @@
         "requestSummary": "Rezumatul solicitării",
         "delivery": "Livrare",
         "submitRequest": "Trimite solicitarea",
+        "replacementFee": "Taxă de înlocuire",
+        "paidFromCardBalance": "Taxa de {fee} se plătește din soldul cardului",
+        "pay": "Plătește {fee}",
+        "shortOfBalanceTitle": "Sold insuficient pe card",
+        "shortOfBalanceDescription": "Adaugă fonduri pentru a acoperi taxa de {fee}, apoi plătește din nou.",
         "importantInformation": "Informații importante",
         "samePin": "Noul tău card va avea același PIN",
         "shippingAddress": "Adresă de livrare",
@@ -3729,7 +3734,13 @@
         "lockFailed": "Nu s-a putut bloca cardul tău. Te rugăm să încerci din nou.",
         "replaceFailed": "Nu s-a putut înlocui cardul tău. Te rugăm să încerci din nou.",
         "replaceFailedCardLocked": "Cardul tău a fost blocat dar înlocuirea a eșuat. Te rugăm să contactezi suportul pentru asistență.",
-        "alreadyRequested": "Ai cerut deja înlocuirea acestui card. Contactează suportul pentru a schimba cererea."
+        "alreadyRequested": "Ai cerut deja înlocuirea acestui card. Contactează suportul pentru a schimba cererea.",
+        "paymentUnavailable": "Înlocuirea nu s-a încheiat încă. Încearcă din nou peste câteva minute. Nu vei fi taxat de două ori.",
+        "paymentInProgress": "Înlocuirea este încă în curs. Așteaptă puțin și încearcă din nou. Nu vei fi taxat de două ori.",
+        "paymentCardBlocked": "Acest cont de card nu poate plăti o înlocuire. Contactează asistența.",
+        "paymentFailed": "Înlocuirea nu a putut fi finalizată. Încearcă din nou sau contactează asistența dacă eșuează în continuare. Nu vei fi taxat de două ori.",
+        "paymentUnconfirmed": "Nu am putut confirma plata. Încearcă din nou. Nu vei fi taxat de două ori.",
+        "paymentRefunded": "Cardul nou nu a putut fi comandat, iar taxa s-a întors în soldul cardului. Încearcă din nou mai târziu."
       }
     },
     "OrderPhysicalCard": {

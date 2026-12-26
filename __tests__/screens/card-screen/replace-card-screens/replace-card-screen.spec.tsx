@@ -4,11 +4,13 @@ import { Pressable, Text } from "react-native"
 import { render, fireEvent, act } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
+import { forgetUnpaidReplacement } from "@app/screens/card-screen/replace-card-screens/hooks/use-pay-replacement"
 import {
   forgetFlowLock,
   PREVIOUS_DECISION_WAIT_MS,
 } from "@app/screens/card-screen/replace-card-screens/hooks/use-replace-card-flow"
 import { ReplaceCardScreen } from "@app/screens/card-screen/replace-card-screens/replace-card-screen"
+import { CARD } from "@app/types/amounts"
 import * as SteppedCardLayoutModule from "@app/screens/card-screen/stepped-card-layout"
 import { toastShow } from "@app/utils/toast"
 
@@ -32,6 +34,7 @@ jest.mock("react-native-reanimated", () => {
 
 jest.mock("@app/config/feature-flags-context", () => ({
   useRemoteConfig: () => ({
+    cardReplacementFeeUsd: 100,
     replaceCardDeliveryConfig: {
       courier: { minDays: 3, maxDays: 7, priceUsd: 0 },
     },
@@ -82,6 +85,7 @@ jest.mock("@app/hooks/use-device-location", () => ({
 }))
 
 const mockCardReplace = jest.fn()
+const mockPayReplacement = jest.fn()
 const mockLockCard = jest.fn()
 const mockUnlockCard = jest.fn()
 /** The reader the screen hands the lock hook, to read a lost answer back. */
@@ -100,6 +104,27 @@ const mockUseCardData = jest.fn()
 
 jest.mock("@app/hooks/use-card-data", () => ({
   useCardData: () => mockUseCardData(),
+}))
+
+/** The Card Balance in sats, unknown while undefined. At the mocked price a cent is 10
+ *  sats, so the $100 fee is 100,000 sats. */
+let mockAvailableSats: number | undefined = 500_000
+const mockRefetchBalance = jest.fn()
+
+jest.mock("@app/hooks/use-card-balance", () => ({
+  useCardBalance: () => ({
+    availableSats: mockAvailableSats,
+    refetch: mockRefetchBalance,
+  }),
+}))
+
+jest.mock("@app/hooks/use-price-conversion", () => ({
+  usePriceConversion: () => ({
+    convertMoneyAmount: (moneyAmount: { amount: number }, currency: string) => ({
+      amount: moneyAmount.amount * 10,
+      currency,
+    }),
+  }),
 }))
 
 const ADDRESS_ON_FILE = {
@@ -125,6 +150,7 @@ const mockUseReplaceCardFlow = jest.fn()
 jest.mock("@app/screens/card-screen/replace-card-screens/hooks", () => ({
   ...jest.requireActual("@app/screens/card-screen/replace-card-screens/hooks"),
   useReplaceCard: () => ({ replaceCard: mockCardReplace, loading: false }),
+  usePayReplacement: () => ({ payReplacement: mockPayReplacement, loading: false }),
   useLockCard: (reader: typeof mockLockCardReader) => {
     mockLockCardReader = reader
     return {
@@ -165,6 +191,10 @@ jest.mock("@react-navigation/native", () => {
 
 type Rendered = ReturnType<typeof render>
 
+const REQUESTED = { outcome: "requested", replacementId: "r-1" }
+const FAILED = { outcome: "failed" }
+const ALREADY_REQUESTED = { outcome: "alreadyRequested" }
+
 /** The address a member types on the delivery step, with an accent Rain does not take.
  *  One field at a time, as the form spreads the address it last rendered. */
 const fillAddress = async ({ getByLabelText }: Rendered) => {
@@ -186,10 +216,15 @@ const resetMocks = () => {
   jest.clearAllMocks()
   mockDeviceCountry.mockReturnValue("US")
   mockAddListener.mockReturnValue(jest.fn())
-  mockCardReplace.mockResolvedValue("requested")
+  mockCardReplace.mockResolvedValue(REQUESTED)
+  mockPayReplacement.mockResolvedValue("paid")
+  mockAvailableSats = 500_000
+  mockRefetchBalance.mockResolvedValue(undefined)
   mockRouteCardId = "card-123"
-  /** What the flow knows of its lock outlives a screen, so each test starts clean. */
+  /** What the flow knows of its lock and its unpaid request outlives a screen, so each
+   *  test starts clean. */
   forgetFlowLock(mockRouteCardId)
+  forgetUnpaidReplacement(mockRouteCardId)
   mockCardStatus = "ACTIVE"
   mockFreshCardStatus = null
   mockLockCard.mockImplementation(async () => {
@@ -510,7 +545,7 @@ describe("ReplaceCardScreen", () => {
       const { getByText } = await renderAtConfirm()
 
       await act(async () => {
-        fireEvent.press(getByText("Submit request"))
+        fireEvent.press(getByText("Pay $100.00"))
       })
 
       expect(mockCardReplace).toHaveBeenCalledWith({
@@ -534,7 +569,7 @@ describe("ReplaceCardScreen", () => {
       const { getByText } = await renderAtConfirm()
 
       await act(async () => {
-        fireEvent.press(getByText("Submit request"))
+        fireEvent.press(getByText("Pay $100.00"))
       })
 
       expect(mockReplace).toHaveBeenCalledWith("cardStatusScreen", {
@@ -550,12 +585,12 @@ describe("ReplaceCardScreen", () => {
     })
 
     it("stays on screen when replace fails", async () => {
-      mockCardReplace.mockResolvedValueOnce("failed")
+      mockCardReplace.mockResolvedValueOnce(FAILED)
 
       const { getByText } = await renderAtConfirm()
 
       await act(async () => {
-        fireEvent.press(getByText("Submit request"))
+        fireEvent.press(getByText("Pay $100.00"))
       })
 
       expect(mockReplace).not.toHaveBeenCalled()
@@ -563,12 +598,12 @@ describe("ReplaceCardScreen", () => {
     })
 
     it("says the card stays locked when a lost card's request fails", async () => {
-      mockCardReplace.mockResolvedValueOnce("failed")
+      mockCardReplace.mockResolvedValueOnce(FAILED)
 
       const { getByText } = await renderAtConfirm("Lost card")
 
       await act(async () => {
-        fireEvent.press(getByText("Submit request"))
+        fireEvent.press(getByText("Pay $100.00"))
       })
 
       expect(mockReplace).not.toHaveBeenCalled()
@@ -582,12 +617,12 @@ describe("ReplaceCardScreen", () => {
 
     /** The open request stands, so the card is being replaced: no failure to report. */
     it("stays on screen without the locked warning when a request is already open", async () => {
-      mockCardReplace.mockResolvedValueOnce("alreadyRequested")
+      mockCardReplace.mockResolvedValueOnce(ALREADY_REQUESTED)
 
       const { getByText } = await renderAtConfirm("Stolen card")
 
       await act(async () => {
-        fireEvent.press(getByText("Submit request"))
+        fireEvent.press(getByText("Pay $100.00"))
       })
 
       expect(mockReplace).not.toHaveBeenCalled()
@@ -714,7 +749,7 @@ const goBack = async () => {
   )
   const [, onBeforeRemove] = listeners[listeners.length - 1]
   await act(async () => {
-    onBeforeRemove({ preventDefault: jest.fn() })
+    onBeforeRemove({ preventDefault: jest.fn(), data: { action: { type: "GO_BACK" } } })
   })
 }
 
@@ -729,7 +764,7 @@ const flowOnConfirmForDamagedWhileLocked = (...args: unknown[]) => {
 const submitFromDelivery = async (rendered: Rendered) => {
   await typeAddress(rendered, { line1: "12 Rue Hélène", postalCode: "10001" })
   await pressText(rendered, "Continue")
-  await pressText(rendered, "Submit request")
+  await pressText(rendered, "Pay $100.00")
 }
 
 const ROMANIZED_ADDRESS = {
@@ -880,7 +915,7 @@ describe("ReplaceCardScreen request inputs", () => {
     await pressText(rendered, "Continue")
     await typeAddress(rendered, { line1: "12 Rue Hélène", postalCode: "10001" })
     await pressText(rendered, "Continue")
-    await pressText(rendered, "Submit request")
+    await pressText(rendered, "Pay $100.00")
 
     expect(mockCardReplace).toHaveBeenCalledWith(
       expect.objectContaining({ shippingAddress: ROMANIZED_ADDRESS }),
@@ -899,7 +934,7 @@ describe("ReplaceCardScreen request inputs", () => {
       await pressText(rendered, "Continue")
       await typeAddress(rendered, { line1: "12 Rue Hélène", postalCode: "10001" })
       await pressText(rendered, "Continue")
-      await pressText(rendered, "Submit request")
+      await pressText(rendered, "Pay $100.00")
 
       expect(mockLockCard).toHaveBeenCalledTimes(locks ? 1 : 0)
       expect(mockCardReplace).toHaveBeenCalledWith({
@@ -930,7 +965,7 @@ describe("ReplaceCardScreen request inputs", () => {
   })
 
   it("doesn't say the card stays locked once going back to damaged unlocked it", async () => {
-    mockCardReplace.mockResolvedValueOnce("failed")
+    mockCardReplace.mockResolvedValueOnce(FAILED)
 
     const rendered = await renderReplaceScreen()
     await pressText(rendered, "Lost card")
@@ -1000,7 +1035,7 @@ describe("ReplaceCardScreen request inputs", () => {
       phone: PHONE,
       loading: false,
     })
-    mockCardReplace.mockResolvedValueOnce("failed")
+    mockCardReplace.mockResolvedValueOnce(FAILED)
     forcePressLayout()
 
     const rendered = await renderReplaceScreen()
@@ -1541,10 +1576,10 @@ describe("ReplaceCardScreen lock across visits", () => {
   })
 
   it("sends one request for a double tap on Submit", async () => {
-    let finish: (outcome: string) => void = () => {}
+    let finish: (outcome: unknown) => void = () => {}
     mockCardReplace.mockImplementationOnce(
       () =>
-        new Promise<string>((resolve) => {
+        new Promise<unknown>((resolve) => {
           finish = resolve
         }),
     )
@@ -1555,10 +1590,10 @@ describe("ReplaceCardScreen lock across visits", () => {
     await typeAddress(rendered, { line1: "12 Rue Hélène", postalCode: "10001" })
     await pressText(rendered, "Continue")
     await act(async () => {
-      fireEvent.press(rendered.getByText("Submit request"))
-      fireEvent.press(rendered.getByText("Submit request"))
+      fireEvent.press(rendered.getByText("Pay $100.00"))
+      fireEvent.press(rendered.getByText("Pay $100.00"))
     })
-    await act(async () => finish("requested"))
+    await act(async () => finish(REQUESTED))
 
     expect(mockCardReplace).toHaveBeenCalledTimes(1)
     expect(mockReplace).toHaveBeenCalledTimes(1)
@@ -1734,5 +1769,342 @@ describe("ReplaceCardScreen after a request that never answers", () => {
     expect(mockLockCard).not.toHaveBeenCalled()
     expect(mockUnlockCard).not.toHaveBeenCalled()
     expect(second.getByText("Delivery options")).toBeTruthy()
+  })
+})
+
+/** From the first step to Confirm, with the reason picked and the address typed. */
+const reachConfirm = async (rendered: Rendered, reason = "Damaged card") => {
+  await pressText(rendered, reason)
+  await pressText(rendered, "Continue")
+  await typeAddress(rendered, { line1: "12 Rue Hélène", postalCode: "10001" })
+  await pressText(rendered, "Continue")
+}
+
+/** A physical card's replacement is paid from the Card Balance as it's asked for. */
+describe("ReplaceCardScreen payment", () => {
+  beforeEach(resetMocks)
+
+  afterEach(async () => {
+    await flushEffects()
+  })
+
+  it("shows the fee and pays it from the button", async () => {
+    const rendered = await renderReplaceScreen()
+    await reachConfirm(rendered)
+
+    expect(rendered.getByText("Replacement fee")).toBeTruthy()
+    expect(
+      rendered.getByText("The $100.00 fee is paid from your Card Balance"),
+    ).toBeTruthy()
+    expect(rendered.queryByText("Submit request")).toBeNull()
+
+    await pressText(rendered, "Pay $100.00")
+
+    expect(mockPayReplacement).toHaveBeenCalledWith("r-1")
+  })
+
+  it("pays the request it asked for, then shows the new card on its way", async () => {
+    const rendered = await renderReplaceScreen()
+    await reachConfirm(rendered)
+    await pressText(rendered, "Pay $100.00")
+
+    expect(mockCardReplace).toHaveBeenCalledTimes(1)
+    expect(mockPayReplacement).toHaveBeenCalledTimes(1)
+    expect(mockReplace).toHaveBeenCalledWith(
+      "cardStatusScreen",
+      expect.objectContaining({ title: "Your new card is on the way!" }),
+    )
+  })
+
+  it("pays nothing when the request couldn't be asked for", async () => {
+    mockCardReplace.mockResolvedValueOnce(FAILED)
+
+    const rendered = await renderReplaceScreen()
+    await reachConfirm(rendered)
+    await pressText(rendered, "Pay $100.00")
+
+    expect(mockPayReplacement).not.toHaveBeenCalled()
+    expect(mockReplace).not.toHaveBeenCalled()
+  })
+
+  it("asks for a virtual card's replacement without paying, as blink-card takes none yet", async () => {
+    mockUseCardData.mockReturnValue({
+      card: VIRTUAL_CARD,
+      cards: [VIRTUAL_CARD],
+      loading: false,
+      refetch: mockRefetchCards,
+    })
+
+    const rendered = await renderReplaceScreen()
+    await pressText(rendered, "Damaged card")
+    await pressText(rendered, "Continue")
+    await pressText(rendered, "Submit request")
+
+    expect(mockCardReplace).toHaveBeenCalledTimes(1)
+    expect(mockPayReplacement).not.toHaveBeenCalled()
+    expect(mockReplace).toHaveBeenCalledWith("cardStatusScreen", expect.anything())
+  })
+
+  /** A balance known to be short holds the payment before anything is asked for, so
+   *  the member adds funds first. */
+  describe("a Card Balance short of the fee", () => {
+    it("says so on Confirm, offers to add funds and asks for nothing", async () => {
+      mockAvailableSats = 99_999
+
+      const rendered = await renderReplaceScreen()
+      await reachConfirm(rendered)
+
+      expect(rendered.getByText("Not enough in your Card Balance")).toBeTruthy()
+
+      await pressText(rendered, "Pay $100.00")
+
+      expect(mockCardReplace).not.toHaveBeenCalled()
+      expect(mockPayReplacement).not.toHaveBeenCalled()
+
+      await pressText(rendered, "Add funds")
+
+      expect(mockNavigate).toHaveBeenCalledWith("conversionDetails", {
+        destination: CARD,
+      })
+    })
+
+    it("pays once the balance covers the fee", async () => {
+      mockAvailableSats = 100_000
+
+      const rendered = await renderReplaceScreen()
+      await reachConfirm(rendered)
+
+      expect(rendered.queryByText("Not enough in your Card Balance")).toBeNull()
+
+      await pressText(rendered, "Pay $100.00")
+
+      expect(mockPayReplacement).toHaveBeenCalledWith("r-1")
+    })
+
+    it("leaves it to blink-card while the balance isn't known", async () => {
+      mockAvailableSats = undefined
+
+      const rendered = await renderReplaceScreen()
+      await reachConfirm(rendered)
+      await pressText(rendered, "Pay $100.00")
+
+      expect(rendered.queryByText("Not enough in your Card Balance")).toBeNull()
+      expect(mockPayReplacement).toHaveBeenCalledWith("r-1")
+    })
+
+    /** blink-card prices the fee itself, so it can find the balance short when the app
+     *  didn't. */
+    it("says so and reads the balance again when blink-card finds it short", async () => {
+      mockPayReplacement.mockResolvedValueOnce("shortOfBalance")
+
+      const rendered = await renderReplaceScreen()
+      await reachConfirm(rendered)
+      await pressText(rendered, "Pay $100.00")
+
+      expect(mockReplace).not.toHaveBeenCalled()
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: "Add funds to cover the $100.00 fee, then pay again.",
+        }),
+      )
+      expect(mockRefetchBalance).toHaveBeenCalled()
+    })
+
+    /** Nothing was charged, and blink-card hands the open request back for the same
+     *  choices. */
+    it("pays the same request once funds are added", async () => {
+      mockPayReplacement.mockResolvedValueOnce("shortOfBalance")
+
+      const rendered = await renderReplaceScreen()
+      await reachConfirm(rendered)
+      await pressText(rendered, "Pay $100.00")
+      await pressText(rendered, "Pay $100.00")
+
+      expect(mockPayReplacement).toHaveBeenNthCalledWith(2, "r-1")
+      expect(mockReplace).toHaveBeenCalledWith("cardStatusScreen", expect.anything())
+    })
+
+    it("holds the payment once blink-card found it short and the app reads it short", async () => {
+      mockPayReplacement.mockResolvedValueOnce("shortOfBalance")
+
+      const rendered = await renderReplaceScreen()
+      await reachConfirm(rendered)
+      await pressText(rendered, "Pay $100.00")
+      mockAvailableSats = 99_999
+      await goBack()
+      await pressText(rendered, "Continue")
+
+      expect(rendered.getByText("Not enough in your Card Balance")).toBeTruthy()
+
+      await pressText(rendered, "Pay $100.00")
+
+      expect(mockPayReplacement).toHaveBeenCalledTimes(1)
+    })
+
+    /** A payment that didn't go through may have been charged: paying again never
+     *  charges twice, so the balance read after it doesn't hold it. */
+    it("pays a request kept from a payment that didn't go through, read short since", async () => {
+      mockPayReplacement.mockResolvedValueOnce("notPaid")
+
+      const rendered = await renderReplaceScreen()
+      await reachConfirm(rendered)
+      await pressText(rendered, "Pay $100.00")
+      mockAvailableSats = 99_999
+      await goBack()
+      await pressText(rendered, "Continue")
+
+      expect(rendered.queryByText("Not enough in your Card Balance")).toBeNull()
+
+      await pressText(rendered, "Pay $100.00")
+
+      expect(mockCardReplace).toHaveBeenCalledTimes(1)
+      expect(mockPayReplacement).toHaveBeenNthCalledWith(2, "r-1")
+    })
+  })
+
+  /** blink-card never charges twice for one request, so a payment that didn't go
+   *  through, or whose answer was lost, is paid again on the same request. */
+  it("pays the same request again after a payment that didn't go through", async () => {
+    mockPayReplacement.mockResolvedValueOnce("notPaid")
+
+    const rendered = await renderReplaceScreen()
+    await reachConfirm(rendered)
+    await pressText(rendered, "Pay $100.00")
+
+    expect(mockReplace).not.toHaveBeenCalled()
+
+    await pressText(rendered, "Pay $100.00")
+
+    expect(mockCardReplace).toHaveBeenCalledTimes(1)
+    expect(mockPayReplacement).toHaveBeenNthCalledWith(2, "r-1")
+    expect(mockReplace).toHaveBeenCalledTimes(1)
+  })
+
+  /** Other choices go to blink-card as a new request. The replace hook cancels an
+   *  unpaid open one first; one it can't cancel is refused, and nothing is paid. */
+  it("asks blink-card again when the choices change, and pays nothing it refuses", async () => {
+    mockPayReplacement.mockResolvedValueOnce("notPaid")
+
+    const rendered = await renderReplaceScreen()
+    await reachConfirm(rendered)
+    await pressText(rendered, "Pay $100.00")
+    await goBack()
+    await typeAddress(rendered, { line1: "34 Other Street", postalCode: "10001" })
+    await pressText(rendered, "Continue")
+    mockCardReplace.mockResolvedValueOnce(ALREADY_REQUESTED)
+    await pressText(rendered, "Pay $100.00")
+
+    expect(mockCardReplace).toHaveBeenCalledTimes(2)
+    expect(mockCardReplace).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        shippingAddress: expect.objectContaining({ line1: "34 Other Street" }),
+      }),
+    )
+    expect(mockPayReplacement).toHaveBeenCalledTimes(1)
+  })
+
+  it("pays the new request once the one left unpaid gives way to other choices", async () => {
+    mockPayReplacement.mockResolvedValueOnce("notPaid")
+
+    const rendered = await renderReplaceScreen()
+    await reachConfirm(rendered)
+    await pressText(rendered, "Pay $100.00")
+    await goBack()
+    await typeAddress(rendered, { line1: "34 Other Street", postalCode: "10001" })
+    await pressText(rendered, "Continue")
+    mockCardReplace.mockResolvedValueOnce({ outcome: "requested", replacementId: "r-2" })
+    mockPayReplacement.mockResolvedValueOnce("notPaid")
+    await pressText(rendered, "Pay $100.00")
+
+    expect(mockPayReplacement).toHaveBeenNthCalledWith(2, "r-2")
+
+    await pressText(rendered, "Pay $100.00")
+
+    expect(mockCardReplace).toHaveBeenCalledTimes(2)
+    expect(mockPayReplacement).toHaveBeenNthCalledWith(3, "r-2")
+  })
+
+  it("pays the request kept from a visit left before", async () => {
+    mockPayReplacement.mockResolvedValueOnce("notPaid")
+
+    const first = await renderReplaceScreen()
+    await reachConfirm(first)
+    await pressText(first, "Pay $100.00")
+    first.unmount()
+
+    const second = await renderReplaceScreen()
+    await reachConfirm(second)
+    await pressText(second, "Pay $100.00")
+
+    expect(mockCardReplace).toHaveBeenCalledTimes(1)
+    expect(mockPayReplacement).toHaveBeenNthCalledWith(2, "r-1")
+  })
+
+  it("asks for a new request after Rain refused the new card and the fee went back", async () => {
+    mockPayReplacement.mockResolvedValueOnce("refunded")
+
+    const rendered = await renderReplaceScreen()
+    await reachConfirm(rendered)
+    await pressText(rendered, "Pay $100.00")
+
+    expect(mockReplace).not.toHaveBeenCalled()
+
+    mockCardReplace.mockResolvedValueOnce({ outcome: "requested", replacementId: "r-2" })
+    await pressText(rendered, "Pay $100.00")
+
+    expect(mockCardReplace).toHaveBeenCalledTimes(2)
+    expect(mockPayReplacement).toHaveBeenNthCalledWith(2, "r-2")
+  })
+
+  it("asks for a new request when blink-card has none for the one kept", async () => {
+    mockPayReplacement.mockResolvedValueOnce("notFound")
+
+    const rendered = await renderReplaceScreen()
+    await reachConfirm(rendered)
+    await pressText(rendered, "Pay $100.00")
+    await pressText(rendered, "Pay $100.00")
+
+    expect(mockCardReplace).toHaveBeenCalledTimes(2)
+  })
+
+  /** The request waits unpaid, and the same choices get it back from blink-card. */
+  it("pays nothing when the request lands after the screen is gone", async () => {
+    let answer: (result: typeof REQUESTED) => void = () => {}
+    mockCardReplace.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve
+        }),
+    )
+
+    const rendered = await renderReplaceScreen()
+    await reachConfirm(rendered)
+    await act(async () => {
+      fireEvent.press(rendered.getByText("Pay $100.00"))
+    })
+    rendered.unmount()
+    await act(async () => answer(REQUESTED))
+
+    expect(mockPayReplacement).not.toHaveBeenCalled()
+  })
+
+  it("leaves the screen alone when the payment lands after it's gone", async () => {
+    let finish: (outcome: string) => void = () => {}
+    mockPayReplacement.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finish = resolve
+        }),
+    )
+
+    const rendered = await renderReplaceScreen()
+    await reachConfirm(rendered, "Lost card")
+    await act(async () => {
+      fireEvent.press(rendered.getByText("Pay $100.00"))
+    })
+    rendered.unmount()
+    await act(async () => finish("paid"))
+
+    expect(mockReplace).not.toHaveBeenCalled()
   })
 })

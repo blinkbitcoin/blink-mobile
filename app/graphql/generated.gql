@@ -432,6 +432,22 @@ mutation cardReplace($input: CardReplaceInput!) {
   }
 }
 
+mutation cardReplacementCancel($input: CardReplacementCancelInput!) {
+  cardReplacementCancel(input: $input) {
+    id
+    status
+    __typename
+  }
+}
+
+mutation cardReplacementDispatch($input: CardReplacementDispatchInput!) {
+  cardReplacementDispatch(input: $input) {
+    id
+    status
+    __typename
+  }
+}
+
 mutation cardSpendingLimitRemove($input: CardSpendingLimitRemoveInput!) {
   cardSpendingLimitRemove(input: $input) {
     removedLimit {
@@ -1580,6 +1596,29 @@ query cardKycStatus {
         id
         onboardingStatus
         flowType
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
+query cardOpenReplacement {
+  me {
+    id
+    defaultAccount {
+      id
+      ... on ConsumerAccount {
+        cards {
+          id
+          openReplacement {
+            id
+            status
+            __typename
+          }
+          __typename
+        }
         __typename
       }
       __typename

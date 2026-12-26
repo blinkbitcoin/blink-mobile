@@ -76,6 +76,12 @@ const renderVirtualFlow = () =>
     }),
   )
 
+/** The back gesture or button, as react-navigation sends it. */
+const backEvent = () => ({
+  preventDefault: jest.fn(),
+  data: { action: { type: "GO_BACK" } },
+})
+
 describe("useReplaceCardFlow", () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -665,7 +671,7 @@ describe("useReplaceCardFlow", () => {
 
       const listener =
         mockAddListener.mock.calls[mockAddListener.mock.calls.length - 1][1]
-      const event = { preventDefault: jest.fn() }
+      const event = backEvent()
 
       act(() => {
         listener(event)
@@ -686,7 +692,48 @@ describe("useReplaceCardFlow", () => {
 
       const listener =
         mockAddListener.mock.calls[mockAddListener.mock.calls.length - 1][1]
-      const event = { preventDefault: jest.fn() }
+      const event = backEvent()
+
+      act(() => {
+        listener(event)
+      })
+
+      expect(event.preventDefault).toHaveBeenCalled()
+      expect(result.current.currentStep).toBe("ReportIssue")
+    })
+
+    /** A finished top-up resets the stack to Home: the flow lets it through instead of
+     *  stepping back, or the reset would be undone. */
+    it("lets a reset through at Confirm without stepping back", () => {
+      const { result } = renderPhysicalFlow()
+
+      act(() => {
+        result.current.goToNextStep()
+        result.current.goToNextStep()
+      })
+
+      const listener =
+        mockAddListener.mock.calls[mockAddListener.mock.calls.length - 1][1]
+      const event = { preventDefault: jest.fn(), data: { action: { type: "RESET" } } }
+
+      act(() => {
+        listener(event)
+      })
+
+      expect(event.preventDefault).not.toHaveBeenCalled()
+      expect(result.current.currentStep).toBe("Confirm")
+    })
+
+    it("steps back for POP as for GO_BACK", () => {
+      const { result } = renderPhysicalFlow()
+
+      act(() => {
+        result.current.goToNextStep()
+      })
+
+      const listener =
+        mockAddListener.mock.calls[mockAddListener.mock.calls.length - 1][1]
+      const event = { preventDefault: jest.fn(), data: { action: { type: "POP" } } }
 
       act(() => {
         listener(event)
@@ -700,7 +747,7 @@ describe("useReplaceCardFlow", () => {
       renderPhysicalFlow()
 
       const listener = mockAddListener.mock.calls[0][1]
-      const event = { preventDefault: jest.fn() }
+      const event = backEvent()
 
       act(() => {
         listener(event)
