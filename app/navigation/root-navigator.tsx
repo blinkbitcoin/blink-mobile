@@ -203,6 +203,7 @@ import {
 import { useBottomTabBarStyle } from "./bottom-tab-bar-style"
 import { useResumeCompletedMigration } from "@app/screens/account-migration/hooks/use-resume-completed-migration"
 
+import { receiveScreenId } from "./deep-link-screens"
 import { HomeGate } from "./home-gate"
 import { LAUNCH_ROUTE } from "./unlock-routes"
 import { WindDownReceiveGate } from "@app/screens/account-migration/wind-down-receive-gate"
@@ -610,6 +611,7 @@ export const RootStack = () => {
         options={{
           title: LL.ReceiveScreen.title(),
         }}
+        getId={receiveScreenId}
       />
       <RootNavigator.Screen
         name="setLightningAddress"
