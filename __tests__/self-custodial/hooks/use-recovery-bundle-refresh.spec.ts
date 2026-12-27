@@ -45,8 +45,17 @@ jest.mock("@app/hooks/use-account-registry", () => ({
   useAccountRegistry: () => mockUseAccountRegistry(),
 }))
 
+/** The account the connected SDK belongs to. It follows the active account unless a test
+ *  pins it, which is how the commit of an account switch is staged. */
+let mockPinnedConnectedAccountId: string | null | undefined
 jest.mock("@app/self-custodial/providers/wallet", () => ({
-  useSelfCustodialWallet: () => mockUseSelfCustodialWallet(),
+  useSelfCustodialWallet: () => ({
+    connectedAccountId:
+      mockPinnedConnectedAccountId === undefined
+        ? mockUseAccountRegistry().activeAccount?.id ?? null
+        : mockPinnedConnectedAccountId,
+    ...mockUseSelfCustodialWallet(),
+  }),
 }))
 
 // Keep the real isCloudSeedBackupCompleted so the gate the hook applies to
@@ -154,6 +163,7 @@ describe("useRecoveryBundleRefresh", () => {
     jest.clearAllMocks()
     jest.useFakeTimers()
     mockNetwork = mockSparkNetwork.Regtest
+    mockPinnedConnectedAccountId = undefined
     setActiveAccount(ACCOUNT_A_ID)
     setWallet(ActiveWalletStatus.Ready, null)
     mockUseBackupState.mockReturnValue({
@@ -428,6 +438,46 @@ describe("useRecoveryBundleRefresh", () => {
       })
       expect(mockGetMnemonicForAccount).toHaveBeenCalledWith(ACCOUNT_B_ID)
       expect(mockGetMnemonicForAccount).not.toHaveBeenCalledWith(ACCOUNT_A_ID)
+    })
+
+    /** The provider tears down its SDK after its descendants' effects, so for one commit
+     *  the previous account's status and payment sit beside the new account. */
+    it("schedules nothing for the new account while the connection belongs to the previous one", async () => {
+      setWallet(ActiveWalletStatus.Ready, "payment-of-a")
+      setActiveAccount(ACCOUNT_B_ID)
+      mockPinnedConnectedAccountId = ACCOUNT_A_ID
+
+      renderHook(() => useRecoveryBundleRefresh())
+      await flushMicrotasks()
+      await advance(PAYMENT_DEBOUNCE_MS + STARTUP_DELAY_MS)
+
+      expect(mockMarkRecoveryBundleStale).not.toHaveBeenCalled()
+      expect(mockReadRecoveryBundleState).not.toHaveBeenCalled()
+      expect(mockRefreshRecoveryBundle).not.toHaveBeenCalled()
+    })
+
+    it("checks the new account's bundle once the connection catches up", async () => {
+      mockReadRecoveryBundleState.mockResolvedValue(null)
+      setActiveAccount(ACCOUNT_B_ID)
+      mockPinnedConnectedAccountId = ACCOUNT_A_ID
+
+      const { rerender } = renderHook(() => useRecoveryBundleRefresh())
+      await flushMicrotasks()
+      expect(mockReadRecoveryBundleState).not.toHaveBeenCalled()
+
+      mockPinnedConnectedAccountId = ACCOUNT_B_ID
+      rerender(undefined)
+      await flushMicrotasks()
+      await advance(STARTUP_DELAY_MS)
+
+      expect(mockReadRecoveryBundleState).toHaveBeenCalledWith(
+        ACCOUNT_B_ID,
+        mockSparkNetwork.Regtest,
+      )
+      expect(mockRefreshRecoveryBundle).toHaveBeenCalledTimes(1)
+      expect(mockRefreshRecoveryBundle.mock.calls[0][0]).toMatchObject({
+        accountId: ACCOUNT_B_ID,
+      })
     })
   })
 

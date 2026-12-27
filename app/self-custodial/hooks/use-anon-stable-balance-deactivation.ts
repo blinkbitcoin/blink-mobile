@@ -30,17 +30,36 @@ export const useAnonStableBalanceDeactivation = (): void => {
   const { isAnonMode } = useSelfCustodialAccountMode()
   const { stableBalanceEnabled } = useFeatureFlags()
   const { persistentState, updateState } = usePersistentStateContext()
-  const { sdk, isStableBalanceActive, status, wallets, refreshStableBalanceActive } =
-    useSelfCustodialWallet()
+  const {
+    sdk,
+    connectedAccountId,
+    isStableBalanceActive,
+    status,
+    wallets,
+    refreshStableBalanceActive,
+  } = useSelfCustodialWallet()
 
   const activeAccountId = resolveActiveSelfCustodialId(persistentState)
+  /**
+   * The setting, the balance and the status all come from the connected SDK, while the
+   * marker is filed under the account read from persistent state. Those two disagree for a
+   * commit on every account switch, since the provider's teardown runs after this hook's
+   * effects: acting then would switch the previous account's setting and file the marker
+   * under the new one. Neither effect is due until they are the same account.
+   */
+  const isSdkOnActiveAccount =
+    Boolean(activeAccountId) && connectedAccountId === activeAccountId
   const usdBalance =
     wallets.find((wallet) => wallet.walletCurrency === WalletCurrency.Usd)?.balance
       .amount ?? 0
   const isBalanceSettled =
     status === ActiveWalletStatus.Ready || status === ActiveWalletStatus.Degraded
   const isDeactivationDue =
-    isAnonMode && Boolean(isStableBalanceActive) && isBalanceSettled && usdBalance === 0
+    isSdkOnActiveAccount &&
+    isAnonMode &&
+    Boolean(isStableBalanceActive) &&
+    isBalanceSettled &&
+    usdBalance === 0
 
   /** Only what Anon switched off comes back, and only once the mode is gone. A user who
    *  turned it off themselves left no marker, so nothing reactivates behind them. */
@@ -52,6 +71,7 @@ export const useAnonStableBalanceDeactivation = (): void => {
    *  feature off. Reactivating on that would switch a disabled feature back on behind the
    *  flag, so the flag is read on its own rather than through the combined value. */
   const isReactivationDue =
+    isSdkOnActiveAccount &&
     !isAnonMode &&
     wasPausedByAnon &&
     isBalanceSettled &&

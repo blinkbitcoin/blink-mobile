@@ -192,15 +192,15 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
   const selfCustodialAccountId =
     activeAccount?.type === AccountType.SelfCustodial ? activeAccount.id : null
   /**
-   * The account on-chain addresses are asked for and recorded under: the active one, once
-   * the SDK is connected as it. On the commit that switches accounts the provider still
-   * hands over the previous connection, and a request then would take one account's
-   * address and file it under the other.
+   * On the commit that switches accounts the provider still hands over the previous
+   * connection, so a request then would come from one account's wallet while the screen
+   * shows the other. Nothing is requested until the SDK is connected as the active account.
    */
-  const onchainAccountId =
+  const isSdkOnActiveAccount =
     selfCustodialAccountId !== null && connectedAccountId === selfCustodialAccountId
-      ? selfCustodialAccountId
-      : null
+  /** The account on-chain addresses are asked for and recorded under: the active one, once
+   *  the SDK is connected as it, so one account's address is never filed under the other. */
+  const onchainAccountId = isSdkOnActiveAccount ? selfCustodialAccountId : null
   const { wallets, isReady } = useActiveWallet()
   const { convertMoneyAmount } = usePriceConversion()
   const { formatMoneyAmount } = useDisplayCurrency()
@@ -363,7 +363,14 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
    */
   const generateRequest = useCallback(
     async (attempt: GenerationInputs) => {
-      if (!sdk || !isReady || isAssetModeLoading || !typeInitialized) return
+      if (
+        !sdk ||
+        !isSdkOnActiveAccount ||
+        !isReady ||
+        isAssetModeLoading ||
+        !typeInitialized
+      )
+        return
       if (type === Invoice.OnChain || type === Invoice.PayCode) return
       if (isGeneratingRef.current) return
       if (
@@ -386,7 +393,15 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
         }
       })
     },
-    [sdk, isReady, isAssetModeLoading, typeInitialized, type, runGeneration],
+    [
+      sdk,
+      isSdkOnActiveAccount,
+      isReady,
+      isAssetModeLoading,
+      typeInitialized,
+      type,
+      runGeneration,
+    ],
   )
 
   generateRequestRef.current = generateRequest

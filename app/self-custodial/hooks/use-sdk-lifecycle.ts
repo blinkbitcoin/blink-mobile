@@ -244,6 +244,9 @@ export const useSdkLifecycle = (
      *  one must not hold its pagination back. */
     setWallets([])
     setAllTransactions([])
+    /** Read again once the next connection answers; until then the previous account's
+     *  setting would stand in for this one's. */
+    setSdkStableBalanceActive(undefined)
     setHasMoreTransactions(false)
     setLoadingMore(false)
     rawTxOffsetRef.current = 0

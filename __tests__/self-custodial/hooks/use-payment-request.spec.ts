@@ -146,6 +146,58 @@ describe("usePaymentRequest", () => {
     expect(mockReceiveLightning).toHaveBeenCalledTimes(1)
   })
 
+  /**
+   * On the commit that switches accounts the provider still hands over the previous
+   * account's connection. An invoice asked for then would be that wallet's, shown for the
+   * new account and, in Dollar mode, queued for conversion as if it were the new one's.
+   */
+  describe("the commit where the account switches", () => {
+    const dollarMode = () =>
+      mockUseReceiveAssetMode.mockReturnValue({
+        assetMode: "dollar",
+        setAssetMode: jest.fn(),
+        isToggleDisabled: false,
+        loading: false,
+      })
+    const connectionOf = (connectedAccountId: string) =>
+      mockSelfCustodialWallet.mockReturnValue({
+        sdk: mockSdk,
+        connectedAccountId,
+        lastReceivedPaymentId: null,
+        allTransactions: [],
+      })
+
+    it("asks the previous account's connection for no invoice", async () => {
+      dollarMode()
+      connectionOf("sc-account-0")
+
+      const { result } = renderHook(() => usePaymentRequest())
+      await flushEffects()
+
+      expect(mockReceiveLightning).not.toHaveBeenCalled()
+      expect(mockAddPendingAutoConvert).not.toHaveBeenCalled()
+      expect(result.current?.state).not.toBe("Created")
+    })
+
+    it("asks for the invoice once the connection catches up", async () => {
+      dollarMode()
+      connectionOf("sc-account-0")
+
+      const { result, rerender } = renderHook(() => usePaymentRequest())
+      await flushEffects()
+      expect(mockReceiveLightning).not.toHaveBeenCalled()
+
+      connectionOf("sc-account-1")
+      rerender({})
+
+      await waitFor(() => {
+        expect(result.current?.state).toBe("Created")
+      })
+      expect(mockReceiveLightning).toHaveBeenCalledTimes(1)
+      expect(mockAddPendingAutoConvert).toHaveBeenCalledTimes(1)
+    })
+  })
+
   it("returns wallet IDs", async () => {
     const { result } = renderHook(() => usePaymentRequest())
 

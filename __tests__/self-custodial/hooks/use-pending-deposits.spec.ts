@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react-native"
 
 import { usePendingDeposits } from "@app/self-custodial/hooks"
 import { DepositStatus, type PendingDeposit } from "@app/types/payment"
+import { AccountType } from "@app/types/wallet"
 import { WalletCurrency } from "@app/graphql/generated"
 
 const mockListPendingDeposits = jest.fn()
@@ -27,14 +28,18 @@ jest.mock("@app/hooks/use-payments", () => ({
   usePayments: () => ({ listPendingDeposits: mockListPendingDepositsImpl }),
 }))
 
-let mockActiveAccount: { id: string } | null = { id: "acct-1" }
+let mockActiveAccount: { id: string; type?: AccountType } | null = { id: "acct-1" }
+let mockConnectedAccountId: string | null = null
 
 jest.mock("@app/hooks/use-account-registry", () => ({
   useAccountRegistry: () => ({ activeAccount: mockActiveAccount }),
 }))
 
 jest.mock("@app/self-custodial/providers/wallet", () => ({
-  useSelfCustodialWallet: () => ({ wallets: mockWallets }),
+  useSelfCustodialWallet: () => ({
+    wallets: mockWallets,
+    connectedAccountId: mockConnectedAccountId,
+  }),
 }))
 
 const deposit = (overrides: Partial<PendingDeposit> = {}): PendingDeposit => ({
@@ -58,6 +63,7 @@ describe("usePendingDeposits", () => {
     mockListPendingDepositsImpl = mockListPendingDeposits
     mockWallets = []
     mockActiveAccount = { id: "acct-1" }
+    mockConnectedAccountId = null
   })
 
   it("returns the fetched deposits", async () => {
@@ -318,5 +324,73 @@ describe("usePendingDeposits", () => {
     await flush()
 
     expect(result.current.deposits[0]?.id).toBe("fresh:0")
+  })
+
+  /**
+   * The provider tears down its SDK after its descendants' effects, so for one commit
+   * on every switch between self-custodial accounts the adapter still lists the previous
+   * account's wallet beside the new active account.
+   */
+  describe("the commit where the self-custodial account switches", () => {
+    const selfCustodial = (id: string) => ({ id, type: AccountType.SelfCustodial })
+
+    it("lists nothing through the previous account's connection", async () => {
+      mockListPendingDeposits.mockResolvedValue({ deposits: [deposit()] })
+      mockActiveAccount = selfCustodial("sc-2")
+      mockConnectedAccountId = "sc-1"
+
+      const { result } = renderHook(() => usePendingDeposits())
+      await flush()
+
+      expect(mockListPendingDeposits).not.toHaveBeenCalled()
+      expect(result.current.deposits).toEqual([])
+    })
+
+    it("keeps the previous account's deposits off the new one when its wallet refreshes", async () => {
+      mockListPendingDeposits.mockResolvedValue({ deposits: [deposit()] })
+      mockActiveAccount = selfCustodial("sc-1")
+      mockConnectedAccountId = "sc-1"
+
+      const { result, rerender } = renderHook(() => usePendingDeposits())
+      await flush()
+      expect(result.current.deposits).toEqual([deposit()])
+
+      // The switch lands in the same commit as a refresh from the old connection.
+      mockActiveAccount = selfCustodial("sc-2")
+      mockWallets = [{ id: "refreshed-by-sc-1" }]
+      rerender({})
+      await flush()
+
+      expect(result.current.deposits).toEqual([])
+      expect(mockListPendingDeposits).toHaveBeenCalledTimes(1)
+    })
+
+    it("lists the new account's deposits once the connection catches up", async () => {
+      mockListPendingDeposits.mockResolvedValue({ deposits: [deposit()] })
+      mockActiveAccount = selfCustodial("sc-2")
+      mockConnectedAccountId = "sc-1"
+
+      const { result, rerender } = renderHook(() => usePendingDeposits())
+      await flush()
+      expect(mockListPendingDeposits).not.toHaveBeenCalled()
+
+      mockConnectedAccountId = "sc-2"
+      rerender({})
+      await flush()
+
+      expect(mockListPendingDeposits).toHaveBeenCalledTimes(1)
+      expect(result.current.deposits).toEqual([deposit()])
+    })
+
+    it("still lists a custodial account's deposits, which have no connection", async () => {
+      mockListPendingDeposits.mockResolvedValue({ deposits: [deposit()] })
+      mockActiveAccount = { id: "custodial", type: AccountType.Custodial }
+      mockConnectedAccountId = null
+
+      const { result } = renderHook(() => usePendingDeposits())
+      await flush()
+
+      expect(result.current.deposits).toEqual([deposit()])
+    })
   })
 })

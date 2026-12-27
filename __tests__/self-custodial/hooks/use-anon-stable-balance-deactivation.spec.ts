@@ -60,6 +60,7 @@ const usdWallet = (amount: number) => ({
 const setupWallet = (
   overrides: Partial<{
     sdk: typeof sdk | null
+    connectedAccountId: string | null
     isStableBalanceActive: boolean
     status: ActiveWalletStatus
     wallets: unknown[]
@@ -67,6 +68,7 @@ const setupWallet = (
 ) => {
   mockUseSelfCustodialWallet.mockReturnValue({
     sdk,
+    connectedAccountId: "sc-1",
     isStableBalanceActive: true,
     status: ActiveWalletStatus.Ready,
     wallets: [usdWallet(0)],
@@ -293,6 +295,63 @@ describe("useAnonStableBalanceDeactivation", () => {
         ),
       )
       expect(mockUpdateState).not.toHaveBeenCalled()
+    })
+  })
+
+  /**
+   * The provider tears down its SDK in an effect cleanup, which runs after the effects of
+   * its descendants. So for one commit on every account switch this hook sees the incoming
+   * account beside the outgoing account's connection, setting and balance.
+   */
+  describe("the commit where the account switches", () => {
+    const switchToAccountWithOldConnection = (
+      overrides: Parameters<typeof setupWallet>[0] = {},
+    ) => {
+      mockPersistentState = { ...mockPersistentState, activeAccountId: "sc-2" }
+      setupWallet({ connectedAccountId: "sc-1", ...overrides })
+    }
+
+    it("leaves the previous account's stable balance on", async () => {
+      switchToAccountWithOldConnection()
+
+      renderHook(() => useAnonStableBalanceDeactivation())
+      await flushEffects()
+
+      expect(mockDeactivateStableBalance).not.toHaveBeenCalled()
+      expect(mockUpdateState).not.toHaveBeenCalled()
+    })
+
+    it("does not switch the previous account's stable balance back on", async () => {
+      mockIsAnonMode = false
+      mockPersistentState = {
+        ...mockPersistentState,
+        stableBalanceAnonPausedByAccountId: { "sc-2": true },
+      }
+      switchToAccountWithOldConnection({ isStableBalanceActive: false })
+
+      renderHook(() => useAnonStableBalanceDeactivation())
+      await flushEffects()
+
+      expect(mockActivateStableBalance).not.toHaveBeenCalled()
+      expect(mockUpdateState).not.toHaveBeenCalled()
+    })
+
+    it("acts for the new account once the connection catches up", async () => {
+      switchToAccountWithOldConnection()
+
+      const { rerender } = renderHook(() => useAnonStableBalanceDeactivation())
+      await flushEffects()
+      expect(mockDeactivateStableBalance).not.toHaveBeenCalled()
+
+      setupWallet({ connectedAccountId: "sc-2" })
+      rerender(undefined)
+
+      await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1))
+      expect(mockDeactivateStableBalance).toHaveBeenCalledWith(sdk)
+      const updater = mockUpdateState.mock.calls[0][0]
+      const next = updater(mockPersistentState)
+      expect(isStableBalanceAnonPaused(next, "sc-2")).toBe(true)
+      expect(isStableBalanceAnonPaused(next, "sc-1")).toBe(false)
     })
   })
 })
