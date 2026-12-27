@@ -128,8 +128,8 @@ describe('ApiKeyCreateScreen', () => {
     await flushEffects();
 
     await typeName('CI bot');
-    await fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeRead() }), 'pressIn');
-    await fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeReceive() }), 'pressIn');
+    await fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeRead() }), 'press');
+    await fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeReceive() }), 'press');
 
     await pressCreate();
     expect(apiKeyCreateMock).not.toHaveBeenCalled();
@@ -139,7 +139,7 @@ describe('ApiKeyCreateScreen', () => {
     await renderScreen();
 
     await typeName('CI bot');
-    await fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeReceive() }), 'pressIn');
+    await fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeReceive() }), 'press');
     await fireEvent.press(screen.getByText(LL.ApiScreen.expiryNever()));
 
     await pressCreate();
@@ -159,7 +159,7 @@ describe('ApiKeyCreateScreen', () => {
     await renderScreen();
 
     await typeName('  POS  ');
-    await fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeRead() }), 'pressIn');
+    await fireEvent(screen.getByRole('switch', { name: LL.ApiScreen.scopeRead() }), 'press');
     await fireEvent.press(screen.getByText(LL.ApiScreen.expiry30Days()));
 
     await pressCreate();

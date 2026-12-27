@@ -747,7 +747,7 @@ describe('CardSettingsScreen', () => {
       expect(switches[0].props.accessibilityState.checked).toBe(true);
 
       await act(async () => {
-        await fireEvent(switches[0], 'pressIn');
+        await fireEvent(switches[0], 'press');
       });
 
       expect(mockToggleCategory).toHaveBeenCalledWith('Payments', false);
@@ -766,7 +766,7 @@ describe('CardSettingsScreen', () => {
       expect(switches[1].props.accessibilityState.checked).toBe(false);
 
       await act(async () => {
-        await fireEvent(switches[1], 'pressIn');
+        await fireEvent(switches[1], 'press');
       });
 
       expect(mockToggleCategory).toHaveBeenCalledWith('Marketing', true);

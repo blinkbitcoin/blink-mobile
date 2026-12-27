@@ -102,7 +102,7 @@ describe('SwitchRow', () => {
       const { getByRole } = await renderWithTheme(<SwitchRow {...defaultProps} />);
 
       const switchElement = getByRole('switch');
-      await fireEvent(switchElement, 'pressIn');
+      await fireEvent(switchElement, 'press');
 
       expect(mockOnValueChange).toHaveBeenCalled();
     });
@@ -111,7 +111,7 @@ describe('SwitchRow', () => {
       const { getByRole } = await renderWithTheme(<SwitchRow {...defaultProps} disabled />);
 
       const switchElement = getByRole('switch');
-      await fireEvent(switchElement, 'pressIn');
+      await fireEvent(switchElement, 'press');
 
       expect(mockOnValueChange).not.toHaveBeenCalled();
       expect(switchElement.props.accessibilityState.disabled).toBe(true);
@@ -139,7 +139,7 @@ describe('SwitchRow', () => {
     it('handles toggle without onValueChange prop', async () => {
       const { getByRole } = await renderWithTheme(<SwitchRow title="Toggle" />);
       const switchElement = getByRole('switch');
-      await fireEvent(switchElement, 'pressIn');
+      await fireEvent(switchElement, 'press');
     });
   });
 });

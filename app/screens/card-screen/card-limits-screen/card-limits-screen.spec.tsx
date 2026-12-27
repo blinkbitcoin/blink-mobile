@@ -337,9 +337,20 @@ describe('CardLimitsScreen', () => {
     ])('turns %s off from its switch', (name, category) => {
       const { getByRole } = renderScreen();
 
-      fireEvent(getByRole('switch', { name }), 'pressIn');
+      fireEvent(getByRole('switch', { name }), 'press');
 
       expect(mockSetToggle).toHaveBeenCalledWith(category, false);
+    });
+
+    /** The card's setting changes only on a press the member completes. */
+    it('saves nothing from a touch dragged away before it completes a press', () => {
+      const { getByRole } = renderScreen();
+      const online = getByRole('switch', { name: 'Online purchases' });
+
+      fireEvent(online, 'pressIn');
+      fireEvent(online, 'pressOut');
+
+      expect(mockSetToggle).not.toHaveBeenCalled();
     });
 
     it('shows each switch the card turned off', () => {
@@ -365,7 +376,7 @@ describe('CardLimitsScreen', () => {
         expect(row.props.accessibilityState.disabled).toBe(true);
       }
       expect(getByLabelText('Daily spending').props.editable).toBe(false);
-      fireEvent(getByRole('switch', { name: 'Contactless payments' }), 'pressIn');
+      fireEvent(getByRole('switch', { name: 'Contactless payments' }), 'press');
       expect(mockSetToggle).not.toHaveBeenCalled();
     });
   });

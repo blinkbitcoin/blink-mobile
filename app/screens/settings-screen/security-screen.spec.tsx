@@ -632,7 +632,7 @@ describe('SecurityScreen — always hide balance', () => {
   it('persists the setting and follows the stored value, not a local copy', async () => {
     const { getByTestId } = await renderScreen();
 
-    await fireEvent(getByTestId('always-hide-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('always-hide-balance-switch'), 'press');
 
     expect(mockUpdateState).toHaveBeenCalledTimes(1);
     expect(mockUpdateState.mock.calls[0][0](baseState)).toEqual(
@@ -644,7 +644,7 @@ describe('SecurityScreen — always hide balance', () => {
   it('turns the setting back off', async () => {
     const { getByTestId } = await renderScreen({ ...baseState, alwaysHideBalance: true });
 
-    await fireEvent(getByTestId('always-hide-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('always-hide-balance-switch'), 'press');
 
     expect(mockUpdateState.mock.calls[0][0](baseState)).toEqual(
       expect.objectContaining({ alwaysHideBalance: false }),
@@ -675,7 +675,7 @@ describe('SecurityScreen — turning the PIN off', () => {
     const { getByTestId } = await renderWithPinOn();
 
     await act(async () => {
-      await fireEvent(getByTestId('pin-switch'), 'pressIn');
+      await fireEvent(getByTestId('pin-switch'), 'press');
     });
 
     expect(mockRemovePin).toHaveBeenCalledTimes(1);
@@ -687,7 +687,7 @@ describe('SecurityScreen — turning the PIN off', () => {
     const { getByTestId } = await renderWithPinOn();
 
     await act(async () => {
-      await fireEvent(getByTestId('pin-switch'), 'pressIn');
+      await fireEvent(getByTestId('pin-switch'), 'press');
     });
 
     expect(mockClearPinFailureState).not.toHaveBeenCalled();
@@ -725,7 +725,7 @@ describe('SecurityScreen — biometrics switch', () => {
     const { getAllByRole } = await renderScreen();
 
     await act(async () => {
-      await fireEvent(biometricSwitch(getAllByRole), 'pressIn');
+      await fireEvent(biometricSwitch(getAllByRole), 'press');
     });
 
     const [description, onSuccess, onFailure] = biometricWrapper().authenticate.mock.calls[0];
@@ -746,7 +746,7 @@ describe('SecurityScreen — biometrics switch', () => {
     const { getAllByRole } = await renderScreen();
 
     await act(async () => {
-      await fireEvent(biometricSwitch(getAllByRole), 'pressIn');
+      await fireEvent(biometricSwitch(getAllByRole), 'press');
     });
     const [, onSuccess] = biometricWrapper().authenticate.mock.calls[0];
     await act(async () => {
@@ -760,7 +760,7 @@ describe('SecurityScreen — biometrics switch', () => {
     const { getAllByRole } = await renderScreen();
 
     await act(async () => {
-      await fireEvent(biometricSwitch(getAllByRole), 'pressIn');
+      await fireEvent(biometricSwitch(getAllByRole), 'press');
     });
 
     expect(biometricWrapper().authenticate).not.toHaveBeenCalled();
@@ -773,7 +773,7 @@ describe('SecurityScreen — biometrics switch', () => {
     const { getAllByRole } = await renderScreen();
 
     await act(async () => {
-      await fireEvent(biometricSwitch(getAllByRole), 'pressIn');
+      await fireEvent(biometricSwitch(getAllByRole), 'press');
     });
 
     expect(mockToastShow).toHaveBeenCalledTimes(1);
@@ -794,7 +794,7 @@ describe('SecurityScreen — biometrics switch', () => {
     expect(biometricSwitch(getAllByRole).props.accessibilityState.checked).toBe(true);
 
     await act(async () => {
-      await fireEvent(biometricSwitch(getAllByRole), 'pressIn');
+      await fireEvent(biometricSwitch(getAllByRole), 'press');
     });
 
     expect(mockRemoveIsBiometricsEnabled).toHaveBeenCalledTimes(1);
@@ -806,7 +806,7 @@ describe('SecurityScreen — biometrics switch', () => {
     const { getAllByRole } = await renderWithBiometricsOn();
 
     await act(async () => {
-      await fireEvent(biometricSwitch(getAllByRole), 'pressIn');
+      await fireEvent(biometricSwitch(getAllByRole), 'press');
     });
 
     expect(biometricSwitch(getAllByRole).props.accessibilityState.checked).toBe(true);
@@ -820,7 +820,7 @@ describe('SecurityScreen — turning the PIN on', () => {
     const { getByTestId } = await renderScreen();
 
     await act(async () => {
-      await fireEvent(getByTestId('pin-switch'), 'pressIn');
+      await fireEvent(getByTestId('pin-switch'), 'press');
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('pin', { screenPurpose: 'SetPin' });
