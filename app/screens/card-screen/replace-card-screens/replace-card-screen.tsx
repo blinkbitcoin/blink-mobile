@@ -194,6 +194,10 @@ export const ReplaceCardScreen: React.FC = () => {
     balanceRefusal.availableSats === availableSats &&
     balanceRefusal.feeSats === feeSats;
   const isShortOfBalanceShown = isPaymentHeld || isRefusedAtThisBalance;
+  /** The balance and price the app has now, for a refusal that answers after they
+   *  moved while the payment was out. */
+  const latestBalanceRef = useRef({ availableSats, feeSats });
+  latestBalanceRef.current = { availableSats, feeSats };
   /** Once the card is seen unlocked, the flow's lock is gone for good: a later freeze is
    *  the member's own. */
   const isReplacedCardKnown = replacedCard !== undefined;
@@ -424,7 +428,7 @@ export const ReplaceCardScreen: React.FC = () => {
           }),
           LL,
         });
-        if (isMounted()) setBalanceRefusal({ availableSats, feeSats });
+        if (isMounted()) setBalanceRefusal(latestBalanceRef.current);
         refetchBalance().catch(() => undefined);
         break;
       /** The payment told the member why: the next tap pays the kept request again, or
@@ -448,8 +452,6 @@ export const ReplaceCardScreen: React.FC = () => {
     payReplacement,
     LL,
     replacementFee,
-    availableSats,
-    feeSats,
     refetchBalance,
   ]);
 
