@@ -99,7 +99,8 @@ const isUnderway = (
 /** The facts of a member whose activation has started, read from the cards it counts:
  *  a failed order or a canceled card would hold the member on a PIN no card can take. An
  *  open activation at a step this build doesn't know is left unknown, as before the flow
- *  existed, rather than sending the member to a screen that isn't there. */
+ *  existed, rather than sending the member to a screen that isn't there, and so is one
+ *  with no card it counts, whose every PIN would have no card to go on. */
 const activationFacts = (
   account: ActivationAccount | undefined,
 ): CardActivationFacts | undefined => {
@@ -107,9 +108,10 @@ const activationFacts = (
   if (!account || !activation) return undefined
   const isComplete = Boolean(activation.setupCompletedAt)
   const isAtUnknownStep = !isComplete && !isKnownStep(activation.step)
-  if (isAtUnknownStep) return undefined
-
   const cards = activationCards(account.cards)
+  const hasNoCardToCount = !isComplete && cards.length === 0
+  if (isAtUnknownStep || hasNoCardToCount) return undefined
+
   return {
     step: activation.step,
     isSetupComplete: isComplete,

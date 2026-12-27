@@ -310,6 +310,36 @@ describe("useCardActivation", () => {
       })
     }
 
+    for (const status of [CardStatus.Failed, CardStatus.Canceled]) {
+      it(`leaves an open activation unknown when its only card is ${status}`, () => {
+        const deadPhysical = { ...physicalCard, id: "card-dead", status }
+        answerWith(dataWith({ step: CardActivationStep.Pin, cards: [deadPhysical] }))
+        const { result } = renderHook(() => useCardActivation())
+
+        expect(result.current.isPending).toBe(false)
+        expect(result.current.place).toBeUndefined()
+
+        result.current.resume()
+        expect(mockNavigate).toHaveBeenCalledWith("cardDashboardScreen")
+      })
+    }
+
+    it("leaves an open activation unknown before the member has any card", () => {
+      answerWith(dataWith({ step: CardActivationStep.Pin, cards: [] }))
+      const { result } = renderHook(() => useCardActivation())
+
+      expect(result.current.isPending).toBe(false)
+      expect(result.current.place).toBeUndefined()
+    })
+
+    it("keeps a completed activation complete with no card left", () => {
+      answerWith(dataWith({ setupCompletedAt: "2026-11-20T00:00:00Z", cards: [] }))
+      const { result } = renderHook(() => useCardActivation())
+
+      expect(result.current.isComplete).toBe(true)
+      expect(result.current.place).toBe("DONE")
+    })
+
     it("is complete once the setup has a date", () => {
       answerWith(dataWith({ setupCompletedAt: "2026-11-20T00:00:00Z" }))
       const { result } = renderHook(() => useCardActivation())
