@@ -226,6 +226,14 @@ const cachedCard = (cache: InMemoryCache) =>
 
 const cacheUpdateOf = (useMutation: jest.Mock) => useMutation.mock.calls[0][0].update
 
+const findWindowIn = (card: ReturnType<typeof cachedCard>, slot: LimitSlot) =>
+  card?.spendingControls.windows.find(
+    ({ category, period }) => category === slot.category && period === slot.period,
+  )
+
+/** Each save's request carries its number, for its answer to be told apart. */
+const SAVE_CONTEXT = { save: expect.any(Number) }
+
 const resetMocks = () => {
   jest.clearAllMocks()
   mockIsAuthed.mockReturnValue(true)
@@ -639,6 +647,7 @@ describe("useCardSpendingControls saves", () => {
       })
 
       expect(mockLimitSet).toHaveBeenCalledWith({
+        context: SAVE_CONTEXT,
         variables: {
           input: {
             cardId: "card-1",
@@ -664,6 +673,7 @@ describe("useCardSpendingControls saves", () => {
       })
 
       expect(mockLimitSet).toHaveBeenCalledWith({
+        context: SAVE_CONTEXT,
         variables: {
           input: {
             cardId: "card-1",
@@ -698,6 +708,7 @@ describe("useCardSpendingControls saves", () => {
       })
 
       expect(mockLimitSet).toHaveBeenCalledWith({
+        context: SAVE_CONTEXT,
         variables: { input: expect.objectContaining({ limitCents: 500000 }) },
       })
     })
@@ -727,6 +738,7 @@ describe("useCardSpendingControls saves", () => {
       })
 
       expect(mockLimitSet).toHaveBeenCalledWith({
+        context: SAVE_CONTEXT,
         variables: {
           input: expect.objectContaining({
             period: SpendingPeriod.Monthly,
@@ -744,6 +756,7 @@ describe("useCardSpendingControls saves", () => {
       })
 
       expect(mockLimitRemove).toHaveBeenCalledWith({
+        context: SAVE_CONTEXT,
         variables: {
           input: {
             cardId: "card-1",
@@ -821,6 +834,7 @@ describe("useCardSpendingControls saves", () => {
       })
 
       expect(mockLimitSet).toHaveBeenCalledWith({
+        context: SAVE_CONTEXT,
         variables: {
           input: expect.objectContaining({ limitCents: 35050 }),
         },
@@ -974,6 +988,50 @@ describe("useCardSpendingControls saves", () => {
       }
     })
 
+    /** It may have landed at the server after the newer one, so the cache keeps the
+     *  newer answer and the server is asked what it holds. */
+    it("writes nothing from a save past its deadline that lands after a newer one, and reads the controls again", async () => {
+      jest.useFakeTimers()
+      try {
+        const late = deferred<typeof savedLimit>()
+        mockLimitSet.mockReturnValueOnce(late.promise)
+        const cache = cacheWith(controlsWithLimits)
+        const { result } = renderHook(() => useCardSpendingControls("card-1"))
+
+        act(() => {
+          result.current.updateLimit(ATM_DAILY, "300")
+        })
+        await act(async () => {
+          jest.advanceTimersByTime(20_000)
+        })
+        expect(mockRefetch).toHaveBeenCalledTimes(1)
+        await act(async () => {
+          await result.current.updateLimit(ATM_DAILY, "350.50")
+        })
+
+        const [[{ context: overtaken }], [{ context: newer }]] = mockLimitSet.mock.calls
+        const lateAnswer = {
+          data: {
+            cardSpendingLimitSet: {
+              limit: { __typename: "SpendingLimit", ...ATM_DAILY, limitCents: 30000 },
+            },
+          },
+        }
+        const update = cacheUpdateOf(mockUseLimitSetMutation)
+        update(cache, savedLimit, { context: newer })
+        update(cache, lateAnswer, { context: overtaken })
+
+        expect(findWindowIn(cachedCard(cache), ATM_DAILY)?.limitCents).toBe(35050)
+
+        await act(async () => {
+          late.resolve(lateAnswer)
+        })
+        expect(mockRefetch).toHaveBeenCalledTimes(2)
+      } finally {
+        jest.useRealTimers()
+      }
+    })
+
     it("reads the controls again after a save answered with nothing", async () => {
       mockLimitRemove.mockResolvedValue({ data: null })
       const { result } = renderHook(() => useCardSpendingControls("card-1"))
@@ -1053,6 +1111,7 @@ describe("useCardSpendingControls saves", () => {
       })
 
       expect(mockToggleSet).toHaveBeenCalledWith({
+        context: SAVE_CONTEXT,
         variables: {
           input: { cardId: "card-1", category: SpendingCategory.Atm, enabled: false },
         },
@@ -1070,6 +1129,7 @@ describe("useCardSpendingControls saves", () => {
         })
 
         expect(mockToggleSet).toHaveBeenCalledWith({
+          context: SAVE_CONTEXT,
           variables: { input: { cardId: "card-1", category, enabled: false } },
         })
       },

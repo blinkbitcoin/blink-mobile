@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { ApolloCache, FetchResult, NormalizedCacheObject, gql } from "@apollo/client"
+import {
+  ApolloCache,
+  DefaultContext,
+  FetchResult,
+  NormalizedCacheObject,
+  gql,
+} from "@apollo/client"
 
 import {
   CardSpendingControlsFragment,
@@ -192,6 +198,9 @@ type ControlsRead = "settled" | "reading" | "failed"
 
 type PendingToggles = Partial<Record<ToggleCategory, boolean>>
 
+/** What a save's request carries, for its answer to be told apart from a newer save's. */
+type SaveContext = { save: number }
+
 export const useCardSpendingControls = (cardId: string) => {
   const isAuthed = useIsAuthed()
   const { LL } = useI18nContext()
@@ -207,6 +216,13 @@ export const useCardSpendingControls = (cardId: string) => {
    *  the failure that held the controls back is refused too, before any render. */
   const controlsReadRef = useRef<ControlsRead>("settled")
   const latestReadRef = useRef(0)
+  /** The latest save's number. A save past its deadline may still land after a newer one,
+   *  and an answer overtaken that way is not written into the cache. */
+  const latestSaveRef = useRef(0)
+  const isOvertakenSave = useCallback((context: DefaultContext | undefined) => {
+    const save = context?.save
+    return save !== undefined && save !== latestSaveRef.current
+  }, [])
   const markControlsRead = useCallback((state: ControlsRead) => {
     controlsReadRef.current = state
     setControlsRead(state)
@@ -224,21 +240,24 @@ export const useCardSpendingControls = (cardId: string) => {
     context: { queryDeduplication: false },
   })
   const [cardSpendingLimitSet] = useCardSpendingLimitSetMutation({
-    update: (cache, { data: result }) => {
+    update: (cache, { data: result }, options) => {
       const limit = result?.cardSpendingLimitSet.limit
-      if (limit) updateCachedCard(cache, cardId, withLimit(limit, limit.limitCents))
+      const isWritten = limit && !isOvertakenSave(options?.context)
+      if (isWritten) updateCachedCard(cache, cardId, withLimit(limit, limit.limitCents))
     },
   })
   const [cardSpendingLimitRemove] = useCardSpendingLimitRemoveMutation({
-    update: (cache, { data: result }) => {
+    update: (cache, { data: result }, options) => {
       const removedLimit = result?.cardSpendingLimitRemove.removedLimit
-      if (removedLimit) updateCachedCard(cache, cardId, withLimit(removedLimit, null))
+      const isWritten = removedLimit && !isOvertakenSave(options?.context)
+      if (isWritten) updateCachedCard(cache, cardId, withLimit(removedLimit, null))
     },
   })
   const [cardSpendingToggleSet] = useCardSpendingToggleSetMutation({
-    update: (cache, { data: result }) => {
+    update: (cache, { data: result }, options) => {
       const toggle = result?.cardSpendingToggleSet.toggle
-      if (toggle) updateCachedCard(cache, cardId, withToggle(toggle))
+      const isWritten = toggle && !isOvertakenSave(options?.context)
+      if (isWritten) updateCachedCard(cache, cardId, withToggle(toggle))
     },
   })
 
@@ -325,14 +344,23 @@ export const useCardSpendingControls = (cardId: string) => {
    *  before it. */
   const applyUpdate = useCallback(
     async <T>(
-      mutate: () => Promise<FetchResult<T>>,
+      mutate: (context: SaveContext) => Promise<FetchResult<T>>,
       failureMessage: string,
     ): Promise<boolean> => {
+      latestSaveRef.current += 1
+      const context = { save: latestSaveRef.current }
+      const saving = mutate(context)
       try {
-        const answer = await answerWithin(mutate(), CONTROLS_SAVE_TIMEOUT_MS)
+        const answer = await answerWithin(saving, CONTROLS_SAVE_TIMEOUT_MS)
         const isTimedOut = answer === SAVE_TIMED_OUT
         if (isTimedOut) {
           toastShow({ message: failureMessage, LL })
+          /** Landing after a newer save, it wrote nothing: the controls are read again,
+           *  since the server may have taken it last. */
+          const readIfOvertaken = () => {
+            if (isOvertakenSave(context)) readControlsAgain()
+          }
+          saving.then(readIfOvertaken, () => undefined)
         } else {
           const { data: result, errors } = answer
           if (errors) {
@@ -351,11 +379,14 @@ export const useCardSpendingControls = (cardId: string) => {
       await readControlsAgain()
       return false
     },
-    [LL, readControlsAgain],
+    [LL, readControlsAgain, isOvertakenSave],
   )
 
   const saveLimit = useCallback(
-    async <T>(slot: LimitSlot, mutate: () => Promise<FetchResult<T>>) => {
+    async <T>(
+      slot: LimitSlot,
+      mutate: (context: SaveContext) => Promise<FetchResult<T>>,
+    ) => {
       isSavingRef.current = true
       setUpdatingLimit(slot)
       const isSaved = await applyUpdate(mutate, LL.CardFlow.CardLimits.limitUpdateError())
@@ -385,7 +416,9 @@ export const useCardSpendingControls = (cardId: string) => {
       const isCleared = dollars.trim() === ""
       if (isCleared) {
         if (currentLimitCents === null) return
-        await saveLimit(slot, () => cardSpendingLimitRemove({ variables: { input } }))
+        await saveLimit(slot, (context) =>
+          cardSpendingLimitRemove({ variables: { input }, context }),
+        )
         return
       }
 
@@ -417,8 +450,8 @@ export const useCardSpendingControls = (cardId: string) => {
         return
       }
 
-      await saveLimit(slot, () =>
-        cardSpendingLimitSet({ variables: { input: { ...input, limitCents } } }),
+      await saveLimit(slot, (context) =>
+        cardSpendingLimitSet({ variables: { input: { ...input, limitCents } }, context }),
       )
     },
     [
@@ -438,9 +471,10 @@ export const useCardSpendingControls = (cardId: string) => {
       isSavingRef.current = true
       setPendingToggles((pending) => ({ ...pending, [category]: enabled }))
       await applyUpdate(
-        () =>
+        (context) =>
           cardSpendingToggleSet({
             variables: { input: { cardId, category, enabled } },
+            context,
           }),
         LL.CardFlow.CardLimits.toggleUpdateError(),
       )
