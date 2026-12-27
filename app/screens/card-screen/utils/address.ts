@@ -99,10 +99,10 @@ const validateField = (
   { trimmed, raw, sent, rule }: FieldCheck,
   messages: ValidationMessages,
 ): string | undefined => {
-  if (rule.required && trimmed.length === 0) return messages.required;
-  if (trimmed.length === 0) return undefined;
+  if (rule.required && sent.length === 0) return messages.required;
+  if (sent.length === 0) return undefined;
 
-  if (rule.minLength && trimmed.length < rule.minLength)
+  if (rule.minLength && sent.length < rule.minLength)
     return messages.minChars({ min: rule.minLength });
 
   /** A postal code in the wrong format is wrong whatever its length. */

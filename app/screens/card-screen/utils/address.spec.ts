@@ -413,6 +413,21 @@ describe('addressToLines', () => {
   });
 });
 
+describe('validateAddress on what is sent', () => {
+  it("counts a name's length once its accents go", () => {
+    const decomposed = 'A\u0301';
+    const { errors } = validateAddress({ ...validAddress, firstName: decomposed }, messages);
+
+    expect(errors.firstName).toBe('Min 2 chars');
+  });
+
+  it('reads a required line that only held accents as empty', () => {
+    const { errors } = validateAddress({ ...validAddress, city: '\u0301\u0301' }, messages);
+
+    expect(errors.city).toBe('Required');
+  });
+});
+
 describe('romanizeAddress', () => {
   it('romanizes every line and keeps the country code', () => {
     expect(
