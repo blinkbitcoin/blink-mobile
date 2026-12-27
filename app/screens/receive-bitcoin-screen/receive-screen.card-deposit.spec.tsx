@@ -424,7 +424,9 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
         lastPropsFor(mockQRViewProps, "type", type)?.retry()
       })
 
-      const retried = mockCreate.mock.calls.slice(callsBefore)
+      const retried = mockCreate.mock.calls
+        .slice(callsBefore)
+        .map(([sats, rail]) => [sats, rail])
       expect(retried).toEqual([[100, method]])
       expect(lastPropsFor(mockQRViewProps, "type", type)).toMatchObject({ err: "" })
     })
@@ -483,9 +485,9 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
       lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)?.regenerateInvoiceFn()
     })
 
-    expect(mockCreate.mock.calls.slice(callsBefore)).toEqual([
-      [100, CardCollateralDepositMethod.Onchain],
-    ])
+    expect(
+      mockCreate.mock.calls.slice(callsBefore).map(([sats, rail]) => [sats, rail]),
+    ).toEqual([[100, CardCollateralDepositMethod.Onchain]])
     expect(lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)?.expired).toBe(false)
     expect(actionFor("copy-paste")?.disabled).toBe(false)
   })
@@ -666,8 +668,16 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
     })
 
     expect(mockCreate).toHaveBeenCalledTimes(2)
-    expect(mockCreate).toHaveBeenCalledWith(100, CardCollateralDepositMethod.Lightning)
-    expect(mockCreate).toHaveBeenCalledWith(100, CardCollateralDepositMethod.Onchain)
+    expect(mockCreate).toHaveBeenCalledWith(
+      100,
+      CardCollateralDepositMethod.Lightning,
+      expect.anything(),
+    )
+    expect(mockCreate).toHaveBeenCalledWith(
+      100,
+      CardCollateralDepositMethod.Onchain,
+      expect.anything(),
+    )
     expect(mockAmountRowProps.mock.calls.at(-1)?.[0].requestedSats).toMatchObject({
       amount: 100,
       currency: "BTC",

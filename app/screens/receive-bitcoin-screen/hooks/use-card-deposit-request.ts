@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react"
 
 import { CardCollateralDepositMethod, WalletCurrency } from "@app/graphql/generated"
+import { requestSignalContext } from "@app/graphql/request-signal-link"
 import { useCountdown } from "@app/hooks/use-countdown"
 import {
   useCardDepositIntentCreate,
@@ -102,6 +103,11 @@ const refusalMessage = (
 const isRetryableRefusal = (rail: RailState): boolean =>
   rail.kind === "refused" && canMintAgainAfter(rail.error)
 
+/** How long a mint waits for blink-card. No other mint starts before one answers, so a
+ *  mint that never did would hold every later one, the edited amount's too. Given up,
+ *  it reads as refused, and the member can ask again. */
+const MINT_TIMEOUT_MS = 30_000
+
 /** Mints the rail the machine asks for, one at a time. Each mint has its own id, so
  *  an answer that comes back after the request moved on is told apart and dropped. */
 const useMintRunner = (state: CardDepositState, dispatch: Dispatch) => {
@@ -136,7 +142,11 @@ const useMintRunner = (state: CardDepositState, dispatch: Dispatch) => {
       const { mintId } = railState
       if (startedMintIdsRef.current.has(mintId)) return
       startedMintIdsRef.current.add(mintId)
-      create(amountSats, METHOD_BY_RAIL[rail]).then((result) => {
+      const controller = new AbortController()
+      const deadline = setTimeout(() => controller.abort(), MINT_TIMEOUT_MS)
+      const context = requestSignalContext(controller.signal)
+      create(amountSats, METHOD_BY_RAIL[rail], context).then((result) => {
+        clearTimeout(deadline)
         if (!isMountedRef.current) return
         dispatch({
           type: "MINT_ANSWERED",

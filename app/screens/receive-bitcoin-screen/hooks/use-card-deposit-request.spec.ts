@@ -95,6 +95,9 @@ const mintEachTime = (expiresAt = () => inMinutes(60)) => {
 
 const methodsMinted = () => mockCreate.mock.calls.map(([, method]) => method)
 
+/** What each mint asked blink-card for: its sats and its method. */
+const mints = () => mockCreate.mock.calls.map(([sats, method]) => [sats, method])
+
 const renderRequest = () => renderHook(() => useCardDepositRequest())
 
 /** Lets the mints and their answers run. */
@@ -141,7 +144,7 @@ describe("useCardDepositRequest", () => {
     act(() => result.current?.setAmount(TEN_CENTS))
     await settle()
 
-    expect(mockCreate.mock.calls).toEqual([[100, Lightning]])
+    expect(mints()).toEqual([[100, Lightning]])
     expect(result.current?.state).toBe(PaymentRequestState.Created)
     expect(result.current?.info?.data?.paymentRequest).toBe("lnbc100")
     expect(result.current?.settlementAmount?.amount).toBe(100)
@@ -190,7 +193,7 @@ describe("useCardDepositRequest", () => {
     act(() => result.current?.setAmount(TWENTY_CENTS))
     await settle()
 
-    expect(mockCreate.mock.calls).toEqual([[100, Lightning]])
+    expect(mints()).toEqual([[100, Lightning]])
 
     await act(async () => {
       answerFirst({
@@ -204,7 +207,7 @@ describe("useCardDepositRequest", () => {
     })
     await settle()
 
-    expect(mockCreate.mock.calls).toEqual([
+    expect(mints()).toEqual([
       [100, Lightning],
       [200, Lightning],
     ])
@@ -233,6 +236,33 @@ describe("useCardDepositRequest", () => {
       await settle()
 
       expect(mockCreate).toHaveBeenCalledTimes(2)
+      expect(result.current?.state).toBe(PaymentRequestState.Created)
+    })
+
+    /** No other mint starts before one answers. */
+    it("gives up a mint blink-card never answers, and mints the edited amount", async () => {
+      mockCreate.mockImplementationOnce(
+        (_amountSats: number, _method: string, context: { requestSignal: AbortSignal }) =>
+          new Promise((resolve) => {
+            context.requestSignal.addEventListener("abort", () =>
+              resolve({ error: { message: "Aborted" } }),
+            )
+          }),
+      )
+      const { result } = renderRequest()
+
+      act(() => result.current?.setAmount(TEN_CENTS))
+      await settle()
+      act(() => result.current?.setAmount(TWENTY_CENTS))
+      await settle()
+      expect(mockCreate).toHaveBeenCalledTimes(1)
+
+      await act(async () => {
+        jest.advanceTimersByTime(30_000)
+      })
+      await settle()
+
+      expect(mints().at(-1)).toEqual([200, Lightning])
       expect(result.current?.state).toBe(PaymentRequestState.Created)
     })
 
@@ -294,7 +324,7 @@ describe("useCardDepositRequest", () => {
       act(() => result.current?.regenerateInvoice())
       await settle()
 
-      expect(mockCreate.mock.calls.at(-1)).toEqual([100, Lightning])
+      expect(mints().at(-1)).toEqual([100, Lightning])
       expect(result.current?.state).toBe(PaymentRequestState.Created)
     })
 
