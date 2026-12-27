@@ -1,5 +1,4 @@
 import { Screen } from '@app/components/screen';
-import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { CardStatus, CardType, WalletCurrency } from '@app/graphql/generated';
 import { useCardData } from '@app/hooks';
 import { useCardBalance } from '@app/hooks/use-card-balance';
@@ -35,6 +34,7 @@ import {
   forgetUnpaidReplacement,
   keepUnpaidReplacement,
   PayReplacementOutcome,
+  REPLACEMENT_FEE_USD,
   ReplaceCardOutcome,
   readUnpaidReplacement,
   Step,
@@ -71,10 +71,9 @@ export const ReplaceCardScreen: React.FC = () => {
   const { replaceCard, loading: replaceLoading } = useReplaceCard();
   const { payReplacement, loading: payLoading } = usePayReplacement();
   const isMounted = useIsMounted();
-  const { cardReplacementFeeUsd } = useRemoteConfig();
   const { formatCurrency } = useDisplayCurrency();
   const replacementFee = formatCurrency({
-    amountInMajorUnits: cardReplacementFeeUsd,
+    amountInMajorUnits: REPLACEMENT_FEE_USD,
     currency: WalletCurrency.Usd,
   });
   /** The card being replaced, which need not be the account's first one. */
@@ -89,7 +88,7 @@ export const ReplaceCardScreen: React.FC = () => {
   });
   const { convertMoneyAmount } = usePriceConversion();
   const feeSats = convertMoneyAmount?.(
-    toUsdMoneyAmount(cardReplacementFeeUsd * 100),
+    toUsdMoneyAmount(REPLACEMENT_FEE_USD * 100),
     WalletCurrency.Btc,
   ).amount;
   const isBalanceKnown = availableSats !== undefined;

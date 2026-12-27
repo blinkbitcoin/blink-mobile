@@ -3739,6 +3739,7 @@
         "delivery": "Aflewering",
         "submitRequest": "Dien versoek in",
         "replacementFee": "Vervangingsfooi",
+        "shippingIncluded": "Ingesluit by die fooi",
         "paidFromCardBalance": "Die {fee}-fooi word uit jou kaartsaldo betaal",
         "pay": "Betaal {fee}",
         "shortOfBalanceTitle": "Nie genoeg in jou kaartsaldo nie",

@@ -3739,6 +3739,7 @@
         "delivery": "Utoaji",
         "submitRequest": "Wasilisha ombi",
         "replacementFee": "Ada ya kubadilisha kadi",
+        "shippingIncluded": "Imejumuishwa kwenye ada",
         "paidFromCardBalance": "Ada ya {fee} inalipwa kutoka salio la kadi yako",
         "pay": "Lipa {fee}",
         "shortOfBalanceTitle": "Salio la kadi yako halitoshi",

@@ -21,6 +21,11 @@ gql`
   }
 `
 
+/** What blink-card charges for a replacement, shipping included. It's fixed in
+ *  blink-card, and the payment sends only the request, so the app shows and checks the
+ *  same amount rather than one a setting could change. */
+export const REPLACEMENT_FEE_USD = 100
+
 export const PayReplacementOutcome = {
   /** Paid, with the new card ordered or on its way to being ordered. */
   Paid: "paid",

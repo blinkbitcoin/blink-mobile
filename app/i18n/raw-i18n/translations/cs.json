@@ -3739,6 +3739,7 @@
         "delivery": "Doručení",
         "submitRequest": "Odeslat žádost",
         "replacementFee": "Poplatek za výměnu",
+        "shippingIncluded": "Zahrnuto v poplatku",
         "paidFromCardBalance": "Poplatek {fee} se platí ze zůstatku karty",
         "pay": "Zaplatit {fee}",
         "shortOfBalanceTitle": "Na zůstatku karty není dost peněz",

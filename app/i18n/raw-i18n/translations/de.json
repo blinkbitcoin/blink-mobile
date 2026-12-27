@@ -3746,6 +3746,7 @@
                 "shippingAddress": "Lieferadresse",
                 "submitRequest": "Anfrage absenden",
                 "replacementFee": "Ersatzgebühr",
+                "shippingIncluded": "In der Gebühr enthalten",
                 "paidFromCardBalance": "Die Gebühr von {fee} wird von deinem Kartenguthaben bezahlt",
                 "pay": "{fee} bezahlen",
                 "shortOfBalanceTitle": "Nicht genug Kartenguthaben",

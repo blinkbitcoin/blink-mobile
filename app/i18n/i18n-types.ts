@@ -12651,6 +12651,10 @@ type RootTranslation = {
 				 */
 				replacementFee: string
 				/**
+				 * I​n​c​l​u​d​e​d​ ​i​n​ ​t​h​e​ ​f​e​e
+				 */
+				shippingIncluded: string
+				/**
 				 * T​h​e​ ​{​f​e​e​}​ ​f​e​e​ ​i​s​ ​p​a​i​d​ ​f​r​o​m​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e
 				 * @param {string} fee
 				 */
@@ -27539,6 +27543,10 @@ export type TranslationFunctions = {
 				 * Replacement fee
 				 */
 				replacementFee: () => LocalizedString
+				/**
+				 * Included in the fee
+				 */
+				shippingIncluded: () => LocalizedString
 				/**
 				 * The {fee} fee is paid from your Card Balance
 				 */

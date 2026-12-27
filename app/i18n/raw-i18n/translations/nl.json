@@ -3739,6 +3739,7 @@
         "delivery": "Bezorging",
         "submitRequest": "Aanvraag indienen",
         "replacementFee": "Vervangingskosten",
+        "shippingIncluded": "Inbegrepen in de kosten",
         "paidFromCardBalance": "De kosten van {fee} worden betaald van je kaarttegoed",
         "pay": "{fee} betalen",
         "shortOfBalanceTitle": "Niet genoeg kaarttegoed",

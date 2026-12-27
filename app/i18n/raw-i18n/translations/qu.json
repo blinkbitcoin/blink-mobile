@@ -3739,6 +3739,7 @@
         "delivery": "Apachiy",
         "submitRequest": "Mañakuyta apachiy",
         "replacementFee": "Tikrachiy qullqi",
+        "shippingIncluded": "Qullqipi kachkanmi",
         "paidFromCardBalance": "{fee} qullqiqa tarjetaykiq saldonmanta pagakun",
         "pay": "{fee} pagay",
         "shortOfBalanceTitle": "Tarjetaykiq saldonpi mana aypanchu",

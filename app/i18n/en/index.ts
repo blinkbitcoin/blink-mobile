@@ -3899,6 +3899,7 @@ const en: BaseTranslation = {
         shippingAddress: 'Shipping address',
         submitRequest: 'Submit request',
         replacementFee: 'Replacement fee',
+        shippingIncluded: 'Included in the fee',
         paidFromCardBalance: 'The {fee: string} fee is paid from your Card Balance',
         pay: 'Pay {fee: string}',
         shortOfBalanceTitle: 'Not enough in your Card Balance',

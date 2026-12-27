@@ -3739,6 +3739,7 @@
         "delivery": "Livrare",
         "submitRequest": "Trimite solicitarea",
         "replacementFee": "Taxă de înlocuire",
+        "shippingIncluded": "Inclus în taxă",
         "paidFromCardBalance": "Taxa de {fee} se plătește din soldul cardului",
         "pay": "Plătește {fee}",
         "shortOfBalanceTitle": "Sold insuficient pe card",

@@ -3739,6 +3739,7 @@
         "delivery": "Okutwala",
         "submitRequest": "Weereza okusaba",
         "replacementFee": "Ssente z'okukyusa kaadi",
+        "shippingIncluded": "Kiri mu ssente z'okukyusa",
         "paidFromCardBalance": "Ssente za {fee} zisasulwa okuva ku bbalansi ya kaadi yo",
         "pay": "Sasula {fee}",
         "shortOfBalanceTitle": "Bbalansi ya kaadi yo tematuuka",

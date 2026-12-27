@@ -3739,6 +3739,7 @@
         "delivery": "Szállítás",
         "submitRequest": "Kérelem beküldése",
         "replacementFee": "Csere díja",
+        "shippingIncluded": "A díj tartalmazza",
         "paidFromCardBalance": "A(z) {fee} díjat a kártyaegyenlegből fizeted",
         "pay": "{fee} fizetése",
         "shortOfBalanceTitle": "Nincs elég pénz a kártyaegyenlegen",

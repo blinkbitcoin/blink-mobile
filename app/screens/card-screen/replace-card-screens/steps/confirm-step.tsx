@@ -57,7 +57,8 @@ export const ConfirmStep: React.FC<ConfirmStepProps> = ({
       },
     ];
 
-    /** The cost row is labelled with the courier itself, as the PRD asks (D126). */
+    /** The courier row is labelled with the courier itself, as the PRD asks (D126). It
+     *  comes with the replacement fee, so it says so rather than a price of its own. */
     if (!isVirtualCard) {
       items.push(
         {
@@ -70,8 +71,8 @@ export const ConfirmStep: React.FC<ConfirmStepProps> = ({
         },
         {
           label: courier.title,
-          value: courier.replacementPrice,
-          valueColor: courier.isReplacementFree ? colors.success : undefined,
+          value: confirmLL.shippingIncluded(),
+          valueColor: colors.success,
         },
         {
           label: confirmLL.replacementFee(),

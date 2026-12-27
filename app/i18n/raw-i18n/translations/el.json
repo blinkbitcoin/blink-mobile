@@ -3739,6 +3739,7 @@
         "delivery": "Παράδοση",
         "submitRequest": "Υποβολή αιτήματος",
         "replacementFee": "Χρέωση αντικατάστασης",
+        "shippingIncluded": "Περιλαμβάνεται στη χρέωση",
         "paidFromCardBalance": "Η χρέωση των {fee} πληρώνεται από το υπόλοιπο της κάρτας σας",
         "pay": "Πληρωμή {fee}",
         "shortOfBalanceTitle": "Το υπόλοιπο της κάρτας σας δεν αρκεί",

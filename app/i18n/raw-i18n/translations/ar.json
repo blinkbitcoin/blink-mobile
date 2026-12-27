@@ -3739,6 +3739,7 @@
         "delivery": "التوصيل",
         "submitRequest": "إرسال الطلب",
         "replacementFee": "رسوم الاستبدال",
+        "shippingIncluded": "مشمول في الرسوم",
         "paidFromCardBalance": "تُدفع رسوم {fee} من رصيد بطاقتك",
         "pay": "ادفع {fee}",
         "shortOfBalanceTitle": "رصيد بطاقتك غير كافٍ",

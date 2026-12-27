@@ -3739,6 +3739,7 @@
         "delivery": "Penghantaran",
         "submitRequest": "Hantar permintaan",
         "replacementFee": "Yuran penggantian",
+        "shippingIncluded": "Termasuk dalam yuran",
         "paidFromCardBalance": "Yuran {fee} dibayar daripada baki kad anda",
         "pay": "Bayar {fee}",
         "shortOfBalanceTitle": "Baki kad anda tidak mencukupi",

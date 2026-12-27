@@ -3746,6 +3746,7 @@
                 "shippingAddress": "配送先住所",
                 "submitRequest": "リクエストを送信",
                 "replacementFee": "交換手数料",
+                "shippingIncluded": "手数料に含まれます",
                 "paidFromCardBalance": "{fee}の手数料はカード残高から支払われます",
                 "pay": "{fee}を支払う",
                 "shortOfBalanceTitle": "カード残高が足りません",

@@ -3746,6 +3746,7 @@
                 "shippingAddress": "Adresse de livraison",
                 "submitRequest": "Soumettre la demande",
                 "replacementFee": "Frais de remplacement",
+                "shippingIncluded": "Inclus dans les frais",
                 "paidFromCardBalance": "Les frais de {fee} sont payés avec le solde de votre carte",
                 "pay": "Payer {fee}",
                 "shortOfBalanceTitle": "Solde de la carte insuffisant",

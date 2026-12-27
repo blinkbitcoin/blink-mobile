@@ -5,6 +5,7 @@ export {
   forgetUnpaidReplacement,
   keepUnpaidReplacement,
   PayReplacementOutcome,
+  REPLACEMENT_FEE_USD,
   readUnpaidReplacement,
   usePayReplacement,
 } from './use-pay-replacement';

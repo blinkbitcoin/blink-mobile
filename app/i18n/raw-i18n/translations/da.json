@@ -3739,6 +3739,7 @@
         "delivery": "Levering",
         "submitRequest": "Indsend anmodning",
         "replacementFee": "Gebyr for erstatning",
+        "shippingIncluded": "Inkluderet i gebyret",
         "paidFromCardBalance": "Gebyret på {fee} betales fra din kortsaldo",
         "pay": "Betal {fee}",
         "shortOfBalanceTitle": "Ikke nok på din kortsaldo",

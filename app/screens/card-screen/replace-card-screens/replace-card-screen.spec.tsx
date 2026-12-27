@@ -28,9 +28,11 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
+/** The fee the console may set, which the replacement's payment never reads. */
+let mockReplacementFeeSetting = 100;
 jest.mock('@app/config/feature-flags-context', () => ({
   useRemoteConfig: () => ({
-    cardReplacementFeeUsd: 100,
+    cardReplacementFeeUsd: mockReplacementFeeSetting,
     replaceCardDeliveryConfig: {
       courier: { minDays: 3, maxDays: 7, priceUsd: 0 },
     },
@@ -2637,10 +2639,26 @@ const reachConfirm = async (rendered: Rendered, reason = 'Damaged card') => {
 
 /** A physical card's replacement is paid from the Card Balance as it's asked for. */
 describe('ReplaceCardScreen payment', () => {
-  beforeEach(resetMocks);
+  beforeEach(() => {
+    resetMocks();
+    mockReplacementFeeSetting = 100;
+  });
 
   afterEach(async () => {
     await flushEffects();
+  });
+
+  /** blink-card charges its own fixed fee, and the payment sends only the request. */
+  it("shows and checks blink-card's fixed fee whatever the setting says", async () => {
+    mockReplacementFeeSetting = 10;
+    mockAvailableSats = 50_000;
+
+    const rendered = await renderReplaceScreen();
+    await reachConfirm(rendered);
+
+    expect(rendered.getByText('Pay $100.00')).toBeTruthy();
+    expect(rendered.queryByText('Pay $10.00')).toBeNull();
+    expect(rendered.getByText('Not enough in your Card Balance')).toBeTruthy();
   });
 
   it('shows the fee and pays it from the button', async () => {

@@ -3739,6 +3739,7 @@
         "delivery": "การจัดส่ง",
         "submitRequest": "ส่งคำขอ",
         "replacementFee": "ค่าธรรมเนียมการเปลี่ยนบัตร",
+        "shippingIncluded": "รวมอยู่ในค่าธรรมเนียมแล้ว",
         "paidFromCardBalance": "ค่าธรรมเนียม {fee} จะชำระจากยอดเงินในบัตรของคุณ",
         "pay": "ชำระ {fee}",
         "shortOfBalanceTitle": "ยอดเงินในบัตรของคุณไม่พอ",

@@ -3746,6 +3746,7 @@
                 "shippingAddress": "Dirección de envío",
                 "submitRequest": "Enviar solicitud",
                 "replacementFee": "Cargo por reemplazo",
+                "shippingIncluded": "Incluido en el cargo",
                 "paidFromCardBalance": "El cargo de {fee} se paga con el saldo de tu tarjeta",
                 "pay": "Pagar {fee}",
                 "shortOfBalanceTitle": "No te alcanza el saldo de la tarjeta",

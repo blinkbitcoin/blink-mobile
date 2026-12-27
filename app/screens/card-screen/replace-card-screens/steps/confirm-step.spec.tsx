@@ -36,6 +36,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
             samePin: () => 'Your new card will have the same PIN number',
             shippingAddress: () => 'Shipping address',
             replacementFee: () => 'Replacement fee',
+            shippingIncluded: () => 'Included in the fee',
             paidFromCardBalance: ({ fee }: { fee: string }) =>
               `The ${fee} fee is paid from your Card Balance`,
             shortOfBalanceTitle: () => 'Not enough in your Card Balance',
@@ -182,9 +183,9 @@ describe('ConfirmStep', () => {
       expect(getByTestId('info-item-Courier delivery')).toBeTruthy();
     });
 
-    /** The cost row is labelled with the courier itself (D126); shipping is free, and
-     *  the replacement fee is its own row. */
-    it('shows the courier, its business days and its price', async () => {
+    /** The courier row is labelled with the courier itself (D126); shipping comes with
+     *  the replacement fee, which is its own row. */
+    it('shows the courier, its business days and that it comes with the fee', async () => {
       const { getByTestId } = await render(
         <ConfirmStep
           issueType="lost"
@@ -197,11 +198,13 @@ describe('ConfirmStep', () => {
       expect(getByTestId('info-value-Issue type').props.children).toBe('Lost card');
       expect(getByTestId('info-value-Delivery').props.children).toBe('Courier delivery');
       expect(getByTestId('info-value-Delivery time').props.children).toBe('3-7 business days');
-      expect(getByTestId('info-value-Courier delivery').props.children).toBe('FREE');
+      expect(getByTestId('info-value-Courier delivery').props.children).toBe('Included in the fee');
       expect(getByTestId('info-value-Courier delivery').props.accessibilityHint).toBe('#00C853');
     });
 
-    it("shows the courier's price from the config once it has one", async () => {
+    /** blink-card's fee covers the shipping, so a courier price the config gives is
+     *  never shown next to it as a second charge. */
+    it('shows no courier price of its own, whatever the config says', async () => {
       mockCourier = {
         ...mockCourier,
         replacementPrice: '$100.00',
@@ -217,8 +220,7 @@ describe('ConfirmStep', () => {
       );
 
       expect(getByTestId('info-value-Issue type').props.children).toBe('Stolen card');
-      expect(getByTestId('info-value-Courier delivery').props.children).toBe('$100.00');
-      expect(getByTestId('info-value-Courier delivery').props.accessibilityHint).toBeUndefined();
+      expect(getByTestId('info-value-Courier delivery').props.children).toBe('Included in the fee');
       mockCourier = { ...mockCourier, replacementPrice: 'FREE', isReplacementFree: true };
     });
   });

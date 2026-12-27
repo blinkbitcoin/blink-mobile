@@ -3739,6 +3739,7 @@
         "delivery": "Giao hàng",
         "submitRequest": "Gửi yêu cầu",
         "replacementFee": "Phí thay thẻ",
+        "shippingIncluded": "Đã gồm trong phí",
         "paidFromCardBalance": "Phí {fee} được trả từ số dư thẻ của bạn",
         "pay": "Thanh toán {fee}",
         "shortOfBalanceTitle": "Số dư thẻ của bạn không đủ",

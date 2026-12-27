@@ -3739,6 +3739,7 @@
         "delivery": "Достава",
         "submitRequest": "Пошаљи захтев",
         "replacementFee": "Накнада за замену",
+        "shippingIncluded": "Укључено у накнаду",
         "paidFromCardBalance": "Накнада од {fee} плаћа се са салда картице",
         "pay": "Плати {fee}",
         "shortOfBalanceTitle": "На салду картице нема довољно средстава",

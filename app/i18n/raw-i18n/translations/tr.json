@@ -3739,6 +3739,7 @@
         "delivery": "Teslimat",
         "submitRequest": "Talebi gönder",
         "replacementFee": "Değişim ücreti",
+        "shippingIncluded": "Ücrete dahil",
         "paidFromCardBalance": "{fee} ücret kart bakiyenden ödenir",
         "pay": "{fee} öde",
         "shortOfBalanceTitle": "Kart bakiyen yetersiz",

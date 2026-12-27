@@ -3739,6 +3739,7 @@
         "delivery": "Lliurament",
         "submitRequest": "Enviar sol·licitud",
         "replacementFee": "Comissió de reemplaçament",
+        "shippingIncluded": "Inclòs a la comissió",
         "paidFromCardBalance": "La comissió de {fee} es paga del saldo de la teva targeta",
         "pay": "Paga {fee}",
         "shortOfBalanceTitle": "No hi ha prou saldo a la teva targeta",

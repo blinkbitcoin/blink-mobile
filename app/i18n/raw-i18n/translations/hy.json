@@ -3739,6 +3739,7 @@
         "delivery": "Առաքում",
         "submitRequest": "Ուղարկել հարցումը",
         "replacementFee": "Փոխարինման վճար",
+        "shippingIncluded": "Ներառված է վճարում",
         "paidFromCardBalance": "{fee} վճարը գանձվում է ձեր քարտի մնացորդից",
         "pay": "Վճարել {fee}",
         "shortOfBalanceTitle": "Քարտի մնացորդը բավարար չէ",

@@ -3739,6 +3739,7 @@
         "delivery": "Pengiriman",
         "submitRequest": "Kirim permintaan",
         "replacementFee": "Biaya penggantian",
+        "shippingIncluded": "Termasuk dalam biaya",
         "paidFromCardBalance": "Biaya {fee} dibayar dari saldo kartu Anda",
         "pay": "Bayar {fee}",
         "shortOfBalanceTitle": "Saldo kartu Anda tidak cukup",

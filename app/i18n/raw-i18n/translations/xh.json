@@ -3739,6 +3739,7 @@
         "delivery": "Ukuhanjiswa",
         "submitRequest": "Ngenisa isicelo",
         "replacementFee": "Intlawulo yokutshintsha ikhadi",
+        "shippingIncluded": "Ibandakanyiwe kwintlawulo",
         "paidFromCardBalance": "Intlawulo ye-{fee} ihlawulwa kwibhalansi yekhadi lakho",
         "pay": "Hlawula i-{fee}",
         "shortOfBalanceTitle": "Ibhalansi yekhadi lakho ayanelanga",

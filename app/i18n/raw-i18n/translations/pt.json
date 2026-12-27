@@ -3746,6 +3746,7 @@
                 "shippingAddress": "Endereço de envio",
                 "submitRequest": "Enviar pedido",
                 "replacementFee": "Taxa de substituição",
+                "shippingIncluded": "Incluído na taxa",
                 "paidFromCardBalance": "A taxa de {fee} é paga com o saldo do seu cartão",
                 "pay": "Pagar {fee}",
                 "shortOfBalanceTitle": "Saldo do cartão insuficiente",
