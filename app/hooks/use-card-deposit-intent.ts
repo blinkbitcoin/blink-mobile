@@ -26,6 +26,9 @@ gql`
       id
       status
       creditedSats
+      lateCredits {
+        status
+      }
     }
   }
 `

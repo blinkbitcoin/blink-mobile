@@ -1540,6 +1540,10 @@ query cardCollateralDepositIntent($intentId: ID!) {
     id
     status
     creditedSats
+    lateCredits {
+      status
+      __typename
+    }
     __typename
   }
 }

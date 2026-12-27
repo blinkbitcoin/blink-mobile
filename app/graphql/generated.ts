@@ -295,7 +295,7 @@ export type CardCollateralDepositIntentQueryVariables = Exact<{
 }>;
 
 
-export type CardCollateralDepositIntentQuery = { readonly __typename: 'Query', readonly cardCollateralDepositIntent: { readonly __typename: 'CardCollateralDepositIntent', readonly id: string, readonly status: Types.CardCollateralDepositIntentStatus, readonly creditedSats: number | null } | null };
+export type CardCollateralDepositIntentQuery = { readonly __typename: 'Query', readonly cardCollateralDepositIntent: { readonly __typename: 'CardCollateralDepositIntent', readonly id: string, readonly status: Types.CardCollateralDepositIntentStatus, readonly creditedSats: number | null, readonly lateCredits: ReadonlyArray<{ readonly __typename: 'CardCollateralLateCredit', readonly status: Types.CardCollateralLateCreditStatus }> } | null };
 
 export type CardHolderQueryVariables = Exact<{
   cardId: string | number;
@@ -2887,6 +2887,9 @@ export const CardCollateralDepositIntentDocument = gql`
     id
     status
     creditedSats
+    lateCredits {
+      status
+    }
   }
 }
     `;

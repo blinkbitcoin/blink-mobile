@@ -1,4 +1,8 @@
-import { CardCollateralDepositIntentStatus, TxStatus } from "@app/graphql/generated"
+import {
+  CardCollateralDepositIntentStatus,
+  CardCollateralLateCreditStatus,
+  TxStatus,
+} from "@app/graphql/generated"
 
 import { CardMoveOutcome } from "./card-move"
 import { CardTopUpAttempt } from "./card-transfer-attempt"
@@ -53,11 +57,64 @@ export type TopUpStep =
 
 export type TopUpTransition = { state: TopUpState; step: TopUpStep }
 
-/** blink-card's answer about the current deposit, and whether it was read after its
- *  invoice came back already paid. */
+/** blink-card's answer about the current deposit: its status, none when blink-card
+ *  doesn't have it, the payments that came after it stopped waiting, and whether it was
+ *  read after its invoice came back already paid. */
 export type TopUpDepositRead = {
   status: CardCollateralDepositIntentStatus | undefined
+  lateCredits: readonly CardCollateralLateCreditStatus[]
   isAfterAlreadyPaid: boolean
+}
+
+/** Where blink-card has the payment of a deposit. */
+const DepositCredit = {
+  Credited: "credited",
+  Crediting: "crediting",
+  /** blink-card couldn't credit it: support may still. */
+  Failed: "failed",
+  /** The deposit still waits for its payment. */
+  Waiting: "waiting",
+  /** The deposit stopped waiting without any payment. */
+  NoPayment: "noPayment",
+  /** blink-card doesn't have the deposit, or answers what this build doesn't know. */
+  Unknown: "unknown",
+} as const
+
+type DepositCredit = (typeof DepositCredit)[keyof typeof DepositCredit]
+
+/** A deposit that stopped waiting, a Lightning one expired or replaced, still credits a
+ *  payment that arrives afterwards, as a late credit of its own. */
+const creditOfLatePayments = (
+  lateCredits: readonly CardCollateralLateCreditStatus[],
+): DepositCredit => {
+  if (lateCredits.length === 0) return DepositCredit.NoPayment
+  if (lateCredits.includes(CardCollateralLateCreditStatus.Failed)) {
+    return DepositCredit.Failed
+  }
+  if (lateCredits.includes(CardCollateralLateCreditStatus.Crediting)) {
+    return DepositCredit.Crediting
+  }
+  const isEveryCredited = lateCredits.every(
+    (credit) => credit === CardCollateralLateCreditStatus.Credited,
+  )
+  return isEveryCredited ? DepositCredit.Credited : DepositCredit.Unknown
+}
+
+const creditOf = ({ status, lateCredits }: TopUpDepositRead): DepositCredit => {
+  switch (status) {
+    case CardCollateralDepositIntentStatus.Consumed:
+      return DepositCredit.Credited
+    case CardCollateralDepositIntentStatus.Processing:
+      return DepositCredit.Crediting
+    case CardCollateralDepositIntentStatus.Failed:
+      return DepositCredit.Failed
+    case CardCollateralDepositIntentStatus.Pending:
+      return DepositCredit.Waiting
+    case CardCollateralDepositIntentStatus.Expired:
+      return creditOfLatePayments(lateCredits)
+    default:
+      return DepositCredit.Unknown
+  }
 }
 
 /** How the wallet answered paying the current deposit's invoice. */
@@ -87,6 +144,10 @@ const tell = (state: TopUpState, message: TopUpMessage): TopUpTransition => ({
   step: { kind: "tell", message },
 })
 
+/** A paid deposit the member is told about now has its outcome seen. */
+const toldOf = (attempt: CardTopUpAttempt): CardTopUpAttempt =>
+  attempt.paidAs ? { ...attempt, isOutcomeShown: true } : attempt
+
 /** Whether the member said to send anyway of this very deposit. */
 const isGoAheadFor = (
   attempt: CardTopUpAttempt,
@@ -106,9 +167,9 @@ const askAbout = (state: TopUpState, failed: CardTopUpAttempt): TopUpTransition 
 
 /**
  * A swipe on the confirmation: what the kept moves leave it to do.
- * - The current deposit, paid but its outcome never seen, is shown now and nothing more
- *   moves: the member left the confirmation before it ended.
- * - Paid and seen, blink-card is asked whether it credited it before anything more moves.
+ * - The current deposit paid: blink-card is asked whether it credited it before anything
+ *   more moves, also when the member left the confirmation before it ended, so a payment
+ *   blink-card couldn't credit is never told as arrived.
  * - Not paid yet: the same amount from the same wallet while its invoice can still be
  *   paid is a retry and pays it again. Any other move asks blink-card first.
  * - Nothing current: a deposit with support waits for the member's go-ahead, and
@@ -116,12 +177,6 @@ const askAbout = (state: TopUpState, failed: CardTopUpAttempt): TopUpTransition 
  */
 export const onSwipe = (state: TopUpState, ctx: TopUpContext): TopUpTransition => {
   const { current, withSupport } = state
-  const isUnseenOutcome = Boolean(current?.paidAs && !current.isOutcomeShown)
-  if (current && isUnseenOutcome) {
-    const shown = { ...state, current: { ...current, isOutcomeShown: true } }
-    const isOnItsWay = current.paidAs === CardMoveOutcome.OnItsWay
-    return tell(shown, isOnItsWay ? { kind: "pending" } : { kind: "arrived" })
-  }
   if (current?.paidAs) {
     return {
       state,
@@ -164,65 +219,81 @@ export const onKeptUnreadable = (
   return { state, step: { kind: "ask", acknowledgement: { kind: "unreadable" } } }
 }
 
+/** The current deposit kept with support, as one blink-card couldn't credit: a new
+ *  deposit waits for the member's go-ahead for it. */
+const toSupport = (current: CardTopUpAttempt, ctx: TopUpContext): TopUpTransition => {
+  const withSupported = { current: null, withSupport: current }
+  if (isGoAheadFor(current, ctx.acknowledgement)) {
+    return { state: withSupported, step: { kind: "create" } }
+  }
+  return askAbout(withSupported, current)
+}
+
 /**
  * Where blink-card has the current deposit, read before a move, or after its invoice came
- * back already paid.
- * - Credited: forgotten. Never paid as far as this phone knows, the member is told it
- *   went through; paid and seen, the move goes on.
+ * back already paid. A deposit that stopped waiting is read by the payments it credited
+ * afterwards.
+ * - Credited: forgotten. Paid and seen, the move goes on; otherwise the member is told it
+ *   went through, and nothing more moves.
  * - Couldn't be credited: support may still credit it, so it's kept with support, and a
- *   new deposit waits for the member's go-ahead for it.
+ *   new deposit waits for the member's go-ahead for it. So is a paid one blink-card
+ *   doesn't have, or answers what this build doesn't know.
  * - Being credited, or paid and still waiting for its payment: the member tries again in
  *   a few minutes, so a failure still to come is seen before anything more moves.
- * - Paid but expired, or unknown: a late payment is credited outside it, so it's
- *   forgotten and the move goes on.
- * - Not paid yet and waiting, expired or unknown: the wallet's record decides.
+ * - Otherwise: the wallet's record decides.
  * After an already paid invoice, any answer but a failure ends the move as paid.
  */
 export const onDepositStatus = (
   state: TopUpState,
-  { status, isAfterAlreadyPaid }: TopUpDepositRead,
+  read: TopUpDepositRead,
   ctx: TopUpContext,
 ): TopUpTransition => {
   const { current } = state
   if (!current) return onSwipe(state, ctx)
 
-  if (status === CardCollateralDepositIntentStatus.Failed) {
-    const withSupported = { current: null, withSupport: current }
-    if (isGoAheadFor(current, ctx.acknowledgement)) {
-      return { state: withSupported, step: { kind: "create" } }
-    }
-    return askAbout(withSupported, current)
-  }
+  const credit = creditOf(read)
+  if (credit === DepositCredit.Failed) return toSupport(current, ctx)
 
-  if (isAfterAlreadyPaid) {
-    const isCredited = status === CardCollateralDepositIntentStatus.Consumed
+  if (read.isAfterAlreadyPaid) {
+    const isCredited = credit === DepositCredit.Credited
     const outcome = isCredited ? CardMoveOutcome.Done : CardMoveOutcome.OnItsWay
     return onPaid(state, outcome)
   }
 
-  const forgotten = { ...state, current: null }
-  if (status === CardCollateralDepositIntentStatus.Consumed) {
-    if (current.paidAs) return onSwipe(forgotten, ctx)
-    return tell(knownPaid(null), { kind: "arrived" })
+  const isPaid = current.paidAs !== undefined
+  const readWallet: TopUpTransition = {
+    state,
+    step: { kind: "readWallet", attempt: current },
   }
-  if (status === CardCollateralDepositIntentStatus.Processing) {
-    return tell(knownPaid(current), { kind: "pending" })
-  }
-  if (current.paidAs) {
-    if (status === CardCollateralDepositIntentStatus.Pending) {
-      return tell(state, { kind: "pending" })
+  switch (credit) {
+    case DepositCredit.Credited: {
+      const isPaidAndSeen = isPaid && Boolean(current.isOutcomeShown)
+      if (isPaidAndSeen) return onSwipe({ ...state, current: null }, ctx)
+      return tell(knownPaid(null), { kind: "arrived" })
     }
-    return onSwipe(forgotten, ctx)
+    case DepositCredit.Crediting:
+      return tell(knownPaid(toldOf(current)), { kind: "pending" })
+    case DepositCredit.Waiting:
+      if (isPaid) return tell({ ...state, current: toldOf(current) }, { kind: "pending" })
+      return readWallet
+    case DepositCredit.Unknown:
+      if (isPaid) return toSupport(current, ctx)
+      return readWallet
+    case DepositCredit.NoPayment:
+      return readWallet
   }
-  return { state, step: { kind: "readWallet", attempt: current } }
 }
 
 /**
  * The paying wallet's record of the current deposit's invoice, read while blink-card
- * hasn't seen its payment. Paid: it went through, and is kept as paid and seen until
- * blink-card credits it. Still on its way, or sent too recently to rule out: the member
- * tries again later. Nothing left the wallet and its last send is too old to still be
- * landing: it's forgotten, and the move goes on.
+ * hasn't credited its payment, which is only ever told as arrived once blink-card has.
+ * - Paid, sent recently: still landing, so it's kept as paid and seen, and the member
+ *   tries again later.
+ * - Paid, sent long enough ago to have landed: blink-card has no credit for it, so it's
+ *   kept with support, and a new deposit waits for the member's go-ahead for it.
+ * - Still on its way, or sent too recently to rule out: the member tries again later.
+ * - Nothing left the wallet and its last send is too old to still be landing: it's
+ *   forgotten, and the move goes on.
  */
 export const onWalletRecord = (
   state: TopUpState,
@@ -231,12 +302,14 @@ export const onWalletRecord = (
 ): TopUpTransition => {
   const { current } = state
   if (!current) return onSwipe(state, ctx)
+  const isStillLanding = msSince(current.sentAtMs, ctx.nowMs) < CARD_TOP_UP_RULE_OUT_MS
   if (payment === TxStatus.Success) {
-    const paid = { ...current, paidAs: CardMoveOutcome.Done, isOutcomeShown: true }
-    return tell(knownPaid(paid), { kind: "arrived" })
+    if (!isStillLanding) return toSupport(current, ctx)
+    const paidAs = current.paidAs ?? CardMoveOutcome.Done
+    const paid = { ...current, paidAs, isOutcomeShown: true }
+    return tell(knownPaid(paid), { kind: "pending" })
   }
   if (payment === TxStatus.Pending) return tell(state, { kind: "pending" })
-  const isStillLanding = msSince(current.sentAtMs, ctx.nowMs) < CARD_TOP_UP_RULE_OUT_MS
   if (isStillLanding) return tell(state, { kind: "pending" })
   return onSwipe({ ...state, current: null }, ctx)
 }

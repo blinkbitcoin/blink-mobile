@@ -1,4 +1,8 @@
-import { CardCollateralDepositIntentStatus, TxStatus } from "@app/graphql/generated"
+import {
+  CardCollateralDepositIntentStatus,
+  CardCollateralLateCreditStatus,
+  TxStatus,
+} from "@app/graphql/generated"
 import {
   CARD_TOP_UP_RULE_OUT_MS,
   onDepositCreated,
@@ -47,13 +51,19 @@ const goAheadFor = (intentId: string) =>
 
 const { Consumed, Processing, Failed, Pending, Expired } =
   CardCollateralDepositIntentStatus
-const beforeMove = (status: CardCollateralDepositIntentStatus | undefined) => ({
-  status,
-  isAfterAlreadyPaid: false,
-})
-const afterAlreadyPaid = (status: CardCollateralDepositIntentStatus | undefined) => ({
-  status,
-  isAfterAlreadyPaid: true,
+const Late = CardCollateralLateCreditStatus
+const beforeMove = (
+  status: CardCollateralDepositIntentStatus | undefined,
+  lateCredits: CardCollateralLateCreditStatus[] = [],
+) => ({ status, lateCredits, isAfterAlreadyPaid: false })
+const afterAlreadyPaid = (
+  status: CardCollateralDepositIntentStatus | undefined,
+  lateCredits: CardCollateralLateCreditStatus[] = [],
+) => ({ status, lateCredits, isAfterAlreadyPaid: true })
+const askedAbout = (intentId: string, pendingAmountSats = 21420) => ({
+  kind: "ask",
+  acknowledgement: { kind: "failedDeposit", intentId },
+  pendingAmountSats,
 })
 
 describe("card top-up machine", () => {
@@ -91,21 +101,18 @@ describe("card top-up machine", () => {
       expect(onSwipe(state(expired), ctx()).step.kind).toBe("readDeposit")
     })
 
-    it("shows a paid deposit whose outcome wasn't seen as done, keeping it as seen", () => {
-      const unseen = paid({ isOutcomeShown: false })
-      expect(onSwipe(state(unseen), ctx())).toEqual({
-        state: state(paid()),
-        step: { kind: "tell", message: { kind: "arrived" } },
-      })
-    })
-
-    it("shows one on its way whose outcome wasn't seen as still being confirmed", () => {
-      const unseen = paid({ paidAs: "onItsWay", isOutcomeShown: false })
-      expect(onSwipe(state(unseen), ctx())).toEqual({
-        state: state(paid({ paidAs: "onItsWay" })),
-        step: { kind: "tell", message: { kind: "pending" } },
-      })
-    })
+    const unseenOutcomes = [
+      paid({ isOutcomeShown: false }),
+      paid({ paidAs: "onItsWay", isOutcomeShown: false }),
+    ]
+    unseenOutcomes.forEach((unseen) =>
+      it(`asks blink-card about a paid deposit whose ${unseen.paidAs} outcome wasn't seen before telling it`, () => {
+        expect(onSwipe(state(unseen), ctx())).toEqual({
+          state: state(unseen),
+          step: { kind: "readDeposit", attempt: unseen, isAfterAlreadyPaid: false },
+        })
+      }),
+    )
 
     it("asks blink-card about a paid deposit the member saw before anything more moves", () => {
       expect(onSwipe(state(paid()), ctx()).step).toEqual({
@@ -170,10 +177,35 @@ describe("card top-up machine", () => {
       })
     })
 
+    it("tells a paid deposit the member never saw went through once blink-card credited it", () => {
+      const unseen = paid({ paidAs: "onItsWay", isOutcomeShown: false })
+      expect(onDepositStatus(state(unseen), beforeMove(Consumed), ctx())).toEqual({
+        state: state(null),
+        step: { kind: "tell", message: { kind: "arrived" } },
+      })
+    })
+
     it("keeps a deposit blink-card is crediting, and the member tries again later", () => {
       expect(onDepositStatus(state(attempt()), beforeMove(Processing), ctx())).toEqual({
         state: state(attempt()),
         step: { kind: "tell", message: { kind: "pending" } },
+      })
+    })
+
+    it("keeps an unseen paid deposit blink-card is crediting as seen, telling it's still being confirmed", () => {
+      const unseen = paid({ isOutcomeShown: false })
+      expect(onDepositStatus(state(unseen), beforeMove(Processing), ctx())).toEqual({
+        state: state(paid()),
+        step: { kind: "tell", message: { kind: "pending" } },
+      })
+    })
+
+    /** The member left while the wallet paid, and blink-card then couldn't credit it. */
+    it("asks the member about an unseen paid deposit blink-card couldn't credit, never telling it arrived", () => {
+      const unseen = paid({ isOutcomeShown: false })
+      expect(onDepositStatus(state(unseen), beforeMove(Failed), ctx())).toEqual({
+        state: state(null, unseen),
+        step: askedAbout("intent-0"),
       })
     })
 
@@ -213,15 +245,26 @@ describe("card top-up machine", () => {
       })
     })
 
-    const lateOrUnknown = [Expired, undefined]
-    lateOrUnknown.forEach((status) =>
-      it(`forgets a paid deposit that reads ${status ?? "unknown"}, and goes on with the move`, () => {
-        expect(onDepositStatus(state(paid()), beforeMove(status), ctx())).toEqual({
-          state: state(null),
-          step: { kind: "create" },
-        })
-      }),
-    )
+    it("asks the wallet about a paid deposit that expired with no payment credited after", () => {
+      expect(onDepositStatus(state(paid()), beforeMove(Expired), ctx())).toEqual({
+        state: state(paid()),
+        step: { kind: "readWallet", attempt: paid() },
+      })
+    })
+
+    it("asks the member about a paid deposit blink-card doesn't have", () => {
+      expect(onDepositStatus(state(paid()), beforeMove(undefined), ctx())).toEqual({
+        state: state(null, paid()),
+        step: askedAbout("intent-0"),
+      })
+    })
+
+    it("starts a new deposit for a paid one blink-card doesn't have on the member's go-ahead for it", () => {
+      expect(
+        onDepositStatus(state(paid()), beforeMove(undefined), goAheadFor("intent-0"))
+          .step,
+      ).toEqual({ kind: "create" })
+    })
 
     const waitingOrUnknown = [Pending, Expired, undefined]
     waitingOrUnknown.forEach((status) =>
@@ -232,6 +275,70 @@ describe("card top-up machine", () => {
         })
       }),
     )
+  })
+
+  describe("onDepositStatus for a deposit that stopped waiting, by the payments after it", () => {
+    it("keeps a paid deposit whose late payment is being credited, and the member tries again later", () => {
+      const unseen = paid({ isOutcomeShown: false })
+      expect(
+        onDepositStatus(state(unseen), beforeMove(Expired, [Late.Crediting]), ctx()),
+      ).toEqual({
+        state: state(paid()),
+        step: { kind: "tell", message: { kind: "pending" } },
+      })
+    })
+
+    it("keeps one whose late payment blink-card couldn't credit with support, and asks the member", () => {
+      expect(
+        onDepositStatus(state(paid()), beforeMove(Expired, [Late.Failed]), ctx()),
+      ).toEqual({ state: state(null, paid()), step: askedAbout("intent-0") })
+    })
+
+    it("reads a failed late payment over one being credited", () => {
+      const lateCredits = [Late.Crediting, Late.Failed]
+      expect(
+        onDepositStatus(state(paid()), beforeMove(Expired, lateCredits), ctx()).step,
+      ).toEqual(askedAbout("intent-0"))
+    })
+
+    it("goes on with the move once the late payment of a paid deposit the member saw is credited", () => {
+      expect(
+        onDepositStatus(state(paid()), beforeMove(Expired, [Late.Credited]), ctx()),
+      ).toEqual({ state: state(null), step: { kind: "create" } })
+    })
+
+    it("tells a deposit never known paid went through once its late payment is credited", () => {
+      expect(
+        onDepositStatus(state(attempt()), beforeMove(Expired, [Late.Credited]), ctx()),
+      ).toEqual({
+        state: state(null),
+        step: { kind: "tell", message: { kind: "arrived" } },
+      })
+    })
+
+    it("asks the member about a paid deposit whose late payment reads what this build doesn't know", () => {
+      const unknown = "REFUNDED" as CardCollateralLateCreditStatus
+      expect(
+        onDepositStatus(state(paid()), beforeMove(Expired, [unknown]), ctx()).step,
+      ).toEqual(askedAbout("intent-0"))
+    })
+
+    it("ends an already paid invoice as done once its late payment is credited", () => {
+      expect(
+        onDepositStatus(
+          state(attempt()),
+          afterAlreadyPaid(Expired, [Late.Credited]),
+          ctx(),
+        ).step,
+      ).toEqual({ kind: "succeed", outcome: "done" })
+    })
+
+    it("asks the member about an already paid invoice whose late payment couldn't be credited", () => {
+      expect(
+        onDepositStatus(state(attempt()), afterAlreadyPaid(Expired, [Late.Failed]), ctx())
+          .step.kind,
+      ).toBe("ask")
+    })
   })
 
   describe("onDepositStatus, read after the invoice came back already paid", () => {
@@ -264,18 +371,40 @@ describe("card top-up machine", () => {
   })
 
   describe("onWalletRecord", () => {
-    it("keeps a deposit the wallet paid as paid and seen, telling it went through", () => {
-      expect(onWalletRecord(state(attempt()), TxStatus.Success, ctx())).toEqual({
-        state: state(paid()),
-        step: { kind: "tell", message: { kind: "arrived" } },
+    it("keeps a deposit the wallet paid moments ago as paid and seen, still being confirmed", () => {
+      const recent = attempt({ sentAtMs: JUST_NOW })
+      expect(onWalletRecord(state(recent), TxStatus.Success, ctx())).toEqual({
+        state: state(paid({ sentAtMs: JUST_NOW })),
+        step: { kind: "tell", message: { kind: "pending" } },
       })
+    })
+
+    it("keeps how a paid deposit was paid when the wallet's record shows it settled", () => {
+      const onItsWay = paid({ paidAs: "onItsWay", sentAtMs: JUST_NOW })
+      expect(onWalletRecord(state(onItsWay), TxStatus.Success, ctx()).state).toEqual(
+        state(onItsWay),
+      )
     })
 
     it("lets the one with support go once the wallet paid the deposit sent on its go-ahead", () => {
       const failed = attempt({ intentId: "intent-f" })
+      const recent = attempt({ sentAtMs: JUST_NOW })
       expect(
-        onWalletRecord(state(attempt(), failed), TxStatus.Success, ctx()).state,
-      ).toEqual(state(paid()))
+        onWalletRecord(state(recent, failed), TxStatus.Success, ctx()).state,
+      ).toEqual(state(paid({ sentAtMs: JUST_NOW })))
+    })
+
+    it("keeps a deposit the wallet paid long ago that blink-card has no credit for with support, and asks the member", () => {
+      expect(onWalletRecord(state(paid()), TxStatus.Success, ctx())).toEqual({
+        state: state(null, paid()),
+        step: askedAbout("intent-0"),
+      })
+    })
+
+    it("starts a new deposit past one the wallet paid long ago on the member's go-ahead for it", () => {
+      expect(
+        onWalletRecord(state(paid()), TxStatus.Success, goAheadFor("intent-0")).step,
+      ).toEqual({ kind: "create" })
     })
 
     it("keeps one whose payment is on its way, and the member tries again later", () => {

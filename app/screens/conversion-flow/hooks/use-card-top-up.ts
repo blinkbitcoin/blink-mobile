@@ -250,11 +250,14 @@ export const useCardTopUp = ({
     }
   }
 
-  /** Where blink-card has the deposit. A look that fails throws: it is no answer. */
-  const statusOf = async (intentId: string, context: DefaultContext) => {
+  /** Where blink-card has the deposit, and the payments it credited after it stopped
+   *  waiting. A look that fails throws: it is no answer. */
+  const depositOf = async (intentId: string, context: DefaultContext) => {
     const { data, error } = await readDeposit({ variables: { intentId }, context })
     if (error) throw error
-    return data?.cardCollateralDepositIntent?.status
+    const intent = data?.cardCollateralDepositIntent
+    const lateCredits = (intent?.lateCredits ?? []).map(({ status }) => status)
+    return { status: intent?.status, lateCredits }
   }
 
   /** Whether the kept invoice's payment left the wallet, by the wallet's own record of
@@ -370,9 +373,9 @@ export const useCardTopUp = ({
       }
       case "readDeposit": {
         try {
-          const status = await statusOf(step.attempt.intentId, context)
+          const deposit = await depositOf(step.attempt.intentId, context)
           const { isAfterAlreadyPaid } = step
-          return onDepositStatus(state, { status, isAfterAlreadyPaid }, ctx)
+          return onDepositStatus(state, { ...deposit, isAfterAlreadyPaid }, ctx)
         } catch (err) {
           /** Paid but unread: still being confirmed, and the move stays kept. */
           if (!step.isAfterAlreadyPaid) throw err
