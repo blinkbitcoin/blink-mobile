@@ -11,47 +11,8 @@ import {
   CharacterSet,
   type CharacterSetType,
   type FieldRule,
+  romanize,
 } from './address-schema';
-
-const COMBINING_MARKS = /[̀-ͯ]/g;
-
-/** Letters that carry no accent to strip, and the typographic marks phones type for
- *  the plain ones Rain takes. */
-const PLAIN_EQUIVALENTS: Record<string, string> = {
-  ß: 'ss',
-  ẞ: 'SS',
-  æ: 'ae',
-  Æ: 'AE',
-  œ: 'oe',
-  Œ: 'OE',
-  ø: 'o',
-  Ø: 'O',
-  ł: 'l',
-  Ł: 'L',
-  đ: 'd',
-  Đ: 'D',
-  ð: 'd',
-  Ð: 'D',
-  þ: 'th',
-  Þ: 'Th',
-  ı: 'i',
-  '‘': "'",
-  '’': "'",
-  ʼ: "'",
-  '–': '-',
-  '—': '-',
-};
-
-const PLAIN_EQUIVALENT_PATTERN = new RegExp(`[${Object.keys(PLAIN_EQUIVALENTS).join('')}]`, 'g');
-
-/** Rain ships only to addresses in plain Latin letters, so accented letters become
- *  plain ones ("José" becomes "Jose"). Other scripts stay as they are, for the
- *  validation to point out. */
-export const romanize = (text: string): string =>
-  text
-    .normalize('NFD')
-    .replace(COMBINING_MARKS, '')
-    .replace(PLAIN_EQUIVALENT_PATTERN, (char) => PLAIN_EQUIVALENTS[char]);
 
 type PostalCodePrefix = {
   /** How the prefix is written on a shipment. */

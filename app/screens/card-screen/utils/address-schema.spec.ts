@@ -1,4 +1,4 @@
-import { buildAddressSchema } from '@app/screens/card-screen/utils/address-schema';
+import { buildAddressSchema, romanize } from '@app/screens/card-screen/utils/address-schema';
 import { getCountryMetadata } from '@app/utils/address-metadata';
 import { describe } from '@jest/globals';
 
@@ -174,5 +174,27 @@ describe('buildAddressSchema', () => {
       expect(schema.fields.firstName.required).toBe(true);
       expect(schema.fields.countryCode.required).toBe(true);
     });
+  });
+});
+
+describe('romanize', () => {
+  it('drops the accents', () => {
+    expect(romanize('José Núñez, São Paulo, Mönchengladbach')).toBe(
+      'Jose Nunez, Sao Paulo, Monchengladbach',
+    );
+  });
+
+  it('spells out the letters that carry no accent', () => {
+    expect(romanize('Straße Łódź Ağrı Ærø Œuvre Đà Þór')).toBe(
+      'Strasse Lodz Agri AEro OEuvre Da Thor',
+    );
+  });
+
+  it('turns the typographic marks phones type into plain ones', () => {
+    expect(romanize('O’Neil ‘B’ Bà Rịa–Vũng Tàu — 2ʼ')).toBe("O'Neil 'B' Ba Ria-Vung Tau - 2'");
+  });
+
+  it('leaves other scripts for the validation to point out', () => {
+    expect(romanize('Москва 東京')).toBe('Москва 東京');
   });
 });

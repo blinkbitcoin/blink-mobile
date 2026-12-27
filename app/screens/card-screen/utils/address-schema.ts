@@ -20,6 +20,59 @@ export const ALLOWED_CHARACTERS: Record<CharacterSetType, RegExp> = {
   [CharacterSet.Name]: /^[A-Za-z -]*$/,
 };
 
+const COMBINING_MARKS = /[̀-ͯ]/g;
+
+/** Letters that carry no accent to strip, and the typographic marks phones type for
+ *  the plain ones Rain takes. */
+const PLAIN_EQUIVALENTS: Record<string, string> = {
+  ß: 'ss',
+  ẞ: 'SS',
+  æ: 'ae',
+  Æ: 'AE',
+  œ: 'oe',
+  Œ: 'OE',
+  ø: 'o',
+  Ø: 'O',
+  ł: 'l',
+  Ł: 'L',
+  đ: 'd',
+  Đ: 'D',
+  ð: 'd',
+  Ð: 'D',
+  þ: 'th',
+  Þ: 'Th',
+  ı: 'i',
+  '‘': "'",
+  '’': "'",
+  ʼ: "'",
+  '–': '-',
+  '—': '-',
+};
+
+const PLAIN_EQUIVALENT_PATTERN = new RegExp(`[${Object.keys(PLAIN_EQUIVALENTS).join('')}]`, 'g');
+
+/** Rain ships only to addresses in plain Latin letters, so accented letters become
+ *  plain ones ("José" becomes "Jose"). Other scripts stay as they are, for the
+ *  validation to point out. */
+export const romanize = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(COMBINING_MARKS, '')
+    .replace(PLAIN_EQUIVALENT_PATTERN, (char) => PLAIN_EQUIVALENTS[char]);
+
+type RegionOption = ReturnType<typeof getRegionsByCountry>[number];
+
+const isShippableRegion = ({ value }: RegionOption): boolean =>
+  ALLOWED_CHARACTERS[CharacterSet.Address].test(romanize(value));
+
+/** The regions the member picks from. A country whose address data names them in
+ *  another script, as Japan's and Russia's does, has none: the member types the region
+ *  in Latin letters, the only ones Rain ships with. */
+export const getShippableRegions = (countryCode: string): RegionOption[] => {
+  const regions = getRegionsByCountry(countryCode);
+  return regions.every(isShippableRegion) ? regions : [];
+};
+
 /** Rain's limits on what it ships to. */
 const NAME_MAX_LENGTH = 50;
 const POSTAL_CODE_MAX_LENGTH = 9;
@@ -48,7 +101,7 @@ export type AddressSchema = {
  * postal pattern and the labels.
  */
 export const buildAddressSchema = (countryCode: string): AddressSchema => {
-  const regions = getRegionsByCountry(countryCode);
+  const regions = getShippableRegions(countryCode);
   const postalRegex = getPostalCodeRegex(countryCode);
 
   return {

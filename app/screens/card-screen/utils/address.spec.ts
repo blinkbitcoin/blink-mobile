@@ -3,7 +3,6 @@ import {
   type AddressFields,
   addressToLines,
   isAddressValid,
-  romanize,
   romanizeAddress,
   toShippingAddressInput,
   type ValidationMessages,
@@ -411,28 +410,6 @@ describe('addressToLines', () => {
       '',
       'United States',
     ]);
-  });
-});
-
-describe('romanize', () => {
-  it('drops the accents', () => {
-    expect(romanize('José Núñez, São Paulo, Mönchengladbach')).toBe(
-      'Jose Nunez, Sao Paulo, Monchengladbach',
-    );
-  });
-
-  it('spells out the letters that carry no accent', () => {
-    expect(romanize('Straße Łódź Ağrı Ærø Œuvre Đà Þór')).toBe(
-      'Strasse Lodz Agri AEro OEuvre Da Thor',
-    );
-  });
-
-  it('turns the typographic marks phones type into plain ones', () => {
-    expect(romanize('O’Neil ‘B’ Bà Rịa–Vũng Tàu — 2ʼ')).toBe("O'Neil 'B' Ba Ria-Vung Tau - 2'");
-  });
-
-  it('leaves other scripts for the validation to point out', () => {
-    expect(romanize('Москва 東京')).toBe('Москва 東京');
   });
 });
 
