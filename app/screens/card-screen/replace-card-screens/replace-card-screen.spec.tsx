@@ -1890,6 +1890,41 @@ describe('ReplaceCardScreen after a request that never answers', () => {
     expect(second.getByText('Delivery options')).toBeTruthy();
   });
 
+  /** The accepted limit: a lock sent and still unanswered past the wait can reach
+   *  blink-card after the next decision read the card, and the app can't call it back.
+   *  The flow sends nothing more for it and stays where the member is. */
+  it('sends nothing more when a lock that never answered lands after the next decision read the card unlocked', async () => {
+    mockRouteCardId = 'card-late-opposite-lock';
+    let landLock: () => void = () => {};
+    mockLockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          landLock = () => {
+            mockCardStatus = 'LOCKED';
+            resolve('done');
+          };
+        }),
+    );
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    first.unmount();
+
+    mockFreshCardStatus = 'ACTIVE';
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+    expect(second.getByText('Delivery options')).toBeTruthy();
+
+    await act(async () => landLock());
+
+    expect(mockLockCard).toHaveBeenCalledTimes(1);
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+    expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+
   /** A fresh read that answers only when the test says so. */
   const holdNextRead = () => {
     let answer: (status: string) => void = () => {};
