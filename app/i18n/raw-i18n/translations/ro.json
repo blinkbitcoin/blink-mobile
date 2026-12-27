@@ -3606,6 +3606,8 @@
       "earlierTransferInReview": "Verificăm ultimul transfer de {amount}, așa că acesta nu a fost trimis. Contactați asistența dacă nu ajunge în curând.",
       "transferReversed": "Acest transfer s-a întors în soldul cardului. Portofelul dvs. Bitcoin nu a primit nimic.",
       "earlierTransferReversed": "Ultimul transfer de {amount} s-a întors în soldul cardului, așa că acesta nu a fost trimis. Încercați din nou ca să-l trimiteți.",
+      "earlierTransferShort": "Soldul cardului nu acoperă ultimul transfer de {amount}, așa că nu a fost trimis, și nici acesta.",
+      "earlierTransferRefused": "Ultimul transfer de {amount} a fost refuzat, așa că nu a fost trimis, și nici acesta. Contactați asistența dacă se repetă.",
       "sendAnyway": "Trimite totuși",
       "refused": "Acest transfer a fost refuzat. Contactați asistența dacă se repetă.",
       "unavailable": "Mutarea fondurilor de pe card nu este încă disponibilă.",

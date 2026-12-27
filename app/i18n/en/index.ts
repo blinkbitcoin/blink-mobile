@@ -3712,6 +3712,10 @@ const en: BaseTranslation = {
         "This transfer went back to your Card Balance. Your Bitcoin wallet wasn't paid.",
       earlierTransferReversed:
         "Your last transfer of {amount: string} went back to your Card Balance, so this one wasn't sent. Try again to send it.",
+      earlierTransferShort:
+        "Your Card Balance doesn't cover your last transfer of {amount: string}, so it didn't go out and this one wasn't sent.",
+      earlierTransferRefused:
+        "Your last transfer of {amount: string} was refused, so it didn't go out and this one wasn't sent. Contact support if it keeps happening.",
       sendAnyway: 'Send anyway',
       refused: 'This transfer was refused. Contact support if it keeps happening.',
       unavailable: "Moving funds off your card isn't available yet.",

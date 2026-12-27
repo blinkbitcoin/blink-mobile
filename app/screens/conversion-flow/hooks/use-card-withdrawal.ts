@@ -97,6 +97,12 @@ const IN_REVIEW_MESSAGES: readonly WithdrawalMessage["kind"][] = [
   "earlierInReview",
 ]
 
+const reportIfInReview = (message: WithdrawalMessage) => {
+  if (IN_REVIEW_MESSAGES.includes(message.kind)) {
+    recordAppError(new Error("Card withdrawal in review"))
+  }
+}
+
 /**
  * Moves sats from the Card Balance back to the member's Bitcoin wallet, sat for sat.
  *
@@ -221,6 +227,16 @@ export const useCardWithdrawal = ({
         return LL.CardFlow.CardBalanceTransfer.earlierTransferReversed({
           amount: formatSats(message.amountSats),
         })
+      case "earlierRefusal": {
+        const amount = formatSats(message.amountSats)
+        if (message.code === WithdrawalRefusal.InsufficientBalance) {
+          return LL.CardFlow.CardBalanceTransfer.earlierTransferShort({ amount })
+        }
+        if (message.code === WithdrawalRefusal.Disabled) {
+          return LL.CardFlow.CardBalanceTransfer.unavailable()
+        }
+        return LL.CardFlow.CardBalanceTransfer.earlierTransferRefused({ amount })
+      }
       case "refusal":
         if (message.code === WithdrawalRefusal.InsufficientBalance) {
           return LL.CardFlow.CardBalanceTransfer.insufficient()
@@ -272,9 +288,7 @@ export const useCardWithdrawal = ({
         onSuccess(step.outcome)
         return undefined
       case "tell":
-        if (IN_REVIEW_MESSAGES.includes(step.message.kind)) {
-          recordAppError(new Error("Card withdrawal in review"))
-        }
+        reportIfInReview(step.message)
         fail(messageOf(step.message))
         return undefined
     }
@@ -293,10 +307,14 @@ export const useCardWithdrawal = ({
       : onSwipe(before, ctx)
     while (transition) {
       /** A message for a confirmation no longer on screen reaches nobody: what it would
-       *  keep as told stays as it was, and the next swipe tells it again. A question
-       *  keeps nothing. */
-      const isToNobody = !isMounted.current && transition.step.kind === "tell"
-      if (isToNobody) return
+       *  keep as told stays as it was, and the next swipe tells it again. Support still
+       *  hears of a withdrawal in review. A question keeps nothing. */
+      const { step } = transition
+      const isToNobody = !isMounted.current && step.kind === "tell"
+      if (isToNobody) {
+        reportIfInReview(step.message)
+        return
+      }
       await keep(ownerId, before, transition)
       before = transition.state
       transition = await carryOut(transition, ctx, deadline)

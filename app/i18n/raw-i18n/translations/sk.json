@@ -3606,6 +3606,8 @@
       "earlierTransferInReview": "Kontrolujeme váš posledný prevod vo výške {amount}, preto tento nebol odoslaný. Ak čoskoro nepríde, kontaktujte podporu.",
       "transferReversed": "Tento prevod sa vrátil na zostatok karty. Do vašej bitcoinovej peňaženky nič neprišlo.",
       "earlierTransferReversed": "Váš posledný prevod vo výške {amount} sa vrátil na zostatok karty, preto tento nebol odoslaný. Skúste ho odoslať znova.",
+      "earlierTransferShort": "Zostatok karty nepokryje váš posledný prevod vo výške {amount}, preto nebol odoslaný a tento tiež nie.",
+      "earlierTransferRefused": "Váš posledný prevod vo výške {amount} bol zamietnutý, preto nebol odoslaný a tento tiež nie. Ak sa to opakuje, kontaktujte podporu.",
       "sendAnyway": "Napriek tomu odoslať",
       "refused": "Tento prevod bol zamietnutý. Ak sa to bude opakovať, kontaktujte podporu.",
       "unavailable": "Presun peňazí z karty zatiaľ nie je k dispozícii.",

@@ -3606,6 +3606,8 @@
       "earlierTransferInReview": "We controleren je laatste overboeking van {amount}, dus deze is niet verstuurd. Neem contact op met support als die niet snel aankomt.",
       "transferReversed": "Deze overboeking is teruggegaan naar je kaarttegoed. Je Bitcoin-wallet heeft niets ontvangen.",
       "earlierTransferReversed": "Je laatste overboeking van {amount} is teruggegaan naar je kaarttegoed, dus deze is niet verstuurd. Probeer opnieuw om die te versturen.",
+      "earlierTransferShort": "Je kaarttegoed dekt je laatste overboeking van {amount} niet, dus die is niet verstuurd en deze ook niet.",
+      "earlierTransferRefused": "Je laatste overboeking van {amount} is geweigerd, dus die is niet verstuurd en deze ook niet. Neem contact op met support als dit blijft gebeuren.",
       "sendAnyway": "Toch versturen",
       "refused": "Deze overboeking is geweigerd. Neem contact op met support als dit blijft gebeuren.",
       "unavailable": "Geld van je kaart afhalen is nog niet beschikbaar.",

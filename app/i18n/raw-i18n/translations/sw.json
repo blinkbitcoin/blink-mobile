@@ -3606,6 +3606,8 @@
       "earlierTransferInReview": "Tunakagua uhamisho wako wa mwisho wa {amount}, kwa hivyo huu haukutumwa. Wasiliana na usaidizi ikiwa haufiki hivi karibuni.",
       "transferReversed": "Uhamisho huu umerudi kwenye salio la kadi yako. Pochi yako ya Bitcoin haikupokea chochote.",
       "earlierTransferReversed": "Uhamisho wako wa mwisho wa {amount} umerudi kwenye salio la kadi yako, kwa hivyo huu haukutumwa. Jaribu tena ili kuutuma.",
+      "earlierTransferShort": "Salio la kadi yako halitoshi kwa uhamisho wako wa mwisho wa {amount}, kwa hivyo haukutumwa na huu pia haukutumwa.",
+      "earlierTransferRefused": "Uhamisho wako wa mwisho wa {amount} ulikataliwa, kwa hivyo haukutumwa na huu pia haukutumwa. Wasiliana na usaidizi ikiwa itaendelea kutokea.",
       "sendAnyway": "Tuma hata hivyo",
       "refused": "Uhamisho huu umekataliwa. Wasiliana na usaidizi ikiwa hili litaendelea kutokea.",
       "unavailable": "Kuhamisha pesa kutoka kwenye kadi yako bado hakupatikani.",

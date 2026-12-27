@@ -3606,6 +3606,8 @@
       "earlierTransferInReview": "Provjeravamo vaš posljednji prijenos od {amount}, pa ovaj nije poslan. Obratite se podršci ako uskoro ne stigne.",
       "transferReversed": "Ovaj prijenos vraćen je na saldo kartice. Vaš Bitcoin novčanik nije ništa primio.",
       "earlierTransferReversed": "Vaš posljednji prijenos od {amount} vraćen je na saldo kartice, pa ovaj nije poslan. Pokušajte ponovno da ga pošaljete.",
+      "earlierTransferShort": "Saldo kartice ne pokriva vaš posljednji prijenos od {amount}, pa nije poslan, a ni ovaj.",
+      "earlierTransferRefused": "Vaš posljednji prijenos od {amount} je odbijen, pa nije poslan, a ni ovaj. Obratite se podršci ako se to nastavi.",
       "sendAnyway": "Ipak pošalji",
       "refused": "Ovaj prijenos je odbijen. Obratite se podršci ako se to ponovi.",
       "unavailable": "Prijenos novca s kartice još nije dostupan.",

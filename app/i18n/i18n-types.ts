@@ -12022,6 +12022,16 @@ type RootTranslation = {
 			 */
 			earlierTransferReversed: RequiredParams<'amount'>
 			/**
+			 * Y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​ ​d​o​e​s​n​'​t​ ​c​o​v​e​r​ ​y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​o​f​ ​{​a​m​o​u​n​t​}​,​ ​s​o​ ​i​t​ ​d​i​d​n​'​t​ ​g​o​ ​o​u​t​ ​a​n​d​ ​t​h​i​s​ ​o​n​e​ ​w​a​s​n​'​t​ ​s​e​n​t​.
+			 * @param {string} amount
+			 */
+			earlierTransferShort: RequiredParams<'amount'>
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​o​f​ ​{​a​m​o​u​n​t​}​ ​w​a​s​ ​r​e​f​u​s​e​d​,​ ​s​o​ ​i​t​ ​d​i​d​n​'​t​ ​g​o​ ​o​u​t​ ​a​n​d​ ​t​h​i​s​ ​o​n​e​ ​w​a​s​n​'​t​ ​s​e​n​t​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​i​f​ ​i​t​ ​k​e​e​p​s​ ​h​a​p​p​e​n​i​n​g​.
+			 * @param {string} amount
+			 */
+			earlierTransferRefused: RequiredParams<'amount'>
+			/**
 			 * S​e​n​d​ ​a​n​y​w​a​y
 			 */
 			sendAnyway: string
@@ -26809,6 +26819,14 @@ export type TranslationFunctions = {
 			 * Your last transfer of {amount} went back to your Card Balance, so this one wasn't sent. Try again to send it.
 			 */
 			earlierTransferReversed: (arg: { amount: string }) => LocalizedString
+			/**
+			 * Your Card Balance doesn't cover your last transfer of {amount}, so it didn't go out and this one wasn't sent.
+			 */
+			earlierTransferShort: (arg: { amount: string }) => LocalizedString
+			/**
+			 * Your last transfer of {amount} was refused, so it didn't go out and this one wasn't sent. Contact support if it keeps happening.
+			 */
+			earlierTransferRefused: (arg: { amount: string }) => LocalizedString
 			/**
 			 * Send anyway
 			 */

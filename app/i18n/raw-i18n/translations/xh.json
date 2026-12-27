@@ -3606,6 +3606,8 @@
       "earlierTransferInReview": "Sihlola ukuthumela kwakho kokugqibela kwe-{amount}, ngoko oku akuthunyelwanga. Qhagamshelana nenkxaso ukuba akufiki kungekudala.",
       "transferReversed": "Oku kuthumela kubuyele kwibhalansi yekhadi lakho. I-wallet yakho ye-Bitcoin ayifumananga nto.",
       "earlierTransferReversed": "Ukuthumela kwakho kokugqibela kwe-{amount} kubuyele kwibhalansi yekhadi lakho, ngoko oku akuthunyelwanga. Zama kwakhona ukukuthumela.",
+      "earlierTransferShort": "Ibhalansi yekhadi lakho ayanele ukuthumela kwakho kokugqibela kwe-{amount}, ngoko akuthunyelwanga, nale ayithunyelwanga.",
+      "earlierTransferRefused": "Ukuthumela kwakho kokugqibela kwe-{amount} kwaliwe, ngoko akuthunyelwanga, nale ayithunyelwanga. Qhagamshelana nenkxaso ukuba kuyaqhubeka.",
       "sendAnyway": "Thumela noko",
       "refused": "Le ntlawulo yaliwe. Qhagamshelana nenkxaso ukuba iyaqhubeka isenzeka.",
       "unavailable": "Ukususa imali ekhadini lakho akukafumaneki okwangoku.",

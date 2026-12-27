@@ -3606,6 +3606,8 @@
       "earlierTransferInReview": "Estem revisant la teva última transferència de {amount}, així que aquesta no s'ha enviat. Contacta amb el suport si no arriba aviat.",
       "transferReversed": "Aquesta transferència ha tornat al saldo de la teva targeta. No s'ha pagat res a la teva cartera de Bitcoin.",
       "earlierTransferReversed": "La teva última transferència de {amount} ha tornat al saldo de la teva targeta, així que aquesta no s'ha enviat. Torna-ho a provar per enviar-la.",
+      "earlierTransferShort": "El saldo de la teva targeta no cobreix la teva última transferència de {amount}, així que no s'ha enviat i aquesta tampoc.",
+      "earlierTransferRefused": "La teva última transferència de {amount} s'ha rebutjat, així que no s'ha enviat i aquesta tampoc. Contacta amb el suport si continua passant.",
       "sendAnyway": "Envia igualment",
       "refused": "Aquesta transferència s'ha rebutjat. Contacta amb el suport si continua passant.",
       "unavailable": "Encara no es poden treure fons de la teva targeta.",

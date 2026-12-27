@@ -106,9 +106,21 @@ describe("card withdrawal machine", () => {
       })
     })
 
-    it("asks again when the member's choice was about another move", () => {
-      const elsewhere = choiceFor(EarlierMoveChoice.Retry, "key-9")
-      expect(onSwipe(kept(attempt()), elsewhere).step).toEqual(askedAbout(attempt()))
+    /** Another confirmation finished it while the member was asked. */
+    it("sends nothing on a retry of a kept move that changed while the member was asked", () => {
+      const retry = choiceFor(EarlierMoveChoice.Retry)
+      const changedMoves = [
+        kept(null),
+        kept(attempt({ answeredAs: "done", isOutcomeShown: true })),
+        kept(attempt({ answeredAs: "onItsWay", isOutcomeShown: true })),
+        kept(attempt({ idempotencyKey: "key-7" })),
+      ]
+      for (const changed of changedMoves) {
+        expect(onSwipe(changed, retry)).toEqual({
+          state: changed,
+          step: { kind: "tell", message: { kind: "error" } },
+        })
+      }
     })
 
     it("shows a completed move whose outcome wasn't seen, and forgets it", () => {
@@ -270,12 +282,28 @@ describe("card withdrawal machine", () => {
         ctx({ amountSats: 5000 }),
       )
 
-    it("sends the new move once the kept one was refused for good", () => {
-      expect(settle(refusal(WithdrawalRefusal.Disabled))).toEqual({
+    /** The member was told it was on its way, so they hear that it didn't go out. */
+    it("forgets one refused for good, telling it by its own amount, and sends nothing", () => {
+      const onItsWay = attempt({ answeredAs: "onItsWay", isOutcomeShown: true })
+      expect(settle(refusal(WithdrawalRefusal.InsufficientBalance), onItsWay)).toEqual({
         state: kept(null),
-        step: { kind: "sendNew" },
+        step: {
+          kind: "tell",
+          message: {
+            kind: "earlierRefusal",
+            code: WithdrawalRefusal.InsufficientBalance,
+            amountSats: 21420,
+          },
+        },
       })
-      expect(settle(status(Refused)).step).toEqual({ kind: "sendNew" })
+      expect(settle(status(Refused), onItsWay).step).toEqual({
+        kind: "tell",
+        message: {
+          kind: "earlierRefusal",
+          code: WithdrawalRefusal.Refused,
+          amountSats: 21420,
+        },
+      })
     })
 
     it("forgets one in review, telling it by its own amount, and sends nothing", () => {
@@ -386,15 +414,15 @@ describe("card withdrawal machine", () => {
       })
     })
 
-    it("forgets one refused for good, telling it, and sends nothing more", () => {
+    it("forgets one refused for good, telling it by its own amount, and sends nothing more", () => {
       expect(earlier(refusal(WithdrawalRefusal.InsufficientBalance))).toEqual({
         state: kept(null),
         step: {
           kind: "tell",
           message: {
-            kind: "refusal",
+            kind: "earlierRefusal",
             code: WithdrawalRefusal.InsufficientBalance,
-            message: "",
+            amountSats: 21420,
           },
         },
       })

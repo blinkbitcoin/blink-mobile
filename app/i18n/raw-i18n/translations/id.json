@@ -3606,6 +3606,8 @@
       "earlierTransferInReview": "Kami sedang memeriksa transfer terakhir Anda sebesar {amount}, jadi transfer ini tidak dikirim. Hubungi dukungan jika belum tiba dalam waktu dekat.",
       "transferReversed": "Transfer ini kembali ke saldo kartu Anda. Dompet Bitcoin Anda tidak menerima apa pun.",
       "earlierTransferReversed": "Transfer terakhir Anda sebesar {amount} kembali ke saldo kartu Anda, jadi transfer ini tidak dikirim. Coba lagi untuk mengirimnya.",
+      "earlierTransferShort": "Saldo kartu Anda tidak mencukupi transfer terakhir Anda sebesar {amount}, jadi transfer itu tidak dikirim dan transfer ini juga tidak.",
+      "earlierTransferRefused": "Transfer terakhir Anda sebesar {amount} ditolak, jadi transfer itu tidak dikirim dan transfer ini juga tidak. Hubungi dukungan jika terus terjadi.",
       "sendAnyway": "Tetap kirim",
       "refused": "Transfer ini ditolak. Hubungi dukungan jika ini terus terjadi.",
       "unavailable": "Memindahkan dana dari kartu Anda belum tersedia.",

@@ -3606,6 +3606,8 @@
       "earlierTransferInReview": "{amount} tutarındaki son transferini kontrol ediyoruz, bu yüzden bu gönderilmedi. Yakında ulaşmazsa destekle iletişime geç.",
       "transferReversed": "Bu transfer kart bakiyene geri döndü. Bitcoin cüzdanına bir şey gelmedi.",
       "earlierTransferReversed": "{amount} tutarındaki son transferin kart bakiyene geri döndü, bu yüzden bu gönderilmedi. Göndermek için tekrar dene.",
+      "earlierTransferShort": "Kart bakiyen {amount} tutarındaki son transferini karşılamıyor, bu yüzden o gönderilmedi, bu da gönderilmedi.",
+      "earlierTransferRefused": "{amount} tutarındaki son transferin reddedildi, bu yüzden o gönderilmedi, bu da gönderilmedi. Devam ederse destekle iletişime geç.",
       "sendAnyway": "Yine de gönder",
       "refused": "Bu transfer reddedildi. Tekrar olursa destekle iletişime geç.",
       "unavailable": "Kartından para aktarmak henüz mümkün değil.",

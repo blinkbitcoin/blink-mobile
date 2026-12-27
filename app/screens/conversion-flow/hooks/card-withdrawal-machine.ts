@@ -68,6 +68,7 @@ export type WithdrawalMessage =
   | { kind: "earlierInReview"; amountSats: number }
   | { kind: "reversed" }
   | { kind: "earlierReversed"; amountSats: number }
+  | { kind: "earlierRefusal"; code: string; amountSats: number }
   | { kind: "refusal"; code: string; message: string }
   | { kind: "error" }
   | { kind: "failure"; text: string }
@@ -135,6 +136,21 @@ const onUnansweredEarlier = (
   }
 }
 
+/** The member chose to send again a kept move that changed while they were asked, gone
+ *  or answered meanwhile: nothing goes out on that choice, least of all the move swiped. */
+const isRetryOfAnotherMove = (
+  current: CardWithdrawalAttempt | null,
+  acknowledgement: CardMoveAcknowledgement | undefined,
+): boolean => {
+  if (acknowledgement?.kind !== "earlierWithdrawal") return false
+  if (acknowledgement.choice !== EarlierMoveChoice.Retry) return false
+  const isStillUnanswered =
+    current !== null &&
+    !current.answeredAs &&
+    current.idempotencyKey === acknowledgement.idempotencyKey
+  return !isStillUnanswered
+}
+
 /**
  * A swipe on the confirmation: what the kept move leaves it to do.
  * - Answered but its outcome never seen: shown now, and nothing more moves. A finished
@@ -149,6 +165,9 @@ export const onSwipe = (
   ctx: WithdrawalContext,
 ): WithdrawalTransition => {
   const { current } = state
+  if (isRetryOfAnotherMove(current, ctx.acknowledgement)) {
+    return tell(state, { kind: "error" })
+  }
   if (!current) return { state, step: { kind: "sendNew" } }
   const isUnseenOutcome = Boolean(current.answeredAs && !current.isOutcomeShown)
   if (isUnseenOutcome) {
@@ -253,9 +272,21 @@ const onEarlierStatus = (
   return tell({ current: onItsWay }, { kind: "pending" })
 }
 
+/** A final refusal of an earlier move, named by its sats: the member was told it was on
+ *  its way, or chose to send it again. */
+const earlierRefusalOf = (
+  answer: WithdrawalAnswer,
+  amountSats: number,
+): WithdrawalMessage => ({
+  kind: "earlierRefusal",
+  code: answer.kind === "refusal" ? answer.code : WithdrawalRefusal.Refused,
+  amountSats,
+})
+
 /**
  * How blink-card answered the kept move, asked for before a new one goes out.
- * - Refused for good: nothing moved, so it's forgotten and the new move goes out.
+ * - Refused for good: nothing moved for it, so it's forgotten, the member is told by its
+ *   sats, and nothing more moves.
  * - Completed and seen as on its way: forgotten, and the new move goes out.
  * - Any other status: the member is told how it stands, and nothing more moves.
  * - Anything else: it stays kept, and nothing more moves.
@@ -266,7 +297,10 @@ const onSettleAnswer = (
   ctx: WithdrawalContext,
 ): WithdrawalTransition => {
   const { current } = state
-  if (!current || isFinalRefusal(answer)) return onSwipe(EMPTY, ctx)
+  if (!current) return onSwipe(EMPTY, ctx)
+  if (isFinalRefusal(answer)) {
+    return tell(EMPTY, earlierRefusalOf(answer, current.amountSats))
+  }
   /** Any other refusal of a kept move reads as an error: it isn't the move swiped. */
   if (answer.kind === "refusal") return tell(state, { kind: "error" })
   if (answer.kind !== "status") return tell(state, noOutcomeMessage(answer))
@@ -279,7 +313,8 @@ const onSettleAnswer = (
 /**
  * How blink-card answered an earlier move the member chose to send again, in place of
  * the move swiped, which doesn't go out.
- * - Refused for good: nothing moved, so it's forgotten.
+ * - Refused for good: nothing moved, so it's forgotten, and the member is told by its
+ *   sats.
  * - A status: the member is told how it stands.
  * - Anything else: it stays kept, and the next try asks the member again.
  */
@@ -288,7 +323,12 @@ const onEarlierAnswer = (
   answer: WithdrawalAnswer,
 ): WithdrawalTransition => {
   const { current } = state
-  if (isFinalRefusal(answer)) return tell(EMPTY, refusalOf(answer))
+  if (isFinalRefusal(answer)) {
+    const message = current
+      ? earlierRefusalOf(answer, current.amountSats)
+      : refusalOf(answer)
+    return tell(EMPTY, message)
+  }
   if (!current || answer.kind !== "status") return tell(state, noOutcomeMessage(answer))
   return onEarlierStatus(current, answer.status)
 }

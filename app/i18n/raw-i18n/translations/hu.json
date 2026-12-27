@@ -3606,6 +3606,8 @@
       "earlierTransferInReview": "Ellenőrizzük a legutóbbi {amount} összegű átutalásodat, ezért ezt nem küldtük el. Ha hamarosan nem érkezik meg, fordulj az ügyfélszolgálathoz.",
       "transferReversed": "Ez az átutalás visszakerült a kártyaegyenlegedre. A Bitcoin-tárcád nem kapott semmit.",
       "earlierTransferReversed": "A legutóbbi {amount} összegű átutalásod visszakerült a kártyaegyenlegedre, ezért ezt nem küldtük el. Próbáld újra az elküldéshez.",
+      "earlierTransferShort": "A kártyaegyenleged nem fedezi a legutóbbi {amount} összegű átutalásodat, ezért nem ment el, és ez sem.",
+      "earlierTransferRefused": "A legutóbbi {amount} összegű átutalásodat elutasították, ezért nem ment el, és ez sem. Ha ez továbbra is előfordul, fordulj az ügyfélszolgálathoz.",
       "sendAnyway": "Küldés mégis",
       "refused": "Ezt az átutalást elutasították. Ha újra megtörténik, fordulj az ügyfélszolgálathoz.",
       "unavailable": "A kártyádról még nem lehet pénzt átvinni.",

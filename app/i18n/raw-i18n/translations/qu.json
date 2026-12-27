@@ -3606,6 +3606,8 @@
       "earlierTransferInReview": "Qhipa {amount} apachiyniykita qhawachkayku, chayrayku kayqa manam apachisqachu. Mana pisillapi chayamuptinqa, yanapaqkunawan rimay.",
       "transferReversed": "Kay apachiyqa tarjetaykiq saldonmanmi kutirqan. Bitcoin billeteraykimanqa manam imapas chayamurqanchu.",
       "earlierTransferReversed": "Qhipa {amount} apachiyniykiqa tarjetaykiq saldonmanmi kutirqan, chayrayku kayqa manam apachisqachu. Apachinaykipaq wakmanta kallpachay.",
+      "earlierTransferShort": "Tarjetaykiq saldonqa qhipa {amount} apachiyniykipaqqa manam aypanchu, chayrayku manam apachisqachu, kaypas manam.",
+      "earlierTransferRefused": "Qhipa {amount} apachiyniykiqa mana chaskisqam karqan, chayrayku manam apachisqachu, kaypas manam. Kaqmanta kaqmanta kaptinqa, yanapaqkunawan rimay.",
       "sendAnyway": "Apachiy hinapas",
       "refused": "Kay apachiyqa mana chaskisqachu karqan. Kutipayaptinqa, yanapaqkunawan rimay.",
       "unavailable": "Tarjetaykimanta qullqi hurquyqa manaraq kanchu.",

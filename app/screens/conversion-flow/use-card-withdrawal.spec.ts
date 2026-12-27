@@ -73,6 +73,10 @@ const mockLL = {
       transferReversed: () => "This transfer went back to your Card Balance",
       earlierTransferReversed: ({ amount }: { amount: string }) =>
         `Your last transfer of ${amount} went back to your Card Balance`,
+      earlierTransferShort: ({ amount }: { amount: string }) =>
+        `Your Card Balance doesn't cover your last transfer of ${amount}`,
+      earlierTransferRefused: ({ amount }: { amount: string }) =>
+        `Your last transfer of ${amount} was refused`,
     },
   },
 }
@@ -835,7 +839,9 @@ describe("useCardWithdrawal with an unanswered move kept and another one swiped"
       await retryEarlier(result)
 
       expect(sentRequests()).toEqual([{ amountSats: 21420, idempotencyKey: "key-0" }])
-      expect(result.current.errorMessage).toBe("Not enough on the card")
+      expect(result.current.errorMessage).toBe(
+        "Your Card Balance doesn't cover your last transfer of 21420 SAT",
+      )
       expect(await kept()).toBeNull()
     })
 
@@ -940,6 +946,24 @@ describe("useCardWithdrawal with an unanswered move kept and another one swiped"
 
 describe("useCardWithdrawal asking for a kept move on its way before another one", () => {
   beforeEach(resetMocks)
+
+  /** The member was told it was on its way: they hear that it didn't go out. */
+  it("tells one refused since by its own amount, and sends nothing more", async () => {
+    keep(keptAttempt({ answeredAs: CardMoveOutcome.OnItsWay, isOutcomeShown: true }))
+    mockWithdraw.mockRejectedValueOnce(refusal("CARD_WITHDRAWAL_REFUSED"))
+    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
+
+    await act(async () => {
+      await result.current.execute({ amountSats: 5000 })
+    })
+
+    expect(sentRequests()).toEqual([{ amountSats: 21420, idempotencyKey: "key-0" }])
+    expect(result.current.errorMessage).toBe(
+      "Your last transfer of 21420 SAT was refused",
+    )
+    expect(mockUuid).not.toHaveBeenCalled()
+    expect(await kept()).toBeNull()
+  })
 
   const onItsWay = () =>
     keptAttempt({ answeredAs: CardMoveOutcome.OnItsWay, isOutcomeShown: true })
@@ -1190,6 +1214,31 @@ describe("useCardWithdrawal with what's kept changing under it", () => {
       { amountSats: 21420, idempotencyKey: "key-0" },
       { amountSats: 21420, idempotencyKey: "key-0" },
     ])
+  })
+
+  /** Support hears of it even with no confirmation left to tell the member. */
+  it("reports a withdrawal left in review whose answer reached no confirmation", async () => {
+    let answer: (value: unknown) => void = () => undefined
+    mockWithdraw.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve
+      }),
+    )
+    const first = renderHook(() => useCardWithdrawal({ onSuccess }))
+    let pending: Promise<void> = Promise.resolve()
+    await act(async () => {
+      pending = first.result.current.execute({ amountSats: 21420 })
+    })
+    first.unmount()
+
+    await act(async () => {
+      answer(withdrawalAt(CardCollateralWithdrawalStatus.InReview))
+      await pending
+    })
+
+    expect(mockRecordAppError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Card withdrawal in review" }),
+    )
   })
 
   it("marks nothing seen before a move ended on its confirmation", async () => {

@@ -3606,6 +3606,8 @@
             "earlierTransferInReview": "Stiamo controllando il tuo ultimo trasferimento di {amount}, quindi questo non è stato inviato. Contatta l’assistenza se non arriva presto.",
             "transferReversed": "Questo trasferimento è tornato sul saldo della carta. Il tuo portafoglio Bitcoin non ha ricevuto nulla.",
             "earlierTransferReversed": "Il tuo ultimo trasferimento di {amount} è tornato sul saldo della carta, quindi questo non è stato inviato. Riprova per inviarlo.",
+            "earlierTransferShort": "Il saldo della carta non copre il tuo ultimo trasferimento di {amount}, quindi non è stato inviato e nemmeno questo.",
+            "earlierTransferRefused": "Il tuo ultimo trasferimento di {amount} è stato rifiutato, quindi non è stato inviato e nemmeno questo. Contatta l’assistenza se continua a succedere.",
             "sendAnyway": "Invia comunque",
             "refused": "Questo trasferimento è stato rifiutato. Contatta l’assistenza se succede di nuovo.",
             "unavailable": "Spostare fondi dalla carta non è ancora disponibile.",

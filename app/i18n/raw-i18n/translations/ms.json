@@ -3606,6 +3606,8 @@
       "earlierTransferInReview": "Kami sedang menyemak pemindahan terakhir anda sebanyak {amount}, jadi pemindahan ini tidak dihantar. Hubungi sokongan jika ia tidak tiba tidak lama lagi.",
       "transferReversed": "Pemindahan ini kembali ke baki kad anda. Dompet Bitcoin anda tidak menerima apa-apa.",
       "earlierTransferReversed": "Pemindahan terakhir anda sebanyak {amount} kembali ke baki kad anda, jadi pemindahan ini tidak dihantar. Cuba lagi untuk menghantarnya.",
+      "earlierTransferShort": "Baki kad anda tidak mencukupi untuk pemindahan terakhir anda sebanyak {amount}, jadi ia tidak dihantar dan yang ini juga tidak.",
+      "earlierTransferRefused": "Pemindahan terakhir anda sebanyak {amount} ditolak, jadi ia tidak dihantar dan yang ini juga tidak. Hubungi sokongan jika ia terus berlaku.",
       "sendAnyway": "Hantar juga",
       "refused": "Pemindahan ini telah ditolak. Hubungi sokongan jika ia terus berlaku.",
       "unavailable": "Memindahkan dana keluar dari kad anda belum tersedia.",

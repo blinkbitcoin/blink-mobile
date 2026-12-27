@@ -3606,6 +3606,8 @@
       "earlierTransferInReview": "Vi tjekker din seneste overførsel på {amount}, så denne blev ikke sendt. Kontakt support, hvis den ikke kommer snart.",
       "transferReversed": "Denne overførsel gik tilbage til din kortsaldo. Din Bitcoin-tegnebog fik intet.",
       "earlierTransferReversed": "Din seneste overførsel på {amount} gik tilbage til din kortsaldo, så denne blev ikke sendt. Prøv igen for at sende den.",
+      "earlierTransferShort": "Din kortsaldo dækker ikke din seneste overførsel på {amount}, så den blev ikke sendt, og det blev denne heller ikke.",
+      "earlierTransferRefused": "Din seneste overførsel på {amount} blev afvist, så den blev ikke sendt, og det blev denne heller ikke. Kontakt support, hvis det bliver ved med at ske.",
       "sendAnyway": "Send alligevel",
       "refused": "Denne overførsel blev afvist. Kontakt support, hvis det bliver ved med at ske.",
       "unavailable": "Det er endnu ikke muligt at flytte penge fra dit kort.",

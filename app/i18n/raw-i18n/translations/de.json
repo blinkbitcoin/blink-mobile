@@ -3606,6 +3606,8 @@
             "earlierTransferInReview": "Wir prüfen Ihre letzte Überweisung über {amount}, daher wurde diese nicht gesendet. Wenden Sie sich an den Support, wenn sie nicht bald ankommt.",
             "transferReversed": "Diese Überweisung ging zurück auf Ihr Kartenguthaben. Ihre Bitcoin-Wallet hat nichts erhalten.",
             "earlierTransferReversed": "Ihre letzte Überweisung über {amount} ging zurück auf Ihr Kartenguthaben, daher wurde diese nicht gesendet. Versuchen Sie es erneut, um sie zu senden.",
+            "earlierTransferShort": "Ihr Kartenguthaben deckt Ihre letzte Überweisung über {amount} nicht, daher wurde sie nicht gesendet und diese auch nicht.",
+            "earlierTransferRefused": "Ihre letzte Überweisung über {amount} wurde abgelehnt, daher wurde sie nicht gesendet und diese auch nicht. Wenden Sie sich an den Support, wenn das weiter passiert.",
             "sendAnyway": "Trotzdem senden",
             "refused": "Diese Überweisung wurde abgelehnt. Wenden Sie sich an den Support, wenn das wieder passiert.",
             "unavailable": "Geld von Ihrer Karte zu verschieben ist noch nicht verfügbar.",

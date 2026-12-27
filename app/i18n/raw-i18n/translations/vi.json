@@ -3606,6 +3606,8 @@
       "earlierTransferInReview": "Chúng tôi đang kiểm tra giao dịch chuyển gần nhất {amount} của bạn, nên giao dịch này chưa được gửi. Hãy liên hệ hỗ trợ nếu tiền không đến sớm.",
       "transferReversed": "Giao dịch chuyển này đã quay lại số dư thẻ của bạn. Ví Bitcoin của bạn chưa nhận được gì.",
       "earlierTransferReversed": "Giao dịch chuyển gần nhất {amount} của bạn đã quay lại số dư thẻ, nên giao dịch này chưa được gửi. Hãy thử lại để gửi.",
+      "earlierTransferShort": "Số dư thẻ của bạn không đủ cho giao dịch chuyển gần nhất {amount}, nên giao dịch đó chưa được gửi và giao dịch này cũng vậy.",
+      "earlierTransferRefused": "Giao dịch chuyển gần nhất {amount} của bạn đã bị từ chối, nên giao dịch đó chưa được gửi và giao dịch này cũng vậy. Hãy liên hệ hỗ trợ nếu vẫn tiếp tục xảy ra.",
       "sendAnyway": "Vẫn gửi",
       "refused": "Giao dịch chuyển này đã bị từ chối. Hãy liên hệ hỗ trợ nếu việc này tiếp tục xảy ra.",
       "unavailable": "Chưa thể chuyển tiền ra khỏi thẻ của bạn.",

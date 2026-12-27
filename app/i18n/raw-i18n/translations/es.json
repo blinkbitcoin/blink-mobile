@@ -3606,6 +3606,8 @@
             "earlierTransferInReview": "Estamos revisando tu última transferencia de {amount}, así que esta no se envió. Contacta a soporte si no llega pronto.",
             "transferReversed": "Esta transferencia volvió al saldo de tu tarjeta. Tu billetera de Bitcoin no recibió nada.",
             "earlierTransferReversed": "Tu última transferencia de {amount} volvió al saldo de tu tarjeta, así que esta no se envió. Inténtalo de nuevo para enviarla.",
+            "earlierTransferShort": "El saldo de tu tarjeta no cubre tu última transferencia de {amount}, así que no se envió y esta tampoco.",
+            "earlierTransferRefused": "Tu última transferencia de {amount} fue rechazada, así que no se envió y esta tampoco. Contacta a soporte si sigue pasando.",
             "sendAnyway": "Enviar igual",
             "refused": "Esta transferencia fue rechazada. Contacta a soporte si vuelve a pasar.",
             "unavailable": "Todavía no se puede sacar dinero de tu tarjeta.",
