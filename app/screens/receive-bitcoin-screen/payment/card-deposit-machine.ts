@@ -69,6 +69,9 @@ export type CardDepositState = {
   /** A payment reached a deposit. It never goes back: from then on nothing is handed
    *  out, minted or edited, whatever blink-card says next. */
   hasPaymentArrived: boolean
+  /** The mint blink-card hasn't answered yet, also one for an amount changed since: it
+   *  still takes the account's turn to mint, so no other mint starts before it answers. */
+  mintInFlightId?: number
 }
 
 export type CardDepositEvent =
@@ -217,6 +220,32 @@ const railAfterStatus = ({
   }
 }
 
+type MintAnswer = Extract<CardDepositEvent, { type: "MINT_ANSWERED" }>
+
+/** A mint's answer lands only on the rail still minting it: one for an amount changed
+ *  since is dropped. */
+const onMintAnswered = (state: CardDepositState, event: MintAnswer): CardDepositState => {
+  const rail = state.rails[event.rail]
+  const isThisMint = rail.kind === "minting" && rail.mintId === event.mintId
+  if (!isThisMint) return state
+  if (state.hasPaymentArrived) return withRail(state, event.rail, IDLE)
+  if (event.intent) {
+    return withRail(state, event.rail, { kind: "open", intent: event.intent })
+  }
+  const error = event.error ?? { message: "No deposit was minted" }
+  if (error.code === RATE_LIMIT_EXCEEDED) {
+    const seconds = Math.max(
+      MIN_RETRY_SECONDS,
+      error.retryAfterSeconds ?? FALLBACK_RETRY_SECONDS,
+    )
+    return withRail(state, event.rail, {
+      kind: "waiting",
+      retryAfterMs: seconds * 1000,
+    })
+  }
+  return withRail(state, event.rail, { kind: "refused", error })
+}
+
 export const cardDepositReducer = (
   state: CardDepositState,
   event: CardDepositEvent,
@@ -252,30 +281,16 @@ export const cardDepositReducer = (
 
     case "MINT_STARTED": {
       const isQueued = state.rails[event.rail].kind === "queued"
-      if (!isQueued) return state
-      return withRail(state, event.rail, { kind: "minting", mintId: event.mintId })
+      const isMintInFlight = state.mintInFlightId !== undefined
+      if (!isQueued || isMintInFlight) return state
+      const started = { ...state, mintInFlightId: event.mintId }
+      return withRail(started, event.rail, { kind: "minting", mintId: event.mintId })
     }
 
     case "MINT_ANSWERED": {
-      const rail = state.rails[event.rail]
-      const isThisMint = rail.kind === "minting" && rail.mintId === event.mintId
-      if (!isThisMint) return state
-      if (state.hasPaymentArrived) return withRail(state, event.rail, IDLE)
-      if (event.intent) {
-        return withRail(state, event.rail, { kind: "open", intent: event.intent })
-      }
-      const error = event.error ?? { message: "No deposit was minted" }
-      if (error.code === RATE_LIMIT_EXCEEDED) {
-        const seconds = Math.max(
-          MIN_RETRY_SECONDS,
-          error.retryAfterSeconds ?? FALLBACK_RETRY_SECONDS,
-        )
-        return withRail(state, event.rail, {
-          kind: "waiting",
-          retryAfterMs: seconds * 1000,
-        })
-      }
-      return withRail(state, event.rail, { kind: "refused", error })
+      const isMintInFlight = state.mintInFlightId === event.mintId
+      const answered = isMintInFlight ? { ...state, mintInFlightId: undefined } : state
+      return onMintAnswered(answered, event)
     }
 
     case "RETRY_DUE": {
@@ -327,8 +342,9 @@ export const cardDepositReducer = (
 /** The rail to mint next: one at a time, the page the member sees first, since an
  *  account may mint one deposit every few seconds. */
 export const nextRailToMint = (state: CardDepositState): DepositRail | undefined => {
-  const isMinting = RAILS.some((rail) => state.rails[rail].kind === "minting")
-  if (isMinting) return undefined
+  const isRailMinting = RAILS.some((rail) => state.rails[rail].kind === "minting")
+  const isMintInFlight = isRailMinting || state.mintInFlightId !== undefined
+  if (isMintInFlight) return undefined
   const otherRail = isAddress(state.visibleRail)
     ? DepositRail.Invoice
     : DepositRail.Address

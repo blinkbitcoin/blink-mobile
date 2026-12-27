@@ -240,6 +240,50 @@ describe("the card deposit machine", () => {
       expect(next).toEqual(minting(2))
     })
 
+    /** The first mint still takes the account's turn to mint, so a second one would
+     *  be refused, or leave two deposits waiting. */
+    it("mints the new amount only once the mint for the earlier one answers", () => {
+      const started = run(
+        withRails({ [Invoice]: { kind: "queued" } }),
+        { type: "MINT_STARTED", rail: Invoice, mintId: 1 },
+        { type: "AMOUNT_SET", amount: amount(200) },
+      )
+
+      expect(started.rails[Invoice]).toEqual({ kind: "queued" })
+      expect(nextRailToMint(started)).toBeUndefined()
+      expect(run(started, { type: "MINT_STARTED", rail: Invoice, mintId: 2 })).toEqual(
+        started,
+      )
+
+      const answered = run(started, {
+        type: "MINT_ANSWERED",
+        rail: Invoice,
+        mintId: 1,
+        intent: intent("ln-old"),
+      })
+
+      expect(answered.rails[Invoice]).toEqual({ kind: "queued" })
+      expect(nextRailToMint(answered)).toBe(Invoice)
+      expect(
+        run(answered, { type: "MINT_STARTED", rail: Invoice, mintId: 2 }).rails[Invoice],
+      ).toEqual({ kind: "minting", mintId: 2 })
+    })
+
+    it("gives the turn back when the mint in flight is refused", () => {
+      const refused = run(
+        withRails({ [Invoice]: { kind: "queued" } }),
+        { type: "MINT_STARTED", rail: Invoice, mintId: 1 },
+        {
+          type: "MINT_ANSWERED",
+          rail: Invoice,
+          mintId: 1,
+          error: { code: "UNEXPECTED", message: "Refused" },
+        },
+      )
+
+      expect(refused.mintInFlightId).toBeUndefined()
+    })
+
     it("drops a deposit minted after a payment arrived", () => {
       const state = withRails(
         {
