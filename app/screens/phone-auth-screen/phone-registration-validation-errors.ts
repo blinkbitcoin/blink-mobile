@@ -8,6 +8,8 @@ export const ValidatePhoneCodeErrors = {
   CannotUpgradeToExistingAccount: "CannotUpgradeToExistingAccount",
   IpNotAllowed: "IpNotAllowed",
   PhoneNotAllowed: "PhoneNotAllowed",
+  PhoneAlreadyMigrated: "PhoneAlreadyMigrated",
+  PhoneRegionClosed: "PhoneRegionClosed",
   UnknownError: "UnknownError",
 } as const
 
@@ -31,6 +33,19 @@ export const mapGqlErrorsToValidatePhoneCodeErrors = (
   if (errors.some((error) => error.code === "TOO_MANY_REQUEST")) {
     return {
       type: ValidatePhoneCodeErrors.TooManyAttempts,
+    }
+  }
+
+  // Checked before the generic refusal: the server may send either with it.
+  if (errors.some((error) => error.code === "PHONE_ALREADY_MIGRATED_ERROR")) {
+    return {
+      type: ValidatePhoneCodeErrors.PhoneAlreadyMigrated,
+    }
+  }
+
+  if (errors.some((error) => error.code === "PHONE_REGION_CLOSED_TO_ONBOARD_ERROR")) {
+    return {
+      type: ValidatePhoneCodeErrors.PhoneRegionClosed,
     }
   }
 
@@ -86,6 +101,10 @@ export const mapValidatePhoneCodeErrorsToMessage = (
       return LL.PhoneLoginValidationScreen.errorIpNotAllowed()
     case ValidatePhoneCodeErrors.PhoneNotAllowed:
       return LL.PhoneLoginValidationScreen.errorPhoneNotAllowed()
+    case ValidatePhoneCodeErrors.PhoneAlreadyMigrated:
+      return LL.PhoneLoginValidationScreen.errorPhoneAlreadyMigrated()
+    case ValidatePhoneCodeErrors.PhoneRegionClosed:
+      return LL.PhoneLoginValidationScreen.errorPhoneRegionClosed()
     case ValidatePhoneCodeErrors.UnknownError:
     default:
       return LL.errors.generic() + (error.msg ? `: ${error.msg}` : "")
