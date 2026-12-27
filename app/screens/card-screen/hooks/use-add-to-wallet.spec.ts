@@ -796,6 +796,42 @@ describe('useAddToWallet for a card Google is still provisioning', () => {
     expect(result.current.canAddToWallet).toBe(false);
   });
 
+  it('holds the member for a while, then lets them go on and records the card once it lands', async () => {
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.Pending);
+    const cardId = newHeldCardId();
+
+    const { result } = await renderWithCard(cardId);
+    for (let recheck = 0; recheck < 9; recheck += 1) await waitForRecheck();
+    expect(result.current.isWalletSettling).toBe(true);
+    await waitForRecheck();
+
+    expect(result.current.isWalletSettling).toBe(false);
+    expect(result.current.canAddToWallet).toBe(false);
+    expect(result.current.isWalletUnavailable).toBe(false);
+
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld);
+    await waitForRecheck();
+
+    expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1);
+    expect(mockAddCardToWallet).not.toHaveBeenCalled();
+    expect(result.current.isWalletSettling).toBe(false);
+  });
+
+  it('holds the member again, as long, on a screen opened again', async () => {
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.Pending);
+    const first = await renderWithCard();
+    for (let recheck = 0; recheck < 10; recheck += 1) await waitForRecheck();
+    expect(first.result.current.isWalletSettling).toBe(false);
+    first.unmount();
+
+    const second = await renderWithCard();
+    expect(second.result.current.isWalletSettling).toBe(true);
+    for (let recheck = 0; recheck < 10; recheck += 1) await waitForRecheck();
+
+    expect(second.result.current.isWalletSettling).toBe(false);
+    expect(mockAddCardToWallet).not.toHaveBeenCalled();
+  });
+
   it('offers the add once Google drops the token', async () => {
     mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.Eligible);
 

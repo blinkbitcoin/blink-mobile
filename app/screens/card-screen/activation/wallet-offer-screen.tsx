@@ -19,7 +19,7 @@ export const CardWalletOfferScreen: React.FC = () => {
   const { isPending, moveOn } = useCardActivation({
     step: CardActivationStep.OfferOtherWay,
   })
-  /** Skip waits while the wallet is asked about the card, while Google is still
+  /** Skip waits while the wallet is asked about the card, for a while as Google is still
    *  provisioning it, while its record is under way and while an add runs, so a card
    *  that lands in the wallet is recorded before the member goes on. */
   const { canAddToWallet, isWalletUnavailable, isWalletSettling, addToWallet } =

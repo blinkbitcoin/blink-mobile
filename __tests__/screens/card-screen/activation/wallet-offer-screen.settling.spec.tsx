@@ -5,7 +5,7 @@ import { act, fireEvent, render } from "@testing-library/react-native"
 import { CardStatus, CardType } from "@app/graphql/generated"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { CardWalletOfferScreen } from "@app/screens/card-screen/activation/wallet-offer-screen"
-import { WalletEligibility } from "@app/screens/card-screen/types"
+import { WalletAddResult, WalletEligibility } from "@app/screens/card-screen/types"
 
 import { ContextForScreen } from "../../helper"
 
@@ -51,14 +51,17 @@ jest.mock("@app/hooks/use-card-activation", () => ({
 
 /** The wallet behind the app's own wallet hook, which the screen reads as it is. */
 const mockCheckWalletEligibility = jest.fn()
+const mockAddCardToWallet = jest.fn()
+const mockConfirmCardInWallet = jest.fn()
 jest.mock("@app/screens/card-screen/utils/wallet-provisioning", () => ({
   checkWalletEligibility: (...args: readonly unknown[]) =>
     mockCheckWalletEligibility(...args),
-  addCardToWallet: jest.fn(),
-  confirmCardInWallet: jest.fn(),
+  addCardToWallet: (...args: readonly unknown[]) => mockAddCardToWallet(...args),
+  confirmCardInWallet: (...args: readonly unknown[]) => mockConfirmCardInWallet(...args),
 }))
 
 const RECHECK_MS = 3000
+const PENDING_HOLD_MS = 30_000
 
 const renderScreen = () => (
   <ContextForScreen>
@@ -118,5 +121,37 @@ describe("CardWalletOfferScreen with the wallet hook behind it", () => {
     })
 
     expect(mockMoveOn).toHaveBeenCalledTimes(1)
+  })
+
+  it("gives Skip back to a member whose card Google keeps provisioning, and records it once it lands", async () => {
+    mockCards = [physicalCard]
+    mockConfirmCardInWallet.mockResolvedValue(WalletAddResult.Added)
+    const screen = render(renderScreen())
+    await act(async () => {})
+
+    await act(async () => {
+      jest.advanceTimersByTime(PENDING_HOLD_MS - RECHECK_MS)
+    })
+    await act(async () => {
+      fireEvent.press(screen.getByText("Skip for now"))
+    })
+    expect(mockMoveOn).not.toHaveBeenCalled()
+
+    await act(async () => {
+      jest.advanceTimersByTime(RECHECK_MS)
+    })
+    await act(async () => {
+      fireEvent.press(screen.getByText("Skip for now"))
+    })
+    expect(mockMoveOn).toHaveBeenCalledTimes(1)
+    expect(screen.queryByLabelText("Add to Apple Wallet")).toBeNull()
+
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld)
+    await act(async () => {
+      jest.advanceTimersByTime(RECHECK_MS)
+    })
+
+    expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1)
+    expect(mockAddCardToWallet).not.toHaveBeenCalled()
   })
 })

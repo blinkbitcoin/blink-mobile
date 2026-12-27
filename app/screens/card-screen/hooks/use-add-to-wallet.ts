@@ -32,6 +32,10 @@ const recordedHeldCardIds = new Set<string>();
 /** How often a card Google is still provisioning is looked at again. */
 const PENDING_WALLET_RECHECK_MS = 3000;
 
+/** How long a token Google is still provisioning holds the member: one that takes longer
+ *  is still watched, and recorded once it lands, but no longer keeps them from going on. */
+const PENDING_WALLET_HOLD_MS = 30_000;
+
 /** Where the shown card stands with the wallet, and with blink-card's record of it. */
 const WalletState = {
   /** No card to ask the wallet about yet. */
@@ -166,6 +170,16 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
   }, [walletCard, checkEligibility, settle]);
 
   const isProvisioning = walletState === WalletState.Provisioning;
+
+  /** Where the card stood once its token had held the member long enough. A new answer
+   *  is a new record, so a token left behind by a later add holds them again. */
+  const [heldLongEnough, setHeldLongEnough] = useState<typeof cardState>();
+  useEffect(() => {
+    if (!isProvisioning) return undefined;
+    const timer = setTimeout(() => setHeldLongEnough(cardState), PENDING_WALLET_HOLD_MS);
+    return () => clearTimeout(timer);
+  }, [isProvisioning, cardState]);
+  const isProvisioningHoldOver = isProvisioning && heldLongEnough === cardState;
 
   /** A token Google is still provisioning settles on its own, so the wallet is looked at
    *  again while the screen is in front. A check that fails is no news, so only the
@@ -315,9 +329,11 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
    *  or one Google is still provisioning, is not. */
   const isWalletUnavailable = walletState === WalletState.Unavailable;
   /** Where the card stands is still being worked out, or an add is running: nothing that
-   *  moves the member on should go ahead of it. */
+   *  moves the member on should go ahead of it, short of a token Google takes too long
+   *  to provision. */
   const isStateSettling = SETTLING_STATES.includes(walletState);
-  const isWalletSettling = isAdding || isStateSettling;
+  const isMemberHeld = isStateSettling && !isProvisioningHoldOver;
+  const isWalletSettling = isAdding || isMemberHeld;
 
   return { canAddToWallet, isWalletUnavailable, isWalletSettling, isAdding, addToWallet };
 };
