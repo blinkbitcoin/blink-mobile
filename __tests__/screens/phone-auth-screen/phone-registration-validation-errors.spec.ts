@@ -25,6 +25,8 @@ describe("mapGqlErrorsToValidatePhoneCodeErrors", () => {
       "PHONE_ACCOUNT_ALREADY_EXISTS_NEED_TO_SWEEP_FUNDS_ERROR",
       ValidatePhoneCodeErrors.CannotUpgradeToExistingAccount,
     ],
+    ["PHONE_ALREADY_MIGRATED_ERROR", ValidatePhoneCodeErrors.PhoneAlreadyMigrated],
+    ["PHONE_REGION_CLOSED_TO_ONBOARD_ERROR", ValidatePhoneCodeErrors.PhoneRegionClosed],
   ] as const
 
   for (const [code, type] of cases) {
@@ -32,6 +34,15 @@ describe("mapGqlErrorsToValidatePhoneCodeErrors", () => {
       expect(mapGqlErrorsToValidatePhoneCodeErrors(refusal(code))).toEqual({ type })
     })
   }
+
+  it("prefers the specific refusal when the generic one comes with it", () => {
+    expect(
+      mapGqlErrorsToValidatePhoneCodeErrors([
+        { code: "PHONE_NOT_ALLOWED_TO_ONBOARD_ERROR", message: "refused" },
+        { code: "PHONE_ALREADY_MIGRATED_ERROR", message: "refused" },
+      ]),
+    ).toEqual({ type: ValidatePhoneCodeErrors.PhoneAlreadyMigrated })
+  })
 
   it("keeps the server's words for a refusal it does not know", () => {
     expect(mapGqlErrorsToValidatePhoneCodeErrors(refusal("OTHER", "Nope"))).toEqual({
@@ -63,6 +74,14 @@ describe("mapValidatePhoneCodeErrorsToMessage", () => {
     [
       ValidatePhoneCodeErrors.PhoneNotAllowed,
       LL.PhoneLoginValidationScreen.errorPhoneNotAllowed(),
+    ],
+    [
+      ValidatePhoneCodeErrors.PhoneAlreadyMigrated,
+      LL.PhoneLoginValidationScreen.errorPhoneAlreadyMigrated(),
+    ],
+    [
+      ValidatePhoneCodeErrors.PhoneRegionClosed,
+      LL.PhoneLoginValidationScreen.errorPhoneRegionClosed(),
     ],
   ] as const
 

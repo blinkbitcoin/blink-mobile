@@ -3068,6 +3068,10 @@ const en: BaseTranslation = {
     errorIpNotAllowed:
       "This IP is from an unsupported country and accounts may not be created from it. If you are in a supported country but using a VPN, try deactivating it.",
     errorPhoneNotAllowed: "Accounts may not be created from this phone number.",
+    errorPhoneAlreadyMigrated:
+      "You already moved the account for this phone number to a non-custodial account. We're closing custodial accounts in your region, so a new one can't be opened with this number.",
+    errorPhoneRegionClosed:
+      "We're closing custodial accounts in your region, so a new one can't be opened with this phone number.",
     errorCannotUpgradeToExistingAccount:
       "This phone account already exists. Please log out of your trial account and then log in with your phone number.",
     header:

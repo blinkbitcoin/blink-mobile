@@ -9706,6 +9706,14 @@ type RootTranslation = {
 		 */
 		errorPhoneNotAllowed: string
 		/**
+		 * Y​o​u​ ​a​l​r​e​a​d​y​ ​m​o​v​e​d​ ​t​h​e​ ​a​c​c​o​u​n​t​ ​f​o​r​ ​t​h​i​s​ ​p​h​o​n​e​ ​n​u​m​b​e​r​ ​t​o​ ​a​ ​n​o​n​-​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​.​ ​W​e​'​r​e​ ​c​l​o​s​i​n​g​ ​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​s​ ​i​n​ ​y​o​u​r​ ​r​e​g​i​o​n​,​ ​s​o​ ​a​ ​n​e​w​ ​o​n​e​ ​c​a​n​'​t​ ​b​e​ ​o​p​e​n​e​d​ ​w​i​t​h​ ​t​h​i​s​ ​n​u​m​b​e​r​.
+		 */
+		errorPhoneAlreadyMigrated: string
+		/**
+		 * W​e​'​r​e​ ​c​l​o​s​i​n​g​ ​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​s​ ​i​n​ ​y​o​u​r​ ​r​e​g​i​o​n​,​ ​s​o​ ​a​ ​n​e​w​ ​o​n​e​ ​c​a​n​'​t​ ​b​e​ ​o​p​e​n​e​d​ ​w​i​t​h​ ​t​h​i​s​ ​p​h​o​n​e​ ​n​u​m​b​e​r​.
+		 */
+		errorPhoneRegionClosed: string
+		/**
 		 * T​h​i​s​ ​p​h​o​n​e​ ​a​c​c​o​u​n​t​ ​a​l​r​e​a​d​y​ ​e​x​i​s​t​s​.​ ​P​l​e​a​s​e​ ​l​o​g​ ​o​u​t​ ​o​f​ ​y​o​u​r​ ​t​r​i​a​l​ ​a​c​c​o​u​n​t​ ​a​n​d​ ​t​h​e​n​ ​l​o​g​ ​i​n​ ​w​i​t​h​ ​y​o​u​r​ ​p​h​o​n​e​ ​n​u​m​b​e​r​.
 		 */
 		errorCannotUpgradeToExistingAccount: string
@@ -24348,6 +24356,14 @@ export type TranslationFunctions = {
 		 * Accounts may not be created from this phone number.
 		 */
 		errorPhoneNotAllowed: () => LocalizedString
+		/**
+		 * You already moved the account for this phone number to a non-custodial account. We're closing custodial accounts in your region, so a new one can't be opened with this number.
+		 */
+		errorPhoneAlreadyMigrated: () => LocalizedString
+		/**
+		 * We're closing custodial accounts in your region, so a new one can't be opened with this phone number.
+		 */
+		errorPhoneRegionClosed: () => LocalizedString
 		/**
 		 * This phone account already exists. Please log out of your trial account and then log in with your phone number.
 		 */

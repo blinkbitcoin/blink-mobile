@@ -79,6 +79,8 @@ const ValidatePhoneCodeErrors = {
   CannotUpgradeToExistingAccount: "CannotUpgradeToExistingAccount",
   IpNotAllowed: "IpNotAllowed",
   PhoneNotAllowed: "PhoneNotAllowed",
+  PhoneAlreadyMigrated: "PhoneAlreadyMigrated",
+  PhoneRegionClosed: "PhoneRegionClosed",
   UnknownError: "UnknownError",
 } as const
 
@@ -102,6 +104,19 @@ const mapGqlErrorsToValidatePhoneCodeErrors = (
   if (errors.some((error) => error.code === "TOO_MANY_REQUEST")) {
     return {
       type: ValidatePhoneCodeErrors.TooManyAttempts,
+    }
+  }
+
+  // Checked before the generic refusal: the server may send either with it.
+  if (errors.some((error) => error.code === "PHONE_ALREADY_MIGRATED_ERROR")) {
+    return {
+      type: ValidatePhoneCodeErrors.PhoneAlreadyMigrated,
+    }
+  }
+
+  if (errors.some((error) => error.code === "PHONE_REGION_CLOSED_TO_ONBOARD_ERROR")) {
+    return {
+      type: ValidatePhoneCodeErrors.PhoneRegionClosed,
     }
   }
 
@@ -157,11 +172,22 @@ const mapValidatePhoneCodeErrorsToMessage = (
       return LL.PhoneLoginValidationScreen.errorIpNotAllowed()
     case ValidatePhoneCodeErrors.PhoneNotAllowed:
       return LL.PhoneLoginValidationScreen.errorPhoneNotAllowed()
+    case ValidatePhoneCodeErrors.PhoneAlreadyMigrated:
+      return LL.PhoneLoginValidationScreen.errorPhoneAlreadyMigrated()
+    case ValidatePhoneCodeErrors.PhoneRegionClosed:
+      return LL.PhoneLoginValidationScreen.errorPhoneRegionClosed()
     case ValidatePhoneCodeErrors.UnknownError:
     default:
       return LL.errors.generic() + (error.msg ? ` Error Message: ${error.msg}` : "")
   }
 }
+
+/** Refusals a code sent another way can't change, so the screen doesn't suggest one. */
+const NO_OTHER_CHANNEL_HINT: ReadonlySet<ValidatePhoneCodeErrorsType> = new Set([
+  ValidatePhoneCodeErrors.CannotUpgradeToExistingAccount,
+  ValidatePhoneCodeErrors.PhoneAlreadyMigrated,
+  ValidatePhoneCodeErrors.PhoneRegionClosed,
+])
 
 export type ValidatePhoneCodeErrorsType =
   (typeof ValidatePhoneCodeErrors)[keyof typeof ValidatePhoneCodeErrors]
@@ -356,8 +382,7 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
               <GaloyErrorBox errorMessage={errorMessage} />
             </View>
           )}
-          {error?.type ===
-          ValidatePhoneCodeErrors.CannotUpgradeToExistingAccount ? null : (
+          {error?.type && NO_OTHER_CHANNEL_HINT.has(error.type) ? null : (
             <View style={styles.marginBottom}>
               <GaloyInfo>
                 {LL.PhoneLoginValidationScreen.sendViaOtherChannel({
