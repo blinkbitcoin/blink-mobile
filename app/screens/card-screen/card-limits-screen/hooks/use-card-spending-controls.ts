@@ -201,6 +201,11 @@ type PendingToggles = Partial<Record<ToggleCategory, boolean>>
 /** What a save's request carries, for its answer to be told apart from a newer save's. */
 type SaveContext = { save: number }
 
+/** The latest save of each card's controls, kept across screens: a save past its
+ *  deadline on a screen left since can still land after one made on the screen opened
+ *  again, and only the latest save's answer is written into the cache. */
+const latestSaveByCard = new Map<string, number>()
+
 export const useCardSpendingControls = (cardId: string) => {
   const isAuthed = useIsAuthed()
   const { LL } = useI18nContext()
@@ -216,13 +221,16 @@ export const useCardSpendingControls = (cardId: string) => {
    *  the failure that held the controls back is refused too, before any render. */
   const controlsReadRef = useRef<ControlsRead>("settled")
   const latestReadRef = useRef(0)
-  /** The latest save's number. A save past its deadline may still land after a newer one,
-   *  and an answer overtaken that way is not written into the cache. */
-  const latestSaveRef = useRef(0)
-  const isOvertakenSave = useCallback((context: DefaultContext | undefined) => {
-    const save = context?.save
-    return save !== undefined && save !== latestSaveRef.current
-  }, [])
+  const isOvertakenSave = useCallback(
+    (context: DefaultContext | undefined) => {
+      const save = context?.save
+      return save !== undefined && save !== latestSaveByCard.get(cardId)
+    },
+    [cardId],
+  )
+  /** A read owed while a save is out waits for it to settle: answered before the server
+   *  takes that save, it could write over the save's answer. */
+  const isReadOwedRef = useRef(false)
   const markControlsRead = useCallback((state: ControlsRead) => {
     controlsReadRef.current = state
     setControlsRead(state)
@@ -337,6 +345,23 @@ export const useCardSpendingControls = (cardId: string) => {
   /** No save starts while the controls are held back or another save is out. */
   const isSaveRefused = () => controlsReadRef.current !== "settled" || isSavingRef.current
 
+  const owesRead = () => {
+    isReadOwedRef.current = true
+  }
+  const readOnceSaved = useCallback(() => {
+    if (isSavingRef.current) {
+      owesRead()
+      return
+    }
+    readControlsAgain()
+  }, [readControlsAgain])
+  const endSave = useCallback(() => {
+    isSavingRef.current = false
+    if (!isReadOwedRef.current) return
+    isReadOwedRef.current = false
+    readControlsAgain()
+  }, [readControlsAgain])
+
   /** A refusal from the server leaves the controls as they were. A save lost on the
    *  network, answered with nothing or past its deadline may still have landed, so the
    *  controls are held back until the server says what it holds, and the save settles
@@ -347,20 +372,20 @@ export const useCardSpendingControls = (cardId: string) => {
       mutate: (context: SaveContext) => Promise<FetchResult<T>>,
       failureMessage: string,
     ): Promise<boolean> => {
-      latestSaveRef.current += 1
-      const context = { save: latestSaveRef.current }
+      const context = { save: (latestSaveByCard.get(cardId) ?? 0) + 1 }
+      latestSaveByCard.set(cardId, context.save)
       const saving = mutate(context)
       try {
         const answer = await answerWithin(saving, CONTROLS_SAVE_TIMEOUT_MS)
         const isTimedOut = answer === SAVE_TIMED_OUT
         if (isTimedOut) {
           toastShow({ message: failureMessage, LL })
-          /** Landing after a newer save, it wrote nothing: the controls are read again,
-           *  since the server may have taken it last. */
+          /** Settling after a newer save, it wrote nothing, and its answer may be lost:
+           *  the controls are read again, since the server may have taken it last. */
           const readIfOvertaken = () => {
-            if (isOvertakenSave(context)) readControlsAgain()
+            if (isOvertakenSave(context)) readOnceSaved()
           }
-          saving.then(readIfOvertaken, () => undefined)
+          saving.then(readIfOvertaken, readIfOvertaken)
         } else {
           const { data: result, errors } = answer
           if (errors) {
@@ -379,7 +404,7 @@ export const useCardSpendingControls = (cardId: string) => {
       await readControlsAgain()
       return false
     },
-    [LL, readControlsAgain, isOvertakenSave],
+    [LL, cardId, readControlsAgain, isOvertakenSave, readOnceSaved],
   )
 
   const saveLimit = useCallback(
@@ -391,7 +416,7 @@ export const useCardSpendingControls = (cardId: string) => {
       setUpdatingLimit(slot)
       const isSaved = await applyUpdate(mutate, LL.CardFlow.CardLimits.limitUpdateError())
       setUpdatingLimit(null)
-      isSavingRef.current = false
+      endSave()
 
       if (isSaved) {
         toastShow({
@@ -401,7 +426,7 @@ export const useCardSpendingControls = (cardId: string) => {
         })
       }
     },
-    [applyUpdate, LL],
+    [applyUpdate, LL, endSave],
   )
 
   /** An emptied field lifts the limit, since a limit is optional and the backend only
@@ -483,9 +508,9 @@ export const useCardSpendingControls = (cardId: string) => {
         delete stillPending[category]
         return stillPending
       })
-      isSavingRef.current = false
+      endSave()
     },
-    [applyUpdate, cardSpendingToggleSet, cardId, LL],
+    [applyUpdate, cardSpendingToggleSet, cardId, LL, endSave],
   )
 
   return {

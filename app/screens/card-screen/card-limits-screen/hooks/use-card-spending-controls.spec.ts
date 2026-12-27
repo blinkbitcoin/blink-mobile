@@ -226,6 +226,14 @@ const cachedCard = (cache: InMemoryCache) =>
 
 const cacheUpdateOf = (useMutation: jest.Mock) => useMutation.mock.calls[0][0].update
 
+const savedLimitOf = (limitCents: number) => ({
+  data: {
+    cardSpendingLimitSet: {
+      limit: { __typename: "SpendingLimit", ...ATM_DAILY, limitCents },
+    },
+  },
+})
+
 const findWindowIn = (card: ReturnType<typeof cachedCard>, slot: LimitSlot) =>
   card?.spendingControls.windows.find(
     ({ category, period }) => category === slot.category && period === slot.period,
@@ -1026,6 +1034,102 @@ describe("useCardSpendingControls saves", () => {
         await act(async () => {
           late.resolve(lateAnswer)
         })
+        expect(mockRefetch).toHaveBeenCalledTimes(2)
+      } finally {
+        jest.useRealTimers()
+      }
+    })
+
+    /** The screen was left and opened again meanwhile. */
+    it("writes nothing from a save past its deadline on a screen left since, once a newer one answered", async () => {
+      jest.useFakeTimers()
+      try {
+        const late = deferred<typeof savedLimit>()
+        mockLimitSet.mockReturnValueOnce(late.promise)
+        const cache = cacheWith(controlsWithLimits)
+        const first = renderHook(() => useCardSpendingControls("card-1"))
+        act(() => {
+          first.result.current.updateLimit(ATM_DAILY, "300")
+        })
+        await act(async () => {
+          jest.advanceTimersByTime(20_000)
+        })
+        const firstUpdate = cacheUpdateOf(mockUseLimitSetMutation)
+        first.unmount()
+
+        const second = renderHook(() => useCardSpendingControls("card-1"))
+        await act(async () => {
+          await second.result.current.updateLimit(ATM_DAILY, "350.50")
+        })
+        const [[{ context: overtaken }]] = mockLimitSet.mock.calls
+        firstUpdate(cache, savedLimitOf(30000), { context: overtaken })
+
+        expect(findWindowIn(cachedCard(cache), ATM_DAILY)?.limitCents).toBe(20000)
+      } finally {
+        jest.useRealTimers()
+      }
+    })
+
+    /** Answered before the server takes the save out, the read could write over it. */
+    it("waits for a newer save to settle before reading the controls a save overtaken by it calls for", async () => {
+      jest.useFakeTimers()
+      try {
+        const late = deferred<typeof savedLimit>()
+        const newer = deferred<typeof savedLimit>()
+        mockLimitSet.mockReturnValueOnce(late.promise).mockReturnValueOnce(newer.promise)
+        const { result } = renderHook(() => useCardSpendingControls("card-1"))
+        act(() => {
+          result.current.updateLimit(ATM_DAILY, "300")
+        })
+        await act(async () => {
+          jest.advanceTimersByTime(20_000)
+        })
+        expect(mockRefetch).toHaveBeenCalledTimes(1)
+
+        let newerSave: Promise<void> = Promise.resolve()
+        await act(async () => {
+          newerSave = result.current.updateLimit(ATM_DAILY, "350.50")
+        })
+        await act(async () => {
+          late.resolve(savedLimitOf(30000))
+        })
+        expect(mockRefetch).toHaveBeenCalledTimes(1)
+
+        await act(async () => {
+          newer.resolve(savedLimit)
+          await newerSave
+        })
+        expect(mockRefetch).toHaveBeenCalledTimes(2)
+      } finally {
+        jest.useRealTimers()
+      }
+    })
+
+    it("reads the controls again when a save past its deadline is lost after a newer one answered", async () => {
+      jest.useFakeTimers()
+      try {
+        let loseLate: (error: Error) => void = () => undefined
+        mockLimitSet.mockReturnValueOnce(
+          new Promise((_, reject) => {
+            loseLate = reject
+          }),
+        )
+        const { result } = renderHook(() => useCardSpendingControls("card-1"))
+        act(() => {
+          result.current.updateLimit(ATM_DAILY, "300")
+        })
+        await act(async () => {
+          jest.advanceTimersByTime(20_000)
+        })
+        await act(async () => {
+          await result.current.updateLimit(ATM_DAILY, "350.50")
+        })
+        expect(mockRefetch).toHaveBeenCalledTimes(1)
+
+        await act(async () => {
+          loseLate(networkFailure())
+        })
+
         expect(mockRefetch).toHaveBeenCalledTimes(2)
       } finally {
         jest.useRealTimers()
