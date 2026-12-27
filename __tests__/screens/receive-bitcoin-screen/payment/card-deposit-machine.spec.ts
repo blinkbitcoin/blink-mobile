@@ -269,6 +269,91 @@ describe("the card deposit machine", () => {
       ).toEqual({ kind: "minting", mintId: 2 })
     })
 
+    describe("while another rail's mint is in flight", () => {
+      const invoiceMinting = () =>
+        run(withRails({ [Invoice]: { kind: "queued" } }), {
+          type: "MINT_STARTED",
+          rail: Invoice,
+          mintId: 1,
+        })
+      const invoiceAnswered = {
+        type: "MINT_ANSWERED",
+        rail: Invoice,
+        mintId: 1,
+        intent: intent("ln-1"),
+      } as const
+
+      it("queues the address its page opens, and mints it once the invoice answers", () => {
+        const opened = run(invoiceMinting(), { type: "PAGE_SHOWN", rail: Address })
+
+        expect(opened.rails[Address]).toEqual({ kind: "queued" })
+        expect(nextRailToMint(opened)).toBeUndefined()
+        expect(nextRailToMint(run(opened, invoiceAnswered))).toBe(Address)
+      })
+
+      it("queues a rail whose wait ran out without minting it yet", () => {
+        const waited = run(
+          withRails(
+            {
+              [Invoice]: { kind: "queued" },
+              [Address]: { kind: "waiting", retryAfterMs: 1000 },
+            },
+            { isAddressWanted: true },
+          ),
+          { type: "MINT_STARTED", rail: Invoice, mintId: 1 },
+          { type: "RETRY_DUE", rail: Address },
+        )
+
+        expect(waited.rails[Address]).toEqual({ kind: "queued" })
+        expect(nextRailToMint(waited)).toBeUndefined()
+      })
+
+      it("queues a rail asked to mint again without minting it yet", () => {
+        const refused: RailState = {
+          kind: "refused",
+          error: { code: "UNEXPECTED", message: "Refused" },
+        }
+        const askedAgain = run(
+          withRails(
+            { [Invoice]: { kind: "queued" }, [Address]: refused },
+            { isAddressWanted: true },
+          ),
+          { type: "MINT_STARTED", rail: Invoice, mintId: 1 },
+          { type: "MINT_AGAIN", rail: Address },
+        )
+
+        expect(askedAgain.rails[Address]).toEqual({ kind: "queued" })
+        expect(nextRailToMint(askedAgain)).toBeUndefined()
+      })
+
+      it("mints nothing more once a payment arrives, and gives the turn back on the answer", () => {
+        const crediting = run(
+          withRails(
+            { [Invoice]: open("ln-1"), [Address]: { kind: "queued" } },
+            { isAddressWanted: true },
+          ),
+          { type: "MINT_STARTED", rail: Address, mintId: 2 },
+          status(Invoice, "ln-1", {
+            value: CardCollateralDepositIntentStatus.Processing,
+          }),
+        )
+
+        expect(crediting.rails[Address]).toEqual({ kind: "idle" })
+        expect(crediting.mintInFlightId).toBe(2)
+
+        const answered = run(crediting, {
+          type: "MINT_ANSWERED",
+          rail: Address,
+          mintId: 2,
+          intent: intent("oc-1"),
+        })
+
+        expect(answered.mintInFlightId).toBeUndefined()
+        expect(answered.rails[Address]).toEqual({ kind: "idle" })
+        expect(nextRailToMint(answered)).toBeUndefined()
+      })
+    })
+
     it("gives the turn back when the mint in flight is refused", () => {
       const refused = run(
         withRails({ [Invoice]: { kind: "queued" } }),
