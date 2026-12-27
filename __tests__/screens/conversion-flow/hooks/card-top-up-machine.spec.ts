@@ -245,6 +245,14 @@ describe("card top-up machine", () => {
       })
     })
 
+    it("keeps an unseen paid deposit still waiting for its payment as seen, telling it's still being confirmed", () => {
+      const unseen = paid({ isOutcomeShown: false })
+      expect(onDepositStatus(state(unseen), beforeMove(Pending), ctx())).toEqual({
+        state: state(paid()),
+        step: { kind: "tell", message: { kind: "pending" } },
+      })
+    })
+
     it("asks the wallet about a paid deposit that expired with no payment credited after", () => {
       expect(onDepositStatus(state(paid()), beforeMove(Expired), ctx())).toEqual({
         state: state(paid()),
@@ -397,6 +405,13 @@ describe("card top-up machine", () => {
     it("keeps a deposit the wallet paid long ago that blink-card has no credit for with support, and asks the member", () => {
       expect(onWalletRecord(state(paid()), TxStatus.Success, ctx())).toEqual({
         state: state(null, paid()),
+        step: askedAbout("intent-0"),
+      })
+    })
+
+    it("keeps a deposit never known paid that the wallet paid long ago with support, and asks the member", () => {
+      expect(onWalletRecord(state(attempt()), TxStatus.Success, ctx())).toEqual({
+        state: state(null, attempt()),
         step: askedAbout("intent-0"),
       })
     })
