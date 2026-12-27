@@ -202,8 +202,10 @@ const useRailStatus = ({ rail, state, dispatch, endsAt }: RailStatusParams) => {
   readRef.current = read
   const railState = state.rails[rail]
   const isAwaitingExpiryRead = railState.kind === "expired" && !railState.isConfirmed
+  const awaitedExpiresAt = isAwaitingExpiryRead ? railState.intent.expiresAt : undefined
   useEffect(() => {
-    if (!isAwaitingExpiryRead) return undefined
+    if (awaitedExpiresAt === undefined) return undefined
+    const endsAtMs = Date.parse(awaitedExpiresAt)
     let isActive = true
     let retryTimer: ReturnType<typeof setTimeout> | undefined
     const readExpiry = async () => {
@@ -213,21 +215,26 @@ const useRailStatus = ({ rail, state, dispatch, endsAt }: RailStatusParams) => {
         retryTimer = setTimeout(readExpiry, EXPIRY_READ_RETRY_MS)
         return
       }
+      const readAtMs = Date.now()
       dispatch({
         type: "STATUS_READ",
         rail,
         intentId: fresh.intentId,
         status: fresh.status,
         creditedSats: fresh.creditedSats,
-        readAtMs: Date.now(),
+        readAtMs,
       })
+      /** The countdown reads zero for the last part of its last second, so a read taken
+       *  then can't tell the deposit ran out: it's read again at its real end. */
+      const msToEnd = endsAtMs - readAtMs
+      if (msToEnd > 0) retryTimer = setTimeout(readExpiry, msToEnd)
     }
     readExpiry()
     return () => {
       isActive = false
       clearTimeout(retryTimer)
     }
-  }, [isAwaitingExpiryRead, rail, dispatch])
+  }, [awaitedExpiresAt, rail, dispatch])
 }
 
 /**

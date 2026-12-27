@@ -189,6 +189,9 @@ describe("useCardDepositRequest", () => {
     await settle()
     act(() => result.current?.setAmount(TWENTY_CENTS))
     await settle()
+
+    expect(mockCreate.mock.calls).toEqual([[100, Lightning]])
+
     await act(async () => {
       answerFirst({
         intent: {
@@ -201,6 +204,10 @@ describe("useCardDepositRequest", () => {
     })
     await settle()
 
+    expect(mockCreate.mock.calls).toEqual([
+      [100, Lightning],
+      [200, Lightning],
+    ])
     expect(result.current?.info?.data?.paymentRequest).toBe("lnbc200")
   })
 
@@ -289,6 +296,32 @@ describe("useCardDepositRequest", () => {
 
       expect(mockCreate.mock.calls.at(-1)).toEqual([100, Lightning])
       expect(result.current?.state).toBe(PaymentRequestState.Created)
+    })
+
+    /** The countdown reads zero for the last part of its last second. */
+    it("reads again at the invoice's real end when a read just before it still has it waiting, then offers a new one", async () => {
+      jest.useFakeTimers()
+      mintEachTime(() => new Date(Date.now() + 500).toISOString())
+      mockRead.mockResolvedValue({
+        intentId: "LIGHTNING-1",
+        status: CardCollateralDepositIntentStatus.Pending,
+      })
+      const { result } = renderRequest()
+
+      act(() => result.current?.setAmount(TEN_CENTS))
+      await settle()
+
+      expect(mockRead).toHaveBeenCalledTimes(1)
+      expect(result.current?.state).toBe(PaymentRequestState.Loading)
+
+      await act(async () => {
+        jest.advanceTimersByTime(500)
+      })
+      await settle()
+
+      expect(mockRead).toHaveBeenCalledTimes(2)
+      expect(result.current?.state).toBe(PaymentRequestState.Expired)
+      expect(typeof result.current?.regenerateInvoice).toBe("function")
     })
 
     it("keeps reading while blink-card doesn't answer, offering nothing meanwhile", async () => {
