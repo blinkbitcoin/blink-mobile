@@ -134,6 +134,21 @@ describe("the request kept unpaid", () => {
 
     expect(readUnpaidReplacement("card-1", "lost-home")).toBeUndefined()
   })
+
+  it("is gone once forgotten by its own id", () => {
+    keepUnpaidReplacement("card-1", "lost-home", "r-1")
+    forgetUnpaidReplacement("card-1", "r-1")
+
+    expect(readUnpaidReplacement("card-1", "lost-home")).toBeUndefined()
+  })
+
+  /** An older payment that ends after a newer attempt kept its own request. */
+  it("stays when another request's id is forgotten", () => {
+    keepUnpaidReplacement("card-1", "lost-office", "r-2")
+    forgetUnpaidReplacement("card-1", "r-1")
+
+    expect(readUnpaidReplacement("card-1", "lost-office")).toBe("r-2")
+  })
 })
 
 describe("usePayReplacement", () => {

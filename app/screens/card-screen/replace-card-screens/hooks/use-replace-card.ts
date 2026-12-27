@@ -153,10 +153,10 @@ export const useReplaceCard = () => {
       if (!isMounted()) return ALREADY_REQUESTED;
 
       const errorsLL = LL.CardFlow.ReplaceCard.errors;
-      const cleared = await cancelOpenReplacement(request.cardId);
+      const cleared = await cancelOpenReplacement(request.cardId, isMounted);
+      if (!isMounted()) return FAILED;
       switch (cleared) {
         case CancelOpenReplacementOutcome.Cleared: {
-          if (!isMounted()) return FAILED;
           /** Asked once more only: a request opened again meanwhile stays. */
           const retried = await sendReplace(request);
           const isStillRequested = retried.outcome === ReplaceCardOutcome.AlreadyRequested;

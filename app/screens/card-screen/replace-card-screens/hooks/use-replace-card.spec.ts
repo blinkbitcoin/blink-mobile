@@ -172,7 +172,7 @@ describe('useReplaceCard', () => {
         outcome: ReplaceCardOutcome.Requested,
         replacementId: 'r-2',
       });
-      expect(mockCancelOpen).toHaveBeenCalledWith('card-123');
+      expect(mockCancelOpen).toHaveBeenCalledWith('card-123', expect.any(Function));
       expect(mockMutate).toHaveBeenCalledTimes(2);
       expect(toastShow).not.toHaveBeenCalled();
     });

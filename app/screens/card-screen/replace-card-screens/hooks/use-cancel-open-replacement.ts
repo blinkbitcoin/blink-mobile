@@ -83,8 +83,13 @@ export const useCancelOpenReplacement = () => {
   )
   const [cancelMutation, { loading: cancelLoading }] = useCardReplacementCancelMutation()
 
+  /** `isCurrent` says whether the visit that asked still stands: one left while the open
+   *  request was read cancels nothing, since a newer visit may have asked for it. */
   const cancelOpenReplacement = useCallback(
-    async (cardId: string): Promise<CancelOpenReplacementOutcomeType> => {
+    async (
+      cardId: string,
+      isCurrent: () => boolean,
+    ): Promise<CancelOpenReplacementOutcomeType> => {
       try {
         const { data, error } = await readOpenReplacement()
         if (error) return CancelOpenReplacementOutcome.Failed
@@ -98,6 +103,8 @@ export const useCancelOpenReplacement = () => {
           forgetUnpaidReplacement(cardId)
           return CancelOpenReplacementOutcome.Cleared
         }
+
+        if (!isCurrent()) return CancelOpenReplacementOutcome.Failed
 
         const { data: canceledData, errors } = await cancelMutation({
           variables: { input: { replacementId: open.id } },

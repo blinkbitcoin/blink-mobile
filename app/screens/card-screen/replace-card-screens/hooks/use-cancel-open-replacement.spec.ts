@@ -57,11 +57,13 @@ const canceled = {
 
 const refusal = (code: string) => new GraphQLError("refused", { extensions: { code } })
 
+const isStillCurrent = () => true
+
 const cancelOpen = async () => {
   const { result } = renderHook(() => useCancelOpenReplacement())
   let outcome: CancelOpenReplacementOutcomeType | undefined
   await act(async () => {
-    outcome = await result.current.cancelOpenReplacement("card-1")
+    outcome = await result.current.cancelOpenReplacement("card-1", isStillCurrent)
   })
   return outcome
 }
@@ -114,6 +116,36 @@ describe("useCancelOpenReplacement", () => {
     await cancelOpen()
 
     expect(readUnpaidReplacement("card-1", "lost-home")).toBeUndefined()
+  })
+
+  /** A newer visit may have asked for the open request meanwhile. */
+  it("cancels nothing once the visit that asked was left while the open request was read", async () => {
+    let answerRead: (value: unknown) => void = () => undefined
+    mockReadOpen.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answerRead = resolve
+      }),
+    )
+    let isCurrent = true
+    const { result } = renderHook(() => useCancelOpenReplacement())
+    let outcome: CancelOpenReplacementOutcomeType | undefined
+    let pending: Promise<void> = Promise.resolve()
+    await act(async () => {
+      pending = result.current
+        .cancelOpenReplacement("card-1", () => isCurrent)
+        .then((answer) => {
+          outcome = answer
+        })
+    })
+
+    isCurrent = false
+    await act(async () => {
+      answerRead(cardsWith(unpaid))
+      await pending
+    })
+
+    expect(mockCancel).not.toHaveBeenCalled()
+    expect(outcome).toBe(CancelOpenReplacementOutcome.Failed)
   })
 
   it("clears without a cancel when the card has no open request anymore", async () => {

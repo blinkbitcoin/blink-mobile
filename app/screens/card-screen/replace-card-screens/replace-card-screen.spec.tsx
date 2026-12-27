@@ -2661,6 +2661,26 @@ describe('ReplaceCardScreen payment', () => {
     expect(rendered.getByText('Not enough in your Card Balance')).toBeTruthy();
   });
 
+  /** The member went back to change the address while the request was asked for. */
+  it('pays nothing for a request asked for on a confirmation left since', async () => {
+    let answerRequest: (value: unknown) => void = () => undefined;
+    mockCardReplace.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerRequest = resolve;
+        }),
+    );
+    const rendered = await renderReplaceScreen();
+    await reachConfirm(rendered);
+    await pressText(rendered, 'Pay $100.00');
+
+    await goBack();
+    await act(async () => answerRequest(REQUESTED));
+
+    expect(mockPayReplacement).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
   it('shows the fee and pays it from the button', async () => {
     const rendered = await renderReplaceScreen();
     await reachConfirm(rendered);
@@ -2793,6 +2813,31 @@ describe('ReplaceCardScreen payment', () => {
 
       expect(mockPayReplacement).toHaveBeenNthCalledWith(2, 'r-1');
       expect(mockReplace).toHaveBeenCalledWith('cardStatusScreen', expect.anything());
+    });
+
+    it("offers to add funds once blink-card finds it short where the app didn't, until the balance moves", async () => {
+      mockPayReplacement.mockResolvedValueOnce('shortOfBalance');
+
+      const rendered = await renderReplaceScreen();
+      await reachConfirm(rendered);
+      expect(rendered.queryByText('Not enough in your Card Balance')).toBeNull();
+      await pressText(rendered, 'Pay $100.00');
+
+      expect(rendered.getByText('Not enough in your Card Balance')).toBeTruthy();
+      await pressText(rendered, 'Add funds');
+      expect(mockNavigate).toHaveBeenCalledWith('conversionDetails', {
+        destination: CARD,
+      });
+
+      mockAvailableSats = 600_000;
+      await rendered.rerender(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+
+      expect(rendered.queryByText('Not enough in your Card Balance')).toBeNull();
     });
 
     it('holds the payment once blink-card found it short and the app reads it short', async () => {

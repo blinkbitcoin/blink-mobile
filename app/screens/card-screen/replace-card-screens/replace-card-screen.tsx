@@ -14,7 +14,7 @@ import { type RouteProp, useNavigation, useRoute } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useShippingAddressData } from '../card-shipping-address-screen/hooks';
 import { SteppedCardLayout } from '../stepped-card-layout';
@@ -182,6 +182,18 @@ export const ReplaceCardScreen: React.FC = () => {
     : undefined;
   const hasKeptRequest = keptReplacementId !== undefined;
   const isPaymentHeld = isBalanceShortOfFee && !hasKeptRequest;
+
+  /** blink-card found the balance short at its own price: the step says so, with a way
+   *  to add funds, until the balance or the price the app has moves. */
+  const [balanceRefusal, setBalanceRefusal] = useState<{
+    availableSats: number | undefined;
+    feeSats: number | undefined;
+  }>();
+  const isRefusedAtThisBalance =
+    balanceRefusal !== undefined &&
+    balanceRefusal.availableSats === availableSats &&
+    balanceRefusal.feeSats === feeSats;
+  const isShortOfBalanceShown = isPaymentHeld || isRefusedAtThisBalance;
   /** Once the card is seen unlocked, the flow's lock is gone for good: a later freeze is
    *  the member's own. */
   const isReplacedCardKnown = replacedCard !== undefined;
@@ -349,6 +361,14 @@ export const ReplaceCardScreen: React.FC = () => {
     [cardId, readFlowLock, handLockToRequest, replaceCard, LL],
   );
 
+  /** Each time the member reaches the confirmation or leaves it is a visit of its own. A
+   *  request asked for on a visit left since goes no further: going back to change the
+   *  address while it's asked for never pays the one that was shown. */
+  const confirmVisitRef = useRef(0);
+  useEffect(() => {
+    confirmVisitRef.current += 1;
+  }, [currentStep]);
+
   /** A physical card's replacement is paid from the Card Balance as it's asked for. A
    *  payment that didn't go through, or whose answer was lost, keeps the request: it may
    *  be charged, and paying again takes it without charging twice. */
@@ -357,6 +377,8 @@ export const ReplaceCardScreen: React.FC = () => {
     /** Fails closed on the same checks that enable the button. */
     if (!isRequestReady) return;
     if (isPaymentHeld) return;
+
+    const visit = confirmVisitRef.current;
 
     /** A lost or stolen card is read again right before its request goes, and locked
      *  again if it's active: an earlier decision's unlock may have landed since the
@@ -373,27 +395,28 @@ export const ReplaceCardScreen: React.FC = () => {
     const replacementId = await requestReplacement(requestKey, request);
     if (!replacementId) return;
 
+    /** A screen or a confirmation left meanwhile pays nothing: the request waits unpaid,
+     *  and the same choices get it back from blink-card. */
+    const isVisitLeft = !isMounted() || confirmVisitRef.current !== visit;
+    if (isVisitLeft) return;
+
     /** blink-card doesn't charge or send a virtual card's replacement yet. */
     if (isVirtualCard) {
       finishRequest();
       return;
     }
 
-    /** A screen left meanwhile pays nothing: the request waits unpaid, and the same
-     *  choices get it back from blink-card. */
-    if (!isMounted()) return;
-
     keepUnpaidReplacement(cardId, requestKey, replacementId);
     const outcome = await payReplacement(replacementId);
     const isRequestWaiting = outcome === PayReplacementOutcome.NotPaid;
-    if (!isRequestWaiting) forgetUnpaidReplacement(cardId);
+    if (!isRequestWaiting) forgetUnpaidReplacement(cardId, replacementId);
 
     switch (outcome) {
       case PayReplacementOutcome.Paid:
         finishRequest();
         break;
       /** blink-card found the balance short at its own price and charged nothing: the
-       *  step reads it again and holds the payment until funds are added. */
+       *  step says so with a way to add funds, and reads the balance again. */
       case PayReplacementOutcome.ShortOfBalance:
         toastShow({
           message: LL.CardFlow.ReplaceCard.Confirm.shortOfBalanceDescription({
@@ -401,6 +424,7 @@ export const ReplaceCardScreen: React.FC = () => {
           }),
           LL,
         });
+        if (isMounted()) setBalanceRefusal({ availableSats, feeSats });
         refetchBalance().catch(() => undefined);
         break;
       /** The payment told the member why: the next tap pays the kept request again, or
@@ -424,6 +448,8 @@ export const ReplaceCardScreen: React.FC = () => {
     payReplacement,
     LL,
     replacementFee,
+    availableSats,
+    feeSats,
     refetchBalance,
   ]);
 
@@ -543,7 +569,7 @@ export const ReplaceCardScreen: React.FC = () => {
             isVirtualCard={isVirtualCard}
             shippingAddress={shippingAddress}
             replacementFee={replacementFee}
-            isShortOfBalance={isPaymentHeld}
+            isShortOfBalance={isShortOfBalanceShown}
             onAddFunds={addFunds}
           />
         );
@@ -560,7 +586,7 @@ export const ReplaceCardScreen: React.FC = () => {
     isVirtualCard,
     shippingAddress,
     replacementFee,
-    isPaymentHeld,
+    isShortOfBalanceShown,
     addFunds,
   ]);
 
