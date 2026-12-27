@@ -117,6 +117,17 @@ const makeNetwork = async () => {
   );
   const isWaiting = (operationName: string) =>
     pending.some((request) => request.operationName === operationName);
+  const waitingCount = (operationName: string) =>
+    pending.filter((request) => request.operationName === operationName).length;
+  /** Answers the latest request of the operation, leaving earlier ones open. */
+  const answerLatest = async (operationName: string, reply: Answer) => {
+    const index = pending.map((request) => request.operationName).lastIndexOf(operationName);
+    if (index < 0) throw new Error(`no ${operationName} request is waiting for an answer`);
+    const [request] = pending.splice(index, 1);
+    await act(async () => {
+      request.settle(reply);
+    });
+  };
   const answer = async (operationName: string, reply: Answer) => {
     const index = pending.findIndex((request) => request.operationName === operationName);
     if (index < 0) throw new Error(`no ${operationName} request is waiting for an answer`);
@@ -125,7 +136,7 @@ const makeNetwork = async () => {
       request.settle(reply);
     });
   };
-  return { link, answer, isWaiting };
+  return { link, answer, answerLatest, isWaiting, waitingCount };
 };
 
 const renderControls = (client: ApolloClient) =>
@@ -183,6 +194,49 @@ describe('useCardSpendingControls under a real client', () => {
 
     await waitFor(() => expect(result.current.hasControls).toBe(true));
     expect(result.current.windowOf(ATM_DAILY)?.limitCents).toBeNull();
+  });
+
+  /** A first read stalled past its deadline is still out: the retry asks the server
+   *  again rather than waiting on it, and its late answer changes nothing. */
+  describe('with the first read stalled', () => {
+    beforeEach(() => {
+      jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('sends the retry to the server, shows its answer and drops the stalled one', async () => {
+      const network = makeNetwork();
+      const client = new ApolloClient({ link: network.link, cache: createCache() });
+      const { result } = renderControls(client);
+      await act(async () => {});
+      expect(network.waitingCount('cardSpendingControls')).toBe(1);
+
+      await act(async () => {
+        jest.advanceTimersByTime(20_000);
+      });
+      expect(result.current.hasControlsFailed).toBe(true);
+
+      await act(async () => {
+        result.current.retryControls();
+      });
+      expect(network.waitingCount('cardSpendingControls')).toBe(2);
+
+      await network.answerLatest('cardSpendingControls', {
+        data: controlsWithDailyLimit(30000),
+      });
+      await act(async () => {});
+      expect(result.current.hasControls).toBe(true);
+      expect(result.current.windowOf(ATM_DAILY)?.limitCents).toBe(30000);
+
+      await network.answer('cardSpendingControls', {
+        data: controlsWithDailyLimit(10000),
+      });
+      await act(async () => {});
+      expect(result.current.windowOf(ATM_DAILY)?.limitCents).toBe(30000);
+    });
   });
 
   /** Apollo keeps the card from before when the read fails, limit included, so this is the

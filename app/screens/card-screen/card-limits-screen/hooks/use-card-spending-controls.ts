@@ -213,12 +213,15 @@ export const useCardSpendingControls = (cardId: string) => {
   }, [])
 
   /** notifyOnNetworkStatusChange reopens `loading` for a retry, so the screen shows it
-   *  running instead of leaving the failure on screen until the answer. */
+   *  running instead of leaving the failure on screen until the answer. A retry goes out
+   *  on its own rather than joining a read past its deadline that is still out, which
+   *  Apollo would otherwise wait on again; the read it replaces is dropped. */
   const { data, loading, refetch } = useCardSpendingControlsQuery({
     skip: !isAuthed,
     fetchPolicy: "network-only",
     nextFetchPolicy: "cache-first",
     notifyOnNetworkStatusChange: true,
+    context: { queryDeduplication: false },
   })
   const [cardSpendingLimitSet] = useCardSpendingLimitSetMutation({
     update: (cache, { data: result }) => {
