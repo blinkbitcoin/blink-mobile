@@ -75,6 +75,12 @@ const carryOut = (effect: SessionEffect) => {
 
 export type TwoFactorEnforcementState = {
   tier: TwoFactorTier
+  /** The tier the balance the account holds now calls for, without the tier reached
+   *  before: what the server weighs when the authenticator is turned off. None until
+   *  this session's fresh read lands. */
+  balanceTier: TwoFactorTier
+  /** Whether that fresh read has landed, so the balance tier can be trusted. */
+  isBalanceTierKnown: boolean
   /** The tier the account still owes, None once it holds an authenticator. */
   unmetTier: TwoFactorTier
   /** Whether the prompts apply to the active account: the console has them on, and the
@@ -137,6 +143,8 @@ export type TwoFactorEnforcementState = {
 
 const INERT_STATE: TwoFactorEnforcementState = {
   tier: TwoFactorTier.None,
+  balanceTier: TwoFactorTier.None,
+  isBalanceTierKnown: false,
   unmetTier: TwoFactorTier.None,
   isEnforced: false,
   hasAuthenticator: false,
@@ -459,6 +467,8 @@ export const TwoFactorEnforcementProvider: React.FC<React.PropsWithChildren> = (
   const contextValue = useMemo(
     () => ({
       tier,
+      balanceTier,
+      isBalanceTierKnown: !isAwaitingFreshRead,
       unmetTier,
       isEnforced,
       hasAuthenticator,
@@ -483,6 +493,8 @@ export const TwoFactorEnforcementProvider: React.FC<React.PropsWithChildren> = (
     }),
     [
       tier,
+      balanceTier,
+      isAwaitingFreshRead,
       unmetTier,
       isEnforced,
       hasAuthenticator,
