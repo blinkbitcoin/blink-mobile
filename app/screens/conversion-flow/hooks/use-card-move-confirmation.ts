@@ -5,16 +5,30 @@ export type CardMoveConfirmation = {
   /** The sats of a kept top-up support is looking at, which may still be credited. None
    *  when what's kept can't be read. */
   pendingAmountSats?: number
+  /** The sats of a kept withdrawal blink-card never answered, which the member sends
+   *  again or replaces with this one. */
+  earlierAmountSats?: number
 }
+
+/** What the member chose for a kept withdrawal blink-card never answered. */
+export const EarlierMoveChoice = {
+  /** Sent again under its own key, in place of the move swiped. */
+  Retry: "retry",
+  /** Forgotten, and the move swiped goes out. */
+  Replace: "replace",
+} as const
+
+export type EarlierMoveChoice = (typeof EarlierMoveChoice)[keyof typeof EarlierMoveChoice]
 
 /**
  * What the member confirmed, tied to what they were shown: the deposit support is looking
- * at, or a kept move that can't be read. Once what's kept is something else, the move
- * asks again.
+ * at, a kept move that can't be read, or what to do with a kept withdrawal blink-card
+ * never answered. Once what's kept is something else, the move asks again.
  */
 export type CardMoveAcknowledgement =
   | { kind: "failedDeposit"; intentId: string }
   | { kind: "unreadable" }
+  | { kind: "earlierWithdrawal"; idempotencyKey: string; choice: EarlierMoveChoice }
 
 type HeldMove<Request> = {
   request: Request

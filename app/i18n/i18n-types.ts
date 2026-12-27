@@ -11991,6 +11991,37 @@ type RootTranslation = {
 			 */
 			earlierTransferUnreadable: string
 			/**
+			 * S​e​n​d​ ​y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​a​g​a​i​n​?
+			 */
+			earlierTransferUnansweredTitle: string
+			/**
+			 * W​e​ ​d​i​d​n​'​t​ ​h​e​a​r​ ​b​a​c​k​ ​a​b​o​u​t​ ​y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​o​f​ ​{​a​m​o​u​n​t​}​,​ ​s​o​ ​i​t​ ​m​a​y​ ​n​o​t​ ​h​a​v​e​ ​g​o​n​e​ ​o​u​t​.​ ​T​r​y​ ​i​t​ ​a​g​a​i​n​,​ ​o​r​ ​s​e​n​d​ ​t​h​i​s​ ​o​n​e​ ​i​n​s​t​e​a​d​.​ ​I​f​ ​y​o​u​ ​s​e​n​d​ ​t​h​i​s​ ​o​n​e​,​ ​t​h​e​ ​l​a​s​t​ ​o​n​e​ ​m​a​y​ ​s​t​i​l​l​ ​g​o​ ​t​h​r​o​u​g​h​ ​t​o​o​.​ ​B​o​t​h​ ​g​o​ ​t​o​ ​y​o​u​r​ ​B​i​t​c​o​i​n​ ​w​a​l​l​e​t​.
+			 * @param {string} amount
+			 */
+			earlierTransferUnanswered: RequiredParams<'amount'>
+			/**
+			 * T​r​y​ ​t​h​e​ ​l​a​s​t​ ​o​n​e​ ​a​g​a​i​n
+			 */
+			retryEarlierTransfer: string
+			/**
+			 * S​e​n​d​ ​t​h​i​s​ ​o​n​e​ ​i​n​s​t​e​a​d
+			 */
+			sendThisOneInstead: string
+			/**
+			 * W​e​'​r​e​ ​c​h​e​c​k​i​n​g​ ​y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​o​f​ ​{​a​m​o​u​n​t​}​,​ ​s​o​ ​t​h​i​s​ ​o​n​e​ ​w​a​s​n​'​t​ ​s​e​n​t​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​i​f​ ​i​t​ ​d​o​e​s​n​'​t​ ​a​r​r​i​v​e​ ​s​o​o​n​.
+			 * @param {string} amount
+			 */
+			earlierTransferInReview: RequiredParams<'amount'>
+			/**
+			 * T​h​i​s​ ​t​r​a​n​s​f​e​r​ ​w​e​n​t​ ​b​a​c​k​ ​t​o​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​.​ ​Y​o​u​r​ ​B​i​t​c​o​i​n​ ​w​a​l​l​e​t​ ​w​a​s​n​'​t​ ​p​a​i​d​.
+			 */
+			transferReversed: string
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​o​f​ ​{​a​m​o​u​n​t​}​ ​w​e​n​t​ ​b​a​c​k​ ​t​o​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​,​ ​s​o​ ​t​h​i​s​ ​o​n​e​ ​w​a​s​n​'​t​ ​s​e​n​t​.​ ​T​r​y​ ​a​g​a​i​n​ ​t​o​ ​s​e​n​d​ ​i​t​.
+			 * @param {string} amount
+			 */
+			earlierTransferReversed: RequiredParams<'amount'>
+			/**
 			 * S​e​n​d​ ​a​n​y​w​a​y
 			 */
 			sendAnyway: string
@@ -26750,6 +26781,34 @@ export type TranslationFunctions = {
 			 * We couldn't check your last transfer. If it went through, sending this one may move funds twice.
 			 */
 			earlierTransferUnreadable: () => LocalizedString
+			/**
+			 * Send your last transfer again?
+			 */
+			earlierTransferUnansweredTitle: () => LocalizedString
+			/**
+			 * We didn't hear back about your last transfer of {amount}, so it may not have gone out. Try it again, or send this one instead. If you send this one, the last one may still go through too. Both go to your Bitcoin wallet.
+			 */
+			earlierTransferUnanswered: (arg: { amount: string }) => LocalizedString
+			/**
+			 * Try the last one again
+			 */
+			retryEarlierTransfer: () => LocalizedString
+			/**
+			 * Send this one instead
+			 */
+			sendThisOneInstead: () => LocalizedString
+			/**
+			 * We're checking your last transfer of {amount}, so this one wasn't sent. Contact support if it doesn't arrive soon.
+			 */
+			earlierTransferInReview: (arg: { amount: string }) => LocalizedString
+			/**
+			 * This transfer went back to your Card Balance. Your Bitcoin wallet wasn't paid.
+			 */
+			transferReversed: () => LocalizedString
+			/**
+			 * Your last transfer of {amount} went back to your Card Balance, so this one wasn't sent. Try again to send it.
+			 */
+			earlierTransferReversed: (arg: { amount: string }) => LocalizedString
 			/**
 			 * Send anyway
 			 */

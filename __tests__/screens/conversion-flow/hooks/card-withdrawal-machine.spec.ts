@@ -7,10 +7,13 @@ import {
   onMinted,
   onOutcomeShown,
   onSwipe,
+  WITHDRAWAL_REVERSED,
   WithdrawalAnswer,
   WithdrawalContext,
   WithdrawalRefusal,
+  WithdrawalStatus,
 } from "@app/screens/conversion-flow/hooks/card-withdrawal-machine"
+import { EarlierMoveChoice } from "@app/screens/conversion-flow/hooks/use-card-move-confirmation"
 
 const NOW = Date.parse("2026-12-11T12:00:00Z")
 
@@ -31,9 +34,23 @@ const ctx = (overrides: Partial<WithdrawalContext> = {}): WithdrawalContext => (
 })
 
 const { Completed, Processing, InReview, Refused } = CardCollateralWithdrawalStatus
-const status = (value: CardCollateralWithdrawalStatus): WithdrawalAnswer => ({
+const status = (value: WithdrawalStatus): WithdrawalAnswer => ({
   kind: "status",
   status: value,
+})
+const choiceFor = (choice: EarlierMoveChoice, idempotencyKey = "key-0") =>
+  ctx({
+    amountSats: 5000,
+    acknowledgement: { kind: "earlierWithdrawal", idempotencyKey, choice },
+  })
+const askedAbout = (earlier: CardWithdrawalAttempt) => ({
+  kind: "ask",
+  acknowledgement: {
+    kind: "earlierWithdrawal",
+    idempotencyKey: earlier.idempotencyKey,
+    choice: EarlierMoveChoice.Replace,
+  },
+  earlierAmountSats: earlier.amountSats,
 })
 const refusal = (code: string): WithdrawalAnswer => ({
   kind: "refusal",
@@ -58,21 +75,40 @@ describe("card withdrawal machine", () => {
       })
     })
 
-    it("asks for the kept move before another amount", () => {
-      expect(onSwipe(kept(attempt()), ctx({ amountSats: 5000 })).step).toEqual({
-        kind: "send",
-        attempt: attempt(),
-        phase: "settle",
+    /** It may never have reached blink-card, so its key sent again could make it now. */
+    it("asks the member about an unanswered kept move before another amount, sending nothing", () => {
+      expect(onSwipe(kept(attempt()), ctx({ amountSats: 5000 }))).toEqual({
+        state: kept(attempt()),
+        step: askedAbout(attempt()),
       })
     })
 
-    it("asks for the kept move before the same amount past the retry window", () => {
+    it("asks the member about an unanswered kept move before the same amount past the retry window", () => {
       const old = attempt({ sentAtMs: NOW - CARD_WITHDRAWAL_RETRY_MS - 1 })
-      expect(onSwipe(kept(old), ctx()).step).toEqual({
-        kind: "send",
-        attempt: old,
-        phase: "settle",
+      expect(onSwipe(kept(old), ctx())).toEqual({
+        state: kept(old),
+        step: askedAbout(old),
       })
+    })
+
+    it("sends the unanswered kept move again, at its own amount and key, when the member retries it", () => {
+      const resent = attempt({ sentAtMs: NOW })
+      expect(onSwipe(kept(attempt()), choiceFor(EarlierMoveChoice.Retry))).toEqual({
+        state: kept(resent),
+        step: { kind: "send", attempt: resent, phase: "earlier" },
+      })
+    })
+
+    it("forgets the unanswered kept move and sends a new one when the member replaces it", () => {
+      expect(onSwipe(kept(attempt()), choiceFor(EarlierMoveChoice.Replace))).toEqual({
+        state: kept(null),
+        step: { kind: "sendNew" },
+      })
+    })
+
+    it("asks again when the member's choice was about another move", () => {
+      const elsewhere = choiceFor(EarlierMoveChoice.Retry, "key-9")
+      expect(onSwipe(kept(attempt()), elsewhere).step).toEqual(askedAbout(attempt()))
     })
 
     it("shows a completed move whose outcome wasn't seen, and forgets it", () => {
@@ -160,6 +196,13 @@ describe("card withdrawal machine", () => {
         })
       })
 
+      it(`${phase}: forgets one support credited back to the Card Balance, telling it`, () => {
+        expect(answer(status(WITHDRAWAL_REVERSED))).toEqual({
+          state: kept(null),
+          step: { kind: "tell", message: { kind: "reversed" } },
+        })
+      })
+
       it(`${phase}: forgets one refused by its status`, () => {
         expect(answer(status(Refused))).toEqual({
           state: kept(null),
@@ -235,10 +278,25 @@ describe("card withdrawal machine", () => {
       expect(settle(status(Refused)).step).toEqual({ kind: "sendNew" })
     })
 
-    it("forgets one in review, telling it, and sends nothing", () => {
+    it("forgets one in review, telling it by its own amount, and sends nothing", () => {
       expect(settle(status(InReview))).toEqual({
         state: kept(null),
-        step: { kind: "tell", message: { kind: "inReview" } },
+        step: { kind: "tell", message: { kind: "earlierInReview", amountSats: 21420 } },
+      })
+    })
+
+    it("forgets one support credited back to the Card Balance, telling it by its own amount, and sends nothing", () => {
+      expect(settle(status(WITHDRAWAL_REVERSED))).toEqual({
+        state: kept(null),
+        step: { kind: "tell", message: { kind: "earlierReversed", amountSats: 21420 } },
+      })
+    })
+
+    it("keeps one reading a status this build doesn't know as on its way, and sends nothing", () => {
+      const unknown = "ON_HOLD" as WithdrawalStatus
+      expect(settle(status(unknown))).toEqual({
+        state: kept(attempt({ answeredAs: "onItsWay", isOutcomeShown: true })),
+        step: { kind: "tell", message: { kind: "pending" } },
       })
     })
 
@@ -288,6 +346,73 @@ describe("card withdrawal machine", () => {
       expect(settle({ kind: "noAnswer", isGivenUpAfterSent: true })).toEqual({
         state: kept(attempt()),
         step: { kind: "tell", message: { kind: "pending" } },
+      })
+    })
+  })
+
+  describe("onAnswer, for an unanswered kept move the member chose to send again", () => {
+    const earlier = (reply: WithdrawalAnswer, state = kept(attempt())) =>
+      onAnswer(
+        state,
+        { answer: reply, phase: "earlier" },
+        choiceFor(EarlierMoveChoice.Retry),
+      )
+
+    it("forgets one completed, telling it went through, and sends nothing more", () => {
+      expect(earlier(status(Completed))).toEqual({
+        state: kept(null),
+        step: { kind: "tell", message: { kind: "arrived" } },
+      })
+    })
+
+    it("keeps one still being finished as told, and sends nothing more", () => {
+      expect(earlier(status(Processing))).toEqual({
+        state: kept(attempt({ answeredAs: "onItsWay", isOutcomeShown: true })),
+        step: { kind: "tell", message: { kind: "pending" } },
+      })
+    })
+
+    it("forgets one in review, telling it by its own amount", () => {
+      expect(earlier(status(InReview))).toEqual({
+        state: kept(null),
+        step: { kind: "tell", message: { kind: "earlierInReview", amountSats: 21420 } },
+      })
+    })
+
+    it("forgets one support credited back to the Card Balance, telling it by its own amount", () => {
+      expect(earlier(status(WITHDRAWAL_REVERSED))).toEqual({
+        state: kept(null),
+        step: { kind: "tell", message: { kind: "earlierReversed", amountSats: 21420 } },
+      })
+    })
+
+    it("forgets one refused for good, telling it, and sends nothing more", () => {
+      expect(earlier(refusal(WithdrawalRefusal.InsufficientBalance))).toEqual({
+        state: kept(null),
+        step: {
+          kind: "tell",
+          message: {
+            kind: "refusal",
+            code: WithdrawalRefusal.InsufficientBalance,
+            message: "",
+          },
+        },
+      })
+    })
+
+    it("keeps one without an answer, so the next swipe asks the member again", () => {
+      expect(
+        earlier({ kind: "noAnswer", isGivenUpAfterSent: false, failure: "offline" }),
+      ).toEqual({
+        state: kept(attempt()),
+        step: { kind: "tell", message: { kind: "failure", text: "offline" } },
+      })
+    })
+
+    it("tells an error with nothing kept, as when what's kept changed meanwhile, and sends nothing", () => {
+      expect(earlier(status(Completed), kept(null))).toEqual({
+        state: kept(null),
+        step: { kind: "tell", message: { kind: "error" } },
       })
     })
   })

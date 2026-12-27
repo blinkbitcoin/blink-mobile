@@ -1532,5 +1532,54 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
         screen.getByText(LL.CardFlow.CardBalanceTransfer.earlierTransferUnreadable()),
       ).toBeTruthy();
     });
+
+    describe('for a move off the card the last one of which got no answer', () => {
+      const retryEarlier = jest.fn();
+      const holdWithdrawal = () =>
+        mockCardWithdrawal.mockReturnValue({
+          execute: mockCardWithdrawalExecute,
+          loading: false,
+          confirmation: { earlierAmountSats: 21420 },
+          confirm,
+          retryEarlier,
+          dismiss,
+        });
+
+      it('names the last one by its amount and says both may go through', () => {
+        holdWithdrawal();
+        renderWith(routeFor('CARD', 'BTC'));
+
+        expect(
+          screen.getByText(LL.CardFlow.CardBalanceTransfer.earlierTransferUnansweredTitle()),
+        ).toBeTruthy();
+        expect(
+          screen.getByText(
+            LL.CardFlow.CardBalanceTransfer.earlierTransferUnanswered({
+              amount: '$21420',
+            }),
+          ),
+        ).toBeTruthy();
+      });
+
+      it('sends the last one again, and not this one, on Try the last one again', () => {
+        holdWithdrawal();
+        renderWith(routeFor('CARD', 'BTC'));
+
+        fireEvent.press(screen.getByText(LL.CardFlow.CardBalanceTransfer.retryEarlierTransfer()));
+
+        expect(retryEarlier).toHaveBeenCalledTimes(1);
+        expect(confirm).not.toHaveBeenCalled();
+      });
+
+      it('sends this one in its place on Send this one instead', () => {
+        holdWithdrawal();
+        renderWith(routeFor('CARD', 'BTC'));
+
+        fireEvent.press(screen.getByText(LL.CardFlow.CardBalanceTransfer.sendThisOneInstead()));
+
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(retryEarlier).not.toHaveBeenCalled();
+      });
+    });
   });
 });

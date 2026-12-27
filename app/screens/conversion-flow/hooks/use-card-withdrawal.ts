@@ -6,8 +6,10 @@ import {
   HomeAuthedDocument,
   useCardCollateralWithdrawMutation,
 } from "@app/graphql/generated"
+import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { createInFlightGuard, InFlightStatus } from "@app/hooks/use-in-flight-guard"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import { toBtcMoneyAmount } from "@app/types/amounts"
 import { recordAppError, toError } from "@app/utils/error-reporting"
 import { haptics } from "@app/utils/haptics"
 
@@ -35,6 +37,7 @@ import {
 import {
   CardMoveAcknowledgement,
   CardMoveConfirmation,
+  EarlierMoveChoice,
   useCardMoveConfirmation,
 } from "./use-card-move-confirmation"
 import { useCardMoveOwner } from "./use-card-move-owner"
@@ -62,6 +65,9 @@ export type CardWithdrawal = {
   confirmation?: CardMoveConfirmation
   /** Sends the held withdrawal, as the member confirmed it. */
   confirm: () => Promise<void>
+  /** Sends again, in place of the held withdrawal, the earlier one blink-card never
+   *  answered. */
+  retryEarlier: () => Promise<void>
   /** Drops the held withdrawal: nothing is sent, and what's kept stays. */
   dismiss: () => void
   /** The member saw how the last withdrawal ended, on its confirmation. */
@@ -85,6 +91,12 @@ const refusalCodeOf = (err: unknown): string | undefined => {
 const isSameState = (a: WithdrawalState, b: WithdrawalState) =>
   JSON.stringify(a) === JSON.stringify(b)
 
+/** The messages of a withdrawal support is checking, which support should hear about. */
+const IN_REVIEW_MESSAGES: readonly WithdrawalMessage["kind"][] = [
+  "inReview",
+  "earlierInReview",
+]
+
 /**
  * Moves sats from the Card Balance back to the member's Bitcoin wallet, sat for sat.
  *
@@ -100,6 +112,7 @@ export const useCardWithdrawal = ({
   onSuccess: (outcome: CardMoveOutcome) => void
 }): CardWithdrawal => {
   const { LL } = useI18nContext()
+  const { formatMoneyAmount } = useDisplayCurrency()
   const readOwner = useCardMoveOwner()
   const [withdraw, { loading: isWithdrawing }] = useCardCollateralWithdrawMutation()
   /** A withdrawal swiped on another screen and still out shows here as one in progress. */
@@ -187,6 +200,9 @@ export const useCardWithdrawal = ({
     }
   }
 
+  const formatSats = (amountSats: number) =>
+    formatMoneyAmount({ moneyAmount: toBtcMoneyAmount(amountSats) })
+
   const messageOf = (message: WithdrawalMessage): string => {
     switch (message.kind) {
       case "arrived":
@@ -195,6 +211,16 @@ export const useCardWithdrawal = ({
         return LL.CardFlow.CardBalanceTransfer.earlierTransferPending()
       case "inReview":
         return LL.CardFlow.CardBalanceTransfer.inReview()
+      case "earlierInReview":
+        return LL.CardFlow.CardBalanceTransfer.earlierTransferInReview({
+          amount: formatSats(message.amountSats),
+        })
+      case "reversed":
+        return LL.CardFlow.CardBalanceTransfer.transferReversed()
+      case "earlierReversed":
+        return LL.CardFlow.CardBalanceTransfer.earlierTransferReversed({
+          amount: formatSats(message.amountSats),
+        })
       case "refusal":
         if (message.code === WithdrawalRefusal.InsufficientBalance) {
           return LL.CardFlow.CardBalanceTransfer.insufficient()
@@ -235,7 +261,9 @@ export const useCardWithdrawal = ({
         )
       }
       case "ask":
-        held.hold({ amountSats: ctx.amountSats }, step.acknowledgement)
+        held.hold({ amountSats: ctx.amountSats }, step.acknowledgement, {
+          earlierAmountSats: step.earlierAmountSats,
+        })
         haptics.error()
         return undefined
       case "succeed":
@@ -244,7 +272,7 @@ export const useCardWithdrawal = ({
         onSuccess(step.outcome)
         return undefined
       case "tell":
-        if (step.message.kind === "inReview") {
+        if (IN_REVIEW_MESSAGES.includes(step.message.kind)) {
           recordAppError(new Error("Card withdrawal in review"))
         }
         fail(messageOf(step.message))
@@ -308,6 +336,13 @@ export const useCardWithdrawal = ({
     if (heldMove) await run(heldMove.request, heldMove.acknowledgement)
   }
 
+  const retryEarlier = async () => {
+    const heldMove = held.release()
+    if (heldMove?.acknowledgement.kind !== "earlierWithdrawal") return
+    const retry = { ...heldMove.acknowledgement, choice: EarlierMoveChoice.Retry }
+    await run(heldMove.request, retry)
+  }
+
   /** Keeps that the member saw the outcome. A read or write that fails is reported: the
    *  next swipe then shows it again, and nothing moves on it. */
   const outcomeShown = async () => {
@@ -334,6 +369,7 @@ export const useCardWithdrawal = ({
     errorMessage,
     confirmation: held.confirmation,
     confirm,
+    retryEarlier,
     dismiss: held.drop,
     outcomeShown,
   }

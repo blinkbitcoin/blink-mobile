@@ -12,29 +12,60 @@ type Props = {
   /** The held move's question, or undefined when nothing is held. */
   confirmation?: CardMoveConfirmation
   onConfirm: () => void
+  /** Sends again the earlier withdrawal blink-card never answered, in place of this one. */
+  onRetryEarlier?: () => void
   onDismiss: () => void
 }
 
 /**
  * Asks the member whether to send a card move anyway: the last top-up is with support and
  * may still reach the Card Balance, with its amount, or the last move can't be checked.
- * Either way, sending this one may move both.
+ * Either way, sending this one may move both. For a last withdrawal blink-card never
+ * answered, the member sends that one again or this one in its place.
  */
 export const CardMoveConfirmationModal: React.FC<Props> = ({
   confirmation,
   onConfirm,
+  onRetryEarlier,
   onDismiss,
 }) => {
   const { LL } = useI18nContext()
   const { formatMoneyAmount } = useDisplayCurrency()
+  const formatSats = (amountSats: number) =>
+    formatMoneyAmount({ moneyAmount: toBtcMoneyAmount(amountSats) })
 
   const isVisible = confirmation !== undefined
   const pendingAmountSats = confirmation?.pendingAmountSats
+  const earlierAmountSats = confirmation?.earlierAmountSats
+  const isEarlierWithdrawalQuestion =
+    earlierAmountSats !== undefined && onRetryEarlier !== undefined
+
+  if (isEarlierWithdrawalQuestion) {
+    return (
+      <CustomModal
+        isVisible={isVisible}
+        toggleModal={onDismiss}
+        title={LL.CardFlow.CardBalanceTransfer.earlierTransferUnansweredTitle()}
+        body={
+          <Text type="p2">
+            {LL.CardFlow.CardBalanceTransfer.earlierTransferUnanswered({
+              amount: formatSats(earlierAmountSats),
+            })}
+          </Text>
+        }
+        primaryButtonTitle={LL.CardFlow.CardBalanceTransfer.retryEarlierTransfer()}
+        primaryButtonOnPress={onRetryEarlier}
+        secondaryButtonTitle={LL.CardFlow.CardBalanceTransfer.sendThisOneInstead()}
+        secondaryButtonOnPress={onConfirm}
+      />
+    )
+  }
+
   const message =
     pendingAmountSats === undefined
       ? LL.CardFlow.CardBalanceTransfer.earlierTransferUnreadable()
       : LL.CardFlow.CardBalanceTransfer.earlierTopUpWithSupport({
-          amount: formatMoneyAmount({ moneyAmount: toBtcMoneyAmount(pendingAmountSats) }),
+          amount: formatSats(pendingAmountSats),
         })
 
   return (

@@ -188,6 +188,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
     return undefined;
   })();
   const shownCardMoveQuestion = isScreenFocused ? activeCardMove?.confirmation : undefined;
+  const retryEarlierCardMove = isCardWithdrawal ? cardWithdrawal.retryEarlier : undefined;
   markCardMoveShown.current = activeCardMove?.outcomeShown;
 
   if ((!isSelfCustodial && !data?.me) || !usdWallet || !btcWallet || !convertMoneyAmount) {
@@ -373,6 +374,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
         <CardMoveConfirmationModal
           confirmation={shownCardMoveQuestion}
           onConfirm={activeCardMove.confirm}
+          onRetryEarlier={retryEarlierCardMove}
           onDismiss={activeCardMove.dismiss}
         />
       )}
