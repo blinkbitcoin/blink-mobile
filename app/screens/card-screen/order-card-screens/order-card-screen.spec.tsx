@@ -508,6 +508,33 @@ describe('OrderCardScreen', () => {
       });
     });
 
+    /** The confirmation is held while something covers the screen. */
+    it('only shows the confirmation again when the order placed is pressed again', async () => {
+      const { getByText, getByRole } = render(
+        <ContextForScreen>
+          <OrderCardScreen />
+        </ContextForScreen>,
+      );
+
+      await flushEffects();
+      await act(async () => {
+        fireEvent.press(getByText('type address'));
+      });
+      await advanceToStep2(getByText);
+      const placeOrder = getByRole('button', { name: 'Place order' });
+
+      await act(async () => {
+        fireEvent.press(placeOrder);
+      });
+      await act(async () => {
+        fireEvent.press(placeOrder);
+      });
+
+      expect(mockCreateCard).toHaveBeenCalledTimes(1);
+      expect(mockShowOrderPlaced).toHaveBeenCalledTimes(2);
+      expect(mockShowOrderPlaced.mock.calls[1]).toEqual(mockShowOrderPlaced.mock.calls[0]);
+    });
+
     it('does not navigate when createCard fails', async () => {
       mockCreateCard.mockResolvedValue(null);
 

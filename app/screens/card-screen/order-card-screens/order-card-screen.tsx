@@ -56,6 +56,12 @@ export const OrderCardScreen: React.FC = () => {
    *  meanwhile would order a second card. */
   const { run, isRunning, subscribe } = useInFlightGuard();
   const isPlacingOrder = useSyncExternalStore(subscribe, isRunning);
+  /** An order placed stays placed: when its confirmation was held because something
+   *  covered the screen, pressing again only shows it. */
+  const placedOrderRef = useRef<RootStackParamList['cardStatusScreen'] | null>(null);
+  const rememberPlacedOrder = (orderPlaced: RootStackParamList['cardStatusScreen']) => {
+    placedOrderRef.current = orderPlaced;
+  };
   const [isFormValid, setIsFormValid] = useState(false);
   const hasHandledErrorRef = useRef(false);
 
@@ -95,6 +101,11 @@ export const OrderCardScreen: React.FC = () => {
     if (!applicationId) return;
 
     await run(async () => {
+      const placedOrder = placedOrderRef.current;
+      if (placedOrder) {
+        await showOrderPlaced(placedOrder);
+        return;
+      }
       const result = await createCard({
         applicationId,
         shippingAddress: mapToShippingInput(shippingAddress, phone),
@@ -113,6 +124,7 @@ export const OrderCardScreen: React.FC = () => {
         lastFour: result.lastFour,
         cardId: result.id,
       };
+      rememberPlacedOrder(orderPlaced);
       await showOrderPlaced(orderPlaced);
     });
   }, [

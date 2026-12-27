@@ -53,6 +53,7 @@ describe('CardCreatePinScreen', () => {
     mockNavigate.mockClear();
     mockAddListener.mockReturnValue(jest.fn());
     mockUpdatePin.mockResolvedValue(true);
+    mockMoveOn.mockResolvedValue(undefined);
     mockUseCardActivation.mockReturnValue({ moveOn: mockMoveOn });
   });
 
@@ -458,6 +459,28 @@ describe('CardCreatePinScreen', () => {
       await act(async () => {
         finishMoveOn();
       });
+    });
+
+    /** Moving on is held while something covers the screen. */
+    it('only moves on when the member confirms again after the PIN was set', async () => {
+      render(
+        <ContextForScreen>
+          <CardCreatePinScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+      await enterMatchingPins();
+
+      await act(async () => {
+        screen.UNSAFE_getByType(BlinkPrimaryButton).props.onPress();
+      });
+      await act(async () => {
+        screen.UNSAFE_getByType(BlinkPrimaryButton).props.onPress();
+      });
+
+      expect(mockUpdatePin).toHaveBeenCalledTimes(1);
+      expect(mockMoveOn).toHaveBeenCalledTimes(2);
+      expect(toastShow).toHaveBeenCalledTimes(1);
     });
 
     it('lets the member confirm again after the PIN failed to set', async () => {

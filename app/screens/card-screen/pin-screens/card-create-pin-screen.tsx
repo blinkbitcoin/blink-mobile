@@ -4,7 +4,7 @@ import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { toastShow } from '@app/utils/toast';
 import type React from 'react';
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useRef, useSyncExternalStore } from 'react';
 
 import { CardPinLayout } from './card-pin-layout';
 import { useCardPinUpdate } from './hooks/use-card-pin-update';
@@ -28,6 +28,12 @@ export const CardCreatePinScreen: React.FC = () => {
   const { run, isRunning, subscribe } = useInFlightGuard();
   const isConfirming = useSyncExternalStore(subscribe, isRunning);
   const isConfirmBusy = loading || isConfirming;
+  /** A PIN set stays set: when moving on was held because something covered the screen,
+   *  confirming again only moves on. */
+  const isPinSetRef = useRef(false);
+  const rememberPinSet = () => {
+    isPinSetRef.current = true;
+  };
   const {
     step,
     storedPin,
@@ -72,15 +78,18 @@ export const CardCreatePinScreen: React.FC = () => {
   const handleConfirm = useCallback(
     () =>
       run(async () => {
-        const success = await updatePin(storedPin);
-        if (!success) return;
+        if (!isPinSetRef.current) {
+          const success = await updatePin(storedPin);
+          if (!success) return;
 
-        completeFlow();
-        toastShow({
-          message: LL.CardFlow.PinScreens.CreateFlow.pinCreatedToast(),
-          type: 'success',
-          LL,
-        });
+          rememberPinSet();
+          completeFlow();
+          toastShow({
+            message: LL.CardFlow.PinScreens.CreateFlow.pinCreatedToast(),
+            type: 'success',
+            LL,
+          });
+        }
 
         /** On through the activation while it is underway, back to the card settings
          *  otherwise. */
