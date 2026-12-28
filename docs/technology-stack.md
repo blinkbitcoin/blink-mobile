@@ -93,6 +93,7 @@
 | react-native-keychain | Secure credential storage |
 | @react-native-async-storage/async-storage | Persistent storage |
 | @react-native-clipboard/clipboard | Clipboard access |
+| @zxcvbn-ts/core + language-common, language-en, language-es-es | Offline strength estimate for cloud backup passwords (pure JS; the dictionaries load when the password screen opens) |
 
 ### Location & Maps
 | Package | Purpose |
