@@ -48,7 +48,7 @@ emulator: ## Boot the Pixel_API_36 emulator with wiped data
 # ---------- User stories (@blinkbitcoin/story-contract, user-stories/) ----------
 
 
-check-stories: check-stories-verify check-stories-steps check-stories-scripts check-stories-app-map check-stories-compile ## Validate user-stories/, adapter and dev/bin tests, app-map, and compiled .maestro/stories (offline)
+check-stories: check-stories-verify check-stories-steps check-stories-scripts check-stories-app-map check-stories-compile check-stories-data-adapter ## Validate user-stories/, both adapters' tests (100% coverage), app-map, and the compiled stories (offline)
 
 check-stories-verify: ## Every story in user-stories/ parses and matches index.json; nothing missing or stray (offline)
 	pnpm exec story-contract verify --config user-stories/story-contract.config.mts
@@ -70,7 +70,16 @@ check-stories-app-map: ## user-stories/adapter/app-map.json is what the app's na
 check-stories-compile: ## .maestro/stories is exactly what the step library compiles the stories to (offline)
 	pnpm stories:compile --check
 
+check-stories-data-adapter: ## The Jest data adapter (user-stories/jest-data): types, its generator's and its own tests at 100% coverage, and its generated stories up to date (offline)
+	pnpm exec tsc -p user-stories/jest-data
+	node --test --experimental-test-coverage \
+		--test-coverage-include='user-stories/jest-data/compile/**/*.mts' --test-coverage-exclude='user-stories/jest-data/compile/**/*.test.mts' \
+		--test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 \
+		'user-stories/jest-data/compile/**/*.test.mts'
+	node user-stories/jest-data/compile/emit.mts --check
+	pnpm exec jest -c user-stories/jest-data/jest.tests.config.ts
+
 check-stories-import: ## user-stories/ against the blink-stories commit it pins; needs gh and the network, so not in ci
 	pnpm stories:import --check --skip-unavailable
 
-.PHONY: check-stories check-stories-verify check-stories-steps check-stories-scripts check-stories-app-map check-stories-compile check-stories-import
+.PHONY: check-stories check-stories-verify check-stories-steps check-stories-scripts check-stories-app-map check-stories-compile check-stories-data-adapter check-stories-import

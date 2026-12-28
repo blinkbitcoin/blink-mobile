@@ -55,11 +55,13 @@ const config: Config = {
   // into .workflows/, and local git worktrees under .claude/worktrees/.
   // Without this Jest collects their tests too. vendor/ holds the MeaWallet SDK where
   // scripts/install-meawallet-mpp.sh installed it: a package of its own, not app code.
+  // user-stories/ has Jest tests on configurations of their own (user-stories/jest-data).
   testPathIgnorePatterns: [
     '/node_modules/',
     '<rootDir>/\\.workflows/',
     '<rootDir>/\\.claude/',
     '<rootDir>/vendor/',
+    '<rootDir>/user-stories/',
   ],
   modulePathIgnorePatterns: [
     '<rootDir>/\\.workflows/',

@@ -15,6 +15,7 @@
       "!user-stories/**/*.json",
       "!user-stories/glossary.md",
       "!user-stories/reports",
+      "!user-stories/jest-data/stories",
       "!.maestro/stories"
     ]
   },
