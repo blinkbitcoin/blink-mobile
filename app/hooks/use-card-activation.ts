@@ -163,7 +163,7 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
   const isAuthed = useIsAuthed();
   const { LL } = useI18nContext();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { run } = useInFlightGuard();
+  const { run, isRunning } = useInFlightGuard();
 
   const { data, loading, refetch } = useCardActivationQuery({
     skip: !isAuthed || skip,
@@ -406,6 +406,13 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
    *  activation had been read yet or not, unless the member left the step meanwhile: the
    *  completion still counts, and wherever they went stays. An activation already
    *  complete is only left, never completed again. */
+  /** The way the member chose with a completion that answered while something covered
+   *  the step: it opens once the step comes back into view and leaves the flow. */
+  const chosenWayRef = useRef<ActivationThen | undefined>(undefined);
+  const rememberChosenWay = (then: ActivationThen | undefined) => {
+    chosenWayRef.current = then;
+  };
+
   const complete = useCallback(
     ({ then }: CompleteOptions = {}) =>
       run(async () => {
@@ -421,7 +428,10 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
             return;
           }
         }
-        if (!navigation.isFocused()) return;
+        if (!navigation.isFocused()) {
+          rememberChosenWay(then);
+          return;
+        }
         leaveFlow(then);
       }),
     [run, completeActivation, navigation, leaveFlow, LL],
@@ -434,7 +444,9 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
   const shouldFollowScreen =
     hasStepOnScreen && isPending && !isStepOnScreenDone && isMemberOnAnotherStep;
   /** The last step comes back into view once the activation was completed while it was
-   *  covered: the member leaves the flow, with nothing written again. */
+   *  covered: the member leaves the flow, with nothing written again. A completion still
+   *  out leaves on its own, with the way the member chose, even when its answer is read
+   *  back first. */
   const isDone = isComplete || isCompletedHere;
   const isFlowDoneOnScreen = hasStepOnScreen && isLastStep(step) && isDone;
   const followingStepRef = useRef<CardActivationStep | null>(null);
@@ -442,7 +454,7 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
   useFocusEffect(
     useCallback(() => {
       if (isFlowDoneOnScreen) {
-        leaveFlow();
+        if (!isRunning()) leaveFlow(chosenWayRef.current);
         return;
       }
       if (isStepOnScreenBehind) {
@@ -463,6 +475,7 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
       isStepOnScreenBehind,
       shouldFollowScreen,
       step,
+      isRunning,
       leaveFlow,
       redirect,
       updateStep,

@@ -1346,3 +1346,92 @@ describe('useCardActivation completing with no account read', () => {
     expect(mockDispatch).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('useCardActivation completing with a way chosen', () => {
+  beforeEach(resetMocks);
+
+  it("opens the chosen way even when the completion's answer is read back before it returns", async () => {
+    answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
+    let answer: (value: { data: object }) => void = () => undefined;
+    mockComplete.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const { result, rerender } = renderHook(() =>
+      useCardActivation({ step: CardActivationStep.TopUp }),
+    );
+    let completing: Promise<void> = Promise.resolve();
+
+    act(() => {
+      completing = result.current.complete({
+        then: { name: 'conversionDetails', params: { destination: CARD } },
+      });
+    });
+    answerWith(
+      dataWith({
+        step: CardActivationStep.TopUp,
+        cards: [virtualCardWithPin],
+        setupCompletedAt: '2026-11-20T10:00:00Z',
+      }),
+    );
+    rerender({});
+    await act(async () => {
+      answer({ data: {} });
+      await completing;
+    });
+
+    expect(mockDispatch).toHaveBeenCalledTimes(1);
+    expect(routeNamesOf(resetOn(['Primary', 'cardActivationTopUpScreen']))).toEqual([
+      'Primary',
+      'cardDashboardScreen',
+      'conversionDetails',
+    ]);
+  });
+
+  /** Something covered Top Up, the lock screen after a while away, as the completion
+   *  answered: the way the member chose opens once Top Up is back in view. */
+  it('opens the chosen way once the step comes back after a completion answered while covered', async () => {
+    answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
+    let answer: (value: { data: object }) => void = () => undefined;
+    mockComplete.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const { result, rerender } = renderHook(() =>
+      useCardActivation({ step: CardActivationStep.TopUp }),
+    );
+    let completing: Promise<void> = Promise.resolve();
+
+    act(() => {
+      completing = result.current.complete({
+        then: { name: 'conversionDetails', params: { destination: CARD } },
+      });
+    });
+    mockIsFocused = false;
+    rerender({});
+    await act(async () => {
+      answer({ data: {} });
+      await completing;
+    });
+    answerWith(
+      dataWith({
+        step: CardActivationStep.TopUp,
+        cards: [virtualCardWithPin],
+        setupCompletedAt: '2026-11-20T10:00:00Z',
+      }),
+    );
+    rerender({});
+    expect(mockDispatch).not.toHaveBeenCalled();
+
+    mockIsFocused = true;
+    rerender({});
+
+    expect(mockComplete).toHaveBeenCalledTimes(1);
+    expect(mockDispatch).toHaveBeenCalledTimes(1);
+    const action = resetOn(['Primary', 'cardActivationTopUpScreen']);
+    expect(routeNamesOf(action)).toEqual(['Primary', 'cardDashboardScreen', 'conversionDetails']);
+    expect(action.payload.routes[2].params).toEqual({ destination: CARD });
+  });
+});
