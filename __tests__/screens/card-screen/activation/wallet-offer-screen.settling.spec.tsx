@@ -17,6 +17,20 @@ jest.mock("react-native-linear-gradient", () => ({
   LinearGradient: "LinearGradient",
 }))
 
+/** Whether the offer is still in front: Skip takes the member on to the next step,
+ *  which covers it. */
+let mockIsOfferInFront = true
+jest.mock("@react-navigation/native", () => {
+  const actual = jest.requireActual("@react-navigation/native")
+  return {
+    ...actual,
+    useNavigation: () => {
+      const navigation = actual.useNavigation()
+      return { ...navigation, isFocused: () => mockIsOfferInFront }
+    },
+  }
+})
+
 type CardRow = { id: string; lastFour: string; cardType: CardType; status: CardStatus }
 const physicalCard: CardRow = {
   id: "card-physical",
@@ -75,7 +89,11 @@ describe("CardWalletOfferScreen with the wallet hook behind it", () => {
     jest.clearAllMocks()
     jest.useFakeTimers()
     mockCards = undefined
+    mockIsOfferInFront = true
     mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.Pending)
+    mockMoveOn.mockImplementation(() => {
+      mockIsOfferInFront = false
+    })
   })
 
   afterEach(() => {
@@ -154,4 +172,43 @@ describe("CardWalletOfferScreen with the wallet hook behind it", () => {
     expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1)
     expect(mockAddCardToWallet).not.toHaveBeenCalled()
   })
+
+  /** Skip moves the member on with the token still pending, so the offer is covered,
+   *  or gone once the activation is done. Google lands the token afterwards. */
+  it.each([
+    ["covered by the next step", "card-covered", () => undefined],
+    ["gone", "card-gone", (screen: { unmount: () => void }) => screen.unmount()],
+  ])(
+    "records a card that lands once the offer is %s, once and without a second push",
+    async (_, cardId, leaveOffer) => {
+      mockCards = [{ ...physicalCard, id: cardId }]
+      mockConfirmCardInWallet.mockResolvedValue(WalletAddResult.Added)
+      const screen = render(renderScreen())
+      await act(async () => {})
+      await act(async () => {
+        jest.advanceTimersByTime(PENDING_HOLD_MS)
+      })
+      await act(async () => {
+        fireEvent.press(screen.getByText("Skip for now"))
+      })
+      expect(mockMoveOn).toHaveBeenCalledTimes(1)
+      leaveOffer(screen)
+
+      mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld)
+      await act(async () => {
+        jest.advanceTimersByTime(RECHECK_MS)
+      })
+      await act(async () => {
+        jest.advanceTimersByTime(RECHECK_MS)
+      })
+
+      expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1)
+      expect(mockConfirmCardInWallet).toHaveBeenCalledWith(
+        { cardId, lastFour: "4242" },
+        expect.any(Function),
+      )
+      expect(mockAddCardToWallet).not.toHaveBeenCalled()
+      expect(mockMoveOn).toHaveBeenCalledTimes(1)
+    },
+  )
 })

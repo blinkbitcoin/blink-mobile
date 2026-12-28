@@ -322,16 +322,17 @@ describe("useAddToWallet with Google Wallet behind it", () => {
     expect(screen.result.current.canAddToWallet).toBe(false)
   })
 
-  /** The wallet cannot be asked right after the member closes Google's sheet, nor on
-   *  the next look, then the token lands: the card is watched throughout, Skip waits,
-   *  and it is recorded once without a second push. */
+  /** The wallet is asked on mount and right before the push, then cannot be asked
+   *  right after the member closes Google's sheet, nor on the next look, then the token
+   *  lands: the card is watched throughout, Skip waits, and it is recorded once without
+   *  a second push. */
   it("watches the card through failed checks after a closed sheet, and records it once it lands", async () => {
     let lookups = 0
     let tokens: { tokenState: string }[] = []
     const sdk = fakeGoogleSdk(() => tokens)
     sdk.googlePay.checkWalletForCardSuffix.mockImplementation(async () => {
       lookups += 1
-      const isWalletUnreachable = lookups === 2 || lookups === 3
+      const isWalletUnreachable = lookups === 3 || lookups === 4
       if (isWalletUnreachable) throw new Error("wallet unreachable")
       return tokens
     })
@@ -363,7 +364,7 @@ describe("useAddToWallet with Google Wallet behind it", () => {
       jest.advanceTimersByTime(3000)
     })
 
-    expect(lookups).toBe(4)
+    expect(lookups).toBe(5)
     expect(mockConfirmMutation).toHaveBeenCalledTimes(1)
     expect(sdk.googlePay.push).toHaveBeenCalledTimes(1)
     expect(screen.result.current.isWalletSettling).toBe(false)

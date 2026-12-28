@@ -14,6 +14,7 @@ import {
   checkWalletEligibility,
   confirmCardInWallet,
 } from '../utils/wallet-provisioning';
+import { watchPendingToken } from '../utils/wallet-token-watch';
 
 gql`
   mutation cardWalletAddConfirm($input: CardWalletAddConfirmInput!) {
@@ -28,9 +29,6 @@ gql`
  *  that finds one there does not record it again. A failed record is left out, so the
  *  next screen, or the next start, tries once more. */
 const recordedHeldCardIds = new Set<string>();
-
-/** How often a card Google is still provisioning is looked at again. */
-const PENDING_WALLET_RECHECK_MS = 3000;
 
 /** How long a token Google is still provisioning holds the member: one that takes longer
  *  is still watched, and recorded once it lands, but no longer keeps them from going on. */
@@ -181,41 +179,31 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
   }, [isProvisioning, cardState]);
   const isProvisioningHoldOver = isProvisioning && heldLongEnough === cardState;
 
-  /** A token Google is still provisioning settles on its own, so the wallet is looked at
-   *  again while the screen is in front. A check that fails is no news, so only the
-   *  wallet's own answer ends the watch: a token that comes to hold the card is recorded,
-   *  once, as a card already held, and one that fails offers the add. */
+  /** Records a card the wallet came to hold while no one may be looking, as after the
+   *  member moved on from the screen that watched it. One turned away because another
+   *  card's add holds the wallet is tried again by the watch. */
+  const recordHeldCardAnywhere = useCallback(
+    async (card: WalletCard) => {
+      if (recordedHeldCardIds.has(card.cardId)) return { isTurnedAway: false };
+      const result = await confirmCardInWallet(card, confirmWalletAdd).catch(
+        () => WalletAddResult.Unconfirmed,
+      );
+      if (result === WalletAddResult.Added) recordedHeldCardIds.add(card.cardId);
+      return { isTurnedAway: result === WalletAddResult.Busy };
+    },
+    [confirmWalletAdd],
+  );
+
+  /** A token Google is still provisioning settles on its own. The card's watch outlives
+   *  this screen, so the card is recorded once it lands even after the member moved on,
+   *  and the screen takes the wallet's answer while it shows the card: a card held is
+   *  already recorded by then, and a token that failed offers the add. */
   useEffect(() => {
     if (!isProvisioning || !walletCard) return undefined;
-
-    let isCurrent = true;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const lookAgainLater = () => {
-      timer = setTimeout(lookAgain, PENDING_WALLET_RECHECK_MS);
-    };
-    const lookAgain = async () => {
-      if (!navigation.isFocused()) {
-        lookAgainLater();
-        return;
-      }
-      const answer = await checkEligibility(walletCard);
-      if (!isCurrent) return;
-      const isStillPending = answer === WalletEligibility.Pending;
-      const isCheckFailed = answer === WalletEligibility.Error;
-      const isStillUnsettled = isStillPending || isCheckFailed;
-      if (isStillUnsettled) {
-        lookAgainLater();
-        return;
-      }
-      settle(walletCard, STATE_OF_ANSWER[answer]);
-    };
-    lookAgainLater();
-
-    return () => {
-      isCurrent = false;
-      clearTimeout(timer);
-    };
-  }, [isProvisioning, walletCard, checkEligibility, navigation, settle]);
+    return watchPendingToken(walletCard, recordHeldCardAnywhere, (answer) =>
+      settle(walletCard, STATE_OF_ANSWER[answer]),
+    );
+  }, [isProvisioning, walletCard, recordHeldCardAnywhere, settle]);
 
   /** A card the wallet already holds, as after an add whose record failed, possibly
    *  before a restart, is recorded rather than pushed to the wallet again. A record that
@@ -254,30 +242,34 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
     [client],
   );
 
-  /** What the button does now: record an add the wallet already took, look at the wallet
-   *  again after a failed check, or push the card to it. */
+  /** What the button does now: record an add the wallet already took, or ask the wallet
+   *  again and push the card to it. The wallet is asked right before every push, so a
+   *  card added from the wallet itself, or a token it began, since its last answer is
+   *  recorded or watched, never pushed twice. */
   const runWalletAdd = useCallback(
     async (card: WalletCard): Promise<WalletAddResult | undefined> => {
       if (walletState === WalletState.Unconfirmed) {
         return confirmCardInWallet(card, confirmWalletAdd);
       }
-      /** The wallet sheet opens only while this card is still the one in front, which
-       *  the wallet checks right before it shows its sheet. */
-      const isAskerInFront = () => isCardInFront(card);
-      const callbacks = {
-        fetchData: fetchProvisioningData,
-        confirm: confirmWalletAdd,
-        isAskerInFront,
-      };
-      if (walletState !== WalletState.CheckFailed) return addCardToWallet(card, callbacks);
       const answer = await checkEligibility(card);
+      if (answer === WalletEligibility.AlreadyHeld) {
+        return confirmCardInWallet(card, confirmWalletAdd);
+      }
+      if (answer === WalletEligibility.Pending) return WalletAddResult.Pending;
       settle(card, STATE_OF_ANSWER[answer]);
       if (answer === WalletEligibility.Error) throw new Error('The wallet check failed');
       if (answer !== WalletEligibility.Eligible) return undefined;
-      /** A card switched, or a screen left, while the wallet answered does not even ask
-       *  blink-card for the card's wallet data. */
+      /** The wallet sheet opens only while this card is still the one in front, which
+       *  the wallet checks right before it shows its sheet. A card switched, or a screen
+       *  left, while the wallet answered does not even ask blink-card for the card's
+       *  wallet data. */
+      const isAskerInFront = () => isCardInFront(card);
       if (!isAskerInFront()) return WalletAddResult.Stale;
-      return addCardToWallet(card, callbacks);
+      return addCardToWallet(card, {
+        fetchData: fetchProvisioningData,
+        confirm: confirmWalletAdd,
+        isAskerInFront,
+      });
     },
     [walletState, checkEligibility, settle, isCardInFront, fetchProvisioningData, confirmWalletAdd],
   );
