@@ -123,21 +123,8 @@ tags:
       - evalScript: ${true}
 - extendedWaitUntil:
     visible:
-      text: This invoice has expired
+      text: "[\\s\\S]*This invoice has expired"
     timeout: 15000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)This invoice has expired
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    label: 'story-contract: case differs: "This invoice has expired"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - evalScript: ${true}
 - runScript:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:

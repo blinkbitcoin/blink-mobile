@@ -14,7 +14,7 @@ const FLOWS_FILE = 'fixture-flows.json';
 export type Io = {
   /** The repository's root, which the paths of the fixture flows are written from. */
   readonly root: string;
-  /** The folder of the app's lists (exclusive.json, builds.json, android-only.json). */
+  /** The folder of the app's lists (exclusive.json, builds.json, hardware.json, iphone.json). */
   readonly app: string;
   /** The folder the tests go in, all of it the generator's own. */
   readonly stories: string;
@@ -28,7 +28,8 @@ const readLists = (app: string): AppLists => {
   return {
     claims: read('exclusive.json'),
     release: read('builds.json').release,
-    androidOnly: read('android-only.json'),
+    hardware: read('hardware.json'),
+    iphone: read('iphone.json'),
   };
 };
 
@@ -72,7 +73,7 @@ const drift = (wanted: Map<string, string>, held: Map<string, string>): string[]
 
 const summary = (made: readonly StoryFile[], where: string): string => {
   const count = (which: (file: StoryFile) => boolean) => made.filter(which).length;
-  return `${made.length} story tests written under ${where}: ${count(({ kind }) => kind === 'needsPhone')} need a physical phone (skipped), ${count(({ kind }) => kind === 'blocked')} need what the setup lacks (skipped), ${count(({ serial }) => serial)} run one at a time (.serial), ${count(({ android }) => android)} run on Android only, ${count(({ release }) => release)} run on a release build`;
+  return `${made.length} story tests written under ${where}: ${count(({ kind }) => kind === 'needsPhone')} need a physical phone (skipped), ${count(({ kind }) => kind === 'blocked')} need what the setup lacks (skipped), ${count(({ serial }) => serial)} run one at a time (.serial), ${count(({ only }) => only === 'android')} run on Android only, ${count(({ only }) => only === 'iphone')} run on an iPhone only, ${count(({ release }) => release)} run on a release build`;
 };
 
 /** Writes the story tests, or under `--check` fails when they are not up to date; the exit code. */

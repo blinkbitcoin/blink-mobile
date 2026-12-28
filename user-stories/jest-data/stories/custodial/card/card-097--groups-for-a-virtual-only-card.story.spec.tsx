@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("card-097: Groups for a virtual-only card", "it names \"Add to Google Pay\": an iPhone offers Apple Wallet", async (app) => {
+story("card-097: Groups for a virtual-only card", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"custodial"});
   await app.runFixture("dev-switch", {"name":"dev-scenario","on":"card:active"});
@@ -14,6 +14,6 @@ story.onAndroid("card-097: Groups for a virtual-only card", "it names \"Add to G
   await app.scroll({ text: "Replace card" });
   await app.expectVisible({ text: "Card management" });
   await app.expectVisible({ text: "Order physical card" });
-  await app.expectVisible({ text: "Add to Google Pay" });
+  await app.expectVisible({ text: "Add to Google Pay", iphone: "Add to Apple Wallet" });
   await app.expectVisible({ text: "Replace card" });
 });

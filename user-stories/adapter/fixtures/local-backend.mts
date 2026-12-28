@@ -102,6 +102,19 @@ export const localBackend = ({ gateway, project, fetch, exec }: LocalBackendOpti
   const hydra = (args: readonly string[]) =>
     exec('docker', ['exec', `${project}-hydra-1`, 'hydra', ...args, '--format', 'json']);
 
+  /** Forgets what the backend has counted per computer, under this name in its Redis. */
+  const startCountOver = async (name: string): Promise<void> => {
+    await exec('docker', [
+      'exec',
+      `${project}-redis-1`,
+      'redis-cli',
+      'EVAL',
+      "for _, key in ipairs(redis.call('KEYS', ARGV[1])) do redis.call('DEL', key) end",
+      '0',
+      `${name}:*`,
+    ]);
+  };
+
   const adminToken = async (): Promise<string> => {
     const client = await hydra([
       'create',
@@ -175,6 +188,12 @@ export const localBackend = ({ gateway, project, fetch, exec }: LocalBackendOpti
       if (modifiedCount !== 1)
         throw new Error(`releaseUsername: account ${accountId} had no username to release`);
     },
+    startLoginCountOver: async () => {
+      await startCountOver('login_attempt_ip');
+      // It also limits the codes asked for with one email address or phone number, for an hour,
+      // and the stories that log in always give the same ones.
+      await startCountOver('request_code_attempt_id');
+    },
     createDeviceAccount: async () => {
       const credentials = Buffer.from(`${randomUUID()}:${randomUUID()}`).toString('base64');
       const response = await fetch(`${gateway}/auth/create/device-account`, {
@@ -208,6 +227,9 @@ export const localBackend = ({ gateway, project, fetch, exec }: LocalBackendOpti
         '--eval',
         script,
       ]);
+      // The backend also limits the claims from one computer, for a week, and every account of
+      // every story claims from this one.
+      await startCountOver('add_quiz_attempt_ip');
     },
     completeAllQuizzes: async (phone) => {
       if (!/^\+[0-9]{8,15}$/.test(phone))

@@ -1,0 +1,20 @@
+hash: sha256:2ac8edd3aa62c069f299c513ec3ad54d048b0bab6ac154667c7feb80e3fcd67b
+# "I switch … on" flips the switch and waits until it is on, and this story is about one that
+# does not go on: here a person only taps it. Everything else is as the step library compiles it.
+# To be corrected upstream in blink-stories; this file goes when it is.
+requires: [physical-device:biometrics]
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: tap, target: { kind: a11yLabel, value: Settings } }
+  - { kind: scroll, until: { kind: text, value: Security and privacy } }
+  - { kind: tap, target: { kind: text, value: Security and privacy } }
+  - { kind: expectVisible, target: { kind: text, value: Security and Privacy } }
+  - { kind: setSwitch, target: { kind: a11yLabel, value: Biometric }, on: false }
+  - { kind: tap, target: { kind: text, value: Biometric } }
+  - {
+      kind: expectVisible,
+      target: { kind: textMatches, value: '(.*\. )?Biometric sensor is not available\.[\s\S]*' },
+    }
+  - { kind: wait, ms: 5000 }
+  - { kind: expectSwitch, target: { kind: a11yLabel, value: Biometric }, on: false }

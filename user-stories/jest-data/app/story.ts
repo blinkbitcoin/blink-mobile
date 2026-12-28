@@ -13,6 +13,7 @@ import { type AppUnderTest, Driver } from '../driver/driver';
 import { type Phone, phone } from '../phone/phone';
 import { breakNetwork, networkQuiet } from '../phone/system';
 import fixtureFlows from '../stories/fixture-flows.json';
+import { hardware } from './hardware';
 import { blinkLnurlServer } from './lnurl-server';
 
 export { START_MS } from '../driver/driver';
@@ -58,6 +59,17 @@ const phoneNetwork: Network = {
   turn: breakNetwork,
 };
 
+/**
+ * The developer scenario of a person who refused the app their location for good. The app
+ * plays the phone's answer to its request; an iPhone also looks the permission up beforehand,
+ * so there the phone itself has it refused, as it would be on a person's own.
+ */
+const LOCATION_REFUSED = 'map:location-blocked';
+const LOCATION = [
+  'ios.permission.LOCATION_WHEN_IN_USE',
+  'android.permission.ACCESS_FINE_LOCATION',
+] as const;
+
 const blink: AppUnderTest = {
   load: () => jest.requireActual('@app/app').App,
   // The back button every screen's header carries, which is the way back on an iPhone.
@@ -67,8 +79,14 @@ const blink: AppUnderTest = {
   // emulator (adapter/fixtures/fixtures.mts): asked for by name, or by an account that is to
   // start with it. Through the story proxy the service does both, as for an emulator.
   throughProxy: Boolean(PROXY_PORT),
-  localFixtures: PROXY_PORT ? {} : { 'network-fault': networkFaultFixture(phoneNetwork) },
+  // What a story holds in its hands (app/hardware.ts) is the phone's own wherever the faults are.
+  localFixtures: {
+    hardware,
+    ...(PROXY_PORT ? {} : { 'network-fault': networkFaultFixture(phoneNetwork) }),
+  },
   onPhone: (name, params) => {
+    if (name === 'dev-switch' && params.on === LOCATION_REFUSED)
+      for (const permission of LOCATION) phone().permissions.set(permission, 'blocked');
     if (PROXY_PORT || name !== 'account') return params;
     const { faults, ...rest } = params;
     faultsFromStart(phoneNetwork, faults);
@@ -209,8 +227,8 @@ export const story = (name: string, steps: Steps, build: Phone['build'] = 'debug
 };
 
 /**
- * A story that can pass on Android alone, as it is written (the plans are compiled for
- * Android): run there, skipped as an iPhone, with why (app/android-only.json).
+ * A story about what only Android has or does: run there, skipped as an iPhone, with why (its
+ * own step "I am on Android", or `androidOnly` in app/iphone.json).
  */
 story.onAndroid = (
   name: string,
@@ -220,6 +238,17 @@ story.onAndroid = (
 ): void => {
   if (jest.requireActual('react-native').Platform.OS === 'android') story(name, steps, build);
   else it.skip(`${name} [Android only: ${why}]`, () => {});
+};
+
+/** A story about what only an iPhone does ("I am on an iPhone"): run there, skipped on Android. */
+story.onIphone = (
+  name: string,
+  why: string,
+  steps: Steps,
+  build: Phone['build'] = 'debug',
+): void => {
+  if (jest.requireActual('react-native').Platform.OS === 'ios') story(name, steps, build);
+  else it.skip(`${name} [iPhone only: ${why}]`, () => {});
 };
 
 /**
@@ -232,10 +261,15 @@ story.onReleaseBuild = Object.assign(
   {
     onAndroid: (name: string, why: string, steps: Steps): void =>
       story.onAndroid(name, why, steps, 'release'),
+    onIphone: (name: string, why: string, steps: Steps): void =>
+      story.onIphone(name, why, steps, 'release'),
   },
 );
 
-/** A story only a physical phone can run (a camera, an NFC reader, a finger): skipped, with why. */
+/**
+ * A story that needs what only a physical phone has, and that app/hardware.json does not say how
+ * this phone is to have it: skipped, with why.
+ */
 story.needsPhone = (name: string, why: string): void => {
   it.skip(`${name} [needs a physical phone: ${why}]`, () => {});
 };

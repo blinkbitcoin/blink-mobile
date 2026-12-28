@@ -17,6 +17,7 @@ import {
   hideKeyboard,
   launch,
   openLink,
+  platform,
   runFixture,
   scroll,
   setNetwork,
@@ -329,6 +330,19 @@ export default [
     fixtures: [fixture('account', { kind: 'non-custodial', bitcoinSats: '10000' })],
   }),
   Given('a standalone bundled build is running', () => [], { requires: [backend('bundled-js')] }),
+  // A scenario about what one phone alone does; the other phone has a scenario of its own.
+  Given('I am on Android', () => [], { requires: [platform('android')] }),
+  Given('I am on an iPhone', () => [], { requires: [platform('ios')] }),
+  // The app's own flag for it (iosPasswordManagerEnabled): Android offers it without one.
+  Given('the password manager is enabled on iOS', () => [], {
+    fixtures: [fixture('dev-switch', { name: 'ios-password-manager', on: 'true' })],
+  }),
+  Given('the password manager is not enabled on iOS', () => [], {
+    fixtures: [fixture('dev-switch', { name: 'ios-password-manager', on: 'false' })],
+  }),
+  // An iPhone's share sheet, by its close button: what else it reads is the system's.
+  Then('the share sheet opens', () => [expectVisible(text('Close'))]),
+  When('I close the share sheet', () => [tap(text('Close'))]),
   // Broken on the network, where an outage is: no request connects and the live connection
   // drops (the network-fault fixture), with no switch in the app.
   Given('Blink is down', () => [], {

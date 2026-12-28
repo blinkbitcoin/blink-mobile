@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story("onboarding-053: Telegram on iOS", async (app) => {
+story.onAndroid("onboarding-053: Telegram on iOS", "the app offers logging in with Telegram on Android alone", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"logged-out"});
   await app.tap({ text: "Log in / Restore" });

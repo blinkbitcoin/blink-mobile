@@ -37,6 +37,39 @@ export const FAULTS: Readonly<Record<string, Rule>> = {
       },
     },
   },
+  /**
+   * Blink hands out a captcha to solve. The backend under test cannot: a challenge comes from
+   * GeeTest's servers, which only Blink's own backend has behind it.
+   */
+  'captcha-challenge': {
+    operations: ['captchaCreateChallenge'],
+    effect: 'answer',
+    answer: {
+      data: {
+        captchaCreateChallenge: {
+          __typename: 'CaptchaCreateChallengePayload',
+          errors: [],
+          result: {
+            __typename: 'CaptchaCreateChallengeResult',
+            id: 'played-geetest-id',
+            challengeCode: 'played-geetest-challenge',
+            newCaptcha: true,
+            failbackMode: false,
+          },
+        },
+      },
+    },
+  },
+  /** Blink takes the solved captcha and sends the code. No text message goes out. */
+  'captcha-passed': {
+    operations: ['captchaRequestAuthCode'],
+    effect: 'answer',
+    answer: {
+      data: {
+        captchaRequestAuthCode: { __typename: 'SuccessPayload', errors: [], success: true },
+      },
+    },
+  },
 };
 
 /** Where the rules take effect, and which faults are on there. */

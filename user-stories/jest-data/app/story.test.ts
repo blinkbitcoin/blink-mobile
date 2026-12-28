@@ -204,6 +204,22 @@ describe('a story that cannot run everywhere', () => {
     }
   });
 
+  it('runs on an iPhone alone, and is skipped on Android with why', async () => {
+    const { register, done } = load();
+    const [story] = register((of) => of.onIphone('share sheet', 'Android saves it', noSteps));
+    if (phoneIs === 'ios') {
+      expect(story).toMatchObject({ name: 'share sheet', skipped: false });
+      await story.run();
+      expect(done).toEqual(['stop']);
+    } else {
+      expect(story).toMatchObject({
+        name: 'share sheet [iPhone only: Android saves it]',
+        skipped: true,
+      });
+      expect(story.run()).toBeUndefined();
+    }
+  });
+
   it('runs on a release build when it is about one', async () => {
     const { register, phone } = load();
     const [story] = register((of) => of.onReleaseBuild('no test links', noSteps));
@@ -217,6 +233,16 @@ describe('a story that cannot run everywhere', () => {
     const [story] = register((of) => of.onReleaseBuild.onAndroid('both', 'as above', noSteps));
     expect(story.skipped).toBe(phoneIs === 'ios');
     if (phoneIs === 'android') {
+      await story.run();
+      expect(phone().build).toBe('release');
+    }
+  });
+
+  it('runs on a release build on an iPhone alone when it is about both', async () => {
+    const { register, phone } = load();
+    const [story] = register((of) => of.onReleaseBuild.onIphone('both', 'as above', noSteps));
+    expect(story.skipped).toBe(phoneIs === 'android');
+    if (phoneIs === 'ios') {
       await story.run();
       expect(phone().build).toBe('release');
     }
@@ -301,6 +327,17 @@ describe('the app a story starts', () => {
   });
 });
 
+describe('what a story holds in its hands', () => {
+  it('is the phone’s own to have, whether or not a proxy is in front of the backend', async () => {
+    for (const settings of [{}, { STORY_PROXY_PORT: '8085' }]) {
+      const { app, phone } = load(settings);
+      const { localFixtures } = await app();
+      expect(await localFixtures?.hardware({ finger: 'enrolled' })).toEqual({});
+      expect(phone().biometrics.enrolled).toBe(true);
+    }
+  });
+});
+
 describe('a network fault', () => {
   it('is the phone’s own to apply, by name and from an account’s start', async () => {
     const { app, phone } = load();
@@ -320,6 +357,24 @@ describe('a network fault', () => {
     expect(phone().faults.names).toEqual(['backend-down']);
     onPhone?.('account', {});
     expect(phone().faults.names).toEqual([]);
+  });
+});
+
+describe('a person who refused the app their location for good', () => {
+  it.each([
+    ['', {}],
+    [' behind the story proxy', { STORY_PROXY_PORT: '9100' }],
+  ])('has done so on the phone itself%s, beside what the app is told', async (_where, settings) => {
+    const { app, phone } = load(settings);
+    const { onPhone } = await app();
+    const asked = { name: 'dev-scenario', on: 'map:location-blocked' };
+    expect(onPhone?.('dev-switch', { ...asked, on: 'map:location-error' })).toBeDefined();
+    expect([...phone().permissions]).toEqual([]);
+    expect(onPhone?.('dev-switch', asked)).toEqual(asked);
+    expect(Object.fromEntries(phone().permissions)).toEqual({
+      'ios.permission.LOCATION_WHEN_IN_USE': 'blocked',
+      'android.permission.ACCESS_FINE_LOCATION': 'blocked',
+    });
   });
 });
 
@@ -346,7 +401,7 @@ describe('behind the story proxy', () => {
   it('leaves the faults and the places on the map to the proxy', async () => {
     const { app, phone } = proxied();
     const { localFixtures, onPhone, servers } = await app();
-    expect(localFixtures).toEqual({});
+    expect(Object.keys(localFixtures ?? {})).toEqual(['hardware']);
     expect(onPhone?.('account', { faults: 'backend-down' })).toEqual({ faults: 'backend-down' });
     expect(phone().faults.names).toEqual([]);
     expect(Object.keys(servers)).toEqual(['https://staging.blink.sv/lnurlpay/']);

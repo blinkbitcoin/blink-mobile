@@ -79,6 +79,16 @@ describe('permissions', () => {
     expect(await check(PERMISSIONS.ANDROID.CAMERA)).toBe(RESULTS.GRANTED);
   });
 
+  it('refused for good, are looked up as such on an iPhone and only as refused on Android', async () => {
+    const { check, PERMISSIONS, RESULTS } = startWith('react-native-permissions');
+    const camera = PERMISSIONS.IOS.CAMERA;
+    phone().permissions.set(camera, RESULTS.BLOCKED);
+    phone().platform = 'ios';
+    expect(await check(camera)).toBe(RESULTS.BLOCKED);
+    phone().platform = 'android';
+    expect(await check(camera)).toBe(RESULTS.DENIED);
+  });
+
   it('read the same through React Native’s own Android dialogs', async () => {
     const { default: dialogs } = startWith(
       'react-native/Libraries/PermissionsAndroid/PermissionsAndroid',
@@ -135,15 +145,24 @@ describe('the share sheet', () => {
     it('answers “shared” at once and shows the message alone, on Android', async () => {
       const shared = Share.share({ message: 'hello', url: 'https://example.com' });
       expect(await shared).toMatchObject({ action: Share.sharedAction });
-      expect(onTop()).toMatchObject({ message: 'hello', details: [], cancelable: true });
+      expect(onTop()).toMatchObject({
+        message: 'hello',
+        details: [],
+        buttons: [],
+        cancelable: true,
+      });
       close();
     });
   else {
     it('answers when it closes, and shows the link too, on an iPhone', async () => {
       const shared = Share.share({ message: 'hello', url: 'https://example.com' });
-      expect(onTop()).toMatchObject({ message: 'hello', details: ['https://example.com'] });
+      expect(onTop()).toMatchObject({
+        message: 'hello',
+        details: ['https://example.com'],
+        buttons: [{ text: 'Close' }],
+      });
       expect(await outcome(shared)).toBe('nothing');
-      close();
+      phone().running.dialogs.pop()?.buttons[0]?.onPress?.();
       expect(await shared).toMatchObject({ action: Share.dismissedAction });
     });
 

@@ -1,0 +1,106 @@
+{
+  "words": [
+    {
+      "android": "Google Drive",
+      "iphone": "Apple iCloud"
+    },
+    {
+      "android": "Add to Google Pay",
+      "iphone": "Add to Apple Wallet"
+    }
+  ],
+  "labels": {
+    "home-016": {
+      "why": "the greyed row is one element, read out with the reason it is greyed",
+      "words": {
+        "Dollar": "Dollar, not available in your region",
+        "not available in your region": "Dollar, not available in your region"
+      }
+    },
+    "home-023": {
+      "why": "the greyed row is one element, read out with the reason it is greyed",
+      "words": {
+        "Dollar": "Dollar, not available in Incognito mode"
+      }
+    },
+    "home-074": {
+      "why": "the greyed row is one element, read out with the reason it is greyed",
+      "words": {
+        "not available in Incognito mode": "Dollar, not available in Incognito mode"
+      }
+    },
+    "home-075": {
+      "why": "the greyed row is one element, read out with the reason it is greyed",
+      "words": {
+        "Dollar": "Dollar, not available on this network",
+        "not available on this network": "Dollar, not available on this network"
+      }
+    },
+    "home-089": {
+      "why": "the greyed row is one element, read out with the reason it is greyed",
+      "words": {
+        "Dollar": "Dollar, not available in Incognito mode"
+      }
+    },
+    "home-090": {
+      "why": "the greyed row is one element, read out with the reason it is greyed",
+      "words": {
+        "Dollar": "Dollar, not available in Incognito mode",
+        "not available in Incognito mode": "Dollar, not available in Incognito mode"
+      }
+    },
+    "receive-076": {
+      "why": "an iPhone puts its own sheet up while it reads a card, where Android leaves the words to the app",
+      "words": {
+        "Scan NFC Now": "Please tap NFC tags"
+      }
+    },
+    "receive-077": {
+      "why": "an iPhone puts its own sheet up while it reads a card, where Android leaves the words to the app",
+      "words": {
+        "Scan NFC Now": "Please tap NFC tags"
+      }
+    },
+    "settings-018": {
+      "why": "the greyed group is one element, read out by its title",
+      "words": {
+        "Create Lightning address": "Ways to get paid"
+      }
+    },
+    "settings-070": {
+      "why": "the greyed group is one element, read out by its title",
+      "words": {
+        "Create Lightning address": "Ways to get paid"
+      }
+    }
+  },
+  "swipesBack": {
+    "onboarding-089": "the swipe from the edge is what the screen refuses; its back button leaves by design",
+    "settings-108": "the swipe from the edge is what the screen refuses"
+  },
+  "tapsBack": {
+    "security-025": {
+      "why": "its prompt has no way out but the button",
+      "button": "Cancel"
+    },
+    "security-032": {
+      "why": "its prompt has no way out but the button",
+      "button": "Cancel"
+    },
+    "security-033": {
+      "why": "its prompt has no way out but the button",
+      "button": "Cancel"
+    },
+    "security-034": {
+      "why": "its prompt has no way out but the button",
+      "button": "Cancel"
+    }
+  },
+  "androidOnly": {
+    "onboarding-019": "the app offers logging in with Telegram on Android alone",
+    "onboarding-053": "the app offers logging in with Telegram on Android alone",
+    "onboarding-070": "the app offers logging in with Telegram on Android alone",
+    "onboarding-071": "the app offers logging in with Telegram on Android alone",
+    "onboarding-072": "the app offers logging in with Telegram on Android alone"
+  }
+}

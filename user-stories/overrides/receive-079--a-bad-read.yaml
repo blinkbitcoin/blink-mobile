@@ -1,0 +1,16 @@
+hash: sha256:1ad3ca986c1281e4f1b90af406c58de1a7b620990106d74c6830dd192ffb69f8
+# With no amount set, the "NFC" icon opens the amount sheet first, which receive-076 is about;
+# the card is read once an amount is confirmed. The story leaves that out, so this sets the
+# amount as receive-076 does. Everything else is as the step library compiles it.
+# To be corrected upstream in blink-stories; this file goes when it is.
+requires: [physical-device:nfc]
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: scroll, until: { kind: text, value: Receive } }
+  - { kind: tap, target: { kind: text, value: Receive } }
+  - { kind: expectVisible, target: { kind: text, value: Set amount } }
+  - { kind: tap, target: { kind: text, value: NFC } }
+  - { kind: tap, target: { kind: dynamicText, value: '5' } }
+  - { kind: tap, target: { kind: text, value: Set Amount } }
+  - { kind: expectVisible, target: { kind: text, value: Error reading NFC tag. Please try again. } }

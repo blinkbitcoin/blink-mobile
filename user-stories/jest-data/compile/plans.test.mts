@@ -43,6 +43,26 @@ describe('plansOf', () => {
     assert.deepEqual(third?.status, { kind: 'ready', reason: '' });
   });
 
+  it('holds back no story for the phone it is about: this adapter is both', () => {
+    const { plans } = plansOf(
+      prepared(
+        outcome('send-005', ['platform:android']),
+        outcome('send-006', ['platform:ios']),
+        outcome('send-007', ['platform:ios', 'backend:bundled-js']),
+      ),
+      [],
+    );
+    assert.deepEqual(statuses(plans), [
+      ['send-005', 'ready', ''],
+      ['send-006', 'ready', ''],
+      ['send-007', 'blocked', 'needs backend:bundled-js'],
+    ]);
+    assert.deepEqual(
+      plans[1]?.requirements.map(({ kind }) => kind),
+      ['platform:ios'],
+    );
+  });
+
   it('names the scenarios with no plan, which would otherwise go missing unseen', () => {
     const read = plansOf(prepared(outcome('send-001', []), outcome('send-009', null)), []);
     assert.deepEqual(read.pending, ['send-009: Pay']);

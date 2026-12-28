@@ -9,6 +9,7 @@ const noBackend = {
   admin: async () => ({}),
   payInvoice: async () => {},
   releaseUsername: async () => {},
+  startLoginCountOver: async () => {},
   createDeviceAccount: async () => '',
   enableQuizRewards: async () => {},
   completeAllQuizzes: async () => {},

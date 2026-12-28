@@ -1,0 +1,14 @@
+hash: sha256:a109f422e98712cb6b5f732c8fb84148a7772d8282bf1d9d59962e548418c0b4
+# The row shows once the wallet was backed up (settings-030), which the story leaves out. This
+# starts from a backed-up wallet, as settings-094 does.
+# To be corrected upstream in blink-stories; this file goes when it is.
+requires: [physical-device:biometrics]
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: runFixture, name: dev-switch, params: { name: dev-scenario, on: 'account:backed-up' } }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: tap, target: { kind: a11yLabel, value: Settings } }
+  - { kind: expectVisible, target: { kind: text, value: Account } }
+  - { kind: scroll, until: { kind: text, value: Backup phrase } }
+  - { kind: tap, target: { kind: text, value: Backup phrase } }
+  - { kind: expectVisible, target: { kind: text, value: 'Keep your backup phrase secret!' } }

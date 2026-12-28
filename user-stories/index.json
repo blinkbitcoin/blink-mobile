@@ -1151,7 +1151,7 @@
           "hash": "sha256:78d2404a1b4cdc7e8e72ba235ac3df1e3e7cd925c952a1c58b89d7d0d8ef17a1"
         }
       ],
-      "hash": "sha256:62c39be5e96b0d467bfea8b26235a7afd43f93c3e70e1235456dc45e3ec68eee",
+      "hash": "sha256:f9ddf6bdd5337543f640b9ba3f9924bd39b9eec6e474c8ef1bde78ba161b7a10",
       "shots": [
         "shots/account-017-1.webp",
         "shots/account-017-2.webp"
@@ -1335,15 +1335,23 @@
       ],
       "scenarios": [
         {
-          "name": "Saving to the password manager",
-          "hash": "sha256:7cd096cae7c91b40099bd6c0f22ebb4834f0b7744242e442dbd18d5bcfc42105"
+          "name": "Saving to the password manager on Android",
+          "hash": "sha256:f2245a15b22dcbcba3852908bf5498f04bb1c70a02be0345318c93aab152d6cc"
+        },
+        {
+          "name": "Saving to the password manager, if it is enabled on iOS",
+          "hash": "sha256:691dc928c7000572e35f26d25282ebf8164a1f859c8f57db480ff9236f4f721d"
+        },
+        {
+          "name": "No password manager to choose, if it is not enabled on iOS",
+          "hash": "sha256:5fd05bdc1455a9e865ffd0ac4f2a354eb471b32f5dca894dfdce5ff381ad88b4"
         }
       ],
-      "hash": "sha256:5f30f29c7a3cfc707db251c5efcdb35df133a7c6afbd0359f4e0a3eea6e47fd3",
+      "hash": "sha256:21a5fce69814fbc9164db43e87b63da7a21cbd2f6d5b105f100f57a45817084d",
       "shots": [],
       "noShot": {
         "kind": "failed",
-        "reason": "The password-manager backup is Android-only; the tour runs on the iOS simulator."
+        "reason": "Not photographed: the tour runs on the iOS simulator, where the password manager is offered only if it is enabled on iOS."
       },
       "design": null
     },
@@ -1363,10 +1371,10 @@
       "scenarios": [
         {
           "name": "No password manager",
-          "hash": "sha256:a9abe2d1c4dfc71ea09d86611a28f55cfa9159f14787b1fa806ab6816bbb4359"
+          "hash": "sha256:2affb39d02bb9e6225ed022ed8a40f548a3d4411984efd7e0029ce66624ca7d6"
         }
       ],
-      "hash": "sha256:f2ee0914bd98941012aa4162c18dff083f5cf36bf5af28a8599cf421553192d4",
+      "hash": "sha256:f23dfc6605ebbd854368f4316cd795df70f84b0967447711e8faeb62516960b8",
       "shots": [],
       "noShot": {
         "kind": "none",
@@ -1741,9 +1749,17 @@
         {
           "name": "The options on iOS",
           "hash": "sha256:5038b4ea2e9a42317a88f4147e1390b69486cded08e12bcc9575e0e0a75222bb"
+        },
+        {
+          "name": "The options, if the password manager is enabled on iOS",
+          "hash": "sha256:f0e8edcf6632899f5bb617c50d8dc2cb786e1c2b116df5f794caba97352664cf"
+        },
+        {
+          "name": "The options, if the password manager is not enabled on iOS",
+          "hash": "sha256:090fb9fc86c399df3002c9d457095d241af0b976b0cdda1f4393011a58ceeadb"
         }
       ],
-      "hash": "sha256:f17a024db58b060f508c15181c5f6123d4ebdd5131046989ef7754f36fb4a11d",
+      "hash": "sha256:89f6e262aa00af1b17465576209245bd631033de5e1b1f3bb5771627dd345006",
       "shots": [
         "shots/account-024-1.webp",
         "shots/account-024-2.webp"
@@ -3284,33 +3300,6 @@
         }
       ],
       "hash": "sha256:9469db9ca505c43856240c379e2fc06c5da0ac49cdc6fb6c223722f542072d13",
-      "shots": [],
-      "noShot": {
-        "kind": "none",
-        "reason": "same screen as card-001, whose frame shows it; not photographed on its own"
-      },
-      "design": null
-    },
-    {
-      "id": "card-030",
-      "area": "card",
-      "group": {
-        "name": "Access",
-        "slug": "access"
-      },
-      "title": "Signed out, the dashboard asks for a sign-in",
-      "file": "card/card-030.feature",
-      "metadata": {},
-      "tags": [
-        "@non-custodial"
-      ],
-      "scenarios": [
-        {
-          "name": "Signed out",
-          "hash": "sha256:0be634e6bc21c80232cff36aa041f49afdfd3a2738f40ee30055377698cc0f38"
-        }
-      ],
-      "hash": "sha256:6615ac0055f917a24af7f1d9ee28b7c530107595915767715eebe508b175abe9",
       "shots": [],
       "noShot": {
         "kind": "none",
@@ -14922,10 +14911,10 @@
       "scenarios": [
         {
           "name": "Captcha",
-          "hash": "sha256:ec8ebde488bc70d9671e63f09c3f090e20844fee65ada4f3257372dda329627e"
+          "hash": "sha256:6cf339a4f57c57b483a22d7856769f27f1bdd63c3efc3a649969cbc34f809987"
         }
       ],
-      "hash": "sha256:d902147f0d1746139760425912750af78e7686962090a0884419a68ed688be57",
+      "hash": "sha256:82e610315ca292d17a91e473b18b6e7a04439436d8b460be1c44d15383c2ecda",
       "shots": [],
       "noShot": {
         "kind": "failed",
@@ -15938,7 +15927,7 @@
         "name": "Two-factor authentication",
         "slug": "two-factor-authentication"
       },
-      "title": "Back up your key cannot be closed by accident",
+      "title": "The setup key goes to a password manager",
       "file": "onboarding/onboarding-032.feature",
       "metadata": {},
       "tags": [
@@ -15946,43 +15935,20 @@
       ],
       "scenarios": [
         {
-          "name": "Sharing the key on iOS",
-          "hash": "sha256:ecc98601e2745d9e8338c2e05b245e178a6bfd38aaddb8001da6da5cb256ccb6"
+          "name": "Saving the key on Android, with no password manager",
+          "hash": "sha256:1c6a6842b59dda1f192278784503f6c5ac9d16a06a2a7c167241b5ed8c8af382"
+        },
+        {
+          "name": "Saving the key on an iPhone",
+          "hash": "sha256:ecc5ff0fd7a9687340dd70d0d922ef2f364ba5b59ea80e6a46b3b17b9596fd08"
         }
       ],
-      "hash": "sha256:8b8c6444b1def3a4884e8026d540926cfc43e7f43741d96e7a40c808f9080f68",
+      "hash": "sha256:dd1165cdc9cfb438635dcf40f4cc3963b700cfef57d82fe30bfc7e20630c62b3",
       "shots": [
         "shots/onboarding-032-1.webp",
         "shots/onboarding-032-2.webp"
       ],
       "noShot": null,
-      "design": null
-    },
-    {
-      "id": "onboarding-087",
-      "area": "onboarding",
-      "group": {
-        "name": "Welcome steps",
-        "slug": "welcome-steps"
-      },
-      "title": "On iOS the key is shared to a password manager",
-      "file": "onboarding/onboarding-087.feature",
-      "metadata": {},
-      "tags": [
-        "@custodial"
-      ],
-      "scenarios": [
-        {
-          "name": "No password manager on Android",
-          "hash": "sha256:5425e58e577fcf7a0392a76c3c80c64404824ff68a2e1db464384648e0a7debf"
-        }
-      ],
-      "hash": "sha256:8baeff232e09a315071f297fac7044c2e46dc67ca63cf9d57587d2274fc954d9",
-      "shots": [],
-      "noShot": {
-        "kind": "none",
-        "reason": "same screen as onboarding-024, whose frame shows it; not photographed on its own"
-      },
       "design": null
     },
     {
@@ -17781,33 +17747,6 @@
       "noShot": {
         "kind": "none",
         "reason": "same screen as receive-002, whose frame shows it; not photographed on its own"
-      },
-      "design": null
-    },
-    {
-      "id": "receive-003",
-      "area": "receive",
-      "group": {
-        "name": "The request",
-        "slug": "the-request"
-      },
-      "title": "Without a username the paycode page offers to set one",
-      "file": "receive/receive-003.feature",
-      "metadata": {},
-      "tags": [
-        "@custodial"
-      ],
-      "scenarios": [
-        {
-          "name": "No username",
-          "hash": "sha256:c41827335937c5a6f78d7f75a4ada52bad7dafe8d545773b3beec21d6529a5d6"
-        }
-      ],
-      "hash": "sha256:cd5116dad25408466b19b5d5c1bfae6c7ba1c80aed07e9421021f601e37eebab",
-      "shots": [],
-      "noShot": {
-        "kind": "failed",
-        "reason": "The app never shows this page: an account without a username opens Receive on a Lightning invoice, and every switch to the paycode page needs canUsePaycode, which is Boolean(username) (use-payment-request.ts, use-receive-flow.ts), so qr-view.tsx's isPayCode && !canUsePayCode branch is unreachable custodially; the non-custodial path needs the Breez SDK."
       },
       "design": null
     },
@@ -21749,33 +21688,6 @@
       "design": null
     },
     {
-      "id": "send-053",
-      "area": "send",
-      "group": {
-        "name": "Scanning",
-        "slug": "scanning"
-      },
-      "title": "A device with no camera says so",
-      "file": "send/send-053.feature",
-      "metadata": {},
-      "tags": [
-        "@any"
-      ],
-      "scenarios": [
-        {
-          "name": "No camera",
-          "hash": "sha256:2125527502b71c56561b3406c95ffc35e40698077dff11e06fcee38942e2a639"
-        }
-      ],
-      "hash": "sha256:ca320a7a52a0ea06035dba679cd19895b041972ff3ee349782213e1975fd746f",
-      "shots": [],
-      "noShot": {
-        "kind": "none",
-        "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
-      },
-      "design": null
-    },
-    {
       "id": "send-002",
       "area": "send",
       "group": {
@@ -22092,33 +22004,6 @@
         }
       ],
       "hash": "sha256:e225a77e7a626030291125ad6858c765a3a6219b53b4ab41b43bbd7308dac122",
-      "shots": [],
-      "noShot": {
-        "kind": "none",
-        "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
-      },
-      "design": null
-    },
-    {
-      "id": "send-061",
-      "area": "send",
-      "group": {
-        "name": "Scanning",
-        "slug": "scanning"
-      },
-      "title": "A refused photo library shows a toast",
-      "file": "send/send-061.feature",
-      "metadata": {},
-      "tags": [
-        "@any"
-      ],
-      "scenarios": [
-        {
-          "name": "Library permission refused",
-          "hash": "sha256:cab17235eb7d576df192f34f8a7b9802e426e1bc1c25e4015ba287a4aa3c016a"
-        }
-      ],
-      "hash": "sha256:0f3f3257d48d49bb45069f6476c2734946133107b99f493195ff6bc0e70607d1",
       "shots": [],
       "noShot": {
         "kind": "none",
@@ -23040,33 +22925,6 @@
         }
       ],
       "hash": "sha256:f33e54ab9d01821b662cad9b8e6a0658d71fe84c019388b39904413ec9fc3ffc",
-      "shots": [],
-      "noShot": {
-        "kind": "none",
-        "reason": "same screen as send-014, whose frame shows it; not photographed on its own"
-      },
-      "design": null
-    },
-    {
-      "id": "send-086",
-      "area": "send",
-      "group": {
-        "name": "Destination",
-        "slug": "destination"
-      },
-      "title": "An empty merchant list says so",
-      "file": "send/send-086.feature",
-      "metadata": {},
-      "tags": [
-        "@any"
-      ],
-      "scenarios": [
-        {
-          "name": "Empty",
-          "hash": "sha256:8892f4e68275b61f25d28e5958d081c3d769cd334906cc07ae777b3a4c705a3f"
-        }
-      ],
-      "hash": "sha256:b97a5c85beb9b0b989c593cc615036ca61b28417e49ff2f4e510ebb897668d40",
       "shots": [],
       "noShot": {
         "kind": "none",

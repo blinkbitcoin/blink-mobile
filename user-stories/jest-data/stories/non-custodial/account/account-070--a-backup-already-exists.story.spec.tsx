@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("account-070: A backup already exists", "it names \"Google Drive\": an iPhone offers Apple iCloud for the backup", async (app) => {
+story("account-070: A backup already exists", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"non-custodial"});
   await app.runFixture("dev-switch", {"name":"dev-scenario","on":"account:cloud:exists"});
@@ -12,7 +12,7 @@ story.onAndroid("account-070: A backup already exists", "it names \"Google Drive
   await app.expectVisible({ text: "Account" });
   await app.scroll({ text: "Your funds are at risk" });
   await app.tap({ text: "Your funds are at risk" });
-  await app.tap({ text: "Google Drive" });
+  await app.tap({ text: "Google Drive", iphone: "Apple iCloud" });
   await app.tap({ text: "Continue" });
   await app.expectVisible({ text: "Backup found" });
   await app.expectVisible({ text: "Overwrite" });

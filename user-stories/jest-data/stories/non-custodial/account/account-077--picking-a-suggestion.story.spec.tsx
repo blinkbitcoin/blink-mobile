@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("account-077: Picking a suggestion", "the story types with no field in focus, which only Android gives to the first field (unproven on an iPhone)", async (app) => {
+story("account-077: Picking a suggestion", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"non-custodial"});
   await app.tap({ text: "Home" });
@@ -19,6 +19,7 @@ story.onAndroid("account-077: Picking a suggestion", "the story types with no fi
   await app.wait(11000);
   await app.tap({ text: "Continue" });
   await app.tap({ text: "I have saved it" });
+  await app.tap({ pattern: "Enter word \\d+" });
   await app.type("aba", null);
   await app.expectVisible({ text: "abandon" });
 });

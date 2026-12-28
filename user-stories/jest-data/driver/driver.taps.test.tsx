@@ -346,6 +346,25 @@ describe('what covers the screen', () => {
       },
     ));
 
+  it("goes to a dialog's button before its title of the same words on Android, where a test is told which of them takes a tap", () =>
+    onScreen(
+      ({ React, native: { Alert, Text } }) => {
+        const [answer, setAnswer] = React.useState('nothing');
+        const ask = () =>
+          Alert.alert('Confirm', 'Sure?', [
+            { text: 'Confirm', onPress: () => setAnswer('confirmed') },
+          ]);
+        return <Text onPress={ask}>{`Answered ${answer}`}</Text>;
+      },
+      async (app) => {
+        await app.tap({ text: 'Answered nothing' });
+        await app.tap({ text: 'Confirm' });
+        await app.expectVisible({
+          text: phone().platform === 'android' ? 'Answered confirmed' : 'Sure?',
+        });
+      },
+    ));
+
   it("the phone's own dialog: its button closes it and tells the app, its words do nothing", () =>
     onScreen(
       twoButtons((press, { native: { Alert, Text } }) => (

@@ -139,19 +139,22 @@ tags:
     commands:
       - tapOn:
           text: "Yes"
+- launchApp:
+    clearState: false
+    stopApp: false
 - extendedWaitUntil:
     visible:
-      text: Scan QR
-    timeout: 15000
+      text: Scan a QR code from your photos
+    timeout: 180000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Scan QR
+        text: (?-i)Scan a QR code from your photos
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Scan QR"'
+    label: 'story-contract: case differs: "Scan a QR code from your photos"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:

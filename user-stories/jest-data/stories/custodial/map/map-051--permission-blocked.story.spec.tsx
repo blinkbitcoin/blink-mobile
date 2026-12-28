@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("map-051: Permission blocked", "the test scenario answers only the permission request; an iPhone also checks the permission first", async (app) => {
+story("map-051: Permission blocked", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"custodial"});
   await app.runFixture("dev-switch", {"name":"dev-scenario","on":"map:location-blocked"});

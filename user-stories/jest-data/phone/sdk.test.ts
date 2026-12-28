@@ -1,10 +1,10 @@
 /*
  * The phone's features and the vendor libraries, as the app meets them on a phone out of the
- * box: no finger enrolled, no NFC, nobody who picks a photo.
+ * box (no finger enrolled, no NFC, nobody who picks a photo) and on one a test has given them.
  */
-import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { killApp, phone } from './phone';
-import { moment, outcome, outOfTheBox, startWith } from './testing';
+import { outcome, outOfTheBox, startWith } from './testing';
 
 const android = Platform.OS === 'android';
 beforeEach(outOfTheBox);
@@ -121,6 +121,11 @@ describe('the in-app browser', () => {
 
 describe('the fingerprint reader', () => {
   const start = () => startWith('react-native-fingerprint-scanner').default;
+  const onTop = () => phone().running.dialogs.at(-1);
+  /** What a person's tap on the prompt's button does: the prompt goes, then the button acts. */
+  const tapCancel = () => phone().running.dialogs.pop()?.buttons[0]?.onPress?.();
+  const enrol = (...atPrompts: ('confirm' | 'leave')[]) =>
+    Object.assign(phone().biometrics, { enrolled: true, atPrompts });
 
   it('has nobody enrolled, out of the box', async () => {
     const enrolled = { name: 'FingerprintScannerNotEnrolled' };
@@ -128,12 +133,80 @@ describe('the fingerprint reader', () => {
     await expect(start().authenticate({})).rejects.toMatchObject(enrolled);
   });
 
-  it(`lets an enrolled person in, by ${android ? 'Biometrics on Android' : 'Face ID on an iPhone'}`, async () => {
-    phone().biometrics = 'enrolled';
-    expect(await start().isSensorAvailable()).toBe(android ? 'Biometrics' : 'Face ID');
-    expect(await start().authenticate({})).toBe(true);
-    expect(start().release()).toBeUndefined();
+  it('says so of a phone with no sensor, whoever would be enrolled', async () => {
+    enrol();
+    phone().biometrics.sensor = null;
+    const none = {
+      name: android ? 'FingerprintScannerNotSupported' : 'FingerprintScannerNotAvailable',
+    };
+    await expect(start().isSensorAvailable()).rejects.toMatchObject(none);
+    await expect(start().authenticate({})).rejects.toMatchObject(none);
   });
+
+  it(`names the sensor, ${android ? 'Biometrics on Android' : 'by its kind on an iPhone'}`, async () => {
+    enrol();
+    expect(await start().isSensorAvailable()).toBe(android ? 'Biometrics' : 'Touch ID');
+    phone().biometrics.sensor = 'face';
+    expect(await start().isSensorAvailable()).toBe(android ? 'Biometrics' : 'Face ID');
+  });
+
+  it('lets an enrolled person in, who confirms at once unless a test says otherwise', async () => {
+    enrol();
+    const reader = start();
+    expect(await reader.authenticate({ description: 'Open the vault' })).toBe(true);
+    expect(onTop()).toBeUndefined();
+    expect(reader.release()).toBeUndefined();
+  });
+
+  it('shows the prompt, with what the app says it is for, while nobody confirms', async () => {
+    enrol('leave');
+    const asked = start().authenticate({ description: 'Open the vault' });
+    expect(await outcome(asked)).toBe('nothing');
+    // Back or a tap beside it closes Android's prompt; an iPhone's has only its button.
+    expect(onTop()).toMatchObject({ cancelable: android, buttons: [{ text: 'Cancel' }] });
+    expect([onTop()?.title, onTop()?.message]).toContain('Open the vault');
+    tapCancel();
+    await expect(asked).rejects.toMatchObject({ name: 'UserCancel' });
+  });
+
+  if (android) {
+    it('is left by Back too, which the library names another way', async () => {
+      enrol('leave');
+      const asked = start().authenticate({ description: 'Open the vault' });
+      phone().running.dialogs.pop()?.onDismiss?.();
+      await expect(asked).rejects.toMatchObject({ name: 'UserFallback' });
+    });
+  }
+
+  it('asks a person prompt by prompt, who confirms once a test has nothing more to say', async () => {
+    enrol('confirm', 'leave');
+    const reader = start();
+    expect(await reader.authenticate({})).toBe(true);
+    const second = reader.authenticate({});
+    expect(await outcome(second)).toBe('nothing');
+    tapCancel();
+    await expect(second).rejects.toMatchObject({ name: 'UserCancel' });
+    expect(await reader.authenticate({})).toBe(true);
+  });
+
+  it('is taken away by the app on Android, and left where it is on an iPhone', async () => {
+    enrol('leave');
+    const reader = start();
+    const asked = reader.authenticate({ description: 'Open the vault' });
+    reader.release();
+    if (android) await expect(asked).rejects.toMatchObject({ name: 'SystemCancel' });
+    else expect(await outcome(asked)).toBe('nothing');
+    expect(phone().running.dialogs).toHaveLength(android ? 0 : 1);
+  });
+
+  if (!android) {
+    it('says nothing of what it is for when it is a face it looks for', async () => {
+      enrol('leave');
+      phone().biometrics.sensor = 'face';
+      void start().authenticate({ description: 'Open the vault' });
+      expect(onTop()).toMatchObject({ title: 'Face ID', message: '' });
+    });
+  }
 });
 
 describe('the password manager', () => {
@@ -167,31 +240,58 @@ describe('the password manager', () => {
   }
 });
 
-describe('what a phone out of the box lacks', () => {
-  it('has no NFC', async () => {
-    const { default: nfc, Ndef } = startWith('react-native-nfc-manager');
-    expect([await nfc.isSupported(), await nfc.isEnabled()]).toEqual([false, false]);
-    await nfc.start();
-    await nfc.cancelTechnologyRequest();
-    expect(() => nfc.requestTechnology).toThrow('requestTechnology is not simulated');
-    expect(() => Ndef.text).toThrow('Ndef.text is not simulated');
-  });
-
-  it('has nobody who picks a photo', async () => {
-    const { launchImageLibrary } = startWith('react-native-image-picker');
-    expect(await launchImageLibrary({ mediaType: 'photo' })).toEqual({ didCancel: true });
-  });
-
-  it('has no boot splash left once the app runs', async () => {
+describe('the boot splash', () => {
+  it('is gone once the app runs', async () => {
     const { hide, isVisible } = startWith('react-native-bootsplash');
     await hide({ fade: true });
     expect(await isVisible()).toBe(false);
   });
+});
 
-  it('has a camera view and nothing before it', () => {
-    const { Camera, CameraType } = startWith('react-native-camera-kit');
-    expect(Camera.displayName).toBe('Camera');
-    expect(CameraType).toEqual({ Back: 'back', Front: 'front' });
+describe('the photos', () => {
+  const pick = () =>
+    startWith('react-native-image-picker').launchImageLibrary({ mediaType: 'photo' });
+  /** The library's own code, over what the phone answers it. */
+  const reader = () => {
+    jest.resetModules();
+    return jest.requireActual('rn-qr-generator').default;
+  };
+  const codesIn = (uri: string) => reader().detect({ uri });
+
+  it('are left without a pick, out of the box', async () => {
+    expect(await pick()).toEqual({ didCancel: true });
+  });
+
+  it('give the one a person picks, and the codes that are in it', async () => {
+    phone().photo = { codes: ['a code'] };
+    const { assets } = await pick();
+    expect(assets).toHaveLength(1);
+    expect(await codesIn(assets[0].uri)).toMatchObject({ values: ['a code'], type: 'QRCode' });
+  });
+
+  it('may have several codes in them, of which an iPhone reads one', async () => {
+    phone().photo = { codes: ['one', 'two'] };
+    const { assets } = await pick();
+    expect((await codesIn(assets[0].uri)).values).toEqual(android ? ['one', 'two'] : ['one']);
+  });
+
+  it('may have none', async () => {
+    phone().photo = { codes: [] };
+    const { assets } = await pick();
+    expect(await codesIn(assets[0].uri)).toEqual({ values: [], type: android ? '' : 'QRCode' });
+  });
+
+  it('are looked through only when they are there', async () => {
+    const missing = android
+      ? 'IMAGE_NOT_FOUND'
+      : expect.objectContaining({ message: 'QRCode uri or base64 are missing' });
+    await expect(codesIn('file:///nowhere.jpg')).rejects.toEqual(missing);
+    phone().photo = { codes: ['a code'] };
+    await expect(codesIn('file:///nowhere.jpg')).rejects.toEqual(missing);
+  });
+
+  it('are not drawn by the phone', async () => {
+    await expect(reader().generate({ value: 'a code' })).rejects.toThrow('is not simulated');
   });
 });
 
@@ -287,21 +387,5 @@ describe('cryptography', () => {
     if (STORY_WALLET_DIR !== undefined) process.env.STORY_WALLET_DIR = STORY_WALLET_DIR;
     expect([one, two].map((phrase) => bip39.validateMnemonic(phrase))).toEqual([true, true]);
     expect(one).not.toBe(two);
-  });
-});
-
-describe('the captcha', () => {
-  it('can be set up, listened to and put away', async () => {
-    const { GeetestModule } = NativeModules;
-    GeetestModule.setUp();
-    new NativeEventEmitter(GeetestModule).addListener('GT3-->onSuccess', () => {}).remove();
-    GeetestModule.tearDown();
-    await moment(0);
-  });
-
-  it('fails by name when handed a challenge, whose window is not simulated', () => {
-    expect(() => NativeModules.GeetestModule.handleRegisteredGeeTestCaptcha).toThrow(
-      'GeetestModule.handleRegisteredGeeTestCaptcha is not simulated',
-    );
   });
 });

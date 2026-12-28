@@ -1,0 +1,23 @@
+hash: sha256:8d4a409d3568941a8f2b6ab78c8bb2433bb27e3bc8fa8855bc956872e2b04760
+# With no amount set, the "NFC" icon opens the amount sheet first, which receive-076 is about;
+# the card is read once an amount is confirmed. The story leaves that out, so this sets the
+# amount as receive-076 does. Everything else is as the step library compiles it.
+# To be corrected upstream in blink-stories; this file goes when it is.
+requires: [physical-device:nfc]
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: scroll, until: { kind: text, value: Receive } }
+  - { kind: tap, target: { kind: text, value: Receive } }
+  - { kind: expectVisible, target: { kind: text, value: Set amount } }
+  - { kind: tap, target: { kind: text, value: NFC } }
+  - { kind: tap, target: { kind: dynamicText, value: '5' } }
+  - { kind: tap, target: { kind: text, value: Set Amount } }
+  - {
+      kind: expectVisible,
+      target:
+        {
+          kind: text,
+          value: Failed to redeem Bitcoin. Please contact support if this problem persists.,
+        },
+    }

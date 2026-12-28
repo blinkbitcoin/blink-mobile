@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("map-042: Unopenable link", "the message is beside a sheet that hides everything else from an iPhone's test view (unproven on an iPhone)", async (app) => {
+story("map-042: Unopenable link", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"custodial"});
   await app.runFixture("dev-switch", {"name":"btcmap-fixture","on":"true"});

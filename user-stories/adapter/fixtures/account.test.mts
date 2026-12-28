@@ -9,6 +9,8 @@ type Call = { readonly api: string; readonly query: string; readonly variables?:
 const fakeBackend = (answers: Record<string, unknown[]>) => {
   const calls: Call[] = [];
   const paid: string[] = [];
+  /** How many calls came before each time the login count was started over. */
+  const countedAfresh: number[] = [];
   const answer = (api: string, query: string, variables?: Variables) => {
     calls.push({ api, query, ...(variables === undefined ? {} : { variables }) });
     const key = /(?:mutation|query) (\w+)/.exec(query)?.[1] ?? 'wallets';
@@ -24,6 +26,9 @@ const fakeBackend = (answers: Record<string, unknown[]>) => {
     releaseUsername: async (accountId) => {
       calls.push({ api: 'release', query: accountId });
     },
+    startLoginCountOver: async () => {
+      countedAfresh.push(calls.length);
+    },
     createDeviceAccount: async () => {
       calls.push({ api: 'device', query: 'createDeviceAccount' });
       return 'device-token-1';
@@ -35,7 +40,7 @@ const fakeBackend = (answers: Record<string, unknown[]>) => {
       calls.push({ api: 'allQuizzes', query: phone });
     },
   };
-  return { backend, calls, paid };
+  return { backend, calls, paid, countedAfresh };
 };
 
 const wallets = (balance: number) => ({
@@ -334,6 +339,18 @@ describe('account fixture', () => {
     );
   });
 
+  it('starts the login count over before a custodial account logs in, a trial account too', async () => {
+    const made = fakeBackend({ login: [LOGGED_IN] });
+    await accountFixture(depsWith(made.backend))({ kind: 'custodial' });
+    assert.deepEqual(made.countedAfresh, [0]);
+    const trial = fakeBackend({});
+    await accountFixture(depsWith(trial.backend))({ kind: 'custodial', level: '0' });
+    assert.deepEqual(trial.countedAfresh, [0]);
+    const wallet = fakeBackend({});
+    await accountFixture(depsWith(wallet.backend))({ kind: 'non-custodial' });
+    assert.deepEqual(wallet.countedAfresh, []);
+  });
+
   it('enables quiz rewards on a custodial phone account when requested', async () => {
     const { backend, calls } = fakeBackend({
       login: [LOGGED_IN, LOGGED_IN],
@@ -516,6 +533,12 @@ describe('account fixture', () => {
       mode: 'enhanced',
       extraToken: 'extra-tok',
     });
+  });
+
+  it('starts the login counts over for a logged-out variant, whose flow logs in itself', async () => {
+    const { backend, countedAfresh } = fakeBackend({});
+    await accountFixture(depsWith(backend))({ kind: 'logged-out' });
+    assert.deepEqual(countedAfresh, [0]);
   });
 
   it('starts a logged-out variant with no account, and refuses the rest', async () => {

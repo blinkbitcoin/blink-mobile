@@ -1,0 +1,27 @@
+hash: sha256:02f87d41bba6bd6f19ee7e75f1c5a7f5bd30573421442ef83777a1b559fefe6f
+# The story scans the wallet's own address and leaves out where the code comes from. As
+# send-045 does for the address it types, this copies it on Receive first; the code to hold
+# before the camera is that address's.
+# To be corrected upstream in blink-stories; this file goes when it is.
+requires: [physical-device:camera]
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: scroll, until: { kind: text, value: Receive } }
+  - { kind: tap, target: { kind: text, value: Receive } }
+  - { kind: expectVisible, target: { kind: text, value: Set amount } }
+  - { kind: swipe, from: { kind: a11yLabel, value: QR-Code }, direction: left }
+  - { kind: tap, target: { kind: text, value: Copy } }
+  - { kind: back }
+  - { kind: scroll, until: { kind: text, value: Scan } }
+  - { kind: tap, target: { kind: text, value: Scan } }
+  - { kind: wait, ms: 1000 }
+  - { kind: expectVisible, target: { kind: text, value: Invalid QR Code } }
+  - {
+      kind: expectVisible,
+      target:
+        {
+          kind: text,
+          value: "This is your own wallet's address. You can't send an on-chain payment to yourself.",
+        },
+    }
