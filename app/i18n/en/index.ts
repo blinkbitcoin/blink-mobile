@@ -4464,7 +4464,6 @@ const en: BaseTranslation = {
     backupDescription:
       'If you lose your phone, this key lets you set up your authenticator again. Save it somewhere other than this phone.',
     saveToPasswordManager: 'Save to a password manager',
-    shareToPasswordManager: 'Share to a password manager',
     copyForManualBackup: 'Copy for manual backup',
     passwordManagerUnavailable:
       'No password manager available on this device. Copy the key for a manual backup instead.',

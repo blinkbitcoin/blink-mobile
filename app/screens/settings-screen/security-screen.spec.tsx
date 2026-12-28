@@ -251,6 +251,17 @@ const applyDefaultMocks = () => {
 describe('SecurityScreen security score card', () => {
   beforeEach(applyDefaultMocks);
 
+  it.each(['Biometric', 'Always hide balance', 'PIN code'])(
+    'gives a screen reader "%s" once, on its switch',
+    async (title) => {
+      const { getByRole, queryByText } = await renderScreen();
+
+      expect(getByRole('switch', { name: title })).toBeTruthy();
+      expect(queryByText(title)).toBeNull();
+      expect(queryByText(title, { includeHiddenElements: true })).toBeTruthy();
+    },
+  );
+
   it('shows the card for a self-custodial account', async () => {
     const { getByTestId } = await renderScreen();
 
@@ -264,6 +275,7 @@ describe('SecurityScreen security score card', () => {
 
     const sectionTitles = getAllByText(
       /^(Biometric|Always hide balance|PIN code|Security score .+)$/,
+      { includeHiddenElements: true },
     );
 
     expect(sectionTitles.map((node) => node.props.children)).toEqual([
@@ -837,6 +849,6 @@ describe('SecurityScreen — without an active account', () => {
     const { queryByTestId, getByText } = await renderScreen();
 
     expect(queryByTestId('security-score-card')).toBeNull();
-    expect(getByText('Biometric')).toBeTruthy();
+    expect(getByText('Biometric', { includeHiddenElements: true })).toBeTruthy();
   });
 });

@@ -4255,7 +4255,6 @@
         "backupTitle": "Respalda tu clave",
         "backupDescription": "Si pierdes tu teléfono, esta clave te permite configurar tu autenticador de nuevo. Guárdala en un lugar distinto a este teléfono.",
         "saveToPasswordManager": "Guardar en un gestor de contraseñas",
-        "shareToPasswordManager": "Compartir con un gestor de contraseñas",
         "copyForManualBackup": "Copiar para respaldo manual",
         "passwordManagerUnavailable": "No hay ningún gestor de contraseñas disponible en este dispositivo. Copia la clave para un respaldo manual.",
         "savedIt": "Ya la guardé",

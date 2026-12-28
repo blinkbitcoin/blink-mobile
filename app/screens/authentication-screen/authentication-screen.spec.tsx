@@ -352,6 +352,19 @@ describe('AuthenticationScreen', () => {
       mockedBiometrics.authenticate.mockImplementation(async () => {});
     });
 
+    it('asks under the name of the button that was pressed', async () => {
+      await renderScreen(true);
+      await flushEffects();
+
+      await fireEvent.press(screen.getByLabelText('Log Out'));
+
+      expect(Alert.alert).toHaveBeenLastCalledWith(
+        'Log Out',
+        expect.any(String),
+        expect.any(Array),
+      );
+    });
+
     it('resets the stack to the splash, which then cannot lead back into the stale session', async () => {
       /** A resume relock pushes this screen on top of the live stack, so anything short of
        *  a reset leaves the logged-out account's screens behind the splash — and hands it a

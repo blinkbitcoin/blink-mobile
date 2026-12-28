@@ -90,7 +90,7 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
   };
 
   const confirmLogout = () => {
-    Alert.alert(LL.common.confirm(), LL.AuthenticationScreen.confirmLogout(), [
+    Alert.alert(LL.common.logout(), LL.AuthenticationScreen.confirmLogout(), [
       {
         text: LL.common.cancel(),
       },

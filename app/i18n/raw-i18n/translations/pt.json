@@ -4255,7 +4255,6 @@
         "backupTitle": "Faça backup da sua chave",
         "backupDescription": "Se você perder seu telefone, esta chave permite configurar seu autenticador novamente. Guarde-a em outro lugar que não seja este telefone.",
         "saveToPasswordManager": "Salvar em um gerenciador de senhas",
-        "shareToPasswordManager": "Compartilhar com um gerenciador de senhas",
         "copyForManualBackup": "Copiar para backup manual",
         "passwordManagerUnavailable": "Nenhum gerenciador de senhas disponível neste dispositivo. Copie a chave para um backup manual.",
         "savedIt": "Já salvei",

@@ -53,6 +53,10 @@ const SWITCHES: ReadonlyMap<string, (name: string) => Switch> = new Map([
     'restrictedRegion',
     oneOf(FLAG_OVERRIDES, (mode) => setFeatureFlagOverride({ restrictedRegion: mode })),
   ],
+  [
+    'iosPasswordManagerEnabled',
+    oneOf(FLAG_OVERRIDES, (mode) => setFeatureFlagOverride({ iosPasswordManagerEnabled: mode })),
+  ],
   ['graphql', oneOf(OUTAGE_MODES, (mode) => setSimulatedOutage({ graphql: mode }))],
   ['lnurlServer', oneOf(OUTAGE_MODES, (mode) => setSimulatedOutage({ lnurlServer: mode }))],
   ['sendFault', oneOf(SEND_FAULT_MODES, setSendFaultMode)],

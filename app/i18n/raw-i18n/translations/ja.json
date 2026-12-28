@@ -4255,7 +4255,6 @@
         "backupTitle": "キーをバックアップ",
         "backupDescription": "スマートフォンを紛失しても、このキーがあれば認証アプリを再設定できます。このスマートフォン以外の場所に保存してください。",
         "saveToPasswordManager": "パスワードマネージャーに保存",
-        "shareToPasswordManager": "パスワードマネージャーに共有",
         "copyForManualBackup": "手動バックアップ用にコピー",
         "passwordManagerUnavailable": "このデバイスでは利用できるパスワードマネージャーがありません。代わりにキーをコピーして手動でバックアップしてください。",
         "savedIt": "保存しました",

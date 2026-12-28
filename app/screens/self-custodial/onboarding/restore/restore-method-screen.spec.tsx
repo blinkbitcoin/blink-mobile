@@ -1,4 +1,5 @@
 import { IconHero } from '@app/components/icon-hero';
+import { FlagOverride, setFeatureFlagOverride } from '@app/config/feature-flag-overrides';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import theme from '@app/rne-theme/theme';
@@ -83,7 +84,10 @@ describe('RestoreMethodScreen', () => {
     mockLoading = false;
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    await act(async () =>
+      setFeatureFlagOverride({ iosPasswordManagerEnabled: FlagOverride.Default }),
+    );
     Object.defineProperty(Platform, 'OS', { configurable: true, value: originalPlatform });
   });
 
@@ -128,7 +132,7 @@ describe('RestoreMethodScreen', () => {
     });
   });
 
-  it('hides the password manager button on iOS', async () => {
+  it('hides the password manager button on iOS while its flag is off', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
 
     const { queryByTestId } = await render(
@@ -139,6 +143,31 @@ describe('RestoreMethodScreen', () => {
     await flushEffects();
 
     expect(queryByTestId(`secondary-${LL.BackupScreen.BackupMethod.passwordManager()}`)).toBeNull();
+  });
+
+  it('restores from the password manager on iOS once its flag is on', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
+    setFeatureFlagOverride({ iosPasswordManagerEnabled: FlagOverride.On });
+    mockRead.mockResolvedValue({
+      success: true,
+      walletIdentifier: 'pubkey-1',
+      mnemonic: 'word1 word2 word3',
+    });
+    mockRequestRestore.mockResolvedValue(undefined);
+
+    const { getByTestId } = await render(
+      <ContextForScreen>
+        <RestoreMethodScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+    await act(async () => {
+      await fireEvent.press(
+        getByTestId(`secondary-${LL.BackupScreen.BackupMethod.passwordManager()}`),
+      );
+    });
+
+    expect(mockRequestRestore).toHaveBeenCalledWith('word1 word2 word3');
   });
 
   describe('password manager restore', () => {

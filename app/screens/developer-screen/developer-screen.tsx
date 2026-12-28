@@ -694,6 +694,7 @@ const OVERRIDABLE_FLAGS: readonly {
   { key: 'nonCustodialEnabled', label: 'nonCustodialEnabled' },
   { key: 'stableBalanceEnabled', label: 'stableBalanceEnabled' },
   { key: 'restrictedRegion', label: 'restrictedRegion' },
+  { key: 'iosPasswordManagerEnabled', label: 'iosPasswordManagerEnabled' },
 ];
 
 const FLAG_OVERRIDE_LABELS: Record<FlagOverride, string> = {

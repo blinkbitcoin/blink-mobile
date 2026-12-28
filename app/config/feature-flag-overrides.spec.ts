@@ -46,6 +46,7 @@ describe('the feature flag override store', () => {
       nonCustodialEnabled: FlagOverride.Default,
       stableBalanceEnabled: FlagOverride.Default,
       restrictedRegion: FlagOverride.Default,
+      iosPasswordManagerEnabled: FlagOverride.Default,
     });
   });
 
@@ -56,6 +57,7 @@ describe('the feature flag override store', () => {
       nonCustodialEnabled: FlagOverride.On,
       stableBalanceEnabled: FlagOverride.Default,
       restrictedRegion: FlagOverride.Default,
+      iosPasswordManagerEnabled: FlagOverride.Default,
     });
   });
 
@@ -71,7 +73,19 @@ describe('the feature flag override store', () => {
       nonCustodialEnabled: FlagOverride.On,
       stableBalanceEnabled: FlagOverride.Off,
       restrictedRegion: FlagOverride.Default,
+      iosPasswordManagerEnabled: FlagOverride.Default,
     });
+  });
+
+  it('keeps the iPhone password manager switched on over a restart', async () => {
+    setFeatureFlagOverride({ iosPasswordManagerEnabled: FlagOverride.On });
+    const stored = getFeatureFlagOverrides();
+    resetFeatureFlagOverridesForTests();
+    mockedLoadJson.mockResolvedValue(stored);
+
+    await hydrateFeatureFlagOverrides();
+
+    expect(getFeatureFlagOverrides().iosPasswordManagerEnabled).toBe(FlagOverride.On);
   });
 
   it('ignores a stored blob whose values it does not recognise', async () => {

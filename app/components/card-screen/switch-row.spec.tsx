@@ -64,6 +64,17 @@ describe('SwitchRow', () => {
     });
   });
 
+  it('gives a screen reader its title once, on the switch', async () => {
+    const { getByText, getByLabelText, queryByText } = await renderWithTheme(
+      <SwitchRow {...defaultProps} />,
+    );
+
+    expect(getByLabelText('E-commerce').props.accessibilityRole).toBe('switch');
+    expect(queryByText('E-commerce')).toBeNull();
+    expect(getByText('E-commerce', { includeHiddenElements: true })).toBeTruthy();
+    expect(getByText('Online purchases')).toBeTruthy();
+  });
+
   describe('rendering', () => {
     it('pads 14 above and below, as the design system row does', async () => {
       const { toJSON } = await renderWithTheme(<SwitchRow {...defaultProps} />);
@@ -78,7 +89,7 @@ describe('SwitchRow', () => {
 
     it('displays title correctly', async () => {
       const { getByText } = await renderWithTheme(<SwitchRow {...defaultProps} />);
-      expect(getByText('E-commerce')).toBeTruthy();
+      expect(getByText('E-commerce', { includeHiddenElements: true })).toBeTruthy();
     });
 
     it('displays description correctly', async () => {
@@ -121,7 +132,7 @@ describe('SwitchRow', () => {
   describe('optional props', () => {
     it('renders with only title', async () => {
       const { getByText } = await renderWithTheme(<SwitchRow title="Toggle" />);
-      expect(getByText('Toggle')).toBeTruthy();
+      expect(getByText('Toggle', { includeHiddenElements: true })).toBeTruthy();
     });
 
     it('defaults value to false', async () => {
@@ -132,7 +143,7 @@ describe('SwitchRow', () => {
 
     it('renders without description', async () => {
       const { getByText, queryByText } = await renderWithTheme(<SwitchRow title="Toggle" />);
-      expect(getByText('Toggle')).toBeTruthy();
+      expect(getByText('Toggle', { includeHiddenElements: true })).toBeTruthy();
       expect(queryByText('Online purchases')).toBeNull();
     });
 

@@ -225,7 +225,7 @@ describe('CardSettingsScreen', () => {
     });
 
     it('displays transaction alerts switch', async () => {
-      const { getByText } = await render(
+      const { getByLabelText, getByText } = await render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
@@ -233,12 +233,12 @@ describe('CardSettingsScreen', () => {
 
       await flushEffects();
 
-      expect(getByText('Transaction alerts')).toBeTruthy();
+      expect(getByLabelText('Transaction alerts')).toBeTruthy();
       expect(getByText('Get notified for all transactions')).toBeTruthy();
     });
 
     it('displays marketing updates switch', async () => {
-      const { getByText } = await render(
+      const { getByLabelText, getByText } = await render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
@@ -246,7 +246,7 @@ describe('CardSettingsScreen', () => {
 
       await flushEffects();
 
-      expect(getByText('Marketing updates')).toBeTruthy();
+      expect(getByLabelText('Marketing updates')).toBeTruthy();
       expect(getByText('Product updates and offers')).toBeTruthy();
     });
   });

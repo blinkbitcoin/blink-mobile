@@ -4255,7 +4255,6 @@
     "backupTitle": "Rugsteun jou sleutel",
     "backupDescription": "As jy jou foon verloor, kan jy met hierdie sleutel jou authenticator weer opstel. Stoor dit êrens anders as op hierdie foon.",
     "saveToPasswordManager": "Stoor in 'n wagwoordbestuurder",
-    "shareToPasswordManager": "Deel met 'n wagwoordbestuurder",
     "copyForManualBackup": "Kopieer vir handmatige rugsteun",
     "passwordManagerUnavailable": "Geen wagwoordbestuurder op hierdie toestel beskikbaar nie. Kopieer eerder die sleutel vir 'n handmatige rugsteun.",
     "savedIt": "Ek het dit gestoor",

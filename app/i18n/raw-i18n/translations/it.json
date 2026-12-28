@@ -4255,7 +4255,6 @@
         "backupTitle": "Fai il backup della chiave",
         "backupDescription": "Se perdi il telefono, questa chiave ti permette di configurare di nuovo l'autenticatore. Salvala in un posto diverso da questo telefono.",
         "saveToPasswordManager": "Salva in un gestore di password",
-        "shareToPasswordManager": "Condividi con un gestore di password",
         "copyForManualBackup": "Copia per un backup manuale",
         "passwordManagerUnavailable": "Nessun gestore di password disponibile su questo dispositivo. Copia invece la chiave per un backup manuale.",
         "savedIt": "L'ho salvata",

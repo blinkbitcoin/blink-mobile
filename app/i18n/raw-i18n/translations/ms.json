@@ -4255,7 +4255,6 @@
     "backupTitle": "Sandarkan kunci anda",
     "backupDescription": "Jika anda kehilangan telefon, kunci ini membolehkan anda menyediakan authenticator anda sekali lagi. Simpan kunci ini di tempat selain telefon ini.",
     "saveToPasswordManager": "Simpan ke pengurus kata laluan",
-    "shareToPasswordManager": "Kongsi ke pengurus kata laluan",
     "copyForManualBackup": "Salin untuk sandaran manual",
     "passwordManagerUnavailable": "Tiada pengurus kata laluan tersedia pada peranti ini. Salin kunci untuk sandaran manual sebaliknya.",
     "savedIt": "Saya telah menyimpannya",
