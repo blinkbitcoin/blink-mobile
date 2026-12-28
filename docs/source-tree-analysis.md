@@ -115,7 +115,8 @@ blink-mobile/
 ├── patches/                      # pnpm patches (patchedDependencies)
 ├── scripts/                      # Build, lint, and metadata scripts (with *.test.mts)
 ├── user-stories/                 # Gherkin user stories and @blinkbitcoin/story-contract adapter (app-map, fixtures, steps)
-└── utils/                        # Build utilities (with *.test.mts)
+├── utils/                        # Build utilities (with *.test.mts)
+└── web/                          # The app in a browser, for its stories (web/README.md)
 ```
 
 ## Entry Points

@@ -56,6 +56,11 @@ An iOS simulator has no route to the proxy yet.
 The same stories also run in Jest, with no emulator: see
 [`user-stories/jest-data`](../user-stories/jest-data/README.md).
 
+The same flows run in a browser, without a device, on the app drawn by react-native-web:
+`pnpm stories:web:serve` builds and serves it, `pnpm stories:web` runs them against the same
+backend and fixtures ([`web/README.md`](../web/README.md)). It is the quick way to run a story
+while working on a screen; what is about the phone itself still needs the emulator.
+
 Story flows start from a clean app (`launchApp: clearState`). On Android that also erases
 where the debug app finds Metro, which `pnpm connect:android` set, so the app falls back to
 Metro's default port. Run the stack on the CI ports when running story flows locally:
