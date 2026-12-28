@@ -422,7 +422,7 @@ variant is ready.
 | `card-110--anything-else-typed` | custodial | Anything else typed |  | library |
 | `card-018--changing-the-pin` | custodial | Changing the PIN |  | override card-018--changing-the-pin.yaml |
 | `card-111--a-sequence` | custodial | A sequence |  | library |
-| `card-111--a-repeated-digit` | custodial | A repeated digit |  | library |
+| `card-111--a-repeated-digit` | custodial | A repeated digit |  | override card-111--a-repeated-digit.yaml |
 | `card-112--a-mismatch` | custodial | A mismatch |  | library |
 | `card-113--back-goes-to-the-previous-step` | custodial | Back goes to the previous step |  | library |
 | `card-114--the-fourth-digit` | custodial | The fourth digit |  | library |

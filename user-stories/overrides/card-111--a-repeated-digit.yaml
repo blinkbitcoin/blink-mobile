@@ -1,0 +1,50 @@
+hash: sha256:cda709d6bad7bff9d92969adf993ccaae7f60d6c295cbd8dc1b626ce5f740d25
+# The story enters "7777" on the PIN keypad. On this screen the text "7" is not only the
+# keypad's key, so a tap by text can land elsewhere; the key itself is told apart only by its
+# element id (NumericKey-7, app/components/numeric-keypad). So the four taps on "7" go by that
+# id. Everything else is as the step library compiles it. A step library whose keypad step
+# always taps by id would make this file unnecessary.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: runFixture, name: dev-switch, params: { name: dev-scenario, on: 'card:active' } }
+  - { kind: tap, target: { kind: text, value: Home } }
+  - { kind: tap, target: { kind: text, value: Settings } }
+  - { kind: scroll, until: { kind: text, value: Security and privacy } }
+  - { kind: tap, target: { kind: text, value: Security and privacy } }
+  - { kind: expectVisible, target: { kind: text, value: Security and Privacy } }
+  - {
+      kind: setSwitch,
+      target: { kind: text, value: PIN code },
+      on: true,
+      after:
+        [
+          { kind: expectVisible, target: { kind: text, value: Set your PIN code } },
+          { kind: tap, target: { kind: text, value: '1' } },
+          { kind: tap, target: { kind: text, value: '2' } },
+          { kind: tap, target: { kind: text, value: '3' } },
+          { kind: tap, target: { kind: text, value: '4' } },
+          { kind: expectVisible, target: { kind: text, value: Verify your PIN code } },
+          { kind: tap, target: { kind: text, value: '1' } },
+          { kind: tap, target: { kind: text, value: '2' } },
+          { kind: tap, target: { kind: text, value: '3' } },
+          { kind: tap, target: { kind: text, value: '4' } },
+        ],
+    }
+  - { kind: back }
+  - { kind: back }
+  - { kind: tap, target: { kind: text, value: Card } }
+  - { kind: tap, target: { kind: text, value: Card settings } }
+  - { kind: tap, target: { kind: text, value: Change PIN } }
+  - { kind: wait, ms: 2000 }
+  - { kind: tap, target: { kind: text, value: '1' } }
+  - { kind: tap, target: { kind: text, value: '2' } }
+  - { kind: tap, target: { kind: text, value: '3' } }
+  - { kind: tap, target: { kind: text, value: '4' } }
+  - { kind: tap, target: { kind: testId, value: NumericKey-7 } }
+  - { kind: tap, target: { kind: testId, value: NumericKey-7 } }
+  - { kind: tap, target: { kind: testId, value: NumericKey-7 } }
+  - { kind: tap, target: { kind: testId, value: NumericKey-7 } }
+  - {
+      kind: expectVisible,
+      target: { kind: text, value: This PIN is too easy to guess. Please choose a stronger PIN. },
+    }

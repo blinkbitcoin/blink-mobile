@@ -1,0 +1,5 @@
+[
+  { "fixture": "account", "param": "username", "unless": { "kind": "non-custodial" } },
+  { "fixture": "account", "param": "freeUsername" },
+  { "fixture": "account", "param": "freeEmail" }
+]

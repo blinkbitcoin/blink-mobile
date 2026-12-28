@@ -53,6 +53,9 @@ backend port to it before the run: `STORY_PROXY_PORT=8085 pnpm connect:android` 
 `APP_PORT_BASE=8080`. Without that the app talks to the backend directly and such a story fails.
 An iOS simulator has no route to the proxy yet.
 
+The same stories also run in Jest, with no emulator: see
+[`user-stories/jest-data`](../user-stories/jest-data/README.md).
+
 Story flows start from a clean app (`launchApp: clearState`). On Android that also erases
 where the debug app finds Metro, which `pnpm connect:android` set, so the app falls back to
 Metro's default port. Run the stack on the CI ports when running story flows locally:
