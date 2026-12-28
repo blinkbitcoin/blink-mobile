@@ -117,5 +117,9 @@ bmad-custom-src
 # stay ignored whatever happens to the .claude line above
 /.claude/worktrees/
 
+# What a run of the stories in a browser leaves (pnpm stories:web)
+/user-stories/reports/run-web.json
+/user-stories/reports/run-web-artifacts/
+
 # Maestro reports, recordings and forensics from local E2E runs
 .maestro/output/

@@ -1,0 +1,22 @@
+{
+  // Type checking of the app's web build: `pnpm exec tsc -p web` (make check-web).
+  // The app's own tsconfig leaves this directory out: it is written for a browser and Node.
+  "compilerOptions": {
+    "target": "esnext",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true
+  },
+  "include": ["."],
+  "exclude": [".build"]
+}

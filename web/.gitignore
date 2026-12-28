@@ -1,0 +1,3 @@
+/.build
+# Android's own fonts, taken from an emulator (README.md).
+/fonts

@@ -48,7 +48,7 @@ emulator: ## Boot the Pixel_API_36 emulator with wiped data
 # ---------- User stories (@blinkbitcoin/story-contract, user-stories/) ----------
 
 
-check-stories: check-stories-verify check-stories-steps check-stories-scripts check-stories-app-map check-stories-compile check-stories-data-adapter ## Validate user-stories/, both adapters' tests (100% coverage), app-map, and the compiled stories (offline)
+check-stories: check-stories-verify check-stories-steps check-stories-scripts check-stories-app-map check-stories-compile check-stories-data-adapter check-stories-web ## Validate user-stories/, the adapters' tests (100% coverage), app-map, the compiled stories, and the web build's own code (offline)
 
 check-stories-verify: ## Every story in user-stories/ parses and matches index.json; nothing missing or stray (offline)
 	pnpm exec story-contract verify --config user-stories/story-contract.config.mts
@@ -74,7 +74,15 @@ check-stories-data-adapter: ## Blink's part of the Jest stories (user-stories/je
 	pnpm exec tsc -p user-stories/jest-data
 	pnpm exec jest -c user-stories/jest-data/jest.tests.config.ts
 
+check-stories-web: ## The browser's side of the stories (web/): types, then its node:test suite at 100% coverage of what it loads (offline)
+	pnpm exec tsc -p web
+	node --test --experimental-test-coverage \
+		--test-coverage-include='web/**/*' --test-coverage-exclude='web/**/*.test.mts' \
+		--test-coverage-exclude='web/test-page.mts' \
+		--test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 \
+		'web/**/*.test.mts'
+
 check-stories-import: ## user-stories/ against the blink-stories commit it pins; needs gh and the network, so not in ci
 	pnpm stories:import --check --skip-unavailable
 
-.PHONY: check-stories check-stories-verify check-stories-steps check-stories-scripts check-stories-app-map check-stories-compile check-stories-data-adapter check-stories-import
+.PHONY: check-stories check-stories-verify check-stories-steps check-stories-scripts check-stories-app-map check-stories-compile check-stories-data-adapter check-stories-web check-stories-import

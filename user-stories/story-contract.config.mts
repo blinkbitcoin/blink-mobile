@@ -51,6 +51,23 @@ export default {
     // `pnpm stories:run` (tools/story-contract/docs/cli.md): the ready flows on the device,
     // told the app and where the fixture service listens (pnpm stories:fixtures prints it).
     run: { env: { APP_ID: 'com.galoyapp' }, passEnv: ['STORY_FIXTURES_URL'] },
+    // `pnpm stories:web` (web/README.md): the ready flows in a browser, on the app's web build
+    // that web/server.mts serves. The screen is the size of the Jest adapter's phone
+    // (jest-data/phone/screen.ts).
+    web: {
+      url: `http://localhost:${process.env.WEB_PREVIEW_PORT ?? 8083}`,
+      screen: { width: 390, height: 844, scale: 2, safeArea: { top: 47, bottom: 24 } },
+      workers: 4,
+      // Fixtures that take what there is one of: a name, from whichever account has it, and the
+      // network, which a fault breaks for every story at once.
+      exclusive: [
+        { fixture: 'account', param: 'username', unless: { kind: 'non-custodial' } },
+        { fixture: 'account', param: 'freeUsername' },
+        { fixture: 'account', param: 'freeEmail' },
+        { fixture: 'account', param: 'faults' },
+        { fixture: 'network-fault', param: 'name' },
+      ],
+    },
     fixtureFlows: {
       account: 'adapter/fixtures/account.yaml',
       'dev-switch': 'adapter/fixtures/dev-switch.yaml',
