@@ -426,6 +426,25 @@ describe('validateAddress on what is sent', () => {
 
     expect(errors.city).toBe('Required');
   });
+
+  /** A mark romanizing drops can leave a space at either end of what is sent. */
+  it('reads a required line of accents around a space as empty', () => {
+    const { errors } = validateAddress({ ...validAddress, city: '\u0301 \u0301' }, messages);
+
+    expect(errors.city).toBe('Required');
+  });
+
+  it("counts a name's length without the space a dropped accent leaves", () => {
+    const { errors } = validateAddress({ ...validAddress, firstName: 'A \u0301' }, messages);
+
+    expect(errors.firstName).toBe('Min 2 chars');
+  });
+
+  it('sends a line without the space a dropped accent leaves at its end', () => {
+    expect(romanizeAddress({ ...validAddress, line1: '12 Main St \u0301' }).line1).toBe(
+      '12 Main St',
+    );
+  });
 });
 
 describe('romanizeAddress', () => {

@@ -40,17 +40,21 @@ const toShippedPostalCode = (countryCode: string, postalCode: string): string =>
   return isDigitsOnly ? `${prefix.shipped}${digits}` : postalCode;
 };
 
-/** The address as it is checked, shown on Confirm and sent: trimmed, then romanized,
- *  with the postal code in the country's format, so a value the checks passed is the
- *  value blink-card gets. */
+/** A field as it is sent: romanized and trimmed, before and after, since a mark that
+ *  romanizing drops can leave a space at either end. */
+const toSentText = (text: string): string => romanize(text.trim()).trim();
+
+/** The address as it is checked, shown on Confirm and sent: romanized and trimmed, with
+ *  the postal code in the country's format, so a value the checks passed is the value
+ *  blink-card gets. */
 export const romanizeAddress = (address: ShippingAddress): ShippingAddress => ({
-  firstName: romanize(address.firstName.trim()),
-  lastName: romanize(address.lastName.trim()),
-  line1: romanize(address.line1.trim()),
-  line2: romanize(address.line2.trim()),
-  city: romanize(address.city.trim()),
-  region: romanize(address.region.trim()),
-  postalCode: toShippedPostalCode(address.countryCode, romanize(address.postalCode.trim())),
+  firstName: toSentText(address.firstName),
+  lastName: toSentText(address.lastName),
+  line1: toSentText(address.line1),
+  line2: toSentText(address.line2),
+  city: toSentText(address.city),
+  region: toSentText(address.region),
+  postalCode: toShippedPostalCode(address.countryCode, toSentText(address.postalCode)),
   countryCode: address.countryCode,
 });
 
