@@ -3,7 +3,12 @@
   // Loaded by a @jest-environment docblock, which knip does not follow.
   // The MeaWallet contract, compiled on its own config where the SDK is vendored
   // (__tests__/scripts/meawallet-mpp-contract.spec.ts), which knip does not follow.
-  "entry": ["jest.timezone-environment.ts", "scripts/meawallet-mpp-contract.ts"],
+  // Loaded into the local backend's API by dev/docker-compose.local.yml.
+  "entry": [
+    "jest.timezone-environment.ts",
+    "scripts/meawallet-mpp-contract.ts",
+    "dev/bin/keep-connections.cjs"
+  ],
   "ignore": [
     ".workflows/**",
     ".claude/worktrees/**",
