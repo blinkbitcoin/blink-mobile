@@ -157,6 +157,77 @@ describe("useCancelOpenReplacement", () => {
     expect(readUnpaidReplacement("card-1", "lost-home")).toBeUndefined()
   })
 
+  /** A newer visit asked for B and kept it after its payment's answer was lost, while
+   *  this cancel's answers were still on their way. */
+  describe("with a newer visit's request kept meanwhile", () => {
+    const held = () => {
+      let answer: (value: unknown) => void = () => undefined
+      const promise = new Promise((resolve) => {
+        answer = resolve
+      })
+      return { promise, answer: (value: unknown) => answer(value) }
+    }
+
+    const cancelWhileBIsKept = async (
+      read: ReturnType<typeof held>,
+      cancel?: ReturnType<typeof held>,
+    ) => {
+      const { result } = renderHook(() => useCancelOpenReplacement())
+      let pending: Promise<unknown> = Promise.resolve()
+      await act(async () => {
+        pending = result.current.cancelOpenReplacement("card-1", isStillCurrent)
+      })
+      keepUnpaidReplacement("card-1", "stolen-office", "r-2")
+      return { pending, read, cancel }
+    }
+
+    it("keeps B when the cancel of A answers late", async () => {
+      keepUnpaidReplacement("card-1", "lost-home", "r-1")
+      const read = held()
+      const cancel = held()
+      mockReadOpen.mockReturnValueOnce(read.promise)
+      mockCancel.mockReturnValueOnce(cancel.promise)
+      const { pending } = await cancelWhileBIsKept(read, cancel)
+
+      await act(async () => {
+        read.answer(cardsWith(unpaid))
+      })
+      await act(async () => {
+        cancel.answer(canceled)
+        await pending
+      })
+
+      expect(readUnpaidReplacement("card-1", "stolen-office")).toBe("r-2")
+    })
+
+    it("keeps B when a read sent before it was kept finds no open request", async () => {
+      keepUnpaidReplacement("card-1", "lost-home", "r-1")
+      const read = held()
+      mockReadOpen.mockReturnValueOnce(read.promise)
+      const { pending } = await cancelWhileBIsKept(read)
+
+      await act(async () => {
+        read.answer(cardsWith(null))
+        await pending
+      })
+
+      expect(readUnpaidReplacement("card-1", "stolen-office")).toBe("r-2")
+    })
+
+    it("keeps B when nothing was kept as the read went out", async () => {
+      const read = held()
+      mockReadOpen.mockReturnValueOnce(read.promise)
+      const { pending } = await cancelWhileBIsKept(read)
+
+      await act(async () => {
+        read.answer(cardsWith(null))
+        await pending
+      })
+
+      expect(readUnpaidReplacement("card-1", "stolen-office")).toBe("r-2")
+    })
+  })
+
   /** blink-card decides what can be canceled: PROCESSING covers a fee still being
    *  charged as well as one charged. */
   const pastRequested: [

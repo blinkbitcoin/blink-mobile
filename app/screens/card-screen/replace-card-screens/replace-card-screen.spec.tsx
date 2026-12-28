@@ -578,19 +578,22 @@ describe('ReplaceCardScreen', () => {
         await fireEvent.press(getByText('Pay $100.00'));
       });
 
-      expect(mockCardReplace).toHaveBeenCalledWith({
-        cardId: 'card-123',
-        issue: 'damaged',
-        shippingAddress: {
-          line1: '12 Rue Helene',
-          line2: '',
-          city: 'New York',
-          region: 'NY',
-          postalCode: '10001',
-          countryCode: 'US',
-          phoneNumber: '+15555550100',
+      expect(mockCardReplace).toHaveBeenCalledWith(
+        {
+          cardId: 'card-123',
+          issue: 'damaged',
+          shippingAddress: {
+            line1: '12 Rue Helene',
+            line2: '',
+            city: 'New York',
+            region: 'NY',
+            postalCode: '10001',
+            countryCode: 'US',
+            phoneNumber: '+15555550100',
+          },
         },
-      });
+        expect.any(Function),
+      );
     });
 
     /** The new card does not exist yet: blink-card keeps the request and creates it
@@ -710,11 +713,14 @@ describe('ReplaceCardScreen', () => {
         await fireEvent.press(getByText('Submit request'));
       });
 
-      expect(mockCardReplace).toHaveBeenCalledWith({
-        cardId: 'card-123',
-        issue: 'damaged',
-        shippingAddress: undefined,
-      });
+      expect(mockCardReplace).toHaveBeenCalledWith(
+        {
+          cardId: 'card-123',
+          issue: 'damaged',
+          shippingAddress: undefined,
+        },
+        expect.any(Function),
+      );
     });
   });
 });
@@ -837,11 +843,14 @@ describe('ReplaceCardScreen request inputs', () => {
     await pressText(rendered, 'Submit request');
 
     expect(rendered.queryByText('Courier delivery')).toBeNull();
-    expect(mockCardReplace).toHaveBeenCalledWith({
-      cardId: 'card-123',
-      issue: 'damaged',
-      shippingAddress: undefined,
-    });
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      {
+        cardId: 'card-123',
+        issue: 'damaged',
+        shippingAddress: undefined,
+      },
+      expect.any(Function),
+    );
   });
 
   it("reads the type of the card being replaced, not the account's first card", async () => {
@@ -945,6 +954,7 @@ describe('ReplaceCardScreen request inputs', () => {
 
     expect(mockCardReplace).toHaveBeenCalledWith(
       expect.objectContaining({ shippingAddress: ROMANIZED_ADDRESS }),
+      expect.any(Function),
     );
   });
 
@@ -961,11 +971,14 @@ describe('ReplaceCardScreen request inputs', () => {
     await pressText(rendered, 'Pay $100.00');
 
     expect(mockLockCard).toHaveBeenCalledTimes(locks ? 1 : 0);
-    expect(mockCardReplace).toHaveBeenCalledWith({
-      cardId: 'card-123',
-      issue,
-      shippingAddress: { ...ROMANIZED_ADDRESS, phoneNumber: PHONE },
-    });
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      {
+        cardId: 'card-123',
+        issue,
+        shippingAddress: { ...ROMANIZED_ADDRESS, phoneNumber: PHONE },
+      },
+      expect.any(Function),
+    );
   });
 
   /** The damaged reason keeps the card working until the new one arrives, so going back
@@ -982,7 +995,10 @@ describe('ReplaceCardScreen request inputs', () => {
     expect(mockLockCard).toHaveBeenCalledTimes(1);
     expect(mockUnlockCard).toHaveBeenCalledTimes(1);
     expect(mockUnlockCard).toHaveBeenCalledWith('card-123');
-    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'damaged' }));
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: 'damaged' }),
+      expect.any(Function),
+    );
   });
 
   it("doesn't say the card stays locked once going back to damaged unlocked it", async () => {
@@ -1025,7 +1041,10 @@ describe('ReplaceCardScreen request inputs', () => {
 
     expect(mockLockCard).toHaveBeenCalledTimes(1);
     expect(mockUnlockCard).not.toHaveBeenCalled();
-    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'stolen' }));
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: 'stolen' }),
+      expect.any(Function),
+    );
   });
 
   /** The member's own freeze isn't the flow's to undo. */
@@ -1088,7 +1107,10 @@ describe('ReplaceCardScreen request inputs', () => {
     await act(async () => finishLock());
     await submitFromDelivery(rendered);
 
-    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: 'lost' }),
+      expect.any(Function),
+    );
   });
 
   it('asks for the damaged card it unlocked when lost is tapped while the unlock is on its way', async () => {
@@ -1114,7 +1136,10 @@ describe('ReplaceCardScreen request inputs', () => {
     await submitFromDelivery(rendered);
 
     expect(mockLockCard).toHaveBeenCalledTimes(1);
-    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'damaged' }));
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: 'damaged' }),
+      expect.any(Function),
+    );
   });
 
   /** A freeze made on another device after the screen loaded is read fresh before the
@@ -1238,7 +1263,10 @@ describe('ReplaceCardScreen request inputs', () => {
     await submitFromDelivery(rendered);
 
     expect(mockUnlockCard).toHaveBeenCalledTimes(1);
-    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'damaged' }));
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: 'damaged' }),
+      expect.any(Function),
+    );
   });
 
   /** An unlock it couldn't confirm that landed leaves no lock of the flow's, so lost locks
@@ -1395,7 +1423,10 @@ describe('ReplaceCardScreen lock across visits', () => {
 
     expect(mockLockCard).toHaveBeenCalledTimes(2);
     expect(mockCardStatus).toBe('LOCKED');
-    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: 'lost' }),
+      expect.any(Function),
+    );
   });
 
   /** Back while the read before the request is out: the request owns the steps until it
@@ -2312,7 +2343,10 @@ describe('ReplaceCardScreen after a request that never answers', () => {
     await pressText(second, 'Continue');
     await waitOutThePreviousDecision();
     await submitFromDelivery(second);
-    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: 'lost' }),
+      expect.any(Function),
+    );
     mockFreshCardStatus = null;
     await act(async () => landUnlock());
 
@@ -2681,6 +2715,30 @@ describe('ReplaceCardScreen payment', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  /** Going back to the delivery step keeps the screen mounted: the request asked for on
+   *  that visit cancels and asks for nothing more. */
+  it("tells the request its visit is over once the member goes back while it's asked for", async () => {
+    let answerRequest: (value: unknown) => void = () => undefined;
+    let isVisitCurrent: () => boolean = () => true;
+    mockCardReplace.mockImplementationOnce(
+      (_request: unknown, isCurrent: () => boolean) =>
+        new Promise((resolve) => {
+          isVisitCurrent = isCurrent;
+          answerRequest = resolve;
+        }),
+    );
+    const rendered = await renderReplaceScreen();
+    await reachConfirm(rendered);
+    await pressText(rendered, 'Pay $100.00');
+    expect(isVisitCurrent()).toBe(true);
+
+    await goBack();
+
+    expect(isVisitCurrent()).toBe(false);
+    await act(async () => answerRequest(REQUESTED));
+    expect(mockPayReplacement).not.toHaveBeenCalled();
+  });
+
   it('shows the fee and pays it from the button', async () => {
     const rendered = await renderReplaceScreen();
     await reachConfirm(rendered);
@@ -2940,6 +2998,7 @@ describe('ReplaceCardScreen payment', () => {
       expect.objectContaining({
         shippingAddress: expect.objectContaining({ line1: '34 Other Street' }),
       }),
+      expect.any(Function),
     );
     expect(mockPayReplacement).toHaveBeenCalledTimes(1);
   });

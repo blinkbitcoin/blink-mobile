@@ -7,7 +7,11 @@ import {
   useCardReplacementCancelMutation,
 } from "@app/graphql/generated"
 
-import { firstErrorCode, forgetUnpaidReplacement } from "./use-pay-replacement"
+import {
+  firstErrorCode,
+  forgetUnpaidReplacement,
+  readKeptReplacementId,
+} from "./use-pay-replacement"
 
 gql`
   query cardOpenReplacement {
@@ -90,6 +94,9 @@ export const useCancelOpenReplacement = () => {
       cardId: string,
       isCurrent: () => boolean,
     ): Promise<CancelOpenReplacementOutcomeType> => {
+      /** Only what this cancel finds closed is forgotten: a request a newer visit keeps
+       *  meanwhile, after the read went out, stays for its own payment to recover. */
+      const keptAtStart = readKeptReplacementId(cardId)
       try {
         const { data, error } = await readOpenReplacement()
         if (error) return CancelOpenReplacementOutcome.Failed
@@ -99,8 +106,8 @@ export const useCancelOpenReplacement = () => {
 
         const open = card.openReplacement
         if (!open) {
-          /** A request kept unpaid for the card is closed by now. */
-          forgetUnpaidReplacement(cardId)
+          /** The request kept unpaid when this began is closed by now. */
+          if (keptAtStart) forgetUnpaidReplacement(cardId, keptAtStart)
           return CancelOpenReplacementOutcome.Cleared
         }
 
@@ -115,7 +122,7 @@ export const useCancelOpenReplacement = () => {
           canceledData?.cardReplacementCancel.status === CardReplacementStatus.Canceled
         if (!isCanceled) return CancelOpenReplacementOutcome.Failed
 
-        forgetUnpaidReplacement(cardId)
+        forgetUnpaidReplacement(cardId, open.id)
         return CancelOpenReplacementOutcome.Cleared
       } catch (err) {
         const graphQLErrors = err instanceof ApolloError ? err.graphQLErrors : []

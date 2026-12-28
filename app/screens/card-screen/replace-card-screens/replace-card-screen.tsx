@@ -335,9 +335,14 @@ export const ReplaceCardScreen: React.FC = () => {
   }, [completeFlow, isMounted, navigation, LL, colors.success]);
 
   /** Asks for the replacement, or takes the one kept for the same choices whose payment
-   *  didn't go through. None when it couldn't be asked for. */
+   *  didn't go through. None when it couldn't be asked for. A visit left meanwhile
+   *  cancels and asks for nothing more. */
   const requestReplacement = useCallback(
-    async (requestKey: string, request: Parameters<typeof replaceCard>[0]) => {
+    async (
+      requestKey: string,
+      request: Parameters<typeof replaceCard>[0],
+      isVisitCurrent: () => boolean,
+    ) => {
       const keptId = readUnpaidReplacement(cardId, requestKey);
       if (keptId) return keptId;
 
@@ -345,7 +350,7 @@ export const ReplaceCardScreen: React.FC = () => {
        *  locked the card. It goes with the request from here on. */
       const isLockedByFlowBeforeRequest = readFlowLock().isLocked;
       const giveLockBack = handLockToRequest();
-      const result = await replaceCard(request);
+      const result = await replaceCard(request, isVisitCurrent);
       if (result.outcome === ReplaceCardOutcome.Requested) return result.replacementId;
 
       /** Only a refusal says the request didn't go. An open one, or one whose answer was
@@ -383,26 +388,28 @@ export const ReplaceCardScreen: React.FC = () => {
     if (isPaymentHeld) return;
 
     const visit = confirmVisitRef.current;
+    const isVisitCurrent = () => isMounted() && confirmVisitRef.current === visit;
 
     /** A lost or stolen card is read again right before its request goes, and locked
      *  again if it's active: an earlier decision's unlock may have landed since the
-     *  first step. One that can't be shown locked asks for nothing yet. */
+     *  first step. One that can't be shown locked, or a visit left meanwhile, asks for
+     *  nothing yet. */
     const isLockWanted = chosenRequest.request.issue !== Issue.Damaged;
     if (isLockWanted) {
       const isLocked = await queueFlowLockDecision(true, (decision) =>
         decideReportIssue(false, decision),
       );
-      if (!isLocked) return;
+      const isLockedForThisVisit = isLocked && isVisitCurrent();
+      if (!isLockedForThisVisit) return;
     }
 
     const { request, key: requestKey } = chosenRequest;
-    const replacementId = await requestReplacement(requestKey, request);
+    const replacementId = await requestReplacement(requestKey, request, isVisitCurrent);
     if (!replacementId) return;
 
     /** A screen or a confirmation left meanwhile pays nothing: the request waits unpaid,
      *  and the same choices get it back from blink-card. */
-    const isVisitLeft = !isMounted() || confirmVisitRef.current !== visit;
-    if (isVisitLeft) return;
+    if (!isVisitCurrent()) return;
 
     /** blink-card doesn't charge or send a virtual card's replacement yet. */
     if (isVirtualCard) {

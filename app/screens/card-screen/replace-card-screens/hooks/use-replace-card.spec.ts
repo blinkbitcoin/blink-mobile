@@ -329,8 +329,83 @@ describe('useReplaceCard', () => {
         await replacing;
       });
 
-      expect(outcome?.outcome).toBe(ReplaceCardOutcome.Failed);
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
       expect(mockMutate).toHaveBeenCalledTimes(1);
+      expect(toastShow).not.toHaveBeenCalled();
+    });
+
+    /** The member went back to the delivery step while the request was asked for: the
+     *  screen stays mounted, and that visit is over. */
+    it('cancels nothing once the confirmation that asked was left', async () => {
+      let refuse: (answer: unknown) => void = () => {};
+      mockMutate.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            refuse = resolve;
+          }),
+      );
+      let isVisitCurrent = true;
+      const { result } = renderHook(() => useReplaceCard());
+
+      let outcome: ReplaceCardResult | undefined;
+      let replacing: Promise<void> = Promise.resolve();
+      await act(async () => {
+        replacing = result.current
+          .replaceCard(
+            { cardId: 'card-123', issue: Issue.Lost, shippingAddress },
+            () => isVisitCurrent,
+          )
+          .then((answer) => {
+            outcome = answer;
+          });
+      });
+      isVisitCurrent = false;
+      await act(async () => {
+        refuse(refusedAsRequested);
+        await replacing;
+      });
+
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
+      expect(mockCancelOpen).not.toHaveBeenCalled();
+    });
+
+    it("hands the cancel the confirmation's visit, and asks for nothing more once it was left", async () => {
+      mockMutate.mockResolvedValue(refusedAsRequested);
+      let clear: (outcome: string) => void = () => {};
+      let cancelIsCurrent: () => boolean = () => true;
+      mockCancelOpen.mockImplementationOnce(
+        (_cardId: string, isCurrent: () => boolean) =>
+          new Promise((resolve) => {
+            cancelIsCurrent = isCurrent;
+            clear = resolve;
+          }),
+      );
+      let isVisitCurrent = true;
+      const { result } = renderHook(() => useReplaceCard());
+
+      let outcome: ReplaceCardResult | undefined;
+      let replacing: Promise<void> = Promise.resolve();
+      await act(async () => {
+        replacing = result.current
+          .replaceCard(
+            { cardId: 'card-123', issue: Issue.Lost, shippingAddress },
+            () => isVisitCurrent,
+          )
+          .then((answer) => {
+            outcome = answer;
+          });
+      });
+      expect(cancelIsCurrent()).toBe(true);
+      isVisitCurrent = false;
+      expect(cancelIsCurrent()).toBe(false);
+      await act(async () => {
+        clear(CancelOpenReplacementOutcome.Cleared);
+        await replacing;
+      });
+
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
+      expect(mockMutate).toHaveBeenCalledTimes(1);
+      expect(toastShow).not.toHaveBeenCalled();
     });
 
     it('shows why the new request failed after the cancel', async () => {

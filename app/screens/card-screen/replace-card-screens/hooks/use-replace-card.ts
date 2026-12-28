@@ -142,19 +142,25 @@ export const useReplaceCard = () => {
     [cardReplaceMutation, LL],
   );
 
+  /** `isCurrent` says whether the visit that asked still stands: a screen or a
+   *  confirmation left meanwhile cancels nothing and asks for nothing more, since the
+   *  open request may be one a newer visit asked for. */
   const replaceCard = useCallback(
-    async (request: ReplaceCardRequest): Promise<ReplaceCardResult> => {
+    async (
+      request: ReplaceCardRequest,
+      isCurrent: () => boolean = () => true,
+    ): Promise<ReplaceCardResult> => {
+      const isVisitCurrent = () => isMounted() && isCurrent();
       const result = await sendReplace(request);
       const isAlreadyRequested = result.outcome === ReplaceCardOutcome.AlreadyRequested;
       if (!isAlreadyRequested) return result;
 
-      /** A screen left meanwhile cancels nothing: the open request may be one a newer
-       *  visit asked for. */
-      if (!isMounted()) return ALREADY_REQUESTED;
+      if (!isVisitCurrent()) return ALREADY_REQUESTED;
 
       const errorsLL = LL.CardFlow.ReplaceCard.errors;
-      const cleared = await cancelOpenReplacement(request.cardId, isMounted);
-      if (!isMounted()) return FAILED;
+      const cleared = await cancelOpenReplacement(request.cardId, isVisitCurrent);
+      /** A visit left meanwhile is told nothing: the open request stays as it is. */
+      if (!isVisitCurrent()) return ALREADY_REQUESTED;
       switch (cleared) {
         case CancelOpenReplacementOutcome.Cleared: {
           /** Asked once more only: a request opened again meanwhile stays. */

@@ -132,6 +132,10 @@ export const readUnpaidReplacement = (
   return isSameRequest ? kept?.replacementId : undefined
 }
 
+/** The card's kept request, whatever choices it was kept for. */
+export const readKeptReplacementId = (cardId: string): string | undefined =>
+  unpaidReplacements.get(cardId)?.replacementId
+
 /** Forgets the card's kept request, or only the named one: a request kept since, by a
  *  newer attempt, stays. */
 export const forgetUnpaidReplacement = (cardId: string, replacementId?: string) => {
