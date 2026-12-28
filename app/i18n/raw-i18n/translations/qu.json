@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "Kunanpaq saltay",
+      "readUnanswered": "Manam tarjetaykiq churakuyninta cargayta atirqanchikchu. Conexionniykita qhaway, hinaspa yapamanta ruray.",
       "OrderOffer": {
         "subtitle": "Blink Cardniykita munasqayki direcciónman chayachiy."
       },

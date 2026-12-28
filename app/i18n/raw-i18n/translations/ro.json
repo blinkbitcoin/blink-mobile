@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "Omite deocamdată",
+      "readUnanswered": "Nu am putut încărca configurarea cardului. Verificați conexiunea și încercați din nou.",
       "OrderOffer": {
         "subtitle": "Primiți Blink Card la orice adresă alegeți."
       },

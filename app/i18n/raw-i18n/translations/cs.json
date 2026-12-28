@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "Prozatím přeskočit",
+      "readUnanswered": "Nastavení karty se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
       "OrderOffer": {
         "subtitle": "Nechte si Blink Card doručit na libovolnou adresu podle svého výběru."
       },

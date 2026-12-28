@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "Nu overslaan",
+      "readUnanswered": "We konden de instelling van je kaart niet laden. Controleer je verbinding en probeer het opnieuw.",
       "OrderOffer": {
         "subtitle": "Laat je Blink Card bezorgen op elk adres dat je kiest."
       },

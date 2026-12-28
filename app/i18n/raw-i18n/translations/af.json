@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "Slaan vir eers oor",
+      "readUnanswered": "Ons kon nie jou kaartopstelling laai nie. Gaan jou verbinding na en probeer weer.",
       "OrderOffer": {
         "subtitle": "Laat jou Blink Card aflewer by enige adres van jou keuse."
       },

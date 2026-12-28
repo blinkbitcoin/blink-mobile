@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "Preskoči za sada",
+      "readUnanswered": "Nismo mogli učitati postavljanje vaše kartice. Provjerite vezu i pokušajte ponovno.",
       "OrderOffer": {
         "subtitle": "Neka vam Blink Card stigne na adresu po vašem izboru."
       },

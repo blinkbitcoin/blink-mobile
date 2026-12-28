@@ -1,12 +1,18 @@
+import { it } from "@jest/globals"
 import { CardActivationStep, CardStatus } from "@app/graphql/generated"
 import {
   ACTIVATION_DONE,
+  ActivationRead,
   CardActivationFacts,
+  Handoff,
   activationCards,
   activationPlace,
   activationScreen,
+  handoffAfterOrder,
+  handoffAfterStep,
   isCardUsable,
   isKnownStep,
+  isLastStep,
   isStepDone,
   routesTo,
   stepAfter,
@@ -160,6 +166,118 @@ describe("stepAfter", () => {
 
   it("stays on the top-up, the last step", () => {
     expect(stepAfter(CardActivationStep.TopUp)).toBe(CardActivationStep.TopUp)
+  })
+})
+
+describe("isLastStep", () => {
+  it("is only the top-up", () => {
+    expect(isLastStep(CardActivationStep.TopUp)).toBe(true)
+    expect(isLastStep(CardActivationStep.Activated)).toBe(false)
+    expect(isLastStep(CardActivationStep.Pin)).toBe(false)
+    expect(isLastStep(CardActivationStep.OfferOtherWay)).toBe(false)
+    expect(isLastStep(CardActivationStep.BalanceUnit)).toBe(false)
+  })
+})
+
+/** Every read a step can get, crossed with what the step leaves behind. */
+const unanswered: ActivationRead = { isAnswered: false }
+const answeredUnknown: ActivationRead = { isAnswered: true, facts: undefined }
+const answeredComplete: ActivationRead = {
+  isAnswered: true,
+  facts: factsWith({ step: CardActivationStep.TopUp, isSetupComplete: true }),
+}
+const answeredAtPin: ActivationRead = {
+  isAnswered: true,
+  facts: factsWith({ step: CardActivationStep.Pin }),
+}
+
+describe("handoffAfterStep", () => {
+  const pinSet = {
+    from: CardActivationStep.Pin,
+    learned: { isPinSet: true },
+    hasWayOutsideFlow: true,
+  }
+  const skipped = {
+    from: CardActivationStep.Activated,
+    learned: {},
+    hasWayOutsideFlow: false,
+  }
+
+  it.each([
+    ["with a way outside the flow", pinSet],
+    ["without one", skipped],
+  ])("asks again when the read gave no answer in time, %s", (_, step) => {
+    expect(handoffAfterStep(unanswered, step)).toEqual({ kind: Handoff.AskAgain })
+  })
+
+  it("takes the way outside the flow with the activation unknown", () => {
+    expect(handoffAfterStep(answeredUnknown, pinSet)).toEqual({
+      kind: Handoff.OutsideFlow,
+    })
+  })
+
+  it("takes the way outside the flow once the activation is complete", () => {
+    expect(handoffAfterStep(answeredComplete, pinSet)).toEqual({
+      kind: Handoff.OutsideFlow,
+    })
+  })
+
+  it("goes on as before the flow with the activation unknown and no other way", () => {
+    expect(handoffAfterStep(answeredUnknown, skipped)).toEqual({ kind: Handoff.Unknown })
+  })
+
+  it("ends the flow once the activation is complete and there is no other way", () => {
+    const handoff = handoffAfterStep(answeredComplete, skipped)
+
+    expect(handoff).toMatchObject({ kind: Handoff.Flow, place: ACTIVATION_DONE })
+  })
+
+  it("goes on through the flow with what the member just did counted", () => {
+    expect(handoffAfterStep(answeredAtPin, pinSet)).toEqual({
+      kind: Handoff.Flow,
+      place: CardActivationStep.OfferOtherWay,
+      facts: factsWith({ step: CardActivationStep.OfferOtherWay, isPinSet: true }),
+    })
+  })
+
+  it("goes on to the step after the one skipped", () => {
+    const atStart: ActivationRead = { isAnswered: true, facts: factsWith() }
+
+    expect(handoffAfterStep(atStart, skipped)).toEqual({
+      kind: Handoff.Flow,
+      place: CardActivationStep.Pin,
+      facts: factsWith({ step: CardActivationStep.Pin }),
+    })
+  })
+})
+
+describe("handoffAfterOrder", () => {
+  it("asks again when the read gave no answer in time", () => {
+    expect(handoffAfterOrder(unanswered)).toEqual({ kind: Handoff.AskAgain })
+  })
+
+  it.each([
+    ["unknown", answeredUnknown],
+    ["complete", answeredComplete],
+  ])("shows the confirmation alone with the activation %s", (_, read) => {
+    expect(handoffAfterOrder(read)).toEqual({ kind: Handoff.OutsideFlow })
+  })
+
+  it("shows it on the way to the PIN the new card still needs during the flow", () => {
+    const offered: ActivationRead = {
+      isAnswered: true,
+      facts: factsWith({ step: CardActivationStep.OfferOtherWay, isPinSet: true }),
+    }
+
+    expect(handoffAfterOrder(offered)).toEqual({
+      kind: Handoff.Flow,
+      place: CardActivationStep.Pin,
+      facts: factsWith({
+        step: CardActivationStep.OfferOtherWay,
+        isPinSet: false,
+        hasPhysicalCard: true,
+      }),
+    })
   })
 })
 

@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "Tsiba okwangoku",
+      "readUnanswered": "Asikwazanga ukulayisha ukusetwa kwekhadi lakho. Jonga uqhagamshelo lwakho uze uzame kwakhona.",
       "OrderOffer": {
         "subtitle": "Fumana iBlink Card yakho ithunyelwe kuyo nayiphi na idilesi oyikhethileyo."
       },

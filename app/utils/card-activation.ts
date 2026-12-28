@@ -91,6 +91,69 @@ export const stepAfter = (step: CardActivationStep): CardActivationStep => {
   return STEP_ORDER[Math.min(index + 1, STEP_ORDER.length - 1)]
 }
 
+export const isLastStep = (step: CardActivationStep): boolean => stepAfter(step) === step
+
+/** An activation read and not finished yet: the member is in the flow. */
+export const isUnderway = (
+  facts: CardActivationFacts | undefined,
+): facts is CardActivationFacts => facts !== undefined && !facts.isSetupComplete
+
+/** What a step taken while the activation's first read was out got from it: what the
+ *  read knows, unknown included, or no answer in time. */
+export type ActivationRead =
+  | { isAnswered: true; facts: CardActivationFacts | undefined }
+  | { isAnswered: false }
+
+export const Handoff = {
+  /** The read gave no answer in time: what the member did stays done, and they are
+   *  asked to try again, which only reads and moves on. */
+  AskAgain: "askAgain",
+  /** No activation underway, and the screen has its own way on outside the flow. */
+  OutsideFlow: "outsideFlow",
+  /** The activation is unknown: on as before the flow existed. */
+  Unknown: "unknown",
+  /** On to the member's place in the flow. */
+  Flow: "flow",
+} as const
+
+export type ActivationHandoff =
+  | { kind: typeof Handoff.AskAgain }
+  | { kind: typeof Handoff.OutsideFlow }
+  | { kind: typeof Handoff.Unknown }
+  | { kind: typeof Handoff.Flow; place: ActivationPlace; facts: CardActivationFacts }
+
+const ASK_AGAIN: ActivationHandoff = { kind: Handoff.AskAgain }
+
+type StepTaken = {
+  from: CardActivationStep
+  /** What the member just did, counted before the cards are read again. */
+  learned: Partial<Pick<CardActivationFacts, "isPinSet" | "hasPhysicalCard">>
+  hasWayOutsideFlow: boolean
+}
+
+/** Where a member goes once they took or skipped the step `from`. */
+export const handoffAfterStep = (
+  read: ActivationRead,
+  { from, learned, hasWayOutsideFlow }: StepTaken,
+): ActivationHandoff => {
+  if (!read.isAnswered) return ASK_AGAIN
+  const { facts } = read
+  const isOutsideFlow = hasWayOutsideFlow && !isUnderway(facts)
+  if (isOutsideFlow) return { kind: Handoff.OutsideFlow }
+  if (!facts) return { kind: Handoff.Unknown }
+  const nextFacts = { ...facts, ...learned, step: stepAfter(from) }
+  return { kind: Handoff.Flow, place: activationPlace(nextFacts), facts: nextFacts }
+}
+
+/** Where the confirmation of a physical card ordered shows: during the flow, on the
+ *  way to the PIN the new card still needs; outside it, in place of the order. */
+export const handoffAfterOrder = (read: ActivationRead): ActivationHandoff => {
+  if (!read.isAnswered) return ASK_AGAIN
+  if (!isUnderway(read.facts)) return { kind: Handoff.OutsideFlow }
+  const nextFacts = { ...read.facts, hasPhysicalCard: true, isPinSet: false }
+  return { kind: Handoff.Flow, place: CardActivationStep.Pin, facts: nextFacts }
+}
+
 const isStepBefore = (step: CardActivationStep, place: CardActivationStep): boolean =>
   STEP_ORDER.indexOf(step) < STEP_ORDER.indexOf(place)
 

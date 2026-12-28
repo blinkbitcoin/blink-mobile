@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "تخطَّ الآن",
+      "readUnanswered": "تعذّر تحميل إعداد بطاقتك. تحقّق من اتصالك وحاول مرة أخرى.",
       "OrderOffer": {
         "subtitle": "احصل على Blink Card الخاصة بك في أي عنوان تختاره."
       },

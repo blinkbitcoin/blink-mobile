@@ -18,16 +18,22 @@ import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import {
   ACTIVATION_DONE,
+  ActivationHandoff,
   ActivationPlace,
+  ActivationRead,
   CardActivationFacts,
+  Handoff,
   activationCards,
   activationPlace,
   activationScreen,
+  handoffAfterOrder,
+  handoffAfterStep,
   isKnownStep,
+  isLastStep,
   isStepDone,
+  isUnderway,
   routesPastFlow,
   routesTo,
-  stepAfter,
 } from "@app/utils/card-activation"
 import { recordAppError, toError } from "@app/utils/error-reporting"
 import { toastShow } from "@app/utils/toast"
@@ -82,6 +88,14 @@ type FlowRoute = { name: keyof RootStackParamList; params?: object; key?: string
 type LearnedFacts = Partial<Pick<CardActivationFacts, "isPinSet" | "hasPhysicalCard">>
 type OrderPlacedParams = RootStackParamList["cardStatusScreen"]
 
+/** How long a step taken while the activation's first read is out waits for it. The
+ *  link has no timeout of its own, so a read that never answers would otherwise hold a
+ *  PIN set or a card ordered on its screen for good. */
+export const ACTIVATION_READ_WAIT_MS = 15_000
+
+/** A read asked again must go out on its own, never join the one that gave no answer. */
+const READ_CONTEXT = { queryDeduplication: false }
+
 /** The screens a step can also be taken from outside the flow. */
 type OutsideFlowScreen = "cardSettingsScreen"
 
@@ -90,11 +104,6 @@ type MoveOnOptions = {
    *  the card settings. Without it, the dashboard. */
   outsideFlow?: OutsideFlowScreen
 }
-
-/** An activation read and not finished yet: the member is in the flow. */
-const isUnderway = (
-  facts: CardActivationFacts | undefined,
-): facts is CardActivationFacts => facts !== undefined && !facts.isSetupComplete
 
 /** The facts of a member whose activation has started, read from the cards it counts:
  *  a failed order or a canceled card would hold the member on a PIN no card can take. An
@@ -137,10 +146,11 @@ export const useCardActivation = ({
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const { run } = useInFlightGuard()
 
-  const { data, loading } = useCardActivationQuery({
+  const { data, loading, refetch } = useCardActivationQuery({
     skip: !isAuthed || skip,
     fetchPolicy: "network-only",
     nextFetchPolicy: "cache-first",
+    context: READ_CONTEXT,
   })
 
   const account = data?.me?.defaultAccount
@@ -165,17 +175,31 @@ export const useCardActivation = ({
     waiters.forEach((resolve) => resolve())
   }, [facts, isWaiting])
 
+  /** Asked again once a step gave up waiting on it, so the member's next try finds an
+   *  answer rather than the same silent read. */
+  const readAgain = useCallback(() => {
+    refetch().catch((err) => recordAppError(toError(err)))
+  }, [refetch])
+
   /** Resolves once the first read has answered or failed, with what it knows then, so a
    *  step taken while that read is out is never taken for a member without an
-   *  activation. */
-  const readSettled = useCallback(async () => {
+   *  activation. A read with no answer in time resolves as such, and is asked again. */
+  const readSettled = useCallback(async (): Promise<ActivationRead> => {
     if (readRef.current.isWaiting) {
-      await new Promise<void>((resolve) => {
-        readWaitersRef.current.push(resolve)
+      const isAnswered = await new Promise<boolean>((resolve) => {
+        const timer = setTimeout(() => resolve(false), ACTIVATION_READ_WAIT_MS)
+        readWaitersRef.current.push(() => {
+          clearTimeout(timer)
+          resolve(true)
+        })
       })
+      if (!isAnswered) {
+        readAgain()
+        return { isAnswered: false }
+      }
     }
-    return readRef.current.facts
-  }, [])
+    return { isAnswered: true, facts: readRef.current.facts }
+  }, [readAgain])
 
   /** Written through the cache's own merge for the account's activation, which keeps a
    *  completed one complete whichever answer lands after it. */
@@ -250,6 +274,12 @@ export const useCardActivation = ({
     navigation.navigate(place ? activationScreen(place) : "cardDashboardScreen")
   }, [place, navigation])
 
+  /** The read gave no answer in time. What the member did stays done, and the screen's
+   *  button, free again, only reads and moves on. */
+  const askAgain = useCallback(() => {
+    toastShow({ message: LL.CardFlow.Activation.readUnanswered(), LL })
+  }, [LL])
+
   /** Moves on from `from`, whether the member took the step or skipped it, once the
    *  activation has been read, and only while the step's screen is still in front. What
    *  they just did counts at once, before the cards are read again. */
@@ -259,21 +289,28 @@ export const useCardActivation = ({
       learned: LearnedFacts = {},
       { outsideFlow }: MoveOnOptions = {},
     ) => {
-      const readFacts = await readSettled()
+      const read = await readSettled()
       if (!navigation.isFocused()) return
-      const isOutsideFlow = outsideFlow !== undefined && !isUnderway(readFacts)
-      if (isOutsideFlow) {
-        navigation.navigate(outsideFlow)
-        return
+      const handoff: ActivationHandoff = handoffAfterStep(read, {
+        from,
+        learned,
+        hasWayOutsideFlow: outsideFlow !== undefined,
+      })
+      switch (handoff.kind) {
+        case Handoff.AskAgain:
+          askAgain()
+          return
+        case Handoff.OutsideFlow:
+          if (outsideFlow) navigation.navigate(outsideFlow)
+          return
+        case Handoff.Unknown:
+          navigation.replace("cardDashboardScreen")
+          return
+        case Handoff.Flow:
+          showPlace(handoff.place, handoff.facts)
       }
-      if (!readFacts) {
-        navigation.replace("cardDashboardScreen")
-        return
-      }
-      const nextFacts = { ...readFacts, ...learned, step: stepAfter(from) }
-      showPlace(activationPlace(nextFacts), nextFacts)
     },
-    [readSettled, navigation, showPlace],
+    [readSettled, navigation, askAgain, showPlace],
   )
 
   /** The confirmation of a physical card ordered, once the activation has been read:
@@ -281,38 +318,60 @@ export const useCardActivation = ({
    *  place of the order. */
   const showOrderPlaced = useCallback(
     async (params: OrderPlacedParams) => {
-      const readFacts = await readSettled()
+      const read = await readSettled()
       if (!navigation.isFocused()) return
-      if (!isUnderway(readFacts)) {
-        navigation.replace("cardStatusScreen", params)
-        return
+      const handoff: ActivationHandoff = handoffAfterOrder(read)
+      switch (handoff.kind) {
+        case Handoff.AskAgain:
+          askAgain()
+          return
+        case Handoff.OutsideFlow:
+        case Handoff.Unknown:
+          navigation.replace("cardStatusScreen", params)
+          return
+        case Handoff.Flow:
+          show({ name: "cardStatusScreen", params }, handoff.place, handoff.facts)
       }
-      const nextFacts = { ...readFacts, hasPhysicalCard: true, isPinSet: false }
-      show({ name: "cardStatusScreen", params }, CardActivationStep.Pin, nextFacts)
     },
-    [readSettled, navigation, show],
+    [readSettled, navigation, askAgain, show],
   )
+
+  const hasLeftFlowRef = useRef(false)
+
+  /** Every flow screen goes once the activation is done: going back never reopens a
+   *  step. Once, since the completion's answer also comes back as a read, and leaving
+   *  twice would open the dashboard again. */
+  const leaveFlow = useCallback(() => {
+    if (hasLeftFlowRef.current) return
+    hasLeftFlowRef.current = true
+    resetStack((routes) =>
+      routesPastFlow(routes, { name: activationScreen(ACTIVATION_DONE) }),
+    )
+  }, [resetStack])
 
   /** One completion at a time: a second tap before the first answers would land the
    *  member on the dashboard twice. Every flow screen goes once it is done, whether the
    *  activation had been read yet or not, unless the member left the step meanwhile: the
-   *  completion still counts, and wherever they went stays. */
+   *  completion still counts, and wherever they went stays. An activation already
+   *  complete is only left, never completed again. */
   const complete = useCallback(
     () =>
       run(async () => {
-        try {
-          await completeActivation()
-        } catch (err) {
-          const message = err instanceof Error ? err.message : LL.errors.unexpectedError()
-          toastShow({ message, LL })
-          return
+        const isAlreadyComplete = readRef.current.facts?.isSetupComplete ?? false
+        if (!isAlreadyComplete) {
+          try {
+            await completeActivation()
+          } catch (err) {
+            const message =
+              err instanceof Error ? err.message : LL.errors.unexpectedError()
+            toastShow({ message, LL })
+            return
+          }
         }
         if (!navigation.isFocused()) return
-        resetStack((routes) =>
-          routesPastFlow(routes, { name: activationScreen(ACTIVATION_DONE) }),
-        )
+        leaveFlow()
       }),
-    [run, completeActivation, navigation, resetStack, LL],
+    [run, completeActivation, navigation, leaveFlow, LL],
   )
 
   const hasStepOnScreen = step !== undefined
@@ -322,10 +381,17 @@ export const useCardActivation = ({
   const isMemberOnAnotherStep = facts?.step !== step
   const shouldFollowScreen =
     hasStepOnScreen && isPending && !isStepOnScreenDone && isMemberOnAnotherStep
+  /** The last step comes back into view once the activation was completed while it was
+   *  covered: the member leaves the flow, with nothing written again. */
+  const isFlowDoneOnScreen = hasStepOnScreen && isLastStep(step) && isComplete
   const followingStepRef = useRef<CardActivationStep | null>(null)
 
   useFocusEffect(
     useCallback(() => {
+      if (isFlowDoneOnScreen) {
+        leaveFlow()
+        return
+      }
       if (isStepOnScreenBehind) {
         redirect()
         return
@@ -339,7 +405,15 @@ export const useCardActivation = ({
         .finally(() => {
           followingStepRef.current = null
         })
-    }, [isStepOnScreenBehind, shouldFollowScreen, step, redirect, updateStep]),
+    }, [
+      isFlowDoneOnScreen,
+      isStepOnScreenBehind,
+      shouldFollowScreen,
+      step,
+      leaveFlow,
+      redirect,
+      updateStep,
+    ]),
   )
 
   return {

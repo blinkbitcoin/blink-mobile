@@ -8,7 +8,10 @@ import {
   CardStatus,
   CardType,
 } from "@app/graphql/generated"
-import { useCardActivation } from "@app/hooks/use-card-activation"
+import {
+  ACTIVATION_READ_WAIT_MS,
+  useCardActivation,
+} from "@app/hooks/use-card-activation"
 import { activationScreen } from "@app/utils/card-activation"
 
 const mockUseIsAuthed = jest.fn()
@@ -77,7 +80,10 @@ jest.mock("@app/utils/error-reporting", () => ({
   recordAppError: (...args: unknown[]) => mockRecordAppError(...args),
 }))
 
-const mockLL = { errors: { unexpectedError: () => "Something went wrong" } }
+const mockLL = {
+  errors: { unexpectedError: () => "Something went wrong" },
+  CardFlow: { Activation: { readUnanswered: () => "We couldn't load your card setup" } },
+}
 jest.mock("@app/i18n/i18n-react", () => ({
   useI18nContext: () => ({ LL: mockLL }),
 }))
@@ -141,8 +147,9 @@ const dataWith = ({
   },
 })
 
+const mockRefetch = jest.fn()
 const answerWith = (data: ReturnType<typeof dataWith> | undefined, loading = false) =>
-  mockUseCardActivationQuery.mockReturnValue({ data, loading })
+  mockUseCardActivationQuery.mockReturnValue({ data, loading, refetch: mockRefetch })
 
 const stackState = (names: string[]): NavigationState =>
   ({
@@ -179,6 +186,7 @@ const resetMocks = () => {
   mockCompleteOptions = undefined
   mockUpdateStep.mockResolvedValue({ data: {} })
   mockComplete.mockResolvedValue({ data: {} })
+  mockRefetch.mockResolvedValue({ data: {} })
 }
 
 describe("useCardActivation", () => {
@@ -232,6 +240,7 @@ describe("useCardActivation", () => {
         skip: false,
         fetchPolicy: "network-only",
         nextFetchPolicy: "cache-first",
+        context: { queryDeduplication: false },
       })
     })
 
@@ -788,6 +797,56 @@ describe("useCardActivation's steps", () => {
       },
     )
 
+    it("only leaves an activation already complete, with nothing written again", async () => {
+      answerWith(
+        dataWith({
+          step: CardActivationStep.TopUp,
+          cards: [virtualCardWithPin],
+          setupCompletedAt: "2026-11-20T10:00:00Z",
+        }),
+      )
+      mockIsFocused = false
+      const { result } = renderHook(() =>
+        useCardActivation({ step: CardActivationStep.TopUp }),
+      )
+      mockIsFocused = true
+
+      await act(async () => {
+        await result.current.complete()
+      })
+
+      expect(mockComplete).not.toHaveBeenCalled()
+      expect(mockDispatch).toHaveBeenCalledTimes(1)
+      expect(routeNamesOf(resetOn(["Primary", "cardActivationTopUpScreen"]))).toEqual([
+        "Primary",
+        "cardDashboardScreen",
+      ])
+    })
+
+    it("leaves once when the completion's answer comes back as a read", async () => {
+      answerWith(
+        dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }),
+      )
+      const { result, rerender } = renderHook(() =>
+        useCardActivation({ step: CardActivationStep.TopUp }),
+      )
+
+      await act(async () => {
+        await result.current.complete()
+      })
+      answerWith(
+        dataWith({
+          step: CardActivationStep.TopUp,
+          cards: [virtualCardWithPin],
+          setupCompletedAt: "2026-11-20T10:00:00Z",
+        }),
+      )
+      rerender({})
+
+      expect(mockComplete).toHaveBeenCalledTimes(1)
+      expect(mockDispatch).toHaveBeenCalledTimes(1)
+    })
+
     it("tells while the completion is out", () => {
       mockIsCompleting = true
       answerWith(
@@ -900,6 +959,54 @@ describe("useCardActivation's steps", () => {
       expect(mockReplace).not.toHaveBeenCalled()
     })
 
+    it("leaves the flow from the top-up once it comes back with the activation complete", async () => {
+      answerWith(
+        dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }),
+      )
+      let answer: (value: { data: object }) => void = () => undefined
+      mockComplete.mockReturnValue(
+        new Promise((resolve) => {
+          answer = resolve
+        }),
+      )
+      const { result, rerender } = renderHook(() =>
+        useCardActivation({ step: CardActivationStep.TopUp }),
+      )
+      let completing: Promise<void> = Promise.resolve()
+
+      act(() => {
+        completing = result.current.complete()
+      })
+      mockIsFocused = false
+      rerender({})
+      await act(async () => {
+        answer({ data: {} })
+        await completing
+      })
+      answerWith(
+        dataWith({
+          step: CardActivationStep.TopUp,
+          cards: [virtualCardWithPin],
+          setupCompletedAt: "2026-11-20T10:00:00Z",
+        }),
+      )
+      rerender({})
+      expect(mockDispatch).not.toHaveBeenCalled()
+
+      mockIsFocused = true
+      rerender({})
+      await act(async () => {
+        await result.current.complete()
+      })
+
+      expect(mockComplete).toHaveBeenCalledTimes(1)
+      expect(mockDispatch).toHaveBeenCalledTimes(1)
+      expect(routeNamesOf(resetOn(["Primary", "cardActivationTopUpScreen"]))).toEqual([
+        "Primary",
+        "cardDashboardScreen",
+      ])
+    })
+
     it("does nothing out of the flow", () => {
       answerWith(dataWith({ setupCompletedAt: "2026-11-20T00:00:00Z" }))
       renderHook(() => useCardActivation({ step: CardActivationStep.Pin }))
@@ -965,5 +1072,152 @@ describe("useCardActivation's steps", () => {
 
       expect(mockUpdateStep).toHaveBeenCalledTimes(1)
     })
+  })
+})
+
+describe("useCardActivation with a first read that gives no answer", () => {
+  beforeEach(() => {
+    resetMocks()
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  const orderPlaced = {
+    title: "Your physical card is on the way!",
+    subtitle: "Order submitted",
+    buttonLabel: "Create PIN",
+    navigateTo: "cardCreatePinScreen" as const,
+    iconName: "delivery" as const,
+    lastFour: "2121",
+    cardId: "card-physical",
+  }
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it("stops waiting in time, asks the read again and tells the member", async () => {
+    answerWith(undefined, true)
+    const { result } = renderHook(() => useCardActivation())
+    let moving: Promise<void> = Promise.resolve()
+
+    act(() => {
+      moving = result.current.moveOn(CardActivationStep.Pin, { isPinSet: true })
+    })
+    await act(async () => {
+      jest.advanceTimersByTime(ACTIVATION_READ_WAIT_MS - 1)
+    })
+    expect(mockToastShow).not.toHaveBeenCalled()
+
+    await act(async () => {
+      jest.advanceTimersByTime(1)
+      await moving
+    })
+
+    expect(mockRefetch).toHaveBeenCalledTimes(1)
+    expect(mockToastShow).toHaveBeenCalledWith({
+      message: "We couldn't load your card setup",
+      LL: mockLL,
+    })
+    expect(mockDispatch).not.toHaveBeenCalled()
+    expect(mockReplace).not.toHaveBeenCalled()
+    expect(mockNavigate).not.toHaveBeenCalled()
+  })
+
+  it("moves on once, when the member tries again after the late answer", async () => {
+    answerWith(undefined, true)
+    const { result, rerender } = renderHook(() => useCardActivation())
+    let moving: Promise<void> = Promise.resolve()
+
+    act(() => {
+      moving = result.current.moveOn(CardActivationStep.Pin, { isPinSet: true })
+    })
+    await act(async () => {
+      jest.advanceTimersByTime(ACTIVATION_READ_WAIT_MS)
+      await moving
+    })
+    answerWith(dataWith({ step: CardActivationStep.Pin }))
+    rerender({})
+    expect(mockDispatch).not.toHaveBeenCalled()
+
+    await act(async () => {
+      await result.current.moveOn(CardActivationStep.Pin, { isPinSet: true })
+    })
+
+    expect(mockDispatch).toHaveBeenCalledTimes(1)
+    expect(routeNamesOf(resetOn(["Primary", "cardCreatePinScreen"]))).toEqual([
+      "Primary",
+      "cardActivationOrderOfferScreen",
+    ])
+  })
+
+  it("tells nothing once the member left before the wait ran out", async () => {
+    answerWith(undefined, true)
+    const { result } = renderHook(() => useCardActivation())
+    let moving: Promise<void> = Promise.resolve()
+
+    act(() => {
+      moving = result.current.moveOn(CardActivationStep.Activated)
+    })
+    mockIsFocused = false
+    await act(async () => {
+      jest.advanceTimersByTime(ACTIVATION_READ_WAIT_MS)
+      await moving
+    })
+
+    expect(mockToastShow).not.toHaveBeenCalled()
+    expect(mockDispatch).not.toHaveBeenCalled()
+    expect(mockReplace).not.toHaveBeenCalled()
+  })
+
+  it("reports a read asked again that fails", async () => {
+    const failure = new Error("Network request failed")
+    mockRefetch.mockRejectedValue(failure)
+    answerWith(undefined, true)
+    const { result } = renderHook(() => useCardActivation())
+    let moving: Promise<void> = Promise.resolve()
+
+    act(() => {
+      moving = result.current.moveOn(CardActivationStep.Activated)
+    })
+    await act(async () => {
+      jest.advanceTimersByTime(ACTIVATION_READ_WAIT_MS)
+      await moving
+    })
+
+    expect(mockRecordAppError).toHaveBeenCalledWith(failure)
+  })
+
+  it("keeps the order placed and shows its confirmation once the member tries again", async () => {
+    answerWith(undefined, true)
+    const { result, rerender } = renderHook(() => useCardActivation())
+    let showing: Promise<void> = Promise.resolve()
+
+    act(() => {
+      showing = result.current.showOrderPlaced(orderPlaced)
+    })
+    await act(async () => {
+      jest.advanceTimersByTime(ACTIVATION_READ_WAIT_MS)
+      await showing
+    })
+
+    expect(mockToastShow).toHaveBeenCalledTimes(1)
+    expect(mockReplace).not.toHaveBeenCalled()
+    expect(mockDispatch).not.toHaveBeenCalled()
+
+    answerWith(dataWith())
+    rerender({})
+    await act(async () => {
+      await result.current.showOrderPlaced(orderPlaced)
+    })
+
+    expect(mockDispatch).toHaveBeenCalledTimes(1)
+    const action = resetOn(["Primary", "cardOnboardingApprovedScreen", "orderCardScreen"])
+    expect(routeNamesOf(action)).toEqual(["Primary", "cardStatusScreen"])
   })
 })

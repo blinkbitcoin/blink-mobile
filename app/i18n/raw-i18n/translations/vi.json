@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "Bỏ qua lúc này",
+      "readUnanswered": "Không thể tải thiết lập thẻ của bạn. Hãy kiểm tra kết nối và thử lại.",
       "OrderOffer": {
         "subtitle": "Nhận Blink Card của bạn tại bất kỳ địa chỉ nào bạn chọn."
       },

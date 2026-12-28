@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "Şimdilik atla",
+      "readUnanswered": "Kart kurulumun yüklenemedi. Bağlantını kontrol et ve tekrar dene.",
       "OrderOffer": {
         "subtitle": "Blink Card'ını seçtiğin herhangi bir adrese teslim ettir."
       },

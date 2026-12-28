@@ -3673,6 +3673,7 @@ const en: BaseTranslation = {
     },
     Activation: {
       skipForNow: 'Skip for now',
+      readUnanswered: "We couldn't load your card setup. Check your connection and try again.",
       OrderOffer: {
         subtitle: 'Get your Blink Card delivered to any address of your choosing.',
       },

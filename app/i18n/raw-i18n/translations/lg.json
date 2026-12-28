@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "Buuka kaakano",
+      "readUnanswered": "Tetusobodde kutikka nteekateeka ya kaadi yo. Kebera omukutu gwo oddemu ogezeeko.",
       "OrderOffer": {
         "subtitle": "Funa Blink Card yo ku ndagiriro yonna gy'olonze."
       },

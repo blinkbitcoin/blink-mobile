@@ -11910,6 +11910,10 @@ type RootTranslation = {
 			 * S​k​i​p​ ​f​o​r​ ​n​o​w
 			 */
 			skipForNow: string
+			/**
+			 * W​e​ ​c​o​u​l​d​n​'​t​ ​l​o​a​d​ ​y​o​u​r​ ​c​a​r​d​ ​s​e​t​u​p​.​ ​C​h​e​c​k​ ​y​o​u​r​ ​c​o​n​n​e​c​t​i​o​n​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+			 */
+			readUnanswered: string
 			OrderOffer: {
 				/**
 				 * G​e​t​ ​y​o​u​r​ ​B​l​i​n​k​ ​C​a​r​d​ ​d​e​l​i​v​e​r​e​d​ ​t​o​ ​a​n​y​ ​a​d​d​r​e​s​s​ ​o​f​ ​y​o​u​r​ ​c​h​o​o​s​i​n​g​.
@@ -26608,6 +26612,10 @@ export type TranslationFunctions = {
 			 * Skip for now
 			 */
 			skipForNow: () => LocalizedString
+			/**
+			 * We couldn't load your card setup. Check your connection and try again.
+			 */
+			readUnanswered: () => LocalizedString
 			OrderOffer: {
 				/**
 				 * Get your Blink Card delivered to any address of your choosing.

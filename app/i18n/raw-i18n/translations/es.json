@@ -3575,6 +3575,7 @@
         },
         "Activation": {
             "skipForNow": "Omitir por ahora",
+            "readUnanswered": "No pudimos cargar la configuración de tu tarjeta. Revisa tu conexión e inténtalo de nuevo.",
             "OrderOffer": {
                 "subtitle": "Recibe tu Blink Card en la dirección que elijas."
             },

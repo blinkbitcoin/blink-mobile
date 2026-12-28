@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "Kihagyás egyelőre",
+      "readUnanswered": "Nem sikerült betölteni a kártyád beállítását. Ellenőrizd a kapcsolatot, és próbáld újra.",
       "OrderOffer": {
         "subtitle": "Kérje Blink Card kártyáját bármely Ön által választott címre."
       },

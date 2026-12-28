@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "Langkau buat masa ini",
+      "readUnanswered": "Kami tidak dapat memuatkan tetapan kad anda. Semak sambungan anda dan cuba lagi.",
       "OrderOffer": {
         "subtitle": "Dapatkan Blink Card anda dihantar ke mana-mana alamat pilihan anda."
       },

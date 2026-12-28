@@ -3575,6 +3575,7 @@
         },
         "Activation": {
             "skipForNow": "Vorerst überspringen",
+            "readUnanswered": "Die Einrichtung deiner Karte konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
             "OrderOffer": {
                 "subtitle": "Lassen Sie sich Ihre Blink Card an eine Adresse Ihrer Wahl liefern."
             },

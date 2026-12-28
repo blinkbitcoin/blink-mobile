@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "Spring over for nu",
+      "readUnanswered": "Vi kunne ikke indlæse opsætningen af dit kort. Tjek din forbindelse, og prøv igen.",
       "OrderOffer": {
         "subtitle": "Få dit Blink Card leveret til en adresse efter eget valg."
       },

@@ -3575,6 +3575,7 @@
     },
     "Activation": {
       "skipForNow": "Zatiaľ preskočiť",
+      "readUnanswered": "Nastavenie karty sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova.",
       "OrderOffer": {
         "subtitle": "Nechajte si doručiť Blink Card na ľubovoľnú adresu podľa vlastného výberu."
       },
