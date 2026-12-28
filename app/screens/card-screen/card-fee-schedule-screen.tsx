@@ -18,6 +18,7 @@ import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { REPLACEMENT_FEE_USD } from './replace-card-screens/hooks';
 import { formatCalendarDate } from './utils/card-display';
 
 type Fee = {
@@ -69,7 +70,6 @@ export const CardFeeScheduleScreen: React.FC = () => {
 
   const { formatCurrency, formatMoneyAmount } = useDisplayCurrency();
   const {
-    cardReplacementFeeUsd,
     cardUsdTransactionFeePercent,
     cardForeignTransactionFeePercent,
     cardFeeScheduleEffectiveDate,
@@ -85,7 +85,8 @@ export const CardFeeScheduleScreen: React.FC = () => {
     moneyAmount: toUsdMoneyAmount(0),
     noFractionDigits: true,
   });
-  const cardReplacementAmount = formatUsd(cardReplacementFeeUsd);
+  /** blink-card charges one fixed fee for a replacement, the one its Pay button shows. */
+  const cardReplacementAmount = formatUsd(REPLACEMENT_FEE_USD);
   const usdTransactionFeeAmount = `${cardUsdTransactionFeePercent}%`;
   const foreignTransactionFeeAmount = `${cardForeignTransactionFeePercent}%`;
   const effectiveDate = formatCalendarDate(cardFeeScheduleEffectiveDate, locale);

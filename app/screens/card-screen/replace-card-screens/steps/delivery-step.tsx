@@ -42,7 +42,6 @@ export const DeliveryStep: React.FC<DeliveryStepProps> = ({
   const courier = useCourierDelivery();
 
   const deliveryLL = LL.CardFlow.Delivery;
-  const courierPriceColor = courier.isReplacementFree ? colors.success : colors.textOnBackground;
 
   return (
     <>
@@ -67,8 +66,10 @@ export const DeliveryStep: React.FC<DeliveryStepProps> = ({
               iconColor={colors.textMuted}
               title={courier.title}
               subtitle={courier.businessDays}
-              value={courier.replacementPrice}
-              valueColor={courierPriceColor}
+              /** blink-card's fee covers the shipping, as Confirm says, so no courier
+               *  price of its own is shown next to it. */
+              value={LL.CardFlow.ReplaceCard.Confirm.shippingIncluded()}
+              valueColor={colors.success}
               isSelected={selectedDelivery === Delivery.Courier}
               onPress={() => onSelectDelivery(Delivery.Courier)}
             />

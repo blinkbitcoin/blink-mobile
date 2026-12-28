@@ -52,7 +52,6 @@ const CardCardholderAgreementUrlKey = 'cardCardholderAgreementUrl';
 const CardESignConsentUrlKey = 'cardESignConsentUrl';
 const CardIssuerPrivacyPolicyUrlKey = 'cardIssuerPrivacyPolicyUrl';
 const CardSubscriptionPriceUsdKey = 'cardSubscriptionPriceUsd';
-const CardReplacementFeeUsdKey = 'cardReplacementFeeUsd';
 const CardUsdTransactionFeePercentKey = 'cardUsdTransactionFeePercent';
 const CardForeignTransactionFeePercentKey = 'cardForeignTransactionFeePercent';
 const CardFeeScheduleEffectiveDateKey = 'cardFeeScheduleEffectiveDate';
@@ -135,7 +134,6 @@ type RemoteConfig = {
   [CardESignConsentUrlKey]: string;
   [CardIssuerPrivacyPolicyUrlKey]: string;
   [CardSubscriptionPriceUsdKey]: number;
-  [CardReplacementFeeUsdKey]: number;
   [CardUsdTransactionFeePercentKey]: number;
   [CardForeignTransactionFeePercentKey]: number;
   [CardFeeScheduleEffectiveDateKey]: string;
@@ -323,8 +321,6 @@ export const defaultRemoteConfig: RemoteConfig = {
   cardESignConsentUrl: 'https://legal.raincards.xyz/legal/electronic-communications-notice',
   cardIssuerPrivacyPolicyUrl: 'https://www.third-national.com/privacypolicy',
   cardSubscriptionPriceUsd: 0,
-  /** What blink-card charges for a replacement, shipping included. */
-  cardReplacementFeeUsd: 100,
   cardUsdTransactionFeePercent: 1.21,
   cardForeignTransactionFeePercent: 2.21,
   cardFeeScheduleEffectiveDate: '2026-07-01',
@@ -698,13 +694,6 @@ const readRemoteConfig = (): RemoteConfig => {
     defaultRemoteConfig.cardSubscriptionPriceUsd,
   );
 
-  /** The Pay button shows it, so an empty or malformed console value, which `asNumber()`
-   *  reads as 0, keeps the shipped fee rather than offering the replacement for nothing. */
-  const cardReplacementFeeUsd = readParsedNumber(
-    CardReplacementFeeUsdKey,
-    defaultRemoteConfig.cardReplacementFeeUsd,
-  );
-
   const cardUsdTransactionFeePercent = readNumber(
     CardUsdTransactionFeePercentKey,
     defaultRemoteConfig.cardUsdTransactionFeePercent,
@@ -875,7 +864,6 @@ const readRemoteConfig = (): RemoteConfig => {
     cardESignConsentUrl,
     cardIssuerPrivacyPolicyUrl,
     cardSubscriptionPriceUsd,
-    cardReplacementFeeUsd,
     cardUsdTransactionFeePercent,
     cardForeignTransactionFeePercent,
     cardFeeScheduleEffectiveDate,
