@@ -224,6 +224,15 @@ describe("TransactionDetailScreen heading", () => {
       tree.unmount()
     })
   })
+
+  // Custodial notes aren't saved until the backend stores them, so the field stays off
+  // rather than drop what is typed in it
+  it("leaves out the note-to-self field", () => {
+    const { tree } = renderHeading(lightningSend)
+
+    expect(tree.queryByPlaceholderText("Add note to self")).toBeNull()
+    tree.unmount()
+  })
 })
 
 // The display currency mock formats every amount unsigned, as the screen asks it to.
@@ -354,6 +363,13 @@ describe("TransactionDetailScreen heading for a self-custodial wallet", () => {
 
     expect(mockPopToTop).toHaveBeenCalledTimes(1)
     expect(mockGoBack).not.toHaveBeenCalled()
+    tree.unmount()
+  })
+
+  it("offers the note-to-self field", () => {
+    const { tree } = renderHeading(toTransactionFragment(selfCustodialSend({})))
+
+    expect(tree.getByPlaceholderText("Add note to self")).toBeTruthy()
     tree.unmount()
   })
 

@@ -572,21 +572,25 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               ) : null}
             </DetailCard>
 
-            <NoteInput
-              value={noteToSelf}
-              onChangeText={setNoteToSelf}
-              editable
-              big={false}
-              fontSize={14}
-              icon="pencil"
-              iconSize={16}
-              clearable
-              limitBorder
-              placeholder={LL.TransactionDetailScreen.addNoteToSelf()}
-              placeholderTextColor={colors.textMuted}
-              maxLength={NOTE_TO_SELF_MAX_LENGTH}
-              style={styles.noteToSelfField}
-            />
+            {/* Custodial notes have nowhere to be saved until the backend stores them,
+                so the field stays off for custodial accounts rather than drop what is typed */}
+            {isSelfCustodial ? (
+              <NoteInput
+                value={noteToSelf}
+                onChangeText={setNoteToSelf}
+                editable
+                big={false}
+                fontSize={14}
+                icon="pencil"
+                iconSize={16}
+                clearable
+                limitBorder
+                placeholder={LL.TransactionDetailScreen.addNoteToSelf()}
+                placeholderTextColor={colors.textMuted}
+                maxLength={NOTE_TO_SELF_MAX_LENGTH}
+                style={styles.noteToSelfField}
+              />
+            ) : null}
           </View>
 
           {hasAdvancedDetails(advanced) && (
