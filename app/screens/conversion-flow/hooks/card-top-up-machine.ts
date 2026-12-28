@@ -49,7 +49,7 @@ export type TopUpMessage =
 export type TopUpStep =
   | { kind: "create" }
   | { kind: "pay"; attempt: CardTopUpAttempt; isResent: boolean }
-  | { kind: "readDeposit"; attempt: CardTopUpAttempt; isAfterAlreadyPaid: boolean }
+  | { kind: "readDeposit"; attempt: CardTopUpAttempt; isAfterPayment: boolean }
   | { kind: "readWallet"; attempt: CardTopUpAttempt }
   | { kind: "ask"; acknowledgement: CardMoveAcknowledgement; pendingAmountSats?: number }
   | { kind: "tell"; message: TopUpMessage }
@@ -59,11 +59,11 @@ export type TopUpTransition = { state: TopUpState; step: TopUpStep }
 
 /** blink-card's answer about the current deposit: its status, none when blink-card
  *  doesn't have it, the payments that came after it stopped waiting, and whether it was
- *  read after its invoice came back already paid. */
+ *  read right after the wallet paid its invoice, or answered it already paid. */
 export type TopUpDepositRead = {
   status: CardCollateralDepositIntentStatus | undefined
   lateCredits: readonly CardCollateralLateCreditStatus[]
-  isAfterAlreadyPaid: boolean
+  isAfterPayment: boolean
 }
 
 /** Where blink-card has the payment of a deposit. */
@@ -144,10 +144,6 @@ const tell = (state: TopUpState, message: TopUpMessage): TopUpTransition => ({
   step: { kind: "tell", message },
 })
 
-/** A paid deposit the member is told about now has its outcome seen. */
-const toldOf = (attempt: CardTopUpAttempt): CardTopUpAttempt =>
-  attempt.paidAs ? { ...attempt, isOutcomeShown: true } : attempt
-
 /** Whether the member said to send anyway of this very deposit. */
 const isGoAheadFor = (
   attempt: CardTopUpAttempt,
@@ -180,7 +176,7 @@ export const onSwipe = (state: TopUpState, ctx: TopUpContext): TopUpTransition =
   if (current?.paidAs) {
     return {
       state,
-      step: { kind: "readDeposit", attempt: current, isAfterAlreadyPaid: false },
+      step: { kind: "readDeposit", attempt: current, isAfterPayment: false },
     }
   }
   if (current) {
@@ -198,7 +194,7 @@ export const onSwipe = (state: TopUpState, ctx: TopUpContext): TopUpTransition =
     }
     return {
       state,
-      step: { kind: "readDeposit", attempt: current, isAfterAlreadyPaid: false },
+      step: { kind: "readDeposit", attempt: current, isAfterPayment: false },
     }
   }
   const isWithSupportUnconfirmed =
@@ -230,18 +226,21 @@ const toSupport = (current: CardTopUpAttempt, ctx: TopUpContext): TopUpTransitio
 }
 
 /**
- * Where blink-card has the current deposit, read before a move, or after its invoice came
- * back already paid. A deposit that stopped waiting is read by the payments it credited
- * afterwards.
- * - Credited: forgotten. Paid and seen, the move goes on; otherwise the member is told it
- *   went through, and nothing more moves.
+ * Where blink-card has the current deposit, read before a move, or right after the wallet
+ * paid its invoice or answered it already paid. A deposit that stopped waiting is read by
+ * the payments it credited afterwards.
+ * - Credited: forgotten. Paid and its outcome seen, the move goes on; otherwise the member
+ *   is told it went through, and nothing more moves.
  * - Couldn't be credited: support may still credit it, so it's kept with support, and a
  *   new deposit waits for the member's go-ahead for it. So is a paid one blink-card
  *   doesn't have, or answers what this build doesn't know.
  * - Being credited, or paid and still waiting for its payment: the member tries again in
- *   a few minutes, so a failure still to come is seen before anything more moves.
+ *   a few minutes, so a failure still to come is seen before anything more moves. Being
+ *   told so is no outcome seen: once it's credited, the next swipe tells it arrived
+ *   rather than sending another deposit.
  * - Otherwise: the wallet's record decides.
- * After an already paid invoice, any answer but a failure ends the move as paid.
+ * Right after a payment, any answer but a failure ends the move: done once credited, on
+ * its way until then.
  */
 export const onDepositStatus = (
   state: TopUpState,
@@ -254,7 +253,7 @@ export const onDepositStatus = (
   const credit = creditOf(read)
   if (credit === DepositCredit.Failed) return toSupport(current, ctx)
 
-  if (read.isAfterAlreadyPaid) {
+  if (read.isAfterPayment) {
     const isCredited = credit === DepositCredit.Credited
     const outcome = isCredited ? CardMoveOutcome.Done : CardMoveOutcome.OnItsWay
     return onPaid(state, outcome)
@@ -272,9 +271,9 @@ export const onDepositStatus = (
       return tell(knownPaid(null), { kind: "arrived" })
     }
     case DepositCredit.Crediting:
-      return tell(knownPaid(toldOf(current)), { kind: "pending" })
+      return tell(knownPaid(current), { kind: "pending" })
     case DepositCredit.Waiting:
-      if (isPaid) return tell({ ...state, current: toldOf(current) }, { kind: "pending" })
+      if (isPaid) return tell(state, { kind: "pending" })
       return readWallet
     case DepositCredit.Unknown:
       if (isPaid) return toSupport(current, ctx)
@@ -287,8 +286,8 @@ export const onDepositStatus = (
 /**
  * The paying wallet's record of the current deposit's invoice, read while blink-card
  * hasn't credited its payment, which is only ever told as arrived once blink-card has.
- * - Paid, sent recently: still landing, so it's kept as paid and seen, and the member
- *   tries again later.
+ * - Paid, sent recently: still landing, so it's kept as paid, its outcome not seen, and
+ *   the member tries again later.
  * - Paid, sent long enough ago to have landed: blink-card has no credit for it, so it's
  *   kept with support, and a new deposit waits for the member's go-ahead for it.
  * - Still on its way, or sent too recently to rule out: the member tries again later.
@@ -305,8 +304,8 @@ export const onWalletRecord = (
   const isStillLanding = msSince(current.sentAtMs, ctx.nowMs) < CARD_TOP_UP_RULE_OUT_MS
   if (payment === TxStatus.Success) {
     if (!isStillLanding) return toSupport(current, ctx)
-    const paidAs = current.paidAs ?? CardMoveOutcome.Done
-    const paid = { ...current, paidAs, isOutcomeShown: true }
+    const paidAs = current.paidAs ?? CardMoveOutcome.OnItsWay
+    const paid = { ...current, paidAs, isOutcomeShown: current.isOutcomeShown ?? false }
     return tell(knownPaid(paid), { kind: "pending" })
   }
   if (payment === TxStatus.Pending) return tell(state, { kind: "pending" })
@@ -332,9 +331,29 @@ const onPaid = (state: TopUpState, outcome: CardMoveOutcome): TopUpTransition =>
   return { state: knownPaid(paid), step: { kind: "succeed", outcome } }
 }
 
+/** Paid by the wallet: kept as paid, on its way, before blink-card is asked whether it
+ *  credited it, so the member is only told it's done once the card has the funds. A
+ *  payment still on its way in the wallet can't be credited yet, so it ends at once. */
+const onPaidByWallet = (state: TopUpState, outcome: CardMoveOutcome): TopUpTransition => {
+  const { current } = state
+  const isSettledInWallet = outcome === CardMoveOutcome.Done
+  if (!current || !isSettledInWallet) return onPaid(state, outcome)
+  const paid = { ...current, paidAs: CardMoveOutcome.OnItsWay, isOutcomeShown: false }
+  return {
+    state: knownPaid(paid),
+    step: { kind: "readDeposit", attempt: paid, isAfterPayment: true },
+  }
+}
+
+/** blink-card couldn't be read right after the payment: the funds left the wallet, so
+ *  the move ends on its way, and the deposit stays kept until blink-card credits it. */
+export const onDepositUnread = (state: TopUpState): TopUpTransition =>
+  onPaid(state, CardMoveOutcome.OnItsWay)
+
 /**
  * How the wallet answered paying the current deposit's invoice.
- * - Paid, or on its way: the move ends as such, and the deposit stays kept.
+ * - Paid: blink-card is asked first, so the move ends as done only once it credited the
+ *   deposit. On its way in the wallet, the move ends as such. The deposit stays kept.
  * - Already paid: blink-card is asked first, so a deposit it couldn't credit isn't shown
  *   as done.
  * - Answered unpaid on its first send: nothing moved, so it's forgotten. Sent again, the
@@ -347,11 +366,11 @@ export const onPaymentAnswer = (
   isResent: boolean,
 ): TopUpTransition => {
   const { current } = state
-  if (answer.kind === "paid") return onPaid(state, answer.outcome)
+  if (answer.kind === "paid") return onPaidByWallet(state, answer.outcome)
   if (answer.kind === "alreadyPaid" && current) {
     return {
       state,
-      step: { kind: "readDeposit", attempt: current, isAfterAlreadyPaid: true },
+      step: { kind: "readDeposit", attempt: current, isAfterPayment: true },
     }
   }
   if (answer.kind === "alreadyPaid") return onPaid(state, CardMoveOutcome.Done)

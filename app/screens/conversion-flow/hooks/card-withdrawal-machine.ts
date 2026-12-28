@@ -153,9 +153,10 @@ const isRetryOfAnotherMove = (
 
 /**
  * A swipe on the confirmation: what the kept move leaves it to do.
- * - Answered but its outcome never seen: shown now, and nothing more moves. A finished
- *   one is then forgotten.
- * - On its way and seen: asked for again, before a new move goes out.
+ * - Finished but its outcome never seen: shown now, and forgotten. Nothing more moves.
+ * - On its way, seen or not: asked for again, before anything more moves. Never seen, it
+ *   may be the move the member means to try again, so how it stands is told and nothing
+ *   goes out on the swipe, also once it finished.
  * - Without an answer: the same amount soon after is a retry and sends its key again;
  *   any other move waits for the member's choice about it.
  * - Nothing kept: a new move goes out.
@@ -169,13 +170,10 @@ export const onSwipe = (
     return tell(state, { kind: "error" })
   }
   if (!current) return { state, step: { kind: "sendNew" } }
-  const isUnseenOutcome = Boolean(current.answeredAs && !current.isOutcomeShown)
-  if (isUnseenOutcome) {
-    const isDone = current.answeredAs === CardMoveOutcome.Done
-    if (isDone) return tell(EMPTY, { kind: "arrived" })
-    return tell({ current: { ...current, isOutcomeShown: true } }, { kind: "pending" })
-  }
-  if (current.answeredAs === CardMoveOutcome.Done) return onSwipe(EMPTY, ctx)
+  const isDone = current.answeredAs === CardMoveOutcome.Done
+  const isUnseenDone = isDone && !current.isOutcomeShown
+  if (isUnseenDone) return tell(EMPTY, { kind: "arrived" })
+  if (isDone) return onSwipe(EMPTY, ctx)
   if (current.answeredAs) {
     return { state, step: { kind: "send", attempt: current, phase: "settle" } }
   }
@@ -248,7 +246,9 @@ const onSentAnswer = (
  * doesn't go out on it: the member is told how the earlier one stands, by its sats.
  * - In review, or reversed to the Card Balance: told, and forgotten.
  * - Completed: told it went through, and forgotten.
- * - Anything else: still being finished, so it stays kept as on its way.
+ * - Anything else: still being finished, so it stays kept as on its way. Being told so
+ *   is no outcome seen: a move never seen stays so, and the next swipe asks for it again
+ *   and tells it once it finished, rather than sending another.
  */
 const onEarlierStatus = (
   current: CardWithdrawalAttempt,
@@ -267,7 +267,7 @@ const onEarlierStatus = (
   const onItsWay = {
     ...current,
     answeredAs: CardMoveOutcome.OnItsWay,
-    isOutcomeShown: true,
+    isOutcomeShown: Boolean(current.isOutcomeShown),
   }
   return tell({ current: onItsWay }, { kind: "pending" })
 }
@@ -287,7 +287,8 @@ const earlierRefusalOf = (
  * How blink-card answered the kept move, asked for before a new one goes out.
  * - Refused for good: nothing moved for it, so it's forgotten, the member is told by its
  *   sats, and nothing more moves.
- * - Completed and seen as on its way: forgotten, and the new move goes out.
+ * - Completed and seen as on its way: forgotten, and the new move goes out. Never seen,
+ *   the member is told it went through, and nothing more moves.
  * - Any other status: the member is told how it stands, and nothing more moves.
  * - Anything else: it stays kept, and nothing more moves.
  */

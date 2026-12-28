@@ -131,11 +131,11 @@ describe("card withdrawal machine", () => {
       })
     })
 
-    it("shows one on its way whose outcome wasn't seen as still being confirmed, keeping it as seen", () => {
+    it("asks for one on its way whose outcome wasn't seen before anything more moves, keeping it unseen", () => {
       const unseen = attempt({ answeredAs: "onItsWay", isOutcomeShown: false })
       expect(onSwipe(kept(unseen), ctx())).toEqual({
-        state: kept(attempt({ answeredAs: "onItsWay", isOutcomeShown: true })),
-        step: { kind: "tell", message: { kind: "pending" } },
+        state: kept(unseen),
+        step: { kind: "send", attempt: unseen, phase: "settle" },
       })
     })
 
@@ -323,14 +323,22 @@ describe("card withdrawal machine", () => {
     it("keeps one reading a status this build doesn't know as on its way, and sends nothing", () => {
       const unknown = "ON_HOLD" as WithdrawalStatus
       expect(settle(status(unknown))).toEqual({
-        state: kept(attempt({ answeredAs: "onItsWay", isOutcomeShown: true })),
+        state: kept(attempt({ answeredAs: "onItsWay", isOutcomeShown: false })),
         step: { kind: "tell", message: { kind: "pending" } },
       })
     })
 
-    it("keeps one still being finished as told, and sends nothing", () => {
+    it("keeps one never seen still being finished as on its way and unseen, and sends nothing", () => {
       expect(settle(status(Processing))).toEqual({
-        state: kept(attempt({ answeredAs: "onItsWay", isOutcomeShown: true })),
+        state: kept(attempt({ answeredAs: "onItsWay", isOutcomeShown: false })),
+        step: { kind: "tell", message: { kind: "pending" } },
+      })
+    })
+
+    it("keeps one the member saw on its way as seen while it's still being finished", () => {
+      const seen = attempt({ answeredAs: "onItsWay", isOutcomeShown: true })
+      expect(settle(status(Processing), seen)).toEqual({
+        state: kept(seen),
         step: { kind: "tell", message: { kind: "pending" } },
       })
     })
@@ -393,9 +401,9 @@ describe("card withdrawal machine", () => {
       })
     })
 
-    it("keeps one still being finished as told, and sends nothing more", () => {
+    it("keeps one still being finished as on its way and unseen, and sends nothing more", () => {
       expect(earlier(status(Processing))).toEqual({
-        state: kept(attempt({ answeredAs: "onItsWay", isOutcomeShown: true })),
+        state: kept(attempt({ answeredAs: "onItsWay", isOutcomeShown: false })),
         step: { kind: "tell", message: { kind: "pending" } },
       })
     })
@@ -466,6 +474,59 @@ describe("card withdrawal machine", () => {
 
     it("leaves an unanswered move as it is", () => {
       expect(onOutcomeShown(kept(attempt()), "key-0")).toEqual(kept(attempt()))
+    })
+  })
+
+  /** The member left the confirmation before the success screen, swiped again while the
+   *  withdrawal was being finished and was told to try again in a few minutes. */
+  describe("a swipe told to try again later, followed after the withdrawal settles", () => {
+    const leftBeforeSuccess = attempt({ answeredAs: "onItsWay", isOutcomeShown: false })
+
+    it("tells the withdrawal arrived rather than sending another one", () => {
+      const asked = onSwipe(kept(leftBeforeSuccess), ctx())
+      expect(asked.step).toEqual({
+        kind: "send",
+        attempt: leftBeforeSuccess,
+        phase: "settle",
+      })
+      const reminded = onAnswer(
+        asked.state,
+        { answer: status(Processing), phase: "settle" },
+        ctx(),
+      )
+      expect(reminded.step).toEqual({ kind: "tell", message: { kind: "pending" } })
+
+      const retried = onSwipe(reminded.state, ctx())
+      expect(retried.step).toEqual({
+        kind: "send",
+        attempt: leftBeforeSuccess,
+        phase: "settle",
+      })
+      expect(
+        onAnswer(retried.state, { answer: status(Completed), phase: "settle" }, ctx()),
+      ).toEqual({
+        state: kept(null),
+        step: { kind: "tell", message: { kind: "arrived" } },
+      })
+    })
+
+    it("tells an earlier move sent again arrived, after it was told as still being finished", () => {
+      const unanswered = attempt({ sentAtMs: NOW - CARD_WITHDRAWAL_RETRY_MS - 1 })
+      const reminded = onAnswer(
+        kept(unanswered),
+        { answer: status(Processing), phase: "earlier" },
+        choiceFor(EarlierMoveChoice.Retry),
+      )
+      expect(reminded.step).toEqual({ kind: "tell", message: { kind: "pending" } })
+
+      const retried = onSwipe(reminded.state, ctx({ amountSats: 5000 }))
+      expect(retried.step.kind).toBe("send")
+      expect(
+        onAnswer(retried.state, { answer: status(Completed), phase: "settle" }, ctx()),
+      ).toEqual({
+        state: kept(null),
+        step: { kind: "tell", message: { kind: "arrived" } },
+      })
     })
   })
 })

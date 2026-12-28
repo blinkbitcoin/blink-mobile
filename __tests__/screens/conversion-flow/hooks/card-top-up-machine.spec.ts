@@ -7,6 +7,7 @@ import {
   CARD_TOP_UP_RULE_OUT_MS,
   onDepositCreated,
   onDepositStatus,
+  onDepositUnread,
   onKeptUnreadable,
   onOutcomeShown,
   onPaymentAnswer,
@@ -55,11 +56,11 @@ const Late = CardCollateralLateCreditStatus
 const beforeMove = (
   status: CardCollateralDepositIntentStatus | undefined,
   lateCredits: CardCollateralLateCreditStatus[] = [],
-) => ({ status, lateCredits, isAfterAlreadyPaid: false })
-const afterAlreadyPaid = (
+) => ({ status, lateCredits, isAfterPayment: false })
+const afterPayment = (
   status: CardCollateralDepositIntentStatus | undefined,
   lateCredits: CardCollateralLateCreditStatus[] = [],
-) => ({ status, lateCredits, isAfterAlreadyPaid: true })
+) => ({ status, lateCredits, isAfterPayment: true })
 const askedAbout = (intentId: string, pendingAmountSats = 21420) => ({
   kind: "ask",
   acknowledgement: { kind: "failedDeposit", intentId },
@@ -87,7 +88,7 @@ describe("card top-up machine", () => {
       expect(onSwipe(state(attempt()), anotherAmount).step).toEqual({
         kind: "readDeposit",
         attempt: attempt(),
-        isAfterAlreadyPaid: false,
+        isAfterPayment: false,
       })
     })
 
@@ -109,7 +110,7 @@ describe("card top-up machine", () => {
       it(`asks blink-card about a paid deposit whose ${unseen.paidAs} outcome wasn't seen before telling it`, () => {
         expect(onSwipe(state(unseen), ctx())).toEqual({
           state: state(unseen),
-          step: { kind: "readDeposit", attempt: unseen, isAfterAlreadyPaid: false },
+          step: { kind: "readDeposit", attempt: unseen, isAfterPayment: false },
         })
       }),
     )
@@ -118,7 +119,7 @@ describe("card top-up machine", () => {
       expect(onSwipe(state(paid()), ctx()).step).toEqual({
         kind: "readDeposit",
         attempt: paid(),
-        isAfterAlreadyPaid: false,
+        isAfterPayment: false,
       })
     })
 
@@ -192,10 +193,10 @@ describe("card top-up machine", () => {
       })
     })
 
-    it("keeps an unseen paid deposit blink-card is crediting as seen, telling it's still being confirmed", () => {
+    it("keeps an unseen paid deposit blink-card is crediting unseen, telling it's still being confirmed", () => {
       const unseen = paid({ isOutcomeShown: false })
       expect(onDepositStatus(state(unseen), beforeMove(Processing), ctx())).toEqual({
-        state: state(paid()),
+        state: state(unseen),
         step: { kind: "tell", message: { kind: "pending" } },
       })
     })
@@ -245,10 +246,10 @@ describe("card top-up machine", () => {
       })
     })
 
-    it("keeps an unseen paid deposit still waiting for its payment as seen, telling it's still being confirmed", () => {
+    it("keeps an unseen paid deposit still waiting for its payment unseen, telling it's still being confirmed", () => {
       const unseen = paid({ isOutcomeShown: false })
       expect(onDepositStatus(state(unseen), beforeMove(Pending), ctx())).toEqual({
-        state: state(paid()),
+        state: state(unseen),
         step: { kind: "tell", message: { kind: "pending" } },
       })
     })
@@ -291,7 +292,7 @@ describe("card top-up machine", () => {
       expect(
         onDepositStatus(state(unseen), beforeMove(Expired, [Late.Crediting]), ctx()),
       ).toEqual({
-        state: state(paid()),
+        state: state(unseen),
         step: { kind: "tell", message: { kind: "pending" } },
       })
     })
@@ -333,27 +334,22 @@ describe("card top-up machine", () => {
 
     it("ends an already paid invoice as done once its late payment is credited", () => {
       expect(
-        onDepositStatus(
-          state(attempt()),
-          afterAlreadyPaid(Expired, [Late.Credited]),
-          ctx(),
-        ).step,
+        onDepositStatus(state(attempt()), afterPayment(Expired, [Late.Credited]), ctx())
+          .step,
       ).toEqual({ kind: "succeed", outcome: "done" })
     })
 
     it("asks the member about an already paid invoice whose late payment couldn't be credited", () => {
       expect(
-        onDepositStatus(state(attempt()), afterAlreadyPaid(Expired, [Late.Failed]), ctx())
+        onDepositStatus(state(attempt()), afterPayment(Expired, [Late.Failed]), ctx())
           .step.kind,
       ).toBe("ask")
     })
   })
 
-  describe("onDepositStatus, read after the invoice came back already paid", () => {
+  describe("onDepositStatus, read right after a payment or an invoice already paid", () => {
     it("ends the move as done when blink-card credited it, kept as paid and not seen", () => {
-      expect(
-        onDepositStatus(state(attempt()), afterAlreadyPaid(Consumed), ctx()),
-      ).toEqual({
+      expect(onDepositStatus(state(attempt()), afterPayment(Consumed), ctx())).toEqual({
         state: state(attempt({ paidAs: "done", isOutcomeShown: false })),
         step: { kind: "succeed", outcome: "done" },
       })
@@ -362,9 +358,7 @@ describe("card top-up machine", () => {
     const notYetCredited = [Processing, Pending, Expired, undefined]
     notYetCredited.forEach((status) =>
       it(`ends the move on its way when it reads ${status ?? "unknown"}`, () => {
-        expect(
-          onDepositStatus(state(attempt()), afterAlreadyPaid(status), ctx()),
-        ).toEqual({
+        expect(onDepositStatus(state(attempt()), afterPayment(status), ctx())).toEqual({
           state: state(attempt({ paidAs: "onItsWay", isOutcomeShown: false })),
           step: { kind: "succeed", outcome: "onItsWay" },
         })
@@ -373,16 +367,18 @@ describe("card top-up machine", () => {
 
     it("asks the member when blink-card couldn't credit it", () => {
       expect(
-        onDepositStatus(state(attempt()), afterAlreadyPaid(Failed), ctx()).step.kind,
+        onDepositStatus(state(attempt()), afterPayment(Failed), ctx()).step.kind,
       ).toBe("ask")
     })
   })
 
   describe("onWalletRecord", () => {
-    it("keeps a deposit the wallet paid moments ago as paid and seen, still being confirmed", () => {
+    it("keeps a deposit the wallet paid moments ago as paid and unseen, still being confirmed", () => {
       const recent = attempt({ sentAtMs: JUST_NOW })
       expect(onWalletRecord(state(recent), TxStatus.Success, ctx())).toEqual({
-        state: state(paid({ sentAtMs: JUST_NOW })),
+        state: state(
+          paid({ sentAtMs: JUST_NOW, paidAs: "onItsWay", isOutcomeShown: false }),
+        ),
         step: { kind: "tell", message: { kind: "pending" } },
       })
     })
@@ -399,7 +395,9 @@ describe("card top-up machine", () => {
       const recent = attempt({ sentAtMs: JUST_NOW })
       expect(
         onWalletRecord(state(recent, failed), TxStatus.Success, ctx()).state,
-      ).toEqual(state(paid({ sentAtMs: JUST_NOW })))
+      ).toEqual(
+        state(paid({ sentAtMs: JUST_NOW, paidAs: "onItsWay", isOutcomeShown: false })),
+      )
     })
 
     it("keeps a deposit the wallet paid long ago that blink-card has no credit for with support, and asks the member", () => {
@@ -471,12 +469,22 @@ describe("card top-up machine", () => {
   })
 
   describe("onPaymentAnswer", () => {
-    it("keeps a paid deposit as paid and not seen, ending the move as done", () => {
+    it("keeps a deposit the wallet paid as paid and on its way, and asks blink-card whether it credited it", () => {
+      const paidOnItsWay = attempt({ paidAs: "onItsWay", isOutcomeShown: false })
       expect(
         onPaymentAnswer(state(attempt()), { kind: "paid", outcome: "done" }, false),
       ).toEqual({
-        state: state(attempt({ paidAs: "done", isOutcomeShown: false })),
-        step: { kind: "succeed", outcome: "done" },
+        state: state(paidOnItsWay),
+        step: { kind: "readDeposit", attempt: paidOnItsWay, isAfterPayment: true },
+      })
+    })
+
+    it("ends a payment still on its way in the wallet as on its way, without asking blink-card", () => {
+      expect(
+        onPaymentAnswer(state(attempt()), { kind: "paid", outcome: "onItsWay" }, false),
+      ).toEqual({
+        state: state(attempt({ paidAs: "onItsWay", isOutcomeShown: false })),
+        step: { kind: "succeed", outcome: "onItsWay" },
       })
     })
 
@@ -496,7 +504,7 @@ describe("card top-up machine", () => {
     it("asks blink-card about an invoice that came back already paid", () => {
       expect(onPaymentAnswer(state(attempt()), { kind: "alreadyPaid" }, true)).toEqual({
         state: state(attempt()),
-        step: { kind: "readDeposit", attempt: attempt(), isAfterAlreadyPaid: true },
+        step: { kind: "readDeposit", attempt: attempt(), isAfterPayment: true },
       })
     })
 
@@ -542,6 +550,58 @@ describe("card top-up machine", () => {
         onPaymentAnswer(state(attempt()), { kind: "noAnswer", isGivenUp: true }, false)
           .step,
       ).toEqual({ kind: "tell", message: { kind: "pending" } })
+    })
+  })
+
+  describe("onDepositUnread", () => {
+    it("ends a payment blink-card couldn't be asked about as on its way, kept as paid and not seen", () => {
+      const sent = attempt({ intentId: "intent-1" })
+      const failed = attempt({ intentId: "intent-f" })
+      expect(onDepositUnread(state(sent, failed))).toEqual({
+        state: state(
+          attempt({ intentId: "intent-1", paidAs: "onItsWay", isOutcomeShown: false }),
+        ),
+        step: { kind: "succeed", outcome: "onItsWay" },
+      })
+    })
+  })
+
+  /** The member left the confirmation before the success screen, swiped again while the
+   *  deposit was being credited and was told to try again in a few minutes. */
+  describe("a swipe told to try again later, followed after the deposit settles", () => {
+    const leftBeforeSuccess = paid({ isOutcomeShown: false })
+
+    it("tells the deposit arrived rather than sending another one", () => {
+      const reminded = onDepositStatus(
+        state(leftBeforeSuccess),
+        beforeMove(Processing),
+        ctx(),
+      )
+      expect(reminded.step).toEqual({ kind: "tell", message: { kind: "pending" } })
+
+      const retried = onSwipe(reminded.state, ctx())
+      expect(retried.step).toEqual({
+        kind: "readDeposit",
+        attempt: leftBeforeSuccess,
+        isAfterPayment: false,
+      })
+      expect(onDepositStatus(retried.state, beforeMove(Consumed), ctx())).toEqual({
+        state: state(null),
+        step: { kind: "tell", message: { kind: "arrived" } },
+      })
+    })
+
+    it("tells it arrived after a reminder from the wallet's record too", () => {
+      const recent = attempt({ sentAtMs: JUST_NOW })
+      const reminded = onWalletRecord(state(recent), TxStatus.Success, ctx())
+      expect(reminded.step).toEqual({ kind: "tell", message: { kind: "pending" } })
+
+      const retried = onSwipe(reminded.state, ctx())
+      expect(retried.step.kind).toBe("readDeposit")
+      expect(onDepositStatus(retried.state, beforeMove(Consumed), ctx()).step).toEqual({
+        kind: "tell",
+        message: { kind: "arrived" },
+      })
     })
   })
 

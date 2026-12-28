@@ -874,7 +874,7 @@ describe("useCardWithdrawal with an unanswered move kept and another one swiped"
       expect(await kept()).toEqual({
         ...keptAs("key-0", 21420),
         answeredAs: "onItsWay",
-        isOutcomeShown: true,
+        isOutcomeShown: false,
       })
     })
 
@@ -1085,9 +1085,12 @@ describe("useCardWithdrawal with a move kept until its outcome is seen", () => {
     expect(await kept()).toBeNull()
   })
 
-  it("shows one left on its way as still being confirmed, and keeps it", async () => {
+  it("asks blink-card again for one left on its way, tells it's still being confirmed, and keeps it unseen", async () => {
     const first = await answeredOnce(CardCollateralWithdrawalStatus.Processing)
     first.unmount()
+    mockWithdraw.mockResolvedValueOnce(
+      withdrawalAt(CardCollateralWithdrawalStatus.Processing),
+    )
 
     const second = renderHook(() => useCardWithdrawal({ onSuccess }))
     await run(second.result)
@@ -1095,8 +1098,34 @@ describe("useCardWithdrawal with a move kept until its outcome is seen", () => {
     expect(second.result.current.errorMessage).toBe(
       "Your last transfer is still being confirmed",
     )
-    expect(sentRequests()).toHaveLength(1)
-    expect(await kept()).toMatchObject({ answeredAs: "onItsWay", isOutcomeShown: true })
+    const keys = sentRequests().map(({ idempotencyKey }) => idempotencyKey)
+    expect(keys).toHaveLength(2)
+    expect(new Set(keys).size).toBe(1)
+    expect(await kept()).toMatchObject({ answeredAs: "onItsWay", isOutcomeShown: false })
+  })
+
+  /** The member left before the success screen, swiped again and was told to try again
+   *  in a few minutes, and did so after blink-card finished the withdrawal. */
+  it("tells one told as still being confirmed went through once it finished, sending nothing new", async () => {
+    const first = await answeredOnce(CardCollateralWithdrawalStatus.Processing)
+    first.unmount()
+    mockWithdraw.mockResolvedValueOnce(
+      withdrawalAt(CardCollateralWithdrawalStatus.Processing),
+    )
+    const second = renderHook(() => useCardWithdrawal({ onSuccess }))
+    await run(second.result)
+    mockWithdraw.mockResolvedValueOnce(
+      withdrawalAt(CardCollateralWithdrawalStatus.Completed),
+    )
+
+    await run(second.result)
+
+    expect(second.result.current.errorMessage).toBe("Your last transfer went through")
+    const keys = sentRequests().map(({ idempotencyKey }) => idempotencyKey)
+    expect(keys).toHaveLength(3)
+    expect(new Set(keys).size).toBe(1)
+    expect(onSuccess).toHaveBeenCalledTimes(1)
+    expect(await kept()).toBeNull()
   })
 
   it("forgets a completed one once the member saw it", async () => {

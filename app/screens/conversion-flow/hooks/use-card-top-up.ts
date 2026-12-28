@@ -32,6 +32,7 @@ import { CardMoveDeadline, CardMoveOutcome, startCardMoveDeadline } from "./card
 import {
   onDepositCreated,
   onDepositStatus,
+  onDepositUnread,
   onKeptUnreadable,
   onOutcomeShown,
   onPaymentAnswer,
@@ -374,14 +375,13 @@ export const useCardTopUp = ({
       case "readDeposit": {
         try {
           const deposit = await depositOf(step.attempt.intentId, context)
-          const { isAfterAlreadyPaid } = step
-          return onDepositStatus(state, { ...deposit, isAfterAlreadyPaid }, ctx)
+          const { isAfterPayment } = step
+          return onDepositStatus(state, { ...deposit, isAfterPayment }, ctx)
         } catch (err) {
-          /** Paid but unread: still being confirmed, and the move stays kept. */
-          if (!step.isAfterAlreadyPaid) throw err
+          /** Paid but unread: on its way, and the move stays kept. */
+          if (!step.isAfterPayment) throw err
           recordAppError(toError(err))
-          fail(LL.CardFlow.CardBalanceTransfer.earlierTransferPending())
-          return undefined
+          return onDepositUnread(state)
         }
       }
       case "readWallet":
