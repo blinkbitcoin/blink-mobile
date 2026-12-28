@@ -129,14 +129,16 @@ describe('Local instance host resolution', () => {
   type NativeSetup = {
     turboModule?: { getConstants?: () => { scriptURL?: string } } | null;
     nativeSourceCode?: { scriptURL?: string };
+    os?: 'android' | 'ios';
   };
 
-  const loadLocalInstance = ({ turboModule, nativeSourceCode }: NativeSetup) => {
+  const loadLocalInstance = ({ turboModule, nativeSourceCode, os = 'ios' }: NativeSetup) => {
     let local: (typeof BLINK_INSTANCES)[number] | undefined;
     jest.isolateModules(() => {
       jest.doMock('react-native', () => ({
         TurboModuleRegistry: { getEnforcing: () => turboModule },
         NativeModules: { SourceCode: nativeSourceCode },
+        Platform: { OS: os },
       }));
       const mod = jest.requireActual<typeof import('@app/config/blink-instances')>(
         '@app/config/blink-instances',
@@ -194,9 +196,30 @@ describe('Local instance host resolution', () => {
     expect(local.graphqlUri).toBe('http://localhost:8082/graphql');
   });
 
+  it.each([
+    ['android', 'assets://index.android.bundle', '10.0.2.2'],
+    ['ios', 'file:///Blink.app/main.jsbundle', 'localhost'],
+  ] as const)(
+    "finds the computer's backend from JavaScript built into the %s app",
+    (os, scriptURL, host) => {
+      const local = loadLocalInstance({ turboModule: { getConstants: () => ({ scriptURL }) }, os });
+
+      expect(local.graphqlUri).toBe(`http://${host}:8082/graphql`);
+      expect(local.graphqlWsUri).toBe(`ws://${host}:8082/graphqlws`);
+    },
+  );
+
   it('uses localhost when the script URL has no scheme', () => {
     const local = loadLocalInstance({
       turboModule: { getConstants: () => ({ scriptURL: 'index.bundle' }) },
+    });
+
+    expect(local.lnAddressHostname).toBe('localhost:3000');
+  });
+
+  it('uses localhost when the script URL cannot be parsed', () => {
+    const local = loadLocalInstance({
+      turboModule: { getConstants: () => ({ scriptURL: 'http://' }) },
     });
 
     expect(local.lnAddressHostname).toBe('localhost:3000');
