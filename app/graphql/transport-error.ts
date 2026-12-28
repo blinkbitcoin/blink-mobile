@@ -5,6 +5,7 @@ import {
   ServerParseError,
   toErrorLike,
 } from '@apollo/client/errors';
+import type { GraphQLFormattedError } from 'graphql';
 import { catchError, throwError } from 'rxjs';
 
 /**
@@ -16,6 +17,8 @@ import { catchError, throwError } from 'rxjs';
  */
 
 const UNAUTHORIZED_STATUS = 401;
+const BAD_REQUEST_STATUS = 400;
+const PERSISTED_QUERY_NOT_FOUND = 'PersistedQueryNotFound';
 
 /** The mark the network-failure link puts on every error the link chain emits. A
  *  `Symbol.for` key, so a second copy of this module reads the same mark. */
@@ -96,3 +99,32 @@ export const statusCodeOf = (err: unknown): number | undefined => {
  *  would earn a retry that can only 401 again. */
 export const isUnauthorizedError = (err: unknown): boolean =>
   statusCodeOf(err) === UNAUTHORIZED_STATUS;
+
+/** The GraphQL errors in a response body, if it is a GraphQL response at all. */
+export const graphQLErrorsInBody = (bodyText: string): GraphQLFormattedError[] => {
+  try {
+    const body: unknown = JSON.parse(bodyText);
+    return body && typeof body === 'object' && 'errors' in body && Array.isArray(body.errors)
+      ? body.errors
+      : [];
+  } catch {
+    return [];
+  }
+};
+
+/**
+ * Whether the GraphQL server refused the request itself, before running any of it: a 400
+ * whose body lists GraphQL errors, as for a query that does not parse or names a field the
+ * server does not have (an app newer than its backend). The same request can only be
+ * refused again, and the connection is fine, so it earns neither a resend nor the network
+ * error banner: the caller gets the error. A 400 with any other body may be a proxy
+ * speaking, and stays a transport failure. A server asking for the full query of a hash it
+ * has not seen is no refusal either.
+ */
+export const isRefusedRequest = (err: unknown): boolean => {
+  if (statusCodeOf(err) !== BAD_REQUEST_STATUS) return false;
+  const bodyText = propertyOf(err, 'bodyText');
+  if (typeof bodyText !== 'string') return false;
+  const errors = graphQLErrorsInBody(bodyText);
+  return errors.length > 0 && errors.every(({ message }) => message !== PERSISTED_QUERY_NOT_FOUND);
+};

@@ -2,7 +2,9 @@ import { ApolloClient, ApolloLink, gql, InMemoryCache } from '@apollo/client';
 import { CombinedGraphQLErrors, ServerError, ServerParseError } from '@apollo/client/errors';
 import {
   createNetworkFailureLink,
+  graphQLErrorsInBody,
   isNetworkFailure,
+  isRefusedRequest,
   isUnauthorizedError,
   markNetworkFailure,
   statusCodeOf,
@@ -15,6 +17,23 @@ const serverError = (statusCode: number) =>
     response: new Response('{}', { status: statusCode }),
     bodyText: '{}',
   });
+
+/** A non-2xx response with the given body, as HttpLink raises it. */
+const serverErrorWith = (statusCode: number, bodyText: string) =>
+  new ServerError(`Response not successful: Received status code ${statusCode}`, {
+    response: new Response(bodyText, { status: statusCode }),
+    bodyText,
+  });
+
+/** What the open-source backend's router answers a query naming a field it does not have. */
+const UNKNOWN_FIELD = JSON.stringify({
+  errors: [
+    {
+      message: "cannot query field 'welcomeProfile' on type 'ConsumerAccount'",
+      extensions: { type: 'ConsumerAccount', field: 'welcomeProfile', code: 'INVALID_FIELD' },
+    },
+  ],
+});
 
 /** The server answering with a GraphQL error: a result, not a transport failure. */
 const graphQLError = () => new CombinedGraphQLErrors({ errors: [{ message: 'Not Authorized' }] });
@@ -203,5 +222,91 @@ describe('isUnauthorizedError', () => {
 
   it('is false for another status', () => {
     expect(isUnauthorizedError(serverError(500))).toBe(false);
+  });
+});
+
+describe('graphQLErrorsInBody', () => {
+  it('reads the errors of a GraphQL response body', () => {
+    expect(graphQLErrorsInBody(JSON.stringify({ errors: [{ message: 'Internal' }] }))).toEqual([
+      { message: 'Internal' },
+    ]);
+  });
+
+  it.each([
+    ['a body that is not JSON', '<html>'],
+    ['a null body', 'null'],
+    ['a body that is not an object', '42'],
+    ['a body without errors', JSON.stringify({ data: null })],
+    ['errors that are not a list', JSON.stringify({ errors: 'boom' })],
+  ])('has none for %s', (_label, bodyText) => {
+    expect(graphQLErrorsInBody(bodyText)).toEqual([]);
+  });
+});
+
+describe('isRefusedRequest', () => {
+  it('matches a 400 naming a field the server does not have', () => {
+    expect(isRefusedRequest(serverErrorWith(400, UNKNOWN_FIELD))).toBe(true);
+  });
+
+  it('matches a 400 for a query that does not parse', () => {
+    const body = JSON.stringify({
+      errors: [{ message: 'parsing error', extensions: { code: 'PARSING_ERROR' } }],
+    });
+    expect(isRefusedRequest(serverErrorWith(400, body))).toBe(true);
+  });
+
+  /** As with a 401: nothing here may depend on this copy's ServerError. */
+  it("matches one on an error that is not this copy's ServerError", () => {
+    expect(
+      isRefusedRequest(
+        Object.assign(new Error('Response not successful'), {
+          statusCode: 400,
+          bodyText: UNKNOWN_FIELD,
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it.each([
+    ['a proxy page', '<html>'],
+    ['no GraphQL errors', JSON.stringify({ message: 'Bad Request' })],
+    ['an empty error list', JSON.stringify({ errors: [] })],
+  ])(
+    'is false for a 400 whose body is %s, which may not be the server speaking',
+    (_label, bodyText) => {
+      expect(isRefusedRequest(serverErrorWith(400, bodyText))).toBe(false);
+    },
+  );
+
+  it('is false for a 400 that carries no body text', () => {
+    expect(isRefusedRequest(Object.assign(new Error('Odd'), { statusCode: 400 }))).toBe(false);
+    expect(
+      isRefusedRequest(Object.assign(new Error('Odd'), { statusCode: 400, bodyText: 42 })),
+    ).toBe(false);
+  });
+
+  /** A query the server has not seen by its hash is asked for in full, never given up on. */
+  it('is false for a 400 asking for the full query', () => {
+    const body = JSON.stringify({
+      errors: [
+        { message: 'PersistedQueryNotFound', extensions: { code: 'PERSISTED_QUERY_NOT_FOUND' } },
+      ],
+    });
+    expect(isRefusedRequest(serverErrorWith(400, body))).toBe(false);
+  });
+
+  it.each([401, 408, 429, 500, 503])(
+    'is false for a %d, even with GraphQL errors in its body',
+    (statusCode) => {
+      expect(isRefusedRequest(serverErrorWith(statusCode, UNKNOWN_FIELD))).toBe(false);
+    },
+  );
+
+  it('is false for a request that got no response', () => {
+    expect(isRefusedRequest(new TypeError('Network request failed'))).toBe(false);
+  });
+
+  it('is false for an error the server answered with', () => {
+    expect(isRefusedRequest(graphQLError())).toBe(false);
   });
 });

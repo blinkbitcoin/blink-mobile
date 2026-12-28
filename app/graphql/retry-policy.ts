@@ -1,7 +1,7 @@
 import type { ErrorLike, Operation } from '@apollo/client';
 import { RetryLink } from '@apollo/client/link/retry';
 
-import { isUnauthorizedError } from './transport-error';
+import { isRefusedRequest, isUnauthorizedError } from './transport-error';
 
 /**
  * GraphQL operations the global RetryLink must never auto-resend. These are
@@ -115,7 +115,8 @@ export const hasIdempotencyKey = (operation: Operation): boolean => {
 /**
  * Whether the RetryLink should resend a failed operation. It resends only when there is a
  * genuine error, the operation is not on the no-retry list, and the failure is not a 401
- * (auth is handled by a dedicated retry link with its own backoff).
+ * (auth is handled by a dedicated retry link with its own backoff) nor the server refusing
+ * the request itself, which it would only refuse again.
  */
 export const shouldRetryOperation = (
   error: ErrorLike | null | undefined,
@@ -124,7 +125,7 @@ export const shouldRetryOperation = (
   const hasError = Boolean(error);
   const isRetryableOperation = !noRetryOperations.includes(operationName);
   const isUnauthorized = isUnauthorizedError(error);
-  return hasError && isRetryableOperation && !isUnauthorized;
+  return hasError && isRetryableOperation && !isUnauthorized && !isRefusedRequest(error);
 };
 
 /**

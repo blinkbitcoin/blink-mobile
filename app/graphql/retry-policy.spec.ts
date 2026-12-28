@@ -77,6 +77,24 @@ describe('shouldRetryOperation', () => {
     expect(shouldRetryOperation(unauthorizedError, RETRYABLE_OPERATION)).toBe(false);
   });
 
+  /** The server refused the query itself, before running any of it: the same request can
+   *  only be refused again. */
+  it('does not resend a request the server refused as invalid', () => {
+    const refused = serverError(400, {
+      errors: [{ message: "cannot query field 'nope'", extensions: { code: 'INVALID_FIELD' } }],
+    });
+    expect(shouldRetryOperation(refused, RETRYABLE_OPERATION)).toBe(false);
+  });
+
+  it('still retries a 400 that is not a GraphQL answer', () => {
+    expect(shouldRetryOperation(serverError(400), RETRYABLE_OPERATION)).toBe(true);
+  });
+
+  it('still retries a 500 that carries GraphQL errors', () => {
+    const failed = serverError(500, { errors: [{ message: 'Internal' }] });
+    expect(shouldRetryOperation(failed, RETRYABLE_OPERATION)).toBe(true);
+  });
+
   it('does not retry a non-idempotent payment send', () => {
     expect(shouldRetryOperation(networkError, NON_IDEMPOTENT_PAYMENT)).toBe(false);
   });
