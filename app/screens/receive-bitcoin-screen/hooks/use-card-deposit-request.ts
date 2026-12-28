@@ -72,7 +72,6 @@ const pageStateOf = (rail: RailState): PaymentRequestStateType => {
       return PaymentRequestState.Idle
     case "queued":
     case "minting":
-    case "waiting":
       return PaymentRequestState.Loading
     case "open":
       return PaymentRequestState.Created
@@ -154,20 +153,21 @@ const useMintRunner = (state: CardDepositState, dispatch: Dispatch) => {
           mintId,
           intent: result.intent,
           error: result.error,
+          answeredAtMs: Date.now(),
         })
       })
     })
   }, [invoiceRail, addressRail, amountSats, create, dispatch])
 }
 
-/** Waits the time blink-card named before a rail mints again. */
-const useRetryWait = (rail: DepositRail, railState: RailState, dispatch: Dispatch) => {
-  const retryAfterMs = railState.kind === "waiting" ? railState.retryAfterMs : undefined
+/** Waits out the time blink-card asked the account to wait before it mints again. */
+const useMintCooldown = (untilMs: number | undefined, dispatch: Dispatch) => {
   useEffect(() => {
-    if (retryAfterMs === undefined) return undefined
-    const timer = setTimeout(() => dispatch({ type: "RETRY_DUE", rail }), retryAfterMs)
+    if (untilMs === undefined) return undefined
+    const msLeft = Math.max(0, untilMs - Date.now())
+    const timer = setTimeout(() => dispatch({ type: "COOLDOWN_ENDED", untilMs }), msLeft)
     return () => clearTimeout(timer)
-  }, [rail, retryAfterMs, railState, dispatch])
+  }, [untilMs, dispatch])
 }
 
 /** How often an expiry is read again until blink-card answers. */
@@ -189,6 +189,8 @@ const useRailStatus = ({ rail, state, dispatch, endsAt }: RailStatusParams) => {
   const { status, creditedSats, readIntentId, read } =
     useCardDepositIntentStatus(intentId)
 
+  /** A regular look may have gone out before the deposit's end, so it never confirms
+   *  the end by itself. */
   useEffect(() => {
     if (!readIntentId || !status) return
     dispatch({
@@ -197,7 +199,6 @@ const useRailStatus = ({ rail, state, dispatch, endsAt }: RailStatusParams) => {
       intentId: readIntentId,
       status,
       creditedSats,
-      readAtMs: Date.now(),
     })
   }, [rail, readIntentId, status, creditedSats, dispatch])
 
@@ -219,25 +220,28 @@ const useRailStatus = ({ rail, state, dispatch, endsAt }: RailStatusParams) => {
     let isActive = true
     let retryTimer: ReturnType<typeof setTimeout> | undefined
     const readExpiry = async () => {
+      const sentAtMs = Date.now()
       const fresh = await readRef.current()
       if (!isActive) return
       if (!fresh) {
         retryTimer = setTimeout(readExpiry, EXPIRY_READ_RETRY_MS)
         return
       }
-      const readAtMs = Date.now()
       dispatch({
         type: "STATUS_READ",
         rail,
         intentId: fresh.intentId,
         status: fresh.status,
         creditedSats: fresh.creditedSats,
-        readAtMs,
+        sentAtMs,
       })
-      /** The countdown reads zero for the last part of its last second, so a read taken
-       *  then can't tell the deposit ran out: it's read again at its real end. */
-      const msToEnd = endsAtMs - readAtMs
-      if (msToEnd > 0) retryTimer = setTimeout(readExpiry, msToEnd)
+      /** The countdown reads zero for the last part of its last second, so a read sent
+       *  then can't tell the deposit ran out, however late it answers: another one goes
+       *  out at its real end. */
+      const isSentBeforeEnd = sentAtMs < endsAtMs
+      if (isSentBeforeEnd) {
+        retryTimer = setTimeout(readExpiry, Math.max(0, endsAtMs - Date.now()))
+      }
     }
     readExpiry()
     return () => {
@@ -262,10 +266,9 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
   const [state, dispatch] = useReducer(cardDepositReducer, initialCardDepositState)
 
   useMintRunner(state, dispatch)
+  useMintCooldown(state.mintCooldownUntilMs, dispatch)
   const invoiceRail = state.rails[DepositRail.Invoice]
   const addressRail = state.rails[DepositRail.Address]
-  useRetryWait(DepositRail.Invoice, invoiceRail, dispatch)
-  useRetryWait(DepositRail.Address, addressRail, dispatch)
 
   /** Only the invoice is counted down here. An address has no countdown of its own: it
    *  ends only when blink-card reports it expired. */

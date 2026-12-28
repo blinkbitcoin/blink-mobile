@@ -1,4 +1,5 @@
 import {
+  CardCollateralDepositIntentDocument,
   CardCollateralDepositIntentStatus,
   CardCollateralDepositMethod,
 } from '@app/graphql/generated';
@@ -9,6 +10,13 @@ import {
 import { act, renderHook } from '@testing-library/react-native';
 
 import { graphQLErrors } from '../../__tests__/helpers/apollo-errors';
+
+/** A read sent on demand goes straight through the client. */
+const mockQuery = jest.fn();
+jest.mock('@apollo/client', () => ({
+  ...jest.requireActual('@apollo/client'),
+  useApolloClient: () => ({ query: mockQuery }),
+}));
 
 const mockCreateIntent = jest.fn();
 let mockCreateLoading = false;
@@ -192,13 +200,11 @@ describe('useCardDepositIntentStatus', () => {
   const mockStartPolling = jest.fn();
   const mockStopPolling = jest.fn();
 
-  const mockRefetch = jest.fn();
   const answerWith = (intent: Record<string, unknown> | null | undefined) =>
     mockUseIntentQuery.mockReturnValue({
       data: intent === undefined ? undefined : { cardCollateralDepositIntent: intent },
       startPolling: mockStartPolling,
       stopPolling: mockStopPolling,
-      refetch: mockRefetch,
     });
 
   const intentAt = (
@@ -296,7 +302,7 @@ describe('useCardDepositIntentStatus', () => {
 
   it('reads once more on demand, and answers nothing when the read fails', async () => {
     answerWith(intentAt(CardCollateralDepositIntentStatus.Pending));
-    mockRefetch.mockResolvedValueOnce({
+    mockQuery.mockResolvedValueOnce({
       data: {
         cardCollateralDepositIntent: intentAt(CardCollateralDepositIntentStatus.Consumed, 90),
       },
@@ -309,8 +315,24 @@ describe('useCardDepositIntentStatus', () => {
       creditedSats: 90,
     });
 
-    mockRefetch.mockRejectedValueOnce(new Error('offline'));
+    mockQuery.mockRejectedValueOnce(new Error('offline'));
     await expect(result.current.read()).resolves.toBeUndefined();
+  });
+
+  /** A regular look already out may have gone out before the moment the read is for. */
+  it('sends a read on demand of its own, never joining a look already out', async () => {
+    answerWith(intentAt(CardCollateralDepositIntentStatus.Pending));
+    mockQuery.mockResolvedValueOnce({ data: { cardCollateralDepositIntent: null } });
+    const { result } = renderHook(() => useCardDepositIntentStatus('intent-1'));
+
+    await result.current.read();
+
+    expect(mockQuery).toHaveBeenCalledWith({
+      query: CardCollateralDepositIntentDocument,
+      variables: { intentId: 'intent-1' },
+      fetchPolicy: 'network-only',
+      context: { queryDeduplication: false },
+    });
   });
 
   it('reads nothing on demand while there is no deposit to follow', async () => {
@@ -318,6 +340,6 @@ describe('useCardDepositIntentStatus', () => {
     const { result } = renderHook(() => useCardDepositIntentStatus(undefined));
 
     await expect(result.current.read()).resolves.toBeUndefined();
-    expect(mockRefetch).not.toHaveBeenCalled();
+    expect(mockQuery).not.toHaveBeenCalled();
   });
 });

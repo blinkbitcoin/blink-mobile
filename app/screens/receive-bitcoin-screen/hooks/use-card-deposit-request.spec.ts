@@ -266,6 +266,38 @@ describe("useCardDepositRequest", () => {
       expect(result.current?.state).toBe(PaymentRequestState.Created)
     })
 
+    /** blink-card's wait holds for the account, whatever the member does meanwhile. */
+    it("mints nothing for an amount edit or the address page before it's over, then the page shown first", async () => {
+      mockCreate.mockResolvedValueOnce({
+        error: { code: "RATE_LIMIT_EXCEEDED", message: "Wait", retryAfterSeconds: 20 },
+      })
+      const { result } = renderRequest()
+
+      act(() => result.current?.setAmount(TEN_CENTS))
+      await settle()
+      act(() => result.current?.setAmount(TWENTY_CENTS))
+      await settle()
+      act(() => result.current?.onPageShown?.(true))
+      await settle()
+      await act(async () => {
+        jest.advanceTimersByTime(19_999)
+      })
+      await settle()
+      expect(mockCreate).toHaveBeenCalledTimes(1)
+
+      await act(async () => {
+        jest.advanceTimersByTime(1)
+      })
+      await settle()
+      await settle()
+
+      expect(mints()).toEqual([
+        [100, Lightning],
+        [200, Onchain],
+        [200, Lightning],
+      ])
+    })
+
     it("mints nothing once a payment reached the other deposit", async () => {
       const { result, rerender } = renderRequest()
       act(() => result.current?.setAmount(TEN_CENTS))
@@ -352,6 +384,47 @@ describe("useCardDepositRequest", () => {
       expect(mockRead).toHaveBeenCalledTimes(2)
       expect(result.current?.state).toBe(PaymentRequestState.Expired)
       expect(typeof result.current?.regenerateInvoice).toBe("function")
+    })
+
+    /** blink-card read it waiting just before the end, a payment landed in time, and the
+     *  answer reached the phone only after the end. */
+    it("offers no new invoice on a waiting answer sent before the end, and shows the payment the read sent at the end finds", async () => {
+      jest.useFakeTimers()
+      mintEachTime(() => new Date(Date.now() + 500).toISOString())
+      let answerLate: (read: unknown) => void = () => undefined
+      mockRead
+        .mockReturnValueOnce(
+          new Promise((resolve) => {
+            answerLate = resolve
+          }),
+        )
+        .mockResolvedValue({
+          intentId: "LIGHTNING-1",
+          status: CardCollateralDepositIntentStatus.Processing,
+        })
+      const { result } = renderRequest()
+
+      act(() => result.current?.setAmount(TEN_CENTS))
+      await settle()
+      expect(mockRead).toHaveBeenCalledTimes(1)
+      await act(async () => {
+        jest.advanceTimersByTime(600)
+      })
+      await act(async () => {
+        answerLate({
+          intentId: "LIGHTNING-1",
+          status: CardCollateralDepositIntentStatus.Pending,
+        })
+      })
+      expect(result.current?.state).not.toBe(PaymentRequestState.Expired)
+      await act(async () => {
+        jest.advanceTimersByTime(0)
+      })
+      await settle()
+
+      expect(mockRead).toHaveBeenCalledTimes(2)
+      expect(result.current?.state).toBe(PaymentRequestState.Converting)
+      expect(mockCreate).toHaveBeenCalledTimes(1)
     })
 
     it("keeps reading while blink-card doesn't answer, offering nothing meanwhile", async () => {

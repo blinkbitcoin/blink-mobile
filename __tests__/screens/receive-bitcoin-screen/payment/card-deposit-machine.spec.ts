@@ -60,18 +60,19 @@ const open = (id: string, expiresAt?: string): RailState => ({
   intent: intent(id, expiresAt),
 })
 
-type Read = { readAtMs?: number; creditedSats?: number }
+/** A read sent at `sentAtMs`, or a regular look with none. */
+type Read = { sentAtMs?: number; creditedSats?: number }
 
 const status = (
   rail: DepositRail,
   intentId: string,
-  { value, readAtMs = NOW, creditedSats }: Read & { value: string },
+  { value, sentAtMs, creditedSats }: Read & { value: string },
 ): CardDepositEvent => ({
   type: "STATUS_READ",
   rail,
   intentId,
   status: value,
-  readAtMs,
+  sentAtMs,
   creditedSats,
 })
 
@@ -194,6 +195,7 @@ describe("the card deposit machine", () => {
     it("opens the deposit blink-card minted", () => {
       const next = run(minting(), {
         type: "MINT_ANSWERED",
+        answeredAtMs: NOW,
         rail: Invoice,
         mintId: 1,
         intent: intent("ln-1"),
@@ -206,14 +208,17 @@ describe("the card deposit machine", () => {
       const waitFor = (retryAfterSeconds?: number) =>
         run(minting(), {
           type: "MINT_ANSWERED",
+          answeredAtMs: NOW,
           rail: Invoice,
           mintId: 1,
           error: { code: "RATE_LIMIT_EXCEEDED", message: "Wait", retryAfterSeconds },
-        }).rails[Invoice]
+        })
 
-      expect(waitFor(12)).toEqual({ kind: "waiting", retryAfterMs: 12_000 })
-      expect(waitFor(0)).toEqual({ kind: "waiting", retryAfterMs: 1_000 })
-      expect(waitFor(undefined)).toEqual({ kind: "waiting", retryAfterMs: 30_000 })
+      expect(waitFor(12).mintCooldownUntilMs).toBe(NOW + 12_000)
+      expect(waitFor(0).mintCooldownUntilMs).toBe(NOW + 1_000)
+      expect(waitFor(undefined).mintCooldownUntilMs).toBe(NOW + 30_000)
+      expect(waitFor(12).rails[Invoice]).toEqual({ kind: "queued" })
+      expect(nextRailToMint(waitFor(12))).toBeUndefined()
     })
 
     it("keeps any other refusal", () => {
@@ -221,6 +226,7 @@ describe("the card deposit machine", () => {
 
       const next = run(minting(), {
         type: "MINT_ANSWERED",
+        answeredAtMs: NOW,
         rail: Invoice,
         mintId: 1,
         error,
@@ -232,6 +238,7 @@ describe("the card deposit machine", () => {
     it("drops the answer of an earlier mint", () => {
       const next = run(minting(2), {
         type: "MINT_ANSWERED",
+        answeredAtMs: NOW,
         rail: Invoice,
         mintId: 1,
         intent: intent("ln-old"),
@@ -257,6 +264,7 @@ describe("the card deposit machine", () => {
 
       const answered = run(started, {
         type: "MINT_ANSWERED",
+        answeredAtMs: NOW,
         rail: Invoice,
         mintId: 1,
         intent: intent("ln-old"),
@@ -278,6 +286,7 @@ describe("the card deposit machine", () => {
         })
       const invoiceAnswered = {
         type: "MINT_ANSWERED",
+        answeredAtMs: NOW,
         rail: Invoice,
         mintId: 1,
         intent: intent("ln-1"),
@@ -289,23 +298,6 @@ describe("the card deposit machine", () => {
         expect(opened.rails[Address]).toEqual({ kind: "queued" })
         expect(nextRailToMint(opened)).toBeUndefined()
         expect(nextRailToMint(run(opened, invoiceAnswered))).toBe(Address)
-      })
-
-      it("queues a rail whose wait ran out without minting it yet", () => {
-        const waited = run(
-          withRails(
-            {
-              [Invoice]: { kind: "queued" },
-              [Address]: { kind: "waiting", retryAfterMs: 1000 },
-            },
-            { isAddressWanted: true },
-          ),
-          { type: "MINT_STARTED", rail: Invoice, mintId: 1 },
-          { type: "RETRY_DUE", rail: Address },
-        )
-
-        expect(waited.rails[Address]).toEqual({ kind: "queued" })
-        expect(nextRailToMint(waited)).toBeUndefined()
       })
 
       it("queues a rail asked to mint again without minting it yet", () => {
@@ -343,6 +335,7 @@ describe("the card deposit machine", () => {
 
         const answered = run(crediting, {
           type: "MINT_ANSWERED",
+          answeredAtMs: NOW,
           rail: Address,
           mintId: 2,
           intent: intent("oc-1"),
@@ -360,6 +353,7 @@ describe("the card deposit machine", () => {
         { type: "MINT_STARTED", rail: Invoice, mintId: 1 },
         {
           type: "MINT_ANSWERED",
+          answeredAtMs: NOW,
           rail: Invoice,
           mintId: 1,
           error: { code: "UNEXPECTED", message: "Refused" },
@@ -380,6 +374,7 @@ describe("the card deposit machine", () => {
 
       const next = run(state, {
         type: "MINT_ANSWERED",
+        answeredAtMs: NOW,
         rail: Address,
         mintId: 5,
         intent: intent("oc-1"),
@@ -389,19 +384,89 @@ describe("the card deposit machine", () => {
     })
   })
 
-  describe("RETRY_DUE", () => {
-    it("queues a waiting rail again", () => {
-      const waiting = withRails({ [Invoice]: { kind: "waiting", retryAfterMs: 1000 } })
+  /** blink-card asks the whole account to wait between two deposits. */
+  describe("the account's wait after RATE_LIMIT_EXCEEDED", () => {
+    const rateLimited = (mintId = 1, retryAfterSeconds = 20): CardDepositEvent => ({
+      type: "MINT_ANSWERED",
+      answeredAtMs: NOW,
+      rail: Invoice,
+      mintId,
+      error: { code: "RATE_LIMIT_EXCEEDED", message: "Wait", retryAfterSeconds },
+    })
+    const waiting = () =>
+      run(
+        withRails({ [Invoice]: { kind: "queued" } }),
+        { type: "MINT_STARTED", rail: Invoice, mintId: 1 },
+        rateLimited(),
+      )
+    const UNTIL = NOW + 20_000
 
-      expect(run(waiting, { type: "RETRY_DUE", rail: Invoice }).rails[Invoice].kind).toBe(
-        "queued",
+    it("mints nothing on an amount edit before it's over, and keeps the wait", () => {
+      const edited = run(waiting(), { type: "AMOUNT_SET", amount: amount(200) })
+
+      expect(edited.mintCooldownUntilMs).toBe(UNTIL)
+      expect(edited.rails[Invoice]).toEqual({ kind: "queued" })
+      expect(nextRailToMint(edited)).toBeUndefined()
+    })
+
+    it("mints nothing for the address page opened before it's over", () => {
+      const opened = run(waiting(), { type: "PAGE_SHOWN", rail: Address })
+
+      expect(opened.rails[Address]).toEqual({ kind: "queued" })
+      expect(nextRailToMint(opened)).toBeUndefined()
+    })
+
+    it("mints the page the member sees first once it's over", () => {
+      const opened = run(
+        waiting(),
+        { type: "PAGE_SHOWN", rail: Address },
+        { type: "COOLDOWN_ENDED", untilMs: UNTIL },
+      )
+
+      expect(opened.mintCooldownUntilMs).toBeUndefined()
+      expect(nextRailToMint(opened)).toBe(Address)
+      expect(nextRailToMint(run(opened, { type: "PAGE_SHOWN", rail: Invoice }))).toBe(
+        Invoice,
       )
     })
 
-    it("is ignored for a rail that isn't waiting", () => {
-      const state = withRails({ [Invoice]: open("ln-1") })
+    it("is kept by the end of an earlier, shorter wait", () => {
+      const longer = run(
+        waiting(),
+        { type: "MINT_STARTED", rail: Invoice, mintId: 2 },
+        { type: "COOLDOWN_ENDED", untilMs: NOW + 5_000 },
+      )
 
-      expect(run(state, { type: "RETRY_DUE", rail: Invoice })).toBe(state)
+      expect(longer.mintCooldownUntilMs).toBe(UNTIL)
+    })
+
+    it("is never shortened by a later answer naming less", () => {
+      const state = run(waiting(), rateLimited(9, 1))
+
+      expect(state.mintCooldownUntilMs).toBe(UNTIL)
+    })
+
+    it("holds from the answer of a mint for an amount changed since too", () => {
+      const started = run(
+        withRails({ [Invoice]: { kind: "queued" } }),
+        { type: "MINT_STARTED", rail: Invoice, mintId: 1 },
+        { type: "AMOUNT_SET", amount: amount(200) },
+        rateLimited(1),
+      )
+
+      expect(started.mintCooldownUntilMs).toBe(UNTIL)
+      expect(started.rails[Invoice]).toEqual({ kind: "queued" })
+      expect(nextRailToMint(started)).toBeUndefined()
+    })
+
+    it("leaves a rail no longer wanted idle", () => {
+      const cleared = run(
+        withRails({ [Invoice]: { kind: "queued" } }, { amountSats: 0 }),
+        { type: "MINT_STARTED", rail: Invoice, mintId: 1 },
+        rateLimited(),
+      )
+
+      expect(cleared.rails[Invoice]).toEqual({ kind: "idle" })
     })
   })
 
@@ -422,7 +487,7 @@ describe("the card deposit machine", () => {
     ])("reads %s as a payment that arrived (%s), closing both rails", (value, kind) => {
       const state = withRails({
         [Invoice]: open("ln-1"),
-        [Address]: { kind: "waiting", retryAfterMs: 30_000 },
+        [Address]: { kind: "queued" },
       })
 
       const next = run(state, status(Invoice, "ln-1", { value }))
@@ -502,15 +567,20 @@ describe("the card deposit machine", () => {
 
       const early = run(
         expired,
-        status(Invoice, "ln-1", { value: "PENDING", readAtMs: NOW - 1 }),
+        status(Invoice, "ln-1", { value: "PENDING", sentAtMs: NOW - 1 }),
       )
       const atEnd = run(
         expired,
-        status(Invoice, "ln-1", { value: "PENDING", readAtMs: NOW }),
+        status(Invoice, "ln-1", { value: "PENDING", sentAtMs: NOW }),
       )
+      const regularLook = run(expired, status(Invoice, "ln-1", { value: "PENDING" }))
 
       expect(early.rails[Invoice]).toMatchObject({ kind: "expired", isConfirmed: false })
       expect(atEnd.rails[Invoice]).toMatchObject({ kind: "expired", isConfirmed: true })
+      expect(regularLook.rails[Invoice]).toMatchObject({
+        kind: "expired",
+        isConfirmed: false,
+      })
     })
 
     it("shows a payment that landed just as the invoice ran out", () => {

@@ -36,8 +36,6 @@ export type RailState =
   | { kind: "queued" }
   /** One mint on its way; `mintId` tells its answer from an earlier one's. */
   | { kind: "minting"; mintId: number }
-  /** blink-card asked to wait between two deposits; minted again after it. */
-  | { kind: "waiting"; retryAfterMs: number }
   /** Minted and waiting for a payment: the only state that hands the deposit out. */
   | { kind: "open"; intent: CardDepositIntent }
   /** Ran out. `isConfirmed` once blink-card was read at or after the end, so a
@@ -72,6 +70,9 @@ export type CardDepositState = {
   /** The mint blink-card hasn't answered yet, also one for an amount changed since: it
    *  still takes the account's turn to mint, so no other mint starts before it answers. */
   mintInFlightId?: number
+  /** Until when blink-card asked the account to wait before it mints again. It holds
+   *  for every mint, on both pages and for any amount, until it's over. */
+  mintCooldownUntilMs?: number
 }
 
 export type CardDepositEvent =
@@ -84,16 +85,19 @@ export type CardDepositEvent =
       mintId: number
       intent?: CardDepositIntent
       error?: CardDepositIntentError
+      answeredAtMs: number
     }
-  | { type: "RETRY_DUE"; rail: DepositRail }
+  /** The wait blink-card asked for is over: `untilMs` tells it from a later one. */
+  | { type: "COOLDOWN_ENDED"; untilMs: number }
   | {
       type: "STATUS_READ"
       rail: DepositRail
       intentId: string
       status: CardCollateralDepositIntentStatus | string
       creditedSats?: number | null
-      /** When the read was taken, to tell a read at or after the deposit's own end. */
-      readAtMs: number
+      /** When the read went out, to tell one sent at or after the deposit's own end.
+       *  Unknown for a regular look, which may have gone out before it. */
+      sentAtMs?: number
     }
   | { type: "COUNTDOWN_ENDED"; rail: DepositRail; intentId: string }
   | { type: "MINT_AGAIN"; rail: DepositRail }
@@ -157,10 +161,9 @@ const isWanted = (state: CardDepositState, rail: DepositRail): boolean => {
 const latchIfArrived = (state: CardDepositState): CardDepositState => {
   const hasArrivedRail = RAILS.some((rail) => isArrivedRail(state.rails[rail]))
   if (!hasArrivedRail || state.hasPaymentArrived) return state
-  /** Nothing still on its way for the other rail is minted or waited for. */
+  /** Nothing still on its way for the other rail is minted. */
   const settle = (rail: RailState): RailState => {
-    const isStillAsking =
-      rail.kind === "queued" || rail.kind === "minting" || rail.kind === "waiting"
+    const isStillAsking = rail.kind === "queued" || rail.kind === "minting"
     return isStillAsking ? IDLE : rail
   }
   return {
@@ -181,7 +184,9 @@ type StatusFacts = {
   intent: CardDepositIntent
   status: string
   creditedSats: number | null | undefined
-  isAtOrAfterEnd: boolean
+  /** The read went out at or after the deposit's own end, so a payment that landed in
+   *  time was already there for blink-card to see. */
+  isSentAtOrAfterEnd: boolean
 }
 
 const railAfterStatus = ({
@@ -189,13 +194,13 @@ const railAfterStatus = ({
   intent,
   status,
   creditedSats,
-  isAtOrAfterEnd,
+  isSentAtOrAfterEnd,
 }: StatusFacts): RailState => {
   const hasArrived = isArrivedRail(rail)
   switch (status) {
     case CardCollateralDepositIntentStatus.Pending: {
       if (hasArrived) return rail
-      if (rail.kind === "expired") return { ...rail, isConfirmed: isAtOrAfterEnd }
+      if (rail.kind === "expired") return { ...rail, isConfirmed: isSentAtOrAfterEnd }
       return rail
     }
     case CardCollateralDepositIntentStatus.Processing:
@@ -222,8 +227,25 @@ const railAfterStatus = ({
 
 type MintAnswer = Extract<CardDepositEvent, { type: "MINT_ANSWERED" }>
 
+const isRateLimited = (error: CardDepositIntentError | undefined): boolean =>
+  error?.code === RATE_LIMIT_EXCEEDED
+
+/** blink-card's wait between two deposits holds for the whole account, whichever mint it
+ *  answered, one for an amount changed since too, and a later wait never shortens it. */
+const withCooldownOf = (state: CardDepositState, event: MintAnswer): CardDepositState => {
+  if (!isRateLimited(event.error)) return state
+  const seconds = Math.max(
+    MIN_RETRY_SECONDS,
+    event.error?.retryAfterSeconds ?? FALLBACK_RETRY_SECONDS,
+  )
+  const untilMs = event.answeredAtMs + seconds * 1000
+  const mintCooldownUntilMs = Math.max(state.mintCooldownUntilMs ?? 0, untilMs)
+  return { ...state, mintCooldownUntilMs }
+}
+
 /** A mint's answer lands only on the rail still minting it: one for an amount changed
- *  since is dropped. */
+ *  since is dropped. One blink-card asked to wait is minted again once the wait is over,
+ *  while it's still wanted. */
 const onMintAnswered = (state: CardDepositState, event: MintAnswer): CardDepositState => {
   const rail = state.rails[event.rail]
   const isThisMint = rail.kind === "minting" && rail.mintId === event.mintId
@@ -232,17 +254,11 @@ const onMintAnswered = (state: CardDepositState, event: MintAnswer): CardDeposit
   if (event.intent) {
     return withRail(state, event.rail, { kind: "open", intent: event.intent })
   }
-  const error = event.error ?? { message: "No deposit was minted" }
-  if (error.code === RATE_LIMIT_EXCEEDED) {
-    const seconds = Math.max(
-      MIN_RETRY_SECONDS,
-      error.retryAfterSeconds ?? FALLBACK_RETRY_SECONDS,
-    )
-    return withRail(state, event.rail, {
-      kind: "waiting",
-      retryAfterMs: seconds * 1000,
-    })
+  if (isRateLimited(event.error)) {
+    const next = isWanted(state, event.rail) ? QUEUED : IDLE
+    return withRail(state, event.rail, next)
   }
+  const error = event.error ?? { message: "No deposit was minted" }
   return withRail(state, event.rail, { kind: "refused", error })
 }
 
@@ -290,14 +306,13 @@ export const cardDepositReducer = (
     case "MINT_ANSWERED": {
       const isMintInFlight = state.mintInFlightId === event.mintId
       const answered = isMintInFlight ? { ...state, mintInFlightId: undefined } : state
-      return onMintAnswered(answered, event)
+      return onMintAnswered(withCooldownOf(answered, event), event)
     }
 
-    case "RETRY_DUE": {
-      const isWaiting = state.rails[event.rail].kind === "waiting"
-      if (!isWaiting) return state
-      const next = isWanted(state, event.rail) ? QUEUED : IDLE
-      return withRail(state, event.rail, next)
+    case "COOLDOWN_ENDED": {
+      const isThisCooldown = state.mintCooldownUntilMs === event.untilMs
+      if (!isThisCooldown) return state
+      return { ...state, mintCooldownUntilMs: undefined }
     }
 
     case "STATUS_READ": {
@@ -305,13 +320,15 @@ export const cardDepositReducer = (
       const intent = intentOf(rail)
       const isThisDeposit = intent?.intentId === event.intentId
       if (!intent || !isThisDeposit) return state
-      const isAtOrAfterEnd = event.readAtMs >= Date.parse(intent.expiresAt)
+      const { sentAtMs } = event
+      const isSentAtOrAfterEnd =
+        sentAtMs !== undefined && sentAtMs >= Date.parse(intent.expiresAt)
       const next = railAfterStatus({
         rail,
         intent,
         status: event.status,
         creditedSats: event.creditedSats,
-        isAtOrAfterEnd,
+        isSentAtOrAfterEnd,
       })
       return latchIfArrived(withRail(state, event.rail, next))
     }
@@ -340,11 +357,13 @@ export const cardDepositReducer = (
 }
 
 /** The rail to mint next: one at a time, the page the member sees first, since an
- *  account may mint one deposit every few seconds. */
+ *  account may mint one deposit every few seconds, and none while blink-card asked the
+ *  account to wait. */
 export const nextRailToMint = (state: CardDepositState): DepositRail | undefined => {
   const isRailMinting = RAILS.some((rail) => state.rails[rail].kind === "minting")
   const isMintInFlight = isRailMinting || state.mintInFlightId !== undefined
-  if (isMintInFlight) return undefined
+  const isCoolingDown = state.mintCooldownUntilMs !== undefined
+  if (isMintInFlight || isCoolingDown) return undefined
   const otherRail = isAddress(state.visibleRail)
     ? DepositRail.Invoice
     : DepositRail.Address

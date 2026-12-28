@@ -1,5 +1,9 @@
 import { CombinedGraphQLErrors, type DefaultContext, gql } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import {
+  CardCollateralDepositIntentDocument,
+  type CardCollateralDepositIntentQuery,
+  type CardCollateralDepositIntentQueryVariables,
   CardCollateralDepositIntentStatus,
   type CardCollateralDepositMethod,
   useCardCollateralDepositIntentCreateMutation,
@@ -126,7 +130,8 @@ export type CardDepositIntentRead = {
  *  such as when the deposit's own time runs out, and answers with that read. */
 export const useCardDepositIntentStatus = (intentId: string | undefined) => {
   const isFollowed = intentId !== undefined;
-  const { data, startPolling, stopPolling, refetch } = useCardCollateralDepositIntentQuery({
+  const client = useApolloClient();
+  const { data, startPolling, stopPolling } = useCardCollateralDepositIntentQuery({
     variables: { intentId: intentId ?? '' },
     skip: !isFollowed,
     fetchPolicy: 'network-only',
@@ -143,10 +148,20 @@ export const useCardDepositIntentStatus = (intentId: string | undefined) => {
     return () => stopPolling();
   }, [isWaiting, startPolling, stopPolling]);
 
+  /** A read of its own, sent now: it never joins a regular look already out, which may
+   *  have gone out before a moment the caller needs it to be read after. */
   const read = useCallback(async (): Promise<CardDepositIntentRead | undefined> => {
-    if (!isFollowed) return undefined;
+    if (!intentId) return undefined;
     try {
-      const { data: fresh } = await refetch();
+      const { data: fresh } = await client.query<
+        CardCollateralDepositIntentQuery,
+        CardCollateralDepositIntentQueryVariables
+      >({
+        query: CardCollateralDepositIntentDocument,
+        variables: { intentId },
+        fetchPolicy: 'network-only',
+        context: { queryDeduplication: false },
+      });
       const freshIntent = fresh?.cardCollateralDepositIntent;
       if (!freshIntent) return undefined;
       return {
@@ -157,7 +172,7 @@ export const useCardDepositIntentStatus = (intentId: string | undefined) => {
     } catch {
       return undefined;
     }
-  }, [isFollowed, refetch]);
+  }, [intentId, client]);
 
   return {
     status,
