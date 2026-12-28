@@ -88,6 +88,9 @@ export const createReceiveOnchain = (
       const scenario = getDevScenario();
       if (scenario === 'receive:address-load-error') return receiveError('Address load failed');
       if (scenario === 'receive:address-pending') return new Promise(() => {});
+      if (scenario === 'receive:address-create-pending' && params?.newAddress) {
+        return new Promise(() => {});
+      }
       if (scenario === 'receive:address-error' && params?.newAddress) {
         return receiveError('Address generation failed');
       }

@@ -1,0 +1,14 @@
+hash: sha256:22a6cf79be66b5af7c6b7a4bf97463491074d14600a01a2be550a21bff072567
+# The story taps a cluster that shows "12". As written the map opens where a test phone is out
+# of the box (Mountain View), with none of the app's made-up places in view, so there is no
+# cluster to tap. The one change is the setup line: the places are made available near El
+# Zonte ("... is available near El Zonte"), where the app's test-only places are, twelve of
+# them in one knot (FIXTURE_CLUSTER in app/btcmap/api.ts). Every user step and the check are
+# as written. To be corrected upstream in blink-stories; this file goes when it is.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: runFixture, name: dev-switch, params: { name: btcmap-fixture, on: nearby } }
+  - { kind: tap, target: { kind: a11yLabel, value: Map } }
+  - { kind: expectVisible, target: { kind: text, value: Search } }
+  - { kind: tap, target: { kind: dynamicText, value: '12' } }
+  - { kind: expectVisible, target: { kind: text, value: Search } }

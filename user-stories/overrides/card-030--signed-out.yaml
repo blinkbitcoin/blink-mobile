@@ -1,0 +1,14 @@
+hash: sha256:0be634e6bc21c80232cff36aa041f49afdfd3a2738f40ee30055377698cc0f38
+# Holds the story as one no run can take, for a stated reason.
+# Since 6756f93a97 the app opens no card link unless the active account is known to be
+# custodial (navigation-container-wrapper.tsx, getStateFromPath), and Home leaves the card
+# row out of a non-custodial session (home-screen.tsx, isCardQueryEnabled). So no path, by
+# link, row, bulletin or notification, takes a non-custodial account to the card dashboard,
+# and its "Custodial account required" screen cannot show there. The steps are as written;
+# the requirement says the story needs a state the app can reach. To be settled upstream in
+# blink-stories (rewrite or retire the story); this file goes when it is.
+requires: [backend:reachable-app-state]
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: openLink, url: 'blink://card' }
+  - { kind: expectVisible, target: { kind: text, value: Custodial account required } }

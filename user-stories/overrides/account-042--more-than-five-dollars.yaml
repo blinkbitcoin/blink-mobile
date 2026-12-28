@@ -1,0 +1,19 @@
+# A trial account that holds more than the reminder's limit (2,100 sats by default) is shown
+# "Upgrade for more benefits" 1.5 s after Home takes focus (home-019), and $6 is more than
+# that. The reminder covers Home, so a person closes it before opening Settings: the step
+# library's path to the account screen does not know of it. Everything after is the
+# library's plan unchanged.
+hash: sha256:e2ec51ec74a2cb1609ad79407b0593caab5f2de7974bbdc67bf8f8818a94a845
+actions:
+  - { kind: runFixture, name: account, params: { kind: custodial, level: '0', usdCents: '600' } }
+  - { kind: expectVisible, target: { kind: text, value: Upgrade for more benefits } }
+  - { kind: tap, target: { kind: text, value: Not now } }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: tap, target: { kind: a11yLabel, value: Settings } }
+  - { kind: tap, target: { kind: textStartsWith, value: Your account } }
+  - { kind: expectVisible, target: { kind: text, value: Account } }
+  - { kind: expectVisible, target: { kind: text, value: Trial Account } }
+  - {
+      kind: expectVisible,
+      target: { kind: textMatches, value: '.*Your account has more than \$5' },
+    }

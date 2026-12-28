@@ -1,0 +1,29 @@
+hash: sha256:8bf481211ca8783b119e509017c4f0fa3f3fb7c20edf260460fe22c4b286b7bc
+# The story is about what the address form starts from: the cardholder's name, empty lines and
+# the country the phone is in, never the address on file. Its Given, "my Blink Card has no
+# shipping address on file", is the app's scenario card:no-address, and under that one scenario
+# a debug build keeps the form on its fallback country, the United States, whatever the phone
+# says (use-shipping-address-draft.ts, the card:no-address test before the detected country is
+# taken): the sibling stories card-118 and card-119 use the same Given and need a United
+# States form. It also has no cardholder at all, so no name to start from. So this story is
+# set up with a card that does have an address on file, in the United States (the app's test
+# card: Satoshi Nakamoto, New York), under a scenario that leaves the form alone
+# (card:no-transactions); the account's phone is Salvadoran. The form then starts as the story
+# says: the name, empty lines, and "El Salvador" where the address on file says United States.
+# The user's steps and the Then are as written. To be corrected upstream in blink-stories;
+# this file goes when it is.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - {
+      kind: runFixture,
+      name: dev-switch,
+      params: { name: dev-scenario, on: 'card:no-transactions' },
+    }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: tap, target: { kind: text, value: Card } }
+  - { kind: tap, target: { kind: a11yLabel, value: Card settings } }
+  - { kind: scroll, until: { kind: text, value: Order physical card } }
+  - { kind: tap, target: { kind: text, value: Order physical card } }
+  - { kind: expectVisible, target: { kind: text, value: Order physical card } }
+  - { kind: scroll, until: { kind: dynamicText, value: El Salvador } }
+  - { kind: expectVisible, target: { kind: dynamicText, value: El Salvador } }

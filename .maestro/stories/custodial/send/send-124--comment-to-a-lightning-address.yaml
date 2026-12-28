@@ -175,6 +175,28 @@ tags:
 - runFlow:
     when:
       visible:
+        text: (?-i)\$0\.00
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)\$0\.00
+- runFlow:
+    label: 'story-contract: case differs: "$0.00"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: \$0\.00
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
         text: (?-i)1
     commands:
       - evalScript: ${output.storyContractExactCase = true}
@@ -237,6 +259,23 @@ tags:
     commands:
       - tapOn:
           text: Next
+- extendedWaitUntil:
+    visible:
+      text: Slide to send
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Slide to send
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Slide to send"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
 - extendedWaitUntil:
     visible:
       text: Lunch

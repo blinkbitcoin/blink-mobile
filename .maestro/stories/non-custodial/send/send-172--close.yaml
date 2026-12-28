@@ -240,6 +240,23 @@ tags:
     visible: __story_contract_sleep__
     timeout: 4000
     optional: true
+- extendedWaitUntil:
+    visible:
+      text: Share
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Share
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Share"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

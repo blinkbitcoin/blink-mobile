@@ -19,16 +19,9 @@ tags:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial","level":"1"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","level":"1","twoFactor":"true","faults":"two-factor-removal-refused"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
-- runScript:
-    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
-    env:
-      FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"security:totp-delete-mandatory"}'
-- runFlow:
-    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:

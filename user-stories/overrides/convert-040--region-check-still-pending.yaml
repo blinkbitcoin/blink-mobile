@@ -1,0 +1,21 @@
+hash: sha256:5029431b6869d7d5d042e038abb29911fa3e7e6b5b5aa86e757257a52e77ffe4
+# The story is about what the conversion screen shows while the region check is pending: its
+# header, and a spinner where the form would be. As written it gets there by tapping
+# "Transfer" on Home, which does nothing in that state (home-screen.tsx, isTransferDisabled;
+# home-010 asserts exactly that with the same Given). So this runs the story as
+#   Given the conversion region check stays pending
+#   And I am on "Transfer funds"
+# and arrives the one way a user can in that state, the screen's own link. To be corrected
+# upstream in blink-stories; this file goes when it is.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - {
+      kind: runFixture,
+      name: dev-switch,
+      params: { name: dev-scenario, on: 'convert:region-pending' },
+    }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: openLink, url: 'blink://convert' }
+  - { kind: expectVisible, target: { kind: text, value: Transfer funds } }
+  - { kind: expectNotVisible, target: { kind: text, value: Review transfer } }

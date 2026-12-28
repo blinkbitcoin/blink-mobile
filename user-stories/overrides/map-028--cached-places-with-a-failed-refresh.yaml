@@ -1,0 +1,28 @@
+hash: sha256:c1ecfe13e7740660827e02043228c7e2d1f71d6984a3ce8397dd56230cc4c2ed
+# The story is about a map whose places are already on the phone when asking BTC Map fails:
+# the cached places are drawn and no error is shown. As written nothing puts places on the
+# phone and nothing fails: the map loads from the live btcmap.org, so the story passes only
+# where that answers, and then tests nothing of its title. This adds the setup it lacks, with
+# steps the library has, before the story's own steps, which are as written:
+#   Given live BTCMap submission is available near El Zonte
+#   And I am on "Map"          the places are loaded once, which stores them on the phone
+#   And I restart the app      the developer switch goes with the process: from here on the
+#                              app has only its stored places and btcmap.org
+#   And I go offline           and nothing it asks of btcmap.org is answered
+# The same steps without the first visit to the map end on "Couldn't load places from BTC
+# Map" (that is map-027), so the stored places are what the assertion rests on.
+# Not reached: the hourly refresh request itself. The app asks BTC Map again only once the
+# stored places are an hour old (app/btcmap/use-places.ts, isStale), and no step or developer
+# scenario ages them. To be corrected upstream in blink-stories; this file goes when it is.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: runFixture, name: dev-switch, params: { name: btcmap-fixture, on: nearby } }
+  - { kind: tap, target: { kind: a11yLabel, value: Map } }
+  - { kind: expectVisible, target: { kind: text, value: Search } }
+  - { kind: launch, clearState: false, stopApp: true }
+  - { kind: expectVisible, target: { kind: text, value: Balances } }
+  - { kind: setNetwork, online: false }
+  - { kind: tap, target: { kind: a11yLabel, value: Map } }
+  - { kind: expectVisible, target: { kind: text, value: Search } }
+  - { kind: expectVisible, target: { kind: text, value: Search } }
+  - { kind: expectNotVisible, target: { kind: text, value: Couldn't load places from BTC Map } }

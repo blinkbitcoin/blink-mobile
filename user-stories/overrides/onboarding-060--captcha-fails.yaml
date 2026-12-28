@@ -1,0 +1,34 @@
+hash: sha256:b66e5556d631f8f1ae1b8aba7d06519ab76ba3e921e1efe75c1ff871c724c18b
+# The story is about the human check, which only the Main instance asks for
+# (request-phone-code-login.ts: Local and Staging skip the code request). The Main instance is
+# where a store build starts and a test build never does, so the story needs the build the
+# step library's "Given a standalone bundled build is running" stands for (backend:bundled-js);
+# as written it carries "Given network fault injection is active" instead, which says nothing
+# of that and holds the story as blocked everywhere. So the requirement is corrected here.
+# The user's steps are as written, with one of them carried out in full: on the Main instance
+# nothing fills the phone number in (only Local does, which the step library's shortcut for
+# "I type "66667777" into "Phone Number"" leans on), so the number is typed.
+# The check then fails for a real reason: the backend under test has no captcha provider, and
+# answers the challenge request with an error, which is the failure the story is about.
+# To be corrected upstream in blink-stories; this file goes when it is.
+requires: [backend:bundled-js]
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: text, value: Log in / Restore } }
+  - { kind: tap, target: { kind: text, value: Custodial } }
+  - { kind: tap, target: { kind: text, value: Continue } }
+  - { kind: expectVisible, target: { kind: text, value: Select preferred login method. } }
+  - { kind: tap, target: { kind: text, value: SMS } }
+  - { kind: tap, target: { kind: text, value: Use SMS } }
+  - { kind: tap, target: { kind: textStartsWith, value: + } }
+  - { kind: wait, ms: 500 }
+  - { kind: type, text: salv, target: null }
+  - { kind: tap, target: { kind: dynamicText, value: El Salvador (+503) } }
+  - { kind: wait, ms: 500 }
+  - { kind: type, text: '66667777', target: { kind: text, value: Phone Number } }
+  - { kind: hideKeyboard }
+  - { kind: tap, target: { kind: text, value: Send via SMS } }
+  - kind: expectVisible
+    target:
+      kind: text
+      value: Something went wrong verifying you are human, please try again later.

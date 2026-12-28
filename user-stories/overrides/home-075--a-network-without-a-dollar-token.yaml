@@ -1,0 +1,19 @@
+# "A network without a dollar token": the account flow turns the region gate off for every
+# non-custodial wallet (adapter/fixtures/account.yaml), and in a debug build a gate that is off
+# also counts as a network with a dollar token (app/self-custodial/hooks/use-spark-network.ts),
+# so the test network's Dollar row never read "not available on this network". The gate is put
+# back to the app's own behaviour with the developer link, which is what the dev-switch fixture
+# opens for its switches (it has no word for "default" yet). Everything else is the library's plan.
+hash: sha256:25b9662a9a647a0ddfe83c52ab0919e3c32f6837493dca46db2e55038a2146a7
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: openLink, url: 'blink://dev-switch?restrictedRegion=default' }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Receive } }
+  - { kind: expectVisible, target: { kind: text, value: not available on this network } }
+  - { kind: tap, target: { kind: text, value: Dollar } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Receive } }
+  - { kind: expectNotVisible, target: { kind: text, value: Transfer funds } }

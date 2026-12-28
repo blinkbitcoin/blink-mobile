@@ -1,0 +1,26 @@
+hash: sha256:2378abd0bc2abdc4f578c4e23b1b4ccab57be01b22728e642573ad396c80e6d8
+# The story is about the SERVER refusing a removal the app let through: "2FA: Enabled" offers
+# "Continue", the code is sent, and the refusal opens "2FA manual reset". Its setup line,
+# "removing two-factor authentication is blocked because it is mandatory", is also
+# security-021's, where the APP refuses at the first tap and "Continue" is never offered
+# (security:totp-delete-mandatory, app/custodial/hooks/use-two-factor-turn-off.ts). Both start
+# from the same account and the same tap, so one setup cannot serve both. The server's refusal
+# alone is "Given the server refuses removing two-factor authentication for the balance" in the
+# step library: an account that really has two-factor on, and Blink's refusal as its answer on
+# the network (the network-fault two-factor-removal-refused), with nothing in the app. This
+# story lacks that setup line, so it is used here. The user's steps are as written. To be
+# corrected upstream in blink-stories; this file goes when it is.
+actions:
+  - {
+      kind: runFixture,
+      name: account,
+      params: { level: '1', twoFactor: 'true', faults: two-factor-removal-refused },
+    }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: tap, target: { kind: a11yLabel, value: Settings } }
+  - { kind: expectVisible, target: { kind: text, value: Account } }
+  - { kind: scroll, until: { kind: text, value: '2FA: Enabled' } }
+  - { kind: tap, target: { kind: text, value: '2FA: Enabled' } }
+  - { kind: tap, target: { kind: text, value: Continue } }
+  - { kind: type, text: '000000', target: null }
+  - { kind: expectVisible, target: { kind: text, value: 2FA manual reset } }

@@ -1,0 +1,23 @@
+hash: sha256:f536cf1a3f54e13f2eae6a081b63830135d76d4abb6d4bbc6988c5912eae3830
+# "After a restart", "even after the app is closed": the app is closed and opened again.
+# The step "I background and return to the app" only brings the running app back, where the
+# sheet about the lost send is still up.
+actions:
+  - { kind: runFixture, name: account, params: { bitcoinSats: '10000', contacts: maria } }
+  - { kind: runFixture, name: dev-switch, params: { name: send-fault, on: drop } }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: scroll, until: { kind: text, value: Send } }
+  - { kind: tap, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Send to } }
+  - { kind: type, text: maria, target: { kind: text, value: Invoice or Address } }
+  - { kind: hideKeyboard }
+  - { kind: tap, target: { kind: text, value: Next } }
+  - { kind: tap, target: { kind: dynamicText, value: '1' } }
+  - { kind: tap, target: { kind: text, value: Next } }
+  - { kind: expectVisible, target: { kind: text, value: Slide to send } }
+  - { kind: wait, ms: 500 }
+  - { kind: swipe, from: { kind: a11yLabel, value: Slide to send }, direction: right }
+  - { kind: background }
+  - { kind: launch, clearState: false, stopApp: true }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Receive } }

@@ -2,7 +2,12 @@ import { ApolloClient, ApolloLink, gql, InMemoryCache } from '@apollo/client';
 import { setDevScenario } from '@app/config/dev-scenario';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { devScenarioLinksFor, isDevScenarioAvailable } from './dev-scenario-link';
-import { CardDocument } from './generated';
+import {
+  CardDocument,
+  OnChainAddressCreateDocument,
+  OnChainAddressCurrentDocument,
+  UserLogoutDocument,
+} from './generated';
 
 const ME = gql`
   query testMe {
@@ -94,5 +99,68 @@ describe('dev-scenario-link', () => {
     const { data } = await client.query({ query: CardDocument, fetchPolicy: 'network-only' });
 
     expect(data).toMatchObject({ me: { id: 'fixture-user-1' } });
+  });
+
+  /** Whether the backend was asked: a held request never is, and never settles. */
+  const reachesBackend = async (scenario: string, mutation: typeof CardDocument) => {
+    const backend = jest.fn(() => of({ data: {} }));
+    const client = clientWith(new ApolloLink(backend));
+    setDevScenario(scenario);
+    client
+      .mutate({ mutation, variables: { input: { walletId: 'wallet' } }, fetchPolicy: 'no-cache' })
+      .catch(() => {});
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return backend.mock.calls.length > 0;
+  };
+
+  it('holds both the load and the creation of a receive address while loading it stays pending', async () => {
+    expect(await reachesBackend('receive:address-pending', OnChainAddressCurrentDocument)).toBe(
+      false,
+    );
+    expect(await reachesBackend('receive:address-pending', OnChainAddressCreateDocument)).toBe(
+      false,
+    );
+  });
+
+  it.each([
+    ['onboarding:email-login-ok', 'fixture-email-auth-token'],
+    ['onboarding:phone-2fa', 'dev-totp-token'],
+  ])(
+    'under %s sends a request without the made-up login token %s, and leaves a real one',
+    async (scenario, token) => {
+      const sent: string[] = [];
+      const backend = new ApolloLink((operation) => {
+        sent.push(operation.getContext().headers.authorization);
+        return of({ data: { me: null } });
+      });
+      const client = clientWith(backend);
+      setDevScenario(scenario);
+      const queryAs = (authorization: string) =>
+        client.query({
+          query: ME,
+          fetchPolicy: 'no-cache',
+          context: { headers: { authorization } },
+        });
+
+      await queryAs(`Bearer ${token}`);
+      await queryAs('Bearer a-token-the-backend-issued');
+
+      expect(sent).toEqual(['', 'Bearer a-token-the-backend-issued']);
+    },
+  );
+
+  it('answers a logout itself while the saved profiles are made up, so the one session they share stays', async () => {
+    const backend = jest.fn(() => of({ data: {} }));
+    const client = clientWith(new ApolloLink(backend));
+    setDevScenario('account:profiles-multi');
+
+    const { data } = await client.mutate({
+      mutation: UserLogoutDocument,
+      variables: { input: { deviceToken: 'device' } },
+      fetchPolicy: 'no-cache',
+    });
+
+    expect(data).toEqual({ userLogout: { __typename: 'SuccessPayload', success: true } });
+    expect(backend).not.toHaveBeenCalled();
   });
 });

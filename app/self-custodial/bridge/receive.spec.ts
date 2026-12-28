@@ -1,3 +1,4 @@
+import { setDevScenario } from '@app/config/dev-scenario';
 import { WalletCurrency } from '@app/graphql/generated';
 import { createReceiveLightning, createReceiveOnchain } from '@app/self-custodial/bridge/receive';
 import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
@@ -32,6 +33,19 @@ const methodInnerOf = (receivePayment: jest.Mock) =>
   receivePayment.mock.calls[0][0].paymentMethod.inner;
 
 describe('createReceiveOnchain', () => {
+  afterEach(() => setDevScenario(null));
+
+  it('loads the address and holds only a new one while creating it stays pending', async () => {
+    const { sdk, receivePayment } = buildSdk();
+    setDevScenario('receive:address-create-pending');
+
+    await expect(createReceiveOnchain(sdk)()).resolves.toEqual({ address: 'bc1qaddress' });
+    createReceiveOnchain(sdk)({ newAddress: true });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(receivePayment).toHaveBeenCalledTimes(1);
+  });
+
   it('reuses the existing deposit address when called without params', async () => {
     const { sdk, receivePayment } = buildSdk();
 

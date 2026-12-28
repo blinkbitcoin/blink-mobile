@@ -124,6 +124,11 @@ export default {
       { match: 'Main instance only', requires: 'backend:main-instance' },
       { match: 'Staging instance only', requires: 'backend:staging-instance' },
       { match: 'btcmap.org', requires: 'backend:btcmap' },
+      // A page or state upstream itself says no path in the app leads to (receive-003: the
+      // paycode page of an account without a username). No setup has it, so nothing lists it
+      // as available and the story is held as blocked, with this as what it needs, until
+      // upstream rewrites or retires it.
+      { match: 'The app never shows this page', requires: 'backend:reachable-app-state' },
     ],
   },
 };

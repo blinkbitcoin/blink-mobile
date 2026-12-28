@@ -1,0 +1,17 @@
+# The step library sets two developer scenarios one after the other, card:active ("a Blink Card
+# backend is available") and card:home-row ("the Blink Card row is shown on Home"). The app
+# holds one scenario at a time, and Home asks for the card's balance when the row first shows
+# and then every 30 s (app/hooks/use-card-balance.ts), so the first scenario's 250,000 SAT
+# stayed on Home for up to 30 s after the second replaced it, longer than the 15 s the last
+# check waits. card:home-row alone is a card backend with a usable card, so it is the one
+# scenario set here. Everything else is the library's plan.
+hash: sha256:6c46cd7bd360b1f0b1f8c9ba02349ab8e635f1919522c36be09af4e2a1757a76
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: runFixture, name: dev-switch, params: { name: dev-scenario, on: 'card:home-row' } }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Receive } }
+  - { kind: expectVisible, target: { kind: text, value: Card } }
+  - { kind: expectVisible, target: { kind: dynamicText, value: '18,250 SAT' } }

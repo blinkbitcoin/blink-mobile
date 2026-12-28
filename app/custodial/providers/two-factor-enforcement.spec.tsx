@@ -1,3 +1,4 @@
+import { setDevScenario } from '@app/config/dev-scenario';
 import {
   TwoFactorEnforcementProvider,
   useTwoFactorEnforcement,
@@ -2408,5 +2409,32 @@ describe('TwoFactorEnforcementProvider enforcement', () => {
     const { result } = await renderEnforcement();
 
     expect(result.current.isEnforced).toBe(false);
+  });
+
+  /** The scenarios an E2E story turns on in a debug build, whatever the account holds. */
+  describe('developer scenarios', () => {
+    afterEach(() => setDevScenario(null));
+
+    /** A first session has spent none of the tier's three dismissals, which the modal
+     *  words as "two more times" after this one. */
+    it('shows the session modal as a first session has it', async () => {
+      setDevScenario('security:totp-session-modal');
+
+      const { result } = await renderEnforcement();
+
+      expect(result.current.sessionPrompt).toBe(TwoFactorSessionPrompt.SessionModal);
+      expect(result.current.isSessionStartPending).toBe(true);
+      expect(result.current.unmetTier).toBe(TwoFactorTier.Enforced);
+      expect(result.current.remainingDismissals).toBe(3);
+    });
+
+    it('shows the session modal with its last dismissal left', async () => {
+      setDevScenario('security:totp-last-close');
+
+      const { result } = await renderEnforcement();
+
+      expect(result.current.sessionPrompt).toBe(TwoFactorSessionPrompt.SessionModal);
+      expect(result.current.remainingDismissals).toBe(1);
+    });
   });
 });

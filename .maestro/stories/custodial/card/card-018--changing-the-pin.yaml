@@ -727,7 +727,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Confirm
+        text: (?-i)Confirm button
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -735,14 +735,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Confirm
+          text: (?-i)Confirm button
 - runFlow:
-    label: 'story-contract: case differs: "Confirm"'
+    label: 'story-contract: case differs: "Confirm button"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Confirm
+          text: Confirm button
 - extendedWaitUntil:
     visible:
       text: (.*\. )?PIN has been changed successfully[\s\S]*

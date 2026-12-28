@@ -91,7 +91,9 @@ export const handleCardScenario = (
   }
   const status = statusOverride ?? (scenario === 'card:frozen' ? 'LOCKED' : 'ACTIVE');
   const cardType =
-    scenario === 'card:physical' || scenario === 'card:lock-error'
+    scenario === 'card:physical' ||
+    scenario === 'card:physical:address-filled' ||
+    scenario === 'card:lock-error'
       ? 'PHYSICAL'
       : FIXTURE_CARD.cardType;
   const card = {
@@ -301,6 +303,9 @@ export const handleCardScenario = (
         },
       });
     case 'cardConsumerApplicationCreate':
+      if (scenario === 'card:no-application') {
+        return of({ errors: [{ message: 'Failed to create card application' }] });
+      }
       return of({
         data: {
           cardConsumerApplicationCreate: {
