@@ -185,6 +185,24 @@ describe("Screen status bar", () => {
     expect(statusBars(view)).toEqual([])
   })
 
+  it("picks up a focus that lands before it starts listening", () => {
+    const { navigation } = createNavigation(false)
+    let checked = false
+    // Blurred on first render, focused by the time the listeners attach, with no event to hear.
+    const isFocused = () => {
+      const focused = checked
+      checked = true
+      return focused
+    }
+    const focusedLate = { ...navigation, isFocused } as typeof navigation
+    const view = render(
+      <NavigationContext.Provider value={focusedLate}>
+        <Screen />
+      </NavigationContext.Provider>,
+    )
+    expect(statusBars(view)).toEqual(["dark-content"])
+  })
+
   it("stops listening for focus changes once unmounted", () => {
     const { navigation, listenerCount } = createNavigation(true)
     const view = render(
