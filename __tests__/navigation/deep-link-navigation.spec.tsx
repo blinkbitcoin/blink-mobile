@@ -1,14 +1,22 @@
 import React from "react"
 import { Text } from "react-native"
 import { act, render, screen } from "@testing-library/react-native"
-import { LinkingOptions, NavigationContainer } from "@react-navigation/native"
+import {
+  createNavigationContainerRef,
+  LinkingOptions,
+  NavigationContainer,
+} from "@react-navigation/native"
 import {
   createNativeStackNavigator,
   NativeStackScreenProps,
 } from "@react-navigation/native-stack"
 
 import { PREFIX_LINKING } from "@app/config"
-import { DEEP_LINK_SCREENS, getDeepLinkState } from "@app/navigation/deep-link-screens"
+import {
+  DEEP_LINK_SCREENS,
+  getDeepLinkState,
+  transferScreenId,
+} from "@app/navigation/deep-link-screens"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 
 /**
@@ -37,16 +45,25 @@ const renderApp = (initialUrl: string | null) => {
       return () => {}
     },
   }
+  const navigationRef = createNavigationContainerRef<RootStackParamList>()
   render(
-    <NavigationContainer linking={linking}>
+    <NavigationContainer linking={linking} ref={navigationRef}>
       <Stack.Navigator initialRouteName="Primary">
         <Stack.Screen name="Primary" component={RouteProbe} />
-        <Stack.Screen name="conversionDetails" component={RouteProbe} />
+        <Stack.Screen
+          name="conversionDetails"
+          component={RouteProbe}
+          getId={transferScreenId}
+        />
         <Stack.Screen name="cardSettingsScreen" component={RouteProbe} />
       </Stack.Navigator>
     </NavigationContainer>,
   )
-  return { receive: (url: string) => act(() => deliver(url)) }
+  const routes = () =>
+    navigationRef
+      .getRootState()
+      .routes.map(({ name, params }) => `${name} ${JSON.stringify(params ?? {})}`)
+  return { receive: (url: string) => act(() => deliver(url)), routes }
 }
 
 const TRANSFER_INTO_CARD = 'conversionDetails {"destination":"CARD"}'
@@ -65,6 +82,17 @@ describe("deep links through React Navigation", () => {
     receive("blink:/card/add-funds")
 
     expect(await screen.findByText(TRANSFER_INTO_CARD)).toBeTruthy()
+  })
+
+  /** A Transfer between the wallets is open, with its own balances and amount. */
+  it("opens the Transfer into the Card Balance as its own screen over a Transfer already open", async () => {
+    const { receive, routes } = renderApp("blink://convert")
+    await screen.findByText("conversionDetails {}")
+
+    receive("blink:/card/add-funds")
+
+    expect(await screen.findByText(TRANSFER_INTO_CARD)).toBeTruthy()
+    expect(routes().slice(-2)).toEqual(["conversionDetails {}", TRANSFER_INTO_CARD])
   })
 
   it("still opens the other card links through the screens", async () => {

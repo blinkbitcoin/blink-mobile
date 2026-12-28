@@ -198,7 +198,7 @@ import { TransactionHistoryScreen } from '../screens/transaction-history/transac
 import { UnclaimedDepositsScreen } from '../screens/unclaimed-deposits/unclaimed-deposits-screen';
 import { UnsupportedRegionScreen } from '../screens/unsupported-region-screen';
 import { useBottomTabBarStyle } from './bottom-tab-bar-style';
-import { receiveScreenId } from './deep-link-screens';
+import { receiveScreenId, transferScreenId } from './deep-link-screens';
 import { HomeGate } from './home-gate';
 import {
   canGoBackFromChooseExperience,
@@ -630,6 +630,7 @@ export const RootStack = () => {
         options={{
           title: LL.ConversionDetailsScreen.title(),
         }}
+        getId={transferScreenId}
       />
       <RootNavigator.Screen
         name="conversionConfirmation"
