@@ -65,6 +65,7 @@ describe("useEffectiveDisplayCurrency", () => {
 
   describe("custodial path", () => {
     beforeEach(() => {
+      mockUpdateDisplayCurrencyMutation.mockResolvedValue({ data: undefined })
       mockUseIsAuthed.mockReturnValue(true)
       mockUseAccountRegistry.mockReturnValue({
         activeAccount: { type: AccountType.Custodial },
@@ -121,6 +122,24 @@ describe("useEffectiveDisplayCurrency", () => {
       expect(mockUpdateState).not.toHaveBeenCalled()
     })
 
+    it("setDisplayCurrency fails when core refuses the currency", async () => {
+      mockUpdateDisplayCurrencyMutation.mockResolvedValue({
+        data: {
+          accountUpdateDisplayCurrency: {
+            errors: [{ message: "Invalid currency" }],
+            account: null,
+          },
+        },
+      })
+      const { result } = renderHook(() => useEffectiveDisplayCurrency())
+
+      await act(async () => {
+        await expect(result.current.setDisplayCurrency("XYZ")).rejects.toThrow(
+          "Invalid currency",
+        )
+      })
+    })
+
     it("uses cache-first fetchPolicy when authed", () => {
       renderHook(() => useEffectiveDisplayCurrency())
 
@@ -161,6 +180,16 @@ describe("useEffectiveDisplayCurrency", () => {
       const { result } = renderHook(() => useEffectiveDisplayCurrency())
 
       expect(result.current.displayCurrency).toBe("USD")
+    })
+
+    it("setDisplayCurrency fails without sending it, since core refuses it without a session", async () => {
+      const { result } = renderHook(() => useEffectiveDisplayCurrency())
+
+      await act(async () => {
+        await expect(result.current.setDisplayCurrency("GBP")).rejects.toThrow()
+      })
+
+      expect(mockUpdateDisplayCurrencyMutation).not.toHaveBeenCalled()
     })
   })
 

@@ -169,7 +169,7 @@ describe("useEffectiveLanguage", () => {
       expect(updater(mockPersistentState).phoneLanguageSentByUserId).toEqual({})
     })
 
-    it("keeps it when core refuses the pick", async () => {
+    it("keeps it, and fails the pick, when core refuses the pick", async () => {
       mockUpdateLanguageMutation.mockResolvedValue({
         data: {
           userUpdateLanguage: {
@@ -181,7 +181,7 @@ describe("useEffectiveLanguage", () => {
       const { result } = renderHook(() => useEffectiveLanguage())
 
       await act(async () => {
-        await result.current.setLanguage("lg")
+        await expect(result.current.setLanguage("lg")).rejects.toThrow("Invalid value")
       })
 
       expect(mockUpdateState).not.toHaveBeenCalled()
@@ -219,6 +219,26 @@ describe("useEffectiveLanguage", () => {
         await result.current.setLanguage("fr")
       })
 
+      expect(mockUpdateState).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("logged-out custodial path", () => {
+    beforeEach(() => {
+      mockUseIsAuthed.mockReturnValue(false)
+      mockUseAccountRegistry.mockReturnValue({
+        activeAccount: { type: AccountType.Custodial },
+      })
+    })
+
+    it("fails the pick without sending it, since core refuses it without a session", async () => {
+      const { result } = renderHook(() => useEffectiveLanguage())
+
+      await act(async () => {
+        await expect(result.current.setLanguage("en")).rejects.toThrow()
+      })
+
+      expect(mockUpdateLanguageMutation).not.toHaveBeenCalled()
       expect(mockUpdateState).not.toHaveBeenCalled()
     })
   })

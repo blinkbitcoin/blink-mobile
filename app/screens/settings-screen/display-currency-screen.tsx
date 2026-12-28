@@ -8,6 +8,7 @@ import { useEffectiveDisplayCurrency } from "@app/hooks/use-effective-display-cu
 import { type DisplayCurrencyEntry } from "@app/types/currency"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { testProps } from "@app/utils/testProps"
+import { toastShow } from "@app/utils/toast"
 import { makeStyles, SearchBar, Text } from "@rn-vui/themed"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { Screen } from "../../components/screen"
@@ -97,8 +98,12 @@ export const DisplayCurrencyScreen: React.FC = () => {
 
   const handleCurrencyChange = async (currencyId: string) => {
     if (loading) return
-    await setDisplayCurrency(currencyId)
-    setNewCurrency(currencyId)
+    try {
+      await setDisplayCurrency(currencyId)
+      setNewCurrency(currencyId)
+    } catch {
+      toastShow({ message: LL.errors.generic(), LL })
+    }
   }
 
   return (

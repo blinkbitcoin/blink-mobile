@@ -48,12 +48,16 @@ export const useEffectiveDisplayCurrency = (): EffectiveDisplayCurrencyReturn =>
 
   const setDisplayCurrencyCustodial = useCallback(
     async (currency: string) => {
-      await updateDisplayCurrencyMutation({
+      // Core refuses a write without a session, so don't send one.
+      if (!isAuthed) throw new Error("Not logged in")
+      const { data } = await updateDisplayCurrencyMutation({
         variables: { input: { currency } },
         refetchQueries: [RealtimePriceDocument],
       })
+      const errors = data?.accountUpdateDisplayCurrency.errors
+      if (errors?.length) throw new Error(errors[0].message)
     },
-    [updateDisplayCurrencyMutation],
+    [isAuthed, updateDisplayCurrencyMutation],
   )
 
   if (isSelfCustodial) {

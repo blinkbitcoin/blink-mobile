@@ -49,18 +49,21 @@ export const useEffectiveLanguage = (): EffectiveLanguageReturn => {
    *  saved it, what was sent for the member no longer stands for Default, whether or not
    *  anything was sent, and even if it's the same language. */
   const setLanguageCustodial = useCallback(
-    (language: string) =>
-      languageWrites.writePick(async () => {
+    (language: string) => {
+      // Core refuses a write without a session, so don't send one.
+      if (!isAuthed) return Promise.reject(new Error("Not logged in"))
+      return languageWrites.writePick(async () => {
         const { data: result } = await updateLanguageMutation({
           variables: { input: { language } },
         })
         const payload = result?.userUpdateLanguage
-        const isSaved = payload?.errors.length === 0
-        const pickedBy = isSaved ? payload?.user?.id : undefined
+        if (payload?.errors.length) throw new Error(payload.errors[0].message)
+        const pickedBy = payload?.user?.id
         if (!pickedBy) return
         updateState((prev) => prev && withoutPhoneLanguageSent(prev, pickedBy))
-      }),
-    [updateLanguageMutation, updateState],
+      })
+    },
+    [isAuthed, updateLanguageMutation, updateState],
   )
 
   if (isSelfCustodial) {

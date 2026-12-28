@@ -7,6 +7,7 @@ import { useEffectiveLanguage } from "@app/hooks/use-effective-language"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { LocaleToTranslateLanguageSelector } from "@app/i18n/mapping"
 import { getLanguageFromString, Languages } from "@app/utils/locale-detector"
+import { toastShow } from "@app/utils/toast"
 
 import { Screen } from "../../components/screen"
 
@@ -40,8 +41,12 @@ export const LanguageScreen: React.FC = () => {
 
   const handleUpdateLanguage = async (language: string) => {
     if (loading) return
-    await setLanguage(language)
-    setNewLanguage(language)
+    try {
+      await setLanguage(language)
+      setNewLanguage(language)
+    } catch {
+      toastShow({ message: LL.errors.generic(), LL })
+    }
   }
 
   return (
