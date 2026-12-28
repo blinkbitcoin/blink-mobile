@@ -26,7 +26,11 @@ import type { PersistentState } from '@app/store/persistent-state/state-migratio
 import { CARD, DisplayCurrency as DisplayCurrencyType } from '@app/types/amounts';
 import { haptics } from '@app/utils/haptics';
 import { describe, it } from '@jest/globals';
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  CommonActions,
+  createNavigationContainerRef,
+  NavigationContainer,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
@@ -3363,5 +3367,73 @@ describe('Switching the source with the pills while the display amount is typed'
         moneyAmount: expect.objectContaining({ amount: 50000 }),
       }),
     );
+  });
+});
+
+/** Add funds over a Transfer already open: the open one takes the Card Balance as its
+ *  destination. */
+describe('A Transfer asked for the Card Balance while one between the wallets is open', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    mockUseTransferCard.mockReturnValue({
+      card: { id: 'card-1', availableSats: 125000 },
+      isPending: false,
+    });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    mockUseTransferCard.mockReturnValue(NO_CARD);
+  });
+
+  it('starts its form over for the card, with no balances or amount of the one open', async () => {
+    const navigationRef = createNavigationContainerRef();
+    const mocks = createGraphQLMocks({ btcBalance: 100000, usdBalance: 50000 });
+    const screen = render(
+      <ThemeProvider theme={theme}>
+        <NavigationContainer ref={navigationRef}>
+          <Stack.Navigator screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="Test">
+              {() => (
+                <MockedProvider mocks={mocks} cache={createCache()} addTypename={true}>
+                  <TypesafeI18n locale="en">
+                    <IsAuthedContextProvider value={true}>
+                      <ConversionDetailsScreen />
+                    </IsAuthedContextProvider>
+                  </TypesafeI18n>
+                </MockedProvider>
+              )}
+            </Stack.Screen>
+          </Stack.Navigator>
+        </NavigationContainer>
+      </ThemeProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('convert-100%')).toBeTruthy();
+    });
+    const rowCurrencies = () =>
+      screen.UNSAFE_getAllByType(WalletAmountRow).map((row) => row.props.currency);
+    expect(rowCurrencies()).toEqual([WalletCurrency.Btc, WalletCurrency.Usd]);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('convert-100%'));
+    });
+    act(() => {
+      jest.advanceTimersByTime(1500);
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(false);
+    });
+
+    act(() => {
+      navigationRef.dispatch(CommonActions.setParams({ destination: CARD }));
+    });
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+
+    await waitFor(() => {
+      expect(rowCurrencies()).toEqual([WalletCurrency.Btc, CARD]);
+    });
+    expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(true);
   });
 });

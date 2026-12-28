@@ -79,15 +79,6 @@ export const receiveScreenId = ({
   params?: RootStackParamList['receiveBitcoin'];
 }): string => params?.destination ?? 'wallet';
 
-/** The Transfer's screen id: a Transfer into the Card Balance, such as Add funds from a
- *  card alert, opens its own screen instead of turning the Transfer on screen into it,
- *  which would keep that one's balances and amount. */
-export const transferScreenId = ({
-  params,
-}: {
-  params?: RootStackParamList['conversionDetails'];
-}): string => params?.destination ?? 'transfer';
-
 /** A route with the params its own entry in RootStackParamList takes. */
 type FixedParamsRoute = {
   [Name in keyof RootStackParamList]-?: { name: Name; params: RootStackParamList[Name] };

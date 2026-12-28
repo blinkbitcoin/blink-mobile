@@ -118,6 +118,9 @@ const ANIMATION_CONFIG = {
  *  drives it the same way tapping that chip does. */
 const FULL_BALANCE_PERCENTAGE = 100;
 
+/** The form's identity for a Transfer between the wallets, with no destination fixed. */
+const BETWEEN_WALLETS = 'betweenWallets';
+
 export const ConversionDetailsScreen = () => {
   const route = useRoute<RouteProp<RootStackParamList, 'conversionDetails'>>();
   const drainConversion = useConsumeDrainConversionArmed();
@@ -148,8 +151,12 @@ export const ConversionDetailsScreen = () => {
    *  a deep-linked user on an empty area under the header until the verdict lands. */
   if (isPending) return <ConversionDetailsRegionPending />;
 
+  /** A Transfer asked for another destination than the one on screen, as Add funds over
+   *  a Transfer already open, starts its form over for it: never with that one's
+   *  balances or amount. */
   return (
     <ConversionDetailsScreenContent
+      key={destination ?? BETWEEN_WALLETS}
       drainConversion={drainConversion}
       card={card}
       destination={destination}

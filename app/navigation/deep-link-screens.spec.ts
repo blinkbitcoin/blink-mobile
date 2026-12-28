@@ -4,12 +4,9 @@ import {
   getDeepLinkState,
   isCardDeepLinkPath,
   receiveScreenId,
-  transferScreenId,
 } from '@app/navigation/deep-link-screens';
 import { CARD } from '@app/types/amounts';
 import { getStateFromPath } from '@react-navigation/native';
-import { readFileSync } from 'fs';
-import { join } from 'path';
 
 /**
  * The webView route's `allowArbitraryUrl` param bypasses the WebView entry-origin
@@ -204,27 +201,6 @@ describe('receiveScreenId', () => {
     expect(receiveScreenId({ params: { destination: CARD } })).toBe(CARD);
     expect(receiveScreenId({ params: undefined })).toBe('wallet');
     expect(receiveScreenId({})).toBe('wallet');
-  });
-});
-
-describe('transferScreenId', () => {
-  it('gives a Transfer into the Card Balance its own screen, apart from one between wallets', () => {
-    expect(transferScreenId({ params: { destination: CARD } })).toBe(CARD);
-    expect(transferScreenId({ params: undefined })).toBe('transfer');
-    expect(transferScreenId({})).toBe('transfer');
-  });
-
-  /** Pinned at the source, like the other registrations: rendering RootNavigator would
-   *  mean mocking dozens of screens and providers. */
-  it("is the Transfer's screen id in the root navigator", () => {
-    const navigatorSource = readFileSync(
-      join(__dirname, '..', '..', 'app', 'navigation', 'root-navigator.tsx'),
-      'utf8',
-    );
-    const start = navigatorSource.indexOf('name="conversionDetails"');
-    const registration = navigatorSource.slice(start, navigatorSource.indexOf('/>', start));
-
-    expect(registration).toContain('getId={transferScreenId}');
   });
 });
 
