@@ -123,7 +123,11 @@ const BETWEEN_WALLETS = 'betweenWallets';
 
 export const ConversionDetailsScreen = () => {
   const route = useRoute<RouteProp<RootStackParamList, 'conversionDetails'>>();
-  const drainConversion = useConsumeDrainConversionArmed();
+  const armedDrain = useConsumeDrainConversionArmed();
+  /** A drain asks for no destination: a link that turns its Transfer into one into the
+   *  Card Balance leaves the drain behind. */
+  const isDestinationAsked = route.params?.destination !== undefined;
+  const drainConversion = isDestinationAsked ? null : armedDrain;
   const {
     card,
     destination,
