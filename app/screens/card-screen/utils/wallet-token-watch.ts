@@ -52,7 +52,13 @@ export const nextStepAfterRecord = (
   return hasRunOut ? WatchStep.GiveUp : WatchStep.RecordAgain
 }
 
-type WatchListener = (answer: WalletEligibility) => void
+/** What the watch tells the screens showing the card: that the token landed and
+ *  blink-card is recording the card, or the wallet's answer once the watch ends. */
+export type WatchNews =
+  | { kind: "recording" }
+  | { kind: "answered"; answer: WalletEligibility }
+
+type WatchListener = (news: WatchNews) => void
 
 /** One watch per card, whichever screens show it and however many. */
 const tokenWatches = new Map<string, Set<WatchListener>>()
@@ -63,8 +69,9 @@ const tokenWatches = new Map<string, Set<WatchListener>>()
  * lands after the member moved on is still recorded with blink-card. It only asks the
  * wallet and records the card. It opens no sheet and never pushes the card again.
  *
- * The screens showing the card are told the wallet's answer, once the card is recorded
- * when the wallet holds it. A watch that runs out tells them the wallet could not say,
+ * The screens showing the card are told when the token lands and the record begins, so
+ * nothing moves the member on while it runs, and the wallet's answer once the card is
+ * recorded. A watch that runs out tells them the wallet could not say,
  * which offers the add again, and the add asks the wallet before it pushes anything.
  * Returns how a screen stops listening; the watch itself goes on.
  */
@@ -87,9 +94,10 @@ export const watchPendingToken = (
 
   tokenWatches.set(card.cardId, listeners)
   const endsAt = Date.now() + PENDING_WALLET_WATCH_MS
+  const tellAll = (news: WatchNews) => listeners.forEach((tell) => tell(news))
   const end = (answer: WalletEligibility) => {
     tokenWatches.delete(card.cardId)
-    listeners.forEach((tell) => tell(answer))
+    tellAll({ kind: "answered", answer })
   }
   const lookAgain = async () => {
     const answer = await checkWalletEligibility(card).catch(() => WalletEligibility.Error)
@@ -102,6 +110,7 @@ export const watchPendingToken = (
         end(WalletEligibility.Error)
         return
       case WatchStep.Record: {
+        tellAll({ kind: "recording" })
         const { isTurnedAway } = await recordHeldCard(card)
         const afterRecord = nextStepAfterRecord(isTurnedAway, Date.now() >= endsAt)
         if (afterRecord === WatchStep.RecordAgain) {

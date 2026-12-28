@@ -959,6 +959,82 @@ describe('useAddToWallet for a card Google is still provisioning', () => {
     expect(mockAddCardToWallet).not.toHaveBeenCalled();
   });
 
+  /** The first check of the card answers Pending only after the screen moved off it. */
+  it.each([
+    ['a card switched in', 'switch'],
+    ['Back', 'unmount'],
+  ])('records a token learned of late, after %s, once it lands', async (_, leave) => {
+    const firstCheck = deferred<WalletEligibility>();
+    mockCheckWalletEligibility
+      .mockReset()
+      .mockReturnValueOnce(firstCheck.promise)
+      .mockResolvedValue(WalletEligibility.Eligible);
+    const cardId = newHeldCardId();
+    const { rerender, unmount } = await renderWithCard(cardId);
+    if (leave === 'switch') rerender({ id: newHeldCardId(), digits: '1111' });
+    else unmount();
+    await act(async () => {
+      firstCheck.resolve(WalletEligibility.Pending);
+    });
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld);
+
+    await waitForRecheck();
+
+    expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1);
+    expect(mockConfirmCardInWallet).toHaveBeenCalledWith(
+      { cardId, lastFour: '4242' },
+      expect.any(Function),
+    );
+    expect(mockAddCardToWallet).not.toHaveBeenCalled();
+  });
+
+  /** Back while the wallet's answer to the sheet was still out. */
+  it('records a token an add left behind once it lands, after Back', async () => {
+    mockCheckWalletEligibility.mockReset().mockResolvedValue(WalletEligibility.Eligible);
+    const add = deferred<WalletAddResult>();
+    mockAddCardToWallet.mockReturnValueOnce(add.promise);
+    const cardId = newHeldCardId();
+    const { result, unmount } = await renderWithCard(cardId);
+    let press: Promise<WalletAddResult | undefined> = Promise.resolve(undefined);
+    await act(async () => {
+      press = result.current.addToWallet();
+    });
+    unmount();
+    await act(async () => {
+      add.resolve(WalletAddResult.Pending);
+      await press;
+    });
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld);
+
+    await waitForRecheck();
+
+    expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1);
+    expect(mockAddCardToWallet).toHaveBeenCalledTimes(1);
+  });
+
+  /** The token landed just before the hold ran out, and blink-card is still recording it. */
+  it('holds the member while the watch records a token that landed, past the hold', async () => {
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.Pending);
+    const record = deferred<WalletAddResult>();
+    mockConfirmCardInWallet.mockReturnValueOnce(record.promise);
+    const { result } = await renderWithCard(newHeldCardId());
+    for (let recheck = 0; recheck < 8; recheck += 1) await waitForRecheck();
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld);
+    await waitForRecheck();
+    expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1);
+
+    await waitForRecheck();
+    await waitForRecheck();
+    expect(result.current.isWalletSettling).toBe(true);
+
+    await act(async () => {
+      record.resolve(WalletAddResult.Added);
+    });
+
+    expect(result.current.isWalletSettling).toBe(false);
+    expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1);
+  });
+
   it('shares one watch between the screens that show the card, and records it once', async () => {
     const cardId = newHeldCardId();
     mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.Pending);

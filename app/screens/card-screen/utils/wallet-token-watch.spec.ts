@@ -93,14 +93,17 @@ describe("watchPendingToken", () => {
       order.push("record")
       return { isTurnedAway: false }
     })
-    const listener = jest.fn(() => order.push("tell"))
+    const listener = jest.fn((news: { kind: string }) => order.push(news.kind))
     mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld)
 
     watchPendingToken(newCard(), record, listener)
     await lookAgain()
 
-    expect(order).toEqual(["record", "tell"])
-    expect(listener).toHaveBeenCalledWith(WalletEligibility.AlreadyHeld)
+    expect(order).toEqual(["recording", "record", "answered"])
+    expect(listener).toHaveBeenCalledWith({
+      kind: "answered",
+      answer: WalletEligibility.AlreadyHeld,
+    })
   })
 
   it("runs one watch per card, and tells every screen that listens", async () => {
@@ -115,8 +118,14 @@ describe("watchPendingToken", () => {
     await lookAgain()
 
     expect(mockCheckWalletEligibility).toHaveBeenCalledTimes(1)
-    expect(first).toHaveBeenCalledWith(WalletEligibility.Eligible)
-    expect(second).toHaveBeenCalledWith(WalletEligibility.Eligible)
+    expect(first).toHaveBeenCalledWith({
+      kind: "answered",
+      answer: WalletEligibility.Eligible,
+    })
+    expect(second).toHaveBeenCalledWith({
+      kind: "answered",
+      answer: WalletEligibility.Eligible,
+    })
     expect(record).not.toHaveBeenCalled()
   })
 
@@ -145,7 +154,10 @@ describe("watchPendingToken", () => {
     expect(listener).not.toHaveBeenCalled()
     await lookAgain()
 
-    expect(listener).toHaveBeenCalledWith(WalletEligibility.Unavailable)
+    expect(listener).toHaveBeenCalledWith({
+      kind: "answered",
+      answer: WalletEligibility.Unavailable,
+    })
   })
 
   it("tells the wallet could not say once it runs out, and starts again for the next screen", async () => {
@@ -157,7 +169,10 @@ describe("watchPendingToken", () => {
     jest.advanceTimersByTime(PENDING_WALLET_WATCH_MS)
     await lookAgain()
 
-    expect(listener).toHaveBeenCalledWith(WalletEligibility.Error)
+    expect(listener).toHaveBeenCalledWith({
+      kind: "answered",
+      answer: WalletEligibility.Error,
+    })
 
     mockCheckWalletEligibility.mockClear().mockResolvedValue(WalletEligibility.Eligible)
     const next = jest.fn()
@@ -165,7 +180,10 @@ describe("watchPendingToken", () => {
     await lookAgain()
 
     expect(mockCheckWalletEligibility).toHaveBeenCalledTimes(1)
-    expect(next).toHaveBeenCalledWith(WalletEligibility.Eligible)
+    expect(next).toHaveBeenCalledWith({
+      kind: "answered",
+      answer: WalletEligibility.Eligible,
+    })
   })
 
   /** Another card's add held the wallet when this card's token landed. */
@@ -180,10 +198,15 @@ describe("watchPendingToken", () => {
     watchPendingToken(newCard(), record, listener)
     await lookAgain()
     expect(record).toHaveBeenCalledTimes(1)
-    expect(listener).not.toHaveBeenCalled()
+    expect(listener).not.toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "answered" }),
+    )
     await lookAgain()
 
     expect(record).toHaveBeenCalledTimes(2)
-    expect(listener).toHaveBeenCalledWith(WalletEligibility.AlreadyHeld)
+    expect(listener).toHaveBeenCalledWith({
+      kind: "answered",
+      answer: WalletEligibility.AlreadyHeld,
+    })
   })
 })
