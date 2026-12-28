@@ -45,6 +45,14 @@ running, `pnpm stories:fixtures` serves the fixtures that make those accounts
 `STORY_FIXTURES_URL=<url>` then runs every ready story flow on the attached device and
 reports each green or red (`user-stories/reports/run.json`).
 
+Some stories break the network ("Blink is down", a list that cannot load). That happens
+outside the app: `pnpm stories:fixtures` also starts a proxy in front of the local backend, at
+`APP_PORT_BASE` + 5, which passes everything on but what the story breaks
+(`user-stories/adapter/network`), and plays BTC Map under `/btcmap`. Send an Android device's
+backend port to it before the run: `STORY_PROXY_PORT=8085 pnpm connect:android` with
+`APP_PORT_BASE=8080`. Without that the app talks to the backend directly and such a story fails.
+An iOS simulator has no route to the proxy yet.
+
 Story flows start from a clean app (`launchApp: clearState`). On Android that also erases
 where the debug app finds Metro, which `pnpm connect:android` set, so the app falls back to
 Metro's default port. Run the stack on the CI ports when running story flows locally:

@@ -25,10 +25,8 @@ tags:
 - runScript:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
     env:
-      FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"graphql-outage","on":"true"}'
-- runFlow:
-    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+      FIXTURE: network-fault
+      FIXTURE_PARAMS: '{"name":"backend-down","on":"true"}'
 - runScript:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:

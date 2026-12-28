@@ -45,7 +45,10 @@ android_point_at_metro() {
 case "${1:-}" in
   android)
     adb reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT"
-    adb reverse "tcp:$MOCK_API_PORT" "tcp:$MOCK_API_PORT"
+    # With the story proxy up (STORY_PROXY_PORT, where `pnpm stories:fixtures` has it listening)
+    # the device's backend port leads to it, and it passes everything on to the backend but
+    # what a story's network fault breaks.
+    adb reverse "tcp:$MOCK_API_PORT" "tcp:${STORY_PROXY_PORT:-$MOCK_API_PORT}"
     if adb shell pm path "$android_package" >/dev/null 2>&1; then
       adb shell am force-stop "$android_package"
       android_point_at_metro

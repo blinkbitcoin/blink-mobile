@@ -13,6 +13,9 @@ eval "$("$repo/node_modules/.bin/ports" --sh --root "$repo")"
 # The backend's compose project, named as dev/bin/backend.sh names it.
 export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-blink-mobile-backend-$APP_PORT_BASE}"
 port="${STORY_FIXTURES_PORT:-$((APP_PORT_BASE + 4))}"
+# The story proxy, in front of the backend: where a story's network faults take effect for an
+# app on an emulator, which is sent to it in place of the backend (dev/bin/connect.sh).
+export STORY_PROXY_PORT="${STORY_PROXY_PORT:-$((APP_PORT_BASE + 5))}"
 
 exec pnpm --dir "$repo" exec story-contract fixtures \
   --config user-stories/story-contract.config.mts --port "$port" "$@"
