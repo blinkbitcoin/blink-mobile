@@ -618,6 +618,33 @@ describe('BlinkClient', () => {
       ).toBeTruthy();
     });
 
+    it('logs the GraphQL errors of a request the server refused as invalid, and reports no network error', async () => {
+      await renderClient();
+
+      const error = serverError(400, {
+        errors: [{ message: "cannot query field 'nope' on type 'Globals'" }],
+      });
+      await act(() => reportToErrorLink(error));
+
+      expect(consoleWarn).toHaveBeenCalledWith(
+        "[GraphQL error]: Message: cannot query field 'nope' on type 'Globals', Path: undefined}",
+        { locations: undefined },
+      );
+      // The server answered, so the connection is fine: the screen that asked gets the error.
+      expect(consoleLog).not.toHaveBeenCalledWith(`[Network error]: ${error}`);
+      expect(screen.getByText('network error: none')).toBeTruthy();
+    });
+
+    it('reports a 400 that is not a GraphQL answer as the network error', async () => {
+      await renderClient();
+
+      await act(() => reportToErrorLink(serverError(400)));
+
+      expect(
+        screen.getByText('network error: Response not successful: Received status code 400'),
+      ).toBeTruthy();
+    });
+
     it.each([
       ['a body that is not JSON', '<html>'],
       ['a null body', 'null'],
@@ -691,6 +718,13 @@ describe('BlinkClient', () => {
       await renderClient();
 
       expect(lastMainRetryIf()(serverError(401), fakeOperation('homeAuthed'))).toBe(false);
+    });
+
+    it('does not resend a request the server refused as invalid', async () => {
+      await renderClient();
+
+      const refused = serverError(400, { errors: [{ message: "cannot query field 'nope'" }] });
+      expect(lastMainRetryIf()(refused, fakeOperation('homeAuthed'))).toBe(false);
     });
   });
 

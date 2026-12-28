@@ -53,19 +53,7 @@ import {
 } from './retry-policy';
 import { sendFaultInjectionLinksFor } from './send-fault-injection-link';
 import { createServerTimeLink } from './server-time';
-import { createNetworkFailureLink } from './transport-error';
-
-/** The GraphQL errors in a response body, if it is a GraphQL response at all. */
-const graphQLErrorsInBody = (bodyText: string): GraphQLFormattedError[] => {
-  try {
-    const body: unknown = JSON.parse(bodyText);
-    return body && typeof body === 'object' && 'errors' in body && Array.isArray(body.errors)
-      ? body.errors
-      : [];
-  } catch {
-    return [];
-  }
-};
+import { createNetworkFailureLink, graphQLErrorsInBody, isRefusedRequest } from './transport-error';
 
 const getAuthorizationHeader = (token: string): string => {
   return `Bearer ${token}`;
@@ -186,10 +174,12 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
         // A non-2xx response's GraphQL errors, logged as Apollo Client 3 did before
         // reporting the network error.
         if (ServerError.is(error)) logGraphQLErrors(graphQLErrorsInBody(error.bodyText));
+        recordBlinkServiceTransportError(error);
+        // The server refusing the request itself is its answer, managed locally as well.
+        if (isRefusedRequest(error)) return;
         // only network error are managed globally
         // biome-ignore lint/suspicious/noConsole: deliberate network error report, asserted by the spec
         console.log(`[Network error]: ${error}`);
-        recordBlinkServiceTransportError(error);
         const requestToken = requestTokenOf(operation);
         const pendingToken = pendingFailureTokenRef.current;
         const isNonePending = pendingToken === undefined;
