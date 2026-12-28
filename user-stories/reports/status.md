@@ -635,7 +635,7 @@ variant is ready.
 | `home-013--pull` | non-custodial | Pull |  | library |
 | `home-068--background-reload` | custodial | Background reload |  | library |
 | `home-068--background-reload` | non-custodial | Background reload |  | library |
-| `home-014--query-error` | custodial | Query error |  | library |
+| `home-014--query-error` | custodial | Query error |  | override home-014--query-error.yaml |
 | `home-069--the-card-balance-fails` | custodial | The card balance fails |  | library |
 | `home-070--wallet-count` | custodial | Wallet count |  | library |
 | `home-015--bitcoin-row` | custodial | Bitcoin row |  | library |
@@ -1479,7 +1479,7 @@ variant is ready.
 | `settings-073--re-verifying-with-an-authenticator` | custodial | Re-verifying with an authenticator |  | library |
 | `settings-021--adding-a-phone` | custodial | Adding a phone |  | library |
 | `settings-074--removing-the-phone-when-the-email-is-verified` | custodial | Removing the phone when the email is verified |  | library |
-| `settings-022--all-categories-on` | custodial | All categories on |  | library |
+| `settings-022--all-categories-on` | custodial | All categories on |  | override settings-022--all-categories-on.yaml |
 | `settings-075--turning-off-price-changes` | custodial | Turning off price changes |  | library |
 | `settings-076--every-category-off` | custodial | Every category off |  | library |
 | `settings-043--turning-the-splash-off` | custodial | Turning the splash off |  | library |

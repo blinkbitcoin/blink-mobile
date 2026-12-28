@@ -8,7 +8,7 @@ story("earn-033: Blink's servers are not answering", async (app) => {
   await app.runFixture("network-fault", {"name":"backend-down","on":"true"});
   await app.tap({ text: "Home" });
   await app.expectVisible({ text: "Send" });
-  await app.swipe(null, "down");
+  await app.swipe({ text: "Balances" }, "down");
   await app.tap({ text: "Learn" });
   await app.expectVisible({ text: "Blink is unreachable" });
   await app.expectVisible({ text: "Learn needs Blink's servers, which aren't responding right now. Your wallet and funds are unaffected." });

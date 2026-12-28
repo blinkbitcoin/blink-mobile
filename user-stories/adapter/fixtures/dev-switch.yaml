@@ -8,6 +8,10 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: 'Blink logo|Balances|Set two-factor authentication.*'
     timeout: 180000
+# What Home asked for as it opened has to be in first: an answer that comes after the switch
+# is drawn over what the switch gives the app.
+- waitForAnimationToEnd:
+    timeout: 3000
 - openLink: ${output['dev-switch'].link}
 - runFlow:
     when:

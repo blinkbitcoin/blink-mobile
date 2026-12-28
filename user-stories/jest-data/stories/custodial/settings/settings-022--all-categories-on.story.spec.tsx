@@ -8,6 +8,7 @@ story("settings-022: All categories on", async (app) => {
   await app.tap({ text: "Home" });
   await app.tap({ text: "Settings" });
   await app.expectVisible({ text: "Account" });
+  await app.scroll({ pattern: "Notifications: .*" });
   await app.expectVisible({ pattern: "Notifications: .*" });
   await app.expectVisible({ pattern: ".*All" });
 });

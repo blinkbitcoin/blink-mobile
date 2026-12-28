@@ -15,6 +15,7 @@ story("map-010: Navigate with Google Maps installed", async (app) => {
   await app.wait(2000);
   await app.background();
   await app.launch({"clearState":false,"stopApp":false});
+  await app.swipe({ text: "Navigate" }, "up");
   await app.tap({ text: "Close" });
   await app.tap({ text: "Home" });
   await app.expectVisible({ text: "Balances" });
