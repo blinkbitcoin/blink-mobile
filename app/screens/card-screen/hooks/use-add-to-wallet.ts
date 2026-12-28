@@ -196,6 +196,9 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
     const checkWallet = async () => {
       const answer = await checkEligibility(walletCard);
       if (answer === WalletEligibility.Pending) watchLeftToken(walletCard);
+      /** A card the wallet already holds is recorded too once the screen moved off it. */
+      const isHeldAfterLeaving = answer === WalletEligibility.AlreadyHeld && !isCurrent;
+      if (isHeldAfterLeaving) recordHeldCardAnywhereRef.current(walletCard);
       if (isCurrent) settle(walletCard, STATE_OF_ANSWER[answer]);
     };
     checkWallet();

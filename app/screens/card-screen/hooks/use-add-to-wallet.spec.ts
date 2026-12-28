@@ -988,6 +988,34 @@ describe('useAddToWallet for a card Google is still provisioning', () => {
     expect(mockAddCardToWallet).not.toHaveBeenCalled();
   });
 
+  /** The first check of the card answers that the wallet holds it only after the screen
+   *  moved off it, as after an add whose record failed. */
+  it.each([
+    ['a card switched in', 'switch'],
+    ['Back', 'unmount'],
+  ])('records a card the wallet holds, learned of after %s', async (_, leave) => {
+    const firstCheck = deferred<WalletEligibility>();
+    mockCheckWalletEligibility
+      .mockReset()
+      .mockReturnValueOnce(firstCheck.promise)
+      .mockResolvedValue(WalletEligibility.Eligible);
+    const cardId = newHeldCardId();
+    const { rerender, unmount } = await renderWithCard(cardId);
+    if (leave === 'switch') rerender({ id: newHeldCardId(), digits: '1111' });
+    else unmount();
+
+    await act(async () => {
+      firstCheck.resolve(WalletEligibility.AlreadyHeld);
+    });
+
+    expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1);
+    expect(mockConfirmCardInWallet).toHaveBeenCalledWith(
+      { cardId, lastFour: '4242' },
+      expect.any(Function),
+    );
+    expect(mockAddCardToWallet).not.toHaveBeenCalled();
+  });
+
   /** Back while the wallet's answer to the sheet was still out. */
   it('records a token an add left behind once it lands, after Back', async () => {
     mockCheckWalletEligibility.mockReset().mockResolvedValue(WalletEligibility.Eligible);
