@@ -114,8 +114,11 @@ const reportIfInReview = (message: WithdrawalMessage) => {
  */
 export const useCardWithdrawal = ({
   onSuccess,
+  isInFront = () => true,
 }: {
   onSuccess: (outcome: CardMoveOutcome) => void
+  /** The confirmation is in view, in front with the app in the foreground. */
+  isInFront?: () => boolean
 }): CardWithdrawal => {
   const { LL } = useI18nContext()
   const { formatMoneyAmount } = useDisplayCurrency()
@@ -306,11 +309,13 @@ export const useCardWithdrawal = ({
       ? onKeptUnreadable(ctx)
       : onSwipe(before, ctx)
     while (transition) {
-      /** A message for a confirmation no longer on screen reaches nobody: what it would
-       *  keep as told stays as it was, and the next swipe tells it again. Support still
-       *  hears of a withdrawal in review. A question keeps nothing. */
+      /** A message for a confirmation out of view, left, covered or with the app in the
+       *  background, reaches nobody: what it would keep as told stays as it was, and the
+       *  next swipe tells it again. Support still hears of a withdrawal in review. A
+       *  question keeps nothing. */
       const { step } = transition
-      const isToNobody = !isMounted.current && step.kind === "tell"
+      const isInView = isMounted.current && isInFront()
+      const isToNobody = !isInView && step.kind === "tell"
       if (isToNobody) {
         reportIfInReview(step.message)
         return

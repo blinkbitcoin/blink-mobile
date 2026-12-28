@@ -9,7 +9,7 @@ import { ConversionConfirmationScreen } from '@app/screens/conversion-flow';
 import { useNavigation } from '@react-navigation/native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type React from 'react';
-import { Text, TouchableOpacity } from 'react-native';
+import { AppState, type AppStateStatus, Text, TouchableOpacity } from 'react-native';
 import { State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
@@ -1443,6 +1443,58 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       isFocusedMock.mockReturnValue(true);
       focusAgain();
       expect(outcomeShown).toHaveBeenCalledTimes(1);
+    });
+
+    /** The app in the background as the move ends, and maybe closed before the member
+     *  comes back: nothing counts as seen until they do. */
+    describe('with the app in the background', () => {
+      let appState: AppStateStatus = 'background';
+      let onAppStateChange: (state: AppStateStatus) => void = () => undefined;
+      const originalCurrentState = Object.getOwnPropertyDescriptor(AppState, 'currentState');
+      beforeEach(() => {
+        appState = 'background';
+        Object.defineProperty(AppState, 'currentState', {
+          get: () => appState,
+          configurable: true,
+        });
+        jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+          onAppStateChange = listener;
+          return { remove: jest.fn() };
+        });
+      });
+      afterEach(() => {
+        jest.restoreAllMocks();
+        if (originalCurrentState) {
+          Object.defineProperty(AppState, 'currentState', originalCurrentState);
+        }
+      });
+
+      it('waits, and is kept once the app is back in the foreground', () => {
+        withSeen();
+        renderWith(routeFor('BTC', 'CARD'));
+
+        succeed();
+        expect(outcomeShown).not.toHaveBeenCalled();
+        expect(dispatchMock).not.toHaveBeenCalled();
+
+        appState = 'active';
+        act(() => onAppStateChange('active'));
+
+        expect(outcomeShown).toHaveBeenCalledTimes(1);
+        expect(dispatchMock).toHaveBeenCalledTimes(1);
+      });
+
+      it("tells the card move it's out of view, so a message keeps nothing as told", () => {
+        withSeen();
+        renderWith(routeFor('BTC', 'CARD'));
+        const { isInFront } = mockCardTopUp.mock.calls[0][0] as {
+          isInFront: () => boolean;
+        };
+
+        expect(isInFront()).toBe(false);
+        appState = 'active';
+        expect(isInFront()).toBe(true);
+      });
     });
 
     it("isn't kept when the member left the confirmation first", () => {

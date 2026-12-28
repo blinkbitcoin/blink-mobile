@@ -690,6 +690,23 @@ describe("useCardTopUp", () => {
 describe("useCardTopUp after leaving the screen or restarting the app", () => {
   beforeEach(resetMocks)
 
+  /** Covered by another screen, or with the app in the background: the member sees
+   *  nothing, so a message keeps nothing as told. */
+  it("keeps a deposit it would tell arrived while the confirmation is out of view", async () => {
+    keep(keptAttempt({ paidAs: "done", isOutcomeShown: false }))
+    mockReadDeposit.mockResolvedValue(
+      depositAt(CardCollateralDepositIntentStatus.Consumed),
+    )
+    const { result } = renderHook(() =>
+      useCardTopUp({ onSuccess, isInFront: () => false }),
+    )
+
+    await run(result)
+
+    expect(await kept()).toMatchObject({ intentId: "intent-0", paidAs: "done" })
+    expect(mockCreate).not.toHaveBeenCalled()
+  })
+
   /** The member left before the success screen, swiped again and was told to try again
    *  in a few minutes, and did so after blink-card credited the deposit. */
   it("tells a deposit told as still being confirmed arrived once credited, sending nothing more", async () => {

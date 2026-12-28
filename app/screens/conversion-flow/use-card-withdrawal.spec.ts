@@ -1085,6 +1085,19 @@ describe("useCardWithdrawal with a move kept until its outcome is seen", () => {
     expect(await kept()).toBeNull()
   })
 
+  /** Covered by another screen, or with the app in the background. */
+  it("keeps one it would tell went through while the confirmation is out of view", async () => {
+    const first = await answeredOnce(CardCollateralWithdrawalStatus.Completed)
+    first.unmount()
+
+    const second = renderHook(() =>
+      useCardWithdrawal({ onSuccess, isInFront: () => false }),
+    )
+    await run(second.result)
+
+    expect(await kept()).toMatchObject({ answeredAs: "done", isOutcomeShown: false })
+  })
+
   it("asks blink-card again for one left on its way, tells it's still being confirmed, and keeps it unseen", async () => {
     const first = await answeredOnce(CardCollateralWithdrawalStatus.Processing)
     first.unmount()

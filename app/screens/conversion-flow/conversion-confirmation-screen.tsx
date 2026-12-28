@@ -25,7 +25,7 @@ import {
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { AppState, type AppStateStatus, TouchableOpacity, View } from 'react-native';
 import { PanGestureHandler, ScrollView } from 'react-native-gesture-handler';
 import { CardMoveConfirmationModal } from './card-move-confirmation-modal';
 import { ConversionFeeRow } from './conversion-fee-row';
@@ -36,6 +36,11 @@ import { settlementCurrencyOf, type TransferBalance } from './transfer-balances'
 type Props = {
   route: RouteProp<RootStackParamList, 'conversionConfirmation'>;
 };
+
+/** The app's states in which nothing on screen is seen: in the background, or covered
+ *  by the system on its way there. */
+const OUT_OF_VIEW_APP_STATES: readonly AppStateStatus[] = ['background', 'inactive'];
+const isAppInForeground = () => !OUT_OF_VIEW_APP_STATES.includes(AppState.currentState);
 
 export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
   const {
@@ -122,29 +127,40 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
     });
   };
 
+  /** The member sees this screen: it's in front, with the app in the foreground. Only
+   *  then is an outcome shown, and only then does it count as seen. */
+  const isInFront = () => navigation.isFocused() && isAppInForeground();
+
   /** A move that ends while another screen covers this one, such as the lock screen after
-   *  a minute away, shows its success once this one is back. One that ends after the
-   *  member left this confirmation leaves them where they are. */
+   *  a minute away, or while the app is in the background, shows its success once this
+   *  one is back in view. One that ends after the member left this confirmation leaves
+   *  them where they are. */
   const pendingSuccess = useRef<CardMoveOutcome | undefined>(undefined);
   const showSuccessLatest = useRef(showSuccess);
   showSuccessLatest.current = showSuccess;
   const navigateToSuccess = (outcome: CardMoveOutcome = CardMoveOutcome.Done) => {
-    if (navigation.isFocused()) {
+    if (isInFront()) {
       showSuccess(outcome);
       return;
     }
     pendingSuccess.current = outcome;
   };
-  useEffect(
-    () =>
-      navigation.addListener('focus', () => {
-        const outcome = pendingSuccess.current;
-        if (outcome === undefined) return;
-        pendingSuccess.current = undefined;
-        showSuccessLatest.current(outcome);
-      }),
-    [navigation],
-  );
+  useEffect(() => {
+    const showPendingSuccess = () => {
+      const outcome = pendingSuccess.current;
+      const isInView = navigation.isFocused() && isAppInForeground();
+      const isShowable = outcome !== undefined && isInView;
+      if (!isShowable) return;
+      pendingSuccess.current = undefined;
+      showSuccessLatest.current(outcome);
+    };
+    const stopFocus = navigation.addListener('focus', showPendingSuccess);
+    const appState = AppState.addEventListener('change', showPendingSuccess);
+    return () => {
+      stopFocus();
+      appState.remove();
+    };
+  }, [navigation]);
   /** A held move's question shows only while this screen is the one in front: never over
    *  the lock screen. */
   const isScreenFocused = useIsFocused();
@@ -157,8 +173,8 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
   });
 
   const intraLedgerConversion = useIntraLedgerConversion({ onSuccess: navigateToSuccess });
-  const cardTopUp = useCardTopUp({ onSuccess: navigateToSuccess });
-  const cardWithdrawal = useCardWithdrawal({ onSuccess: navigateToSuccess });
+  const cardTopUp = useCardTopUp({ onSuccess: navigateToSuccess, isInFront });
+  const cardWithdrawal = useCardWithdrawal({ onSuccess: navigateToSuccess, isInFront });
 
   /** A card move's sats, priced once when the confirmation opens. A retry after a lost
    *  answer then goes out with the same sats, so it pays the same invoice or asks for the

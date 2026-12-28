@@ -191,8 +191,11 @@ type Move = { ownerId: string; ctx: TopUpContext; deadline: CardMoveDeadline }
  */
 export const useCardTopUp = ({
   onSuccess,
+  isInFront = () => true,
 }: {
   onSuccess: (outcome: CardMoveOutcome) => void
+  /** The confirmation is in view, in front with the app in the foreground. */
+  isInFront?: () => boolean
 }): CardTopUp => {
   const { LL } = useI18nContext()
   const readOwner = useCardMoveOwner()
@@ -416,9 +419,11 @@ export const useCardTopUp = ({
     const isUnreadableConfirmed = move.ctx.acknowledgement?.kind === "unreadable"
     let unreadableLeft = isUnreadableConfirmed ? unreadable : NONE_UNREADABLE
     while (transition) {
-      /** A message or question for a confirmation no longer on screen reaches nobody: what
-       *  it would keep as told stays as it was, and the next swipe tells it again. */
-      const isToNobody = !isMounted.current && isToTheMember(transition)
+      /** A message or question for a confirmation out of view, left, covered or with the
+       *  app in the background, reaches nobody: what it would keep as told stays as it
+       *  was, and the next swipe tells it again. */
+      const isInView = isMounted.current && isInFront()
+      const isToNobody = !isInView && isToTheMember(transition)
       if (isToNobody) return
       await keep({
         ownerId: move.ownerId,
