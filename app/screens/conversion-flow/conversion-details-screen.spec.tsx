@@ -3310,4 +3310,58 @@ describe('Switching the source with the pills while the display amount is typed'
       }),
     );
   });
+
+  /** Review right after a pill switch, before the number pad settles. */
+  it('sends no amount from before a switch, and the amount set after it', async () => {
+    const Wrapper = createTestWrapper(
+      createGraphQLMocks({ btcBalance: 100000, usdBalance: 50000 }),
+    );
+    const screen = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('convert-100%')).toBeTruthy();
+    });
+    const reviewSettles = async () => {
+      act(() => {
+        jest.advanceTimersByTime(1500);
+      });
+      await waitFor(
+        () => {
+          expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(false);
+        },
+        { timeout: 3000 },
+      );
+    };
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('convert-100%'));
+    });
+    await reviewSettles();
+
+    act(() => {
+      screen.UNSAFE_getAllByType(WalletAmountRow)[1].props.onPillPress();
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('next-button'));
+    });
+    expect(mockNavigate).not.toHaveBeenCalledWith('conversionConfirmation', expect.anything());
+
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('convert-50%'));
+    });
+    await reviewSettles();
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('next-button'));
+    });
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith(
+      'conversionConfirmation',
+      expect.objectContaining({
+        moneyAmount: expect.objectContaining({ amount: 50000 }),
+      }),
+    );
+  });
 });

@@ -648,6 +648,7 @@ const ConversionDetailsScreenContent = ({
     setIsTyping,
     setSelectedPercent,
     setInitialAmount,
+    setMoneyAmount,
     saveSource,
   });
 

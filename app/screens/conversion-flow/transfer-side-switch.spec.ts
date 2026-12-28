@@ -47,6 +47,7 @@ const setters = {
   setIsTyping: jest.fn(),
   setSelectedPercent: jest.fn(),
   setInitialAmount: jest.fn(),
+  setMoneyAmount: jest.fn(),
   saveSource: jest.fn(),
 }
 
@@ -83,6 +84,7 @@ describe("transferSideSwitch", () => {
     expect(setters.setLockFormattingInputId).toHaveBeenCalledWith(null)
     expect(setters.setIsTyping).toHaveBeenCalledWith(false)
     expect(setters.setInitialAmount).toHaveBeenCalledWith(zeroDollars)
+    expect(setters.setMoneyAmount).toHaveBeenCalledWith(zeroDollars)
     expect(setters.setFocusedInputValues).toHaveBeenCalledWith({
       ...inputValues.fromInput,
       id: ConvertInputType.FROM,

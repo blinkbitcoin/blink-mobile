@@ -24,6 +24,8 @@ type Params = TransferSides & {
   setIsTyping: (isTyping: boolean) => void
   setSelectedPercent: (percent: number | null) => void
   setInitialAmount: (amount: MoneyAmount<WalletOrDisplayCurrency>) => void
+  /** The amount Review validates and sends. */
+  setMoneyAmount: (amount: MoneyAmount<WalletOrDisplayCurrency>) => void
   /** Keeps a new source for the next visit, as the flip does. */
   saveSource: (source: TransferWallet) => void
 }
@@ -32,8 +34,8 @@ type Params = TransferSides & {
  * The pills that switch a side of the Transfer to another balance. Another balance on
  * either side starts the amount over in the new source, focused there, since the one
  * typed was in the other balance's currency, and the digits typed next must mean what
- * the number pad starts from. A new source is kept for the next visit, outside a top-up
- * of the card.
+ * the number pad starts from. The amount Review sends is cleared with it. A new source is
+ * kept for the next visit, outside a top-up of the card.
  */
 export const transferSideSwitch = ({
   fromWallet,
@@ -49,6 +51,7 @@ export const transferSideSwitch = ({
   setIsTyping,
   setSelectedPercent,
   setInitialAmount,
+  setMoneyAmount,
   saveSource,
 }: Params) => {
   const restartWith = (next: TransferSides) => {
@@ -71,6 +74,9 @@ export const transferSideSwitch = ({
       amount: zeroFromAmount,
     })
     setInitialAmount(zeroFromAmount)
+    /** Cleared at once, not when the number pad settles: Review right after the switch
+     *  has no amount to send. */
+    setMoneyAmount(zeroFromAmount)
   }
 
   return transferPillHandlers({
