@@ -1,3 +1,4 @@
+import { it } from "@jest/globals"
 import nodeCrypto from "crypto"
 
 jest.mock("react-native-quick-crypto", () => {
@@ -20,12 +21,24 @@ jest.mock("react-native-quick-crypto", () => {
 import {
   BackupPayloadError,
   BackupPayloadErrorReason,
+  BackupProtection,
   buildBackupPayload,
   isEncryptedBackup,
+  needsNewerVersion,
+  normalizeBackupPassword,
   parseBackupMetadata,
   parseBackupPayload,
   parseEncryptedBackupPayload,
 } from "@app/utils/backup-payload"
+
+const reasonOf = (fn: () => unknown): string | undefined => {
+  try {
+    fn()
+  } catch (err) {
+    return err instanceof BackupPayloadError ? err.reason : undefined
+  }
+  return undefined
+}
 
 describe("spark backup format", () => {
   const mnemonic =
@@ -175,7 +188,7 @@ describe("spark backup format", () => {
     }
   })
 
-  it("throws BackupPayloadError with reason='unsupported-cipher' on unknown cipher", () => {
+  it("throws BackupPayloadError with reason='needs-newer-version' on unknown cipher", () => {
     const raw = JSON.stringify({
       version: 1,
       walletIdentifier,
@@ -193,7 +206,7 @@ describe("spark backup format", () => {
     } catch (err) {
       expect(err).toBeInstanceOf(BackupPayloadError)
       expect((err as BackupPayloadError).reason).toBe(
-        BackupPayloadErrorReason.UnsupportedCipher,
+        BackupPayloadErrorReason.NeedsNewerVersion,
       )
     }
   })
@@ -355,7 +368,7 @@ describe("spark backup format", () => {
         createdAt: number
       }
 
-      expect(payload.version).toBe(1)
+      expect(payload.version).toBe(2)
       expect(payload.walletIdentifier).toBe(walletIdentifier)
       expect(typeof payload.createdAt).toBe("number")
     })
@@ -385,11 +398,12 @@ describe("spark backup format", () => {
       const raw = buildBackupPayload(mnemonic, { walletIdentifier, lightningAddress })
 
       expect(parseBackupMetadata(raw)).toEqual({
-        version: 1,
+        version: 2,
         walletIdentifier,
         lightningAddress,
         createdAt: expect.any(Number),
         encrypted: false,
+        protection: BackupProtection.None,
       })
     })
 
@@ -401,11 +415,12 @@ describe("spark backup format", () => {
       })
 
       expect(parseBackupMetadata(raw)).toEqual({
-        version: 1,
+        version: 2,
         walletIdentifier,
         lightningAddress,
         createdAt: expect.any(Number),
         encrypted: true,
+        protection: BackupProtection.Password,
       })
     })
 
@@ -417,6 +432,218 @@ describe("spark backup format", () => {
       const raw = JSON.stringify({ version: 1, mnemonic, encrypted: false })
 
       expect(parseBackupMetadata(raw)).toBeNull()
+    })
+  })
+
+  describe("version 2", () => {
+    it("writes version 2 with protection 'none' for a backup without a password", () => {
+      const payload = JSON.parse(buildBackupPayload(mnemonic, { walletIdentifier })) as {
+        version: number
+        protection: string
+        encrypted: boolean
+      }
+
+      expect(payload.version).toBe(2)
+      expect(payload.protection).toBe("none")
+      expect(payload.encrypted).toBe(false)
+    })
+
+    it("writes protection 'password' and keeps encrypted: true, so an older app still restores it", () => {
+      const payload = JSON.parse(
+        buildBackupPayload(mnemonic, { walletIdentifier, password: "ValidPass1234!" }),
+      ) as { protection: string; encrypted: boolean }
+
+      expect(payload.protection).toBe("password")
+      expect(payload.encrypted).toBe(true)
+    })
+
+    it("writes no protection field into a version-1 file", () => {
+      const payload = JSON.parse(
+        buildBackupPayload(mnemonic, { walletIdentifier, version: 1 }),
+      ) as { protection?: string }
+
+      expect(payload.protection).toBeUndefined()
+    })
+
+    it("opens with the password however it is spaced", () => {
+      const raw = buildBackupPayload(mnemonic, {
+        walletIdentifier,
+        password: "velvet lantern pebble harbor violin",
+      })
+
+      expect(
+        parseEncryptedBackupPayload(raw, " velvet  lantern pebble   harbor violin "),
+      ).toEqual({ mnemonic })
+    })
+
+    it("opens with the password however its accents are composed", () => {
+      const composed = "caf\u00e9 mi billetera segura"
+      const decomposed = "cafe\u0301 mi billetera segura"
+      const raw = buildBackupPayload(mnemonic, { walletIdentifier, password: decomposed })
+
+      expect(parseEncryptedBackupPayload(raw, composed)).toEqual({ mnemonic })
+    })
+
+    it("derives the key from the normalized password, which an older app types as is", () => {
+      const raw = buildBackupPayload(mnemonic, {
+        walletIdentifier,
+        password: "velvet  lantern pebble harbor violin ",
+      })
+      const payload = JSON.parse(raw) as { iv: string; data: string; salt: string }
+
+      const key = nodeCrypto.pbkdf2Sync(
+        "velvet lantern pebble harbor violin",
+        Buffer.from(payload.salt, "base64"),
+        600_000,
+        16,
+        "sha256",
+      )
+      const encrypted = Buffer.from(payload.data, "base64")
+      const decipher = nodeCrypto.createDecipheriv(
+        "aes-128-gcm",
+        key,
+        Buffer.from(payload.iv, "base64"),
+      )
+      decipher.setAuthTag(encrypted.subarray(encrypted.length - 16))
+      const decrypted = Buffer.concat([
+        decipher.update(encrypted.subarray(0, encrypted.length - 16)),
+        decipher.final(),
+      ]).toString("utf8")
+
+      expect(decrypted).toBe(mnemonic)
+    })
+
+    it("still refuses a different password", () => {
+      const raw = buildBackupPayload(mnemonic, {
+        walletIdentifier,
+        password: "velvet lantern pebble harbor violin",
+      })
+
+      expect(reasonOf(() => parseEncryptedBackupPayload(raw, "velvet lantern"))).toBe(
+        BackupPayloadErrorReason.WrongPassword,
+      )
+    })
+  })
+
+  describe("version 1", () => {
+    it("uses the password exactly as typed", () => {
+      const raw = buildBackupPayload(mnemonic, {
+        walletIdentifier,
+        password: "mi billetera  segura 2024",
+        version: 1,
+      })
+
+      expect(
+        reasonOf(() => parseEncryptedBackupPayload(raw, "mi billetera segura 2024")),
+      ).toBe(BackupPayloadErrorReason.WrongPassword)
+      expect(parseEncryptedBackupPayload(raw, "mi billetera  segura 2024")).toEqual({
+        mnemonic,
+      })
+    })
+
+    it("reads the protection from encrypted", () => {
+      const plain = buildBackupPayload(mnemonic, { walletIdentifier, version: 1 })
+      const protectedRaw = buildBackupPayload(mnemonic, {
+        walletIdentifier,
+        password: "ValidPass1234!",
+        version: 1,
+      })
+
+      expect(parseBackupMetadata(plain)?.protection).toBe(BackupProtection.None)
+      expect(parseBackupMetadata(protectedRaw)?.protection).toBe(
+        BackupProtection.Password,
+      )
+      expect(isEncryptedBackup(protectedRaw)).toBe(true)
+    })
+  })
+
+  describe("normalizeBackupPassword", () => {
+    it("trims, collapses runs of spaces and composes to NFC", () => {
+      expect(normalizeBackupPassword("  a  b   c ")).toBe("a b c")
+      expect(normalizeBackupPassword("cafe\u0301")).toBe("caf\u00e9")
+    })
+
+    it("keeps single spaces and case", () => {
+      expect(normalizeBackupPassword("Velvet Lantern")).toBe("Velvet Lantern")
+    })
+  })
+
+  describe("a file from a newer app", () => {
+    const crypto = {
+      encrypted: true,
+      cipher: "AES-128-GCM",
+      kdf: { name: "PBKDF2", iterations: 600_000, digest: "SHA-256", keyLen: 16 },
+      data: "ZW5jcnlwdGVk",
+      iv: "aXY=",
+      salt: "c2FsdA==",
+    }
+    const file = (fields: Record<string, unknown>) =>
+      JSON.stringify({ walletIdentifier, createdAt: 1, ...fields })
+
+    const newer: ReadonlyArray<[string, string]> = [
+      ["an unknown version", file({ version: 3, encrypted: false, mnemonic })],
+      ["a passkey file (not supported yet)", file({ version: 2, protection: "passkey" })],
+      ["a version-2 file without a protection", file({ version: 2, mnemonic })],
+      [
+        "an unknown key method",
+        file({
+          version: 2,
+          protection: "password",
+          ...crypto,
+          kdf: { ...crypto.kdf, name: "argon2id" },
+        }),
+      ],
+      [
+        "more key rounds",
+        file({
+          version: 2,
+          protection: "password",
+          ...crypto,
+          kdf: { ...crypto.kdf, iterations: 1_000_000 },
+        }),
+      ],
+      [
+        "a version-2 password file without a key method",
+        file({ version: 2, protection: "password", ...crypto, kdf: undefined }),
+      ],
+      ["an unknown cipher", file({ version: 1, ...crypto, cipher: "AES-256-GCM" })],
+    ]
+
+    it.each(newer)("is recognized for %s", (_label, raw) => {
+      expect(needsNewerVersion(raw)).toBe(true)
+    })
+
+    it.each(newer)("is never decrypted for %s", (_label, raw) => {
+      expect(reasonOf(() => parseEncryptedBackupPayload(raw, "anyPassword"))).toBe(
+        BackupPayloadErrorReason.NeedsNewerVersion,
+      )
+    })
+
+    it("is refused by parseBackupPayload", () => {
+      expect(
+        reasonOf(() =>
+          parseBackupPayload(file({ version: 3, encrypted: false, mnemonic })),
+        ),
+      ).toBe(BackupPayloadErrorReason.NeedsNewerVersion)
+    })
+
+    it("has no known protection in its metadata", () => {
+      expect(parseBackupMetadata(file({ version: 3 }))?.protection).toBeNull()
+    })
+
+    it("isn't reported for files this app reads", () => {
+      expect(needsNewerVersion(buildBackupPayload(mnemonic, { walletIdentifier }))).toBe(
+        false,
+      )
+      expect(
+        needsNewerVersion(
+          buildBackupPayload(mnemonic, { walletIdentifier, password: "ValidPass1234!" }),
+        ),
+      ).toBe(false)
+      expect(needsNewerVersion(file({ version: 1, ...crypto, kdf: undefined }))).toBe(
+        false,
+      )
+      expect(needsNewerVersion("not json {{{")).toBe(false)
     })
   })
 })

@@ -80,6 +80,9 @@ export const useICloudBackup = () => {
     ): Promise<CloudBackupUploadResult> => {
       setLoading(true)
       try {
+        /** iCloud files are addressed by name, so a replace can't write a second file
+         *  beside the old one. The write is atomic instead (a temporary file, then a
+         *  rename), which keeps the old backup whole until the new one is saved. */
         await uploadAppDataFile({ content, fileName })
         return { success: true }
       } catch (err) {

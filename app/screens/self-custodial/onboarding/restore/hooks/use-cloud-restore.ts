@@ -10,6 +10,7 @@ import {
   BackupPayloadError,
   BackupPayloadErrorReason,
   isEncryptedBackup,
+  needsNewerVersion,
   parseBackupMetadata,
   parseBackupPayload,
   parseEncryptedBackupPayload,
@@ -27,6 +28,8 @@ const CloudStep = {
   Password: "password",
   Cancelled: "cancelled",
   Error: "error",
+  /** Written by a newer app: no password is asked and nothing is decrypted. */
+  NeedsNewerVersion: "needs-newer-version",
 } as const
 
 type CloudStep = (typeof CloudStep)[keyof typeof CloudStep]
@@ -120,6 +123,10 @@ export const useCloudRestore = () => {
   const proceedWithBackup = useCallback(
     async (content: string, offered: ReadonlyArray<CloudBackupEntry>) => {
       setEntries(offered)
+      if (needsNewerVersion(content)) {
+        setStep(CloudStep.NeedsNewerVersion)
+        return
+      }
       if (isEncryptedBackup(content)) {
         setBackupContent(content)
         setStep(CloudStep.Password)
@@ -294,7 +301,14 @@ export const useCloudRestore = () => {
     restoreStatus === RestoreWalletStatus.Restoring ||
     cloudLoading
 
-  const hasError = step === CloudStep.Error || restoreStatus === RestoreWalletStatus.Error
+  const isNeedsNewerVersion = step === CloudStep.NeedsNewerVersion
+
+  /** Until the screen has its own "needs a newer version" sheet, a newer file shows
+   *  the restore failure with its way out to the phrase. */
+  const hasError =
+    step === CloudStep.Error ||
+    isNeedsNewerVersion ||
+    restoreStatus === RestoreWalletStatus.Error
 
   return {
     step,
@@ -304,6 +318,7 @@ export const useCloudRestore = () => {
     isCancelled: step === CloudStep.Cancelled,
     isPicker: step === CloudStep.Picker,
     isPassword: step === CloudStep.Password,
+    isNeedsNewerVersion,
     entries,
     password,
     setPassword,

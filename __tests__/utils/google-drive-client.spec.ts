@@ -1,6 +1,7 @@
 import { CloudBackupErrorReason as DriveErrorReason } from "@app/types/cloud-backup"
 import {
   buildMultipartBody,
+  deleteAppDataFile,
   downloadAppDataFile,
   DriveError,
   findAppDataFile,
@@ -253,6 +254,60 @@ describe("google drive client", () => {
     )
   })
 
+  it("asks for the newest file first, so a leftover older copy is never picked", async () => {
+    ;(global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => ({ files: [{ id: "newest" }, { id: "older" }] }),
+    })
+
+    const fileId = await findAppDataFile("backup.json", "token")
+
+    expect(fileId).toBe("newest")
+    expect(global.fetch).toHaveBeenCalledWith(
+      expect.stringContaining("orderBy=modifiedTime%20desc"),
+      expect.anything(),
+    )
+  })
+
+  describe("deleteAppDataFile", () => {
+    it("deletes the file by id", async () => {
+      ;(global.fetch as jest.Mock).mockResolvedValue({ ok: true, status: 204 })
+
+      await deleteAppDataFile("file-123", "token")
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        "https://www.googleapis.com/drive/v3/files/file-123",
+        expect.objectContaining({
+          method: "DELETE",
+          headers: { Authorization: "Bearer token" },
+        }),
+      )
+    })
+
+    it("treats a file that is already gone as deleted", async () => {
+      ;(global.fetch as jest.Mock).mockResolvedValue({
+        ok: false,
+        status: 404,
+        text: async () => "Not Found",
+      })
+
+      await expect(deleteAppDataFile("file-123", "token")).resolves.toBeUndefined()
+    })
+
+    it("throws DriveError on any other failure", async () => {
+      ;(global.fetch as jest.Mock).mockResolvedValue({
+        ok: false,
+        status: 401,
+        text: async () => "Unauthorized",
+      })
+
+      const error = await deleteAppDataFile("file-123", "token").catch((e) => e)
+
+      expect(error).toBeInstanceOf(DriveError)
+      expect(error.reason).toBe(DriveErrorReason.Auth)
+    })
+  })
+
   describe("listAppDataFiles", () => {
     it("queries appDataFolder with name-contains and trashed filter", async () => {
       ;(global.fetch as jest.Mock).mockResolvedValue({
@@ -289,6 +344,26 @@ describe("google drive client", () => {
 
       expect(entries).toEqual([
         { id: "file-1", name: "blink-spark-backup-blink-pubkey1.json" },
+        { id: "file-2", name: "blink-spark-backup-blink-pubkey2.json" },
+      ])
+    })
+
+    it("keeps only the newest file of each name", async () => {
+      ;(global.fetch as jest.Mock).mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          files: [
+            { id: "new-1", name: "blink-spark-backup-blink-pubkey1.json" },
+            { id: "file-2", name: "blink-spark-backup-blink-pubkey2.json" },
+            { id: "old-1", name: "blink-spark-backup-blink-pubkey1.json" },
+          ],
+        }),
+      })
+
+      const entries = await listAppDataFiles("blink-spark-backup-blink-", "token")
+
+      expect(entries).toEqual([
+        { id: "new-1", name: "blink-spark-backup-blink-pubkey1.json" },
         { id: "file-2", name: "blink-spark-backup-blink-pubkey2.json" },
       ])
     })

@@ -1,3 +1,4 @@
+import { it } from "@jest/globals"
 import { act, renderHook, waitFor } from "@testing-library/react-native"
 
 import { useCloudRestore } from "@app/screens/self-custodial/onboarding/restore/hooks/use-cloud-restore"
@@ -122,6 +123,7 @@ const buildEncryptedBackup = (walletIdentifier: string, mnemonic: string) =>
     version: 1,
     walletIdentifier,
     encrypted: true,
+    cipher: "AES-128-GCM",
     mnemonic,
     data: "enc",
     iv: "iv",
@@ -133,6 +135,7 @@ beforeEach(() => {
   mockRequestRestore.mockResolvedValue(undefined)
 })
 
+// eslint-disable-next-line max-lines-per-function
 describe("useCloudRestore", () => {
   it("shows not-found when no backups are listed", async () => {
     mockListBackups.mockResolvedValue({
@@ -584,39 +587,98 @@ describe("useCloudRestore", () => {
     expect(mockRecordError).toHaveBeenCalled()
   })
 
-  it("falls to Error (not wrong-password) when decrypt fails with reason='unsupported-cipher'", async () => {
-    const mockParseEncrypted = jest.requireMock(
-      "@app/utils/backup-payload",
-    ).parseEncryptedBackupPayload
-    mockParseEncrypted.mockImplementationOnce(() => {
-      throw new BackupPayloadError(
-        BackupPayloadErrorReason.UnsupportedCipher,
-        "Unsupported cipher: AES-256-CBC",
-      )
-    })
+  describe("a backup written by a newer app", () => {
+    const newerBackups: ReadonlyArray<[string, Record<string, unknown>]> = [
+      ["an unknown version", { version: 3, encrypted: false, mnemonic: "words" }],
+      [
+        "an unknown protection",
+        { version: 2, protection: "passkey", data: "enc", iv: "iv", salt: "salt" },
+      ],
+      [
+        "an unknown cipher",
+        {
+          version: 1,
+          encrypted: true,
+          cipher: "AES-256-CBC",
+          data: "enc",
+          iv: "iv",
+          salt: "salt",
+        },
+      ],
+      [
+        "an unknown key method",
+        {
+          version: 2,
+          protection: "password",
+          encrypted: true,
+          cipher: "AES-128-GCM",
+          kdf: { name: "argon2id", iterations: 3, digest: "SHA-256", keyLen: 16 },
+          data: "enc",
+          iv: "iv",
+          salt: "salt",
+        },
+      ],
+    ]
 
-    mockListBackups.mockResolvedValue({
-      success: true,
-      entries: [{ id: "file-1", name: "blink-spark-backup-main-pubkey1.json" }],
-      accessToken: "token",
-    })
-    mockDownloadById.mockResolvedValue({
-      success: true,
-      content: buildEncryptedBackup("pubkey1", "x"),
-    })
+    it.each(newerBackups)(
+      "with %s asks for no password and decrypts nothing",
+      async (_label, fields) => {
+        mockListBackups.mockResolvedValue({
+          success: true,
+          entries: [{ id: "file-1", name: "blink-spark-backup-main-pubkey1.json" }],
+          accessToken: "token",
+        })
+        mockDownloadById.mockResolvedValue({
+          success: true,
+          content: JSON.stringify({ walletIdentifier: "pubkey1", ...fields }),
+        })
 
-    const { result } = renderHook(() => useCloudRestore())
+        const { result } = renderHook(() => useCloudRestore())
 
-    await waitFor(() => {
-      expect(result.current.isPassword).toBe(true)
+        await waitFor(() => {
+          expect(result.current.isNeedsNewerVersion).toBe(true)
+        })
+
+        const mockParseEncrypted = jest.requireMock(
+          "@app/utils/backup-payload",
+        ).parseEncryptedBackupPayload
+        expect(result.current.isPassword).toBe(false)
+        expect(result.current.hasError).toBe(true)
+        expect(mockParseEncrypted).not.toHaveBeenCalled()
+        expect(mockRequestRestore).not.toHaveBeenCalled()
+      },
+    )
+
+    it("is refused when picked from several backups", async () => {
+      mockListBackups.mockResolvedValue({
+        success: true,
+        entries: [
+          { id: "file-1", name: "blink-spark-backup-main-pubkey1.json" },
+          { id: "file-2", name: "blink-spark-backup-main-pubkey2.json" },
+        ],
+        accessToken: "token",
+      })
+      mockDownloadById.mockImplementation(async (fileId: string) => ({
+        success: true,
+        content:
+          fileId === "file-1"
+            ? JSON.stringify({ version: 3, walletIdentifier: "pubkey1" })
+            : buildPlainBackup("pubkey2", "words two"),
+      }))
+
+      const { result } = renderHook(() => useCloudRestore())
+
+      await waitFor(() => {
+        expect(result.current.isPicker).toBe(true)
+      })
+
+      await act(async () => {
+        await result.current.handlePick(result.current.entries[0])
+      })
+
+      expect(result.current.isNeedsNewerVersion).toBe(true)
+      expect(mockRequestRestore).not.toHaveBeenCalled()
     })
-
-    await act(async () => {
-      await result.current.handleDecrypt()
-    })
-
-    expect(result.current.hasError).toBe(true)
-    expect(result.current.passwordError).toBeNull()
   })
 
   it("falls to Error (not wrong-password) when decrypt fails with reason='invalid-mnemonic'", async () => {
@@ -826,6 +888,7 @@ describe("useCloudRestore", () => {
           walletIdentifier: "pubkey1",
           createdAt: 0,
           encrypted: false,
+          protection: "none",
         },
       })
     })

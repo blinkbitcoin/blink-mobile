@@ -54,6 +54,7 @@ const mockFindAppDataFile = jest.fn()
 const mockUploadAppDataFile = jest.fn()
 const mockDownloadAppDataFile = jest.fn()
 const mockListAppDataFiles = jest.fn()
+const mockDeleteAppDataFile = jest.fn()
 
 jest.mock("@app/utils/google-drive-client", () => {
   const actual = jest.requireActual("@app/utils/google-drive-client")
@@ -64,6 +65,7 @@ jest.mock("@app/utils/google-drive-client", () => {
     downloadAppDataFile: (...args: readonly unknown[]) =>
       mockDownloadAppDataFile(...args),
     listAppDataFiles: (...args: readonly unknown[]) => mockListAppDataFiles(...args),
+    deleteAppDataFile: (...args: readonly unknown[]) => mockDeleteAppDataFile(...args),
   }
 })
 
@@ -551,27 +553,84 @@ describe("useGoogleDriveBackup", () => {
           content: '{"test": true}',
           fileName: "backup.json",
           accessToken: "test-token",
-          existingId: undefined,
         }),
       )
+      expect(mockDeleteAppDataFile).not.toHaveBeenCalled()
     })
 
-    it("updates existing file with PATCH", async () => {
-      mockUploadAppDataFile.mockResolvedValueOnce(undefined)
-
-      const { result } = renderHook(() => useGoogleDriveBackup())
-
+    describe("replacing this wallet's backup", () => {
       const sessionWithFile = { accessToken: "test-token", existingFileId: "file-123" }
 
-      await act(async () => {
-        await result.current.upload('{"test": true}', "backup.json", sessionWithFile)
+      const runUpload = async () => {
+        const { result } = renderHook(() => useGoogleDriveBackup())
+        let uploadResult: Awaited<ReturnType<typeof result.current.upload>> | undefined
+        await act(async () => {
+          uploadResult = await result.current.upload(
+            '{"test": true}',
+            "backup.json",
+            sessionWithFile,
+          )
+        })
+        return uploadResult
+      }
+
+      it("writes a new file, then deletes the old one", async () => {
+        const calls: string[] = []
+        mockUploadAppDataFile.mockImplementationOnce(async () => {
+          calls.push("upload")
+        })
+        mockDeleteAppDataFile.mockImplementationOnce(async () => {
+          calls.push("delete")
+        })
+
+        const uploadResult = await runUpload()
+
+        expect(uploadResult).toEqual({ success: true, accessToken: "test-token" })
+        expect(calls).toEqual(["upload", "delete"])
+        expect(mockUploadAppDataFile).toHaveBeenCalledWith(
+          expect.not.objectContaining({ existingId: expect.anything() }),
+        )
+        expect(mockDeleteAppDataFile).toHaveBeenCalledWith("file-123", "test-token")
       })
 
-      expect(mockUploadAppDataFile).toHaveBeenCalledWith(
-        expect.objectContaining({
-          existingId: "file-123",
-        }),
-      )
+      it("keeps the old file when the new one fails to upload", async () => {
+        mockUploadAppDataFile.mockRejectedValueOnce(
+          new DriveError(DriveErrorReason.Transient, "Drive network error"),
+        )
+
+        const uploadResult = await runUpload()
+
+        expect(uploadResult).toEqual({
+          success: false,
+          reason: DriveErrorReason.Transient,
+        })
+        expect(mockDeleteAppDataFile).not.toHaveBeenCalled()
+      })
+
+      it("still succeeds, and reports, when the old file can't be deleted", async () => {
+        mockUploadAppDataFile.mockResolvedValueOnce(undefined)
+        mockDeleteAppDataFile.mockRejectedValueOnce(
+          new DriveError(DriveErrorReason.Unknown, "Drive delete failed (500)", 500),
+        )
+
+        const uploadResult = await runUpload()
+
+        expect(uploadResult).toEqual({ success: true, accessToken: "test-token" })
+        expect(mockRecordError).toHaveBeenCalled()
+      })
+
+      it("deletes with a token refreshed during the upload", async () => {
+        mockUploadAppDataFile
+          .mockRejectedValueOnce(new DriveError(DriveErrorReason.Auth, "expired", 401))
+          .mockResolvedValueOnce(undefined)
+        mockGetTokens.mockResolvedValue({ accessToken: "refreshed-token", idToken: "t" })
+        mockDeleteAppDataFile.mockResolvedValueOnce(undefined)
+
+        const uploadResult = await runUpload()
+
+        expect(mockDeleteAppDataFile).toHaveBeenCalledWith("file-123", "refreshed-token")
+        expect(uploadResult).toEqual({ success: true, accessToken: "refreshed-token" })
+      })
     })
 
     it("returns auth reason on upload 403", async () => {

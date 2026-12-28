@@ -58,6 +58,7 @@ const ClientOperation = {
   ListQuery: "list query",
   Upload: "upload",
   Download: "download",
+  Delete: "delete",
 } as const
 
 type ClientOperation = (typeof ClientOperation)[keyof typeof ClientOperation]
@@ -116,6 +117,10 @@ export const buildMultipartBody = (
   ].join("\r\n")
 }
 
+/** Newest first: a replace that wrote its new file but failed to delete the old one
+ *  leaves two files with one name, and the new one is the backup. */
+const NEWEST_FIRST = "orderBy=modifiedTime%20desc"
+
 export const findAppDataFile = async (
   fileName: string,
   accessToken: string,
@@ -124,7 +129,7 @@ export const findAppDataFile = async (
   const query = encodeURIComponent(
     `name='${safeName}' and '${DRIVE_APP_DATA_FOLDER}' in parents and trashed = false`,
   )
-  const url = `${DRIVE_FILES_URL}?spaces=${DRIVE_APP_DATA_FOLDER}&q=${query}&fields=files(id)`
+  const url = `${DRIVE_FILES_URL}?spaces=${DRIVE_APP_DATA_FOLDER}&q=${query}&${NEWEST_FIRST}&fields=files(id)`
 
   const response = await driveFetch(url, { headers: authHeader(accessToken) })
   await assertOkOrThrow(response, ClientOperation.Query)
@@ -141,13 +146,20 @@ export const listAppDataFiles = async (
   const query = encodeURIComponent(
     `name contains '${safePrefix}' and '${DRIVE_APP_DATA_FOLDER}' in parents and trashed = false`,
   )
-  const url = `${DRIVE_FILES_URL}?spaces=${DRIVE_APP_DATA_FOLDER}&q=${query}&fields=files(id,name)`
+  const url = `${DRIVE_FILES_URL}?spaces=${DRIVE_APP_DATA_FOLDER}&q=${query}&${NEWEST_FIRST}&fields=files(id,name)`
 
   const response = await driveFetch(url, { headers: authHeader(accessToken) })
   await assertOkOrThrow(response, ClientOperation.ListQuery)
 
   const data = (await response.json()) as { files: ReadonlyArray<AppDataFileEntry> }
-  return data.files.filter((f) => f.name.startsWith(filenamePrefix))
+  /** One entry per name, the newest, so a leftover from a failed replace never shows
+   *  the same wallet twice. */
+  const seen = new Set<string>()
+  return data.files.filter((f) => {
+    if (!f.name.startsWith(filenamePrefix) || seen.has(f.name)) return false
+    seen.add(f.name)
+    return true
+  })
 }
 
 export const uploadAppDataFile = async ({
@@ -187,4 +199,17 @@ export const downloadAppDataFile = async (
   await assertOkOrThrow(response, ClientOperation.Download)
 
   return response.text()
+}
+
+/** A file that is already gone is the outcome the caller wanted, so 404 isn't a failure. */
+export const deleteAppDataFile = async (
+  fileId: string,
+  accessToken: string,
+): Promise<void> => {
+  const response = await driveFetch(`${DRIVE_FILES_URL}/${fileId}`, {
+    method: "DELETE",
+    headers: authHeader(accessToken),
+  })
+  if (response.status === 404) return
+  await assertOkOrThrow(response, ClientOperation.Delete)
 }
