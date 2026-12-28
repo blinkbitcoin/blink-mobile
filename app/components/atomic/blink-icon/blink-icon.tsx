@@ -30,7 +30,6 @@ import Receive from '@app/assets/icons-redesign/receive.svg';
 import Send from '@app/assets/icons-redesign/send.svg';
 import Spinner from '@app/assets/icons-redesign/spinner.svg';
 import Sunglasses from '@app/assets/icons-redesign/sunglasses.svg';
-import TelegramSimple from '@app/assets/icons-redesign/telegram-simple.svg';
 import Upgrade from '@app/assets/icons-redesign/upgrade.svg';
 import VisaPlatinum from '@app/assets/icons-redesign/visa-platinum.svg';
 import WarningWithBackground from '@app/assets/icons-redesign/warning-with-background.svg';
@@ -243,7 +242,6 @@ const customSvgMap = {
   'physical-card': PhysicalCard,
   'privacy-policy': PrivacyPolicy,
   telegram: Telegram,
-  'telegram-simple': TelegramSimple,
   receive: Receive,
   send: Send,
   upgrade: Upgrade,

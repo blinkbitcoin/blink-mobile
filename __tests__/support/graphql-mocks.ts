@@ -27,7 +27,6 @@ import {
   SettingsScreenDocument,
   SupportedCountriesDocument,
   TransactionListForDefaultAccountDocument,
-  UserLoginUpgradeTelegramDocument,
   UserUpdateUsernameDocument,
   WalletOverviewScreenDocument,
 } from '@app/graphql/generated';
@@ -1670,23 +1669,6 @@ const mocks = [
         },
       },
     }),
-  },
-  {
-    request: {
-      query: UserLoginUpgradeTelegramDocument,
-      variables: { input: { phone: '+50375000000', nonce: 'mocked_nonce' } },
-    },
-    result: {
-      data: {
-        userLoginUpgradeTelegram: {
-          success: true,
-          authToken: 'test-token',
-          totpRequired: false,
-          errors: [],
-          __typename: 'UserLoginUpgradeTelegramPayload',
-        },
-      },
-    },
   },
   {
     request: {

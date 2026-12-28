@@ -2,6 +2,7 @@ import { PhoneCodeChannelType } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { PhoneRegistrationValidateScreen } from '@app/screens/phone-auth-screen/phone-registration-validation';
+import type { PhoneLoginChannel } from '@app/screens/phone-auth-screen/request-phone-code-login';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert, type AlertButton } from 'react-native';
 
@@ -66,14 +67,14 @@ const SEND_AGAIN = V.sendAgain();
 const header = (channel: string) => V.header({ channel, phoneNumber: PHONE });
 const otherChannel = (channel: string, other: string) => V.sendViaOtherChannel({ channel, other });
 
-const ROUTE = (channel: PhoneCodeChannelType) =>
+const ROUTE = (channel: PhoneLoginChannel) =>
   ({
     key: 'phoneRegistrationValidate',
     name: 'phoneRegistrationValidate',
     params: { phone: PHONE, channel },
   }) as const;
 
-const renderScreen = async (channel: PhoneCodeChannelType = PhoneCodeChannelType.Sms) => {
+const renderScreen = async (channel: PhoneLoginChannel = PhoneCodeChannelType.Sms) => {
   const view = await render(
     <ContextForScreen>
       <PhoneRegistrationValidateScreen route={ROUTE(channel)} />

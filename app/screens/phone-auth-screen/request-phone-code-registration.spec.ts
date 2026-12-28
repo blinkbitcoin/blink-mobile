@@ -1,5 +1,5 @@
 import { PhoneCodeChannelType } from '@app/graphql/generated';
-
+import type { PhoneLoginChannel } from '@app/screens/phone-auth-screen/request-phone-code-login';
 import {
   ErrorType,
   PhoneCodeChannelToFriendlyName,
@@ -321,7 +321,7 @@ describe('useRequestPhoneCodeRegistration — userSubmitPhoneNumber', () => {
 
   const submit = async (
     result: { current: ReturnType<typeof useRequestPhoneCodeRegistration> },
-    channel: PhoneCodeChannelType,
+    channel: PhoneLoginChannel,
   ) => {
     await act(async () => {
       await result.current.userSubmitPhoneNumber(channel);
@@ -505,7 +505,7 @@ describe('useRequestPhoneCodeRegistration — userSubmitPhoneNumber', () => {
     });
     const { result } = await typeNumber('US', '6502530000');
 
-    await submit(result, undefined as unknown as PhoneCodeChannelType);
+    await submit(result, undefined as unknown as PhoneLoginChannel);
 
     expect(result.current.phoneCodeChannel).toBe(PhoneCodeChannelType.Sms);
     // Looks off: with no channel the WhatsApp/SMS support checks are skipped and

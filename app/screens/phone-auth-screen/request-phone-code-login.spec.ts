@@ -1,7 +1,9 @@
+import { setDevScenario } from '@app/config/dev-scenario';
 import { PhoneCodeChannelType } from '@app/graphql/generated';
 import {
   ErrorType,
   PhoneCodeChannelToFriendlyName,
+  type PhoneLoginChannel,
   RequestPhoneCodeStatus,
   useRequestPhoneCodeLogin,
 } from '@app/screens/phone-auth-screen/request-phone-code-login';
@@ -86,13 +88,6 @@ jest.mock('@app/utils/analytics', () => ({
   logRequestAuthCode: (...args: unknown[]) => mockLogRequestAuthCode(...args),
 }));
 
-let mockIsIos = false;
-jest.mock('@app/utils/helper', () => ({
-  get isIos() {
-    return mockIsIos;
-  },
-}));
-
 const US_NUMBER = '6502530000';
 const US_E164 = '+16502530000';
 
@@ -122,7 +117,6 @@ beforeEach(() => {
   mockInstanceName = 'Main';
   mockGeetest = { loadingRegisterCaptcha: false };
   mockAppCheckToken = 'app-check-token';
-  mockIsIos = false;
   postSpy = jest.spyOn(axios, 'post').mockResolvedValue({ data: {} });
 });
 
@@ -131,11 +125,10 @@ afterEach(() => {
 });
 
 describe('PhoneCodeChannelToFriendlyName', () => {
-  it('maps each channel to a display name', () => {
+  it('maps each channel the app offers to a display name', () => {
     expect(PhoneCodeChannelToFriendlyName).toEqual({
       SMS: 'SMS',
       WHATSAPP: 'WhatsApp',
-      TELEGRAM: 'Telegram',
     });
   });
 });
@@ -233,16 +226,22 @@ describe('useRequestPhoneCodeLogin — supported countries and channels', () => 
 
     expect(result.current.isSmsSupported).toBe(true);
     expect(result.current.isWhatsAppSupported).toBe(true);
-    expect(result.current.isTelegramSupported).toBe(true);
   });
 
-  it('never offers Telegram on iOS', async () => {
-    mockIsIos = true;
+  it('offers no channel for a country the backend lists with Telegram only', async () => {
+    mockCountriesQuery = {
+      data: {
+        globals: { supportedCountries: [{ id: 'US', supportedAuthChannels: ['TELEGRAM'] }] },
+      },
+      loading: false,
+    };
     mockDeviceLocation = { countryCode: 'US', loading: false };
 
     const { result } = await renderReady();
 
-    expect(result.current.isTelegramSupported).toBe(false);
+    expect(result.current.isSmsSupported).toBe(false);
+    expect(result.current.isWhatsAppSupported).toBe(false);
+    expect(Object.keys(result.current).filter((key) => /telegram/i.test(key))).toEqual([]);
   });
 
   it('offers no channel for a country outside the supported list', async () => {
@@ -252,7 +251,6 @@ describe('useRequestPhoneCodeLogin — supported countries and channels', () => 
 
     expect(result.current.isSmsSupported).toBe(false);
     expect(result.current.isWhatsAppSupported).toBe(false);
-    expect(result.current.isTelegramSupported).toBe(false);
   });
 
   it('returns an empty list while the query has no data', async () => {
@@ -421,29 +419,6 @@ describe('useRequestPhoneCodeLogin — userSubmitPhoneNumber validation', () => 
     expect(result.current.phoneCodeChannel).toBe(PhoneCodeChannelType.Whatsapp);
   });
 
-  it('rejects Telegram where the country does not support it', async () => {
-    const { result } = await renderReady();
-
-    await act(() => result.current.setPhoneNumber('+50370123456'));
-    await act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Telegram));
-
-    expect(result.current.error).toBe(ErrorType.UnsupportedCountryError);
-  });
-
-  it('accepts Telegram without requesting a code', async () => {
-    mockDeviceLocation = { countryCode: 'US', loading: false };
-    const { result } = await renderReady();
-
-    await act(() => result.current.setPhoneNumber(US_NUMBER));
-    await act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Telegram));
-
-    expect(result.current.status).toBe(RequestPhoneCodeStatus.SuccessRequestingCode);
-    expect(result.current.validatedPhoneNumber).toBe(US_E164);
-    expect(result.current.phoneCodeChannel).toBe(PhoneCodeChannelType.Telegram);
-    expect(postSpy).not.toHaveBeenCalled();
-    expect(mockCaptchaRequestAuthCode).not.toHaveBeenCalled();
-  });
-
   it('keeps the previous channel when none is passed, and checks support against the missing one', async () => {
     mockDeviceLocation = { countryCode: 'US', loading: false };
     mockInstanceName = 'Local';
@@ -451,7 +426,7 @@ describe('useRequestPhoneCodeLogin — userSubmitPhoneNumber validation', () => 
 
     await act(() => result.current.setPhoneNumber(US_NUMBER));
     await act(() =>
-      result.current.userSubmitPhoneNumber(undefined as unknown as PhoneCodeChannelType),
+      result.current.userSubmitPhoneNumber(undefined as unknown as PhoneLoginChannel),
     );
 
     expect(result.current.phoneCodeChannel).toBe(PhoneCodeChannelType.Sms);
@@ -461,7 +436,7 @@ describe('useRequestPhoneCodeLogin — userSubmitPhoneNumber validation', () => 
 });
 
 describe('useRequestPhoneCodeLogin — requesting the code', () => {
-  const submitUsNumber = async (channel: PhoneCodeChannelType = PhoneCodeChannelType.Sms) => {
+  const submitUsNumber = async (channel: PhoneLoginChannel = PhoneCodeChannelType.Sms) => {
     mockDeviceLocation = { countryCode: 'US', loading: false };
     const hook = await renderReady();
     await act(() => hook.result.current.setPhoneNumber(US_NUMBER));
@@ -475,6 +450,21 @@ describe('useRequestPhoneCodeLogin — requesting the code', () => {
     const { result } = await submitUsNumber();
 
     expect(result.current.status).toBe(RequestPhoneCodeStatus.SuccessRequestingCode);
+    expect(postSpy).not.toHaveBeenCalled();
+    expect(mockRegisterCaptcha).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['onboarding:phone-too-many-requests', ErrorType.TooManyAttemptsError],
+    ['onboarding:phone-request-error', ErrorType.RequestCodeError],
+  ])('fails under the %s developer scenario without asking the server', async (scenario, error) => {
+    setDevScenario(scenario);
+
+    const { result } = await submitUsNumber();
+    setDevScenario(null);
+
+    expect(result.current.status).toBe(RequestPhoneCodeStatus.Error);
+    expect(result.current.error).toBe(error);
     expect(postSpy).not.toHaveBeenCalled();
     expect(mockRegisterCaptcha).not.toHaveBeenCalled();
   });

@@ -253,9 +253,6 @@ jest.mock('@app/screens/phone-auth-screen', () => ({
   ...mockStubModule(['PhoneLoginInitiateScreen', 'PhoneLoginValidationScreen']),
   ...jest.requireActual('@app/screens/phone-auth-screen/phone-login-initiate-type'),
 }));
-jest.mock('@app/screens/telegram-login-screen/telegram-login-validate', () =>
-  mockStubModule(['TelegramLoginScreen']),
-);
 jest.mock('@app/screens/phone-auth-screen/phone-registration-input', () =>
   mockStubModule(['PhoneRegistrationInitiateScreen']),
 );
@@ -1195,11 +1192,7 @@ describe('PhoneLoginNavigator', () => {
 
     expect(screenOptions).toMatchObject(sharedHeaderOptions);
     expect(screenOptions.headerLeft?.config).toBeUndefined();
-    expect(nav.screens.map((s) => s.name)).toEqual([
-      'phoneLoginInitiate',
-      'phoneLoginValidate',
-      'telegramLoginValidate',
-    ]);
+    expect(nav.screens.map((s) => s.name)).toEqual(['phoneLoginInitiate', 'phoneLoginValidate']);
   });
 
   it('titles the initiate screen from its params', async () => {
@@ -1218,14 +1211,6 @@ describe('PhoneLoginNavigator', () => {
     });
     expect(optionsFor(nav, 'phoneLoginValidate', { type: 'Login' })).toEqual({
       title: LL.common.phoneNumber(),
-    });
-  });
-
-  it('titles the telegram screen', async () => {
-    const nav = await navigatorFor(<PhoneLoginNavigator />);
-
-    expect(optionsFor(nav, 'telegramLoginValidate')).toEqual({
-      title: LL.PhoneLoginInitiateScreen.telegram(),
     });
   });
 });
@@ -1691,11 +1676,6 @@ describe('route wiring', () => {
   const phoneLoginWiring: Wiring[] = [
     ['phoneLoginInitiate', '@app/screens/phone-auth-screen', 'PhoneLoginInitiateScreen'],
     ['phoneLoginValidate', '@app/screens/phone-auth-screen', 'PhoneLoginValidationScreen'],
-    [
-      'telegramLoginValidate',
-      '@app/screens/telegram-login-screen/telegram-login-validate',
-      'TelegramLoginScreen',
-    ],
   ];
   const primaryWiring: Wiring[] = [
     ['Home', '@app/screens/home-screen', 'HomeScreen'],

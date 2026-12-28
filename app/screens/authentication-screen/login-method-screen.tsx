@@ -3,7 +3,6 @@ import AppLogoLightMode from '@app/assets/logo/blink-logo-light.svg';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { type Option, OptionSelector } from '@app/components/option-selector';
 import { Screen } from '@app/components/screen';
-import type { PhoneCodeChannelType } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
@@ -14,10 +13,13 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PhoneLoginInitiateType, useRequestPhoneCodeLogin } from '../phone-auth-screen';
+import {
+  type PhoneLoginChannel,
+  PhoneLoginInitiateType,
+  useRequestPhoneCodeLogin,
+} from '../phone-auth-screen';
 
 export enum LoginChannels {
-  Telegram = 'TELEGRAM',
   Sms = 'SMS',
   Whatsapp = 'WHATSAPP',
   Email = 'EMAIL',
@@ -36,7 +38,7 @@ export const LoginMethodScreen: React.FC<LoginMethodScreenProps> = ({ route }) =
   } = useTheme();
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { isTelegramSupported, isSmsSupported, isWhatsAppSupported, loadingSupportedCountries } =
+  const { isSmsSupported, isWhatsAppSupported, loadingSupportedCountries } =
     useRequestPhoneCodeLogin();
 
   const [selected, setSelected] = useState<LoginChannels | undefined>();
@@ -45,14 +47,12 @@ export const LoginMethodScreen: React.FC<LoginMethodScreenProps> = ({ route }) =
   const { type, onboarding } = route.params;
 
   const loginChanneltitles: Record<LoginChannels, string> = {
-    [LoginChannels.Telegram]: LL.LoginMethodScreen.useTelegram(),
     [LoginChannels.Sms]: LL.LoginMethodScreen.useSms(),
     [LoginChannels.Whatsapp]: LL.LoginMethodScreen.useWhatsapp(),
     [LoginChannels.Email]: LL.LoginMethodScreen.useEmail(),
   };
 
   const setUpChanneltitles: Record<LoginChannels, string> = {
-    [LoginChannels.Telegram]: LL.LoginMethodScreen.setupTelegram(),
     [LoginChannels.Sms]: LL.LoginMethodScreen.setupSms(),
     [LoginChannels.Whatsapp]: LL.LoginMethodScreen.setupWhatsapp(),
     [LoginChannels.Email]: LL.LoginMethodScreen.setupEmail(),
@@ -71,7 +71,7 @@ export const LoginMethodScreen: React.FC<LoginMethodScreenProps> = ({ route }) =
       params: {
         type,
         onboarding,
-        channel: selected as PhoneCodeChannelType,
+        channel: selected as PhoneLoginChannel,
         title: onboarding ? setUpChanneltitles[selected] : loginChanneltitles[selected],
       },
     });
@@ -83,13 +83,6 @@ export const LoginMethodScreen: React.FC<LoginMethodScreenProps> = ({ route }) =
 
   const options: Option[] = useMemo(
     () => [
-      {
-        label: LL.support.telegram(),
-        value: LoginChannels.Telegram,
-        icon: 'telegram-simple',
-        active: isTelegramSupported,
-        recommended: true,
-      },
       {
         label: LL.support.sms(),
         value: LoginChannels.Sms,
@@ -109,7 +102,7 @@ export const LoginMethodScreen: React.FC<LoginMethodScreenProps> = ({ route }) =
         active: type === PhoneLoginInitiateType.Login,
       },
     ],
-    [LL.support, isTelegramSupported, isSmsSupported, isWhatsAppSupported, type],
+    [LL.support, isSmsSupported, isWhatsAppSupported, type],
   );
 
   return (

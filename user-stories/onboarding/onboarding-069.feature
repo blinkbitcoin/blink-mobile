@@ -2,7 +2,7 @@
 # Do not edit: edit the story upstream and re-run the import.
 #
 # onboarding-069: A number on another account cannot upgrade a trial
-@id:onboarding-069 @area:onboarding @group:telegram @no-shot:none
+@id:onboarding-069 @area:onboarding @group:account-upgrade @no-shot:none
 @custodial
 Feature: As a trial user, I want to know my number is taken, so that I log in instead.
 

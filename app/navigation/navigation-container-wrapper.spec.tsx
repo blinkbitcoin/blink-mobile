@@ -1289,17 +1289,6 @@ describe('NavigationContainerWrapper linking', () => {
     expect(mockSetActiveAction).not.toHaveBeenCalled();
   });
 
-  it('ignores the telegram login callback entirely', async () => {
-    await renderWrapper(<LockProbe />);
-    await unlockApp();
-    const { listener, receive } = subscribe();
-
-    await receive('https://app.blink.sv/auth/passport-callback?code=1');
-
-    expect(listener).not.toHaveBeenCalled();
-    expect(openURLSpy).not.toHaveBeenCalled();
-  });
-
   it('drops any deeplink but the migration entry while the blocker is visible', async () => {
     mockBlockerVisible = true;
     await renderWrapper(<LockProbe />);

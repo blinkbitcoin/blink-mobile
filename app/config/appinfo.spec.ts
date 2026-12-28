@@ -12,7 +12,7 @@ import {
   MASK_CHAR,
   PLAY_STORE_LINK,
   PREFIX_LINKING,
-  TELEGRAM_CALLBACK_PATH,
+  UNILATERAL_EXIT_CASE_STUDY_URL,
   WHATSAPP_CONTACT_NUMBER,
 } from '@app/config/appinfo';
 
@@ -72,13 +72,15 @@ describe('app constants', () => {
     expect(LNURL_DOMAINS).toEqual(['blink.sv', 'pay.blink.sv', 'pay.bbw.sv']);
   });
 
-  it('exposes domain, FAQ link and display constants', () => {
+  it('exposes the domain, the FAQ and case study links and the display constants', () => {
     expect(BLINK_DOMAIN).toBe('blink.sv');
     expect(BLOCKED_COUNTRIES_FAQ_LINK).toBe(
       'https://faq.blink.sv/creating-a-blink-account/which-countries-are-unable-to-download-and-activate-blink',
     );
+    expect(UNILATERAL_EXIT_CASE_STUDY_URL).toBe(
+      'https://www.blink.sv/blog/case-study-spark-unilateral-exit-on-bitcoin-mainnet',
+    );
     expect(BLINK_DEEP_LINK_PREFIX).toBe('blink:/');
-    expect(TELEGRAM_CALLBACK_PATH).toBe('auth/passport-callback');
     expect(APPROXIMATE_PREFIX).toBe('~');
     expect(MASK_CHAR).toBe('•');
   });

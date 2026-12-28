@@ -8,7 +8,6 @@ import {
 import { useAppConfig, useGeetestCaptcha } from '@app/hooks';
 import useDeviceLocation from '@app/hooks/use-device-location';
 import { logRequestAuthCode } from '@app/utils/analytics';
-import { isIos } from '@app/utils/helper';
 import axios, { isAxiosError } from 'axios';
 import {
   AsYouType,
@@ -50,15 +49,14 @@ type PhoneInputInfo = {
 };
 
 export type UseRequestPhoneCodeReturn = {
-  userSubmitPhoneNumber: (phoneCodeChannel: PhoneCodeChannelType) => void;
+  userSubmitPhoneNumber: (phoneCodeChannel: PhoneLoginChannel) => void;
   setStatus: (status: RequestPhoneCodeStatus) => void;
   status: RequestPhoneCodeStatus;
   phoneInputInfo?: PhoneInputInfo;
   validatedPhoneNumber?: string;
   isWhatsAppSupported: boolean;
   isSmsSupported: boolean;
-  isTelegramSupported: boolean;
-  phoneCodeChannel: PhoneCodeChannelType;
+  phoneCodeChannel: PhoneLoginChannel;
   error?: ErrorType;
   captchaLoading: boolean;
   setCountryCode: (countryCode: CountryCode) => void;
@@ -67,10 +65,13 @@ export type UseRequestPhoneCodeReturn = {
   loadingSupportedCountries: boolean;
 };
 
-export const PhoneCodeChannelToFriendlyName = {
+/** How a login code reaches a phone: the channels of the backend's list that this app offers. */
+export type PhoneLoginChannel =
+  typeof PhoneCodeChannelType.Sms | typeof PhoneCodeChannelType.Whatsapp;
+
+export const PhoneCodeChannelToFriendlyName: Record<PhoneLoginChannel, string> = {
   [PhoneCodeChannelType.Sms]: 'SMS',
   [PhoneCodeChannelType.Whatsapp]: 'WhatsApp',
-  [PhoneCodeChannelType.Telegram]: 'Telegram',
 };
 
 gql`
@@ -101,7 +102,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
   const [countryCode, setCountryCode] = useState<CountryCode | undefined>();
   const [rawPhoneNumber, setRawPhoneNumber] = useState<string>('');
   const [validatedPhoneNumber, setValidatedPhoneNumber] = useState<string | undefined>();
-  const [phoneCodeChannel, setPhoneCodeChannel] = useState<PhoneCodeChannelType>(
+  const [phoneCodeChannel, setPhoneCodeChannel] = useState<PhoneLoginChannel>(
     PhoneCodeChannelType.Sms,
   );
 
@@ -131,31 +132,25 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
     resetValidationData,
   } = useGeetestCaptcha();
 
-  const { isTelegramSupported, isWhatsAppSupported, isSmsSupported, allSupportedCountries } =
-    useMemo(() => {
-      const currentCountry = data?.globals?.supportedCountries.find(
-        (country) => country.id === countryCode,
-      );
+  const { isWhatsAppSupported, isSmsSupported, allSupportedCountries } = useMemo(() => {
+    const currentCountry = data?.globals?.supportedCountries.find(
+      (country) => country.id === countryCode,
+    );
 
-      const allSupportedCountries = (data?.globals?.supportedCountries.map(
-        (country) => country.id,
-      ) || []) as CountryCode[];
+    const allSupportedCountries = (data?.globals?.supportedCountries.map((country) => country.id) ||
+      []) as CountryCode[];
 
-      const isTelegramSupported =
-        !isIos &&
-        (currentCountry?.supportedAuthChannels.includes(PhoneCodeChannelType.Telegram) || false);
-      const isWhatsAppSupported =
-        currentCountry?.supportedAuthChannels.includes(PhoneCodeChannelType.Whatsapp) || false;
-      const isSmsSupported =
-        currentCountry?.supportedAuthChannels.includes(PhoneCodeChannelType.Sms) || false;
+    const isWhatsAppSupported =
+      currentCountry?.supportedAuthChannels.includes(PhoneCodeChannelType.Whatsapp) || false;
+    const isSmsSupported =
+      currentCountry?.supportedAuthChannels.includes(PhoneCodeChannelType.Sms) || false;
 
-      return {
-        isTelegramSupported,
-        isWhatsAppSupported,
-        isSmsSupported,
-        allSupportedCountries,
-      };
-    }, [data?.globals, countryCode]);
+    return {
+      isWhatsAppSupported,
+      isSmsSupported,
+      allSupportedCountries,
+    };
+  }, [data?.globals, countryCode]);
 
   /** The detected country is applied once, the first time detection settles, and only
    *  when the user has not chosen one: typing before it settles (or the Local prefill)
@@ -315,7 +310,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
     setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber);
   };
 
-  const userSubmitPhoneNumber = (phoneCodeChannel: PhoneCodeChannelType) => {
+  const userSubmitPhoneNumber = (phoneCodeChannel: PhoneLoginChannel) => {
     if (
       status === RequestPhoneCodeStatus.LoadingCountryCode ||
       status === RequestPhoneCodeStatus.RequestingCode
@@ -329,8 +324,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
       if (
         !parsedPhoneNumber.country ||
         (phoneCodeChannel === PhoneCodeChannelType.Sms && !isSmsSupported) ||
-        (phoneCodeChannel === PhoneCodeChannelType.Whatsapp && !isWhatsAppSupported) ||
-        (phoneCodeChannel === PhoneCodeChannelType.Telegram && !isTelegramSupported)
+        (phoneCodeChannel === PhoneCodeChannelType.Whatsapp && !isWhatsAppSupported)
       ) {
         setStatus(RequestPhoneCodeStatus.Error);
         setError(ErrorType.UnsupportedCountryError);
@@ -338,12 +332,6 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
       }
 
       setValidatedPhoneNumber(parsedPhoneNumber.number);
-
-      // To Telegram it is not required to request an OTP code.
-      if (phoneCodeChannel === PhoneCodeChannelType.Telegram) {
-        setStatus(RequestPhoneCodeStatus.SuccessRequestingCode);
-        return;
-      }
 
       setStatus(RequestPhoneCodeStatus.CompletingCaptchaOrAppcheck);
     } else {
@@ -370,7 +358,6 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
     error,
     userSubmitPhoneNumber,
     phoneCodeChannel,
-    isTelegramSupported,
     isWhatsAppSupported,
     isSmsSupported,
     captchaLoading: loadingRegisterCaptcha,

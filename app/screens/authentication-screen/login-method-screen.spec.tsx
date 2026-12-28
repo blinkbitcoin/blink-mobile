@@ -22,7 +22,6 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 let mockPhoneCodeLogin = {
-  isTelegramSupported: true,
   isSmsSupported: true,
   isWhatsAppSupported: true,
   loadingSupportedCountries: false,
@@ -35,7 +34,7 @@ jest.mock('@app/screens/phone-auth-screen', () => ({
 }));
 
 /** Stands in for the selector so the screen's own options and selection handling can be
- *  driven directly, without the real selector's auto-select of the recommended entry. */
+ *  driven directly. */
 const mockSelectorProps = jest.fn();
 jest.mock('@app/components/option-selector', () => ({
   OptionSelector: (props: {
@@ -102,7 +101,6 @@ describe('LoginMethodScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockPhoneCodeLogin = {
-      isTelegramSupported: true,
       isSmsSupported: true,
       isWhatsAppSupported: true,
       loadingSupportedCountries: false,
@@ -115,7 +113,7 @@ describe('LoginMethodScreen', () => {
     expect(screen.getByText('Select preferred login method.')).toBeTruthy();
     expect(logos(AppLogoLight)).toHaveLength(1);
     expect(logos(AppLogoDark)).toHaveLength(0);
-    expect(screen.queryByText('Use Telegram')).toBeNull();
+    expect(screen.queryByText(/^Use /)).toBeNull();
     expect(lastSelectorProps().selected).toBeUndefined();
   });
 
@@ -126,17 +124,10 @@ describe('LoginMethodScreen', () => {
     expect(logos(AppLogoLight)).toHaveLength(0);
   });
 
-  it('offers every channel, with Telegram recommended and email open for a login', async () => {
+  it('offers SMS, WhatsApp and email for a login, none of them recommended and no Telegram', async () => {
     await renderScreen();
 
     expect(lastSelectorProps().options).toEqual([
-      {
-        label: 'Telegram',
-        value: LoginChannels.Telegram,
-        icon: 'telegram-simple',
-        active: true,
-        recommended: true,
-      },
       { label: 'SMS', value: LoginChannels.Sms, icon: 'phone', active: true },
       { label: 'WhatsApp', value: LoginChannels.Whatsapp, icon: 'chat', active: true },
       { label: 'Email', value: LoginChannels.Email, icon: 'email-add', active: true },
@@ -146,7 +137,6 @@ describe('LoginMethodScreen', () => {
 
   it('marks the unsupported phone channels and email inactive when creating an account', async () => {
     mockPhoneCodeLogin = {
-      isTelegramSupported: false,
       isSmsSupported: false,
       isWhatsAppSupported: false,
       loadingSupportedCountries: true,
@@ -155,7 +145,6 @@ describe('LoginMethodScreen', () => {
 
     const { options, loading } = lastSelectorProps();
     expect(options.map((option) => [option.value, option.active])).toEqual([
-      [LoginChannels.Telegram, false],
       [LoginChannels.Sms, false],
       [LoginChannels.Whatsapp, false],
       [LoginChannels.Email, false],
@@ -184,7 +173,6 @@ describe('LoginMethodScreen', () => {
   });
 
   it.each([
-    [LoginChannels.Telegram, 'Use Telegram'],
     [LoginChannels.Sms, 'Use SMS'],
     [LoginChannels.Whatsapp, 'Use WhatsApp'],
   ])('routes a %s login to the phone flow titled for logging in', async (channel, title) => {
@@ -205,7 +193,6 @@ describe('LoginMethodScreen', () => {
   });
 
   it.each([
-    [LoginChannels.Telegram, 'Set up Telegram login'],
     [LoginChannels.Sms, 'Set up SMS login'],
     [LoginChannels.Whatsapp, 'Set up WhatsApp login'],
   ])('titles the phone flow for setting up %s during onboarding', async (channel, setupTitle) => {
