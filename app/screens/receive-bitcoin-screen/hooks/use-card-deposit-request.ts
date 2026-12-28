@@ -4,6 +4,8 @@ import { CardCollateralDepositMethod, WalletCurrency } from "@app/graphql/genera
 import { requestSignalContext } from "@app/graphql/request-signal-link"
 import { useCountdown } from "@app/hooks/use-countdown"
 import {
+  type CardDepositIntent,
+  type CardDepositIntentError,
   useCardDepositIntentCreate,
   useCardDepositIntentStatus,
 } from "@app/hooks/use-card-deposit-intent"
@@ -107,6 +109,9 @@ const isRetryableRefusal = (rail: RailState): boolean =>
  *  it reads as refused, and the member can ask again. */
 const MINT_TIMEOUT_MS = 30_000
 
+/** What a mint given up at its deadline answers. */
+const MINT_GIVEN_UP = { error: { message: "The deposit got no answer in time" } }
+
 /** Mints the rail the machine asks for, one at a time. Each mint has its own id, so
  *  an answer that comes back after the request moved on is told apart and dropped. */
 const useMintRunner = (state: CardDepositState, dispatch: Dispatch) => {
@@ -141,10 +146,15 @@ const useMintRunner = (state: CardDepositState, dispatch: Dispatch) => {
       const { mintId } = railState
       if (startedMintIdsRef.current.has(mintId)) return
       startedMintIdsRef.current.add(mintId)
-      const controller = new AbortController()
-      const deadline = setTimeout(() => controller.abort(), MINT_TIMEOUT_MS)
-      const context = requestSignalContext(controller.signal)
-      create(amountSats, METHOD_BY_RAIL[rail], context).then((result) => {
+      /** Answered once: by blink-card, or by the deadline, whether or not the request
+       *  gives up when told to. An answer after the deadline is dropped. */
+      let isAnswered = false
+      const answer = (result: {
+        intent?: CardDepositIntent
+        error?: CardDepositIntentError
+      }) => {
+        if (isAnswered) return
+        isAnswered = true
         clearTimeout(deadline)
         if (!isMountedRef.current) return
         dispatch({
@@ -155,7 +165,14 @@ const useMintRunner = (state: CardDepositState, dispatch: Dispatch) => {
           error: result.error,
           answeredAtMs: Date.now(),
         })
-      })
+      }
+      const controller = new AbortController()
+      const deadline = setTimeout(() => {
+        controller.abort()
+        answer(MINT_GIVEN_UP)
+      }, MINT_TIMEOUT_MS)
+      const context = requestSignalContext(controller.signal)
+      create(amountSats, METHOD_BY_RAIL[rail], context).then(answer)
     })
   }, [invoiceRail, addressRail, amountSats, create, dispatch])
 }
@@ -172,6 +189,28 @@ const useMintCooldown = (untilMs: number | undefined, dispatch: Dispatch) => {
 
 /** How often an expiry is read again until blink-card answers. */
 const EXPIRY_READ_RETRY_MS = 5000
+
+/** How long one expiry read waits for blink-card before it counts as no answer. */
+const EXPIRY_READ_TIMEOUT_MS = 10_000
+
+/** A read that gives no answer in time is no answer, whether or not the request gives
+ *  up when told to. */
+const readWithin = async <T>(
+  read: (signal: AbortSignal) => Promise<T | undefined>,
+  ms: number,
+): Promise<T | undefined> => {
+  const controller = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => {
+      controller.abort()
+      resolve(undefined)
+    }, ms)
+  })
+  const answer = await Promise.race([read(controller.signal), timeout])
+  clearTimeout(timer)
+  return answer
+}
 
 /** Follows the deposit a rail holds. When its own time runs out (the invoice's
  *  countdown, here), it reads blink-card again until it answers, so a payment that
@@ -221,7 +260,7 @@ const useRailStatus = ({ rail, state, dispatch, endsAt }: RailStatusParams) => {
     let retryTimer: ReturnType<typeof setTimeout> | undefined
     const readExpiry = async () => {
       const sentAtMs = Date.now()
-      const fresh = await readRef.current()
+      const fresh = await readWithin(readRef.current, EXPIRY_READ_TIMEOUT_MS)
       if (!isActive) return
       if (!fresh) {
         retryTimer = setTimeout(readExpiry, EXPIRY_READ_RETRY_MS)

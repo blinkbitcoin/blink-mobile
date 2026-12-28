@@ -9,6 +9,7 @@ import {
   useCardCollateralDepositIntentCreateMutation,
   useCardCollateralDepositIntentQuery,
 } from '@app/graphql/generated';
+import { requestSignalContext } from '@app/graphql/request-signal-link';
 import type { GraphQLFormattedError } from 'graphql';
 import { useCallback, useEffect } from 'react';
 
@@ -149,30 +150,37 @@ export const useCardDepositIntentStatus = (intentId: string | undefined) => {
   }, [isWaiting, startPolling, stopPolling]);
 
   /** A read of its own, sent now: it never joins a regular look already out, which may
-   *  have gone out before a moment the caller needs it to be read after. */
-  const read = useCallback(async (): Promise<CardDepositIntentRead | undefined> => {
-    if (!intentId) return undefined;
-    try {
-      const { data: fresh } = await client.query<
-        CardCollateralDepositIntentQuery,
-        CardCollateralDepositIntentQueryVariables
-      >({
-        query: CardCollateralDepositIntentDocument,
-        variables: { intentId },
-        fetchPolicy: 'network-only',
-        context: { queryDeduplication: false },
-      });
-      const freshIntent = fresh?.cardCollateralDepositIntent;
-      if (!freshIntent) return undefined;
-      return {
-        intentId: freshIntent.id,
-        status: freshIntent.status,
-        creditedSats: freshIntent.creditedSats,
-      };
-    } catch {
-      return undefined;
-    }
-  }, [intentId, client]);
+   *  have gone out before a moment the caller needs it to be read after. `signal`, when
+   *  given, gives the request up. */
+  const read = useCallback(
+    async (signal?: AbortSignal): Promise<CardDepositIntentRead | undefined> => {
+      if (!intentId) return undefined;
+      try {
+        const { data: fresh } = await client.query<
+          CardCollateralDepositIntentQuery,
+          CardCollateralDepositIntentQueryVariables
+        >({
+          query: CardCollateralDepositIntentDocument,
+          variables: { intentId },
+          fetchPolicy: 'network-only',
+          context: {
+            queryDeduplication: false,
+            ...(signal ? requestSignalContext(signal) : {}),
+          },
+        });
+        const freshIntent = fresh?.cardCollateralDepositIntent;
+        if (!freshIntent) return undefined;
+        return {
+          intentId: freshIntent.id,
+          status: freshIntent.status,
+          creditedSats: freshIntent.creditedSats,
+        };
+      } catch {
+        return undefined;
+      }
+    },
+    [intentId, client],
+  );
 
   return {
     status,

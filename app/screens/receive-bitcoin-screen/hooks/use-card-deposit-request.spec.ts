@@ -239,6 +239,27 @@ describe("useCardDepositRequest", () => {
       expect(result.current?.state).toBe(PaymentRequestState.Created)
     })
 
+    /** A step before the request, such as the app's own checks, may never hear the
+     *  request was given up. */
+    it("gives up at its deadline a mint that ignores being told to, and mints the edited amount", async () => {
+      mockCreate.mockImplementationOnce(() => new Promise(() => {}))
+      const { result } = renderRequest()
+
+      act(() => result.current?.setAmount(TEN_CENTS))
+      await settle()
+      act(() => result.current?.setAmount(TWENTY_CENTS))
+      await settle()
+      expect(mockCreate).toHaveBeenCalledTimes(1)
+
+      await act(async () => {
+        jest.advanceTimersByTime(30_000)
+      })
+      await settle()
+
+      expect(mints().at(-1)).toEqual([200, Lightning])
+      expect(result.current?.state).toBe(PaymentRequestState.Created)
+    })
+
     /** No other mint starts before one answers. */
     it("gives up a mint blink-card never answers, and mints the edited amount", async () => {
       mockCreate.mockImplementationOnce(
@@ -425,6 +446,33 @@ describe("useCardDepositRequest", () => {
       expect(mockRead).toHaveBeenCalledTimes(2)
       expect(result.current?.state).toBe(PaymentRequestState.Converting)
       expect(mockCreate).toHaveBeenCalledTimes(1)
+    })
+
+    /** The first expiry read went out in the last fraction of a second and never comes
+     *  back, also when told to give up. */
+    it("reads again past an expiry read that never answers, and shows what the next one finds", async () => {
+      jest.useFakeTimers()
+      mintEachTime(() => inMinutes(-1))
+      mockRead.mockReturnValueOnce(new Promise(() => {})).mockResolvedValue({
+        intentId: "LIGHTNING-1",
+        status: CardCollateralDepositIntentStatus.Processing,
+      })
+      const { result } = renderRequest()
+
+      act(() => result.current?.setAmount(TEN_CENTS))
+      await settle()
+      expect(result.current?.state).toBe(PaymentRequestState.Loading)
+
+      await act(async () => {
+        jest.advanceTimersByTime(10_000)
+      })
+      await act(async () => {
+        jest.advanceTimersByTime(5000)
+      })
+      await settle()
+
+      expect(mockRead).toHaveBeenCalledTimes(2)
+      expect(result.current?.state).toBe(PaymentRequestState.Converting)
     })
 
     it("keeps reading while blink-card doesn't answer, offering nothing meanwhile", async () => {
