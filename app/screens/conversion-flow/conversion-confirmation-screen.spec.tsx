@@ -1452,6 +1452,7 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       let onAppStateChange: (state: AppStateStatus) => void = () => undefined;
       const originalCurrentState = Object.getOwnPropertyDescriptor(AppState, 'currentState');
       beforeEach(() => {
+        jest.useFakeTimers();
         appState = 'background';
         Object.defineProperty(AppState, 'currentState', {
           get: () => appState,
@@ -1463,6 +1464,7 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
         });
       });
       afterEach(() => {
+        jest.useRealTimers();
         jest.restoreAllMocks();
         if (originalCurrentState) {
           Object.defineProperty(AppState, 'currentState', originalCurrentState);
@@ -1479,6 +1481,32 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
 
         appState = 'active';
         act(() => onAppStateChange('active'));
+        expect(outcomeShown).not.toHaveBeenCalled();
+        act(() => {
+          jest.advanceTimersByTime(1000);
+        });
+
+        expect(outcomeShown).toHaveBeenCalledTimes(1);
+        expect(dispatchMock).toHaveBeenCalledTimes(1);
+      });
+
+      /** Past the grace period, the app lock covers the confirmation on its return. */
+      it('waits for the app lock, and is kept once the confirmation is back after the unlock', () => {
+        withSeen();
+        renderWith(routeFor('BTC', 'CARD'));
+        succeed();
+
+        appState = 'active';
+        act(() => onAppStateChange('active'));
+        isFocusedMock.mockReturnValue(false);
+        act(() => {
+          jest.advanceTimersByTime(1000);
+        });
+        expect(outcomeShown).not.toHaveBeenCalled();
+        expect(dispatchMock).not.toHaveBeenCalled();
+
+        isFocusedMock.mockReturnValue(true);
+        act(() => focusAgain());
 
         expect(outcomeShown).toHaveBeenCalledTimes(1);
         expect(dispatchMock).toHaveBeenCalledTimes(1);

@@ -42,6 +42,11 @@ type Props = {
 const OUT_OF_VIEW_APP_STATES: readonly AppStateStatus[] = ['background', 'inactive'];
 const isAppInForeground = () => !OUT_OF_VIEW_APP_STATES.includes(AppState.currentState);
 
+/** Back from the background, the app lock decides with a read of the keystore whether to
+ *  cover the app. A success waits that long, so a lock raised meanwhile covers this
+ *  confirmation rather than a success already counted as seen. */
+const APP_LOCK_DECISION_MS = 1000;
+
 export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
   const {
     theme: { colors },
@@ -154,11 +159,17 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
       pendingSuccess.current = undefined;
       showSuccessLatest.current(outcome);
     };
+    let lockDecisionTimer: ReturnType<typeof setTimeout> | undefined;
+    const showPendingSuccessPastLock = () => {
+      clearTimeout(lockDecisionTimer);
+      lockDecisionTimer = setTimeout(showPendingSuccess, APP_LOCK_DECISION_MS);
+    };
     const stopFocus = navigation.addListener('focus', showPendingSuccess);
-    const appState = AppState.addEventListener('change', showPendingSuccess);
+    const appState = AppState.addEventListener('change', showPendingSuccessPastLock);
     return () => {
       stopFocus();
       appState.remove();
+      clearTimeout(lockDecisionTimer);
     };
   }, [navigation]);
   /** A held move's question shows only while this screen is the one in front: never over
