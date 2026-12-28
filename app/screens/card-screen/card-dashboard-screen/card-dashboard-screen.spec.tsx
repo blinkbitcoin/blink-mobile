@@ -171,6 +171,7 @@ const defaultFreeze = {
 const defaultActivation = {
   isPending: false,
   isWaiting: false,
+  isReadStalled: false,
   redirect: mockRedirectToActivation,
 };
 
@@ -219,6 +220,23 @@ describe('CardDashboardScreen', () => {
   });
 
   describe('card activation', () => {
+    /** The read is asked again meanwhile, and a member still in the activation goes on
+     *  to their step once it answers. */
+    it('shows the card once the activation read stalled, as before the flow', async () => {
+      setupMocks({ activation: { isWaiting: true, isReadStalled: true } });
+
+      const { getByText } = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      );
+
+      await act(async () => {});
+
+      expect(getByText('Details')).toBeTruthy();
+      expect(mockRedirectToActivation).not.toHaveBeenCalled();
+    });
+
     it('waits for the activation before showing the card', async () => {
       setupMocks({ activation: { isWaiting: true } });
 

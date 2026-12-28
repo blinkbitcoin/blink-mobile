@@ -1119,7 +1119,7 @@ describe("useCardActivation with a first read that gives no answer", () => {
       await moving
     })
 
-    expect(mockRefetch).toHaveBeenCalledTimes(1)
+    expect(mockRefetch).toHaveBeenCalled()
     expect(mockToastShow).toHaveBeenCalledWith({
       message: "We couldn't load your card setup",
       LL: mockLL,
@@ -1219,5 +1219,83 @@ describe("useCardActivation with a first read that gives no answer", () => {
     expect(mockDispatch).toHaveBeenCalledTimes(1)
     const action = resetOn(["Primary", "cardOnboardingApprovedScreen", "orderCardScreen"])
     expect(routeNamesOf(action)).toEqual(["Primary", "cardStatusScreen"])
+  })
+
+  /** A screen that only waits on the first read, the dashboard or Top up's Skip, calls
+   *  no step: the read itself says when it stalled. */
+  it("says the first read stalled once it gives no answer in time, and asks it again", async () => {
+    answerWith(undefined, true)
+    const { result, rerender } = renderHook(() => useCardActivation())
+    expect(result.current.isReadStalled).toBe(false)
+
+    await act(async () => {
+      jest.advanceTimersByTime(ACTIVATION_READ_WAIT_MS - 1)
+    })
+    expect(result.current.isReadStalled).toBe(false)
+    await act(async () => {
+      jest.advanceTimersByTime(1)
+    })
+
+    expect(result.current.isReadStalled).toBe(true)
+    expect(result.current.isWaiting).toBe(true)
+    expect(mockRefetch).toHaveBeenCalledTimes(1)
+
+    answerWith(dataWith())
+    rerender({})
+    expect(result.current.isReadStalled).toBe(false)
+  })
+
+  it("reads again on a step's retry, telling the member", async () => {
+    answerWith(undefined, true)
+    const { result } = renderHook(() => useCardActivation())
+
+    act(() => result.current.retryRead())
+
+    expect(mockRefetch).toHaveBeenCalledTimes(1)
+    expect(mockToastShow).toHaveBeenCalledWith({
+      message: "We couldn't load your card setup",
+      LL: mockLL,
+    })
+  })
+})
+
+/** The first read failed with no account to write the completion onto. */
+describe("useCardActivation completing with no account read", () => {
+  beforeEach(resetMocks)
+
+  it("leaves the flow once the top-up comes back after a completion answered while covered, completing once", async () => {
+    answerWith(undefined)
+    let answer: (value: { data: object }) => void = () => undefined
+    mockComplete.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve
+      }),
+    )
+    const { result, rerender } = renderHook(() =>
+      useCardActivation({ step: CardActivationStep.TopUp }),
+    )
+    let completing: Promise<void> = Promise.resolve()
+
+    act(() => {
+      completing = result.current.complete()
+    })
+    mockIsFocused = false
+    rerender({})
+    await act(async () => {
+      answer({ data: {} })
+      await completing
+    })
+    expect(mockDispatch).not.toHaveBeenCalled()
+
+    mockIsFocused = true
+    rerender({})
+    expect(mockDispatch).toHaveBeenCalledTimes(1)
+
+    await act(async () => {
+      await result.current.complete()
+    })
+
+    expect(mockComplete).toHaveBeenCalledTimes(1)
+    expect(mockDispatch).toHaveBeenCalledTimes(1)
   })
 })

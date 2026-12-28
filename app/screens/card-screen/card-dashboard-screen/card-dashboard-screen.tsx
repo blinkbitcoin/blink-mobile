@@ -65,6 +65,7 @@ const CardDashboardScreenContent: React.FC = () => {
   const {
     isPending: isActivationPending,
     isWaiting: isActivationWaiting,
+    isReadStalled: isActivationReadStalled,
     redirect: redirectToActivation,
   } = useCardActivation();
 
@@ -168,7 +169,10 @@ const CardDashboardScreenContent: React.FC = () => {
     if (!error) lastErrorRef.current = null;
   }, [cardError, balanceError, LL]);
 
-  const isLoading = cardLoading || isActivationWaiting || isActivationPending;
+  /** An activation read that stalled is waited no longer: the dashboard shows as before
+   *  the flow, and a member still in it goes on to their step once the read answers. */
+  const isActivationReadInTime = isActivationWaiting && !isActivationReadStalled;
+  const isLoading = cardLoading || isActivationReadInTime || isActivationPending;
   if (isLoading) {
     return (
       <Screen preset="scroll" style={styles.screen}>

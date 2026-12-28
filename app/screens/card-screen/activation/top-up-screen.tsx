@@ -33,9 +33,14 @@ export const CardTopUpScreen: React.FC = () => {
   const { LL } = useI18nContext()
   /** Skipping waits for the activation's first read, so the flow is completed from a
    *  step that is known. */
-  const { complete, isCompleting, isWaiting } = useCardActivation({
-    step: CardActivationStep.TopUp,
-  })
+  const { complete, isCompleting, isWaiting, isReadStalled, retryRead } =
+    useCardActivation({
+      step: CardActivationStep.TopUp,
+    })
+  /** A first read that stalled frees Skip, which then only reads it again: the step is
+   *  completed only from a read that answered. */
+  const isSkipHeld = isWaiting && !isReadStalled
+  const handleSkip = isReadStalled ? retryRead : complete
 
   const ways: TopUpWay[] = [
     { icon: "transfer", title: LL.CardFlow.Activation.TopUp.fromBalance() },
@@ -49,9 +54,9 @@ export const CardTopUpScreen: React.FC = () => {
           <GaloyPrimaryButton title={LL.CardFlow.Activation.TopUp.topUpNow()} disabled />
           <GaloySecondaryButton
             title={LL.CardFlow.Activation.TopUp.skip()}
-            onPress={complete}
+            onPress={handleSkip}
             loading={isCompleting}
-            disabled={isWaiting}
+            disabled={isSkipHeld}
           />
         </>
       }

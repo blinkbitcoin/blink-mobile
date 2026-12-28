@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ApolloCache, gql } from "@apollo/client"
 import { CommonActions, useFocusEffect, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
@@ -181,6 +181,20 @@ export const useCardActivation = ({
     refetch().catch((err) => recordAppError(toError(err)))
   }, [refetch])
 
+  /** The first read gave no answer in time. Screens that wait on it stop waiting: one
+   *  that only follows the activation goes on as before the flow, and a step offers to
+   *  read it again. It's asked again right then, and a later answer still counts. */
+  const [hasReadStalled, setHasReadStalled] = useState(false)
+  useEffect(() => {
+    if (!isWaiting) return undefined
+    const timer = setTimeout(() => {
+      setHasReadStalled(true)
+      readAgain()
+    }, ACTIVATION_READ_WAIT_MS)
+    return () => clearTimeout(timer)
+  }, [isWaiting, readAgain])
+  const isReadStalled = isWaiting && hasReadStalled
+
   /** Resolves once the first read has answered or failed, with what it knows then, so a
    *  step taken while that read is out is never taken for a member without an
    *  activation. A read with no answer in time resolves as such, and is asked again. */
@@ -280,6 +294,12 @@ export const useCardActivation = ({
     toastShow({ message: LL.CardFlow.Activation.readUnanswered(), LL })
   }, [LL])
 
+  /** A step's own way to read a first read that stalled again, telling the member. */
+  const retryRead = useCallback(() => {
+    askAgain()
+    readAgain()
+  }, [askAgain, readAgain])
+
   /** Moves on from `from`, whether the member took the step or skipped it, once the
    *  activation has been read, and only while the step's screen is still in front. What
    *  they just did counts at once, before the cards are read again. */
@@ -338,6 +358,15 @@ export const useCardActivation = ({
 
   const hasLeftFlowRef = useRef(false)
 
+  /** A completion blink-card answered, kept here too: a read that failed has no account
+   *  to write it onto, and the step must still know it's done. */
+  const isCompletedHereRef = useRef(false)
+  const [isCompletedHere, setIsCompletedHere] = useState(false)
+  const rememberCompleted = () => {
+    isCompletedHereRef.current = true
+    setIsCompletedHere(true)
+  }
+
   /** Every flow screen goes once the activation is done: going back never reopens a
    *  step. Once, since the completion's answer also comes back as a read, and leaving
    *  twice would open the dashboard again. */
@@ -357,10 +386,12 @@ export const useCardActivation = ({
   const complete = useCallback(
     () =>
       run(async () => {
-        const isAlreadyComplete = readRef.current.facts?.isSetupComplete ?? false
+        const isReadComplete = readRef.current.facts?.isSetupComplete ?? false
+        const isAlreadyComplete = isReadComplete || isCompletedHereRef.current
         if (!isAlreadyComplete) {
           try {
             await completeActivation()
+            rememberCompleted()
           } catch (err) {
             const message =
               err instanceof Error ? err.message : LL.errors.unexpectedError()
@@ -383,7 +414,8 @@ export const useCardActivation = ({
     hasStepOnScreen && isPending && !isStepOnScreenDone && isMemberOnAnotherStep
   /** The last step comes back into view once the activation was completed while it was
    *  covered: the member leaves the flow, with nothing written again. */
-  const isFlowDoneOnScreen = hasStepOnScreen && isLastStep(step) && isComplete
+  const isDone = isComplete || isCompletedHere
+  const isFlowDoneOnScreen = hasStepOnScreen && isLastStep(step) && isDone
   const followingStepRef = useRef<CardActivationStep | null>(null)
 
   useFocusEffect(
@@ -421,6 +453,8 @@ export const useCardActivation = ({
     isPending,
     isComplete,
     isWaiting,
+    isReadStalled,
+    retryRead,
     isCompleting,
     resume,
     redirect,

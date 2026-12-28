@@ -67,6 +67,9 @@ export const OrderCardScreen: React.FC = () => {
 
   useEffect(() => {
     if (cardLoading || hasHandledErrorRef.current) return;
+    /** A read of the cards that fails once the order went through, as while its
+     *  confirmation waits for the activation, never takes the member off it. */
+    if (placedOrderRef.current) return;
 
     if (cardError) {
       hasHandledErrorRef.current = true;

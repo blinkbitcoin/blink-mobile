@@ -558,6 +558,43 @@ describe('OrderCardScreen', () => {
     });
   });
 
+  /** The cards are read again once the order lands, while its confirmation waits for
+   *  the activation. */
+  describe('a read of the cards that fails once the order went through', () => {
+    it('keeps the member on the order, never sent back', async () => {
+      mockShowOrderPlaced.mockReturnValue(new Promise(() => {}));
+      const { getByText, rerender } = render(
+        <ContextForScreen>
+          <OrderCardScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+      await act(async () => {
+        fireEvent.press(getByText('Continue'));
+      });
+      await act(async () => {
+        fireEvent.press(getByText('Place order'));
+      });
+
+      mockUseCardData.mockReturnValue({
+        card: { id: 'card-1' },
+        hasPhysicalCard: true,
+        applicationId: 'app-123',
+        loading: false,
+        error: new Error('Network request failed'),
+        refetch: jest.fn(),
+      });
+      rerender(
+        <ContextForScreen>
+          <OrderCardScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+
+      expect(mockGoBack).not.toHaveBeenCalled();
+    });
+  });
+
   describe('complete flow', () => {
     it('navigates through all steps and submits', async () => {
       const { getByText } = await render(
