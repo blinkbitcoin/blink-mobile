@@ -3,10 +3,11 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("home-016: Empty and gated", "the gated row is one element on an iPhone, so the text the story looks for is not a whole match", async (app) => {
+story("home-016: Empty and gated", async (app) => {
+  // On an iPhone: the greyed row is one element, read out with the reason it is greyed.
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"non-custodial","sparkDollar":"true"});
   await app.runFixture("dev-switch", {"name":"region-gate","on":"true"});
-  await app.expectVisible({ text: "Dollar" });
-  await app.expectVisible({ text: "not available in your region" });
+  await app.expectVisible({ text: "Dollar", iphone: "Dollar, not available in your region" });
+  await app.expectVisible({ text: "not available in your region", iphone: "Dollar, not available in your region" });
 });

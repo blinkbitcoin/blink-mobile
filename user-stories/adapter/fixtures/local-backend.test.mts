@@ -162,6 +162,30 @@ describe('localBackend', () => {
     await assert.rejects(backend.createDeviceAccount(), /createDeviceAccount: HTTP 200/);
   });
 
+  it("starts this computer's login counts over in Redis, and no other count", async () => {
+    const runs: string[][] = [];
+    const exec: Exec = async (file, args) => {
+      runs.push([file, ...args]);
+      return '';
+    };
+    await localBackend({ ...OPTIONS, ...fakeFetch([]), exec }).startLoginCountOver();
+    assert.equal(runs.length, 2);
+    assert.deepEqual(runs[0]?.slice(0, 5), [
+      'docker',
+      'exec',
+      'stack-redis-1',
+      'redis-cli',
+      'EVAL',
+    ]);
+    assert.deepEqual(
+      runs.map((run) => run.slice(6)),
+      [
+        ['0', 'login_attempt_ip:*'],
+        ['0', 'request_code_attempt_id:*'],
+      ],
+    );
+  });
+
   it('marks a custodial phone user eligible for quiz rewards in MongoDB', async () => {
     const runs: string[][] = [];
     const exec: Exec = async (file, args) => {
@@ -178,9 +202,18 @@ describe('localBackend', () => {
       '--quiet',
     ]);
     assert.match(String(runs[0]?.at(-1)), /\+50370001234/);
+    // Every test account claims from this one computer, whose count the backend limits.
+    assert.deepEqual(runs[1]?.slice(0, 5), [
+      'docker',
+      'exec',
+      'stack-redis-1',
+      'redis-cli',
+      'EVAL',
+    ]);
+    assert.deepEqual(runs[1]?.slice(6), ['0', 'add_quiz_attempt_ip:*']);
     await assert.rejects(backend.enableQuizRewards('bad-phone'), /is not an E\.164 phone number/);
     await backend.completeAllQuizzes('+50370001234');
-    assert.match(String(runs[1]?.at(-1)), /db\.quizzes\.insertMany/);
+    assert.match(String(runs[2]?.at(-1)), /db\.quizzes\.insertMany/);
     await assert.rejects(backend.completeAllQuizzes('bad-phone'), /is not an E\.164 phone number/);
   });
 });

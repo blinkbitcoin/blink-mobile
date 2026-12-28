@@ -8,6 +8,7 @@ describe('dev-switch fixture', () => {
       ['non-custodial', 'true', 'nonCustodialEnabled=on'],
       ['stable-balance', 'false', 'stableBalanceEnabled=off'],
       ['region-gate', 'true', 'restrictedRegion=on'],
+      ['ios-password-manager', 'true', 'iosPasswordManagerEnabled=on'],
       ['sanctioned-region', 'true', 'sanctionedRegion=on'],
       ['graphql-outage', 'true', 'graphql=refused'],
       ['lnurl-outage', 'false', 'lnurlServer=off'],

@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("account-072: No password manager", "it names \"Password manager\": the app offers a password manager on Android only", async (app) => {
+story.onAndroid("account-072: No password manager", "Given I am on Android", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"non-custodial"});
   await app.tap({ text: "Home" });

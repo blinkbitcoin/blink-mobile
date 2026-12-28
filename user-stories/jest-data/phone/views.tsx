@@ -1,6 +1,7 @@
 // Libraries that only draw. Nothing is drawn in Jest, so each is a plain view that keeps its
 // props and children, which is all a story can look for.
 import type React from 'react';
+import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { phone } from './phone';
 
@@ -35,6 +36,55 @@ export const everyExportAView = (library: string) =>
       return target[name];
     },
   });
+
+type CameraProps = Props & {
+  scanBarcode?: boolean;
+  scanThrottleDelay?: number;
+  onReadCode?: (event: { nativeEvent: { codeStringValue: string; codeFormat: string } }) => void;
+};
+/** How often the camera looks for a code, and how soon after it opens. */
+const LOOK_MS = 100;
+const FIRST_LOOK_MS = 10;
+
+/**
+ * The camera: a view that gives the app the code held before it (phone().camera), time and
+ * again for as long as it is there, as react-native-camera-kit does. Between two readings it
+ * waits as long as the app asks (scanThrottleDelay); an app that does not say waits two
+ * seconds on an iPhone (CameraView.swift) and not at all on Android, where every look counts
+ * (Camera.android.tsx passes -1, and QRCodeAnalyzer.kt then lets each one through).
+ */
+const Camera = (props: CameraProps) => {
+  const latest = useRef(props);
+  useEffect(() => {
+    latest.current = props;
+  });
+  useEffect(() => {
+    let lastRead = Number.NEGATIVE_INFINITY;
+    const look = () => {
+      const { scanBarcode, onReadCode, scanThrottleDelay = -1 } = latest.current;
+      if (!scanBarcode || !onReadCode) return;
+      const byDefault = phone().platform === 'ios' ? 2000 : 0;
+      const pause = scanThrottleDelay < 0 ? byDefault : scanThrottleDelay;
+      const code = phone().camera.sees();
+      if (code === null || Date.now() - lastRead < pause) return;
+      lastRead = Date.now();
+      onReadCode({ nativeEvent: { codeStringValue: code, codeFormat: 'qr' } });
+    };
+    const first = setTimeout(look, FIRST_LOOK_MS);
+    const others = setInterval(look, LOOK_MS);
+    return () => {
+      clearTimeout(first);
+      clearInterval(others);
+    };
+  }, []);
+  const { children, ...rest } = props;
+  return <View {...rest}>{children}</View>;
+};
+export const cameraKit = {
+  __esModule: true,
+  Camera,
+  CameraType: { Back: 'back', Front: 'front' },
+};
 
 /** The price chart: its frame without the drawing, and no finger on it. */
 export const chart = {

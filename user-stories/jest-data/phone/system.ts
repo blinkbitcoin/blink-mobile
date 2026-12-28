@@ -51,12 +51,20 @@ const names = (platform: string) =>
   new Proxy({}, { get: (_target, name) => `${platform}.permission.${String(name)}` });
 
 const answer = async (permission: string) => phone().permissions.get(permission) ?? RESULTS.GRANTED;
+/**
+ * Looked up and not asked for, a permission refused for good reads as blocked on an iPhone and
+ * as no more than denied on Android, which only says "never ask again" to a request.
+ */
+const lookedUp = async (permission: string) => {
+  const answered = await answer(permission);
+  return answered === RESULTS.BLOCKED && phone().platform === 'android' ? RESULTS.DENIED : answered;
+};
 
 export const permissions = strict('react-native-permissions', {
   __esModule: true,
   RESULTS,
   PERMISSIONS: { ANDROID: names('android'), IOS: names('ios') },
-  check: answer,
+  check: lookedUp,
   request: answer,
   openSettings: async () => void phone().opened.push('settings:'),
 });
@@ -199,12 +207,13 @@ export const alert = strict('Alert', {
  * Android, its close button on an iPhone), and nothing was shared.
  */
 const openShareSheet = (reads: (string | undefined)[], closed: () => void): void => {
+  const close = { text: 'Close', onPress: closed };
   const [message = '', ...details] = reads.filter((text): text is string => Boolean(text));
   phone().running.dialogs.push({
     title: '',
     message,
     details,
-    buttons: [],
+    buttons: phone().platform === 'ios' ? [close] : [],
     cancelable: true,
     onDismiss: closed,
   });

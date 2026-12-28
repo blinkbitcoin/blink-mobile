@@ -121,6 +121,28 @@ tags:
       "true": ${!output.storyContractExactCase}
     commands:
       - evalScript: ${true}
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)USDC Base\. Swap sats to USDC on Base
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)USDC Base\. Swap sats to USDC on Base
+- runFlow:
+    label: 'story-contract: case differs: "USDC Base. Swap sats to USDC on Base"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: USDC Base\. Swap sats to USDC on Base
 - extendedWaitUntil:
     visible:
       text: Add amount

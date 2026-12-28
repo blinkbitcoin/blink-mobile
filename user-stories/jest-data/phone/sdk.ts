@@ -1,7 +1,9 @@
 // Phone features and vendor libraries with behaviour of their own. Each answers as an
-// emulator out of the box does: no fingerprint enrolled, no NFC, the user picks no photo.
+// emulator out of the box does (no fingerprint enrolled, no NFC, the user picks no photo)
+// until a test gives the phone more.
+import { captchaModule } from './captcha';
+import { nfcModule } from './nfc';
 import { phone, type SystemDialog, strict, whereabouts } from './phone';
-import { plainView } from './views';
 
 export const bootsplash = strict('react-native-bootsplash', {
   __esModule: true,
@@ -96,23 +98,67 @@ const browser = (() => {
 })();
 export const inAppBrowser = { __esModule: true, default: browser, InAppBrowser: browser };
 
-const notEnrolled = () =>
-  Object.assign(new Error('No fingerprints enrolled.'), { name: 'FingerprintScannerNotEnrolled' });
-
-export const fingerprint = {
-  __esModule: true,
-  default: strict('react-native-fingerprint-scanner', {
-    isSensorAvailable: async () => {
-      if (phone().biometrics === 'none') throw notEnrolled();
-      return phone().platform === 'ios' ? 'Face ID' : 'Biometrics';
-    },
-    authenticate: async () => {
-      if (phone().biometrics === 'none') throw notEnrolled();
-      return true;
-    },
-    release: () => {},
-  }),
-};
+/**
+ * The fingerprint or face reader, as react-native-fingerprint-scanner tells the app of it, its
+ * errors made by the library's own code (createError.js). The prompt is the phone's own window
+ * over the app: Android's reads what the app says it is for, and so does an iPhone's for a
+ * finger; for a face an iPhone says nothing of it.
+ */
+export const fingerprint = (() => {
+  type Prompt = { window: SystemDialog; fail: (name: string) => void };
+  let open: Prompt | null = null;
+  const android = () => phone().platform === 'android';
+  const failure = (name: string): Error =>
+    jest.requireActual('react-native-fingerprint-scanner/src/createError').default(name);
+  const ready = (): void => {
+    const { sensor, enrolled } = phone().biometrics;
+    if (!sensor)
+      throw failure(
+        android() ? 'FingerprintScannerNotSupported' : 'FingerprintScannerNotAvailable',
+      );
+    if (!enrolled) throw failure('FingerprintScannerNotEnrolled');
+  };
+  const appleName = () => (phone().biometrics.sensor === 'face' ? 'Face ID' : 'Touch ID');
+  const words = (purpose: string): { title: string; message: string } => {
+    if (android()) return { title: purpose, message: '' };
+    return { title: appleName(), message: appleName() === 'Face ID' ? '' : purpose };
+  };
+  return {
+    __esModule: true,
+    default: strict('react-native-fingerprint-scanner', {
+      isSensorAvailable: async () => {
+        ready();
+        return android() ? 'Biometrics' : appleName();
+      },
+      authenticate: async ({ description = '' }: { description?: string }) => {
+        ready();
+        if (phone().biometrics.atPrompts.shift() !== 'leave') return true;
+        return new Promise<boolean>((_confirmed, reject) => {
+          const fail = (name: string): void => {
+            open = null;
+            reject(failure(name));
+          };
+          const window: SystemDialog = {
+            ...words(description),
+            buttons: [{ text: 'Cancel', onPress: () => fail('UserCancel') }],
+            // Android's closes by Back and by a tap beside it; an iPhone's by its button alone.
+            cancelable: android(),
+            onDismiss: () => fail('UserFallback'),
+          };
+          open = { window, fail };
+          phone().running.dialogs.push(window);
+        });
+      },
+      // Android takes an open prompt away; the library has nothing to release on an iPhone.
+      release: () => {
+        if (!open || !android()) return;
+        const { dialogs } = phone().running;
+        dialogs.splice(dialogs.indexOf(open.window), 1);
+        open.fail('SystemCancel');
+      },
+    }),
+  };
+})();
 
 const rejection = (code: string, message: string) => Object.assign(new Error(message), { code });
 
@@ -141,19 +187,6 @@ export const credentialsManager = strict('react-native-credentials-manager', {
   },
 });
 
-const nfc = strict('react-native-nfc-manager', {
-  isSupported: async () => false,
-  isEnabled: async () => false,
-  start: async () => {},
-  cancelTechnologyRequest: async () => {},
-});
-export const nfcManager = {
-  __esModule: true,
-  default: nfc,
-  NfcTech: { Ndef: 'Ndef' },
-  Ndef: strict('Ndef', {}),
-};
-
 type Position = { coords: { latitude: number; longitude: number } };
 // An emulator always has a position to give: the one it was sent, or the one it starts with.
 const position = (success: (at: Position) => void) => success({ coords: whereabouts() });
@@ -172,16 +205,34 @@ export const geolocation = {
   }),
 };
 
+/** Where the photo a person picks is, for as long as they pick one (phone().photo). */
+const PHOTO = 'file:///virtual-phone/photo.jpg';
 export const imagePicker = strict('react-native-image-picker', {
   __esModule: true,
-  launchImageLibrary: async () => ({ didCancel: true }),
+  launchImageLibrary: async () =>
+    phone().photo ? { assets: [{ uri: PHOTO }] } : { didCancel: true },
 });
 
-export const cameraKit = {
-  __esModule: true,
-  Camera: plainView('Camera'),
-  CameraType: { Back: 'back', Front: 'front' },
-};
+/**
+ * The reader of codes in a photo: the native module rn-qr-generator speaks to, answering as
+ * its RNQrGeneratorModule.java and RNQrGenerator.mm do. Android gives every code and no type
+ * when there is none; an iPhone gives the first, and calls none a QR code too.
+ */
+const photoCodes = () =>
+  strict('RNQrGenerator', {
+    detect: (
+      { uri }: { uri: string },
+      failed: (error: unknown) => void,
+      found: (codes: { values: string[]; type: string }) => void,
+    ) => {
+      const android = phone().platform === 'android';
+      const codes = uri === PHOTO ? phone().photo?.codes : undefined;
+      if (!codes)
+        failed(android ? 'IMAGE_NOT_FOUND' : { message: 'QRCode uri or base64 are missing' });
+      else if (android) found({ values: codes, type: codes.length > 0 ? 'QRCode' : '' });
+      else found({ values: codes.slice(0, 1), type: 'QRCode' });
+    },
+  });
 
 export const firebaseApp = { __esModule: true, getApp: () => ({ name: '[DEFAULT]' }) };
 
@@ -256,19 +307,11 @@ export const crashReporting = () => {
 };
 
 /**
- * Native modules a library reaches by name. GeeTest's captcha (@blinkbitcoin/react-native-geetest-module)
- * is set up when a screen that may ask for one opens and released when it closes. Its window
- * is not simulated, so being handed a challenge (`handleRegisteredGeeTestCaptcha`) fails by
- * name: GeeTest's own servers fill that window, and a challenge is made by a backend that has
- * GeeTest behind it, which the backend under test has not (it answers the app's request for
- * one with "Captcha provider is unavailable", and the app says the human check failed).
+ * Native modules a library reaches by name: GeeTest's captcha, the NFC reader and the reader
+ * of codes in a photo, so that the libraries which speak to them run as they are.
  */
 export const nativeModules = () => ({
-  GeetestModule: strict('GeetestModule', {
-    setUp: () => {},
-    tearDown: () => {},
-    // An emitter of events tells its native module how many listen.
-    addListener: () => {},
-    removeListeners: () => {},
-  }),
+  GeetestModule: captchaModule(),
+  NfcManager: nfcModule(),
+  RNQrGenerator: photoCodes(),
 });

@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("send-047: Labels", "the busy label is hidden from VoiceOver, so an iPhone's test view does not hold it (unproven on an iPhone)", async (app) => {
+story("send-047: Labels", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"non-custodial","bitcoinSats":"100000"});
   await app.runFixture("dev-switch", {"name":"dev-scenario","on":"send:payment-pending"});

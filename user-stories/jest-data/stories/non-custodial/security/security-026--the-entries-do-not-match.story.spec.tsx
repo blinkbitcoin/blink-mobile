@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("security-026: The entries do not match", "the row's title and its switch carry one label; Maestro prefers the clickable one on Android only (unproven on an iPhone)", async (app) => {
+story("security-026: The entries do not match", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"non-custodial"});
   await app.tap({ text: "Home" });

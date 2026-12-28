@@ -1,0 +1,16 @@
+hash: sha256:b7d09f8eabb5f40740599697c26693e59f7561ccdd065a044d4f5d4b1fd04c7e
+# The story checks the notice by its title, "Restricted region detected", which the banner on
+# the Settings screen shows all the time in such a region: the check passes whether or not the
+# tap opens anything. The notice alone has a "Learn more" button, so the steps added check that
+# it is not there before the tap and is there after it. Everything else is as the step library
+# compiles it. A story whose last step names that button would make this file unnecessary.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: runFixture, name: dev-switch, params: { name: sanctioned-region, on: 'true' } }
+  - { kind: tap, target: { kind: text, value: Close } }
+  - { kind: tap, target: { kind: a11yLabel, value: Settings } }
+  - { kind: scroll, until: { kind: text, value: Create Lightning address } }
+  - { kind: expectNotVisible, target: { kind: text, value: Learn more } }
+  - { kind: tap, target: { kind: text, value: Create Lightning address } }
+  - { kind: expectVisible, target: { kind: text, value: Restricted region detected } }
+  - { kind: expectVisible, target: { kind: text, value: Learn more } }

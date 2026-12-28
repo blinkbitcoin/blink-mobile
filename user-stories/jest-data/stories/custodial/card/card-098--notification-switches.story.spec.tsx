@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("card-098: Notification switches", "the row's title and its switch carry one label; Maestro prefers the clickable one on Android only (unproven on an iPhone)", async (app) => {
+story("card-098: Notification switches", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"custodial"});
   await app.runFixture("dev-switch", {"name":"dev-scenario","on":"card:notif-error"});

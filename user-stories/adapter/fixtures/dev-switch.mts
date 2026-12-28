@@ -15,6 +15,7 @@ const SWITCHES: Readonly<Record<string, SwitchSpec>> = {
   'non-custodial': { param: 'nonCustodialEnabled', values: ON_OFF },
   'stable-balance': { param: 'stableBalanceEnabled', values: ON_OFF },
   'region-gate': { param: 'restrictedRegion', values: ON_OFF },
+  'ios-password-manager': { param: 'iosPasswordManagerEnabled', values: ON_OFF },
   'sanctioned-region': { param: 'sanctionedRegion', values: ON_OFF },
   'graphql-outage': { param: 'graphql', values: OUTAGE },
   'lnurl-outage': { param: 'lnurlServer', values: OUTAGE },

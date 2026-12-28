@@ -50,15 +50,16 @@ const LIBRARIES: Record<string, (library: Library) => void> = {
   'react-native-inappbrowser-reborn': same('sdk', 'inAppBrowser'),
   'react-native-fingerprint-scanner': same('sdk', 'fingerprint'),
   'react-native-credentials-manager': same('sdk', 'credentialsManager'),
-  'react-native-nfc-manager': same('sdk', 'nfcManager'),
   '@react-native-community/geolocation': same('sdk', 'geolocation'),
   'react-native-image-picker': same('sdk', 'imagePicker'),
-  'react-native-camera-kit': same('sdk', 'cameraKit'),
+  'react-native-camera-kit': same('views', 'cameraKit'),
   '@react-native-firebase/app': same('sdk', 'firebaseApp'),
   '@react-native-firebase/app-check': same('sdk', 'firebaseAppCheck'),
   '@react-native-firebase/remote-config': (library) => failsByName(library, 'setLogLevel'),
   'react-native/Libraries/BatchedBridge/NativeModules': (library) => {
-    failsByName(library.default.GeetestModule, 'handleRegisteredGeeTestCaptcha');
+    failsByName(library.default.GeetestModule, 'getSDKVersion');
+    failsByName(library.default.NfcManager, 'transceive');
+    failsByName(library.default.RNQrGenerator, 'generate');
     // React Native's own modules stay beside it.
     expect(library.default.UIManager).toBeDefined();
   },
@@ -150,4 +151,9 @@ it('leaves it to a story to say when React has settled', () => {
   expect((globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT).toBe(
     false,
   );
+});
+
+it('gives a library that brings a fetch of its own the phone’s, as its React Native build does', () => {
+  // js-lnurl asks through cross-fetch, whose Node build would go round the sealed network.
+  expect(jest.requireActual('cross-fetch').fetch).toBe(globalThis.fetch);
 });

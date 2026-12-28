@@ -1,18 +1,19 @@
-hash: sha256:ec8ebde488bc70d9671e63f09c3f090e20844fee65ada4f3257372dda329627e
-# Holds the story as one no run can take, for a stated reason.
-# It ends on "Verify you are human", which nothing shows: the app has drawn that text on no
-# screen since eb494008ee (July 2023; PhoneLoginInitiateScreen.headerVerify is left in the
-# locale only), and the captcha's own window (GeeTest's GT3 SDK) has no such text either. So
-# the state the story looks for cannot be reached, on any build or backend. The steps are as
-# written (the phone number typed in full, as on the Main instance nothing fills it in); the
-# requirements say it needs a store build, which is where the Main instance is
-# (backend:bundled-js), and a state the app can reach. Were the text there, the story would
-# also need a backend with a captcha provider: the one under test has none and answers the
-# challenge request with an error. To be settled upstream in blink-stories (say what the
-# person sees when the check opens); this file goes when it is.
-requires: [backend:bundled-js, backend:reachable-app-state]
+hash: sha256:6cf339a4f57c57b483a22d7856769f27f1bdd63c3efc3a649969cbc34f809987
+# The story is about the human check, which only the Main instance asks for
+# (request-phone-code-login.ts: Local and Staging skip the code request). The Main instance is
+# where a store build starts and a test build never does, so it runs on a release build
+# (backend:bundled-js), as onboarding-060 does, and the phone number is typed in full, since
+# only Local fills it in.
+# App Check vouches for no emulator and no virtual phone, so the app asks for a captcha. The
+# backend under test has no GeeTest behind it: its two answers, the challenge and that the
+# solved one is taken, are played (the network-fault fixture's captcha-challenge and
+# captcha-passed), and so is GeeTest's window on the virtual phone, whose words "GeeTest
+# captcha" and "Solve" are that phone's own. What the app does between them is its own.
+# On an emulator GeeTest's real window would refuse the played challenge, so this shows the
+# app's part only; that the real window opens and works is for a person on a real phone.
+requires: [backend:bundled-js]
 actions:
-  - { kind: runFixture, name: account, params: {} }
+  - { kind: runFixture, name: account, params: { faults: 'captcha-challenge,captcha-passed' } }
   - { kind: tap, target: { kind: text, value: Log in / Restore } }
   - { kind: tap, target: { kind: text, value: Custodial } }
   - { kind: tap, target: { kind: text, value: Continue } }
@@ -27,4 +28,6 @@ actions:
   - { kind: type, text: '66667777', target: { kind: text, value: Phone Number } }
   - { kind: hideKeyboard }
   - { kind: tap, target: { kind: text, value: Send via SMS } }
-  - { kind: expectVisible, target: { kind: text, value: Verify you are human } }
+  - { kind: expectVisible, target: { kind: dynamicText, value: GeeTest captcha } }
+  - { kind: tap, target: { kind: dynamicText, value: Solve } }
+  - { kind: expectVisible, target: { kind: text, value: 6 Digit Code } }

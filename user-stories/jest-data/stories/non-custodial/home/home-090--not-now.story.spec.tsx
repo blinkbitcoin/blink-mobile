@@ -3,13 +3,14 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("home-090: Not now", "the gated row is one element on an iPhone, so the text the story looks for is not a whole match", async (app) => {
+story("home-090: Not now", async (app) => {
+  // On an iPhone: the greyed row is one element, read out with the reason it is greyed.
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"non-custodial","mode":"incognito","sparkDollar":"true"});
   await app.tap({ text: "Home" });
   await app.expectVisible({ text: "Send" });
-  await app.tap({ text: "Dollar" });
+  await app.tap({ text: "Dollar", iphone: "Dollar, not available in Incognito mode" });
   await app.tap({ text: "Not now" });
-  await app.expectVisible({ text: "not available in Incognito mode" });
+  await app.expectVisible({ text: "not available in Incognito mode", iphone: "Dollar, not available in Incognito mode" });
   await app.expectNotVisible({ text: "This feature requires Enhanced Mode" });
 });

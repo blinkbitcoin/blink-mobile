@@ -52,8 +52,13 @@ fail: a story that passes when it should not is the worst this adapter can do.
 ## Five kinds of story the generator marks
 
 - **Needs a physical phone** (a camera, an NFC reader, a finger: the plan's `physical-device:*`
-  requirements). Written as a skipped test that says why, as its Maestro flow is skipped
-  without a phone.
+  requirements). Its Maestro flow is skipped without one. Here `app/hardware.json` says in
+  words what the story holds in its hands ("the camera sees an invoice", "the card at the reader
+  is damaged", "the person confirms, then leaves the prompt"), `app/hardware.ts` knows what each
+  word puts before the phone, and the story runs with it from the end of its setup. What is
+  simulated is the hardware and what its library's native side answers; that a real lens reads
+  the code is still for a physical phone to show. A story the list does not have is written as a
+  skipped test that says why.
 - **Blocked** (story-contract's own status: the plan needs a backend or credentials the
   configuration's `available` does not list, such as `backend:fault-injection`). Written as a
   skipped test that says what it needs: `story-contract run` leaves its flow out too.
@@ -63,12 +68,23 @@ fail: a story that passes when it should not is the worst this adapter can do.
   does not list it and the flow stays blocked; this adapter has one (below), so the
   generator works out story-contract's own status with it added and writes the story as
   `story.onReleaseBuild(...)`.
-- **Android only.** The plans are compiled for Android, and some cannot pass as an iPhone as
-  they are written: the plan names a text only the Android app has ("Google Drive", "Add to
-  Google Pay"), or the story is listed by name with why (the back key being
-  blocked, a greyed row an iPhone reads as one element). `app/android-only.json` holds both
-  lists. Written as `story.onAndroid(...)`: run in the `android` project, skipped in the
-  `ios` one with the reason.
+- **Told its own way by an iPhone.** The plans are compiled for Android, and every story runs
+  as an iPhone too. Where the app words a thing another way there ("Google Drive", "Apple
+  iCloud"), or gives an iPhone an element's label in place of the text inside it (a greyed row
+  is one element, "Dollar, not available in your region"), the step names both:
+  `{ text: 'Google Drive', iphone: 'Apple iCloud' }`. `app/iphone.json` holds the wordings, the
+  labels by story, and the stories whose step back is the swipe from the edge, or the one
+  button a prompt has there.
+- **About one phone.** Where the phones do different things after the same tap, the story has a
+  scenario for each, which says so in its first step: `Given I am on Android`, `Given I am on an
+  iPhone` (onboarding-032). Written as `story.onAndroid(...)` and `story.onIphone(...)`: run in
+  that phone's project, skipped in the other's.
+- **Android only** (`androidOnly` in `app/iphone.json`, each with why). A story about what only
+  Android has, or one whose text or element an iPhone gives no test: the app hides it from
+  VoiceOver. Written as `story.onAndroid(...)`: run
+  in the `android` project, skipped in the `ios` one with the reason. The driver is never made
+  to see or guess more than a real iPhone gives, so that such a story passes: the step is
+  corrected for both phones (an override in `user-stories/overrides`), or the story stays here.
 - **Takes a fixed username for its own account, or needs it or a fixed email address free**
   (`app/exclusive.json` lists the fixture parameters that do). The fixture takes the name from whoever holds it, so two
   of these at once, or one beside a story that pays that user, pull the user away from under
@@ -108,14 +124,18 @@ itself runs as in every other story; the app reads only `__DEV__`.
   do, and neither can the virtual phone until a story says so (`phone().attested`): Firebase
   then gives no token and the library's `getToken` fails, as on an emulator. A debug build
   shows its debug token and gets one on any device, as before.
-- **So a code request meets the human check, and the check fails.** On Blink's production
+- **So a code request meets the human check.** On Blink's production
   servers a phone number's code request must first prove it is human: with the App Check
   token, or without one through a captcha. Without a token the app asks the backend for a
   captcha challenge. The local backend has no captcha provider (GeeTest's servers stand
   behind Blink's) and answers "Captcha provider is unavailable", which the app reports as a
-  failed human check. Nothing is played here: that is the local backend's own answer. The
-  captcha's window is therefore never asked for, and is not simulated
-  (`GeetestModule.handleRegisteredGeeTestCaptcha` fails by name).
+  failed human check. In onboarding-060 nothing is played: that is the local backend's own
+  answer. In onboarding-014 a person solves the captcha: Blink's two answers, the challenge
+  and that the solved one is taken, are played (`captcha-challenge` and `captcha-passed`,
+  `adapter/fixtures/network-fault.mts`), and GeeTest's window is `phone/captcha.ts`. Its puzzle
+  is not there: the window reads "GeeTest captcha" and a tap on "Solve" is a person who gets
+  it right, words that are this phone's own. That GeeTest's real window opens and works is for
+  a person on a real phone to show.
 
 `STORY_NETWORK_LOG=<file>` keeps every address the app asked for, and where the request went,
 one line each: the proof that a run stayed on the computer.
@@ -168,14 +188,17 @@ guide link are not carried by the computer build, and stay empty.
 
 A full run needs more than the backend's defaults give, on an emulator as much as here:
 
-- logins: it refuses every login for hours after about 20 failed ones from one computer, and
-  counts logins per phone number and per gateway too; the login stories fail some on purpose;
+- logins: past a number of logins from one computer it refuses them all for hours, and it
+  counts them per phone number too; every test account logs in from the one computer, and the
+  login stories fail some on purpose. The setup of each custodial account starts the
+  computer's count over (`adapter/fixtures/local-backend.mts`);
 - the outside Lightning node's channels: one run of the custodial stories pays out about 11
   million sats, more than the quickstart's channel holds;
 - the quiz reward account: in the quickstart it is half made (no status, no Dollar wallet,
   no display currency or level) and its wallet is empty, so no quiz story can be paid until
-  it is completed and funded; and the backend counts quiz answers per computer for a week,
-  which a few runs of the quiz stories use up.
+  it is completed and funded. The backend also counts quiz answers per computer for a week,
+  which one run uses up: the account setup starts that count over (`quizRewards`,
+  `adapter/fixtures/local-backend.mts`).
 
 ## What the local backend does not have
 
@@ -247,10 +270,15 @@ the app's and outlives it.
   go, which is what the stories about it see today.
 - **iPhone:** the phrase goes to the iCloud Keychain, an item apart from one that stays on
   the phone (`phone/storage.ts`), and it survives the app being installed again.
-- `phone/password-manager.test.tsx` holds both to the app's own backup code. No story
-  reaches the iPhone half yet: the app hides that button on an iPhone. The story where a save
-  succeeds (account-019) still uses the app's test scenario, since an emulator has no password
-  manager to save to.
+- `phone/password-manager.test.tsx` holds both to the app's own backup code.
+- **On an iPhone the app offers it behind a flag**, `iosPasswordManagerEnabled` in Remote
+  Config, off by default. The stories say which they are about ("Given the password manager
+  is enabled on iOS", or "is not enabled on iOS"), and the app's developer switch sets it
+  (`dev-switch { name: ios-password-manager }`). With it on, account-019 saves the phrase to
+  the iCloud Keychain with the app's own code.
+- On Android the story where a save succeeds (account-019) still uses the app's test scenario,
+  since an emulator has no password manager to save to. A two-factor setup key goes through an
+  iPhone's share sheet instead (onboarding-032).
 
 ## The places on the map
 
@@ -323,5 +351,6 @@ whether the screen was still changing, and whether the element was gone afterwar
   As an iPhone, the driver reads two Android-only things the way an iPhone has them: the
   computer's address (`10.0.2.2` is `localhost` to a simulator), and Back, which Maestro
   leaves undone on an iPhone: here it is the screen's back button, else closing the sheet or
-  dialog on top, else the swipe from the left edge. A story about Android alone runs on
-  Android only (above).
+  dialog on top, else the swipe from the left edge. The rest of what differs is in the story
+  tests themselves (`app/iphone.json`, above). No story has run on an iPhone simulator yet, so
+  a pass here says how the app behaves as an iPhone, not that Maestro would find its way there.

@@ -33,7 +33,8 @@ export const CONFIG = 'user-stories/story-contract.config.mts';
 /**
  * `alsoHas` is what this adapter has that the setup the Maestro flows run on does not (a
  * release build of the app): story-contract's own rule for a plan's status, with those added
- * to `contract.available`. The configuration and the flows' own status stay as they are.
+ * to `contract.available`. The phone a story is about (`platform:ios`) holds none back: this
+ * adapter runs as either. The configuration and the flows' own status stay as they are.
  */
 export const plansOf = (
   { outcomes, contract }: Pick<Prepared, 'outcomes' | 'contract'>,
@@ -44,7 +45,16 @@ export const plansOf = (
     plans: outcomes.flatMap(({ plan }) =>
       plan === null
         ? []
-        : [{ ...plan, status: resolvedStatus(plan.requirements, contract.platform, available) }],
+        : [
+            {
+              ...plan,
+              status: resolvedStatus(
+                plan.requirements.filter(({ kind }) => !kind.startsWith('platform:')),
+                contract.platform,
+                available,
+              ),
+            },
+          ],
     ),
     pending: outcomes
       .filter(({ plan }) => plan === null)

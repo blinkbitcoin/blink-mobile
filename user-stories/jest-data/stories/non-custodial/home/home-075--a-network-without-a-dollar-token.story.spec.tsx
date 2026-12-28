@@ -3,7 +3,8 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("home-075: A network without a dollar token", "the gated row is one element on an iPhone, so the text the story looks for is not a whole match", async (app) => {
+story("home-075: A network without a dollar token", async (app) => {
+  // On an iPhone: the greyed row is one element, read out with the reason it is greyed.
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"non-custodial"});
   await app.openLink("blink://dev-switch?restrictedRegion=default");
@@ -11,8 +12,8 @@ story.onAndroid("home-075: A network without a dollar token", "the gated row is 
   await app.expectVisible({ text: "Send" });
   await app.expectVisible({ text: "Send" });
   await app.expectVisible({ text: "Receive" });
-  await app.expectVisible({ text: "not available on this network" });
-  await app.tap({ text: "Dollar" });
+  await app.expectVisible({ text: "not available on this network", iphone: "Dollar, not available on this network" });
+  await app.tap({ text: "Dollar", iphone: "Dollar, not available on this network" });
   await app.expectVisible({ text: "Send" });
   await app.expectVisible({ text: "Receive" });
   await app.expectNotVisible({ text: "Transfer funds" });

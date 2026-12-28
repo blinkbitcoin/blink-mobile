@@ -1,0 +1,13 @@
+hash: sha256:ba8e5342f0cdcf1eec5c16f1a30a82a747875476e39f47857a424ffead17cadf
+# The alert is one text, with the invoice found in it, so its last line is looked for as part
+# of that text.
+# To be corrected upstream in blink-stories; this file goes when it is.
+requires: [physical-device:camera]
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: scroll, until: { kind: text, value: Scan } }
+  - { kind: tap, target: { kind: text, value: Scan } }
+  - { kind: wait, ms: 1000 }
+  - { kind: expectVisible, target: { kind: text, value: Invalid QR Code } }
+  - { kind: expectVisible, target: { kind: textMatches, value: '[\s\S]*This invoice has expired' } }

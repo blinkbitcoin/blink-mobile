@@ -89,6 +89,13 @@ describe('a start of the app', () => {
         before.keychain.set('server', { username: 'a', password: 'b' });
         before.passwordManager.present = true;
         before.attested = true;
+        const hardware = {
+          biometrics: { sensor: 'face', enrolled: true, atPrompts: ['leave'] },
+          camera: { sees: () => 'a code' },
+          photo: { codes: ['a code'] },
+          nfc: { present: true, card: { texts: ['a text'] } },
+        } as const;
+        Object.assign(before, hardware);
         before.faults = { names: ['slow'], rules: [] };
         await app.launch({ clearState: true });
         const after = phone();
@@ -98,6 +105,7 @@ describe('a start of the app', () => {
         expect(after.passwordManager.present).toBe(true);
         expect(after.faults.names).toEqual(['slow']);
         expect(after).toMatchObject({ platform, build: 'debug', attested: true });
+        expect(after).toMatchObject(hardware);
         // And the network is as the app under test says.
         expect([...after.unreachable]).toEqual(['far.example']);
         expect(after.reachable).toEqual(['near.example']);
@@ -223,6 +231,24 @@ describe('going back', () => {
       await app.expectVisible({ text: 'Over' });
     }));
 
+  it('is a button on an iPhone where the story says so, and the key on Android all the same', () =>
+    onScreen(
+      ({ React, native: { Alert, Text } }) => {
+        const [answer, setAnswer] = React.useState('nothing');
+        const ask = () =>
+          Alert.alert('Sure?', '', [{ text: 'Cancel', onPress: () => setAnswer('Cancel') }], {
+            cancelable: true,
+            onDismiss: () => setAnswer('the key'),
+          });
+        return <Text onPress={ask}>{`Answered ${answer}`}</Text>;
+      },
+      async (app) => {
+        await app.tap({ text: 'Answered nothing' });
+        await app.back({ iphone: { tap: 'Cancel' } });
+        await app.expectVisible({ text: `Answered ${onAndroid() ? 'the key' : 'Cancel'}` });
+      },
+    ));
+
   it('waits for a window the last tap is about to open', () =>
     onScreen(
       ({ React, native: { Modal, Text } }) => {
@@ -329,6 +355,31 @@ describe('going back', () => {
         await app.expectVisible({ text: 'Dismissed 0' });
         await app.back();
         await app.expectVisible({ text: `Dismissed ${goes && !onAndroid() ? 1 : 0}` });
+      },
+    ),
+  );
+
+  it.each([
+    ['takes the screen away', true],
+    ['is refused by a screen that switched the gesture off', false],
+  ])('said to be a swipe, passes the back button of an iPhone by, and %s', (_what, enabled) =>
+    onScreen(
+      ({ React, native: { Text, requireNativeComponent } }) => {
+        const StackScreen = requireNativeComponent<Record<string, unknown>>('RNSScreen');
+        const [left, setLeft] = React.useState('here');
+        return (
+          <StackScreen gestureEnabled={enabled} onDismissed={() => setLeft('by a swipe')}>
+            <Text onPress={() => setLeft('by the button')}>Go back</Text>
+            <Text>{`Left ${left}`}</Text>
+          </StackScreen>
+        );
+      },
+      async (app) => {
+        await app.expectVisible({ text: 'Left here' });
+        await app.back({ iphone: 'swipe' });
+        await app.expectVisible({
+          text: enabled && !onAndroid() ? 'Left by a swipe' : 'Left here',
+        });
       },
     ),
   );

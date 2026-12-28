@@ -20,7 +20,11 @@ import { host as computer } from '../phone/system';
 import { runFlowFile } from './maestro-flow';
 
 /** What an element must read as, or the id it carries. A pattern covers the whole of it. */
-export type Target = { text: string } | { pattern: string } | { id: string };
+/**
+ * What a step points at. The plans are compiled for Android; where the app words a thing
+ * another way on an iPhone, `iphone` is the wording there ("Google Drive", "Apple iCloud").
+ */
+export type Target = { text: string; iphone?: string } | { pattern: string } | { id: string };
 
 type Host = {
   type: string;
@@ -136,15 +140,20 @@ const ANDROID_HOST = /10(\\?)\.0\1\.2\1\.2/g;
 const hostNamed = (text: string): string =>
   phone().platform === 'ios' ? text.replace(ANDROID_HOST, 'localhost') : text;
 
+/** The wording a step looks for on the phone at hand. */
+const wordingOf = (target: { text: string; iphone?: string }): string =>
+  (phone().platform === 'ios' ? target.iphone : undefined) ?? target.text;
+
 const describe = (target: Target): string => {
-  if ('text' in target) return `"${target.text}"`;
+  if ('text' in target) return `"${wordingOf(target)}"`;
   return 'id' in target ? `id /${target.id}/` : `/${target.pattern}/`;
 };
 
 /** 2 for a match in the exact case, 1 in any case, 0 for none: Maestro's order of preference. */
 const matcher = (target: Target): ((value: unknown) => 0 | 1 | 2) => {
   if ('text' in target) {
-    const wanted = [...new Set([hostNamed(target.text), target.text])];
+    const said = wordingOf(target);
+    const wanted = [...new Set([hostNamed(said), said])];
     const folded = wanted.map((text) => text.toLowerCase());
     return (value) =>
       typeof value !== 'string'
@@ -355,9 +364,13 @@ export class Driver {
    * step is what a person does to go back on one: the screen's back button; with a sheet or
    * dialog up, a drag down or a tap beside it, which asks the window to close as Android's key
    * does; with neither, a swipe from the left edge, which the stack answers unless the screen
-   * switched the gesture off.
+   * switched the gesture off. A story about the swipe itself says so, and the back button is
+   * then left alone; and one that stands before a prompt an iPhone closes by a button alone
+   * names the button.
    */
-  async back(): Promise<void> {
+  async back({ iphone }: { iphone?: 'swipe' | { tap: string } } = {}): Promise<void> {
+    if (typeof iphone === 'object' && this.platform === 'ios')
+      return this.tap({ text: iphone.tap });
     // The key goes to whatever is on top when it is pressed, and nothing says what that should
     // be: it is pressed once what was done last has played out, a sheet the app was about to
     // open included.
@@ -372,7 +385,7 @@ export class Driver {
     }
     if (this.platform === 'ios') {
       await this.settled();
-      if (this.find(this.app.backButton)) {
+      if (iphone !== 'swipe' && this.find(this.app.backButton)) {
         await this.tap(this.app.backButton);
         return;
       }
@@ -504,7 +517,12 @@ export class Driver {
     }
     this.focused = host;
     this.lastTap = `${describe(target)} on ${this.takerOf(host)}${atRest ? '' : ', the screen still changing'}`;
-    await this.press(host);
+    // The system's own switch turns over under a finger and reports the change; no press of it
+    // reaches the app.
+    const { onChange } = host.props;
+    if (this.switchState(host) !== null && typeof onChange === 'function') {
+      if (this.enabled(host)) await this.flip(host, !this.switchState(host));
+    } else await this.press(host);
     if (!this.onScreen().includes(host)) this.lastTap += ', gone after the press';
   }
 
@@ -745,6 +763,10 @@ export class Driver {
     // Clearing an app's data does not install another build of it, or change the phone.
     phone().build = keep.build;
     phone().attested = keep.attested;
+    phone().biometrics = keep.biometrics;
+    phone().camera = keep.camera;
+    phone().photo = keep.photo;
+    phone().nfc = keep.nfc;
     phone().faults = keep.faults;
     phone().throughProxy = this.app.throughProxy ?? false;
   }
@@ -1633,7 +1655,7 @@ export class Driver {
     if (known) return known;
     const text = (value: string, onPress?: () => void): Host => ({
       type: 'Text',
-      props: onPress ? { onPress } : {},
+      props: onPress ? { onPress, accessibilityRole: 'button' } : {},
       children: [value],
       parent: null,
     });

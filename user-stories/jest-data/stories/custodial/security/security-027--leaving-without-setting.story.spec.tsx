@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("security-027: Leaving without setting", "the row's title and its switch carry one label; Maestro prefers the clickable one on Android only (unproven on an iPhone)", async (app) => {
+story("security-027: Leaving without setting", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"custodial"});
   await app.tap({ text: "Home" });

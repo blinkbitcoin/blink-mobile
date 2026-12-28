@@ -1,0 +1,40 @@
+hash: sha256:1d24bd76c5cefae0d5a63eedd91df4643ec020556572e31857a6325ff078489b
+# The story types a word without saying where. Android gives the first word's field the keyboard
+# as the screen opens and an iPhone gives it to none, so a person there touches the field first.
+# The step added is that touch, on the first empty field, which reads
+# "Enter word" and the number asked for, which differs each time
+# (app/screens/self-custodial/onboarding/manual-backup/backup-phrase-confirm-screen.tsx).
+# It does no harm where the field has the keyboard already. Everything else is as the step
+# library compiles it.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: tap, target: { kind: a11yLabel, value: Settings } }
+  - { kind: expectVisible, target: { kind: text, value: Account } }
+  - { kind: scroll, until: { kind: text, value: Your funds are at risk } }
+  - { kind: tap, target: { kind: text, value: Your funds are at risk } }
+  - { kind: tap, target: { kind: text, value: Manual backup } }
+  - {
+      kind: tap,
+      target:
+        { kind: text, value: I understand nobody can recover my wallet if I lose this phrase },
+    }
+  - {
+      kind: tap,
+      target:
+        {
+          kind: text,
+          value: 'I understand if somebody gets this phrase, they can steal all my funds.',
+        },
+    }
+  - {
+      kind: tap,
+      target: { kind: text, value: Nobody is asking me for this information via message or a call },
+    }
+  - { kind: tap, target: { kind: text, value: Continue } }
+  - { kind: wait, ms: 11000 }
+  - { kind: tap, target: { kind: text, value: Continue } }
+  - { kind: tap, target: { kind: text, value: I have saved it } }
+  - { kind: tap, target: { kind: textMatches, value: 'Enter word \d+' } }
+  - { kind: type, text: zzzzz, target: null }
+  - { kind: expectVisible, target: { kind: text, value: 'Incorrect word, please check the order' } }

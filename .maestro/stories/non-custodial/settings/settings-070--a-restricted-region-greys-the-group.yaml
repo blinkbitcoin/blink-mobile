@@ -108,6 +108,10 @@ tags:
                 centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
+- assertNotVisible:
+    text: Learn more
+- waitForAnimationToEnd:
+    timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
@@ -141,6 +145,23 @@ tags:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Restricted region detected"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
+- extendedWaitUntil:
+    visible:
+      text: Learn more
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Learn more
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Learn more"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:

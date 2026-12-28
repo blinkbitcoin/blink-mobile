@@ -2,7 +2,11 @@ import { resolve } from 'node:path';
 import type { Config } from 'jest';
 import base from '../../jest.config.ts';
 
-const alsoTransformed = ['react-native-url-polyfill', 'uniffi-bindgen-react-native'];
+const alsoTransformed = [
+  'react-native-fingerprint-scanner',
+  'react-native-url-polyfill',
+  'uniffi-bindgen-react-native',
+];
 const [ignore = ''] = base.transformIgnorePatterns ?? [];
 const repository = resolve(import.meta.dirname, '../..');
 
@@ -39,6 +43,12 @@ const onPlatform = (platform: 'android' | 'ios'): Config => ({
     ...(base.setupFilesAfterEnv ?? []),
     '<rootDir>/user-stories/jest-data/phone/setup.ts',
   ],
+  moduleNameMapper: {
+    ...base.moduleNameMapper,
+    // What Metro loads on a phone: the fetch the app itself has. Jest would take the Node build,
+    // which goes to the network by itself, round the virtual phone's.
+    '^cross-fetch$': '<rootDir>/node_modules/cross-fetch/dist/react-native-ponyfill.js',
+  },
   transform: {
     ...base.transform,
     // The app's own Babel configuration, as Metro builds it for a phone: the screen tests'

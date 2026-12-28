@@ -7,7 +7,8 @@
 Feature: As a non-custodial user, I want to restore on a new phone, so that I get my funds back.
 
   **Restore wallet** ("Recover your wallet from a backup") offers the platform's cloud provider,
-  "Manual backup" for typing the phrase, and on Android "Password manager".
+  "Manual backup" for typing the phrase, and "Password manager": on Android always, on an iPhone if
+  the password manager is enabled on iOS.
 
   Scenario: The options on iOS
     Given I am not logged in
@@ -16,3 +17,24 @@ Feature: As a non-custodial user, I want to restore on a new phone, so that I ge
     And I tap "Non-custodial"
     And I tap "Continue"
     Then I see "Manual backup"
+
+  Scenario: The options, if the password manager is enabled on iOS
+    Given I am on an iPhone
+    And the password manager is enabled on iOS
+    And I am not logged in
+    And the non-custodial feature flag is on
+    When I tap "Log in / Restore"
+    And I tap "Non-custodial"
+    And I tap "Continue"
+    Then I see "Password manager" and "Manual backup"
+
+  Scenario: The options, if the password manager is not enabled on iOS
+    Given I am on an iPhone
+    And the password manager is not enabled on iOS
+    And I am not logged in
+    And the non-custodial feature flag is on
+    When I tap "Log in / Restore"
+    And I tap "Non-custodial"
+    And I tap "Continue"
+    Then I see "Manual backup"
+    And I do not see "Password manager"

@@ -33,6 +33,8 @@ describe('canonical step matchers', () => {
   it('resolves composable preconditions, actions, and assertions', async () => {
     const cases: readonly (readonly [string, unknown, string | null])[] = [
       ['Given my username is "satoshi"', [runFixture('account', { username: 'satoshi' })], null],
+      ['Then the share sheet opens', [expectVisible(text('Close'))], null],
+      ['When I close the share sheet', [tap(text('Close'))], null],
       [
         'Given the username "satoshi" is available',
         [runFixture('account', { freeUsername: 'satoshi' })],
@@ -374,6 +376,10 @@ describe('canonical step matchers', () => {
       ['Given a Spark dollar token is configured', [], 'non-custodial'],
       ['Given a funded non-custodial wallet on regtest', ['credentials:breez'], 'non-custodial'],
       ['Given a standalone bundled build is running', ['backend:bundled-js'], 'non-custodial'],
+      ['Given I am on Android', ['platform:android'], 'custodial'],
+      ['Given I am on an iPhone', ['platform:ios'], 'custodial'],
+      ['Given the password manager is enabled on iOS', [], 'non-custodial'],
+      ['Given the password manager is not enabled on iOS', [], 'non-custodial'],
       ['Given Blink is down', [], 'non-custodial'],
       ['Given the address server is down', [], 'non-custodial'],
       ['Given the list of currencies cannot be loaded', [], 'custodial'],

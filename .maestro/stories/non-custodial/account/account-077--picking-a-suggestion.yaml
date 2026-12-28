@@ -296,6 +296,8 @@ tags:
     commands:
       - tapOn:
           text: I have saved it
+- tapOn:
+    text: Enter word \d+
 - inputText: aba
 - extendedWaitUntil:
     visible:

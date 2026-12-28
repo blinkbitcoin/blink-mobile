@@ -5,8 +5,9 @@
  */
 import { BlurView } from '@react-native-community/blur';
 import { act, render, screen } from '@testing-library/react-native';
-import { createRef } from 'react';
+import { createRef, useLayoutEffect, useState } from 'react';
 import { Modal, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { Camera, CameraType } from 'react-native-camera-kit';
 import MapView, { Callout, Circle, Marker } from 'react-native-maps';
 import Animated, {
   getAnimatedStyle,
@@ -231,8 +232,13 @@ describe('a window over the app', () => {
   });
 
   it('says nothing of a window closed before it was up', async () => {
-    await render(sheet(true));
-    await screen.rerender(sheet(false));
+    // Opened and closed as one: a busy computer leaves no moment between the two.
+    const Brief = () => {
+      const [up, setUp] = useState(true);
+      useLayoutEffect(() => setUp(false), []);
+      return sheet(up);
+    };
+    await render(<Brief />);
     await soon();
     expect(heard).toEqual(GONE);
   });
@@ -359,5 +365,72 @@ describe('a library that only draws', () => {
     marker.current?.hideCallout();
     expect(screen.getByLabelText('Hope House')).toHaveTextContent('Hope House');
     expect(screen.getByTestId('around')).toBeOnTheScreen();
+  });
+});
+
+describe('the camera', () => {
+  /** A scanner as the app has one: every reading it was given. */
+  const scanner = async (more: Record<string, unknown> = {}) => {
+    const read: unknown[] = [];
+    const drawing = await render(
+      <Camera
+        cameraType={CameraType.Back}
+        scanBarcode
+        onReadCode={({ nativeEvent }) => void read.push(nativeEvent)}
+        {...more}
+      />,
+    );
+    return { read, drawing };
+  };
+  const pass = (ms: number) =>
+    act(async () => void (await new Promise((done) => setTimeout(done, ms))));
+
+  it('reads nothing while there is no code before it', async () => {
+    const { read } = await scanner();
+    await pass(30);
+    expect(read).toEqual([]);
+  });
+
+  it('reads the code held before it', async () => {
+    phone().camera.sees = () => 'a code';
+    const { read } = await scanner();
+    expect(read).toEqual([]);
+    await pass(30);
+    expect(read).toEqual([{ codeStringValue: 'a code', codeFormat: 'qr' }]);
+  });
+
+  it('reads it again and again, as often as each phone does or the app asks', async () => {
+    phone().camera.sees = () => 'a code';
+    const { read } = await scanner(Platform.OS === 'ios' ? { scanThrottleDelay: 100 } : {});
+    await pass(350);
+    expect(read.length).toBeGreaterThan(1);
+  });
+
+  it('looks anew each time', async () => {
+    let seen: string | null = null;
+    phone().camera.sees = () => seen;
+    const { read } = await scanner({ scanThrottleDelay: 20 });
+    await pass(30);
+    expect(read).toEqual([]);
+    seen = 'held up later';
+    await pass(150);
+    expect(read[0]).toMatchObject({ codeStringValue: 'held up later' });
+  });
+
+  it('reads no code for an app that asks for none', async () => {
+    phone().camera.sees = () => 'a code';
+    const { read } = await scanner({ scanBarcode: false });
+    await pass(30);
+    await render(<Camera cameraType={CameraType.Front} scanBarcode />);
+    await pass(30);
+    expect(read).toEqual([]);
+  });
+
+  it('is off once its view is gone', async () => {
+    phone().camera.sees = () => 'a code';
+    const { read, drawing } = await scanner({ scanThrottleDelay: 20 });
+    await drawing.unmount();
+    await pass(60);
+    expect(read).toEqual([]);
   });
 });

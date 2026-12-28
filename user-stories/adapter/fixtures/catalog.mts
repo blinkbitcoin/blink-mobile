@@ -49,7 +49,7 @@ export default {
     description:
       'Breaks something between the app and the backend, with no code in the app: on an emulator the story proxy does it, in a Jest story the virtual phone. Every flow starts with none on.',
     params: {
-      name: 'backend-down (nothing connects) | currency-list (the requests that bring the list of currencies fail) | receive-address-create (asking for a new on-chain address never comes back)',
+      name: 'backend-down (nothing connects) | currency-list (the requests that bring the list of currencies fail) | receive-address-create (asking for a new on-chain address never comes back) | two-factor-removal-refused (Blink refuses to take two-factor off) | captcha-challenge (Blink hands out a captcha) | captcha-passed (Blink takes the solved captcha)',
       on: 'true | false',
     },
   },
@@ -57,7 +57,7 @@ export default {
     description:
       'Sets a developer switch of the app (a feature flag, a fixture, an outage) before the steps.',
     params: {
-      name: 'non-custodial | stable-balance | region-gate | sanctioned-region | graphql-outage | lnurl-outage | send-fault | btcmap-fixture | circles-fixture | dev-scenario',
+      name: 'non-custodial | stable-balance | region-gate | ios-password-manager | sanctioned-region | graphql-outage | lnurl-outage | send-fault | btcmap-fixture | circles-fixture | dev-scenario',
       on: 'true | false | off | drop | fail | history | nearby | active | quiet | <scenario-key>',
     },
   },

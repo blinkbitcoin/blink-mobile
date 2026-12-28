@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("onboarding-089: No accidental close", "the story is that Android's back key is blocked; an iPhone's back button leaves by design", async (app) => {
+story("onboarding-089: No accidental close", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"custodial","level":"1"});
   await app.runFixture("dev-switch", {"name":"dev-scenario","on":"onboarding:totp-validate"});
@@ -15,6 +15,7 @@ story.onAndroid("onboarding-089: No accidental close", "the story is that Androi
   await app.tap({ text: "Next" });
   await app.type("000000", null);
   await app.expectVisible({ text: "Back up your key" });
-  await app.back();
+  // On an iPhone: the swipe from the edge is what the screen refuses; its back button leaves by design.
+  await app.back({ iphone: "swipe" });
   await app.expectVisible({ text: "Back up your key" });
 });

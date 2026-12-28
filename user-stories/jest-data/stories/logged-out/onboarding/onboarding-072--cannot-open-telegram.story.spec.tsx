@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story("onboarding-072: Cannot open Telegram", async (app) => {
+story.onAndroid("onboarding-072: Cannot open Telegram", "the app offers logging in with Telegram on Android alone", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"logged-out"});
   await app.runFixture("dev-switch", {"name":"dev-scenario","on":"onboarding:telegram-open-error"});

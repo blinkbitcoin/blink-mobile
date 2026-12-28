@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("account-069: Passwords do not match", "it names \"Google Drive\": an iPhone offers Apple iCloud for the backup", async (app) => {
+story("account-069: Passwords do not match", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"non-custodial"});
   await app.tap({ text: "Home" });
@@ -11,7 +11,7 @@ story.onAndroid("account-069: Passwords do not match", "it names \"Google Drive\
   await app.expectVisible({ text: "Account" });
   await app.scroll({ text: "Your funds are at risk" });
   await app.tap({ text: "Your funds are at risk" });
-  await app.tap({ text: "Google Drive" });
+  await app.tap({ text: "Google Drive", iphone: "Apple iCloud" });
   await app.tap({ text: "Encrypt with additional password" });
   await app.type("longenoughpass1", { text: "(12 characters minimum)" });
   await app.hideKeyboard();

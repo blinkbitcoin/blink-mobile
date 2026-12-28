@@ -151,6 +151,7 @@ const accountFor = (params: FixtureParams): Promise<AccountResult> =>
   accountFixture({
     backend: {
       graphql: async () => ({ userLogin: { authToken: 'a token&more' } }),
+      startLoginCountOver: async () => {},
       createDeviceAccount: async () => 'device-token',
     } as unknown as Backend,
     newNationalNumber: () => '70001234',

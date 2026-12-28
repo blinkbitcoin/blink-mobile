@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("settings-108: Swiping back is blocked", "the story is that Android's back key is blocked; an iPhone's back button leaves by design", async (app) => {
+story("settings-108: Swiping back is blocked", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"custodial"});
   await app.tap({ text: "Home" });
@@ -17,7 +17,8 @@ story.onAndroid("settings-108: Swiping back is blocked", "the story is that Andr
   await app.hideKeyboard();
   await app.tap({ text: "Create API key" });
   await app.expectVisible({ text: "API key created" });
-  await app.back();
+  // On an iPhone: the swipe from the edge is what the screen refuses.
+  await app.back({ iphone: "swipe" });
   await app.expectVisible({ text: "API key created" });
   await app.scroll({ text: "Done" });
   await app.tap({ text: "Done" });

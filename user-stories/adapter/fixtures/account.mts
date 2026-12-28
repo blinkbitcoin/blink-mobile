@@ -208,6 +208,7 @@ const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<Acco
     throw new Error(
       'account: no two-factor for a Level 0 trial account yet: it has no phone login',
     );
+  await deps.backend.startLoginCountOver();
   // What the flow is to find free, whatever the account it starts in: a trial account too.
   if (params.freeUsername) await claimUsername(deps.backend, params.freeUsername);
   if (params.freeEmail) await claimEmail(deps.backend, params.freeEmail);
@@ -313,6 +314,7 @@ export const accountFixture =
     const { kind } = params;
     if (kind === 'custodial') return custodial(deps, params);
     if (kind === 'logged-out') {
+      await deps.backend.startLoginCountOver();
       return params.loggedOutTabs === 'true' ? { kind, loggedOutTabs: 'true' } : { kind };
     }
     if (kind === 'non-custodial') return nonCustodial(deps, params);

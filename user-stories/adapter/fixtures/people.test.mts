@@ -30,6 +30,7 @@ const fakeBackend = (available: boolean, deleted = true, status = 'ACTIVE') => {
     releaseUsername: async (accountId) => {
       asked.push(`release ${accountId}`);
     },
+    startLoginCountOver: async () => {},
     createDeviceAccount: async () => '',
     enableQuizRewards: async () => {},
     completeAllQuizzes: async () => {},

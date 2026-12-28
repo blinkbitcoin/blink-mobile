@@ -184,6 +184,84 @@ describe('of several matches', () => {
     ));
 });
 
+describe('a text the two phones word differently', () => {
+  it('is looked for as the phone at hand has it, and in no other wording', () =>
+    onScreen(
+      ({ React, native: { Text } }) => {
+        const [chosen, setChosen] = React.useState('nothing');
+        const mine = onAndroid() ? 'Google Drive' : 'Apple iCloud';
+        return (
+          <>
+            <Text onPress={() => setChosen(mine)}>{mine}</Text>
+            <Text>{`Chose ${chosen}`}</Text>
+          </>
+        );
+      },
+      async (app) => {
+        await app.tap({ text: 'Google Drive', iphone: 'Apple iCloud' });
+        await app.expectVisible({
+          text: 'Chose Google Drive',
+          iphone: 'Chose Apple iCloud',
+        });
+        await expect(
+          app.expectVisible({ text: 'Apple iCloud', iphone: 'Google Drive' }),
+        ).rejects.toThrow(`not on screen: "${onAndroid() ? 'Apple iCloud' : 'Google Drive'}"`);
+      },
+    ));
+});
+
+describe('a title and its switch with one label', () => {
+  /** A settings row as the app has one, and what its switch says. */
+  const Row: Screen = ({ React, native: { Switch, Text } }) => {
+    const [on, setOn] = React.useState(false);
+    return (
+      <>
+        <Text>PIN code</Text>
+        <Switch
+          testID="pin-switch"
+          accessibilityLabel="PIN code"
+          value={on}
+          onValueChange={setOn}
+        />
+        <Text>{on ? 'Set' : 'Not set'}</Text>
+      </>
+    );
+  };
+
+  it('a tap by the switch’s id flips it, and flips it back', () =>
+    onScreen(Row, async (app) => {
+      await app.expectVisible({ text: 'Not set' });
+      await app.tap({ id: 'pin-switch' });
+      await app.expectVisible({ text: 'Set' });
+      await app.tap({ id: 'pin-switch' });
+      await app.expectVisible({ text: 'Not set' });
+    }));
+
+  it('a tap by the label goes to the title on an iPhone, which says of nothing that it takes one', () =>
+    onScreen(Row, async (app) => {
+      await app.tap({ text: 'PIN code' });
+      await app.expectVisible({ text: onAndroid() ? 'Set' : 'Not set' });
+    }));
+
+  it('a switch that is switched off as a control stays as it is', () =>
+    onScreen(
+      ({ React, native: { Switch, Text } }) => {
+        const [on, setOn] = React.useState(false);
+        return (
+          <>
+            <Switch disabled accessibilityLabel="PIN code" value={on} onValueChange={setOn} />
+            <Text>{on ? 'Set' : 'Not set'}</Text>
+          </>
+        );
+      },
+      async (app) => {
+        await app.expectVisible({ text: 'Not set' });
+        await app.tap({ text: 'PIN code' });
+        await app.expectVisible({ text: 'Not set' });
+      },
+    ));
+});
+
 describe('what is not on the screen', () => {
   it('is what is fully transparent or not laid out, and all in it', () =>
     onScreen(

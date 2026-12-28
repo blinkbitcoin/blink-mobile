@@ -1,0 +1,18 @@
+hash: sha256:b71fd4dca252d5ec917d74ecc6f305021c8a6835dcb666b1f6ee335317c05978
+# The story types a word without saying where. Android gives the first word's field the keyboard
+# as the screen opens and an iPhone gives it to none, so a person there touches the field first.
+# The step added is that touch, on the first empty field, which reads
+# "Word 1"
+# (app/screens/self-custodial/onboarding/restore/restore-phrase-screen.tsx).
+# It does no harm where the field has the keyboard already. Everything else is as the step
+# library compiles it.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: setDevSwitch, name: non-custodial, on: true }
+  - { kind: tap, target: { kind: text, value: Log in / Restore } }
+  - { kind: tap, target: { kind: text, value: Non-custodial } }
+  - { kind: tap, target: { kind: text, value: Continue } }
+  - { kind: tap, target: { kind: text, value: Manual backup } }
+  - { kind: tap, target: { kind: text, value: Word 1 } }
+  - { kind: type, text: aba, target: null }
+  - { kind: expectVisible, target: { kind: dynamicText, value: abandon } }

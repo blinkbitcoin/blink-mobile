@@ -45,6 +45,48 @@ describe('FAULTS', () => {
   });
 });
 
+describe('the captcha GeeTest and Blink are played for', () => {
+  const answered = (name: string) => {
+    const rule = FAULTS[name];
+    assert.ok(rule?.effect === 'answer');
+    return rule;
+  };
+
+  it('gives the app a challenge to solve', () => {
+    const { operations, answer } = answered('captcha-challenge');
+    assert.deepEqual(operations, ['captchaCreateChallenge']);
+    assert.deepEqual(answer, {
+      data: {
+        captchaCreateChallenge: {
+          __typename: 'CaptchaCreateChallengePayload',
+          errors: [],
+          result: {
+            __typename: 'CaptchaCreateChallengeResult',
+            id: 'played-geetest-id',
+            challengeCode: 'played-geetest-challenge',
+            newCaptcha: true,
+            failbackMode: false,
+          },
+        },
+      },
+    });
+  });
+
+  it('takes the solved one and sends the code', () => {
+    const { operations, answer } = answered('captcha-passed');
+    assert.deepEqual(operations, ['captchaRequestAuthCode']);
+    assert.deepEqual(answer, {
+      data: {
+        captchaRequestAuthCode: {
+          __typename: 'SuccessPayload',
+          errors: [],
+          success: true,
+        },
+      },
+    });
+  });
+});
+
 describe('networkFaultFixture', () => {
   it('turns a fault on, a second beside it, and one off again', async () => {
     const { calls, network } = recorded();
@@ -77,7 +119,7 @@ describe('networkFaultFixture', () => {
     const fixture = networkFaultFixture(recorded().network);
     await assert.rejects(
       fixture({ name: 'solar-flare', on: 'true' }),
-      /network-fault: no fault "solar-flare" \(backend-down, currency-list, receive-address-create, two-factor-removal-refused\)/,
+      /network-fault: no fault "solar-flare" \(backend-down, currency-list, receive-address-create, two-factor-removal-refused, captcha-challenge, captcha-passed\)/,
     );
     await assert.rejects(fixture({ on: 'true' }), /network-fault: no fault "undefined"/);
     await assert.rejects(

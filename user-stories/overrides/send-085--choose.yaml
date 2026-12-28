@@ -1,0 +1,15 @@
+hash: sha256:64a1141a9e67fd4ac24bab38f58cfb7c2185a1036db4bd179cd9063a039b329b
+# The story chooses a merchant and leaves the tap out: "Add amount" is on the screen the choice
+# opens, not on the choice. This taps one; its row is read out as its title and what it does
+# (app/screens/send-bitcoin-screen/merchant-selection-screen.tsx).
+# To be corrected upstream in blink-stories; this file goes when it is.
+requires: [physical-device:camera]
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: scroll, until: { kind: text, value: Scan } }
+  - { kind: tap, target: { kind: text, value: Scan } }
+  - { kind: wait, ms: 1000 }
+  - { kind: expectVisible, target: { kind: text, value: Choose payment option } }
+  - { kind: tap, target: { kind: a11yLabel, value: USDC Base. Swap sats to USDC on Base } }
+  - { kind: expectVisible, target: { kind: text, value: Add amount } }

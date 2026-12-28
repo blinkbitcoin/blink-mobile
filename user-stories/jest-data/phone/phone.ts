@@ -97,7 +97,25 @@ export type Phone = {
   throughProxy: boolean;
   /** Permissions the user answered; unanswered ones are granted, as Maestro grants them. */
   permissions: Map<string, string>;
-  biometrics: 'none' | 'enrolled';
+  /**
+   * The phone's fingerprint or face reader: which it has, whether the person has enrolled, and
+   * what they do at each prompt to come: `confirm`, or `leave` it open for the story to close.
+   * With nothing more to say they confirm. An emulator has a reader and nobody enrolled.
+   */
+  biometrics: {
+    sensor: 'finger' | 'face' | null;
+    enrolled: boolean;
+    atPrompts: ('confirm' | 'leave')[];
+  };
+  /** The code held before the camera, looked for anew each time it looks; null is none. */
+  camera: { sees: () => string | null };
+  /** The photo the person picks when asked for one, and the codes in it; null picks none. */
+  photo: { codes: string[] } | null;
+  /**
+   * The NFC reader and the card held to it: the texts written on it, or one that is damaged so
+   * that its text cannot be made out. An emulator has no reader.
+   */
+  nfc: { present: boolean; card: { texts: string[] } | 'damaged' | null };
   /** Where a story put the phone; until one does, it is where an emulator is out of the box. */
   location: Location | null;
   /** The link the app was started with, read once by the app. */
@@ -201,7 +219,10 @@ const freshPhone = (): Phone => ({
   faults: { names: [], rules: [] },
   throughProxy: false,
   permissions: new Map(),
-  biometrics: 'none',
+  biometrics: { sensor: 'finger', enrolled: false, atPrompts: [] },
+  camera: { sees: () => null },
+  photo: null,
+  nfc: { present: false, card: null },
   location: null,
   launchLink: null,
   opened: [],

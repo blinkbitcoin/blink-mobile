@@ -7,10 +7,11 @@
 Feature: As an Android user, I want another way, so that I still back up.
 
   A device without a provider reads "No password manager available on this device. Use Drive backup or
-  save your 12-word phrase manually."
+  save your 12-word phrase manually." An iPhone always has one, its iCloud Keychain.
 
   Scenario: No password manager
-    Given my active account is non-custodial
+    Given I am on Android
+    And my active account is non-custodial
     When I open Settings and tap "Your funds are at risk"
     And I tap "Password manager"
     Then the toast "No password manager available on this device. Use Drive backup or save your 12-word phrase manually." appears

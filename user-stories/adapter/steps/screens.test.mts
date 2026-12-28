@@ -86,7 +86,7 @@ describe('screen and domain step matchers', () => {
         [expectVisible(text('Amount')), expectVisible(text('Recipient'))],
         null,
       ],
-      ['Then the QR scanner opens', [expectVisible(text('Scan QR'))], null],
+      ['Then the QR scanner opens', [expectVisible(a11y('Scan a QR code from your photos'))], null],
       [
         'Then the login method screen opens in create-account mode',
         [expectVisible(text('Select preferred login method.'))],

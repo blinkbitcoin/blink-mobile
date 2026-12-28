@@ -3,13 +3,16 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("settings-070: A restricted region greys the group", "the gated row is one element on an iPhone, so the text the story looks for is not a whole match", async (app) => {
+story("settings-070: A restricted region greys the group", async (app) => {
+  // On an iPhone: the greyed group is one element, read out by its title.
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"non-custodial"});
   await app.runFixture("dev-switch", {"name":"sanctioned-region","on":"true"});
   await app.tap({ text: "Close" });
   await app.tap({ text: "Settings" });
-  await app.scroll({ text: "Create Lightning address" });
-  await app.tap({ text: "Create Lightning address" });
+  await app.scroll({ text: "Create Lightning address", iphone: "Ways to get paid" });
+  await app.expectNotVisible({ text: "Learn more" });
+  await app.tap({ text: "Create Lightning address", iphone: "Ways to get paid" });
   await app.expectVisible({ text: "Restricted region detected" });
+  await app.expectVisible({ text: "Learn more" });
 });

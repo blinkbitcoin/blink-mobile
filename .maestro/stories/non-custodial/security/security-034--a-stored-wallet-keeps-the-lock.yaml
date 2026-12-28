@@ -164,6 +164,23 @@ tags:
 - launchApp:
     clearState: false
     stopApp: true
+- extendedWaitUntil:
+    visible:
+      text: Authenticate to continue
+    timeout: 180000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Authenticate to continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Authenticate to continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
 - back
 - extendedWaitUntil:
     visible:

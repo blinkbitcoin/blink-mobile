@@ -1,0 +1,15 @@
+hash: sha256:5793175edcb3fc46d3de137b3b71eca3fa34419462b8969ec312ee0734971a51
+# The scanner draws no title, so nothing on the screen reads "Scan QR"
+# (app/navigation/root-navigator.tsx, headerShown: false). Its button for a photo shows where
+# one is.
+# To be corrected upstream in blink-stories; this file goes when it is.
+requires: [physical-device:camera]
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: scroll, until: { kind: text, value: Scan } }
+  - { kind: tap, target: { kind: text, value: Scan } }
+  - { kind: wait, ms: 1000 }
+  - { kind: expectVisible, target: { kind: text, value: Invalid QR Code } }
+  - { kind: tap, target: { kind: text, value: OK } }
+  - { kind: expectVisible, target: { kind: a11yLabel, value: Scan a QR code from your photos } }

@@ -10,11 +10,14 @@ Feature: As a Blink operator, I want code requests to come from real devices, so
   Check** when the device has a token, otherwise through a captcha shown before the code is sent.
 
   Scenario: Captcha
-    Given network fault injection is active
+    Given a standalone bundled build is running
+    And App Check cannot vouch for my phone
     And I am not logged in
     When I open "Login"
     And I tap "SMS"
     And I press "Use SMS"
     And I type "66667777" into "Phone Number"
     And I press "Send via SMS"
-    Then I see "Verify you are human"
+    Then the captcha opens
+    When I solve the captcha
+    Then I see "6 Digit Code"

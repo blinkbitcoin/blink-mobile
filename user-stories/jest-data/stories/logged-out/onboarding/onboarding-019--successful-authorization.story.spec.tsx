@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story("onboarding-019: Successful authorization", async (app) => {
+story.onAndroid("onboarding-019: Successful authorization", "the app offers logging in with Telegram on Android alone", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"logged-out"});
   await app.runFixture("dev-switch", {"name":"dev-scenario","on":"onboarding:telegram-polling"});

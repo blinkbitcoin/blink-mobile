@@ -55,9 +55,10 @@ describe('emit.mts', () => {
     said = { out: [], err: [] };
     put('app/exclusive.json', '[{ "fixture": "account", "param": "username" }]');
     put('app/builds.json', '{ "release": ["backend:bundled-js"] }');
+    put('app/hardware.json', '{ "stories": {} }');
     put(
-      'app/android-only.json',
-      '{ "texts": [], "stories": { "send-005": "it is about the back key" } }',
+      'app/iphone.json',
+      '{ "words": [], "labels": {}, "swipesBack": {}, "tapsBack": {}, "androidOnly": { "send-005": "it is about the back key" } }',
     );
   });
   afterEach(() => rmSync(root, { recursive: true, force: true }));
@@ -75,12 +76,13 @@ describe('emit.mts', () => {
           }),
           plan('send-005'),
           plan('send-006', { requirements: [{ kind: 'backend:bundled-js', reason: 'x' }] }),
+          plan('send-007', { requirements: [{ kind: 'platform:ios', reason: 'x' }] }),
         ]),
       );
       assert.equal(code, 0);
       assert.deepEqual(said.err, []);
       assert.deepEqual(said.out, [
-        '6 story tests written under stories: 1 need a physical phone (skipped), 1 need what the setup lacks (skipped), 1 run one at a time (.serial), 1 run on Android only, 1 run on a release build',
+        '7 story tests written under stories: 1 need a physical phone (skipped), 1 need what the setup lacks (skipped), 1 run one at a time (.serial), 1 run on Android only, 1 run on an iPhone only, 1 run on a release build',
       ]);
       assert.deepEqual(written(), [
         STORY,
@@ -89,6 +91,7 @@ describe('emit.mts', () => {
         'custodial/send/send-004--pay.serial.story.spec.tsx',
         'custodial/send/send-005--pay.story.spec.tsx',
         'custodial/send/send-006--pay.story.spec.tsx',
+        'custodial/send/send-007--pay.story.spec.tsx',
         'fixture-flows.json',
       ]);
       assert.match(read(STORY), /await app\.back\(\);/);

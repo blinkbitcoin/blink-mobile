@@ -3,7 +3,7 @@
 import { START_MS, story } from '../../../app/story';
 
 void START_MS;
-story.onAndroid("account-025: One plain backup", "it names \"Google Drive\": an iPhone offers Apple iCloud for the backup", async (app) => {
+story("account-025: One plain backup", async (app) => {
   await app.launch({"clearState":true});
   await app.runFixture("account", {"kind":"logged-out"});
   await app.runFixture("dev-switch", {"name":"non-custodial","on":"true"});
@@ -11,7 +11,7 @@ story.onAndroid("account-025: One plain backup", "it names \"Google Drive\": an 
   await app.tap({ text: "Log in / Restore" });
   await app.tap({ text: "Non-custodial" });
   await app.tap({ text: "Continue" });
-  await app.tap({ text: "Google Drive" });
+  await app.tap({ text: "Google Drive", iphone: "Apple iCloud" });
   await app.tap({ text: "Accept" });
   await app.expectVisible({ text: "Balances" });
 });

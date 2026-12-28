@@ -11,7 +11,7 @@
     },
     "account-019": {
       "kind": "failed",
-      "reason": "The password-manager backup is Android-only; the tour runs on the iOS simulator."
+      "reason": "Not photographed: the tour runs on the iOS simulator, where the password manager is offered only if it is enabled on iOS."
     },
     "account-035": {
       "kind": "failed",
@@ -350,10 +350,6 @@
       "reason": "same screen as card-001, whose frame shows it; not photographed on its own"
     },
     "card-029": {
-      "kind": "none",
-      "reason": "same screen as card-001, whose frame shows it; not photographed on its own"
-    },
-    "card-030": {
       "kind": "none",
       "reason": "same screen as card-001, whose frame shows it; not photographed on its own"
     },
@@ -1765,10 +1761,6 @@
       "kind": "none",
       "reason": "same screen as onboarding-031, whose frame shows it; not photographed on its own"
     },
-    "onboarding-087": {
-      "kind": "none",
-      "reason": "same screen as onboarding-024, whose frame shows it; not photographed on its own"
-    },
     "onboarding-088": {
       "kind": "none",
       "reason": "same screen as onboarding-024, whose frame shows it; not photographed on its own"
@@ -1924,10 +1916,6 @@
     "people-038": {
       "kind": "none",
       "reason": "same screen as people-014, whose frame shows it; not photographed on its own"
-    },
-    "receive-003": {
-      "kind": "failed",
-      "reason": "The app never shows this page: an account without a username opens Receive on a Lightning invoice, and every switch to the paycode page needs canUsePaycode, which is Boolean(username) (use-payment-request.ts, use-receive-flow.ts), so qr-view.tsx's isPayCode && !canUsePayCode branch is unreachable custodially; the non-custodial path needs the Breez SDK."
     },
     "receive-015": {
       "kind": "failed",
@@ -2429,10 +2417,6 @@
       "kind": "none",
       "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
     },
-    "send-053": {
-      "kind": "none",
-      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
-    },
     "send-054": {
       "kind": "none",
       "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
@@ -2458,10 +2442,6 @@
       "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
     },
     "send-060": {
-      "kind": "none",
-      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
-    },
-    "send-061": {
       "kind": "none",
       "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
     },
@@ -2558,10 +2538,6 @@
       "reason": "same screen as send-014, whose frame shows it; not photographed on its own"
     },
     "send-085": {
-      "kind": "none",
-      "reason": "same screen as send-014, whose frame shows it; not photographed on its own"
-    },
-    "send-086": {
       "kind": "none",
       "reason": "same screen as send-014, whose frame shows it; not photographed on its own"
     },
