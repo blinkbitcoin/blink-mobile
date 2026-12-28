@@ -2898,6 +2898,32 @@ describe('ReplaceCardScreen payment', () => {
       expect(rendered.queryByText('Not enough in your Card Balance')).toBeNull();
     });
 
+    /** The balance wasn't read yet when blink-card refused: learning it is no move. */
+    it('keeps the offer to add funds once a balance unknown at the refusal is read, until it moves', async () => {
+      mockPayReplacement.mockResolvedValueOnce('shortOfBalance');
+      mockAvailableSats = undefined;
+      const tree = () => (
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>
+      );
+
+      const rendered = await renderReplaceScreen();
+      await reachConfirm(rendered);
+      await pressText(rendered, 'Pay $100.00');
+      expect(rendered.getByText('Not enough in your Card Balance')).toBeTruthy();
+
+      mockAvailableSats = 450_000;
+      rendered.rerender(tree());
+      await flushEffects();
+      expect(rendered.getByText('Not enough in your Card Balance')).toBeTruthy();
+
+      mockAvailableSats = 600_000;
+      rendered.rerender(tree());
+      await flushEffects();
+      expect(rendered.queryByText('Not enough in your Card Balance')).toBeNull();
+    });
+
     /** The balance is read again every so often, also while the payment is out. */
     it('offers to add funds when the balance moved while the refused payment was out', async () => {
       let refuse: (outcome: string) => void = () => undefined;

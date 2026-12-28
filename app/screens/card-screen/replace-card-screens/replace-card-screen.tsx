@@ -189,10 +189,27 @@ export const ReplaceCardScreen: React.FC = () => {
     availableSats: number | undefined;
     feeSats: number | undefined;
   }>();
+  /** A balance or price the app didn't know at the refusal is the first one it learns
+   *  since: learning a number is no move, so only a later change clears the notice. */
+  const knownRefusal = useMemo(
+    () =>
+      balanceRefusal && {
+        availableSats: balanceRefusal.availableSats ?? availableSats,
+        feeSats: balanceRefusal.feeSats ?? feeSats,
+      },
+    [balanceRefusal, availableSats, feeSats],
+  );
+  const isRefusalLearned =
+    knownRefusal !== undefined &&
+    (knownRefusal.availableSats !== balanceRefusal?.availableSats ||
+      knownRefusal.feeSats !== balanceRefusal?.feeSats);
+  useEffect(() => {
+    if (isRefusalLearned) setBalanceRefusal(knownRefusal);
+  }, [isRefusalLearned, knownRefusal]);
   const isRefusedAtThisBalance =
-    balanceRefusal !== undefined &&
-    balanceRefusal.availableSats === availableSats &&
-    balanceRefusal.feeSats === feeSats;
+    knownRefusal !== undefined &&
+    knownRefusal.availableSats === availableSats &&
+    knownRefusal.feeSats === feeSats;
   const isShortOfBalanceShown = isPaymentHeld || isRefusedAtThisBalance;
   /** The balance and price the app has now, for a refusal that answers after they
    *  moved while the payment was out. */
