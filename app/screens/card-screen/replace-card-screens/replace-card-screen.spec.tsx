@@ -2304,3 +2304,134 @@ describe('ReplaceCardScreen after a request that never answers', () => {
     expect(second.getByText('Delivery options')).toBeTruthy();
   });
 });
+
+/** A request still out: the steps hold for a while, and the lock is the request's once
+ *  it went or may have gone. */
+describe('ReplaceCardScreen with its request out', () => {
+  beforeEach(() => {
+    resetMocks();
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
+  });
+
+  afterEach(async () => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+    await flushEffects();
+  });
+
+  const waitOutThePreviousDecision = () =>
+    act(async () => {
+      jest.advanceTimersByTime(PREVIOUS_DECISION_WAIT_MS);
+    });
+
+  const pressBack = () => {
+    const listeners = mockAddListener.mock.calls.filter(([event]) => event === 'beforeRemove');
+    const [, onBeforeRemove] = listeners[listeners.length - 1];
+    const backEvent = { preventDefault: jest.fn(), data: { action: { type: 'GO_BACK' } } };
+    act(() => onBeforeRemove(backEvent));
+    return backEvent;
+  };
+
+  it('lets the member leave a request that never answers once the hold is over, never stepping back', async () => {
+    mockRouteCardId = 'card-request-never-answers';
+    mockCardReplace.mockImplementationOnce(() => new Promise(() => {}));
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    await submitFromDelivery(rendered);
+
+    expect(pressBack().preventDefault).toHaveBeenCalled();
+    await waitOutThePreviousDecision();
+
+    expect(pressBack().preventDefault).not.toHaveBeenCalled();
+    expect(rendered.getByText('Submit request')).toBeTruthy();
+  });
+
+  /** The request may still go once the screen is gone: a later damaged keeps the lock. */
+  it('leaves the lock to a lost request still out when the screen is left', async () => {
+    mockRouteCardId = 'card-left-with-request-out';
+    mockCardReplace.mockImplementationOnce(() => new Promise(() => {}));
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await submitFromDelivery(first);
+    first.unmount();
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
+  /** The lock the next lost decision stopped waiting for lands once the request went. */
+  it('leaves the lock to the request when a lock left behind lands after it went', async () => {
+    mockRouteCardId = 'card-late-lock-after-request';
+    let landLock: () => void = () => undefined;
+    mockLockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          landLock = () => {
+            mockCardStatus = 'LOCKED';
+            resolve('done');
+          };
+        }),
+    );
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    first.unmount();
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+    await submitFromDelivery(second);
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+    await act(async () => landLock());
+    second.unmount();
+
+    const third = await renderReplaceScreen();
+    await pressText(third, 'Damaged card');
+    await pressText(third, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
+  /** blink-card refuses the unlock the next lost decision stopped waiting for. */
+  it('leaves the lock to the request when an unlock left behind is refused after it went', async () => {
+    mockRouteCardId = 'card-late-refused-unlock-after-request';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await goBack();
+    let refuseUnlock: () => void = () => undefined;
+    mockUnlockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          refuseUnlock = () => resolve('failed');
+        }),
+    );
+    await pressText(first, 'Damaged card');
+    await pressText(first, 'Continue');
+    first.unmount();
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+    await submitFromDelivery(second);
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+    await act(async () => refuseUnlock());
+    second.unmount();
+
+    const third = await renderReplaceScreen();
+    await pressText(third, 'Damaged card');
+    await pressText(third, 'Continue');
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+});

@@ -9,7 +9,7 @@ import { type RouteProp, useNavigation, useRoute } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useShippingAddressData } from '../card-shipping-address-screen/hooks';
 import { SteppedCardLayout } from '../stepped-card-layout';
@@ -79,6 +79,8 @@ export const ReplaceCardScreen: React.FC = () => {
 
   /** One request at a time, and the steps hold while it's on its way. */
   const submitGuard = useInFlightGuard();
+  const submitStartedAtRef = useRef<number | undefined>(undefined);
+  const readSubmitStartedAt = useCallback(() => submitStartedAtRef.current, []);
 
   const {
     currentStep,
@@ -98,7 +100,7 @@ export const ReplaceCardScreen: React.FC = () => {
     cardId,
     isVirtualCard,
     initialAddress,
-    isSubmitting: submitGuard.isRunning,
+    readSubmitStartedAt,
   });
 
   const stepLabels = useMemo(() => {
@@ -312,7 +314,18 @@ export const ReplaceCardScreen: React.FC = () => {
 
   /** A second tap can land before the loading state disables the button. */
   const { run: runSubmitOnce } = submitGuard;
-  const submitOnce = useCallback(() => runSubmitOnce(handleSubmit), [runSubmitOnce, handleSubmit]);
+  const submitOnce = useCallback(
+    () =>
+      runSubmitOnce(async () => {
+        submitStartedAtRef.current = Date.now();
+        try {
+          await handleSubmit();
+        } finally {
+          submitStartedAtRef.current = undefined;
+        }
+      }),
+    [runSubmitOnce, handleSubmit],
+  );
   const reportIssueGuard = useInFlightGuard();
   const { run: runReportIssueOnce } = reportIssueGuard;
   const continueReportIssueOnce = useCallback(

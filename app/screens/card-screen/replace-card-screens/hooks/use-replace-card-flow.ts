@@ -58,9 +58,21 @@ const readFlowLock = (cardId: string): FlowLock => flowLocks.get(cardId) ?? NO_F
  *  to keep it locked. A late answer of an earlier decision is reconciled against it. */
 const flowLockIntents = new Map<string, boolean>();
 
-/** Cards whose request went in this app session. A lock sent again after it belongs to
- *  the request, never to the flow, so a later visit has no lock of its own to undo. */
+/** Cards whose request went, or may have gone, in this app session. A lock answered
+ *  after it belongs to the request, never to the flow, so a later visit has no lock of
+ *  its own to undo. */
 const requestedCards = new Set<string>();
+
+const RELEASED_EVENT: FlowLockEvent = { type: 'RELEASED' };
+
+/** What a decision's answer leaves to the flow: nothing once the card's request went. */
+const eventForCard = (cardId: string, event: FlowLockEvent): FlowLockEvent =>
+  requestedCards.has(cardId) ? RELEASED_EVENT : event;
+
+/** How long the steps hold for a request still out: as long as a decision waits for the
+ *  card's previous one. Past it, the request the network never answers no longer keeps
+ *  the member on the screen. */
+const REQUEST_HOLD_MS = PREVIOUS_DECISION_WAIT_MS;
 
 const applyFlowLockEvent = (cardId: string, event: FlowLockEvent) => {
   const next = flowLockReducer(readFlowLock(cardId), event);
@@ -145,12 +157,11 @@ const queueFlowLockDecision = <T>(
     const isTakenOver = () => readFlowLockGeneration(cardId) !== generation;
     const record = (event: FlowLockDecisionEvent) => {
       if (isTakenOver()) return;
-      applyFlowLockEvent(cardId, isOvertaken ? OVERTAKEN_EVENT : event);
+      applyFlowLockEvent(cardId, eventForCard(cardId, isOvertaken ? OVERTAKEN_EVENT : event));
     };
     const recordLockAgain = (event: FlowLockDecisionEvent) => {
       if (isTakenOver()) return;
-      const isRequested = requestedCards.has(cardId);
-      applyFlowLockEvent(cardId, isRequested ? { type: 'RELEASED' } : event);
+      applyFlowLockEvent(cardId, eventForCard(cardId, event));
     };
     const isCurrent = () => !isTakenOver() && !isOvertaken;
     const isLockWanted = () => !isTakenOver() && flowLockIntents.get(cardId) === true;
@@ -187,7 +198,8 @@ const queueFlowLockDecision = <T>(
 export const forgetFlowLock = (cardId: string) => {
   flowLockGenerations.set(cardId, readFlowLockGeneration(cardId) + 1);
   flowLockIntents.delete(cardId);
-  applyFlowLockEvent(cardId, { type: 'RELEASED' });
+  requestedCards.delete(cardId);
+  applyFlowLockEvent(cardId, RELEASED_EVENT);
 };
 
 const PHYSICAL_STEPS: StepName[] = [Step.ReportIssue, Step.Delivery, Step.Confirm];
@@ -207,9 +219,10 @@ type UseReplaceCardFlowParams = {
   cardId: string;
   isVirtualCard: boolean;
   initialAddress: ShippingAddress | null;
-  /** The request is on its way: the steps hold where they are until it answers, so no
-   *  other reason, and no other decision on the card, can come in meanwhile. */
-  isSubmitting?: () => boolean;
+  /** When the request on its way was asked for, if one is: the steps hold where they are
+   *  until it answers, so no other reason, and no other decision on the card, can come in
+   *  meanwhile. */
+  readSubmitStartedAt?: () => number | undefined;
 };
 
 type UseReplaceCardFlowReturn = {
@@ -238,7 +251,7 @@ export const useReplaceCardFlow = ({
   cardId,
   isVirtualCard,
   initialAddress,
-  isSubmitting,
+  readSubmitStartedAt,
 }: UseReplaceCardFlowParams): UseReplaceCardFlowReturn => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -292,17 +305,38 @@ export const useReplaceCardFlow = ({
   /** Once the request goes, the lock belongs to the replacement, not to the flow. The
    *  member didn't take the card over, so the request's reason still stands: a late
    *  unlock from an earlier decision is still locked again. */
+  const handLockToRequest = useCallback(() => {
+    requestedCards.add(cardId);
+    applyFlowLockEvent(cardId, RELEASED_EVENT);
+  }, [cardId]);
   const completeFlow = useCallback(() => {
     isCompleteRef.current = true;
-    requestedCards.add(cardId);
-    applyFlowLockEvent(cardId, { type: 'RELEASED' });
-  }, [cardId]);
+    handLockToRequest();
+  }, [handLockToRequest]);
+
+  /** A screen left while its request is out may still see it go: the lock is the
+   *  request's, so a later visit never undoes it. */
+  const readSubmitStartedAtRef = useRef(readSubmitStartedAt);
+  readSubmitStartedAtRef.current = readSubmitStartedAt;
+  const handLockToRequestRef = useRef(handLockToRequest);
+  handLockToRequestRef.current = handLockToRequest;
+  useEffect(
+    () => () => {
+      const isRequestOut = readSubmitStartedAtRef.current?.() !== undefined;
+      if (isRequestOut) handLockToRequestRef.current();
+    },
+    [],
+  );
 
   useEffect(() => {
     return navigation.addListener('beforeRemove', (e) => {
       if (isCompleteRef.current) return;
-      if (isSubmitting?.()) {
-        e.preventDefault();
+      /** While the request is out, the steps hold for so long; past it the member may
+       *  leave the screen, never step back. */
+      const submitStartedAt = readSubmitStartedAt?.();
+      if (submitStartedAt !== undefined) {
+        const isHeld = Date.now() - submitStartedAt < REQUEST_HOLD_MS;
+        if (isHeld) e.preventDefault();
         return;
       }
 
@@ -310,7 +344,7 @@ export const useReplaceCardFlow = ({
         e.preventDefault();
       }
     });
-  }, [navigation, goToPreviousStep, isSubmitting]);
+  }, [navigation, goToPreviousStep, readSubmitStartedAt]);
 
   return {
     currentStep,
