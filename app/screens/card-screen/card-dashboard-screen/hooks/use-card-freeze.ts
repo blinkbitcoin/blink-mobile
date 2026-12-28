@@ -38,7 +38,10 @@ export const useCardFreeze = () => {
           return;
         }
 
-        if (!data?.cardUpdate) {
+        /** Only the status asked for takes the card over from a replacement flow's lock:
+         *  any other answer left the card as the flow had it. */
+        const isStatusSet = data?.cardUpdate?.status === nextStatus;
+        if (!isStatusSet) {
           toastShow({ message: LL.CardFlow.CardDashboard.cardUpdateError(), LL });
           return;
         }

@@ -76,6 +76,23 @@ describe('useCardFreeze', () => {
     expect(mockForgetFlowLock).not.toHaveBeenCalled();
   });
 
+  it("leaves the replacement flow's lock when blink-card answers another status", async () => {
+    mockMutate.mockResolvedValue({
+      data: { cardUpdate: { id: 'card-1', status: 'ACTIVE' } },
+      errors: undefined,
+    });
+    const { result } = renderHook(() => useCardFreeze());
+
+    await act(async () => {
+      await result.current.handleFreeze('card-1', CardStatus.Active);
+    });
+
+    expect(mockForgetFlowLock).not.toHaveBeenCalled();
+    expect(mockToastShow).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Could not update card status' }),
+    );
+  });
+
   it('calls mutation with Locked status when card is Active', async () => {
     const { result } = await renderHook(() => useCardFreeze());
 

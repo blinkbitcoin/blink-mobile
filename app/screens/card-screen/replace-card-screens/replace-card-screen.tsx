@@ -21,6 +21,7 @@ import {
   nextReportIssueAction,
   ReportIssueAction,
   type ReportIssueView,
+  shouldLockAgainAfterLateUnlock,
 } from './flow-lock-machine';
 import {
   CardStatusChange,
@@ -124,17 +125,33 @@ export const ReplaceCardScreen: React.FC = () => {
     if (isFlowLockGone) markFlowLockGone();
   }, [isFlowLockGone, markFlowLockGone]);
 
+  /** Locks the card again once a late unlock may have undone the lock a newer lost or
+   *  stolen decision went on with. One that isn't confirmed leaves the card to be read
+   *  by the next decision. */
+  const lockAgain = useCallback(
+    async ({ recordLockAgain }: FlowLockDecision) => {
+      recordLockAgain({ type: 'CHANGE_SENT' });
+      const change = await lockCard(cardId);
+      const isLockedAgain = change === CardStatusChange.Done;
+      recordLockAgain(
+        isLockedAgain
+          ? { type: 'CHANGE_ANSWERED', change, isLockedOnceDone: true }
+          : { type: 'CHANGE_SENT' },
+      );
+    },
+    [lockCard, cardId],
+  );
+
   /** Runs the first step's decision as `nextReportIssueAction` takes it. It waits for one
    *  still on its way for this card, from a screen left since, and reads the flow's lock
    *  only then, so the lock or unlock that one sent has landed and counts. After one, the
    *  status the screen read before is out of date. A decision the member or a newer
    *  decision has taken the card from while it read sends nothing. Once the change lands,
-   *  the reason is the one it was made for. */
+   *  the reason is the one it was made for. An unlock answered after a newer lost or
+   *  stolen decision went on locks the card again. */
   const decideReportIssue = useCallback(
-    async (
-      isDamaged: boolean,
-      { isAfterAnother, record, isCurrent }: FlowLockDecision,
-    ): Promise<boolean> => {
+    async (isDamaged: boolean, decision: FlowLockDecision): Promise<boolean> => {
+      const { isAfterAnother, record, isCurrent, isOvertaken } = decision;
       let view: ReportIssueView = {
         isDamaged,
         flowLock: readFlowLock(),
@@ -167,6 +184,17 @@ export const ReplaceCardScreen: React.FC = () => {
             apply({ type: 'CHANGE_SENT' });
             const change = await (isLock ? lockCard : unlockCard)(cardId);
             apply({ type: 'CHANGE_ANSWERED', change, isLockedOnceDone: isLock });
+            const isLateUnlock = !isLock && isOvertaken();
+            const isLockUndone =
+              isLateUnlock &&
+              shouldLockAgainAfterLateUnlock({
+                change,
+                isLockWanted: decision.isLockWanted(),
+              });
+            if (isLockUndone) {
+              await lockAgain(decision);
+              return false;
+            }
             return change === CardStatusChange.Done;
           }
           default: {
@@ -176,7 +204,16 @@ export const ReplaceCardScreen: React.FC = () => {
         }
       }
     },
-    [readFlowLock, readFreshCardStatus, replacedCard?.status, cardId, lockCard, unlockCard, LL],
+    [
+      readFlowLock,
+      readFreshCardStatus,
+      replacedCard?.status,
+      cardId,
+      lockCard,
+      unlockCard,
+      lockAgain,
+      LL,
+    ],
   );
 
   const handleReportIssueContinue = useCallback(async () => {
@@ -184,7 +221,7 @@ export const ReplaceCardScreen: React.FC = () => {
     if (!issue) return;
 
     const isDamaged = issue === Issue.Damaged;
-    const isDecided = await queueFlowLockDecision((decision) =>
+    const isDecided = await queueFlowLockDecision(!isDamaged, (decision) =>
       decideReportIssue(isDamaged, decision),
     );
     if (!isDecided) return;
@@ -203,6 +240,17 @@ export const ReplaceCardScreen: React.FC = () => {
     if (!state.selectedIssue) return;
     /** Fails closed on the same check that enables the buttons. */
     if (!isRequestReady) return;
+
+    /** A lost or stolen card is read again right before its request goes, and locked
+     *  again if it's active: an earlier decision's unlock may have landed since the
+     *  first step. One that can't be shown locked asks for nothing yet. */
+    const isLockWanted = state.selectedIssue !== Issue.Damaged;
+    if (isLockWanted) {
+      const isLocked = await queueFlowLockDecision(true, (decision) =>
+        decideReportIssue(false, decision),
+      );
+      if (!isLocked) return;
+    }
 
     /** A virtual card has nothing to ship, so its request goes without an address. */
     const shippingAddressInput = isVirtualCard
@@ -239,6 +287,8 @@ export const ReplaceCardScreen: React.FC = () => {
       showAddToWallet: false,
     });
   }, [
+    queueFlowLockDecision,
+    decideReportIssue,
     replaceCard,
     cardId,
     state.selectedIssue,

@@ -1313,6 +1313,74 @@ describe('ReplaceCardScreen lock across visits', () => {
     expect(mockLockCard).toHaveBeenCalledTimes(2);
   });
 
+  /** The member unfroze the card on another device while this screen still shows it
+   *  locked by the flow. */
+  it("reads the card before stolen goes on under the flow's earlier lock, and locks it again", async () => {
+    mockRouteCardId = 'card-unfrozen-elsewhere';
+    const screen = await renderReplaceScreen();
+    await pressText(screen, 'Lost card');
+    await pressText(screen, 'Continue');
+    await goBack();
+
+    mockFreshCardStatus = 'ACTIVE';
+    await pressText(screen, 'Stolen card');
+    await pressText(screen, 'Continue');
+
+    expect(mockRefetchCards).toHaveBeenCalled();
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(mockCardStatus).toBe('LOCKED');
+    expect(screen.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** What the screen read before may be out of date: only a lock blink-card answers makes
+   *  a lost card safe to go on with. */
+  it("stays on the step and asks to try again when the card can't be read and only the screen's earlier read says it's locked", async () => {
+    mockRouteCardId = 'card-unreadable';
+    mockCardStatus = 'LOCKED';
+    mockRefetchCards.mockRejectedValueOnce(new Error('Network request failed'));
+    const screen = await renderReplaceScreen();
+
+    await pressText(screen, 'Lost card');
+    await pressText(screen, 'Continue');
+
+    expect(mockLockCard).not.toHaveBeenCalled();
+    expect(toastShow).toHaveBeenCalled();
+    expect(screen.queryByText('Delivery options')).toBeNull();
+
+    await pressText(screen, 'Continue');
+
+    expect(screen.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** An earlier decision's unlock may land after the first step went on. */
+  it('reads a lost card again right before its request goes, and locks it again when it reads active', async () => {
+    mockRouteCardId = 'card-active-at-submit';
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+
+    mockFreshCardStatus = 'ACTIVE';
+    await submitFromDelivery(rendered);
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(mockCardStatus).toBe('LOCKED');
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+  });
+
+  it("asks for nothing while a lost card that reads active can't be locked again", async () => {
+    mockRouteCardId = 'card-unlockable-at-submit';
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+
+    mockFreshCardStatus = 'ACTIVE';
+    mockLockCard.mockResolvedValueOnce('failed');
+    await submitFromDelivery(rendered);
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(mockCardReplace).not.toHaveBeenCalled();
+  });
+
   /** A lock of the flow's that the member undid elsewhere is gone, so a later freeze of
    *  theirs is never unlocked. */
   it('forgets its lock once the card is seen unlocked', async () => {
@@ -2036,6 +2104,108 @@ describe('ReplaceCardScreen after a request that never answers', () => {
     expect(mockLockCard).toHaveBeenCalledTimes(2);
     expect(mockCardStatus).toBe('LOCKED');
     expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** Lost, then damaged, left while the unlock is out. The next lost decision stops
+   *  waiting for it and reads the card still locked; the unlock then lands. */
+  it('locks the card again when an unlock the next lost decision stopped waiting for lands late', async () => {
+    mockRouteCardId = 'card-late-unlock';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await goBack();
+    let landUnlock: () => void = () => {};
+    mockUnlockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          landUnlock = () => {
+            mockCardStatus = 'ACTIVE';
+            resolve('done');
+          };
+        }),
+    );
+    await pressText(first, 'Damaged card');
+    await pressText(first, 'Continue');
+    first.unmount();
+
+    mockFreshCardStatus = 'LOCKED';
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+    expect(second.getByText('Delivery options')).toBeTruthy();
+    mockFreshCardStatus = null;
+    await act(async () => landUnlock());
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(mockCardStatus).toBe('LOCKED');
+    expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** The request went before the late unlock answered: its reason still stands. */
+  it('locks the card again when an unlock the next lost decision stopped waiting for lands after the request went', async () => {
+    mockRouteCardId = 'card-late-unlock-after-request';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await goBack();
+    let landUnlock: () => void = () => {};
+    mockUnlockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          landUnlock = () => {
+            mockCardStatus = 'ACTIVE';
+            resolve('done');
+          };
+        }),
+    );
+    await pressText(first, 'Damaged card');
+    await pressText(first, 'Continue');
+    first.unmount();
+
+    mockFreshCardStatus = 'LOCKED';
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+    await submitFromDelivery(second);
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+    mockFreshCardStatus = null;
+    await act(async () => landUnlock());
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
+  it('sends no lock again for a late unlock once the member froze or unfroze the card since', async () => {
+    mockRouteCardId = 'card-late-unlock-taken-over';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await goBack();
+    let landUnlock: () => void = () => {};
+    mockUnlockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          landUnlock = () => {
+            mockCardStatus = 'ACTIVE';
+            resolve('done');
+          };
+        }),
+    );
+    await pressText(first, 'Damaged card');
+    await pressText(first, 'Continue');
+    first.unmount();
+
+    mockFreshCardStatus = 'LOCKED';
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+    forgetFlowLock('card-late-unlock-taken-over');
+    await act(async () => landUnlock());
+
+    expect(mockLockCard).toHaveBeenCalledTimes(1);
   });
 
   it('leaves a card the member froze when the stuck decision only read it', async () => {

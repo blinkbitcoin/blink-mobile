@@ -112,9 +112,12 @@ export type ReportIssueView = {
 
 /**
  * The first step's next move. Damaged unlocks only the flow's lock, so the card keeps
- * working until the new one arrives. Lost and stolen lock the card once; a card the
- * member froze, or one not activated yet, is left as it is, and one whose status can't
- * be read at all is locked, so a lost card never stays usable.
+ * working until the new one arrives. Lost and stolen read the card first, even under a
+ * lock of the flow's, since the member may have unfrozen it elsewhere since: an active
+ * card is locked, and a card the member froze, or one not activated yet, is left as it
+ * is. One that can't be read is locked unless what the screen read before says it isn't
+ * active: that snapshot may be out of date, so the member is asked to try again rather
+ * than going on with a card that may be usable.
  */
 export const nextReportIssueAction = ({
   isDamaged,
@@ -129,11 +132,28 @@ export const nextReportIssueAction = ({
   if (isDamaged) {
     return flowLock.isLocked ? ReportIssueAction.Unlock : ReportIssueAction.GoOn
   }
-  if (flowLock.isLocked) return ReportIssueAction.GoOn
   if (!isRead) return ReportIssueAction.ReadCard
 
-  const status = freshStatus ?? cachedStatus
-  const isStatusKnown = status !== undefined
-  const isLeftAsItIs = isStatusKnown && status !== CardStatus.Active
-  return isLeftAsItIs ? ReportIssueAction.GoOn : ReportIssueAction.Lock
+  if (freshStatus === null) {
+    const isSnapshotInactive =
+      cachedStatus !== undefined && cachedStatus !== CardStatus.Active
+    const isOnlySnapshotVouching = isSnapshotInactive || flowLock.isLocked
+    return isOnlySnapshotVouching ? ReportIssueAction.Stop : ReportIssueAction.Lock
+  }
+  const isActive = freshStatus === CardStatus.Active
+  return isActive ? ReportIssueAction.Lock : ReportIssueAction.GoOn
 }
+
+type LateUnlockFacts = {
+  /** How the unlock of a decision the next one stopped waiting for was answered. */
+  change: CardStatusChangeType
+  /** The card's latest decision was lost or stolen, so it is meant to stay locked. */
+  isLockWanted: boolean
+}
+
+/** A late unlock may have undone the lock a newer lost or stolen decision went on with,
+ *  so the card is locked again unless blink-card refused the unlock. */
+export const shouldLockAgainAfterLateUnlock = ({
+  change,
+  isLockWanted,
+}: LateUnlockFacts): boolean => isLockWanted && change !== CardStatusChange.Failed

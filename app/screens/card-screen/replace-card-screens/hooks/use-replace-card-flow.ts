@@ -54,6 +54,10 @@ const readFlowLockGeneration = (cardId: string) => flowLockGenerations.get(cardI
 
 const readFlowLock = (cardId: string): FlowLock => flowLocks.get(cardId) ?? NO_FLOW_LOCK;
 
+/** Whether the card's latest decision on the first step was lost or stolen, which means
+ *  to keep it locked. A late answer of an earlier decision is reconciled against it. */
+const flowLockIntents = new Map<string, boolean>();
+
 const applyFlowLockEvent = (cardId: string, event: FlowLockEvent) => {
   const next = flowLockReducer(readFlowLock(cardId), event);
   const isEmpty = !next.isLocked && !next.isUnconfirmed;
@@ -81,6 +85,15 @@ export type FlowLockDecision = {
    *  it since the decision began, and the next decision hasn't stopped waiting for it. One
    *  that no longer does sends nothing more. */
   isCurrent: () => boolean;
+  /** The next decision stopped waiting for this one, and may have gone on before what
+   *  this one sent was answered. */
+  isOvertaken: () => boolean;
+  /** The card's latest decision, this one or a newer one, was lost or stolen, so it is
+   *  meant to stay locked. Never once the member froze or unfroze the card since. */
+  isLockWanted: () => boolean;
+  /** Applies what a lock sent again after this decision was overtaken did to the card,
+   *  unless the member has frozen or unfrozen it since. */
+  recordLockAgain: (event: FlowLockDecisionEvent) => void;
 };
 
 const waitAtMost = (pending: Promise<void>, ms: number, onTimeout: () => void) =>
@@ -100,9 +113,11 @@ const waitAtMost = (pending: Promise<void>, ms: number, onTimeout: () => void) =
 const OVERTAKEN_EVENT: FlowLockDecisionEvent = { type: 'CHANGE_SENT' };
 
 /** Runs a decision once the card's previous one has finished, from this screen or one
- *  left since, or once that one has run for too long. */
+ *  left since, or once that one has run for too long. It becomes the card's latest
+ *  intent as it begins: lost and stolen mean to keep it locked. */
 const queueFlowLockDecision = <T>(
   cardId: string,
+  wantsLock: boolean,
   decide: (decision: FlowLockDecision) => Promise<T>,
 ): Promise<T> => {
   const previous = flowLockDecisions.get(cardId);
@@ -121,14 +136,26 @@ const queueFlowLockDecision = <T>(
 
   const decision = previousFinished.then(() => {
     markStarted();
+    flowLockIntents.set(cardId, wantsLock);
     const generation = readFlowLockGeneration(cardId);
     const isTakenOver = () => readFlowLockGeneration(cardId) !== generation;
     const record = (event: FlowLockDecisionEvent) => {
       if (isTakenOver()) return;
       applyFlowLockEvent(cardId, isOvertaken ? OVERTAKEN_EVENT : event);
     };
+    const recordLockAgain = (event: FlowLockDecisionEvent) => {
+      if (!isTakenOver()) applyFlowLockEvent(cardId, event);
+    };
     const isCurrent = () => !isTakenOver() && !isOvertaken;
-    return decide({ isAfterAnother, record, isCurrent });
+    const isLockWanted = () => !isTakenOver() && flowLockIntents.get(cardId) === true;
+    return decide({
+      isAfterAnother,
+      record,
+      isCurrent,
+      isOvertaken: () => isOvertaken,
+      isLockWanted,
+      recordLockAgain,
+    });
   });
   const finished = decision.then(
     () => undefined,
@@ -153,6 +180,7 @@ const queueFlowLockDecision = <T>(
  *  left on it to undo, and no change of its own left to confirm. */
 export const forgetFlowLock = (cardId: string) => {
   flowLockGenerations.set(cardId, readFlowLockGeneration(cardId) + 1);
+  flowLockIntents.delete(cardId);
   applyFlowLockEvent(cardId, { type: 'RELEASED' });
 };
 
@@ -190,7 +218,10 @@ type UseReplaceCardFlowReturn = {
   markFlowLockGone: () => void;
   /** The flow's lock on the card as it is now, read outside a render. */
   readFlowLock: () => FlowLock;
-  queueFlowLockDecision: <T>(decide: (decision: FlowLockDecision) => Promise<T>) => Promise<T>;
+  queueFlowLockDecision: <T>(
+    wantsLock: boolean,
+    decide: (decision: FlowLockDecision) => Promise<T>,
+  ) => Promise<T>;
   completeFlow: () => void;
 };
 
@@ -239,8 +270,8 @@ export const useReplaceCardFlow = ({
   );
   const readCardFlowLock = useCallback(() => readFlowLock(cardId), [cardId]);
   const queueCardFlowLockDecision = useCallback(
-    <T>(decide: (decision: FlowLockDecision) => Promise<T>) =>
-      queueFlowLockDecision(cardId, decide),
+    <T>(wantsLock: boolean, decide: (decision: FlowLockDecision) => Promise<T>) =>
+      queueFlowLockDecision(cardId, wantsLock, decide),
     [cardId],
   );
 
@@ -248,10 +279,12 @@ export const useReplaceCardFlow = ({
     setUseKycAddress((prev) => !prev);
   }, []);
 
-  /** Once the request goes, the lock belongs to the replacement, not to the flow. */
+  /** Once the request goes, the lock belongs to the replacement, not to the flow. The
+   *  member didn't take the card over, so the request's reason still stands: a late
+   *  unlock from an earlier decision is still locked again. */
   const completeFlow = useCallback(() => {
     isCompleteRef.current = true;
-    forgetFlowLock(cardId);
+    applyFlowLockEvent(cardId, { type: 'RELEASED' });
   }, [cardId]);
 
   useEffect(() => {

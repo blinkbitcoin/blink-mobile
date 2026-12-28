@@ -1,3 +1,4 @@
+import { it } from "@jest/globals"
 import { CardStatus } from "@app/graphql/generated"
 import {
   FlowLock,
@@ -8,6 +9,7 @@ import {
   flowLockReducer,
   isSettledByRead,
   nextReportIssueAction,
+  shouldLockAgainAfterLateUnlock,
 } from "@app/screens/card-screen/replace-card-screens/flow-lock-machine"
 import { CardStatusChange } from "@app/screens/card-screen/replace-card-screens/hooks/use-lock-card"
 
@@ -272,8 +274,29 @@ describe("nextReportIssueAction", () => {
   })
 
   describe("for lost or stolen", () => {
-    it("goes on when the flow already holds its lock", () => {
-      expect(nextReportIssueAction(lost({ flowLock: HELD }))).toBe(ReportIssueAction.GoOn)
+    /** The member may have unfrozen the card elsewhere since the flow locked it. */
+    it("reads the card first even when the flow already holds its lock", () => {
+      expect(nextReportIssueAction(lost({ flowLock: HELD }))).toBe(
+        ReportIssueAction.ReadCard,
+      )
+    })
+
+    it("goes on under the flow's lock once the card reads locked", () => {
+      expect(
+        nextReportIssueAction(lost({ flowLock: HELD, freshStatus: CardStatus.Locked })),
+      ).toBe(ReportIssueAction.GoOn)
+    })
+
+    it("locks again a card the flow had locked that reads active", () => {
+      expect(
+        nextReportIssueAction(lost({ flowLock: HELD, freshStatus: CardStatus.Active })),
+      ).toBe(ReportIssueAction.Lock)
+    })
+
+    it("asks to try again when only the flow's earlier lock says the unread card is locked", () => {
+      expect(nextReportIssueAction(lost({ flowLock: HELD, freshStatus: null }))).toBe(
+        ReportIssueAction.Stop,
+      )
     })
 
     it("reads the card before locking it", () => {
@@ -300,12 +323,22 @@ describe("nextReportIssueAction", () => {
       })
     })
 
-    it("falls back to the status the screen read when the card can't be read", () => {
+    /** What the screen read before may be out of date: only a lock blink-card answers
+     *  makes the card safe to go on with. */
+    it("asks to try again when only the screen's earlier read says the unread card isn't active", () => {
       expect(
         nextReportIssueAction(
           lost({ freshStatus: null, cachedStatus: CardStatus.Locked }),
         ),
-      ).toBe(ReportIssueAction.GoOn)
+      ).toBe(ReportIssueAction.Stop)
+      expect(
+        nextReportIssueAction(
+          lost({ freshStatus: null, cachedStatus: CardStatus.NotActivated }),
+        ),
+      ).toBe(ReportIssueAction.Stop)
+    })
+
+    it("locks an unread card the screen read before as active", () => {
       expect(
         nextReportIssueAction(
           lost({ freshStatus: null, cachedStatus: CardStatus.Active }),
@@ -329,4 +362,20 @@ describe("nextReportIssueAction", () => {
       expect(nextReportIssueAction(view)).not.toBe(ReportIssueAction.ReadCard)
     })
   })
+})
+
+describe("shouldLockAgainAfterLateUnlock", () => {
+  it.each([
+    [CardStatusChange.Done, true, true],
+    [CardStatusChange.Unconfirmed, true, true],
+    [CardStatusChange.Failed, true, false],
+    [CardStatusChange.Done, false, false],
+    [CardStatusChange.Unconfirmed, false, false],
+    [CardStatusChange.Failed, false, false],
+  ])(
+    "an unlock answered %s, with the latest decision meaning to lock: %s, locks again: %s",
+    (change, isLockWanted, locksAgain) => {
+      expect(shouldLockAgainAfterLateUnlock({ change, isLockWanted })).toBe(locksAgain)
+    },
+  )
 })
