@@ -180,6 +180,20 @@ describe('canonical step matchers', () => {
         null,
       ],
       [
+        'When I type "hal@finney.org" into "hal@finney.org"',
+        [
+          runFixture('account', { freeEmail: 'hal@finney.org' }),
+          type('hal@finney.org', text('hal@finney.org')),
+          hideKeyboard(),
+        ],
+        'custodial',
+      ],
+      [
+        'When I type "hal@finney.org" into "hal@finney.org"',
+        [type('hal@finney.org', text('hal@finney.org')), hideKeyboard()],
+        'logged-out',
+      ],
+      [
         'When I type "66667777" into "Phone Number"',
         [
           tap(textStartsWith('+')),
@@ -326,6 +340,19 @@ describe('canonical step matchers', () => {
     assert.equal(completeNonCustodial.length, 33);
   });
 
+  it('sets two-factor up on the account itself, and Blink’s refusal to take it off on the network', async () => {
+    assert.deepEqual(
+      await steps.actions('Given the two-factor code entered to disable 2FA is wrong'),
+      [runFixture('account', { twoFactor: 'true' })],
+    );
+    assert.deepEqual(
+      await steps.actions(
+        'Given the server refuses removing two-factor authentication for the balance',
+      ),
+      [runFixture('account', { twoFactor: 'true', faults: 'two-factor-removal-refused' })],
+    );
+  });
+
   it('declares explicit capability requirements for non-local/hardware preconditions', async () => {
     assert.equal((await steps.resolve('When I swipe diagonally')).kind, 'pending');
     assert.equal((await steps.resolve('When I swipe diagonally on "pubKey"')).kind, 'pending');
@@ -349,6 +376,9 @@ describe('canonical step matchers', () => {
       ['Given a standalone bundled build is running', ['backend:bundled-js'], 'non-custodial'],
       ['Given Blink is down', [], 'non-custodial'],
       ['Given the address server is down', [], 'non-custodial'],
+      ['Given the list of currencies cannot be loaded', [], 'custodial'],
+      ['Given creating a receive address stays pending', [], 'custodial'],
+      ['Given creating a receive address stays pending', [], 'non-custodial'],
       ['Given custodial sends drop the answer', [], 'custodial'],
       ['Given custodial sends fail before sending', [], 'custodial'],
       ['Given custodial send history lookups fail', [], 'custodial'],

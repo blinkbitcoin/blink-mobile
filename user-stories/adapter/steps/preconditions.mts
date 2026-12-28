@@ -84,6 +84,8 @@ export const PRECONDITION_SCENARIOS: Readonly<Record<string, string>> = {
   'my Blink Card has a pending transaction': 'card:pending-tx',
   'updating card personal details fails': 'card:personal-details-error',
   'I have a physical Blink Card': 'card:physical',
+  'I have a physical Blink Card with the replacement address filled in':
+    'card:physical:address-filled',
   'viewing or updating the card PIN fails': 'card:pin-error',
   'replacing the card fails': 'card:replace-error',
   'loading sensitive card details fails': 'card:secrets-error',
@@ -233,7 +235,6 @@ export const PRECONDITION_SCENARIOS: Readonly<Record<string, string>> = {
   'changing screen capture protection fails': 'security:screen-capture-fail',
   'removing two-factor authentication is blocked because it is mandatory':
     'security:totp-delete-mandatory',
-  'the two-factor code entered to disable 2FA is wrong': 'security:totp-delete-wrong',
   'closing the last two-factor prompt is active': 'security:totp-last-close',
   'the two-factor setup nudge is shown': 'security:totp-nudge',
   'the two-factor setup reminder is shown': 'security:totp-reminder',

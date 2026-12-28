@@ -13,6 +13,8 @@ export default {
       mode: 'enhanced | incognito: a non-custodial wallet’s mode (the default: enhanced); a non-custodial wallet takes kind and mode alone',
       username: 'a username to give the account (a fresh account each run, whoever held it)',
       freeUsername: 'a username to release on the local backend before the flow so it is available',
+      freeEmail:
+        'an email address to release on the local backend before the flow so it is available',
       bitcoinSats: 'whole sats paid into the Bitcoin wallet over lightning: a received transaction',
       usdCents: 'whole cents paid into the Dollar wallet over lightning',
       contacts: 'usernames, comma-separated, the account has paid a sat each: its contacts',
@@ -28,13 +30,28 @@ export default {
         'true: open the Primary tab navigator while logged out (via the dev screen button)',
       sparkDollar:
         'true: enable Spark Dollar / Stable Balance dev override on a non-custodial wallet',
+      restored:
+        'true: restore the non-custodial wallet from a recovery phrase through the app’s restore screens instead of making a new one; the app then holds it backed up and already introduced',
+      twoFactor:
+        'true: two-factor authentication is on for the account, switched on as a person does it (the setup key, then an authenticator’s code); the flow still starts logged in, and no code it types is ever right',
+      faults:
+        'network faults that are on from before the login, comma-separated (the network-fault fixture names them): for what the app must never have loaded, such as currency-list',
       devScenario:
         'optional dev-scenario key to set on DeveloperScreen before upgrading a custodial trial account',
     },
   },
   user: {
-    description: 'Another Blink user with a username, made fresh for the flow.',
+    description:
+      'Another Blink user with a username: made once, and the same user for every flow that names it.',
     params: { username: 'the username' },
+  },
+  'network-fault': {
+    description:
+      'Breaks something between the app and the backend, with no code in the app: on an emulator the story proxy does it, in a Jest story the virtual phone. Every flow starts with none on.',
+    params: {
+      name: 'backend-down (nothing connects) | currency-list (the requests that bring the list of currencies fail) | receive-address-create (asking for a new on-chain address never comes back)',
+      on: 'true | false',
+    },
   },
   'dev-switch': {
     description:

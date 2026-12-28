@@ -2,7 +2,8 @@ import type { FixtureParams } from '@blinkbitcoin/story-contract/dsl';
 import catalog from './catalog.mts';
 import type { Backend } from './internal/backend.mts';
 import { COUNTRY_CODE, login, payload, setUsername } from './internal/blink-api.mts';
-import { claimUsername, payContacts, usernamesOf, userWallet } from './people.mts';
+import { totpCode } from './internal/totp.mts';
+import { claimEmail, claimUsername, payContacts, usernamesOf, userWallet } from './people.mts';
 
 /*
  * `account`: the account a flow starts in, made fresh on the local backend for every flow, so
@@ -17,11 +18,19 @@ import { claimUsername, payContacts, usernamesOf, userWallet } from './people.mt
  *                account the app makes itself, with no phone login, which this cannot be.
  *   username     a username to set, or `none` (the default: a new account has none); an
  *                earlier test account holding it is deleted first (people.mts)
+ *   freeUsername a username the flow is to find free: the test account holding it is deleted
+ *   freeEmail    an email address the flow is to find free, the same way (people.mts)
  *   bitcoinSats  sats to pay into the Bitcoin wallet, over lightning (a received transaction)
  *   usdCents     cents to pay into the Dollar wallet, over lightning
  *   contacts     usernames, comma-separated, the account has paid a sat each, so they are
- *                its contacts; each is a fresh account (people.mts). The sats
+ *                its contacts; each is the one user of that name (people.mts). The sats
  *                they take are paid in first, so the balance is still `bitcoinSats`.
+ *   restored     true: a non-custodial wallet restored from a recovery phrase through the
+ *                app's restore screens, where the default is a new one (account.yaml)
+ *   twoFactor    true: two-factor authentication is on for the account, switched on as a
+ *                person does it: the backend's setup key, then the code an authenticator
+ *                shows for it. The login from before stays good, so the flow starts logged
+ *                in; the key is thrown away, so no code the flow types is ever right.
  * Anything else fails the flow, naming it: a step that asks for state the fixture cannot make
  * yet must not pass against the wrong state.
  */
@@ -52,6 +61,8 @@ export type AccountResult = {
   readonly loggedOutTabs?: string;
   /** Dev scenario key to apply on DeveloperScreen for a non-custodial wallet (balances / Spark dollar). */
   readonly devScenario?: string;
+  /** 'true' when account.yaml should restore the non-custodial wallet from a phrase instead of making a new one. */
+  readonly restored?: string;
 };
 
 export type AccountDeps = {
@@ -60,6 +71,8 @@ export type AccountDeps = {
   readonly newNationalNumber: () => string;
   /** Waits between balance checks while a payment settles. */
   readonly pause: () => Promise<void>;
+  /** The time, in milliseconds: an authenticator's code depends on it. */
+  readonly now: () => number;
 };
 
 const SETTLE_CHECKS = 30;
@@ -80,6 +93,13 @@ type Currency = keyof typeof INVOICES;
 const ACCOUNT_ID = `query account($phone: Phone!) { accountDetailsByUserPhone(phone: $phone) { id } }`;
 const SET_LEVEL = `mutation level($input: AccountUpdateLevelInput!) {
   accountUpdateLevel(input: $input) { errors { message } }
+}`;
+
+const TOTP_START = `mutation totpStart {
+  userTotpRegistrationInitiate { totpRegistrationId totpSecret errors { message } }
+}`;
+const TOTP_CONFIRM = `mutation totpConfirm($input: UserTotpRegistrationValidateInput!) {
+  userTotpRegistrationValidate(input: $input) { me { totpEnabled } errors { message } }
 }`;
 
 type Wallet = { readonly id: string; readonly walletCurrency: string; readonly balance: number };
@@ -163,8 +183,34 @@ const fill = async (deps: AccountDeps, token: string, params: FixtureParams): Pr
   }
 };
 
+/** Two-factor authentication on, the way the app's own setup screens do it. */
+const turnTwoFactorOn = async (deps: AccountDeps, token: string): Promise<void> => {
+  const { totpRegistrationId, totpSecret } = payload<{
+    totpRegistrationId: string;
+    totpSecret: string;
+  }>(await deps.backend.graphql(token, TOTP_START), 'userTotpRegistrationInitiate');
+  const { me } = payload<{ me: { totpEnabled: boolean } | null }>(
+    await deps.backend.graphql(token, TOTP_CONFIRM, {
+      input: {
+        totpCode: totpCode(totpSecret, deps.now()),
+        totpRegistrationId,
+        authToken: token,
+      },
+    }),
+    'userTotpRegistrationValidate',
+  );
+  if (!me?.totpEnabled) throw new Error('account: two-factor did not come on');
+};
+
 const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<AccountResult> => {
   const { level, username = 'none' } = params;
+  if (level === '0' && params.twoFactor === 'true')
+    throw new Error(
+      'account: no two-factor for a Level 0 trial account yet: it has no phone login',
+    );
+  // What the flow is to find free, whatever the account it starts in: a trial account too.
+  if (params.freeUsername) await claimUsername(deps.backend, params.freeUsername);
+  if (params.freeEmail) await claimEmail(deps.backend, params.freeEmail);
   if (level === '0') {
     const token = await deps.backend.createDeviceAccount();
     if (username !== 'none') {
@@ -190,12 +236,12 @@ const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<Acco
   if (level !== undefined) await setLevel(deps.backend, phone, level);
   if (params.quizRewards === 'true') await deps.backend.enableQuizRewards(phone);
   if (params.allQuizzes === 'true') await deps.backend.completeAllQuizzes(phone);
-  if (params.freeUsername) await claimUsername(deps.backend, params.freeUsername);
   if (username !== 'none') {
     await claimUsername(deps.backend, username);
     await setUsername(deps.backend, token, username);
   }
   await fill(deps, token, params);
+  if (params.twoFactor === 'true') await turnTwoFactorOn(deps, token);
   return { kind: 'custodial', phone, nationalNumber, token };
 };
 
@@ -212,6 +258,7 @@ const NON_CUSTODIAL: ReadonlySet<string> = new Set([
   'bitcoinSats',
   'usdCents',
   'sparkDollar',
+  'restored',
 ]);
 
 const nonCustodialScenario = (params: FixtureParams): string | undefined => {
@@ -233,7 +280,7 @@ const nonCustodial = async (deps: AccountDeps, params: FixtureParams): Promise<A
   const other = Object.keys(params).filter((key) => !NON_CUSTODIAL.has(key));
   if (other.length > 0)
     throw new Error(`account: a non-custodial wallet cannot be given ${other.join(', ')} yet`);
-  const { mode = 'enhanced', extraCustodial, contacts, username } = params;
+  const { mode = 'enhanced', extraCustodial, contacts, username, restored } = params;
   if (!MODES.has(mode)) throw new Error(`account: no mode "${mode}" (enhanced or incognito)`);
   if (contacts) {
     for (const entry of usernamesOf(contacts)) {
@@ -248,6 +295,7 @@ const nonCustodial = async (deps: AccountDeps, params: FixtureParams): Promise<A
     ...(contacts ? { contacts } : {}),
     ...(username && username !== 'none' ? { username } : {}),
     ...(devScenario ? { devScenario } : {}),
+    ...(restored === 'true' ? { restored } : {}),
   };
   if (extraCustodial === 'true') {
     const phone = `${COUNTRY_CODE}${deps.newNationalNumber()}`;

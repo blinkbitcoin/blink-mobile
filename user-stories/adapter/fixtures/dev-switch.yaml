@@ -18,3 +18,14 @@ appId: ${APP_ID}
           longitude: -89.439462
 - waitForAnimationToEnd:
     timeout: 3000
+# A switch that gives a non-custodial wallet a balance makes Home raise its backup prompt over
+# the screen the story goes on from, and a person closes it. The one scenario whose story is
+# about the prompt keeps it.
+- runFlow:
+    when:
+      visible: 'Secure your funds'
+      true: ${output['dev-switch'].link.indexOf('sc%3Afund%3A50000') < 0}
+    commands:
+      - back
+      - waitForAnimationToEnd:
+          timeout: 3000
