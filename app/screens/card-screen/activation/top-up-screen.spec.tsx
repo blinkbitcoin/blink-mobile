@@ -200,7 +200,7 @@ describe('CardTopUpScreen', () => {
   });
 
   /** The step is completed only from a read that answered. */
-  it('frees the skip once the activation read stalled, and only reads it again', async () => {
+  it('frees the skip and Top-up now once the activation read stalled, and they only read it again', async () => {
     const mockRetryRead = jest.fn();
     mockUseCardActivation.mockReturnValue({
       complete: mockComplete,
@@ -217,6 +217,13 @@ describe('CardTopUpScreen', () => {
     });
 
     expect(mockRetryRead).toHaveBeenCalledTimes(1);
+    expect(mockComplete).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireEvent.press(getByText('Top-up now'));
+    });
+
+    expect(mockRetryRead).toHaveBeenCalledTimes(2);
     expect(mockComplete).not.toHaveBeenCalled();
   });
 
