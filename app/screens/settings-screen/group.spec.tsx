@@ -56,6 +56,14 @@ describe('SettingsGroup', () => {
     expect(onDisabledPress).toHaveBeenCalledTimes(1);
   });
 
+  it('gives a screen reader its name once while disabled, on what a tap explains', async () => {
+    const { queryByText, getByLabelText } = await renderGroup({ disabled: true });
+
+    expect(queryByText('Group')).toBeNull();
+    expect(queryByText('Group', { includeHiddenElements: true })).toBeTruthy();
+    expect(getByLabelText('Group').props.accessibilityRole).toBe('button');
+  });
+
   it('hides its rows from screen readers while the group is disabled', async () => {
     const { queryByText } = await renderGroup({ disabled: true, onDisabledPress: jest.fn() });
 

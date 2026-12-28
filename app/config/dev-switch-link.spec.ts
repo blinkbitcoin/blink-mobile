@@ -48,15 +48,17 @@ describe('dev switch link', () => {
     expect(getDevScenario()).toBeNull();
   });
 
-  it.each(['nonCustodialEnabled', 'stableBalanceEnabled', 'restrictedRegion'] as const)(
-    'overrides the flag %s',
-    (flag) => {
-      open(`${flag}=on`);
+  it.each([
+    'nonCustodialEnabled',
+    'stableBalanceEnabled',
+    'restrictedRegion',
+    'iosPasswordManagerEnabled',
+  ] as const)('overrides the flag %s', (flag) => {
+    open(`${flag}=on`);
 
-      expect(getFeatureFlagOverrides()[flag]).toBe('on');
-      expect(refetchQueries).not.toHaveBeenCalled();
-    },
-  );
+    expect(getFeatureFlagOverrides()[flag]).toBe('on');
+    expect(refetchQueries).not.toHaveBeenCalled();
+  });
 
   it.each(['graphql', 'lnurlServer'] as const)('takes the service %s down', (service) => {
     open(`${service}=refused`);

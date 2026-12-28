@@ -4255,7 +4255,6 @@
     "backupTitle": "Hifadhi nakala ya ufunguo wako",
     "backupDescription": "Ukipoteza simu yako, ufunguo huu utakuwezesha kusanidi kithibitishaji chako tena. Uhifadhi mahali pengine tofauti na simu hii.",
     "saveToPasswordManager": "Hifadhi kwenye kidhibiti cha nywila",
-    "shareToPasswordManager": "Shiriki kwenye kidhibiti cha nywila",
     "copyForManualBackup": "Nakili kwa ajili ya hifadhi ya mkono",
     "passwordManagerUnavailable": "Hakuna kidhibiti cha manenosiri kinachopatikana kwenye kifaa hiki. Nakili ufunguo kwa nakala ya ziada ya mkono badala yake.",
     "savedIt": "Nimeuhifadhi",

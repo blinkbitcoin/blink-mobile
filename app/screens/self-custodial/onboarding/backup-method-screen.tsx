@@ -5,11 +5,11 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
 import { useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { Platform } from 'react-native';
 
 import { MigrationCheckpoint, useMigrationBackupCheckpoint } from '../../account-migration/hooks';
 
 import { useBackupMethods } from './hooks';
+import { usePasswordManagerOffered } from './hooks/use-password-manager-offered';
 import { OnboardingScreenLayout } from './layouts';
 import { getCloudProviderName } from './utils';
 
@@ -30,9 +30,8 @@ export const BackupMethodScreen: React.FC = () => {
   useMigrationBackupCheckpoint(MigrationCheckpoint.BackupMethod);
 
   const cloudProvider = getCloudProviderName(LL);
-  /** Credential-based backup is not yet wired on iOS (see the TODO below). */
-  const isNonIosPlatform = Platform.OS !== 'ios';
-  const canShowCredentialBackup = isNonIosPlatform && isCredentialBackupAvailable;
+  const isPasswordManagerOffered = usePasswordManagerOffered();
+  const canShowCredentialBackup = isPasswordManagerOffered && isCredentialBackupAvailable;
 
   return (
     <OnboardingScreenLayout
@@ -43,7 +42,6 @@ export const BackupMethodScreen: React.FC = () => {
             onPress={handleCloudBackup}
             {...testProps('backup-cloud-button')}
           />
-          {/* TODO: disabled on iOS while credential-based backup integration is completed */}
           {canShowCredentialBackup && (
             <BlinkSecondaryButton
               title={LL.BackupScreen.BackupMethod.passwordManager()}

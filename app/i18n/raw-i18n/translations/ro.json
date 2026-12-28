@@ -4255,7 +4255,6 @@
     "backupTitle": "Fă o copie de rezervă a cheii",
     "backupDescription": "Dacă îți pierzi telefonul, această cheie îți permite să configurezi din nou autentificatorul. Salveaz-o în alt loc decât pe acest telefon.",
     "saveToPasswordManager": "Salvează într-un manager de parole",
-    "shareToPasswordManager": "Partajează cu un manager de parole",
     "copyForManualBackup": "Copiază pentru backup manual",
     "passwordManagerUnavailable": "Niciun manager de parole disponibil pe acest dispozitiv. Copiază cheia pentru o copie de rezervă manuală.",
     "savedIt": "Am salvat-o",

@@ -14287,10 +14287,6 @@ type RootTranslation = {
 		 */
 		saveToPasswordManager: string
 		/**
-		 * S​h​a​r​e​ ​t​o​ ​a​ ​p​a​s​s​w​o​r​d​ ​m​a​n​a​g​e​r
-		 */
-		shareToPasswordManager: string
-		/**
 		 * C​o​p​y​ ​f​o​r​ ​m​a​n​u​a​l​ ​b​a​c​k​u​p
 		 */
 		copyForManualBackup: string
@@ -28905,10 +28901,6 @@ export type TranslationFunctions = {
 		 * Save to a password manager
 		 */
 		saveToPasswordManager: () => LocalizedString
-		/**
-		 * Share to a password manager
-		 */
-		shareToPasswordManager: () => LocalizedString
 		/**
 		 * Copy for manual backup
 		 */

@@ -12,6 +12,7 @@ import type React from 'react';
 import { BackHandler, Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
 import type { LegacyPanGesture as PanGesture } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
+import Toast from 'react-native-toast-message';
 
 import {
   animatedHeightOf,
@@ -196,7 +197,18 @@ describe('BottomSheet', () => {
     const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId(SHEET_TEST_ID)).toBeTruthy());
-    expect(getByTestId(SHEET_TEST_ID).props.accessibilityViewIsModal).toBe(true);
+    expect(getByTestId(SHEET_TEST_ID).parent?.props.accessibilityViewIsModal).toBe(true);
+  });
+
+  it('lets a screen reader reach a toast shown over the sheet', async () => {
+    const { getByTestId, getByLabelText } = await renderSheet();
+    await waitFor(() => expect(getByTestId(SHEET_TEST_ID)).toBeTruthy());
+
+    await act(() => Toast.show({ type: 'error', text1: 'Error', text2: 'That did not work' }));
+
+    expect(
+      getByLabelText('Error. That did not work', { includeHiddenElements: false }),
+    ).toBeTruthy();
   });
 
   it('outlines the top and both sides unless told the top edge only', async () => {
@@ -702,7 +714,7 @@ describe('BottomSheet', () => {
       const { getByTestId } = await renderSheet({ presentation: 'inline' });
 
       const sheet = await waitFor(() => getByTestId(SHEET_TEST_ID));
-      expect(sheet.props.accessibilityViewIsModal).toBe(false);
+      expect(sheet.props.accessibilityViewIsModal).toBeUndefined();
     });
 
     it('takes no height of its own, so its parent decides the split', async () => {

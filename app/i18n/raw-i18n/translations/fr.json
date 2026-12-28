@@ -4255,7 +4255,6 @@
         "backupTitle": "Sauvegardez votre clé",
         "backupDescription": "Si vous perdez votre téléphone, cette clé vous permet de configurer à nouveau votre authentificateur. Enregistrez-la ailleurs que sur ce téléphone.",
         "saveToPasswordManager": "Enregistrer dans un gestionnaire de mots de passe",
-        "shareToPasswordManager": "Partager vers un gestionnaire de mots de passe",
         "copyForManualBackup": "Copier pour une sauvegarde manuelle",
         "passwordManagerUnavailable": "Aucun gestionnaire de mots de passe n'est disponible sur cet appareil. Copie plutôt la clé pour une sauvegarde manuelle.",
         "savedIt": "Je l'ai enregistrée",

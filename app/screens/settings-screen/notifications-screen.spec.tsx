@@ -109,6 +109,15 @@ const toggle = async (index: number, value: boolean) => {
   });
 };
 
+/** The rows with a switch, in order: the categories, then the splash toggle. */
+const TITLES = [
+  'Payments',
+  'Circles',
+  'Price changes',
+  'Features and updates',
+  'Show a splash screen',
+];
+
 describe('NotificationSettingsScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -138,17 +147,22 @@ describe('NotificationSettingsScreen', () => {
       .map((icon) => icon.props.name);
     // The categories, then the splash toggle in its own group.
     expect(iconNames).toEqual(['receive', 'people', 'graph', 'upgrade', 'receive']);
-    expect(screen.getByText('Payments')).toBeTruthy();
-    expect(screen.getByText('Circles')).toBeTruthy();
-    expect(screen.getByText('Price changes')).toBeTruthy();
-    expect(screen.getByText('Features and updates')).toBeTruthy();
+    for (const title of TITLES)
+      expect(screen.getByText(title, { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('gives a screen reader each title once, on its switch', async () => {
+    await renderScreen();
+
+    expect(switches().map((node) => node.props.accessibilityLabel)).toEqual(TITLES);
+    for (const title of TITLES) expect(screen.queryByText(title)).toBeNull();
   });
 
   it('puts the splash toggle and its minimum in a group of their own', async () => {
     await renderScreen();
 
     expect(screen.getByText('Incoming payments')).toBeTruthy();
-    expect(screen.getByText('Show a splash screen')).toBeTruthy();
+    expect(screen.getByText('Show a splash screen', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByText('Minimum amount (sats)')).toBeTruthy();
   });
 
@@ -157,7 +171,7 @@ describe('NotificationSettingsScreen', () => {
 
     await renderScreen();
 
-    expect(screen.getByText('Show a splash screen')).toBeTruthy();
+    expect(screen.getByText('Show a splash screen', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByText('Minimum amount (sats)')).toBeNull();
   });
 

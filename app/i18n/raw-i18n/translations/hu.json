@@ -4255,7 +4255,6 @@
     "backupTitle": "Mentsd el a kulcsodat",
     "backupDescription": "Ha elveszíted a telefonodat, ezzel a kulccsal újra beállíthatod a hitelesítődet. Ne ezen a telefonon tárold, hanem valahol máshol.",
     "saveToPasswordManager": "Mentés jelszókezelőbe",
-    "shareToPasswordManager": "Megosztás jelszókezelővel",
     "copyForManualBackup": "Másolás kézi mentéshez",
     "passwordManagerUnavailable": "Ezen az eszközön nincs elérhető jelszókezelő. Inkább másold ki a kulcsot kézi biztonsági mentéshez.",
     "savedIt": "Elmentettem",

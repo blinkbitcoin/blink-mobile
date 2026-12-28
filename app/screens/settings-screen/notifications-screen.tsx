@@ -244,7 +244,8 @@ const NotificationRow: React.FC<NotificationRowProps> = ({
     <ListItem containerStyle={styles.listItemContainer}>
       <BlinkIcon accessible={false} name={CategoryIcons[category]} size={24} />
       <ListItem.Content>
-        <ListItem.Title>
+        {/** Its switch carries the title for a screen reader, which would else read it twice. */}
+        <ListItem.Title accessibilityElementsHidden importantForAccessibility="no">
           <Text type="p2">{title}</Text>
         </ListItem.Title>
       </ListItem.Content>
@@ -266,7 +267,7 @@ export const SplashToggleRow: React.FC = () => {
     <ListItem containerStyle={styles.listItemContainer}>
       <BlinkIcon accessible={false} name="receive" size={24} />
       <ListItem.Content>
-        <ListItem.Title>
+        <ListItem.Title accessibilityElementsHidden importantForAccessibility="no">
           <Text type="p2">{LL.NotificationSettingsScreen.incomingTransactionSplash()}</Text>
         </ListItem.Title>
       </ListItem.Content>

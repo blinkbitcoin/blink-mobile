@@ -13,9 +13,9 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useCallback, useEffect, useRef } from 'react';
-import { Platform } from 'react-native';
 
 import { CredentialError, useCredentialBackup } from '../hooks';
+import { usePasswordManagerOffered } from '../hooks/use-password-manager-offered';
 import { OnboardingScreenLayout } from '../layouts';
 import { getCloudProviderName } from '../utils';
 
@@ -54,6 +54,7 @@ export const RestoreMethodScreen: React.FC = () => {
   } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { read, loading: credentialLoading } = useCredentialBackup();
+  const isPasswordManagerOffered = usePasswordManagerOffered();
   const { requestRestore } = useRestoreWallet();
   const cloudProvider = getCloudProviderName(LL);
   const triggeredOutageRef = useRef(false);
@@ -99,8 +100,7 @@ export const RestoreMethodScreen: React.FC = () => {
             onPress={() => navigation.navigate('selfCustodialCloudRestore')}
             {...testProps('restore-cloud-button')}
           />
-          {/* TODO: disabled on iOS while credential-based restore integration is completed */}
-          {Platform.OS !== 'ios' && (
+          {isPasswordManagerOffered && (
             <BlinkSecondaryButton
               title={LL.BackupScreen.BackupMethod.passwordManager()}
               onPress={handleCredentialRestore}

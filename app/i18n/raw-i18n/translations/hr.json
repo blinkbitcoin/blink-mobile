@@ -4255,7 +4255,6 @@
     "backupTitle": "Napravite sigurnosnu kopiju ključa",
     "backupDescription": "Ako izgubite telefon, ovaj ključ omogućuje vam da ponovno postavite autentifikator. Spremite ga negdje drugdje, a ne na ovaj telefon.",
     "saveToPasswordManager": "Spremi u upravitelj lozinki",
-    "shareToPasswordManager": "Podijeli s upraviteljem lozinki",
     "copyForManualBackup": "Kopiraj za ručnu sigurnosnu kopiju",
     "passwordManagerUnavailable": "Na ovom uređaju nije dostupan upravitelj lozinki. Umjesto toga kopiraj ključ za ručnu sigurnosnu kopiju.",
     "savedIt": "Spremio sam ga",

@@ -38,14 +38,12 @@ jest.mock('@app/hooks', () => ({
 
 const mockSaveToPasswordManager = jest.fn();
 const mockReportManualCopy = jest.fn();
-let mockCanRaiseSaveSheet = true;
 const mockUseSetupKeyBackup = jest.fn();
 jest.mock('@app/screens/totp-screen/hooks/use-setup-key-backup', () => ({
   useSetupKeyBackup: (params: unknown) => {
     mockUseSetupKeyBackup(params);
     return {
       saveToPasswordManager: mockSaveToPasswordManager,
-      canRaiseSaveSheet: mockCanRaiseSaveSheet,
       reportManualCopy: mockReportManualCopy,
     };
   },
@@ -64,7 +62,6 @@ describe('SetupKeyBackupScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     loadLocale('en');
-    mockCanRaiseSaveSheet = true;
   });
 
   it('asks to keep the key off this phone, with every way to do it', async () => {
@@ -99,17 +96,6 @@ describe('SetupKeyBackupScreen', () => {
     await renderScreen();
 
     await fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.saveToPasswordManager()));
-
-    expect(mockSaveToPasswordManager).toHaveBeenCalledTimes(1);
-  });
-
-  /** iOS: the row opens the share sheet, so it says share rather than promise a save. */
-  it('offers to share the key to a password manager where the system cannot save it', async () => {
-    mockCanRaiseSaveSheet = false;
-    await renderScreen();
-
-    expect(screen.queryByText(LL.AuthenticatorOnboarding.saveToPasswordManager())).toBeNull();
-    await fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.shareToPasswordManager()));
 
     expect(mockSaveToPasswordManager).toHaveBeenCalledTimes(1);
   });

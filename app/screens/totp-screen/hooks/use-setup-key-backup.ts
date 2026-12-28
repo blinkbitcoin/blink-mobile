@@ -20,9 +20,6 @@ import { Platform, Share } from 'react-native';
 
 type SetupKeyBackup = {
   saveToPasswordManager: () => Promise<void>;
-  /** Whether the system's save sheet takes the key, as on Android, rather than the share
-   *  sheet. */
-  canRaiseSaveSheet: boolean;
   /** Reports a copy of the key for a manual backup. */
   reportManualCopy: () => void;
 };
@@ -75,6 +72,7 @@ export const useSetupKeyBackup = ({
   const {
     appConfig: { blinkInstance },
   } = useAppConfig();
+  /** Whether the system's save sheet takes the key, rather than the share sheet. */
   const canRaiseSaveSheet = Platform.OS === 'android';
 
   /** The key with the account it is for, so the entry the user saves says which one it
@@ -126,5 +124,5 @@ export const useSetupKeyBackup = ({
     logSetupKeyBackupOptionSelected({ option: SetupKeyBackupOption.ManualCopy });
   }, []);
 
-  return { saveToPasswordManager, canRaiseSaveSheet, reportManualCopy };
+  return { saveToPasswordManager, reportManualCopy };
 };

@@ -3,13 +3,13 @@ import { DestinationDirection } from '@app/screens/send-bitcoin-screen/payment-d
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { Alert } from 'react-native';
+import { NfcError } from 'react-native-nfc-manager';
 
 import { ModalNfc } from './modal-nfc';
 
-const mockUseScanningQrCodeScreenQuery = jest.fn();
+const mockUseScanContext = jest.fn();
 const mockAccountDefaultWalletQuery = jest.fn();
 const mockUseAccountDefaultWalletLazyQuery = jest.fn();
-const mockUseIsAuthed = jest.fn();
 const mockConvertMoneyAmount = jest.fn();
 const mockUsePriceConversion = jest.fn();
 const mockParseDestination = jest.fn();
@@ -24,13 +24,12 @@ let mockIsIOS = false;
 
 jest.mock('@app/graphql/generated', () => ({
   ...jest.requireActual('@app/graphql/generated'),
-  useScanningQrCodeScreenQuery: (options: unknown) => mockUseScanningQrCodeScreenQuery(options),
   useAccountDefaultWalletLazyQuery: (options: unknown) =>
     mockUseAccountDefaultWalletLazyQuery(options),
 }));
 
-jest.mock('@app/graphql/is-authed-context', () => ({
-  useIsAuthed: () => mockUseIsAuthed(),
+jest.mock('@app/hooks/use-scan-context', () => ({
+  useScanContext: () => mockUseScanContext(),
 }));
 
 jest.mock('@app/hooks', () => ({
@@ -43,10 +42,6 @@ jest.mock('@app/screens/send-bitcoin-screen/payment-destination', () => ({
 
 jest.mock('@app/utils/analytics', () => ({
   logParseDestinationResult: (destination: unknown) => mockLogParseDestinationResult(destination),
-}));
-
-jest.mock('@app/config', () => ({
-  LNURL_DOMAINS: ['blink.sv'],
 }));
 
 jest.mock('@app/i18n/i18n-react', () => {
@@ -72,6 +67,7 @@ jest.mock('react-native-nfc-manager', () => ({
     },
   },
   NfcTech: { Ndef: 'Ndef' },
+  NfcError: jest.requireActual('react-native-nfc-manager/src/NfcError'),
 }));
 
 jest.mock('@rn-vui/base', () => ({
@@ -136,7 +132,11 @@ jest.mock('../atomic/blink-secondary-button', () => {
   };
 });
 
-const wallets = [{ id: 'btc-wallet' }, { id: 'usd-wallet' }];
+const scanContext = {
+  myWalletIds: ['btc-wallet', 'usd-wallet'],
+  bitcoinNetwork: 'mainnet',
+  lnurlDomains: ['blink.sv'],
+};
 
 const toBytes = (text: string) => Array.from(text).map((char) => char.charCodeAt(0));
 
@@ -180,10 +180,7 @@ describe('ModalNfc', () => {
     alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
     consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
-    mockUseIsAuthed.mockReturnValue(true);
-    mockUseScanningQrCodeScreenQuery.mockReturnValue({
-      data: { me: { defaultAccount: { wallets } }, globals: { network: 'mainnet' } },
-    });
+    mockUseScanContext.mockReturnValue(scanContext);
     mockUseAccountDefaultWalletLazyQuery.mockReturnValue([mockAccountDefaultWalletQuery]);
     // 1 USD cent converts to 10 sats
     mockConvertMoneyAmount.mockImplementation((money: { amount: number }) => ({
@@ -208,21 +205,11 @@ describe('ModalNfc', () => {
     consoleLogSpy.mockRestore();
   });
 
-  describe('queries', () => {
-    it('runs the wallet query when authed and asks for a no-cache lazy query', async () => {
-      await renderModal({ isActive: false });
+  it('asks for the default wallet behind a pay link afresh each time', async () => {
+    await renderModal({ isActive: false });
 
-      expect(mockUseScanningQrCodeScreenQuery).toHaveBeenCalledWith({ skip: false });
-      expect(mockUseAccountDefaultWalletLazyQuery).toHaveBeenCalledWith({
-        fetchPolicy: 'no-cache',
-      });
-    });
-
-    it('skips the wallet query when not authed', async () => {
-      mockUseIsAuthed.mockReturnValue(false);
-      await renderModal({ isActive: false });
-
-      expect(mockUseScanningQrCodeScreenQuery).toHaveBeenCalledWith({ skip: true });
+    expect(mockUseAccountDefaultWalletLazyQuery).toHaveBeenCalledWith({
+      fetchPolicy: 'no-cache',
     });
   });
 
@@ -349,7 +336,7 @@ describe('ModalNfc', () => {
     });
 
     it('does not scan until wallets have loaded', async () => {
-      mockUseScanningQrCodeScreenQuery.mockReturnValue({ data: undefined });
+      mockUseScanContext.mockReturnValue({ ...scanContext, myWalletIds: [] });
       await renderModal();
       await flush();
 
@@ -357,9 +344,7 @@ describe('ModalNfc', () => {
     });
 
     it('does not scan without a bitcoin network', async () => {
-      mockUseScanningQrCodeScreenQuery.mockReturnValue({
-        data: { me: { defaultAccount: { wallets } }, globals: null },
-      });
+      mockUseScanContext.mockReturnValue({ ...scanContext, bitcoinNetwork: null });
       await renderModal();
       await flush();
 
@@ -426,7 +411,11 @@ describe('ModalNfc', () => {
       expect(mockParseDestination).not.toHaveBeenCalled();
     });
 
-    it('alerts a generic NFC error on Android when reading fails', async () => {
+    it.each([
+      ['Android', false],
+      ['an iPhone', true],
+    ])('says that reading failed on %s', async (_phone, isIOS) => {
+      mockIsIOS = isIOS;
       const error = new Error('tag lost');
       mockRequestTechnology.mockRejectedValue(error);
       const { props } = await renderModal();
@@ -438,14 +427,17 @@ describe('ModalNfc', () => {
       expect(mockParseDestination).not.toHaveBeenCalled();
     });
 
-    it('stays silent on iOS when reading fails, but still dismisses', async () => {
-      mockIsIOS = true;
-      mockRequestTechnology.mockRejectedValue(new Error('user cancelled'));
+    it.each([
+      ['Android', false],
+      ['an iPhone', true],
+    ])('says nothing when the user ends the read on %s', async (_phone, isIOS) => {
+      mockIsIOS = isIOS;
+      mockRequestTechnology.mockRejectedValue(new NfcError.UserCancel());
       const { props } = await renderModal();
       await flush();
 
       expect(alertSpy).not.toHaveBeenCalled();
-      expect(consoleErrorSpy).toHaveBeenCalled();
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
       expect(props.setIsActive).toHaveBeenCalledWith(false);
     });
   });
@@ -465,6 +457,31 @@ describe('ModalNfc', () => {
       expect(mockLogParseDestinationResult).toHaveBeenCalledWith(
         expect.objectContaining({ valid: true }),
       );
+    });
+
+    it('reads once while the wallets refresh, and goes by what they are when a card comes', async () => {
+      // A non-custodial wallet's list is a new one on every balance refresh.
+      let showCard: (tag: unknown) => void = () => undefined;
+      mockGetTag.mockReturnValue(
+        new Promise((resolve) => {
+          showCard = resolve;
+        }),
+      );
+      const { props, view } = await renderModal();
+      await flush();
+      mockUseScanContext.mockReturnValue({ ...scanContext, myWalletIds: ['spark-wallet'] });
+      await view.rerender(<ModalNfc {...props} />);
+      await flush();
+
+      expect(mockRequestTechnology).toHaveBeenCalledTimes(1);
+
+      showCard({ ndefMessage: [{ payload: toBytes('LNURL1DP68GURN8GHJ7') }] });
+      await flush();
+
+      expect(mockParseDestination).toHaveBeenCalledWith(
+        expect.objectContaining({ myWalletIds: ['spark-wallet'] }),
+      );
+      expect(alertSpy).not.toHaveBeenCalled();
     });
 
     it('receives a BTC amount as millisats on both withdraw limits', async () => {

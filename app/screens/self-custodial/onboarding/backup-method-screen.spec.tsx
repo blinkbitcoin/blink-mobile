@@ -1,4 +1,5 @@
 import { IconHero } from '@app/components/icon-hero';
+import { FlagOverride, setFeatureFlagOverride } from '@app/config/feature-flag-overrides';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import theme from '@app/rne-theme/theme';
@@ -85,7 +86,10 @@ describe('BackupMethodScreen', () => {
     mockIsCredentialBackupAvailable = true;
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    await act(async () =>
+      setFeatureFlagOverride({ iosPasswordManagerEnabled: FlagOverride.Default }),
+    );
     Object.defineProperty(Platform, 'OS', { configurable: true, value: originalPlatform });
   });
 
@@ -178,7 +182,7 @@ describe('BackupMethodScreen', () => {
     expect(queryByText(LL.BackupScreen.BackupMethod.manualBackup())).toBeTruthy();
   });
 
-  it('hides the password manager button on iOS even when credential backup is available', async () => {
+  it('hides the password manager button on iOS while its flag is off', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
     mockIsCredentialBackupAvailable = true;
 
@@ -191,6 +195,38 @@ describe('BackupMethodScreen', () => {
 
     expect(queryByText(LL.BackupScreen.BackupMethod.passwordManager())).toBeNull();
     expect(queryByText(LL.BackupScreen.BackupMethod.manualBackup())).toBeTruthy();
+  });
+
+  it('saves to the password manager on iOS once its flag is on', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
+    setFeatureFlagOverride({ iosPasswordManagerEnabled: FlagOverride.On });
+
+    const { getByText } = await render(
+      <ContextForScreen>
+        <BackupMethodScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+    await act(async () => {
+      await fireEvent.press(getByText(LL.BackupScreen.BackupMethod.passwordManager()));
+    });
+
+    expect(mockHandleKeychainBackup).toHaveBeenCalled();
+  });
+
+  it('hides the password manager button on iOS with its flag on when a second wallet would overwrite the first', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
+    setFeatureFlagOverride({ iosPasswordManagerEnabled: FlagOverride.On });
+    mockIsCredentialBackupAvailable = false;
+
+    const { queryByText } = await render(
+      <ContextForScreen>
+        <BackupMethodScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+
+    expect(queryByText(LL.BackupScreen.BackupMethod.passwordManager())).toBeNull();
   });
 
   it('delegates the BackupMethod checkpoint to the migration backup hook', async () => {
