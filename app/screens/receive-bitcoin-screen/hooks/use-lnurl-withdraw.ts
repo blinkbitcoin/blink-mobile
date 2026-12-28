@@ -16,21 +16,28 @@ type LnurlWithdrawablePr = {
   } | null;
 };
 
+/** The Lightning invoice a request offers to pay, if it offers one. */
+const lightningInvoiceOf = (pr: LnurlWithdrawablePr | null | undefined) => {
+  const data = pr?.info?.data;
+  const isLightning = data?.invoiceType === Invoice.Lightning;
+  return isLightning ? (data?.paymentRequest ?? undefined) : undefined;
+};
+
 export const useLnurlWithdraw = (pr: LnurlWithdrawablePr | null | undefined) => {
   const { LL } = useI18nContext();
-  /** The NFC modal keeps the function it opened with while it waits for a card, so the
-   *  request is read when the card is: an invoice the screen stopped offering meanwhile,
-   *  as a card deposit does once a payment reached it, isn't sent. */
+  /** The NFC modal keeps the function it opened with while it waits for a card, so each
+   *  scan is bound to the invoice shown when it opened. It sends that invoice only while
+   *  the screen still offers it: one replaced meanwhile, by an amount change, or no
+   *  longer offered, as a card deposit once a payment reached it, sends nothing. */
   const prRef = useRef(pr);
   prRef.current = pr;
+  const scannedInvoice = lightningInvoiceOf(pr);
 
   const receiveViaNFC = useCallback(
     async (destination: ReceiveDestination) => {
-      const request = prRef.current;
-      if (
-        request?.info?.data?.invoiceType !== Invoice.Lightning ||
-        !request.info.data.paymentRequest
-      ) {
+      const offeredInvoice = lightningInvoiceOf(prRef.current);
+      const isStillOffered = scannedInvoice !== undefined && offeredInvoice === scannedInvoice;
+      if (!isStillOffered) {
         Alert.alert(LL.RedeemBitcoinScreen.error());
         return;
       }
@@ -47,7 +54,7 @@ export const useLnurlWithdraw = (pr: LnurlWithdrawablePr | null | undefined) => 
       const urlObject = new URL(callback);
       const searchParams = urlObject.searchParams;
       searchParams.set('k1', k1);
-      searchParams.set('pr', request.info.data.paymentRequest);
+      searchParams.set('pr', scannedInvoice);
 
       const url = urlObject.toString();
 
@@ -66,7 +73,7 @@ export const useLnurlWithdraw = (pr: LnurlWithdrawablePr | null | undefined) => 
         Alert.alert(LL.RedeemBitcoinScreen.redeemingError(), lnurlResponse.reason);
       }
     },
-    [LL.RedeemBitcoinScreen],
+    [scannedInvoice, LL.RedeemBitcoinScreen],
   );
 
   return receiveViaNFC;

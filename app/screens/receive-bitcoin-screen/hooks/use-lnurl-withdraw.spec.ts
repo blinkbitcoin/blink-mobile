@@ -93,6 +93,30 @@ describe('useLnurlWithdraw', () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
+  /** A scan for A, then an amount change makes B ready before the scan's lookup ends. */
+  it('sends nothing when another invoice replaced the one the scan opened with', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert');
+    const replacedPr: MockPaymentRequest = {
+      info: {
+        data: { invoiceType: Invoice.Lightning, paymentRequest: 'lnbc1replacement' },
+      },
+    };
+    const { result, rerender } = renderHook(
+      ({ pr }: { pr: MockPaymentRequest }) =>
+        useLnurlWithdraw(pr as Parameters<typeof useLnurlWithdraw>[0]),
+      { initialProps: { pr: validPr } },
+    );
+    const scanOpenedWith = result.current;
+
+    rerender({ pr: replacedPr });
+    await act(async () => {
+      await scanOpenedWith(validDestination as Parameters<ReturnType<typeof useLnurlWithdraw>>[0]);
+    });
+
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledWith('Error creating invoice');
+  });
+
   it('shows error when pr is null', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert');
 
