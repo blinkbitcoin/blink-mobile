@@ -3232,3 +3232,82 @@ describe('Last transfer choice', () => {
     });
   });
 });
+
+describe('Switching the source with the pills while the display amount is typed', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    mockUseTransferCard.mockReturnValue({
+      card: { id: 'card-1', availableSats: 125000 },
+      isPending: false,
+    });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    mockUseTransferCard.mockReturnValue(NO_CARD);
+  });
+
+  /** The focused half's fill, in the rgba form an animated colour flattens to. */
+  const SHADED = `rgba(${[1, 3, 5]
+    .map((i) => parseInt(light.surfacePressed.slice(i, i + 2), 16))
+    .join(', ')}, 1)`;
+
+  it("takes the digits typed next in the new source, shown where they're typed, through to the confirmation", async () => {
+    const Wrapper = createTestWrapper(
+      createGraphQLMocks({
+        btcBalance: 100000,
+        usdBalance: 50000,
+        displayCurrency: 'EUR',
+      }),
+    );
+    const screen = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    );
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText('€0')).toBeTruthy();
+    });
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+    act(() => {
+      fireEvent(screen.getByPlaceholderText('€0'), 'focus');
+    });
+
+    act(() => {
+      screen.UNSAFE_getAllByType(WalletAmountRow)[0].props.onPillPress();
+    });
+    await act(async () => {
+      pressKeys(screen.getByTestId, ['1', '0']);
+    });
+    act(() => {
+      jest.advanceTimersByTime(1500);
+    });
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(false);
+      },
+      { timeout: 3000 },
+    );
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('next-button'));
+    });
+
+    const fromHalf = StyleSheet.flatten(
+      screen.getByTestId('wallet-row-from').props.style as StyleProp<ViewStyle>,
+    );
+    expect(fromHalf.backgroundColor).toBe(SHADED);
+    expect(screen.getByPlaceholderText('$0').props.value).toBe(formatUsdCents(1000));
+    expect(mockNavigate).toHaveBeenCalledWith(
+      'conversionConfirmation',
+      expect.objectContaining({
+        fromBalance: WalletCurrency.Usd,
+        moneyAmount: expect.objectContaining({
+          currency: WalletCurrency.Usd,
+          amount: 1000,
+        }),
+      }),
+    );
+  });
+});

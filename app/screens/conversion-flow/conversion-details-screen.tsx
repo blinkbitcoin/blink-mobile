@@ -641,7 +641,6 @@ const ConversionDetailsScreenContent = ({
     balances,
     destination,
     uiLocked,
-    focusedInputValues,
     inputValues,
     setWallets,
     setFocusedInputValues,

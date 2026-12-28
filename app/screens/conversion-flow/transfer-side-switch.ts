@@ -17,7 +17,6 @@ type Params = TransferSides & {
   balances: readonly TransferBalance[]
   destination: CardCurrency | undefined
   uiLocked: boolean
-  focusedInputValues: InputField | null
   inputValues: InputValues
   setWallets: (sides: TransferSides) => void
   setFocusedInputValues: (input: InputField) => void
@@ -31,9 +30,10 @@ type Params = TransferSides & {
 
 /**
  * The pills that switch a side of the Transfer to another balance. Another balance on
- * either side starts the amount over, since the one typed was in the other balance's
- * currency; a display-currency amount being typed keeps its focus. A new source is kept
- * for the next visit, outside a top-up of the card.
+ * either side starts the amount over in the new source, focused there, since the one
+ * typed was in the other balance's currency, and the digits typed next must mean what
+ * the number pad starts from. A new source is kept for the next visit, outside a top-up
+ * of the card.
  */
 export const transferSideSwitch = ({
   fromWallet,
@@ -42,7 +42,6 @@ export const transferSideSwitch = ({
   balances,
   destination,
   uiLocked,
-  focusedInputValues,
   inputValues,
   setWallets,
   setFocusedInputValues,
@@ -55,7 +54,6 @@ export const transferSideSwitch = ({
   const restartWith = (next: TransferSides) => {
     const currency = next.fromWallet.walletCurrency
     const zeroFromAmount = toWalletAmount({ amount: 0, currency })
-    const isCurrencyFocused = focusedInputValues?.id === ConvertInputType.CURRENCY
     const isSourceChanged = next.fromWallet.kind !== fromWallet.kind
     /** A top-up of the card picks where its funds come from, not the Transfer's way
      *  round, so it saves nothing. */
@@ -65,15 +63,13 @@ export const transferSideSwitch = ({
     setIsTyping(false)
     setWallets(next)
     if (isSourceSaved) saveSource(next.fromWallet)
-    if (!isCurrencyFocused) {
-      setFocusedInputValues({
-        ...inputValues.fromInput,
-        id: ConvertInputType.FROM,
-        isFocused: true,
-        currency,
-        amount: zeroFromAmount,
-      })
-    }
+    setFocusedInputValues({
+      ...inputValues.fromInput,
+      id: ConvertInputType.FROM,
+      isFocused: true,
+      currency,
+      amount: zeroFromAmount,
+    })
     setInitialAmount(zeroFromAmount)
   }
 

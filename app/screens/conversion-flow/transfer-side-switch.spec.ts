@@ -50,7 +50,7 @@ const setters = {
   saveSource: jest.fn(),
 }
 
-const switchFor = (focusedId: ConvertInputType | null = ConvertInputType.FROM) =>
+const switchFor = () =>
   transferSideSwitch({
     fromWallet: btcSide,
     toWallet: cardSide,
@@ -62,7 +62,6 @@ const switchFor = (focusedId: ConvertInputType | null = ConvertInputType.FROM) =
     balances: [WalletCurrency.Btc, WalletCurrency.Usd, CARD],
     destination: CARD,
     uiLocked: false,
-    focusedInputValues: focusedId ? { ...inputValues.fromInput, id: focusedId } : null,
     inputValues,
     ...setters,
   })
@@ -115,7 +114,6 @@ describe("transferSideSwitch", () => {
       balances: [WalletCurrency.Btc, WalletCurrency.Usd, CARD],
       destination: undefined,
       uiLocked: false,
-      focusedInputValues: null,
       inputValues,
       ...setters,
     })
@@ -137,7 +135,6 @@ describe("transferSideSwitch", () => {
       balances: [WalletCurrency.Btc, WalletCurrency.Usd, CARD],
       destination: undefined,
       uiLocked: false,
-      focusedInputValues: null,
       inputValues,
       ...setters,
     })
@@ -151,17 +148,13 @@ describe("transferSideSwitch", () => {
     expect(setters.saveSource).not.toHaveBeenCalled()
   })
 
-  it("puts the focus on the source when nothing was focused", () => {
-    switchFor(null).onSourcePillPress?.()
+  it("moves the focus to the new source, whatever was focused, with the amount it starts from", () => {
+    switchFor().onSourcePillPress?.()
 
-    expect(setters.setFocusedInputValues).toHaveBeenCalled()
-  })
-
-  it("keeps the focus on a display-currency amount being typed", () => {
-    switchFor(ConvertInputType.CURRENCY).onSourcePillPress?.()
-
-    expect(setters.setFocusedInputValues).not.toHaveBeenCalled()
-    expect(setters.setInitialAmount).toHaveBeenCalled()
+    const [[focused]] = setters.setFocusedInputValues.mock.calls
+    const [[startedFrom]] = setters.setInitialAmount.mock.calls
+    expect(focused.id).toBe(ConvertInputType.FROM)
+    expect(focused.amount).toEqual(startedFrom)
   })
 
   it("tells whether the flip is offered", () => {
