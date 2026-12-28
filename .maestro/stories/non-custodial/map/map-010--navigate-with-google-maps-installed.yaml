@@ -170,6 +170,10 @@ tags:
 - launchApp:
     clearState: false
     stopApp: false
+- swipe:
+    from:
+      text: Navigate
+    direction: UP
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

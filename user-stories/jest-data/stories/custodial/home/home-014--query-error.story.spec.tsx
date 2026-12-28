@@ -8,6 +8,6 @@ story("home-014: Query error", async (app) => {
   await app.runFixture("network-fault", {"name":"backend-down","on":"true"});
   await app.tap({ text: "Home" });
   await app.expectVisible({ text: "Send" });
-  await app.swipe(null, "down");
+  await app.swipe({ text: "Balances" }, "down");
   await app.expectVisible({ text: "Network request failed" });
 });

@@ -72,6 +72,8 @@ tags:
     commands:
       - evalScript: ${true}
 - swipe:
+    from:
+      text: Balances
     direction: DOWN
 - extendedWaitUntil:
     visible:

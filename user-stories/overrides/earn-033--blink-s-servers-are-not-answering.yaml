@@ -5,14 +5,15 @@ hash: sha256:36ffdae912923c829006c2f1fa8cb5141cf4c2a90883ce96ab61554c7e39430c
 # rebuilt the app's connection, and Home's reload on the new connection failed twice. The
 # switch now fails requests as a real outage does, without that rebuild, so the story needs
 # what a person would have done to find Blink down: a pull to refresh on Home. That is the
-# one step added; the rest is as written. To be corrected upstream in blink-stories; this
+# one step added; the rest is as written. It pulls on the balances, which are in the list:
+# a swipe over the middle of the screen can start on the header above it, which refreshes nothing. To be corrected upstream in blink-stories; this
 # file goes when it is.
 actions:
   - { kind: runFixture, name: account, params: {} }
   - { kind: runFixture, name: network-fault, params: { name: backend-down, on: 'true' } }
   - { kind: tap, target: { kind: text, value: Home } }
   - { kind: expectVisible, target: { kind: text, value: Send } }
-  - { kind: swipe, from: null, direction: down }
+  - { kind: swipe, from: { kind: text, value: Balances }, direction: down }
   - { kind: tap, target: { kind: text, value: Learn } }
   - { kind: expectVisible, target: { kind: text, value: Blink is unreachable } }
   - {
