@@ -773,6 +773,15 @@ const forceSubmit = async () => {
   });
 };
 
+/** Another screen opened over the replacement, which stays mounted beneath. */
+const leaveForAnotherScreen = async () => {
+  const listeners = mockAddListener.mock.calls.filter(([event]) => event === 'blur');
+  const [, onBlur] = listeners[listeners.length - 1];
+  await act(async () => {
+    onBlur();
+  });
+};
+
 /** The back gesture or button, which the flow turns into the previous step. */
 const goBack = async () => {
   const listeners = mockAddListener.mock.calls.filter(([event]) => event === 'beforeRemove');
@@ -1448,7 +1457,7 @@ describe('ReplaceCardScreen lock across visits', () => {
     await typeAddress(rendered, { line1: '12 Rue Hélène', postalCode: '10001' });
     await pressText(rendered, 'Continue');
     await act(async () => {
-      await fireEvent.press(rendered.getByText('Submit request'));
+      await fireEvent.press(rendered.getByText('Pay $100.00'));
     });
     expect(mockRefetchCards).toHaveBeenCalledTimes(2);
 
@@ -1465,7 +1474,10 @@ describe('ReplaceCardScreen lock across visits', () => {
     await flushEffects();
 
     expect(mockUnlockCard).not.toHaveBeenCalled();
-    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: 'lost' }),
+      expect.any(Function),
+    );
   });
 
   /** The card's fresh read before a lost or stolen request has no loading of its own. */
@@ -1515,7 +1527,7 @@ describe('ReplaceCardScreen lock across visits', () => {
     await pressText(rendered, 'Lost card');
     await pressText(rendered, 'Continue');
     mockFreshCardStatus = 'ACTIVE';
-    mockCardReplace.mockResolvedValueOnce('failed');
+    mockCardReplace.mockResolvedValueOnce(FAILED);
 
     await submitFromDelivery(rendered);
 
@@ -2688,7 +2700,7 @@ describe('ReplaceCardScreen payment', () => {
     expect(rendered.getByText('Not enough in your Card Balance')).toBeTruthy();
   });
 
-  /** The member went back to change the address while the request was asked for. */
+  /** A link opened another screen over the confirmation while the request was asked for. */
   it('pays nothing for a request asked for on a confirmation left since', async () => {
     let answerRequest: (value: unknown) => void = () => undefined;
     mockCardReplace.mockImplementationOnce(
@@ -2701,16 +2713,16 @@ describe('ReplaceCardScreen payment', () => {
     await reachConfirm(rendered);
     await pressText(rendered, 'Pay $100.00');
 
-    await goBack();
+    await leaveForAnotherScreen();
     await act(async () => answerRequest(REQUESTED));
 
     expect(mockPayReplacement).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  /** Going back to the delivery step keeps the screen mounted: the request asked for on
-   *  that visit cancels and asks for nothing more. */
-  it("tells the request its visit is over once the member goes back while it's asked for", async () => {
+  /** Another screen over the confirmation keeps it mounted: the request asked for on that
+   *  visit cancels and asks for nothing more. */
+  it("tells the request its visit is over once another screen opens over it while it's asked for", async () => {
     let answerRequest: (value: unknown) => void = () => undefined;
     let isVisitCurrent: () => boolean = () => true;
     mockCardReplace.mockImplementationOnce(
@@ -2725,7 +2737,7 @@ describe('ReplaceCardScreen payment', () => {
     await pressText(rendered, 'Pay $100.00');
     expect(isVisitCurrent()).toBe(true);
 
-    await goBack();
+    await leaveForAnotherScreen();
 
     expect(isVisitCurrent()).toBe(false);
     await act(async () => answerRequest(REQUESTED));
@@ -2889,6 +2901,30 @@ describe('ReplaceCardScreen payment', () => {
       await flushEffects();
 
       expect(rendered.queryByText('Not enough in your Card Balance')).toBeNull();
+    });
+
+    /** Pay again after the refusal: Add funds waits for it, as Back does, so nothing is
+     *  paid behind the Transfer. */
+    it('holds Add funds while a payment asked for again is on its way', async () => {
+      mockPayReplacement.mockResolvedValueOnce('shortOfBalance');
+      const rendered = await renderReplaceScreen();
+      await reachConfirm(rendered);
+      await pressText(rendered, 'Pay $100.00');
+      let answerRequest: (value: unknown) => void = () => undefined;
+      mockCardReplace.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            answerRequest = resolve;
+          }),
+      );
+
+      await pressText(rendered, 'Pay $100.00');
+      await pressText(rendered, 'Add funds');
+
+      expect(mockNavigate).not.toHaveBeenCalled();
+      await act(async () => answerRequest(REQUESTED));
+      expect(mockPayReplacement).toHaveBeenCalledTimes(2);
+      expect(mockReplace).toHaveBeenCalledWith('cardStatusScreen', expect.anything());
     });
 
     /** The balance wasn't read yet when blink-card refused: learning it is no move. */

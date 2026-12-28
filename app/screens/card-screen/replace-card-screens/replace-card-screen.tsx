@@ -394,6 +394,14 @@ export const ReplaceCardScreen: React.FC = () => {
   useEffect(() => {
     confirmVisitRef.current += 1;
   }, [currentStep]);
+  /** Another screen opened over the confirmation, such as a link, ends the visit too. */
+  useEffect(
+    () =>
+      navigation.addListener('blur', () => {
+        confirmVisitRef.current += 1;
+      }),
+    [navigation],
+  );
 
   /** A physical card's replacement is paid from the Card Balance as it's asked for. A
    *  payment that didn't go through, or whose answer was lost, keeps the request: it may
@@ -479,15 +487,18 @@ export const ReplaceCardScreen: React.FC = () => {
     refetchBalance,
   ]);
 
-  const addFunds = useCallback(() => {
-    navigation.navigate('conversionDetails', { destination: CARD });
-  }, [navigation]);
-
-  /** A second tap can land before the loading state disables the button. */
+  /** Add funds waits for a payment on its way, as Back does: no payment goes on behind
+   *  the Transfer. */
   const { run: runSubmitOnce, isRunning: isSubmitRunning } = submitGuard;
   /** Busy from the tap until the submit ends: the card's fresh read before a lost or
    *  stolen request has no loading of its own, nor has the time between requests. */
   const isSubmitBusy = useSyncExternalStore(submitGuard.subscribe, isSubmitRunning);
+  const addFunds = useCallback(() => {
+    if (isSubmitRunning()) return;
+    navigation.navigate('conversionDetails', { destination: CARD });
+  }, [navigation, isSubmitRunning]);
+
+  /** A second tap can land before the loading state disables the button. */
   const submitOnce = useCallback(
     () =>
       runSubmitOnce(async () => {
@@ -597,6 +608,7 @@ export const ReplaceCardScreen: React.FC = () => {
             replacementFee={replacementFee}
             isShortOfBalance={isShortOfBalanceShown}
             onAddFunds={addFunds}
+            isAddFundsDisabled={isSubmitBusy}
           />
         );
     }
@@ -614,6 +626,7 @@ export const ReplaceCardScreen: React.FC = () => {
     replacementFee,
     isShortOfBalanceShown,
     addFunds,
+    isSubmitBusy,
   ]);
 
   if (cardLoading || addressLoading) {

@@ -21,6 +21,8 @@ type ConfirmStepProps = {
   /** The last payment found the Card Balance short of the fee. */
   isShortOfBalance: boolean;
   onAddFunds: () => void;
+  /** A payment is on its way. */
+  isAddFundsDisabled: boolean;
 };
 
 export const ConfirmStep: React.FC<ConfirmStepProps> = ({
@@ -30,6 +32,7 @@ export const ConfirmStep: React.FC<ConfirmStepProps> = ({
   replacementFee,
   isShortOfBalance,
   onAddFunds,
+  isAddFundsDisabled,
 }) => {
   const sharedStyles = useSharedStepStyles();
   const {
@@ -108,7 +111,11 @@ export const ConfirmStep: React.FC<ConfirmStepProps> = ({
             title={confirmLL.shortOfBalanceTitle()}
             description={confirmLL.shortOfBalanceDescription({ fee: replacementFee })}
           />
-          <BlinkSecondaryButton title={LL.CardFlow.CardDashboard.addFunds()} onPress={onAddFunds} />
+          <BlinkSecondaryButton
+            title={LL.CardFlow.CardDashboard.addFunds()}
+            onPress={onAddFunds}
+            disabled={isAddFundsDisabled}
+          />
         </View>
       )}
 

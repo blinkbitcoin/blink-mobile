@@ -111,8 +111,16 @@ jest.mock('@app/components/card-screen', () => ({
 }));
 
 jest.mock('@app/components/atomic/blink-secondary-button', () => ({
-  BlinkSecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
-    <Pressable onPress={onPress}>
+  BlinkSecondaryButton: ({
+    title,
+    onPress,
+    disabled,
+  }: {
+    title: string;
+    onPress: () => void;
+    disabled?: boolean;
+  }) => (
+    <Pressable onPress={onPress} disabled={disabled}>
       <RNText>{title}</RNText>
     </Pressable>
   ),
@@ -124,6 +132,7 @@ const PAYMENT = {
   replacementFee: '$100.00',
   isShortOfBalance: false,
   onAddFunds: mockAddFunds,
+  isAddFundsDisabled: false,
 };
 
 const address: ShippingAddress = {
@@ -374,6 +383,22 @@ describe('ConfirmStep', () => {
 
       await fireEvent.press(getByText('Add funds'));
       expect(mockAddFunds).toHaveBeenCalledTimes(1);
+    });
+
+    it('holds Add funds while a payment is on its way', async () => {
+      const { getByText } = await render(
+        <ConfirmStep
+          issueType="lost"
+          isVirtualCard={false}
+          shippingAddress={address}
+          {...PAYMENT}
+          isShortOfBalance={true}
+          isAddFundsDisabled={true}
+        />,
+      );
+
+      await fireEvent.press(getByText('Add funds'));
+      expect(mockAddFunds).not.toHaveBeenCalled();
     });
 
     it("shows nothing while the balance isn't known to be short", async () => {
