@@ -1,0 +1,30 @@
+hash: sha256:ec8ebde488bc70d9671e63f09c3f090e20844fee65ada4f3257372dda329627e
+# Holds the story as one no run can take, for a stated reason.
+# It ends on "Verify you are human", which nothing shows: the app has drawn that text on no
+# screen since eb494008ee (July 2023; PhoneLoginInitiateScreen.headerVerify is left in the
+# locale only), and the captcha's own window (GeeTest's GT3 SDK) has no such text either. So
+# the state the story looks for cannot be reached, on any build or backend. The steps are as
+# written (the phone number typed in full, as on the Main instance nothing fills it in); the
+# requirements say it needs a store build, which is where the Main instance is
+# (backend:bundled-js), and a state the app can reach. Were the text there, the story would
+# also need a backend with a captcha provider: the one under test has none and answers the
+# challenge request with an error. To be settled upstream in blink-stories (say what the
+# person sees when the check opens); this file goes when it is.
+requires: [backend:bundled-js, backend:reachable-app-state]
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: text, value: Log in / Restore } }
+  - { kind: tap, target: { kind: text, value: Custodial } }
+  - { kind: tap, target: { kind: text, value: Continue } }
+  - { kind: expectVisible, target: { kind: text, value: Select preferred login method. } }
+  - { kind: tap, target: { kind: text, value: SMS } }
+  - { kind: tap, target: { kind: text, value: Use SMS } }
+  - { kind: tap, target: { kind: textStartsWith, value: + } }
+  - { kind: wait, ms: 500 }
+  - { kind: type, text: salv, target: null }
+  - { kind: tap, target: { kind: dynamicText, value: El Salvador (+503) } }
+  - { kind: wait, ms: 500 }
+  - { kind: type, text: '66667777', target: { kind: text, value: Phone Number } }
+  - { kind: hideKeyboard }
+  - { kind: tap, target: { kind: text, value: Send via SMS } }
+  - { kind: expectVisible, target: { kind: text, value: Verify you are human } }

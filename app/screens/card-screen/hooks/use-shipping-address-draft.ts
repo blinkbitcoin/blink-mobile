@@ -9,7 +9,8 @@ const FALLBACK_COUNTRY = 'US';
 const firstRegionOf = (countryCode: string) => getRegionsByCountry(countryCode)[0]?.value ?? '';
 
 const shouldPrefillDevAddress = () =>
-  __DEV__ && (getDevScenario() === 'card:active' || getDevScenario() === 'card:physical');
+  __DEV__ &&
+  (getDevScenario() === 'card:active' || getDevScenario() === 'card:physical:address-filled');
 
 const emptyAddressIn = (countryCode: string, cardholder: ShippingAddress | null) => ({
   firstName: cardholder?.firstName ?? '',

@@ -175,28 +175,6 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)1
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)1
-- runFlow:
-    label: 'story-contract: case differs: "1"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: "1"
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
         text: (?-i)Try again
     commands:
       - evalScript: ${output.storyContractExactCase = true}
@@ -213,6 +191,28 @@ tags:
     commands:
       - tapOn:
           text: Try again
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)1
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)1
+- runFlow:
+    label: 'story-contract: case differs: "1"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: "1"
 - assertVisible:
     text: Next
     enabled: true

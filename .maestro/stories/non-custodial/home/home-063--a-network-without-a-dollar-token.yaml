@@ -27,6 +27,7 @@ tags:
     env:
       STORY: non-custodial/home/home-063--a-network-without-a-dollar-token
       PHASE: steps
+- openLink: blink://dev-switch?restrictedRegion=default
 - waitForAnimationToEnd:
     timeout: 5000
 - evalScript: ${output.storyContractExactCase = false}

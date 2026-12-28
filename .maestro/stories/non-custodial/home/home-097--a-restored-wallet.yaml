@@ -19,7 +19,7 @@ tags:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"non-custodial","bitcoinSats":"10000"}'
+      FIXTURE_PARAMS: '{"kind":"non-custodial","bitcoinSats":"10000","restored":"true"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -96,6 +96,23 @@ tags:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
     label: 'story-contract: case differs: "Receive"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
+- extendedWaitUntil:
+    visible:
+      text: 10,000 SAT
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)10,000 SAT
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "10,000 SAT"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:

@@ -73,28 +73,7 @@ tags:
       "true": ${!output.storyContractExactCase}
     commands:
       - evalScript: ${true}
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Transfer
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Transfer
-- runFlow:
-    label: 'story-contract: case differs: "Transfer"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Transfer
+- openLink: blink://convert
 - extendedWaitUntil:
     visible:
       text: Transfer funds

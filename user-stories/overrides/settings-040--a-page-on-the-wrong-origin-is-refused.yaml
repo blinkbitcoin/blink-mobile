@@ -1,0 +1,39 @@
+hash: sha256:c36061d796444d7da63c6eb3f9bbd0e3cf3e5782e16162e2738132fdedd1384d
+# The story is about the in-app web view refusing a page that is not Blink's: an alert, and
+# after "OK" the screen the person came from. No page a user can open is on a wrong origin,
+# so the app has a developer scenario for it (settings:webview-wrong-origin), and only the
+# Settings screen acts on it: it opens the wrong-origin page the moment the scenario is on
+# (settings-screen.tsx, the effect on devScenario). As written the story turns the scenario
+# on from Home, where nothing reads it, and then expects to be back on the developer screen
+# ("Save changes"), which it never opened. So this runs it the way its last line says it was
+# meant: the person opens Settings, opens the developer screen from the version line (three
+# taps, a debug build), and applies the scenario there. Settings, still open underneath,
+# opens the page over the developer screen, the alert comes up, and "OK" goes back to the
+# developer screen. Every Then of the story is as written; only the arrival is added and the
+# scenario is applied on the developer screen instead of by the link. To be corrected
+# upstream in blink-stories; this file goes when it is.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: tap, target: { kind: text, value: Settings } }
+  - { kind: scroll, until: { kind: textMatches, value: '.*Wallet powered by Blink' } }
+  - { kind: tap, target: { kind: textMatches, value: '.*Wallet powered by Blink' } }
+  - { kind: tap, target: { kind: textMatches, value: '.*Wallet powered by Blink' } }
+  - { kind: tap, target: { kind: textMatches, value: '.*Wallet powered by Blink' } }
+  - { kind: expectVisible, target: { kind: dynamicText, value: Save changes } }
+  - {
+      kind: type,
+      text: 'settings:webview-wrong-origin',
+      target: { kind: dynamicText, value: scenario-key },
+    }
+  - { kind: tap, target: { kind: dynamicText, value: Apply dev scenario } }
+  - {
+      kind: expectVisible,
+      target: { kind: text, value: Something went wrong. Please try again later. },
+    }
+  - { kind: tap, target: { kind: text, value: OK } }
+  - { kind: expectVisible, target: { kind: dynamicText, value: Save changes } }
+  - {
+      kind: expectNotVisible,
+      target: { kind: dynamicText, value: Something went wrong. Please try again later. },
+    }

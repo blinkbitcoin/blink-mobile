@@ -59,6 +59,20 @@ const INVOICE_OPS: ReadonlySet<string> = new Set([
 
 const pendingForever = (): Observable<ApolloLink.Result> => new Observable(() => {});
 
+/**
+ * Sends a request on without the login token a scenario made up. The backend answers 401 to
+ * a token it never issued, and "Your session has expired" then comes up over the screen the
+ * story is about, before or after its checks; with no token it answers as it does a visitor.
+ */
+const withoutMadeUpToken =
+  (token: string): ScenarioHandler =>
+  (op, forward) => {
+    const { headers } = op.getContext();
+    if (headers?.authorization !== `Bearer ${token}`) return null;
+    op.setContext({ headers: { ...headers, authorization: '' } });
+    return forward(op);
+  };
+
 const SEND_FEE_OPS: ReadonlySet<string> = new Set([
   'lnNoAmountInvoiceFeeProbe',
   'lnInvoiceFeeProbe',
@@ -151,7 +165,9 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       ? networkError()
       : null,
   'receive:address-pending': (op) =>
-    op.operationName === 'onChainAddressCreate' ? pendingForever() : null,
+    op.operationName === 'onChainAddressCreate' || op.operationName === 'onChainAddressCurrent'
+      ? pendingForever()
+      : null,
   'receive:invoice-error': (op) => {
     const field = op.operationName ?? '';
     if (!INVOICE_OPS.has(field)) return null;
@@ -771,33 +787,6 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       },
     });
   },
-  'security:totp-delete-wrong': (op, forward) => {
-    if (op.operationName === 'userTotpDelete') {
-      return of({
-        data: {
-          userTotpDelete: {
-            __typename: 'UserTotpDeletePayload',
-            errors: [
-              {
-                __typename: 'GraphQLApplicationError',
-                code: 'TOTP_CODE_INVALID',
-                message: 'Invalid code',
-              },
-            ],
-            me: null,
-          },
-        },
-      });
-    }
-    if (op.operationName !== 'SettingsScreen') return null;
-    return forward(op).pipe(
-      map((result) => {
-        const data = result.data as { me?: Record<string, unknown> } | undefined;
-        if (!data?.me) return result;
-        return { ...result, data: { ...data, me: { ...data.me, totpEnabled: true } } };
-      }),
-    );
-  },
   'security:totp-delete-mandatory': (op, forward) => {
     if (op.operationName === 'userTotpDelete') {
       return of({
@@ -1095,7 +1084,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
     }
     return null;
   },
-  'onboarding:phone-2fa': (op) => {
+  'onboarding:phone-2fa': (op, forward) => {
     const name = op.operationName ?? '';
     if (name === 'captchaRequestAuthCode' || name === 'userPhoneRegistrationInitiate') {
       return of({ data: { [name]: { __typename: 'SuccessPayload', success: true, errors: [] } } });
@@ -1112,8 +1101,14 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
         },
       });
     }
-    return null;
+    return withoutMadeUpToken('dev-totp-token')(op, forward);
   },
+  'onboarding:email-login-ok': withoutMadeUpToken('fixture-email-auth-token'),
+  /** Both made-up profiles hold the one session the app has, so removing one must not end it. */
+  'account:profiles-multi': (op) =>
+    op.operationName === 'userLogout'
+      ? of({ data: { userLogout: { __typename: 'SuccessPayload', success: true } } })
+      : null,
   'onboarding:kyc-processing': (op) =>
     op.operationName === 'fullOnboardingScreen'
       ? of({

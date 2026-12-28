@@ -1,0 +1,19 @@
+# "Backed up": the scenario is about a wallet whose backup is complete, and its Given ("a funded
+# non-custodial wallet on regtest") only funds one, so the reminder the story says is gone was
+# there. The wallet is marked backed up the way the step "my wallet is already backed up" does it
+# (the account:backed-up developer scenario); the 10,000 sats stay, since the app keeps the last
+# balance a scenario set (app/graphql/dev-scenario-self-custodial.ts). Everything else is the
+# library's plan.
+hash: sha256:e01b502b425a9f3ddf7bb5eea1ce574b0819373a3026b1df1881bbc9edc27174
+actions:
+  - { kind: runFixture, name: account, params: { bitcoinSats: '10000' } }
+  - { kind: runFixture, name: dev-switch, params: { name: dev-scenario, on: 'account:backed-up' } }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Receive } }
+  - { kind: expectVisible, target: { kind: dynamicText, value: '10,000 SAT' } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Receive } }
+  - { kind: expectNotVisible, target: { kind: text, value: Secure your funds } }
+  - { kind: expectNotVisible, target: { kind: text, value: Your funds are at risk } }

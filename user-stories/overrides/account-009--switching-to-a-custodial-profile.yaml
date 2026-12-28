@@ -1,0 +1,36 @@
+# "Switching to a custodial profile": the saved profiles of this Given are the app's own list
+# for tests, which gives each the session the app holds, or a made-up one when it holds none
+# (app/screens/settings-screen/account/multi-account/switch-account.tsx). A non-custodial wallet
+# made on a new phone holds none, so the switch signed in with "fixture-token-1", the backend
+# answered 401 and "Your session has expired" came up over Home, sooner or later than the
+# checks. The non-custodial plan now starts with a custodial profile really saved on the phone
+# (the account fixture's extraCustodial, as "a second custodial profile is saved" asks for it),
+# so the profile switched to has a session. The parameter means nothing to a custodial account,
+# whose plan is otherwise the library's.
+hash: sha256:6744d5a6d25b7c5a7562101553c6a227610f65f565ab2522021a198b8032655f
+actions:
+  - { kind: runFixture, name: account, params: { extraCustodial: 'true' } }
+  - {
+      kind: runFixture,
+      name: dev-switch,
+      params: { name: dev-scenario, on: 'account:profiles-multi' },
+    }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: tap, target: { kind: a11yLabel, value: Settings } }
+  - { kind: scroll, until: { kind: text, value: Switch account } }
+  - { kind: tap, target: { kind: text, value: Switch account } }
+  - { kind: expectVisible, target: { kind: text, value: Accounts } }
+  - {
+      kind: tap,
+      target:
+        {
+          kind: dynamicTextMatches,
+          value: 'satoshi@(blink\.sv|pay\.staging\.blink\.sv|staging\.blink\.sv|10\.0\.2\.2:3000)',
+        },
+    }
+  - {
+      kind: expectVisible,
+      target: { kind: textMatches, value: '(.*\. )?You switched to another account[\s\S]*' },
+    }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Receive } }

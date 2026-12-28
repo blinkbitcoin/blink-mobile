@@ -19,14 +19,9 @@ tags:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","faults":"currency-list"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
-- runScript:
-    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
-    env:
-      FIXTURE: network-fault
-      FIXTURE_PARAMS: '{"name":"backend-down","on":"true"}'
 - runScript:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:

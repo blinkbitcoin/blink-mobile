@@ -1,0 +1,19 @@
+hash: sha256:ea07a69f04c1dba39e9f519a8d9f730ae51c2955a9881b73dc032cd47b4c0b07
+# The story is about the display currency screen when the currencies cannot be loaded. Its
+# setup line, "Blink is down", does not produce that: the app reads the list from what it
+# has saved before it asks Blink (app/hooks/use-currency-list.ts, cache-first), and an
+# account that has opened Home has it saved, so with Blink down the list still shows. It
+# used to pass by accident, while the "Blink is down" switch still emptied what was saved.
+# The one change is that setup line, which becomes "the list of currencies cannot be loaded":
+# the account starts with the network fault currency-list on, so both requests that bring the
+# list fail from before its login and the app never has it saved. That is the state the
+# screen's error is for, made on the network with nothing in the app. Every user step and
+# the check are as written. To be corrected upstream in blink-stories; this file goes when it is.
+actions:
+  - { kind: runFixture, name: account, params: { faults: currency-list } }
+  - { kind: tap, target: { kind: text, value: Home } }
+  - { kind: tap, target: { kind: text, value: Settings } }
+  - { kind: scroll, until: { kind: textMatches, value: 'Display currency.*' } }
+  - { kind: tap, target: { kind: textMatches, value: 'Display currency.*' } }
+  - { kind: expectVisible, target: { kind: text, value: Display currency } }
+  - { kind: expectVisible, target: { kind: text, value: Error loading list of currencies } }

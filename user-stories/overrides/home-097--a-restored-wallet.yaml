@@ -1,0 +1,16 @@
+# "A restored wallet": the Given ("a funded non-custodial wallet on regtest") makes a new
+# wallet, which is shown the card the story says a restored one never sees. The wallet is
+# restored instead (the account fixture's restored, through the app's restore screens) and
+# funded with the Given's 10,000 sats. Everything else is the library's plan.
+# Needs adapter-restored-wallet.diff applied: until then the fixture refuses "restored".
+hash: sha256:8fd66a2a1163a9b2247b31c84f9dc684096e88c20b92c246ed1bc7a9611582e9
+actions:
+  - { kind: runFixture, name: account, params: { bitcoinSats: '10000', restored: 'true' } }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Receive } }
+  - { kind: expectVisible, target: { kind: dynamicText, value: '10,000 SAT' } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Receive } }
+  - { kind: expectNotVisible, target: { kind: text, value: This is a non-custodial account } }

@@ -1,0 +1,18 @@
+# In a sanctioned region the app raises "Restricted region detected" by itself, once per session
+# (app/components/restricted-region/restricted-region.tsx), so it is over Home when the story
+# starts and "Transfer" is under it. A person closes it first, as the other stories with this
+# Given say in words ("When I tap "Close"", settings-006, -050, -053, -070). After that the greyed
+# Transfer opens it again, which is what the scenario checks. Everything else is the library's plan.
+hash: sha256:1799af7f84fc5f7aae1f073f34667da6cbec638d925ccfdd0d054ffd20a54d74
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: runFixture, name: dev-switch, params: { name: sanctioned-region, on: 'true' } }
+  - { kind: expectVisible, target: { kind: text, value: Restricted region detected } }
+  - { kind: tap, target: { kind: text, value: Close } }
+  - { kind: expectNotVisible, target: { kind: text, value: Restricted region detected } }
+  - { kind: tap, target: { kind: text, value: Transfer } }
+  - { kind: expectVisible, target: { kind: text, value: Restricted region detected } }
+  - { kind: tap, target: { kind: text, value: Close } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Receive } }
+  - { kind: expectNotVisible, target: { kind: text, value: Restricted region detected } }

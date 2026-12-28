@@ -1,0 +1,28 @@
+hash: sha256:2f5704f41c054cdb33e7f63d54e1a8c699ad40f6d9934bb1016fc559335c0592
+# "Close" under "Share" is the receipt's. Sent hands over to the receipt by itself about five
+# seconds after the payment lands, so a tap four seconds in raced that swap: the receipt is
+# waited for, then closed.
+actions:
+  - { kind: runFixture, name: account, params: { bitcoinSats: '100000', contacts: maria } }
+  - {
+      kind: runFixture,
+      name: dev-switch,
+      params: { name: dev-scenario, on: 'send:outcome:success' },
+    }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: scroll, until: { kind: text, value: Send } }
+  - { kind: tap, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Send to } }
+  - { kind: type, text: maria, target: { kind: text, value: Invoice or Address } }
+  - { kind: hideKeyboard }
+  - { kind: tap, target: { kind: text, value: Next } }
+  - { kind: tap, target: { kind: dynamicText, value: '1' } }
+  - { kind: tap, target: { kind: text, value: Next } }
+  - { kind: expectVisible, target: { kind: text, value: Slide to send } }
+  - { kind: wait, ms: 500 }
+  - { kind: swipe, from: { kind: a11yLabel, value: Slide to send }, direction: right }
+  - { kind: wait, ms: 4000 }
+  - { kind: expectVisible, target: { kind: text, value: Share } }
+  - { kind: tap, target: { kind: text, value: Close } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Receive } }

@@ -1,0 +1,24 @@
+# "Removing an inactive profile": the profile the scenario removes is a saved custodial one, whose
+# icon is labelled "Close" and opens "Log Out <address> from this device?" with "Confirm". The step
+# library gave the non-custodial plan "Remove account" instead, which is the icon on the active
+# wallet's own row: that opens "Confirm account removal", whose "Confirm" stays disabled until
+# "delete" is typed (app/screens/settings-screen/self-custodial/delete-account-confirm-modal.tsx).
+# With a non-custodial wallet active, both saved custodial profiles are inactive, so "Close" is the
+# icon of an inactive one. Everything else is the library's plan; the custodial plan is unchanged.
+hash: sha256:478230d0677e581633e1c65ec8e625a6f30d4e8438c9fc23e05b1a53fd0b336e
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - {
+      kind: runFixture,
+      name: dev-switch,
+      params: { name: dev-scenario, on: 'account:profiles-multi' },
+    }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: tap, target: { kind: a11yLabel, value: Settings } }
+  - { kind: scroll, until: { kind: text, value: Switch account } }
+  - { kind: tap, target: { kind: text, value: Switch account } }
+  - { kind: expectVisible, target: { kind: text, value: Accounts } }
+  - { kind: tap, target: { kind: a11yLabel, value: Close } }
+  - { kind: tap, target: { kind: text, value: Confirm } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Receive } }

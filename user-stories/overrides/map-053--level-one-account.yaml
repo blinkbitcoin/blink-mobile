@@ -1,0 +1,17 @@
+hash: sha256:009e16266d3bff42a8fd0a00b9214480ffa7b76dcc9af17bd2b14fefec82bb2d
+# A debug build shows "Add to map" to every account, so developers can try it
+# (app/components/map-component/index.tsx, canAddPlace); the account rule this story is about
+# applies only under the scenario map:enforce-add-gate. The sibling map-054 turns it on with
+# "And adding a place enforces the account gate"; this story lacks that setup line, so it is
+# added here. The user's steps are as written. To be corrected upstream in blink-stories;
+# this file goes when it is.
+actions:
+  - { kind: runFixture, name: account, params: { level: '1' } }
+  - {
+      kind: runFixture,
+      name: dev-switch,
+      params: { name: dev-scenario, on: 'map:enforce-add-gate' },
+    }
+  - { kind: tap, target: { kind: text, value: Map } }
+  - { kind: expectVisible, target: { kind: text, value: Search } }
+  - { kind: expectNotVisible, target: { kind: text, value: Add to map } }

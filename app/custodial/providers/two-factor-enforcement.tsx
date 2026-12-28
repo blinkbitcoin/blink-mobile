@@ -467,7 +467,7 @@ export const TwoFactorEnforcementProvider: React.FC<React.PropsWithChildren> = (
       enforcedCurrency: record.enforcedCurrency,
       enforcedThreshold: record.enforcedThreshold,
       isHoldingEnforcedThreshold: isHoldingEnforcedThreshold(record, wallets),
-      remainingDismissals: isDevSessionModal ? 2 : isDevLastClose ? 1 : dismissalsLeft,
+      remainingDismissals: isDevSessionModal ? 3 : isDevLastClose ? 1 : dismissalsLeft,
       isCustodyExitOffered,
       isCustodyExitOff,
       sessionPrompt: isDevMandatory

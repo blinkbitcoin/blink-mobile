@@ -1,0 +1,27 @@
+hash: sha256:7315d5bdca6f889b231a15f38340f784769d3939bfd087680c4acecaac3afded
+# The story is about the wallet pill while a NEW address is being made: it taps "New", which
+# the app offers only once the page's first address has loaded (receive-screen.tsx, the New
+# button's `disabled={onchain.loading}`). Its setup line, "loading the receive address stays
+# pending", is the one receive-049 uses for the opposite state, no address at all, and one
+# scenario cannot be both. So this loads the address and holds only the new one; the step
+# library's line for it is "creating a receive address stays pending". A custodial account
+# asks Blink for the new address, which the network fault receive-address-create holds; a
+# non-custodial wallet asks its own library, where only the app's scenario
+# receive:address-create-pending reaches. The user's steps and the assertions are as written.
+# To be corrected upstream in blink-stories; this file goes when it is.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: runFixture, name: network-fault, params: { name: receive-address-create, on: 'true' } }
+  - {
+      kind: runFixture,
+      name: dev-switch,
+      params: { name: dev-scenario, on: 'receive:address-create-pending' },
+    }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: scroll, until: { kind: text, value: Receive } }
+  - { kind: tap, target: { kind: text, value: Receive } }
+  - { kind: expectVisible, target: { kind: text, value: Set amount } }
+  - { kind: swipe, from: { kind: a11yLabel, value: QR-Code }, direction: left }
+  - { kind: tap, target: { kind: text, value: New } }
+  - { kind: expectVisible, target: { kind: text, value: Bitcoin onchain } }
+  - { kind: expectEnabled, target: { kind: dynamicText, value: Toggle wallet }, enabled: false }

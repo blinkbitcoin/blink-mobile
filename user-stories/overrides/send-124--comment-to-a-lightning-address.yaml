@@ -1,0 +1,22 @@
+hash: sha256:468f2b6bd5458bf251707011d316d63080436866fbe198dc2f9329b64a76e77b
+# The app's LNURL test service answers every request with an invoice of 1 sat, so the amount
+# is 1 sat (the amount line is tapped to type in sats, as "I enter … sats on the keypad"
+# does), not the 1 dollar a bare "1" types. The note is looked for on review, which the app
+# reaches only once the service has answered.
+actions:
+  - { kind: runFixture, name: account, params: { bitcoinSats: '10000' } }
+  - { kind: runFixture, name: dev-switch, params: { name: dev-scenario, on: 'send:lnurl:comment' } }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: scroll, until: { kind: text, value: Send } }
+  - { kind: tap, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Send to } }
+  - { kind: type, text: alice@example.com, target: { kind: text, value: Invoice or Address } }
+  - { kind: hideKeyboard }
+  - { kind: tap, target: { kind: text, value: Next } }
+  - { kind: tap, target: { kind: dynamicText, value: $0.00 } }
+  - { kind: tap, target: { kind: dynamicText, value: '1' } }
+  - { kind: type, text: Lunch, target: { kind: text, value: Add note } }
+  - { kind: hideKeyboard }
+  - { kind: tap, target: { kind: text, value: Next } }
+  - { kind: expectVisible, target: { kind: text, value: Slide to send } }
+  - { kind: expectVisible, target: { kind: dynamicText, value: Lunch } }

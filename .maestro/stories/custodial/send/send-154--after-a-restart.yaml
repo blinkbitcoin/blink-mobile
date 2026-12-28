@@ -239,7 +239,7 @@ tags:
 - pressKey: Home
 - launchApp:
     clearState: false
-    stopApp: false
+    stopApp: true
 - extendedWaitUntil:
     visible:
       text: Send
