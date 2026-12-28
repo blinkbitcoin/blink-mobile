@@ -106,7 +106,8 @@ lock() {
   } >"$tmp"
   local name image digest has_ports
   while IFS=$'\t' read -r name image has_ports; do
-    [ -n "$image" ] || continue
+    # A service without an image of its own (jq says "-": read would skip an empty field).
+    [ "$image" != - ] || continue
     if [[ "$image" == *@sha256:* ]]; then
       digest="${image#*@}"
       image="${image%@*}"
@@ -114,7 +115,7 @@ lock() {
       digest=""
       [ "${REFRESH:-}" = 1 ] || digest="$(locked_digest "$image")"
       if [ -z "$digest" ]; then
-        digest="$(docker buildx imagetools inspect "$image" --format '{{json .Manifest}}' | jq -r '.digest')"
+        digest="$(docker buildx imagetools inspect "$image" --format '{{json .Manifest}}' | jq -r '.digest' || true)"
         [[ "$digest" == sha256:* ]] || die "could not resolve a digest for $image"
         log "looked up $image: $digest"
       fi
@@ -123,9 +124,9 @@ lock() {
     if [ "$has_ports" = true ] && [[ "$published_services" != *" $name "* ]]; then
       printf '    ports: !reset []\n' >>"$tmp"
     fi
-  done < <(jq -r '.services | to_entries[] | [.key, (.value.image // ""), (.value.ports != null)] | @tsv' <<<"$services")
+  done < <(jq -r '.services | to_entries[] | [.key, (.value.image // "-"), (.value.ports != null)] | @tsv' <<<"$services")
   mv "$tmp" "$lock_file"
-  log "wrote ${lock_file#"$dev/../"}"
+  log "wrote ${lock_file#"$repo/"}"
 }
 
 # Core's init_lnd_channel tries `openchannel` ten times back to back, right after
@@ -278,7 +279,7 @@ case "${1:-}" in
     lock
     ;;
   *)
-    sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac
