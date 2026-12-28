@@ -58,6 +58,10 @@ const readFlowLock = (cardId: string): FlowLock => flowLocks.get(cardId) ?? NO_F
  *  to keep it locked. A late answer of an earlier decision is reconciled against it. */
 const flowLockIntents = new Map<string, boolean>();
 
+/** Cards whose request went in this app session. A lock sent again after it belongs to
+ *  the request, never to the flow, so a later visit has no lock of its own to undo. */
+const requestedCards = new Set<string>();
+
 const applyFlowLockEvent = (cardId: string, event: FlowLockEvent) => {
   const next = flowLockReducer(readFlowLock(cardId), event);
   const isEmpty = !next.isLocked && !next.isUnconfirmed;
@@ -144,7 +148,9 @@ const queueFlowLockDecision = <T>(
       applyFlowLockEvent(cardId, isOvertaken ? OVERTAKEN_EVENT : event);
     };
     const recordLockAgain = (event: FlowLockDecisionEvent) => {
-      if (!isTakenOver()) applyFlowLockEvent(cardId, event);
+      if (isTakenOver()) return;
+      const isRequested = requestedCards.has(cardId);
+      applyFlowLockEvent(cardId, isRequested ? { type: 'RELEASED' } : event);
     };
     const isCurrent = () => !isTakenOver() && !isOvertaken;
     const isLockWanted = () => !isTakenOver() && flowLockIntents.get(cardId) === true;
@@ -201,6 +207,9 @@ type UseReplaceCardFlowParams = {
   cardId: string;
   isVirtualCard: boolean;
   initialAddress: ShippingAddress | null;
+  /** The request is on its way: the steps hold where they are until it answers, so no
+   *  other reason, and no other decision on the card, can come in meanwhile. */
+  isSubmitting?: () => boolean;
 };
 
 type UseReplaceCardFlowReturn = {
@@ -229,6 +238,7 @@ export const useReplaceCardFlow = ({
   cardId,
   isVirtualCard,
   initialAddress,
+  isSubmitting,
 }: UseReplaceCardFlowParams): UseReplaceCardFlowReturn => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -284,18 +294,23 @@ export const useReplaceCardFlow = ({
    *  unlock from an earlier decision is still locked again. */
   const completeFlow = useCallback(() => {
     isCompleteRef.current = true;
+    requestedCards.add(cardId);
     applyFlowLockEvent(cardId, { type: 'RELEASED' });
   }, [cardId]);
 
   useEffect(() => {
     return navigation.addListener('beforeRemove', (e) => {
       if (isCompleteRef.current) return;
+      if (isSubmitting?.()) {
+        e.preventDefault();
+        return;
+      }
 
       if (goToPreviousStep()) {
         e.preventDefault();
       }
     });
-  }, [navigation, goToPreviousStep]);
+  }, [navigation, goToPreviousStep, isSubmitting]);
 
   return {
     currentStep,

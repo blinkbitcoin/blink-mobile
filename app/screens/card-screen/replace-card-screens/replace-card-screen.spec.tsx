@@ -750,7 +750,11 @@ const goBack = async () => {
  *  address chosen. */
 const flowOnConfirmForDamagedWhileLocked = (...args: unknown[]) => {
   const flow = flowOnConfirmForDamaged(...args);
-  return { ...flow, state: { ...flow.state, isLockedByFlow: true, useKycAddress: true } };
+  return {
+    ...flow,
+    state: { ...flow.state, isLockedByFlow: true, useKycAddress: true },
+    readFlowLock: () => ({ isLocked: true, isUnconfirmed: false }),
+  };
 };
 
 /** From the first step to Submit, with the address typed. */
@@ -1365,6 +1369,70 @@ describe('ReplaceCardScreen lock across visits', () => {
     expect(mockLockCard).toHaveBeenCalledTimes(2);
     expect(mockCardStatus).toBe('LOCKED');
     expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+  });
+
+  /** Back while the read before the request is out: the request owns the steps until it
+   *  answers, so no damaged decision can unlock the card meanwhile. */
+  it('holds the steps while a lost request is on its way', async () => {
+    mockRouteCardId = 'card-back-during-submit';
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    let answerRead: (status: string) => void = () => {};
+    mockRefetchCards.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerRead = (status) =>
+            resolve({
+              data: {
+                me: { defaultAccount: { cards: [{ id: mockRouteCardId, status }] } },
+              },
+            });
+        }),
+    );
+    await typeAddress(rendered, { line1: '12 Rue Hélène', postalCode: '10001' });
+    await pressText(rendered, 'Continue');
+    await act(async () => {
+      fireEvent.press(rendered.getByText('Submit request'));
+    });
+    expect(mockRefetchCards).toHaveBeenCalledTimes(2);
+
+    const listeners = mockAddListener.mock.calls.filter(([event]) => event === 'beforeRemove');
+    const [, onBeforeRemove] = listeners[listeners.length - 1];
+    const backEvent = { preventDefault: jest.fn() };
+    act(() => onBeforeRemove(backEvent));
+
+    expect(backEvent.preventDefault).toHaveBeenCalled();
+    expect(rendered.getByText('Submit request')).toBeTruthy();
+    await act(async () => {
+      answerRead('LOCKED');
+    });
+    await flushEffects();
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+  });
+
+  /** A card the member froze, unfrozen elsewhere, is locked by the read right before the
+   *  request: when the request then fails, the member learns the card stays locked. */
+  it('says the card stays locked when a request fails after the read before it locked the card', async () => {
+    mockRouteCardId = 'card-locked-at-submit';
+    mockCardStatus = 'LOCKED';
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    mockFreshCardStatus = 'ACTIVE';
+    mockCardReplace.mockResolvedValueOnce('failed');
+
+    await submitFromDelivery(rendered);
+
+    expect(mockLockCard).toHaveBeenCalledTimes(1);
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message:
+          'Your card was locked but the replacement failed. Please contact support for assistance.',
+      }),
+    );
   });
 
   it("asks for nothing while a lost card that reads active can't be locked again", async () => {
@@ -2174,6 +2242,15 @@ describe('ReplaceCardScreen after a request that never answers', () => {
     await act(async () => landUnlock());
 
     expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(mockCardStatus).toBe('LOCKED');
+
+    /** That lock belongs to the request: a later visit has no lock of its own to undo. */
+    second.unmount();
+    const third = await renderReplaceScreen();
+    await pressText(third, 'Damaged card');
+    await pressText(third, 'Continue');
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
     expect(mockCardStatus).toBe('LOCKED');
   });
 

@@ -77,6 +77,9 @@ export const ReplaceCardScreen: React.FC = () => {
   );
   const { lockCard, unlockCard, loading: lockLoading } = useLockCard(readFreshCardStatus);
 
+  /** One request at a time, and the steps hold while it's on its way. */
+  const submitGuard = useInFlightGuard();
+
   const {
     currentStep,
     stepNumber,
@@ -91,7 +94,12 @@ export const ReplaceCardScreen: React.FC = () => {
     readFlowLock,
     queueFlowLockDecision,
     completeFlow,
-  } = useReplaceCardFlow({ cardId, isVirtualCard, initialAddress });
+  } = useReplaceCardFlow({
+    cardId,
+    isVirtualCard,
+    initialAddress,
+    isSubmitting: submitGuard.isRunning,
+  });
 
   const stepLabels = useMemo(() => {
     const labelMap: Record<StepName, string> = {
@@ -114,9 +122,6 @@ export const ReplaceCardScreen: React.FC = () => {
   const isTypedAddressSent = !isVirtualCard && chosenKycAddress === null;
   const isRequestReady = !isTypedAddressSent || isCustomAddressValid;
 
-  /** The flow's lock counts only while the card is locked: one unlocked since, here or
-   *  elsewhere, has no lock of the flow's to undo. */
-  const isLockHeldByFlow = state.isLockedByFlow && isReplacedCardFrozen;
   /** Once the card is seen unlocked, the flow's lock is gone for good: a later freeze is
    *  the member's own. */
   const isReplacedCardKnown = replacedCard !== undefined;
@@ -265,7 +270,9 @@ export const ReplaceCardScreen: React.FC = () => {
     if (outcome === ReplaceCardOutcome.AlreadyRequested) return;
 
     if (outcome === ReplaceCardOutcome.Failed) {
-      if (isLockHeldByFlow) {
+      /** The flow's lock as it is now: the read right before the request may have
+       *  locked the card. */
+      if (readFlowLock().isLocked) {
         toastShow({
           message: LL.CardFlow.ReplaceCard.errors.replaceFailedCardLocked(),
           LL,
@@ -292,7 +299,7 @@ export const ReplaceCardScreen: React.FC = () => {
     replaceCard,
     cardId,
     state.selectedIssue,
-    isLockHeldByFlow,
+    readFlowLock,
     isRequestReady,
     isVirtualCard,
     shippingAddress,
@@ -304,7 +311,7 @@ export const ReplaceCardScreen: React.FC = () => {
   ]);
 
   /** A second tap can land before the loading state disables the button. */
-  const { run: runSubmitOnce } = useInFlightGuard();
+  const { run: runSubmitOnce } = submitGuard;
   const submitOnce = useCallback(() => runSubmitOnce(handleSubmit), [runSubmitOnce, handleSubmit]);
   const reportIssueGuard = useInFlightGuard();
   const { run: runReportIssueOnce } = reportIssueGuard;
