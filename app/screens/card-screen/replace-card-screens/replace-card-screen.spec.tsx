@@ -1463,7 +1463,7 @@ describe('ReplaceCardScreen lock across visits', () => {
 
     const listeners = mockAddListener.mock.calls.filter(([event]) => event === 'beforeRemove');
     const [, onBeforeRemove] = listeners[listeners.length - 1];
-    const backEvent = { preventDefault: jest.fn() };
+    const backEvent = { preventDefault: jest.fn(), data: { action: { type: 'GO_BACK' } } };
     await act(() => onBeforeRemove(backEvent));
 
     expect(backEvent.preventDefault).toHaveBeenCalled();
@@ -2465,6 +2465,40 @@ describe('ReplaceCardScreen with its request out', () => {
     expect(rendered.getByText('Confirm replacement')).toBeTruthy();
   });
 
+  /** A reset, such as a finished top-up's to Home, isn't Back: it goes through. */
+  it('lets a reset through while the request is out', async () => {
+    mockCardReplace.mockImplementationOnce(() => new Promise(() => {}));
+    const rendered = await renderReplaceScreen();
+    await reachConfirm(rendered);
+    await pressText(rendered, 'Pay $100.00');
+    const listeners = mockAddListener.mock.calls.filter(([event]) => event === 'beforeRemove');
+    const [, onBeforeRemove] = listeners[listeners.length - 1];
+    const resetEvent = { preventDefault: jest.fn(), data: { action: { type: 'RESET' } } };
+
+    await act(() => onBeforeRemove(resetEvent));
+
+    expect(resetEvent.preventDefault).not.toHaveBeenCalled();
+  });
+
+  /** A payment whose answer was lost, or that blink-card couldn't finish, may be charged:
+   *  going back to damaged keeps the card reported lost locked. */
+  it('keeps a lost card locked once its payment may be charged and the member picks damaged', async () => {
+    mockRouteCardId = 'card-lost-not-paid';
+    mockPayReplacement.mockResolvedValueOnce('notPaid');
+    const rendered = await renderReplaceScreen();
+    await reachConfirm(rendered, 'Lost card');
+    await pressText(rendered, 'Pay $100.00');
+    expect(mockPayReplacement).toHaveBeenCalledTimes(1);
+
+    await goBack();
+    await goBack();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
   /** The request may still go once the screen is gone: a later damaged keeps the lock. */
   it('leaves the lock to a lost request still out when the screen is left', async () => {
     mockRouteCardId = 'card-left-with-request-out';
@@ -2624,7 +2658,10 @@ describe('ReplaceCardScreen with its request out', () => {
     await pressText(second, 'Continue');
     await waitOutThePreviousDecision();
     await submitFromDelivery(second);
-    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: 'lost' }),
+      expect.any(Function),
+    );
     await act(async () => landLock());
     await second.unmount();
 
@@ -2659,7 +2696,10 @@ describe('ReplaceCardScreen with its request out', () => {
     await pressText(second, 'Continue');
     await waitOutThePreviousDecision();
     await submitFromDelivery(second);
-    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: 'lost' }),
+      expect.any(Function),
+    );
     await act(async () => refuseUnlock());
     await second.unmount();
 

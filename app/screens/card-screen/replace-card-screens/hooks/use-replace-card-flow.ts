@@ -255,6 +255,8 @@ type UseReplaceCardFlowReturn = {
    *  should blink-card refuse the request. */
   handLockToRequest: () => () => void;
   completeFlow: () => void;
+  /** The request went, or may have: the card's lock is the request's from now on. */
+  handLockToRequest: () => void;
 };
 
 export const useReplaceCardFlow = ({
@@ -346,6 +348,9 @@ export const useReplaceCardFlow = ({
   useEffect(() => {
     return navigation.addListener('beforeRemove', (e) => {
       if (isCompleteRef.current) return;
+      const isBack = BACK_ACTIONS.includes(e.data.action.type);
+      if (!isBack) return;
+
       /** While the request is out, the steps hold for so long; past it the member may
        *  leave the screen, never step back. */
       const submitStartedAt = readSubmitStartedAt?.();
@@ -354,9 +359,6 @@ export const useReplaceCardFlow = ({
         if (isHeld) e.preventDefault();
         return;
       }
-
-      const isBack = BACK_ACTIONS.includes(e.data.action.type);
-      if (!isBack) return;
 
       if (goToPreviousStep()) {
         e.preventDefault();
@@ -386,5 +388,6 @@ export const useReplaceCardFlow = ({
     queueFlowLockDecision: queueCardFlowLockDecision,
     handLockToRequest,
     completeFlow,
+    handLockToRequest,
   };
 };

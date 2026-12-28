@@ -131,6 +131,7 @@ export const ReplaceCardScreen: React.FC = () => {
     queueFlowLockDecision,
     handLockToRequest,
     completeFlow,
+    handLockToRequest,
   } = useReplaceCardFlow({
     cardId,
     isVirtualCard,
@@ -463,9 +464,13 @@ export const ReplaceCardScreen: React.FC = () => {
         if (isMounted()) setBalanceRefusal(latestBalanceRef.current);
         refetchBalance().catch(() => undefined);
         break;
-      /** The payment told the member why: the next tap pays the kept request again, or
-       *  asks for a new one. */
+      /** The payment told the member why, and may have been charged: the request may go
+       *  on, so the lock of a card reported lost or stolen is the request's, never undone
+       *  by a later damaged. The next tap pays the kept request again. */
       case PayReplacementOutcome.NotPaid:
+        if (isLockWanted) handLockToRequest();
+        break;
+      /** The payment told the member why: the next tap asks for a new request. */
       case PayReplacementOutcome.Refunded:
       case PayReplacementOutcome.NotFound:
         break;
@@ -482,6 +487,7 @@ export const ReplaceCardScreen: React.FC = () => {
     isMounted,
     cardId,
     payReplacement,
+    handLockToRequest,
     LL,
     replacementFee,
     refetchBalance,
