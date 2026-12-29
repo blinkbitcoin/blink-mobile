@@ -118,11 +118,11 @@ tags:
       - evalScript: ${true}
 - swipe:
     from:
-      text: QR-Code
+      text: QR code
     direction: LEFT
 - swipe:
     from:
-      text: QR-Code
+      text: QR code
     direction: DOWN
 - extendedWaitUntil:
     visible:

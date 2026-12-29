@@ -15,7 +15,7 @@ story("account-026: Typing the phrase", async (app) => {
   await app.tap({ text: "Paste" });
   await app.tap({ text: "Next 6 words" });
   await app.expectVisible({ text: "Restore wallet" });
-  await app.tap({ text: "Restore wallet button" });
+  await app.tap({ text: "Restore wallet, Backup phrase" });
   await app.expectVisible({ text: "Accept" });
   await app.tap({ text: "Accept" });
   await app.expectVisible({ text: "Welcome to non-custodial Blink" });

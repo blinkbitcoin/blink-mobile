@@ -119,7 +119,7 @@ tags:
       - evalScript: ${true}
 - swipe:
     from:
-      text: QR-Code
+      text: QR code
     direction: LEFT
 - waitForAnimationToEnd:
     timeout: 5000

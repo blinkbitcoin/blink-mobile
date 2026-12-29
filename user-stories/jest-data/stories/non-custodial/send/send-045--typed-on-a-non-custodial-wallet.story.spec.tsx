@@ -9,7 +9,7 @@ story("send-045: Typed on a non-custodial wallet", async (app) => {
   await app.scroll({ text: "Receive" });
   await app.tap({ text: "Receive" });
   await app.expectVisible({ text: "Set amount" });
-  await app.swipe({ text: "QR-Code" }, "left");
+  await app.swipe({ text: "QR code" }, "left");
   await app.tap({ text: "Copy" });
   await app.back();
   await app.tap({ text: "Send" });

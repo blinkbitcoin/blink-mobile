@@ -14,6 +14,6 @@ story("receive-036: Taken", async (app) => {
   await app.tap({ text: "SatoshiNakamoto" });
   await app.type("satoshi", null);
   await app.hideKeyboard();
-  await app.tap({ text: "Set Lightning address button" });
+  await app.tap({ text: "Set Lightning address, Confirm" });
   await app.expectVisible({ text: "Sorry, this address is already taken" });
 });

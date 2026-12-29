@@ -13,6 +13,6 @@ story("settings-062: A too-short address is refused", async (app) => {
   await app.tap({ text: "SatoshiNakamoto" });
   await app.type("ab", null);
   await app.hideKeyboard();
-  await app.tap({ text: "Set Lightning address button" });
+  await app.tap({ text: "Set Lightning address, Confirm" });
   await app.expectVisible({ text: "Address must be at least 3 characters long" });
 });

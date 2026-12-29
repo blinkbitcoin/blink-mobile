@@ -27,7 +27,7 @@ story("card-019: Creating the PIN", async (app) => {
   await app.tap({ text: "5" });
   await app.tap({ text: "8" });
   await app.tap({ text: "0" });
-  await app.tap({ text: "Confirm button" });
+  await app.tap({ text: "Confirm, PIN code" });
   await app.expectVisible({ pattern: "(.*\\. )?PIN has been created successfully[\\s\\S]*" });
   await app.expectVisible({ text: "Card settings" });
 });

@@ -17,6 +17,7 @@ import {
 } from '@blinkbitcoin/story-contract/dsl';
 import { appString } from '../../app-strings.mts';
 import { composedText } from '../../composed-text.mts';
+import { nameOf } from './buttons.mts';
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Lines the app prefixes with an icon/emoji or leading sentence in the same Text node. */
@@ -89,11 +90,7 @@ export default [
   Then('Settings still reads {string}', reads),
   Then('{string} reads {string}', (_element, value) => reads(value)),
   Then('the {string} row reads {string}', (row, value) => visible(row, value)),
-  Then('{string} is disabled', (label) => [
-    expectDisabled(
-      label === 'Bitcoin' || label === 'Dollar' ? dynamicText('Toggle wallet') : text(label),
-    ),
-  ]),
+  Then('{string} is disabled', (label) => [expectDisabled(text(nameOf(label)))]),
   Then('the {string} button is disabled', (label) => [expectDisabled(text(label))]),
   Then('the button reads {string} and is disabled', (label) => [expectDisabled(text(label))]),
   Then('{string} is enabled', (label) => [expectEnabled(text(label))]),

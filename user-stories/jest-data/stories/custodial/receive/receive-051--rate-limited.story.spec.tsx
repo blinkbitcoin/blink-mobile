@@ -10,7 +10,7 @@ story("receive-051: Rate limited", async (app) => {
   await app.scroll({ text: "Receive" });
   await app.tap({ text: "Receive" });
   await app.expectVisible({ text: "Set amount" });
-  await app.swipe({ text: "QR-Code" }, "left");
+  await app.swipe({ text: "QR code" }, "left");
   await app.tap({ text: "New" });
   await app.expectVisible({ pattern: "(.*\\. )?Too many new addresses\\. Please wait a while and try again\\.[\\s\\S]*" });
 });

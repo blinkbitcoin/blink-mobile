@@ -47,7 +47,7 @@ describe('the steps of tapping, typing and going back', () => {
     assert.deepEqual(await steps.actions(line('Next')), [...taken, tap(text('Next'))]);
     assert.deepEqual(await steps.actions(line('Set Lightning address')), [
       ...taken,
-      tap(a11y('Set Lightning address button')),
+      tap(a11y('Set Lightning address, Confirm')),
     ]);
   });
 

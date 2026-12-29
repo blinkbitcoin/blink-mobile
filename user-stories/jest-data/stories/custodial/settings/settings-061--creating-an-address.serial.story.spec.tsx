@@ -13,6 +13,6 @@ story("settings-061: Creating an address", async (app) => {
   await app.tap({ text: "SatoshiNakamoto" });
   await app.type("satoshi", null);
   await app.hideKeyboard();
-  await app.tap({ text: "Set Lightning address button" });
+  await app.tap({ text: "Set Lightning address, Confirm" });
   await app.expectVisible({ text: "satoshi@10.0.2.2:3000" });
 });

@@ -9,7 +9,7 @@ story("receive-047: Not now", async (app) => {
   await app.scroll({ text: "Receive" });
   await app.tap({ text: "Receive" });
   await app.expectVisible({ text: "Set amount" });
-  await app.swipe({ text: "QR-Code" }, "left");
+  await app.swipe({ text: "QR code" }, "left");
   await app.tap({ text: "Not now" });
   await app.expectVisible({ text: "Lightning invoice" });
   await app.expectNotVisible({ text: "Upgrade for more benefits" });
