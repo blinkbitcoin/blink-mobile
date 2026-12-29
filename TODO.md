@@ -19,9 +19,10 @@ exercised in testing.
 - [ ] **iCloud off:** with iCloud Drive turned off for the app, a backup shows the
       sign-in-to-iCloud error.
 
-### Android phone: stored data survives the update (async-storage 3, 43d3a9f4d)
+### Android phone: stored data survives the update (async-storage 3.2.1, 43d3a9f4d)
 
-Passed on an emulator (v2 build, then v3 over it). Once more on a real phone with real data:
+Passed on emulators: v2 build, then 3.1.1 over it, and on Android 9, where 3.1.1 lost recent writes,
+3.2.1 over it. Once more on a real phone with real data:
 
 - [ ] On the current release, with a self-custodial wallet, a completed backup, a changed
       display currency and a dismissed backup nudge: update to this build. All of them
