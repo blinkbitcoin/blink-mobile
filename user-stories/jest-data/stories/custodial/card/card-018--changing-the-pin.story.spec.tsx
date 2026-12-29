@@ -43,7 +43,7 @@ story("card-018: Changing the PIN", async (app) => {
   await app.tap({ text: "5" });
   await app.tap({ text: "8" });
   await app.tap({ text: "0" });
-  await app.tap({ text: "Confirm button" });
+  await app.tap({ text: "Confirm, PIN code" });
   await app.expectVisible({ pattern: "(.*\\. )?PIN has been changed successfully[\\s\\S]*" });
   await app.expectVisible({ text: "Card settings" });
 });

@@ -141,7 +141,7 @@ tags:
     commands:
       - evalScript: ${true}
 - assertVisible:
-    text: Toggle wallet
+    text: Bitcoin
     enabled: false
 - runScript:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js

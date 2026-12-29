@@ -174,7 +174,7 @@ tags:
       - tapOn:
           text: Next 6 words
 - assertVisible:
-    text: Restore wallet button
+    text: Restore wallet, Backup phrase
     enabled: false
 - extendedWaitUntil:
     visible:

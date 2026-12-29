@@ -9,7 +9,7 @@ story("receive-045: Copy", async (app) => {
   await app.scroll({ text: "Receive" });
   await app.tap({ text: "Receive" });
   await app.expectVisible({ text: "Set amount" });
-  await app.swipe({ text: "QR-Code" }, "left");
+  await app.swipe({ text: "QR code" }, "left");
   await app.wait(2000);
   await app.tap({ text: "Copy" });
   await app.expectVisible({ pattern: "(.*\\. )?Bitcoin address has been copied in the clipboard[\\s\\S]*" });

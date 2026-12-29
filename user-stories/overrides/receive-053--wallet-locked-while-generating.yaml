@@ -21,7 +21,7 @@ actions:
   - { kind: scroll, until: { kind: text, value: Receive } }
   - { kind: tap, target: { kind: text, value: Receive } }
   - { kind: expectVisible, target: { kind: text, value: Set amount } }
-  - { kind: swipe, from: { kind: a11yLabel, value: QR-Code }, direction: left }
+  - { kind: swipe, from: { kind: a11yLabel, value: QR code }, direction: left }
   - { kind: tap, target: { kind: text, value: New } }
   - { kind: expectVisible, target: { kind: text, value: Bitcoin onchain } }
-  - { kind: expectEnabled, target: { kind: dynamicText, value: Toggle wallet }, enabled: false }
+  - { kind: expectEnabled, target: { kind: text, value: Bitcoin }, enabled: false }

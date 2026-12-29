@@ -11,7 +11,7 @@ story("onboarding-095: Setting the address", async (app) => {
   await app.tap({ text: "SatoshiNakamoto" });
   await app.type("satoshi", null);
   await app.hideKeyboard();
-  await app.tap({ text: "Set Lightning address button" });
+  await app.tap({ text: "Set Lightning address, Confirm" });
   await app.expectVisible({ text: "Lightning address set" });
   await app.expectVisible({ text: "satoshi@10.0.2.2:3000" });
   await app.expectVisible({ text: "All set!" });

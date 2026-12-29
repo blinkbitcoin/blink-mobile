@@ -18,10 +18,9 @@ export const appString = (path: string): string => {
 const DRAWN = {
   keypadDigits: [...'0123456789'],
   lightningAddressPlaceholder: 'SatoshiNakamoto',
-  qrCodeA11y: 'QR-Code',
-  setLightningAddressButtonA11y: 'Set Lightning address button',
-  confirmButtonA11y: 'Confirm button',
-  restoreWalletButtonA11y: 'Restore wallet button',
+  setLightningAddressButtonA11y: 'Set Lightning address, Confirm',
+  confirmButtonA11y: 'Confirm, PIN code',
+  restoreWalletButtonA11y: 'Restore wallet, Backup phrase',
   unclaimedDepositBannerA11y: 'unclaimed-deposit-banner',
   copiedDescription: 'Description has been copied to clipboard',
   depositFeePrefix: 'Deposit fee:',

@@ -9,6 +9,6 @@ story("receive-010: Swipe blocked", async (app) => {
   await app.scroll({ text: "Receive" });
   await app.tap({ text: "Receive" });
   await app.expectVisible({ text: "Set amount" });
-  await app.swipe({ text: "QR-Code" }, "left");
+  await app.swipe({ text: "QR code" }, "left");
   await app.expectVisible({ text: "Upgrade for more benefits" });
 });

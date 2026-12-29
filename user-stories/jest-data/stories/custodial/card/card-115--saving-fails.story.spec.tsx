@@ -43,6 +43,6 @@ story("card-115: Saving fails", async (app) => {
   await app.tap({ text: "5" });
   await app.tap({ text: "8" });
   await app.tap({ text: "0" });
-  await app.tap({ text: "Confirm button" });
+  await app.tap({ text: "Confirm, PIN code" });
   await app.expectVisible({ pattern: "(.*\\. )?Failed to update PIN\\. Please try again\\.[\\s\\S]*" });
 });

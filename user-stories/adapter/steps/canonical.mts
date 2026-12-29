@@ -33,6 +33,7 @@ import {
   wait,
 } from '@blinkbitcoin/story-contract/dsl';
 import { appString } from '../app-strings.mts';
+import { buttonName, nameOf } from './internal/buttons.mts';
 
 const absent = (label: string) => [expectNotVisible(text(label))];
 const textContaining = (value: string) =>
@@ -102,13 +103,13 @@ export default [
   // Canonical actions
   step('I tap text {string}', (value, { namespace }) => [tap(localDynamicText(value, namespace))]),
   step('I tap text containing {string}', (value) => [tap(textContaining(value))]),
-  When('I tap the {string} icon', (label) => [tap(a11y(label))]),
+  When('I tap the {string} icon', (label) => [tap(a11y(nameOf(label)))]),
   When('I tap the remove profile icon', ({ namespace }) => [
     tap(a11y(namespace === 'non-custodial' ? 'Remove account' : 'Close')),
   ]),
   When('I tap the {string} input', (label) => [tap(a11y(label))]),
-  When('I tap the {string} button', (label) => [hideKeyboard(), tap(a11y(`${label} button`))]),
-  When('I tap the {string} action button', (label) => [tap(a11y(`${label} button`))]),
+  When('I tap the {string} button', (label) => [hideKeyboard(), tap(a11y(buttonName(label)))]),
+  When('I tap the {string} action button', (label) => [tap(a11y(buttonName(label)))]),
   When('I scroll to {string}', (label) => [scroll(text(label))]),
   When('I scroll to text {string}', (value, { namespace }) => [
     scroll(localDynamicText(value, namespace)),
@@ -140,7 +141,7 @@ export default [
   ),
   When('I swipe the QR code {word}', (direction) =>
     DIRECTIONS.has(direction as Direction)
-      ? [swipe(direction as Direction, a11y('QR-Code'))]
+      ? [swipe(direction as Direction, a11y(appString('Accessibility.qrCode')))]
       : null,
   ),
   When('I tap the unclaimed deposits banner', () => [

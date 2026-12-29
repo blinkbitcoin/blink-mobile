@@ -300,7 +300,7 @@ describe('account.yaml', () => {
       'tap "Manual backup"',
       'tap "Paste"',
       'tap "Next 6 words"',
-      'tap "Restore wallet button"',
+      'tap "Restore wallet, Backup phrase"',
       'see "Accept"',
       'tap "Accept"',
       'see "Select non-custodial mode|Welcome to non-custodial Blink|Balances"',

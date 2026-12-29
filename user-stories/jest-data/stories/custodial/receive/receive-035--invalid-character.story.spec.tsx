@@ -13,6 +13,6 @@ story("receive-035: Invalid character", async (app) => {
   await app.tap({ text: "SatoshiNakamoto" });
   await app.type("maria!", null);
   await app.hideKeyboard();
-  await app.tap({ text: "Set Lightning address button" });
+  await app.tap({ text: "Set Lightning address, Confirm" });
   await app.expectVisible({ text: "Address can only contain letters, numbers, and underscores" });
 });

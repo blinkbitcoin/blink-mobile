@@ -14,6 +14,6 @@ story("settings-064: Creating after a backup", async (app) => {
   await app.tap({ text: "SatoshiNakamoto" });
   await app.type("satoshi", null);
   await app.hideKeyboard();
-  await app.tap({ text: "Set Lightning address button" });
+  await app.tap({ text: "Set Lightning address, Confirm" });
   await app.expectVisible({ pattern: "satoshi@(blink\\.sv|pay\\.staging\\.blink\\.sv|staging\\.blink\\.sv|10\\.0\\.2\\.2:3000)" });
 });

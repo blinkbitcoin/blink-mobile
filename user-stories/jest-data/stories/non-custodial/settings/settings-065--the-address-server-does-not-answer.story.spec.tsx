@@ -15,6 +15,6 @@ story("settings-065: The address server does not answer", async (app) => {
   await app.tap({ text: "SatoshiNakamoto" });
   await app.type("satoshi", null);
   await app.hideKeyboard();
-  await app.tap({ text: "Set Lightning address button" });
+  await app.tap({ text: "Set Lightning address, Confirm" });
   await app.expectVisible({ text: "Couldn't reach the address server. Try again in a moment." });
 });

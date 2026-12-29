@@ -9,8 +9,8 @@ story("receive-083: A vertical drag right after the swipe", async (app) => {
   await app.scroll({ text: "Receive" });
   await app.tap({ text: "Receive" });
   await app.expectVisible({ text: "Set amount" });
-  await app.swipe({ text: "QR-Code" }, "left");
-  await app.swipe({ text: "QR-Code" }, "down");
+  await app.swipe({ text: "QR code" }, "left");
+  await app.swipe({ text: "QR code" }, "down");
   await app.expectVisible({ text: "Bitcoin onchain" });
   await app.expectVisible({ text: "New" });
 });

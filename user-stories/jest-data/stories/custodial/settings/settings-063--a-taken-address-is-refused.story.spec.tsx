@@ -14,6 +14,6 @@ story("settings-063: A taken address is refused", async (app) => {
   await app.runFixture("user", {"username":"maria"});
   await app.type("maria", null);
   await app.hideKeyboard();
-  await app.tap({ text: "Set Lightning address button" });
+  await app.tap({ text: "Set Lightning address, Confirm" });
   await app.expectVisible({ text: "Sorry, this address is already taken" });
 });

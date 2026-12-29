@@ -11,5 +11,5 @@ story("receive-041: Gated", async (app) => {
   await app.tap({ text: "Receive" });
   await app.expectVisible({ text: "Set amount" });
   await app.expectVisible({ text: "Bitcoin" });
-  await app.expectEnabled({ text: "Toggle wallet" }, false);
+  await app.expectEnabled({ text: "Bitcoin" }, false);
 });

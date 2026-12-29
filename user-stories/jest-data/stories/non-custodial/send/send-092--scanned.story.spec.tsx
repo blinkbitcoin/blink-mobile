@@ -10,7 +10,7 @@ story("send-092: Scanned", async (app) => {
   await app.scroll({ text: "Receive" });
   await app.tap({ text: "Receive" });
   await app.expectVisible({ text: "Set amount" });
-  await app.swipe({ text: "QR-Code" }, "left");
+  await app.swipe({ text: "QR code" }, "left");
   await app.tap({ text: "Copy" });
   await app.back();
   await app.scroll({ text: "Scan" });

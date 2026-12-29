@@ -9,10 +9,10 @@ story("receive-018: Unused address", async (app) => {
   await app.scroll({ text: "Receive" });
   await app.tap({ text: "Receive" });
   await app.expectVisible({ text: "Set amount" });
-  await app.swipe({ text: "QR-Code" }, "left");
+  await app.swipe({ text: "QR code" }, "left");
   await app.back();
   await app.tap({ text: "Receive" });
-  await app.swipe({ text: "QR-Code" }, "left");
+  await app.swipe({ text: "QR code" }, "left");
   await app.expectVisible({ text: "Bitcoin onchain" });
   await app.expectVisible({ text: "Copy" });
 });

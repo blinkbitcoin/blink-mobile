@@ -200,7 +200,7 @@ appId: ${APP_ID}
             - tapOn: 'Manual backup'
             - tapOn: 'Paste'
             - tapOn: 'Next 6 words'
-            - tapOn: 'Restore wallet button'
+            - tapOn: 'Restore wallet, Backup phrase'
             - extendedWaitUntil:
                 visible: 'Accept'
                 timeout: 15000

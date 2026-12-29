@@ -69,9 +69,7 @@ describe('the steps of what a person sees', () => {
       expectDisabled(text('Send')),
     ]);
     for (const wallet of ['Bitcoin', 'Dollar'])
-      assert.deepEqual(await actions(`"${wallet}" is disabled`), [
-        expectDisabled(dynamicText('Toggle wallet')),
-      ]);
+      assert.deepEqual(await actions(`"${wallet}" is disabled`), [expectDisabled(text(wallet))]);
     assert.deepEqual(await actions('"Send" is enabled'), [expectEnabled(text('Send'))]);
     assert.deepEqual(await actions('the "Send" button is enabled'), [expectEnabled(text('Send'))]);
     for (const line of [

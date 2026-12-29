@@ -1,6 +1,6 @@
 # "I tap Confirm" resolves to the text Confirm, which the progress bar's second step also reads:
 # Maestro taps that label, the first of the two, and nothing is saved. The button is the one
-# element that reads "Confirm button" (card-pin-layout.tsx), so the tap names it; the rest is
+# element that reads "Confirm, PIN code" (card-pin-layout.tsx), so the tap names it; the rest is
 # the step library's plan.
 hash: sha256:d391989eeeb1c4e955d0e72c37d6744d41a0ebb2dfad3f98428641bc8b48860f
 actions:
@@ -49,7 +49,7 @@ actions:
   - { kind: tap, target: { kind: text, value: '5' } }
   - { kind: tap, target: { kind: text, value: '8' } }
   - { kind: tap, target: { kind: text, value: '0' } }
-  - { kind: tap, target: { kind: dynamicText, value: Confirm button } }
+  - { kind: tap, target: { kind: dynamicText, value: 'Confirm, PIN code' } }
   - {
       kind: expectVisible,
       target: { kind: textMatches, value: '(.*\. )?PIN has been changed successfully[\s\S]*' },
