@@ -58,7 +58,7 @@ describe("useBottomTabBarStyle", () => {
     (mode, colors) => {
       const style = renderBarStyle(mode)
 
-      expect(style.borderTopColor).toBe(colors.neutral)
+      expect(style.borderColor).toBe(colors.neutral)
       expect(style.backgroundColor).toBe(colors.backgroundDefault)
       expect(style.borderTopLeftRadius).toBe(12)
       expect(style.borderTopRightRadius).toBe(12)
@@ -66,6 +66,17 @@ describe("useBottomTabBarStyle", () => {
       expect(style.borderBottomRightRadius).toBeUndefined()
     },
   )
+
+  // Without side borders, Android thins the top border to nothing around the corners.
+  it("draws the border round the corners, with the side borders just off screen", () => {
+    const style = renderBarStyle("dark")
+
+    expect(style.borderLeftWidth).toBe(1)
+    expect(style.borderRightWidth).toBe(1)
+    expect(style.borderBottomWidth).toBeUndefined()
+    expect(style.marginHorizontal).toBe(-1)
+    expect(Number(style.marginHorizontal) + Number(style.borderLeftWidth)).toBe(0)
+  })
 
   it("draws no shadow, overriding the navigator's Android elevation", () => {
     expect(renderBarStyle("dark").elevation).toBe(0)

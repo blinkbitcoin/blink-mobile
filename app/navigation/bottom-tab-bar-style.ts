@@ -51,8 +51,14 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingTop: PADDING_TOP,
     paddingHorizontal: 10,
     backgroundColor: colors.backgroundDefault,
+    // A top-only border thins out to nothing around the corners. Side borders let it
+    // follow the whole curve, and the bar reaches 1dp past each screen edge so they stay
+    // off screen.
     borderTopWidth: BORDER_WIDTH,
-    borderTopColor: colors.neutral,
+    borderLeftWidth: BORDER_WIDTH,
+    borderRightWidth: BORDER_WIDTH,
+    borderColor: colors.neutral,
+    marginHorizontal: -BORDER_WIDTH,
     // The card radius: the bar reads as the top of a sheet.
     borderTopLeftRadius: radius.default,
     borderTopRightRadius: radius.default,
