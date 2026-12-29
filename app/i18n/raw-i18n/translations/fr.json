@@ -3980,6 +3980,7 @@
             "description": "Nous enregistrerons une copie de votre phrase de sauvegarde dans votre {provider}.",
             "encryptCheckbox": "Chiffrer avec un mot de passe supplémentaire",
             "password": "Mot de passe",
+            "encryptionPassword": "Mot de passe de chiffrement",
             "passwordPlaceholder": "(12 caractères minimum)",
             "confirmPassword": "Confirmer le mot de passe",
             "confirmPasswordPlaceholder": "Saisir le mot de passe à nouveau",

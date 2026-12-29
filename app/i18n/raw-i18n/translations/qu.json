@@ -3980,6 +3980,7 @@
       "description": "Waqaychay simiykipa huknin kaqta {provider} nisqaykiman waqaychasaqku.",
       "encryptCheckbox": "Yapay contraseñawan pakay",
       "password": "Contraseña",
+      "encryptionPassword": "Cifrado contraseña",
       "passwordPlaceholder": "(pisi kaptinpas 12 sanampakuna)",
       "confirmPassword": "Contraseñata takyachiy",
       "confirmPasswordPlaceholder": "Contraseñata hukmanta qillqay",

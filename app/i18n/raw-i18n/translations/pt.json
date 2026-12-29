@@ -3980,6 +3980,7 @@
             "description": "Salvaremos uma cópia da sua frase de backup no seu {provider}.",
             "encryptCheckbox": "Criptografar com senha adicional",
             "password": "Senha",
+            "encryptionPassword": "Senha de criptografia",
             "passwordPlaceholder": "(mínimo 12 caracteres)",
             "confirmPassword": "Confirmar senha",
             "confirmPasswordPlaceholder": "Digite a senha novamente",

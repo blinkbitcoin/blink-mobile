@@ -3980,6 +3980,7 @@
       "description": "Yedek ifadenizin bir kopyasını {provider} hesabınıza kaydedeceğiz.",
       "encryptCheckbox": "Ek şifre ile şifrele",
       "password": "Şifre",
+      "encryptionPassword": "Şifreleme parolası",
       "passwordPlaceholder": "(en az 12 karakter)",
       "confirmPassword": "Şifreyi onayla",
       "confirmPasswordPlaceholder": "Şifreyi tekrar girin",

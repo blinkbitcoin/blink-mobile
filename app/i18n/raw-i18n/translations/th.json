@@ -3980,6 +3980,7 @@
       "description": "เราจะบันทึกสำเนาวลีสำรองของคุณไปยัง {provider} ของคุณ",
       "encryptCheckbox": "เข้ารหัสด้วยรหัสผ่านเพิ่มเติม",
       "password": "รหัสผ่าน",
+      "encryptionPassword": "รหัสผ่านการเข้ารหัส",
       "passwordPlaceholder": "(อย่างน้อย 12 ตัวอักษร)",
       "confirmPassword": "ยืนยันรหัสผ่าน",
       "confirmPasswordPlaceholder": "กรอกรหัสผ่านอีกครั้ง",

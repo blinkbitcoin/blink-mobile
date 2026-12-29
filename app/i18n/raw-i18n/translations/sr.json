@@ -3980,6 +3980,7 @@
       "description": "Сачуваћемо копију ваше фразе за опоравак у вашем {provider}.",
       "encryptCheckbox": "Шифрујте додатном лозинком",
       "password": "Лозинка",
+      "encryptionPassword": "Лозинка за шифровање",
       "passwordPlaceholder": "(најмање 12 знакова)",
       "confirmPassword": "Потврдите лозинку",
       "confirmPasswordPlaceholder": "Унесите лозинку поново",

@@ -3980,6 +3980,7 @@
       "description": "سنحفظ نسخة من عبارة النسخ الاحتياطي في {provider} الخاص بك.",
       "encryptCheckbox": "تشفير بكلمة مرور إضافية",
       "password": "كلمة المرور",
+      "encryptionPassword": "كلمة مرور التشفير",
       "passwordPlaceholder": "(12 حرفًا كحد أدنى)",
       "confirmPassword": "تأكيد كلمة المرور",
       "confirmPasswordPlaceholder": "أدخل كلمة المرور مرة أخرى",

@@ -3980,6 +3980,7 @@
             "description": "Wir speichern eine Kopie Ihrer Sicherungsphrase in Ihrem {provider}.",
             "encryptCheckbox": "Mit zusätzlichem Passwort verschlüsseln",
             "password": "Passwort",
+            "encryptionPassword": "Verschlüsselungspasswort",
             "passwordPlaceholder": "(mindestens 12 Zeichen)",
             "confirmPassword": "Passwort bestätigen",
             "confirmPasswordPlaceholder": "Passwort erneut eingeben",

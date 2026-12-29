@@ -3980,6 +3980,7 @@
       "description": "Tutahifadhi nakala ya neno lako la kurejesha kwenye {provider} yako.",
       "encryptCheckbox": "Ficha kwa nywila ya ziada",
       "password": "Nywila",
+      "encryptionPassword": "Nenosiri la usimbaji",
       "passwordPlaceholder": "(herufi 12 ndogo zaidi)",
       "confirmPassword": "Thibitisha nywila",
       "confirmPasswordPlaceholder": "Ingiza nywila tena",
