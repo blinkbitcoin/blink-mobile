@@ -3202,6 +3202,9 @@
         "tapToSetAmount": "Imposta importo"
     },
     "Accessibility": {
+        "downloadStatement": "Scarica i movimenti",
+        "qrCode": "Codice QR",
+        "switchCurrencies": "Scambia le valute",
         "amountIn": "Importo in {currency: string}",
         "clear": "Cancella",
         "copyInviteLink": "Copia link di invito",

@@ -107,6 +107,7 @@ describe('SetLightningAddressScreen', () => {
       expect(screen.getByText(LL.SetAddressModal.receiveMoney({ bankName: 'Blink' }))).toBeTruthy();
       expect(screen.getByText(LL.SetAddressModal.itCannotBeChanged())).toBeTruthy();
       expect(screen.getByText(LL.SetAddressModal.setLightningAddress())).toBeTruthy();
+      expect(screen.getByLabelText(LL.ReceiveScreen.lightningAddress())).toBeTruthy();
     });
   });
 
@@ -148,7 +149,7 @@ describe('SetLightningAddressScreen', () => {
     );
 
     const button = screen.getByRole('button', {
-      name: `${LL.SetAddressModal.setLightningAddress()} button`,
+      name: `${LL.SetAddressModal.setLightningAddress()}, ${LL.common.confirm()}`,
     });
     expect(button).toBeDisabled();
   });

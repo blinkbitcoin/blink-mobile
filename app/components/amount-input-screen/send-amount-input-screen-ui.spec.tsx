@@ -20,6 +20,7 @@ jest.mock('@app/utils/haptics', () => ({ haptics: { select: jest.fn() } }));
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
+      Accessibility: { switchCurrencies: () => 'Switch currencies' },
       AmountInputScreen: {
         setAmount: () => 'Set Amount',
       },

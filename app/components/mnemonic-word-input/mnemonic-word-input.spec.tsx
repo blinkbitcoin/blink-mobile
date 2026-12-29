@@ -45,6 +45,12 @@ describe('MnemonicWordInput', () => {
     expect(getByText('5.')).toBeTruthy();
   });
 
+  it('still says which word it takes once there is one in it', async () => {
+    const { getByLabelText } = await renderInput({ value: 'abandon' });
+
+    expect(getByLabelText('Word 1').props.value).toBe('abandon');
+  });
+
   it('treats whitespace-only content as empty for the number', async () => {
     const { queryByText } = await renderInput({ value: '   ' });
 

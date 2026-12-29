@@ -1,4 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -24,6 +25,7 @@ export const StatementItem: React.FC<StatementItemProps> = ({
   isDownloaded: initialDownloaded = false,
 }) => {
   const styles = useStyles();
+  const { LL } = useI18nContext();
   const {
     theme: { colors },
   } = useTheme();
@@ -55,7 +57,7 @@ export const StatementItem: React.FC<StatementItemProps> = ({
           style={styles.downloadButton}
           onPress={handleDownload}
           accessibilityRole="button"
-          accessibilityLabel="Download statement"
+          accessibilityLabel={LL.Accessibility.downloadStatement()}
         >
           <BlinkIcon
             name="download"

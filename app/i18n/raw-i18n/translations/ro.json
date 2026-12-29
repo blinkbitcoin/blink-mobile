@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Setați suma"
   },
   "Accessibility": {
+    "downloadStatement": "Descarcă extrasul",
+    "qrCode": "Cod QR",
+    "switchCurrencies": "Schimbă monedele",
     "amountIn": "Sumă în {currency: string}",
     "clear": "Șterge",
     "copyInviteLink": "Copiază linkul de invitație",

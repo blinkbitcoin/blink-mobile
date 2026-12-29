@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Teekawo omuwendo"
   },
   "Accessibility": {
+    "downloadStatement": "Ggya sitatimenti",
+    "qrCode": "QR Code",
+    "switchCurrencies": "Kyusa ssente",
     "amountIn": "Omuwendo mu {currency: string}",
     "clear": "Ggyawo",
     "copyInviteLink": "Koppa link y'okuyita",

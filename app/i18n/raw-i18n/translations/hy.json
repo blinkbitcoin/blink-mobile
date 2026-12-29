@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "downloadStatement": "Ներբեռնել քաղվածքը",
+    "qrCode": "QR ծածկագիր",
+    "switchCurrencies": "Փոխել արժույթները",
     "amountIn": "Գումարը {currency: string}-ով",
     "clear": "Մաքրել",
     "copyInviteLink": "Պատճենել հրավերի հղումը",

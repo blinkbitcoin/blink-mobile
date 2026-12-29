@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Vælg beløb"
   },
   "Accessibility": {
+    "downloadStatement": "Download kontoudtog",
+    "qrCode": "QR-kode",
+    "switchCurrencies": "Skift valuta",
     "amountIn": "Beløb i {currency: string}",
     "clear": "Ryd",
     "copyInviteLink": "Kopiér invitationslink",

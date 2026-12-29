@@ -3202,6 +3202,9 @@
         "tapToSetAmount": "Setze Betrag"
     },
     "Accessibility": {
+        "downloadStatement": "Umsatzübersicht herunterladen",
+        "qrCode": "QR-Code",
+        "switchCurrencies": "Währungen tauschen",
         "amountIn": "Betrag in {currency: string}",
         "clear": "Leeren",
         "copyInviteLink": "Einladungslink kopieren",

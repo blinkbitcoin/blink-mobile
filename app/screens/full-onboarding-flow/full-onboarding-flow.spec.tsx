@@ -203,6 +203,13 @@ describe('FullOnboardingFlowScreen', () => {
   // Ahead of 'should not ask again while a KYC flow is already starting': that start
   // never settles, and useKycFlow holds a start in flight for every mounted screen
   // until it answers, so a confirmation after it could not start one.
+  it('names both fields', async () => {
+    const screen = await renderScreen();
+
+    expect(screen.getByLabelText('First name')).toBeTruthy();
+    expect(screen.getByLabelText('Last name')).toBeTruthy();
+  });
+
   describe('Name confirmation', () => {
     const kycMockForNames: MockedResponse = {
       request: {

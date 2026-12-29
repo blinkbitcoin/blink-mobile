@@ -1,12 +1,22 @@
 import { StatementItem } from '@app/components/card-screen';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { StyleSheet } from 'react-native';
 
+loadLocale('en');
+
+const inTheApp = (component: React.ReactElement) => (
+  <ThemeProvider theme={theme}>
+    <TypesafeI18n locale="en">{component}</TypesafeI18n>
+  </ThemeProvider>
+);
+
 const renderWithTheme = async (component: React.ReactElement) => {
-  return render(<ThemeProvider theme={theme}>{component}</ThemeProvider>);
+  return render(inTheApp(component));
 };
 
 describe('StatementItem', () => {
@@ -182,11 +192,7 @@ describe('StatementItem', () => {
       // isDownloaded only seeds state, so a later prop change is ignored
       const ui = await renderWithTheme(<StatementItem {...defaultProps} />);
 
-      await ui.rerender(
-        <ThemeProvider theme={theme}>
-          <StatementItem {...defaultProps} isDownloaded={true} />
-        </ThemeProvider>,
-      );
+      await ui.rerender(inTheApp(<StatementItem {...defaultProps} isDownloaded={true} />));
 
       expect(iconOpacity(ui)).toBe(1);
     });

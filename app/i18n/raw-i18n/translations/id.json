@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Tetapkan jumlah"
   },
   "Accessibility": {
+    "downloadStatement": "Unduh laporan",
+    "qrCode": "Kode QR",
+    "switchCurrencies": "Tukar mata uang",
     "amountIn": "Jumlah dalam {currency: string}",
     "clear": "Hapus",
     "copyInviteLink": "Salin tautan undangan",

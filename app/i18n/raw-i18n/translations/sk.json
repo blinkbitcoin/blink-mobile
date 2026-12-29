@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Nastaviť sumu"
   },
   "Accessibility": {
+    "downloadStatement": "Stiahnuť výpis",
+    "qrCode": "QR kód",
+    "switchCurrencies": "Vymeniť meny",
     "amountIn": "Suma v {currency: string}",
     "clear": "Vymazať",
     "copyInviteLink": "Kopírovať odkaz na pozvánku",

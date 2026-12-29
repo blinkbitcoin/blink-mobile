@@ -639,7 +639,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('QR-PayCode')).toBeTruthy();
       });
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 
@@ -659,7 +659,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('QR-PayCode')).toBeTruthy();
       });
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 
@@ -667,7 +667,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByTestId('qr-view-Lightning')).toBeTruthy();
       });
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 
@@ -717,7 +717,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByTestId('qr-view-Lightning')).toBeTruthy();
       });
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 
@@ -769,7 +769,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('QR-PayCode')).toBeTruthy();
       });
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 
@@ -865,7 +865,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 
@@ -887,7 +887,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 
@@ -896,7 +896,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('Dollar')).toBeTruthy();
       });
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 
@@ -942,7 +942,7 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
       await flushAsync();
@@ -967,7 +967,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('Dollar')).toBeTruthy();
       });
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 
@@ -976,7 +976,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 
@@ -1056,7 +1056,7 @@ describe('ReceiveScreen', () => {
       await fireEvent.press(screen.getByTestId('carousel-page-1'));
       await flushAsync();
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 
@@ -1082,7 +1082,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 
@@ -1094,7 +1094,7 @@ describe('ReceiveScreen', () => {
       await fireEvent.press(screen.getByTestId('carousel-page-1'));
       await flushAsync();
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 
@@ -1134,7 +1134,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Bitcoin')).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText(/^Switch to /));
     await flushAsync();
     await flushAsync();
 
@@ -1143,7 +1143,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText(/^Switch to /));
     await flushAsync();
     await flushAsync();
 
@@ -1183,7 +1183,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText(/^Switch to /));
     await flushAsync();
     await flushAsync();
 
@@ -1193,7 +1193,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Bitcoin')).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText(/^Switch to /));
     await flushAsync();
     await flushAsync();
 
@@ -1278,7 +1278,7 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText(/test1@/)).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText(/^Switch to /));
     await flushAsync();
     await flushAsync();
 
@@ -1287,7 +1287,7 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText(/^Switch to /));
     await flushAsync();
     await flushAsync();
 
@@ -1337,7 +1337,7 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText(/^Switch to /));
     await flushAsync();
     await flushAsync();
 
@@ -1346,7 +1346,7 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText(/test1@/)).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText(/^Switch to /));
     await flushAsync();
     await flushAsync();
 
@@ -1482,7 +1482,7 @@ describe('ReceiveScreen new on-chain address', () => {
             failUsd = reject;
           }),
       );
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       expect(onChainAddressCurrentMock).toHaveBeenLastCalledWith(usdFetch);
       return (err: Error) => failUsd(err);
@@ -1668,7 +1668,7 @@ describe('ReceiveScreen new on-chain address', () => {
 
     await startPress(LL.ReceiveScreen.newAddress());
     await flushAsync();
-    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Bitcoin'));
     await flushAsync();
     await flushAsync();
 
@@ -1686,7 +1686,7 @@ describe('ReceiveScreen new on-chain address', () => {
       expect(screen.getByText('tb1qfresha...xxxx9fresh')).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText(/^Switch to /));
     await flushAsync();
     await flushAsync();
 

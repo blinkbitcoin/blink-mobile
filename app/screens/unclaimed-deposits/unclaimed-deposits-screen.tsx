@@ -147,6 +147,7 @@ export const UnclaimedDepositsScreen: React.FC = () => {
                       <TextInput
                         maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
                         style={styles.fieldInputText}
+                        accessibilityLabel={LL.UnclaimedDeposit.refundAddress()}
                         placeholder={addressPlaceholderFor(network)}
                         placeholderTextColor={colors.textMuted}
                         value={refundAddress}

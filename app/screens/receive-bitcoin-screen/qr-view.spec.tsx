@@ -70,6 +70,7 @@ jest.mock('@app/components/success-animation', () => ({
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
+      Accessibility: { qrCode: () => 'QR code' },
       ReceiveScreen: {
         invoiceHasExpired: () => 'Invoice expired',
         regenerateInvoiceButtonTitle: () => 'Regenerate',
@@ -201,7 +202,7 @@ describe('QRView', () => {
   it('renders QR code when ready with getFullUri', async () => {
     const { getByTestId } = await render(<QRView {...defaultProps} />);
 
-    expect(getByTestId('QR-Code')).toBeTruthy();
+    expect(getByTestId('QR-Code').props.accessibilityLabel).toBe('QR code');
   });
 
   it('renders success icon when completed', async () => {

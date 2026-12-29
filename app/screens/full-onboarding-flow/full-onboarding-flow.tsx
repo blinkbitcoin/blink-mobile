@@ -105,11 +105,13 @@ export const FullOnboardingFlowScreen: React.FC = () => {
           {LL.FullOnboarding.requirements()}
         </Text>
         <Input
+          accessibilityLabel={LL.FullOnboarding.firstName()}
           placeholder={LL.FullOnboarding.firstName()}
           value={firstName}
           onChangeText={(text) => setFirstName(text)}
         />
         <Input
+          accessibilityLabel={LL.FullOnboarding.lastName()}
           placeholder={LL.FullOnboarding.lastName()}
           value={lastName}
           onChangeText={(text) => setLastName(text)}

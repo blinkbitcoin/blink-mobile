@@ -72,6 +72,9 @@ export const CloseCardModal: React.FC<CloseCardModalProps> = ({
             style={styles.textInput}
             onChangeText={setConfirmText}
             value={confirmText}
+            accessibilityLabel={LL.CardFlow.CardSettings.closeCardTypeClose({
+              close: LL.CardFlow.CardSettings.closeCardClose(),
+            })}
             placeholder={LL.CardFlow.CardSettings.closeCardClose()}
             placeholderTextColor={colors.textDisabled}
           />

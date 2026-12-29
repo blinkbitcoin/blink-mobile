@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Estableix l'import"
   },
   "Accessibility": {
+    "downloadStatement": "Baixa l'extracte",
+    "qrCode": "Codi QR",
+    "switchCurrencies": "Canvia les monedes",
     "amountIn": "Import en {currency: string}",
     "clear": "Esborra",
     "copyInviteLink": "Copia l'enllaç d'invitació",
