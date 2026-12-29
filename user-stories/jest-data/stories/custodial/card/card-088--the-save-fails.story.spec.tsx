@@ -10,7 +10,7 @@ story("card-088: The save fails", async (app) => {
   await app.tap({ text: "Card" });
   await app.tap({ text: "Set limits" });
   await app.expectVisible({ text: "Card limits" });
-  await app.type("2500", { text: "Daily spending" });
+  await app.type("2500", { text: "Daily limit" });
   await app.hideKeyboard();
   await app.tap({ text: "Monthly spending limits" });
   await app.expectVisible({ pattern: "(.*\\. )?Failed to update limit[\\s\\S]*" });

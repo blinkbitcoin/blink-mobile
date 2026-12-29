@@ -152,7 +152,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Password
+        text: (?-i)Encryption password
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -160,14 +160,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Password
+          text: (?-i)Encryption password
 - runFlow:
-    label: 'story-contract: case differs: "Password"'
+    label: 'story-contract: case differs: "Encryption password"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Password
+          text: Encryption password
 - inputText: wrongpassword
 - hideKeyboard
 - waitForAnimationToEnd:

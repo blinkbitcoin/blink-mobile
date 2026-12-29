@@ -159,7 +159,12 @@ describe('canonical step matchers', () => {
       ],
       ['When I type "lolita" into "Search"', [type('lolita', text('Search'))], null],
       ['When I type "000000" into "6 Digit Code"', [type('000000', text('6 Digit Code'))], null],
-      ['When I type "250" into "Daily spending"', [type('250', a11y('Daily spending'))], null],
+      ['When I type "250" into "Daily spending"', [type('250', a11y('Daily limit'))], null],
+      [
+        'When I type "wrong" into "Password"',
+        [type('wrong', a11y('Encryption password')), hideKeyboard()],
+        null,
+      ],
       ['When I type "200" into "Daily ATM limits"', [type('200', a11y('Daily ATM limits'))], null],
       [
         'When I type "abc" into "Minimum amount (SAT)"',

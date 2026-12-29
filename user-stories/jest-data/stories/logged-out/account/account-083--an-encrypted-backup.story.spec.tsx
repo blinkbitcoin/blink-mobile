@@ -12,7 +12,7 @@ story("account-083: An encrypted backup", async (app) => {
   await app.tap({ text: "Continue" });
   await app.tap({ text: "Google Drive", iphone: "Apple iCloud" });
   await app.expectVisible({ text: "Enter your encryption password" });
-  await app.type("wrongpassword", { text: "Password" });
+  await app.type("wrongpassword", { text: "Encryption password" });
   await app.hideKeyboard();
   await app.tap({ text: "Restore wallet" });
   await app.expectVisible({ text: "Incorrect password. Please try again." });

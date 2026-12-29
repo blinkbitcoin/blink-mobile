@@ -135,7 +135,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Minimum amount \(SAT\)
+        text: (?-i)100
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -143,14 +143,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Minimum amount \(SAT\)
+          text: (?-i)100
 - runFlow:
-    label: 'story-contract: case differs: "Minimum amount (SAT)"'
+    label: 'story-contract: case differs: "100"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Minimum amount \(SAT\)
+          text: "100"
 - inputText: "5000"
 - extendedWaitUntil:
     visible:

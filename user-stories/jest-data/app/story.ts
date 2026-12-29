@@ -49,7 +49,11 @@ const throughProxy = PROXY_PORT
         [`ws://${host}:${BACKEND_PORT}`, `ws://127.0.0.1:${PROXY_PORT}`],
       ]),
     )
-  : {};
+  : {
+      // The app's own answer to a local Lightning address asks the emulator's name for the
+      // computer on either phone (app/utils/lnurl-fetch.ts), a name only an emulator knows.
+      [`http://10.0.2.2:${BACKEND_PORT}`]: `http://127.0.0.1:${BACKEND_PORT}`,
+    };
 
 /** The phone's own network, as the place a story's faults take effect. */
 const phoneNetwork: Network = {
@@ -134,6 +138,8 @@ const blink: AppUnderTest = {
   // GraphQL error the app takes quietly; refused by the backend's
   // router, each was tried five times more and then put an error over the screen.
   absentOnBackend: ['welcomeProfile', 'cardHolder'],
+  // What a notification of Blink's opens, in the app itself.
+  ownSchemes: ['blink'],
   // What Blink's Firebase console sets, as a phone that fetches Remote Config gets it: every
   // other key is the default the app ships. Non-custodial accounts are on there, which is
   // the console's word the migration out of a custodial account waits for. The address for
