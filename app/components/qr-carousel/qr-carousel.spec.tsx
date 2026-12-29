@@ -2,6 +2,7 @@ import { QRCarousel } from '@app/components/qr-carousel';
 import { render } from '@testing-library/react-native';
 import React from 'react';
 import { Text, View } from 'react-native';
+import type { CarouselPanGesture } from 'react-native-reanimated-carousel';
 
 /** Mocked at the module the index re-exports: spreading `react-native` itself pulls in the
  *  whole index eagerly and the dev-menu TurboModule throws under jest. */
@@ -16,6 +17,7 @@ const mockCarouselProps: {
   width?: number;
   height?: number;
   onSnapToItem?: (index: number) => void;
+  onConfigurePanGesture?: (gesture: CarouselPanGesture) => void;
   ref?: React.Ref<never>;
 } = {};
 
@@ -47,6 +49,7 @@ jest.mock('react-native-reanimated-carousel', () => {
       relativeProgress: { value: number };
     }) => React.ReactElement;
     onSnapToItem: (index: number) => void;
+    onConfigurePanGesture?: (gesture: CarouselPanGesture) => void;
     style: { width: number; height: number };
   };
 
@@ -54,6 +57,7 @@ jest.mock('react-native-reanimated-carousel', () => {
     mockCarouselProps.width = props.style.width;
     mockCarouselProps.height = props.style.height;
     mockCarouselProps.onSnapToItem = props.onSnapToItem;
+    mockCarouselProps.onConfigurePanGesture = props.onConfigurePanGesture;
     mockCarouselProps.ref = _ref;
     return (
       <RNView testID="carousel">
@@ -166,6 +170,17 @@ describe('QRCarousel', () => {
     mockCarouselProps.onSnapToItem?.(1);
 
     expect(mockOnSnap).toHaveBeenCalledWith(1);
+  });
+
+  /** A second drag without sideways movement cancels the snap in progress, which left the
+   *  screen naming one payment type over the other one's code. */
+  it('only lets a sideways drag start the gesture', async () => {
+    await render(<QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />);
+    const activeOffsetX = jest.fn();
+
+    mockCarouselProps.onConfigurePanGesture?.({ activeOffsetX } as never);
+
+    expect(activeOffsetX).toHaveBeenCalledWith([-10, 10]);
   });
 
   it('forwards its ref to the carousel', async () => {
