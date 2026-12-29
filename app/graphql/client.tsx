@@ -71,15 +71,22 @@ const getAuthorizationHeader = (token: string): string => {
   return `Bearer ${token}`;
 };
 
+/** The session token a request went out with, which may be another saved account's. */
+const requestTokenOf = (operation: ApolloLink.Operation): string => {
+  const headers = operation.getContext().headers as { authorization?: string } | undefined;
+  return headers?.authorization?.replace(/^Bearer /, '') ?? '';
+};
+
 const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
   const { appConfig } = useAppConfig();
   const effectiveToken = useEffectiveAuthToken();
 
-  const [networkError, setNetworkError] = useState<ErrorLike | undefined>(undefined);
+  /** The error with the token its request used, so that a 401 ends only that session. */
+  const [networkFailure, setNetworkFailure] = useState<{ error: ErrorLike; token: string }>();
   const hasNetworkErrorRef = useRef<boolean>(false);
 
   const clearNetworkError = useCallback(() => {
-    setNetworkError(undefined);
+    setNetworkFailure(undefined);
     hasNetworkErrorRef.current = false;
   }, []);
 
@@ -169,7 +176,7 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
           }
         });
 
-      const errorLink = new ErrorLink(({ error }) => {
+      const errorLink = new ErrorLink(({ error, operation }) => {
         // graphqlErrors should be managed locally
         if (CombinedGraphQLErrors.is(error)) {
           logGraphQLErrors(error.errors);
@@ -183,7 +190,7 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
         console.log(`[Network error]: ${error}`);
         recordBlinkServiceTransportError(error);
         if (!hasNetworkErrorRef.current) {
-          setNetworkError(error);
+          setNetworkFailure({ error, token: requestTokenOf(operation) });
           hasNetworkErrorRef.current = true;
         }
       });
@@ -359,9 +366,9 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
             <HideAmountContainer>
               <NetworkErrorContextProvider
                 value={{
-                  networkError,
+                  networkError: networkFailure?.error,
                   clearNetworkError,
-                  token: appConfig.token,
+                  token: networkFailure?.token,
                 }}
               >
                 <MessagingContainer />
