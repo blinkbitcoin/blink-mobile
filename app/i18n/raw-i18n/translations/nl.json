@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Stel bedrag in"
   },
   "Accessibility": {
+    "downloadStatement": "Afschrift downloaden",
+    "qrCode": "QR-code",
+    "switchCurrencies": "Valuta omwisselen",
     "amountIn": "Bedrag in {currency: string}",
     "clear": "Wissen",
     "copyInviteLink": "Uitnodigingslink kopiëren",

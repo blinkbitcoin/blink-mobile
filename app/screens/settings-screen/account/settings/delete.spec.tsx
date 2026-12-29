@@ -253,6 +253,12 @@ describe('Delete', () => {
     expect(alertCalls[0]?.title).toBe('Are you sure?');
   });
 
+  it('names the field by what to type in it', async () => {
+    await openDeletionModal();
+
+    expect(screen.getByLabelText('Type delete').props.placeholder).toBe('delete');
+  });
+
   it('closes the modal and empties the field when it is cancelled', async () => {
     await openDeletionModal();
     await fireEvent.changeText(screen.getByPlaceholderText('delete'), 'delete');

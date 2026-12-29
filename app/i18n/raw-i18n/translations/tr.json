@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Miktarı belirle"
   },
   "Accessibility": {
+    "downloadStatement": "Hesap özetini indir",
+    "qrCode": "QR kodu",
+    "switchCurrencies": "Para birimlerini değiştir",
     "amountIn": "{currency: string} cinsinden tutar",
     "clear": "Temizle",
     "copyInviteLink": "Davet bağlantısını kopyala",

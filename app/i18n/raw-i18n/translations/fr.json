@@ -3202,6 +3202,9 @@
         "tapToSetAmount": "Fixer le montant"
     },
     "Accessibility": {
+        "downloadStatement": "Télécharger le relevé",
+        "qrCode": "Code QR",
+        "switchCurrencies": "Inverser les devises",
         "amountIn": "Montant en {currency: string}",
         "clear": "Effacer",
         "copyInviteLink": "Copier le lien d'invitation",

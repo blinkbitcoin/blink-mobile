@@ -59,6 +59,9 @@ jest.mock('@rn-vui/themed', () => {
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
+      Accessibility: {
+        switchToWallet: ({ wallet }: { wallet: string }) => `Switch to ${wallet}`,
+      },
       AmountInputButton: {
         tapToSetAmount: () => 'Tap to set amount',
       },
@@ -224,7 +227,7 @@ describe('ReceiveAmountRow', () => {
     it('calls onToggleWallet when toggle is pressed', async () => {
       const { getByLabelText } = await render(<ReceiveAmountRow {...defaultProps} />);
 
-      await fireEvent.press(getByLabelText('Toggle wallet'));
+      await fireEvent.press(getByLabelText(/^Switch to /));
 
       expect(mockOnToggleWallet).toHaveBeenCalledTimes(1);
     });
@@ -234,7 +237,7 @@ describe('ReceiveAmountRow', () => {
         <ReceiveAmountRow {...defaultProps} canToggleWallet={false} />,
       );
 
-      await fireEvent.press(getByLabelText('Toggle wallet'));
+      await fireEvent.press(getByLabelText('Bitcoin'));
 
       expect(mockOnToggleWallet).not.toHaveBeenCalled();
     });
@@ -242,7 +245,7 @@ describe('ReceiveAmountRow', () => {
     it('fires the select haptic once per wallet switch', async () => {
       const { getByLabelText } = await render(<ReceiveAmountRow {...defaultProps} />);
 
-      await fireEvent.press(getByLabelText('Toggle wallet'));
+      await fireEvent.press(getByLabelText(/^Switch to /));
 
       expect(haptics.select).toHaveBeenCalledTimes(1);
     });
@@ -252,7 +255,7 @@ describe('ReceiveAmountRow', () => {
         <ReceiveAmountRow {...defaultProps} canToggleWallet={false} />,
       );
 
-      await fireEvent.press(getByLabelText('Toggle wallet'));
+      await fireEvent.press(getByLabelText('Bitcoin'));
 
       expect(haptics.select).not.toHaveBeenCalled();
     });
@@ -316,7 +319,7 @@ describe('ReceiveAmountRow', () => {
     it('wallet toggle remains functional when disabled is true but canToggleWallet is true', async () => {
       const { getByLabelText } = await render(<ReceiveAmountRow {...defaultProps} disabled />);
 
-      await fireEvent.press(getByLabelText('Toggle wallet'));
+      await fireEvent.press(getByLabelText(/^Switch to /));
 
       expect(mockOnToggleWallet).toHaveBeenCalledTimes(1);
     });
@@ -444,7 +447,7 @@ describe('ReceiveAmountRow', () => {
       return StyleSheet.flatten(row?.props.style as StyleProp<ViewStyle>)?.backgroundColor;
     };
 
-    it.each(['Tap to set amount', 'Toggle wallet'])(
+    it.each(['Tap to set amount', 'Switch to Dollar'])(
       'darkens the whole row while %s is held',
       async (label) => {
         const root = await render(<ReceiveAmountRow {...defaultProps} />);
@@ -462,7 +465,7 @@ describe('ReceiveAmountRow', () => {
     it('toggles the wallet on press and spins the icon once the wallet changes', async () => {
       const { getByLabelText, rerender } = await render(<ReceiveAmountRow {...defaultProps} />);
 
-      await fireEvent.press(getByLabelText('Toggle wallet'));
+      await fireEvent.press(getByLabelText(/^Switch to /));
       expect(mockOnToggleWallet).toHaveBeenCalledTimes(1);
       expect(mockTriggerSpin).not.toHaveBeenCalled();
 

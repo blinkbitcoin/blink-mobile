@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Postavite iznos"
   },
   "Accessibility": {
+    "downloadStatement": "Preuzmi izvadak",
+    "qrCode": "QR kod",
+    "switchCurrencies": "Zamijeni valute",
     "amountIn": "Iznos u {currency: string}",
     "clear": "Očisti",
     "copyInviteLink": "Kopiraj poveznicu za pozivnicu",

@@ -29,11 +29,13 @@ jest.mock('@app/components/atomic/blink-icon-button', () => ({
 jest.mock('@app/components/atomic/blink-primary-button', () => ({
   BlinkPrimaryButton: ({
     title,
+    accessibilityLabel,
     onPress,
     disabled,
     loading,
   }: {
     title: string;
+    accessibilityLabel?: string;
     onPress: () => void;
     disabled?: boolean;
     loading?: boolean;
@@ -42,6 +44,7 @@ jest.mock('@app/components/atomic/blink-primary-button', () => ({
       'Text',
       {
         testID: 'primary-button',
+        accessibilityLabel,
         onPress,
         accessibilityState: { disabled: Boolean(disabled), busy: Boolean(loading) },
       },
@@ -107,6 +110,8 @@ jest.mock('@app/hooks', () => ({
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
+      common: { confirm: () => 'Confirm' },
+      ReceiveScreen: { lightningAddress: () => 'Lightning address' },
       SetAddressModal: {
         setLightningAddress: () => 'Set Lightning address',
         receiveMoney: ({ bankName }: { bankName: string }) =>
@@ -202,6 +207,13 @@ describe('SetLightningAddressModalUI layout', () => {
 
     await fireEvent.changeText(input, 'bob');
     expect(setLnAddress).toHaveBeenCalledWith('bob');
+  });
+
+  it('names the field, and the button apart from the title it shares its text with', async () => {
+    const { getByLabelText } = await render(<SetLightningAddressModalUI {...baseProps} />);
+
+    expect(getByLabelText('Lightning address').props.value).toBe('alice');
+    expect(getByLabelText('Set Lightning address, Confirm')).toBeTruthy();
   });
 
   it('calls onSetLightningAddress when the primary button is pressed', async () => {

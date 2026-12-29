@@ -62,6 +62,9 @@ export const DeleteAccountConfirmModal: React.FC<Props> = ({
             style={styles.textInput}
             onChangeText={setConfirmText}
             value={confirmText}
+            accessibilityLabel={LL.SelfCustodialDelete.confirmModalTypeToConfirm({
+              delete: LL.support.delete(),
+            })}
             placeholder={LL.support.delete()}
             placeholderTextColor={colors.textDisabled}
             {...testProps('self-custodial-danger-zone-delete-input')}

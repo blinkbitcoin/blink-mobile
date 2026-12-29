@@ -3,6 +3,10 @@ import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { Text as RNText, View } from 'react-native';
 
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({ LL: { SecurityScreen: { pinTitle: () => 'PIN code' } } }),
+}));
+
 jest.mock('@rn-vui/themed', () => ({
   Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
   useTheme: () => ({
@@ -62,8 +66,16 @@ jest.mock('@app/components/atomic/blink-icon', () => ({
 }));
 
 jest.mock('@app/components/atomic/blink-primary-button', () => ({
-  BlinkPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
-    <View testID="primary-button">
+  BlinkPrimaryButton: ({
+    title,
+    accessibilityLabel,
+    onPress,
+  }: {
+    title: string;
+    accessibilityLabel: string;
+    onPress: () => void;
+  }) => (
+    <View testID="primary-button" accessibilityLabel={accessibilityLabel}>
       <RNText onPress={onPress}>{title}</RNText>
     </View>
   ),
@@ -278,7 +290,7 @@ describe('CardPinLayout', () => {
         />,
       );
 
-      expect(getByTestId('primary-button')).toBeTruthy();
+      expect(getByTestId('primary-button').props.accessibilityLabel).toBe('Confirm, PIN code');
     });
 
     it('displays button with correct label', async () => {

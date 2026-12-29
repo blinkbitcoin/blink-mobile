@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "downloadStatement": "تنزيل كشف الحساب",
+    "qrCode": "رمز QR",
+    "switchCurrencies": "تبديل العملات",
     "amountIn": "المبلغ بعملة {currency: string}",
     "clear": "مسح",
     "copyInviteLink": "نسخ رابط الدعوة",

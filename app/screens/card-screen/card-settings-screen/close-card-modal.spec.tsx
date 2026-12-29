@@ -123,7 +123,9 @@ describe('CloseCardModal', () => {
 
       await flushEffects();
 
-      expect(getByPlaceholderText('close')).toBeTruthy();
+      expect(getByPlaceholderText('close').props.accessibilityLabel).toBe(
+        'Please type "close" to confirm',
+      );
     });
 
     it('renders confirm and cancel buttons', async () => {

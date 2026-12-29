@@ -217,6 +217,7 @@ export const Delete = () => {
           style={styles.textInput}
           onChangeText={setText}
           value={text}
+          accessibilityLabel={LL.support.typeDelete({ delete: LL.support.delete() })}
           placeholder={LL.support.delete()}
           placeholderTextColor={colors.textDisabled}
         />

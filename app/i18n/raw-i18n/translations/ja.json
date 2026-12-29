@@ -3202,6 +3202,9 @@
         "tapToSetAmount": "金額を設定する"
     },
     "Accessibility": {
+        "downloadStatement": "明細をダウンロード",
+        "qrCode": "QRコード",
+        "switchCurrencies": "通貨を切り替える",
         "amountIn": "{currency: string}での金額",
         "clear": "クリア",
         "copyInviteLink": "招待リンクをコピー",

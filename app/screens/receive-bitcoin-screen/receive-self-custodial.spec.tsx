@@ -586,7 +586,7 @@ describe('ReceiveScreen — self-custodial', () => {
         expect(screen.getByTestId('qr-view-PayCode')).toBeTruthy();
       });
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 
@@ -618,7 +618,7 @@ describe('ReceiveScreen — self-custodial', () => {
         expect(screen.getByTestId('qr-view-Lightning')).toBeTruthy();
       });
 
-      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText(/^Switch to /));
       await flushAsync();
       await flushAsync();
 

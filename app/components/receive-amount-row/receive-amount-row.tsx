@@ -91,6 +91,15 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
     getSecondaryAmountIfCurrencyIsDifferent,
   });
 
+  // As on the Send screen: what a tap selects, or the wallet itself where there is no other.
+  const [wallet, otherWallet] =
+    walletCurrency === WalletCurrency.Btc
+      ? [LL.common.bitcoin(), LL.common.dollar()]
+      : [LL.common.dollar(), LL.common.bitcoin()];
+  const walletLabel = canToggleWallet
+    ? LL.Accessibility.switchToWallet({ wallet: otherWallet })
+    : wallet;
+
   const onPressAmount = () => {
     if (!canSetAmount) return;
     setIsModalOpen(true);
@@ -142,7 +151,7 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
           onPressOut={() => setIsPressed(false)}
           disabled={!canToggleWallet}
           accessibilityRole="button"
-          accessibilityLabel="Toggle wallet"
+          accessibilityLabel={walletLabel}
         >
           <WalletSwitch currency={walletCurrency} canToggle={canToggleWallet} />
         </Pressable>

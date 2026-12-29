@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Weka kiasi"
   },
   "Accessibility": {
+    "downloadStatement": "Pakua taarifa",
+    "qrCode": "Msimbo wa QR",
+    "switchCurrencies": "Badilisha sarafu",
     "amountIn": "Kiasi kwa {currency: string}",
     "clear": "Futa",
     "copyInviteLink": "Nakili kiungo cha mwaliko",

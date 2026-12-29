@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Összeg beállítása"
   },
   "Accessibility": {
+    "downloadStatement": "Kivonat letöltése",
+    "qrCode": "QR-kód",
+    "switchCurrencies": "Pénznemek cseréje",
     "amountIn": "Összeg ebben: {currency: string}",
     "clear": "Törlés",
     "copyInviteLink": "Meghívó link másolása",

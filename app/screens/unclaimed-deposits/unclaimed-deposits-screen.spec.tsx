@@ -171,6 +171,14 @@ describe('UnclaimedDepositsScreen — refund fee gating', () => {
     expect(utils.queryByText(/sat\/vB/)).toBeNull();
   });
 
+  it('names the refund address field', async () => {
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
+    await setAddress(utils, 'bc1qaddr');
+
+    expect(utils.getByLabelText('Bitcoin address for refund').props.value).toBe('bc1qaddr');
+  });
+
   it('enables Refund now when address is set, no error, tiers > 0', async () => {
     const utils = await renderScreen();
     await enterRefundMode(utils);

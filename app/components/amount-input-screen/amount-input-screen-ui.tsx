@@ -112,7 +112,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
               <Pressable
                 onPress={handleToggleCurrency}
                 hitSlop={8}
-                accessibilityLabel="Switch currencies"
+                accessibilityLabel={LL.Accessibility.switchCurrencies()}
                 accessibilityRole="button"
                 style={({ pressed }) => [
                   styles.toggleButton,

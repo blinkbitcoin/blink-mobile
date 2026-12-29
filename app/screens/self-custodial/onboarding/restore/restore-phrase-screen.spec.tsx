@@ -342,6 +342,7 @@ describe('RestorePhraseScreen', () => {
       await fireEvent.press(screen.getByTestId('restore-button'));
 
       expect(buttonDisabled(screen)).toBe(false);
+      expect(screen.getByTestId('restore-button').props.accessibilityLabel).toBe('Next 6 words');
       expect(handleContinue).toHaveBeenCalledTimes(1);
     });
 
@@ -375,6 +376,9 @@ describe('RestorePhraseScreen', () => {
       await fireEvent.press(screen.getByTestId('restore-button'));
 
       expect(buttonDisabled(screen)).toBe(false);
+      expect(screen.getByTestId('restore-button').props.accessibilityLabel).toBe(
+        'Restore wallet, Backup phrase',
+      );
       expect(handleRestore).toHaveBeenCalledTimes(1);
     });
   });
