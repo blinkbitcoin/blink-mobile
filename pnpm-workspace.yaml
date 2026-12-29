@@ -106,6 +106,14 @@ auditConfig:
     # or a query-string that loads the ESM build. Reachability and impact:
     # docs/dependency-holds.md, "Accepted audit advisories".
     - GHSA-qr28-fpjm-wq7f
+    # domutils <=4.0.2, excessive CPU in removeSubsets() and memory in getFeed(). Reached
+    # through css-select 5 (react-native-svg, and bootsplash's and svgo's build tooling),
+    # which require()s it; the fixed 4.1.0 is ESM-only. The app never calls either function:
+    # react-native-svg gives css-select its own adapter, and nothing here reads feeds.
+    # Lift them with a react-native-svg on css-select 7. Reachability and impact:
+    # docs/dependency-holds.md, "Accepted audit advisories".
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
 
 # Dependency install scripts pnpm may run (it blocks every one not listed).
 # true: the app needs what the script produces. false: the script only prints

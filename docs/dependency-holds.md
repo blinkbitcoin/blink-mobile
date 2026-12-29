@@ -27,8 +27,9 @@ Last reviewed: 2026-12-09.
 ## Accepted audit advisories
 
 `check:audit` (`pnpm audit --audit-level=high --prod`) fails on any high advisory in a
-production dependency. One cannot be lifted yet; it is listed under
-`auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`, which is the only place to add one.
+production dependency. Those that cannot be lifted yet are listed under
+`auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`, and in `osv-scanner.toml` for the
+security check in CI, which reads its own list.
 
 ### GHSA-qr28-fpjm-wq7f: decode-uri-component, denial of service
 
@@ -51,6 +52,21 @@ production dependency. One cannot be lifted yet; it is listed under
   `pnpm patch` `query-string` to decode with `decodeURIComponent` (plus its own fallback
   for malformed input); or cap the LNURL length before `getParams()`. Then drop the
   entry from `ignoreGhsas`.
+
+### GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr: domutils, denial of service
+
+- **What:** `domutils` up to 4.0.2 spends excessive CPU in `removeSubsets()` and memory in
+  `getFeed()` on a crafted document. Four medium advisories of the same release cover its
+  search, text and position functions; `osv-scanner.toml` lists all six.
+- **Path:** `react-native-svg` 15 → `css-select` 5 → `domutils` 3.1.0. The asset generator of
+  `react-native-bootsplash` and `svgo` (the SVG transformer) also reach it, at build time only.
+- **Reachable:** no. `css-select` uses `domutils` only when the caller passes no adapter, and
+  `react-native-svg` passes its own with every query. Nothing calls `getFeed()`.
+- **Impact:** none in the app.
+- **Why not lifted:** the fixed 4.1.0 is ESM-only, and `css-select` 5 loads it with
+  `require()`.
+- **Ways out:** a `react-native-svg` that moves to `css-select` 7, which is ESM too and asks
+  for `domutils` 4. Then drop the entries from both lists.
 
 ## Licenses allowed beyond the shared allowlist
 
