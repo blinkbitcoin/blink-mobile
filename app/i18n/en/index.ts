@@ -4098,6 +4098,7 @@ const en: BaseTranslation = {
       description: 'We will save a backup of your backup phrase to your {provider: string}.',
       encryptCheckbox: 'Encrypt with additional password',
       password: 'Password',
+      encryptionPassword: 'Encryption password',
       passwordPlaceholder: '(12 characters minimum)',
       confirmPassword: 'Confirm password',
       confirmPasswordPlaceholder: 'Enter password again',

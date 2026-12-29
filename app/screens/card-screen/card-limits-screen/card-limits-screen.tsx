@@ -135,6 +135,8 @@ export const CardLimitsScreen: React.FC = () => {
           <InputField
             testID="daily-limit-input"
             label={LL.CardFlow.CardLimits.dailySpending()}
+            /* The current limit above has the same title. */
+            accessibilityLabel={LL.CardFlow.CardLimits.dailyLimit()}
             value={toMajorUnit(card.dailyLimitCents ?? 0).toString()}
             helperText={LL.CardFlow.CardLimits.dailyLimitHelper()}
             size="large"

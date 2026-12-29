@@ -84,6 +84,7 @@ export const CloudBackupScreen: React.FC = () => {
               <View style={styles.encryptionFields}>
                 <PasswordInput
                   label={LL.BackupScreen.CloudBackup.password()}
+                  accessibilityLabel={LL.BackupScreen.CloudBackup.encryptionPassword()}
                   value={password}
                   onChangeText={setPassword}
                   onBlur={markPasswordTouched}
