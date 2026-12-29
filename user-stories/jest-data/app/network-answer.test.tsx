@@ -1,12 +1,12 @@
 /*
  * A network fault that answers a request itself, as the phone applies it: what the story
- * proxy does for an app on an emulator (adapter/network/proxy.test.mts holds that half).
+ * proxy does for an app on an emulator (story-contract's own tests hold that half).
  */
-import { Platform } from 'react-native';
 
+import { breakNetwork } from '@blinkbitcoin/story-contract/jest';
+import { closeServers, outOfTheBox, serve } from '@blinkbitcoin/story-contract/jest/testing';
+import { Platform } from 'react-native';
 import { FAULTS } from '../../adapter/fixtures/network-fault.mts';
-import { breakNetwork } from './system';
-import { closeServers, outOfTheBox, serve } from './testing';
 
 const asking = async (operationName: string) => {
   const port = await serve((_request, response) => response.end('"the backend"'));

@@ -1,9 +1,9 @@
 /*
  * The flows that follow a fixture on the phone (contract.fixtureFlows): account.yaml,
  * dev-switch.yaml and hide-keyboard.yaml, which every story starts with. They are Maestro flows
- * and need a device to run for real; here the Jest data adapter's reader of Maestro flows
- * (../../jest-data/driver/maestro-flow.ts) runs them on an app that only notes what is done to
- * it, with the answers the real fixtures give. So this says which way a flow goes for each kind
+ * and need a device to run for real; here story-contract's reader of Maestro flows, the one a
+ * Jest story uses, runs them on an app that only notes what is done to it, with the answers the
+ * real fixtures give. So this says which way a flow goes for each kind
  * of account and in what order, and nothing about whether a screen has what the flow looks for:
  * the Jest stories and the emulator say that.
  *
@@ -27,7 +27,7 @@ type Outputs = Record<string, Record<string, string>>;
 type Reader = { runFlowFile: (app: unknown, file: string) => Promise<void> };
 
 // Named at run time: the reader belongs to the Jest adapter, which is type-checked as the app is.
-const reader = new URL('../../jest-data/driver/maestro-flow.ts', import.meta.url).href;
+const reader = import.meta.resolve('@blinkbitcoin/story-contract/jest/flow');
 const { runFlowFile } = (await import(reader)) as Reader;
 
 const FLOWS = ['account.yaml', 'dev-switch.yaml', 'hide-keyboard.yaml'] as const;

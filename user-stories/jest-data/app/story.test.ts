@@ -1,13 +1,11 @@
 /*
- * How a generated story becomes a test, and which app that test starts. The module is loaded
- * anew for each case, with the run's settings of that case, a list of its own in place of
- * Jest's `it`, and a driver that only notes what it is asked: no app is started, and nothing
- * is asked of a backend.
+ * Which app a story starts. The module is loaded anew for each case, with the run's settings of
+ * that case, and only what it gives story-contract is read: no app is started, and nothing is
+ * asked of a backend.
  */
-import { Platform } from 'react-native';
-import type { AppUnderTest } from '../driver/driver';
+import { resolve } from 'node:path';
+import type { AppUnderTest } from '@blinkbitcoin/story-contract/jest';
 
-const phoneIs = Platform.OS as 'android' | 'ios';
 const SETTINGS = [
   'STORY_BACKEND_PORT',
   'STORY_FIXTURES_URL',
@@ -15,260 +13,48 @@ const SETTINGS = [
   'STORY_BREEZ_NODE',
 ] as const;
 type Settings = Partial<Record<(typeof SETTINGS)[number], string>>;
-type Registered = { name: string; skipped: boolean; run: () => Promise<void> };
+type Library = typeof import('@blinkbitcoin/story-contract/jest');
+type Apps = Record<'app' | 'released', AppUnderTest>;
 
 const load = (settings: Settings = {}) => {
-  const registered: Registered[] = [];
-  const started: AppUnderTest[] = [];
-  const done: string[] = [];
-  class NotingDriver {
-    readonly depth = 3;
-    constructor(app: AppUnderTest) {
-      started.push(app);
-    }
-    async tap({ text: what }: { text: string }) {
-      done.push(`tap ${what}`);
-      if (what === 'nothing') throw new Error(`no ${what} on the screen`);
-      if (what === 'words') throw 'only words';
-    }
-    async isVisible({ text }: { text: string }) {
-      return text === 'Send';
-    }
-    async setSwitch(_what: unknown, _on: boolean, after: () => Promise<void>) {
-      await after();
-    }
-    async stop() {
-      done.push('stop');
-    }
-  }
   const before = SETTINGS.map((name) => [name, process.env[name]] as const);
   for (const name of SETTINGS) {
     delete process.env[name];
     if (settings[name] !== undefined) process.env[name] = settings[name];
   }
-  let module = null as unknown as typeof import('./story');
-  let phoneModule = null as unknown as typeof import('../phone/phone');
-  const { it: jestIt } = globalThis;
+  let apps = null as unknown as Apps;
+  let library = null as unknown as Library;
   try {
     jest.isolateModules(() => {
-      jest.doMock('../driver/driver', () => ({ Driver: NotingDriver, START_MS: 1234 }));
-      phoneModule = jest.requireActual('../phone/phone');
-      module = jest.requireActual('./story');
+      library = jest.requireActual<Library>('@blinkbitcoin/story-contract/jest');
+      const storiesOf = (given: Apps) => {
+        apps = given;
+      };
+      jest.doMock('@blinkbitcoin/story-contract/jest', () => ({ ...library, storiesOf }));
+      jest.requireActual('./story');
     });
   } finally {
-    jest.dontMock('../driver/driver');
+    jest.dontMock('@blinkbitcoin/story-contract/jest');
     for (const [name, value] of before) {
       delete process.env[name];
       if (value !== undefined) process.env[name] = value;
     }
   }
-  phoneModule.factoryReset();
-  /** What `it` was given while these stories registered. */
-  const register = (stories: (story: typeof module.story) => void): Registered[] => {
-    const list = (skipped: boolean) => (name: string, run: () => Promise<void>) =>
-      registered.push({ name, skipped, run });
-    globalThis.it = Object.assign(list(false), { skip: list(true) }) as unknown as typeof jestIt;
-    try {
-      stories(module.story);
-    } finally {
-      globalThis.it = jestIt;
-    }
-    return registered;
+  jest.requireActual('@blinkbitcoin/story-contract/jest/testing').factoryReset();
+  return {
+    phone: library.phone,
+    app: (build: 'debug' | 'release' = 'debug') => (build === 'release' ? apps.released : apps.app),
   };
-  /** The app a story starts, as the driver is given it. */
-  const app = async (build: 'debug' | 'release' = 'debug'): Promise<AppUnderTest> => {
-    const [{ run }] = register((story) =>
-      build === 'release' ? story.onReleaseBuild('any', noSteps) : story('any', noSteps),
-    ).slice(-1);
-    await run();
-    return started[started.length - 1];
-  };
-  return { module, phone: phoneModule.phone, register, app, done };
 };
-const noSteps = async () => {};
-const failureOf = (run: () => Promise<void>): Promise<unknown> =>
-  run().then(
-    () => null,
-    (error: unknown) => error,
-  );
-
-describe('a story', () => {
-  it('is one test of its name, on a debug build of the phone this run is', async () => {
-    const { register, phone, done } = load();
-    const [story, ...rest] = register((of) =>
-      of('sending works', async (app) => {
-        await app.tap({ text: 'Send' });
-      }),
-    );
-    expect(rest).toEqual([]);
-    expect(story).toMatchObject({ name: 'sending works', skipped: false });
-    await story.run();
-    expect(phone()).toMatchObject({ platform: phoneIs, build: 'debug' });
-    expect(done).toEqual(['tap Send', 'stop']);
-  });
-
-  it('gives the generated stories the time a start may take', () => {
-    expect(load().module.START_MS).toBe(1234);
-  });
-
-  it('gets what a step answers, and what the driver holds that is no step', async () => {
-    const got: unknown[] = [];
-    const [story] = load().register((of) =>
-      of('reads', async (app) => {
-        got.push(
-          await app.isVisible({ text: 'Send' }),
-          (app as unknown as { depth: number }).depth,
-        );
-      }),
-    );
-    await story.run();
-    expect(got).toEqual([true, 3]);
-  });
-
-  it('fails naming the step that failed, counted from the first, and stops the app', async () => {
-    const { register, done } = load();
-    const [story] = register((of) =>
-      of('fails', async (app) => {
-        await app.tap({ text: 'Send' });
-        await app.tap({ text: 'nothing' });
-      }),
-    );
-    expect(await failureOf(story.run)).toMatchObject({
-      message: 'no nothing on the screen\nat step 2: tap({"text":"nothing"})',
-    });
-    expect(done).toEqual(['tap Send', 'tap nothing', 'stop']);
-  });
-
-  it('names only the innermost of steps within steps, and once', async () => {
-    const [story] = load().register((of) =>
-      of('fails', async (app) => {
-        await app.setSwitch({ text: 'Dark' }, true, async () => {
-          await app.tap({ text: 'nothing' });
-        });
-      }),
-    );
-    expect(await failureOf(story.run)).toMatchObject({
-      message: 'no nothing on the screen\nat step 2: tap({"text":"nothing"})',
-    });
-  });
-
-  it('leaves the steps a step was given out of its name', async () => {
-    const [story] = load().register((of) =>
-      of('fails', async (app) => {
-        await app.setSwitch({ text: 'Dark' }, true, () => Promise.reject(new Error('gave up')));
-      }),
-    );
-    expect(await failureOf(story.run)).toMatchObject({
-      message: 'gave up\nat step 1: setSwitch({"text":"Dark"}, true)',
-    });
-  });
-
-  it('fails with what was thrown when that is no error', async () => {
-    const { register, done } = load();
-    const [story] = register((of) =>
-      of('fails', async (app) => {
-        await app.tap({ text: 'words' });
-      }),
-    );
-    expect(await failureOf(story.run)).toBe('only words');
-    expect(done).toContain('stop');
-  });
-
-  it('fails when the app asked an outside host nobody listed, and still stops the app', async () => {
-    const { register, phone, done } = load();
-    const [story] = register((of) =>
-      of('asks around', async () => {
-        phone().refused.push('https://tracker.example');
-      }),
-    );
-    expect(String(await failureOf(story.run))).toContain('https://tracker.example');
-    expect(done).toEqual(['stop']);
-  });
-});
-
-describe('a story that cannot run everywhere', () => {
-  it('runs on Android alone, and is skipped on an iPhone with why', async () => {
-    const { register, phone, done } = load();
-    const [story] = register((of) => of.onAndroid('back key', 'an iPhone has none', noSteps));
-    if (phoneIs === 'android') {
-      expect(story).toMatchObject({ name: 'back key', skipped: false });
-      await story.run();
-      expect(phone().build).toBe('debug');
-      expect(done).toEqual(['stop']);
-    } else {
-      expect(story).toMatchObject({
-        name: 'back key [Android only: an iPhone has none]',
-        skipped: true,
-      });
-      expect(story.run()).toBeUndefined();
-    }
-  });
-
-  it('runs on an iPhone alone, and is skipped on Android with why', async () => {
-    const { register, done } = load();
-    const [story] = register((of) => of.onIphone('share sheet', 'Android saves it', noSteps));
-    if (phoneIs === 'ios') {
-      expect(story).toMatchObject({ name: 'share sheet', skipped: false });
-      await story.run();
-      expect(done).toEqual(['stop']);
-    } else {
-      expect(story).toMatchObject({
-        name: 'share sheet [iPhone only: Android saves it]',
-        skipped: true,
-      });
-      expect(story.run()).toBeUndefined();
-    }
-  });
-
-  it('runs on a release build when it is about one', async () => {
-    const { register, phone } = load();
-    const [story] = register((of) => of.onReleaseBuild('no test links', noSteps));
-    expect(story).toMatchObject({ name: 'no test links', skipped: false });
-    await story.run();
-    expect(phone().build).toBe('release');
-  });
-
-  it('runs on a release build on Android alone when it is about both', async () => {
-    const { register, phone } = load();
-    const [story] = register((of) => of.onReleaseBuild.onAndroid('both', 'as above', noSteps));
-    expect(story.skipped).toBe(phoneIs === 'ios');
-    if (phoneIs === 'android') {
-      await story.run();
-      expect(phone().build).toBe('release');
-    }
-  });
-
-  it('runs on a release build on an iPhone alone when it is about both', async () => {
-    const { register, phone } = load();
-    const [story] = register((of) => of.onReleaseBuild.onIphone('both', 'as above', noSteps));
-    expect(story.skipped).toBe(phoneIs === 'android');
-    if (phoneIs === 'ios') {
-      await story.run();
-      expect(phone().build).toBe('release');
-    }
-  });
-
-  it('is skipped with why when it needs a physical phone or what nobody has', () => {
-    const skipped = load().register((of) => {
-      of.needsPhone('scanning', 'a camera');
-      of.blocked('a card', 'a card processor');
-    });
-    expect(skipped).toMatchObject([
-      { name: 'scanning [needs a physical phone: a camera]', skipped: true },
-      { name: 'a card [blocked: a card processor]', skipped: true },
-    ]);
-    for (const { run } of skipped) expect(run()).toBeUndefined();
-  });
-});
 
 describe('the app a story starts', () => {
   it('is Blink', async () => {
-    const app = await load().app();
+    const app = load().app();
     expect(app.load()).toBe(jest.requireActual('@app/app').App);
   });
 
   it('has the local backend in place of staging, and production out of reach', async () => {
-    const app = await load().app();
+    const app = load().app();
     expect(app.standIns).toEqual({
       'https://api.staging.blink.sv': 'http://127.0.0.1:8082',
       'wss://ws.staging.blink.sv/graphql': 'ws://127.0.0.1:8082/graphqlws',
@@ -278,7 +64,7 @@ describe('the app a story starts', () => {
   });
 
   it('has it in place of production too, as a release build', async () => {
-    const app = await load().app('release');
+    const app = load().app('release');
     expect(app.standIns).toEqual({
       'https://api.staging.blink.sv': 'http://127.0.0.1:8082',
       'wss://ws.staging.blink.sv/graphql': 'ws://127.0.0.1:8082/graphqlws',
@@ -288,7 +74,7 @@ describe('the app a story starts', () => {
   });
 
   it('asks the backend and the fixtures where the run says they are', async () => {
-    const app = await load({
+    const app = load({
       STORY_BACKEND_PORT: '9001',
       STORY_FIXTURES_URL: 'http://127.0.0.1:9002',
     }).app();
@@ -298,14 +84,12 @@ describe('the app a story starts', () => {
   });
 
   it("finds each fixture's flow by its file", async () => {
-    const { fixtureFlows } = await load().app();
-    expect(fixtureFlows.account).toBe(
-      `${process.cwd()}/user-stories/adapter/fixtures/account.yaml`,
-    );
+    const { fixtureFlows } = load().app();
+    expect(fixtureFlows.account).toBe(resolve(__dirname, '../../adapter/fixtures/account.yaml'));
   });
 
   it('is answered by the test for a wallet’s mode and for the places on the map', async () => {
-    const { servers } = await load().app();
+    const { servers } = load().app();
     expect(Object.keys(servers)).toEqual([
       'https://staging.blink.sv/lnurlpay/',
       'http://localhost:8082/btcmap/',
@@ -320,8 +104,8 @@ describe('the app a story starts', () => {
   });
 
   it('reaches the wallet’s own network only with the wallet library switched on', async () => {
-    expect((await load().app()).reachable).toEqual([]);
-    const { reachable } = await load({ STORY_BREEZ_NODE: '/nowhere/index.js' }).app();
+    expect(load().app().reachable).toEqual([]);
+    const { reachable } = load({ STORY_BREEZ_NODE: '/nowhere/index.js' }).app();
     expect(reachable).toContain('.breez.technology');
     expect(reachable.filter((host) => host.includes('blink'))).toEqual([]);
   });
@@ -331,7 +115,7 @@ describe('what a story holds in its hands', () => {
   it('is the phone’s own to have, whether or not a proxy is in front of the backend', async () => {
     for (const settings of [{}, { STORY_PROXY_PORT: '8085' }]) {
       const { app, phone } = load(settings);
-      const { localFixtures } = await app();
+      const { localFixtures } = app();
       expect(await localFixtures?.hardware({ finger: 'enrolled' })).toEqual({});
       expect(phone().biometrics.enrolled).toBe(true);
     }
@@ -341,7 +125,7 @@ describe('what a story holds in its hands', () => {
 describe('a network fault', () => {
   it('is the phone’s own to apply, by name and from an account’s start', async () => {
     const { app, phone } = load();
-    const { localFixtures, onPhone } = await app();
+    const { localFixtures, onPhone } = app();
     expect(onPhone?.('account', { faults: 'currency-list', level: '1' })).toEqual({ level: '1' });
     expect(phone().faults.names).toEqual(['currency-list']);
     const turned = await localFixtures?.['network-fault']({ name: 'backend-down', on: 'true' });
@@ -351,7 +135,7 @@ describe('a network fault', () => {
 
   it('is gone with the next account, which starts on a whole network', async () => {
     const { app, phone } = load();
-    const { onPhone } = await app();
+    const { onPhone } = app();
     onPhone?.('account', { faults: 'backend-down' });
     expect(onPhone?.('invoice', { amount: '5' })).toEqual({ amount: '5' });
     expect(phone().faults.names).toEqual(['backend-down']);
@@ -366,7 +150,7 @@ describe('a person who refused the app their location for good', () => {
     [' behind the story proxy', { STORY_PROXY_PORT: '9100' }],
   ])('has done so on the phone itself%s, beside what the app is told', async (_where, settings) => {
     const { app, phone } = load(settings);
-    const { onPhone } = await app();
+    const { onPhone } = app();
     const asked = { name: 'dev-scenario', on: 'map:location-blocked' };
     expect(onPhone?.('dev-switch', { ...asked, on: 'map:location-error' })).toBeDefined();
     expect([...phone().permissions]).toEqual([]);
@@ -382,7 +166,7 @@ describe('behind the story proxy', () => {
   const proxied = () => load({ STORY_PROXY_PORT: '9100' });
 
   it('sends every address of the backend through the proxy', async () => {
-    const app = await proxied().app('release');
+    const app = proxied().app('release');
     expect(app.throughProxy).toBe(true);
     expect(app.standIns).toEqual({
       'http://localhost:8082': 'http://127.0.0.1:9100',
@@ -400,7 +184,7 @@ describe('behind the story proxy', () => {
 
   it('leaves the faults and the places on the map to the proxy', async () => {
     const { app, phone } = proxied();
-    const { localFixtures, onPhone, servers } = await app();
+    const { localFixtures, onPhone, servers } = app();
     expect(Object.keys(localFixtures ?? {})).toEqual(['hardware']);
     expect(onPhone?.('account', { faults: 'backend-down' })).toEqual({ faults: 'backend-down' });
     expect(phone().faults.names).toEqual([]);
@@ -421,6 +205,6 @@ describe('what a link asks that a store build has not', () => {
     ['lightning:lnbc1', null],
     ['no link at all', null],
   ])('%s: %s', async (link, why) => {
-    expect((await load().app()).debugOnly(link)).toBe(why);
+    expect(load().app().debugOnly(link)).toBe(why);
   });
 });

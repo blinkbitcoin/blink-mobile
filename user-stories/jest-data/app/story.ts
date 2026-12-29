@@ -1,22 +1,21 @@
-// Blink's part of the Jest data adapter: which app to start, where its fixtures are, and which
-// outside hosts its phone may reach. Everything a story does is in ../driver, and the flows
-// that log the app in are the Maestro ones (adapter/fixtures), named in the generated
+// Which app the Jest stories start, where its fixtures are, and which outside hosts its phone may
+// reach. The phone and what a story does on it are story-contract's (its docs/jest.md), and the
+// flows that log the app in are the Maestro ones (adapter/fixtures), named in the generated
 // fixture-flows.json from story-contract.config.mts.
 import { resolve } from 'node:path';
 import {
-  faultsFromStart,
-  type Network,
-  networkFaultFixture,
-} from '../../adapter/fixtures/network-fault.mts';
+  type AppUnderTest,
+  breakNetwork,
+  networkQuiet,
+  phone,
+  storiesOf,
+} from '@blinkbitcoin/story-contract/jest';
+import type { Network } from '@blinkbitcoin/story-contract/network';
+import { faultsFromStart, networkFaultFixture } from '../../adapter/fixtures/network-fault.mts';
 import { btcMap } from '../../adapter/network/btcmap.mts';
-import { type AppUnderTest, Driver } from '../driver/driver';
-import { type Phone, phone } from '../phone/phone';
-import { breakNetwork, networkQuiet } from '../phone/system';
 import fixtureFlows from '../stories/fixture-flows.json';
 import { hardware } from './hardware';
 import { blinkLnurlServer } from './lnurl-server';
-
-export { START_MS } from '../driver/driver';
 
 const BACKEND_PORT = process.env.STORY_BACKEND_PORT ?? '8082';
 /**
@@ -93,7 +92,10 @@ const blink: AppUnderTest = {
     return rest;
   },
   fixtureFlows: Object.fromEntries(
-    Object.entries(fixtureFlows).map(([name, flow]) => [name, resolve(process.cwd(), flow)]),
+    Object.entries(fixtureFlows).map(([name, flow]) => [
+      name,
+      resolve(__dirname, '../stories', flow),
+    ]),
   ),
   // Where the app looks up the country of its address. On an emulator these answer for the
   // machine it runs on; here they never answer, which the app treats as a region it cannot tell.
@@ -129,7 +131,7 @@ const blink: AppUnderTest = {
   // What the app asks of Blink's backend that the open-source backend run locally does not
   // have: the circles' welcome profile, and the card holder (the card's own test scenarios
   // answer the rest of the card). The phone's network answers a request for either with a
-  // GraphQL error the app takes quietly (phone/absent-fields.ts); refused by the backend's
+  // GraphQL error the app takes quietly; refused by the backend's
   // router, each was tried five times more and then put an error over the screen.
   absentOnBackend: ['welcomeProfile', 'cardHolder'],
   // What Blink's Firebase console sets, as a phone that fetches Remote Config gets it: every
@@ -166,31 +168,6 @@ const blink: AppUnderTest = {
     : [],
 };
 
-/** Names the story's step in a failure, as Maestro names the command that failed. */
-const stepped = (app: Driver): Driver => {
-  let step = 0;
-  return new Proxy(app, {
-    get(target, name) {
-      const member = Reflect.get(target, name, target) as unknown;
-      if (typeof member !== 'function') return member;
-      return async (...args: unknown[]) => {
-        step += 1;
-        const at = step;
-        try {
-          return await (member as (...given: unknown[]) => unknown).apply(target, args);
-        } catch (error) {
-          const shown = args
-            .filter((arg) => typeof arg !== 'function')
-            .map((arg) => JSON.stringify(arg));
-          if (error instanceof Error && !error.message.includes('\nat step '))
-            error.message += `\nat step ${at}: ${String(name)}(${shown.join(', ')})`;
-          throw error;
-        }
-      };
-    },
-  });
-};
-
 /**
  * The app as a store ships it. A release build starts on Blink's production servers, and has
  * none of the test links that send a debug build to the local backend. A test never reaches
@@ -208,77 +185,5 @@ const blinkReleased: AppUnderTest = {
     'wss://ws.blink.sv/graphql': `ws://127.0.0.1:${VIA_PORT}/graphqlws`,
   },
 };
-type Steps = (app: Driver) => Promise<void>;
 
-/** One story on a virtual phone of its own, on the platform this Jest project runs as. */
-export const story = (name: string, steps: Steps, build: Phone['build'] = 'debug'): void => {
-  it(name, async () => {
-    phone().platform = jest.requireActual('react-native').Platform.OS;
-    phone().build = build;
-    const app = new Driver(build === 'release' ? blinkReleased : blink);
-    try {
-      await steps(stepped(app));
-      // An outside host the app tried to reach, and no one said it may, fails the story.
-      expect(phone().refused).toEqual([]);
-    } finally {
-      await app.stop();
-    }
-  });
-};
-
-/**
- * A story about what only Android has or does: run there, skipped as an iPhone, with why (its
- * own step "I am on Android", or `androidOnly` in app/iphone.json).
- */
-story.onAndroid = (
-  name: string,
-  why: string,
-  steps: Steps,
-  build: Phone['build'] = 'debug',
-): void => {
-  if (jest.requireActual('react-native').Platform.OS === 'android') story(name, steps, build);
-  else it.skip(`${name} [Android only: ${why}]`, () => {});
-};
-
-/** A story about what only an iPhone does ("I am on an iPhone"): run there, skipped on Android. */
-story.onIphone = (
-  name: string,
-  why: string,
-  steps: Steps,
-  build: Phone['build'] = 'debug',
-): void => {
-  if (jest.requireActual('react-native').Platform.OS === 'ios') story(name, steps, build);
-  else it.skip(`${name} [iPhone only: ${why}]`, () => {});
-};
-
-/**
- * A story about the app as a store ships it (its plan needs what app/builds.json lists for a
- * release build): the same steps on the same phone, with a release build installed in place
- * of the debug build every other story runs on, as the Maestro flows do.
- */
-story.onReleaseBuild = Object.assign(
-  (name: string, steps: Steps): void => story(name, steps, 'release'),
-  {
-    onAndroid: (name: string, why: string, steps: Steps): void =>
-      story.onAndroid(name, why, steps, 'release'),
-    onIphone: (name: string, why: string, steps: Steps): void =>
-      story.onIphone(name, why, steps, 'release'),
-  },
-);
-
-/**
- * A story that needs what only a physical phone has, and that app/hardware.json does not say how
- * this phone is to have it: skipped, with why.
- */
-story.needsPhone = (name: string, why: string): void => {
-  it.skip(`${name} [needs a physical phone: ${why}]`, () => {});
-};
-
-/**
- * A story story-contract holds as blocked: it needs a backend or credentials that neither the
- * setup the stories run on (`contract.available`) nor this adapter (app/builds.json) has.
- * Skipped, with what it needs, as `story-contract run` leaves it out.
- */
-story.blocked = (name: string, why: string): void => {
-  it.skip(`${name} [blocked: ${why}]`, () => {});
-};
+export const story = storiesOf({ app: blink, released: blinkReleased });

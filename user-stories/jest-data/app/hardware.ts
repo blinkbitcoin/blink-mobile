@@ -2,7 +2,7 @@
 // reader, whose finger is enrolled. The generated test asks for it by the words of
 // app/hardware.json, as a fixture of the phone's own (`runFixture("hardware", …)`), where the
 // Maestro flow needs a person and a physical phone.
-import { type PlayedServer, phone } from '../phone/phone';
+import { type PlayedServer, phone } from '@blinkbitcoin/story-contract/jest';
 
 /**
  * An invoice for "A coffee" with no amount, on the test network, good for a hundred years and

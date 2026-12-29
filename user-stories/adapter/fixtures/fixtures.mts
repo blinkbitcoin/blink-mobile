@@ -1,18 +1,13 @@
 import { randomInt } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { FixtureParams } from '@blinkbitcoin/story-contract/dsl';
+import { type Network, proxyNetwork, startProxy } from '@blinkbitcoin/story-contract/network';
 import { btcMap } from '../network/btcmap.mts';
-import { startProxy } from '../network/proxy.mts';
 import { accountFixture } from './account.mts';
 import { devSwitchFixture } from './dev-switch.mts';
 import type { Backend } from './internal/backend.mts';
 import { type Exec, localBackend } from './local-backend.mts';
-import {
-  faultsFromStart,
-  type Network,
-  networkFaultFixture,
-  proxyNetwork,
-} from './network-fault.mts';
+import { faultsFromStart, networkFaultFixture } from './network-fault.mts';
 import { userFixture } from './people.mts';
 
 /*
@@ -66,7 +61,7 @@ export const settlePause = (): Promise<void> => sleep(500);
 
 /**
  * The fixtures against the backend the environment names. With STORY_PROXY_PORT set, the
- * story proxy listens there in front of that backend (network/proxy.mts): an app on an
+ * story proxy listens there in front of that backend (story-contract's own): an app on an
  * emulator is sent to it in place of the backend, which is what lets a story break the
  * network. The proxy also plays BTC Map, under /btcmap (network/btcmap.mts). A port that is
  * taken ends the service with the reason.

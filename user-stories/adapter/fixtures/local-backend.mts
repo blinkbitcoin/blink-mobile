@@ -63,7 +63,9 @@ const signDevAppCheckToken = (): string => {
     aud: [`projects/${FIREBASE_PROJECT_NUMBER}`],
     provider: 'debug',
     iss: `https://firebaseappcheck.googleapis.com/${FIREBASE_PROJECT_NUMBER}`,
-    iat: now,
+    // Issued a little ago: the backend refuses a token from the future, and its clock may be
+    // a little behind this computer's.
+    iat: now - 30,
     exp: now + 3600,
     jti: randomUUID(),
   };

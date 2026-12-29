@@ -2,8 +2,8 @@
  * What a story holds in its hands, in the words of hardware.json: that each word there puts
  * the phone in the state it names, and that a word nobody wrote is not passed over.
  */
-import { type PlayedServer, phone } from '../phone/phone';
-import { outOfTheBox } from '../phone/testing';
+import { type PlayedServer, phone } from '@blinkbitcoin/story-contract/jest';
+import { outOfTheBox } from '@blinkbitcoin/story-contract/jest/testing';
 import { hardware } from './hardware';
 import list from './hardware.json';
 

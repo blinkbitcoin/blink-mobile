@@ -11,7 +11,7 @@
 // as the real one does. Its other routes (a Lightning address, payment notes) are not played:
 // the wallet library asks those, and goes without, as before.
 import { createPublicKey, ECDH, verify } from 'node:crypto';
-import type { PlayedServer } from '../phone/phone';
+import type { PlayedServer } from '@blinkbitcoin/story-contract/jest';
 
 /** The app's own messages, and the wallet library's, which the server verifies alongside. */
 const APP_MESSAGE = 'blink-lnurl:v1';

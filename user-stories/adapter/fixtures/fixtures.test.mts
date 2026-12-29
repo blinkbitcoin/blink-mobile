@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { proxyNetwork } from '@blinkbitcoin/story-contract/network';
 import { blinkFixtures, fixturesFromEnv, settlePause } from './fixtures.mts';
-import { proxyNetwork } from './network-fault.mts';
 
 const NAMES = ['account', 'user', 'card', 'api-key', 'dev-switch', 'network-fault'];
 

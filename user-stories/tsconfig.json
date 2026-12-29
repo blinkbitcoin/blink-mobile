@@ -1,6 +1,6 @@
 {
   // Type checking of Blink's side of the story contract (the step library, its tests, the
-  // config, the Jest data adapter's generator and the tests of the scripts in dev/bin): `pnpm exec tsc -p user-stories` (make check-stories-steps).
+  // config and the tests of the scripts in dev/bin): `pnpm exec tsc -p user-stories` (make check-stories-steps).
   // The app's own tsconfig leaves this directory out.
   "compilerOptions": {
     "target": "esnext",
@@ -24,7 +24,6 @@
   },
   "include": [
     "adapter/**/*.mts",
-    "jest-data/compile/**/*.mts",
     "../dev/bin/**/*.mts",
     "story-contract.config.mts"
   ],
