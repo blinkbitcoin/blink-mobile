@@ -73,49 +73,9 @@ tags:
       "true": ${!output.storyContractExactCase}
     commands:
       - evalScript: ${true}
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Transfer
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Transfer
-- runFlow:
-    label: 'story-contract: case differs: "Transfer"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Transfer
-- extendedWaitUntil:
-    visible:
-      text: Transfer funds
-    timeout: 15000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Transfer funds
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    label: 'story-contract: case differs: "Transfer funds"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - evalScript: ${true}
-- waitForAnimationToEnd:
-    timeout: 5000
-- assertNotVisible:
-    text: Review transfer
+- assertVisible:
+    text: Transfer
+    enabled: false
 - runScript:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:

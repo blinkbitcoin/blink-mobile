@@ -20,6 +20,9 @@ export const SendFaultMode = {
   SlowThenDrop: 'slowThenDrop',
   /** The look for an earlier send fails, as with no connection. */
   HistoryDown: 'historyDown',
+  /** The send reaches the backend, its answer is dropped, and the look for it finds
+   *  nothing yet, as with a payment still settling. */
+  DropAnswerUnseen: 'dropAnswerUnseen',
 } as const;
 
 export type SendFaultMode = (typeof SendFaultMode)[keyof typeof SendFaultMode];

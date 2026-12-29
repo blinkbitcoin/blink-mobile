@@ -236,10 +236,9 @@ tags:
     from:
       text: Slide to send
     direction: RIGHT
-- pressKey: Home
 - launchApp:
     clearState: false
-    stopApp: false
+    stopApp: true
 - extendedWaitUntil:
     visible:
       text: Send

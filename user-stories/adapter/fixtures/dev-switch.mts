@@ -26,6 +26,7 @@ const SEND_FAULT_CHOICES: Readonly<Record<string, string>> = {
   drop: 'Drop the answer',
   fail: 'Fail before sending',
   history: 'Fail the history lookups',
+  'drop-unseen': 'Drop the answer, history empty',
 };
 
 /** The switches a step can name, by the row the developer screen shows for each. */

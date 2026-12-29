@@ -330,6 +330,9 @@ export default [
   Given('custodial send history lookups fail', () => [
     runFixture('dev-switch', { name: 'send-fault', on: 'history' }),
   ]),
+  Given('custodial sends drop the answer before the history shows them', () => [
+    runFixture('dev-switch', { name: 'send-fault', on: 'drop-unseen' }),
+  ]),
   Given('network fault injection is active', () => [], { requires: [backend('fault-injection')] }),
   Given('a restricted region gate is active', () => [], {
     fixtures: [fixture('dev-switch', { name: 'region-gate', on: 'true' })],

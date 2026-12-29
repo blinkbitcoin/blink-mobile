@@ -31,6 +31,7 @@ describe('send fault injection', () => {
       SendFaultMode.FailBeforeSend,
       SendFaultMode.SlowThenDrop,
       SendFaultMode.HistoryDown,
+      SendFaultMode.DropAnswerUnseen,
     ]);
   });
 

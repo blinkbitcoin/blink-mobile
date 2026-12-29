@@ -138,6 +138,59 @@ describe('the send fault link', () => {
     },
   );
 
+  it("drops a send's answer while the history does not show it yet", async () => {
+    setSendFaultMode(SendFaultMode.DropAnswerUnseen);
+
+    const { seen, reached } = run('intraLedgerPaymentSend');
+
+    expect((await seen).error).toEqual(new TypeError('Network request failed'));
+    expect(reached).toHaveBeenCalled();
+  });
+
+  it('answers the looks for a send with no transactions while the history does not show it', async () => {
+    setSendFaultMode(SendFaultMode.DropAnswerUnseen);
+    const tx = { __typename: 'Transaction', id: 'tx-1' };
+    const answer: ApolloLink.Result = {
+      data: {
+        me: {
+          id: 'me',
+          defaultAccount: {
+            walletById: { id: 'w', transactionsByPaymentHash: [tx] },
+            transactions: {
+              pageInfo: { hasNextPage: true, endCursor: 'c1' },
+              edges: [{ node: tx }],
+            },
+          },
+        },
+      },
+    };
+    const backend = new ApolloLink(
+      () =>
+        new Observable<ApolloLink.Result>((observer) => {
+          observer.next(answer);
+          observer.complete();
+        }),
+    );
+
+    const result = await new Promise<ApolloLink.Result>((resolve) => {
+      execute(
+        ApolloLink.from([faultLink(), backend]),
+        operation('sendAttemptsFromWallet', 'query'),
+        linkContext,
+      ).subscribe({ next: resolve });
+    });
+
+    expect(result.data).toEqual({
+      me: {
+        id: 'me',
+        defaultAccount: {
+          walletById: { id: 'w', transactionsByPaymentHash: [] },
+          transactions: { pageInfo: { hasNextPage: false, endCursor: null }, edges: [] },
+        },
+      },
+    });
+  });
+
   it('leaves every other operation alone, whatever the switch says', async () => {
     setSendFaultMode(SendFaultMode.FailBeforeSend);
 

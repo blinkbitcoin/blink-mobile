@@ -798,6 +798,7 @@ const SEND_FAULT_MODE_LABELS: Record<SendFaultMode, string> = {
   [SendFaultMode.FailBeforeSend]: 'Fail before sending',
   [SendFaultMode.SlowThenDrop]: 'Drop the answer after 90 s',
   [SendFaultMode.HistoryDown]: 'Fail the history lookups',
+  [SendFaultMode.DropAnswerUnseen]: 'Drop the answer, history empty',
 };
 
 /**
