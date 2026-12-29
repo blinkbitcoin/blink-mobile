@@ -19,5 +19,5 @@ Feature: As a Blink user, I want the guard to survive a restart, so that closing
     And I tap text "1"
     And I tap "Next"
     And I slide to send
-    And I background and return to the app
+    And I restart the app
     Then I see "Send" and "Receive"

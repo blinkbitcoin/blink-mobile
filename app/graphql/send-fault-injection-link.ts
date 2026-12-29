@@ -1,6 +1,6 @@
 import { ApolloLink } from '@apollo/client';
 import { getSendFaultMode, SendFaultMode } from '@app/config/send-fault-injection';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 /** The custodial payment mutations, by operation name. */
 const PAYMENT_MUTATIONS: ReadonlySet<string> = new Set([
@@ -72,6 +72,30 @@ const answerDropped = (
     };
   });
 
+/** A look's answer with no transaction in it: an empty list, or a connection's last page
+ *  with no edges, as before the send shows in the history. */
+const withoutTransactions = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(withoutTransactions);
+  if (!value || typeof value !== 'object') return value;
+  const entries = Object.entries(value).map(([key, inner]) => {
+    if (key === 'transactionsByPaymentHash' || key === 'edges') return [key, []];
+    if (key === 'pageInfo') return [key, { ...inner, hasNextPage: false, endCursor: null }];
+    return [key, withoutTransactions(inner)];
+  });
+  return Object.fromEntries(entries);
+};
+
+const historyUnseen = (
+  operation: ApolloLink.Operation,
+  forward: ApolloLink.ForwardFunction,
+): Observable<ApolloLink.Result> =>
+  forward(operation).pipe(
+    map((result) => ({
+      ...result,
+      data: withoutTransactions(result.data) as ApolloLink.Result['data'],
+    })),
+  );
+
 /** Whether the client may carry the link: a dev build talking to staging or local, only. */
 export const isSendFaultInjectionAvailable = (instanceId: string): boolean =>
   __DEV__ && (instanceId === 'Staging' || instanceId === 'Local');
@@ -87,12 +111,15 @@ const createSendFaultInjectionLink = (): ApolloLink =>
     const isLookup = SEND_LOOKUPS.has(name);
     const isLookupFailing = isLookup && mode === SendFaultMode.HistoryDown;
     if (isLookupFailing) return failed();
+    const isLookupUnseen = isLookup && mode === SendFaultMode.DropAnswerUnseen;
+    if (isLookupUnseen) return historyUnseen(operation, forward);
     if (!PAYMENT_MUTATIONS.has(name)) return forward(operation);
 
     switch (mode) {
       case SendFaultMode.FailBeforeSend:
         return failed();
       case SendFaultMode.DropAnswer:
+      case SendFaultMode.DropAnswerUnseen:
         return answerDropped(operation, forward, 0);
       case SendFaultMode.SlowThenDrop:
         return answerDropped(operation, forward, SLOW_DROP_DELAY_MS);

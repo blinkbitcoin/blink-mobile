@@ -8098,7 +8098,7 @@
         "name": "Gates and drains",
         "slug": "gates-and-drains"
       },
-      "title": "A pending region verdict shows a spinner",
+      "title": "Transfer waits for a pending region verdict",
       "file": "convert/convert-040.feature",
       "metadata": {},
       "tags": [
@@ -8107,7 +8107,7 @@
       "scenarios": [
         {
           "name": "Region check still pending",
-          "hash": "sha256:5029431b6869d7d5d042e038abb29911fa3e7e6b5b5aa86e757257a52e77ffe4"
+          "hash": "sha256:6a26d423a702ddd4e1a0f0b6b9afe27e25f5a4621df027fc698aa009c4ad90a1"
         }
       ],
       "hash": "sha256:e6097643736537ccaa48a8ac3ad97a9c4181088d67124083ed2afdc12a45add5",
@@ -25292,7 +25292,7 @@
       "file": "send/send-148.feature",
       "metadata": {},
       "tags": [
-        "@any"
+        "@custodial"
       ],
       "scenarios": [
         {
@@ -25377,7 +25377,7 @@
       "scenarios": [
         {
           "name": "Not found yet",
-          "hash": "sha256:3a8ff5b2c793236cf9b129d27da7862b45530d9e27701d61b0bde37df9ee69f7"
+          "hash": "sha256:1747f6fa624c1977c649d02b9810ca97318ca188de561607e74491f82adea6b9"
         }
       ],
       "hash": "sha256:7f257da8853cb47d3b2d04c03d5a9a4010e641d9136e105451a56fe016c7e1b0",
@@ -25512,7 +25512,7 @@
       "scenarios": [
         {
           "name": "After a restart",
-          "hash": "sha256:f536cf1a3f54e13f2eae6a081b63830135d76d4abb6d4bbc6988c5912eae3830"
+          "hash": "sha256:bbfb9221af01598c1b1de3f519bf86495e9564c104f9ff665e4df714f2dd6729"
         }
       ],
       "hash": "sha256:6ec75f0ae696abfb113cf7f2967914d20c2ddaff549a20ad20de3656f7fa6bd8",

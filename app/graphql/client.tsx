@@ -181,6 +181,10 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
         // only network error are managed globally
         // biome-ignore lint/suspicious/noConsole: deliberate network error report, asserted by the spec
         console.log(`[Network error]: ${error}`);
+        /** A superseded client speaks for an instance or token the app has left: a 401
+         *  from it, as from a profile fetch still in flight after a switch, would log out
+         *  the session that replaced it. */
+        if (cancelled) return;
         recordBlinkServiceTransportError(error);
         if (!hasNetworkErrorRef.current) {
           setNetworkError(error);

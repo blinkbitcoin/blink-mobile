@@ -352,6 +352,7 @@ describe('canonical step matchers', () => {
       ['Given custodial sends drop the answer', [], 'custodial'],
       ['Given custodial sends fail before sending', [], 'custodial'],
       ['Given custodial send history lookups fail', [], 'custodial'],
+      ['Given custodial sends drop the answer before the history shows them', [], 'custodial'],
       ['Given network fault injection is active', ['backend:fault-injection'], 'custodial'],
       ['Given a restricted region gate is active', [], 'custodial'],
       ['Given an unrestricted region is active', [], 'logged-out'],

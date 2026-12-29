@@ -650,6 +650,30 @@ describe('BlinkClient', () => {
       await act(() => lastErrorHandler()({ error: new Error('third failure') }));
       expect(screen.getByText('network error: third failure')).toBeTruthy();
     });
+
+    it('drops a network error from a client that was replaced', async () => {
+      const { rerender } = await renderClient();
+      const [replacedClientHandler] = mockErrorHandlers;
+
+      mockToken = 'new-token';
+      rerender(
+        <BlinkClient>
+          <Probe />
+        </BlinkClient>,
+      );
+      await waitFor(() => expect(screen.getByText('authed: true')).toBeTruthy());
+
+      const error = serverError(401);
+      await act(() => replacedClientHandler({ error }));
+
+      expect(consoleLog).toHaveBeenCalledWith(`[Network error]: ${error}`);
+      expect(screen.getByText('network error: none')).toBeTruthy();
+
+      await act(() => lastErrorHandler()({ error }));
+      expect(
+        screen.getByText('network error: Response not successful: Received status code 401'),
+      ).toBeTruthy();
+    });
   });
 
   describe('retry link', () => {

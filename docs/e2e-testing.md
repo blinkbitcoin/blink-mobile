@@ -117,6 +117,14 @@ make test-e2e-android
 
 Start Metro with `pnpm start`, which runs it on this checkout's port.
 
+On a fresh Android 36 AVD, the first focus on a text field opens "Try out your stylus", and
+Maestro's `inputText` types into that sheet instead of the field. Turn stylus handwriting
+off once per AVD, before the first run:
+
+```bash
+adb shell settings put secure stylus_handwriting_enabled 0
+```
+
 The script installs the APK, launches the app and runs the suite, once more on a failure.
 It runs on this checkout's own ports (`pnpm exec ports`), so two checkouts can run their
 suites side by side on two emulators; the APK keeps Metro's default port, and the launch

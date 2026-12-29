@@ -10,7 +10,7 @@ Feature: As a Blink user, I want no second payment while the first is unknown, s
 
   Scenario: Not found yet
     Given I am logged in to a custodial account
-    And custodial sends drop the answer
+    And custodial sends drop the answer before the history shows them
     And my Bitcoin Balance holds 100000 sats
     And I have contacts "maria"
     And I am on "Send"
