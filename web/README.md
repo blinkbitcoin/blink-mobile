@@ -21,10 +21,9 @@ The browser is the computer's Chrome. The options are in `@blinkbitcoin/story-co
 `docs/web.md`, and this app's settings in the `web` section of
 `user-stories/story-contract.config.mts`.
 
-`pnpm stories:web` needs a story-contract that has `run --web`. Until the version `package.json`
-pins does, run it from a checkout of shared-workflows:
-`node <shared-workflows>/packages/story-contract/dist/cli/main.mjs run --web --config
-user-stories/story-contract.config.mts`.
+Both need a story-contract that has `run --web` and `web-app`. Until the version `package.json`
+pins does, copy `packages/story-contract` of a shared-workflows checkout over
+`node_modules/@blinkbitcoin/story-contract`.
 
 Text in the system font needs Android's own fonts in `web/fonts/` (not in git), from any running
 emulator; without them it is drawn in another font, and the server says so:
@@ -37,33 +36,35 @@ done
 
 ## What is where
 
-|                                 |                                                                                                                                               |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `build.mts`, `metro.config.mts` | the bundle: the app's own Metro settings, with the stand-ins                                                                                  |
-| `stand-ins.mts`                 | which file stands in for which module, and who is told the app runs on Android                                                                |
-| `phone/`                        | what a phone does and a page cannot: storage, keychain, clipboard, permissions, camera, wallet library, Firebase, and the hosts the app knows |
-| `drawn/`                        | what is drawn by native code: the map, keyboard, blur, gradients, web views, the stack's header                                               |
-| `page/`                         | the page itself, `react-native` as the app sees it, touches, and the style rules a browser needs                                              |
-| `server.mts`                    | the page, the bundle, and the story proxy with the local backend behind it, all on one address                                                |
+The web build itself is `@blinkbitcoin/story-contract`'s (`docs/web-app.md` there): the bundle, the
+server, and what stands in for the phone. Here is only what is this app's own:
 
-A native library the app starts to use needs a row in `stand-ins.mts`: the build stops at a module
-it cannot bundle, and a call no stand-in answers fails by name (`strict` in `phone/phone.ts`).
+|                     |                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| `app.mts`           | the settings: fonts, the hosts the app knows, its environment, its own stand-ins       |
+| `setup.ts`          | what runs in the page before the app: its native modules, the LNURL server and Skia    |
+| `wallet.ts`         | the non-custodial wallet library, played; `address.ts` reads the addresses it is given |
+| `lnurl.ts`          | Blink's LNURL server, as far as the app asks it                                        |
+| `price-history.mts` | the price chart's data, which the local backend does not have                          |
+| `serve.sh`          | builds and serves on this checkout's ports                                             |
 
-`make check-stories-web` checks the types and runs the tests of what works without a page, at 100%
-coverage. The files that draw (`drawn/`, most of `page/`) and the small stand-ins have no test of
-their own: the stories are what proves them.
+A native library the app starts to use needs a stand-in, in the package or, when only this app
+has it, in `standIns` in `app.mts`: the build stops at a module it cannot bundle.
+
+`make check-stories-web` checks the types and runs the tests, at 100% coverage. `app.mts` and
+`setup.ts` have no test of their own: the build and the stories are what proves them.
 
 ## What it reaches
 
 Its own server, and nothing else: the run refuses every other host and lists it in
 `run-web.json`.
-The server passes the app's requests to the story proxy (`user-stories/adapter/network/proxy.mts`),
+The server passes the app's requests to the story proxy (`@blinkbitcoin/story-contract/network`),
 which has the local backend behind it and plays BTC Map. That is also how a story breaks the
 network: what the proxy drops, the page loses its connection for. A fault breaks the network for
 every page at once, so the stories with one run alone, after the rest
-(`web.exclusive` in the config). `phone/outside.ts` sends there what the app asks of the staging
+(`web.exclusive` in the config). `page.hosts` in `app.mts` sends there what the app asks of the staging
 servers and of BTC Map. The non-custodial wallet is played
-(`phone/wallet.ts`): a new, empty wallet with no key and no network, that can receive but not pay.
+(`wallet.ts`): a new, empty wallet with no key and no network, that can receive but not pay.
 
 ## What a green story does not say
 

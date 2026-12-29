@@ -18,3 +18,12 @@ export const fakeStorage = (): Storage => {
       key in kept ? { configurable: true, enumerable: true, value: kept[String(key)] } : undefined,
   });
 };
+
+/** What a page has and Node does not, as far as story-contract's phone asks when it loads. */
+export const fakePage = (): void => {
+  class XMLHttpRequest {
+    open() {}
+  }
+  const location = new URL('http://localhost:8083');
+  Object.assign(globalThis, { localStorage: fakeStorage(), location, XMLHttpRequest });
+};

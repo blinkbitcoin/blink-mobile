@@ -52,8 +52,7 @@ export default {
     // told the app and where the fixture service listens (pnpm stories:fixtures prints it).
     run: { env: { APP_ID: 'com.galoyapp' }, passEnv: ['STORY_FIXTURES_URL'] },
     // `pnpm stories:web` (web/README.md): the ready flows in a browser, on the app's web build
-    // that web/server.mts serves. The screen is the size of the Jest adapter's phone
-    // (jest-data/phone/screen.ts).
+    // that web/app.mts serves. The screen is the size of the Jest stories' phone.
     web: {
       url: `http://localhost:${process.env.WEB_PREVIEW_PORT ?? 8083}`,
       screen: { width: 390, height: 844, scale: 2, safeArea: { top: 47, bottom: 24 } },

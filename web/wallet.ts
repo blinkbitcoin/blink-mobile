@@ -2,10 +2,10 @@
 // reaching no network. The kinds, errors and requests are the phone package's own, so the
 // app's checks on them hold; what the app asks of a wallet is answered here, and a call nobody
 // wrote an answer for fails by name.
+
+import { files, store, strict } from '@blinkbitcoin/story-contract/web-app/phone';
 import * as library from '@breeztech/breez-sdk-spark-react-native/lib/module/generated/breez_sdk_spark.js';
 import { addressOf, depositAddress, madeFrom } from './address.ts';
-import files from './fs.ts';
-import { store, strict } from './phone.ts';
 
 export * from '@breeztech/breez-sdk-spark-react-native/lib/module/generated/breez_sdk_spark.js';
 
