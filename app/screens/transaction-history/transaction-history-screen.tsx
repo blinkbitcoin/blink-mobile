@@ -106,7 +106,8 @@ const LAYOUT_TRANSITION_MS = 200
 const CUSTODIAL_SEARCH_PAGE_SIZE = 100
 const CUSTODIAL_SEARCH_CAP = 1000
 
-/** Figma's filter button: a 32dp circle with a 20dp icon. */
+/** Figma's search button: a 20dp icon in the header's colour, on a 32dp accent circle only
+ *  while the filters are open. */
 const FILTER_BUTTON_SIZE = 32
 /** The native header already insets its right item by 16, more than the circle's 14 from the
  *  edge in Figma, so the 48dp box takes no room on the right and the rest on the left. */
@@ -190,12 +191,13 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
       headerRightNoGlass(() => (
         <GaloyIconButton
           {...testProps("transaction-history-filter-button")}
-          name="filter"
+          name="magnifying-glass"
           size={FILTER_BUTTON_SIZE}
           iconSize={20}
           touchPadding={FILTER_TOUCH_PADDING}
-          color={filtersOpen ? colors.backgroundDefault : colors.accent}
-          backgroundColor={filtersOpen ? colors.accent : colors.surfaceInteractive}
+          iconOnly={!filtersOpen}
+          color={filtersOpen ? colors.backgroundDefault : colors.textOnBackground}
+          backgroundColor={filtersOpen ? colors.accent : undefined}
           onPress={toggleFilters}
           accessibilityRole="button"
           accessibilityLabel={LL.TransactionScreen.filters()}
@@ -209,7 +211,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
     toggleFilters,
     colors.backgroundDefault,
     colors.accent,
-    colors.surfaceInteractive,
+    colors.textOnBackground,
     LL,
   ])
 
