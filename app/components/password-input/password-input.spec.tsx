@@ -75,6 +75,18 @@ describe('PasswordInput', () => {
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
 
+  it('is read out by a name of its own when it is given one', async () => {
+    const { getByLabelText, getByText, queryByLabelText } = await render(
+      <ContextForScreen>
+        <PasswordInput {...defaultProps} accessibilityLabel="Encryption password" />
+      </ContextForScreen>,
+    );
+
+    expect(getByText('Password')).toBeTruthy();
+    expect(getByLabelText('Encryption password')).toBeTruthy();
+    expect(queryByLabelText('Password')).toBeNull();
+  });
+
   it('hides the password and shows the eye icon by default', async () => {
     const { getByLabelText, getAllByTestId } = await render(
       <ContextForScreen>

@@ -13138,6 +13138,10 @@ type RootTranslation = {
 			 */
 			password: string
 			/**
+			 * E​n​c​r​y​p​t​i​o​n​ ​p​a​s​s​w​o​r​d
+			 */
+			encryptionPassword: string
+			/**
 			 * (​1​2​ ​c​h​a​r​a​c​t​e​r​s​ ​m​i​n​i​m​u​m​)
 			 */
 			passwordPlaceholder: string
@@ -27778,6 +27782,10 @@ export type TranslationFunctions = {
 			 * Password
 			 */
 			password: () => LocalizedString
+			/**
+			 * Encryption password
+			 */
+			encryptionPassword: () => LocalizedString
 			/**
 			 * (12 characters minimum)
 			 */

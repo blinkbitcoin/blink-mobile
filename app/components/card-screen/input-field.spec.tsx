@@ -150,6 +150,16 @@ describe('InputField', () => {
       expect(getByLabelText('Full name')).toBeTruthy();
     });
 
+    it('is read out by a name of its own when it is given one', async () => {
+      const { getByLabelText, getByText, queryByLabelText } = await render(
+        <InputField label="Spending" accessibilityLabel="Daily limit" value="5" editable />,
+      );
+
+      expect(getByText('Spending')).toBeTruthy();
+      expect(getByLabelText('Daily limit').props.value).toBe('5');
+      expect(queryByLabelText('Spending')).toBeNull();
+    });
+
     it('calls onChangeText when text changes', async () => {
       const onChangeText = jest.fn();
       const { getByLabelText } = await render(

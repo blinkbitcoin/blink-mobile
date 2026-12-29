@@ -11,6 +11,8 @@ import { BlinkIcon } from '../atomic/blink-icon';
 
 type PasswordInputProps = {
   label: string;
+  /** What a screen reader calls the field, which has the visible `label` right above it. */
+  accessibilityLabel?: string;
   value: string;
   onChangeText: (text: string) => void;
   onBlur?: () => void;
@@ -21,6 +23,7 @@ type PasswordInputProps = {
 
 export const PasswordInput: React.FC<PasswordInputProps> = ({
   label,
+  accessibilityLabel = label,
   value,
   onChangeText,
   onBlur,
@@ -47,7 +50,7 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
           onBlur={onBlur}
           placeholder={placeholder}
           placeholderTextColor={colors.textMuted}
-          accessibilityLabel={label}
+          accessibilityLabel={accessibilityLabel}
           secureTextEntry={secure}
           autoCapitalize="none"
           autoCorrect={false}
