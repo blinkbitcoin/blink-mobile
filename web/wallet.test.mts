@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { before, beforeEach, describe, it } from 'node:test';
-import { fakeStorage } from '../test-page.mts';
+import { fakePage, fakeStorage } from './test-page.mts';
 
 // The library's kinds, as far as the played wallet makes any: the package itself loads only
 // where React Native does.
@@ -28,6 +28,7 @@ const config = { lnurlDomain: 'pay.example' };
 const open = (seed?: object) => library.connect({ config, seed } as never);
 
 before(async () => {
+  fakePage();
   library = await import('./wallet.ts');
 });
 beforeEach(() => Object.assign(globalThis, { localStorage: fakeStorage() }));
@@ -151,8 +152,9 @@ describe('the library around it', () => {
     sparkSigner.uniffiDestroy();
     assert.equal((await library.getSparkStatus()).status, 'operational');
     library.initLogging();
+    const { files } = await import('@blinkbitcoin/story-contract/web-app/phone');
+    await files.mkdir('/logs');
     library.initLogging('/logs');
-    const files = (await import('./fs.ts')).default;
     assert.equal(await files.readFile('/logs/sdk.log'), 'the played wallet\n');
   });
 });

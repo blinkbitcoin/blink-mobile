@@ -1,5 +1,5 @@
 {
-  // Type checking of the app's web build: `pnpm exec tsc -p web` (make check-web).
+  // Type checking of the app's web build: `pnpm exec tsc -p web`.
   // The app's own tsconfig leaves this directory out: it is written for a browser and Node.
   "compilerOptions": {
     "target": "esnext",
