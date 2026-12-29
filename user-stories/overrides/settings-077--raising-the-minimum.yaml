@@ -1,0 +1,14 @@
+hash: sha256:a18846e583771e3dac1a28213fcffc51a0a715de9c608bb6398d3392f8e52a52
+# On an iPhone a tap on "Minimum amount (SAT)" lands on the first text that reads so: the title beside the field, not the
+# field of the same name. The field is tapped by what it shows instead, "100", which is what
+# a person sees in it. The story's own words are unchanged.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: tap, target: { kind: a11yLabel, value: Settings } }
+  - { kind: scroll, until: { kind: textMatches, value: 'Notifications: .*' } }
+  - { kind: tap, target: { kind: textMatches, value: 'Notifications: .*' } }
+  - { kind: expectVisible, target: { kind: text, value: Notification settings } }
+  - { kind: setSwitch, target: { kind: a11yLabel, value: Show splash screen }, on: true }
+  - { kind: type, text: '5000', target: { kind: text, value: '100' } }
+  - { kind: expectVisible, target: { kind: text, value: '5000' } }

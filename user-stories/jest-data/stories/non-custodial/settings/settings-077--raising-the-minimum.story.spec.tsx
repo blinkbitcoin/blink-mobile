@@ -13,6 +13,6 @@ story("settings-077: Raising the minimum", async (app) => {
   await app.setSwitch({ text: "Show splash screen" }, true, async () => {
 
   });
-  await app.type("5000", { text: "Minimum amount (SAT)" });
+  await app.type("5000", { text: "100" });
   await app.expectVisible({ text: "5000" });
 });

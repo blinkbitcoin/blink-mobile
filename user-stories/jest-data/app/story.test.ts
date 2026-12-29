@@ -51,11 +51,13 @@ describe('the app a story starts', () => {
   it('is Blink', async () => {
     const app = load().app();
     expect(app.load()).toBe(jest.requireActual('@app/app').App);
+    expect(app.ownSchemes).toEqual(['blink']);
   });
 
   it('has the local backend in place of staging, and production out of reach', async () => {
     const app = load().app();
     expect(app.standIns).toEqual({
+      'http://10.0.2.2:8082': 'http://127.0.0.1:8082',
       'https://api.staging.blink.sv': 'http://127.0.0.1:8082',
       'wss://ws.staging.blink.sv/graphql': 'ws://127.0.0.1:8082/graphqlws',
     });
@@ -66,6 +68,7 @@ describe('the app a story starts', () => {
   it('has it in place of production too, as a release build', async () => {
     const app = load().app('release');
     expect(app.standIns).toEqual({
+      'http://10.0.2.2:8082': 'http://127.0.0.1:8082',
       'https://api.staging.blink.sv': 'http://127.0.0.1:8082',
       'wss://ws.staging.blink.sv/graphql': 'ws://127.0.0.1:8082/graphqlws',
       'https://api.blink.sv': 'http://127.0.0.1:8082',

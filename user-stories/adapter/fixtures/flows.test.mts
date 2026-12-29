@@ -21,7 +21,8 @@ import { type AccountResult, accountFixture } from './account.mts';
 import { devSwitchFixture } from './dev-switch.mts';
 import type { Backend } from './internal/backend.mts';
 
-type Target = { pattern: string } | { id: string };
+/** What a flow names: by its text, or by its id, either a pattern. */
+type Target = { pattern: string } | { idPattern: string };
 type Command = string | Record<string, unknown>;
 type Outputs = Record<string, Record<string, string>>;
 type Reader = { runFlowFile: (app: unknown, file: string) => Promise<void> };
@@ -96,7 +97,7 @@ type Phone = {
 };
 
 const nameTarget = (target: Target): string =>
-  'id' in target ? `#${target.id}` : `"${target.pattern}"`;
+  'idPattern' in target ? `#${target.idPattern}` : `"${target.pattern}"`;
 
 const phoneWith = (outputs: Outputs, { platform = 'android', screen = [] }: Phone) => {
   const done: string[] = [];
@@ -105,6 +106,8 @@ const phoneWith = (outputs: Outputs, { platform = 'android', screen = [] }: Phon
     platform,
     outputs,
     tap: async (target: Target) => void done.push(`tap ${nameTarget(target)}`),
+    // A tap at a point of the element, which the flows use to put the cursor at a field's end.
+    tapField: async (target: Target) => void done.push(`tap ${nameTarget(target)}`),
     delay: async (ms: number) => void done.push(`wait ${ms} ms`),
     expectVisible: async (target: Target) => void done.push(`see ${nameTarget(target)}`),
     scroll: async (target: Target, direction: string) =>
@@ -122,8 +125,8 @@ const phoneWith = (outputs: Outputs, { platform = 'android', screen = [] }: Phon
       void done.push(`be at ${latitude}, ${longitude}`),
     isVisible: async (target: Target) =>
       screen.some((shown) =>
-        'id' in target
-          ? `#${target.id}` === shown
+        'idPattern' in target
+          ? `#${target.idPattern}` === shown
           : new RegExp(`^(?:${target.pattern})$`).test(shown),
       ),
     fixture: async (name: string, params: FixtureParams) => {
