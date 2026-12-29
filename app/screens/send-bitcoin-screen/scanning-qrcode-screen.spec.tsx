@@ -173,6 +173,7 @@ describe('ScanningQRCodeScreen', () => {
       expect.objectContaining({ rawInput: 'lnbc1qrcode', inputSource: 'qr' }),
       { sdk: null, network: mockSparkNetwork.Regtest },
       'blink.sv',
+      expect.any(Function),
     );
   });
 
@@ -194,6 +195,7 @@ describe('ScanningQRCodeScreen', () => {
       expect.objectContaining({ rawInput: 'sparkrt1qabc' }),
       { sdk, network: mockSparkNetwork.Regtest, accountId: 'sc-account-1' },
       'blink.sv',
+      expect.any(Function),
     );
   });
 
@@ -243,6 +245,7 @@ describe('ScanningQRCodeScreen', () => {
       expect.objectContaining({ lnurlDomains: [] }),
       expect.anything(),
       'blink.sv',
+      expect.any(Function),
     );
   });
 
@@ -263,6 +266,7 @@ describe('ScanningQRCodeScreen', () => {
       }),
       { sdk: null, network: mockSparkNetwork.Regtest },
       'blink.sv',
+      expect.any(Function),
     );
   });
 
@@ -463,15 +467,28 @@ describe('ScanningQRCodeScreen', () => {
    * says nothing about the code. Reporting it as an invalid QR sent a shopper, and the
    * ticket they filed, after a parser bug that was not there.
    */
-  it('tells the user the code could not be processed when the lnurl service fails', async () => {
+  it.each([
+    {
+      name: 'the lnurl service fails',
+      invalidReason: 'LnurlServiceError',
+      paymentType: 'lnurl',
+      code: 'https://za.wigroup.co/bill/172366037',
+    },
+    {
+      name: 'a Blink address cannot be checked',
+      invalidReason: 'DestinationUnverifiable',
+      paymentType: 'intraledger',
+      code: 'alice@blink.sv',
+    },
+  ])('tells the user the code could not be processed when $name', async (scenario) => {
     mockResolveDestination.mockResolvedValue({
       valid: false,
-      invalidReason: 'LnurlServiceError',
-      invalidPaymentDestination: { paymentType: 'lnurl' },
+      invalidReason: scenario.invalidReason,
+      invalidPaymentDestination: { paymentType: scenario.paymentType },
     });
 
     await renderScreen();
-    await fireScan('https://za.wigroup.co/bill/172366037');
+    await fireScan(scenario.code);
 
     await waitFor(() =>
       expect(alertSpy).toHaveBeenCalledWith(
@@ -960,6 +977,7 @@ describe('ScanningQRCodeScreen permissions, alerts and paste', () => {
           expect.objectContaining({ rawInput: 'lnbc1pasted' }),
           expect.anything(),
           'blink.sv',
+          expect.any(Function),
         ),
       );
     });

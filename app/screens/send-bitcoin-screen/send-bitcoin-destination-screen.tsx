@@ -9,6 +9,7 @@ import {
   useAccountDefaultWalletLazyQuery,
   useRealtimePriceQuery,
   useSendBitcoinDestinationQuery,
+  useUsernameAvailableLazyQuery,
 } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useAppConfig, useDisplayCurrency } from '@app/hooks';
@@ -82,6 +83,10 @@ gql`
         transactionsCount
       }
     }
+  }
+
+  query usernameAvailable($username: Username!) {
+    usernameAvailable(username: $username)
   }
 
   query accountDefaultWallet($walletCurrency: WalletCurrency, $username: Username!) {
@@ -214,6 +219,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   const [accountDefaultWalletQuery] = useAccountDefaultWalletLazyQuery({
     fetchPolicy: 'no-cache',
   });
+  const [usernameAvailableQuery] = useUsernameAvailableLazyQuery({ fetchPolicy: 'no-cache' });
 
   const [matchingContacts, setMatchingContacts] = useState<UserContact[]>([]);
 
@@ -322,6 +328,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
         },
         { sdk, network: sparkNetwork, accountId: connectedAccountId },
         lnAddressHostname,
+        usernameAvailableQuery,
       );
       logParseDestinationResult(wrappedDestination);
 
@@ -422,6 +429,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     [
       navigation,
       accountDefaultWalletQuery,
+      usernameAvailableQuery,
       dispatchDestinationStateAction,
       destinationState,
       contactHandleSet,

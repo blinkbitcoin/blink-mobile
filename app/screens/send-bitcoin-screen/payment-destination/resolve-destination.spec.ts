@@ -44,6 +44,7 @@ const baseParams = {
 };
 
 const lnAddressHostname = 'blink.sv';
+const usernameAvailableQuery = jest.fn() as never;
 /** What a self-custodial sender adds: pay over lightning, never over the ledger. */
 const selfCustodialParams = {
   ...baseParams,
@@ -66,6 +67,7 @@ describe('resolveDestination', () => {
         baseParams,
         { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
+        usernameAvailableQuery,
       );
 
       expect(mockParseDestination).toHaveBeenCalledTimes(1);
@@ -84,6 +86,7 @@ describe('resolveDestination', () => {
         baseParams,
         { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
+        usernameAvailableQuery,
       );
 
       expect(mockParseDestination).toHaveBeenNthCalledWith(1, baseParams);
@@ -103,6 +106,7 @@ describe('resolveDestination', () => {
         baseParams,
         { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
+        usernameAvailableQuery,
       );
 
       expect(mockParseDestination).toHaveBeenCalledTimes(1);
@@ -117,6 +121,7 @@ describe('resolveDestination', () => {
         { ...baseParams, rawInput: '  lnbc1...  ' },
         { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
+        usernameAvailableQuery,
       );
 
       expect(mockParseDestination).toHaveBeenCalledWith(baseParams);
@@ -130,6 +135,7 @@ describe('resolveDestination', () => {
         baseParams,
         { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
+        usernameAvailableQuery,
       );
 
       expect(mockParseSparkAddress).not.toHaveBeenCalled();
@@ -154,6 +160,7 @@ describe('resolveDestination', () => {
         { ...baseParams, rawInput: 'sparkrt1qabc' },
         { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
+        usernameAvailableQuery,
       );
 
       expect(mockParseSparkAddress).toHaveBeenCalledWith(
@@ -185,6 +192,7 @@ describe('resolveDestination', () => {
         { ...baseParams, rawInput: 'spark1qabc' },
         { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
+        usernameAvailableQuery,
       );
 
       expect(mockResolveSparkDestination).toHaveBeenCalledWith(sparkParsed);
@@ -207,6 +215,7 @@ describe('resolveDestination', () => {
         baseParams,
         { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
+        usernameAvailableQuery,
       );
 
       expect(mockParseDestination).toHaveBeenCalledWith(selfCustodialParams);
@@ -231,6 +240,7 @@ describe('resolveDestination', () => {
         baseParams,
         { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
+        usernameAvailableQuery,
       );
 
       const resolveLnAddress = mockResolveUsername.mock.calls[0][2];
@@ -255,6 +265,7 @@ describe('resolveDestination', () => {
         { ...baseParams, rawInput: '  sparkrt1qabc  ' },
         { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
+        usernameAvailableQuery,
       );
 
       expect(mockParseSparkAddress).toHaveBeenCalledWith(
@@ -280,6 +291,7 @@ describe('resolveDestination', () => {
         baseParams,
         { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
+        usernameAvailableQuery,
       );
 
       expect(mockWrapDestination).toHaveBeenCalledWith(invalid, fakeSdk);
@@ -297,6 +309,7 @@ describe('resolveDestination', () => {
       baseParams,
       { sdk: null, network: SparkNetwork.Regtest, accountId: 'sc-account-1' },
       lnAddressHostname,
+      usernameAvailableQuery,
     );
 
     expect(mockIsIssuedOnchainAddressOf).not.toHaveBeenCalled();
@@ -329,6 +342,7 @@ describe('resolveDestination: own on-chain address (self-custodial)', () => {
       { ...baseParams, rawInput: 'bc1pown' },
       session,
       lnAddressHostname,
+      usernameAvailableQuery,
     );
 
     expect(mockIsIssuedOnchainAddressOf).toHaveBeenCalledWith('sc-account-1', 'bc1pown');
@@ -346,6 +360,7 @@ describe('resolveDestination: own on-chain address (self-custodial)', () => {
       { ...baseParams, rawInput: 'bc1pown' },
       session,
       lnAddressHostname,
+      usernameAvailableQuery,
     );
 
     expect(result).toBe(onchain);
@@ -356,6 +371,7 @@ describe('resolveDestination: own on-chain address (self-custodial)', () => {
       { ...baseParams, rawInput: 'bc1pown' },
       { ...session, accountId: null },
       lnAddressHostname,
+      usernameAvailableQuery,
     );
 
     expect(mockIsIssuedOnchainAddressOf).not.toHaveBeenCalled();
@@ -367,7 +383,12 @@ describe('resolveDestination: own on-chain address (self-custodial)', () => {
     mockParseDestination.mockResolvedValue(invalid);
     mockResolveUsername.mockResolvedValue(invalid);
 
-    const result = await resolveDestination(baseParams, session, lnAddressHostname);
+    const result = await resolveDestination(
+      baseParams,
+      session,
+      lnAddressHostname,
+      usernameAvailableQuery,
+    );
 
     expect(mockIsIssuedOnchainAddressOf).not.toHaveBeenCalled();
     expect(result).toBe(invalid);
@@ -378,7 +399,7 @@ describe('resolveDestination: own on-chain address (self-custodial)', () => {
     mockParseDestination.mockResolvedValue(lightning);
     mockResolveUsername.mockResolvedValue(lightning);
 
-    await resolveDestination(baseParams, session, lnAddressHostname);
+    await resolveDestination(baseParams, session, lnAddressHostname, usernameAvailableQuery);
 
     expect(mockIsIssuedOnchainAddressOf).not.toHaveBeenCalled();
   });

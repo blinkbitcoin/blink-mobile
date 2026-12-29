@@ -96,6 +96,7 @@ jest.mock('@app/graphql/generated', () => ({
   })),
   useRealtimePriceQuery: jest.fn(() => ({})),
   useAccountDefaultWalletLazyQuery: jest.fn(() => [jest.fn()]),
+  useUsernameAvailableLazyQuery: jest.fn(() => [jest.fn()]),
 }));
 
 jest.mock('@app/screens/send-bitcoin-screen/payment-destination', () => ({

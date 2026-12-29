@@ -70,6 +70,11 @@ const SEND_FEE_OPS: ReadonlySet<string> = new Set([
   'onChainUsdTxFeeAsBtcDenominated',
 ]);
 
+const USERNAME_LOOKUP_OPS: ReadonlySet<string> = new Set([
+  'accountDefaultWallet',
+  'usernameAvailable',
+]);
+
 const SEND_LIMIT_OPS: ReadonlySet<string> = new Set([
   'sendBitcoinWithdrawalLimits',
   'sendBitcoinInternalLimits',
@@ -607,7 +612,7 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
     });
   },
   'send:username-outage': (op) =>
-    op.operationName === 'accountDefaultWallet' ? networkError() : null,
+    USERNAME_LOOKUP_OPS.has(op.operationName ?? '') ? networkError() : null,
   'account:migration-pending-deposit': (op) => {
     if (op.operationName !== 'migrationPendingDeposits') return null;
     const nowSec = Math.floor(Date.now() / 1000);
