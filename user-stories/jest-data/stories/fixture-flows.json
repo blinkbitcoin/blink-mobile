@@ -1,4 +1,4 @@
 {
-  "account": "user-stories/adapter/fixtures/account.yaml",
-  "dev-switch": "user-stories/adapter/fixtures/dev-switch.yaml"
+  "account": "../../adapter/fixtures/account.yaml",
+  "dev-switch": "../../adapter/fixtures/dev-switch.yaml"
 }

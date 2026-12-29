@@ -17,13 +17,8 @@ writeFileSync(join(folder, 'breez_sdk_spark_wasm.d.ts'), '');
 const { STORY_BREEZ_NODE, BREEZ_API_KEY } = process.env;
 process.env.STORY_BREEZ_NODE = join(folder, 'build.js');
 process.env.BREEZ_API_KEY = 'a key of this test';
-// Set up once more, as a run with the library on is from the start. The listeners for a promise
-// nobody handles are the computer's own and in place already: a second set would outlive this file.
+// Set up once more, as a run with the library on is from the start.
 jest.resetModules();
-jest.doMock('./system', () => ({
-  ...jest.requireActual('./system'),
-  installRejections: () => () => {},
-}));
 jest.requireActual('./setup');
 
 const restore = (name: string, value: string | undefined) => {

@@ -157,6 +157,12 @@ describe('localBackend', () => {
     const headers = sent[0]?.init.headers as Record<string, string>;
     assert.match(headers.Authorization ?? '', /^Basic /);
     assert.equal((headers.Appcheck ?? '').split('.').length, 3);
+    // The backend refuses a token from the future, and its clock may be a little behind.
+    const body = Buffer.from((headers.Appcheck ?? '').split('.')[1] ?? '', 'base64url');
+    const { iat, exp } = JSON.parse(String(body)) as { iat: number; exp: number };
+    const now = Date.now() / 1000;
+    assert.ok(iat < now - 5, `issued ${now - iat} s ago`);
+    assert.ok(exp > now + 60, `good for ${exp - now} s`);
     await assert.rejects(backend.createDeviceAccount(), /createDeviceAccount: HTTP 401/);
     await assert.rejects(backend.createDeviceAccount(), /createDeviceAccount: HTTP 502/);
     await assert.rejects(backend.createDeviceAccount(), /createDeviceAccount: HTTP 200/);

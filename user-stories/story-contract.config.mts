@@ -2,6 +2,12 @@
 // this directory are written by `pnpm stories:import`: edit them in blinkbitcoin/blink-stories,
 // never here. adapter/ (the step library), overrides/ and this file are Blink's own;
 // reports/ and ../.maestro/stories are written by `pnpm stories:report` and `stories:compile`.
+
+import builds from './jest-data/app/builds.json' with { type: 'json' };
+import exclusive from './jest-data/app/exclusive.json' with { type: 'json' };
+import hardware from './jest-data/app/hardware.json' with { type: 'json' };
+import iphone from './jest-data/app/iphone.json' with { type: 'json' };
+
 export default {
   source: {
     repo: 'blinkbitcoin/blink-stories',
@@ -48,6 +54,16 @@ export default {
     fixtureFlows: {
       account: 'adapter/fixtures/account.yaml',
       'dev-switch': 'adapter/fixtures/dev-switch.yaml',
+    },
+    // Each plan is a Jest test too, on story-contract's virtual phone (its docs/jest.md): what
+    // Blink's stories need besides is in jest-data/app, each list with its reasons.
+    jest: {
+      stories: 'jest-data/stories',
+      story: 'jest-data/app/story.ts',
+      exclusive,
+      releaseBuild: builds.release,
+      hardware: hardware.stories,
+      iphone,
     },
     // accept formats the step modules it moves into adapter/steps with the app's formatter.
     format: ['pnpm', 'exec', 'biome', 'format', '--write'],

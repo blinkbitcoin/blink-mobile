@@ -1,16 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { Rule } from '../network/rules.mts';
-import { FAULTS, faultsFromStart, networkFaultFixture, proxyNetwork } from './network-fault.mts';
-
-const recorded = () => {
-  const calls: (readonly Rule[] | 'quiet')[] = [];
-  const proxy = {
-    rules: (next: readonly Rule[]) => void calls.push(next),
-    quiet: async () => void calls.push('quiet'),
-  };
-  return { calls, network: proxyNetwork(proxy) };
-};
+import { proxyNetwork, type Rule } from '@blinkbitcoin/story-contract/network';
+import { FAULTS, faultsFromStart, networkFaultFixture } from './network-fault.mts';
 
 describe('FAULTS', () => {
   it('names what a story may break, each as a rule for the network', () => {
@@ -87,81 +78,21 @@ describe('the captcha GeeTest and Blink are played for', () => {
   });
 });
 
-describe('networkFaultFixture', () => {
-  it('turns a fault on, a second beside it, and one off again', async () => {
-    const { calls, network } = recorded();
-    const fixture = networkFaultFixture(network);
-    assert.deepEqual(await fixture({ name: 'backend-down', on: 'true' }), { on: 'backend-down' });
-    assert.deepEqual(await fixture({ name: 'currency-list', on: 'true' }), {
-      on: 'backend-down,currency-list',
+describe('the fixture and an account that starts with a fault', () => {
+  it('put Blink’s own faults in effect, each by its name', async () => {
+    const turned: (readonly Rule[])[] = [];
+    const network = proxyNetwork({
+      rules: (next) => void turned.push(next),
+      quiet: async () => {},
     });
-    assert.deepEqual(await fixture({ name: 'backend-down', on: 'false' }), { on: 'currency-list' });
-    // A fault comes on once the app's requests are at rest; one going off waits for nothing.
-    assert.deepEqual(calls, [
-      'quiet',
-      [FAULTS['backend-down']],
-      'quiet',
-      [FAULTS['backend-down'], FAULTS['currency-list']],
-      [FAULTS['currency-list']],
-    ]);
-    assert.deepEqual(network.on(), ['currency-list']);
-  });
-
-  it('keeps a fault that is already on as one', async () => {
-    const { calls, network } = recorded();
+    faultsFromStart(network, 'currency-list');
     const fixture = networkFaultFixture(network);
-    await fixture({ name: 'backend-down', on: 'true' });
-    assert.deepEqual(await fixture({ name: 'backend-down', on: 'true' }), { on: 'backend-down' });
-    assert.deepEqual(calls.at(-1), [FAULTS['backend-down']]);
-  });
-
-  it('fails on a fault it does not know, and on anything but true or false', async () => {
-    const fixture = networkFaultFixture(recorded().network);
-    await assert.rejects(
-      fixture({ name: 'solar-flare', on: 'true' }),
-      /network-fault: no fault "solar-flare" \(backend-down, currency-list, receive-address-create, two-factor-removal-refused, captcha-challenge, captcha-passed\)/,
-    );
-    await assert.rejects(fixture({ on: 'true' }), /network-fault: no fault "undefined"/);
-    await assert.rejects(
-      fixture({ name: 'backend-down', on: 'maybe' }),
-      /network-fault: on must be true or false, not "maybe"/,
-    );
-  });
-
-  it('fails with what to start when nothing stands between the app and the backend', async () => {
-    await assert.rejects(
-      networkFaultFixture(null)({ name: 'backend-down', on: 'true' }),
-      /network-fault: no story proxy is running: start the fixtures with STORY_PROXY_PORT set \(pnpm stories:fixtures sets it\)/,
-    );
-  });
-});
-
-describe('faultsFromStart', () => {
-  it('makes the network whole when a flow asks for none, and is nothing without a proxy', async () => {
-    const { calls, network } = recorded();
-    await networkFaultFixture(network)({ name: 'backend-down', on: 'true' });
-    faultsFromStart(network, undefined);
-    assert.deepEqual(calls.at(-1), []);
-    assert.deepEqual(network.on(), []);
-    faultsFromStart(null, undefined);
-  });
-
-  it('turns on the faults a flow starts with, and no other', async () => {
-    const { calls, network } = recorded();
-    await networkFaultFixture(network)({ name: 'backend-down', on: 'true' });
-    faultsFromStart(network, 'currency-list,receive-address-create');
-    assert.deepEqual(calls.at(-1), [FAULTS['currency-list'], FAULTS['receive-address-create']]);
-    assert.deepEqual(network.on(), ['currency-list', 'receive-address-create']);
-  });
-
-  it('fails on a fault it does not know, and on any fault without a proxy', () => {
-    assert.throws(
-      () => faultsFromStart(recorded().network, 'solar-flare'),
-      /network-fault: no fault "solar-flare"/,
-    );
-    assert.throws(
-      () => faultsFromStart(null, 'currency-list'),
-      /network-fault: no story proxy is running/,
-    );
+    assert.deepEqual(await fixture({ name: 'backend-down', on: 'true' }), {
+      on: 'currency-list,backend-down',
+    });
+    assert.deepEqual(turned, [
+      [FAULTS['currency-list']],
+      [FAULTS['currency-list'], FAULTS['backend-down']],
+    ]);
   });
 });

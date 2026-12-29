@@ -22,6 +22,7 @@ const webCrypto: Pick<typeof subtle, 'importKey' | 'sign'> = subtle;
 /** Blink's Firebase project: the issuer and audience the gateway expects. */
 export const FIREBASE_PROJECT_NUMBER = '72279297366';
 const TOKEN_LIFETIME_SECONDS = 60 * 60;
+const CLOCK_LEEWAY_SECONDS = 30;
 
 /** The private RSA key, as core's jwks.json holds it. */
 export type LocalAppCheckKey = JWK & { kid: string };
@@ -47,7 +48,8 @@ export const signLocalAppCheckToken = async (
     aud: [`projects/${FIREBASE_PROJECT_NUMBER}`],
     provider: 'debug',
     iss: `https://firebaseappcheck.googleapis.com/${FIREBASE_PROJECT_NUMBER}`,
-    iat: issuedAt,
+    // A little ago: the gateway refuses a token from the future, and its clock may be behind.
+    iat: issuedAt - CLOCK_LEEWAY_SECONDS,
     exp: issuedAt + TOKEN_LIFETIME_SECONDS,
     jti,
   };

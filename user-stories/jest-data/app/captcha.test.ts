@@ -1,7 +1,8 @@
 /* GeeTest's captcha, as the app meets it: the window it opens over the app, and what a person does there. */
+
+import { phone } from '@blinkbitcoin/story-contract/jest';
+import { outOfTheBox } from '@blinkbitcoin/story-contract/jest/testing';
 import { NativeEventEmitter, NativeModules } from 'react-native';
-import { phone } from './phone';
-import { outOfTheBox } from './testing';
 
 beforeEach(outOfTheBox);
 

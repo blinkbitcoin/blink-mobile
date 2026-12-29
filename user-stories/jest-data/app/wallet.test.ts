@@ -6,8 +6,8 @@
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { diskPath, factoryReset, killApp, phone } from './phone';
-import { breakNetwork } from './system';
+import { breakNetwork, diskPath, phone } from '@blinkbitcoin/story-contract/jest';
+import { factoryReset, killApp } from '@blinkbitcoin/story-contract/jest/testing';
 
 const TYPES = `
 /** The wallet's settings. */
@@ -263,7 +263,7 @@ describe('an app that is killed', () => {
     killApp();
     expect(await isPending(connecting)).toBe(true);
     expect(asked('disconnect')).toHaveLength(1);
-    expect(phone().running.wallets.size).toBe(0);
+    expect(phone().running.connections.size).toBe(0);
   });
 
   it('is not told that its wallet could not connect', async () => {

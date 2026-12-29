@@ -2,13 +2,12 @@ import type { Config } from 'jest';
 import stories from './jest.config.ts';
 
 /**
- * The Jest data adapter's own tests: that the driver, the virtual phone and the app's part of
- * them do what the stories take for granted, and above all that they fail when they should.
- * They need no backend and no network. As the stories do, every test runs as either phone, so
- * a branch only one of them takes counts as covered once.
+ * The tests of Blink's part of the Jest stories (app/): that what stands in for GeeTest, the
+ * wallet library and Blink's servers does what a story takes for granted, and fails when it
+ * should. They need no backend and no network. As the stories do, every test runs as either
+ * phone. The virtual phone and its driver have tests of their own, in story-contract.
  *
- * `make check-stories-data-adapter` runs them. The generator (compile/) is Node code and has
- * node:test tests of its own, in the same target.
+ * `make check-stories-data-adapter` runs them.
  */
 // Many of these tests wait for something that never comes, to see the driver say so. A story
 // gives the app 15 seconds and more; here it is known beforehand, so half a second will do.
@@ -21,18 +20,16 @@ const config: Config = {
   forceExit: true,
   projects: (stories.projects as Config[]).map((project) => ({
     ...project,
-    testRegex: '/user-stories/jest-data/(driver|phone|app)/.*\\.test\\.tsx?$',
+    testRegex: '/user-stories/jest-data/app/.*\\.test\\.tsx?$',
   })),
   collectCoverage: true,
   coverageDirectory: 'user-stories/.cache/coverage-jest-data',
   coverageReporters: ['text', 'json'],
   collectCoverageFrom: [
-    'user-stories/jest-data/{driver,phone,app}/**/*.{ts,tsx,cjs}',
-    '!**/*.test.{ts,tsx}',
-    '!user-stories/jest-data/driver/test-app.tsx',
-    // Only which library gets which stand-in. Jest never measures a file it sets tests up with;
-    // setup.test.ts holds it instead.
-    '!user-stories/jest-data/phone/setup.ts',
+    'user-stories/jest-data/app/**/*.ts',
+    '!**/*.test.ts',
+    // Only which library gets which stand-in. Jest never measures a file it sets tests up with.
+    '!user-stories/jest-data/app/setup.ts',
   ],
   coverageThreshold: { global: { lines: 100, branches: 100, functions: 100, statements: 100 } },
 };

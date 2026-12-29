@@ -12,7 +12,7 @@
  */
 import fs from 'node:fs';
 import { join } from 'node:path';
-import { diskPath, never, phone, processOf, strict } from './phone';
+import { diskPath, never, phone, processOf, strict } from '@blinkbitcoin/story-contract/jest';
 
 type Direction = 'toComputer' | 'toPhone';
 type Fields = Map<string, string>;
@@ -369,7 +369,7 @@ export const wallet = (computerEntry: string) => {
       disconnect();
       return never();
     }
-    phone().running.wallets.add({ close: disconnect });
+    phone().running.connections.add({ close: disconnect });
     return onPhone(sdk, 'BreezSdk');
   };
 

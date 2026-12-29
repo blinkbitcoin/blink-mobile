@@ -4,9 +4,9 @@
  * since the app hides that button on an iPhone; this is what says the phone carries it.
  */
 import { CredentialError } from '@app/screens/self-custodial/onboarding/hooks/use-credential-backup';
+import { phone } from '@blinkbitcoin/story-contract/jest';
+import { factoryReset, outOfTheBox, startWith } from '@blinkbitcoin/story-contract/jest/testing';
 import { Platform } from 'react-native';
-import { factoryReset, phone } from './phone';
-import { outOfTheBox, startWith } from './testing';
 
 const PHRASE =
   'abandon ability able about above absent absorb abstract absurd abuse access accident';

@@ -1,4 +1,4 @@
-import { phone, type SystemDialog, strict } from './phone';
+import { phone, type SystemDialog, strict } from '@blinkbitcoin/story-contract/jest';
 
 /**
  * GeeTest's captcha (@blinkbitcoin/react-native-geetest-module): set up when a screen that may
