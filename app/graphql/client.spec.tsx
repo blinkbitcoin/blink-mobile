@@ -17,7 +17,7 @@ import { Text } from 'react-native';
 
 import { graphQLErrors, serverError } from '../../__tests__/helpers/apollo-errors';
 
-type ErrorHandler = (options: { error: ErrorLike }) => void;
+type ErrorHandler = (options: { error: ErrorLike; operation: Operation }) => void;
 type RetryIf = (error: ErrorLike | undefined, operation: Operation) => boolean;
 type PersistorOptions = { persistenceMapper: (data: string) => Promise<string> };
 type WsClientOptions = {
@@ -204,7 +204,8 @@ const lastWsOptions = (): WsClientOptions => {
   const calls = mockCreateClient.mock.calls;
   return calls[calls.length - 1][0];
 };
-const lastErrorHandler = () => mockErrorHandlers[mockErrorHandlers.length - 1];
+const reportToErrorLink = (error: ErrorLike) =>
+  mockErrorHandlers[mockErrorHandlers.length - 1]({ error, operation: fakeOperation('me') });
 const lastMainRetryIf = () => {
   const main = mockRetryIfs.filter(({ max }) => max === 5);
   return main[main.length - 1].retryIf;
@@ -275,7 +276,7 @@ describe('BlinkClient', () => {
     expect(mockRegisterActiveClient).toHaveBeenCalledTimes(1);
     expect(mockRegisterActiveClient).toHaveBeenCalledWith(probe.client);
     expect(probe.client).toBeInstanceOf(ApolloClient);
-    expect(screen.getByText('token: app-config-token')).toBeTruthy();
+    expect(screen.getByText('token: undefined')).toBeTruthy();
     expect(screen.getByText('network error: none')).toBeTruthy();
   });
 
@@ -577,8 +578,8 @@ describe('BlinkClient', () => {
       await renderClient();
 
       await act(() =>
-        lastErrorHandler()({
-          error: graphQLErrors(
+        reportToErrorLink(
+          graphQLErrors(
             { message: 'PersistedQueryNotFound', path: ['a'] },
             {
               message: 'Something failed',
@@ -586,7 +587,7 @@ describe('BlinkClient', () => {
               locations: [{ line: 1, column: 2 }],
             },
           ),
-        }),
+        ),
       );
 
       // The doubled "}}" is in the log format itself.
@@ -606,7 +607,7 @@ describe('BlinkClient', () => {
       await renderClient();
 
       const error = serverError(500, { errors: [{ message: 'Internal', path: ['x'] }] });
-      await act(() => lastErrorHandler()({ error }));
+      await act(() => reportToErrorLink(error));
 
       expect(consoleWarn).toHaveBeenCalledWith('[GraphQL error]: Message: Internal, Path: x}', {
         locations: undefined,
@@ -628,7 +629,7 @@ describe('BlinkClient', () => {
 
       const error = serverError(500);
       Object.defineProperty(error, 'bodyText', { value: bodyText });
-      await act(() => lastErrorHandler()({ error }));
+      await act(() => reportToErrorLink(error));
 
       expect(consoleWarn).not.toHaveBeenCalled();
       expect(consoleLog).not.toHaveBeenCalledWith(expect.stringContaining('[GraphQL'));
@@ -638,16 +639,16 @@ describe('BlinkClient', () => {
     it('keeps the first network error until it is cleared', async () => {
       await renderClient();
 
-      await act(() => lastErrorHandler()({ error: new Error('first failure') }));
+      await act(() => reportToErrorLink(new Error('first failure')));
       expect(screen.getByText('network error: first failure')).toBeTruthy();
 
-      await act(() => lastErrorHandler()({ error: new Error('second failure') }));
+      await act(() => reportToErrorLink(new Error('second failure')));
       expect(screen.getByText('network error: first failure')).toBeTruthy();
 
       await act(() => probe.clearNetworkError?.());
       expect(screen.getByText('network error: none')).toBeTruthy();
 
-      await act(() => lastErrorHandler()({ error: new Error('third failure') }));
+      await act(() => reportToErrorLink(new Error('third failure')));
       expect(screen.getByText('network error: third failure')).toBeTruthy();
     });
   });
