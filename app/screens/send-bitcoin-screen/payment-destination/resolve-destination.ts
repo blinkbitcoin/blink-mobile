@@ -1,6 +1,10 @@
+import { validateUsername } from '@app/components/set-lightning-address-modal/username-validation';
+import type { UsernameAvailableLazyQueryHookResult } from '@app/graphql/generated';
 import { parseSparkAddress } from '@app/self-custodial/bridge';
 import { wrapDestination } from '@app/self-custodial/payment-details/wrap-destination';
 import { isIssuedOnchainAddressOf } from '@app/self-custodial/storage/onchain-address';
+import { isPhoneNumber } from '@app/utils/phone';
+import { withTimeout } from '@app/utils/with-timeout';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 import type { BreezSdkInterface, Network } from '@breeztech/breez-sdk-spark-react-native';
 
@@ -11,7 +15,7 @@ import {
   type ParseDestinationParams,
   type ParseDestinationResult,
 } from './index.types';
-import { resolveUsername } from './resolve-username';
+import { intraledgerHandle, resolveUsername } from './resolve-username';
 import { resolveSparkDestination } from './spark';
 
 export type SparkSession = {
@@ -57,6 +61,7 @@ export const resolveDestination = async (
   rawParams: ParseDestinationParams,
   session: SparkSession,
   lnAddressHostname: string,
+  usernameAvailableQuery: UsernameAvailableLazyQueryHookResult[0],
 ): Promise<ParseDestinationResult> => {
   const params = { ...rawParams, rawInput: rawParams.rawInput.trim() };
   const { sdk, network, accountId } = session;
@@ -67,7 +72,8 @@ export const resolveDestination = async (
         ...params,
         preferLnurlForInternalHandles: true,
       });
-      return lnurlResult.valid ? lnurlResult : parsed;
+      if (lnurlResult.valid) return lnurlResult;
+      return checkUnresolvedUsername(parsed, lnurlResult, usernameAvailableQuery);
     }
     return parsed;
   }
@@ -93,16 +99,77 @@ export const resolveDestination = async (
   const resolved = await resolveUsername(parsed, lnAddressHostname, (rawInput) =>
     parseDestination({ ...selfCustodialParams, rawInput }),
   );
-  const destination = mapInternalLnurlError(resolved, lnAddressHostname, params.lnurlDomains);
+  const destination = await mapInternalLnurlError(
+    resolved,
+    lnAddressHostname,
+    params.lnurlDomains,
+    usernameAvailableQuery,
+  );
   const checked = await rejectOwnOnchainAddress(destination, accountId);
   return wrapDestination(checked, sdk);
 };
 
-const mapInternalLnurlError = (
+/** How long the sender waits for the backend after the address server already failed. */
+export const USERNAME_LOOKUP_TIMEOUT_MS = 10_000;
+
+/** The backend refuses to look up a name it would never have given out, so there is no
+ *  point in asking. A phone number is a handle too, and the backend takes it with "+", with
+ *  "00" or with neither. */
+const canBeHandle = (handle: string): boolean =>
+  validateUsername(handle).valid || isPhoneNumber(`+${handle.replace(/^(\+|00)/, '')}`);
+
+/**
+ * Why a username did not resolve when the address server gave no usable answer. The server
+ * replies the same way for a name nobody holds as for its own failure, so the backend is
+ * asked instead: it checks both account types. Only a name it confirms as free, or one no
+ * account can have, does not exist; a taken name, an error or no answer in time leaves the
+ * payee unverified.
+ */
+const unresolvedUsernameReason = async (
+  username: string,
+  usernameAvailableQuery: UsernameAvailableLazyQueryHookResult[0],
+): Promise<
+  | typeof InvalidDestinationReason.UsernameDoesNotExist
+  | typeof InvalidDestinationReason.DestinationUnverifiable
+> => {
+  if (!canBeHandle(username)) return InvalidDestinationReason.UsernameDoesNotExist;
+  try {
+    const { data } = await withTimeout(
+      usernameAvailableQuery({ variables: { username } }),
+      USERNAME_LOOKUP_TIMEOUT_MS,
+      'Username lookup',
+    );
+    return data?.usernameAvailable === true
+      ? InvalidDestinationReason.UsernameDoesNotExist
+      : InvalidDestinationReason.DestinationUnverifiable;
+  } catch {
+    return InvalidDestinationReason.DestinationUnverifiable;
+  }
+};
+
+/**
+ * The backend holds no custodial account under this name, but it may still belong to a
+ * self-custodial one that the address server failed to serve.
+ */
+const checkUnresolvedUsername = async (
+  parsed: ParseDestinationResult,
+  lnurlResult: ParseDestinationResult,
+  usernameAvailableQuery: UsernameAvailableLazyQueryHookResult[0],
+): Promise<ParseDestinationResult> => {
+  const isServiceError =
+    !lnurlResult.valid && lnurlResult.invalidReason === InvalidDestinationReason.LnurlServiceError;
+  const handle = intraledgerHandle(parsed);
+  if (parsed.valid || !isServiceError || !handle) return parsed;
+  const invalidReason = await unresolvedUsernameReason(handle, usernameAvailableQuery);
+  return { ...parsed, invalidReason };
+};
+
+const mapInternalLnurlError = async (
   result: ParseDestinationResult,
   lnAddressHostname: string,
   lnurlDomains: readonly string[],
-): ParseDestinationResult => {
+  usernameAvailableQuery: UsernameAvailableLazyQueryHookResult[0],
+): Promise<ParseDestinationResult> => {
   if (result.valid) return result;
   const dest = result.invalidPaymentDestination;
   if (!dest || dest.paymentType !== PaymentType.Lnurl || !('lnurl' in dest)) return result;
@@ -127,7 +194,7 @@ const mapInternalLnurlError = (
   if (result.invalidReason === InvalidDestinationReason.LnurlServiceError) {
     return {
       valid: false,
-      invalidReason: InvalidDestinationReason.DestinationUnverifiable,
+      invalidReason: await unresolvedUsernameReason(handle, usernameAvailableQuery),
       invalidPaymentDestination: {
         valid: true,
         paymentType: PaymentType.Intraledger,

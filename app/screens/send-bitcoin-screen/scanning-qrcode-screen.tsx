@@ -2,7 +2,11 @@ import { gql } from '@apollo/client';
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { useDevScenario } from '@app/config/dev-scenario';
-import { useAccountDefaultWalletLazyQuery, useRealtimePriceQuery } from '@app/graphql/generated';
+import {
+  useAccountDefaultWalletLazyQuery,
+  useRealtimePriceQuery,
+  useUsernameAvailableLazyQuery,
+} from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useScanContext } from '@app/hooks/use-scan-context';
@@ -109,6 +113,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
   const [accountDefaultWalletQuery] = useAccountDefaultWalletLazyQuery({
     fetchPolicy: 'no-cache',
   });
+  const [usernameAvailableQuery] = useUsernameAvailableLazyQuery({ fetchPolicy: 'no-cache' });
 
   const { LL } = useI18nContext();
   const insets = useSafeAreaInsets();
@@ -195,6 +200,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
           },
           { sdk, network: sparkNetwork, accountId: connectedAccountId },
           lnAddressHostname,
+          usernameAvailableQuery,
         );
         logParseDestinationResult(destination);
 
@@ -243,6 +249,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
               ],
             );
             break;
+          case InvalidDestinationReason.DestinationUnverifiable:
           case 'LnurlServiceError':
             Alert.alert(
               LL.ScanningQRCodeScreen.unresolvedTitle(),
@@ -344,6 +351,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
     myWalletIds,
     lnurlDomains,
     accountDefaultWalletQuery,
+    usernameAvailableQuery,
     displayCurrency,
     sdk,
     connectedAccountId,
