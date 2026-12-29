@@ -139,7 +139,9 @@ const SCENARIOS: Readonly<Record<string, ScenarioHandler>> = {
       ? networkError()
       : null,
   'receive:address-pending': (op) =>
-    op.operationName === 'onChainAddressCreate' ? pendingForever() : null,
+    op.operationName === 'onChainAddressCreate' || op.operationName === 'onChainAddressCurrent'
+      ? pendingForever()
+      : null,
   'receive:invoice-error': (op) => {
     const field = op.operationName ?? '';
     if (!INVOICE_OPS.has(field)) return null;
