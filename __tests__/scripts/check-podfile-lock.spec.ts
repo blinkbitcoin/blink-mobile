@@ -1,5 +1,13 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { it } from '@jest/globals';
@@ -19,12 +27,18 @@ const lockWith = (pod: string) => CLEAN_LOCK.replace('PODS:\n', `PODS:\n  - ${po
 
 let repo: string;
 
-const git = (...args: string[]) => spawnSync('git', args, { cwd: repo, encoding: 'utf8' });
+/** Without what git tells its hooks: with GIT_DIR set, git works on that repository,
+ *  whatever directory it is run in. */
+const env = () =>
+  Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
+const git = (...args: string[]) =>
+  spawnSync('git', args, { cwd: repo, env: env(), encoding: 'utf8' });
 const writeLock = (content: string) => writeFileSync(join(repo, 'ios', 'Podfile.lock'), content);
 const stageLock = () => git('add', 'ios/Podfile.lock');
 
 const check = () => {
   const result = spawnSync('sh', [join(repo, 'scripts', 'check-podfile-lock.sh')], {
+    env: env(),
     encoding: 'utf8',
   });
   return { status: result.status, output: result.stdout + result.stderr };
@@ -45,6 +59,24 @@ afterEach(() => {
 });
 
 describe('check-podfile-lock.sh', () => {
+  it('leaves alone the repository of the git hook it runs in', () => {
+    const hooked = mkdtempSync(join(tmpdir(), 'podfile-lock-hook-'));
+    const config = join(hooked, 'config');
+    writeFileSync(config, '[core]\n\tbare = false\n');
+    process.env.GIT_DIR = hooked;
+    try {
+      git('init', '-q');
+      stageLock();
+
+      expect(readFileSync(config, 'utf8')).toBe('[core]\n\tbare = false\n');
+      expect(readdirSync(hooked)).toEqual(['config']);
+      expect(check().status).toBe(0);
+    } finally {
+      delete process.env.GIT_DIR;
+      rmSync(hooked, { recursive: true, force: true });
+    }
+  });
+
   it('passes a lock without the MeaWallet pods', () => {
     expect(check().status).toBe(0);
   });
