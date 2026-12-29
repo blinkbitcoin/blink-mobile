@@ -3980,6 +3980,7 @@
       "description": "Desarem una còpia de la teva frase de seguretat al teu {provider}.",
       "encryptCheckbox": "Xifrar amb contrasenya addicional",
       "password": "Contrasenya",
+      "encryptionPassword": "Contrasenya de xifratge",
       "passwordPlaceholder": "(mínim 12 caràcters)",
       "confirmPassword": "Confirmar contrasenya",
       "confirmPasswordPlaceholder": "Introdueix la contrasenya de nou",

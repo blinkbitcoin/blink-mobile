@@ -3980,6 +3980,7 @@
       "description": "Kami akan menyimpan cadangan frasa pemulihan Anda ke {provider} Anda.",
       "encryptCheckbox": "Enkripsi dengan kata sandi tambahan",
       "password": "Kata sandi",
+      "encryptionPassword": "Kata sandi enkripsi",
       "passwordPlaceholder": "(minimal 12 karakter)",
       "confirmPassword": "Konfirmasi kata sandi",
       "confirmPasswordPlaceholder": "Masukkan kata sandi lagi",

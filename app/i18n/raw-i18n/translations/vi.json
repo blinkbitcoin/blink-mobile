@@ -3980,6 +3980,7 @@
       "description": "Chúng tôi sẽ lưu bản sao cụm từ khôi phục của bạn vào {provider} của bạn.",
       "encryptCheckbox": "Mã hóa bằng mật khẩu bổ sung",
       "password": "Mật khẩu",
+      "encryptionPassword": "Mật khẩu mã hóa",
       "passwordPlaceholder": "(tối thiểu 12 ký tự)",
       "confirmPassword": "Xác nhận mật khẩu",
       "confirmPasswordPlaceholder": "Nhập lại mật khẩu",

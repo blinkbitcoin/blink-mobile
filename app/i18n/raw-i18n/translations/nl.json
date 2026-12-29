@@ -3980,6 +3980,7 @@
       "description": "We slaan een back-up van je herstelzin op in je {provider}.",
       "encryptCheckbox": "Versleutelen met extra wachtwoord",
       "password": "Wachtwoord",
+      "encryptionPassword": "Versleutelingswachtwoord",
       "passwordPlaceholder": "(minimaal 12 tekens)",
       "confirmPassword": "Bevestig wachtwoord",
       "confirmPasswordPlaceholder": "Voer wachtwoord opnieuw in",

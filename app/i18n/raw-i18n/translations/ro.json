@@ -3980,6 +3980,7 @@
       "description": "Vom salva o copie a frazei de recuperare în {provider} tău.",
       "encryptCheckbox": "Criptează cu o parolă suplimentară",
       "password": "Parolă",
+      "encryptionPassword": "Parolă de criptare",
       "passwordPlaceholder": "(minim 12 caractere)",
       "confirmPassword": "Confirmă parola",
       "confirmPasswordPlaceholder": "Introdu parola din nou",

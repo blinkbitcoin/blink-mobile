@@ -3980,6 +3980,7 @@
       "description": "Kami akan menyimpan sandaran frasa pemulihan anda ke {provider} anda.",
       "encryptCheckbox": "Sulitkan dengan kata laluan tambahan",
       "password": "Kata laluan",
+      "encryptionPassword": "Kata laluan penyulitan",
       "passwordPlaceholder": "(minimum 12 aksara)",
       "confirmPassword": "Sahkan kata laluan",
       "confirmPasswordPlaceholder": "Masukkan kata laluan sekali lagi",

@@ -3980,6 +3980,7 @@
             "description": "{provider}にバックアップフレーズのコピーを保存します。",
             "encryptCheckbox": "追加パスワードで暗号化",
             "password": "パスワード",
+            "encryptionPassword": "暗号化パスワード",
             "passwordPlaceholder": "（12文字以上）",
             "confirmPassword": "パスワード確認",
             "confirmPasswordPlaceholder": "パスワードを再入力",

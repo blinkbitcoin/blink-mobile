@@ -3980,6 +3980,7 @@
       "description": "Uložíme zálohu vašej záložnej frázy do vášho {provider}.",
       "encryptCheckbox": "Šifrovať dodatočným heslom",
       "password": "Heslo",
+      "encryptionPassword": "Šifrovacie heslo",
       "passwordPlaceholder": "(minimálne 12 znakov)",
       "confirmPassword": "Potvrdiť heslo",
       "confirmPasswordPlaceholder": "Zadajte heslo znova",

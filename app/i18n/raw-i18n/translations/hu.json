@@ -3980,6 +3980,7 @@
       "description": "Elmentjük a biztonsági kifejezésed másolatát a {provider} tárhelyedre.",
       "encryptCheckbox": "Titkosítás további jelszóval",
       "password": "Jelszó",
+      "encryptionPassword": "Titkosítási jelszó",
       "passwordPlaceholder": "(legalább 12 karakter)",
       "confirmPassword": "Jelszó megerősítése",
       "confirmPasswordPlaceholder": "Add meg újra a jelszót",

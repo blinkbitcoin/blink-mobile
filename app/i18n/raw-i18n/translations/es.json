@@ -3980,6 +3980,7 @@
             "description": "Guardaremos una copia de tu frase de respaldo en tu {provider}.",
             "encryptCheckbox": "Encriptar con contraseña adicional",
             "password": "Contraseña",
+            "encryptionPassword": "Contraseña de cifrado",
             "passwordPlaceholder": "(mínimo 12 caracteres)",
             "confirmPassword": "Confirmar contraseña",
             "confirmPasswordPlaceholder": "Ingresa la contraseña de nuevo",
