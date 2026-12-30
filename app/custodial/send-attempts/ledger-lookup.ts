@@ -101,9 +101,7 @@ gql`
  * attempt than a look reads).
  */
 export type LedgerLookup =
-  | { status: 'found'; payment: FoundPayment }
-  | { status: 'notFound' }
-  | { status: 'unreadable' };
+  { status: 'found'; payment: FoundPayment } | { status: 'notFound' } | { status: 'unreadable' };
 
 /** How many transactions a page asks for, and how many pages a look reads at most. */
 export const LOOKUP_PAGE_SIZE = 50;
