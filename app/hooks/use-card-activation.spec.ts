@@ -716,7 +716,7 @@ describe("useCardActivation's steps", () => {
 
       await act(async () => {
         await result.current.complete({
-          then: { name: 'conversionDetails', params: { destination: CARD } },
+          chosenWay: { name: 'conversionDetails', params: { destination: CARD } },
         });
       });
 
@@ -732,7 +732,7 @@ describe("useCardActivation's steps", () => {
 
       await act(async () => {
         await result.current.complete({
-          then: { name: 'conversionDetails', params: { destination: CARD } },
+          chosenWay: { name: 'conversionDetails', params: { destination: CARD } },
         });
       });
 
@@ -749,7 +749,7 @@ describe("useCardActivation's steps", () => {
 
       await act(async () => {
         await result.current.complete({
-          then: { name: 'conversionDetails', params: { destination: CARD } },
+          chosenWay: { name: 'conversionDetails', params: { destination: CARD } },
         });
       });
 
@@ -1365,7 +1365,7 @@ describe('useCardActivation completing with a way chosen', () => {
 
     await act(() => {
       completing = result.current.complete({
-        then: { name: 'conversionDetails', params: { destination: CARD } },
+        chosenWay: { name: 'conversionDetails', params: { destination: CARD } },
       });
     });
     answerWith(
@@ -1406,7 +1406,7 @@ describe('useCardActivation completing with a way chosen', () => {
 
     await act(() => {
       completing = result.current.complete({
-        then: { name: 'conversionDetails', params: { destination: CARD } },
+        chosenWay: { name: 'conversionDetails', params: { destination: CARD } },
       });
     });
     mockIsFocused = false;

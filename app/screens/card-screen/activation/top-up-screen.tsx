@@ -7,7 +7,7 @@ import { StepLayout } from '@app/components/step-layout';
 import { CardActivationStep, WalletCurrency } from '@app/graphql/generated';
 import { useCardActivation } from '@app/hooks';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
-import type { ActivationThen } from '@app/hooks/use-card-activation';
+import type { ChosenWay } from '@app/hooks/use-card-activation';
 import { useDollarTransferGate } from '@app/hooks/use-dollar-transfer-gate';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
@@ -27,7 +27,7 @@ type TopUpWay = (typeof TopUpWay)[keyof typeof TopUpWay];
 /** Where each way goes once the activation is complete, in the order the ways are shown
  *  and preselected. The deposit is shown but not offered until Receive can fill the Card
  *  Balance. */
-const TOP_UP_ROUTES: Record<TopUpWay, ActivationThen | null> = {
+const TOP_UP_ROUTES: Record<TopUpWay, ChosenWay | null> = {
   [TopUpWay.Balance]: { name: 'conversionDetails', params: { destination: CARD } },
   [TopUpWay.Deposit]: null,
 };
@@ -89,13 +89,13 @@ export const CardTopUpScreen: React.FC = () => {
     [TopUpWay.Deposit]: LL.CardFlow.Activation.TopUp.deposit(),
   };
 
-  const startTopUp = (route: ActivationThen) => {
+  const startTopUp = (route: ChosenWay) => {
     if (isReadStalled) {
       retryRead();
       return;
     }
     setIsToppingUp(true);
-    complete({ then: route });
+    complete({ chosenWay: route });
   };
   const topUp = selectedRoute ? () => startTopUp(selectedRoute) : undefined;
 

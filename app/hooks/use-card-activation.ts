@@ -108,7 +108,7 @@ type MoveOnOptions = {
 
 /** A screen opened over the dashboard once the activation is complete, with the params
  *  its route takes. */
-export type ActivationThen = {
+export type ChosenWay = {
   [Name in keyof RootStackParamList]: undefined extends RootStackParamList[Name]
     ? { name: Name; params?: RootStackParamList[Name] }
     : { name: Name; params: RootStackParamList[Name] };
@@ -117,7 +117,7 @@ export type ActivationThen = {
 type CompleteOptions = {
   /** The way the member chose to go on with: opened over the dashboard, so leaving it
    *  lands on the dashboard. */
-  then?: ActivationThen;
+  chosenWay?: ChosenWay;
 };
 
 /** The facts of a member whose activation has started, read from the cards it counts:
@@ -390,12 +390,12 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
    *  step. Once, since the completion's answer also comes back as a read, and leaving
    *  twice would open the dashboard again. */
   const leaveFlow = useCallback(
-    (then?: ActivationThen) => {
+    (chosenWay?: ChosenWay) => {
       if (hasLeftFlowRef.current) return;
       hasLeftFlowRef.current = true;
       resetStack((routes) => {
         const doneRoutes = routesPastFlow(routes, { name: 'cardDashboardScreen' });
-        return then ? [...doneRoutes, then] : doneRoutes;
+        return chosenWay ? [...doneRoutes, chosenWay] : doneRoutes;
       });
     },
     [resetStack],
@@ -408,13 +408,13 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
    *  complete is only left, never completed again. */
   /** The way the member chose with a completion that answered while something covered
    *  the step: it opens once the step comes back into view and leaves the flow. */
-  const chosenWayRef = useRef<ActivationThen | undefined>(undefined);
-  const rememberChosenWay = (then: ActivationThen | undefined) => {
-    chosenWayRef.current = then;
+  const chosenWayRef = useRef<ChosenWay | undefined>(undefined);
+  const rememberChosenWay = (chosenWay: ChosenWay | undefined) => {
+    chosenWayRef.current = chosenWay;
   };
 
   const complete = useCallback(
-    ({ then }: CompleteOptions = {}) =>
+    ({ chosenWay }: CompleteOptions = {}) =>
       run(async () => {
         const isReadComplete = readRef.current.facts?.isSetupComplete ?? false;
         const isAlreadyComplete = isReadComplete || isCompletedHereRef.current;
@@ -429,10 +429,10 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
           }
         }
         if (!navigation.isFocused()) {
-          rememberChosenWay(then);
+          rememberChosenWay(chosenWay);
           return;
         }
-        leaveFlow(then);
+        leaveFlow(chosenWay);
       }),
     [run, completeActivation, navigation, leaveFlow, LL],
   );

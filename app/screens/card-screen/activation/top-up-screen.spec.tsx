@@ -127,7 +127,7 @@ describe('CardTopUpScreen', () => {
 
   it('keeps Top-up now off while no way can be chosen', async () => {
     mockUseActiveWallet.mockReturnValue(walletsWith({ btc: 0, usd: 0 }));
-    const { getByRole, getByText } = await renderScreen();
+    const { getByRole } = await renderScreen();
 
     expect(getByRole('button', { name: 'Top-up now' })).toBeDisabled();
   });
@@ -140,7 +140,7 @@ describe('CardTopUpScreen', () => {
     });
 
     expect(mockComplete).toHaveBeenCalledWith({
-      then: { name: 'conversionDetails', params: { destination: CARD } },
+      chosenWay: { name: 'conversionDetails', params: { destination: CARD } },
     });
   });
 
@@ -156,7 +156,7 @@ describe('CardTopUpScreen', () => {
 
     expect(getByRole('radio', { name: balanceWay })).toBeSelected();
     expect(mockComplete).toHaveBeenCalledWith({
-      then: { name: 'conversionDetails', params: { destination: CARD } },
+      chosenWay: { name: 'conversionDetails', params: { destination: CARD } },
     });
   });
 
@@ -228,7 +228,7 @@ describe('CardTopUpScreen', () => {
 
   it('shows a skip running on the skip, with Top-up now off', async () => {
     mockUseCardActivation.mockReturnValue({ complete: mockComplete, isCompleting: true });
-    const { getByRole, getByText, queryByText } = await renderScreen();
+    const { getByRole, queryByText } = await renderScreen();
 
     expect(queryByText('Skip top-up')).toBeNull();
     expect(getByRole('button', { name: 'Top-up now' })).toBeDisabled();
