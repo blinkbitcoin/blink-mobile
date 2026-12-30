@@ -86,7 +86,9 @@ export const watchPendingToken = (
 
   tokenWatches.set(card.cardId, listeners);
   const endsAt = Date.now() + PENDING_WALLET_WATCH_MS;
-  const tellAll = (news: WatchNews) => listeners.forEach((tell) => tell(news));
+  const tellAll = (news: WatchNews) => {
+    for (const tell of listeners) tell(news);
+  };
   const end = (answer: WalletEligibility) => {
     tokenWatches.delete(card.cardId);
     tellAll({ kind: 'answered', answer });

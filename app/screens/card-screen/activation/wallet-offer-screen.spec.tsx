@@ -5,7 +5,6 @@ import { CardWalletOfferScreen } from '@app/screens/card-screen/activation/walle
 import { WalletAddResult } from '@app/screens/card-screen/types';
 import { it } from '@jest/globals';
 import { act, fireEvent, render } from '@testing-library/react-native';
-import React from 'react';
 
 import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
