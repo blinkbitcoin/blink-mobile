@@ -30,10 +30,10 @@ describe("NoteInput and the screen reader", () => {
   })
 
   /** Named for what it is, not its test ID, and reached directly, not inside a group. */
-  it("reads the input as Add note", () => {
+  it("reads the input as Add message", () => {
     const input = screen.getByTestId("add-note")
 
-    expect(input.props.accessibilityLabel).toBe("Add note")
+    expect(input.props.accessibilityLabel).toBe("Add message")
     expect(screen.queryByLabelText("add-note")).toBeNull()
   })
 
@@ -99,7 +99,7 @@ describe("NoteInput focus", () => {
 
 describe("NoteInput with its own placeholder", () => {
   /** A field that is not a note (the transaction's note to self) must not read as one. */
-  it("shows and reads the placeholder instead of Add note", () => {
+  it("shows and reads the placeholder instead of Add message", () => {
     render(
       <TypesafeI18n locale="en">
         <ThemeProvider theme={theme}>
@@ -114,7 +114,7 @@ describe("NoteInput with its own placeholder", () => {
     expect(input.props.maxLength).toBe(140)
   })
 
-  it("keeps Add note and the 500 cap when the caller sets neither", () => {
+  it("keeps Add message and the 500 cap when the caller sets neither", () => {
     render(
       <TypesafeI18n locale="en">
         <ThemeProvider theme={theme}>
@@ -124,7 +124,7 @@ describe("NoteInput with its own placeholder", () => {
     )
     const input = screen.getByTestId("add-note")
 
-    expect(input.props.placeholder).toBe("Add note")
+    expect(input.props.placeholder).toBe("Add message")
     expect(input.props.maxLength).toBe(500)
   })
 })

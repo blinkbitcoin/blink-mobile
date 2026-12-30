@@ -72,7 +72,7 @@
     "bitcoinTag": "Bitcoin qillqa sutiyuq for maximalists"
   },
   "NoteInput": {
-    "addNote": "Add note",
+    "addNote": "Willakuyta yapay",
     "clearNote": "Notata pichay"
   },
   "AuthenticationScreen": {
@@ -2345,6 +2345,7 @@
   },
   "SendBitcoinConfirmationScreen": {
     "noteToSelf": "Qampaq nota",
+    "message": "Willakuy",
     "amountLabel": "Suma:",
     "confirmPayment": "Kawsayniyta qillqata sutichinaqinmi",
     "confirmPaymentQuestion": "Kawsayniyta qillqata sutichinaqinmi kaniy rikuyta munanpi yachanakuyta sutichaqmi?",
@@ -2503,7 +2504,7 @@
     "orBySMS": "Utaq celular yupay",
     "orSaved": "Utaq waqaychasqa",
     "feeLabel": "Comisión",
-    "noteLabel": "Qillqasqa",
+    "noteLabel": "Willakuy",
     "sender": "Apachiq",
     "recipient": "Chaskiq",
     "time": "Pacha",

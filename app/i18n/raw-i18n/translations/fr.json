@@ -72,7 +72,7 @@
         "bitcoinTag": "Solde Bitcoin pour accumuler des sats"
     },
     "NoteInput": {
-        "addNote": "Ajouter une note",
+        "addNote": "Ajouter un message",
         "clearNote": "Effacer la note"
     },
     "AuthenticationScreen": {
@@ -2345,6 +2345,7 @@
     },
     "SendBitcoinConfirmationScreen": {
         "noteToSelf": "Note personnelle",
+        "message": "Message",
         "amountLabel": "Montant :",
         "confirmPayment": "Confirmer le paiement",
         "confirmPaymentQuestion": "Voulez-vous confirmer le paiement ?",
@@ -2503,7 +2504,7 @@
         "orBySMS": "Ou numéro de mobile",
         "orSaved": "Ou enregistrés",
         "feeLabel": "Frais",
-        "noteLabel": "Note",
+        "noteLabel": "Message",
         "sender": "Expéditeur",
         "recipient": "Destinataire",
         "time": "Heure",

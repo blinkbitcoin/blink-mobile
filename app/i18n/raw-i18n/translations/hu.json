@@ -72,7 +72,7 @@
     "bitcoinTag": "Bitcoin Egyenleg a sats gyűjtéséhez"
   },
   "NoteInput": {
-    "addNote": "Jegyzet hozzáadása",
+    "addNote": "Üzenet hozzáadása",
     "clearNote": "Megjegyzés törlése"
   },
   "AuthenticationScreen": {
@@ -2345,6 +2345,7 @@
   },
   "SendBitcoinConfirmationScreen": {
     "noteToSelf": "Saját megjegyzés",
+    "message": "Üzenet",
     "amountLabel": "Összeg:",
     "confirmPayment": "Fizetés megerősítése",
     "confirmPaymentQuestion": "Megerősíted ezt a fizetést?",
@@ -2503,7 +2504,7 @@
     "orBySMS": "Vagy mobilszám",
     "orSaved": "Vagy mentett",
     "feeLabel": "Díj",
-    "noteLabel": "Jegyzet",
+    "noteLabel": "Üzenet",
     "sender": "Küldő",
     "recipient": "Címzett",
     "time": "Időpont",

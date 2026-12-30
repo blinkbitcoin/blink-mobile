@@ -72,7 +72,7 @@
         "bitcoinTag": "Conto Bitcoin per i massimalisti"
     },
     "NoteInput": {
-        "addNote": "Aggiungi nota",
+        "addNote": "Aggiungi messaggio",
         "clearNote": "Cancella nota"
     },
     "AuthenticationScreen": {
@@ -2345,6 +2345,7 @@
     },
     "SendBitcoinConfirmationScreen": {
         "noteToSelf": "Nota personale",
+        "message": "Messaggio",
         "amountLabel": "Importo:",
         "confirmPayment": "Conferma pagamento",
         "confirmPaymentQuestion": "Vuoi confermare questo pagamento?",
@@ -2503,7 +2504,7 @@
         "orBySMS": "Oppure numero di cellulare",
         "orSaved": "Oppure salvati",
         "feeLabel": "Commissione",
-        "noteLabel": "Nota",
+        "noteLabel": "Messaggio",
         "sender": "Mittente",
         "recipient": "Destinatario",
         "time": "Ora",

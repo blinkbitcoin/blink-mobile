@@ -72,7 +72,7 @@
     "bitcoinTag": "Bitcoinový zůstatek pro hromadění satů"
   },
   "NoteInput": {
-    "addNote": "Přidat poznámku",
+    "addNote": "Přidat zprávu",
     "clearNote": "Smazat poznámku"
   },
   "AuthenticationScreen": {
@@ -2345,6 +2345,7 @@
   },
   "SendBitcoinConfirmationScreen": {
     "noteToSelf": "Vlastní poznámka",
+    "message": "Zpráva",
     "amountLabel": "Částka:",
     "confirmPayment": "Potvrďte platbu",
     "confirmPaymentQuestion": "Chcete tuto platbu potvrdit?",
@@ -2503,7 +2504,7 @@
     "orBySMS": "Nebo telefonní číslo",
     "orSaved": "Nebo uložené",
     "feeLabel": "Poplatek",
-    "noteLabel": "Poznámka",
+    "noteLabel": "Zpráva",
     "sender": "Odesílatel",
     "recipient": "Příjemce",
     "time": "Čas",

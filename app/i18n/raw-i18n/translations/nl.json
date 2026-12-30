@@ -72,7 +72,7 @@
     "bitcoinTag": "Bitcoinsaldo voor het stapelen van sats"
   },
   "NoteInput": {
-    "addNote": "Notitie toevoegen",
+    "addNote": "Bericht toevoegen",
     "clearNote": "Notitie wissen"
   },
   "AuthenticationScreen": {
@@ -2345,6 +2345,7 @@
   },
   "SendBitcoinConfirmationScreen": {
     "noteToSelf": "Persoonlijke notitie",
+    "message": "Bericht",
     "amountLabel": "Bedrag:",
     "confirmPayment": "Bevestig betaling",
     "confirmPaymentQuestion": "Wil je deze betaling bevestigen?",
@@ -2503,7 +2504,7 @@
     "orBySMS": "Of mobiel nummer",
     "orSaved": "Of opgeslagen",
     "feeLabel": "Kosten",
-    "noteLabel": "Notitie",
+    "noteLabel": "Bericht",
     "sender": "Afzender",
     "recipient": "Ontvanger",
     "time": "Tijd",

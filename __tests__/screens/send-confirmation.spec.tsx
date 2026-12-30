@@ -3137,21 +3137,21 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       expect(outlineColor()).toBeUndefined()
     })
 
-    it("adds a Note row only when the payment carries a note", async () => {
+    it("adds a Message row only when the payment carries a message", async () => {
       const base = buildBtcSettlementRoute(1000)
       await renderReview({
         ...base,
         params: { paymentDetail: { ...base.params.paymentDetail, memo: "Dinner" } },
       })
 
-      expect(screen.getByText(LL.common.note())).toBeTruthy()
+      expect(screen.getByText(LL.SendBitcoinConfirmationScreen.message())).toBeTruthy()
       expect(screen.getByText("Dinner")).toBeTruthy()
     })
 
-    it("has no Note row without a note", async () => {
+    it("has no Message row without a message", async () => {
       await renderReview(buildBtcSettlementRoute(1000))
 
-      expect(screen.queryByText(LL.common.note())).toBeNull()
+      expect(screen.queryByText(LL.SendBitcoinConfirmationScreen.message())).toBeNull()
     })
 
     it("shows the custodial payout speed as the Transaction priority on-chain", async () => {

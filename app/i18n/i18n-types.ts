@@ -166,7 +166,7 @@ type RootTranslation = {
 	}
 	NoteInput: {
 		/**
-		 * A​d​d​ ​n​o​t​e
+		 * A​d​d​ ​m​e​s​s​a​g​e
 		 */
 		addNote: string
 		/**
@@ -7444,6 +7444,10 @@ type RootTranslation = {
 		 */
 		noteToSelf: string
 		/**
+		 * M​e​s​s​a​g​e
+		 */
+		message: string
+		/**
 		 * A​m​o​u​n​t​:
 		 */
 		amountLabel: string
@@ -8082,7 +8086,7 @@ type RootTranslation = {
 		 */
 		feeLabel: string
 		/**
-		 * N​o​t​e
+		 * M​e​s​s​a​g​e
 		 */
 		noteLabel: string
 		/**
@@ -14997,7 +15001,7 @@ export type TranslationFunctions = {
 	}
 	NoteInput: {
 		/**
-		 * Add note
+		 * Add message
 		 */
 		addNote: () => LocalizedString
 		/**
@@ -22233,6 +22237,10 @@ export type TranslationFunctions = {
 		 */
 		noteToSelf: () => LocalizedString
 		/**
+		 * Message
+		 */
+		message: () => LocalizedString
+		/**
 		 * Amount:
 		 */
 		amountLabel: () => LocalizedString
@@ -22841,7 +22849,7 @@ export type TranslationFunctions = {
 		 */
 		feeLabel: () => LocalizedString
 		/**
-		 * Note
+		 * Message
 		 */
 		noteLabel: () => LocalizedString
 		/**

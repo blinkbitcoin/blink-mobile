@@ -72,7 +72,7 @@
     "bitcoinTag": "Sats biriktirmek için Bitcoin Bakiyesi"
   },
   "NoteInput": {
-    "addNote": "Not ekle",
+    "addNote": "Mesaj ekle",
     "clearNote": "Notu temizle"
   },
   "AuthenticationScreen": {
@@ -2345,6 +2345,7 @@
   },
   "SendBitcoinConfirmationScreen": {
     "noteToSelf": "Kişisel not",
+    "message": "Mesaj",
     "amountLabel": "Miktar:",
     "confirmPayment": "Ödemeyi onayla",
     "confirmPaymentQuestion": "Bu ödemeyi onaylıyor musunuz?",
@@ -2503,7 +2504,7 @@
     "orBySMS": "Veya Cep Telefonu Numarası",
     "orSaved": "Veya Kaydedilenler",
     "feeLabel": "Ücret",
-    "noteLabel": "Not",
+    "noteLabel": "Mesaj",
     "sender": "Gönderen",
     "recipient": "Alıcı",
     "time": "Zaman",

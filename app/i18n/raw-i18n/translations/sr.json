@@ -72,7 +72,7 @@
     "bitcoinTag": "Bitcoin nalog za maksimaliste"
   },
   "NoteInput": {
-    "addNote": "Add note",
+    "addNote": "Додај поруку",
     "clearNote": "Обриши белешку"
   },
   "AuthenticationScreen": {
@@ -2345,6 +2345,7 @@
   },
   "SendBitcoinConfirmationScreen": {
     "noteToSelf": "Лична белешка",
+    "message": "Порука",
     "amountLabel": "Износ:",
     "confirmPayment": "Потврди плаћање",
     "confirmPaymentQuestion": "Да ли желите да потврдите ово плаћање?",
@@ -2503,7 +2504,7 @@
     "orBySMS": "Или број мобилног",
     "orSaved": "Или сачувано",
     "feeLabel": "Провизија",
-    "noteLabel": "Напомена",
+    "noteLabel": "Порука",
     "sender": "Пошиљалац",
     "recipient": "Прималац",
     "time": "Време",

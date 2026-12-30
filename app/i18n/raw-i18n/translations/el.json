@@ -72,7 +72,7 @@
     "bitcoinTag": "Λογαριασμός Bitcoin για μαξιμαλιστές"
   },
   "NoteInput": {
-    "addNote": "κρατήστε μια σημείωση",
+    "addNote": "Προσθήκη μηνύματος",
     "clearNote": "Διαγραφή σημείωσης"
   },
   "AuthenticationScreen": {
@@ -2345,6 +2345,7 @@
   },
   "SendBitcoinConfirmationScreen": {
     "noteToSelf": "Προσωπική σημείωση",
+    "message": "Μήνυμα",
     "amountLabel": "Ποσό:",
     "confirmPayment": "Επιβεβαίωση πληρωμής",
     "confirmPaymentQuestion": "Θέλετε να επιβεβαιώσετε αυτή την πληρωμή;",
@@ -2503,7 +2504,7 @@
     "orBySMS": "Ή Αριθμός Κινητού",
     "orSaved": "Ή Αποθηκευμένα",
     "feeLabel": "Χρέωση",
-    "noteLabel": "Σημείωση",
+    "noteLabel": "Μήνυμα",
     "sender": "Αποστολέας",
     "recipient": "Παραλήπτης",
     "time": "Ώρα",

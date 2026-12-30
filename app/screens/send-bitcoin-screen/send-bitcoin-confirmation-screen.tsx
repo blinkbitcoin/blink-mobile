@@ -714,7 +714,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
             label:
               paymentType === "onchain"
                 ? LL.SendBitcoinConfirmationScreen.noteToSelf()
-                : LL.common.note(),
+                : LL.SendBitcoinConfirmationScreen.message(),
             value: note,
           },
         ]

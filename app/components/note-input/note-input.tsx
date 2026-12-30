@@ -29,7 +29,7 @@ export type NoteInputProps = {
   big?: boolean
   iconSize?: number
   fontSize?: number
-  /** Replaces "Add note" as both the placeholder and the field's accessibility label. */
+  /** Replaces "Add message" as both the placeholder and the field's accessibility label. */
   placeholder?: string
   /** Defaults to textOnBackground. */
   placeholderTextColor?: string

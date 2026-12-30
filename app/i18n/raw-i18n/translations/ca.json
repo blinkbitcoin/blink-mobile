@@ -72,7 +72,7 @@
     "bitcoinTag": "Compte Bitcoin per a maximalistes"
   },
   "NoteInput": {
-    "addNote": "Afegir nota",
+    "addNote": "Afegeix un missatge",
     "clearNote": "Esborra la nota"
   },
   "AuthenticationScreen": {
@@ -2345,6 +2345,7 @@
   },
   "SendBitcoinConfirmationScreen": {
     "noteToSelf": "Nota personal",
+    "message": "Missatge",
     "amountLabel": "Import:",
     "confirmPayment": "Confirma el pagament",
     "confirmPaymentQuestion": "Vols confirmar aquest pagament?",
@@ -2503,7 +2504,7 @@
     "orBySMS": "O número de mòbil",
     "orSaved": "O desats",
     "feeLabel": "Comissió",
-    "noteLabel": "Nota",
+    "noteLabel": "Missatge",
     "sender": "Remitent",
     "recipient": "Destinatari",
     "time": "Hora",

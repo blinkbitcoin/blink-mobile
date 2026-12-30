@@ -72,7 +72,7 @@
     "bitcoinTag": "Akaun Bitcoin untuk maksimalis"
   },
   "NoteInput": {
-    "addNote": "tambah nota catatan",
+    "addNote": "Tambah mesej",
     "clearNote": "Kosongkan nota"
   },
   "AuthenticationScreen": {
@@ -2345,6 +2345,7 @@
   },
   "SendBitcoinConfirmationScreen": {
     "noteToSelf": "Nota peribadi",
+    "message": "Mesej",
     "amountLabel": "Jumlah:",
     "confirmPayment": "Bayar dengan pasti ",
     "confirmPaymentQuestion": "Anda pasti nak buat pembayaran ini?",
@@ -2503,7 +2504,7 @@
     "orBySMS": "Atau Nombor Telefon Bimbit",
     "orSaved": "Atau Disimpan",
     "feeLabel": "Yuran",
-    "noteLabel": "Nota",
+    "noteLabel": "Mesej",
     "sender": "Penghantar",
     "recipient": "Penerima",
     "time": "Masa",

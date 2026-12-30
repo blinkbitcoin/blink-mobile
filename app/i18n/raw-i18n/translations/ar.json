@@ -72,7 +72,7 @@
     "bitcoinTag": "حساب بيتكوين للماكسيماليست"
   },
   "NoteInput": {
-    "addNote": "Add note",
+    "addNote": "أضف رسالة",
     "clearNote": "امسح الملاحظة"
   },
   "AuthenticationScreen": {
@@ -2345,6 +2345,7 @@
   },
   "SendBitcoinConfirmationScreen": {
     "noteToSelf": "ملاحظة خاصة",
+    "message": "رسالة",
     "amountLabel": "كمية:",
     "confirmPayment": "تأكيد الدفع",
     "confirmPaymentQuestion": "هل تريد تأكيد هذا الدفع؟",
@@ -2503,7 +2504,7 @@
     "orBySMS": "أو رقم الهاتف المحمول",
     "orSaved": "أو المحفوظة",
     "feeLabel": "الرسوم",
-    "noteLabel": "ملاحظة",
+    "noteLabel": "رسالة",
     "sender": "المُرسِل",
     "recipient": "المستلم",
     "time": "الوقت",

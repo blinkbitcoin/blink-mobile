@@ -72,7 +72,7 @@
     "bitcoinTag": "Akaunti ya Bitcoin kwa maximalisti"
   },
   "NoteInput": {
-    "addNote": "Ongeza taarifa",
+    "addNote": "Ongeza ujumbe",
     "clearNote": "Futa dokezo"
   },
   "AuthenticationScreen": {
@@ -2345,6 +2345,7 @@
   },
   "SendBitcoinConfirmationScreen": {
     "noteToSelf": "Dokezo lako binafsi",
+    "message": "Ujumbe",
     "amountLabel": "Kiasi",
     "confirmPayment": "Thibithisha malipo",
     "confirmPaymentQuestion": "Je, unataka kuthibitisha malipo haya?",
@@ -2503,7 +2504,7 @@
     "orBySMS": "Au Nambari ya Simu",
     "orSaved": "Au Zilizohifadhiwa",
     "feeLabel": "Ada",
-    "noteLabel": "Taarifa",
+    "noteLabel": "Ujumbe",
     "sender": "Mtumaji",
     "recipient": "Mpokeaji",
     "time": "Muda",

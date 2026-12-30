@@ -72,7 +72,7 @@
     "bitcoinTag": "Số dư Bitcoin để tích lũy sats"
   },
   "NoteInput": {
-    "addNote": "Add note",
+    "addNote": "Thêm tin nhắn",
     "clearNote": "Xóa ghi chú"
   },
   "AuthenticationScreen": {
@@ -2345,6 +2345,7 @@
   },
   "SendBitcoinConfirmationScreen": {
     "noteToSelf": "Ghi chú cá nhân",
+    "message": "Tin nhắn",
     "amountLabel": "Số tiền",
     "confirmPayment": "Xác nhận thanh toán",
     "confirmPaymentQuestion": "Bạn có muốn xác nhận thanh toán này?",
@@ -2503,7 +2504,7 @@
     "orBySMS": "Hoặc Số Điện thoại",
     "orSaved": "Hoặc Đã lưu",
     "feeLabel": "Phí",
-    "noteLabel": "Ghi chú",
+    "noteLabel": "Tin nhắn",
     "sender": "Người gửi",
     "recipient": "Người nhận",
     "time": "Thời gian",
