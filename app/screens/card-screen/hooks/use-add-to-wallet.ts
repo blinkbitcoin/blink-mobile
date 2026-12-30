@@ -52,7 +52,8 @@ const WalletState = {
   Provisioning: 'provisioning',
   /** The watched token landed, and the card's watch is recording it with blink-card. */
   Landing: 'landing',
-  /** The wallet holds the card, and blink-card is about to record it. */
+  /** The wallet holds the card: the screen records it with blink-card right away, so a
+   *  card is never left here. */
   Held: 'held',
   /** The wallet holds the card, and blink-card's record of it is under way. */
   Recording: 'recording',
@@ -183,56 +184,13 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
    *  token is recorded once it lands even after Back or a card switch. Only the screen's
    *  own following of it is tied to the screen. */
   const recordHeldCardAnywhereRef = useRef(recordHeldCardAnywhere);
-  recordHeldCardAnywhereRef.current = recordHeldCardAnywhere;
+  useEffect(() => {
+    recordHeldCardAnywhereRef.current = recordHeldCardAnywhere;
+  }, [recordHeldCardAnywhere]);
   const watchLeftToken = useCallback((card: WalletCard) => {
     const record = (held: WalletCard) => recordHeldCardAnywhereRef.current(held);
     watchPendingToken(card, record, ignoreWatchNews);
   }, []);
-
-  useEffect(() => {
-    shownCardRef.current = walletCard;
-    if (!walletCard) return;
-
-    let isCurrent = true;
-    const checkWallet = async () => {
-      const answer = await checkEligibility(walletCard);
-      if (answer === WalletEligibility.Pending) watchLeftToken(walletCard);
-      /** A card the wallet already holds is recorded too once the screen moved off it. */
-      const isHeldAfterLeaving = answer === WalletEligibility.AlreadyHeld && !isCurrent;
-      if (isHeldAfterLeaving) recordHeldCardAnywhereRef.current(walletCard);
-      if (isCurrent) settle(walletCard, STATE_OF_ANSWER[answer]);
-    };
-    checkWallet();
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [walletCard, checkEligibility, watchLeftToken, settle]);
-
-  const isProvisioning = walletState === WalletState.Provisioning;
-  const isTokenWatched = isProvisioning || walletState === WalletState.Landing;
-
-  /** Where the card stood once its token had held the member long enough. A new answer
-   *  is a new record, so a token left behind by a later add holds them again. */
-  const [heldLongEnough, setHeldLongEnough] = useState<typeof cardState>();
-  useEffect(() => {
-    if (!isProvisioning) return undefined;
-    const timer = setTimeout(() => setHeldLongEnough(cardState), PENDING_WALLET_HOLD_MS);
-    return () => clearTimeout(timer);
-  }, [isProvisioning, cardState]);
-  const isProvisioningHoldOver = isProvisioning && heldLongEnough === cardState;
-
-  /** A token Google is still provisioning settles on its own. The card's watch outlives
-   *  this screen, so the card is recorded once it lands even after the member moved on,
-   *  and the screen follows it while it shows the card: the record of a token that
-   *  landed holds the member as any record does, a card held is already recorded once
-   *  the watch ends, and a token that failed offers the add. */
-  useEffect(() => {
-    if (!isTokenWatched || !walletCard) return undefined;
-    return watchPendingToken(walletCard, recordHeldCardAnywhere, (news) =>
-      settle(walletCard, stateOfWatchNews(news)),
-    );
-  }, [isTokenWatched, walletCard, recordHeldCardAnywhere, settle]);
 
   /** A card the wallet already holds, as after an add whose record failed, possibly
    *  before a restart, is recorded rather than pushed to the wallet again. A record that
@@ -260,11 +218,70 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
     [settle, confirmWalletAdd, isCardInFront, LL],
   );
 
-  const isHeld = walletState === WalletState.Held;
+  /** The latest record, read where an answer lands, so the checks and watches that
+   *  settle answers do not start again on every render. */
+  const recordHeldCardRef = useRef(recordHeldCard);
   useEffect(() => {
-    if (!isHeld || !walletCard) return;
-    recordHeldCard(walletCard);
-  }, [isHeld, walletCard, recordHeldCard]);
+    recordHeldCardRef.current = recordHeldCard;
+  }, [recordHeldCard]);
+
+  /** Where the wallet's answer leaves the shown card. One the wallet holds is recorded
+   *  with blink-card right away, while its screen still shows it. */
+  const settleAnswer = useCallback(
+    (card: WalletCard, state: WalletState) => {
+      if (state !== WalletState.Held) {
+        settle(card, state);
+        return;
+      }
+      if (isCardShown(card)) recordHeldCardRef.current(card);
+    },
+    [settle, isCardShown],
+  );
+
+  useEffect(() => {
+    shownCardRef.current = walletCard;
+    if (!walletCard) return;
+
+    let isCurrent = true;
+    const checkWallet = async () => {
+      const answer = await checkEligibility(walletCard);
+      if (answer === WalletEligibility.Pending) watchLeftToken(walletCard);
+      /** A card the wallet already holds is recorded too once the screen moved off it. */
+      const isHeldAfterLeaving = answer === WalletEligibility.AlreadyHeld && !isCurrent;
+      if (isHeldAfterLeaving) recordHeldCardAnywhereRef.current(walletCard);
+      if (isCurrent) settleAnswer(walletCard, STATE_OF_ANSWER[answer]);
+    };
+    checkWallet();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [walletCard, checkEligibility, watchLeftToken, settleAnswer]);
+
+  const isProvisioning = walletState === WalletState.Provisioning;
+  const isTokenWatched = isProvisioning || walletState === WalletState.Landing;
+
+  /** Where the card stood once its token had held the member long enough. A new answer
+   *  is a new record, so a token left behind by a later add holds them again. */
+  const [heldLongEnough, setHeldLongEnough] = useState<typeof cardState>();
+  useEffect(() => {
+    if (!isProvisioning) return undefined;
+    const timer = setTimeout(() => setHeldLongEnough(cardState), PENDING_WALLET_HOLD_MS);
+    return () => clearTimeout(timer);
+  }, [isProvisioning, cardState]);
+  const isProvisioningHoldOver = isProvisioning && heldLongEnough === cardState;
+
+  /** A token Google is still provisioning settles on its own. The card's watch outlives
+   *  this screen, so the card is recorded once it lands even after the member moved on,
+   *  and the screen follows it while it shows the card: the record of a token that
+   *  landed holds the member as any record does, a card held is already recorded once
+   *  the watch ends, and a token that failed offers the add. */
+  useEffect(() => {
+    if (!isTokenWatched || !walletCard) return undefined;
+    return watchPendingToken(walletCard, recordHeldCardAnywhere, (news) =>
+      settleAnswer(walletCard, stateOfWatchNews(news)),
+    );
+  }, [isTokenWatched, walletCard, recordHeldCardAnywhere, settleAnswer]);
 
   const fetchProvisioningData = useCallback(
     (id: string) => fetchCardProvisioningData(client, id),
