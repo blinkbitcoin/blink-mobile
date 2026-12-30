@@ -175,6 +175,21 @@ describe('an expired session (integration: real client and error handler)', () =
     expect(mockSaveToken).not.toHaveBeenCalled();
   });
 
+  it("keeps both tokens out of the logs when another saved account's session expired", async () => {
+    const debugSpy = jest.spyOn(console, 'debug');
+    const logSpy = jest.spyOn(console, 'log');
+    await render(app());
+    await settle();
+
+    send(OTHER);
+    await settle(RETRY_WINDOW_MS);
+
+    expect(debugSpy).toHaveBeenCalledWith('Ignoring 401 for non-active token');
+    const logged = JSON.stringify([debugSpy.mock.calls, logSpy.mock.calls]);
+    expect(logged).not.toContain(ACTIVE);
+    expect(logged).not.toContain(OTHER);
+  });
+
   it('ends the active session when it is the one that expired', async () => {
     await render(app());
     await settle();
