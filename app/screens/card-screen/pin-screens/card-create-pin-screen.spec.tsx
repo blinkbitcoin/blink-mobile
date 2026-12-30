@@ -2,7 +2,6 @@ import { CardActivationStep } from '@app/graphql/generated';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { CardCreatePinScreen } from '@app/screens/card-screen/pin-screens/card-create-pin-screen';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import React from 'react';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../../__tests__/screens/helper';
 

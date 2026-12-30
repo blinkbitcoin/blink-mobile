@@ -2,7 +2,6 @@ import { CardActivationStep } from '@app/graphql/generated';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { CardOrderOfferScreen } from '@app/screens/card-screen/activation/order-offer-screen';
 import { act, fireEvent, render } from '@testing-library/react-native';
-import React from 'react';
 
 import { ContextForScreen } from '../../../../__tests__/screens/helper';
 

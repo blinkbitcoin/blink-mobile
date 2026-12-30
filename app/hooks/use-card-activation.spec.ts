@@ -1038,13 +1038,6 @@ describe('useCardActivation with a first read that gives no answer', () => {
     cardId: 'card-physical',
   };
 
-  beforeEach(() => {
-    jest.useFakeTimers();
-  });
-  afterEach(() => {
-    jest.useRealTimers();
-  });
-
   it('stops waiting in time, asks the read again and tells the member', async () => {
     answerWith(undefined, true);
     const { result } = await renderHook(() => useCardActivation());

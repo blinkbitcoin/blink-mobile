@@ -2,7 +2,6 @@ import { CardActivationStep } from '@app/graphql/generated';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { CardTopUpScreen } from '@app/screens/card-screen/activation/top-up-screen';
 import { act, fireEvent, render } from '@testing-library/react-native';
-import React from 'react';
 
 import { ContextForScreen } from '../../../../__tests__/screens/helper';
 

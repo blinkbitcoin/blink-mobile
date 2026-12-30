@@ -168,7 +168,7 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
     readRef.current = { facts, isWaiting };
     const waiters = readWaitersRef.current;
     readWaitersRef.current = [];
-    waiters.forEach((resolve) => resolve());
+    for (const resolve of waiters) resolve();
   }, [facts, isWaiting]);
 
   /** Asked again once a step gave up waiting on it, so the member's next try finds an

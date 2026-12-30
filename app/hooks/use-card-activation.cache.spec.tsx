@@ -11,7 +11,7 @@ import {
 } from '@app/graphql/generated';
 import { useCardActivation } from '@app/hooks/use-card-activation';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
-import React, { type PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
 
 jest.mock('@app/graphql/is-authed-context', () => ({
   useIsAuthed: () => true,
