@@ -1,3 +1,4 @@
+import { setDevScenario } from '@app/config/dev-scenario';
 import { useIsCardBackendAvailable } from '@app/hooks/use-is-card-backend-available';
 import { renderHook } from '@testing-library/react-native';
 
@@ -10,15 +11,40 @@ const onInstance = (id: string) =>
   mockUseAppConfig.mockReturnValue({ appConfig: { blinkInstance: { id } } });
 
 describe('useIsCardBackendAvailable', () => {
-  it('is available on staging, where the card service runs', () => {
-    onInstance('Staging');
-
-    expect(renderHook(() => useIsCardBackendAvailable()).result.current).toBe(true);
+  afterEach(() => {
+    setDevScenario(null);
   });
 
-  it('is not available on the other instances yet', () => {
+  it('is available on staging, where the card service runs', async () => {
+    onInstance('Staging');
+
+    expect((await renderHook(() => useIsCardBackendAvailable())).result.current).toBe(true);
+  });
+
+  it('is not available on the other instances yet', async () => {
     onInstance('Main');
 
-    expect(renderHook(() => useIsCardBackendAvailable()).result.current).toBe(false);
+    expect((await renderHook(() => useIsCardBackendAvailable())).result.current).toBe(false);
+  });
+
+  it('stands in for the card service with a card dev scenario where dev scenarios run', async () => {
+    onInstance('Local');
+    setDevScenario('card:none');
+
+    expect((await renderHook(() => useIsCardBackendAvailable())).result.current).toBe(true);
+  });
+
+  it('is not available with a dev scenario of another kind', async () => {
+    onInstance('Local');
+    setDevScenario('send:low-daily-limit');
+
+    expect((await renderHook(() => useIsCardBackendAvailable())).result.current).toBe(false);
+  });
+
+  it('ignores a card dev scenario where dev scenarios do not run', async () => {
+    onInstance('Main');
+    setDevScenario('card:none');
+
+    expect((await renderHook(() => useIsCardBackendAvailable())).result.current).toBe(false);
   });
 });
