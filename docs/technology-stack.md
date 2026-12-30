@@ -6,12 +6,12 @@
 
 ## Core Technologies
 
-| Category        | Technology   | Version  | Purpose                                                                                                                                                                                                                                                                                                     |
-| --------------- | ------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework       | React Native | 0.88.1   | Cross-platform mobile development                                                                                                                                                                                                                                                                           |
-| Language        | TypeScript   | 7.1 beta | Type-safe JavaScript: `typescript` and its `@typescript/native` alias (which shared-workflows pins) are the same 7.1 package. TypeScript 7 has no compiler API: `react-native.config.mjs` is plain JavaScript, and a pnpm patch makes typesafe-i18n import the base locale's source instead of compiling it |
-| Runtime         | Node.js      | 24       | Build tooling and development                                                                                                                                                                                                                                                                               |
-| Package Manager | pnpm         | 12       | Dependency management (`packageManager` in package.json; hoisted `node_modules` for React Native)                                                                                                                                                                                                           |
+| Category        | Technology   | Version | Purpose                                                                                                                                                                                                                                                                                                     |
+| --------------- | ------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework       | React Native | 0.88.1  | Cross-platform mobile development                                                                                                                                                                                                                                                                           |
+| Language        | TypeScript   | 7.1.2   | Type-safe JavaScript: `typescript` and its `@typescript/native` alias (which shared-workflows pins) are the same 7.1 package. TypeScript 7 has no compiler API: `react-native.config.mjs` is plain JavaScript, and a pnpm patch makes typesafe-i18n import the base locale's source instead of compiling it |
+| Runtime         | Node.js      | 26      | Build tooling and development                                                                                                                                                                                                                                                                               |
+| Package Manager | pnpm         | 12      | Dependency management (`packageManager` in package.json; hoisted `node_modules` for React Native)                                                                                                                                                                                                           |
 
 ## Frontend Stack
 
@@ -40,7 +40,7 @@
 | Package                                   | Purpose                                                                                                                                                                                                                                                                                                                                      |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | @apollo/client                            | GraphQL client with caching (4.x, configured to behave as 3.x did: `notifyOnNetworkStatusChange` off by default, generated hooks go through `app/graphql/apollo-react-hooks.ts` (lazy queries resolve with their error; a cache-and-network refetch shows `loading`), network failures marked by a link in `app/graphql/transport-error.ts`) |
-| apollo3-cache-persist                     | Cache persistence (declares Apollo 3 only; `__tests__/graphql/cache-persist.spec.ts` proves it on 4)                                                                                                                                                                                                                                         |
+| apollo3-cache-persist                     | Cache persistence (declares Apollo 3 only; `app/graphql/cache-persistence.spec.ts` proves it on 4)                                                                                                                                                                                                                                           |
 | @react-native-async-storage/async-storage | Key-value storage                                                                                                                                                                                                                                                                                                                            |
 | React Context                             | Local state management                                                                                                                                                                                                                                                                                                                       |
 
@@ -158,7 +158,7 @@ af, ar, ca, cs, da, de, el, en, es, fr, hr, hu, hy, id, it, ja, lg, ms, nl, pt, 
 
 ### CI/CD
 
-CI/CD is pending migration to [blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/shared-workflows); the legacy Concourse pipeline, GitHub Actions workflows and fastlane lanes have been removed.
+CI/CD runs on [blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/shared-workflows) via `.github/workflows/ci.yml`, `ci-security.yml`, `ci-codeql.yml`, `ci-dependency-age.yml`, and `ci-pr-title.yml`; the legacy Concourse pipeline, GitHub Actions workflows, and fastlane lanes have been removed.
 
 | Tool           | Purpose                                                                          |
 | -------------- | -------------------------------------------------------------------------------- |
@@ -187,8 +187,10 @@ pnpm test           # Unit tests
 
 # Code quality
 make check-code     # Types, lint, format, unused code, spelling
-pnpm check:lint         # ESLint
-pnpm check:types          # TypeScript check
+pnpm check:lint     # Biome + Oxlint
+pnpm check:format   # Biome format
+pnpm check:unused   # Knip
+pnpm check:types    # TypeScript check
 
 # Code generation
 pnpm dev:codegen    # Generate GraphQL types

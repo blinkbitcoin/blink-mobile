@@ -12,12 +12,12 @@ blink-mobile/
 ├── app/                          # Main application source
 │   ├── app.tsx                   # Root component with provider tree
 │   ├── assets/                   # Static assets
-│   ├── btcmap/                   # BTC Map merchant data, and adding a place to it
 │   │   ├── fonts/                # Custom fonts
 │   │   ├── icons/                # 44 SVG icons
 │   │   ├── icons-redesign/       # Redesigned icons
 │   │   ├── images/               # Image assets
 │   │   └── logo/                 # App logo variants
+│   ├── btcmap/                   # BTC Map merchant data, and adding a place to it
 │   ├── components/               # 55 reusable UI components
 │   │   ├── actions/              # Action modals and providers
 │   │   ├── amount-input/         # Amount input components
@@ -56,7 +56,7 @@ blink-mobile/
 │   │   └── ...                   # Additional hooks
 │   ├── i18n/                     # Internationalization
 │   │   ├── en/                   # English (base language)
-│   │   ├── es/, fr/, de/, ...    # 28 language directories
+│   │   ├── es/, fr/, de/, ...    # 29 language directories
 │   │   ├── i18n-react.tsx        # React integration
 │   │   ├── i18n-types.ts         # Type definitions
 │   │   ├── mapping.ts            # Language mappings
@@ -79,6 +79,7 @@ blink-mobile/
 │   │   ├── earns-screen/         # Educational content
 │   │   ├── transaction-history/  # Transaction list
 │   │   └── ...                   # Additional screens
+│   ├── self-custodial/           # Self-custodial wallet (Breez SDK Spark) domain, bridges, hooks
 │   ├── store/                    # State management
 │   │   └── persistent-state/     # Persistent local state
 │   ├── types/                    # TypeScript type definitions
@@ -105,13 +106,16 @@ blink-mobile/
 │   ├── patches/                  # Tests of the pnpm patches
 │   └── ...                       # Navigation, config and perf checks
 ├── __mocks__/                    # Jest mocks
-├── .github/                      # GitHub config
-│   └── ISSUE_TEMPLATE/           # Issue templates
-├── dev/                          # Development tools
-│   └── vendor/                   # Development dependencies
+├── .agents/                      # AI agent skills (blink-story-contract)
+├── .github/                      # GitHub workflows (shared-workflows) and issue templates
+├── .maestro/                     # Maestro E2E smoke flows (.maestro/flows/) and compiled story flows (.maestro/stories/)
+├── dev/                          # Local regtest backend (Docker Compose) and E2E setup/teardown hooks
+│   └── vendor/                   # Vendored backend quickstart definitions
 ├── docs/                         # Documentation (this folder)
 ├── patches/                      # pnpm patches (patchedDependencies)
-└── utils/                        # Build utilities
+├── scripts/                      # Build, lint, and metadata scripts (with *.test.mts)
+├── user-stories/                 # Gherkin user stories and @blinkbitcoin/story-contract adapter (app-map, fixtures, steps)
+└── utils/                        # Build utilities (with *.test.mts)
 ```
 
 ## Entry Points
