@@ -215,6 +215,22 @@ describe('an expired session (integration: real client and error handler)', () =
     expect(mockLogout).toHaveBeenCalledWith(expect.objectContaining({ token: ACTIVE }));
   });
 
+  it.each([
+    ['the other account first', [OTHER, undefined]],
+    ['the active account first', [undefined, OTHER]],
+  ])('ends only the active session when both expire together, %s', async (_, tokens) => {
+    await render(app());
+    await settle();
+
+    tokens.forEach(send);
+    await settle(RETRY_WINDOW_MS);
+    send();
+    await settle(RETRY_WINDOW_MS);
+
+    expect(mockLogout).toHaveBeenCalledWith(expect.objectContaining({ token: ACTIVE }));
+    expect(mockLogout).not.toHaveBeenCalledWith(expect.objectContaining({ token: OTHER }));
+  });
+
   it('keeps the account just switched to when the previous one answers late', async () => {
     const { rerender } = await render(app());
     await settle();
