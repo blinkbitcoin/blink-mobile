@@ -6,7 +6,7 @@ import { WalletCurrency } from "@app/graphql/generated"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { CARD } from "@app/types/amounts"
 
-import { ContextForScreen } from "../../screens/helper"
+import { ContextForScreen } from "../../../__tests__/screens/helper"
 
 const rowWith = (props: Partial<React.ComponentProps<typeof WalletAmountRow>> = {}) =>
   render(

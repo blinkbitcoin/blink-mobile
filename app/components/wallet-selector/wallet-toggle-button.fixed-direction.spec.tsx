@@ -3,7 +3,7 @@ import { render } from "@testing-library/react-native"
 
 import { WalletToggleButton } from "@app/components/wallet-selector"
 
-import { ContextForScreen } from "../../screens/helper"
+import { ContextForScreen } from "../../../__tests__/screens/helper"
 
 const mockGaloyIcon = jest.fn()
 jest.mock("@app/components/atomic/galoy-icon", () => ({
