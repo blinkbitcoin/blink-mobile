@@ -3,6 +3,7 @@ import type { UsernameAvailableLazyQueryHookResult } from '@app/graphql/generate
 import { parseSparkAddress } from '@app/self-custodial/bridge';
 import { wrapDestination } from '@app/self-custodial/payment-details/wrap-destination';
 import { isIssuedOnchainAddressOf } from '@app/self-custodial/storage/onchain-address';
+import { reportError } from '@app/utils/error-logging';
 import { isPhoneNumber } from '@app/utils/phone';
 import { withTimeout } from '@app/utils/with-timeout';
 import { PaymentType } from '@blinkbitcoin/blink-client';
@@ -142,7 +143,8 @@ const unresolvedUsernameReason = async (
     return data?.usernameAvailable === true
       ? InvalidDestinationReason.UsernameDoesNotExist
       : InvalidDestinationReason.DestinationUnverifiable;
-  } catch {
+  } catch (err) {
+    reportError('Username lookup', err);
     return InvalidDestinationReason.DestinationUnverifiable;
   }
 };

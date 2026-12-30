@@ -46,6 +46,11 @@ jest.mock('@app/screens/send-bitcoin-screen/payment-details', () => ({
   createLnurlPaymentDetails: jest.fn(),
 }));
 
+const mockReportError = jest.fn();
+jest.mock('@app/utils/error-logging', () => ({
+  reportError: (...args: unknown[]) => mockReportError(...args),
+}));
+
 const mockStore = new Map<string, string>();
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
@@ -495,6 +500,10 @@ describe('resolveDestination (integration: a username that does not resolve)', (
 
         const { result } = await pending;
         expect(result).toEqual(invalid(InvalidDestinationReason.DestinationUnverifiable, 'alice'));
+        expect(mockReportError).toHaveBeenCalledWith(
+          'Username lookup',
+          new Error(`Username lookup timed out after ${USERNAME_LOOKUP_TIMEOUT_MS}ms`),
+        );
       } finally {
         jest.useRealTimers();
       }
