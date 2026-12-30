@@ -506,23 +506,52 @@ describe('ScanningQRCodeScreen', () => {
     );
   });
 
-  it('does not alert over another screen when the answer comes after leaving', async () => {
-    const answer = Promise.withResolvers<unknown>();
-    mockResolveDestination.mockReturnValue(answer.promise);
-    await renderScreen();
-    await fireScan('maria@blink.sv');
+  it.each<[string, (answer: PromiseWithResolvers<unknown>) => void]>([
+    [
+      'is invalid',
+      (answer) =>
+        answer.resolve({
+          valid: false,
+          invalidReason: InvalidDestinationReason.DestinationUnverifiable,
+          invalidPaymentDestination: {},
+        }),
+    ],
+    [
+      'can be paid',
+      (answer) =>
+        answer.resolve({
+          valid: true,
+          destinationDirection: DestinationDirection.Send,
+          validDestination: { paymentType: 'Lightning' },
+          createPaymentDetail: jest.fn(),
+        }),
+    ],
+    [
+      'can be redeemed',
+      (answer) =>
+        answer.resolve({
+          valid: true,
+          destinationDirection: DestinationDirection.Receive,
+          validDestination: { paymentType: 'Lnurl' },
+        }),
+    ],
+    ['fails', (answer) => answer.reject(new Error('Lookup timed out'))],
+  ])(
+    'leaves the next screen alone when the answer comes after leaving and %s',
+    async (_, settle) => {
+      const answer = Promise.withResolvers<unknown>();
+      mockResolveDestination.mockReturnValue(answer.promise);
+      await renderScreen();
+      await fireScan('maria@blink.sv');
 
-    mockIsFocused.mockReturnValue(false);
-    await act(async () =>
-      answer.resolve({
-        valid: false,
-        invalidReason: InvalidDestinationReason.DestinationUnverifiable,
-        invalidPaymentDestination: {},
-      }),
-    );
+      mockIsFocused.mockReturnValue(false);
+      await act(async () => settle(answer));
 
-    expect(alertSpy).not.toHaveBeenCalled();
-  });
+      expect(alertSpy).not.toHaveBeenCalled();
+      expect(mockReplace).not.toHaveBeenCalled();
+      expect(mockReset).not.toHaveBeenCalled();
+    },
+  );
 
   it('keeps scanning alive after the code could not be processed', async () => {
     mockResolveDestination.mockResolvedValue({

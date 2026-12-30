@@ -212,6 +212,12 @@ export const ScanningQRCodeScreen: React.FC = () => {
         );
         logParseDestinationResult(destination);
 
+        // the answer came after the user left, so it neither moves nor alerts the screen they are on
+        if (!navigation.isFocused()) {
+          setPending(false);
+          return;
+        }
+
         if (destination.valid) {
           if (isMerchantChoiceDestination(destination)) {
             navigation.replace('merchantSelection', {
@@ -240,11 +246,6 @@ export const ScanningQRCodeScreen: React.FC = () => {
               },
             ],
           });
-          return;
-        }
-        // the answer came after the user left, so there is nothing to explain here any more
-        if (!navigation.isFocused()) {
-          setPending(false);
           return;
         }
         switch (destination.invalidReason) {
@@ -345,6 +346,10 @@ export const ScanningQRCodeScreen: React.FC = () => {
          *  What was rejected goes to error reporting rather than into the dialog, which
          *  would otherwise show the user a serialized native payload. */
         reportError('scanning-qrcode', toError(err));
+        if (!navigation.isFocused()) {
+          setPending(false);
+          return;
+        }
         Alert.alert(LL.errors.unexpectedError(), '', [
           {
             text: LL.common.ok(),
