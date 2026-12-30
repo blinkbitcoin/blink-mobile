@@ -1,4 +1,4 @@
-import { ApolloLink, DefaultContext } from '@apollo/client';
+import { ApolloLink, type DefaultContext } from '@apollo/client';
 
 /**
  * The context key a request's own abort signal travels under, apart from `fetchOptions`:

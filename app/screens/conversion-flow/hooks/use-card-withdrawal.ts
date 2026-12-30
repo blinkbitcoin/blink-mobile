@@ -1,4 +1,4 @@
-import { ApolloError, gql } from '@apollo/client';
+import { CombinedGraphQLErrors, gql } from '@apollo/client';
 import { HomeAuthedDocument, useCardCollateralWithdrawMutation } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { createInFlightGuard, InFlightStatus } from '@app/hooks/use-in-flight-guard';
@@ -9,9 +9,9 @@ import { haptics } from '@app/utils/haptics';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Crypto from 'react-native-quick-crypto';
 
-import { CardMoveDeadline, CardMoveOutcome, startCardMoveDeadline } from './card-move';
+import { type CardMoveDeadline, type CardMoveOutcome, startCardMoveDeadline } from './card-move';
 import {
-  CardWithdrawalAttempt,
+  type CardWithdrawalAttempt,
   forgetCardWithdrawalAttempt,
   loadCardWithdrawalAttempt,
   saveCardWithdrawalAttempt,
@@ -23,16 +23,16 @@ import {
   onMinted,
   onOutcomeShown,
   onSwipe,
-  WithdrawalAnswer,
-  WithdrawalContext,
-  WithdrawalMessage,
+  type WithdrawalAnswer,
+  type WithdrawalContext,
+  type WithdrawalMessage,
   WithdrawalRefusal,
-  WithdrawalState,
-  WithdrawalTransition,
+  type WithdrawalState,
+  type WithdrawalTransition,
 } from './card-withdrawal-machine';
 import {
-  CardMoveAcknowledgement,
-  CardMoveConfirmation,
+  type CardMoveAcknowledgement,
+  type CardMoveConfirmation,
   EarlierMoveChoice,
   useCardMoveConfirmation,
 } from './use-card-move-confirmation';
@@ -79,8 +79,8 @@ const FINAL_REFUSALS: readonly string[] = Object.values(WithdrawalRefusal);
 
 /** A final refusal blink-card answered with, by its code, or undefined. */
 const refusalCodeOf = (err: unknown): string | undefined => {
-  if (!(err instanceof ApolloError)) return undefined;
-  const codes = err.graphQLErrors.map(({ extensions }) => extensions?.code);
+  if (!CombinedGraphQLErrors.is(err)) return undefined;
+  const codes = err.errors.map(({ extensions }) => extensions?.code);
   return FINAL_REFUSALS.find((refusal) => codes.includes(refusal));
 };
 
@@ -182,11 +182,12 @@ export const useCardWithdrawal = ({
     deadline: CardMoveDeadline,
   ): Promise<WithdrawalAnswer> => {
     try {
-      const { data } = await withdraw({
+      const { data, error } = await withdraw({
         variables: { input: { amountSats, idempotencyKey } },
         refetchQueries: [HomeAuthedDocument],
         context: deadline.context,
       });
+      if (error) throw error;
       const status = data?.cardCollateralWithdraw.status;
       return status ? { kind: 'status', status } : { kind: 'empty' };
     } catch (err) {

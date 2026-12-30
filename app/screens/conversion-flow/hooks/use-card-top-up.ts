@@ -1,8 +1,8 @@
-import { DefaultContext } from '@apollo/client';
+import { CombinedGraphQLErrors, type DefaultContext } from '@apollo/client';
 import {
   CardCollateralDepositMethod,
   HomeAuthedDocument,
-  Network,
+  type Network,
   PaymentSendResult,
   TxDirection,
   TxStatus,
@@ -13,18 +13,18 @@ import {
 } from '@app/graphql/generated';
 import { getErrorMessages } from '@app/graphql/utils';
 import {
-  CardDepositIntentError,
+  type CardDepositIntentError,
   useCardDepositIntentCreate,
 } from '@app/hooks/use-card-deposit-intent';
 import { createInFlightGuard, InFlightStatus } from '@app/hooks/use-in-flight-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { recordAppError, toError } from '@app/utils/error-reporting';
 import { haptics } from '@app/utils/haptics';
 import { getHashFromInvoice, type Network as NetworkLibBlink } from '@blinkbitcoin/blink-client';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-import { CardMoveDeadline, CardMoveOutcome, startCardMoveDeadline } from './card-move';
+import { type CardMoveDeadline, CardMoveOutcome, startCardMoveDeadline } from './card-move';
 import {
   onDepositCreated,
   onDepositStatus,
@@ -34,15 +34,15 @@ import {
   onPaymentAnswer,
   onSwipe,
   onWalletRecord,
-  TopUpContext,
-  TopUpMessage,
-  TopUpPaymentAnswer,
-  TopUpRequest,
-  TopUpState,
-  TopUpTransition,
+  type TopUpContext,
+  type TopUpMessage,
+  type TopUpPaymentAnswer,
+  type TopUpRequest,
+  type TopUpState,
+  type TopUpTransition,
 } from './card-top-up-machine';
 import {
-  CardTopUpAttempt,
+  type CardTopUpAttempt,
   forgetCardTopUpAttempt,
   forgetCardTopUpWithSupport,
   loadCardTopUpAttempt,
@@ -52,8 +52,8 @@ import {
   UnreadableCardMoveError,
 } from './card-transfer-attempt';
 import {
-  CardMoveAcknowledgement,
-  CardMoveConfirmation,
+  type CardMoveAcknowledgement,
+  type CardMoveConfirmation,
   useCardMoveConfirmation,
 } from './use-card-move-confirmation';
 import { useCardMoveOwner } from './use-card-move-owner';
@@ -282,11 +282,12 @@ export const useCardTopUp = ({
     deadline: CardMoveDeadline,
   ): Promise<TopUpPaymentAnswer> => {
     try {
-      const { data, errors } = await lnInvoicePaymentSend({
+      const { data, error } = await lnInvoicePaymentSend({
         variables: { input: { walletId, paymentRequest: destination } },
         refetchQueries: [HomeAuthedDocument],
         context: deadline.context,
       });
+      if (error) throw error;
       const payload = data?.lnInvoicePaymentSend;
       const status = payload?.status;
       if (status === PaymentSendResult.Success) {
@@ -296,11 +297,12 @@ export const useCardTopUp = ({
         return { kind: 'paid', outcome: CardMoveOutcome.OnItsWay };
       }
       if (status === PaymentSendResult.AlreadyPaid) return { kind: 'alreadyPaid' };
-      const failure = errors?.length ? getErrorMessages(errors) : payload?.errors[0]?.message;
-      const isAnswered = Boolean(payload) || Boolean(errors?.length);
-      if (isAnswered) return { kind: 'unpaid', failure };
+      const failure = payload?.errors[0]?.message;
+      if (payload) return { kind: 'unpaid', failure };
       return { kind: 'noAnswer', isGivenUp: false, failure };
     } catch (err) {
+      /** GraphQL errors are the server's answer: the payment was refused, not lost. */
+      if (CombinedGraphQLErrors.is(err)) return { kind: 'unpaid', failure: getErrorMessages(err) };
       const paymentError = toError(err);
       recordAppError(paymentError);
       return {

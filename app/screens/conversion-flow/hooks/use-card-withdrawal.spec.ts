@@ -1,4 +1,3 @@
-import { ApolloError } from '@apollo/client';
 import { CardCollateralWithdrawalStatus, HomeAuthedDocument } from '@app/graphql/generated';
 import {
   CARD_MOVE_TIMEOUT_MS,
@@ -13,8 +12,9 @@ import {
   useCardWithdrawal,
 } from '@app/screens/conversion-flow/hooks/use-card-withdrawal';
 import { act, renderHook } from '@testing-library/react-native';
-import { GraphQLError } from 'graphql';
 import Crypto from 'react-native-quick-crypto';
+
+import { graphQLErrors, networkFailure } from '../../../../__tests__/helpers/apollo-errors';
 
 /** The phone's storage, kept in memory across the test like the real one across launches. */
 const mockStorage = new Map<string, string>();
@@ -111,10 +111,7 @@ const withdrawalAt = (status: CardCollateralWithdrawalStatus) => ({
   },
 });
 
-const refusal = (code: string) =>
-  new ApolloError({
-    graphQLErrors: [new GraphQLError('Refused', { extensions: { code } })],
-  });
+const refusal = (code: string) => graphQLErrors({ message: 'Refused', extensions: { code } });
 
 /** When an earlier move last went out: moments before the test, inside the retry window. */
 const SENT_JUST_NOW = Date.now();
@@ -174,7 +171,7 @@ describe('useCardWithdrawal', () => {
   beforeEach(resetMocks);
 
   it('moves the sats to the Bitcoin wallet under a key of its own', async () => {
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
 
@@ -190,7 +187,7 @@ describe('useCardWithdrawal', () => {
 
   it('tells a withdrawal blink-card still has to finish is on its way', async () => {
     mockWithdraw.mockResolvedValue(withdrawalAt(CardCollateralWithdrawalStatus.Processing));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
 
@@ -201,7 +198,7 @@ describe('useCardWithdrawal', () => {
 
   it('sends the same key again on a retry after a lost answer', async () => {
     mockWithdraw.mockRejectedValueOnce(new Error('Network request failed'));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
     expect(result.current.errorMessage).toBe('Network request failed');
@@ -214,7 +211,7 @@ describe('useCardWithdrawal', () => {
 
   it('says a withdrawal refused by its status was refused, and starts a new move next time', async () => {
     mockWithdraw.mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.Refused));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
     expect(result.current.errorMessage).toBe('This transfer was refused');
@@ -226,7 +223,7 @@ describe('useCardWithdrawal', () => {
 
   it('says the Card Balance falls short when blink-card refuses with its code', async () => {
     mockWithdraw.mockRejectedValueOnce(refusal('INSUFFICIENT_CARD_BALANCE'));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
     expect(result.current.errorMessage).toBe('Not enough on the card');
@@ -237,9 +234,23 @@ describe('useCardWithdrawal', () => {
     expect(mockRecordAppError).not.toHaveBeenCalled();
   });
 
+  it('reads a refusal handed back as the error the same as a thrown one', async () => {
+    mockWithdraw.mockResolvedValueOnce({
+      data: null,
+      error: refusal('CARD_WITHDRAWAL_REFUSED'),
+    } as never);
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
+
+    await run(result);
+
+    expect(result.current.errorMessage).toBe('This transfer was refused');
+    expect(await kept()).toBeNull();
+    expect(mockRecordAppError).not.toHaveBeenCalled();
+  });
+
   it('says the transfer was refused when blink-card refuses it for good, and starts a new move next time', async () => {
     mockWithdraw.mockRejectedValueOnce(refusal('CARD_WITHDRAWAL_REFUSED'));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
     expect(result.current.errorMessage).toBe('This transfer was refused');
@@ -253,7 +264,7 @@ describe('useCardWithdrawal', () => {
 
   it("says withdrawals aren't available yet while they are switched off, and keeps nothing", async () => {
     mockWithdraw.mockRejectedValueOnce(refusal('CARD_WITHDRAWALS_DISABLED'));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
 
@@ -265,7 +276,7 @@ describe('useCardWithdrawal', () => {
 
   it("shows another refusal's message and keeps the key", async () => {
     mockWithdraw.mockRejectedValueOnce(refusal('SERVICE_UNAVAILABLE'));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
     expect(result.current.errorMessage).toBe('Refused');
@@ -277,7 +288,7 @@ describe('useCardWithdrawal', () => {
 
   it('says support is checking a withdrawal left in review, and forgets it so the next move goes out', async () => {
     mockWithdraw.mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.InReview));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
 
@@ -298,7 +309,7 @@ describe('useCardWithdrawal', () => {
   it("still says a withdrawal is in review when it can't be forgotten", async () => {
     mockWithdraw.mockResolvedValue(withdrawalAt(CardCollateralWithdrawalStatus.InReview));
     mockRemoveItem.mockRejectedValueOnce(new Error('disk'));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
 
@@ -308,7 +319,7 @@ describe('useCardWithdrawal', () => {
 
   it('shows a generic error for an answer without a withdrawal', async () => {
     mockWithdraw.mockResolvedValue({ data: null });
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
 
@@ -323,8 +334,8 @@ describe('useCardWithdrawal', () => {
         answer = resolve;
       }),
     );
-    const left = renderHook(() => useCardWithdrawal({ onSuccess }));
-    const reopened = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const left = await renderHook(() => useCardWithdrawal({ onSuccess }));
+    const reopened = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     let first: Promise<void> = Promise.resolve();
     try {
@@ -358,7 +369,7 @@ describe('useCardWithdrawal', () => {
           );
         });
       mockReadAccount.mockImplementationOnce(readUntilGivenUp as never);
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
       let first: Promise<void> = Promise.resolve();
       await act(async () => {
@@ -381,7 +392,7 @@ describe('useCardWithdrawal', () => {
     jest.useFakeTimers();
     try {
       mockWithdraw.mockImplementationOnce(hangingUntilGivenUp);
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
       let first: Promise<void> = Promise.resolve();
       await act(async () => {
@@ -414,7 +425,7 @@ describe('useCardWithdrawal', () => {
         answer = resolve;
       }),
     );
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await act(async () => {
       const first = result.current.execute({ amountSats: 21420 });
@@ -426,9 +437,9 @@ describe('useCardWithdrawal', () => {
     expect(mockWithdraw).toHaveBeenCalledTimes(1);
   });
 
-  it('tells while the withdrawal is out', () => {
+  it('tells while the withdrawal is out', async () => {
     mockWithdrawing = true;
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     expect(result.current.loading).toBe(true);
   });
@@ -440,7 +451,7 @@ describe('useCardWithdrawal', () => {
         answer = resolve;
       }),
     );
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     let pending: Promise<void> = Promise.resolve();
     await act(async () => {
@@ -461,7 +472,7 @@ describe('useCardWithdrawal', () => {
 
   it("doesn't send a withdrawal whose key it couldn't keep", async () => {
     mockSetItem.mockRejectedValueOnce(new Error('disk full'));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
 
@@ -471,7 +482,7 @@ describe('useCardWithdrawal', () => {
 
   it("moves nothing when what was kept can't be read", async () => {
     mockGetItem.mockRejectedValueOnce(new Error('disk'));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
 
@@ -481,7 +492,7 @@ describe('useCardWithdrawal', () => {
 
   it("still counts the move as done when it can't be kept as answered", async () => {
     mockSetItem.mockImplementationOnce(storeItem).mockRejectedValueOnce(new Error('disk'));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
 
@@ -491,7 +502,7 @@ describe('useCardWithdrawal', () => {
 
   it('moves nothing without an account to keep the move for', async () => {
     mockAccountId = undefined;
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
 
@@ -502,9 +513,9 @@ describe('useCardWithdrawal', () => {
   it("moves nothing when the account can't be read", async () => {
     mockReadAccount.mockResolvedValueOnce({
       data: undefined,
-      error: new ApolloError({ errorMessage: 'Network request failed' }),
+      error: networkFailure(),
     } as never);
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
 
@@ -516,7 +527,7 @@ describe('useCardWithdrawal', () => {
   it("keeps each Blink account's moves apart, though every custodial profile shares one registry id", async () => {
     keep(keptAttempt());
     mockAccountId = 'account-2';
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await act(async () => {
       await result.current.execute({ amountSats: 5000 });
@@ -534,11 +545,11 @@ describe('useCardWithdrawal', () => {
   describe('after leaving the screen or restarting the app', () => {
     it('sends the same key after the screen was left on a lost answer', async () => {
       mockWithdraw.mockRejectedValueOnce(new Error('Network request failed'));
-      const first = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const first = await renderHook(() => useCardWithdrawal({ onSuccess }));
       await run(first.result);
-      first.unmount();
+      await first.unmount();
 
-      const second = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const second = await renderHook(() => useCardWithdrawal({ onSuccess }));
       await run(second.result);
 
       expect(sentRequests()).toEqual([
@@ -551,7 +562,7 @@ describe('useCardWithdrawal', () => {
 
     it('sends the key a previous launch kept for the same amount', async () => {
       keep(keptAttempt());
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
       await run(result);
 
@@ -561,11 +572,11 @@ describe('useCardWithdrawal', () => {
 
     it('moves again under a new key after the screen was left on a withdrawal in review', async () => {
       mockWithdraw.mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.InReview));
-      const first = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const first = await renderHook(() => useCardWithdrawal({ onSuccess }));
       await run(first.result);
-      first.unmount();
+      await first.unmount();
 
-      const second = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const second = await renderHook(() => useCardWithdrawal({ onSuccess }));
       await run(second.result);
 
       expect(sentRequests()).toEqual([
@@ -578,7 +589,7 @@ describe('useCardWithdrawal', () => {
     it('tells a retry whose lost answer was in review once, under its own key, and forgets it', async () => {
       keep(keptAttempt());
       mockWithdraw.mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.InReview));
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
       await run(result);
 
@@ -591,7 +602,7 @@ describe('useCardWithdrawal', () => {
     it("forgets the key on a retry blink-card doesn't hold while withdrawals are switched off", async () => {
       keep(keptAttempt());
       mockWithdraw.mockRejectedValueOnce(refusal('CARD_WITHDRAWALS_DISABLED'));
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
       await run(result);
 
@@ -603,7 +614,7 @@ describe('useCardWithdrawal', () => {
     it('forgets the key once a retry of the same amount is refused for good', async () => {
       keep(keptAttempt());
       mockWithdraw.mockRejectedValueOnce(refusal('CARD_WITHDRAWAL_REFUSED'));
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
       await run(result);
 
@@ -617,7 +628,7 @@ describe('useCardWithdrawal', () => {
       mockWithdraw.mockResolvedValueOnce(
         withdrawalAt('REVERSED' as CardCollateralWithdrawalStatus),
       );
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
       await run(result);
 
@@ -630,7 +641,7 @@ describe('useCardWithdrawal', () => {
     it('sends a retry again with the time it went out', async () => {
       keep(keptAttempt({ sentAtMs: Date.now() - 60_000 }));
       mockWithdraw.mockRejectedValueOnce(new Error('Network request failed'));
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
       const swipedAt = Date.now();
 
       await run(result);
@@ -643,7 +654,7 @@ describe('useCardWithdrawal', () => {
     it('keeps an unanswered move when asking for it again comes back empty', async () => {
       keep(keptAttempt());
       mockWithdraw.mockResolvedValue({ data: null });
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
       await run(result);
 
@@ -679,7 +690,7 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
    *  withdrawal now, at its own amount. */
   it("holds the move for the member's choice, sending nothing, not even the kept key", async () => {
     keep(keptAttempt());
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await swipe(result);
 
@@ -692,7 +703,7 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
 
   it("holds the same amount kept too long ago for the member's choice, rather than retrying it", async () => {
     keep(keptAttempt({ sentAtMs: Date.now() - CARD_WITHDRAWAL_RETRY_MS }));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
 
@@ -702,7 +713,7 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
 
   it("reads a send time ahead of the phone's clock as long ago, holding for the member's choice", async () => {
     keep(keptAttempt({ sentAtMs: Date.now() + CARD_WITHDRAWAL_RETRY_MS + 60_000 }));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
 
@@ -714,7 +725,7 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
     keep(keptAttempt());
     const daysLater = Date.now() + 3 * 24 * 60 * 60 * 1000;
     const now = jest.spyOn(Date, 'now').mockReturnValue(daysLater);
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     try {
       await swipe(result);
@@ -729,10 +740,10 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
 
   it('sends nothing when the member cancels, and asks again on the next swipe', async () => {
     keep(keptAttempt());
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
     await swipe(result);
 
-    act(() => result.current.dismiss());
+    await act(() => result.current.dismiss());
     await swipe(result);
 
     expect(result.current.confirmation).toEqual({ earlierAmountSats: 21420 });
@@ -742,7 +753,7 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
   describe('retried', () => {
     it('sends the kept move again at its own amount and key, and tells it went through without sending the new one', async () => {
       keep(keptAttempt());
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
       await swipe(result);
 
       await retryEarlier(result);
@@ -757,7 +768,7 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
     it('tells a kept move blink-card left in review by its own amount, forgets it, and moves the next one', async () => {
       keep(keptAttempt());
       mockWithdraw.mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.InReview));
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
       await swipe(result);
       await retryEarlier(result);
 
@@ -778,7 +789,7 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
       mockWithdraw.mockResolvedValueOnce(
         withdrawalAt('REVERSED' as CardCollateralWithdrawalStatus),
       );
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
       await swipe(result);
       await retryEarlier(result);
 
@@ -793,7 +804,7 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
     it('tells a kept move refused for good, forgets it, and sends nothing more', async () => {
       keep(keptAttempt());
       mockWithdraw.mockRejectedValueOnce(refusal('INSUFFICIENT_CARD_BALANCE'));
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
       await swipe(result);
       await retryEarlier(result);
 
@@ -807,7 +818,7 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
     it("forgets a kept move blink-card doesn't hold while withdrawals are switched off, and sends nothing more", async () => {
       keep(keptAttempt());
       mockWithdraw.mockRejectedValue(refusal('CARD_WITHDRAWALS_DISABLED'));
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
       await swipe(result);
       await retryEarlier(result);
 
@@ -820,7 +831,7 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
     it('keeps a kept move blink-card is still finishing as told, and sends nothing more', async () => {
       keep(keptAttempt());
       mockWithdraw.mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.Processing));
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
       await swipe(result);
       await retryEarlier(result);
 
@@ -836,7 +847,7 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
     it('keeps a kept move that again gets no answer, so the next swipe asks again', async () => {
       keep(keptAttempt());
       mockWithdraw.mockRejectedValueOnce(new Error('Network request failed'));
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
       await swipe(result);
       await retryEarlier(result);
 
@@ -853,7 +864,7 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
     it('keeps a kept move when its answer comes back empty', async () => {
       keep(keptAttempt());
       mockWithdraw.mockResolvedValue({ data: null });
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
       await swipe(result);
       await retryEarlier(result);
 
@@ -865,7 +876,7 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
   describe('replaced', () => {
     it('forgets the kept move and sends the new one under a new key', async () => {
       keep(keptAttempt());
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
       await swipe(result);
 
       await sendInstead(result);
@@ -880,7 +891,7 @@ describe('useCardWithdrawal with an unanswered move kept and another one swiped'
       mockWithdraw
         .mockRejectedValueOnce(new Error('Network request failed'))
         .mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.Completed));
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+      const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
       await swipe(result);
       await sendInstead(result);
       expect(await kept()).toEqual(keptAs('key-1', 5000));
@@ -906,7 +917,7 @@ describe('useCardWithdrawal asking for a kept move on its way before another one
   it('tells one refused since by its own amount, and sends nothing more', async () => {
     keep(keptAttempt({ answeredAs: CardMoveOutcome.OnItsWay, isOutcomeShown: true }));
     mockWithdraw.mockRejectedValueOnce(refusal('CARD_WITHDRAWAL_REFUSED'));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await act(async () => {
       await result.current.execute({ amountSats: 5000 });
@@ -924,7 +935,7 @@ describe('useCardWithdrawal asking for a kept move on its way before another one
   it("tells one blink-card moved to review by its own amount, says the new one didn't go out, and forgets it", async () => {
     keep(onItsWay());
     mockWithdraw.mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.InReview));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await act(async () => {
       await result.current.execute({ amountSats: 5000 });
@@ -939,7 +950,7 @@ describe('useCardWithdrawal asking for a kept move on its way before another one
   it('tells one support credited back to the Card Balance by its own amount, and sends nothing more', async () => {
     keep(onItsWay());
     mockWithdraw.mockResolvedValueOnce(withdrawalAt('REVERSED' as CardCollateralWithdrawalStatus));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await act(async () => {
       await result.current.execute({ amountSats: 5000 });
@@ -964,7 +975,7 @@ describe("useCardWithdrawal with a kept move that can't be read", () => {
 
   it("holds the move for the member's go-ahead, sending nothing", async () => {
     keepUnreadable();
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await run(result);
 
@@ -975,7 +986,7 @@ describe("useCardWithdrawal with a kept move that can't be read", () => {
 
   it("sends the move under a new key once the member says to, replacing what can't be read", async () => {
     keepUnreadable();
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
     await run(result);
 
     await act(async () => {
@@ -989,10 +1000,10 @@ describe("useCardWithdrawal with a kept move that can't be read", () => {
 
   it('sends nothing when the member cancels, and asks again on the next swipe', async () => {
     keepUnreadable();
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
     await run(result);
 
-    act(() => result.current.dismiss());
+    await act(() => result.current.dismiss());
     expect(result.current.confirmation).toBeUndefined();
     await run(result);
 
@@ -1008,7 +1019,7 @@ describe('useCardWithdrawal with a move kept until its outcome is seen', () => {
     status: CardCollateralWithdrawalStatus = CardCollateralWithdrawalStatus.Completed,
   ) => {
     mockWithdraw.mockResolvedValueOnce(withdrawalAt(status));
-    const hook = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const hook = await renderHook(() => useCardWithdrawal({ onSuccess }));
     await run(hook.result);
     expect(onSuccess).toHaveBeenCalledTimes(1);
     return hook;
@@ -1022,9 +1033,9 @@ describe('useCardWithdrawal with a move kept until its outcome is seen', () => {
 
   it('shows a withdrawal that ended after the confirmation was left on the next swipe, moving nothing, and forgets it', async () => {
     const first = await answeredOnce();
-    first.unmount();
+    await first.unmount();
 
-    const second = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const second = await renderHook(() => useCardWithdrawal({ onSuccess }));
     await run(second.result);
 
     expect(second.result.current.errorMessage).toBe('Your last transfer went through');
@@ -1035,9 +1046,9 @@ describe('useCardWithdrawal with a move kept until its outcome is seen', () => {
   /** Covered by another screen, or with the app in the background. */
   it('keeps one it would tell went through while the confirmation is out of view', async () => {
     const first = await answeredOnce(CardCollateralWithdrawalStatus.Completed);
-    first.unmount();
+    await first.unmount();
 
-    const second = renderHook(() => useCardWithdrawal({ onSuccess, isInFront: () => false }));
+    const second = await renderHook(() => useCardWithdrawal({ onSuccess, isInFront: () => false }));
     await run(second.result);
 
     expect(await kept()).toMatchObject({ answeredAs: 'done', isOutcomeShown: false });
@@ -1045,10 +1056,10 @@ describe('useCardWithdrawal with a move kept until its outcome is seen', () => {
 
   it("asks blink-card again for one left on its way, tells it's still being confirmed, and keeps it unseen", async () => {
     const first = await answeredOnce(CardCollateralWithdrawalStatus.Processing);
-    first.unmount();
+    await first.unmount();
     mockWithdraw.mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.Processing));
 
-    const second = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const second = await renderHook(() => useCardWithdrawal({ onSuccess }));
     await run(second.result);
 
     expect(second.result.current.errorMessage).toBe('Your last transfer is still being confirmed');
@@ -1062,9 +1073,9 @@ describe('useCardWithdrawal with a move kept until its outcome is seen', () => {
    *  in a few minutes, and did so after blink-card finished the withdrawal. */
   it('tells one told as still being confirmed went through once it finished, sending nothing new', async () => {
     const first = await answeredOnce(CardCollateralWithdrawalStatus.Processing);
-    first.unmount();
+    await first.unmount();
     mockWithdraw.mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.Processing));
-    const second = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const second = await renderHook(() => useCardWithdrawal({ onSuccess }));
     await run(second.result);
     mockWithdraw.mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.Completed));
 
@@ -1110,7 +1121,7 @@ describe('useCardWithdrawal keeping that the outcome was seen', () => {
 
   it('writes nothing without an account', async () => {
     mockAccountId = undefined;
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await act(async () => {
       await result.current.outcomeShown();
@@ -1120,7 +1131,7 @@ describe('useCardWithdrawal keeping that the outcome was seen', () => {
   });
 
   it("reports a record it can't read, and throws nothing", async () => {
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
     await run(result);
     mockGetItem.mockRejectedValueOnce(new Error('disk'));
 
@@ -1132,7 +1143,7 @@ describe('useCardWithdrawal keeping that the outcome was seen', () => {
   });
 
   it("writes nothing over a record that can't be read", async () => {
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
     await run(result);
     mockStorage.set(`cardTransferAttempt:withdrawal:${ACCOUNT_ID}`, '{');
     const writesBefore = mockSetItem.mock.calls.length + mockRemoveItem.mock.calls.length;
@@ -1161,12 +1172,12 @@ describe("useCardWithdrawal with what's kept changing under it", () => {
         answer = resolve;
       }),
     );
-    const first = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const first = await renderHook(() => useCardWithdrawal({ onSuccess }));
     let pending: Promise<void> = Promise.resolve();
     await act(async () => {
       pending = first.result.current.execute({ amountSats: 5000 });
     });
-    first.unmount();
+    await first.unmount();
     await act(async () => {
       answer(withdrawalAt(CardCollateralWithdrawalStatus.InReview));
       await pending;
@@ -1174,7 +1185,7 @@ describe("useCardWithdrawal with what's kept changing under it", () => {
     expect(await kept()).toEqual(onItsWay);
 
     mockWithdraw.mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.InReview));
-    const second = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const second = await renderHook(() => useCardWithdrawal({ onSuccess }));
     await act(async () => {
       await second.result.current.execute({ amountSats: 5000 });
     });
@@ -1197,12 +1208,12 @@ describe("useCardWithdrawal with what's kept changing under it", () => {
         answer = resolve;
       }),
     );
-    const first = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const first = await renderHook(() => useCardWithdrawal({ onSuccess }));
     let pending: Promise<void> = Promise.resolve();
     await act(async () => {
       pending = first.result.current.execute({ amountSats: 21420 });
     });
-    first.unmount();
+    await first.unmount();
 
     await act(async () => {
       answer(withdrawalAt(CardCollateralWithdrawalStatus.InReview));
@@ -1216,7 +1227,7 @@ describe("useCardWithdrawal with what's kept changing under it", () => {
 
   it('marks nothing seen before a move ended on its confirmation', async () => {
     keep(keptAttempt({ answeredAs: 'done', isOutcomeShown: false }));
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
 
     await act(async () => {
       await result.current.outcomeShown();
@@ -1226,7 +1237,7 @@ describe("useCardWithdrawal with what's kept changing under it", () => {
   });
 
   it('marks seen only the move its confirmation ended, not one kept since', async () => {
-    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }));
+    const { result } = await renderHook(() => useCardWithdrawal({ onSuccess }));
     await run(result);
     const since = keptAttempt({
       idempotencyKey: 'key-9',

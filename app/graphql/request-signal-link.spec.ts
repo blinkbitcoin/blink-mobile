@@ -1,15 +1,11 @@
-import {
-  ApolloLink,
-  execute,
-  FetchResult,
-  gql,
-  HttpLink,
-  Observable,
-  toPromise,
-} from '@apollo/client';
+import { ApolloLink, gql, HttpLink } from '@apollo/client';
 import { createPersistedQueryLink } from '@apollo/client/link/persisted-queries';
 import { requestSignalContext, requestSignalLink } from '@app/graphql/request-signal-link';
+import { waitFor } from '@testing-library/react-native';
 import jsSha256 from 'js-sha256';
+import { firstValueFrom, Observable } from 'rxjs';
+
+import { linkContext } from '../../__tests__/helpers/apollo-link';
 
 const MUTATION = gql`
   mutation cardCollateralWithdraw {
@@ -33,8 +29,8 @@ const chainWith = (fetch: jest.Mock) =>
     new HttpLink({ uri: 'https://api.test/graphql', fetch }),
   ]);
 
-const toObservable = (result: FetchResult) =>
-  new Observable<FetchResult>((observer) => {
+const toObservable = (result: ApolloLink.Result) =>
+  new Observable<ApolloLink.Result>((observer) => {
     observer.next(result);
     observer.complete();
   });
@@ -43,34 +39,49 @@ const signalsSent = (fetch: jest.Mock) =>
   fetch.mock.calls.map(([, init]: [string, RequestInit]) => init.signal);
 
 describe('requestSignalLink', () => {
-  it("fetches with the request's own signal, also when the full query is sent again", async () => {
+  it("gives the full query's resend up too once the request's own signal aborts", async () => {
     const fetch = jest
       .fn()
       .mockImplementationOnce(() => answer({ errors: [{ message: 'PersistedQueryNotFound' }] }))
-      .mockImplementationOnce(() => answer({ data: { __typename: 'Mutation' } }));
-    const { signal } = new AbortController();
+      .mockImplementationOnce(
+        (_uri: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener('abort', () => reject(new Error('Aborted')));
+          }),
+      );
+    const controller = new AbortController();
 
-    const result: FetchResult = await toPromise(
-      execute(chainWith(fetch), {
-        query: MUTATION,
-        context: requestSignalContext(signal),
-      }),
+    const sent = firstValueFrom(
+      ApolloLink.execute(
+        chainWith(fetch),
+        {
+          query: MUTATION,
+          context: requestSignalContext(controller.signal),
+        },
+        linkContext,
+      ),
     );
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    controller.abort();
 
-    expect(result.data).toEqual({ __typename: 'Mutation' });
-    expect(fetch).toHaveBeenCalledTimes(2);
-    expect(signalsSent(fetch)).toEqual([signal, signal]);
+    await expect(sent).rejects.toThrow('Aborted');
+    const [, resentSignal] = signalsSent(fetch);
+    expect(resentSignal?.aborted).toBe(true);
   });
 
   it('keeps what else the request fetches with', async () => {
     const terminal = jest.fn(() => toObservable({ data: {} }));
     const { signal } = new AbortController();
 
-    await toPromise(
-      execute(ApolloLink.from([requestSignalLink, new ApolloLink(terminal)]), {
-        query: MUTATION,
-        context: { ...requestSignalContext(signal), fetchOptions: { method: 'POST' } },
-      }),
+    await firstValueFrom(
+      ApolloLink.execute(
+        ApolloLink.from([requestSignalLink, new ApolloLink(terminal)]),
+        {
+          query: MUTATION,
+          context: { ...requestSignalContext(signal), fetchOptions: { method: 'POST' } },
+        },
+        linkContext,
+      ),
     );
 
     const [[operation]] = terminal.mock.calls as unknown as [[{ getContext: () => object }]];
@@ -82,10 +93,14 @@ describe('requestSignalLink', () => {
   it('leaves a request without a signal of its own as it was', async () => {
     const terminal = jest.fn(() => toObservable({ data: {} }));
 
-    await toPromise(
-      execute(ApolloLink.from([requestSignalLink, new ApolloLink(terminal)]), {
-        query: MUTATION,
-      }),
+    await firstValueFrom(
+      ApolloLink.execute(
+        ApolloLink.from([requestSignalLink, new ApolloLink(terminal)]),
+        {
+          query: MUTATION,
+        },
+        linkContext,
+      ),
     );
 
     const [[operation]] = terminal.mock.calls as unknown as [

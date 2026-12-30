@@ -1,4 +1,3 @@
-import { ApolloError } from '@apollo/client';
 import {
   CardCollateralDepositIntentStatus,
   CardCollateralDepositMethod,
@@ -8,7 +7,8 @@ import {
   useCardDepositIntentStatus,
 } from '@app/hooks/use-card-deposit-intent';
 import { act, renderHook } from '@testing-library/react-native';
-import { GraphQLError } from 'graphql';
+
+import { graphQLErrors } from '../../__tests__/helpers/apollo-errors';
 
 const mockCreateIntent = jest.fn();
 let mockCreateLoading = false;
@@ -32,7 +32,7 @@ const createdIntent = {
 };
 
 const refusal = (message: string, extensions: Record<string, unknown>) =>
-  new ApolloError({ graphQLErrors: [new GraphQLError(message, { extensions })] });
+  graphQLErrors({ message, extensions });
 
 describe('useCardDepositIntentCreate', () => {
   beforeEach(() => {
@@ -44,7 +44,7 @@ describe('useCardDepositIntentCreate', () => {
     mockCreateIntent.mockResolvedValue({
       data: { cardCollateralDepositIntentCreate: createdIntent },
     });
-    const { result } = renderHook(() => useCardDepositIntentCreate());
+    const { result } = await renderHook(() => useCardDepositIntentCreate());
 
     let answer: Awaited<ReturnType<typeof result.current.create>> | undefined;
     await act(async () => {
@@ -73,7 +73,7 @@ describe('useCardDepositIntentCreate', () => {
         retryAfterSeconds: 22,
       }),
     );
-    const { result } = renderHook(() => useCardDepositIntentCreate());
+    const { result } = await renderHook(() => useCardDepositIntentCreate());
 
     let answer: Awaited<ReturnType<typeof result.current.create>> | undefined;
     await act(async () => {
@@ -89,13 +89,30 @@ describe('useCardDepositIntentCreate', () => {
     });
   });
 
+  it('hands back a refusal handed back as the error the same as a thrown one', async () => {
+    mockCreateIntent.mockResolvedValue({
+      data: null,
+      error: refusal('Rate limit exceeded', { code: 'RATE_LIMIT_EXCEEDED', retryAfterSeconds: 22 }),
+    });
+    const { result } = await renderHook(() => useCardDepositIntentCreate());
+
+    let answer: Awaited<ReturnType<typeof result.current.create>> | undefined;
+    await act(async () => {
+      answer = await result.current.create(21420, CardCollateralDepositMethod.Lightning);
+    });
+
+    expect(answer).toEqual({
+      error: { code: 'RATE_LIMIT_EXCEEDED', message: 'Rate limit exceeded', retryAfterSeconds: 22 },
+    });
+  });
+
   it("hands back a refusal's code without a wait when there is none", async () => {
     mockCreateIntent.mockRejectedValue(
       refusal('Too many pending collateral deposit intents for this account', {
         code: 'TOO_MANY_PENDING_DEPOSIT_INTENTS',
       }),
     );
-    const { result } = renderHook(() => useCardDepositIntentCreate());
+    const { result } = await renderHook(() => useCardDepositIntentCreate());
 
     let answer: Awaited<ReturnType<typeof result.current.create>> | undefined;
     await act(async () => {
@@ -115,7 +132,7 @@ describe('useCardDepositIntentCreate', () => {
     mockCreateIntent.mockRejectedValue(
       refusal('Odd answer', { code: 42, retryAfterSeconds: 'soon' }),
     );
-    const { result } = renderHook(() => useCardDepositIntentCreate());
+    const { result } = await renderHook(() => useCardDepositIntentCreate());
 
     let answer: Awaited<ReturnType<typeof result.current.create>> | undefined;
     await act(async () => {
@@ -129,7 +146,7 @@ describe('useCardDepositIntentCreate', () => {
 
   it('hands back a request that failed on the way with its message and no code', async () => {
     mockCreateIntent.mockRejectedValue(new Error('Network request failed'));
-    const { result } = renderHook(() => useCardDepositIntentCreate());
+    const { result } = await renderHook(() => useCardDepositIntentCreate());
 
     let answer: Awaited<ReturnType<typeof result.current.create>> | undefined;
     await act(async () => {
@@ -141,7 +158,7 @@ describe('useCardDepositIntentCreate', () => {
 
   it('hands back anything thrown that is not an error as its text', async () => {
     mockCreateIntent.mockRejectedValue('offline');
-    const { result } = renderHook(() => useCardDepositIntentCreate());
+    const { result } = await renderHook(() => useCardDepositIntentCreate());
 
     let answer: Awaited<ReturnType<typeof result.current.create>> | undefined;
     await act(async () => {
@@ -153,7 +170,7 @@ describe('useCardDepositIntentCreate', () => {
 
   it('hands back an answer without a deposit as an error', async () => {
     mockCreateIntent.mockResolvedValue({ data: null });
-    const { result } = renderHook(() => useCardDepositIntentCreate());
+    const { result } = await renderHook(() => useCardDepositIntentCreate());
 
     let answer: Awaited<ReturnType<typeof result.current.create>> | undefined;
     await act(async () => {
@@ -163,9 +180,9 @@ describe('useCardDepositIntentCreate', () => {
     expect(answer).toEqual({ error: { message: 'No deposit intent was created' } });
   });
 
-  it('tells while the create is out', () => {
+  it('tells while the create is out', async () => {
     mockCreateLoading = true;
-    const { result } = renderHook(() => useCardDepositIntentCreate());
+    const { result } = await renderHook(() => useCardDepositIntentCreate());
 
     expect(result.current.loading).toBe(true);
   });
@@ -196,9 +213,9 @@ describe('useCardDepositIntentStatus', () => {
     jest.clearAllMocks();
   });
 
-  it('reads nothing until there is a deposit to follow', () => {
+  it('reads nothing until there is a deposit to follow', async () => {
     answerWith(undefined);
-    const { result } = renderHook(() => useCardDepositIntentStatus(undefined));
+    const { result } = await renderHook(() => useCardDepositIntentStatus(undefined));
 
     expect(mockUseIntentQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
     expect(mockStartPolling).not.toHaveBeenCalled();
@@ -209,9 +226,9 @@ describe('useCardDepositIntentStatus', () => {
     });
   });
 
-  it('asks the network for the deposit, every time', () => {
+  it('asks the network for the deposit, every time', async () => {
     answerWith(undefined);
-    renderHook(() => useCardDepositIntentStatus('intent-1'));
+    await renderHook(() => useCardDepositIntentStatus('intent-1'));
 
     expect(mockUseIntentQuery).toHaveBeenCalledWith({
       variables: { intentId: 'intent-1' },
@@ -220,18 +237,18 @@ describe('useCardDepositIntentStatus', () => {
     });
   });
 
-  it('keeps asking while the deposit is on its way', () => {
+  it('keeps asking while the deposit is on its way', async () => {
     answerWith(intentAt(CardCollateralDepositIntentStatus.Processing));
-    const { result } = renderHook(() => useCardDepositIntentStatus('intent-1'));
+    const { result } = await renderHook(() => useCardDepositIntentStatus('intent-1'));
 
     expect(mockStartPolling).toHaveBeenCalledWith(5000);
     expect(result.current.isFinal).toBe(false);
     expect(result.current.status).toBe(CardCollateralDepositIntentStatus.Processing);
   });
 
-  it('keeps asking while blink-card does not know the deposit yet', () => {
+  it('keeps asking while blink-card does not know the deposit yet', async () => {
     answerWith(null);
-    const { result } = renderHook(() => useCardDepositIntentStatus('intent-1'));
+    const { result } = await renderHook(() => useCardDepositIntentStatus('intent-1'));
 
     expect(mockStartPolling).toHaveBeenCalledWith(5000);
     expect(result.current.status).toBeUndefined();
@@ -244,13 +261,13 @@ describe('useCardDepositIntentStatus', () => {
   ];
 
   finalStatuses.forEach((status) =>
-    it(`stops asking once the deposit is ${status}`, () => {
+    it(`stops asking once the deposit is ${status}`, async () => {
       answerWith(intentAt(CardCollateralDepositIntentStatus.Pending));
-      const { rerender, result } = renderHook(() => useCardDepositIntentStatus('intent-1'));
+      const { rerender, result } = await renderHook(() => useCardDepositIntentStatus('intent-1'));
       expect(mockStartPolling).toHaveBeenCalledTimes(1);
 
       answerWith(intentAt(status));
-      rerender({});
+      await rerender({});
 
       expect(mockStopPolling).toHaveBeenCalledTimes(1);
       expect(result.current.isFinal).toBe(true);
@@ -258,9 +275,9 @@ describe('useCardDepositIntentStatus', () => {
     }),
   );
 
-  it('tells the sats a credited deposit added', () => {
+  it('tells the sats a credited deposit added', async () => {
     answerWith(intentAt(CardCollateralDepositIntentStatus.Consumed, 21420));
-    const { result } = renderHook(() => useCardDepositIntentStatus('intent-1'));
+    const { result } = await renderHook(() => useCardDepositIntentStatus('intent-1'));
 
     expect(result.current.creditedSats).toBe(21420);
     expect(mockStartPolling).not.toHaveBeenCalled();

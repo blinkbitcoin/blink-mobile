@@ -1,11 +1,11 @@
-import { ApolloError, DefaultContext, gql } from '@apollo/client';
+import { CombinedGraphQLErrors, type DefaultContext, gql } from '@apollo/client';
 import {
   CardCollateralDepositIntentStatus,
-  CardCollateralDepositMethod,
+  type CardCollateralDepositMethod,
   useCardCollateralDepositIntentCreateMutation,
   useCardCollateralDepositIntentQuery,
 } from '@app/graphql/generated';
-import { GraphQLFormattedError } from 'graphql';
+import type { GraphQLFormattedError } from 'graphql';
 import { useCallback, useEffect } from 'react';
 
 gql`
@@ -69,7 +69,7 @@ const errorOfGraphql = ({ message, extensions }: GraphQLFormattedError): CardDep
 };
 
 const errorOf = (err: unknown): CardDepositIntentError => {
-  const graphqlError = err instanceof ApolloError ? err.graphQLErrors[0] : undefined;
+  const graphqlError = CombinedGraphQLErrors.is(err) ? err.errors[0] : undefined;
   if (graphqlError) return errorOfGraphql(graphqlError);
   const message = err instanceof Error ? err.message : String(err);
   return { message };
@@ -88,10 +88,11 @@ export const useCardDepositIntentCreate = () => {
       context?: DefaultContext,
     ): Promise<CardDepositIntentResult> => {
       try {
-        const { data } = await createIntent({
+        const { data, error } = await createIntent({
           variables: { input: { amountSats, method } },
           context,
         });
+        if (error) return { error: errorOf(error) };
         const created = data?.cardCollateralDepositIntentCreate;
         if (!created) return { error: { message: 'No deposit intent was created' } };
         return {

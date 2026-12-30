@@ -19,6 +19,8 @@ import {
 } from '@app/screens/conversion-flow/hooks/use-card-top-up';
 import { act, renderHook } from '@testing-library/react-native';
 
+import { graphQLErrors } from '../../../../__tests__/helpers/apollo-errors';
+
 /** The phone's storage, kept in memory across the test like the real one across launches. */
 const mockStorage = new Map<string, string>();
 const mockGetItem = jest.fn((key: string) => Promise.resolve(mockStorage.get(key) ?? null));
@@ -224,7 +226,7 @@ describe('useCardTopUp', () => {
   beforeEach(resetMocks);
 
   it('asks blink-card for a Lightning deposit of the amount and pays it from the wallet', async () => {
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -258,7 +260,7 @@ describe('useCardTopUp', () => {
     it(`tells a ${status} payment blink-card reads ${deposit} is ${outcome}`, async () => {
       mockPay.mockResolvedValue(paidWith(status));
       mockReadDeposit.mockResolvedValue(depositAt(deposit));
-      const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+      const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
       await run(result);
 
@@ -268,7 +270,7 @@ describe('useCardTopUp', () => {
   );
 
   it('tells a wallet payment is done only once blink-card credited it, not before', async () => {
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -282,7 +284,7 @@ describe('useCardTopUp', () => {
 
   it("ends a wallet payment blink-card can't be asked about as on its way, kept as paid", async () => {
     mockReadDeposit.mockRejectedValue(new Error('Network request failed'));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -297,7 +299,7 @@ describe('useCardTopUp', () => {
 
   it('pays the same invoice again on a retry, never a second deposit', async () => {
     mockPay.mockRejectedValueOnce(new Error('Network request failed'));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
     expect(result.current.errorMessage).toBe('Network request failed');
@@ -313,7 +315,7 @@ describe('useCardTopUp', () => {
 
   it('asks for a new deposit when the amount changed', async () => {
     mockPay.mockResolvedValueOnce(paidWith(PaymentSendResult.Failure, 'No funds'));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
     await run(result, { ...request, amountSats: 10000 });
@@ -334,7 +336,7 @@ describe('useCardTopUp', () => {
         retryAfterSeconds: 22,
       },
     });
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -348,7 +350,7 @@ describe('useCardTopUp', () => {
     mockCreate.mockResolvedValue({
       error: { code: 'TOO_MANY_PENDING_DEPOSIT_INTENTS', message: 'Too many' },
     });
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -363,7 +365,7 @@ describe('useCardTopUp', () => {
   genericRefusals.forEach((error) =>
     it(`falls back to a generic error for ${error.message}`, async () => {
       mockCreate.mockResolvedValue({ error });
-      const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+      const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
       await run(result);
 
@@ -373,7 +375,7 @@ describe('useCardTopUp', () => {
 
   it('shows a generic error when no deposit and no refusal came back', async () => {
     mockCreate.mockResolvedValue({});
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -383,7 +385,7 @@ describe('useCardTopUp', () => {
 
   it("shows the payment's own failure", async () => {
     mockPay.mockResolvedValue(paidWith(PaymentSendResult.Failure, 'Insufficient balance'));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -391,18 +393,32 @@ describe('useCardTopUp', () => {
     expect(onSuccess).not.toHaveBeenCalled();
   });
 
-  it("shows the request's errors when the payment answered with them", async () => {
-    mockPay.mockResolvedValue({ data: null, errors: [{ message: 'Bad invoice' }] });
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+  /** Apollo 4 throws the server's GraphQL errors, or hands them back as `error`: either
+   *  way the server answered, so the payment was refused, not lost. */
+  it.each([
+    ['thrown', () => mockPay.mockRejectedValue(graphQLErrors('Bad invoice'))],
+    [
+      'handed back',
+      () => mockPay.mockResolvedValue({ data: null, error: graphQLErrors('Bad invoice') }),
+    ],
+  ])(
+    "shows the request's errors %s as a payment refused, and forgets its deposit",
+    async (_, refuse) => {
+      refuse();
+      const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
-    await run(result);
+      await run(result);
 
-    expect(result.current.errorMessage).toBe('Bad invoice');
-  });
+      expect(result.current.errorMessage).toBe('Bad invoice');
+      expect(onSuccess).not.toHaveBeenCalled();
+      expect(await kept()).toBeNull();
+      expect(mockRecordAppError).not.toHaveBeenCalled();
+    },
+  );
 
   it('shows a generic error for a failed payment without a message', async () => {
     mockPay.mockResolvedValue({ data: null });
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -416,8 +432,8 @@ describe('useCardTopUp', () => {
         answer = resolve;
       }),
     );
-    const left = renderHook(() => useCardTopUp({ onSuccess }));
-    const reopened = renderHook(() => useCardTopUp({ onSuccess }));
+    const left = await renderHook(() => useCardTopUp({ onSuccess }));
+    const reopened = await renderHook(() => useCardTopUp({ onSuccess }));
 
     let first: Promise<void> = Promise.resolve();
     try {
@@ -446,7 +462,7 @@ describe('useCardTopUp', () => {
     jest.useFakeTimers();
     try {
       mockPay.mockImplementationOnce(hangingUntilGivenUp);
-      const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+      const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
       let first: Promise<void> = Promise.resolve();
       await act(async () => {
@@ -480,7 +496,7 @@ describe('useCardTopUp', () => {
         answer = resolve;
       }),
     );
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await act(async () => {
       const first = result.current.execute(request);
@@ -492,24 +508,24 @@ describe('useCardTopUp', () => {
     expect(mockPay).toHaveBeenCalledTimes(1);
   });
 
-  it('tells while the deposit or the payment is out', () => {
+  it('tells while the deposit or the payment is out', async () => {
     mockCreating = true;
-    const { result, rerender } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result, rerender } = await renderHook(() => useCardTopUp({ onSuccess }));
     expect(result.current.loading).toBe(true);
 
     mockCreating = false;
     mockPaying = true;
-    rerender({});
+    await rerender({});
     expect(result.current.loading).toBe(true);
 
     mockPaying = false;
     mockReading = true;
-    rerender({});
+    await rerender({});
     expect(result.current.loading).toBe(true);
 
     mockReading = false;
     mockReadingPayments = true;
-    rerender({});
+    await rerender({});
     expect(result.current.loading).toBe(true);
   });
 
@@ -520,7 +536,7 @@ describe('useCardTopUp', () => {
         answer = resolve;
       }),
     );
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     let pending: Promise<void> = Promise.resolve();
     await act(async () => {
@@ -546,7 +562,7 @@ describe('useCardTopUp', () => {
 
   it('forgets the deposit once the payment answered that it failed', async () => {
     mockPay.mockResolvedValue(paidWith(PaymentSendResult.Failure, 'Insufficient balance'));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -555,7 +571,7 @@ describe('useCardTopUp', () => {
 
   it('keeps the deposit when the payment came back without an answer', async () => {
     mockPay.mockResolvedValue({ data: null });
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -565,7 +581,7 @@ describe('useCardTopUp', () => {
   it('keeps the deposit when paying its invoice again is answered without a payment, since the first send may still land', async () => {
     keep(keptAttempt());
     mockPay.mockResolvedValue(paidWith(PaymentSendResult.Failure, 'Account is locked'));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -577,7 +593,7 @@ describe('useCardTopUp', () => {
   it('keeps a retried invoice with the time it went out', async () => {
     keep(keptAttempt());
     mockPay.mockResolvedValue({ data: null });
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
     const swipedAt = Date.now();
 
     await run(result);
@@ -587,7 +603,7 @@ describe('useCardTopUp', () => {
 
   it("doesn't pay an invoice it couldn't keep", async () => {
     mockSetItem.mockRejectedValueOnce(new Error('disk full'));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -598,7 +614,7 @@ describe('useCardTopUp', () => {
 
   it("moves nothing when what was kept can't be read", async () => {
     mockGetItem.mockRejectedValueOnce(new Error('disk'));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -613,7 +629,7 @@ describe('useCardTopUp', () => {
         mockStorage.set(key, value);
       })
       .mockRejectedValueOnce(new Error('disk'));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -623,7 +639,7 @@ describe('useCardTopUp', () => {
 
   it('moves nothing without an account to keep the move for', async () => {
     mockAccountId = undefined;
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -636,7 +652,7 @@ describe('useCardTopUp', () => {
       data: undefined,
       error: new Error('Network request failed'),
     } as never);
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -648,7 +664,7 @@ describe('useCardTopUp', () => {
   it("keeps each Blink account's deposits apart, though every custodial profile shares one registry id", async () => {
     keep(keptAttempt());
     mockAccountId = 'account-2';
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -671,7 +687,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
   it('keeps a deposit it would tell arrived while the confirmation is out of view', async () => {
     keep(keptAttempt({ paidAs: 'done', isOutcomeShown: false }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Consumed));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess, isInFront: () => false }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess, isInFront: () => false }));
 
     await run(result);
 
@@ -684,7 +700,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
   it('tells a deposit told as still being confirmed arrived once credited, sending nothing more', async () => {
     keep(keptAttempt({ paidAs: 'done', isOutcomeShown: false }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Processing));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
     expect(result.current.errorMessage).toBe('Your last transfer is still being confirmed');
@@ -701,12 +717,12 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
 
   it('pays the same invoice again after the screen was left on a lost answer', async () => {
     mockPay.mockRejectedValueOnce(new Error('Network request failed'));
-    const first = renderHook(() => useCardTopUp({ onSuccess }));
+    const first = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(first.result);
-    first.unmount();
+    await first.unmount();
 
     mockPay.mockResolvedValue(paidWith(PaymentSendResult.AlreadyPaid));
-    const second = renderHook(() => useCardTopUp({ onSuccess }));
+    const second = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(second.result);
 
     expect(mockCreate).toHaveBeenCalledTimes(1);
@@ -719,7 +735,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
   it('pays the invoice a previous launch kept, never a second deposit', async () => {
     keep(keptAttempt());
     mockPay.mockResolvedValue(paidWith(PaymentSendResult.AlreadyPaid));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -741,7 +757,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
   it('tells a kept deposit blink-card credited went through, and moves nothing', async () => {
     keep(keptAttempt({ amountSats: 10000 }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Consumed));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -758,7 +774,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
   it('keeps a kept deposit blink-card is still crediting, since it can yet fail, and moves nothing', async () => {
     keep(keptAttempt({ amountSats: 10000 }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Processing));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -771,7 +787,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
   it('tells a kept deposit whose invoice ran out went through once blink-card has it', async () => {
     keep(keptAttempt({ expiresAt: EXPIRED_AT }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Consumed));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -782,7 +798,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
   it('starts no other deposit while the kept one, still payable, was sent minutes ago', async () => {
     keep(keptAttempt({ amountSats: 10000, sentAtMs: Date.now() - 60_000 }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Pending));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -795,7 +811,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
     keep(keptAttempt());
     mockPay.mockResolvedValueOnce(paidWith(PaymentSendResult.Failure, 'Insufficient balance'));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Pending));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
     expect(await kept()).toMatchObject({ intentId: 'intent-0' });
@@ -819,7 +835,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
   it("reads a send time ahead of the phone's clock as long ago, not as just sent", async () => {
     keep(keptAttempt({ expiresAt: EXPIRED_AT, sentAtMs: Date.now() + 60 * 60 * 1000 }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Expired));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -829,7 +845,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
   it("keeps a kept deposit blink-card couldn't credit, and holds the move for the member's go-ahead with its amount", async () => {
     keep(keptAttempt({ expiresAt: EXPIRED_AT, amountSats: 5000 }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Failed));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -855,7 +871,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
     it(`asks the paying wallet about a kept deposit that reads ${read}`, async () => {
       keep(keptAttempt({ expiresAt: EXPIRED_AT, walletId: 'usd-wallet-id' }));
       mockReadDeposit.mockResolvedValue(depositAt(status));
-      const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+      const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
       await run(result);
 
@@ -870,7 +886,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
       keep(keptAttempt({ expiresAt: EXPIRED_AT, sentAtMs: Date.now() - 1000 }));
       mockReadDeposit.mockResolvedValue(depositAt(status));
       mockReadPayments.mockResolvedValue(walletRecord(TxStatus.Success));
-      const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+      const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
       await run(result);
 
@@ -888,7 +904,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
       keep(keptAttempt({ expiresAt: EXPIRED_AT }));
       mockReadDeposit.mockResolvedValue(depositAt(status));
       mockReadPayments.mockResolvedValue(walletRecord(TxStatus.Success));
-      const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+      const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
       await run(result);
 
@@ -903,7 +919,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
       keep(keptAttempt({ expiresAt: EXPIRED_AT }));
       mockReadDeposit.mockResolvedValue(depositAt(status));
       mockReadPayments.mockResolvedValue(walletRecord(TxStatus.Pending));
-      const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+      const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
       await run(result);
 
@@ -927,7 +943,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
       keep(keptAttempt({ expiresAt: EXPIRED_AT }));
       mockReadDeposit.mockResolvedValue(depositAt(status));
       mockReadPayments.mockResolvedValue(record);
-      const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+      const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
       await run(result);
 
@@ -945,7 +961,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
     keep(keptAttempt({ expiresAt: EXPIRED_AT, sentAtMs: Date.now() - 60_000 }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Expired));
     mockReadPayments.mockResolvedValue(walletRecord());
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -963,7 +979,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
     );
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Expired));
     mockReadPayments.mockResolvedValue(walletRecord());
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -983,7 +999,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
       keep(keptAttempt({ expiresAt: EXPIRED_AT }));
       mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Expired));
       mockReadPayments.mockResolvedValue(record);
-      const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+      const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
       await run(result);
 
@@ -997,7 +1013,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
     keep(keptAttempt({ expiresAt: EXPIRED_AT }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Expired));
     mockReadPayments.mockResolvedValue({ data: { me: null } });
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -1026,7 +1042,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
       keep(keptAttempt({ expiresAt: EXPIRED_AT }));
       mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Expired));
       unreadable();
-      const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+      const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
       await run(result);
 
@@ -1039,7 +1055,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
   it('asks where a kept deposit stands before paying it from another wallet', async () => {
     keep(keptAttempt({ sentAtMs: Date.now() - 60_000 }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Pending));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result, { ...request, walletId: 'usd-wallet-id' });
 
@@ -1054,7 +1070,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
     const now = jest.spyOn(Date, 'now').mockReturnValue(daysLater);
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Expired));
     mockReadPayments.mockResolvedValue(walletRecord(TxStatus.Success));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     try {
       await run(result);
@@ -1070,7 +1086,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
   it("moves nothing when blink-card can't say where the kept deposit stands", async () => {
     keep(keptAttempt({ amountSats: 10000 }));
     mockReadDeposit.mockResolvedValue({ data: undefined, error: new Error('offline') });
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -1083,7 +1099,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
     keep(keptAttempt({ amountSats: 10000 }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Consumed));
     mockRemoveItem.mockRejectedValueOnce(new Error('disk'));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -1100,7 +1116,7 @@ describe('useCardTopUp with a kept deposit support is looking at', () => {
   const heldAfterFailed = async () => {
     keep(failedKept());
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Failed));
-    const hook = renderHook(() => useCardTopUp({ onSuccess }));
+    const hook = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(hook.result);
     expect(hook.result.current.confirmation).toEqual({ pendingAmountSats: 5000 });
     return hook;
@@ -1134,7 +1150,7 @@ describe('useCardTopUp with a kept deposit support is looking at', () => {
   it('sends nothing when the member cancels, and asks again on the next swipe', async () => {
     const { result } = await heldAfterFailed();
 
-    act(() => result.current.dismiss());
+    await act(() => result.current.dismiss());
     expect(result.current.confirmation).toBeUndefined();
     expect(await keptWithSupport()).toMatchObject({ intentId: 'intent-0' });
 
@@ -1174,7 +1190,7 @@ describe('useCardTopUp with a kept deposit support is looking at', () => {
     keep(keptAttempt({ amountSats: 21420 }));
     mockPay.mockResolvedValue(paidWith(PaymentSendResult.AlreadyPaid));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Failed));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -1189,7 +1205,7 @@ describe('useCardTopUp with a kept deposit support is looking at', () => {
     keep(keptAttempt({ amountSats: 21420 }));
     mockPay.mockResolvedValueOnce(paidWith(PaymentSendResult.AlreadyPaid));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Failed));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(result);
     expect(result.current.confirmation).toEqual({ pendingAmountSats: 21420 });
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Consumed));
@@ -1212,7 +1228,7 @@ describe('useCardTopUp with a kept deposit support is looking at', () => {
     keep(keptAttempt({ amountSats: 21420 }));
     mockPay.mockResolvedValue(paidWith(PaymentSendResult.AlreadyPaid));
     mockReadDeposit.mockResolvedValue({ data: undefined, error: new Error('offline') });
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -1247,7 +1263,7 @@ describe('useCardTopUp with a kept deposit support is looking at', () => {
       `cardTransferAttempt:topUp:${ACCOUNT_ID}`,
       JSON.stringify({ intentId: 'intent-0' }),
     );
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -1261,7 +1277,7 @@ describe('useCardTopUp with a kept deposit support is looking at', () => {
       `cardTransferAttempt:topUp:${ACCOUNT_ID}`,
       JSON.stringify({ intentId: 'intent-0' }),
     );
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(result);
 
     await confirmOn(result);
@@ -1272,7 +1288,7 @@ describe('useCardTopUp with a kept deposit support is looking at', () => {
   });
 
   it('sends nothing on a go-ahead without a held move', async () => {
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await confirmOn(result);
 
@@ -1286,7 +1302,7 @@ describe('useCardTopUp with a paid deposit kept until blink-card credits it', ()
 
   const paidOnce = async (status: PaymentSendResult = PaymentSendResult.Success) => {
     mockPay.mockResolvedValueOnce(paidWith(status));
-    const hook = renderHook(() => useCardTopUp({ onSuccess }));
+    const hook = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(hook.result);
     expect(onSuccess).toHaveBeenCalledTimes(1);
     return hook;
@@ -1313,10 +1329,10 @@ describe('useCardTopUp with a paid deposit kept until blink-card credits it', ()
 
   it('shows a top-up that ended after the confirmation was left on the next swipe once blink-card credited it, moving nothing', async () => {
     const first = await paidOnce();
-    first.unmount();
+    await first.unmount();
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Consumed));
 
-    const second = renderHook(() => useCardTopUp({ onSuccess }));
+    const second = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(second.result);
 
     expect(second.result.current.errorMessage).toBe('Your last transfer went through');
@@ -1328,10 +1344,10 @@ describe('useCardTopUp with a paid deposit kept until blink-card credits it', ()
   /** The member left while the wallet paid, and blink-card then couldn't credit it. */
   it("never tells a top-up the member left as arrived once blink-card couldn't credit it, asking before the next one", async () => {
     const first = await paidOnce();
-    first.unmount();
+    await first.unmount();
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Failed));
 
-    const second = renderHook(() => useCardTopUp({ onSuccess }));
+    const second = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(second.result);
 
     expect(second.result.current.errorMessage).toBeUndefined();
@@ -1342,9 +1358,9 @@ describe('useCardTopUp with a paid deposit kept until blink-card credits it', ()
 
   it('shows one left on its way as still being confirmed', async () => {
     const first = await paidOnce(PaymentSendResult.Pending);
-    first.unmount();
+    await first.unmount();
 
-    const second = renderHook(() => useCardTopUp({ onSuccess }));
+    const second = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(second.result);
 
     expect(second.result.current.errorMessage).toBe('Your last transfer is still being confirmed');
@@ -1445,7 +1461,7 @@ describe('useCardTopUp with a paid deposit kept until blink-card credits it', ()
   it('keeps the deposit with support while the one sent on its go-ahead has no answer', async () => {
     keep(keptAttempt({ expiresAt: EXPIRED_AT, amountSats: 5000 }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Failed));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(result);
     mockPay.mockRejectedValueOnce(new Error('Network request failed'));
 
@@ -1460,7 +1476,7 @@ describe('useCardTopUp with a paid deposit kept until blink-card credits it', ()
   it('asks again about the deposit with support once the one sent on its go-ahead turned out unsent', async () => {
     keep(keptAttempt({ expiresAt: EXPIRED_AT, amountSats: 5000 }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Failed));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(result);
     mockPay.mockRejectedValueOnce(new Error('Network request failed'));
     await act(async () => {
@@ -1482,7 +1498,7 @@ describe('useCardTopUp keeping that the outcome was seen', () => {
 
   it('writes nothing without an account', async () => {
     mockAccountId = undefined;
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await act(async () => {
       await result.current.outcomeShown();
@@ -1492,7 +1508,7 @@ describe('useCardTopUp keeping that the outcome was seen', () => {
   });
 
   it("reports a record it can't read, and throws nothing", async () => {
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(result);
     mockGetItem.mockRejectedValueOnce(new Error('disk'));
 
@@ -1505,7 +1521,7 @@ describe('useCardTopUp keeping that the outcome was seen', () => {
 
   it('writes nothing with nothing paid kept', async () => {
     keep(keptAttempt());
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await act(async () => {
       await result.current.outcomeShown();
@@ -1532,7 +1548,7 @@ describe("useCardTopUp with what's kept changing under it", () => {
   it("drops a record it can't read once the member goes ahead, then asks about the deposit with support", async () => {
     mockStorage.set(`cardTransferAttempt:topUp:${ACCOUNT_ID}`, '{');
     failedWithSupport();
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(result);
     expect(result.current.confirmation).toEqual({});
 
@@ -1549,7 +1565,7 @@ describe("useCardTopUp with what's kept changing under it", () => {
     keep(keptAttempt({ expiresAt: EXPIRED_AT }));
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Failed));
     mockSetItem.mockRejectedValueOnce(new Error('disk'));
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
     await run(result);
 
@@ -1566,12 +1582,12 @@ describe("useCardTopUp with what's kept changing under it", () => {
         answer = resolve;
       }),
     );
-    const first = renderHook(() => useCardTopUp({ onSuccess }));
+    const first = await renderHook(() => useCardTopUp({ onSuccess }));
     let pending: Promise<void> = Promise.resolve();
     await act(async () => {
       pending = first.result.current.execute(request);
     });
-    first.unmount();
+    await first.unmount();
     await act(async () => {
       answer(depositAt(CardCollateralDepositIntentStatus.Consumed));
       await pending;
@@ -1579,7 +1595,7 @@ describe("useCardTopUp with what's kept changing under it", () => {
     expect(await kept()).toMatchObject({ intentId: 'intent-0' });
 
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Consumed));
-    const second = renderHook(() => useCardTopUp({ onSuccess }));
+    const second = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(second.result);
 
     expect(second.result.current.errorMessage).toBe('Your last transfer went through');
@@ -1595,12 +1611,12 @@ describe("useCardTopUp with what's kept changing under it", () => {
         answer = resolve;
       }),
     );
-    const first = renderHook(() => useCardTopUp({ onSuccess }));
+    const first = await renderHook(() => useCardTopUp({ onSuccess }));
     let pending: Promise<void> = Promise.resolve();
     await act(async () => {
       pending = first.result.current.execute(request);
     });
-    first.unmount();
+    await first.unmount();
     await act(async () => {
       answer(depositAt(CardCollateralDepositIntentStatus.Failed));
       await pending;
@@ -1611,7 +1627,7 @@ describe("useCardTopUp with what's kept changing under it", () => {
   });
 
   it('marks seen only the move its confirmation ended, not one kept since', async () => {
-    const { result } = renderHook(() => useCardTopUp({ onSuccess }));
+    const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
     await run(result);
     const since = keptAttempt({
       intentId: 'intent-9',
