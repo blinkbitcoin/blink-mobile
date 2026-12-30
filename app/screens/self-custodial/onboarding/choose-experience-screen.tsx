@@ -1,6 +1,7 @@
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { type OptionCard, OptionCardGroup } from '@app/components/option-card-group';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { WalletCurrency } from '@app/graphql/generated';
 import { AccountOption } from '@app/hooks/use-account-type-options';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
@@ -111,7 +112,9 @@ export const ChooseExperienceScreen: React.FC = () => {
    *  balance behind the gate is never going to arrive. Reading them as "still loading" is
    *  what left Continue spinning with nothing to say. */
   const isWalletUnreachable =
-    walletStatus === ActiveWalletStatus.Offline || walletStatus === ActiveWalletStatus.Error;
+    walletStatus === ActiveWalletStatus.Offline ||
+    walletStatus === ActiveWalletStatus.Error ||
+    (__DEV__ && getDevScenario() === 'account:wallet-offline');
 
   /** Only the switch INTO Anon reads the balance, since that is what decides whether the
    *  dollars must be drained first. Leaving Anon decides nothing, so it never waits: a user

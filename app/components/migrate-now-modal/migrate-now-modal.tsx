@@ -45,7 +45,7 @@ export const MigrateNowModal: React.FC<MigrateNowModalProps> = ({
     <CustomModal
       isVisible={isVisible}
       toggleModal={toggleModal}
-      image={<BlinkIcon name="warning" size={80} color={colors.warning} />}
+      image={<BlinkIcon accessible={false} name="warning" size={80} color={colors.warning} />}
       title={LL.AccountMigration.migrateNowModal.title()}
       body={
         <Text style={styles.body}>

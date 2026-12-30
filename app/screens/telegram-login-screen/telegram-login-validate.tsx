@@ -2,6 +2,7 @@ import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
 import { BlinkInfo } from '@app/components/atomic/blink-info';
 import { Screen } from '@app/components/screen';
 import { TelegramLoginButton } from '@app/components/telegram-login';
+import { useDevScenario } from '@app/config/dev-scenario';
 
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { PhoneValidationStackParamList } from '@app/navigation/stack-param-lists';
@@ -19,10 +20,27 @@ export const TelegramLoginScreen: React.FC<{
   const styles = useStyles();
   const { LL } = useI18nContext();
 
-  const { loading, error, isPollingForAuth, handleTelegramLogin } = useTelegramLogin(
-    route.params.phone,
-    route.params.onboarding,
-  );
+  const devScenario = useDevScenario();
+  const isDevTelegramScenario =
+    __DEV__ && (devScenario?.startsWith('onboarding:telegram-') ?? false);
+  const {
+    loading: hookLoading,
+    error: hookError,
+    isPollingForAuth: hookIsPollingForAuth,
+    handleTelegramLogin,
+  } = useTelegramLogin(route.params.phone, route.params.onboarding);
+
+  const loading = isDevTelegramScenario ? false : hookLoading;
+  const isPollingForAuth = isDevTelegramScenario
+    ? devScenario === 'onboarding:telegram-polling'
+    : hookIsPollingForAuth;
+  const error = isDevTelegramScenario
+    ? devScenario === 'onboarding:telegram-timeout'
+      ? ErrorType.TimeoutError
+      : devScenario === 'onboarding:telegram-open-error'
+        ? ErrorType.OpenAppError
+        : null
+    : hookError;
 
   // Map useTelegramLogin errors
   let errorMessage: string | undefined;
@@ -47,8 +65,9 @@ export const TelegramLoginScreen: React.FC<{
 
   // Run handleTelegramLogin once on screen mount
   useEffect(() => {
+    if (isDevTelegramScenario) return;
     handleTelegramLogin();
-  }, [handleTelegramLogin]);
+  }, [handleTelegramLogin, isDevTelegramScenario]);
 
   return (
     <Screen preset="scroll" style={styles.screenStyle} keyboardShouldPersistTaps="handled">

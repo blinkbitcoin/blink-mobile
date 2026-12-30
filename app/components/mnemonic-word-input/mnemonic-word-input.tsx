@@ -56,7 +56,7 @@ export const MnemonicWordInput = forwardRef<MnemonicWordInputHandle, MnemonicWor
             {...testProps(testID ?? `word-input-${index}`)}
           />
         </View>
-        <BlinkIcon name="pencil" size={16} color={colors.accent} />
+        <BlinkIcon accessible={false} name="pencil" size={16} color={colors.accent} />
       </View>
     );
   },

@@ -1,3 +1,5 @@
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
 // In CI, suppress noisy, non-actionable deprecation warnings emitted during
 // tests by third-party internals, so CI logs stay readable:
 // - "InteractionManager has been deprecated": @react-navigation/* internals and
@@ -42,6 +44,20 @@ jest.mock('react-native-gesture-handler/lib/module/v3/components/Pressable', () 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { MockLink } = require('@apollo/client/testing');
 MockLink.defaultOptions = { delay: 0 };
+
+// Reanimated's web `useScrollOffset` warns on every `<BottomSheet>` mount in Jest
+// because `react-test-renderer` has no DOM/native scroll node to attach to `animatedRef`.
+// Returning a plain shared value keeps scroll offset hooks silent without disabling
+// Reanimated's strict logger for real render-time shared-value bugs.
+jest.mock('react-native-reanimated', () => {
+  const actual = jest.requireActual('react-native-reanimated');
+  return {
+    __esModule: true,
+    ...actual,
+    useScrollViewOffset: () => actual.useSharedValue(0),
+    useScrollOffset: () => actual.useSharedValue(0),
+  };
+});
 
 // `requestIdleCallback` is installed by React Native's InitializeCore at runtime,
 // which the jest preset does not run, so the global is missing here. Scheduling

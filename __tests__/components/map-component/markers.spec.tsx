@@ -110,6 +110,12 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({
+    LL: { Accessibility: { mapPlace: () => 'Place that accepts bitcoin' } },
+  }),
+}));
+
 describe('useMarkerSettle', () => {
   it('keeps tracking on long enough for the marker to paint, then stops', async () => {
     // Tracking on forever is ruinous with hundreds of pins; off from the first

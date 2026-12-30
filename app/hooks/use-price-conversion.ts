@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import {
   createCustodialPriceSource,
   createFallbackPriceSource,
@@ -129,11 +130,13 @@ export const usePriceConversion = () => {
         !unauthedLoading,
       );
 
+  const devScenario = useDevScenario();
+  const isDevNoRate = __DEV__ && devScenario === 'home:no-rate';
   const { source, isSatsOnly, shownCurrency } = selectPrice({
     isSelfCustodial,
     displayCurrency,
-    selfCustodialSource,
-    backendSource,
+    selfCustodialSource: isDevNoRate ? noPriceSource : selfCustodialSource,
+    backendSource: isDevNoRate ? noPriceSource : backendSource,
   });
 
   /**

@@ -35,6 +35,16 @@ const failed = (): Observable<ApolloLink.Result> =>
     observer.error(networkFailure());
   });
 
+/** Emulates staging's edge-proxy 409 Conflict when the same X-Idempotency-Key is replayed
+ *  against the local backend (which runs without the edge proxy). */
+const droppedIdempotencyKeys = new Set<string>();
+
+const idempotencyConflictError = () =>
+  Object.assign(new Error('Response not successful: Received status code 409'), {
+    statusCode: 409,
+    result: { error: 'the idempotency key already exist' },
+  });
+
 /** Lets the operation reach the backend, drops its answer, and fails `delayMs` later. */
 const answerDropped = (
   operation: ApolloLink.Operation,
@@ -42,6 +52,13 @@ const answerDropped = (
   delayMs: number,
 ): Observable<ApolloLink.Result> =>
   new Observable((observer) => {
+    const headers = operation.getContext().headers as Record<string, string> | undefined;
+    const key = headers?.['X-Idempotency-Key'] ?? headers?.['x-idempotency-key'];
+    if (key && droppedIdempotencyKeys.has(key)) {
+      observer.error(idempotencyConflictError());
+      return undefined;
+    }
+    if (key) droppedIdempotencyKeys.add(key);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const subscription = forward(operation).subscribe({
       error: (err: unknown) => observer.error(err),
@@ -55,9 +72,9 @@ const answerDropped = (
     };
   });
 
-/** Whether the client may carry the link: a dev build talking to staging, only. */
+/** Whether the client may carry the link: a dev build talking to staging or local, only. */
 export const isSendFaultInjectionAvailable = (instanceId: string): boolean =>
-  __DEV__ && instanceId === 'Staging';
+  __DEV__ && (instanceId === 'Staging' || instanceId === 'Local');
 
 /**
  * Breaks custodial sends as the developer screen's switch says (send-fault-injection),

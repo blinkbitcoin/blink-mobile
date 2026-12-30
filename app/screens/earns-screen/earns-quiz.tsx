@@ -473,13 +473,17 @@ export const EarnQuiz = ({ route }: Props) => {
       >
         {/* TODO: expand automatically */}
         <View style={{ flexShrink: 1 }}>
-          <TouchableWithoutFeedback onPress={() => setQuizVisible(false)}>
+          <TouchableWithoutFeedback
+            onPress={() => setQuizVisible(false)}
+            accessibilityLabel={LL.common.close()}
+          >
             <View style={{ height: '100%', width: '100%' }} />
           </TouchableWithoutFeedback>
         </View>
         <View style={styles.modalBackground}>
           <View style={{ height: 14 }}>
             <BlinkIcon
+              accessible={false}
               name="minus"
               size={72}
               color={colors.staticLightGrey}

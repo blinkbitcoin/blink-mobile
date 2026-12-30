@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Teekawo omuwendo"
   },
   "Accessibility": {
+    "amountIn": "Omuwendo mu {currency: string}",
+    "clear": "Ggyawo",
+    "copyInviteLink": "Koppa link y'okuyita",
+    "hideBalance": "Kweka ssente ezisigaddewo",
+    "hidePassword": "Kweka ekigambo ky'okuyingira",
+    "loading": "Kitikka",
+    "mapPlace": "Ekifo ekikkiriza bitcoin",
+    "moreInfo": "Ebisingawo",
+    "openInBrowser": "Ggulawo mu browser",
+    "showBalance": "Laga ssente ezisigaddewo",
+    "showPassword": "Laga ekigambo ky'okuyingira",
+    "swapAccounts": "Kyusa akawunti",
     "deleteKey": "Sazaamu",
     "swapCurrencyHint": "Kyusa ensimbi z'owandiikamu omuwendo",
     "switchToWallet": "Kyusa ku {wallet: string}",

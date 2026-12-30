@@ -1,4 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -47,6 +48,7 @@ export const Circle = forwardRef<CircleRef, CircleProps>(
     const {
       theme: { colors },
     } = useTheme();
+    const { LL } = useI18nContext();
     const styles = useStyles({
       subtitleGreen,
     });
@@ -90,7 +92,10 @@ export const Circle = forwardRef<CircleRef, CircleProps>(
           {helpBtnModal && (
             <View style={styles.helpBtn}>
               {helpBtnModal}
-              <TouchableOpacity onPress={helpBtnModalEnable}>
+              <TouchableOpacity
+                onPress={helpBtnModalEnable}
+                accessibilityLabel={LL.Accessibility.moreInfo()}
+              >
                 <BlinkIcon name="question" size={23} color={colors.accent} />
               </TouchableOpacity>
             </View>

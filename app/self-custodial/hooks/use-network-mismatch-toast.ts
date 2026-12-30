@@ -1,3 +1,4 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { AccountType } from '@app/types/wallet';
@@ -17,10 +18,11 @@ import { useSparkNetwork } from './use-spark-network';
  * (deduped while that account stays active) and re-warns if the account is
  * deselected and reselected.
  */
-export const useSelfCustodialNetworkMismatchToast = (): void => {
+export const useSelfCustodialNetworkMismatchToast = (isFocused = true): void => {
   const { LL } = useI18nContext();
   const { activeAccount } = useAccountRegistry();
   const network = useSparkNetwork();
+  const devScenario = useDevScenario();
   const notifiedKeyRef = useRef<string | null>(null);
 
   const accountId = activeAccount?.type === AccountType.SelfCustodial ? activeAccount.id : null;
@@ -30,13 +32,21 @@ export const useSelfCustodialNetworkMismatchToast = (): void => {
       notifiedKeyRef.current = null;
       return undefined;
     }
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (__DEV__ && devScenario === 'home:network-mismatch' && !isFocused) {
+      return undefined;
+    }
 
     let cancelled = false;
 
     const notifyOnMismatch = async () => {
       const storedNetwork = await KeyStoreWrapper.getMnemonicNetworkForAccount(accountId);
       if (cancelled) return;
-      const walletNetwork = mismatchedNetworkLabel(storedNetwork, network);
+      let walletNetwork = mismatchedNetworkLabel(storedNetwork, network);
+      /* istanbul ignore next -- __DEV__ E2E scenario hook */
+      if (__DEV__ && devScenario === 'home:network-mismatch') {
+        walletNetwork = 'mainnet';
+      }
       if (!walletNetwork) {
         notifiedKeyRef.current = null;
         return;
@@ -44,10 +54,14 @@ export const useSelfCustodialNetworkMismatchToast = (): void => {
       const notifiedKey = `${accountId}:${walletNetwork}`;
       if (notifiedKeyRef.current === notifiedKey) return;
       notifiedKeyRef.current = notifiedKey;
+      /* istanbul ignore next -- __DEV__ E2E scenario hook */
+      const devToastOptions =
+        __DEV__ && devScenario === 'home:network-mismatch' ? { visibilityTime: 10_000 } : {};
       toastShow({
         type: 'error',
         message: LL.SelfCustodialNetworkMismatch.toast({ network: walletNetwork }),
         LL,
+        ...devToastOptions,
       });
     };
 
@@ -56,5 +70,5 @@ export const useSelfCustodialNetworkMismatchToast = (): void => {
     return () => {
       cancelled = true;
     };
-  }, [accountId, network, LL]);
+  }, [accountId, network, devScenario, isFocused, LL]);
 };

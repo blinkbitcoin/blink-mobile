@@ -1,4 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
@@ -70,6 +71,7 @@ type KeypadKeyProps = {
 };
 
 const KeypadKey: React.FC<KeypadKeyProps> = ({ keyValue, onPress, disabled }) => {
+  const { LL } = useI18nContext();
   const styles = useStyles();
   const {
     theme: { colors },
@@ -98,6 +100,7 @@ const KeypadKey: React.FC<KeypadKeyProps> = ({ keyValue, onPress, disabled }) =>
       onPress={handlePress}
       disabled={disabled}
       {...testProps(`${KEY_TEST_ID_PREFIX}-${keyValue}`)}
+      accessibilityLabel={isBackspace ? LL.Accessibility.deleteKey() : keyValue}
     >
       {isBackspace ? (
         <BlinkIcon name="back-space" size={28} color={iconColor} />

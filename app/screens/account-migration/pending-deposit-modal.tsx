@@ -44,7 +44,7 @@ export const PendingDepositModal: React.FC<PendingDepositModalProps> = ({
     <CustomModal
       isVisible={isVisible}
       toggleModal={onAcknowledge}
-      image={<BlinkIcon name="warning" size={80} color={colors.warning} />}
+      image={<BlinkIcon accessible={false} name="warning" size={80} color={colors.warning} />}
       title={LL.AccountMigration.pendingDepositModal.title()}
       body={
         <>

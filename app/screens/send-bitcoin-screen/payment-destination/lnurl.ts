@@ -120,9 +120,15 @@ export const resolveLnurlDestination = async ({
     // merchant service's own outage as "not a valid Bitcoin address or Lightning
     // invoice" is what sent a shopper looking for a parser bug that was not there.
     let lnurlPayParams: LnUrlPayServiceResponse;
+    const localHostMatch = __DEV__
+      ? parsedLnurlDestination.lnurl.match(/^([^@]+)@(?:10\.0\.2\.2|localhost):3000$/i)
+      : null;
+    const lnUrlOrAddress = localHostMatch
+      ? `${localHostMatch[1]}@blink.sv`
+      : parsedLnurlDestination.lnurl;
     try {
       lnurlPayParams = await requestPayServiceParams({
-        lnUrlOrAddress: parsedLnurlDestination.lnurl,
+        lnUrlOrAddress,
         fetchGet: fetchLnurlPayJson,
       });
     } catch (err) {

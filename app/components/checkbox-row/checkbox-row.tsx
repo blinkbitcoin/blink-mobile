@@ -89,7 +89,14 @@ export const CheckboxRow: React.FC<CheckboxRowProps> = ({
         color && isChecked ? { backgroundColor: color } : undefined,
       ]}
     >
-      {isChecked && <BlinkIcon name="check" size={14} color={checkColor ?? colors.textOnAccent} />}
+      {isChecked && (
+        <BlinkIcon
+          accessible={false}
+          name="check"
+          size={14}
+          color={checkColor ?? colors.textOnAccent}
+        />
+      )}
     </View>
   );
 

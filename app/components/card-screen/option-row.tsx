@@ -42,7 +42,7 @@ export const OptionRow: React.FC<OptionRowProps> = ({
 
   return (
     <View style={styles.container}>
-      <BlinkIcon name={icon} size={16} color={resolvedIconColor} />
+      <BlinkIcon accessible={false} name={icon} size={16} color={resolvedIconColor} />
       <View style={styles.textContainer}>
         <Text style={[styles.title, disabledText]}>{title}</Text>
         <Text style={[styles.subtitle, disabledText]}>{subtitle}</Text>

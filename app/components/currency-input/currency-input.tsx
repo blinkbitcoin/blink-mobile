@@ -1,3 +1,4 @@
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import type { InputRef } from '@app/types/themed-input.types';
 import { testProps } from '@app/utils/testProps';
@@ -46,6 +47,7 @@ export const CurrencyInput = forwardRef<InputRef, CurrencyInputProps>(
       theme: { colors },
     } = useTheme();
     const styles = useStyles(isFocused);
+    const { LL } = useI18nContext();
 
     useImperativeHandle(ref, () => inputRef?.current as InputRef);
 
@@ -80,7 +82,12 @@ export const CurrencyInput = forwardRef<InputRef, CurrencyInputProps>(
               pointerEvents="none"
               {...(testId ? testProps(testId) : {})}
             />
-            <TouchableOpacity style={styles.inputOverlay} activeOpacity={1} onPress={handleFocus} />
+            <TouchableOpacity
+              style={styles.inputOverlay}
+              activeOpacity={1}
+              onPress={handleFocus}
+              accessibilityLabel={LL.Accessibility.amountIn({ currency })}
+            />
           </View>
 
           <View style={styles.currencyBadge}>

@@ -1,4 +1,5 @@
 import { type BtcMapPlace, isBoosted, materialIconName } from '@app/btcmap';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles } from '@rn-vui/themed';
 import React from 'react';
 import { View } from 'react-native';
@@ -43,6 +44,7 @@ export const PlaceMarker: React.FC<Props> = React.memo(({ place, onPress }) => {
   const color = usePinColor(isBoosted(place.boostedUntil, new Date()));
   const glyphColor = usePinGlyphColor();
   const glyph = materialIconName(place.icon);
+  const { LL } = useI18nContext();
 
   // No name in the key: nothing about the label reaches these pixels any more.
   const { markerRef, tracksViewChanges } = useMarkerSettle(`${glyph}|${color}`);
@@ -56,6 +58,7 @@ export const PlaceMarker: React.FC<Props> = React.memo(({ place, onPress }) => {
       anchor={PIN_ANCHOR}
       tracksViewChanges={tracksViewChanges}
       onPress={() => onPress(place)}
+      accessibilityLabel={LL.Accessibility.mapPlace()}
     >
       <View style={styles.pin}>
         <PinShape color={color} />

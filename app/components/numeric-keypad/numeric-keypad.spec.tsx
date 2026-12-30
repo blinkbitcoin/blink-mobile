@@ -27,6 +27,10 @@ jest.mock('@app/components/atomic/blink-icon', () => ({
   ),
 }));
 
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({ LL: { Accessibility: { deleteKey: () => 'Delete' } } }),
+}));
+
 describe('NumericKeypad', () => {
   const mockOnKeyPress = jest.fn();
 
@@ -64,6 +68,13 @@ describe('NumericKeypad', () => {
       const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
       expect(getByTestId('NumericKey-⌫')).toBeTruthy();
+    });
+
+    it('names each key: a digit by itself, backspace by what it does', async () => {
+      const { getByLabelText, getByTestId } = await render(<NumericKeypad {...defaultProps} />);
+
+      expect(getByLabelText('Delete')).toBe(getByTestId('NumericKey-⌫'));
+      expect(getByLabelText('7')).toBe(getByTestId('NumericKey-7'));
     });
 
     it('renders backspace icon', async () => {

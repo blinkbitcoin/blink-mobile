@@ -135,6 +135,21 @@ describe('resolve onchain destination', () => {
     });
   });
 
+  it('rejects a non-finite or negative parsed amount as InvalidAmount', () => {
+    const parsed = {
+      paymentType: 'onchain',
+      valid: true,
+      address: 'bc1qaddress',
+      amount: Number.NaN,
+    } as const;
+
+    expect(resolveOnchainDestination(parsed)).toEqual({
+      valid: false,
+      invalidPaymentDestination: parsed,
+      invalidReason: InvalidDestinationReason.InvalidAmount,
+    });
+  });
+
   it.each([
     [InvalidOnchainDestinationReason.WrongNetwork, InvalidDestinationReason.WrongNetwork],
     [InvalidOnchainDestinationReason.InvalidAmount, InvalidDestinationReason.InvalidAmount],

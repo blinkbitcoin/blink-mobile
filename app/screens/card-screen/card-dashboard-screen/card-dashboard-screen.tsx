@@ -8,6 +8,7 @@ import {
 } from '@app/components/card-screen';
 import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
 import { Screen } from '@app/components/screen';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useCardBalance, useCardData } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -69,12 +70,63 @@ const CardDashboardScreenContent: React.FC = () => {
   useEffect(() => {
     navigation.setOptions(
       headerRightNoGlass(() => (
-        <TouchableOpacity style={styles.headerRight} onPress={handleSettingsPress}>
+        <TouchableOpacity
+          style={styles.headerRight}
+          onPress={handleSettingsPress}
+          accessibilityLabel={LL.CardFlow.CardSettings.title()}
+        >
           <BlinkIcon name="settings" size={24} color={colors.textOnBackground} />
         </TouchableOpacity>
       )),
     );
-  }, [navigation, styles.headerRight, colors.textOnBackground, handleSettingsPress]);
+  }, [navigation, styles.headerRight, colors.textOnBackground, handleSettingsPress, LL]);
+
+  const devScenario = useDevScenario();
+  const openedDevInvest = useRef(false);
+
+  useEffect(() => {
+    if (!__DEV__ || !isFocused || openedDevInvest.current) return;
+    if (devScenario === 'card:invest') {
+      openedDevInvest.current = true;
+      navigation.navigate('cardOnboardingWelcomeInvestScreen');
+    } else if (devScenario === 'card:invest:pending') {
+      openedDevInvest.current = true;
+      navigation.navigate('cardOnboardingDepositPendingScreen');
+    } else if (
+      devScenario === 'card:invest:transfer' ||
+      devScenario === 'card:invest:invoice-fail' ||
+      devScenario === 'card:invest:no-deposit'
+    ) {
+      openedDevInvest.current = true;
+      navigation.navigate('cardOnboardingTransferInvestScreen', {
+        selectedAmountUsd: 25_000,
+        settlementSats: 25_000_000,
+      });
+    } else if (devScenario === 'card:invest:split') {
+      openedDevInvest.current = true;
+      navigation.navigate('cardOnboardingInsufficientBalanceScreen', {
+        selectedAmountUsd: 25_000,
+      });
+    } else if (devScenario === 'card:invest:covered') {
+      openedDevInvest.current = true;
+      navigation.navigate('cardOnboardingTransferInvestScreen', {
+        selectedAmountUsd: 25_000,
+        settlementSats: 25_000_000,
+      });
+      navigation.navigate('cardOnboardingInsufficientBalanceScreen', {
+        selectedAmountUsd: 25_000,
+      });
+    } else if (devScenario === 'card:shipping-address') {
+      openedDevInvest.current = true;
+      navigation.navigate('cardShippingAddressScreen');
+    } else if (devScenario === 'card:add-to-wallet') {
+      openedDevInvest.current = true;
+      navigation.navigate('cardAddToMobileWalletScreen', {
+        lastFour: '4242',
+        cardId: 'card-1',
+      });
+    }
+  }, [isFocused, devScenario, navigation]);
 
   useEffect(() => {
     if (isFocused) refetch();
@@ -208,7 +260,7 @@ export const CardDashboardScreen: React.FC = () => {
   return (
     <BackendFeatureGate
       featureName={LL.BackendFeatureGate.featureCard()}
-      icon={<BlinkIcon name="physical-card" size={64} />}
+      icon={<BlinkIcon accessible={false} name="physical-card" size={64} />}
     >
       <CardDashboardScreenContent />
     </BackendFeatureGate>

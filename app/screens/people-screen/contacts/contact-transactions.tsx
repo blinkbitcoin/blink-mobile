@@ -3,6 +3,7 @@ import {
   MemoizedTransactionItem,
   TRANSACTION_LIST_WINDOW_SIZE,
 } from '@app/components/transaction-item';
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   type TransactionFragment,
   type UserContact,
@@ -175,7 +176,10 @@ export const ContactTransactions = ({ contact }: Props) => {
     }
   };
 
-  const hasTransactionsError = Boolean(error) || hasSelfCustodialError;
+  const hasTransactionsError =
+    Boolean(error) ||
+    hasSelfCustodialError ||
+    (__DEV__ && getDevScenario() === 'people:contact-tx-error');
 
   /**
    * In an effect rather than the render body: the flag stays raised until the next read,

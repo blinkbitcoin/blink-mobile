@@ -1,6 +1,7 @@
 import {
   activateStableBalance,
   deactivateStableBalance,
+  getDevStableBalanceActive,
   isStableBalanceActive,
 } from '@app/self-custodial/bridge/stable-balance';
 
@@ -39,6 +40,7 @@ describe('activateStableBalance', () => {
   it('calls updateUserSettings with StableBalanceActiveLabel.Set', async () => {
     const updateUserSettings = jest.fn().mockResolvedValue(undefined);
 
+    expect(getDevStableBalanceActive()).toBeNull();
     await activateStableBalance({ updateUserSettings } as never, 'USDB');
 
     expect(mockSet).toHaveBeenCalledWith({ label: 'USDB' });

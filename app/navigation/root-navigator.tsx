@@ -550,6 +550,7 @@ export const RootStack = () => {
           ...headerRightNoGlass(() => (
             <TouchableOpacity
               onPress={() => navigation.setParams({ scanPressed: Date.now() })}
+              accessibilityLabel={LL.ScanningQRCodeScreen.title()}
               style={styles.SendBitcoinScreenScanIcon}
             >
               <ScanIcon fill={colors.textOnBackground} />
@@ -1410,7 +1411,7 @@ export const PrimaryNavigator = () => {
             tabBarAccessibilityLabel: LL.HomeScreen.title(),
             tabBarButtonTestID: LL.HomeScreen.title(),
             tabBarIcon: ({ color }: { color: string }) => (
-              <HomeIcon {...testProps('Home')} fill={color} color={color} />
+              <HomeIcon accessible={false} {...testProps('Home')} fill={color} color={color} />
             ),
             headerShown: false,
           }}
@@ -1436,7 +1437,9 @@ export const PrimaryNavigator = () => {
             headerShown: false,
             tabBarAccessibilityLabel: LL.MapScreen.title(),
             tabBarButtonTestID: LL.MapScreen.title(),
-            tabBarIcon: ({ color }: { color: string }) => <MapIcon color={color} />,
+            tabBarIcon: ({ color }: { color: string }) => (
+              <MapIcon accessible={false} color={color} />
+            ),
           }}
         />
         <Tab.Screen
@@ -1448,7 +1451,7 @@ export const PrimaryNavigator = () => {
             tabBarAccessibilityLabel: LL.EarnScreen.title(),
             tabBarButtonTestID: LL.EarnScreen.title(),
             tabBarIcon: ({ color }: { color: string }) => (
-              <LearnIcon {...testProps('Earn')} color={color} />
+              <LearnIcon accessible={false} {...testProps('Earn')} color={color} />
             ),
           }}
         />

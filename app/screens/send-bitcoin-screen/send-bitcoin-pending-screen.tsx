@@ -1,5 +1,6 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BusyStateScreen, CHIP_GLYPH_SIZE } from '@app/components/busy-state';
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { PaymentType } from '@blinkbitcoin/blink-client';
@@ -61,15 +62,28 @@ const SendBitcoinPendingScreen: React.FC = () => {
     <BusyStateScreen
       icon1={
         <BlinkIcon
+          accessible={false}
           name={isOnchain ? 'chain' : 'lightning'}
           size={CHIP_GLYPH_SIZE}
           color={colors.success}
         />
       }
-      icon2={<BlinkIcon name="qr-code" size={CHIP_GLYPH_SIZE} color={colors.textOnBackground} />}
+      icon2={
+        <BlinkIcon
+          accessible={false}
+          name="qr-code"
+          size={CHIP_GLYPH_SIZE}
+          color={colors.textOnBackground}
+        />
+      }
       title={LL.SendBitcoinScreen.pendingTitle()}
       body={LL.SendBitcoinScreen.pendingBody()}
-      completion={{ kind: 'timed' }}
+      completion={{
+        kind: 'timed',
+        ...(__DEV__ && getDevScenario() === 'send:payment-status-pending'
+          ? { durationMs: 10000 }
+          : {}),
+      }}
       onDone={handleDone}
     />
   );

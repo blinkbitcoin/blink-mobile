@@ -74,6 +74,14 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({
+    LL: {
+      Accessibility: { amountIn: ({ currency }: { currency: string }) => `Amount in ${currency}` },
+    },
+  }),
+}));
+
 describe('CurrencyInput', () => {
   const mockOnChangeText = jest.fn();
   const inputRef = React.createRef<InputRef>();

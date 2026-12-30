@@ -1,5 +1,7 @@
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { usePayments } from '@app/hooks/use-payments';
+import { getDevScenarioDeposits } from '@app/self-custodial/adapters/deposit';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import type { PendingDeposit } from '@app/types/payment';
 import { useFocusEffect } from '@react-navigation/native';
@@ -31,6 +33,7 @@ export const usePendingDeposits = (): {
   // Wallet refreshes proxy the SDK's deposit events (ClaimedDeposits /
   // NewDeposits land as wallet refreshes), so they drive the re-fetch below.
   const { wallets } = useSelfCustodialWallet();
+  const devScenario = useDevScenario();
   const [deposits, setDeposits] = useState<PendingDeposit[]>([]);
   // Coordinates concurrent fetches (focus + wallet-refresh + pull-to-refresh)
   // so only the latest in-flight resolution commits state.
@@ -44,6 +47,15 @@ export const usePendingDeposits = (): {
       // Every call invalidates older in-flight listings — including one that
       // is still resolving when the adapter has just vanished.
       fetchGenerationRef.current += 1;
+
+      /* istanbul ignore next -- __DEV__ E2E scenario hook */
+      if (__DEV__ && devScenario?.startsWith('sc:unclaimed')) {
+        const devDeposits = getDevScenarioDeposits();
+        if (devDeposits !== null) {
+          setDeposits((prev) => (sameDeposits(prev, devDeposits) ? prev : devDeposits));
+          return;
+        }
+      }
 
       // The adapter also vanishes on a same-account SDK teardown (spark-network
       // change, reconnect): keep the last known deposits — clearing here made
@@ -65,7 +77,7 @@ export const usePendingDeposits = (): {
     })();
     latestFetchRef.current = fetch;
     return fetch;
-  }, [listPendingDeposits]);
+  }, [devScenario, listPendingDeposits]);
 
   const refetch = useCallback(async (): Promise<void> => {
     await fetchDeposits();
@@ -112,6 +124,13 @@ export const usePendingDeposits = (): {
     lastWalletsRef.current = wallets;
     fetchDeposits();
   }, [fetchDeposits, wallets]);
+
+  useEffect(() => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (__DEV__ && devScenario?.startsWith('sc:unclaimed')) {
+      fetchDeposits();
+    }
+  }, [devScenario, fetchDeposits]);
 
   return { deposits, refetch };
 };

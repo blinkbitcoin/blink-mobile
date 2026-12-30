@@ -33,6 +33,10 @@ const renderCircle = async (props: Partial<CircleProps> = {}) =>
 
 const flat = (style: unknown) => StyleSheet.flatten(style as object) as Record<string, unknown>;
 
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({ LL: { Accessibility: { moreInfo: () => 'More information' } } }),
+}));
+
 describe('getcBackValue', () => {
   it('returns 0 when the value or either bound is missing', () => {
     expect(getcBackValue()).toBe(0);

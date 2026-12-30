@@ -34,6 +34,7 @@ export const BackupRequiredModal: React.FC<BackupRequiredModalProps> = ({ isVisi
       showCloseIconButton={true}
       image={
         <BlinkIcon
+          accessible={false}
           name="warning"
           size={52}
           color={colors.accent}

@@ -1,9 +1,32 @@
+import { getDevScenario } from '@app/config/dev-scenario';
+import { FakeDeviceWalletMode, getFakeDeviceWalletMode } from '@app/config/fake-device-wallet';
 import { recordAppError, toError } from '@app/utils/error-reporting';
 
-import { WalletAddResult, type WalletCard } from '../types';
+import { type CardProvisioningData, WalletAddResult, type WalletCard } from '../types';
 import { fetchCardProvisioningData } from './card-provisioning-data';
 import { deviceWalletFor } from './device-wallets';
-import { getMeaWalletSdk } from './meawallet-sdk';
+import { fakeCardProvisioningData, fakeMeaWalletSdk } from './fake-meawallet-sdk';
+import { getMeaWalletSdk, type MeaWalletSdk } from './meawallet-sdk';
+
+type FetchProvisioningData = (cardId: string) => Promise<CardProvisioningData>;
+
+/** The SDK and the backend's provisioning data, or the developer's stand-in for both while
+ *  its switch is on (dev builds only, config/fake-device-wallet.ts), so the add-to-wallet
+ *  screens can be tried without MeaWallet access, a signed build or the backend. */
+const walletBackends = async (): Promise<{
+  sdk: MeaWalletSdk | null;
+  fetchData: FetchProvisioningData | null;
+}> => {
+  const fakeMode =
+    __DEV__ && getDevScenario() === 'card:mobile-wallet'
+      ? FakeDeviceWalletMode.Adds
+      : getFakeDeviceWalletMode();
+  if (fakeMode !== FakeDeviceWalletMode.Off) {
+    return { sdk: fakeMeaWalletSdk(fakeMode), fetchData: fakeCardProvisioningData };
+  }
+  if (!fetchCardProvisioningData) return { sdk: null, fetchData: null };
+  return { sdk: await getMeaWalletSdk(), fetchData: fetchCardProvisioningData };
+};
 
 /**
  * Boundary with the device wallet (Apple Pay on iOS, Google Pay on Android), backed by
@@ -11,8 +34,8 @@ import { getMeaWalletSdk } from './meawallet-sdk';
  * can hand over what the wallet needs, and the wallet on this device can take this card.
  */
 export const canAddCardToWallet = async (card: WalletCard): Promise<boolean> => {
-  if (!fetchCardProvisioningData) return false;
-  const sdk = await getMeaWalletSdk();
+  const { sdk, fetchData } = await walletBackends();
+  if (!fetchData) return false;
   if (!sdk) return false;
   return deviceWalletFor(sdk).canAdd(card);
 };
@@ -28,11 +51,10 @@ type PendingAdd = {
 let pendingAdd: PendingAdd | undefined;
 
 const provisionCard = async (card: WalletCard): Promise<WalletAddResult> => {
-  const fetchData = fetchCardProvisioningData;
+  const { sdk, fetchData } = await walletBackends();
   if (!fetchData) {
     throw new Error('The backend does not provide card provisioning data yet');
   }
-  const sdk = await getMeaWalletSdk();
   if (!sdk) throw new Error('This build carries no device wallet SDK');
   const data = await fetchData(card.cardId);
   return deviceWalletFor(sdk).add(card, data);

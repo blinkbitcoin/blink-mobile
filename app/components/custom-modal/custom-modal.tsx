@@ -1,10 +1,17 @@
+import { BlinkToast } from '@app/components/blink-toast';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, type TextProps, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import type { ReactNode } from 'react';
-import { type DimensionValue, type StyleSheet, TouchableOpacity, View } from 'react-native';
+import {
+  type DimensionValue,
+  Keyboard,
+  type StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Modal from 'react-native-modal';
 import { BlinkIcon } from '../atomic/blink-icon';
@@ -20,6 +27,7 @@ export type CustomModalProps = {
   title?: string;
   body: ReactNode;
   primaryButtonTitle: string;
+  primaryButtonAccessibilityLabel?: string;
   primaryButtonTextAbove?: string;
   nonScrollingContent?: ReactNode;
   primaryButtonOnPress: () => void;
@@ -39,6 +47,7 @@ export type CustomModalProps = {
   titleTextAlignment?: 'auto' | 'center' | 'left' | 'right' | 'justify';
   backgroundModalColor?: string;
   titleFontSize?: number;
+  showToast?: boolean;
 };
 
 const CustomModal: React.FC<CustomModalProps> = ({
@@ -53,6 +62,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
   titleMaxWidth,
   titleTextAlignment,
   primaryButtonTitle,
+  primaryButtonAccessibilityLabel,
   nonScrollingContent,
   primaryButtonOnPress,
   primaryButtonTextAbove,
@@ -67,6 +77,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
   onModalHide,
   backgroundModalColor,
   titleFontSize,
+  showToast = false,
 }) => {
   const styles = useStyles({
     hasPrimaryButtonTextAbove: Boolean(primaryButtonTextAbove),
@@ -90,7 +101,17 @@ const CustomModal: React.FC<CustomModalProps> = ({
       backdropTransitionOutTiming={0}
       avoidKeyboard={true}
       onBackdropPress={dismissable ? toggleModal : undefined}
-      onBackButtonPress={dismissable ? toggleModal : undefined}
+      onBackButtonPress={
+        dismissable
+          ? () => {
+              if (Keyboard.isVisible()) {
+                Keyboard.dismiss();
+                return;
+              }
+              toggleModal();
+            }
+          : undefined
+      }
       onModalHide={onModalHide}
     >
       <View style={styles.container}>
@@ -150,6 +171,9 @@ const CustomModal: React.FC<CustomModalProps> = ({
               onPress={primaryButtonOnPress}
               loading={primaryButtonLoading}
               disabled={primaryButtonDisabled}
+              {...(primaryButtonAccessibilityLabel
+                ? { accessibilityLabel: primaryButtonAccessibilityLabel }
+                : {})}
             />
           </View>
           {secondaryButtonTitle && secondaryButtonOnPress && (
@@ -161,6 +185,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
           )}
         </View>
       </View>
+      {isVisible && showToast && <BlinkToast inModal />}
     </Modal>
   );
 };
@@ -175,6 +200,7 @@ type UseStylesProps = {
   titleMaxWidth?: DimensionValue;
   backgroundModalColor?: string;
   titleFontSize?: number;
+  showToast?: boolean;
 };
 
 const useStyles = makeStyles(({ colors }, props: UseStylesProps) => ({

@@ -57,7 +57,7 @@ export const IntroducingCirclesModal: React.FC<Props> = ({ isVisible, setIsVisib
               onPress={acknowledgeModal}
             />
           </View>
-          <BlinkIcon name="people" color={colors.accent} size={50} />
+          <BlinkIcon accessible={false} name="people" color={colors.accent} size={50} />
           <View style={styles.cardTitleContainer}>
             <Text type="h1" bold>
               {LL.Circles.introducingCircles()}

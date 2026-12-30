@@ -1,7 +1,50 @@
 // The React and React Compiler rules, from the shared preset, without Expo's.
 // Biome lints the rest.
 import { createOxlintConfig } from '@blinkbitcoin/app-tooling/presets/oxlint';
+import type { A11yOptions } from '@blinkbitcoin/app-tooling/presets/oxlint-a11y';
 import { defineConfig } from 'oxlint';
+
+// a11y/accessible-name (the shared preset's, see "Accessible names" in
+// docs/pr-review.md): this app's controls, inputs, images and text on top of React
+// Native's. Each list is added to the rule's default by the preset. `namedComponents`
+// name themselves where they are written, so a use of one needs no name from its
+// caller; add one only when its own source passes the rule.
+export const A11Y_OPTIONS: Partial<A11yOptions> = {
+  images: ['BlinkIcon'],
+  inputs: [
+    'Input',
+    'BlinkInput',
+    'CurrencyInput',
+    'InputField',
+    'MnemonicWordInput',
+    'PasswordInput',
+    'SingleLinePlaceholderInput',
+  ],
+  textComponents: ['RNText', 'Animated.Text', 'ListItem.Title', 'ListItem.Subtitle'],
+  namedComponents: [
+    'AddToWalletButton',
+    'AmountBadge',
+    'AmountInputButton',
+    'BlinkErrorBox',
+    'CardTransactionItem',
+    'ClusterMarker',
+    'CloseCross',
+    'CurrencyKeyboard',
+    'CurrencyPill',
+    'HiddenBalancePlaceholder',
+    'KeypadKey',
+    'MemoizedTransactionItem',
+    'NfcHeaderButton',
+    'PlaceLabelMarker',
+    'PlaceMarker',
+    'SendBitcoinDetailsExtraInfo',
+    'ToastRow',
+    'UnseenTxAmountBadge',
+    'WalletToggleButton',
+    'YearOptionItem',
+  ],
+  labelFunctions: ['labelledTestProps'],
+};
 
 const shared = createOxlintConfig({
   stack: 'bare',
@@ -10,7 +53,9 @@ const shared = createOxlintConfig({
     'app/graphql/generated-schema.ts',
     'app/i18n/i18n-*',
     'app/i18n/raw-i18n/**',
+    // User story fixtures & proposals are checked by story-contract.
   ],
+  a11y: A11Y_OPTIONS,
 });
 
 // static* colour tokens never invert with the theme (see app/rne-theme/colors.ts). As
@@ -169,8 +214,6 @@ export default defineConfig({
   ],
   rules: {
     ...shared.rules,
-    // Enabled in the follow-up PR (stack/3-app-e2e-fixes) alongside accessibility labels.
-    'a11y/accessible-name': 'off',
     // The colour token migration (scripts/oxlint-color-tokens.mts): appearance-named
     // tokens are deprecated, and static* ones are for the files above only.
     'color-tokens/no-legacy': 'warn',

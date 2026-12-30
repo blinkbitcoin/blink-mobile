@@ -1,3 +1,4 @@
+import { getDevScenario } from '@app/config/dev-scenario';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import { TwoFactorTier } from '@app/types/two-factor-enforcement';
 import { logTwoFactorDisableAttempted, logTwoFactorDisableBlocked } from '@app/utils/analytics';
@@ -21,7 +22,8 @@ type TwoFactorTurnOff = {
 export const useTwoFactorTurnOff = (): TwoFactorTurnOff => {
   const { tier, isEnforced, isPreparingSessionStart } = useTwoFactorEnforcement();
   const isEnforcedTierReached = tier >= TwoFactorTier.Enforced;
-  const isTurnOffBlocked = isEnforced && isEnforcedTierReached;
+  const devMandatory = __DEV__ && getDevScenario() === 'security:totp-delete-mandatory';
+  const isTurnOffBlocked = devMandatory || (isEnforced && isEnforcedTierReached);
 
   const reportAttempt = useCallback(() => logTwoFactorDisableAttempted({ tier }), [tier]);
   const reportBlocked = useCallback(() => logTwoFactorDisableBlocked({ tier }), [tier]);

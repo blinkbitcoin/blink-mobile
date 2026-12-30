@@ -52,8 +52,15 @@ export const BlinkCard: React.FC<BlinkCardProps> = ({
     <View style={[styles.cardWrapper, { width: cardWidth, height: cardHeight }]}>
       <View style={[styles.card, { width: cardWidth, height: cardHeight }]}>
         <View style={styles.topRow}>
-          <BlinkIcon name="blink-icon" width={98} height={30} color={colors.staticWhite} />
           <BlinkIcon
+            accessible={false}
+            name="blink-icon"
+            width={98}
+            height={30}
+            color={colors.staticWhite}
+          />
+          <BlinkIcon
+            accessible={false}
             name="visa-platinum"
             width={69}
             height={35}
@@ -88,7 +95,7 @@ export const BlinkCard: React.FC<BlinkCardProps> = ({
           <View style={styles.frozenOverlay}>
             <View style={styles.lockCircle}>
               <View style={styles.lockCircleBackground} />
-              <BlinkIcon name="lock-closed" size={32} color={colors.error} />
+              <BlinkIcon accessible={false} name="lock-closed" size={32} color={colors.error} />
             </View>
             <Text style={styles.frozenTitle}>{LL.CardFlow.cardFrozenTitle()}</Text>
             <Text style={styles.frozenSubtitle}>{LL.CardFlow.cardFrozenSubtitle()}</Text>

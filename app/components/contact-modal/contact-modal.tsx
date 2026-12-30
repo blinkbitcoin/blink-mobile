@@ -59,7 +59,7 @@ const ContactModal: React.FC<Props> = ({
     {
       id: SupportChannels.StatusPage,
       name: LL.support.statusPage(),
-      icon: <Icon name={'alert-circle-outline'} type="ionicon" size={20} />,
+      icon: <Icon accessible={false} name={'alert-circle-outline'} type="ionicon" size={20} />,
       action: () => {
         // TODO: extract in Instance
         Linking.openURL(`https://blink.statuspage.io/`);
@@ -68,7 +68,15 @@ const ContactModal: React.FC<Props> = ({
     {
       id: SupportChannels.Faq,
       name: LL.support.faq(),
-      icon: <Icon name={'book-outline'} type="ionicon" color={colors.textOnBackground} size={20} />,
+      icon: (
+        <Icon
+          accessible={false}
+          name={'book-outline'}
+          type="ionicon"
+          color={colors.textOnBackground}
+          size={20}
+        />
+      ),
       action: () => {
         Linking.openURL(`https://faq.blink.sv`);
         toggleModal();
@@ -77,7 +85,9 @@ const ContactModal: React.FC<Props> = ({
     {
       id: SupportChannels.Telegram,
       name: LL.support.telegram(),
-      icon: <TelegramOutline width={20} height={20} fill={colors.textOnBackground} />,
+      icon: (
+        <TelegramOutline accessible={false} width={20} height={20} fill={colors.textOnBackground} />
+      ),
       action: () => {
         Linking.openURL(TELEGRAM_COMMUNITY_URL);
         toggleModal();
@@ -87,7 +97,13 @@ const ContactModal: React.FC<Props> = ({
       id: SupportChannels.WhatsApp,
       name: LL.support.whatsapp(),
       icon: (
-        <Icon name={'logo-whatsapp'} type="ionicon" color={colors.textOnBackground} size={20} />
+        <Icon
+          accessible={false}
+          name={'logo-whatsapp'}
+          type="ionicon"
+          color={colors.textOnBackground}
+          size={20}
+        />
       ),
       action: () => {
         openWhatsAppAction(messageBody);
@@ -97,7 +113,15 @@ const ContactModal: React.FC<Props> = ({
     {
       id: SupportChannels.Email,
       name: LL.support.email(),
-      icon: <Icon name={'mail-outline'} type="ionicon" color={colors.textOnBackground} size={20} />,
+      icon: (
+        <Icon
+          accessible={false}
+          name={'mail-outline'}
+          type="ionicon"
+          color={colors.textOnBackground}
+          size={20}
+        />
+      ),
       action: () => {
         Linking.openURL(
           `mailto:${CONTACT_EMAIL_ADDRESS}?subject=${encodeURIComponent(
@@ -110,8 +134,24 @@ const ContactModal: React.FC<Props> = ({
     {
       id: SupportChannels.EmailCopy,
       name: supportEmailAddress,
-      icon: <Icon name={'mail-outline'} type="ionicon" color={colors.textOnBackground} size={20} />,
-      rightIcon: <Icon name={'copy-outline'} type="ionicon" color={colors.accent} size={20} />,
+      icon: (
+        <Icon
+          accessible={false}
+          name={'mail-outline'}
+          type="ionicon"
+          color={colors.textOnBackground}
+          size={20}
+        />
+      ),
+      rightIcon: (
+        <Icon
+          accessible={false}
+          name={'copy-outline'}
+          type="ionicon"
+          color={colors.accent}
+          size={20}
+        />
+      ),
       action: () => {
         copyToClipboard({
           content: supportEmailAddress,

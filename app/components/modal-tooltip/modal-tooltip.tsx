@@ -46,7 +46,7 @@ export const ModalTooltip: React.FC<ModalTooltipProps> = ({ size, type, title, t
 
   return (
     <>
-      <TouchableOpacity onPress={toggleModal}>
+      <TouchableOpacity onPress={toggleModal} accessibilityLabel={modalTitle}>
         <BlinkIcon
           name={iconName}
           size={size ?? 24}
@@ -61,10 +61,14 @@ export const ModalTooltip: React.FC<ModalTooltipProps> = ({ size, type, title, t
         backdropOpacity={0.3}
         backdropColor={colors.textDisabled}
       >
-        <TouchableOpacity style={styles.fillerOpacity} onPress={toggleModal} />
+        <TouchableOpacity
+          style={styles.fillerOpacity}
+          onPress={toggleModal}
+          accessibilityLabel={LL.common.close()}
+        />
         <View style={styles.modalCard}>
           <View style={styles.modalTitleContainer}>
-            <BlinkIcon name={iconName} size={24} style={styles.iconContainer} />
+            <BlinkIcon accessible={false} name={iconName} size={24} style={styles.iconContainer} />
             <Text type={'h1'}>{modalTitle}</Text>
           </View>
           <ScrollView>

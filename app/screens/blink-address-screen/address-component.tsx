@@ -74,11 +74,14 @@ const AddressComponent: React.FC<AddressComponentprops> = ({
         </Text>
         <View style={styles.iconsContainer}>
           {useGlobeIcon && (
-            <Pressable onPress={() => Linking.openURL(address)}>
+            <Pressable
+              onPress={() => Linking.openURL(address)}
+              accessibilityLabel={LL.Accessibility.openInBrowser()}
+            >
               <BlinkIcon name="globe" size={20} color={colors.textOnBackground} />
             </Pressable>
           )}
-          <Pressable onPress={handleCopyToClipboard}>
+          <Pressable onPress={handleCopyToClipboard} accessibilityLabel={LL.Accessibility.copy()}>
             <BlinkIcon name="copy-paste" size={20} color={colors.textOnBackground} />
           </Pressable>
           <Pressable
@@ -88,6 +91,7 @@ const AddressComponent: React.FC<AddressComponentprops> = ({
                 message: address,
               });
             }}
+            accessibilityLabel={LL.common.share()}
           >
             <BlinkIcon name="share" size={20} color={colors.textOnBackground} />
           </Pressable>

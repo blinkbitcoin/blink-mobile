@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Miktarı belirle"
   },
   "Accessibility": {
+    "amountIn": "{currency: string} cinsinden tutar",
+    "clear": "Temizle",
+    "copyInviteLink": "Davet bağlantısını kopyala",
+    "hideBalance": "Bakiyeyi gizle",
+    "hidePassword": "Şifreyi gizle",
+    "loading": "Yükleniyor",
+    "mapPlace": "Bitcoin kabul eden yer",
+    "moreInfo": "Daha fazla bilgi",
+    "openInBrowser": "Tarayıcıda aç",
+    "showBalance": "Bakiyeyi göster",
+    "showPassword": "Şifreyi göster",
+    "swapAccounts": "Hesapların yerini değiştir",
     "deleteKey": "Sil",
     "swapCurrencyHint": "Tutarı girdiğiniz para birimini değiştirir",
     "switchToWallet": "{wallet: string} seçeneğine geç",

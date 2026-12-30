@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "amountIn": "المبلغ بعملة {currency: string}",
+    "clear": "مسح",
+    "copyInviteLink": "نسخ رابط الدعوة",
+    "hideBalance": "إخفاء الرصيد",
+    "hidePassword": "إخفاء كلمة المرور",
+    "loading": "جارٍ التحميل",
+    "mapPlace": "مكان يقبل البيتكوين",
+    "moreInfo": "مزيد من المعلومات",
+    "openInBrowser": "فتح في المتصفح",
+    "showBalance": "إظهار الرصيد",
+    "showPassword": "إظهار كلمة المرور",
+    "swapAccounts": "تبديل الحسابين",
     "deleteKey": "حذف",
     "swapCurrencyHint": "يبدّل العملة التي تكتب بها المبلغ",
     "switchToWallet": "التبديل إلى {wallet: string}",

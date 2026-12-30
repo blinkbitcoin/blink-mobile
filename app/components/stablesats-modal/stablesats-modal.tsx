@@ -60,7 +60,12 @@ const CustodialStablesatsModal: React.FC<InternalProps> = ({ isVisible, toggleMo
       <View style={styles.modalCard}>
         <ScrollView style={styles.scrollViewStyle}>
           <View style={styles.imageContainer}>
-            <Image source={StablesatsImage} style={styles.stableSatsImage} resizeMode="contain" />
+            <Image
+              accessible={false}
+              source={StablesatsImage}
+              style={styles.stableSatsImage}
+              resizeMode="contain"
+            />
           </View>
           <View style={styles.cardTitleContainer}>
             <Text type={'h2'}>{LL.StablesatsModal.header()}</Text>

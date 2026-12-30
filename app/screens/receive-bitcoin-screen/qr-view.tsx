@@ -3,6 +3,7 @@ import { usePressScale } from '@app/components/animations';
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
 import { SuccessIconAnimation } from '@app/components/success-animation';
+import { useDevScenario } from '@app/config/dev-scenario';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
@@ -79,9 +80,24 @@ const QRViewBase: React.FC<Props> = ({
   } = useTheme();
   const isPayCodeAndCanUsePayCode = isPayCode && canUsePayCode;
 
+  const devScenario = useDevScenario();
+  const [devRegenerated, setDevRegenerated] = React.useState(false);
+  const isDevExpired =
+    __DEV__ && devScenario === 'receive:expired' && type === Invoice.Lightning && !devRegenerated;
+  const effectiveExpired = expired || isDevExpired;
+  const effectiveConverting = converting || (__DEV__ && devScenario === 'receive:converting');
+  const handleRegenerate = () => {
+    setDevRegenerated(true);
+    regenerateInvoiceFn?.();
+  };
+
   const isReady = (!isPayCodeAndCanUsePayCode || Boolean(getFullUri)) && !loading && !err;
   const displayingQR =
-    !completed && !converting && isReady && !expired && (!isPayCode || isPayCodeAndCanUsePayCode);
+    !completed &&
+    !effectiveConverting &&
+    isReady &&
+    !effectiveExpired &&
+    (!isPayCode || isPayCodeAndCanUsePayCode);
 
   const styles = useStyles();
   const { width, height, scale } = useWindowDimensions();
@@ -124,13 +140,17 @@ const QRViewBase: React.FC<Props> = ({
       return (
         <View {...testProps('Success Icon')} style={[styles.container, style]}>
           <SuccessIconAnimation>
-            <BlinkIcon name="payment-success" size={128} />
+            <BlinkIcon
+              name="payment-success"
+              size={128}
+              accessibilityLabel={LL.ReceiveScreen.invoiceHasBeenPaid()}
+            />
           </SuccessIconAnimation>
         </View>
       );
     }
 
-    if (converting) {
+    if (effectiveConverting) {
       return (
         <View {...testProps('Converting')} style={[styles.container, style]}>
           <View style={styles.convertingContent}>
@@ -147,7 +167,12 @@ const QRViewBase: React.FC<Props> = ({
       const uri = getFullUri({ uppercase: true });
 
       return (
-        <View style={[styles.container, style]} {...testProps('QR-Code')}>
+        <View
+          accessible
+          accessibilityLabel="QR-Code"
+          style={[styles.container, style]}
+          {...testProps('QR-Code')}
+        >
           <View>
             <QRCode
               size={qrSize}
@@ -158,7 +183,7 @@ const QRViewBase: React.FC<Props> = ({
             />
             <View style={styles.logoOverlay}>
               <View style={styles.logoCircle}>
-                <Image source={Logo} style={styles.logoImage} />
+                <Image accessible={false} source={Logo} style={styles.logoImage} />
               </View>
             </View>
           </View>
@@ -175,14 +200,18 @@ const QRViewBase: React.FC<Props> = ({
                 {err}
               </Text>
             ) : (
-              <ActivityIndicator size="large" color={colors.accent} />
+              <ActivityIndicator
+                size="large"
+                color={colors.accent}
+                accessibilityLabel={LL.ReceiveScreen.generatingInvoice()}
+              />
             )}
           </View>
         </View>
       );
     }
 
-    if (expired) {
+    if (effectiveExpired) {
       return (
         <View style={[styles.container, style]}>
           <Text type="p2" style={styles.expiredInvoice}>
@@ -190,7 +219,7 @@ const QRViewBase: React.FC<Props> = ({
           </Text>
           <BlinkTertiaryButton
             title={LL.ReceiveScreen.regenerateInvoiceButtonTitle()}
-            onPress={regenerateInvoiceFn}
+            onPress={isDevExpired ? handleRegenerate : regenerateInvoiceFn}
           />
         </View>
       );

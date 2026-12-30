@@ -3202,6 +3202,18 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "amountIn": "Износ у {currency: string}",
+    "clear": "Очисти",
+    "copyInviteLink": "Копирај линк за позивницу",
+    "hideBalance": "Сакриј стање",
+    "hidePassword": "Сакриј лозинку",
+    "loading": "Учитавање",
+    "mapPlace": "Место које прихвата биткоин",
+    "moreInfo": "Више информација",
+    "openInBrowser": "Отвори у прегледачу",
+    "showBalance": "Прикажи стање",
+    "showPassword": "Прикажи лозинку",
+    "swapAccounts": "Замени рачуне",
     "deleteKey": "Обриши",
     "swapCurrencyHint": "Мења валуту у којој уносите износ",
     "switchToWallet": "Пребаци на {wallet: string}",

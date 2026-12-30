@@ -79,7 +79,7 @@ type PinShapeProps = {
 export const PinShape: React.FC<PinShapeProps> = ({ color, outlineColor }) => {
   if (!outlineColor) {
     return (
-      <Svg width={PIN_WIDTH} height={PIN_HEIGHT} viewBox="0 0 32 43">
+      <Svg accessible={false} width={PIN_WIDTH} height={PIN_HEIGHT} viewBox="0 0 32 43">
         <Path d={PIN_PATH} fill={color} />
       </Svg>
     );
@@ -90,6 +90,7 @@ export const PinShape: React.FC<PinShapeProps> = ({ color, outlineColor }) => {
   // ring. Round joins keep it the same width around the tip.
   return (
     <Svg
+      accessible={false}
       width={OUTLINED_PIN_WIDTH}
       height={OUTLINED_PIN_HEIGHT}
       viewBox={`${-OUTLINE_WIDTH} ${-OUTLINE_WIDTH} ${OUTLINED_PIN_WIDTH} ${OUTLINED_PIN_HEIGHT}`}

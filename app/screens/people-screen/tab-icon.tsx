@@ -44,7 +44,7 @@ export const PeopleTabIcon: React.FC<TabIconProps> = ({ color, focused }) => {
           />
         </>
       )}
-      <PeopleIcon {...testProps(LL.PeopleScreen.title())} color={color} />
+      <PeopleIcon accessible={false} {...testProps(LL.PeopleScreen.title())} color={color} />
     </View>
   );
 };

@@ -36,11 +36,13 @@ export const FLAG_OVERRIDES: readonly FlagOverride[] = [
 export type FeatureFlagOverrides = {
   nonCustodialEnabled: FlagOverride;
   stableBalanceEnabled: FlagOverride;
+  restrictedRegion: FlagOverride;
 };
 
 const NO_OVERRIDES: FeatureFlagOverrides = Object.freeze({
   nonCustodialEnabled: FlagOverride.Default,
   stableBalanceEnabled: FlagOverride.Default,
+  restrictedRegion: FlagOverride.Default,
 });
 
 const OVERRIDES_KEY = 'developerFeatureFlagOverrides';
@@ -52,17 +54,24 @@ const isFlagOverride = (value: unknown): value is FlagOverride =>
 
 const isDefaulted = (overrides: FeatureFlagOverrides): boolean =>
   overrides.nonCustodialEnabled === FlagOverride.Default &&
-  overrides.stableBalanceEnabled === FlagOverride.Default;
+  overrides.stableBalanceEnabled === FlagOverride.Default &&
+  overrides.restrictedRegion === FlagOverride.Default;
 
 const parseStored = (raw: unknown): FeatureFlagOverrides => {
   if (!raw || typeof raw !== 'object') return NO_OVERRIDES;
-  const { nonCustodialEnabled, stableBalanceEnabled } = raw as Partial<
-    Record<keyof FeatureFlagOverrides, unknown>
-  >;
-  if (!isFlagOverride(nonCustodialEnabled) || !isFlagOverride(stableBalanceEnabled)) {
+  const {
+    nonCustodialEnabled,
+    stableBalanceEnabled,
+    restrictedRegion = FlagOverride.Default,
+  } = raw as Partial<Record<keyof FeatureFlagOverrides, unknown>>;
+  if (
+    !isFlagOverride(nonCustodialEnabled) ||
+    !isFlagOverride(stableBalanceEnabled) ||
+    !isFlagOverride(restrictedRegion)
+  ) {
     return NO_OVERRIDES;
   }
-  const parsed = { nonCustodialEnabled, stableBalanceEnabled };
+  const parsed = { nonCustodialEnabled, stableBalanceEnabled, restrictedRegion };
   return isDefaulted(parsed) ? NO_OVERRIDES : parsed;
 };
 
@@ -88,7 +97,8 @@ export const setFeatureFlagOverride = (patch: Partial<FeatureFlagOverrides>): vo
   const next: FeatureFlagOverrides = { ...current, ...patch };
   if (
     next.nonCustodialEnabled === current.nonCustodialEnabled &&
-    next.stableBalanceEnabled === current.stableBalanceEnabled
+    next.stableBalanceEnabled === current.stableBalanceEnabled &&
+    next.restrictedRegion === current.restrictedRegion
   ) {
     return;
   }

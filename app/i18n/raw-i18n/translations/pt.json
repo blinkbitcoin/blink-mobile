@@ -3202,6 +3202,18 @@
         "tapToSetAmount": "Defina a quantidade"
     },
     "Accessibility": {
+        "amountIn": "Montante em {currency: string}",
+        "clear": "Limpar",
+        "copyInviteLink": "Copiar ligação de convite",
+        "hideBalance": "Ocultar saldo",
+        "hidePassword": "Ocultar palavra-passe",
+        "loading": "A carregar",
+        "mapPlace": "Local que aceita bitcoin",
+        "moreInfo": "Mais informações",
+        "openInBrowser": "Abrir no navegador",
+        "showBalance": "Mostrar saldo",
+        "showPassword": "Mostrar palavra-passe",
+        "swapAccounts": "Trocar contas",
         "deleteKey": "Apagar",
         "swapCurrencyHint": "Troca a moeda em que escreve o montante",
         "switchToWallet": "Mudar para {wallet: string}",

@@ -38,7 +38,7 @@ export const DollarBalanceMigrationModal: React.FC<DollarBalanceMigrationModalPr
     <CustomModal
       isVisible={isVisible}
       toggleModal={toggleModal}
-      image={<BlinkIcon name="warning" size={80} color={colors.warning} />}
+      image={<BlinkIcon accessible={false} name="warning" size={80} color={colors.warning} />}
       title={title ?? LL.AccountMigration.dollarBalanceModal.title()}
       body={
         <Text style={styles.body}>{body ?? LL.AccountMigration.dollarBalanceModal.body()}</Text>

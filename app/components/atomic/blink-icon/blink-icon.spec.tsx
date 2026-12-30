@@ -63,6 +63,54 @@ describe('icon registry', () => {
 });
 
 describe('BlinkIcon', () => {
+  // The a11y/accessible-name lint rule asks every icon for a name or a decorative mark.
+  describe('accessibility', () => {
+    it('makes a labelled icon an image a screen reader stops on', async () => {
+      const view = await renderWithTheme(
+        <BlinkIcon name="payment-success" size={24} accessibilityLabel="Paid" />,
+      );
+
+      expect(view.getByLabelText('Paid')).toBe(
+        view.container.queryAll((node) => node.props.testID === 'icon-payment-success')[0],
+      );
+      expect(iconProps(view, 'payment-success')).toMatchObject({
+        accessible: true,
+        accessibilityRole: 'image',
+      });
+    });
+
+    it('lets a labelled icon still opt out of being a stop', async () => {
+      const view = await renderWithTheme(
+        <BlinkIcon name="info" size={24} accessibilityLabel="Info" accessible={false} />,
+      );
+
+      expect(iconProps(view, 'info')).toMatchObject({
+        accessible: false,
+        accessibilityLabel: 'Info',
+      });
+    });
+
+    it('passes a decorative mark through, with no name or role', async () => {
+      const view = await renderWithTheme(
+        <BlinkIcon name="info" size={24} accessible={false} importantForAccessibility="no" />,
+      );
+
+      const props = iconProps(view, 'info');
+      expect(props).toMatchObject({ accessible: false, importantForAccessibility: 'no' });
+      expect(props.accessibilityLabel).toBeUndefined();
+      expect(props.accessibilityRole).toBeUndefined();
+    });
+
+    it('marks the background container, which is what a screen reader meets', async () => {
+      const view = await renderWithTheme(
+        <BlinkIcon name="info" size={24} backgroundColor="red" accessibilityLabel="Info" />,
+      );
+
+      expect(view.getByLabelText('Info').props.style).toBeDefined();
+      expect(iconProps(view, 'info').accessibilityLabel).toBeUndefined();
+    });
+  });
+
   it('returns null for an unmapped icon name instead of rendering undefined', async () => {
     const { toJSON } = await renderWithTheme(
       <BlinkIcon name={'warning-with_background' as IconNamesType} size={24} />,
