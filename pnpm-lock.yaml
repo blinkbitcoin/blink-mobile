@@ -257,6 +257,7 @@ patchedDependencies:
   '@rn-vui/themed@5.1.10': d76f19eda9b2b5c3d72d19d36252f8f97a6a705f2dae011c20c27d87dc972f88
   react-native-camera-kit@18.0.1: e6d149b7ed41f91515d327e15e394c8545c40b1f01d3c66d86c6acbd052370e1
   react-native-credentials-manager@0.9.1: d079d7c2aee35f2a6749e5fd2a137d1e823904532541288ef2006fc5357beb79
+  react-native-fast-confetti@2.0.2: d383d3a1c7f5ff76a0289d0b9143b9f60c3571237c8d363ccda16043d18903b2
   react-native-fingerprint-scanner@6.0.0: f6fe6dece8d07bace9768a69ca7ced5955c26924f0954790e9713b20bc4914ac
   react-native-fs@2.20.0: a470a2e4bbd731c075bb4df5890408efa834eae6a94f1415456c2024e9a48f24
   react-native-haptic-feedback@3.0.0: d095fddfa8a100107b70983ea1c47c68a5e1bef7bddb6a562f22742aa97f34ad
@@ -360,9 +361,6 @@ importers:
       '@scure/base':
         specifier: ^1.1.9
         version: 1.2.6
-      '@shopify/react-native-skia':
-        specifier: 2.14.0
-        version: 2.14.0(27568a1b0567bfdd53c8d76f286c275a)
       apollo3-cache-persist:
         specifier: ^0.15.0
         version: 0.15.0(@apollo/client@4.3.9(graphql-ws@6.5.0(graphql@17.1.0)(ws@8.23.1))(graphql@17.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rxjs@7.8.2))
@@ -452,7 +450,7 @@ importers:
         version: 3.1.0(react-native-safe-area-context@5.11.1(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-fast-confetti:
         specifier: ^2.0.2
-        version: 2.0.2(8137c9335d285e39ec8a8dd14c8c76f6)
+        version: 2.0.2(patch_hash=d383d3a1c7f5ff76a0289d0b9143b9f60c3571237c8d363ccda16043d18903b2)(27568a1b0567bfdd53c8d76f286c275a)
       react-native-fingerprint-scanner:
         specifier: 6.0.0
         version: 6.0.0(patch_hash=f6fe6dece8d07bace9768a69ca7ced5955c26924f0954790e9713b20bc4914ac)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))
@@ -531,6 +529,9 @@ importers:
       react-native-share:
         specifier: ^12.3.1
         version: 12.3.1(patch_hash=b90621e1c285e0753772f179c7333bb8257e11f31929fe621552456e45538ca2)
+      react-native-skia:
+        specifier: 2.15.7
+        version: 2.15.7(27568a1b0567bfdd53c8d76f286c275a)
       react-native-svg:
         specifier: ^15.16.2
         version: 15.16.2(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
@@ -580,8 +581,8 @@ importers:
         specifier: ^13.15.22
         version: 13.15.35
       victory-native:
-        specifier: ^40.1.1
-        version: 40.2.1(d849acf59b7a0530a510bbfd129a1cc1)
+        specifier: ^44.0.0
+        version: 44.0.0(45569f936b49f4078e82358cdacb74b5)
     devDependencies:
       '@babel/core':
         specifier: ^7.29.16
@@ -600,7 +601,7 @@ importers:
         version: 2.6.10
       '@blinkbitcoin/app-tooling':
         specifier: github:blinkbitcoin/shared-workflows#6c51b606d5e2fc920d95fb52176d64a278699b12&path:/packages/app-tooling
-        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/6c51b606d5e2fc920d95fb52176d64a278699b12#path:/packages/app-tooling(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2))
+        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/6c51b606d5e2fc920d95fb52176d64a278699b12#path:/packages/app-tooling(@biomejs/biome@2.6.10)(@commitlint/config-conventional@21.3.0)(jest@30.5.2(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)))(lefthook@2.3.2)(oxlint@1.96.0)(typescript@7.1.2)
       '@commitlint/cli':
         specifier: 21.3.0
         version: 21.3.0(conventional-commits-parser@7.1.4)(typescript@7.1.2)
@@ -1337,18 +1338,36 @@ packages:
     engines: {node: '>=22.12'}
     hasBin: true
     peerDependencies:
+      '@biomejs/biome': '>=2.5.0'
+      '@commitlint/config-conventional': '>=21.0.0'
       '@expo/fingerprint': '>=0.20.0'
       '@playwright/test': '>=1.62.0'
       eslint-plugin-expo: '>=1.1.0'
+      jest: '>=30.0.0'
       jest-expo: '>=57.0.0'
+      lefthook: '>=2.0.0'
+      oxlint: '>=1.95.0'
+      typescript: '>=5.0.0'
     peerDependenciesMeta:
+      '@biomejs/biome':
+        optional: true
+      '@commitlint/config-conventional':
+        optional: true
       '@expo/fingerprint':
         optional: true
       '@playwright/test':
         optional: true
       eslint-plugin-expo:
         optional: true
+      jest:
+        optional: true
       jest-expo:
+        optional: true
+      lefthook:
+        optional: true
+      oxlint:
+        optional: true
+      typescript:
         optional: true
 
   '@blinkbitcoin/blink-client@1.1.1':
@@ -3563,22 +3582,6 @@ packages:
   '@sec-ant/readable-stream@0.4.1':
     resolution: {integrity: sha512-831qok9r2t8AlxLko40y2ebgSDhenenCatLVeW/uBtnHPyhHOvG0C7TvfgecV+wHzIm5KUICgzmVpWS+IMEAeg==}
 
-  '@shopify/react-native-skia@2.14.0':
-    resolution: {integrity: sha512-mzizcTeUAgvam+m1BsxTs+K8ujUXkzoCmwumUhV5NWcoImmKJiWUMfQYgw2OOt1p6qpr7+G5pPOELAmNzZRvlw==}
-    hasBin: true
-    peerDependencies:
-      react: '>=19.0'
-      react-native: '>=0.78'
-      react-native-reanimated: '>=4.0.0'
-      react-native-worklets: '>=0.7.0'
-    peerDependenciesMeta:
-      react-native:
-        optional: true
-      react-native-reanimated:
-        optional: true
-      react-native-worklets:
-        optional: true
-
   '@sideway/address@4.1.5':
     resolution: {integrity: sha512-IqO/DUQHUkPeixNQ8n0JA6102hT9CmaljNTPmQ1u8MEhBo/R4Q8eKLN/vGZxuebwOroDB4cbpjheD4+/sKFK4Q==}
 
@@ -4656,8 +4659,8 @@ packages:
   caniuse-lite@1.0.30001829:
     resolution: {integrity: sha512-FeVvlaVr3r+cdHIYXyZhtVkqroSYjYaoNxItxQNjusurUE+IqODawDsbzk02HJgi2RdKiaGGFm+EKbXku+yITg==}
 
-  canvaskit-wasm@0.41.0:
-    resolution: {integrity: sha512-cnbL02NFB3yOYMF/MtxViZHgD1vh55Pvy+zR8q4JuFvyCPejZP3eClkt2GuZ0S7jOmGMCJXaHBasbMChbR9JZg==}
+  canvaskit-wasm@0.41.1:
+    resolution: {integrity: sha512-gO2rNMIE0lOQ8MaarM4qNeq2zZAEknAObKP2XAKidMSAY8P5sURGdFkrx1TSdHuBFqTf5w35JqjuUzjibqkD5g==}
 
   capital-case@1.0.4:
     resolution: {integrity: sha512-ds37W8CytHgwnhGGTi88pcPyR15qoNkOpYwmMMfnWqqWgESapLqvDx6huFjQ5vqWSn2Z06173XNA7LtMOeUh1A==}
@@ -4955,16 +4958,8 @@ packages:
     resolution: {integrity: sha512-3bYs1rOD33uo8aqJfKP3JWPAibgw8Zm2+L9vBKEHJ2Rg+viTR7o5Mmv5mZcieN+FRYaAOWX5SJATX6k1PWz72g==}
     engines: {node: '>=12'}
 
-  d3-path@3.1.1:
-    resolution: {integrity: sha512-jsbgV8zIT38ReB9O7X7gcLndTQRONSqNNd+oGIaTBdUug4r5jFmp0N6RY9R5GWbdUDucn0qoTGyfjapT4tDhcg==}
-    engines: {node: '>=12'}
-
   d3-scale@4.0.2:
     resolution: {integrity: sha512-GZW464g1SH7ag3Y7hXjf8RoUuAFIqklOAq3MRl4OaWabTFJY9PN/E1YklhXLh+OQ3fM9yS2nOkCoS+WLZ6kvxQ==}
-    engines: {node: '>=12'}
-
-  d3-shape@3.2.1:
-    resolution: {integrity: sha512-dm2o+lbKdzg9tY7GEag/dB9hcbodLfwkE/DkvqbELJXaMz0yKzWWhZqhbI7CKubukA7HnRyz0avdtvi7EPxPvw==}
     engines: {node: '>=12'}
 
   d3-time-format@4.1.0:
@@ -7033,9 +7028,6 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
-  react-fast-compare@3.2.4:
-    resolution: {integrity: sha512-YbkgZfjvuokdt6zR8Oki8Bt4QXAZim/9HKSUr5J23GVyX2o8sYD/JlKSFrJvEFIPjotWvkGY7DgUS+udyr8cEw==}
-
   react-freeze@1.0.4:
     resolution: {integrity: sha512-r4F0Sec0BLxWicc7HEyo2x3/2icUTrRmDjaaRyzzn+7aDyFZliszMDOgLVwSnQnYENOlL1o569Ze2HZefk8clA==}
     engines: {node: '>=10'}
@@ -7350,6 +7342,22 @@ packages:
 
   react-native-skia-apple-tvos@154.0.0:
     resolution: {integrity: sha512-W06tUa+O3TJTYg5G+Lly/pwxE+2zKsmwJ/23yeR+25zSu7VmfdSz3VqFN3BM0jEioN4ASMm/0cMECocV7vxbMQ==}
+
+  react-native-skia@2.15.7:
+    resolution: {integrity: sha512-Qk/M1WVbwzcJXBJcyEi2BhBX+2EKVag3IgGCIiMo27pGil3OxMuleygiwEcdijkFF9TiC3UsaorqhBsX0JhaSQ==}
+    hasBin: true
+    peerDependencies:
+      react: '>=19.0'
+      react-native: '>=0.78'
+      react-native-reanimated: '>=4.0.0'
+      react-native-worklets: '>=0.7.0'
+    peerDependenciesMeta:
+      react-native:
+        optional: true
+      react-native-reanimated:
+        optional: true
+      react-native-worklets:
+        optional: true
 
   react-native-svg-transformer@1.5.3:
     resolution: {integrity: sha512-M4uFg5pUt35OMgjD4rWWbwd6PmxV96W7r/gQTTa+iZA5B+jO6aURhzAZGLHSrg1Kb91cKG0Rildy9q1WJvYstg==}
@@ -8219,14 +8227,15 @@ packages:
     resolution: {integrity: sha512-u4J1hr6Y+C/hit34GwL3eIcUf3wngT8TlYUjK7tk0jxydKLAq3sYvifjdTDA6U3KCKRcQCQDGf/srjxfZF3l7g==}
     engines: {node: '>=18.12.0'}
 
-  victory-native@40.2.1:
-    resolution: {integrity: sha512-cqOyyoN3C2agAyOP9H1cHD3LTjwG45WY8ZHn9kwscn8YAb2gsEK5c0NZAtQMB4zsWTDCRlbK8q2BDQ6b1rUrCw==}
+  victory-native@44.0.0:
+    resolution: {integrity: sha512-oOv6yrjnSXOg+M8zET+oz1oT1LebNtgJG+usbF9vMTqQxyI2PVHi2q8GkWw0i0msFABf8zDHz6HO1ARb8IoVNg==}
     peerDependencies:
-      '@shopify/react-native-skia': '>=0.1.190'
-      react: '*'
-      react-native: '*'
-      react-native-gesture-handler: '>=2.0.0'
-      react-native-reanimated: '>=3.0.0'
+      react: '>=19.0'
+      react-native: '>=0.79'
+      react-native-gesture-handler: '>=2.0.0 <4.0.0'
+      react-native-reanimated: '>=4.1.7 <5.0.0'
+      react-native-skia: '>=2.15.5 <3.0.0'
+      react-native-worklets: '>=0.7.0'
 
   vlq@1.0.1:
     resolution: {integrity: sha512-gQpnTgkubC6hQgdIcRdYGDSDc+SaujOdyesZQMv6JlfQee/9Mp0Qhnys6WxDWvQnL5WZdT7o2Ul187aSt0Rq+w==}
@@ -9161,7 +9170,7 @@ snapshots:
       '@noble/hashes': 1.8.0
       '@noble/secp256k1': 1.7.1
 
-  '@blinkbitcoin/app-tooling@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/6c51b606d5e2fc920d95fb52176d64a278699b12#path:/packages/app-tooling(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2))':
+  '@blinkbitcoin/app-tooling@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/6c51b606d5e2fc920d95fb52176d64a278699b12#path:/packages/app-tooling(@biomejs/biome@2.6.10)(@commitlint/config-conventional@21.3.0)(jest@30.5.2(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)))(lefthook@2.3.2)(oxlint@1.96.0)(typescript@7.1.2)':
     optionalDependencies:
       '@biomejs/biome': 2.6.10
       '@commitlint/config-conventional': 21.3.0
@@ -9169,15 +9178,6 @@ snapshots:
       lefthook: 2.3.2
       oxlint: 1.96.0
       typescript: 7.1.2
-    transitivePeerDependencies:
-      - '@types/node'
-      - babel-plugin-macros
-      - esbuild-register
-      - node-notifier
-      - oxlint-tsgolint
-      - supports-color
-      - ts-node
-      - vite-plus
 
   '@blinkbitcoin/blink-client@1.1.1(@bitcoinerlab/secp256k1@1.1.1)(@noble/hashes@1.8.0)(@scure/base@1.2.6)(bitcoinjs-lib@7.0.5(typescript@7.1.2))(bolt11@1.4.2)(libphonenumber-js@1.13.18)(lnurl-pay@5.0.2(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))':
     dependencies:
@@ -11900,20 +11900,6 @@ snapshots:
 
   '@sec-ant/readable-stream@0.4.1': {}
 
-  '@shopify/react-native-skia@2.14.0(27568a1b0567bfdd53c8d76f286c275a)':
-    dependencies:
-      canvaskit-wasm: 0.41.0
-      react: 19.3.1
-      react-native-skia-android: 154.0.0
-      react-native-skia-apple-ios: 154.0.0
-      react-native-skia-apple-macos: 154.0.0
-      react-native-skia-apple-tvos: 154.0.0
-      react-reconciler: 0.31.0(react@19.3.1)
-    optionalDependencies:
-      react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
-      react-native-reanimated: 4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
-      react-native-worklets: 0.14.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)
-
   '@sideway/address@4.1.5':
     dependencies:
       '@hapi/hoek': 9.3.0
@@ -12952,7 +12938,7 @@ snapshots:
 
   caniuse-lite@1.0.30001829: {}
 
-  canvaskit-wasm@0.41.0:
+  canvaskit-wasm@0.41.1:
     dependencies:
       '@webgpu/types': 0.1.21
 
@@ -13305,8 +13291,6 @@ snapshots:
     dependencies:
       d3-color: 3.1.0
 
-  d3-path@3.1.1: {}
-
   d3-scale@4.0.2:
     dependencies:
       d3-array: 3.2.4
@@ -13314,10 +13298,6 @@ snapshots:
       d3-interpolate: 3.0.1
       d3-time: 3.1.0
       d3-time-format: 4.1.0
-
-  d3-shape@3.2.1:
-    dependencies:
-      d3-path: 3.1.1
 
   d3-time-format@4.1.0:
     dependencies:
@@ -15725,8 +15705,6 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-fast-compare@3.2.4: {}
-
   react-freeze@1.0.4(react@19.3.1):
     dependencies:
       react: 19.3.1
@@ -15825,9 +15803,8 @@ snapshots:
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
       react-native-safe-area-context: 5.11.1(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
 
-  react-native-fast-confetti@2.0.2(8137c9335d285e39ec8a8dd14c8c76f6):
+  react-native-fast-confetti@2.0.2(patch_hash=d383d3a1c7f5ff76a0289d0b9143b9f60c3571237c8d363ccda16043d18903b2)(27568a1b0567bfdd53c8d76f286c275a):
     dependencies:
-      '@shopify/react-native-skia': 2.14.0(27568a1b0567bfdd53c8d76f286c275a)
       react: 19.3.1
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
       react-native-reanimated: 4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
@@ -16005,6 +15982,20 @@ snapshots:
   react-native-skia-apple-macos@154.0.0: {}
 
   react-native-skia-apple-tvos@154.0.0: {}
+
+  react-native-skia@2.15.7(27568a1b0567bfdd53c8d76f286c275a):
+    dependencies:
+      canvaskit-wasm: 0.41.1
+      react: 19.3.1
+      react-native-skia-android: 154.0.0
+      react-native-skia-apple-ios: 154.0.0
+      react-native-skia-apple-macos: 154.0.0
+      react-native-skia-apple-tvos: 154.0.0
+      react-reconciler: 0.31.0(react@19.3.1)
+    optionalDependencies:
+      react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
+      react-native-reanimated: 4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
+      react-native-worklets: 0.14.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)
 
   react-native-svg-transformer@1.5.3(react-native-svg@15.16.2(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2):
     dependencies:
@@ -16974,16 +16965,15 @@ snapshots:
 
   verkit@0.5.0: {}
 
-  victory-native@40.2.1(d849acf59b7a0530a510bbfd129a1cc1):
+  victory-native@44.0.0(45569f936b49f4078e82358cdacb74b5):
     dependencies:
-      '@shopify/react-native-skia': 2.14.0(27568a1b0567bfdd53c8d76f286c275a)
       d3-scale: 4.0.2
-      d3-shape: 3.2.1
       react: 19.3.1
-      react-fast-compare: 3.2.4
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
       react-native-gesture-handler: 3.5.1(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-reanimated: 4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
+      react-native-skia: 2.15.7(27568a1b0567bfdd53c8d76f286c275a)
+      react-native-worklets: 0.14.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)
 
   vlq@1.0.1: {}
 
