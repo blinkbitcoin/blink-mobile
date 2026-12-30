@@ -1,9 +1,8 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ACCESSIBLE } from 'react-native-keychain';
-
 import { decryptAesGcm, encryptAesGcm, generateRandomHexKey } from '@app/utils/crypto';
 import { recordAppError } from '@app/utils/error-reporting';
 import { secureRead, secureRemove, secureWrite } from '@app/utils/storage/secure-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ACCESSIBLE } from 'react-native-keychain';
 
 /**
  * A self-custodial account's notes to self: one AES-GCM encrypted map per account in
@@ -25,7 +24,7 @@ const fileKeyFor = (accountId: string) => `selfCustodialTransactionNotesToSelf:$
 const keySlotFor = (accountId: string) => `selfCustodialTransactionNotesToSelfKey:${accountId}`;
 
 /** One payment's note to self. Cleared, it keeps "" and its time, so no other copy brings it back. */
-export type StoredNoteToSelf = { text: string; updatedAt: number };
+type StoredNoteToSelf = { text: string; updatedAt: number };
 
 export type TransactionNotesToSelf = {
   /** Raised by every save, in the same write as the note. */
