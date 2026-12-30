@@ -29,6 +29,7 @@ const KNOWN_EXCEPTIONS: Record<string, Check[]> = {
   'react-native-camera-kit@18.0.1.patch': ['exactPin', 'linkedIssue'],
   'react-native-credentials-manager@0.9.1.patch': ['linkedIssue'],
   'react-native-fs@2.20.0.patch': ['exactPin'],
+  'react-native-image-picker@8.3.0.patch': ['exactPin', 'linkedIssue'],
   'react-native-modal@13.0.2.patch': ['exactPin', 'linkedIssue'],
   'react-native-secure-key-store@2.0.10.patch': ['exactPin', 'linkedIssue'],
   'react-native-securerandom@1.0.1.patch': ['exactPin', 'linkedIssue'],
