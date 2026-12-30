@@ -2368,6 +2368,7 @@ const en: BaseTranslation = {
     },
   },
   SendBitcoinConfirmationScreen: {
+    noteToSelf: "Note to self",
     amountLabel: "Amount:",
     confirmPayment: "Confirm payment",
     confirmPaymentQuestion: "Do you want to confirm this payment?",
@@ -2505,6 +2506,7 @@ const en: BaseTranslation = {
     empty: "No payment options are available.",
   },
   SendBitcoinScreen: {
+    addNoteToSelf: "Add note to self",
     willBeSentToMempoolBy: "Transaction should be submitted to mempool",
     amount: "Amount",
     addAmount: "Add amount",

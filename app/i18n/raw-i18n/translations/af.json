@@ -2344,6 +2344,7 @@
     "setPin": "Stel PIN in"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Persoonlike nota",
     "amountLabel": "Bedrag:",
     "confirmPayment": "Bevestig betaling",
     "confirmPaymentQuestion": "Wil jy hierdie betaling bevestig?",
@@ -2447,6 +2448,7 @@
     "empty": "Geen betaalopsies is beskikbaar."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Voeg persoonlike nota by",
     "willBeSentToMempoolBy": "Transaksie behoort aan mempool voorgelê te word",
     "amount": "Bedrag",
     "addAmount": "Voeg bedrag by",

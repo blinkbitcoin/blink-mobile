@@ -2344,6 +2344,7 @@
         "setPin": "Definir PIN"
     },
     "SendBitcoinConfirmationScreen": {
+        "noteToSelf": "Nota pessoal",
         "amountLabel": "Quantidade:",
         "confirmPayment": "Confirmar pagamento",
         "confirmPaymentQuestion": "Deseja confirmar este pagamento?",
@@ -2447,6 +2448,7 @@
         "empty": "Nenhuma opção de pagamento disponível."
     },
     "SendBitcoinScreen": {
+        "addNoteToSelf": "Adicionar nota pessoal",
         "willBeSentToMempoolBy": "A transação deve ser enviada para o mempool.",
         "amount": "quantidade",
         "addAmount": "Adicione um valor",

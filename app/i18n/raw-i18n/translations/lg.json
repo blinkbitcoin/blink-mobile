@@ -2344,6 +2344,7 @@
     "setPin": "Kola PIN"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Ekiwandiiko kyo ggwe kennyini",
     "amountLabel": "Omuwendo:",
     "confirmPayment": "Kakasa ensasula",
     "confirmPaymentQuestion": "Oyagala okukakasa ensasula eno?",
@@ -2447,6 +2448,7 @@
     "empty": "Tewali nkola za kusasula ziriwo."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Yongerako ekiwandiiko kyo ggwe kennyini",
     "willBeSentToMempoolBy": "Okuwaanyisa kulina okuweebwayo mu mempool",
     "amount": "Omuwendo",
     "addAmount": "Yongerako omuwendo",

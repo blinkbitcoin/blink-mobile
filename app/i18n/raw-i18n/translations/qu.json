@@ -2344,6 +2344,7 @@
     "setPin": "PIN sutichaq"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Qampaq nota",
     "amountLabel": "Suma:",
     "confirmPayment": "Kawsayniyta qillqata sutichinaqinmi",
     "confirmPaymentQuestion": "Kawsayniyta qillqata sutichinaqinmi kaniy rikuyta munanpi yachanakuyta sutichaqmi?",
@@ -2447,6 +2448,7 @@
     "empty": "Mana qullqi churana ñankuna kanchu."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Qampaq notata yapay",
     "willBeSentToMempoolBy": "Ruwaynin mempool nisqaman apachisqa kanan kachkan",
     "amount": "Suma",
     "addAmount": "Suma yapay",

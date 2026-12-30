@@ -2344,6 +2344,7 @@
     "setPin": "Indstil PIN-kode"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Personlig note",
     "amountLabel": "Beløb:",
     "confirmPayment": "Bekræft betaling",
     "confirmPaymentQuestion": "Vil du bekræfte denne betaling?",
@@ -2447,6 +2448,7 @@
     "empty": "Der er ingen betalingsmuligheder tilgængelige."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Tilføj personlig note",
     "willBeSentToMempoolBy": "Transaktionen skulle nu blive tilføjet til mempool",
     "amount": "Beløb",
     "addAmount": "Tilføj beløb",

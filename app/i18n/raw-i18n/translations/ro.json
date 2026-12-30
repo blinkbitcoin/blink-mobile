@@ -2344,6 +2344,7 @@
     "setPin": "Setare PIN"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Notă personală",
     "amountLabel": "Suma:",
     "confirmPayment": "Confirmare plată",
     "confirmPaymentQuestion": "Doriți să confirmați această plată?",
@@ -2447,6 +2448,7 @@
     "empty": "Nu sunt disponibile opțiuni de plată."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Adăugați o notă personală",
     "willBeSentToMempoolBy": "Tranzacția trebuie trimisă la mempool",
     "amount": "Suma",
     "addAmount": "Adaugă suma",

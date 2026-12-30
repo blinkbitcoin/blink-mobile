@@ -147,6 +147,8 @@ export type RootStackParamList = {
     /** The amount was picked on the slider: a send that goes out (sent or pending)
      *  retires its hint. */
     usedAmountSlider?: boolean
+    /** Kept against the payment once it is sent; never sent with it. */
+    noteToSelf?: string
   }
   conversionDetails: undefined
   conversionConfirmation: {

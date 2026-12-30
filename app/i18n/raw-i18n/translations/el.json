@@ -2344,6 +2344,7 @@
     "setPin": "Ορίστε τον κωδικό PIN"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Προσωπική σημείωση",
     "amountLabel": "Ποσό:",
     "confirmPayment": "Επιβεβαίωση πληρωμής",
     "confirmPaymentQuestion": "Θέλετε να επιβεβαιώσετε αυτή την πληρωμή;",
@@ -2447,6 +2448,7 @@
     "empty": "Δεν υπάρχουν διαθέσιμες επιλογές πληρωμής."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Προσθήκη προσωπικής σημείωσης",
     "willBeSentToMempoolBy": "Η συναλλαγή πρέπει να υποβληθεί στη mempool",
     "amount": "Ποσό",
     "addAmount": "Προσθήκη ποσού",

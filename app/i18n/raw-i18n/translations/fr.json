@@ -2344,6 +2344,7 @@
         "setPin": "Définir le NIP"
     },
     "SendBitcoinConfirmationScreen": {
+        "noteToSelf": "Note personnelle",
         "amountLabel": "Montant :",
         "confirmPayment": "Confirmer le paiement",
         "confirmPaymentQuestion": "Voulez-vous confirmer le paiement ?",
@@ -2447,6 +2448,7 @@
         "empty": "Aucune option de paiement n’est disponible."
     },
     "SendBitcoinScreen": {
+        "addNoteToSelf": "Ajouter une note personnelle",
         "willBeSentToMempoolBy": "La transaction devrait être soumise au mempool",
         "amount": "Montant",
         "addAmount": "Ajouter un montant",

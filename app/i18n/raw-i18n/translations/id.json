@@ -2344,6 +2344,7 @@
     "setPin": "Atur PIN"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Catatan pribadi",
     "amountLabel": "Jumlah:",
     "confirmPayment": "Konfirmasi pembayaran",
     "confirmPaymentQuestion": "Apakah Anda ingin mengonfirmasi pembayaran ini?",
@@ -2447,6 +2448,7 @@
     "empty": "Tidak ada opsi pembayaran yang tersedia."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Tambah catatan pribadi",
     "willBeSentToMempoolBy": "Transaksi akan dikirim ke mempool",
     "amount": "Jumlah",
     "addAmount": "Tambahkan jumlah",

@@ -2344,6 +2344,7 @@
     "setPin": "Faka iPin"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Inqaku lakho",
     "amountLabel": "Isixa",
     "confirmPayment": "Qinisekisa intlawulo",
     "confirmPaymentQuestion": "Ngaba uyafuna ukuqinisekisa le ntlawulo?",
@@ -2447,6 +2448,7 @@
     "empty": "Akukho ndlela zokuhlawula zikhoyo."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Yongeza inqaku lakho",
     "willBeSentToMempoolBy": "Intlawulo kufuneka ithunyelwe kwi-mempool",
     "amount": "Isixa",
     "addAmount": "Yongeza isixa",

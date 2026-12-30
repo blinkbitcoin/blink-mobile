@@ -2344,6 +2344,7 @@
     "setPin": "ตั้งค่าพิน"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "บันทึกส่วนตัว",
     "amountLabel": "จำนวน:",
     "confirmPayment": "ยืนยันการชำระเงิน",
     "confirmPaymentQuestion": "ยืนยันการทำธุรกรรมนี้หรือไม่?",
@@ -2447,6 +2448,7 @@
     "empty": "ไม่มีตัวเลือกการชำระเงิน"
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "เพิ่มบันทึกส่วนตัว",
     "willBeSentToMempoolBy": "ธุรกรรมจะถูกส่งไปยัง Mempool",
     "amount": "จำนวนเงิน",
     "addAmount": "เพิ่มจำนวนเงิน",

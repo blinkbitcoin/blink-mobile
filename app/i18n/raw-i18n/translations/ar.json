@@ -2344,6 +2344,7 @@
     "setPin": "قم بتعيين رقم"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "ملاحظة خاصة",
     "amountLabel": "كمية:",
     "confirmPayment": "تأكيد الدفع",
     "confirmPaymentQuestion": "هل تريد تأكيد هذا الدفع؟",
@@ -2447,6 +2448,7 @@
     "empty": "لا توجد خيارات دفع متاحة."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "أضف ملاحظة خاصة",
     "willBeSentToMempoolBy": "يجب إرسال المعاملة إلى mempool",
     "amount": "الكمية",
     "addAmount": "أضف المبلغ",

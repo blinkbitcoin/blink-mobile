@@ -2344,6 +2344,7 @@
     "setPin": "Postavi PIN"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Osobna bilješka",
     "amountLabel": "Iznos:",
     "confirmPayment": "Potvrdi plaćanje",
     "confirmPaymentQuestion": "Želite li potvrditi ovo plaćanje?",
@@ -2447,6 +2448,7 @@
     "empty": "Nema dostupnih opcija plaćanja."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Dodaj osobnu bilješku",
     "willBeSentToMempoolBy": "Transakcija bi trebala biti poslana u mempool",
     "amount": "Iznos",
     "addAmount": "Dodaj iznos",

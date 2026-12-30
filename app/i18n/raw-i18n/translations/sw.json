@@ -2344,6 +2344,7 @@
     "setPin": "Seti pini "
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Dokezo lako binafsi",
     "amountLabel": "Kiasi",
     "confirmPayment": "Thibithisha malipo",
     "confirmPaymentQuestion": "Je, unataka kuthibitisha malipo haya?",
@@ -2447,6 +2448,7 @@
     "empty": "Hakuna chaguo za malipo zinazopatikana."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Ongeza dokezo lako binafsi",
     "willBeSentToMempoolBy": "Muamala unapaswa kuwasilishwa kwenye mempool",
     "amount": "Kiasi",
     "addAmount": "Ongeza kiasi",

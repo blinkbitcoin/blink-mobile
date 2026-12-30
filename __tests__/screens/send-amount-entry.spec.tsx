@@ -1117,10 +1117,8 @@ describe("a self-custodial on-chain fee", () => {
 
       fireEvent.press(nextButton())
       await settle()
-      // An edit that lands anyway, as a keyboard can commit text after the field locks.
-      await act(async () => {
-        screen.getByTestId("add-note").props.onChangeText("late note")
-      })
+      // An edit that lands anyway, as a gesture can finish after the slider locks.
+      await slideTo(50)
 
       await act(async () => release())
       await settle()
@@ -1133,9 +1131,7 @@ describe("a self-custodial on-chain fee", () => {
 
       expect(mockNavigate).toHaveBeenCalledWith(
         "sendBitcoinConfirmation",
-        expect.objectContaining({
-          paymentDetail: expect.objectContaining({ memo: "late note" }),
-        }),
+        expect.objectContaining({ usedAmountSlider: true }),
       )
     })
   })

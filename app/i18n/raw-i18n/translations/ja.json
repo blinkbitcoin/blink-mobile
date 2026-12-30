@@ -2344,6 +2344,7 @@
         "setPin": "PINコードを設定する"
     },
     "SendBitcoinConfirmationScreen": {
+        "noteToSelf": "自分用メモ",
         "amountLabel": "金額：",
         "confirmPayment": "送金する",
         "confirmPaymentQuestion": "この送金を進めますか？",
@@ -2447,6 +2448,7 @@
         "empty": "利用できる支払いオプションはありません。"
     },
     "SendBitcoinScreen": {
+        "addNoteToSelf": "自分用メモを追加",
         "willBeSentToMempoolBy": "トランザクションはメモリプールに送信されます",
         "amount": "金額",
         "addAmount": "金額を追加",

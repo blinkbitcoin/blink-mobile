@@ -2344,6 +2344,7 @@
     "setPin": "Tetapkan PIN"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Nota peribadi",
     "amountLabel": "Jumlah:",
     "confirmPayment": "Bayar dengan pasti ",
     "confirmPaymentQuestion": "Anda pasti nak buat pembayaran ini?",
@@ -2447,6 +2448,7 @@
     "empty": "Tiada pilihan pembayaran tersedia."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Tambah nota peribadi",
     "willBeSentToMempoolBy": "Transaksi sepatutnya dihantar ke mempool",
     "amount": "Amaun",
     "addAmount": "Tambah amaun",

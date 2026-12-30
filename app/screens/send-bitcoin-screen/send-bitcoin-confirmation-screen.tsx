@@ -84,6 +84,7 @@ import { useSettledAmountText } from "./review/use-settled-amount-text"
 import { PaymentErrorActions } from "./payment-error-actions"
 import { sendAttemptDraftOf } from "./send-attempt"
 import { PaymentSendCompletedStatus, useSendPayment } from "./use-send-payment"
+import { useSaveSentNoteToSelf } from "@app/hooks/use-save-sent-note-to-self"
 import { useSaveLnAddressContact } from "./use-save-lnaddress-contact"
 
 gql`
@@ -116,7 +117,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       NativeStackNavigationProp<RootStackParamList, "sendBitcoinConfirmation">
     >()
 
-  const { paymentDetail, usedAmountSlider } = route.params
+  const { paymentDetail, usedAmountSlider, noteToSelf } = route.params
+  const saveNoteToSelf = useSaveSentNoteToSelf()
   const { markAmountSliderLearned } = useAmountSliderHint()
 
   const { hideAmount } = useHideAmount()
@@ -386,6 +388,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
 
       const sent = settle(extraInfo?.settled)
       const isSuccess = status === "SUCCESS"
+      saveNoteToSelf(extraInfo?.paymentId, noteToSelf)
       /** An LNURL send-all's success action lives in its quote, read after the send. */
       const successAction =
         extraInfo?.successAction ??
@@ -446,6 +449,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       markAmountSliderLearned,
       settle,
       saveLnAddressContact,
+      saveNoteToSelf,
+      noteToSelf,
       paymentType,
       destination,
       paymentDetail,
@@ -702,7 +707,21 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       valueTestId: fee.status === "set" ? "Successful Fee" : undefined,
     },
     { label: LL.common.type(), value: reviewDestination.typeLabel },
-    ...(note ? [{ label: LL.common.note(), value: note }] : []),
+    ...(note
+      ? [
+          {
+            // An on-chain memo reaches no one but the sender
+            label:
+              paymentType === "onchain"
+                ? LL.SendBitcoinConfirmationScreen.noteToSelf()
+                : LL.common.note(),
+            value: note,
+          },
+        ]
+      : []),
+    ...(noteToSelf
+      ? [{ label: LL.SendBitcoinConfirmationScreen.noteToSelf(), value: noteToSelf }]
+      : []),
   ]
 
   /** What blocks the send, shown red in the slot under the amount. */

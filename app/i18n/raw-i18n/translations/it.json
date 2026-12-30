@@ -2344,6 +2344,7 @@
         "setPin": "Imposta PIN"
     },
     "SendBitcoinConfirmationScreen": {
+        "noteToSelf": "Nota personale",
         "amountLabel": "Importo:",
         "confirmPayment": "Conferma pagamento",
         "confirmPaymentQuestion": "Vuoi confermare questo pagamento?",
@@ -2447,6 +2448,7 @@
         "empty": "Non ci sono opzioni di pagamento disponibili."
     },
     "SendBitcoinScreen": {
+        "addNoteToSelf": "Aggiungi una nota personale",
         "willBeSentToMempoolBy": "La transazione deve essere inviata a mempool",
         "amount": "Importo",
         "addAmount": "Aggiungi importo",

@@ -2344,6 +2344,7 @@
     "setPin": "PIN beállítása"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Saját megjegyzés",
     "amountLabel": "Összeg:",
     "confirmPayment": "Fizetés megerősítése",
     "confirmPaymentQuestion": "Megerősíted ezt a fizetést?",
@@ -2447,6 +2448,7 @@
     "empty": "Nincsenek elérhető fizetési lehetőségek."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Saját megjegyzés hozzáadása",
     "willBeSentToMempoolBy": "A tranzakciót elküldjük a mempoolba",
     "amount": "Összeg",
     "addAmount": "Összeg hozzáadása",

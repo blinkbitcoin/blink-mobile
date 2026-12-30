@@ -2344,6 +2344,7 @@
     "setPin": "PIN ayarla"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Kişisel not",
     "amountLabel": "Miktar:",
     "confirmPayment": "Ödemeyi onayla",
     "confirmPaymentQuestion": "Bu ödemeyi onaylıyor musunuz?",
@@ -2447,6 +2448,7 @@
     "empty": "Kullanılabilir ödeme seçeneği yok."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Kişisel not ekle",
     "willBeSentToMempoolBy": "İşlem mempool'a gönderilmelidir",
     "amount": "Miktar",
     "addAmount": "Tutar ekle",

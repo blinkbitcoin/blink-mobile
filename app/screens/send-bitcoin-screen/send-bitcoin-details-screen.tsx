@@ -10,7 +10,6 @@ import { gql } from "@apollo/client"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { useNumberPad } from "@app/components/amount-input-screen/use-number-pad"
 import { CurrencyKeyboard } from "@app/components/currency-keyboard"
-import { NoteInput } from "@app/components/note-input"
 import { Screen } from "@app/components/screen"
 import {
   useSendBitcoinInternalLimitsQuery,
@@ -35,7 +34,6 @@ import { ErrorHaptic } from "@app/hooks/use-error-haptic"
 import { useInitialAccessibilityFocus } from "@app/hooks/use-initial-accessibility-focus"
 import { useKeyboardVisible } from "@app/hooks/use-keyboard-visible"
 import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
-import { radius } from "@app/rne-theme/radius"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { TranslationFunctions } from "@app/i18n/i18n-types"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
@@ -68,6 +66,8 @@ import { SendWalletSummary } from "./amount-entry/send-wallet-summary"
 import { amountEntryErrorLine } from "./amount-entry/amount-entry-error-line"
 import { copyableDestination, formatDestination } from "./format-destination"
 import { HighFeeSheet } from "./high-fee-sheet"
+import { sendNoteFieldsOf } from "./note-to-self-fields"
+import { SendNoteFields } from "./send-note-fields"
 import { SendHero } from "./send-hero"
 import {
   AmountInvalidReason,
@@ -243,6 +243,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
 
   const [paymentDetail, setPaymentDetail] =
     useState<PaymentDetail<WalletCurrency> | null>(null)
+  const [noteToSelf, setNoteToSelf] = useState("")
   /** The payment on screen now, so Next can tell whether the one it quoted still is. */
   const latestPaymentDetailRef = useRef(paymentDetail)
   latestPaymentDetailRef.current = paymentDetail
@@ -434,6 +435,13 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   }
 
   const { sendingWalletDescriptor, convertMoneyAmount } = paymentDetail
+  const noteFields = sendNoteFieldsOf({
+    paymentType: paymentDetail.paymentType,
+    canSetMemo: paymentDetail.canSetMemo,
+    memo: paymentDetail.memo,
+    isSelfCustodial: Boolean(isSelfCustodial),
+  })
+  const noteToSelfToSend = (noteFields.asksNoteToSelf && noteToSelf.trim()) || undefined
   const lnurlParams =
     paymentDetail?.paymentType === "lnurl" ? paymentDetail?.lnurlParams : undefined
 
@@ -632,6 +640,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
           navigation.navigate("sendBitcoinConfirmation", {
             paymentDetail: paymentDetailForConfirmation,
             usedAmountSlider: hasUsedSlider,
+            noteToSelf: noteToSelfToSend,
           })
         }
       }
@@ -796,6 +805,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
           navigation.navigate("sendBitcoinConfirmation", {
             paymentDetail,
             usedAmountSlider: hasUsedSlider,
+            noteToSelf: noteToSelfToSend,
           })
         }}
         onClose={() => setIsHighFeeSheetVisible(false)}
@@ -852,16 +862,13 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
               disabled={isQuotingFeesForNext}
             />
           )}
-          <NoteInput
-            onChangeText={(text) =>
-              paymentDetail.setMemo && setPaymentDetail(paymentDetail.setMemo(text))
-            }
-            value={paymentDetail.memo || ""}
-            editable={paymentDetail.canSetMemo && !isQuotingFeesForNext}
-            big={false}
-            iconSize={16}
-            fontSize={14}
-            style={styles.noteField}
+          <SendNoteFields
+            paymentDetail={paymentDetail}
+            setPaymentDetail={setPaymentDetail}
+            fields={noteFields}
+            noteToSelf={noteToSelf}
+            setNoteToSelf={setNoteToSelf}
+            disabled={isQuotingFeesForNext}
           />
           <SendWalletSummary
             currency={walletCurrency}
@@ -946,14 +953,6 @@ const useStyles = makeStyles((_theme, { isSmallDevice, headerHeight }: StyleProp
   /** A short phone spaces the fields, keypad and CTA an even 10 apart. */
   fields: {
     rowGap: isSmallDevice ? 10 : 14,
-  },
-  /** Same height as the priority row above it, as drawn. */
-  noteField: {
-    minHeight: 42,
-    borderRadius: radius.default,
-    paddingVertical: 8,
-    paddingLeft: 14,
-    paddingRight: 10,
   },
   bottom: {
     paddingHorizontal: 20,
