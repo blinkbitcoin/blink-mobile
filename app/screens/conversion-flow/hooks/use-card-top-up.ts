@@ -21,7 +21,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import { TranslationFunctions } from '@app/i18n/i18n-types';
 import { recordAppError, toError } from '@app/utils/error-reporting';
 import { haptics } from '@app/utils/haptics';
-import { getHashFromInvoice, Network as NetworkLibGaloy } from '@blinkbitcoin/blink-client';
+import { getHashFromInvoice, type Network as NetworkLibBlink } from '@blinkbitcoin/blink-client';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { CardMoveDeadline, CardMoveOutcome, startCardMoveDeadline } from './card-move';
@@ -95,7 +95,7 @@ const paymentStatusOf = (transactions: ReadonlyArray<WalletTransaction>): TxStat
 /** An invoice's payment hash, or undefined when it doesn't decode for the network. */
 const paymentHashOf = (invoice: string, network: Network): string | undefined => {
   try {
-    return getHashFromInvoice(invoice, network as NetworkLibGaloy);
+    return getHashFromInvoice(invoice, network as NetworkLibBlink);
   } catch {
     return undefined;
   }

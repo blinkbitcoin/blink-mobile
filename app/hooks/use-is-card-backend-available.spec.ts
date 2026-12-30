@@ -7,7 +7,7 @@ jest.mock('@app/hooks/use-app-config', () => ({
 }));
 
 const onInstance = (id: string) =>
-  mockUseAppConfig.mockReturnValue({ appConfig: { galoyInstance: { id } } });
+  mockUseAppConfig.mockReturnValue({ appConfig: { blinkInstance: { id } } });
 
 describe('useIsCardBackendAvailable', () => {
   it('is available on staging, where the card service runs', () => {
