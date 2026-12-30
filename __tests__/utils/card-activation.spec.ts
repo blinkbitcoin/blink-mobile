@@ -1,13 +1,12 @@
-import { it } from "@jest/globals"
-import { CardActivationStep, CardStatus } from "@app/graphql/generated"
+import { CardActivationStep, CardStatus } from '@app/graphql/generated';
 import {
   ACTIVATION_DONE,
-  ActivationRead,
-  CardActivationFacts,
-  Handoff,
+  type ActivationRead,
   activationCards,
   activationPlace,
   activationScreen,
+  type CardActivationFacts,
+  Handoff,
   handoffAfterOrder,
   handoffAfterStep,
   isCardUsable,
@@ -16,258 +15,253 @@ import {
   isStepDone,
   routesTo,
   stepAfter,
-} from "@app/utils/card-activation"
+} from '@app/utils/card-activation';
+import { it } from '@jest/globals';
 
-const factsWith = (
-  overrides: Partial<CardActivationFacts> = {},
-): CardActivationFacts => ({
+const factsWith = (overrides: Partial<CardActivationFacts> = {}): CardActivationFacts => ({
   step: CardActivationStep.Activated,
   isSetupComplete: false,
   isPinSet: false,
   hasPhysicalCard: false,
   ...overrides,
-})
+});
 
-const route = (name: string, key = `${name}-key`) => ({ name, key })
+const route = (name: string, key = `${name}-key`) => ({ name, key });
 
-describe("isStepDone", () => {
-  it("settles the first way and the other way with a physical card", () => {
-    const withCard = factsWith({ hasPhysicalCard: true })
+describe('isStepDone', () => {
+  it('settles the first way and the other way with a physical card', () => {
+    const withCard = factsWith({ hasPhysicalCard: true });
 
-    expect(isStepDone(CardActivationStep.Activated, withCard)).toBe(true)
-    expect(isStepDone(CardActivationStep.OfferOtherWay, withCard)).toBe(true)
-    expect(isStepDone(CardActivationStep.Activated, factsWith())).toBe(false)
-    expect(isStepDone(CardActivationStep.OfferOtherWay, factsWith())).toBe(false)
-  })
+    expect(isStepDone(CardActivationStep.Activated, withCard)).toBe(true);
+    expect(isStepDone(CardActivationStep.OfferOtherWay, withCard)).toBe(true);
+    expect(isStepDone(CardActivationStep.Activated, factsWith())).toBe(false);
+    expect(isStepDone(CardActivationStep.OfferOtherWay, factsWith())).toBe(false);
+  });
 
-  it("settles the PIN once the shown card has one", () => {
-    expect(isStepDone(CardActivationStep.Pin, factsWith({ isPinSet: true }))).toBe(true)
-    expect(isStepDone(CardActivationStep.Pin, factsWith())).toBe(false)
-  })
+  it('settles the PIN once the shown card has one', () => {
+    expect(isStepDone(CardActivationStep.Pin, factsWith({ isPinSet: true }))).toBe(true);
+    expect(isStepDone(CardActivationStep.Pin, factsWith())).toBe(false);
+  });
 
-  it("always passes over the balance unit and never the top-up", () => {
-    const everythingDone = factsWith({ hasPhysicalCard: true, isPinSet: true })
+  it('always passes over the balance unit and never the top-up', () => {
+    const everythingDone = factsWith({ hasPhysicalCard: true, isPinSet: true });
 
-    expect(isStepDone(CardActivationStep.BalanceUnit, factsWith())).toBe(true)
-    expect(isStepDone(CardActivationStep.TopUp, everythingDone)).toBe(false)
-  })
-})
+    expect(isStepDone(CardActivationStep.BalanceUnit, factsWith())).toBe(true);
+    expect(isStepDone(CardActivationStep.TopUp, everythingDone)).toBe(false);
+  });
+});
 
-describe("activationPlace", () => {
-  it("is the end once the setup is complete, wherever the step is", () => {
-    const facts = factsWith({ isSetupComplete: true, step: CardActivationStep.Pin })
+describe('activationPlace', () => {
+  it('is the end once the setup is complete, wherever the step is', () => {
+    const facts = factsWith({ isSetupComplete: true, step: CardActivationStep.Pin });
 
-    expect(activationPlace(facts)).toBe(ACTIVATION_DONE)
-  })
+    expect(activationPlace(facts)).toBe(ACTIVATION_DONE);
+  });
 
   it("is the member's step while it is still open", () => {
-    expect(activationPlace(factsWith())).toBe(CardActivationStep.Activated)
+    expect(activationPlace(factsWith())).toBe(CardActivationStep.Activated);
     expect(activationPlace(factsWith({ step: CardActivationStep.Pin }))).toBe(
       CardActivationStep.Pin,
-    )
-  })
+    );
+  });
 
-  it("passes over the steps already taken", () => {
-    const orderedWithoutPin = factsWith({ hasPhysicalCard: true })
-    const pinWithoutCard = factsWith({ step: CardActivationStep.Pin, isPinSet: true })
+  it('passes over the steps already taken', () => {
+    const orderedWithoutPin = factsWith({ hasPhysicalCard: true });
+    const pinWithoutCard = factsWith({ step: CardActivationStep.Pin, isPinSet: true });
 
-    expect(activationPlace(orderedWithoutPin)).toBe(CardActivationStep.Pin)
-    expect(activationPlace(pinWithoutCard)).toBe(CardActivationStep.OfferOtherWay)
-  })
+    expect(activationPlace(orderedWithoutPin)).toBe(CardActivationStep.Pin);
+    expect(activationPlace(pinWithoutCard)).toBe(CardActivationStep.OfferOtherWay);
+  });
 
-  it("ends on the top-up, which is only ever skipped", () => {
-    const allTaken = factsWith({ hasPhysicalCard: true, isPinSet: true })
+  it('ends on the top-up, which is only ever skipped', () => {
+    const allTaken = factsWith({ hasPhysicalCard: true, isPinSet: true });
 
-    expect(activationPlace(allTaken)).toBe(CardActivationStep.TopUp)
+    expect(activationPlace(allTaken)).toBe(CardActivationStep.TopUp);
     expect(
-      activationPlace(
-        factsWith({ step: CardActivationStep.BalanceUnit, isPinSet: true }),
-      ),
-    ).toBe(CardActivationStep.TopUp)
-    expect(
-      activationPlace(factsWith({ step: CardActivationStep.TopUp, isPinSet: true })),
-    ).toBe(CardActivationStep.TopUp)
-  })
+      activationPlace(factsWith({ step: CardActivationStep.BalanceUnit, isPinSet: true })),
+    ).toBe(CardActivationStep.TopUp);
+    expect(activationPlace(factsWith({ step: CardActivationStep.TopUp, isPinSet: true }))).toBe(
+      CardActivationStep.TopUp,
+    );
+  });
 
   it("never walks back to a step before the member's", () => {
-    const facts = factsWith({ step: CardActivationStep.OfferOtherWay, isPinSet: true })
+    const facts = factsWith({ step: CardActivationStep.OfferOtherWay, isPinSet: true });
 
-    expect(activationPlace(facts)).toBe(CardActivationStep.OfferOtherWay)
-  })
+    expect(activationPlace(facts)).toBe(CardActivationStep.OfferOtherWay);
+  });
 
-  it("goes back to the PIN for a physical card ordered after it", () => {
+  it('goes back to the PIN for a physical card ordered after it', () => {
     const orderedAfterPin = factsWith({
       step: CardActivationStep.OfferOtherWay,
       hasPhysicalCard: true,
-    })
+    });
 
-    expect(activationPlace(orderedAfterPin)).toBe(CardActivationStep.Pin)
+    expect(activationPlace(orderedAfterPin)).toBe(CardActivationStep.Pin);
     expect(activationPlace({ ...orderedAfterPin, step: CardActivationStep.TopUp })).toBe(
       CardActivationStep.Pin,
-    )
-  })
-})
+    );
+  });
+});
 
-describe("activationCards", () => {
-  it("leaves out a failed order and a canceled card, newest first as they came", () => {
+describe('activationCards', () => {
+  it('leaves out a failed order and a canceled card, newest first as they came', () => {
     const cards = [
-      { id: "failed", status: CardStatus.Failed },
-      { id: "ordered", status: CardStatus.NotActivated },
-      { id: "canceled", status: CardStatus.Canceled },
-      { id: "requested", status: CardStatus.Requested },
-      { id: "locked", status: CardStatus.Locked },
-      { id: "active", status: CardStatus.Active },
-    ]
+      { id: 'failed', status: CardStatus.Failed },
+      { id: 'ordered', status: CardStatus.NotActivated },
+      { id: 'canceled', status: CardStatus.Canceled },
+      { id: 'requested', status: CardStatus.Requested },
+      { id: 'locked', status: CardStatus.Locked },
+      { id: 'active', status: CardStatus.Active },
+    ];
 
     expect(activationCards(cards).map(({ id }) => id)).toEqual([
-      "ordered",
-      "requested",
-      "locked",
-      "active",
-    ])
-  })
-})
+      'ordered',
+      'requested',
+      'locked',
+      'active',
+    ]);
+  });
+});
 
-describe("isKnownStep", () => {
-  it("knows every step of the flow", () => {
+describe('isKnownStep', () => {
+  it('knows every step of the flow', () => {
     for (const step of Object.values(CardActivationStep)) {
-      expect(isKnownStep(step)).toBe(true)
+      expect(isKnownStep(step)).toBe(true);
     }
-  })
+  });
 
   it("doesn't know a step a later blink-card adds", () => {
-    expect(isKnownStep("WALLET")).toBe(false)
-  })
-})
+    expect(isKnownStep('WALLET')).toBe(false);
+  });
+});
 
-describe("isCardUsable", () => {
-  it("takes an active card and a frozen one as usable", () => {
-    expect(isCardUsable(CardStatus.Active)).toBe(true)
-    expect(isCardUsable(CardStatus.Locked)).toBe(true)
-  })
+describe('isCardUsable', () => {
+  it('takes an active card and a frozen one as usable', () => {
+    expect(isCardUsable(CardStatus.Active)).toBe(true);
+    expect(isCardUsable(CardStatus.Locked)).toBe(true);
+  });
 
-  it("takes no other card as usable", () => {
-    expect(isCardUsable(CardStatus.Canceled)).toBe(false)
-    expect(isCardUsable(CardStatus.Failed)).toBe(false)
-    expect(isCardUsable(CardStatus.NotActivated)).toBe(false)
-    expect(isCardUsable(CardStatus.Requested)).toBe(false)
-  })
-})
+  it('takes no other card as usable', () => {
+    expect(isCardUsable(CardStatus.Canceled)).toBe(false);
+    expect(isCardUsable(CardStatus.Failed)).toBe(false);
+    expect(isCardUsable(CardStatus.NotActivated)).toBe(false);
+    expect(isCardUsable(CardStatus.Requested)).toBe(false);
+  });
+});
 
-describe("stepAfter", () => {
-  it("is the next step in the flow", () => {
-    expect(stepAfter(CardActivationStep.Activated)).toBe(CardActivationStep.Pin)
-    expect(stepAfter(CardActivationStep.Pin)).toBe(CardActivationStep.OfferOtherWay)
-    expect(stepAfter(CardActivationStep.OfferOtherWay)).toBe(
-      CardActivationStep.BalanceUnit,
-    )
-    expect(stepAfter(CardActivationStep.BalanceUnit)).toBe(CardActivationStep.TopUp)
-  })
+describe('stepAfter', () => {
+  it('is the next step in the flow', () => {
+    expect(stepAfter(CardActivationStep.Activated)).toBe(CardActivationStep.Pin);
+    expect(stepAfter(CardActivationStep.Pin)).toBe(CardActivationStep.OfferOtherWay);
+    expect(stepAfter(CardActivationStep.OfferOtherWay)).toBe(CardActivationStep.BalanceUnit);
+    expect(stepAfter(CardActivationStep.BalanceUnit)).toBe(CardActivationStep.TopUp);
+  });
 
-  it("stays on the top-up, the last step", () => {
-    expect(stepAfter(CardActivationStep.TopUp)).toBe(CardActivationStep.TopUp)
-  })
-})
+  it('stays on the top-up, the last step', () => {
+    expect(stepAfter(CardActivationStep.TopUp)).toBe(CardActivationStep.TopUp);
+  });
+});
 
-describe("isLastStep", () => {
-  it("is only the top-up", () => {
-    expect(isLastStep(CardActivationStep.TopUp)).toBe(true)
-    expect(isLastStep(CardActivationStep.Activated)).toBe(false)
-    expect(isLastStep(CardActivationStep.Pin)).toBe(false)
-    expect(isLastStep(CardActivationStep.OfferOtherWay)).toBe(false)
-    expect(isLastStep(CardActivationStep.BalanceUnit)).toBe(false)
-  })
-})
+describe('isLastStep', () => {
+  it('is only the top-up', () => {
+    expect(isLastStep(CardActivationStep.TopUp)).toBe(true);
+    expect(isLastStep(CardActivationStep.Activated)).toBe(false);
+    expect(isLastStep(CardActivationStep.Pin)).toBe(false);
+    expect(isLastStep(CardActivationStep.OfferOtherWay)).toBe(false);
+    expect(isLastStep(CardActivationStep.BalanceUnit)).toBe(false);
+  });
+});
 
 /** Every read a step can get, crossed with what the step leaves behind. */
-const unanswered: ActivationRead = { isAnswered: false }
-const answeredUnknown: ActivationRead = { isAnswered: true, facts: undefined }
+const unanswered: ActivationRead = { isAnswered: false };
+const answeredUnknown: ActivationRead = { isAnswered: true, facts: undefined };
 const answeredComplete: ActivationRead = {
   isAnswered: true,
   facts: factsWith({ step: CardActivationStep.TopUp, isSetupComplete: true }),
-}
+};
 const answeredAtPin: ActivationRead = {
   isAnswered: true,
   facts: factsWith({ step: CardActivationStep.Pin }),
-}
+};
 
-describe("handoffAfterStep", () => {
+describe('handoffAfterStep', () => {
   const pinSet = {
     from: CardActivationStep.Pin,
     learned: { isPinSet: true },
     hasWayOutsideFlow: true,
-  }
+  };
   const skipped = {
     from: CardActivationStep.Activated,
     learned: {},
     hasWayOutsideFlow: false,
-  }
+  };
 
   it.each([
-    ["with a way outside the flow", pinSet],
-    ["without one", skipped],
-  ])("asks again when the read gave no answer in time, %s", (_, step) => {
-    expect(handoffAfterStep(unanswered, step)).toEqual({ kind: Handoff.AskAgain })
-  })
+    ['with a way outside the flow', pinSet],
+    ['without one', skipped],
+  ])('asks again when the read gave no answer in time, %s', (_, step) => {
+    expect(handoffAfterStep(unanswered, step)).toEqual({ kind: Handoff.AskAgain });
+  });
 
-  it("takes the way outside the flow with the activation unknown", () => {
+  it('takes the way outside the flow with the activation unknown', () => {
     expect(handoffAfterStep(answeredUnknown, pinSet)).toEqual({
       kind: Handoff.OutsideFlow,
-    })
-  })
+    });
+  });
 
-  it("takes the way outside the flow once the activation is complete", () => {
+  it('takes the way outside the flow once the activation is complete', () => {
     expect(handoffAfterStep(answeredComplete, pinSet)).toEqual({
       kind: Handoff.OutsideFlow,
-    })
-  })
+    });
+  });
 
-  it("goes on as before the flow with the activation unknown and no other way", () => {
-    expect(handoffAfterStep(answeredUnknown, skipped)).toEqual({ kind: Handoff.Unknown })
-  })
+  it('goes on as before the flow with the activation unknown and no other way', () => {
+    expect(handoffAfterStep(answeredUnknown, skipped)).toEqual({ kind: Handoff.Unknown });
+  });
 
-  it("ends the flow once the activation is complete and there is no other way", () => {
-    const handoff = handoffAfterStep(answeredComplete, skipped)
+  it('ends the flow once the activation is complete and there is no other way', () => {
+    const handoff = handoffAfterStep(answeredComplete, skipped);
 
-    expect(handoff).toMatchObject({ kind: Handoff.Flow, place: ACTIVATION_DONE })
-  })
+    expect(handoff).toMatchObject({ kind: Handoff.Flow, place: ACTIVATION_DONE });
+  });
 
-  it("goes on through the flow with what the member just did counted", () => {
+  it('goes on through the flow with what the member just did counted', () => {
     expect(handoffAfterStep(answeredAtPin, pinSet)).toEqual({
       kind: Handoff.Flow,
       place: CardActivationStep.OfferOtherWay,
       facts: factsWith({ step: CardActivationStep.OfferOtherWay, isPinSet: true }),
-    })
-  })
+    });
+  });
 
-  it("goes on to the step after the one skipped", () => {
-    const atStart: ActivationRead = { isAnswered: true, facts: factsWith() }
+  it('goes on to the step after the one skipped', () => {
+    const atStart: ActivationRead = { isAnswered: true, facts: factsWith() };
 
     expect(handoffAfterStep(atStart, skipped)).toEqual({
       kind: Handoff.Flow,
       place: CardActivationStep.Pin,
       facts: factsWith({ step: CardActivationStep.Pin }),
-    })
-  })
-})
+    });
+  });
+});
 
-describe("handoffAfterOrder", () => {
-  it("asks again when the read gave no answer in time", () => {
-    expect(handoffAfterOrder(unanswered)).toEqual({ kind: Handoff.AskAgain })
-  })
+describe('handoffAfterOrder', () => {
+  it('asks again when the read gave no answer in time', () => {
+    expect(handoffAfterOrder(unanswered)).toEqual({ kind: Handoff.AskAgain });
+  });
 
   it.each([
-    ["unknown", answeredUnknown],
-    ["complete", answeredComplete],
-  ])("shows the confirmation alone with the activation %s", (_, read) => {
-    expect(handoffAfterOrder(read)).toEqual({ kind: Handoff.OutsideFlow })
-  })
+    ['unknown', answeredUnknown],
+    ['complete', answeredComplete],
+  ])('shows the confirmation alone with the activation %s', (_, read) => {
+    expect(handoffAfterOrder(read)).toEqual({ kind: Handoff.OutsideFlow });
+  });
 
-  it("shows it on the way to the PIN the new card still needs during the flow", () => {
+  it('shows it on the way to the PIN the new card still needs during the flow', () => {
     const offered: ActivationRead = {
       isAnswered: true,
       facts: factsWith({ step: CardActivationStep.OfferOtherWay, isPinSet: true }),
-    }
+    };
 
     expect(handoffAfterOrder(offered)).toEqual({
       kind: Handoff.Flow,
@@ -277,130 +271,126 @@ describe("handoffAfterOrder", () => {
         isPinSet: false,
         hasPhysicalCard: true,
       }),
-    })
-  })
-})
+    });
+  });
+});
 
-describe("activationScreen", () => {
-  it("names the screen of each place", () => {
-    expect(activationScreen(CardActivationStep.Activated)).toBe(
-      "cardOnboardingApprovedScreen",
-    )
-    expect(activationScreen(CardActivationStep.Pin)).toBe("cardCreatePinScreen")
+describe('activationScreen', () => {
+  it('names the screen of each place', () => {
+    expect(activationScreen(CardActivationStep.Activated)).toBe('cardOnboardingApprovedScreen');
+    expect(activationScreen(CardActivationStep.Pin)).toBe('cardCreatePinScreen');
     expect(activationScreen(CardActivationStep.OfferOtherWay)).toBe(
-      "cardActivationOrderOfferScreen",
-    )
-    expect(activationScreen(CardActivationStep.BalanceUnit)).toBe(
-      "cardActivationTopUpScreen",
-    )
-    expect(activationScreen(CardActivationStep.TopUp)).toBe("cardActivationTopUpScreen")
-    expect(activationScreen(ACTIVATION_DONE)).toBe("cardDashboardScreen")
-  })
-})
+      'cardActivationOrderOfferScreen',
+    );
+    expect(activationScreen(CardActivationStep.BalanceUnit)).toBe('cardActivationTopUpScreen');
+    expect(activationScreen(CardActivationStep.TopUp)).toBe('cardActivationTopUpScreen');
+    expect(activationScreen(ACTIVATION_DONE)).toBe('cardDashboardScreen');
+  });
+});
 
-describe("routesTo", () => {
-  const home = route("Primary")
-  const approved = route("cardOnboardingApprovedScreen")
-  const pin = route("cardCreatePinScreen")
-  const orderOffer = route("cardActivationOrderOfferScreen")
-  const topUp = route("cardActivationTopUpScreen")
+describe('routesTo', () => {
+  const home = route('Primary');
+  const approved = route('cardOnboardingApprovedScreen');
+  const pin = route('cardCreatePinScreen');
+  const orderOffer = route('cardActivationOrderOfferScreen');
+  const topUp = route('cardActivationTopUpScreen');
 
-  it("puts the route on top of what lies under the flow", () => {
-    const next = { name: "cardOnboardingApprovedScreen" }
+  it('puts the route on top of what lies under the flow', () => {
+    const next = { name: 'cardOnboardingApprovedScreen' };
 
     const routes = routesTo([home], {
       route: next,
       place: CardActivationStep.Activated,
       facts: factsWith(),
-    })
+    });
 
-    expect(routes).toEqual([home, next])
-  })
+    expect(routes).toEqual([home, next]);
+  });
 
-  it("keeps a skipped step before the place, so going back lands on it", () => {
-    const next = { name: "cardCreatePinScreen" }
+  it('keeps a skipped step before the place, so going back lands on it', () => {
+    const next = { name: 'cardCreatePinScreen' };
 
     const routes = routesTo([home, approved], {
       route: next,
       place: CardActivationStep.Pin,
       facts: factsWith({ step: CardActivationStep.Pin }),
-    })
+    });
 
-    expect(routes).toEqual([home, approved, next])
-    expect(routes[1]).toBe(approved)
-  })
+    expect(routes).toEqual([home, approved, next]);
+    expect(routes[1]).toBe(approved);
+  });
 
-  it("drops a step already taken, so going back never offers it again", () => {
-    const next = { name: "cardActivationOrderOfferScreen" }
+  it('drops a step already taken, so going back never offers it again', () => {
+    const next = { name: 'cardActivationOrderOfferScreen' };
 
     const routes = routesTo([home, approved, pin], {
       route: next,
       place: CardActivationStep.OfferOtherWay,
       facts: factsWith({ step: CardActivationStep.OfferOtherWay, isPinSet: true }),
-    })
+    });
 
-    expect(routes).toEqual([home, approved, next])
-  })
+    expect(routes).toEqual([home, approved, next]);
+  });
 
-  it("drops the screens passed on the way and the steps the order settled", () => {
-    const next = { name: "cardStatusScreen" }
-    const stack = [home, approved, orderOffer, route("orderCardScreen")]
+  it('drops the screens passed on the way and the steps the order settled', () => {
+    const next = { name: 'cardStatusScreen' };
+    const stack = [home, approved, orderOffer, route('orderCardScreen')];
 
     const routes = routesTo(stack, {
       route: next,
       place: CardActivationStep.Pin,
       facts: factsWith({ hasPhysicalCard: true }),
-    })
+    });
 
-    expect(routes).toEqual([home, next])
-  })
+    expect(routes).toEqual([home, next]);
+  });
 
-  it("drops a step screen at or after the place", () => {
-    const next = { name: "cardCreatePinScreen" }
+  it('drops a step screen at or after the place', () => {
+    const next = { name: 'cardCreatePinScreen' };
 
     const routes = routesTo([home, topUp], {
       route: next,
       place: CardActivationStep.Pin,
       facts: factsWith({ step: CardActivationStep.Pin }),
-    })
+    });
 
-    expect(routes).toEqual([home, next])
-  })
+    expect(routes).toEqual([home, next]);
+  });
 
-  it("replaces the dashboard a guard sends back into the flow", () => {
-    const next = { name: "cardActivationTopUpScreen" }
+  it('replaces the dashboard a guard sends back into the flow', () => {
+    const next = { name: 'cardActivationTopUpScreen' };
 
-    const routes = routesTo([home, route("cardDashboardScreen")], {
+    const routes = routesTo([home, route('cardDashboardScreen')], {
       route: next,
       place: CardActivationStep.TopUp,
       facts: factsWith({ step: CardActivationStep.TopUp }),
-    })
+    });
 
-    expect(routes).toEqual([home, next])
-  })
+    expect(routes).toEqual([home, next]);
+  });
 
   it("leaves none of the flow's screens at the end", () => {
-    const next = { name: "cardDashboardScreen" }
+    const next = { name: 'cardDashboardScreen' };
 
     const routes = routesTo([home, approved, orderOffer, topUp], {
       route: next,
       place: ACTIVATION_DONE,
       facts: factsWith({ step: CardActivationStep.TopUp }),
-    })
+    });
 
-    expect(routes).toEqual([home, next])
-  })
+    expect(routes).toEqual([home, next]);
+  });
 
   it("only gives way on the flow's screens at the top of the stack", () => {
-    const history = route("transactionHistory")
-    const next = { name: "cardActivationTopUpScreen" }
+    const history = route('transactionHistory');
+    const next = { name: 'cardActivationTopUpScreen' };
 
     const routes = routesTo([home, approved, history, topUp], {
       route: next,
       place: CardActivationStep.TopUp,
       facts: factsWith({ step: CardActivationStep.TopUp }),
-    })
+    });
 
-    expect(routes).toEqual([home, approved, history, next])
-  })
-})
+    expect(routes).toEqual([home, approved, history, next]);
+  });
+});

@@ -1,29 +1,28 @@
-import React from "react"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { CardStatusLayout } from '@app/components/card-screen';
+import { CardActivationStep } from '@app/graphql/generated';
+import { useCardActivation, useCardData } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
 
-import { CardStatusLayout } from "@app/components/card-screen"
-import { CardActivationStep } from "@app/graphql/generated"
-import { useCardActivation, useCardData } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-
-import { isCardFrozen } from "../utils/card-display"
+import { isCardFrozen } from '../utils/card-display';
 
 /** Offers the physical card to a member whose first way was not it. */
 export const CardOrderOfferScreen: React.FC = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { LL } = useI18nContext()
-  const { card } = useCardData()
-  const { moveOn } = useCardActivation({ step: CardActivationStep.OfferOtherWay })
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { LL } = useI18nContext();
+  const { card } = useCardData();
+  const { moveOn } = useCardActivation({ step: CardActivationStep.OfferOtherWay });
 
   const handleOrderPress = () => {
-    navigation.navigate("orderCardScreen")
-  }
+    navigation.navigate('orderCardScreen');
+  };
 
   const handleSkipPress = () => {
-    moveOn(CardActivationStep.OfferOtherWay)
-  }
+    moveOn(CardActivationStep.OfferOtherWay);
+  };
 
   return (
     <CardStatusLayout
@@ -38,5 +37,5 @@ export const CardOrderOfferScreen: React.FC = () => {
       cardNumber={card?.lastFour}
       isFrozen={card ? isCardFrozen(card.status) : false}
     />
-  )
-}
+  );
+};
