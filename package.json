@@ -106,7 +106,7 @@
     "react-native": "0.88.2",
     "react-native-bootsplash": "^7.4.1",
     "react-native-camera-kit": "^18.0.1",
-    "react-native-cloud-storage": "^2.3.0",
+    "react-native-cloud-storage": "^3.3.0",
     "react-native-config": "^1.7.2",
     "react-native-country-picker-modal": "^3.0.0",
     "react-native-credentials-manager": "0.9.1",
