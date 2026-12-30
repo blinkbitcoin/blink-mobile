@@ -40,7 +40,8 @@ type Props = {
 /** The app's states in which nothing on screen is seen: in the background, or covered
  *  by the system on its way there. */
 const OUT_OF_VIEW_APP_STATES: readonly AppStateStatus[] = ['background', 'inactive'];
-const isAppInForeground = () => !OUT_OF_VIEW_APP_STATES.includes(AppState.currentState);
+const isAppInForeground = () =>
+  !OUT_OF_VIEW_APP_STATES.some((state) => state === AppState.currentState);
 
 /** Back from the background, the app lock decides with a read of the keystore whether to
  *  cover the app. A success waits that long, so a lock raised meanwhile covers this
