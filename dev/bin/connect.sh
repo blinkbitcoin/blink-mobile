@@ -22,7 +22,7 @@ host=localhost
 android_package="com.galoyapp"
 ios_bundle_id="io.galoy.bitcoinbeach"
 
-eval "$(node "$repo/node_modules/@blinkbitcoin/app-tooling/bin/ports.mjs" --sh --root "$repo")"
+eval "$("$repo/node_modules/.bin/ports" --sh --root "$repo")"
 
 log() { printf 'connect: %s\n' "$*" >&2; }
 
