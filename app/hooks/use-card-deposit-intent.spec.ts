@@ -13,8 +13,8 @@ import { graphQLErrors } from '../../__tests__/helpers/apollo-errors';
 
 /** A read sent on demand goes straight through the client. */
 const mockQuery = jest.fn();
-jest.mock('@apollo/client', () => ({
-  ...jest.requireActual('@apollo/client'),
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
   useApolloClient: () => ({ query: mockQuery }),
 }));
 
