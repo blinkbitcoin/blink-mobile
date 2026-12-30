@@ -18007,7 +18007,7 @@
         "name": "The request",
         "slug": "the-request"
       },
-      "title": "A note turns the paycode into an invoice too",
+      "title": "A message turns the paycode into an invoice too",
       "file": "receive/receive-006.feature",
       "metadata": {},
       "tags": [
@@ -18015,11 +18015,11 @@
       ],
       "scenarios": [
         {
-          "name": "Add a note",
-          "hash": "sha256:9d94bef1322f527e00acf4fc1a472a5e73784aba4f80337bff81ac2ca48c1533"
+          "name": "Add a message",
+          "hash": "sha256:431d9f20cbe4505925a2093cdfacd6022b0f8424f79551c2d5b136f629327b41"
         }
       ],
-      "hash": "sha256:b822ba59fa93686b837c6a59853d2db6e215d443c76d1b2e52202f67a774f18d",
+      "hash": "sha256:ec2b11ed26921dc72f067d40dfe75ac072c0a33ee3327e01a44aab7dad38ce89",
       "shots": [
         "shots/receive-006-1.webp",
         "shots/receive-006-2.webp"
@@ -18034,7 +18034,7 @@
         "name": "The request",
         "slug": "the-request"
       },
-      "title": "Clearing the note returns to the paycode",
+      "title": "Clearing the message returns to the paycode",
       "file": "receive/receive-039.feature",
       "metadata": {},
       "tags": [
@@ -18042,11 +18042,11 @@
       ],
       "scenarios": [
         {
-          "name": "Clear the note",
-          "hash": "sha256:1debe85a1ff9aee41a65b0889de54d16008b96cf7998a5130a1a4de320b0c3ce"
+          "name": "Clear the message",
+          "hash": "sha256:54c0ed126d64b02b42f6f31840a47759a495cbbd27ff9a72b3e575dc134f9a34"
         }
       ],
-      "hash": "sha256:96facaef7ad1f62475812798b5a6c5442ef5e6a40c1125b9fe7f0263ffd75f1e",
+      "hash": "sha256:232272f917131245003a5213d8b24950da7c87007992cd478939e4fb2991ce18",
       "shots": [],
       "noShot": {
         "kind": "none",
@@ -18061,7 +18061,7 @@
         "name": "The request",
         "slug": "the-request"
       },
-      "title": "A note holds up to 500 characters",
+      "title": "A message holds up to 500 characters",
       "file": "receive/receive-040.feature",
       "metadata": {},
       "tags": [
@@ -18070,10 +18070,10 @@
       "scenarios": [
         {
           "name": "The limit",
-          "hash": "sha256:dbc720cb5ada6f330105b72b28e270287eaf4af5d347072e1601600fe2dbcd01"
+          "hash": "sha256:3873dbb92023220c3f62a7bbdbbf2a24c6c0a14ca40632fc6319bb362f460dd7"
         }
       ],
-      "hash": "sha256:d4bd39f40f257c3c52b1ae096f5d45a803909842f5a2f55be8e89810c72e9c53",
+      "hash": "sha256:009ed0c4fa23a4adf66f7ce9b44467686278a824be2d8bebd1475daf87776cb1",
       "shots": [],
       "noShot": {
         "kind": "none",
@@ -24291,7 +24291,7 @@
         "name": "Details",
         "slug": "details"
       },
-      "title": "Add a note",
+      "title": "Add a message",
       "file": "send/send-025.feature",
       "metadata": {},
       "tags": [
@@ -24299,11 +24299,11 @@
       ],
       "scenarios": [
         {
-          "name": "Note",
-          "hash": "sha256:c03a9f98f7092bd591a948f15411c9a714c9165b54b7e799a1acfed80e1ff4aa"
+          "name": "Message",
+          "hash": "sha256:5a91a4c6c3ec90d21af05be4d63676dc18c38965040cbafe79ddd70c566dda9f"
         }
       ],
-      "hash": "sha256:8581993d4be2149d936b141fde5c00ab2f54d3f9994878dfe968790736fb9c59",
+      "hash": "sha256:cab0a56ad447c79abe1ae08c1d74435ab0d8ed0c2ff50674e65deb9af7ce1426",
       "shots": [
         "shots/send-025-1.webp",
         "shots/send-025-2.webp"
@@ -24326,11 +24326,11 @@
       ],
       "scenarios": [
         {
-          "name": "Typing a note",
-          "hash": "sha256:d41a12c4e9c48700b8c064b99d772411fb4d65948a1ae40e60fc7f9941d8d85c"
+          "name": "Typing a message",
+          "hash": "sha256:c48fffcd1f6263a0f9147ed466b28b082743eea1e381f224fa175e6499410407"
         }
       ],
-      "hash": "sha256:3980160e350cd960d48099f8b5edda8849f912d3f77e70aee7a92ccb1086e26a",
+      "hash": "sha256:565e2c9718a03a3fdbef72a047fedcf7dc21f1744e97496988b44e226cbf386f",
       "shots": [],
       "noShot": {
         "kind": "none",
@@ -24345,19 +24345,19 @@
         "name": "Details",
         "slug": "details"
       },
-      "title": "The note is greyed when the destination takes none",
+      "title": "The note to self is greyed when the request sets its own",
       "file": "send/send-123.feature",
       "metadata": {},
       "tags": [
-        "@any"
+        "@custodial"
       ],
       "scenarios": [
         {
           "name": "Not allowed",
-          "hash": "sha256:e0039c49870e58003de3207fac7dd4b22a131337fa3226b660491b65884476be"
+          "hash": "sha256:a11560361b4a401c10f908e74a38c2c647a449636f29843577dd11280dee6c3e"
         }
       ],
-      "hash": "sha256:4389b006bc7d577f1eea3b9e8fb7cdb546d5807e779a45dd27e8d3256265e662",
+      "hash": "sha256:62c09c8a28d0080dc3e5438f566b6273357b6e66a96508f10ed88fd8766fd520",
       "shots": [],
       "noShot": {
         "kind": "none",
@@ -24381,10 +24381,10 @@
       "scenarios": [
         {
           "name": "Comment to a Lightning address",
-          "hash": "sha256:468f2b6bd5458bf251707011d316d63080436866fbe198dc2f9329b64a76e77b"
+          "hash": "sha256:7b604a60ada64cd24c3135d4e52b178834d18f9226602a9a59aa3ef7c8183c8a"
         }
       ],
-      "hash": "sha256:53f95922b88e346e1bba91f38a605b4fa729e88a3dd29fb329220433510e737a",
+      "hash": "sha256:dacca2ff5c0e36667abe809b9c3d211ea94fba5eef807b12f4ef75c44a5a0691",
       "shots": [],
       "noShot": {
         "kind": "none",
@@ -24412,6 +24412,114 @@
         }
       ],
       "hash": "sha256:fef7be96624905258df7918b33a78d0cdf87435a6efa85c099fa573dd2b9cd9e",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "same screen as send-025, whose frame shows it; not photographed on its own"
+      },
+      "design": null
+    },
+    {
+      "id": "send-179",
+      "area": "send",
+      "group": {
+        "name": "Details",
+        "slug": "details"
+      },
+      "title": "An on-chain send asks for a note to self",
+      "file": "send/send-179.feature",
+      "metadata": {},
+      "tags": [
+        "@any"
+      ],
+      "scenarios": [
+        {
+          "name": "On-chain",
+          "hash": "sha256:591a07af6665b8e4f49e6f58db58fffcfbd37c2d9b531ca1ef0c711b4873bce5"
+        }
+      ],
+      "hash": "sha256:d5264b864c9272765d7dbc898f2909bcaa3074c664c2da6f8fd95f3c4209301d",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "same screen as send-025, whose frame shows it; not photographed on its own"
+      },
+      "design": null
+    },
+    {
+      "id": "send-180",
+      "area": "send",
+      "group": {
+        "name": "Details",
+        "slug": "details"
+      },
+      "title": "An invoice's own description comes with a note to self",
+      "file": "send/send-180.feature",
+      "metadata": {},
+      "tags": [
+        "@non-custodial"
+      ],
+      "scenarios": [
+        {
+          "name": "Invoice with a description",
+          "hash": "sha256:3eeca89522b46ea8e55a50b8c42cd6ec4b1ee12bbb1874c3811566d56b66d220"
+        }
+      ],
+      "hash": "sha256:844870de636cd008b575be9be830dce713ffd3e4e19955db3321847da9b2a332",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "same screen as send-025, whose frame shows it; not photographed on its own"
+      },
+      "design": null
+    },
+    {
+      "id": "send-181",
+      "area": "send",
+      "group": {
+        "name": "Details",
+        "slug": "details"
+      },
+      "title": "A custodial account shows an invoice's own description read-only",
+      "file": "send/send-181.feature",
+      "metadata": {},
+      "tags": [
+        "@custodial"
+      ],
+      "scenarios": [
+        {
+          "name": "Invoice with a description",
+          "hash": "sha256:179b0dc1b052095a9f2487c9ff9c32f038c5296f82ad1326c840c43c9c29bd11"
+        }
+      ],
+      "hash": "sha256:6817c00194ed5d701216ac5d4976fd3bc6ec56c520ead79dc22dcfc533beff01",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "same screen as send-025, whose frame shows it; not photographed on its own"
+      },
+      "design": null
+    },
+    {
+      "id": "send-182",
+      "area": "send",
+      "group": {
+        "name": "Details",
+        "slug": "details"
+      },
+      "title": "An invoice without a description asks for a message",
+      "file": "send/send-182.feature",
+      "metadata": {},
+      "tags": [
+        "@any"
+      ],
+      "scenarios": [
+        {
+          "name": "Invoice without a description",
+          "hash": "sha256:d1b34d07c525247441b476a1cf49180ceb4d839651e7a83ddcf3694f6227e7e6"
+        }
+      ],
+      "hash": "sha256:f407441d7b7da5ac753bb3e3416113e4d4ef39e0ac208b35e5f56ece6e1cc3ef",
       "shots": [],
       "noShot": {
         "kind": "none",
@@ -24678,10 +24786,10 @@
       "scenarios": [
         {
           "name": "Summary",
-          "hash": "sha256:df3a6f37438ba8e0c3b4647888e8e1d87559414f0439f422fb1f1534e749361b"
+          "hash": "sha256:a72f8df13ceca6e4c4cc43dd8c1be2f3086e221e24c05fc261bea893f5ceb804"
         }
       ],
-      "hash": "sha256:73b5fffc85812fafe89c458e92292f3c6b28d8dfa68cff240e45ed3ef9870977",
+      "hash": "sha256:681296509cb96e3189e5bb514f6a750d56688d98759ed0ee3c91250b3b13810f",
       "shots": [
         "shots/send-028-1.webp",
         "shots/send-028-2.webp"

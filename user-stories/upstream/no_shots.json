@@ -2917,6 +2917,22 @@
       "kind": "none",
       "reason": "same screen as send-040, whose frame shows it; not photographed on its own"
     },
+    "send-179": {
+      "kind": "none",
+      "reason": "same screen as send-025, whose frame shows it; not photographed on its own"
+    },
+    "send-180": {
+      "kind": "none",
+      "reason": "same screen as send-025, whose frame shows it; not photographed on its own"
+    },
+    "send-181": {
+      "kind": "none",
+      "reason": "same screen as send-025, whose frame shows it; not photographed on its own"
+    },
+    "send-182": {
+      "kind": "none",
+      "reason": "same screen as send-025, whose frame shows it; not photographed on its own"
+    },
     "settings-004": {
       "kind": "failed",
       "reason": "The non-custodial banner shows the Lightning address the LNURL server registers through the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state, so Settings shows no banner; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."

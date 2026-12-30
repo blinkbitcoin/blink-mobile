@@ -6,12 +6,12 @@
 @any
 Feature: As a Blink user, I want one keyboard at a time, so that the screen fits.
 
-  Tapping the note opens the keyboard, which takes the keypad's place while I type.
+  Tapping the message field opens the keyboard, which takes the keypad's place while I type.
 
-  Scenario: Typing a note
+  Scenario: Typing a message
     Given I have contacts "maria"
     And I am on "Send"
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
-    And I tap "Add note"
-    Then I see "Add note"
+    And I tap "Add message"
+    Then I see "Add message"
