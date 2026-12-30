@@ -37,7 +37,7 @@
     "discardSecretBody": "Kayllam secreto rikuchisqa kanqa. Kunan ripuspaqa llave-ta manam kutichiy atinki, chaymi musuq-ta ruwanayki kanqa.",
     "done": "Tukusqa"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Allinmi kaypi kawsanakuy:",
     "buttonTitle": "Set your address",
     "yourLightningAddress": "Lightning tinkunayki",
@@ -2089,6 +2089,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink unanchan",
     "logInCreateAccount": "Log in / create account",
     "createAccount": "Create new account",
     "exploreWallet": "Explore wallet",
@@ -2299,6 +2300,7 @@
     "redeemAmountFrom": "{amountToRedeem: string} kawsayniyta qillqata sutichinaqinmi, {domain: string}pi kaniyta rikuyta munanpi rikuchiyta sutichaq"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "QR kaniyta fotoykikunamanta",
     "invalidContent": "Ñuqaqa kaniyta rikuyta munanpi,\n\n{found: string}\n\nBitcoin kaniyta ch'usaq kayniyta rikuy munanpi, Lightning invoice kaniyta ch'usaq kayniyta rikuy munanpi chhikan",
     "expiredContent": "Ñuqaqa kaniyta rikuyta munanpi,\n\n{found: string}\n\nKaniyta rikuyta munanpi chhikan",
     "unresolvedContent": "Tarirqaniku:\n\n{found: string}\n\nKay kodigota mana llamk'apuyta atirqanikuchu. Ichapas pacharqun, otaq servicio pisi pachalla mana kanchu. Musuq kodigota mañakuy otaq qhipaman yapamanta ruway.",
@@ -2493,7 +2495,8 @@
       "acceptFee": "Comisiónta chaskiy"
     },
     "copiedDestination": "Mayman rinanta clipboard nisqaman churasqa",
-    "pendingPayment": "Pagota apachisqaña, ichaqa manaraq chiqapchasqachu.\n\nPagoqa mana chiqapchakuyta atinmanchu, chaypiqa qullqiqa cuentaykiman kutinqa.",
+    "pendingTitle": "Transacción suyachkan",
+    "pendingBody": "Huk ratuta suyay, qayllaqa tukukunqam.",
     "copySuccessMessage": "Allin willakuyta clipboard nisqaman churay",
     "openSuccessUrl": "Allin URL nisqata navegador kichaypi kichay",
     "copySecretMessage": "Pakasqa willakuyta clipboard nisqaman churay",
@@ -2792,7 +2795,9 @@
     "message": "Willakuy",
     "address": "Tiyana",
     "stillPending": "Kay apachiyqa manaraqmi tukunchu",
-    "failedToSettle": "Kay apachiyqa manam tukunchu"
+    "failedToSettle": "Kay apachiyqa manam tukunchu",
+    "copy": "{entry: string} copiay",
+    "openInBrowser": "{entry: string} navegadorpi kichay"
   },
   "FeeRatesScreen": {
     "title": "Chaninkuna",
@@ -3218,6 +3223,18 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "amountIn": "Chanin {currency: string}-pi",
+    "clear": "Ch'uyanchay",
+    "copyInviteLink": "Minkakuy t'inkita kopiay",
+    "hideBalance": "Puchuq qullqita pakay",
+    "hidePassword": "Yaykuna simita pakay",
+    "loading": "Cargakuchkan",
+    "mapPlace": "Bitcoin chaskiq cheqas",
+    "moreInfo": "Astawan willakuy",
+    "openInBrowser": "Navegadorpi kichay",
+    "showBalance": "Puchuq qullqita rikuchiy",
+    "showPassword": "Yaykuna simita rikuchiy",
+    "swapAccounts": "Cuentakunata tikray",
     "deleteKey": "Pichay",
     "swapCurrencyHint": "Chaninta qillqanaykipaq qullqita tikran",
     "switchToWallet": "{wallet: string}-man tikray",

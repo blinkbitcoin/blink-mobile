@@ -37,7 +37,7 @@
     "discardSecretBody": "Hii ndiyo mara pekee siri inayoonyeshwa. Ukiacha sasa, ufunguo hauwezi kupatikana tena na utalazimika kuunda mpya.",
     "done": "Imekamilika"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Pokea malipo kwa kutumia:",
     "buttonTitle": "Weka anwani yako",
     "yourLightningAddress": "anwani yako ya umeme",
@@ -2089,6 +2089,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Nembo ya Blink",
     "logInCreateAccount": "Ingia / Unda akaunti",
     "createAccount": "Unda akaunti mpya",
     "exploreWallet": "Tafuta mkoba",
@@ -2299,6 +2300,7 @@
     "redeemAmountFrom": "Komboa {amountToRedeem: string} kutoka kwa {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Piga msimbo wa QR kutoka kwenye picha zako",
     "invalidContent": "Tulipata:\n\n{found: string} \n\nHii sio anwani halisi ya Bitcoin wala ankara ya Lightning.",
     "expiredContent": "Tulipata:{found: string} Ankara hii imeisha muda wake",
     "unresolvedContent": "Tumepata:\n\n{found: string}\n\nHatukuweza kuchakata msimbo huu. Huenda umeisha muda wake, au huduma haipatikani kwa muda. Omba msimbo mpya au ujaribu tena baadaye.",
@@ -2493,7 +2495,8 @@
       "acceptFee": "Kubali ada"
     },
     "copiedDestination": "Imeakiliwa marudio kwenye ubao wa kunakili",
-    "pendingPayment": "Ada kubwa! Tunapendekeza Umeme.\n\nInawezekana malipo hayatathibitisha, katika hali ambayo pesa zitarejeshwa kwenye akaunti yako.",
+    "pendingTitle": "Muamala unasubiri",
+    "pendingBody": "Subiri kidogo, unapaswa kukamilika hivi karibuni.",
     "copySuccessMessage": "Copy success message to clipboard",
     "openSuccessUrl": "Open success URL in browser",
     "copySecretMessage": "Copy secret message to clipboard",
@@ -2792,7 +2795,9 @@
     "message": "Ujumbe",
     "address": "Anwani",
     "stillPending": "Muamala bado unasubiri",
-    "failedToSettle": "Muamala huu umeshindwa kukamilika"
+    "failedToSettle": "Muamala huu umeshindwa kukamilika",
+    "copy": "Nakili {entry: string}",
+    "openInBrowser": "Fungua {entry: string} kwenye kivinjari"
   },
   "FeeRatesScreen": {
     "title": "Viwango vya ada",
@@ -3218,6 +3223,18 @@
     "tapToSetAmount": "Weka kiasi"
   },
   "Accessibility": {
+    "amountIn": "Kiasi kwa {currency: string}",
+    "clear": "Futa",
+    "copyInviteLink": "Nakili kiungo cha mwaliko",
+    "hideBalance": "Ficha salio",
+    "hidePassword": "Ficha nenosiri",
+    "loading": "Inapakia",
+    "mapPlace": "Mahali panapokubali bitcoin",
+    "moreInfo": "Maelezo zaidi",
+    "openInBrowser": "Fungua kwenye kivinjari",
+    "showBalance": "Onyesha salio",
+    "showPassword": "Onyesha nenosiri",
+    "swapAccounts": "Badilisha akaunti",
     "deleteKey": "Futa",
     "swapCurrencyHint": "Hubadilisha sarafu unayoandikia kiasi",
     "switchToWallet": "Badilisha kwenda {wallet: string}",

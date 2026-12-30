@@ -1,1 +1,1 @@
-export * from "./switch-account"
+export * from './switch-account';

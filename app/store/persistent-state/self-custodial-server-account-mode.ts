@@ -1,7 +1,7 @@
-import { AccountMode } from "@app/types/account"
+import { AccountMode } from '@app/types/account';
 
-import { withSelfCustodialAccountMode } from "./self-custodial-account-mode"
-import { PersistentState } from "./state-migrations"
+import { withSelfCustodialAccountMode } from './self-custodial-account-mode';
+import type { PersistentState } from './state-migrations';
 
 /**
  * The mode the LNURL server last confirmed, kept beside the chosen mode rather than folded
@@ -11,8 +11,7 @@ import { PersistentState } from "./state-migrations"
 export const getSelfCustodialServerAccountMode = (
   state: PersistentState,
   accountId: string,
-): AccountMode | null =>
-  state.selfCustodialServerAccountModeByAccountId?.[accountId] ?? null
+): AccountMode | null => state.selfCustodialServerAccountModeByAccountId?.[accountId] ?? null;
 
 export const withSelfCustodialServerAccountMode = (
   state: PersistentState,
@@ -24,7 +23,7 @@ export const withSelfCustodialServerAccountMode = (
     ...state.selfCustodialServerAccountModeByAccountId,
     [accountId]: mode,
   },
-})
+});
 
 /**
  * Settles an account's mode from what the server reported. A mode it holds is adopted and
@@ -43,7 +42,7 @@ export const withSelfCustodialModeFromServer = (
     state,
     accountId,
     serverMode ?? AccountMode.Enhanced,
-  )
-  if (!serverMode) return withMode
-  return withSelfCustodialServerAccountMode(withMode, accountId, serverMode)
-}
+  );
+  if (!serverMode) return withMode;
+  return withSelfCustodialServerAccountMode(withMode, accountId, serverMode);
+};

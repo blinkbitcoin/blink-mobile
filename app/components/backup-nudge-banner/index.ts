@@ -1,1 +1,1 @@
-export { BackupNudgeBanner } from "./backup-nudge-banner"
+export { BackupNudgeBanner } from './backup-nudge-banner';

@@ -1,23 +1,22 @@
-import React from "react"
+import { NoteInput } from '@app/components/note-input';
+import type { WalletCurrency } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
+import { TRANSACTION_NOTE_TO_SELF_MAX_LENGTH } from '@app/types/transaction-note-to-self';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
 
-import { NoteInput } from "@app/components/note-input"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { radius } from "@app/rne-theme/radius"
-import { TRANSACTION_NOTE_TO_SELF_MAX_LENGTH } from "@app/types/transaction-note-to-self"
-import { makeStyles } from "@rn-vui/themed"
-
-import { SendNoteFields as Fields } from "./note-to-self-fields"
-import { PaymentDetail } from "./payment-details/index.types"
+import type { SendNoteFields as Fields } from './note-to-self-fields';
+import type { PaymentDetail } from './payment-details/index.types';
 
 type Props = {
-  paymentDetail: PaymentDetail<WalletCurrency>
-  setPaymentDetail: (paymentDetail: PaymentDetail<WalletCurrency>) => void
-  fields: Fields
-  noteToSelf: string
-  setNoteToSelf: (noteToSelf: string) => void
-  disabled: boolean
-}
+  paymentDetail: PaymentDetail<WalletCurrency>;
+  setPaymentDetail: (paymentDetail: PaymentDetail<WalletCurrency>) => void;
+  fields: Fields;
+  noteToSelf: string;
+  setNoteToSelf: (noteToSelf: string) => void;
+  disabled: boolean;
+};
 
 /** The amount step's note fields: the note sent with the payment, then the note to self. */
 export const SendNoteFields: React.FC<Props> = ({
@@ -28,8 +27,8 @@ export const SendNoteFields: React.FC<Props> = ({
   setNoteToSelf,
   disabled,
 }) => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
 
   return (
     <>
@@ -38,11 +37,9 @@ export const SendNoteFields: React.FC<Props> = ({
           onChangeText={(text) =>
             paymentDetail.setMemo && setPaymentDetail(paymentDetail.setMemo(text))
           }
-          value={paymentDetail.memo || ""}
+          value={paymentDetail.memo || ''}
           editable={paymentDetail.canSetMemo && !disabled}
-          placeholder={
-            fields.memoIsNoteToSelf ? LL.SendBitcoinScreen.addNoteToSelf() : undefined
-          }
+          placeholder={fields.memoIsNoteToSelf ? LL.SendBitcoinScreen.addNoteToSelf() : undefined}
           showIcon={!fields.isInvoiceMemo}
           big={false}
           iconSize={16}
@@ -65,8 +62,8 @@ export const SendNoteFields: React.FC<Props> = ({
         />
       )}
     </>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   /** Same height as the priority row above it, as drawn. */
@@ -77,4 +74,4 @@ const useStyles = makeStyles(() => ({
     paddingLeft: 14,
     paddingRight: 10,
   },
-}))
+}));

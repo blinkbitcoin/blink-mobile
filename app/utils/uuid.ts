@@ -1,5 +1,5 @@
-import { generateSecureRandom } from "react-native-securerandom"
-import { v4 as uuidv4 } from "uuid"
+import { generateSecureRandom } from 'react-native-securerandom';
+import { v4 as uuidv4 } from 'uuid';
 
 /**
  * A v4 UUID backed by the platform's CSPRNG.
@@ -10,6 +10,6 @@ import { v4 as uuidv4 } from "uuid"
  * instead, which is async, hence the promise.
  */
 export const generateSecureRandomUUID = async (): Promise<string> => {
-  const randomBytes = await generateSecureRandom(16)
-  return uuidv4({ random: randomBytes })
-}
+  const randomBytes = await generateSecureRandom(16);
+  return uuidv4({ random: randomBytes });
+};

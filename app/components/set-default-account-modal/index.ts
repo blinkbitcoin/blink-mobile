@@ -1,1 +1,1 @@
-export * from "./set-default-account-modal"
+export * from './set-default-account-modal';

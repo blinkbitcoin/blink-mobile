@@ -1,1 +1,1 @@
-export * from "./receive-amount-row"
+export * from './receive-amount-row';

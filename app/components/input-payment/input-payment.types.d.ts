@@ -1,1 +1,1 @@
-type CurrencyType = "USD" | "BTC" | "display"
+type CurrencyType = 'USD' | 'BTC' | 'display';

@@ -37,7 +37,7 @@
     "discardSecretBody": "Dette er den eneste gang, hemmeligheden vises. Hvis du forlader nu, kan nøglen ikke gendannes, og du bliver nødt til at oprette en ny.",
     "done": "Færdig"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Modtag betaling via:",
     "buttonTitle": "Indtast din adresse",
     "yourLightningAddress": "Din Lightning-adresse",
@@ -2089,6 +2089,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink-logo",
     "logInCreateAccount": "Log in / opret konto",
     "createAccount": "Opret ny konto",
     "exploreWallet": "Udforsk tegnebog",
@@ -2299,6 +2300,7 @@
     "redeemAmountFrom": "Indløs {amountToRedeem: string} fra {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Scan en QR-kode fra dine billeder",
     "invalidContent": "Vi fandt:\n\n{found: string}\n\nDette er ikke en gyldig Bitcoin adresse eller Lightning-faktura",
     "expiredContent": "Vi fandt:\n\n{found: string}\n\nDenne faktura er udløbet",
     "unresolvedContent": "Vi fandt:\n\n{found: string}\n\nVi kunne ikke behandle denne kode. Den kan være udløbet, eller tjenesten er midlertidigt utilgængelig. Bed om en ny kode, eller prøv igen senere.",
@@ -2493,7 +2495,8 @@
       "acceptFee": "Accepter gebyr"
     },
     "copiedDestination": "Copied destination to clipboard",
-    "pendingPayment": "The payment has been sent, but hasn't confirmed yet.\n\nIt's possible the payment will not confirm, in which case the funds will be returned to your account.",
+    "pendingTitle": "Transaktion afventer",
+    "pendingBody": "Giv den et øjeblik, den burde gå igennem snart.",
     "copySuccessMessage": "Kopiér succesbesked til udklipsholder",
     "openSuccessUrl": "Åbn succes-URL i browser",
     "copySecretMessage": "Kopiér hemmelig besked til udklipsholder",
@@ -2792,7 +2795,9 @@
     "message": "Besked",
     "address": "Adresse",
     "stillPending": "Transaktionen afventer stadig",
-    "failedToSettle": "Denne transaktion kunne ikke gennemføres"
+    "failedToSettle": "Denne transaktion kunne ikke gennemføres",
+    "copy": "Kopiér {entry: string}",
+    "openInBrowser": "Åbn {entry: string} i browseren"
   },
   "FeeRatesScreen": {
     "title": "Gebyrsatser",
@@ -3218,6 +3223,18 @@
     "tapToSetAmount": "Vælg beløb"
   },
   "Accessibility": {
+    "amountIn": "Beløb i {currency: string}",
+    "clear": "Ryd",
+    "copyInviteLink": "Kopiér invitationslink",
+    "hideBalance": "Skjul saldo",
+    "hidePassword": "Skjul adgangskode",
+    "loading": "Indlæser",
+    "mapPlace": "Sted, der accepterer bitcoin",
+    "moreInfo": "Flere oplysninger",
+    "openInBrowser": "Åbn i browser",
+    "showBalance": "Vis saldo",
+    "showPassword": "Vis adgangskode",
+    "swapAccounts": "Byt konti",
     "deleteKey": "Slet",
     "swapCurrencyHint": "Skifter den valuta, du skriver beløbet i",
     "switchToWallet": "Skift til {wallet: string}",

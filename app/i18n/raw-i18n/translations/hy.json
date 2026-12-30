@@ -37,7 +37,7 @@
     "discardSecretBody": "Սա միակ անգամն է, երբ գաղտնիքը ցուցադրվում է։ Եթե հիմա դուրս գաք, բանալին հնարավոր չի լինի վերականգնել, և դուք պետք է ստեղծեք նորը։",
     "done": "Պատրաստ է"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Ստացեք վճարում՝ օգտագործելով",
     "buttonTitle": "Գրանցեք Ձեր հասցեն",
     "yourLightningAddress": "Ձեր Lightning հասցեն",
@@ -2089,6 +2089,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink-ի լոգոն",
     "logInCreateAccount": "Մուտք գործել / ստեղծել հաշիվ",
     "createAccount": "Ստեղծել նոր հաշիվ",
     "exploreWallet": "Բացահայտել դրամապանակը",
@@ -2299,6 +2300,7 @@
     "redeemAmountFrom": "Հետ գնել {amountToRedeem: string} {domain: string}ից "
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Սկանավորել QR կոդը ձեր լուսանկարներից",
     "invalidContent": "Գտնվել է․ \n\n{found: string}\n\nՍա Բիթքոյնի վավեր հասցե կամ Lightning վաճարման հարցումը չէ։ ",
     "expiredContent": "Գտնվել է․\n\n{found: string}\n\nԱյս վճարման հարցումն անվավեր է։ ",
     "unresolvedContent": "Մենք գտանք՝\n\n{found: string}\n\nՉկարողացանք մշակել այս ծածկագիրը։ Հնարավոր է՝ այն ժամկետանց է, կամ ծառայությունը ժամանակավորապես անհասանելի է։ Խնդրեք նոր ծածկագիր կամ փորձեք ավելի ուշ։",
@@ -2493,7 +2495,8 @@
       "acceptFee": "Ընդունել վճարը"
     },
     "copiedDestination": "Նպատակակետը պատծենվել է ջամանակավոր շտեմարանում",
-    "pendingPayment": "Վճարումը ուղարկվել է՝ բայց դեռ չի հաստատվել։\n\nՀնարավոր է՝ որ վճարումը չհաստատվի՝ և միջոցները կվերադարձվեն ձեր հաշվին։",
+    "pendingTitle": "Գործարքը սպասման մեջ է",
+    "pendingBody": "Մի պահ սպասիր, այն շուտով պետք է կատարվի։",
     "copySuccessMessage": "Պատծենել հաջողության հաղորդագրությունը ջամանակավոր շտեմարանում",
     "openSuccessUrl": "Բացել հաջողության URL-ը բրաուզերում",
     "copySecretMessage": "Պատծենել գաղտնի հաղորդագրությունը ջամանակավոր շտեմարանում",
@@ -2792,7 +2795,9 @@
     "message": "Հաղորդագրություն",
     "address": "Հասցե",
     "stillPending": "Գործարքը դեռ ընթացքի մեջ է",
-    "failedToSettle": "Այս գործարքը չհաջողվեց ավարտել"
+    "failedToSettle": "Այս գործարքը չհաջողվեց ավարտել",
+    "copy": "Պատճենել {entry: string}",
+    "openInBrowser": "Բացել {entry: string} դիտարկիչում"
   },
   "FeeRatesScreen": {
     "title": "Վճարների սակագներ",
@@ -3218,6 +3223,18 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "amountIn": "Գումարը {currency: string}-ով",
+    "clear": "Մաքրել",
+    "copyInviteLink": "Պատճենել հրավերի հղումը",
+    "hideBalance": "Թաքցնել մնացորդը",
+    "hidePassword": "Թաքցնել գաղտնաբառը",
+    "loading": "Բեռնվում է",
+    "mapPlace": "Բիթքոյն ընդունող վայր",
+    "moreInfo": "Լրացուցիչ տեղեկություններ",
+    "openInBrowser": "Բացել դիտարկիչում",
+    "showBalance": "Ցույց տալ մնացորդը",
+    "showPassword": "Ցույց տալ գաղտնաբառը",
+    "swapAccounts": "Փոխանակել հաշիվները",
     "deleteKey": "Ջնջել",
     "swapCurrencyHint": "Փոխում է արժույթը, որով մուտքագրում եք գումարը",
     "switchToWallet": "Անցնել {wallet: string}-ին",

@@ -1,0 +1,40 @@
+diff --git a/RNFSManager.m b/RNFSManager.m
+index 5ddd9417de101a0b18a298434dbc57f46b130f21..2b4a33f123449f4d82017d12d5d14feac15e6828 100755
+--- a/RNFSManager.m
++++ b/RNFSManager.m
+@@ -293,9 +293,18 @@ + (BOOL)requiresMainQueueSetup
+   resolve(base64Content);
+ }
+ 
++/*
++ * Patched (blink-mobile): upstream declares length and position as `NSInteger *`.
++ * React Native's TurboModule interop can't pass a JS number to a pointer argument and
++ * throws "Objective C type NSInteger is unsupported" before this method runs, so on iOS
++ * every RNFS.read rejected and the wallet log export always failed.
++ * Upstream: https://github.com/itinance/react-native-fs/issues/1246, fixed by
++ * https://github.com/itinance/react-native-fs/pull/1247
++ * (remove this patch once a release includes the fix).
++ */
+ RCT_EXPORT_METHOD(read:(NSString *)filepath
+-                  length: (NSInteger *)length
+-                  position: (NSInteger *)position
++                  length: (NSInteger)length
++                  position: (NSInteger)position
+                   resolver:(RCTPromiseResolveBlock)resolve
+                   rejecter:(RCTPromiseRejectBlock)reject)
+ {
+@@ -324,11 +333,11 @@ + (BOOL)requiresMainQueueSetup
+     }
+ 
+     // Seek to the position if there is one.
+-    [file seekToFileOffset: (int)position];
++    [file seekToFileOffset: (unsigned long long)position];
+ 
+     NSData *content;
+-    if ((int)length > 0) {
+-        content = [file readDataOfLength: (int)length];
++    if (length > 0) {
++        content = [file readDataOfLength: (NSUInteger)length];
+     } else {
+         content = [file readDataToEndOfFile];
+     }

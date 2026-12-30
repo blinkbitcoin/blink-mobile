@@ -37,7 +37,7 @@
     "discardSecretBody": "Toto je jediný raz, keď sa tajomstvo zobrazí. Ak teraz odídete, kľúč sa nedá obnoviť a budete musieť vytvoriť nový.",
     "done": "Hotovo"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Prijmite platbu pomocou:",
     "buttonTitle": "Nastavte svoju adresu",
     "yourLightningAddress": "Vaša Lightning adresa",
@@ -2089,6 +2089,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Logo Blink",
     "logInCreateAccount": "Prihlásiť sa / vytvoriť účet",
     "createAccount": "Vytvoriť nový účet",
     "exploreWallet": "Preskúmať peňaženku",
@@ -2299,6 +2300,7 @@
     "redeemAmountFrom": "Prijať {amountToRedeem: string} z {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Naskenovať QR kód z fotiek",
     "invalidContent": "Našli sme:\n\n{found: string}\n\nToto nie je platná bitcoinová adresa alebo Lightning faktúra",
     "expiredContent": "Zistili sme:\n\n{found: string}\n\nTáto faktúra už vypršala",
     "unresolvedContent": "Našli sme:\n\n{found: string}\n\nTento kód sa nepodarilo spracovať. Mohol vypršať alebo je služba dočasne nedostupná. Vyžiadajte si nový kód alebo to skúste neskôr.",
@@ -2493,7 +2495,8 @@
       "acceptFee": "Prijať poplatok"
     },
     "copiedDestination": "Cieľ bol skopírovaný do schránky",
-    "pendingPayment": "Platba bola odoslaná, ale ešte nie je potvrdená.\n\nJe možné, že platba nebude potvrdená, v takom prípade budú prostriedky vrátené na váš účet.",
+    "pendingTitle": "Transakcia čaká na potvrdenie",
+    "pendingBody": "Chvíľu strpenia, čoskoro by mala prejsť.",
     "copySuccessMessage": "Skopírovať správu do schránky",
     "openSuccessUrl": "Otvoriť URL adresu v prehliadači",
     "copySecretMessage": "Skopírovať tajnú správu do schránky",
@@ -2792,7 +2795,9 @@
     "message": "Správa",
     "address": "Adresa",
     "stillPending": "Transakcia ešte čaká na dokončenie",
-    "failedToSettle": "Túto transakciu sa nepodarilo dokončiť"
+    "failedToSettle": "Túto transakciu sa nepodarilo dokončiť",
+    "copy": "Kopírovať {entry: string}",
+    "openInBrowser": "Otvoriť {entry: string} v prehliadači"
   },
   "FeeRatesScreen": {
     "title": "Sadzby poplatkov",
@@ -3218,6 +3223,18 @@
     "tapToSetAmount": "Nastaviť sumu"
   },
   "Accessibility": {
+    "amountIn": "Suma v {currency: string}",
+    "clear": "Vymazať",
+    "copyInviteLink": "Kopírovať odkaz na pozvánku",
+    "hideBalance": "Skryť zostatok",
+    "hidePassword": "Skryť heslo",
+    "loading": "Načítava sa",
+    "mapPlace": "Miesto, ktoré prijíma bitcoin",
+    "moreInfo": "Viac informácií",
+    "openInBrowser": "Otvoriť v prehliadači",
+    "showBalance": "Zobraziť zostatok",
+    "showPassword": "Zobraziť heslo",
+    "swapAccounts": "Vymeniť účty",
     "deleteKey": "Vymazať",
     "swapCurrencyHint": "Prepne menu, v ktorej zadávate sumu",
     "switchToWallet": "Prepnúť na {wallet: string}",

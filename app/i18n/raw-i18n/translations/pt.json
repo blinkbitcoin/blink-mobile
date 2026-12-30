@@ -37,7 +37,7 @@
         "discardSecretBody": "Esta é a única vez que o segredo é exibido. Se sair agora, a chave não poderá ser recuperada e terá de criar uma nova.",
         "done": "Concluído"
     },
-    "GaloyAddressScreen": {
+    "BlinkAddressScreen": {
         "title": "Receba pagamento usando:",
         "buttonTitle": "Configure seu endereço",
         "yourLightningAddress": "Seu endereço Lightning",
@@ -2089,6 +2089,7 @@
         }
     },
     "GetStartedScreen": {
+        "logoLabel": "Logotipo do Blink",
         "logInCreateAccount": "Login / criar conta",
         "createAccount": "Criar nova conta",
         "exploreWallet": "Explorar carteira",
@@ -2299,6 +2300,7 @@
         "redeemAmountFrom": "Resgatar {amountToRedeem: string} de {domain: string}"
     },
     "ScanningQRCodeScreen": {
+        "openGallery": "Escanear um código QR das suas fotos",
         "invalidContent": "Encontramos:\n\n{found: string}\n\nEste não é um endereço Bitcoin válido ou fatura Lightning",
         "expiredContent": "Nós achamos:\n\n{encontrado: string}\n\nEsta fatura expirou",
         "unresolvedContent": "Encontrámos:\n\n{found: string}\n\nNão conseguimos processar este código. Pode ter expirado ou o serviço pode estar temporariamente indisponível. Peça um novo código ou tente novamente mais tarde.",
@@ -2493,7 +2495,8 @@
             "acceptFee": "Aceitar taxa"
         },
         "copiedDestination": "Copiado destino para a área de transferência",
-        "pendingPayment": "O pagamento foi enviado, mas ainda não foi confirmado.\n\nÉ possível que o pagamento não seja confirmado, caso em que os fundos serão devolvidos à sua conta.",
+        "pendingTitle": "Transação pendente",
+        "pendingBody": "Aguarde um momento, deve ser concluída em breve.",
         "copySuccessMessage": "Copy success message to clipboard",
         "openSuccessUrl": "Abrir URL de sucesso no navegador",
         "copySecretMessage": "Copiar mensagem secreta para a área de transferência",
@@ -2792,7 +2795,9 @@
         "message": "Mensagem",
         "address": "Endereço",
         "stillPending": "A transação ainda está pendente",
-        "failedToSettle": "Esta transação não foi concluída"
+        "failedToSettle": "Esta transação não foi concluída",
+        "copy": "Copiar {entry: string}",
+        "openInBrowser": "Abrir {entry: string} no navegador"
     },
     "FeeRatesScreen": {
         "title": "Taxas",
@@ -3218,6 +3223,18 @@
         "tapToSetAmount": "Defina a quantidade"
     },
     "Accessibility": {
+        "amountIn": "Montante em {currency: string}",
+        "clear": "Limpar",
+        "copyInviteLink": "Copiar ligação de convite",
+        "hideBalance": "Ocultar saldo",
+        "hidePassword": "Ocultar palavra-passe",
+        "loading": "A carregar",
+        "mapPlace": "Local que aceita bitcoin",
+        "moreInfo": "Mais informações",
+        "openInBrowser": "Abrir no navegador",
+        "showBalance": "Mostrar saldo",
+        "showPassword": "Mostrar palavra-passe",
+        "swapAccounts": "Trocar contas",
         "deleteKey": "Apagar",
         "swapCurrencyHint": "Troca a moeda em que escreve o montante",
         "switchToWallet": "Mudar para {wallet: string}",

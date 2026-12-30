@@ -37,7 +37,7 @@
     "discardSecretBody": "Aquesta és l'única vegada que es mostra el secret. Si surts ara, la clau no es podrà recuperar i hauràs de crear-ne una de nova.",
     "done": "Fet"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Rep el pagament utilitzant:",
     "buttonTitle": "Estableix la teva adreça",
     "yourLightningAddress": "La teva adreça Lightning",
@@ -2089,6 +2089,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Logotip de Blink",
     "logInCreateAccount": "Iniciar sessió / crear un compte",
     "createAccount": "Crea un nou compte",
     "exploreWallet": "Explora el moneder",
@@ -2299,6 +2300,7 @@
     "redeemAmountFrom": "Bescanviar {amountToRedeem: string} de {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Escaneja un codi QR de les teves fotos",
     "invalidContent": "Hem trobat:\n\n{found: string}\n\nAquesta no és una adreça Bitcoin vàlida o una factura Lightning",
     "expiredContent": "Hem trobat:\n\n{found: string}\n\nAquesta factura ha caducat",
     "unresolvedContent": "Hem trobat:\n\n{found: string}\n\nNo hem pogut processar aquest codi. Pot ser que hagi caducat o que el servei no estigui disponible temporalment. Demana un codi nou o torna-ho a provar més tard.",
@@ -2493,7 +2495,8 @@
       "acceptFee": "Accepta la comissió"
     },
     "copiedDestination": "Destinació copiada al porta-retalls",
-    "pendingPayment": "El pagament s'ha enviat, però encara no s'ha confirmat.\n\nÉs possible que el pagament no es confirmi, en aquest cas els fons es retornaran al teu compte.",
+    "pendingTitle": "Transacció pendent",
+    "pendingBody": "Dona-li un moment, s'hauria de completar aviat.",
     "copySuccessMessage": "Copy success message to clipboard",
     "openSuccessUrl": "Open success URL in browser",
     "copySecretMessage": "Copy secret message to clipboard",
@@ -2792,7 +2795,9 @@
     "message": "Missatge",
     "address": "Adreça",
     "stillPending": "La transacció encara està pendent",
-    "failedToSettle": "Aquesta transacció no s'ha pogut completar"
+    "failedToSettle": "Aquesta transacció no s'ha pogut completar",
+    "copy": "Copia {entry: string}",
+    "openInBrowser": "Obre {entry: string} al navegador"
   },
   "FeeRatesScreen": {
     "title": "Tarifes de comissions",
@@ -3218,6 +3223,18 @@
     "tapToSetAmount": "Estableix l'import"
   },
   "Accessibility": {
+    "amountIn": "Import en {currency: string}",
+    "clear": "Esborra",
+    "copyInviteLink": "Copia l'enllaç d'invitació",
+    "hideBalance": "Amaga el saldo",
+    "hidePassword": "Amaga la contrasenya",
+    "loading": "Carregant",
+    "mapPlace": "Lloc que accepta bitcoin",
+    "moreInfo": "Més informació",
+    "openInBrowser": "Obre al navegador",
+    "showBalance": "Mostra el saldo",
+    "showPassword": "Mostra la contrasenya",
+    "swapAccounts": "Intercanvia els comptes",
     "deleteKey": "Esborra",
     "swapCurrencyHint": "Canvia la moneda en què escrius l'import",
     "switchToWallet": "Canvia a {wallet: string}",

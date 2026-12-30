@@ -1,24 +1,24 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, Text } from "@rn-vui/themed"
+import type React from 'react';
+import { View } from 'react-native';
+import { makeStyles, Text } from '@rn-vui/themed';
 
-import { CurrencyPill } from "@app/components/atomic/currency-pill"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { fonts } from "@app/rne-theme/fonts"
-import { radius } from "@app/rne-theme/radius"
-import { staticSurface } from "@app/rne-theme/surfaces"
-import { testProps } from "@app/utils/testProps"
+import { CurrencyPill } from '@app/components/atomic/currency-pill';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { testProps } from '@app/utils/testProps';
 
-export const WALLET_SUMMARY_TEST_ID = "wallet-summary"
-export const WALLET_SUMMARY_SECONDARY_TEST_ID = "wallet-summary-balance-secondary"
-export const WALLET_SUMMARY_SIZER_TEST_ID = "wallet-summary-balance-sizer"
+export const WALLET_SUMMARY_TEST_ID = 'wallet-summary';
+export const WALLET_SUMMARY_SECONDARY_TEST_ID = 'wallet-summary-balance-secondary';
+export const WALLET_SUMMARY_SIZER_TEST_ID = 'wallet-summary-balance-sizer';
 
 type WalletSummaryProps = {
-  currency: WalletCurrency
-  balancePrimary: string
-  balanceSecondary?: string
-}
+  currency: WalletCurrency;
+  balancePrimary: string;
+  balanceSecondary?: string;
+};
 
 /**
  * A settled read-out of the wallet a transaction moved: its amount and pill on the static
@@ -29,11 +29,10 @@ export const WalletSummary: React.FC<WalletSummaryProps> = ({
   balancePrimary,
   balanceSecondary,
 }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
 
-  const walletName =
-    currency === WalletCurrency.Btc ? LL.common.bitcoin() : LL.common.dollar()
+  const walletName = currency === WalletCurrency.Btc ? LL.common.bitcoin() : LL.common.dollar();
 
   return (
     <View
@@ -58,10 +57,7 @@ export const WalletSummary: React.FC<WalletSummaryProps> = ({
         <View style={styles.balancesVisible}>
           <Text style={styles.balancePrimary}>{balancePrimary}</Text>
           {balanceSecondary ? (
-            <Text
-              style={styles.balanceSecondary}
-              {...testProps(WALLET_SUMMARY_SECONDARY_TEST_ID)}
-            >
+            <Text style={styles.balanceSecondary} {...testProps(WALLET_SUMMARY_SECONDARY_TEST_ID)}>
               {balanceSecondary}
             </Text>
           ) : null}
@@ -69,13 +65,13 @@ export const WalletSummary: React.FC<WalletSummaryProps> = ({
       </View>
       <CurrencyPill currency={currency} containerSize="medium" />
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   card: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 20,
     minHeight: 67,
     ...staticSurface(colors),
@@ -92,12 +88,12 @@ const useStyles = makeStyles(({ colors }) => ({
     opacity: 0,
   },
   balancesVisible: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     bottom: 0,
     left: 0,
     right: 0,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   balancePrimary: {
     fontFamily: fonts.bold,
@@ -110,4 +106,4 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 18,
     color: colors.textOnBackground,
   },
-}))
+}));
