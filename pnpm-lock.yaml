@@ -5968,8 +5968,8 @@ packages:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
 
-  joi@17.12.3:
-    resolution: {integrity: sha512-2RRziagf555owrm9IRVtdKynOBeITiDpuZqIpgwqXShPncPKNiRQoiGsl/T8SQdq+8ugRzH2LqY67irr2y/d+g==}
+  joi@17.13.9:
+    resolution: {integrity: sha512-llFCT2rVtfwgBCaIqxtjim+iHqrgss4ONiGSYiiGH9jnjWq90ppSRffqmqKvwpa8W+YfILyQV6XyGcegXX2T4g==}
 
   js-lnurl@0.6.0:
     resolution: {integrity: sha512-U4hnInqlHVM9DyYMnOLk0IqlD293A7GVen8JBNWbXrq7C1IigQpTfoal+Fgz/eTZOsYtIEFEOyW9mKgFD/Oc0w==}
@@ -11242,7 +11242,7 @@ snapshots:
       cosmiconfig: 9.0.2(typescript@7.1.2)
       deepmerge: 4.3.1
       fast-glob: 3.3.3
-      joi: 17.12.3
+      joi: 17.13.9
       picocolors: 1.1.1
     transitivePeerDependencies:
       - typescript
@@ -11319,7 +11319,7 @@ snapshots:
 
   '@react-native-community/cli-types@21.1.2':
     dependencies:
-      joi: 17.12.3
+      joi: 17.13.9
 
   '@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2)':
     dependencies:
@@ -14324,7 +14324,7 @@ snapshots:
 
   jiti@2.7.0: {}
 
-  joi@17.12.3:
+  joi@17.13.9:
     dependencies:
       '@hapi/hoek': 9.3.0
       '@hapi/topo': 5.1.0
