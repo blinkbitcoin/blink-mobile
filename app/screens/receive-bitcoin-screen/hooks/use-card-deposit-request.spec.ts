@@ -1,597 +1,593 @@
-import { act, renderHook } from "@testing-library/react-native"
-
 import {
   CardCollateralDepositIntentStatus,
   CardCollateralDepositMethod,
-} from "@app/graphql/generated"
-import { useCardDepositRequest } from "@app/screens/receive-bitcoin-screen/hooks/use-card-deposit-request"
+} from '@app/graphql/generated';
+import { useCardDepositRequest } from '@app/screens/receive-bitcoin-screen/hooks/use-card-deposit-request';
 import {
   Invoice,
   PaymentRequestState,
-} from "@app/screens/receive-bitcoin-screen/payment/index.types"
-import { CARD, DisplayCurrency } from "@app/types/amounts"
-import { toastShow } from "@app/utils/toast"
+} from '@app/screens/receive-bitcoin-screen/payment/index.types';
+import { CARD, DisplayCurrency } from '@app/types/amounts';
+import { toastShow } from '@app/utils/toast';
+import { act, renderHook } from '@testing-library/react-native';
 
-const { Lightning, Onchain } = CardCollateralDepositMethod
+const { Lightning, Onchain } = CardCollateralDepositMethod;
 
 /** blink-card's mint and status, by deposit: the hook and its machine are real. */
-const mockCreate = jest.fn()
-const mockRead = jest.fn()
-let mockStatuses: Record<string, string> = {}
-jest.mock("@app/hooks/use-card-deposit-intent", () => ({
+const mockCreate = jest.fn();
+const mockRead = jest.fn();
+let mockStatuses: Record<string, string> = {};
+jest.mock('@app/hooks/use-card-deposit-intent', () => ({
   useCardDepositIntentCreate: () => ({ create: mockCreate }),
   useCardDepositIntentStatus: (intentId: string | undefined) => {
-    const status = intentId ? mockStatuses[intentId] : undefined
-    const readIntentId = status ? intentId : undefined
+    const status = intentId ? mockStatuses[intentId] : undefined;
+    const readIntentId = status ? intentId : undefined;
     return {
       status,
       creditedSats: undefined,
       readIntentId,
       read: () => mockRead(intentId),
-    }
+    };
   },
-}))
+}));
 
 /** Ten sats a cent, at the price the tests start from. */
 const tenSatsPerCent = (moneyAmount: { amount: number }, toCurrency: string) => ({
   amount: moneyAmount.amount * 10,
   currency: toCurrency,
   currencyCode: toCurrency,
-})
-let mockHasPrice = true
-jest.mock("@app/hooks/use-price-conversion", () => ({
+});
+let mockHasPrice = true;
+jest.mock('@app/hooks/use-price-conversion', () => ({
   usePriceConversion: () => ({
     convertMoneyAmount: mockHasPrice ? tenSatsPerCent : undefined,
   }),
-}))
-jest.mock("@app/hooks/use-display-currency", () => ({
+}));
+jest.mock('@app/hooks/use-display-currency', () => ({
   useDisplayCurrency: () => ({
     formatMoneyAmount: ({ moneyAmount }: { moneyAmount: { amount: number } }) =>
       `${moneyAmount.amount} SAT`,
   }),
-}))
-jest.mock("@app/i18n/i18n-react", () => ({
+}));
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       CardFlow: {
         Deposit: {
-          note: () => "Card Balance Top-up",
-          setAmount: () => "Set an amount",
-          crediting: () => "Adding to your Card Balance",
+          note: () => 'Card Balance Top-up',
+          setAmount: () => 'Set an amount',
+          crediting: () => 'Adding to your Card Balance',
           credited: ({ amount }: { amount: string }) => `${amount} added`,
-          failed: () => "Contact support",
-          addressFailed: () => "Could not load the address",
+          failed: () => 'Contact support',
+          addressFailed: () => 'Could not load the address',
         },
         CardBalanceTransfer: {
-          tooManyPending: () => "Too many top-ups",
+          tooManyPending: () => 'Too many top-ups',
         },
       },
     },
   }),
-}))
-jest.mock("@app/utils/toast", () => ({ toastShow: jest.fn() }))
+}));
+jest.mock('@app/utils/toast', () => ({ toastShow: jest.fn() }));
 
-const TEN_CENTS = { amount: 10, currency: DisplayCurrency, currencyCode: "USD" }
-const TWENTY_CENTS = { ...TEN_CENTS, amount: 20 }
-const inMinutes = (minutes: number) =>
-  new Date(Date.now() + minutes * 60_000).toISOString()
+const TEN_CENTS = { amount: 10, currency: DisplayCurrency, currencyCode: 'USD' };
+const TWENTY_CENTS = { ...TEN_CENTS, amount: 20 };
+const inMinutes = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
 
 /** blink-card mints each deposit under its own id: `LIGHTNING-1`, `ONCHAIN-2`... */
 const mintEachTime = (expiresAt = () => inMinutes(60)) => {
-  let mints = 0
+  let mints = 0;
   mockCreate.mockImplementation(async (amountSats: number, method: string) => {
-    mints += 1
+    mints += 1;
     return {
       intent: {
         intentId: `${method}-${mints}`,
         method,
         amountSats,
-        destination: method === Onchain ? "tb1qcard" : `lnbc${amountSats}`,
+        destination: method === Onchain ? 'tb1qcard' : `lnbc${amountSats}`,
         expiresAt: expiresAt(),
       },
-    }
-  })
-}
+    };
+  });
+};
 
-const methodsMinted = () => mockCreate.mock.calls.map(([, method]) => method)
+const methodsMinted = () => mockCreate.mock.calls.map(([, method]) => method);
 
 /** What each mint asked blink-card for: its sats and its method. */
-const mints = () => mockCreate.mock.calls.map(([sats, method]) => [sats, method])
+const mints = () => mockCreate.mock.calls.map(([sats, method]) => [sats, method]);
 
-const renderRequest = () => renderHook(() => useCardDepositRequest())
+const renderRequest = () => renderHook(() => useCardDepositRequest());
 
 /** Lets the mints and their answers run. */
 const settle = async () => {
   for (let step = 0; step < 5; step += 1) {
     await act(async () => {
-      await Promise.resolve()
-    })
+      await Promise.resolve();
+    });
   }
-}
+};
 
-describe("useCardDepositRequest", () => {
+describe('useCardDepositRequest', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    jest.useRealTimers()
-    mockHasPrice = true
-    mockStatuses = {}
-    mockRead.mockResolvedValue(undefined)
-    mintEachTime()
-  })
+    jest.clearAllMocks();
+    jest.useRealTimers();
+    mockHasPrice = true;
+    mockStatuses = {};
+    mockRead.mockResolvedValue(undefined);
+    mintEachTime();
+  });
 
   it("waits for the price, since an amount can't be counted without it", () => {
-    mockHasPrice = false
+    mockHasPrice = false;
 
-    expect(renderRequest().result.current).toBeNull()
-  })
+    expect(renderRequest().result.current).toBeNull();
+  });
 
-  it("pays into the Card Balance, with the note fixed and nothing minted before an amount", () => {
-    const { result } = renderRequest()
+  it('pays into the Card Balance, with the note fixed and nothing minted before an amount', () => {
+    const { result } = renderRequest();
 
     expect(result.current).toMatchObject({
       destination: CARD,
-      memoChangeText: "Card Balance Top-up",
+      memoChangeText: 'Card Balance Top-up',
       canSetMemo: false,
-      amountPrompt: "Set an amount",
+      amountPrompt: 'Set an amount',
       state: PaymentRequestState.Idle,
-    })
-    expect(mockCreate).not.toHaveBeenCalled()
-  })
+    });
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
 
-  it("mints the invoice for the amount in sats, and shows it ready to pay", async () => {
-    const { result } = renderRequest()
+  it('mints the invoice for the amount in sats, and shows it ready to pay', async () => {
+    const { result } = renderRequest();
 
-    act(() => result.current?.setAmount(TEN_CENTS))
-    await settle()
+    act(() => result.current?.setAmount(TEN_CENTS));
+    await settle();
 
-    expect(mints()).toEqual([[100, Lightning]])
-    expect(result.current?.state).toBe(PaymentRequestState.Created)
-    expect(result.current?.info?.data?.paymentRequest).toBe("lnbc100")
-    expect(result.current?.settlementAmount?.amount).toBe(100)
-  })
+    expect(mints()).toEqual([[100, Lightning]]);
+    expect(result.current?.state).toBe(PaymentRequestState.Created);
+    expect(result.current?.info?.data?.paymentRequest).toBe('lnbc100');
+    expect(result.current?.settlementAmount?.amount).toBe(100);
+  });
 
-  it("mints the page shown first, one deposit at a time", async () => {
-    const { result } = renderRequest()
+  it('mints the page shown first, one deposit at a time', async () => {
+    const { result } = renderRequest();
 
-    act(() => result.current?.onPageShown?.(true))
-    act(() => result.current?.setAmount(TEN_CENTS))
-    await settle()
+    act(() => result.current?.onPageShown?.(true));
+    act(() => result.current?.setAmount(TEN_CENTS));
+    await settle();
 
-    expect(methodsMinted()).toEqual([Onchain, Lightning])
-    expect(result.current?.onchainAddress).toBe("tb1qcard")
-    expect(result.current?.getOnchainCopyableFn?.()).toBe(
-      "bitcoin:tb1qcard?amount=0.000001",
-    )
-  })
+    expect(methodsMinted()).toEqual([Onchain, Lightning]);
+    expect(result.current?.onchainAddress).toBe('tb1qcard');
+    expect(result.current?.getOnchainCopyableFn?.()).toBe('bitcoin:tb1qcard?amount=0.000001');
+  });
 
-  it("mints no address for an amount set or edited after leaving its page", async () => {
-    const { result } = renderRequest()
+  it('mints no address for an amount set or edited after leaving its page', async () => {
+    const { result } = renderRequest();
 
-    act(() => result.current?.onPageShown?.(true))
-    act(() => result.current?.onPageShown?.(false))
-    act(() => result.current?.setAmount(TEN_CENTS))
-    await settle()
-    act(() => result.current?.setAmount(TWENTY_CENTS))
-    await settle()
+    act(() => result.current?.onPageShown?.(true));
+    act(() => result.current?.onPageShown?.(false));
+    act(() => result.current?.setAmount(TEN_CENTS));
+    await settle();
+    act(() => result.current?.setAmount(TWENTY_CENTS));
+    await settle();
 
-    expect(methodsMinted()).toEqual([Lightning, Lightning])
-    expect(result.current?.onchainAddress).toBeUndefined()
-  })
+    expect(methodsMinted()).toEqual([Lightning, Lightning]);
+    expect(result.current?.onchainAddress).toBeUndefined();
+  });
 
   it("drops a mint's answer that comes back after the amount changed", async () => {
-    let answerFirst: (value: unknown) => void = () => undefined
+    let answerFirst: (value: unknown) => void = () => undefined;
     mockCreate.mockImplementationOnce(
       () =>
         new Promise((resolve) => {
-          answerFirst = resolve
+          answerFirst = resolve;
         }),
-    )
-    const { result } = renderRequest()
+    );
+    const { result } = renderRequest();
 
-    act(() => result.current?.setAmount(TEN_CENTS))
-    await settle()
-    act(() => result.current?.setAmount(TWENTY_CENTS))
-    await settle()
+    act(() => result.current?.setAmount(TEN_CENTS));
+    await settle();
+    act(() => result.current?.setAmount(TWENTY_CENTS));
+    await settle();
 
-    expect(mints()).toEqual([[100, Lightning]])
+    expect(mints()).toEqual([[100, Lightning]]);
 
     await act(async () => {
       answerFirst({
         intent: {
-          intentId: "LIGHTNING-old",
+          intentId: 'LIGHTNING-old',
           method: Lightning,
-          destination: "lnbc-old",
+          destination: 'lnbc-old',
           expiresAt: inMinutes(60),
         },
-      })
-    })
-    await settle()
+      });
+    });
+    await settle();
 
     expect(mints()).toEqual([
       [100, Lightning],
       [200, Lightning],
-    ])
-    expect(result.current?.info?.data?.paymentRequest).toBe("lnbc200")
-  })
+    ]);
+    expect(result.current?.info?.data?.paymentRequest).toBe('lnbc200');
+  });
 
-  describe("a wait blink-card asks for", () => {
-    beforeEach(() => jest.useFakeTimers())
+  describe('a wait blink-card asks for', () => {
+    beforeEach(() => jest.useFakeTimers());
 
-    it("is waited, at least a second, and the mint is tried again", async () => {
+    it('is waited, at least a second, and the mint is tried again', async () => {
       mockCreate.mockResolvedValueOnce({
-        error: { code: "RATE_LIMIT_EXCEEDED", message: "Wait", retryAfterSeconds: 0 },
-      })
-      const { result } = renderRequest()
+        error: { code: 'RATE_LIMIT_EXCEEDED', message: 'Wait', retryAfterSeconds: 0 },
+      });
+      const { result } = renderRequest();
 
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
-      expect(result.current?.state).toBe(PaymentRequestState.Loading)
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
+      expect(result.current?.state).toBe(PaymentRequestState.Loading);
       await act(async () => {
-        jest.advanceTimersByTime(999)
-      })
-      expect(mockCreate).toHaveBeenCalledTimes(1)
+        jest.advanceTimersByTime(999);
+      });
+      expect(mockCreate).toHaveBeenCalledTimes(1);
       await act(async () => {
-        jest.advanceTimersByTime(1)
-      })
-      await settle()
+        jest.advanceTimersByTime(1);
+      });
+      await settle();
 
-      expect(mockCreate).toHaveBeenCalledTimes(2)
-      expect(result.current?.state).toBe(PaymentRequestState.Created)
-    })
+      expect(mockCreate).toHaveBeenCalledTimes(2);
+      expect(result.current?.state).toBe(PaymentRequestState.Created);
+    });
 
     /** A step before the request, such as the app's own checks, may never hear the
      *  request was given up. */
-    it("gives up at its deadline a mint that ignores being told to, and mints the edited amount", async () => {
-      mockCreate.mockImplementationOnce(() => new Promise(() => {}))
-      const { result } = renderRequest()
+    it('gives up at its deadline a mint that ignores being told to, and mints the edited amount', async () => {
+      mockCreate.mockImplementationOnce(() => new Promise(() => {}));
+      const { result } = renderRequest();
 
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
-      act(() => result.current?.setAmount(TWENTY_CENTS))
-      await settle()
-      expect(mockCreate).toHaveBeenCalledTimes(1)
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
+      act(() => result.current?.setAmount(TWENTY_CENTS));
+      await settle();
+      expect(mockCreate).toHaveBeenCalledTimes(1);
 
       await act(async () => {
-        jest.advanceTimersByTime(30_000)
-      })
-      await settle()
+        jest.advanceTimersByTime(30_000);
+      });
+      await settle();
 
-      expect(mints().at(-1)).toEqual([200, Lightning])
-      expect(result.current?.state).toBe(PaymentRequestState.Created)
-    })
+      expect(mints().at(-1)).toEqual([200, Lightning]);
+      expect(result.current?.state).toBe(PaymentRequestState.Created);
+    });
 
     /** No other mint starts before one answers. */
-    it("gives up a mint blink-card never answers, and mints the edited amount", async () => {
+    it('gives up a mint blink-card never answers, and mints the edited amount', async () => {
       mockCreate.mockImplementationOnce(
         (_amountSats: number, _method: string, context: { requestSignal: AbortSignal }) =>
           new Promise((resolve) => {
-            context.requestSignal.addEventListener("abort", () =>
-              resolve({ error: { message: "Aborted" } }),
-            )
+            context.requestSignal.addEventListener('abort', () =>
+              resolve({ error: { message: 'Aborted' } }),
+            );
           }),
-      )
-      const { result } = renderRequest()
+      );
+      const { result } = renderRequest();
 
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
-      act(() => result.current?.setAmount(TWENTY_CENTS))
-      await settle()
-      expect(mockCreate).toHaveBeenCalledTimes(1)
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
+      act(() => result.current?.setAmount(TWENTY_CENTS));
+      await settle();
+      expect(mockCreate).toHaveBeenCalledTimes(1);
 
       await act(async () => {
-        jest.advanceTimersByTime(30_000)
-      })
-      await settle()
+        jest.advanceTimersByTime(30_000);
+      });
+      await settle();
 
-      expect(mints().at(-1)).toEqual([200, Lightning])
-      expect(result.current?.state).toBe(PaymentRequestState.Created)
-    })
+      expect(mints().at(-1)).toEqual([200, Lightning]);
+      expect(result.current?.state).toBe(PaymentRequestState.Created);
+    });
 
     /** blink-card's wait holds for the account, whatever the member does meanwhile. */
     it("mints nothing for an amount edit or the address page before it's over, then the page shown first", async () => {
       mockCreate.mockResolvedValueOnce({
-        error: { code: "RATE_LIMIT_EXCEEDED", message: "Wait", retryAfterSeconds: 20 },
-      })
-      const { result } = renderRequest()
+        error: { code: 'RATE_LIMIT_EXCEEDED', message: 'Wait', retryAfterSeconds: 20 },
+      });
+      const { result } = renderRequest();
 
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
-      act(() => result.current?.setAmount(TWENTY_CENTS))
-      await settle()
-      act(() => result.current?.onPageShown?.(true))
-      await settle()
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
+      act(() => result.current?.setAmount(TWENTY_CENTS));
+      await settle();
+      act(() => result.current?.onPageShown?.(true));
+      await settle();
       await act(async () => {
-        jest.advanceTimersByTime(19_999)
-      })
-      await settle()
-      expect(mockCreate).toHaveBeenCalledTimes(1)
+        jest.advanceTimersByTime(19_999);
+      });
+      await settle();
+      expect(mockCreate).toHaveBeenCalledTimes(1);
 
       await act(async () => {
-        jest.advanceTimersByTime(1)
-      })
-      await settle()
-      await settle()
+        jest.advanceTimersByTime(1);
+      });
+      await settle();
+      await settle();
 
       expect(mints()).toEqual([
         [100, Lightning],
         [200, Onchain],
         [200, Lightning],
-      ])
-    })
+      ]);
+    });
 
-    it("mints nothing once a payment reached the other deposit", async () => {
-      const { result, rerender } = renderRequest()
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
+    it('mints nothing once a payment reached the other deposit', async () => {
+      const { result, rerender } = renderRequest();
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
       mockCreate.mockResolvedValueOnce({
-        error: { code: "RATE_LIMIT_EXCEEDED", message: "Wait", retryAfterSeconds: 30 },
-      })
-      act(() => result.current?.onPageShown?.(true))
-      await settle()
+        error: { code: 'RATE_LIMIT_EXCEEDED', message: 'Wait', retryAfterSeconds: 30 },
+      });
+      act(() => result.current?.onPageShown?.(true));
+      await settle();
 
-      mockStatuses["LIGHTNING-1"] = CardCollateralDepositIntentStatus.Processing
-      rerender({})
+      mockStatuses['LIGHTNING-1'] = CardCollateralDepositIntentStatus.Processing;
+      rerender({});
       await act(async () => {
-        jest.advanceTimersByTime(30_000)
-      })
-      await settle()
+        jest.advanceTimersByTime(30_000);
+      });
+      await settle();
 
-      expect(methodsMinted()).toEqual([Lightning, Onchain])
-      expect(result.current?.state).toBe(PaymentRequestState.Converting)
-      expect(result.current?.onchainState).toBe(PaymentRequestState.Converting)
-    })
-  })
+      expect(methodsMinted()).toEqual([Lightning, Onchain]);
+      expect(result.current?.state).toBe(PaymentRequestState.Converting);
+      expect(result.current?.onchainState).toBe(PaymentRequestState.Converting);
+    });
+  });
 
-  describe("an invoice whose countdown ends", () => {
-    it("reads blink-card before offering a new one, and shows a payment that landed in time", async () => {
-      mintEachTime(() => inMinutes(-1))
+  describe('an invoice whose countdown ends', () => {
+    it('reads blink-card before offering a new one, and shows a payment that landed in time', async () => {
+      mintEachTime(() => inMinutes(-1));
       mockRead.mockResolvedValue({
-        intentId: "LIGHTNING-1",
+        intentId: 'LIGHTNING-1',
         status: CardCollateralDepositIntentStatus.Consumed,
-      })
-      const { result } = renderRequest()
+      });
+      const { result } = renderRequest();
 
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
 
-      expect(mockRead).toHaveBeenCalledWith("LIGHTNING-1")
-      expect(result.current?.state).toBe(PaymentRequestState.Paid)
-      expect(mockCreate).toHaveBeenCalledTimes(1)
-    })
+      expect(mockRead).toHaveBeenCalledWith('LIGHTNING-1');
+      expect(result.current?.state).toBe(PaymentRequestState.Paid);
+      expect(mockCreate).toHaveBeenCalledTimes(1);
+    });
 
-    it("offers a new invoice for the same amount once blink-card still has it waiting", async () => {
-      mintEachTime(() => inMinutes(-1))
+    it('offers a new invoice for the same amount once blink-card still has it waiting', async () => {
+      mintEachTime(() => inMinutes(-1));
       mockRead.mockResolvedValue({
-        intentId: "LIGHTNING-1",
+        intentId: 'LIGHTNING-1',
         status: CardCollateralDepositIntentStatus.Pending,
-      })
-      const { result } = renderRequest()
+      });
+      const { result } = renderRequest();
 
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
 
-      expect(result.current?.state).toBe(PaymentRequestState.Expired)
-      expect(result.current?.info).toBeUndefined()
+      expect(result.current?.state).toBe(PaymentRequestState.Expired);
+      expect(result.current?.info).toBeUndefined();
 
-      mintEachTime()
-      act(() => result.current?.regenerateInvoice())
-      await settle()
+      mintEachTime();
+      act(() => result.current?.regenerateInvoice());
+      await settle();
 
-      expect(mints().at(-1)).toEqual([100, Lightning])
-      expect(result.current?.state).toBe(PaymentRequestState.Created)
-    })
+      expect(mints().at(-1)).toEqual([100, Lightning]);
+      expect(result.current?.state).toBe(PaymentRequestState.Created);
+    });
 
     /** The countdown reads zero for the last part of its last second. */
     it("reads again at the invoice's real end when a read just before it still has it waiting, then offers a new one", async () => {
-      jest.useFakeTimers()
-      mintEachTime(() => new Date(Date.now() + 500).toISOString())
+      jest.useFakeTimers();
+      mintEachTime(() => new Date(Date.now() + 500).toISOString());
       mockRead.mockResolvedValue({
-        intentId: "LIGHTNING-1",
+        intentId: 'LIGHTNING-1',
         status: CardCollateralDepositIntentStatus.Pending,
-      })
-      const { result } = renderRequest()
+      });
+      const { result } = renderRequest();
 
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
 
-      expect(mockRead).toHaveBeenCalledTimes(1)
-      expect(result.current?.state).toBe(PaymentRequestState.Loading)
+      expect(mockRead).toHaveBeenCalledTimes(1);
+      expect(result.current?.state).toBe(PaymentRequestState.Loading);
 
       await act(async () => {
-        jest.advanceTimersByTime(500)
-      })
-      await settle()
+        jest.advanceTimersByTime(500);
+      });
+      await settle();
 
-      expect(mockRead).toHaveBeenCalledTimes(2)
-      expect(result.current?.state).toBe(PaymentRequestState.Expired)
-      expect(typeof result.current?.regenerateInvoice).toBe("function")
-    })
+      expect(mockRead).toHaveBeenCalledTimes(2);
+      expect(result.current?.state).toBe(PaymentRequestState.Expired);
+      expect(typeof result.current?.regenerateInvoice).toBe('function');
+    });
 
     /** blink-card read it waiting just before the end, a payment landed in time, and the
      *  answer reached the phone only after the end. */
-    it("offers no new invoice on a waiting answer sent before the end, and shows the payment the read sent at the end finds", async () => {
-      jest.useFakeTimers()
-      mintEachTime(() => new Date(Date.now() + 500).toISOString())
-      let answerLate: (read: unknown) => void = () => undefined
+    it('offers no new invoice on a waiting answer sent before the end, and shows the payment the read sent at the end finds', async () => {
+      jest.useFakeTimers();
+      mintEachTime(() => new Date(Date.now() + 500).toISOString());
+      let answerLate: (read: unknown) => void = () => undefined;
       mockRead
         .mockReturnValueOnce(
           new Promise((resolve) => {
-            answerLate = resolve
+            answerLate = resolve;
           }),
         )
         .mockResolvedValue({
-          intentId: "LIGHTNING-1",
+          intentId: 'LIGHTNING-1',
           status: CardCollateralDepositIntentStatus.Processing,
-        })
-      const { result } = renderRequest()
+        });
+      const { result } = renderRequest();
 
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
-      expect(mockRead).toHaveBeenCalledTimes(1)
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
+      expect(mockRead).toHaveBeenCalledTimes(1);
       await act(async () => {
-        jest.advanceTimersByTime(600)
-      })
+        jest.advanceTimersByTime(600);
+      });
       await act(async () => {
         answerLate({
-          intentId: "LIGHTNING-1",
+          intentId: 'LIGHTNING-1',
           status: CardCollateralDepositIntentStatus.Pending,
-        })
-      })
-      expect(result.current?.state).not.toBe(PaymentRequestState.Expired)
+        });
+      });
+      expect(result.current?.state).not.toBe(PaymentRequestState.Expired);
       await act(async () => {
-        jest.advanceTimersByTime(0)
-      })
-      await settle()
+        jest.advanceTimersByTime(0);
+      });
+      await settle();
 
-      expect(mockRead).toHaveBeenCalledTimes(2)
-      expect(result.current?.state).toBe(PaymentRequestState.Converting)
-      expect(mockCreate).toHaveBeenCalledTimes(1)
-    })
+      expect(mockRead).toHaveBeenCalledTimes(2);
+      expect(result.current?.state).toBe(PaymentRequestState.Converting);
+      expect(mockCreate).toHaveBeenCalledTimes(1);
+    });
 
     /** The first expiry read went out in the last fraction of a second and never comes
      *  back, also when told to give up. */
-    it("reads again past an expiry read that never answers, and shows what the next one finds", async () => {
-      jest.useFakeTimers()
-      mintEachTime(() => inMinutes(-1))
+    it('reads again past an expiry read that never answers, and shows what the next one finds', async () => {
+      jest.useFakeTimers();
+      mintEachTime(() => inMinutes(-1));
       mockRead.mockReturnValueOnce(new Promise(() => {})).mockResolvedValue({
-        intentId: "LIGHTNING-1",
+        intentId: 'LIGHTNING-1',
         status: CardCollateralDepositIntentStatus.Processing,
-      })
-      const { result } = renderRequest()
+      });
+      const { result } = renderRequest();
 
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
-      expect(result.current?.state).toBe(PaymentRequestState.Loading)
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
+      expect(result.current?.state).toBe(PaymentRequestState.Loading);
 
       await act(async () => {
-        jest.advanceTimersByTime(10_000)
-      })
+        jest.advanceTimersByTime(10_000);
+      });
       await act(async () => {
-        jest.advanceTimersByTime(5000)
-      })
-      await settle()
+        jest.advanceTimersByTime(5000);
+      });
+      await settle();
 
-      expect(mockRead).toHaveBeenCalledTimes(2)
-      expect(result.current?.state).toBe(PaymentRequestState.Converting)
-    })
+      expect(mockRead).toHaveBeenCalledTimes(2);
+      expect(result.current?.state).toBe(PaymentRequestState.Converting);
+    });
 
     it("keeps reading while blink-card doesn't answer, offering nothing meanwhile", async () => {
-      jest.useFakeTimers()
-      mintEachTime(() => inMinutes(-1))
+      jest.useFakeTimers();
+      mintEachTime(() => inMinutes(-1));
       mockRead.mockResolvedValueOnce(undefined).mockResolvedValue({
-        intentId: "LIGHTNING-1",
+        intentId: 'LIGHTNING-1',
         status: CardCollateralDepositIntentStatus.Pending,
-      })
-      const { result } = renderRequest()
+      });
+      const { result } = renderRequest();
 
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
-      expect(result.current?.state).toBe(PaymentRequestState.Loading)
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
+      expect(result.current?.state).toBe(PaymentRequestState.Loading);
 
       await act(async () => {
-        jest.advanceTimersByTime(5000)
-      })
-      await settle()
+        jest.advanceTimersByTime(5000);
+      });
+      await settle();
 
-      expect(mockRead).toHaveBeenCalledTimes(2)
-      expect(result.current?.state).toBe(PaymentRequestState.Expired)
-    })
-  })
+      expect(mockRead).toHaveBeenCalledTimes(2);
+      expect(result.current?.state).toBe(PaymentRequestState.Expired);
+    });
+  });
 
-  describe("once a payment arrives", () => {
+  describe('once a payment arrives', () => {
     const renderPaid = async (status: string) => {
-      const view = renderRequest()
-      act(() => view.result.current?.setAmount(TEN_CENTS))
-      await settle()
-      mockStatuses["LIGHTNING-1"] = status
-      view.rerender({})
-      await settle()
-      return view
-    }
+      const view = renderRequest();
+      act(() => view.result.current?.setAmount(TEN_CENTS));
+      await settle();
+      mockStatuses['LIGHTNING-1'] = status;
+      view.rerender({});
+      await settle();
+      return view;
+    };
 
-    it("announces the credit once, however often the screen draws again", async () => {
-      const { rerender } = await renderPaid(CardCollateralDepositIntentStatus.Consumed)
-      rerender({})
-      rerender({})
+    it('announces the credit once, however often the screen draws again', async () => {
+      const { rerender } = await renderPaid(CardCollateralDepositIntentStatus.Consumed);
+      rerender({});
+      rerender({});
 
-      expect(toastShow).toHaveBeenCalledTimes(1)
+      expect(toastShow).toHaveBeenCalledTimes(1);
       expect(toastShow).toHaveBeenCalledWith(
-        expect.objectContaining({ type: "success", message: "100 SAT added" }),
-      )
-    })
+        expect.objectContaining({ type: 'success', message: '100 SAT added' }),
+      );
+    });
 
-    it("ignores an amount set by a handler from before it", async () => {
-      const { result } = renderRequest()
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
-      const staleSetAmount = result.current?.setAmount
-      mockStatuses["LIGHTNING-1"] = CardCollateralDepositIntentStatus.Processing
-      act(() => result.current?.onPageShown?.(false))
-      await settle()
+    it('ignores an amount set by a handler from before it', async () => {
+      const { result } = renderRequest();
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
+      const staleSetAmount = result.current?.setAmount;
+      mockStatuses['LIGHTNING-1'] = CardCollateralDepositIntentStatus.Processing;
+      act(() => result.current?.onPageShown?.(false));
+      await settle();
 
-      act(() => staleSetAmount?.(TWENTY_CENTS))
-      await settle()
+      act(() => staleSetAmount?.(TWENTY_CENTS));
+      await settle();
 
-      expect(result.current?.settlementAmount?.amount).toBe(100)
-      expect(mockCreate).toHaveBeenCalledTimes(1)
-      expect(result.current?.canSetAmount).toBe(false)
-    })
+      expect(result.current?.settlementAmount?.amount).toBe(100);
+      expect(mockCreate).toHaveBeenCalledTimes(1);
+      expect(result.current?.canSetAmount).toBe(false);
+    });
 
     it("closes both pages on a status this build doesn't know", async () => {
-      const { result } = await renderPaid("SOMETHING_NEW")
+      const { result } = await renderPaid('SOMETHING_NEW');
 
-      expect(result.current?.state).toBe(PaymentRequestState.Error)
-      expect(result.current?.onchainState).toBe(PaymentRequestState.Error)
-      expect(result.current?.errorMessage).toBe("Contact support")
-      expect(result.current?.info).toBeUndefined()
-      expect(result.current?.retryInvoice).toBeUndefined()
-    })
-  })
+      expect(result.current?.state).toBe(PaymentRequestState.Error);
+      expect(result.current?.onchainState).toBe(PaymentRequestState.Error);
+      expect(result.current?.errorMessage).toBe('Contact support');
+      expect(result.current?.info).toBeUndefined();
+      expect(result.current?.retryInvoice).toBeUndefined();
+    });
+  });
 
-  describe("a refused mint", () => {
-    it("is offered again for that deposit alone", async () => {
+  describe('a refused mint', () => {
+    it('is offered again for that deposit alone', async () => {
       mockCreate.mockResolvedValueOnce({
-        error: { code: "UNEXPECTED", message: "Refused" },
-      })
-      const { result } = renderRequest()
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
+        error: { code: 'UNEXPECTED', message: 'Refused' },
+      });
+      const { result } = renderRequest();
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
 
-      expect(result.current?.state).toBe(PaymentRequestState.Error)
-      expect(result.current?.retryOnchainAddress).toBeUndefined()
-      act(() => result.current?.retryInvoice?.())
-      await settle()
+      expect(result.current?.state).toBe(PaymentRequestState.Error);
+      expect(result.current?.retryOnchainAddress).toBeUndefined();
+      act(() => result.current?.retryInvoice?.());
+      await settle();
 
-      expect(methodsMinted()).toEqual([Lightning, Lightning])
-      expect(result.current?.state).toBe(PaymentRequestState.Created)
-    })
+      expect(methodsMinted()).toEqual([Lightning, Lightning]);
+      expect(result.current?.state).toBe(PaymentRequestState.Created);
+    });
 
     it("isn't offered while too many top-ups wait, and says so", async () => {
       mockCreate.mockResolvedValueOnce({
-        error: { code: "TOO_MANY_PENDING_DEPOSIT_INTENTS", message: "Too many" },
-      })
-      const { result } = renderRequest()
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
+        error: { code: 'TOO_MANY_PENDING_DEPOSIT_INTENTS', message: 'Too many' },
+      });
+      const { result } = renderRequest();
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
 
-      expect(result.current?.retryInvoice).toBeUndefined()
-      expect(result.current?.errorMessage).toBe("Too many top-ups")
-    })
+      expect(result.current?.retryInvoice).toBeUndefined();
+      expect(result.current?.errorMessage).toBe('Too many top-ups');
+    });
 
-    it("reads a refused address as failed, with its own message", async () => {
-      const { result } = renderRequest()
-      mockCreate.mockResolvedValueOnce({ error: { code: "UNEXPECTED", message: "No" } })
-      act(() => result.current?.onPageShown?.(true))
-      act(() => result.current?.setAmount(TEN_CENTS))
-      await settle()
+    it('reads a refused address as failed, with its own message', async () => {
+      const { result } = renderRequest();
+      mockCreate.mockResolvedValueOnce({ error: { code: 'UNEXPECTED', message: 'No' } });
+      act(() => result.current?.onPageShown?.(true));
+      act(() => result.current?.setAmount(TEN_CENTS));
+      await settle();
 
-      expect(result.current?.onchainAddressFailed).toBe(true)
-      expect(result.current?.onchainErrorMessage).toBe("Could not load the address")
-      expect(typeof result.current?.retryOnchainAddress).toBe("function")
-    })
-  })
+      expect(result.current?.onchainAddressFailed).toBe(true);
+      expect(result.current?.onchainErrorMessage).toBe('Could not load the address');
+      expect(typeof result.current?.retryOnchainAddress).toBe('function');
+    });
+  });
 
   it("names its type as the Lightning invoice, on the screen's first page", () => {
-    expect(renderRequest().result.current?.type).toBe(Invoice.Lightning)
-  })
-})
+    expect(renderRequest().result.current?.type).toBe(Invoice.Lightning);
+  });
+});
