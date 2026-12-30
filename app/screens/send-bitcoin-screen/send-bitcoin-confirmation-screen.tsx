@@ -76,7 +76,7 @@ import { useSettledSendHold } from "./settled-send-hold"
 import { SendHero } from "./send-hero"
 import { useSendBalances } from "./hooks/use-send-wallets"
 import { useReviewErrorSheet } from "./hooks/use-review-error-sheet"
-import { PaymentSendExtraInfo } from "./payment-details/index.types"
+import { PaymentDetail, PaymentSendExtraInfo } from "./payment-details/index.types"
 import { useReviewFeeText } from "./review/use-review-fee-text"
 import { usePaymentFailure } from "./review/use-payment-failure"
 import { useReviewQuote } from "./review/use-review-quote"
@@ -104,6 +104,20 @@ gql`
 `
 
 type Props = { route: RouteProp<RootStackParamList, "sendBitcoinConfirmation"> }
+
+/** Custodial sends carry the payout speed, self-custodial ones the SDK tier; each rail
+ *  has its own broadcast windows. */
+const onchainPriority = (
+  paymentDetail: PaymentDetail<WalletCurrency>,
+): { tier: FeeTierOption; etaMinutes: number } | undefined => {
+  if (paymentDetail.paymentType !== "onchain") return undefined
+  const tier = paymentDetail.feeTier ?? feeTierFromPayoutSpeed(paymentDetail.payoutSpeed)
+  if (!tier) return undefined
+  const etaMinutes = (paymentDetail.feeTier ? ETA_MINUTES : CUSTODIAL_PAYOUT_ETA_MINUTES)[
+    tier
+  ]
+  return etaMinutes === undefined ? undefined : { tier, etaMinutes }
+}
 
 // eslint-disable-next-line max-lines-per-function -- review, the send and Sent share one component; splitting it solely to meet the line cap is a refactor of its own
 const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
@@ -662,15 +676,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     displayAmount: convertMoneyAmount(sendingWalletBalance, DisplayCurrency),
   })
 
-  /** Custodial sends carry the payout speed, self-custodial ones the SDK tier; each rail
-   *  has its own broadcast windows. */
-  const priorityTier: FeeTierOption | undefined =
-    paymentType === "onchain"
-      ? paymentDetail.feeTier ?? feeTierFromPayoutSpeed(paymentDetail.payoutSpeed)
-      : undefined
-  const priorityEtaMinutes =
-    priorityTier &&
-    (paymentDetail.feeTier ? ETA_MINUTES : CUSTODIAL_PAYOUT_ETA_MINUTES)[priorityTier]
+  const priority = onchainPriority(paymentDetail)
 
   const isFeeLoading = fee.status === "loading" || fee.status === "unset"
   const isMaxFee = fee.status === "error" && Boolean(fee.amount)
@@ -692,11 +698,11 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   const feeValue = isFeeFailed ? "—" : `${feeDisplayText}${isMaxFee ? " *" : ""}`
 
   const detailItems = [
-    ...(priorityTier && priorityEtaMinutes !== undefined
+    ...(priority
       ? [
           {
             label: LL.SendBitcoinScreen.feeTier(),
-            value: `${tierLabels[priorityTier]} ~ ${formatEta(priorityEtaMinutes, locale)}`,
+            value: `${tierLabels[priority.tier]} ~ ${formatEta(priority.etaMinutes, locale)}`,
           },
         ]
       : []),
