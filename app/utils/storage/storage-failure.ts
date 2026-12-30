@@ -29,7 +29,7 @@ export type StorageFailure = (typeof StorageFailure)[keyof typeof StorageFailure
 
 /** Exported so the spec asserts against this value rather than restating it: two copies of
  *  the same fact drift, and the drift is exactly what the pin exists to catch. */
-export const PINNED_ASYNC_STORAGE_VERSION = '2.2.0';
+export const PINNED_ASYNC_STORAGE_VERSION = '3.1.1';
 
 /** What a storage write answers with. The boolean alone loses the one thing the user can
  *  act on, a full disk, so the kind travels with it. Null unless the write failed. */
