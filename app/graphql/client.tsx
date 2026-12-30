@@ -71,16 +71,24 @@ const getAuthorizationHeader = (token: string): string => {
   return `Bearer ${token}`;
 };
 
+/** The session token a request went out with, which may be another saved account's. */
+const requestTokenOf = (operation: ApolloLink.Operation): string => {
+  const headers = operation.getContext().headers as { authorization?: string } | undefined;
+  return headers?.authorization?.replace(/^Bearer /, '') ?? '';
+};
+
 const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
   const { appConfig } = useAppConfig();
   const effectiveToken = useEffectiveAuthToken();
 
-  const [networkError, setNetworkError] = useState<ErrorLike | undefined>(undefined);
-  const hasNetworkErrorRef = useRef<boolean>(false);
+  /** The error with the token its request used, so that a 401 ends only that session. */
+  const [networkFailure, setNetworkFailure] = useState<{ error: ErrorLike; token: string }>();
+  /** The session of the error waiting to be handled, or undefined when there is none. */
+  const pendingFailureTokenRef = useRef<string | undefined>(undefined);
 
   const clearNetworkError = useCallback(() => {
-    setNetworkError(undefined);
-    hasNetworkErrorRef.current = false;
+    setNetworkFailure(undefined);
+    pendingFailureTokenRef.current = undefined;
   }, []);
 
   const [apolloClient, setApolloClient] = useState<{
@@ -169,7 +177,7 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
           }
         });
 
-      const errorLink = new ErrorLink(({ error }) => {
+      const errorLink = new ErrorLink(({ error, operation }) => {
         // graphqlErrors should be managed locally
         if (CombinedGraphQLErrors.is(error)) {
           logGraphQLErrors(error.errors);
@@ -182,9 +190,15 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
         // biome-ignore lint/suspicious/noConsole: deliberate network error report, asserted by the spec
         console.log(`[Network error]: ${error}`);
         recordBlinkServiceTransportError(error);
-        if (!hasNetworkErrorRef.current) {
-          setNetworkError(error);
-          hasNetworkErrorRef.current = true;
+        const requestToken = requestTokenOf(operation);
+        const pendingToken = pendingFailureTokenRef.current;
+        const isNonePending = pendingToken === undefined;
+        // two sessions can fail at the same time, and the active one must not go unnoticed
+        const isActiveBehindAnother =
+          !cancelled && requestToken === token && pendingToken !== requestToken;
+        if (isNonePending || isActiveBehindAnother) {
+          setNetworkFailure({ error, token: requestToken });
+          pendingFailureTokenRef.current = requestToken;
         }
       });
 
@@ -359,9 +373,9 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
             <HideAmountContainer>
               <NetworkErrorContextProvider
                 value={{
-                  networkError,
+                  networkError: networkFailure?.error,
                   clearNetworkError,
-                  token: appConfig.token,
+                  token: networkFailure?.token,
                 }}
               >
                 <MessagingContainer />

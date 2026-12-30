@@ -9,6 +9,7 @@ import {
   useAccountDefaultWalletLazyQuery,
   useRealtimePriceQuery,
   useSendBitcoinDestinationQuery,
+  useUsernameAvailableLazyQuery,
 } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useAppConfig, useDisplayCurrency } from '@app/hooks';
@@ -84,6 +85,10 @@ gql`
     }
   }
 
+  query usernameAvailable($username: Username!) {
+    usernameAvailable(username: $username)
+  }
+
   query accountDefaultWallet($walletCurrency: WalletCurrency, $username: Username!) {
     accountDefaultWallet(walletCurrency: $walletCurrency, username: $username) {
       id
@@ -149,6 +154,13 @@ const matchCheck = (
   );
 };
 
+/** What makes the lookup in flight outdated: new text, or another lookup. */
+const SUPERSEDING_ACTIONS: ReadonlySet<SendBitcoinActions> = new Set([
+  SendBitcoinActions.SetUnparsedDestination,
+  SendBitcoinActions.SetUnparsedPastedDestination,
+  SendBitcoinActions.SetValidating,
+]);
+
 const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   const styles = usestyles();
   const {
@@ -163,10 +175,17 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   const { sdk, connectedAccountId } = useSelfCustodialWallet();
   const sparkNetwork = useSparkNetwork();
 
-  const [destinationState, dispatchDestinationStateAction] = useReducer(
+  const [destinationState, dispatch] = useReducer(
     sendBitcoinDestinationReducer,
     defaultDestinationState,
   );
+
+  /** Grows each time a lookup in flight is superseded, so that its late answer is dropped. */
+  const lookupIdRef = useRef(0);
+  const dispatchDestinationStateAction = useCallback((action: SendBitcoinDestinationAction) => {
+    if (SUPERSEDING_ACTIONS.has(action.type)) lookupIdRef.current += 1;
+    dispatch(action);
+  }, []);
 
   const activeInputRef = useRef<TInputType>(InputType.Search);
   // mirrors activeInputRef for rendering; the ref stays for reads in handlers and effects
@@ -214,6 +233,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   const [accountDefaultWalletQuery] = useAccountDefaultWalletLazyQuery({
     fetchPolicy: 'no-cache',
   });
+  const [usernameAvailableQuery] = useUsernameAvailableLazyQuery({ fetchPolicy: 'no-cache' });
 
   const [matchingContacts, setMatchingContacts] = useState<UserContact[]>([]);
 
@@ -260,7 +280,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     setGoToNextScreenWhenValid(false);
     setSelectedId('');
     updateMatchingContacts('');
-  }, [updateMatchingContacts]);
+  }, [dispatchDestinationStateAction, updateMatchingContacts]);
 
   const willInitiateValidation = useCallback(() => {
     if (!bitcoinNetwork || !wallets || !contacts) {
@@ -272,7 +292,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
       payload: {},
     });
     return true;
-  }, [bitcoinNetwork, wallets, contacts]);
+  }, [dispatchDestinationStateAction, bitcoinNetwork, wallets, contacts]);
 
   const parseValidPhone = useCallback(
     (input: string) => {
@@ -283,7 +303,10 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   );
 
   const validateDestination = useCallback(
-    async (rawInput: string) => {
+    async (rawInput: string, lookupId: number) => {
+      const isSuperseded = () => lookupId !== lookupIdRef.current;
+      if (isSuperseded()) return;
+
       // extra check for typescript even though these were checked in willInitiateValidation
       if (!bitcoinNetwork || !wallets || !contacts) {
         return;
@@ -322,7 +345,9 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
         },
         { sdk, network: sparkNetwork, accountId: connectedAccountId },
         lnAddressHostname,
+        usernameAvailableQuery,
       );
+      if (isSuperseded()) return;
       logParseDestinationResult(wrappedDestination);
 
       if (isMerchantChoiceDestination(wrappedDestination)) {
@@ -422,6 +447,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     [
       navigation,
       accountDefaultWalletQuery,
+      usernameAvailableQuery,
       dispatchDestinationStateAction,
       destinationState,
       contactHandleSet,
@@ -493,7 +519,8 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   // setTimeout here allows for the main JS thread to update the UI before the long validateDestination call
   const waitAndValidateDestination = useCallback(
     (input: string) => {
-      setTimeout(() => validateDestination(input), 0);
+      const lookupId = lookupIdRef.current;
+      setTimeout(() => validateDestination(input, lookupId), 0);
     },
     [validateDestination],
   );
@@ -574,7 +601,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
       payload: { unparsedDestination: '' },
     });
     navigation.navigate('scanningQRCode');
-  }, [navigation]);
+  }, [dispatchDestinationStateAction, navigation]);
 
   useEffect(() => {
     if (route.params?.scanPressed) {
@@ -640,6 +667,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     }
   }, [
     destinationState.destinationState,
+    dispatchDestinationStateAction,
     onFocusedInput,
     updateMatchingContacts,
     willInitiateValidation,
@@ -690,6 +718,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     },
     [
       destinationState.destinationState,
+      dispatchDestinationStateAction,
       lnAddressHostname,
       parseValidPhone,
       onFocusedInput,
@@ -995,13 +1024,17 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
     if (!defaultPhoneInputInfo) return;
     if (activeInputRef.current === InputType.Search) return;
 
-    if (
-      destinationState.destinationState === DestinationState.Validating ||
-      destinationState.destinationState === DestinationState.Pasting
-    )
-      return;
-
     const { rawPhoneNumber } = defaultPhoneInputInfo;
+
+    /** A number already handed over stays while the field only rewrites it, as a paste does.
+     *  Once the field holds another one, digits or country, the check in flight is dropped. */
+    const isNumberHandedOver =
+      destinationState.destinationState === DestinationState.Validating ||
+      destinationState.destinationState === DestinationState.Pasting;
+    const handedOverNumber = parseValidPhone(destinationState.unparsedDestination)?.number;
+    const isSameNumber = parseValidPhone(rawPhoneNumber)?.number === handedOverNumber;
+    if (isNumberHandedOver && isSameNumber) return;
+
     const rawInput = `+${defaultPhoneInputInfo?.countryCallingCode}${rawPhoneNumber}`;
 
     handleChangeText(rawInput);

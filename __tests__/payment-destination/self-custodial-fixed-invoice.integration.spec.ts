@@ -118,6 +118,7 @@ const resolveInvoice = (invoice: string) =>
     },
     { sdk, network: SparkNetwork.Mainnet, accountId: null },
     'blink.sv',
+    jest.fn() as never,
   );
 
 const paymentDetailFor = async (invoice: string, currency: WalletCurrency) => {

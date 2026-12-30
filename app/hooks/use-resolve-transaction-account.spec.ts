@@ -1,3 +1,7 @@
+import type { ApolloClient } from '@apollo/client';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
+import { TransactionOwnershipProbeDocument } from '@app/graphql/generated';
+import { markNetworkFailure } from '@app/graphql/transport-error';
 import {
   OWNERSHIP_PROBE_TX_COUNT,
   ProbeNetworkError,
@@ -17,7 +21,16 @@ const mockToastShow = jest.fn();
 const mockRecordError = jest.fn();
 const mockCrashlyticsLog = jest.fn();
 
-let mockClient: Record<string, unknown> = {};
+/** A new object each time: the hook tells a rebuilt Apollo client by its identity. */
+const createClient = () =>
+  ({
+    query: ({ query, ...options }: { query: unknown }) =>
+      query === TransactionOwnershipProbeDocument
+        ? mockProbeOwnership(options)
+        : mockProbeWallet(options),
+  }) as unknown as ApolloClient;
+
+let mockClient: ApolloClient;
 jest.mock('@apollo/client/react', () => ({
   ...jest.requireActual('@apollo/client/react'),
   useApolloClient: () => mockClient,
@@ -26,12 +39,6 @@ jest.mock('@apollo/client/react', () => ({
 let mockIsAuthed = true;
 jest.mock('@app/graphql/is-authed-context', () => ({
   useIsAuthed: () => mockIsAuthed,
-}));
-
-jest.mock('@app/graphql/generated', () => ({
-  ...jest.requireActual('@app/graphql/generated'),
-  useTransactionOwnershipProbeLazyQuery: () => [mockProbeOwnership],
-  useTransactionByIdForWalletLazyQuery: () => [mockProbeWallet],
 }));
 
 let mockActiveToken = 'token-active';
@@ -74,13 +81,13 @@ jest.mock('@react-native-firebase/crashlytics', () =>
 const TXID = 'tx-target';
 
 type ProbeOptions = {
-  context?: { headers: { authorization: string } };
+  context: { headers?: { authorization: string } };
   variables: { walletId?: string; txId?: string; first?: number };
   fetchPolicy: string;
 };
 
 const tokenOf = (options: ProbeOptions): string | undefined =>
-  options.context?.headers.authorization.replace('Bearer ', '');
+  options.context.headers?.authorization.replace('Bearer ', '');
 
 const ownershipResult = ({
   txIds = [],
@@ -110,13 +117,12 @@ const walletHit = {
 
 const walletMiss = {
   data: undefined,
-  error: { message: 'not found', graphQLErrors: [{ message: 'not found' }] },
+  error: new CombinedGraphQLErrors({ errors: [{ message: 'not found' }] }),
 };
 
-const networkFailure = {
-  data: undefined,
-  error: { message: 'fetch failed', networkError: new Error('fetch failed') },
-};
+const fetchFailed = new Error('fetch failed');
+markNetworkFailure(fetchFailed);
+const networkFailure = { data: undefined, error: fetchFailed };
 
 const profileA = {
   token: 'token-active',
@@ -146,7 +152,7 @@ const profileC = {
   selected: false,
 };
 
-/** Routes ownership probes by the Bearer token: active probes carry no context. */
+/** Routes ownership probes by the Bearer token: active probes carry no token. */
 const setOwnershipByToken = (
   resultsByToken: Record<string, ReturnType<typeof ownershipResult> | typeof networkFailure>,
   activeResult?: ReturnType<typeof ownershipResult> | typeof networkFailure,
@@ -170,7 +176,7 @@ const renderResolver = async (
 describe('useResolveTransactionAccount', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockClient = {};
+    mockClient = createClient();
     mockIsAuthed = true;
     mockActiveToken = 'token-active';
     mockSaveToken.mockResolvedValue(undefined);
@@ -200,7 +206,7 @@ describe('useResolveTransactionAccount', () => {
     // Materialization runs against the active account: cache-writing, no Bearer override
     const walletCall = mockProbeWallet.mock.calls[0][0];
     expect(walletCall.fetchPolicy).toBe('network-only');
-    expect(walletCall.context).toBeUndefined();
+    expect(walletCall.context.headers).toBeUndefined();
   });
 
   it('resolves via the per-wallet probe when the tx is older than the list window', async () => {
@@ -249,7 +255,7 @@ describe('useResolveTransactionAccount', () => {
     mockProbeWallet.mockResolvedValue(walletHit);
     mockSaveToken.mockClear();
     mockActiveToken = 'token-b';
-    mockClient = {};
+    mockClient = createClient();
     await rerender({ txid: TXID, hasTx: false });
 
     await waitFor(() => expect(result.current.status).toBe('resolved'));
@@ -276,7 +282,7 @@ describe('useResolveTransactionAccount', () => {
     // The rebuilt client arrives; the tx is now in the active account.
     setOwnershipByToken({}, ownershipResult({ txIds: [TXID] }));
     mockProbeWallet.mockResolvedValue(walletHit);
-    mockClient = {};
+    mockClient = createClient();
     await rerender({ txid: TXID, hasTx: false });
 
     await waitFor(() => expect(result.current.status).toBe('resolved'));
@@ -360,7 +366,7 @@ describe('useResolveTransactionAccount', () => {
     const foreignCalls = mockProbeOwnership.mock.calls.filter((call) => tokenOf(call[0]));
     expect(foreignCalls.length).toBeGreaterThan(0);
     for (const [options] of foreignCalls) {
-      expect(options.context?.headers.authorization).toMatch(/^Bearer token-/);
+      expect(options.context.headers?.authorization).toMatch(/^Bearer token-/);
     }
   });
 
@@ -412,7 +418,7 @@ describe('useResolveTransactionAccount', () => {
     // Rebuilt client, but the newly-active account no longer reports the tx
     // while the (now inactive) profile B still would — must not switch again.
     mockActiveToken = 'token-b';
-    mockClient = {};
+    mockClient = createClient();
     await rerender({ txid: TXID, hasTx: false });
 
     await waitFor(() => expect(result.current.status).toBe('probeFailed'));
@@ -604,7 +610,7 @@ describe('useResolveTransactionAccount', () => {
 describe('useResolveTransactionAccount non-Error failures', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockClient = {};
+    mockClient = createClient();
     mockIsAuthed = true;
     mockActiveToken = 'token-active';
     mockProbeWallet.mockResolvedValue(walletMiss);
@@ -627,36 +633,33 @@ describe('probeAccountForTransaction', () => {
   });
 
   it('asks the ownership probe for the most recent 30 transactions', async () => {
-    const probeOwnership = jest.fn().mockResolvedValue(ownershipResult({ txIds: [TXID] }));
-    const probeWallet = jest.fn().mockResolvedValue(walletMiss);
+    mockProbeOwnership.mockResolvedValue(ownershipResult({ txIds: [TXID] }));
 
     const outcome = await probeAccountForTransaction({
+      client: createClient(),
       txid: TXID,
       token: 'token-b',
-      probeOwnership,
-      probeWallet,
     });
 
     expect(OWNERSHIP_PROBE_TX_COUNT).toBe(30);
     expect(outcome).toEqual({ found: true });
-    expect(probeOwnership).toHaveBeenCalledWith({
+    expect(mockProbeOwnership).toHaveBeenCalledWith({
       variables: { first: 30 },
       fetchPolicy: 'no-cache',
       errorPolicy: 'all',
-      context: { headers: { authorization: 'Bearer token-b' } },
+      context: {
+        headers: { authorization: 'Bearer token-b' },
+        queryDeduplication: false,
+      },
     });
     // A foreign list hit is enough; no wallet probe is needed.
-    expect(probeWallet).not.toHaveBeenCalled();
+    expect(mockProbeWallet).not.toHaveBeenCalled();
   });
 
   it('throws a ProbeNetworkError carrying the ownership error message', async () => {
-    const probeOwnership = jest.fn().mockResolvedValue(networkFailure);
+    mockProbeOwnership.mockResolvedValue(networkFailure);
 
-    const failure = probeAccountForTransaction({
-      txid: TXID,
-      probeOwnership,
-      probeWallet: jest.fn(),
-    });
+    const failure = probeAccountForTransaction({ client: createClient(), txid: TXID });
 
     await expect(failure).rejects.toBeInstanceOf(ProbeNetworkError);
     await expect(failure).rejects.toMatchObject({

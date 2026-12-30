@@ -1349,6 +1349,10 @@
       "kind": "none",
       "reason": "same screen as home-033, whose frame shows it; not photographed on its own"
     },
+    "home-108": {
+      "kind": "none",
+      "reason": "same screen as home-002, whose frame shows it; not photographed on its own"
+    },
     "map-004": {
       "kind": "failed",
       "reason": "The btcMapPlacesEnabled remote flag comes from Firebase Remote Config and cannot be turned off from the simulator."
@@ -2177,6 +2181,10 @@
       "kind": "none",
       "reason": "same screen as receive-021, whose frame shows it; not photographed on its own"
     },
+    "receive-083": {
+      "kind": "none",
+      "reason": "same screen as receive-009, whose frame shows it; not photographed on its own"
+    },
     "security-007": {
       "kind": "failed",
       "reason": "Biometrics cannot be enrolled on the simulator by Detox, so a biometric cold start cannot be produced."
@@ -2917,6 +2925,14 @@
       "kind": "none",
       "reason": "same screen as send-040, whose frame shows it; not photographed on its own"
     },
+    "send-177": {
+      "kind": "none",
+      "reason": "same screen as send-041, whose frame shows it; not photographed on its own"
+    },
+    "send-178": {
+      "kind": "none",
+      "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
+    },
     "settings-004": {
       "kind": "failed",
       "reason": "The non-custodial banner shows the Lightning address the LNURL server registers through the SDK; this debug build has no BREEZ_API_KEY, so the Breez Spark SDK never initialises (SDK init failed: BREEZ_API_KEY is not configured for this build) and the non-custodial wallet stays in its error state, so Settings shows no banner; a capture needs BREEZ_API_KEY and SPARK_TOKEN_IDENTIFIER for regtest in .env.local and a rebuild."
@@ -3225,6 +3241,10 @@
       "kind": "none",
       "reason": "same screen as settings-040, whose frame shows it; not photographed on its own"
     },
+    "settings-119": {
+      "kind": "none",
+      "reason": "a screen reader is heard, not seen: the row looks the same with and without one"
+    },
     "transactions-015": {
       "kind": "failed",
       "reason": "Needs a second saved account on the device; the mock has a single user."
@@ -3408,6 +3428,10 @@
     "transactions-061": {
       "kind": "none",
       "reason": "not photographed on its own yet"
+    },
+    "transactions-062": {
+      "kind": "none",
+      "reason": "same screen as transactions-016, whose frame shows it; not photographed on its own"
     }
   }
 }

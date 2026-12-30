@@ -1,13 +1,23 @@
-import { Network } from '@app/graphql/generated';
+import { ApolloClient, ApolloLink, type DefaultContext, InMemoryCache } from '@apollo/client';
+import { RetryLink } from '@apollo/client/link/retry';
+import {
+  Network,
+  UsernameAvailableDocument,
+  type UsernameAvailableQueryVariables,
+} from '@app/graphql/generated';
 import { parseDestination } from '@app/screens/send-bitcoin-screen/payment-destination';
 import { InvalidDestinationReason } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
-import { resolveDestination } from '@app/screens/send-bitcoin-screen/payment-destination/resolve-destination';
+import {
+  resolveDestination,
+  USERNAME_LOOKUP_TIMEOUT_MS,
+} from '@app/screens/send-bitcoin-screen/payment-destination/resolve-destination';
 import { saveIssuedOnchainAddress } from '@app/self-custodial/storage/onchain-address';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
 import { it } from '@jest/globals';
 import { getParams } from 'js-lnurl';
 import { requestPayServiceParams } from 'lnurl-pay';
+import { Observable } from 'rxjs';
 
 // Real parser + LNURL resolution; only the network boundaries are mocked.
 jest.mock('js-lnurl', () => ({
@@ -38,6 +48,11 @@ jest.mock('@app/self-custodial/payment-details/wrap-destination', () => ({
 jest.mock('@app/screens/send-bitcoin-screen/payment-details', () => ({
   createIntraledgerPaymentDetails: jest.fn(),
   createLnurlPaymentDetails: jest.fn(),
+}));
+
+const mockReportError = jest.fn();
+jest.mock('@app/utils/error-logging', () => ({
+  reportError: (...args: unknown[]) => mockReportError(...args),
 }));
 
 const mockStore = new Map<string, string>();
@@ -96,6 +111,7 @@ describe('resolveDestination (integration: real parser)', () => {
       },
       { sdk: fakeSdk, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
+      jest.fn() as never,
     );
 
     expect(result.valid).toBe(true);
@@ -124,6 +140,7 @@ describe('resolveDestination (integration: real parser)', () => {
       },
       { sdk: fakeSdk, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
+      jest.fn() as never,
     );
 
     expect(result.valid && result.validDestination.paymentType).toBe(PaymentType.Lnurl);
@@ -145,6 +162,7 @@ describe('resolveDestination (integration: real parser)', () => {
       },
       { sdk: null, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
+      jest.fn() as never,
     );
 
     expect(result.valid && result.validDestination.paymentType).toBe(PaymentType.Intraledger);
@@ -166,6 +184,7 @@ describe('resolveDestination (integration: real parser)', () => {
       },
       { sdk: null, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
+      jest.fn() as never,
     );
 
     expect(result.valid).toBe(true);
@@ -187,6 +206,7 @@ describe('resolveDestination (integration: real parser)', () => {
       },
       { sdk: null, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
+      jest.fn() as never,
     );
 
     expect(result.valid).toBe(true);
@@ -216,6 +236,7 @@ describe('resolveDestination (integration: real parser)', () => {
       },
       { sdk: fakeSdk, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
+      jest.fn() as never,
     );
 
     expect(result.valid).toBe(true);
@@ -239,6 +260,7 @@ describe('resolveDestination (integration: real parser)', () => {
       },
       { sdk: fakeSdk, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
+      jest.fn() as never,
     );
 
     expect(result.valid).toBe(false);
@@ -292,6 +314,7 @@ describe("resolveDestination (integration: the wallet's own on-chain address)", 
       },
       { sdk: { id: 'sdk' } as never, network: mockSparkNetwork.Mainnet, accountId },
       'blink.sv',
+      jest.fn() as never,
     );
 
   beforeEach(async () => {
@@ -341,5 +364,264 @@ describe("resolveDestination (integration: the wallet's own on-chain address)", 
     const result = await resolveAs('account-a', externalAddress);
 
     expect(result.valid).toBe(true);
+  });
+});
+
+/**
+ * A name nobody holds and an address server that failed look the same from the LNURL
+ * reply, so the backend is what tells them apart, for both kinds of sender.
+ */
+describe('resolveDestination (integration: a username that does not resolve)', () => {
+  const lnAddressHostname = 'blink.sv';
+
+  const custodial = { sdk: null, network: mockSparkNetwork.Regtest, accountId: null };
+  const selfCustodial = {
+    sdk: { id: 'sdk' } as never,
+    network: mockSparkNetwork.Regtest,
+    accountId: 'sc-account-1',
+  };
+  const senders = [
+    { sender: 'custodial', session: custodial },
+    { sender: 'self-custodial', session: selfCustodial },
+  ];
+
+  /** What the app's fetcher throws for an HTTP 200 `{ status: 'ERROR' }` reply, which is
+   *  how the address server answers for a name it does not know. */
+  const unknownUser = Object.assign(new Error("Couldn't find user 'nobody_here'."), {
+    isLnurlServiceFailure: true,
+  });
+  const serverUnavailable = Object.assign(new Error('Request failed with status code 503'), {
+    request: {},
+    response: { status: 503 },
+  });
+  const timeout = Object.assign(new Error('timeout of 10000ms exceeded'), { request: {} });
+  const notFound = Object.assign(new Error('Request failed with status code 404'), {
+    request: {},
+    response: { status: 404 },
+  });
+
+  const nameIsFree = async () => ({ data: { usernameAvailable: true } });
+  const nameIsTaken = async () => ({ data: { usernameAvailable: false } });
+  const backendError = async () => ({
+    data: { usernameAvailable: null },
+    error: new Error('Unexpected error'),
+  });
+  const backendDown = async () => {
+    throw new Error('Network request failed');
+  };
+
+  type QueryOptions = {
+    variables: UsernameAvailableQueryVariables;
+    context?: DefaultContext;
+  };
+
+  const resolveAs = async (
+    session: typeof custodial | typeof selfCustodial,
+    rawInput: string,
+    usernameAvailable: (options: QueryOptions) => Promise<unknown>,
+  ) => {
+    const usernameAvailableQuery = jest.fn(usernameAvailable);
+    const result = await resolveDestination(
+      {
+        rawInput,
+        myWalletIds: ['my-wallet-id'],
+        bitcoinNetwork: Network.Mainnet,
+        lnurlDomains: [lnAddressHostname, 'pay.blink.sv'],
+        accountDefaultWalletQuery: jest.fn().mockResolvedValue({ data: undefined }) as never,
+      },
+      session,
+      lnAddressHostname,
+      usernameAvailableQuery as never,
+    );
+    return { result, usernameAvailableQuery };
+  };
+
+  const invalid = (invalidReason: string, handle: string) =>
+    expect.objectContaining({
+      valid: false,
+      invalidReason,
+      invalidPaymentDestination: expect.objectContaining({
+        paymentType: PaymentType.Intraledger,
+        handle,
+      }),
+    });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockParseSparkAddress.mockResolvedValue(null);
+    mockWrapDestination.mockImplementation((result) => result);
+    mockGetParams.mockResolvedValue({} as never);
+  });
+
+  it.each(['+50370000000', '50370000000', '0050370000000'])(
+    'asks the backend about the phone number %s for a self-custodial sender',
+    async (phone) => {
+      mockRequestPayServiceParams.mockRejectedValue(serverUnavailable);
+
+      const { result, usernameAvailableQuery } = await resolveAs(selfCustodial, phone, nameIsTaken);
+
+      expect(usernameAvailableQuery).toHaveBeenCalledTimes(1);
+      expect(result).toMatchObject({
+        valid: false,
+        invalidReason: InvalidDestinationReason.DestinationUnverifiable,
+      });
+    },
+  );
+
+  describe.each(senders)('$sender sender', ({ session }) => {
+    it.each([
+      { name: 'the address server says so', failure: unknownUser },
+      { name: 'the address server is unavailable', failure: serverUnavailable },
+      { name: 'the address server times out', failure: timeout },
+    ])('says a free name does not exist when $name', async ({ failure }) => {
+      mockRequestPayServiceParams.mockRejectedValue(failure);
+
+      const { result, usernameAvailableQuery } = await resolveAs(
+        session,
+        'nobody_here@blink.sv',
+        nameIsFree,
+      );
+
+      expect(result).toEqual(invalid(InvalidDestinationReason.UsernameDoesNotExist, 'nobody_here'));
+      expect(usernameAvailableQuery).toHaveBeenCalledWith({
+        variables: { username: 'nobody_here' },
+        context: { queryDeduplication: false },
+      });
+    });
+
+    it.each([
+      { name: 'the name is taken', usernameAvailable: nameIsTaken },
+      { name: 'the backend answers with an error', usernameAvailable: backendError },
+      { name: 'the backend is down', usernameAvailable: backendDown },
+    ])('says it could not check the name when $name', async ({ usernameAvailable }) => {
+      mockRequestPayServiceParams.mockRejectedValue(serverUnavailable);
+
+      const { result } = await resolveAs(session, 'alice@blink.sv', usernameAvailable);
+
+      expect(result).toEqual(invalid(InvalidDestinationReason.DestinationUnverifiable, 'alice'));
+    });
+
+    it('stops waiting for a backend that never answers', async () => {
+      mockRequestPayServiceParams.mockRejectedValue(serverUnavailable);
+      jest.useFakeTimers();
+      try {
+        const pending = resolveAs(session, 'alice@blink.sv', () => new Promise(() => {}));
+        await jest.advanceTimersByTimeAsync(USERNAME_LOOKUP_TIMEOUT_MS);
+
+        const { result } = await pending;
+        expect(result).toEqual(invalid(InvalidDestinationReason.DestinationUnverifiable, 'alice'));
+        expect(mockReportError).toHaveBeenCalledWith(
+          'Username lookup',
+          new Error(`Username lookup timed out after ${USERNAME_LOOKUP_TIMEOUT_MS}ms`),
+        );
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('says a name no account can have does not exist, without asking the backend', async () => {
+      mockRequestPayServiceParams.mockRejectedValue(unknownUser);
+
+      const { result, usernameAvailableQuery } = await resolveAs(
+        session,
+        '_nobody@blink.sv',
+        backendError,
+      );
+
+      expect(result).toEqual(invalid(InvalidDestinationReason.UsernameDoesNotExist, '_nobody'));
+      expect(usernameAvailableQuery).not.toHaveBeenCalled();
+    });
+
+    it('takes a 404 from the address server as an answer', async () => {
+      mockRequestPayServiceParams.mockRejectedValue(notFound);
+
+      const { result, usernameAvailableQuery } = await resolveAs(
+        session,
+        'nobody_here@blink.sv',
+        nameIsTaken,
+      );
+
+      expect(result).toEqual(invalid(InvalidDestinationReason.UsernameDoesNotExist, 'nobody_here'));
+      expect(usernameAvailableQuery).not.toHaveBeenCalled();
+    });
+
+    it('does not ask about an address on another domain', async () => {
+      mockRequestPayServiceParams.mockRejectedValue(serverUnavailable);
+
+      const { result, usernameAvailableQuery } = await resolveAs(
+        session,
+        'alice@example.com',
+        nameIsFree,
+      );
+
+      expect(result).toEqual(
+        expect.objectContaining({ invalidReason: InvalidDestinationReason.LnurlServiceError }),
+      );
+      expect(usernameAvailableQuery).not.toHaveBeenCalled();
+    });
+  });
+
+  it('sends a new request when the name is tried again while the first one hangs', async () => {
+    mockRequestPayServiceParams.mockRejectedValue(serverUnavailable);
+    let requests = 0;
+    const firstHangs = new ApolloLink(() => {
+      requests += 1;
+      return requests === 1
+        ? new Observable(() => {})
+        : new Observable((observer) => {
+            observer.next({ data: { usernameAvailable: true } });
+            observer.complete();
+          });
+    });
+    const client = new ApolloClient({ cache: new InMemoryCache(), link: firstHangs });
+    const askBackend = (options: QueryOptions) =>
+      client.query({ query: UsernameAvailableDocument, fetchPolicy: 'no-cache', ...options });
+    jest.useFakeTimers();
+    try {
+      const first = resolveAs(selfCustodial, 'alice@blink.sv', askBackend);
+      await jest.advanceTimersByTimeAsync(USERNAME_LOOKUP_TIMEOUT_MS);
+      await first;
+
+      const { result } = await resolveAs(selfCustodial, 'alice@blink.sv', askBackend);
+
+      expect(requests).toBe(2);
+      expect(result).toEqual(invalid(InvalidDestinationReason.UsernameDoesNotExist, 'alice'));
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('counts every retry of the backend request within one time limit', async () => {
+    const attemptMs = 4000;
+    mockRequestPayServiceParams.mockRejectedValue(serverUnavailable);
+    let attempts = 0;
+    const slowFailingServer = new ApolloLink(
+      () =>
+        new Observable((observer) => {
+          attempts += 1;
+          const timer = setTimeout(
+            () => observer.error(new Error('Network request failed')),
+            attemptMs,
+          );
+          return () => clearTimeout(timer);
+        }),
+    );
+    const client = new ApolloClient({
+      cache: new InMemoryCache(),
+      link: ApolloLink.from([new RetryLink({ attempts: { max: 5 } }), slowFailingServer]),
+    });
+    jest.useFakeTimers();
+    try {
+      const pending = resolveAs(selfCustodial, 'alice@blink.sv', () =>
+        client.query({ query: UsernameAvailableDocument, variables: { username: 'alice' } }),
+      );
+      await jest.advanceTimersByTimeAsync(USERNAME_LOOKUP_TIMEOUT_MS);
+
+      const { result } = await pending;
+      expect(result).toEqual(invalid(InvalidDestinationReason.DestinationUnverifiable, 'alice'));
+      expect(attempts).toBeGreaterThan(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
