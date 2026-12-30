@@ -13,7 +13,7 @@ jest.mock('@app/hooks/use-card-activation', () => ({
 }));
 
 const renderScreen = async () => {
-  const screen = render(
+  const screen = await render(
     <ContextForScreen>
       <CardTopUpScreen />
     </ContextForScreen>,
@@ -45,23 +45,23 @@ describe('CardTopUpScreen', () => {
   });
 
   it('shows both ways to add funds as unavailable', async () => {
-    const { getByText } = await renderScreen();
+    const { getByLabelText } = await renderScreen();
 
-    expect(getByText('From your Bitcoin or Dollar Balance')).toBeDisabled();
-    expect(getByText('Deposit to your Card Balance')).toBeDisabled();
+    expect(getByLabelText('From your Bitcoin or Dollar Balance')).toBeDisabled();
+    expect(getByLabelText('Deposit to your Card Balance')).toBeDisabled();
   });
 
   it('keeps Top-up now off, since no way can be chosen', async () => {
-    const { getByText } = await renderScreen();
+    const { getByRole } = await renderScreen();
 
-    expect(getByText('Top-up now')).toBeDisabled();
+    expect(getByRole('button', { name: 'Top-up now' })).toBeDisabled();
   });
 
   it('completes the activation when the member skips the top-up', async () => {
     const { getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Skip top-up'));
+      await fireEvent.press(getByText('Skip top-up'));
     });
 
     expect(mockComplete).toHaveBeenCalledTimes(1);
@@ -73,13 +73,13 @@ describe('CardTopUpScreen', () => {
       isCompleting: false,
       isWaiting: true,
     });
-    const { getByText } = await renderScreen();
+    const { getByRole, getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Skip top-up'));
+      await fireEvent.press(getByText('Skip top-up'));
     });
 
-    expect(getByText('Skip top-up')).toBeDisabled();
+    expect(getByRole('button', { name: 'Skip top-up' })).toBeDisabled();
     expect(mockComplete).not.toHaveBeenCalled();
   });
 
@@ -93,11 +93,11 @@ describe('CardTopUpScreen', () => {
       isReadStalled: true,
       retryRead: mockRetryRead,
     });
-    const { getByText } = await renderScreen();
+    const { getByRole, getByText } = await renderScreen();
 
-    expect(getByText('Skip top-up')).not.toBeDisabled();
+    expect(getByRole('button', { name: 'Skip top-up' })).not.toBeDisabled();
     await act(async () => {
-      fireEvent.press(getByText('Skip top-up'));
+      await fireEvent.press(getByText('Skip top-up'));
     });
 
     expect(mockRetryRead).toHaveBeenCalledTimes(1);

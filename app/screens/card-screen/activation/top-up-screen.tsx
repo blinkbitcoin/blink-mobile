@@ -79,6 +79,7 @@ export const CardTopUpScreen: React.FC = () => {
               <View
                 style={styles.unavailableWay}
                 accessible
+                accessibilityLabel={way.title}
                 accessibilityState={{ disabled: true }}
               >
                 <SettingItemRow
