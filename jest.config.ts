@@ -113,6 +113,12 @@ const config: Config = {
       '|@react-native-firebase' +
       '|@react-native-firebase/auth' +
       '|@react-native' +
+      // domutils 4 and what it loads ship ES modules only (svgo loads them through css-select)
+      '|domutils' +
+      '|domhandler' +
+      '|domelementtype' +
+      '|dom-serializer' +
+      '|entities' +
       // async-storage 3 ships its Jest mock as an ES module only
       '|@react-native-async-storage' +
       '|@react-navigation' +
