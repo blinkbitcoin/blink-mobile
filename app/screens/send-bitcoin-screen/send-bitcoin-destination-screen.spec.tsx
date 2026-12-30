@@ -163,6 +163,17 @@ jest.mock('@app/components/phone-input', () => {
   return { ...actual, PhoneInput };
 });
 
+const mockCountryPicker = jest.fn();
+jest.mock('@app/components/phone-input/country-code-picker', () => {
+  const actual = jest.requireActual('@app/components/phone-input/country-code-picker');
+  const ReactActual = jest.requireActual('react');
+  const CountryCodePicker = (props: Record<string, unknown>) => {
+    mockCountryPicker(props);
+    return ReactActual.createElement(actual.CountryCodePicker, props);
+  };
+  return { ...actual, CountryCodePicker };
+});
+
 jest.mock('@app/utils/error-logging', () => ({
   reportError: jest.fn(),
 }));
@@ -1757,6 +1768,8 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
   const searchInput = () => screen.getByLabelText(LL.SendBitcoinScreen.placeholder());
   const phoneInput = () => screen.getByLabelText(LL.common.phoneNumber());
   const pressNext = async () => fireEvent.press(screen.getByLabelText(LL.common.next()));
+  const pickCountry = async (cca2: string) =>
+    act(async () => mockCountryPicker.mock.lastCall?.[0].onSelect({ cca2 }));
   const pressSearchPaste = async () =>
     fireEvent.press(
       within(getResponderByLabel(LL.SendBitcoinScreen.placeholder())).getByText(LL.common.paste()),
@@ -2549,6 +2562,86 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       await pressNext();
       await flushAsync();
       expect(parseDestinationMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ rawInput: '+50371111111' }),
+      );
+    });
+
+    it('checks the new number when only the country is changed during the check', async () => {
+      const lookup = Promise.withResolvers<ParseDestinationResult>();
+      parseDestinationMock.mockReturnValue(lookup.promise);
+      await renderScreen();
+      await flushAsync();
+      await fireEvent.changeText(phoneInput(), '70000000');
+      await flushAsync();
+      await pressNext();
+      await flushAsync();
+      expect(parseDestinationMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ rawInput: '+50370000000' }),
+      );
+
+      await pickCountry('CR');
+      await flushAsync();
+      lookup.resolve(unresolved(InvalidDestinationReason.SelfPayment, '+50370000000'));
+      await flushAsync();
+      expect(mockNavigate).not.toHaveBeenCalled();
+      expect(phoneInput().props.value).toBe('70000000');
+
+      await pressNext();
+      await flushAsync();
+      expect(parseDestinationMock).toHaveBeenCalledTimes(2);
+      expect(parseDestinationMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ rawInput: '+50670000000' }),
+      );
+    });
+
+    it.each<[string, () => Promise<unknown>]>([
+      ['the same country is picked', () => pickCountry('US')],
+      ['the country picked has the same calling code', () => pickCountry('CA')],
+      [
+        'the edit leaves the same digits',
+        async () => fireEvent.changeText(phoneInput(), '415-5552671'),
+      ],
+    ])('keeps the check when %s', async (_, change) => {
+      mockDeviceCountryCode = 'US';
+      const lookup = Promise.withResolvers<ParseDestinationResult>();
+      parseDestinationMock.mockReturnValue(lookup.promise);
+      await renderScreen();
+      await flushAsync();
+      await fireEvent.changeText(phoneInput(), '4155552671');
+      await flushAsync();
+      await pressNext();
+      await flushAsync();
+
+      await change();
+      await flushAsync();
+      lookup.resolve(unresolved(InvalidDestinationReason.SelfPayment, '+14155552671'));
+      await flushAsync();
+
+      expect(mockNavigate).toHaveBeenCalledWith('conversionDetails');
+    });
+
+    it('checks the number typed after a paste that could not be checked yet', async () => {
+      const scanContext = useScanContextMock();
+      useScanContextMock.mockReturnValue({
+        ...scanContext,
+        bitcoinNetwork: undefined as unknown as string,
+      });
+      jest.mocked(Clipboard.getString).mockResolvedValueOnce('+50370000000');
+      await renderScreen();
+      await flushAsync();
+      await pressPhonePaste();
+      await waitMs(150);
+      expect(parseDestinationMock).not.toHaveBeenCalled();
+
+      useScanContextMock.mockReturnValue(scanContext);
+      parseDestinationMock.mockReturnValue(new Promise(() => {}));
+      await fireEvent.changeText(phoneInput(), '71111111');
+      await flushAsync();
+      await pressNext();
+      await flushAsync();
+
+      expect(parseDestinationMock).toHaveBeenCalledTimes(1);
+      expect(parseDestinationMock).toHaveBeenCalledWith(
         expect.objectContaining({ rawInput: '+50371111111' }),
       );
     });

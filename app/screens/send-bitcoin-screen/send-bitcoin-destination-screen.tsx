@@ -1024,13 +1024,17 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
     if (!defaultPhoneInputInfo) return;
     if (activeInputRef.current === InputType.Search) return;
 
-    if (
-      destinationState.destinationState === DestinationState.Validating ||
-      destinationState.destinationState === DestinationState.Pasting
-    )
-      return;
-
     const { rawPhoneNumber } = defaultPhoneInputInfo;
+
+    /** A number already handed over stays while the field only rewrites it, as a paste does.
+     *  Once the field holds another one, digits or country, the check in flight is dropped. */
+    const isNumberHandedOver =
+      destinationState.destinationState === DestinationState.Validating ||
+      destinationState.destinationState === DestinationState.Pasting;
+    const handedOverNumber = parseValidPhone(destinationState.unparsedDestination)?.number;
+    const isSameNumber = parseValidPhone(rawPhoneNumber)?.number === handedOverNumber;
+    if (isNumberHandedOver && isSameNumber) return;
+
     const rawInput = `+${defaultPhoneInputInfo?.countryCallingCode}${rawPhoneNumber}`;
 
     handleChangeText(rawInput);
@@ -1096,10 +1100,6 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
           }
           onChangeText={(text) => {
             onFocusedInput(InputType.Phone);
-            // the number being checked is no longer the one on screen, so its answer is dropped
-            if (destinationState.destinationState === DestinationState.Validating) {
-              handleChangeText('');
-            }
             setRawPhoneNumber(sanitizePhoneNumber(text));
           }}
           onChangeInfo={(e) => {
