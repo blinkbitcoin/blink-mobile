@@ -28,18 +28,6 @@ id = "GHSA-6h2x-m376-mqjq"
 reason = "joi 17.12.3 via @react-native-community/cli-config 21.1.2 (dev CLI config validation only, never shipped in the app); no patched 17.x release compatible without major bump."
 
 [[IgnoredVulns]]
-id = "GHSA-2883-xcg3-v3hh"
-reason = "js-yaml 3.14.1 via @istanbuljs/load-nyc-config (Jest coverage runner, dev-only, never shipped in the app); js-yaml 4.x is a breaking major."
-
-[[IgnoredVulns]]
-id = "GHSA-52cp-r559-cp3m"
-reason = "js-yaml 3.14.1 via @istanbuljs/load-nyc-config (Jest coverage runner, dev-only, never shipped in the app); js-yaml 4.x is a breaking major."
-
-[[IgnoredVulns]]
-id = "GHSA-5p4m-2wfm-xmqj"
-reason = "js-yaml 3.14.1 via @istanbuljs/load-nyc-config (Jest coverage runner, dev-only, never shipped in the app); js-yaml 4.x is a breaking major."
-
-[[IgnoredVulns]]
 id = "GHSA-w5hq-g745-h8pq"
 reason = "uuid 7.0.3 via xcode 3.0.1 (react-native-asset / config-plugins build-time pbxproj helper, never shipped in the app)."
 
