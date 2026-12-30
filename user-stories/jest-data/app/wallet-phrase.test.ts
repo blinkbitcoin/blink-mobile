@@ -1,5 +1,13 @@
 /* Which recovery phrase a new wallet gets: the app's own generator's, or the one a run keeps. */
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startWith } from '@blinkbitcoin/story-contract/jest/testing';
@@ -49,6 +57,17 @@ describe('the recovery phrase of a new wallet', () => {
 
     process.env.JEST_WORKER_ID = '4';
     expect(walletPhrase(() => 'another')).toBe('another');
+  });
+
+  it('never replaces a kept phrase it cannot read', () => {
+    process.env.STORY_WALLET_DIR = folder();
+    process.env.JEST_WORKER_ID = '5';
+    walletPhrase(() => 'kept');
+    const file = join(process.env.STORY_WALLET_DIR, 'wallet-5.phrase');
+    chmodSync(file, 0o000);
+    expect(() => walletPhrase(() => 'another')).toThrow('EEXIST');
+    chmodSync(file, 0o600);
+    expect(readFileSync(file, 'utf8')).toBe('kept\n');
   });
 
   it('is the first worker’s when nothing says which worker this is', () => {

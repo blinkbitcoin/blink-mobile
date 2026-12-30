@@ -1,5 +1,14 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+/** The phrase FILE keeps, or undefined when there is none to read. */
+const keptIn = (file: string): string | undefined => {
+  try {
+    return readFileSync(file, 'utf8').trim();
+  } catch {
+    return undefined;
+  }
+};
 
 /**
  * The recovery phrase a new wallet on this phone gets. A phone makes a new one every time; a
@@ -12,12 +21,15 @@ export const walletPhrase = (fresh: () => string): string => {
   if (!kept) return fresh();
   const worker = process.env.JEST_WORKER_ID ?? '1';
   const file = join(kept, `wallet-${worker}.phrase`);
-  if (!existsSync(file)) {
+  let phrase = keptIn(file);
+  if (phrase === undefined) {
+    phrase = fresh();
     mkdirSync(kept, { recursive: true });
-    writeFileSync(file, `${fresh()}\n`, { mode: 0o600 });
+    // wx: a phrase that is there after all, unreadable or just written, is never replaced.
+    writeFileSync(file, `${phrase}\n`, { mode: 0o600, flag: 'wx' });
   }
   appendFileSync(join(kept, 'used.log'), `${new Date().toISOString()} worker ${worker}\n`);
-  return readFileSync(file, 'utf8').trim();
+  return phrase;
 };
 
 /**
