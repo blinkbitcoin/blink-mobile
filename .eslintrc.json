@@ -454,7 +454,7 @@
       }
     },
     {
-      "files": ["app/utils/haptics.ts", "__tests__/**"],
+      "files": ["app/utils/haptics.ts", "__tests__/**", "**/*.spec.ts", "**/*.spec.tsx", "**/*.test.ts", "**/*.test.tsx"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -479,6 +479,10 @@
       "files": [
         "app/rne-theme/colors.ts",
         "__tests__/**",
+        "**/*.spec.ts",
+        "**/*.spec.tsx",
+        "**/*.test.ts",
+        "**/*.test.tsx",
         // QR code and camera
         "app/screens/receive-bitcoin-screen/**",
         "app/screens/send-bitcoin-screen/scanning-qrcode-screen.tsx",

@@ -18,7 +18,11 @@ const sourceFiles = (dir: string): string[] =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const entryPath = path.join(dir, entry.name)
     if (entry.isDirectory()) return sourceFiles(entryPath)
-    return entry.isFile() && entry.name.endsWith(".tsx") ? [entryPath] : []
+    return entry.isFile() &&
+      entry.name.endsWith(".tsx") &&
+      !/\.(spec|test)\.tsx$/.test(entry.name)
+      ? [entryPath]
+      : []
   })
 
 /**

@@ -32,7 +32,7 @@ const sourceFiles = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
     if (statSync(path).isDirectory()) return sourceFiles(path)
-    return /\.[jt]sx?$/.test(name) ? [path] : []
+    return /\.[jt]sx?$/.test(name) && !/\.(spec|test)\.[jt]sx?$/.test(name) ? [path] : []
   })
 
 describe("scrim", () => {

@@ -33,7 +33,9 @@ module.exports = {
     "\\.js$": "babel-jest",
     "^.+\\.svg$": "jest-transform-stub",
   },
-  testRegex: "(/__tests__/.*\\.(test|spec))\\.(ts|tsx|js)$",
+  // A test sits beside the module it tests (app/x.spec.ts for app/x.ts); __tests__/ keeps
+  // the shared helpers and the few tests of no single module.
+  testRegex: "/(app|__tests__)/.*\\.(test|spec)\\.(ts|tsx|js)$",
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json", "node"],
   rootDir: ".",
   resolver: "./node_modules/react-native-worklets/jest/resolver.js",
