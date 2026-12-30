@@ -136,6 +136,8 @@ export type PaymentSendExtraInfo = {
   sendAnyway?: () => void
   /** Set for a send whose fee came out of the amount, where review only had a quote. */
   settled?: PaymentSettled
+  /** A self-custodial send's own payment, which the sender's note to self is kept against. */
+  paymentId?: string
 }
 
 export type SetAmount<T extends WalletCurrency> = (
