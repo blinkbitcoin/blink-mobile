@@ -55,7 +55,7 @@ jobs:
       ios-bundle-id: ${{ vars.IOS_BUNDLE_ID || 'io.galoy.bitcoinbeach' }}
       ios-scheme: ${{ vars.IOS_SCHEME || 'BlinkApp' }}
       android-package: ${{ vars.ANDROID_PACKAGE || 'com.galoyapp' }}
-      build-number-offset: ${{ fromJSON(vars.BUILD_NUMBER_OFFSET || '1000') }}
+      build-number-offset: ${{ fromJSON(vars.BUILD_NUMBER_OFFSET || '50000000') }}
       store-uploads-enabled: ${{ vars.STORE_UPLOADS_ENABLED == 'true' }}
       play-update-priority: ${{ vars.PLAY_UPDATE_PRIORITY }}
       security-enabled: ${{ vars.SECURITY_ENABLED != 'false' }}

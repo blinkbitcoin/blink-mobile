@@ -35,7 +35,9 @@ Create these environments under **Settings → Environments**:
 - `IOS_SIGNING_ENABLED` = `true`
 - `ANDROID_SIGNING_ENABLED` = `true`
 - `ANDROID_UPLOAD_CERT_SHA256` = SHA-256 fingerprint of the Android upload keystore (`keytool -list -v -keystore upload.keystore`) so `verify-android.sh` verifies the signing cert
-- Optional overrides (already defaulted in workflows): `IOS_BUNDLE_ID` (`io.galoy.bitcoinbeach`), `IOS_SCHEME` (`BlinkApp`), `ANDROID_PACKAGE` (`com.galoyapp`), `BUILD_NUMBER_OFFSET` (`1000`), `TESTFLIGHT_INTERNAL_GROUP`, `TESTFLIGHT_EXTERNAL_GROUP`, `PLAY_RELEASE_STATUS` (leave empty for `completed`, or set `draft` if an app has never been published)
+- Optional overrides (already defaulted in workflows): `IOS_BUNDLE_ID` (`io.galoy.bitcoinbeach`), `IOS_SCHEME` (`BlinkApp`), `ANDROID_PACKAGE` (`com.galoyapp`), `BUILD_NUMBER_OFFSET` (`50000000`, see below), `TESTFLIGHT_INTERNAL_GROUP`, `TESTFLIGHT_EXTERNAL_GROUP`, `PLAY_RELEASE_STATUS` (leave empty for `completed`, or set `draft` if an app has never been published)
+
+The build number is `BUILD_NUMBER_OFFSET` plus the commit count, and both stores share it. The Android app already published has version code `50000909`, and Android does not install a lower one over it, so the offset must never go below `50000000`. iOS jumps from 895 to the same range on its first release here, and cannot go back down afterwards.
 
 ### 3. Repository / Environment Secrets (**Settings → Secrets and variables → Actions → Secrets**)
 
