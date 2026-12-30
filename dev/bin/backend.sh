@@ -34,7 +34,7 @@ lock_file="$dev/docker-compose.lock.yml"
 # `docker exec`, so the stack never clashes with another on the same machine.
 published_services=" oathkeeper "
 
-eval "$(node "$repo/node_modules/@blinkbitcoin/app-tooling/bin/ports.mjs" --sh --root "$repo")"
+eval "$("$repo/node_modules/.bin/ports" --sh --root "$repo")"
 export BLINK_BACKEND_PORT="$MOCK_API_PORT"
 # Core's helpers send their GraphQL here.
 export GALOY_ENDPOINT="localhost:$BLINK_BACKEND_PORT"

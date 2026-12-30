@@ -9,7 +9,7 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-eval "$(node "$repo/node_modules/@blinkbitcoin/app-tooling/bin/ports.mjs" --sh --root "$repo")"
+eval "$("$repo/node_modules/.bin/ports" --sh --root "$repo")"
 # The backend's compose project, named as dev/bin/backend.sh names it.
 export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-blink-mobile-backend-$APP_PORT_BASE}"
 port="${STORY_FIXTURES_PORT:-$((APP_PORT_BASE + 4))}"
