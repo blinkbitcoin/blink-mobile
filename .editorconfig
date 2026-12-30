@@ -1,3 +1,28 @@
-# Windows files
+# EditorConfig helps maintain consistent coding styles across editors and IDEs.
+# https://editorconfig.org
+# Keep defaults aligned with biome.json (useEditorconfig: true).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+max_line_length = 100
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[{Makefile,*.mk}]
+indent_style = tab
+
+[*.{kt,kts,java,gradle,swift,m,mm,h}]
+indent_size = 4
+
+[*.{pbxproj,xcscheme}]
+indent_style = tab
+
 [*.bat]
 end_of_line = crlf

@@ -1,6 +1,6 @@
-import { AccountType } from "@app/types/wallet"
+import { AccountType } from '@app/types/wallet';
 
-import { useActiveWallet } from "./use-active-wallet"
+import { useActiveWallet } from './use-active-wallet';
 
 /**
  * Whether the active account is self-custodial, regardless of what its wallet is
@@ -10,6 +10,6 @@ import { useActiveWallet } from "./use-active-wallet"
  * working while the SDK is loading or the account still needs restoring.
  */
 export const useIsSelfCustodialAccount = (): boolean => {
-  const { accountType } = useActiveWallet()
-  return accountType === AccountType.SelfCustodial
-}
+  const { accountType } = useActiveWallet();
+  return accountType === AccountType.SelfCustodial;
+};

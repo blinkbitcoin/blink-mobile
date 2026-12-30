@@ -1,1 +1,1 @@
-export { DollarBalanceRestrictionModal } from "./dollar-balance-restriction-modal"
+export { DollarBalanceRestrictionModal } from './dollar-balance-restriction-modal';

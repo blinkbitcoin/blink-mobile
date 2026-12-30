@@ -1,4 +1,16 @@
-import React, {
+import { type ErrorLike, gql, NetworkStatus } from '@apollo/client';
+import {
+  type CustodialRestrictionsQuery,
+  useCustodialRestrictionsQuery,
+} from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useBackoffRetry } from '@app/hooks/use-backoff-retry';
+import { type RestrictionVerdict, RestrictionVerdictStatus } from '@app/types/account';
+import { AccountType } from '@app/types/wallet';
+import { logError } from '@app/utils/log-error';
+import type React from 'react';
+import {
   createContext,
   useCallback,
   useContext,
@@ -6,21 +18,8 @@ import React, {
   useMemo,
   useRef,
   useState,
-} from "react"
-
-import { AppState } from "react-native"
-
-import { ApolloError, gql } from "@apollo/client"
-import {
-  CustodialRestrictionsQuery,
-  useCustodialRestrictionsQuery,
-} from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { useBackoffRetry } from "@app/hooks/use-backoff-retry"
-import { RestrictionVerdict, RestrictionVerdictStatus } from "@app/types/account"
-import { AccountType } from "@app/types/wallet"
-import { logError } from "@app/utils/log-error"
+} from 'react';
+import { AppState } from 'react-native';
 
 gql`
   query custodialRestrictions {
@@ -29,7 +28,7 @@ gql`
       transfer
     }
   }
-`
+`;
 
 /**
  * Backed off so a server that is down is not hammered, and bounded. These delays sit on
@@ -39,7 +38,7 @@ gql`
  * the whole budget is spent in about 25 s on average and 45 s at worst. Once it is spent
  * the verdict reads Unknown, and the slow lane below takes over.
  */
-const RESTRICTION_RETRY_DELAYS_MS: readonly number[] = [1000, 2000, 4000]
+const RESTRICTION_RETRY_DELAYS_MS: readonly number[] = [1000, 2000, 4000];
 
 /**
  * The slow lane for an Unknown verdict. The app has no connectivity listener, so without
@@ -49,57 +48,57 @@ const RESTRICTION_RETRY_DELAYS_MS: readonly number[] = [1000, 2000, 4000]
  * moment it is anything else. A poll on a `no-cache` query stays `no-cache`, and it does
  * not flip `loading`, so nothing pends while it runs.
  */
-const UNKNOWN_VERDICT_POLL_INTERVAL_MS = 60 * 1000
+const UNKNOWN_VERDICT_POLL_INTERVAL_MS = 60 * 1000;
 
 /** Android keeps JavaScript timers running in the background, and a device nobody is
  *  looking at owes the server nothing; the return to the foreground re-asks anyway. */
-const isAppInBackground = (): boolean => AppState.currentState !== "active"
+const isAppInBackground = (): boolean => AppState.currentState !== 'active';
 
-const LOG_SCOPE = "custodial-restrictions"
+const LOG_SCOPE = 'custodial-restrictions';
 
 const NO_ACCOUNT: RestrictionVerdict = Object.freeze({
   status: RestrictionVerdictStatus.NoAccount,
-})
+});
 const PENDING: RestrictionVerdict = Object.freeze({
   status: RestrictionVerdictStatus.Pending,
-})
+});
 const UNKNOWN: RestrictionVerdict = Object.freeze({
   status: RestrictionVerdictStatus.Unknown,
-})
+});
 
 type CustodialRestrictionsContextType = {
-  verdict: RestrictionVerdict
+  verdict: RestrictionVerdict;
   /** Asks again now, for a user who pulled to refresh. Never rejects. */
-  refetch: () => Promise<void>
-}
+  refetch: () => Promise<void>;
+};
 
 const CustodialRestrictionsContext = createContext<CustodialRestrictionsContextType>({
   verdict: PENDING,
   refetch: async () => {},
-})
+});
 
 export const useCustodialRestrictions = (): CustodialRestrictionsContextType =>
-  useContext(CustodialRestrictionsContext)
+  useContext(CustodialRestrictionsContext);
 
 /**
  * logError rewrites the message of the error it records, and Apollo keeps the query's own
  * error in its result, so a copy is reported instead. The name and message carry over,
  * since they are what decides how the report is classified.
  */
-const toReportedError = (error: ApolloError | undefined): Error => {
-  if (!error) return new Error("restrictions query settled without a verdict")
-  const reportedError = new Error(error.message)
-  reportedError.name = error.name
-  return reportedError
-}
+const toReportedError = (error: ErrorLike | undefined): Error => {
+  if (!error) return new Error('restrictions query settled without a verdict');
+  const reportedError = new Error(error.message);
+  reportedError.name = error.name;
+  return reportedError;
+};
 
 type VerdictInputs = {
-  isEnabled: boolean
-  data: CustodialRestrictionsQuery | undefined
-  loading: boolean
-  error: ApolloError | undefined
-  haveRetriesRunOut: boolean
-}
+  isEnabled: boolean;
+  data: CustodialRestrictionsQuery | undefined;
+  loading: boolean;
+  error: ErrorLike | undefined;
+  haveRetriesRunOut: boolean;
+};
 
 const toVerdict = ({
   isEnabled,
@@ -108,20 +107,20 @@ const toVerdict = ({
   error,
   haveRetriesRunOut,
 }: VerdictInputs): RestrictionVerdict => {
-  if (!isEnabled) return NO_ACCOUNT
-  if (loading) return PENDING
+  if (!isEnabled) return NO_ACCOUNT;
+  if (loading) return PENDING;
   if (data) {
-    const { dollarBalance, transfer } = data.custodialRestrictions
+    const { dollarBalance, transfer } = data.custodialRestrictions;
     return {
       status: RestrictionVerdictStatus.Served,
       restrictions: { dollarBalance, transfer },
-    }
+    };
   }
-  const hasError = Boolean(error)
-  const isStillRetrying = hasError && !haveRetriesRunOut
-  if (isStillRetrying) return PENDING
-  return UNKNOWN
-}
+  const hasError = Boolean(error);
+  const isStillRetrying = hasError && !haveRetriesRunOut;
+  if (isStillRetrying) return PENDING;
+  return UNKNOWN;
+};
 
 /**
  * Retries only a question that has no answer yet: a served verdict survives a failed
@@ -130,38 +129,36 @@ const toVerdict = ({
  * still in flight, and one that returns after the question was answered or dropped counts
  * for nothing.
  */
-const useRetryUntilAnswered = (
-  isUnanswered: boolean,
-  refetch: () => Promise<unknown>,
-): boolean => {
-  const { schedule, reset } = useBackoffRetry(RESTRICTION_RETRY_DELAYS_MS)
-  const [haveRetriesRunOut, setHaveRetriesRunOut] = useState(false)
+const useRetryUntilAnswered = (isUnanswered: boolean, refetch: () => Promise<unknown>): boolean => {
+  const { schedule, reset } = useBackoffRetry(RESTRICTION_RETRY_DELAYS_MS);
+  const [haveRetriesRunOut, setHaveRetriesRunOut] = useState(false);
+  /** An answer gives the next unanswered question the whole budget again. */
+  if (!isUnanswered && haveRetriesRunOut) setHaveRetriesRunOut(false);
 
   useEffect(() => {
     if (!isUnanswered) {
-      reset()
-      setHaveRetriesRunOut(false)
-      return undefined
+      reset();
+      return undefined;
     }
 
-    let isQuestionOpen = true
+    let isQuestionOpen = true;
     const retryOrGiveUp = () => {
       const isRetryScheduled = schedule(() => {
         refetch().catch(() => {
-          if (isQuestionOpen) retryOrGiveUp()
-        })
-      })
-      if (!isRetryScheduled) setHaveRetriesRunOut(true)
-    }
-    retryOrGiveUp()
+          if (isQuestionOpen) retryOrGiveUp();
+        });
+      });
+      if (!isRetryScheduled) setHaveRetriesRunOut(true);
+    };
+    retryOrGiveUp();
 
     return () => {
-      isQuestionOpen = false
-    }
-  }, [isUnanswered, refetch, reset, schedule])
+      isQuestionOpen = false;
+    };
+  }, [isUnanswered, refetch, reset, schedule]);
 
-  return haveRetriesRunOut
-}
+  return haveRetriesRunOut;
+};
 
 /**
  * The server's restriction verdict for the active custodial account, asked for once and
@@ -169,69 +166,75 @@ const useRetryUntilAnswered = (
  * consumer. A request that did not come back says nothing about the region, so once the
  * retries are spent it is reported as Unknown and never as restricted.
  */
-export const CustodialRestrictionsProvider: React.FC<React.PropsWithChildren> = ({
-  children,
-}) => {
-  const { activeAccount } = useAccountRegistry()
-  const isAuthed = useIsAuthed()
+export const CustodialRestrictionsProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
+  const { activeAccount } = useAccountRegistry();
+  const isAuthed = useIsAuthed();
   /** The account's registered type, not the wallet state: it holds steady through the
    *  self-custodial cold-start window while the SDK connects, and a balance update does not
    *  re-render the provider every surface reads from. */
-  const isSelfCustodialAccount = activeAccount?.type === AccountType.SelfCustodial
-  const isEnabled = isAuthed && !isSelfCustodialAccount
+  const isSelfCustodialAccount = activeAccount?.type === AccountType.SelfCustodial;
+  const isEnabled = isAuthed && !isSelfCustodialAccount;
 
-  const { data, loading, error, refetch, startPolling, stopPolling } =
+  const { data, loading, error, networkStatus, refetch, startPolling, stopPolling } =
     useCustodialRestrictionsQuery({
       skip: !isEnabled,
       /** The verdict follows the account's current standing, and the app re-asks on
        *  foreground, so a cached answer would outlive the session that earned it. */
-      fetchPolicy: "no-cache",
+      fetchPolicy: 'no-cache',
       skipPollAttempt: isAppInBackground,
-    })
+    });
 
-  const hasFailed = Boolean(error)
-  const hasAnswer = Boolean(data)
-  const isUnanswered = hasFailed && !hasAnswer
-  const haveRetriesRunOut = useRetryUntilAnswered(isUnanswered, refetch)
+  const hasFailed = Boolean(error);
+  const hasAnswer = Boolean(data);
+  /** Apollo Client 4 drops the error from the result while a refetch of it is in flight.
+   *  Read as is, every retry would look like an answer arriving, reset the backoff and
+   *  start the budget over, so the retries would never run out. A refetch keeps the
+   *  outcome the last settled request left; a fresh load (a new session's client) does not. */
+  const isRefetching = networkStatus === NetworkStatus.refetch;
+  const isUnansweredNow = hasFailed && !hasAnswer;
+  const [wasUnanswered, setWasUnanswered] = useState(isUnansweredNow);
+  if (!isRefetching && wasUnanswered !== isUnansweredNow) setWasUnanswered(isUnansweredNow);
+  const isUnanswered = isRefetching ? wasUnanswered : isUnansweredNow;
+  const haveRetriesRunOut = useRetryUntilAnswered(isUnanswered, refetch);
 
   const verdict = useMemo(
     () => toVerdict({ isEnabled, data, loading, error, haveRetriesRunOut }),
     [isEnabled, data, loading, error, haveRetriesRunOut],
-  )
+  );
 
-  const isUnknown = verdict.status === RestrictionVerdictStatus.Unknown
+  const isUnknown = verdict.status === RestrictionVerdictStatus.Unknown;
 
   useEffect(() => {
-    if (!isUnknown) return undefined
-    startPolling(UNKNOWN_VERDICT_POLL_INTERVAL_MS)
-    return () => stopPolling()
-  }, [isUnknown, startPolling, stopPolling])
+    if (!isUnknown) return undefined;
+    startPolling(UNKNOWN_VERDICT_POLL_INTERVAL_MS);
+    return () => stopPolling();
+  }, [isUnknown, startPolling, stopPolling]);
 
-  const hasReportedUnknownRef = useRef(false)
+  const hasReportedUnknownRef = useRef(false);
 
   useEffect(() => {
     if (!isUnknown) {
-      hasReportedUnknownRef.current = false
-      return
+      hasReportedUnknownRef.current = false;
+      return;
     }
-    if (hasReportedUnknownRef.current) return
-    hasReportedUnknownRef.current = true
-    logError({ scope: LOG_SCOPE, error: toReportedError(error) })
-  }, [isUnknown, error])
+    if (hasReportedUnknownRef.current) return;
+    hasReportedUnknownRef.current = true;
+    logError({ scope: LOG_SCOPE, error: toReportedError(error) });
+  }, [isUnknown, error]);
 
   const refetchVerdict = useCallback(async () => {
-    if (!isEnabled) return
-    await refetch().catch(() => undefined)
-  }, [isEnabled, refetch])
+    if (!isEnabled) return;
+    await refetch().catch(() => undefined);
+  }, [isEnabled, refetch]);
 
   const contextValue = useMemo(
     () => ({ verdict, refetch: refetchVerdict }),
     [verdict, refetchVerdict],
-  )
+  );
 
   return (
     <CustodialRestrictionsContext.Provider value={contextValue}>
       {children}
     </CustodialRestrictionsContext.Provider>
-  )
-}
+  );
+};

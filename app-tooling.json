@@ -1,0 +1,35 @@
+{
+  "testSiblings": {
+    "sources": {
+      "app/**/*.{ts,tsx}": [".spec.ts", ".spec.tsx"],
+      "scripts/*.mts": [".test.mts"],
+      "utils/*.{mts,ts}": [".test.mts"]
+    },
+    "exclude": [
+      "app/graphql/generated*",
+      "app/i18n/i18n-*.ts",
+      "app/i18n/raw-i18n/**",
+      "app/**/index.ts",
+      "app/**/__mocks__/**",
+      "**/*.d.ts",
+      "**/types.ts",
+      "**/*.types.ts",
+      "**/*.props.ts",
+      "**/*.spec.ts",
+      "**/*.spec.tsx"
+    ]
+  },
+  "testScripts": {
+    "sources": ["scripts/*.mts", "utils/*.mts", "utils/*.ts"],
+    "tests": ["scripts/*.test.mts", "utils/*.test.mts"]
+  },
+  "dependencyAge": {
+    "exceptions": [
+      {
+        "name": "react-native-screenguard",
+        "version": "2.0.0-beta5",
+        "reason": "Pinned to 2.0.0-beta5 with patches/react-native-screenguard@2.0.0-beta5.patch; stable 2.0.x upgrade needs native QA verification."
+      }
+    ]
+  }
+}

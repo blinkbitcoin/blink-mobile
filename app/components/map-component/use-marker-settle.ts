@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react"
-import { MapMarker } from "react-native-maps"
+import { useEffect, useRef, useState } from 'react';
+import type { MapMarker } from 'react-native-maps';
 
 // How long the view is left tracking before it is frozen. Android gives up well
 // before this on its own (see below), so this is really just the point at which
 // we stop asking.
-const SETTLE_MS = 400
+const SETTLE_MS = 400;
 
 // When to force the icon to refresh after the contents change.
 //
@@ -17,7 +17,7 @@ const SETTLE_MS = 400
 //
 // If a device still shows a half-drawn pin, add another entry rather than
 // stretching the window — tracking is not what is doing the work here.
-const REDRAW_AT_MS = [SETTLE_MS, 1200]
+const REDRAW_AT_MS = [SETTLE_MS, 1200];
 
 /**
  * When a custom `Marker` may stop tracking its view, and how it is made to
@@ -57,24 +57,30 @@ const REDRAW_AT_MS = [SETTLE_MS, 1200]
  * before lengthening it.
  */
 export const useMarkerSettle = (appearance: string) => {
-  const markerRef = useRef<MapMarker>(null)
-  const [tracksViewChanges, setTracksViewChanges] = useState(true)
+  const markerRef = useRef<MapMarker>(null);
+  const [tracksViewChanges, setTracksViewChanges] = useState(true);
+  const [trackedAppearance, setTrackedAppearance] = useState(appearance);
+
+  // A new appearance has to be painted again: track view changes from the
+  // render that carries it, before the effect below restarts the schedule.
+  if (trackedAppearance !== appearance) {
+    setTrackedAppearance(appearance);
+    setTracksViewChanges(true);
+  }
 
   useEffect(() => {
-    setTracksViewChanges(true)
-
-    const settle = setTimeout(() => setTracksViewChanges(false), SETTLE_MS)
+    const settle = setTimeout(() => setTracksViewChanges(false), SETTLE_MS);
     // Each of these captures whatever has painted by then, whether or not the
     // native tracker is still listening.
     const redraws = REDRAW_AT_MS.map((delay) =>
       setTimeout(() => markerRef.current?.redraw(), delay),
-    )
+    );
 
     return () => {
-      clearTimeout(settle)
-      for (const redraw of redraws) clearTimeout(redraw)
-    }
-  }, [appearance])
+      clearTimeout(settle);
+      for (const redraw of redraws) clearTimeout(redraw);
+    };
+  }, [appearance]);
 
-  return { markerRef, tracksViewChanges }
-}
+  return { markerRef, tracksViewChanges };
+};

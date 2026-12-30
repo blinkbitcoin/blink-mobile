@@ -1,4 +1,4 @@
-import { readString, remove, saveString } from "@app/utils/storage"
+import { readString, remove, saveString } from '@app/utils/storage';
 
 /**
  * Whether an account has told the user that its notes to self stay on this phone. One flag
@@ -7,20 +7,17 @@ import { readString, remove, saveString } from "@app/utils/storage"
  * about.
  */
 const noticeSeenKeyFor = (accountId: string) =>
-  `selfCustodialTransactionNoteToSelfNoticeSeen:${accountId}`
+  `selfCustodialTransactionNoteToSelfNoticeSeen:${accountId}`;
 
 /** A read that fails answers "seen": the notice is a courtesy, never worth repeating. */
-export const hasSeenTransactionNoteToSelfNotice = async (
-  accountId: string,
-): Promise<boolean> => {
-  const read = await readString(noticeSeenKeyFor(accountId))
-  return read.status !== "absent"
-}
+export const hasSeenTransactionNoteToSelfNotice = async (accountId: string): Promise<boolean> => {
+  const read = await readString(noticeSeenKeyFor(accountId));
+  return read.status !== 'absent';
+};
 
-export const markTransactionNoteToSelfNoticeSeen = (
-  accountId: string,
-): Promise<boolean> => saveString(noticeSeenKeyFor(accountId), "1")
+export const markTransactionNoteToSelfNoticeSeen = (accountId: string): Promise<boolean> =>
+  saveString(noticeSeenKeyFor(accountId), '1');
 
 /** Forgets the flag when the account leaves the device. Never throws. */
 export const removeTransactionNoteToSelfNoticeSeen = (accountId: string): Promise<void> =>
-  remove(noticeSeenKeyFor(accountId))
+  remove(noticeSeenKeyFor(accountId));

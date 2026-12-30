@@ -37,7 +37,7 @@
     "discardSecretBody": "Aceasta este singura dată când secretul este afișat. Dacă pleci acum, cheia nu poate fi recuperată și va trebui să creezi una nouă.",
     "done": "Gata"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Primiți plată utilizând:",
     "buttonTitle": "Setați adresa dvs.",
     "yourLightningAddress": "Adresa dvs. Lightning",
@@ -2089,6 +2089,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Sigla Blink",
     "logInCreateAccount": "Conectați-vă / Creați un cont",
     "createAccount": "Creați un cont nou",
     "exploreWallet": "Explorați portofelul",
@@ -2299,6 +2300,7 @@
     "redeemAmountFrom": "Răscumpărați {amountToRedeem: string} din {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Scanează un cod QR din fotografiile tale",
     "invalidContent": "Am găsit:\n\n{found: string}\n\nAceasta nu este o adresă Bitcoin validă sau o factură Lightning",
     "expiredContent": "Am găsit:\n\n{found: string}\n\nAceastă factură a expirat",
     "unresolvedContent": "Am găsit:\n\n{found: string}\n\nNu am putut procesa acest cod. Este posibil să fi expirat sau serviciul să fie temporar indisponibil. Cere un cod nou sau încearcă din nou mai târziu.",
@@ -2490,7 +2492,8 @@
       "acceptFee": "Acceptă taxa"
     },
     "copiedDestination": "Destinație copiată în clipboard",
-    "pendingPayment": "Plata a fost trimisă, dar nu s-a confirmată încă.\n\nEste posibil ca plata să nu se confirme, caz în care fondurile vor fi returnate în contul dvs.",
+    "pendingTitle": "Tranzacție în așteptare",
+    "pendingBody": "Mai așteaptă puțin, ar trebui să se finalizeze în curând.",
     "copySuccessMessage": "Mesajul a fost copiat cu succes.",
     "openSuccessUrl": "URL-ul a fost copiat cu succes în browser.",
     "copySecretMessage": "Copiază mesajul secret în clipboard.",
@@ -2789,7 +2792,9 @@
     "message": "Mesaj",
     "address": "Adresă",
     "stillPending": "Tranzacția este încă în așteptare",
-    "failedToSettle": "Această tranzacție nu a putut fi finalizată"
+    "failedToSettle": "Această tranzacție nu a putut fi finalizată",
+    "copy": "Copiază {entry: string}",
+    "openInBrowser": "Deschide {entry: string} în browser"
   },
   "FeeRatesScreen": {
     "title": "Ratele taxelor",
@@ -3215,6 +3220,18 @@
     "tapToSetAmount": "Setați suma"
   },
   "Accessibility": {
+    "amountIn": "Sumă în {currency: string}",
+    "clear": "Șterge",
+    "copyInviteLink": "Copiază linkul de invitație",
+    "hideBalance": "Ascunde soldul",
+    "hidePassword": "Ascunde parola",
+    "loading": "Se încarcă",
+    "mapPlace": "Loc care acceptă bitcoin",
+    "moreInfo": "Mai multe informații",
+    "openInBrowser": "Deschide în browser",
+    "showBalance": "Afișează soldul",
+    "showPassword": "Afișează parola",
+    "swapAccounts": "Inversează conturile",
     "deleteKey": "Șterge",
     "swapCurrencyHint": "Schimbă moneda în care introduceți suma",
     "switchToWallet": "Treci la {wallet: string}",

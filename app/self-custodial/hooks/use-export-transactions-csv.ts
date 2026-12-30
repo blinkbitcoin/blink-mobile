@@ -1,9 +1,9 @@
-import { useState } from "react"
+import { getDevScenario } from '@app/config/dev-scenario';
+import { shareCsvBase64 } from '@app/utils/share-csv';
+import { useState } from 'react';
 
-import { shareCsvBase64 } from "@app/utils/share-csv"
-
-import { createBuildTransactionsCsvBase64 } from "../adapters/export-csv"
-import { useSelfCustodialWallet } from "../providers/wallet"
+import { createBuildTransactionsCsvBase64 } from '../adapters/export-csv';
+import { useSelfCustodialWallet } from '../providers/wallet';
 
 /**
  * Wires the connected SDK into the self-custodial export adapter and tracks an
@@ -16,21 +16,25 @@ import { useSelfCustodialWallet } from "../providers/wallet"
  * the share outcome for callers that consume it.
  */
 export const useExportSelfCustodialTransactionsCsv = () => {
-  const { sdk } = useSelfCustodialWallet()
-  const [loading, setLoading] = useState(false)
+  const { sdk } = useSelfCustodialWallet();
+  const [loading, setLoading] = useState(false);
 
   const exportCsv = async (): Promise<boolean> => {
-    if (!sdk) throw new Error("Cannot export transactions: SDK is not connected")
-    setLoading(true)
-    let csvEncoded: string | null
-    try {
-      csvEncoded = await createBuildTransactionsCsvBase64(sdk)()
-    } finally {
-      setLoading(false)
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (__DEV__ && getDevScenario() === 'settings:csv-error') {
+      throw new Error('CSV export failed');
     }
-    if (csvEncoded === null) return false
-    return shareCsvBase64(csvEncoded)
-  }
+    if (!sdk) throw new Error('Cannot export transactions: SDK is not connected');
+    setLoading(true);
+    let csvEncoded: string | null;
+    try {
+      csvEncoded = await createBuildTransactionsCsvBase64(sdk)();
+    } finally {
+      setLoading(false);
+    }
+    if (csvEncoded === null) return false;
+    return shareCsvBase64(csvEncoded);
+  };
 
-  return { exportCsv, loading }
-}
+  return { exportCsv, loading };
+};

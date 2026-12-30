@@ -19,6 +19,7 @@ export type Locales =
 	| 'hr'
 	| 'hu'
 	| 'hy'
+	| 'id'
 	| 'it'
 	| 'ja'
 	| 'lg'
@@ -33,13 +34,14 @@ export type Locales =
 	| 'th'
 	| 'tr'
 	| 'vi'
+	| 'xh'
 
 export type Translation = RootTranslation
 
 export type Translations = RootTranslation
 
 type RootTranslation = {
-	GaloyAddressScreen: {
+	BlinkAddressScreen: {
 		/**
 		 * R​e​c​e​i​v​e​ ​p​a​y​m​e​n​t​ ​b​y​ ​u​s​i​n​g​:
 		 */
@@ -6456,6 +6458,10 @@ type RootTranslation = {
 	}
 	GetStartedScreen: {
 		/**
+		 * B​l​i​n​k​ ​l​o​g​o
+		 */
+		logoLabel: string
+		/**
 		 * L​o​g​ ​i​n​ ​/​ ​c​r​e​a​t​e​ ​a​c​c​o​u​n​t
 		 */
 		logInCreateAccount: string
@@ -7260,6 +7266,10 @@ type RootTranslation = {
 	}
 	ScanningQRCodeScreen: {
 		/**
+		 * S​c​a​n​ ​a​ ​Q​R​ ​c​o​d​e​ ​f​r​o​m​ ​y​o​u​r​ ​p​h​o​t​o​s
+		 */
+		openGallery: string
+		/**
 		 * W​e​ ​f​o​u​n​d​:​
 	​
 	​{​f​o​u​n​d​}​
@@ -8028,11 +8038,13 @@ type RootTranslation = {
 		 */
 		copiedDestination: string
 		/**
-		 * T​h​e​ ​p​a​y​m​e​n​t​ ​h​a​s​ ​b​e​e​n​ ​s​e​n​t​,​ ​b​u​t​ ​h​a​s​n​'​t​ ​c​o​n​f​i​r​m​e​d​ ​y​e​t​.​
-	​
-	​I​t​'​s​ ​p​o​s​s​i​b​l​e​ ​t​h​e​ ​p​a​y​m​e​n​t​ ​w​i​l​l​ ​n​o​t​ ​c​o​n​f​i​r​m​,​ ​i​n​ ​w​h​i​c​h​ ​c​a​s​e​ ​t​h​e​ ​f​u​n​d​s​ ​w​i​l​l​ ​b​e​ ​r​e​t​u​r​n​e​d​ ​t​o​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.
+		 * T​r​a​n​s​a​c​t​i​o​n​ ​p​e​n​d​i​n​g
 		 */
-		pendingPayment: string
+		pendingTitle: string
+		/**
+		 * G​i​v​e​ ​i​t​ ​a​ ​m​o​m​e​n​t​,​ ​i​t​ ​s​h​o​u​l​d​ ​g​o​ ​t​h​r​o​u​g​h​ ​s​o​o​n​.
+		 */
+		pendingBody: string
 		/**
 		 * C​o​p​y​ ​s​u​c​c​e​s​s​ ​m​e​s​s​a​g​e​ ​t​o​ ​c​l​i​p​b​o​a​r​d
 		 */
@@ -9283,6 +9295,16 @@ type RootTranslation = {
 		 * T​h​i​s​ ​t​r​a​n​s​a​c​t​i​o​n​ ​h​a​s​ ​f​a​i​l​e​d​ ​t​o​ ​s​e​t​t​l​e
 		 */
 		failedToSettle: string
+		/**
+		 * C​o​p​y​ ​{​e​n​t​r​y​}
+		 * @param {string} entry
+		 */
+		copy: RequiredParams<'entry'>
+		/**
+		 * O​p​e​n​ ​{​e​n​t​r​y​}​ ​i​n​ ​b​r​o​w​s​e​r
+		 * @param {string} entry
+		 */
+		openInBrowser: RequiredParams<'entry'>
 	}
 	FeeRatesScreen: {
 		/**
@@ -10820,21 +10842,70 @@ type RootTranslation = {
 	}
 	Accessibility: {
 		/**
+		 * A​m​o​u​n​t​ ​i​n​ ​{​c​u​r​r​e​n​c​y​}
+		 * @param {string} currency
+		 */
+		amountIn: RequiredParams<'currency'>
+		/**
 		 * B​a​l​a​n​c​e​ ​h​i​d​d​e​n
 		 */
 		balanceHidden: string
+		/**
+		 * C​l​e​a​r
+		 */
+		clear: string
 		/**
 		 * C​o​p​y
 		 */
 		copy: string
 		/**
+		 * C​o​p​y​ ​i​n​v​i​t​e​ ​l​i​n​k
+		 */
+		copyInviteLink: string
+		/**
 		 * D​e​l​e​t​e
 		 */
 		deleteKey: string
 		/**
+		 * H​i​d​e​ ​b​a​l​a​n​c​e
+		 */
+		hideBalance: string
+		/**
+		 * H​i​d​e​ ​p​a​s​s​w​o​r​d
+		 */
+		hidePassword: string
+		/**
+		 * L​o​a​d​i​n​g
+		 */
+		loading: string
+		/**
+		 * P​l​a​c​e​ ​t​h​a​t​ ​a​c​c​e​p​t​s​ ​b​i​t​c​o​i​n
+		 */
+		mapPlace: string
+		/**
+		 * M​o​r​e​ ​i​n​f​o​r​m​a​t​i​o​n
+		 */
+		moreInfo: string
+		/**
+		 * O​p​e​n​ ​i​n​ ​b​r​o​w​s​e​r
+		 */
+		openInBrowser: string
+		/**
 		 * S​h​o​w​s​ ​y​o​u​r​ ​b​a​l​a​n​c​e​ ​o​n​ ​t​h​i​s​ ​s​c​r​e​e​n
 		 */
 		revealBalanceHint: string
+		/**
+		 * S​h​o​w​ ​b​a​l​a​n​c​e
+		 */
+		showBalance: string
+		/**
+		 * S​h​o​w​ ​p​a​s​s​w​o​r​d
+		 */
+		showPassword: string
+		/**
+		 * S​w​a​p​ ​a​c​c​o​u​n​t​s
+		 */
+		swapAccounts: string
 		/**
 		 * S​w​i​t​c​h​e​s​ ​t​h​e​ ​c​u​r​r​e​n​c​y​ ​y​o​u​ ​t​y​p​e​ ​t​h​e​ ​a​m​o​u​n​t​ ​i​n
 		 */
@@ -14865,7 +14936,7 @@ type RootTranslation = {
 }
 
 export type TranslationFunctions = {
-	GaloyAddressScreen: {
+	BlinkAddressScreen: {
 		/**
 		 * Receive payment by using:
 		 */
@@ -21272,6 +21343,10 @@ export type TranslationFunctions = {
 	}
 	GetStartedScreen: {
 		/**
+		 * Blink logo
+		 */
+		logoLabel: () => LocalizedString
+		/**
 		 * Log in / create account
 		 */
 		logInCreateAccount: () => LocalizedString
@@ -22047,6 +22122,10 @@ export type TranslationFunctions = {
 	}
 	ScanningQRCodeScreen: {
 		/**
+		 * Scan a QR code from your photos
+		 */
+		openGallery: () => LocalizedString
+		/**
 		 * We found:
 
 	{found}
@@ -22779,11 +22858,13 @@ export type TranslationFunctions = {
 		 */
 		copiedDestination: () => LocalizedString
 		/**
-		 * The payment has been sent, but hasn't confirmed yet.
-
-	It's possible the payment will not confirm, in which case the funds will be returned to your account.
+		 * Transaction pending
 		 */
-		pendingPayment: () => LocalizedString
+		pendingTitle: () => LocalizedString
+		/**
+		 * Give it a moment, it should go through soon.
+		 */
+		pendingBody: () => LocalizedString
 		/**
 		 * Copy success message to clipboard
 		 */
@@ -24012,6 +24093,14 @@ export type TranslationFunctions = {
 		 * This transaction has failed to settle
 		 */
 		failedToSettle: () => LocalizedString
+		/**
+		 * Copy {entry}
+		 */
+		copy: (arg: { entry: string }) => LocalizedString
+		/**
+		 * Open {entry} in browser
+		 */
+		openInBrowser: (arg: { entry: string }) => LocalizedString
 	}
 	FeeRatesScreen: {
 		/**
@@ -25507,21 +25596,69 @@ export type TranslationFunctions = {
 	}
 	Accessibility: {
 		/**
+		 * Amount in {currency}
+		 */
+		amountIn: (arg: { currency: string }) => LocalizedString
+		/**
 		 * Balance hidden
 		 */
 		balanceHidden: () => LocalizedString
+		/**
+		 * Clear
+		 */
+		clear: () => LocalizedString
 		/**
 		 * Copy
 		 */
 		copy: () => LocalizedString
 		/**
+		 * Copy invite link
+		 */
+		copyInviteLink: () => LocalizedString
+		/**
 		 * Delete
 		 */
 		deleteKey: () => LocalizedString
 		/**
+		 * Hide balance
+		 */
+		hideBalance: () => LocalizedString
+		/**
+		 * Hide password
+		 */
+		hidePassword: () => LocalizedString
+		/**
+		 * Loading
+		 */
+		loading: () => LocalizedString
+		/**
+		 * Place that accepts bitcoin
+		 */
+		mapPlace: () => LocalizedString
+		/**
+		 * More information
+		 */
+		moreInfo: () => LocalizedString
+		/**
+		 * Open in browser
+		 */
+		openInBrowser: () => LocalizedString
+		/**
 		 * Shows your balance on this screen
 		 */
 		revealBalanceHint: () => LocalizedString
+		/**
+		 * Show balance
+		 */
+		showBalance: () => LocalizedString
+		/**
+		 * Show password
+		 */
+		showPassword: () => LocalizedString
+		/**
+		 * Swap accounts
+		 */
+		swapAccounts: () => LocalizedString
 		/**
 		 * Switches the currency you type the amount in
 		 */
