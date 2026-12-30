@@ -1,0 +1,7 @@
+{
+  "Then nothing is sent and a toast reads \"X\"": "Drops \"nothing is sent\": it needs a check that no payment left the wallet (its balance or history unchanged).",
+  "Then the Dollar row is greyed and reads \"X\"": "Drops \"greyed\": DisabledFeature keeps Pressable enabled for the info modal and does not expose accessibilityState.disabled.",
+  "Given the app points at the Staging instance": "Proposed as needing the card backend: the instance is set on the developer screen (a dev switch), and story flows run on the local backend, never Staging.",
+  "Given I logged in on this device earlier": "Unclear state: an account logged in now, or one logged out with its data kept. The story has to say which.",
+  "Then the text \"X\" is centred in the list": "Drops \"centred\": it needs a check of where in the list the text sits."
+}
