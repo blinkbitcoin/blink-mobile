@@ -1,4 +1,5 @@
-import { gql, useApolloClient } from '@apollo/client';
+import { gql } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import { useCardWalletAddConfirmMutation } from '@app/graphql/generated';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useIsMounted } from '@app/hooks/use-is-mounted';

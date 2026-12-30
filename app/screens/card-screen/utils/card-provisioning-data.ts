@@ -46,7 +46,7 @@ const toCardholderAddress = (address: ProvisioningAddress): CardholderAddress =>
 /** What a device wallet needs for a card, asked right before the add. Rain's secret for it
  *  lasts a short time and must not be kept, so the answer never goes into the cache. */
 export const fetchCardProvisioningData = async (
-  client: ApolloClient<object>,
+  client: ApolloClient,
   cardId: string,
 ): Promise<CardProvisioningData> => {
   const { data } = await client.query<
@@ -57,6 +57,8 @@ export const fetchCardProvisioningData = async (
     variables: { cardId },
     fetchPolicy: 'no-cache',
   });
+  /** Without an answer there is nothing to hand the wallet, so the add fails. */
+  if (!data) throw new Error('blink-card gave no provisioning data for the card');
   const { processorCardId, cardSecret, displayName, cardholderAddress } = data.cardProvisioningData;
   const address = cardholderAddress ? toCardholderAddress(cardholderAddress) : undefined;
 

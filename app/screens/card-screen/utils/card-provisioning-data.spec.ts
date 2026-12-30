@@ -102,4 +102,15 @@ describe('fetchCardProvisioningData', () => {
 
     await expect(fetchCardProvisioningData(client, 'card-1')).rejects.toThrow('Card not found');
   });
+
+  it('fails when blink-card gives no answer for the card', async () => {
+    const client = clientAnswering({
+      request: { query: CardProvisioningDataDocument, variables: { cardId: 'card-1' } },
+      result: { data: null },
+    });
+
+    await expect(fetchCardProvisioningData(client, 'card-1')).rejects.toThrow(
+      'blink-card gave no provisioning data for the card',
+    );
+  });
 });
