@@ -1,3 +1,4 @@
+import { setDevScenario } from '@app/config/dev-scenario';
 import { Network } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
@@ -58,6 +59,7 @@ jest.mock('@react-navigation/native', () => {
       replace: mockReplace,
       reset: mockReset,
       goBack: mockGoBack,
+      isFocused: () => mockIsFocused(),
     }),
     useIsFocused: () => mockIsFocused(),
   };
@@ -502,6 +504,24 @@ describe('ScanningQRCodeScreen', () => {
       expect.anything(),
       expect.anything(),
     );
+  });
+
+  it('does not alert over another screen when the answer comes after leaving', async () => {
+    const answer = Promise.withResolvers<unknown>();
+    mockResolveDestination.mockReturnValue(answer.promise);
+    await renderScreen();
+    await fireScan('maria@blink.sv');
+
+    mockIsFocused.mockReturnValue(false);
+    await act(async () =>
+      answer.resolve({
+        valid: false,
+        invalidReason: InvalidDestinationReason.DestinationUnverifiable,
+        invalidPaymentDestination: {},
+      }),
+    );
+
+    expect(alertSpy).not.toHaveBeenCalled();
   });
 
   it('keeps scanning alive after the code could not be processed', async () => {
@@ -980,6 +1000,22 @@ describe('ScanningQRCodeScreen permissions, alerts and paste', () => {
           expect.any(Function),
         ),
       );
+    });
+
+    it('reads the clipboard text of a dev scenario instead of the device one', async () => {
+      setDevScenario('send:clipboard:maria@blink.sv');
+      mockResolveDestination.mockResolvedValue({
+        valid: false,
+        invalidReason: InvalidDestinationReason.DestinationUnverifiable,
+        invalidPaymentDestination: {},
+      });
+
+      const screen = await renderScreen();
+      await pressPaste(screen);
+      await act(async () => setDevScenario(null));
+
+      expect(mockResolveDestination.mock.calls[0][0].rawInput).toBe('maria@blink.sv');
+      expect(Clipboard.getString).not.toHaveBeenCalled();
     });
 
     it('reports a clipboard failure', async () => {

@@ -89,6 +89,14 @@ gql`
   }
 `;
 
+const DEV_CLIPBOARD_PREFIX = 'send:clipboard:';
+
+/** The clipboard text a story asked for, or null when the device's own is to be read. */
+const devClipboardOf = (scenario: string | null): string | null =>
+  __DEV__ && scenario?.startsWith(DEV_CLIPBOARD_PREFIX)
+    ? scenario.slice(DEV_CLIPBOARD_PREFIX.length)
+    : null;
+
 export const ScanningQRCodeScreen: React.FC = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList, 'sendBitcoinDestination'>>();
@@ -234,6 +242,11 @@ export const ScanningQRCodeScreen: React.FC = () => {
           });
           return;
         }
+        // the answer came after the user left, so there is nothing to explain here any more
+        if (!navigation.isFocused()) {
+          setPending(false);
+          return;
+        }
         switch (destination.invalidReason) {
           case 'InvoiceExpired':
             Alert.alert(
@@ -377,7 +390,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
 
   const handleInvoicePaste = async () => {
     try {
-      const data = await Clipboard.getString();
+      const data = devClipboardOf(devScenario) ?? (await Clipboard.getString());
       processInvoice(data);
     } catch (err: unknown) {
       reportError('scanning-qrcode', toError(err));
