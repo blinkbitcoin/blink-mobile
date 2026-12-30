@@ -123,14 +123,14 @@ describe('useOnchainResolver', () => {
     expect(result.current.loading).toBe(true);
   });
 
-  it('fails an address whose own deposit failed, and stops offering it to pay', () => {
+  it('fails an address whose own deposit failed, and stops offering it to pay', async () => {
     const state = buildState({
       onchainAddress: 'tb1qcard',
       onchainState: PaymentRequestState.Error,
       getOnchainFullUriFn: () => 'bitcoin:tb1qcard',
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainResolver(true, state as never, WalletCurrency.Btc),
     );
 
@@ -139,14 +139,14 @@ describe('useOnchainResolver', () => {
     expect(result.current.loading).toBe(false);
   });
 
-  it('stops offering an expired address without waiting on one or failing it', () => {
+  it('stops offering an expired address without waiting on one or failing it', async () => {
     const state = buildState({
       onchainAddress: 'tb1qcard',
       onchainState: PaymentRequestState.Expired,
       getOnchainFullUriFn: () => 'bitcoin:tb1qcard',
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainResolver(true, state as never, WalletCurrency.Btc),
     );
 
@@ -156,13 +156,13 @@ describe('useOnchainResolver', () => {
     expect(result.current.failed).toBe(false);
   });
 
-  it('keeps an address while its own deposit is being credited', () => {
+  it('keeps an address while its own deposit is being credited', async () => {
     const state = buildState({
       onchainAddress: 'tb1qcard',
       onchainState: PaymentRequestState.Converting,
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainResolver(true, state as never, WalletCurrency.Btc),
     );
 

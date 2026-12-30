@@ -230,12 +230,12 @@ const lastPropsFor = (mockProps: jest.Mock, key: string, value: string) =>
     .pop();
 
 const actionFor = (icon: string) => lastPropsFor(mockActionButtonProps, 'icon', icon);
-const shownRequest = (view: ReturnType<typeof render>) =>
+const shownRequest = (view: Awaited<ReturnType<typeof render>>) =>
   view.getByTestId('readable-payment-request').props.children;
 
 /** The member sets ten cents on the on-chain page, and blink-card mints both. */
 const renderWithDeposits = async () => {
-  const view = render(screen());
+  const view = await render(screen());
   const { setAmount } = mockAmountRowProps.mock.calls.at(-1)?.[0] ?? {};
   await act(async () => {
     setAmount(TEN_CENTS);
@@ -281,7 +281,7 @@ describe("ReceiveScreen — the Card Balance's deposits once a payment reaches o
     mockIsOnChainPage = false;
     mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
       CardCollateralDepositIntentStatus.Processing;
-    view.rerender(screen());
+    await view.rerender(screen());
     actionFor('copy-paste')?.onPress();
     lastPropsFor(mockQRViewProps, 'type', Invoice.Lightning)?.copyToClipboard();
 
@@ -303,7 +303,7 @@ describe("ReceiveScreen — the Card Balance's deposits once a payment reaches o
 
     mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Lightning)] =
       CardCollateralDepositIntentStatus.Expired;
-    view.rerender(screen());
+    await view.rerender(screen());
 
     expect(lastPropsFor(mockQRViewProps, 'type', Invoice.Lightning)?.expired).toBe(true);
     expect(shownRequest(view)).toBe('');
@@ -326,10 +326,10 @@ describe("ReceiveScreen — the Card Balance's deposits once a payment reaches o
 
     mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Lightning)] =
       CardCollateralDepositIntentStatus.Processing;
-    view.rerender(screen());
+    await view.rerender(screen());
     mockIsOnChainPage = true;
     await act(async () => {
-      view.rerender(screen());
+      await view.rerender(screen());
     });
 
     expect(mockCreate).toHaveBeenCalledTimes(1);
@@ -342,7 +342,7 @@ describe("ReceiveScreen — the Card Balance's deposits once a payment reaches o
 
     mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Lightning)] =
       CardCollateralDepositIntentStatus.Processing;
-    view.rerender(screen());
+    await view.rerender(screen());
     actionFor('copy-paste')?.onPress();
     lastPropsFor(mockQRViewProps, 'type', Invoice.OnChain)?.copyToClipboard();
 
@@ -377,7 +377,9 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
   });
 
   it('copies and shares the address as the request for the amount', async () => {
-    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
     await renderWithDeposits();
 
     actionFor('copy-paste')?.onPress();
@@ -450,17 +452,17 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
       },
     );
   };
-  const expireAddress = (view: ReturnType<typeof render>) => {
+  const expireAddress = async (view: Awaited<ReturnType<typeof render>>) => {
     mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
       CardCollateralDepositIntentStatus.Expired;
-    view.rerender(screen());
+    await view.rerender(screen());
   };
 
   it('stops offering an address blink-card let expire, and mints a new one for the same amount', async () => {
     mintNewAddressEachTime();
     const view = await renderWithDeposits();
 
-    expireAddress(view);
+    await expireAddress(view);
 
     expect(lastPropsFor(mockQRViewProps, 'type', Invoice.OnChain)).toMatchObject({
       expired: true,
@@ -489,9 +491,9 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
   it("keeps the invoice on offer when the address expires while the invoice's page is open", async () => {
     const view = await renderWithDeposits();
     mockIsOnChainPage = false;
-    view.rerender(screen());
+    await view.rerender(screen());
 
-    expireAddress(view);
+    await expireAddress(view);
 
     expect(lastPropsFor(mockQRViewProps, 'type', Invoice.OnChain)?.expired).toBe(true);
     expect(lastPropsFor(mockQRViewProps, 'type', Invoice.Lightning)?.expired).toBe(false);
@@ -501,11 +503,11 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
 
   it('shows the crediting wait, not the expired address, once a payment reaches the invoice', async () => {
     const view = await renderWithDeposits();
-    expireAddress(view);
+    await expireAddress(view);
 
     mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Lightning)] =
       CardCollateralDepositIntentStatus.Processing;
-    view.rerender(screen());
+    await view.rerender(screen());
 
     expect(lastPropsFor(mockQRViewProps, 'type', Invoice.OnChain)).toMatchObject({
       expired: false,
@@ -515,7 +517,7 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
 
   it('offers to try again when blink-card refuses the new address, but not while too many top-ups wait', async () => {
     const view = await renderWithDeposits();
-    expireAddress(view);
+    await expireAddress(view);
     mockCreate.mockResolvedValueOnce({
       error: { code: 'UNEXPECTED', message: 'Refused' },
     });
@@ -545,7 +547,7 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
 
     mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
       CardCollateralDepositIntentStatus.Processing;
-    view.rerender(screen());
+    await view.rerender(screen());
 
     expect(lastPropsFor(mockQRViewProps, 'type', Invoice.OnChain)).toMatchObject({
       converting: true,
@@ -561,16 +563,16 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
 
       mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
         CardCollateralDepositIntentStatus.Processing;
-      view.rerender(screen());
+      await view.rerender(screen());
       mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
         CardCollateralDepositIntentStatus.Consumed;
-      view.rerender(screen());
+      await view.rerender(screen());
 
       expect(lastPropsFor(mockQRViewProps, 'type', Invoice.Lightning)).toMatchObject({
         completed: true,
         converting: false,
       });
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(5000);
       });
       expect(mockDispatch).toHaveBeenCalledWith(
@@ -589,10 +591,10 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
 
       mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
         CardCollateralDepositIntentStatus.Consumed;
-      view.rerender(screen());
+      await view.rerender(screen());
 
       expect(lastPropsFor(mockQRViewProps, 'type', Invoice.OnChain)?.completed).toBe(true);
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(5000);
       });
       expect(mockDispatch).toHaveBeenCalledWith(
@@ -610,7 +612,7 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
     mockIsOnChainPage = false;
     mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
       CardCollateralDepositIntentStatus.Failed;
-    view.rerender(screen());
+    await view.rerender(screen());
 
     expect(lastPropsFor(mockQRViewProps, 'type', Invoice.Lightning)).toMatchObject({
       err: 'CardFlow.Deposit.failed',
@@ -626,7 +628,7 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
 
     mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Lightning)] =
       CardCollateralDepositIntentStatus.Failed;
-    view.rerender(screen());
+    await view.rerender(screen());
 
     expect(lastPropsFor(mockQRViewProps, 'type', Invoice.OnChain)).toMatchObject({
       err: 'CardFlow.Deposit.failed',
@@ -641,7 +643,7 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
 
     mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
       CardCollateralDepositIntentStatus.Failed;
-    view.rerender(screen());
+    await view.rerender(screen());
 
     expect(lastPropsFor(mockQRViewProps, 'type', Invoice.OnChain)).toMatchObject({
       err: 'CardFlow.Deposit.failed',
@@ -656,7 +658,7 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
 
     mockSatsPerCent = 11;
     await act(async () => {
-      view.rerender(screen());
+      await view.rerender(screen());
     });
 
     expect(mockCreate).toHaveBeenCalledTimes(2);
@@ -685,7 +687,7 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
 
     mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
       CardCollateralDepositIntentStatus.Processing;
-    view.rerender(screen());
+    await view.rerender(screen());
     const { setAmount, canSetAmount } = mockAmountRowProps.mock.calls.at(-1)?.[0] ?? {};
     await act(async () => {
       setAmount({ ...TEN_CENTS, amount: 20 });

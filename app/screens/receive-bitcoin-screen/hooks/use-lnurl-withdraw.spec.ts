@@ -77,14 +77,14 @@ describe('useLnurlWithdraw', () => {
 
   it('sends nothing when the screen stopped offering the invoice after the modal opened', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert');
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ pr }: { pr: MockPaymentRequest | null }) =>
         useLnurlWithdraw(pr as Parameters<typeof useLnurlWithdraw>[0]),
       { initialProps: { pr: validPr as MockPaymentRequest | null } },
     );
     const openedWith = result.current;
 
-    rerender({ pr: { info: null } });
+    await rerender({ pr: { info: null } });
     await act(async () => {
       await openedWith(validDestination as Parameters<ReturnType<typeof useLnurlWithdraw>>[0]);
     });
@@ -101,14 +101,14 @@ describe('useLnurlWithdraw', () => {
         data: { invoiceType: Invoice.Lightning, paymentRequest: 'lnbc1replacement' },
       },
     };
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ pr }: { pr: MockPaymentRequest }) =>
         useLnurlWithdraw(pr as Parameters<typeof useLnurlWithdraw>[0]),
       { initialProps: { pr: validPr } },
     );
     const scanOpenedWith = result.current;
 
-    rerender({ pr: replacedPr });
+    await rerender({ pr: replacedPr });
     await act(async () => {
       await scanOpenedWith(validDestination as Parameters<ReturnType<typeof useLnurlWithdraw>>[0]);
     });

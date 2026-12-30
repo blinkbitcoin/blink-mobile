@@ -713,7 +713,7 @@ describe("ReceiveScreen — a wallet's on-chain page", () => {
     });
   });
 
-  it("never shows its address as expired when the wallet's invoice runs out", () => {
+  it("never shows its address as expired when the wallet's invoice runs out", async () => {
     mockUsePaymentRequest.mockReturnValue(
       cardRequest({
         state: PaymentRequestState.Expired,
@@ -724,7 +724,7 @@ describe("ReceiveScreen — a wallet's on-chain page", () => {
       }),
     );
 
-    renderScreen();
+    await renderScreen();
 
     expect(qrPropsFor(Invoice.Lightning)?.expired).toBe(true);
     expect(qrPropsFor(Invoice.OnChain)?.expired).toBe(false);

@@ -292,10 +292,10 @@ describe('useCardDepositIntentStatus', () => {
     expect(mockStartPolling).not.toHaveBeenCalled();
   });
 
-  it('says which deposit it read', () => {
+  it('says which deposit it read', async () => {
     answerWith(intentAt(CardCollateralDepositIntentStatus.Pending));
 
-    const { result } = renderHook(() => useCardDepositIntentStatus('intent-1'));
+    const { result } = await renderHook(() => useCardDepositIntentStatus('intent-1'));
 
     expect(result.current.readIntentId).toBe('intent-1');
   });
@@ -307,7 +307,7 @@ describe('useCardDepositIntentStatus', () => {
         cardCollateralDepositIntent: intentAt(CardCollateralDepositIntentStatus.Consumed, 90),
       },
     });
-    const { result } = renderHook(() => useCardDepositIntentStatus('intent-1'));
+    const { result } = await renderHook(() => useCardDepositIntentStatus('intent-1'));
 
     await expect(result.current.read()).resolves.toEqual({
       intentId: 'intent-1',
@@ -323,7 +323,7 @@ describe('useCardDepositIntentStatus', () => {
   it('sends a read on demand of its own, never joining a look already out', async () => {
     answerWith(intentAt(CardCollateralDepositIntentStatus.Pending));
     mockQuery.mockResolvedValueOnce({ data: { cardCollateralDepositIntent: null } });
-    const { result } = renderHook(() => useCardDepositIntentStatus('intent-1'));
+    const { result } = await renderHook(() => useCardDepositIntentStatus('intent-1'));
 
     await result.current.read();
 
@@ -337,7 +337,7 @@ describe('useCardDepositIntentStatus', () => {
 
   it('reads nothing on demand while there is no deposit to follow', async () => {
     answerWith(undefined);
-    const { result } = renderHook(() => useCardDepositIntentStatus(undefined));
+    const { result } = await renderHook(() => useCardDepositIntentStatus(undefined));
 
     await expect(result.current.read()).resolves.toBeUndefined();
     expect(mockQuery).not.toHaveBeenCalled();
