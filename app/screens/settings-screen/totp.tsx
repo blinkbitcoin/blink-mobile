@@ -1,25 +1,25 @@
-import React, { useCallback, useState } from "react"
+import React, { useCallback, useState } from 'react';
 
-import { TwoFactorManualResetSheet } from "@app/custodial/components/two-factor-manual-reset-sheet"
-import { TwoFactorTurnOffModal } from "@app/custodial/components/two-factor-turn-off-modal"
-import { useTwoFactorTurnOff } from "@app/custodial/hooks/use-two-factor-turn-off"
-import { useSettingsScreenQuery } from "@app/graphql/generated"
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { AccountType } from "@app/types/wallet"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { TwoFactorManualResetSheet } from '@app/custodial/components/two-factor-manual-reset-sheet';
+import { TwoFactorTurnOffModal } from '@app/custodial/components/two-factor-turn-off-modal';
+import { useTwoFactorTurnOff } from '@app/custodial/hooks/use-two-factor-turn-off';
+import { useSettingsScreenQuery } from '@app/graphql/generated';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { AccountType } from '@app/types/wallet';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { SettingsRow } from "./row"
+import { SettingsRow } from './row';
 
 /** What asking to turn the authenticator off shows, one at a time. */
 const TurnOffPrompt = {
-  None: "none",
-  Recommendation: "recommendation",
-  ManualReset: "manual_reset",
-} as const
-type TurnOffPrompt = (typeof TurnOffPrompt)[keyof typeof TurnOffPrompt]
+  None: 'none',
+  Recommendation: 'recommendation',
+  ManualReset: 'manual_reset',
+} as const;
+type TurnOffPrompt = (typeof TurnOffPrompt)[keyof typeof TurnOffPrompt];
 
 /**
  * The authenticator's row: off, it opens the setup; on, it asks to turn it off, with an
@@ -28,61 +28,61 @@ type TurnOffPrompt = (typeof TurnOffPrompt)[keyof typeof TurnOffPrompt]
  * asks for its code; where it is, support resets it.
  */
 export const TotpSetting: React.FC = () => {
-  const { LL } = useI18nContext()
-  const { navigate } = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { activeAccount } = useAccountRegistry()
+  const { LL } = useI18nContext();
+  const { navigate } = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { activeAccount } = useAccountRegistry();
   const { isTurnOffBlocked, isTurnOffDecided, reportAttempt, reportBlocked } =
-    useTwoFactorTurnOff()
-  const [prompt, setPrompt] = useState<TurnOffPrompt>(TurnOffPrompt.None)
-  const [isCodeRequested, setIsCodeRequested] = useState(false)
+    useTwoFactorTurnOff();
+  const [prompt, setPrompt] = useState<TurnOffPrompt>(TurnOffPrompt.None);
+  const [isCodeRequested, setIsCodeRequested] = useState(false);
 
-  const { data, loading } = useSettingsScreenQuery({ fetchPolicy: "cache-only" })
+  const { data, loading } = useSettingsScreenQuery({ fetchPolicy: 'cache-only' });
 
   const askToTurnOff = useCallback(() => {
-    reportAttempt()
+    reportAttempt();
     if (isTurnOffBlocked) {
-      reportBlocked()
-      setPrompt(TurnOffPrompt.ManualReset)
-      return
+      reportBlocked();
+      setPrompt(TurnOffPrompt.ManualReset);
+      return;
     }
-    setPrompt(TurnOffPrompt.Recommendation)
-  }, [isTurnOffBlocked, reportAttempt, reportBlocked])
+    setPrompt(TurnOffPrompt.Recommendation);
+  }, [isTurnOffBlocked, reportAttempt, reportBlocked]);
 
-  const closePrompt = useCallback(() => setPrompt(TurnOffPrompt.None), [])
+  const closePrompt = useCallback(() => setPrompt(TurnOffPrompt.None), []);
 
   /** The code screen opens once the modal is off the screen: pushed while the modal
    *  still closes, it can hang the transition, and its field does not take the focus. */
   const continueToCode = useCallback(() => {
-    setIsCodeRequested(true)
-    setPrompt(TurnOffPrompt.None)
-  }, [])
+    setIsCodeRequested(true);
+    setPrompt(TurnOffPrompt.None);
+  }, []);
 
   const openRequestedCode = useCallback(() => {
-    if (!isCodeRequested) return
-    setIsCodeRequested(false)
-    navigate("totpDeleteValidate")
-  }, [isCodeRequested, navigate])
+    if (!isCodeRequested) return;
+    setIsCodeRequested(false);
+    navigate('totpDeleteValidate');
+  }, [isCodeRequested, navigate]);
 
   /** Straight to the setup key: who opens it here usually knows authenticator apps,
    *  and the screen offers the onboarding to anyone who does not. */
   const openSetup = useCallback(
-    () => navigate("totpRegistrationInitiate", { offersOnboarding: true }),
+    () => navigate('totpRegistrationInitiate', { offersOnboarding: true }),
     [navigate],
-  )
+  );
 
-  if (activeAccount?.type === AccountType.SelfCustodial) return null
+  if (activeAccount?.type === AccountType.SelfCustodial) return null;
 
-  const totpEnabled = Boolean(data?.me?.totpEnabled)
+  const totpEnabled = Boolean(data?.me?.totpEnabled);
   const title = totpEnabled
     ? LL.TwoFactorTurnOff.statusEnabled()
-    : LL.TwoFactorTurnOff.statusDisabled()
+    : LL.TwoFactorTurnOff.statusDisabled();
   /** The X waits for the tier reached, so a tier-three account is never offered the
    *  recommendation for the frames its record takes to read. */
-  const isRowLoading = loading || !isTurnOffDecided
-  const rowAction = totpEnabled ? askToTurnOff : openSetup
-  const rightIcon = totpEnabled ? "close" : undefined
-  const isRecommendationVisible = prompt === TurnOffPrompt.Recommendation
-  const isManualResetVisible = prompt === TurnOffPrompt.ManualReset
+  const isRowLoading = loading || !isTurnOffDecided;
+  const rowAction = totpEnabled ? askToTurnOff : openSetup;
+  const rightIcon = totpEnabled ? 'close' : undefined;
+  const isRecommendationVisible = prompt === TurnOffPrompt.Recommendation;
+  const isManualResetVisible = prompt === TurnOffPrompt.ManualReset;
 
   return (
     <>
@@ -101,5 +101,5 @@ export const TotpSetting: React.FC = () => {
       />
       <TwoFactorManualResetSheet isVisible={isManualResetVisible} onClose={closePrompt} />
     </>
-  )
-}
+  );
+};

@@ -1,3 +1,3 @@
 export default function QRCode() {
-  return null
+  return null;
 }

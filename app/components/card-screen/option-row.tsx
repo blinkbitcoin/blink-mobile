@@ -1,25 +1,25 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import React from 'react';
+import { View } from 'react-native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
-import { fonts } from "@app/rne-theme/fonts"
+import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
+import { fonts } from '@app/rne-theme/fonts';
 
 type OptionRowProps = {
-  icon: IconNamesType
-  iconColor: string
-  title: string
-  subtitle: string
-  value?: string
-  valueColor?: string
-  highlighted?: boolean
-  isDisabled?: boolean
-  children?: React.ReactNode
-}
+  icon: IconNamesType;
+  iconColor: string;
+  title: string;
+  subtitle: string;
+  value?: string;
+  valueColor?: string;
+  highlighted?: boolean;
+  isDisabled?: boolean;
+  children?: React.ReactNode;
+};
 
 type StyleProps = {
-  highlighted: boolean
-}
+  highlighted: boolean;
+};
 
 export const OptionRow: React.FC<OptionRowProps> = ({
   icon,
@@ -32,14 +32,14 @@ export const OptionRow: React.FC<OptionRowProps> = ({
   isDisabled = false,
   children,
 }) => {
-  const styles = useStyles({ highlighted })
+  const styles = useStyles({ highlighted });
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const resolvedValueColor = valueColor ?? colors.textOnBackground
-  const resolvedIconColor = isDisabled ? colors.textDisabled : iconColor
-  const disabledText = isDisabled ? { color: colors.textDisabled } : null
+  const resolvedValueColor = valueColor ?? colors.textOnBackground;
+  const resolvedIconColor = isDisabled ? colors.textDisabled : iconColor;
+  const disabledText = isDisabled ? { color: colors.textDisabled } : null;
 
   return (
     <View style={styles.container}>
@@ -47,19 +47,17 @@ export const OptionRow: React.FC<OptionRowProps> = ({
       <View style={styles.textContainer}>
         <Text style={[styles.title, disabledText]}>{title}</Text>
         <Text style={[styles.subtitle, disabledText]}>{subtitle}</Text>
-        {value && (
-          <Text style={[styles.value, { color: resolvedValueColor }]}>{value}</Text>
-        )}
+        {value && <Text style={[styles.value, { color: resolvedValueColor }]}>{value}</Text>}
       </View>
       {children}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }, { highlighted }: StyleProps) => ({
   container: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingVertical: 14,
     paddingLeft: 18,
     paddingRight: 14,
@@ -86,4 +84,4 @@ const useStyles = makeStyles(({ colors }, { highlighted }: StyleProps) => ({
     fontFamily: fonts.regular,
     lineHeight: 20,
   },
-}))
+}));

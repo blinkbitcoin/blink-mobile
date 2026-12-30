@@ -1,82 +1,78 @@
-import * as React from "react"
-import { Text as ReactNativeText } from "react-native"
-import { fireEvent, render } from "@testing-library/react-native"
+import * as React from 'react';
+import { Text as ReactNativeText } from 'react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 
-import { UnseenTxAmountBadge } from "@app/components/unseen-tx-amount-badge"
+import { UnseenTxAmountBadge } from '@app/components/unseen-tx-amount-badge';
 
-jest.mock("@app/components/animations", () => {
+jest.mock('@app/components/animations', () => {
   return {
     useDropInOutAnimation: () => ({ opacity: 1, translateY: 0 }),
-  }
-})
+  };
+});
 
-type RnThemedTextProps = React.ComponentProps<typeof ReactNativeText>
+type RnThemedTextProps = React.ComponentProps<typeof ReactNativeText>;
 
 type MakeStylesFn = (
   theme: {
     colors: {
-      textMuted: string
-      success: string
-    }
+      textMuted: string;
+      success: string;
+    };
   },
   props: unknown,
-) => Record<string, unknown>
+) => Record<string, unknown>;
 
-jest.mock("@rn-vui/themed", () => {
+jest.mock('@rn-vui/themed', () => {
   return {
     Text: (props: RnThemedTextProps) => <ReactNativeText {...props} />,
     makeStyles: (stylesFn: MakeStylesFn) => (props: unknown) =>
       stylesFn(
         {
           colors: {
-            textMuted: "textMuted",
-            success: "green",
+            textMuted: 'textMuted',
+            success: 'green',
           },
         },
         props,
       ),
-  }
-})
+  };
+});
 
-describe("UnseenTxAmountBadge", () => {
-  it("renders the amount text when visible", () => {
-    const { getByText } = render(
-      <UnseenTxAmountBadge amountText={"+USD 5"} visible={true} />,
-    )
+describe('UnseenTxAmountBadge', () => {
+  it('renders the amount text when visible', () => {
+    const { getByText } = render(<UnseenTxAmountBadge amountText={'+USD 5'} visible={true} />);
 
-    expect(getByText("+USD 5")).toBeTruthy()
-  })
+    expect(getByText('+USD 5')).toBeTruthy();
+  });
 
-  it("does not render text when not visible", () => {
-    const { queryByText } = render(
-      <UnseenTxAmountBadge amountText={"+USD 5"} visible={false} />,
-    )
+  it('does not render text when not visible', () => {
+    const { queryByText } = render(<UnseenTxAmountBadge amountText={'+USD 5'} visible={false} />);
 
-    expect(queryByText("+USD 5")).toBeNull()
-  })
+    expect(queryByText('+USD 5')).toBeNull();
+  });
 
-  it("calls onPress when pressed", () => {
-    const onPress = jest.fn()
+  it('calls onPress when pressed', () => {
+    const onPress = jest.fn();
 
     const { getByLabelText } = render(
-      <UnseenTxAmountBadge amountText={"+USD 5"} visible={true} onPress={onPress} />,
-    )
+      <UnseenTxAmountBadge amountText={'+USD 5'} visible={true} onPress={onPress} />,
+    );
 
-    fireEvent.press(getByLabelText("+USD 5"))
-    expect(onPress).toHaveBeenCalledTimes(1)
-  })
+    fireEvent.press(getByLabelText('+USD 5'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
 
-  it("uses outgoing styling when isOutgoing is true", () => {
+  it('uses outgoing styling when isOutgoing is true', () => {
     const { getByText: getByTextOutgoing } = render(
-      <UnseenTxAmountBadge amountText={"-BTC 1"} visible={true} isOutgoing={true} />,
-    )
+      <UnseenTxAmountBadge amountText={'-BTC 1'} visible={true} isOutgoing={true} />,
+    );
 
-    expect(getByTextOutgoing("-BTC 1")).toHaveStyle({ color: "textMuted" })
+    expect(getByTextOutgoing('-BTC 1')).toHaveStyle({ color: 'textMuted' });
 
     const { getByText: getByTextIncoming } = render(
-      <UnseenTxAmountBadge amountText={"+BTC 1"} visible={true} isOutgoing={false} />,
-    )
+      <UnseenTxAmountBadge amountText={'+BTC 1'} visible={true} isOutgoing={false} />,
+    );
 
-    expect(getByTextIncoming("+BTC 1")).toHaveStyle({ color: "green" })
-  })
-})
+    expect(getByTextIncoming('+BTC 1')).toHaveStyle({ color: 'green' });
+  });
+});

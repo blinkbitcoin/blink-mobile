@@ -1,1 +1,1 @@
-export * from "./galoy-input"
+export * from './galoy-input';

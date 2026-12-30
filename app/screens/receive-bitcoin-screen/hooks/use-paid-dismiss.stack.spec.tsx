@@ -1,18 +1,18 @@
-import React from "react"
-import { Text } from "react-native"
-import { act, render } from "@testing-library/react-native"
+import React from 'react';
+import { Text } from 'react-native';
+import { act, render } from '@testing-library/react-native';
 import {
   CommonActions,
   createNavigationContainerRef,
   NavigationContainer,
-} from "@react-navigation/native"
-import { createNativeStackNavigator } from "@react-navigation/native-stack"
+} from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { usePaidDismiss } from "@app/screens/receive-bitcoin-screen/hooks/use-paid-dismiss"
+import { usePaidDismiss } from '@app/screens/receive-bitcoin-screen/hooks/use-paid-dismiss';
 import {
   PaymentRequestState,
   PaymentRequestStateType,
-} from "@app/screens/receive-bitcoin-screen/payment/index.types"
+} from '@app/screens/receive-bitcoin-screen/payment/index.types';
 
 /**
  * A second spec for the hook, on a real stack. The sibling spec hands the hook a stand-in
@@ -23,48 +23,44 @@ import {
  */
 
 type RootParamList = {
-  Primary: undefined
-  receiveBitcoin: { state: PaymentRequestStateType }
-  transactionDetail: undefined
-}
+  Primary: undefined;
+  receiveBitcoin: { state: PaymentRequestStateType };
+  transactionDetail: undefined;
+};
 
-const Root = createNativeStackNavigator<RootParamList>()
-const navigationRef = createNavigationContainerRef<RootParamList>()
+const Root = createNativeStackNavigator<RootParamList>();
+const navigationRef = createNavigationContainerRef<RootParamList>();
 
-const HomeStub = () => <Text>home</Text>
-const DetailStub = () => <Text>detail</Text>
+const HomeStub = () => <Text>home</Text>;
+const DetailStub = () => <Text>detail</Text>;
 
-const ReceiveStub = ({
-  route,
-}: {
-  route: { params: { state: PaymentRequestStateType } }
-}) => {
-  usePaidDismiss(route.params.state)
-  return <Text>receive</Text>
-}
+const ReceiveStub = ({ route }: { route: { params: { state: PaymentRequestStateType } } }) => {
+  usePaidDismiss(route.params.state);
+  return <Text>receive</Text>;
+};
 
 /** Sets the receive's state by its route key, so it works with Details on top too. */
 const setState = async (state: PaymentRequestStateType) => {
   const receive = navigationRef
     .getRootState()
-    .routes.find((route) => route.name === "receiveBitcoin")
+    .routes.find((route) => route.name === 'receiveBitcoin');
   await act(async () => {
     navigationRef.dispatch({
       ...CommonActions.setParams({ state }),
       source: receive?.key,
-    })
-  })
-}
+    });
+  });
+};
 
 const openDetails = async () => {
   await act(async () => {
-    navigationRef.navigate("transactionDetail")
-  })
-}
+    navigationRef.navigate('transactionDetail');
+  });
+};
 
-const routes = () => navigationRef.getRootState().routes.map((route) => route.name)
+const routes = () => navigationRef.getRootState().routes.map((route) => route.name);
 
-describe("usePaidDismiss on a real stack", () => {
+describe('usePaidDismiss on a real stack', () => {
   beforeEach(async () => {
     render(
       <NavigationContainer ref={navigationRef}>
@@ -74,54 +70,54 @@ describe("usePaidDismiss on a real stack", () => {
           <Root.Screen name="transactionDetail" component={DetailStub} />
         </Root.Navigator>
       </NavigationContainer>,
-    )
+    );
     await act(async () => {
-      navigationRef.navigate("receiveBitcoin", { state: PaymentRequestState.Created })
-    })
-  })
+      navigationRef.navigate('receiveBitcoin', { state: PaymentRequestState.Created });
+    });
+  });
 
-  it("returns to the existing Home once a Dollar receive settles", async () => {
-    await setState(PaymentRequestState.Converting)
-    await setState(PaymentRequestState.Paid)
+  it('returns to the existing Home once a Dollar receive settles', async () => {
+    await setState(PaymentRequestState.Converting);
+    await setState(PaymentRequestState.Paid);
 
-    expect(routes()).toEqual(["Primary"])
-    expect(navigationRef.canGoBack()).toBe(false)
-  })
+    expect(routes()).toEqual(['Primary']);
+    expect(navigationRef.canGoBack()).toBe(false);
+  });
 
-  it("keeps Details open, over Home, when a Dollar receive settles under it", async () => {
-    await setState(PaymentRequestState.Converting)
-    await openDetails()
-    await setState(PaymentRequestState.Paid)
+  it('keeps Details open, over Home, when a Dollar receive settles under it', async () => {
+    await setState(PaymentRequestState.Converting);
+    await openDetails();
+    await setState(PaymentRequestState.Paid);
 
-    expect(routes()).toEqual(["Primary", "transactionDetail"])
-  })
+    expect(routes()).toEqual(['Primary', 'transactionDetail']);
+  });
 
-  it("leaves a plain receive for Home after 5 s", async () => {
-    jest.useFakeTimers()
+  it('leaves a plain receive for Home after 5 s', async () => {
+    jest.useFakeTimers();
     try {
-      await setState(PaymentRequestState.Paid)
+      await setState(PaymentRequestState.Paid);
       await act(async () => {
-        jest.advanceTimersByTime(5000)
-      })
+        jest.advanceTimersByTime(5000);
+      });
 
-      expect(routes()).toEqual(["Primary"])
+      expect(routes()).toEqual(['Primary']);
     } finally {
-      jest.useRealTimers()
+      jest.useRealTimers();
     }
-  })
+  });
 
-  it("keeps Details open, over Home, when a plain receive leaves under it", async () => {
-    jest.useFakeTimers()
+  it('keeps Details open, over Home, when a plain receive leaves under it', async () => {
+    jest.useFakeTimers();
     try {
-      await setState(PaymentRequestState.Paid)
-      await openDetails()
+      await setState(PaymentRequestState.Paid);
+      await openDetails();
       await act(async () => {
-        jest.advanceTimersByTime(5000)
-      })
+        jest.advanceTimersByTime(5000);
+      });
 
-      expect(routes()).toEqual(["Primary", "transactionDetail"])
+      expect(routes()).toEqual(['Primary', 'transactionDetail']);
     } finally {
-      jest.useRealTimers()
+      jest.useRealTimers();
     }
-  })
-})
+  });
+});

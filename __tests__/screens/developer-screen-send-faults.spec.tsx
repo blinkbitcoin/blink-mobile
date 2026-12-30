@@ -1,24 +1,24 @@
-import React from "react"
+import React from 'react';
 
-import { act, fireEvent, render } from "@testing-library/react-native"
+import { act, fireEvent, render } from '@testing-library/react-native';
 
 import {
   getSendFaultMode,
   resetSendFaultModeForTests,
   SendFaultMode,
-} from "@app/config/send-fault-injection"
-import { DeveloperScreen } from "@app/screens/developer-screen/developer-screen"
+} from '@app/config/send-fault-injection';
+import { DeveloperScreen } from '@app/screens/developer-screen/developer-screen';
 
-let mockInstanceId = "Staging"
+let mockInstanceId = 'Staging';
 
-jest.mock("@rn-vui/themed", () => {
-  const ReactActual = jest.requireActual<typeof React>("react")
-  const { Pressable } = jest.requireActual("react-native")
+jest.mock('@rn-vui/themed', () => {
+  const ReactActual = jest.requireActual<typeof React>('react');
+  const { Pressable } = jest.requireActual('react-native');
   const colors: Record<string, string> = {
-    textDisabled: "#999",
-    surfaceInteractive: "#f5f5f5",
-    backgroundDefault: "#fff",
-  }
+    textDisabled: '#999',
+    surfaceInteractive: '#f5f5f5',
+    backgroundDefault: '#fff',
+  };
   return {
     makeStyles:
       (
@@ -30,153 +30,153 @@ jest.mock("@rn-vui/themed", () => {
       (params: Record<string, unknown> = {}) =>
         fn({ colors }, params),
     Text: ({ children, ...props }: { children: React.ReactNode }) =>
-      ReactActual.createElement("Text", props, children),
+      ReactActual.createElement('Text', props, children),
     Button: ({
       title,
       onPress,
       disabled,
       testID,
     }: {
-      title: string
-      onPress: () => void
-      disabled?: boolean
-      testID?: string
+      title: string;
+      onPress: () => void;
+      disabled?: boolean;
+      testID?: string;
     }) =>
       ReactActual.createElement(Pressable, {
         testID: testID ?? title,
         onPress: disabled ? undefined : onPress,
       }),
-  }
-})
+  };
+});
 
 // GaloyInput reduced to a bare TextInput addressable by its label
-jest.mock("@app/components/atomic/galoy-input", () => {
-  const ReactActual = jest.requireActual<typeof React>("react")
-  const { TextInput } = jest.requireActual("react-native")
+jest.mock('@app/components/atomic/galoy-input', () => {
+  const ReactActual = jest.requireActual<typeof React>('react');
+  const { TextInput } = jest.requireActual('react-native');
   return {
     GaloyInput: ({
       label,
       value,
       onChangeText,
     }: {
-      label: string
-      value: string
-      onChangeText: (text: string) => void
+      label: string;
+      value: string;
+      onChangeText: (text: string) => void;
     }) => ReactActual.createElement(TextInput, { testID: label, value, onChangeText }),
-  }
-})
+  };
+});
 
-jest.mock("@app/components/screen", () => ({
+jest.mock('@app/components/screen', () => ({
   Screen: ({ children }: { children: React.ReactNode }) =>
-    React.createElement("View", { testID: "screen" }, children),
-}))
+    React.createElement('View', { testID: 'screen' }, children),
+}));
 
-jest.mock("react-native-inappbrowser-reborn", () => ({
+jest.mock('react-native-inappbrowser-reborn', () => ({
   InAppBrowser: { isAvailable: jest.fn(), open: jest.fn() },
-}))
+}));
 
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
+jest.mock('@apollo/client', () => ({
+  ...jest.requireActual('@apollo/client'),
   useApolloClient: () => ({}),
-}))
+}));
 
-jest.mock("@app/components/notifications/test-bulletins-store", () => ({
+jest.mock('@app/components/notifications/test-bulletins-store', () => ({
   testBulletinsStore: { add: jest.fn(), clear: jest.fn() },
   useTestBulletins: () => [],
-}))
+}));
 
-jest.mock("@app/graphql/client-only-query", () => ({
+jest.mock('@app/graphql/client-only-query', () => ({
   activateBeta: jest.fn(),
-}))
+}));
 
-jest.mock("@app/graphql/generated", () => ({
+jest.mock('@app/graphql/generated', () => ({
   useBetaQuery: () => ({ data: { beta: false } }),
   useDebugScreenQuery: () => ({ data: undefined }),
   useLevelQuery: () => ({ data: undefined }),
-}))
+}));
 
-jest.mock("@app/graphql/is-authed-context", () => ({
+jest.mock('@app/graphql/is-authed-context', () => ({
   useIsAuthed: () => true,
-}))
+}));
 
-const mockSaveTokenAndInstance = jest.fn().mockResolvedValue(undefined)
-jest.mock("@app/hooks/use-app-config", () => ({
+const mockSaveTokenAndInstance = jest.fn().mockResolvedValue(undefined);
+jest.mock('@app/hooks/use-app-config', () => ({
   useAppConfig: () => ({
     appConfig: {
-      token: "current-token",
+      token: 'current-token',
       galoyInstance: {
         id: mockInstanceId,
-        name: "Blink",
-        graphqlUri: "https://api.blink.sv/graphql",
-        graphqlWsUri: "wss://ws.blink.sv/graphql",
-        authUrl: "https://api.blink.sv",
-        posUrl: "https://pay.blink.sv",
-        kycUrl: "https://kyc.blink.sv",
-        lnAddressHostname: "blink.sv",
-        blockExplorer: "https://mempool.space/tx/",
-        sparkExplorer: "https://sparkscan.io/tx/",
-        fiatUrl: "https://fiat.blink.sv",
+        name: 'Blink',
+        graphqlUri: 'https://api.blink.sv/graphql',
+        graphqlWsUri: 'wss://ws.blink.sv/graphql',
+        authUrl: 'https://api.blink.sv',
+        posUrl: 'https://pay.blink.sv',
+        kycUrl: 'https://kyc.blink.sv',
+        lnAddressHostname: 'blink.sv',
+        blockExplorer: 'https://mempool.space/tx/',
+        sparkExplorer: 'https://sparkscan.io/tx/',
+        fiatUrl: 'https://fiat.blink.sv',
       },
     },
     saveTokenAndInstance: mockSaveTokenAndInstance,
   }),
-}))
+}));
 
-const mockSaveProfile = jest.fn().mockResolvedValue(undefined)
-jest.mock("@app/hooks", () => ({
+const mockSaveProfile = jest.fn().mockResolvedValue(undefined);
+jest.mock('@app/hooks', () => ({
   usePriceConversion: () => ({ usdPerSat: undefined }),
   useSaveSessionProfile: () => ({ saveProfile: mockSaveProfile }),
-}))
+}));
 
-const mockLogout = jest.fn().mockResolvedValue(undefined)
-jest.mock("@app/hooks/use-logout", () => ({
+const mockLogout = jest.fn().mockResolvedValue(undefined);
+jest.mock('@app/hooks/use-logout', () => ({
   __esModule: true,
   default: () => ({ logout: mockLogout }),
-}))
+}));
 
-jest.mock("@app/utils/notifications", () => ({
+jest.mock('@app/utils/notifications', () => ({
   addDeviceToken: jest.fn(),
-}))
+}));
 
-jest.mock("@app/screens/get-started-screen/use-device-token", () => ({
+jest.mock('@app/screens/get-started-screen/use-device-token', () => ({
   __esModule: true,
-  default: () => "",
-}))
+  default: () => '',
+}));
 
-jest.mock("@react-navigation/native", () => ({
+jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: jest.fn() }),
-}))
+}));
 
-describe("DeveloperScreen, breaking custodial sends", () => {
+describe('DeveloperScreen, breaking custodial sends', () => {
   beforeEach(() => {
-    resetSendFaultModeForTests()
-    mockInstanceId = "Staging"
-  })
+    resetSendFaultModeForTests();
+    mockInstanceId = 'Staging';
+  });
 
-  it("offers every way to break a send in a dev build against staging", () => {
-    const screen = render(<DeveloperScreen />)
+  it('offers every way to break a send in a dev build against staging', () => {
+    const screen = render(<DeveloperScreen />);
 
-    expect(screen.getByText("Break custodial sends (staging)")).toBeTruthy()
+    expect(screen.getByText('Break custodial sends (staging)')).toBeTruthy();
     for (const mode of Object.values(SendFaultMode)) {
-      expect(screen.getByTestId(`send fault ${mode}`)).toBeTruthy()
+      expect(screen.getByTestId(`send fault ${mode}`)).toBeTruthy();
     }
-  })
+  });
 
-  it("breaks sends the way the developer picks", () => {
-    const screen = render(<DeveloperScreen />)
+  it('breaks sends the way the developer picks', () => {
+    const screen = render(<DeveloperScreen />);
 
     act(() => {
-      fireEvent.press(screen.getByTestId(`send fault ${SendFaultMode.DropAnswer}`))
-    })
+      fireEvent.press(screen.getByTestId(`send fault ${SendFaultMode.DropAnswer}`));
+    });
 
-    expect(getSendFaultMode()).toBe(SendFaultMode.DropAnswer)
-  })
+    expect(getSendFaultMode()).toBe(SendFaultMode.DropAnswer);
+  });
 
-  it("offers nothing against any other instance", () => {
-    mockInstanceId = "Main"
+  it('offers nothing against any other instance', () => {
+    mockInstanceId = 'Main';
 
-    const screen = render(<DeveloperScreen />)
+    const screen = render(<DeveloperScreen />);
 
-    expect(screen.queryByText("Break custodial sends (staging)")).toBeNull()
-  })
-})
+    expect(screen.queryByText('Break custodial sends (staging)')).toBeNull();
+  });
+});

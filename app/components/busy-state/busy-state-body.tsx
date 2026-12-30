@@ -1,7 +1,7 @@
-import React from "react"
-import { AccessibilityProps, ScrollView, View } from "react-native"
+import React from 'react';
+import { AccessibilityProps, ScrollView, View } from 'react-native';
 
-import { makeStyles, Text } from "@rn-vui/themed"
+import { makeStyles, Text } from '@rn-vui/themed';
 
 import {
   HEADING_TO_STATUS_GAP,
@@ -9,24 +9,24 @@ import {
   ROW_TOP_PADDING,
   SCREEN_PADDING,
   TEXT_BLOCK_WIDTH,
-} from "./config"
+} from './config';
 
 type BusyStateBodyProps = {
   /** The chip row. Hidden from screen readers: it is decorative. */
-  pictogram: React.ReactNode
-  title: string
-  body?: string
+  pictogram: React.ReactNode;
+  title: string;
+  body?: string;
   /** Prefixes the title and body test IDs, e.g. `busy-state` → `busy-state-title`. */
-  testIdPrefix: string
+  testIdPrefix: string;
   /** What the text block announces as: a progress bar while busy, an alert on error. */
-  textAccessibility: AccessibilityProps
+  textAccessibility: AccessibilityProps;
   /**
    * Height of whatever is pinned over the bottom of the screen, e.g. the error
    * buttons. Reserved at both ends, so the column stays centred on the screen
    * while it fits and scrolls clear of the overlay when it does not.
    */
-  overlayInset?: number
-}
+  overlayInset?: number;
+};
 
 /**
  * The centred column both busy and error states share: pictogram, then an always
@@ -44,7 +44,7 @@ export const BusyStateBody: React.FC<BusyStateBodyProps> = ({
   textAccessibility,
   overlayInset = 0,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
   return (
     <ScrollView
@@ -75,14 +75,14 @@ export const BusyStateBody: React.FC<BusyStateBodyProps> = ({
         ) : null}
       </View>
     </ScrollView>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   column: {
     flexGrow: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: SCREEN_PADDING,
     gap: ROW_TO_TEXT_GAP,
   },
@@ -91,15 +91,15 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   text: {
     width: TEXT_BLOCK_WIDTH,
-    maxWidth: "100%",
+    maxWidth: '100%',
     gap: HEADING_TO_STATUS_GAP,
   },
   title: {
     color: colors.black,
-    textAlign: "center",
+    textAlign: 'center',
   },
   body: {
     color: colors.grey1,
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));

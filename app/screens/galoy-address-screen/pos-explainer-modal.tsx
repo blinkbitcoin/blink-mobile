@@ -1,26 +1,26 @@
-import React from "react"
-import { View, TouchableOpacity } from "react-native"
-import Modal from "react-native-modal"
+import React from 'react';
+import { View, TouchableOpacity } from 'react-native';
+import Modal from 'react-native-modal';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { useAppConfig } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import { fonts } from "@app/rne-theme/fonts"
+import { radius } from '@app/rne-theme/radius';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { useAppConfig } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { fonts } from '@app/rne-theme/fonts';
 
 const useStyles = makeStyles(({ colors }) => ({
   modalView: {
     backgroundColor: colors.backgroundDefault,
     maxFlex: 1,
-    maxHeight: "75%",
+    maxHeight: '75%',
     borderRadius: radius.popup,
     padding: 20,
   },
   titleContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 16,
   },
   walletsContainer: {
@@ -30,24 +30,21 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 18,
     fontFamily: fonts.regular,
   },
-}))
+}));
 
 type SetAddressModalProps = {
-  modalVisible: boolean
-  toggleModal: () => void
-}
+  modalVisible: boolean;
+  toggleModal: () => void;
+};
 
-export const PosExplainerModal = ({
-  modalVisible,
-  toggleModal,
-}: SetAddressModalProps) => {
-  const { LL } = useI18nContext()
+export const PosExplainerModal = ({ modalVisible, toggleModal }: SetAddressModalProps) => {
+  const { LL } = useI18nContext();
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
-  const { appConfig } = useAppConfig()
-  const { name: bankName } = appConfig.galoyInstance
+  } = useTheme();
+  const styles = useStyles();
+  const { appConfig } = useAppConfig();
+  const { name: bankName } = appConfig.galoyInstance;
 
   return (
     <Modal
@@ -55,7 +52,7 @@ export const PosExplainerModal = ({
       backdropOpacity={0.3}
       backdropColor={colors.textDisabled}
       onBackdropPress={toggleModal}
-      swipeDirection={modalVisible ? ["down"] : ["up"]}
+      swipeDirection={modalVisible ? ['down'] : ['up']}
     >
       <View style={styles.modalView}>
         <View style={styles.titleContainer}>
@@ -71,5 +68,5 @@ export const PosExplainerModal = ({
         </Text>
       </View>
     </Modal>
-  )
-}
+  );
+};

@@ -1,52 +1,52 @@
-import React from "react"
+import React from 'react';
 
-import { fireEvent, render } from "@testing-library/react-native"
+import { fireEvent, render } from '@testing-library/react-native';
 
-import { i18nObject } from "@app/i18n/i18n-util"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import { CloudRestoreScreen } from "@app/screens/self-custodial/onboarding/restore/cloud-restore-screen"
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { CloudRestoreScreen } from '@app/screens/self-custodial/onboarding/restore/cloud-restore-screen';
 
-import { flushEffects } from "../../../../../__tests__/helpers/flush-effects"
-import { ContextForScreen } from "../../../../../__tests__/screens/helper"
+import { flushEffects } from '../../../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
-loadLocale("en")
-const LL = i18nObject("en")
+loadLocale('en');
+const LL = i18nObject('en');
 
-const mockNavigate = jest.fn()
-const mockGoBack = jest.fn()
-const mockSetOptions = jest.fn()
-jest.mock("@react-navigation/native", () => ({
-  ...jest.requireActual("@react-navigation/native"),
+const mockNavigate = jest.fn();
+const mockGoBack = jest.fn();
+const mockSetOptions = jest.fn();
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({
     navigate: mockNavigate,
     goBack: mockGoBack,
     setOptions: mockSetOptions,
   }),
-}))
+}));
 
-const mockReleaseScreenSecurity = jest.fn(() => Promise.resolve())
-const mockAcquireScreenSecurity = jest.fn()
-jest.mock("@app/utils/screen-security", () => ({
+const mockReleaseScreenSecurity = jest.fn(() => Promise.resolve());
+const mockAcquireScreenSecurity = jest.fn();
+jest.mock('@app/utils/screen-security', () => ({
   acquireScreenSecurity: () => mockAcquireScreenSecurity(),
-}))
+}));
 
-const mockLoadCloudBackups = jest.fn()
-const mockHandlePick = jest.fn()
-const mockHandleDecrypt = jest.fn()
-const mockSetPassword = jest.fn()
+const mockLoadCloudBackups = jest.fn();
+const mockHandlePick = jest.fn();
+const mockHandleDecrypt = jest.fn();
+const mockSetPassword = jest.fn();
 
 type RestoreState = {
-  isLoading: boolean
-  hasError: boolean
-  isNotFound: boolean
-  isCancelled: boolean
-  isPicker: boolean
-  isPassword: boolean
-  entries: ReadonlyArray<{ fileId: string; metadata: { walletIdentifier: string } }>
-  password: string
-  passwordError: string | null
-  errorMessage: string | null
-}
+  isLoading: boolean;
+  hasError: boolean;
+  isNotFound: boolean;
+  isCancelled: boolean;
+  isPicker: boolean;
+  isPassword: boolean;
+  entries: ReadonlyArray<{ fileId: string; metadata: { walletIdentifier: string } }>;
+  password: string;
+  passwordError: string | null;
+  errorMessage: string | null;
+};
 
 const idleState: RestoreState = {
   isLoading: false,
@@ -56,136 +56,130 @@ const idleState: RestoreState = {
   isPicker: false,
   isPassword: false,
   entries: [],
-  password: "",
+  password: '',
   passwordError: null,
   errorMessage: null,
-}
+};
 
-let restoreState: RestoreState = idleState
+let restoreState: RestoreState = idleState;
 
-jest.mock(
-  "@app/screens/self-custodial/onboarding/restore/hooks/use-cloud-restore",
-  () => ({
-    useCloudRestore: () => ({
-      ...restoreState,
-      setPassword: mockSetPassword,
-      loadCloudBackups: mockLoadCloudBackups,
-      handlePick: mockHandlePick,
-      handleDecrypt: mockHandleDecrypt,
-    }),
+jest.mock('@app/screens/self-custodial/onboarding/restore/hooks/use-cloud-restore', () => ({
+  useCloudRestore: () => ({
+    ...restoreState,
+    setPassword: mockSetPassword,
+    loadCloudBackups: mockLoadCloudBackups,
+    handlePick: mockHandlePick,
+    handleDecrypt: mockHandleDecrypt,
   }),
-)
+}));
 
 const renderScreen = async (state: Partial<RestoreState>) => {
-  restoreState = { ...idleState, ...state }
+  restoreState = { ...idleState, ...state };
   const utils = render(
     <ContextForScreen>
       <CloudRestoreScreen />
     </ContextForScreen>,
-  )
-  await flushEffects()
-  return utils
-}
+  );
+  await flushEffects();
+  return utils;
+};
 
-describe("CloudRestoreScreen", () => {
+describe('CloudRestoreScreen', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
+    jest.clearAllMocks();
     mockAcquireScreenSecurity.mockReturnValue({
       ready: Promise.resolve(),
       release: mockReleaseScreenSecurity,
-    })
-    restoreState = idleState
-  })
+    });
+    restoreState = idleState;
+  });
 
-  it("shows the spinner while loading", async () => {
-    const { getByTestId } = await renderScreen({ isLoading: true })
+  it('shows the spinner while loading', async () => {
+    const { getByTestId } = await renderScreen({ isLoading: true });
 
-    expect(getByTestId("restore-loading")).toBeTruthy()
-  })
+    expect(getByTestId('restore-loading')).toBeTruthy();
+  });
 
-  it("describes a missing backup on the not-found step", async () => {
-    const { getByText, queryByTestId } = await renderScreen({ isNotFound: true })
+  it('describes a missing backup on the not-found step', async () => {
+    const { getByText, queryByTestId } = await renderScreen({ isNotFound: true });
 
-    expect(getByText(LL.RestoreScreen.noBackupFound())).toBeTruthy()
-    expect(getByText(LL.RestoreScreen.noBackupDescription())).toBeTruthy()
-    expect(queryByTestId("restore-error-description")).toBeNull()
-  })
+    expect(getByText(LL.RestoreScreen.noBackupFound())).toBeTruthy();
+    expect(getByText(LL.RestoreScreen.noBackupDescription())).toBeTruthy();
+    expect(queryByTestId('restore-error-description')).toBeNull();
+  });
 
-  it("shows the resolved reason under the failure title", async () => {
-    const reason = "Allow Google Drive access to back up your wallet, then try again."
+  it('shows the resolved reason under the failure title', async () => {
+    const reason = 'Allow Google Drive access to back up your wallet, then try again.';
     const { getByText, getByTestId } = await renderScreen({
       hasError: true,
       errorMessage: reason,
-    })
+    });
 
-    expect(getByText(LL.RestoreScreen.restoreFailed())).toBeTruthy()
-    expect(getByTestId("restore-error-description")).toBeTruthy()
-    expect(getByText(reason)).toBeTruthy()
-  })
+    expect(getByText(LL.RestoreScreen.restoreFailed())).toBeTruthy();
+    expect(getByTestId('restore-error-description')).toBeTruthy();
+    expect(getByText(reason)).toBeTruthy();
+  });
 
-  it("omits the description when the failure carries no reason", async () => {
-    const { getByText, queryByTestId } = await renderScreen({ hasError: true })
+  it('omits the description when the failure carries no reason', async () => {
+    const { getByText, queryByTestId } = await renderScreen({ hasError: true });
 
-    expect(getByText(LL.RestoreScreen.restoreFailed())).toBeTruthy()
-    expect(queryByTestId("restore-error-description")).toBeNull()
-  })
+    expect(getByText(LL.RestoreScreen.restoreFailed())).toBeTruthy();
+    expect(queryByTestId('restore-error-description')).toBeNull();
+  });
 
-  it("retries the download from the failure step", async () => {
-    const { getByTestId } = await renderScreen({ hasError: true })
+  it('retries the download from the failure step', async () => {
+    const { getByTestId } = await renderScreen({ hasError: true });
 
-    fireEvent.press(getByTestId("retry-download-button"))
+    fireEvent.press(getByTestId('retry-download-button'));
 
-    expect(mockLoadCloudBackups).toHaveBeenCalled()
-  })
+    expect(mockLoadCloudBackups).toHaveBeenCalled();
+  });
 
-  it("routes to the manual phrase flow from the failure step", async () => {
-    const { getByTestId } = await renderScreen({ hasError: true })
+  it('routes to the manual phrase flow from the failure step', async () => {
+    const { getByTestId } = await renderScreen({ hasError: true });
 
-    fireEvent.press(getByTestId("try-manual-button"))
+    fireEvent.press(getByTestId('try-manual-button'));
 
-    expect(mockNavigate).toHaveBeenCalledWith(
-      "selfCustodialRestorePhrase",
-      expect.anything(),
-    )
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('selfCustodialRestorePhrase', expect.anything());
+  });
 
-  it("lists the backups on the picker step", async () => {
+  it('lists the backups on the picker step', async () => {
     const { getByTestId } = await renderScreen({
       isPicker: true,
-      entries: [{ fileId: "file-1", metadata: { walletIdentifier: "pubkey1" } }],
-    })
+      entries: [{ fileId: 'file-1', metadata: { walletIdentifier: 'pubkey1' } }],
+    });
 
-    expect(getByTestId("cloud-backup-picker-description")).toBeTruthy()
-  })
+    expect(getByTestId('cloud-backup-picker-description')).toBeTruthy();
+  });
 
-  it("keeps the decrypt button disabled until a password is typed", async () => {
-    const { getByTestId } = await renderScreen({ isPassword: true })
+  it('keeps the decrypt button disabled until a password is typed', async () => {
+    const { getByTestId } = await renderScreen({ isPassword: true });
 
-    expect(getByTestId("restore-decrypt-button")).toBeDisabled()
-  })
+    expect(getByTestId('restore-decrypt-button')).toBeDisabled();
+  });
 
-  it("decrypts once a password is present", async () => {
-    const { getByTestId } = await renderScreen({ isPassword: true, password: "hunter2" })
+  it('decrypts once a password is present', async () => {
+    const { getByTestId } = await renderScreen({ isPassword: true, password: 'hunter2' });
 
-    fireEvent.press(getByTestId("restore-decrypt-button"))
+    fireEvent.press(getByTestId('restore-decrypt-button'));
 
-    expect(mockHandleDecrypt).toHaveBeenCalled()
-  })
+    expect(mockHandleDecrypt).toHaveBeenCalled();
+  });
 
-  it("navigates back when the user cancels the sign-in", async () => {
-    await renderScreen({ isCancelled: true })
+  it('navigates back when the user cancels the sign-in', async () => {
+    await renderScreen({ isCancelled: true });
 
-    expect(mockGoBack).toHaveBeenCalled()
-  })
+    expect(mockGoBack).toHaveBeenCalled();
+  });
 
-  it("renders no step when none is active", async () => {
-    const { queryByTestId } = await renderScreen({})
+  it('renders no step when none is active', async () => {
+    const { queryByTestId } = await renderScreen({});
 
-    expect(queryByTestId("restore-loading")).toBeNull()
-    expect(queryByTestId("no-backup-title")).toBeNull()
-    expect(queryByTestId("cloud-backup-picker-description")).toBeNull()
-    expect(queryByTestId("restore-decrypt-button")).toBeNull()
-  })
+    expect(queryByTestId('restore-loading')).toBeNull();
+    expect(queryByTestId('no-backup-title')).toBeNull();
+    expect(queryByTestId('cloud-backup-picker-description')).toBeNull();
+    expect(queryByTestId('restore-decrypt-button')).toBeNull();
+  });
 
   /**
    * The decryption password is typed on the password step, and PasswordInput's eye toggle
@@ -193,37 +187,37 @@ describe("CloudRestoreScreen", () => {
    * and with the cloud file that opens the wallet. Guarded from the first render rather
    * than from the password step, so no step paints unguarded.
    */
-  describe("screenshot protection", () => {
-    it("guards the password step", async () => {
-      await renderScreen({ isPassword: true })
+  describe('screenshot protection', () => {
+    it('guards the password step', async () => {
+      await renderScreen({ isPassword: true });
 
-      expect(mockAcquireScreenSecurity).toHaveBeenCalledTimes(1)
-    })
+      expect(mockAcquireScreenSecurity).toHaveBeenCalledTimes(1);
+    });
 
-    it("keeps the guard on every other step", async () => {
+    it('keeps the guard on every other step', async () => {
       const otherSteps: Partial<RestoreState>[] = [
         { isLoading: true },
         { isPicker: true },
         { hasError: true },
         { isNotFound: true },
         {},
-      ]
+      ];
       for (const step of otherSteps) {
-        jest.clearAllMocks()
+        jest.clearAllMocks();
 
-        const { unmount } = await renderScreen(step)
+        const { unmount } = await renderScreen(step);
 
-        expect(mockAcquireScreenSecurity).toHaveBeenCalledTimes(1)
-        unmount()
+        expect(mockAcquireScreenSecurity).toHaveBeenCalledTimes(1);
+        unmount();
       }
-    })
+    });
 
-    it("drops the guard on unmount", async () => {
-      const { unmount } = await renderScreen({ isPassword: true })
+    it('drops the guard on unmount', async () => {
+      const { unmount } = await renderScreen({ isPassword: true });
 
-      unmount()
+      unmount();
 
-      expect(mockReleaseScreenSecurity).toHaveBeenCalledTimes(1)
-    })
-  })
-})
+      expect(mockReleaseScreenSecurity).toHaveBeenCalledTimes(1);
+    });
+  });
+});

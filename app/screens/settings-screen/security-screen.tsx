@@ -1,40 +1,38 @@
-import * as React from "react"
-import { useCallback, useMemo, useState } from "react"
-import { View } from "react-native"
+import * as React from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { View } from 'react-native';
 
-import { radius } from "@app/rne-theme/radius"
-import { useHideBalanceSetting } from "@app/hooks/use-hide-balance-setting"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import type { TranslationFunctions } from "@app/i18n/i18n-types"
-import { RouteProp, useFocusEffect } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, ListItem } from "@rn-vui/themed"
+import { radius } from '@app/rne-theme/radius';
+import { useHideBalanceSetting } from '@app/hooks/use-hide-balance-setting';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { RouteProp, useFocusEffect } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, ListItem } from '@rn-vui/themed';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { SecurityScoreCard } from "@app/components/security-score-card"
-import { useEmailReverification } from "@app/hooks/use-email-reverification"
-import { useSecurityScore } from "@app/hooks/use-security-score"
-import type { SecuritySignalKey } from "@app/types/security-score"
-import { Screen } from "../../components/screen"
-import { useLoginMethods } from "./account/login-methods-hook"
-import type { RootStackParamList } from "../../navigation/stack-param-lists"
-import BiometricWrapper, {
-  type SensorAvailability,
-} from "../../utils/biometricAuthentication"
-import { PinScreenPurpose } from "../../utils/enum"
-import KeyStoreWrapper from "../../utils/storage/secureStorage"
-import { toastShow } from "../../utils/toast"
-import { Switch } from "@app/components/atomic/switch"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { SecurityScoreCard } from '@app/components/security-score-card';
+import { useEmailReverification } from '@app/hooks/use-email-reverification';
+import { useSecurityScore } from '@app/hooks/use-security-score';
+import type { SecuritySignalKey } from '@app/types/security-score';
+import { Screen } from '../../components/screen';
+import { useLoginMethods } from './account/login-methods-hook';
+import type { RootStackParamList } from '../../navigation/stack-param-lists';
+import BiometricWrapper, { type SensorAvailability } from '../../utils/biometricAuthentication';
+import { PinScreenPurpose } from '../../utils/enum';
+import KeyStoreWrapper from '../../utils/storage/secureStorage';
+import { toastShow } from '../../utils/toast';
+import { Switch } from '@app/components/atomic/switch';
 
 type Props = {
-  navigation: NativeStackNavigationProp<RootStackParamList, "security">
-  route: RouteProp<RootStackParamList, "security">
-}
+  navigation: NativeStackNavigationProp<RootStackParamList, 'security'>;
+  route: RouteProp<RootStackParamList, 'security'>;
+};
 
 /** Why biometrics could not be turned on. The vocabulary is the wrapper's, not a
  *  parallel one: a reason this screen invented could name a state the probe
  *  cannot actually report — see BiometricWrapper.readSensorAvailability. */
-type BiometricsUnavailableReason = Exclude<SensorAvailability, "available">
+type BiometricsUnavailableReason = Exclude<SensorAvailability, 'available'>;
 
 const BIOMETRICS_UNAVAILABLE_MESSAGE: Record<
   BiometricsUnavailableReason,
@@ -42,16 +40,16 @@ const BIOMETRICS_UNAVAILABLE_MESSAGE: Record<
 > = {
   unavailable: (translations) => translations.SecurityScreen.biometryNotAvailable(),
   notEnrolled: (translations) => translations.SecurityScreen.biometryNotEnrolled(),
-}
+};
 
 export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
-  const { mIsBiometricsEnabled, mIsPinEnabled } = route.params
-  const { alwaysHideBalance, setAlwaysHideBalance } = useHideBalanceSetting()
-  const { LL } = useI18nContext()
-  const [isBiometricsEnabled, setIsBiometricsEnabled] = useState(mIsBiometricsEnabled)
-  const [isPinEnabled, setIsPinEnabled] = useState(mIsPinEnabled)
+  const { mIsBiometricsEnabled, mIsPinEnabled } = route.params;
+  const { alwaysHideBalance, setAlwaysHideBalance } = useHideBalanceSetting();
+  const { LL } = useI18nContext();
+  const [isBiometricsEnabled, setIsBiometricsEnabled] = useState(mIsBiometricsEnabled);
+  const [isPinEnabled, setIsPinEnabled] = useState(mIsPinEnabled);
 
   /**
    * `useFocusEffect` lists its callback in its own effect deps, so a fresh
@@ -60,25 +58,25 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
    */
   const readDeviceLockState = useCallback(() => {
     const readBiometrics = async () =>
-      setIsBiometricsEnabled(await KeyStoreWrapper.getIsBiometricsEnabled())
-    const readPin = async () => setIsPinEnabled(await KeyStoreWrapper.getIsPinEnabled())
+      setIsBiometricsEnabled(await KeyStoreWrapper.getIsBiometricsEnabled());
+    const readPin = async () => setIsPinEnabled(await KeyStoreWrapper.getIsPinEnabled());
 
-    readBiometrics()
-    readPin()
-  }, [])
+    readBiometrics();
+    readPin();
+  }, []);
 
-  useFocusEffect(readDeviceLockState)
+  useFocusEffect(readDeviceLockState);
 
   const handleAuthenticationSuccess = useCallback(async () => {
     if (await KeyStoreWrapper.setIsBiometricsEnabled()) {
-      setIsBiometricsEnabled(true)
+      setIsBiometricsEnabled(true);
     }
-  }, [])
+  }, []);
 
   const handleAuthenticationFailure = useCallback(() => {
     // This is called when a user cancels or taps out of the authentication prompt,
     // so no action is necessary.
-  }, [])
+  }, []);
 
   /**
    * Turns biometrics on, handing the caller each way it could fail to happen.
@@ -94,87 +92,87 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
       onUnavailable: (reason: BiometricsUnavailableReason) => void,
       onPromptDeclined: () => void,
     ) => {
-      const availability = await BiometricWrapper.readSensorAvailability()
-      if (availability !== "available") {
-        onUnavailable(availability)
-        return
+      const availability = await BiometricWrapper.readSensorAvailability();
+      if (availability !== 'available') {
+        onUnavailable(availability);
+        return;
       }
       // Presents the OS specific authentication prompt
       BiometricWrapper.authenticate(
         LL.AuthenticationScreen.setUpAuthenticationDescription(),
         handleAuthenticationSuccess,
         onPromptDeclined,
-      )
+      );
     },
     [LL, handleAuthenticationSuccess],
-  )
+  );
 
   /** The switch's answer: the user asked for biometrics by name, so say why it
    *  cannot be turned on and stop. Substituting a PIN would be answering a
    *  question they did not ask. */
   const warnBiometricsUnavailable = useCallback(
     (reason: BiometricsUnavailableReason) => {
-      toastShow({ message: BIOMETRICS_UNAVAILABLE_MESSAGE[reason], LL })
+      toastShow({ message: BIOMETRICS_UNAVAILABLE_MESSAGE[reason], LL });
     },
     [LL],
-  )
+  );
 
   const goToSetPin = useCallback(
-    () => navigation.navigate("pin", { screenPurpose: PinScreenPurpose.SetPin }),
+    () => navigation.navigate('pin', { screenPurpose: PinScreenPurpose.SetPin }),
     [navigation],
-  )
+  );
 
   const onBiometricsValueChanged = useCallback(
     async (value: boolean) => {
       if (value) {
-        await enableBiometrics(warnBiometricsUnavailable, handleAuthenticationFailure)
-        return
+        await enableBiometrics(warnBiometricsUnavailable, handleAuthenticationFailure);
+        return;
       }
       if (await KeyStoreWrapper.removeIsBiometricsEnabled()) {
-        setIsBiometricsEnabled(false)
+        setIsBiometricsEnabled(false);
       }
     },
     [enableBiometrics, warnBiometricsUnavailable, handleAuthenticationFailure],
-  )
+  );
 
   const onPinValueChanged = async (value: boolean) => {
     if (value) {
-      goToSetPin()
+      goToSetPin();
     } else {
-      removePin()
+      removePin();
     }
-  }
+  };
 
   const removePin = async () => {
     if (await KeyStoreWrapper.removePin()) {
-      await KeyStoreWrapper.clearPinFailureState()
-      setIsPinEnabled(false)
+      await KeyStoreWrapper.clearPinFailureState();
+      setIsPinEnabled(false);
     }
-  }
+  };
 
-  const securityScore = useSecurityScore({ isBiometricsEnabled, isPinEnabled })
+  const securityScore = useSecurityScore({ isBiometricsEnabled, isPinEnabled });
 
-  const { email, emailVerified } = useLoginMethods()
-  const { promptReverification } = useEmailReverification()
+  const { email, emailVerified } = useLoginMethods();
+  const { promptReverification } = useEmailReverification();
 
   /** Registration can't be initiated while the account already holds an address,
    *  so an unverified one goes through delete-and-set-again instead — the same
    *  route the account settings row takes for this state. */
   const onEmailSignalPress = useCallback(() => {
     if (email && !emailVerified) {
-      promptReverification(email)
-      return
+      promptReverification(email);
+      return;
     }
-    navigation.navigate("emailRegistrationInitiate")
-  }, [email, emailVerified, promptReverification, navigation])
+    navigation.navigate('emailRegistrationInitiate');
+  }, [email, emailVerified, promptReverification, navigation]);
 
   /** The card stays dumb; the screen owns what each "Set" does. Backup rows
    *  remain tappable after completion so the flow is always re-runnable (#3828).
    *  A Record (not a switch) so adding a signal without an action fails to compile. */
   const signalActions: Record<SecuritySignalKey, () => void> = useMemo(
     () => ({
-      cloudBackup: () => navigation.navigate("selfCustodialCloudBackup"),
-      manualBackup: () => navigation.navigate("selfCustodialBackupSecurityChecks"),
+      cloudBackup: () => navigation.navigate('selfCustodialCloudBackup'),
+      manualBackup: () => navigation.navigate('selfCustodialBackupSecurityChecks'),
       /** The signal is satisfied by either factor (use-security-score), so its
        *  action must not dead-end. Every way biometrics can fail to happen falls
        *  through to setting a PIN: a missing or unenrolled sensor, and equally a
@@ -183,17 +181,16 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
        *  action exists to avoid. */
       appLock: () => enableBiometrics(goToSetPin, goToSetPin),
       hideBalance: () => setAlwaysHideBalance(true),
-      twoFactor: () =>
-        navigation.navigate("totpRegistrationInitiate", { offersOnboarding: true }),
+      twoFactor: () => navigation.navigate('totpRegistrationInitiate', { offersOnboarding: true }),
       emailVerified: onEmailSignalPress,
     }),
     [navigation, enableBiometrics, goToSetPin, setAlwaysHideBalance, onEmailSignalPress],
-  )
+  );
 
   const onSignalPress = useCallback(
     (key: SecuritySignalKey) => signalActions[key](),
     [signalActions],
-  )
+  );
 
   return (
     <Screen style={styles.container} preset="scroll">
@@ -237,26 +234,20 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
               {LL.SecurityScreen.pinDescription()}
             </ListItem.Subtitle>
           </ListItem.Content>
-          <Switch
-            testID="pin-switch"
-            value={isPinEnabled}
-            onValueChange={onPinValueChanged}
-          />
+          <Switch testID="pin-switch" value={isPinEnabled} onValueChange={onPinValueChanged} />
         </ListItem>
       </View>
 
-      {securityScore && (
-        <SecurityScoreCard score={securityScore} onSignalPress={onSignalPress} />
-      )}
+      {securityScore && <SecurityScoreCard score={securityScore} onSignalPress={onSignalPress} />}
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
     margin: 24,
-    display: "flex",
-    flexDirection: "column",
+    display: 'flex',
+    flexDirection: 'column',
     rowGap: 20,
   },
   settingContainer: {
@@ -269,4 +260,4 @@ const useStyles = makeStyles(({ colors }) => ({
   listItemContainer: {
     backgroundColor: colors.transparent,
   },
-}))
+}));

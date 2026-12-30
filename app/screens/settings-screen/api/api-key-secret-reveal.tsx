@@ -1,35 +1,35 @@
-import * as React from "react"
-import { Alert, Share, View } from "react-native"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import * as React from 'react';
+import { Alert, Share, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { ActionField } from "@app/components/action-field"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloyTertiaryButton } from "@app/components/atomic/galoy-tertiary-button"
-import { headerBackControl } from "@app/components/header-back-control/header-back-control"
-import { IconHero } from "@app/components/icon-hero"
-import { Screen } from "@app/components/screen"
-import { ScreenSecurityGate } from "@app/components/screen-security-gate"
-import { QrCodeComponent } from "@app/components/totp-export"
-import { useClipboard } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { recordAppError } from "@app/utils/error-reporting"
-import { ellipsizeMiddle } from "@app/utils/helper"
-import { testProps } from "@app/utils/testProps"
-import { makeStyles, useTheme } from "@rn-vui/themed"
+import { ActionField } from '@app/components/action-field';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
+import { headerBackControl } from '@app/components/header-back-control/header-back-control';
+import { IconHero } from '@app/components/icon-hero';
+import { Screen } from '@app/components/screen';
+import { ScreenSecurityGate } from '@app/components/screen-security-gate';
+import { QrCodeComponent } from '@app/components/totp-export';
+import { useClipboard } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { recordAppError } from '@app/utils/error-reporting';
+import { ellipsizeMiddle } from '@app/utils/helper';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, useTheme } from '@rn-vui/themed';
 
-const CLIPBOARD_CLEAR_MS = 60_000
-const SHARE_ICON_SIZE = 16
-const SHARE_HIT_SLOP = { top: 8, bottom: 8, left: 20, right: 20 }
+const CLIPBOARD_CLEAR_MS = 60_000;
+const SHARE_ICON_SIZE = 16;
+const SHARE_HIT_SLOP = { top: 8, bottom: 8, left: 20, right: 20 };
 /** Both ends of the key stay readable, as on the design: blink_dHWO28fQO...3JU4Nc49C */
-const SECRET_PREVIEW = { maxLength: 30, maxResultLeft: 15, maxResultRight: 9 }
+const SECRET_PREVIEW = { maxLength: 30, maxResultLeft: 15, maxResultRight: 9 };
 
 type Props = {
-  secret: string
-  name: string
-}
+  secret: string;
+  name: string;
+};
 
 /** The gate mounts this only once the screenshot guard is actually on — the secret,
  *  its QR and the Copy/Share actions must not exist while registration is pending.
@@ -38,32 +38,32 @@ type Props = {
 const ApiKeySecretRevealContent: React.FC<
   Props & { onDone: () => void; onShownChange: (shown: boolean) => void }
 > = ({ secret, name, onDone, onShownChange }) => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
 
   React.useEffect(() => {
-    onShownChange(true)
-    return () => onShownChange(false)
-  }, [onShownChange])
+    onShownChange(true);
+    return () => onShownChange(false);
+  }, [onShownChange]);
 
   const {
     theme: { colors },
-  } = useTheme()
-  const { copyToClipboard } = useClipboard(CLIPBOARD_CLEAR_MS)
+  } = useTheme();
+  const { copyToClipboard } = useClipboard(CLIPBOARD_CLEAR_MS);
 
   const copySecret = () =>
-    copyToClipboard({ content: secret, message: LL.ApiScreen.secretCopied() })
+    copyToClipboard({ content: secret, message: LL.ApiScreen.secretCopied() });
 
   const shareSecret = async () => {
     try {
-      await Share.share({ message: secret })
+      await Share.share({ message: secret });
     } catch (err) {
       if (err instanceof Error) {
-        recordAppError(err)
-        Alert.alert(err.message)
+        recordAppError(err);
+        Alert.alert(err.message);
       }
     }
-  }
+  };
 
   return (
     <Screen style={styles.container} preset="scroll">
@@ -109,40 +109,40 @@ const ApiKeySecretRevealContent: React.FC<
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 export const ApiKeySecretReveal: React.FC<Props> = (props) => {
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const allowLeaveRef = React.useRef(false)
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const allowLeaveRef = React.useRef(false);
   // True only while the gated content is mounted, which is only after the
   // screenshot guard is on. The header callback reads it at press time.
-  const secretShownRef = React.useRef(false)
+  const secretShownRef = React.useRef(false);
   const onShownChange = React.useCallback((shown: boolean) => {
-    secretShownRef.current = shown
-  }, [])
+    secretShownRef.current = shown;
+  }, []);
 
   const finish = React.useCallback(() => {
-    allowLeaveRef.current = true
-    navigation.goBack()
-  }, [navigation])
+    allowLeaveRef.current = true;
+    navigation.goBack();
+  }, [navigation]);
 
   // The failure view's Back cannot be a plain goBack: it would pop the screen
   // and destroy the unrecoverable secret without a chance to copy it.
   const confirmDiscard = React.useCallback(() => {
     Alert.alert(LL.ApiScreen.discardSecretTitle(), LL.ApiScreen.discardSecretBody(), [
-      { text: LL.common.cancel(), style: "cancel" },
-      { text: LL.common.discard(), style: "destructive", onPress: finish },
-    ])
-  }, [LL, finish])
+      { text: LL.common.cancel(), style: 'cancel' },
+      { text: LL.common.discard(), style: 'destructive', onPress: finish },
+    ]);
+  }, [LL, finish]);
 
   // finish() sets allowLeave and pops immediately, so the header must not use it
   // until the secret is on screen. Until then it asks, the same as the gate's Back.
   const onHeaderBack = React.useCallback(() => {
-    if (secretShownRef.current) finish()
-    else confirmDiscard()
-  }, [finish, confirmDiscard])
+    if (secretShownRef.current) finish();
+    else confirmDiscard();
+  }, [finish, confirmDiscard]);
 
   // The dismissal guard is installed here, outside the gate: the one-time secret
   // already sits in the parent's state while registration is pending or failed,
@@ -152,29 +152,25 @@ export const ApiKeySecretReveal: React.FC<Props> = (props) => {
       title: LL.ApiScreen.keyCreatedTitle(),
       headerLeft: headerBackControl({ onPress: onHeaderBack }),
       gestureEnabled: false,
-    })
-  }, [navigation, LL, onHeaderBack])
+    });
+  }, [navigation, LL, onHeaderBack]);
 
   // gestureEnabled doesn't cover the Android system back
   // button — block every removal not initiated by Done, the header arrow or a confirmed discard
   React.useEffect(
     () =>
-      navigation.addListener("beforeRemove", (e) => {
-        if (!allowLeaveRef.current) e.preventDefault()
+      navigation.addListener('beforeRemove', (e) => {
+        if (!allowLeaveRef.current) e.preventDefault();
       }),
     [navigation],
-  )
+  );
 
   return (
     <ScreenSecurityGate onBack={confirmDiscard}>
-      <ApiKeySecretRevealContent
-        {...props}
-        onDone={finish}
-        onShownChange={onShownChange}
-      />
+      <ApiKeySecretRevealContent {...props} onDone={finish} onShownChange={onShownChange} />
     </ScreenSecurityGate>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   container: {
@@ -183,18 +179,18 @@ const useStyles = makeStyles(() => ({
     flexGrow: 1,
   },
   body: {
-    alignItems: "center",
+    alignItems: 'center',
     rowGap: 14,
   },
   secret: {
-    alignSelf: "stretch",
+    alignSelf: 'stretch',
   },
   shareIcon: {
     marginLeft: 8,
   },
   buttonsContainer: {
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginTop: 20,
   },
-}))
+}));

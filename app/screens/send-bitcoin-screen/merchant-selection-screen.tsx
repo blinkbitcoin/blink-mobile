@@ -1,78 +1,78 @@
-import React, { useCallback, useRef, useState } from "react"
-import { Alert, FlatList, Pressable, View } from "react-native"
-import { RouteProp, useFocusEffect, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import React, { useCallback, useRef, useState } from 'react';
+import { Alert, FlatList, Pressable, View } from 'react-native';
+import { RouteProp, useFocusEffect, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { useDisplayCurrency } from "@app/hooks"
-import { useAccountDefaultWalletLazyQuery } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
-import { logParseDestinationResult } from "@app/utils/analytics"
-import { recordAppError } from "@app/utils/error-reporting"
-import { testProps } from "@app/utils/testProps"
-import { useScanContext } from "@app/hooks/use-scan-context"
-import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
-import { fonts } from "@app/rne-theme/fonts"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { useDisplayCurrency } from '@app/hooks';
+import { useAccountDefaultWalletLazyQuery } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
+import { logParseDestinationResult } from '@app/utils/analytics';
+import { recordAppError } from '@app/utils/error-reporting';
+import { testProps } from '@app/utils/testProps';
+import { useScanContext } from '@app/hooks/use-scan-context';
+import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
+import { fonts } from '@app/rne-theme/fonts';
 
-import { resolveMerchantChoiceDestination } from "./payment-destination/merchant"
-import { isSendDestination, MerchantChoice } from "./payment-destination/index.types"
+import { resolveMerchantChoiceDestination } from './payment-destination/merchant';
+import { isSendDestination, MerchantChoice } from './payment-destination/index.types';
 
 type Props = {
-  route: RouteProp<RootStackParamList, "merchantSelection">
-}
+  route: RouteProp<RootStackParamList, 'merchantSelection'>;
+};
 
 const iconForMerchant = (merchant: MerchantChoice) =>
-  merchant.category === "swap" ? "coins" : "storefront"
+  merchant.category === 'swap' ? 'coins' : 'storefront';
 
 export const MerchantSelectionScreen: React.FC<Props> = ({ route }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const { LL } = useI18nContext();
   const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList, "merchantSelection">>()
-  const [selectedMerchantId, setSelectedMerchantId] = useState<string | null>(null)
-  const [resolvingMerchantId, setResolvingMerchantId] = useState<string | null>(null)
-  const resolveRequestIdRef = useRef(0)
-  const isActiveRef = useRef(false)
-  const { myWalletIds, bitcoinNetwork, lnurlDomains } = useScanContext()
-  const { displayCurrency } = useDisplayCurrency()
-  const { sdk } = useSelfCustodialWallet()
-  const { run: runMerchantSelection } = useInFlightGuard()
+    useNavigation<NativeStackNavigationProp<RootStackParamList, 'merchantSelection'>>();
+  const [selectedMerchantId, setSelectedMerchantId] = useState<string | null>(null);
+  const [resolvingMerchantId, setResolvingMerchantId] = useState<string | null>(null);
+  const resolveRequestIdRef = useRef(0);
+  const isActiveRef = useRef(false);
+  const { myWalletIds, bitcoinNetwork, lnurlDomains } = useScanContext();
+  const { displayCurrency } = useDisplayCurrency();
+  const { sdk } = useSelfCustodialWallet();
+  const { run: runMerchantSelection } = useInFlightGuard();
   const [accountDefaultWalletQuery] = useAccountDefaultWalletLazyQuery({
-    fetchPolicy: "no-cache",
-  })
+    fetchPolicy: 'no-cache',
+  });
   useFocusEffect(
     useCallback(() => {
-      isActiveRef.current = true
+      isActiveRef.current = true;
       return () => {
-        isActiveRef.current = false
-        resolveRequestIdRef.current += 1
-      }
+        isActiveRef.current = false;
+        resolveRequestIdRef.current += 1;
+      };
     }, []),
-  )
+  );
 
   const handleMerchantPress = useCallback(
     async (merchant: MerchantChoice) => {
       await runMerchantSelection(async () => {
-        const payment = merchant.lnurl
-        const requestId = resolveRequestIdRef.current + 1
-        resolveRequestIdRef.current = requestId
-        setSelectedMerchantId(merchant.id)
-        setResolvingMerchantId(merchant.id)
+        const payment = merchant.lnurl;
+        const requestId = resolveRequestIdRef.current + 1;
+        resolveRequestIdRef.current = requestId;
+        setSelectedMerchantId(merchant.id);
+        setResolvingMerchantId(merchant.id);
         const isCurrentRequest = () =>
-          requestId === resolveRequestIdRef.current && isActiveRef.current
+          requestId === resolveRequestIdRef.current && isActiveRef.current;
         const openLnurlDestination = () =>
-          navigation.replace("sendBitcoinDestination", { payment })
+          navigation.replace('sendBitcoinDestination', { payment });
 
         if (!bitcoinNetwork) {
-          setResolvingMerchantId(null)
-          openLnurlDestination()
-          return
+          setResolvingMerchantId(null);
+          openLnurlDestination();
+          return;
         }
 
         try {
@@ -87,31 +87,31 @@ export const MerchantSelectionScreen: React.FC<Props> = ({ route }) => {
               displayCurrency,
             },
             sdk: sdk ?? null,
-          })
-          if (!isCurrentRequest()) return
+          });
+          if (!isCurrentRequest()) return;
 
-          logParseDestinationResult(destination)
+          logParseDestinationResult(destination);
 
           if (isSendDestination(destination)) {
-            navigation.replace("sendBitcoinDetails", { paymentDestination: destination })
-            return
+            navigation.replace('sendBitcoinDetails', { paymentDestination: destination });
+            return;
           }
 
-          openLnurlDestination()
+          openLnurlDestination();
         } catch (err: unknown) {
-          if (!isCurrentRequest()) return
+          if (!isCurrentRequest()) return;
 
-          setSelectedMerchantId(null)
-          if (!(err instanceof Error)) return
+          setSelectedMerchantId(null);
+          if (!(err instanceof Error)) return;
 
-          recordAppError(err)
-          Alert.alert(err.toString(), "", [{ text: LL.common.ok() }])
+          recordAppError(err);
+          Alert.alert(err.toString(), '', [{ text: LL.common.ok() }]);
         } finally {
           if (isCurrentRequest()) {
-            setResolvingMerchantId(null)
+            setResolvingMerchantId(null);
           }
         }
-      })
+      });
     },
     [
       LL.common,
@@ -124,14 +124,14 @@ export const MerchantSelectionScreen: React.FC<Props> = ({ route }) => {
       sdk,
       runMerchantSelection,
     ],
-  )
+  );
 
   const renderMerchant = useCallback(
     ({ item, index }: { item: MerchantChoice; index: number }) => {
-      const isSelected = item.id === selectedMerchantId
-      const title = item.title || item.companyName || LL.MerchantSelectionScreen.title()
-      const description = item.description
-      const accessibilityLabel = [title, description].filter(Boolean).join(". ")
+      const isSelected = item.id === selectedMerchantId;
+      const title = item.title || item.companyName || LL.MerchantSelectionScreen.title();
+      const description = item.description;
+      const accessibilityLabel = [title, description].filter(Boolean).join('. ');
 
       return (
         <Pressable
@@ -142,12 +142,7 @@ export const MerchantSelectionScreen: React.FC<Props> = ({ route }) => {
           style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
         >
           <View {...testProps(`merchant-${item.id}-icon`)} style={styles.iconContainer}>
-            <GaloyIcon
-              name={iconForMerchant(item)}
-              size={24}
-              color={colors.accent}
-              weight="bold"
-            />
+            <GaloyIcon name={iconForMerchant(item)} size={24} color={colors.accent} weight="bold" />
           </View>
           <View style={styles.textContainer}>
             <Text
@@ -175,7 +170,7 @@ export const MerchantSelectionScreen: React.FC<Props> = ({ route }) => {
             <View style={styles.checkPlaceholder} />
           )}
         </Pressable>
-      )
+      );
     },
     [
       colors.success,
@@ -186,10 +181,10 @@ export const MerchantSelectionScreen: React.FC<Props> = ({ route }) => {
       selectedMerchantId,
       styles,
     ],
-  )
+  );
 
   return (
-    <View {...testProps("merchant-selection-screen")} style={styles.container}>
+    <View {...testProps('merchant-selection-screen')} style={styles.container}>
       <FlatList
         data={route.params.merchants}
         keyExtractor={(merchant) => merchant.id}
@@ -201,8 +196,8 @@ export const MerchantSelectionScreen: React.FC<Props> = ({ route }) => {
         }
       />
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -215,8 +210,8 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingBottom: 24,
   },
   row: {
-    alignItems: "center",
-    flexDirection: "row",
+    alignItems: 'center',
+    flexDirection: 'row',
     minHeight: 76,
     paddingVertical: 12,
   },
@@ -224,11 +219,11 @@ const useStyles = makeStyles(({ colors }) => ({
     opacity: 0.7,
   },
   iconContainer: {
-    alignItems: "center",
+    alignItems: 'center',
     backgroundColor: colors.surfacePressed,
     borderRadius: 24,
     height: 48,
-    justifyContent: "center",
+    justifyContent: 'center',
     marginRight: 14,
     width: 48,
   },
@@ -259,8 +254,8 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textSecondary,
     fontSize: 16,
     marginTop: 32,
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));
 
-export default MerchantSelectionScreen
+export default MerchantSelectionScreen;

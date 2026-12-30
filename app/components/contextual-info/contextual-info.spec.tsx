@@ -1,20 +1,18 @@
-import React from "react"
-import { Text as ReactNativeText, View } from "react-native"
-import { render, fireEvent } from "@testing-library/react-native"
+import React from 'react';
+import { Text as ReactNativeText, View } from 'react-native';
+import { render, fireEvent } from '@testing-library/react-native';
 
-import { WalletCurrency } from "@app/graphql/generated"
-import { ContextualInfo } from "@app/components/contextual-info"
-import { Invoice } from "@app/screens/receive-bitcoin-screen/payment/index.types"
+import { WalletCurrency } from '@app/graphql/generated';
+import { ContextualInfo } from '@app/components/contextual-info';
+import { Invoice } from '@app/screens/receive-bitcoin-screen/payment/index.types';
 
-jest.mock("@rn-vui/themed", () => ({
-  Text: (props: React.ComponentProps<typeof ReactNativeText>) => (
-    <ReactNativeText {...props} />
-  ),
+jest.mock('@rn-vui/themed', () => ({
+  Text: (props: React.ComponentProps<typeof ReactNativeText>) => <ReactNativeText {...props} />,
   useTheme: () => ({
     theme: {
       colors: {
-        textSecondary: "textSecondary",
-        accent: "accent",
+        textSecondary: 'textSecondary',
+        accent: 'accent',
       },
     },
   }),
@@ -22,39 +20,36 @@ jest.mock("@rn-vui/themed", () => ({
     container: {},
     linkText: {},
   }),
-}))
+}));
 
-jest.mock("@app/components/atomic/galoy-icon", () => ({
+jest.mock('@app/components/atomic/galoy-icon', () => ({
   GaloyIcon: ({ name, ...props }: { name: string }) => (
     <View {...props} testID={`galoy-icon-${name}`} />
   ),
-}))
+}));
 
-jest.mock("@app/components/expiration-time-chooser/expiration-time-modal", () => ({
+jest.mock('@app/components/expiration-time-chooser/expiration-time-modal', () => ({
   ExpirationTimeModal: ({
     isOpen,
     onSetExpirationTime,
   }: {
-    isOpen: boolean
-    onSetExpirationTime: (time: number) => void
+    isOpen: boolean;
+    onSetExpirationTime: (time: number) => void;
   }) =>
     isOpen ? (
       <View testID="expiration-modal">
-        <ReactNativeText
-          testID="set-expiration-30"
-          onPress={() => onSetExpirationTime(30)}
-        >
+        <ReactNativeText testID="set-expiration-30" onPress={() => onSetExpirationTime(30)}>
           30 min
         </ReactNativeText>
       </View>
     ) : null,
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       common: {
-        expirationTime: () => "Expiration time",
+        expirationTime: () => 'Expiration time',
       },
       ReceiveScreen: {
         depositFee: ({
@@ -62,9 +57,9 @@ jest.mock("@app/i18n/i18n-react", () => ({
           threshold,
           overFee,
         }: {
-          fee: string
-          threshold: string
-          overFee: string
+          fee: string;
+          threshold: string;
+          overFee: string;
         }) =>
           `Deposit fee: ${fee} SAT for amounts under ${threshold} SAT or ${overFee} SAT for deposits over ${threshold} SAT`,
         depositFeeTiers: ({ tiers }: { tiers: string }) => `Deposit fees: ${tiers}`,
@@ -72,21 +67,15 @@ jest.mock("@app/i18n/i18n-react", () => ({
           `${fee} SAT up to ${max} SAT`,
         depositFeeTierAbove: ({ fee, min }: { fee: string; min: string }) =>
           `${fee} SAT above ${min} SAT`,
-        autoConvertMinAmount: ({
-          minSats,
-          minFiat,
-        }: {
-          minSats: number
-          minFiat: string
-        }) =>
+        autoConvertMinAmount: ({ minSats, minFiat }: { minSats: number; minFiat: string }) =>
           `Amounts below ${minSats} SAT / ${minFiat} can't be converted to Dollar automatically. You'll receive Bitcoin instead.`,
       },
     },
   }),
-}))
+}));
 
-describe("ContextualInfo", () => {
-  const mockSetExpirationTime = jest.fn()
+describe('ContextualInfo', () => {
+  const mockSetExpirationTime = jest.fn();
 
   const defaultProps = {
     type: Invoice.Lightning,
@@ -94,84 +83,74 @@ describe("ContextualInfo", () => {
     setExpirationTime: mockSetExpirationTime,
     walletCurrency: WalletCurrency.Btc,
     canSetExpirationTime: true,
-  }
+  };
 
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  describe("Lightning with canSetExpirationTime", () => {
-    it("renders expiration time text", () => {
-      const { getByText } = render(<ContextualInfo {...defaultProps} />)
+  describe('Lightning with canSetExpirationTime', () => {
+    it('renders expiration time text', () => {
+      const { getByText } = render(<ContextualInfo {...defaultProps} />);
 
-      expect(getByText("Expiration time: 1h")).toBeTruthy()
-    })
+      expect(getByText('Expiration time: 1h')).toBeTruthy();
+    });
 
-    it("opens expiration modal on press", () => {
-      const { getByText, getByTestId } = render(<ContextualInfo {...defaultProps} />)
+    it('opens expiration modal on press', () => {
+      const { getByText, getByTestId } = render(<ContextualInfo {...defaultProps} />);
 
-      fireEvent.press(getByText("Expiration time: 1h"))
+      fireEvent.press(getByText('Expiration time: 1h'));
 
-      expect(getByTestId("expiration-modal")).toBeTruthy()
-    })
+      expect(getByTestId('expiration-modal')).toBeTruthy();
+    });
 
-    it("calls setExpirationTime and closes modal when time is selected", () => {
+    it('calls setExpirationTime and closes modal when time is selected', () => {
       const { getByText, getByTestId, queryByTestId } = render(
         <ContextualInfo {...defaultProps} />,
-      )
+      );
 
-      fireEvent.press(getByText("Expiration time: 1h"))
-      fireEvent.press(getByTestId("set-expiration-30"))
+      fireEvent.press(getByText('Expiration time: 1h'));
+      fireEvent.press(getByTestId('set-expiration-30'));
 
-      expect(mockSetExpirationTime).toHaveBeenCalledWith(30)
-      expect(queryByTestId("expiration-modal")).toBeNull()
-    })
+      expect(mockSetExpirationTime).toHaveBeenCalledWith(30);
+      expect(queryByTestId('expiration-modal')).toBeNull();
+    });
 
-    it("formats minutes correctly", () => {
-      const { getByText } = render(
-        <ContextualInfo {...defaultProps} expirationTime={30} />,
-      )
+    it('formats minutes correctly', () => {
+      const { getByText } = render(<ContextualInfo {...defaultProps} expirationTime={30} />);
 
-      expect(getByText("Expiration time: 30m")).toBeTruthy()
-    })
+      expect(getByText('Expiration time: 30m')).toBeTruthy();
+    });
 
-    it("formats single minute correctly", () => {
-      const { getByText } = render(
-        <ContextualInfo {...defaultProps} expirationTime={1} />,
-      )
+    it('formats single minute correctly', () => {
+      const { getByText } = render(<ContextualInfo {...defaultProps} expirationTime={1} />);
 
-      expect(getByText("Expiration time: 1m")).toBeTruthy()
-    })
+      expect(getByText('Expiration time: 1m')).toBeTruthy();
+    });
 
-    it("formats large hours correctly", () => {
-      const { getByText } = render(
-        <ContextualInfo {...defaultProps} expirationTime={2880} />,
-      )
+    it('formats large hours correctly', () => {
+      const { getByText } = render(<ContextualInfo {...defaultProps} expirationTime={2880} />);
 
-      expect(getByText("Expiration time: 48h")).toBeTruthy()
-    })
+      expect(getByText('Expiration time: 48h')).toBeTruthy();
+    });
 
-    it("shows empty format when expirationTime is 0", () => {
-      const { getByText } = render(
-        <ContextualInfo {...defaultProps} expirationTime={0} />,
-      )
+    it('shows empty format when expirationTime is 0', () => {
+      const { getByText } = render(<ContextualInfo {...defaultProps} expirationTime={0} />);
 
-      expect(getByText("Expiration time")).toBeTruthy()
-    })
-  })
+      expect(getByText('Expiration time')).toBeTruthy();
+    });
+  });
 
-  describe("Lightning without canSetExpirationTime", () => {
-    it("returns null", () => {
-      const { toJSON } = render(
-        <ContextualInfo {...defaultProps} canSetExpirationTime={false} />,
-      )
+  describe('Lightning without canSetExpirationTime', () => {
+    it('returns null', () => {
+      const { toJSON } = render(<ContextualInfo {...defaultProps} canSetExpirationTime={false} />);
 
-      expect(toJSON()).toBeNull()
-    })
-  })
+      expect(toJSON()).toBeNull();
+    });
+  });
 
-  describe("OnChain with feesInformation", () => {
-    it("renders deposit fee text", () => {
+  describe('OnChain with feesInformation', () => {
+    it('renders deposit fee text', () => {
       const { getByText } = render(
         <ContextualInfo
           {...defaultProps}
@@ -179,25 +158,25 @@ describe("ContextualInfo", () => {
           canSetExpirationTime={false}
           feesInformation={{
             deposit: {
-              minBankFee: "2500",
-              minBankFeeThreshold: "1000000",
+              minBankFee: '2500',
+              minBankFeeThreshold: '1000000',
               tiers: [
-                { maxAmount: "1000000", amount: "2500" },
-                { maxAmount: null, amount: "5000" },
+                { maxAmount: '1000000', amount: '2500' },
+                { maxAmount: null, amount: '5000' },
               ],
             },
           }}
         />,
-      )
+      );
 
       expect(
         getByText(
-          "Deposit fee: 2,500 SAT for amounts under 1M SAT or 5,000 SAT for deposits over 1M SAT",
+          'Deposit fee: 2,500 SAT for amounts under 1M SAT or 5,000 SAT for deposits over 1M SAT',
         ),
-      ).toBeTruthy()
-    })
+      ).toBeTruthy();
+    });
 
-    it("renders a zero over-threshold fee when the unbounded tier is free", () => {
+    it('renders a zero over-threshold fee when the unbounded tier is free', () => {
       const { getByText } = render(
         <ContextualInfo
           {...defaultProps}
@@ -205,25 +184,25 @@ describe("ContextualInfo", () => {
           canSetExpirationTime={false}
           feesInformation={{
             deposit: {
-              minBankFee: "2500",
-              minBankFeeThreshold: "1000000",
+              minBankFee: '2500',
+              minBankFeeThreshold: '1000000',
               tiers: [
-                { maxAmount: "1000000", amount: "2500" },
-                { maxAmount: null, amount: "0" },
+                { maxAmount: '1000000', amount: '2500' },
+                { maxAmount: null, amount: '0' },
               ],
             },
           }}
         />,
-      )
+      );
 
       expect(
         getByText(
-          "Deposit fee: 2,500 SAT for amounts under 1M SAT or 0 SAT for deposits over 1M SAT",
+          'Deposit fee: 2,500 SAT for amounts under 1M SAT or 0 SAT for deposits over 1M SAT',
         ),
-      ).toBeTruthy()
-    })
+      ).toBeTruthy();
+    });
 
-    it("names every tier when the API returns more than two", () => {
+    it('names every tier when the API returns more than two', () => {
       const { getByText } = render(
         <ContextualInfo
           {...defaultProps}
@@ -231,26 +210,26 @@ describe("ContextualInfo", () => {
           canSetExpirationTime={false}
           feesInformation={{
             deposit: {
-              minBankFee: "2500",
-              minBankFeeThreshold: "1000000",
+              minBankFee: '2500',
+              minBankFeeThreshold: '1000000',
               tiers: [
-                { maxAmount: "1000000", amount: "2500" },
-                { maxAmount: "5000000", amount: "4000" },
-                { maxAmount: null, amount: "5000" },
+                { maxAmount: '1000000', amount: '2500' },
+                { maxAmount: '5000000', amount: '4000' },
+                { maxAmount: null, amount: '5000' },
               ],
             },
           }}
         />,
-      )
+      );
 
       expect(
         getByText(
-          "Deposit fees: 2,500 SAT up to 1M SAT, 4,000 SAT up to 5M SAT, 5,000 SAT above 5M SAT",
+          'Deposit fees: 2,500 SAT up to 1M SAT, 4,000 SAT up to 5M SAT, 5,000 SAT above 5M SAT',
         ),
-      ).toBeTruthy()
-    })
+      ).toBeTruthy();
+    });
 
-    it("renders warning icon", () => {
+    it('renders warning icon', () => {
       const { getByTestId } = render(
         <ContextualInfo
           {...defaultProps}
@@ -258,51 +237,43 @@ describe("ContextualInfo", () => {
           canSetExpirationTime={false}
           feesInformation={{
             deposit: {
-              minBankFee: "2500",
-              minBankFeeThreshold: "1000000",
+              minBankFee: '2500',
+              minBankFeeThreshold: '1000000',
               tiers: [
-                { maxAmount: "1000000", amount: "2500" },
-                { maxAmount: null, amount: "5000" },
+                { maxAmount: '1000000', amount: '2500' },
+                { maxAmount: null, amount: '5000' },
               ],
             },
           }}
         />,
-      )
+      );
 
-      expect(getByTestId("galoy-icon-warning")).toBeTruthy()
-    })
-  })
+      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+    });
+  });
 
-  describe("OnChain without feesInformation", () => {
-    it("returns null", () => {
+  describe('OnChain without feesInformation', () => {
+    it('returns null', () => {
       const { toJSON } = render(
-        <ContextualInfo
-          {...defaultProps}
-          type={Invoice.OnChain}
-          canSetExpirationTime={false}
-        />,
-      )
+        <ContextualInfo {...defaultProps} type={Invoice.OnChain} canSetExpirationTime={false} />,
+      );
 
-      expect(toJSON()).toBeNull()
-    })
-  })
+      expect(toJSON()).toBeNull();
+    });
+  });
 
-  describe("PayCode", () => {
-    it("returns null", () => {
+  describe('PayCode', () => {
+    it('returns null', () => {
       const { toJSON } = render(
-        <ContextualInfo
-          {...defaultProps}
-          type={Invoice.PayCode}
-          canSetExpirationTime={false}
-        />,
-      )
+        <ContextualInfo {...defaultProps} type={Invoice.PayCode} canSetExpirationTime={false} />,
+      );
 
-      expect(toJSON()).toBeNull()
-    })
-  })
+      expect(toJSON()).toBeNull();
+    });
+  });
 
-  describe("auto-convert minimum warning", () => {
-    it("renders the warning with the sat minimum and its fiat equivalent", () => {
+  describe('auto-convert minimum warning', () => {
+    it('renders the warning with the sat minimum and its fiat equivalent', () => {
       const { getByText } = render(
         <ContextualInfo
           {...defaultProps}
@@ -311,16 +282,16 @@ describe("ContextualInfo", () => {
           autoConvertMinSats={800}
           autoConvertMinFiat="$0.30"
         />,
-      )
+      );
 
       expect(
         getByText(
           "Amounts below 800 SAT / $0.30 can't be converted to Dollar automatically. You'll receive Bitcoin instead.",
         ),
-      ).toBeTruthy()
-    })
+      ).toBeTruthy();
+    });
 
-    it("renders the warning icon for the auto-convert minimum warning", () => {
+    it('renders the warning icon for the auto-convert minimum warning', () => {
       const { getByTestId } = render(
         <ContextualInfo
           {...defaultProps}
@@ -328,12 +299,12 @@ describe("ContextualInfo", () => {
           shouldShowAutoConvertMinWarning
           autoConvertMinSats={800}
         />,
-      )
+      );
 
-      expect(getByTestId("galoy-icon-warning")).toBeTruthy()
-    })
+      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+    });
 
-    it("does NOT render the warning when the flag is false", () => {
+    it('does NOT render the warning when the flag is false', () => {
       const { queryByText } = render(
         <ContextualInfo
           {...defaultProps}
@@ -341,21 +312,21 @@ describe("ContextualInfo", () => {
           shouldShowAutoConvertMinWarning={false}
           autoConvertMinSats={800}
         />,
-      )
+      );
 
-      expect(queryByText(/Amounts below/)).toBeNull()
-    })
+      expect(queryByText(/Amounts below/)).toBeNull();
+    });
 
-    it("does NOT render the warning when autoConvertMinSats is undefined", () => {
+    it('does NOT render the warning when autoConvertMinSats is undefined', () => {
       const { queryByText } = render(
         <ContextualInfo
           {...defaultProps}
           canSetExpirationTime={false}
           shouldShowAutoConvertMinWarning
         />,
-      )
+      );
 
-      expect(queryByText(/Amounts below/)).toBeNull()
-    })
-  })
-})
+      expect(queryByText(/Amounts below/)).toBeNull();
+    });
+  });
+});

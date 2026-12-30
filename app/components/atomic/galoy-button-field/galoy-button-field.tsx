@@ -1,22 +1,22 @@
-import React from "react"
-import { Pressable, PressableProps, StyleProp, View, ViewStyle } from "react-native"
+import React from 'react';
+import { Pressable, PressableProps, StyleProp, View, ViewStyle } from 'react-native';
 
-import { useTheme, Text, makeStyles } from "@rn-vui/themed"
+import { useTheme, Text, makeStyles } from '@rn-vui/themed';
 
-import { GaloyIcon } from "../galoy-icon"
+import { GaloyIcon } from '../galoy-icon';
 
-import { radius } from "@app/rne-theme/radius"
+import { radius } from '@app/rne-theme/radius';
 
 export type GaloyButtonFieldProps = {
-  placeholder?: string
-  value?: string
-  iconName?: "pencil" | "info"
-  error?: boolean
-  disabled?: boolean
-  secondaryValue?: string
-  style?: StyleProp<ViewStyle>
-  highlightEnding?: boolean
-} & PressableProps
+  placeholder?: string;
+  value?: string;
+  iconName?: 'pencil' | 'info';
+  error?: boolean;
+  disabled?: boolean;
+  secondaryValue?: string;
+  style?: StyleProp<ViewStyle>;
+  highlightEnding?: boolean;
+} & PressableProps;
 
 export const GaloyButtonField = ({
   placeholder,
@@ -31,33 +31,33 @@ export const GaloyButtonField = ({
 }: GaloyButtonFieldProps) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
+  } = useTheme();
+  const styles = useStyles();
 
   const pressableStyle = ({ pressed }: { pressed: boolean }): StyleProp<ViewStyle> => {
-    let colorStyles = {}
+    let colorStyles = {};
     switch (true) {
       case error:
         colorStyles = {
           backgroundColor: colors.errorBackground,
-        }
-        break
+        };
+        break;
       // A tappable field: the accent stays on the icon, so the fill must not be accent
       case pressed:
         colorStyles = {
           backgroundColor: colors.surfacePressed,
-        }
-        break
+        };
+        break;
       case disabled:
         colorStyles = {
           opacity: 0.3,
           backgroundColor: colors.surfaceInteractive,
-        }
-        break
+        };
+        break;
       default:
         colorStyles = {
           backgroundColor: colors.surfaceInteractive,
-        }
+        };
     }
 
     const sizeStyles = {
@@ -65,14 +65,14 @@ export const GaloyButtonField = ({
       paddingHorizontal: 12,
       borderRadius: radius.default,
       minHeight: secondaryValue ? 60 : 40,
-    }
+    };
 
-    return [style, colorStyles, sizeStyles]
-  }
+    return [style, colorStyles, sizeStyles];
+  };
 
-  const primaryText = value || placeholder || ""
+  const primaryText = value || placeholder || '';
 
-  const indexToStartHighlight = primaryText.length - (highlightEnding ? 5 : 0)
+  const indexToStartHighlight = primaryText.length - (highlightEnding ? 5 : 0);
 
   return (
     <Pressable {...props} style={pressableStyle} disabled={disabled}>
@@ -104,14 +104,14 @@ export const GaloyButtonField = ({
         </Text>
       )}
     </Pressable>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   contentContainerStyle: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   iconStyle: {
     marginLeft: 8,
@@ -120,4 +120,4 @@ const useStyles = makeStyles(() => ({
   primaryTextStyle: {
     flex: 1,
   },
-}))
+}));

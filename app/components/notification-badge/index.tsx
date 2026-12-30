@@ -1,25 +1,25 @@
-import React from "react"
-import { Text as RNText, ViewStyle } from "react-native"
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
-import Animated, { useSharedValue, useAnimatedStyle } from "react-native-reanimated"
-import { makeStyles } from "@rn-vui/themed"
-import { useIsFocused } from "@react-navigation/native"
-import { fonts } from "@app/rne-theme/fonts"
+import React from 'react';
+import { Text as RNText, ViewStyle } from 'react-native';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import Animated, { useSharedValue, useAnimatedStyle } from 'react-native-reanimated';
+import { makeStyles } from '@rn-vui/themed';
+import { useIsFocused } from '@react-navigation/native';
+import { fonts } from '@app/rne-theme/fonts';
 
-import { useBounceInAnimation } from "../animations/bounce-in-animation"
+import { useBounceInAnimation } from '../animations/bounce-in-animation';
 
 type NotificationProps = {
-  visible?: boolean
-  text?: string
-  size?: number
-  top?: number
-  right?: number
-  style?: ViewStyle
-  maxWidth?: number
-}
+  visible?: boolean;
+  text?: string;
+  size?: number;
+  top?: number;
+  right?: number;
+  style?: ViewStyle;
+  maxWidth?: number;
+};
 
-const BOUNCE_DELAY = 300
-const BOUNCE_DURATION = 120
+const BOUNCE_DELAY = 300;
+const BOUNCE_DURATION = 120;
 
 export const NotificationBadge: React.FC<NotificationProps> = ({
   visible = false,
@@ -30,29 +30,24 @@ export const NotificationBadge: React.FC<NotificationProps> = ({
   style,
   maxWidth = 48,
 }) => {
-  const styles = useStyles({ size, top, right, maxWidth })
-  const isFocused = useIsFocused()
-  const scale = useSharedValue(1)
+  const styles = useStyles({ size, top, right, maxWidth });
+  const isFocused = useIsFocused();
+  const scale = useSharedValue(1);
   const rendered = useBounceInAnimation({
     isFocused,
     visible,
     scale,
     delay: BOUNCE_DELAY,
     duration: BOUNCE_DURATION,
-  })
+  });
 
-  const animatedStyle = useAnimatedStyle(
-    () => ({ transform: [{ scale: scale.value }] }),
-    [scale],
-  )
+  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }), [scale]);
 
-  if (!rendered) return null
-  const hasText = typeof text === "string" && text.trim().length > 0
+  if (!rendered) return null;
+  const hasText = typeof text === 'string' && text.trim().length > 0;
 
   if (!hasText) {
-    return (
-      <Animated.View pointerEvents="none" style={[styles.dot, animatedStyle, style]} />
-    )
+    return <Animated.View pointerEvents="none" style={[styles.dot, animatedStyle, style]} />;
   }
 
   return (
@@ -66,21 +61,16 @@ export const NotificationBadge: React.FC<NotificationProps> = ({
         {text}
       </RNText>
     </Animated.View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(
   (
     { colors },
-    {
-      size,
-      top,
-      right,
-      maxWidth,
-    }: { size: number; top: number; right: number; maxWidth: number },
+    { size, top, right, maxWidth }: { size: number; top: number; right: number; maxWidth: number },
   ) => ({
     dot: {
-      position: "absolute",
+      position: 'absolute',
       top,
       right,
       width: size,
@@ -91,7 +81,7 @@ const useStyles = makeStyles(
       borderWidth: 1,
     },
     pill: {
-      position: "absolute",
+      position: 'absolute',
       top,
       right,
       minWidth: size,
@@ -99,8 +89,8 @@ const useStyles = makeStyles(
       maxWidth,
       paddingHorizontal: 6,
       borderRadius: size / 2,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
       backgroundColor: colors.textOnBackground,
       borderColor: colors.textOnBackground,
       borderWidth: 1,
@@ -112,4 +102,4 @@ const useStyles = makeStyles(
       includeFontPadding: false,
     },
   }),
-)
+);

@@ -1,18 +1,15 @@
-import React from "react"
+import React from 'react';
 
-import { useTwoFactorEnforcement } from "@app/custodial/providers/two-factor-enforcement"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import {
-  TwoFactorPrompt,
-  TwoFactorReminderReason,
-} from "@app/types/two-factor-enforcement"
+import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { TwoFactorPrompt, TwoFactorReminderReason } from '@app/types/two-factor-enforcement';
 
-import { TwoFactorHomeCard } from "./two-factor-home-card"
+import { TwoFactorHomeCard } from './two-factor-home-card';
 
 type TwoFactorReminderBulletinProps = {
   /** Why the bulletin is up, which its events report. */
-  reason: TwoFactorReminderReason
-}
+  reason: TwoFactorReminderReason;
+};
 
 /**
  * The recommended tier's bulletin on the home: the card, styled as every other home
@@ -21,11 +18,9 @@ type TwoFactorReminderBulletinProps = {
  * names the authenticator and opens its onboarding, where leaving unfinished is the
  * session's dismissal, as the X here is.
  */
-export const TwoFactorReminderBulletin: React.FC<TwoFactorReminderBulletinProps> = ({
-  reason,
-}) => {
-  const { LL } = useI18nContext()
-  const { dismissReminderBulletin } = useTwoFactorEnforcement()
+export const TwoFactorReminderBulletin: React.FC<TwoFactorReminderBulletinProps> = ({ reason }) => {
+  const { LL } = useI18nContext();
+  const { dismissReminderBulletin } = useTwoFactorEnforcement();
 
   return (
     <TwoFactorHomeCard
@@ -37,5 +32,5 @@ export const TwoFactorReminderBulletin: React.FC<TwoFactorReminderBulletinProps>
       buttonLabel={LL.TwoFactorEnforcement.setAuthenticator()}
       onDismiss={dismissReminderBulletin}
     />
-  )
-}
+  );
+};

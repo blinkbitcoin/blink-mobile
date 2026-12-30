@@ -1,24 +1,24 @@
-import { useCallback, useMemo, useRef, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from 'react';
 
-import { useFocusEffect } from "@react-navigation/native"
+import { useFocusEffect } from '@react-navigation/native';
 
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { useAppConfig } from "@app/hooks/use-app-config"
-import { reportError } from "@app/utils/error-logging"
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useAppConfig } from '@app/hooks/use-app-config';
+import { reportError } from '@app/utils/error-logging';
 import {
   classifyStorageFailure,
   StorageFailure,
   StorageWriteError,
-} from "@app/utils/storage/storage-failure"
+} from '@app/utils/storage/storage-failure';
 
 import {
   clearPendingProvisionedAccount,
   getPendingAccountsStorageKey,
   loadPendingProvisionedAccounts,
   savePendingProvisionedAccount,
-} from "../utils/migration-checkpoint-storage"
+} from '../utils/migration-checkpoint-storage';
 
-import { useCustodialOwnerId } from "./use-custodial-owner-id"
+import { useCustodialOwnerId } from './use-custodial-owner-id';
 
 /**
  * Wallets provisioned for a migration but not yet activated, keyed by the custodial owner
@@ -29,23 +29,23 @@ import { useCustodialOwnerId } from "./use-custodial-owner-id"
  * cleanup write lost to a crash can't hide a funded wallet forever.
  */
 export const usePendingMigrationAccounts = () => {
-  const { activeAccount } = useAccountRegistry()
-  const { ownerId, loading: ownerLoading } = useCustodialOwnerId()
-  const [pendingByOwner, setPendingByOwner] = useState<Record<string, string>>({})
-  const [loading, setLoading] = useState(true)
-  const [hasError, setHasError] = useState(false)
-  const [storageFailure, setStorageFailure] = useState<StorageFailure | null>(null)
-  const isMountedRef = useRef(true)
+  const { activeAccount } = useAccountRegistry();
+  const { ownerId, loading: ownerLoading } = useCustodialOwnerId();
+  const [pendingByOwner, setPendingByOwner] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+  const [storageFailure, setStorageFailure] = useState<StorageFailure | null>(null);
+  const isMountedRef = useRef(true);
 
-  const activeAccountId = activeAccount?.id ?? null
+  const activeAccountId = activeAccount?.id ?? null;
 
   const {
     appConfig: {
       galoyInstance: { name: environment },
     },
-  } = useAppConfig()
+  } = useAppConfig();
 
-  const storageKey = getPendingAccountsStorageKey(environment)
+  const storageKey = getPendingAccountsStorageKey(environment);
 
   /** The error only clears on a read that succeeds (the self-heal counts: the record
    *  itself was read fine), never at the start of one, so a retry never presents the
@@ -55,55 +55,52 @@ export const usePendingMigrationAccounts = () => {
     (): Promise<void> =>
       loadPendingProvisionedAccounts(storageKey)
         .then((pending) => {
-          if (!isMountedRef.current) return
+          if (!isMountedRef.current) return;
 
           const activatedOwner = Object.keys(pending).find(
             (owner) => pending[owner] === activeAccountId,
-          )
+          );
           if (activatedOwner) {
-            const { [activatedOwner]: activated, ...rest } = pending
-            setPendingByOwner(rest)
-            setHasError(false)
-            setStorageFailure(null)
-            setLoading(false)
+            const { [activatedOwner]: activated, ...rest } = pending;
+            setPendingByOwner(rest);
+            setHasError(false);
+            setStorageFailure(null);
+            setLoading(false);
             clearPendingProvisionedAccount(storageKey, activatedOwner).catch((err) => {
-              reportError("Pending migration account self-heal", err)
-            })
-            return
+              reportError('Pending migration account self-heal', err);
+            });
+            return;
           }
 
-          setPendingByOwner(pending)
-          setHasError(false)
-          setStorageFailure(null)
-          setLoading(false)
+          setPendingByOwner(pending);
+          setHasError(false);
+          setStorageFailure(null);
+          setLoading(false);
         })
         .catch((err) => {
-          reportError("Pending migration accounts load", err)
-          if (!isMountedRef.current) return
-          setHasError(true)
-          setStorageFailure(classifyStorageFailure(err))
-          setLoading(false)
+          reportError('Pending migration accounts load', err);
+          if (!isMountedRef.current) return;
+          setHasError(true);
+          setStorageFailure(classifyStorageFailure(err));
+          setLoading(false);
         }),
     [storageKey, activeAccountId],
-  )
+  );
 
   const reloadPendingAccounts = useCallback(() => {
-    isMountedRef.current = true
+    isMountedRef.current = true;
 
-    load()
+    load();
 
     return () => {
-      isMountedRef.current = false
-    }
-  }, [load])
+      isMountedRef.current = false;
+    };
+  }, [load]);
 
-  useFocusEffect(reloadPendingAccounts)
+  useFocusEffect(reloadPendingAccounts);
 
-  const pendingAccountIds = useMemo(
-    () => new Set(Object.values(pendingByOwner)),
-    [pendingByOwner],
-  )
-  const pendingForActiveAccount = ownerId ? pendingByOwner[ownerId] ?? null : null
+  const pendingAccountIds = useMemo(() => new Set(Object.values(pendingByOwner)), [pendingByOwner]);
+  const pendingForActiveAccount = ownerId ? (pendingByOwner[ownerId] ?? null) : null;
 
   /** Run as provision's beforeCreate, so it MUST throw on failure: a swallowed error (or a
    *  missing owner) would let the wallet be created with no record behind it, the orphan
@@ -114,35 +111,33 @@ export const usePendingMigrationAccounts = () => {
   const savePendingAccount = useCallback(
     async (accountId: string): Promise<void> => {
       if (!ownerId) {
-        throw new Error("Cannot record a pending migration account without an owner id")
+        throw new Error('Cannot record a pending migration account without an owner id');
       }
       try {
         await savePendingProvisionedAccount(storageKey, {
           custodialAccountId: ownerId,
           accountId,
-        })
+        });
       } catch (err) {
-        throw new StorageWriteError(err)
+        throw new StorageWriteError(err);
       }
-      setPendingByOwner((previous) => ({ ...previous, [ownerId]: accountId }))
+      setPendingByOwner((previous) => ({ ...previous, [ownerId]: accountId }));
     },
     [storageKey, ownerId],
-  )
+  );
 
   const clearPendingAccount = useCallback(
     async (custodialAccountId: string): Promise<void> => {
       setPendingByOwner((previous) => {
-        const { [custodialAccountId]: cleared, ...rest } = previous
-        return rest
-      })
-      await clearPendingProvisionedAccount(storageKey, custodialAccountId).catch(
-        (err) => {
-          reportError("Pending migration account clear", err)
-        },
-      )
+        const { [custodialAccountId]: cleared, ...rest } = previous;
+        return rest;
+      });
+      await clearPendingProvisionedAccount(storageKey, custodialAccountId).catch((err) => {
+        reportError('Pending migration account clear', err);
+      });
     },
     [storageKey],
-  )
+  );
 
   return {
     pendingAccountIds,
@@ -159,5 +154,5 @@ export const usePendingMigrationAccounts = () => {
     /** Imperative reload for retry screens; leaves the mount flag alone so a retry
      *  resolving after unmount still drops its update. */
     refetch: load,
-  }
-}
+  };
+};

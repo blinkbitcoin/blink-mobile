@@ -1,19 +1,19 @@
-import React from "react"
-import { View } from "react-native"
-import { ListItem, makeStyles, Text } from "@rn-vui/themed"
+import React from 'react';
+import { View } from 'react-native';
+import { ListItem, makeStyles, Text } from '@rn-vui/themed';
 
-import { Switch } from "@app/components/atomic/switch"
-import { fonts } from "@app/rne-theme/fonts"
+import { Switch } from '@app/components/atomic/switch';
+import { fonts } from '@app/rne-theme/fonts';
 
 type SwitchRowProps = {
-  title: string
-  description?: string
+  title: string;
+  description?: string;
   /** A short tag beside the switch, such as "Coming soon!" on a row that cannot be used yet. */
-  badge?: string
-  value?: boolean
-  onValueChange?: (value: boolean) => void
-  disabled?: boolean
-}
+  badge?: string;
+  value?: boolean;
+  onValueChange?: (value: boolean) => void;
+  disabled?: boolean;
+};
 
 export const SwitchRow: React.FC<SwitchRowProps> = ({
   title,
@@ -23,17 +23,15 @@ export const SwitchRow: React.FC<SwitchRowProps> = ({
   onValueChange = () => {},
   disabled = false,
 }) => {
-  const styles = useStyles()
-  const hasBadge = Boolean(badge)
+  const styles = useStyles();
+  const hasBadge = Boolean(badge);
 
   return (
     <ListItem containerStyle={styles.listItemContainer}>
       <ListItem.Content>
         <ListItem.Title style={styles.listItemTitle}>{title}</ListItem.Title>
         {description && (
-          <ListItem.Subtitle style={styles.listItemSubtitle}>
-            {description}
-          </ListItem.Subtitle>
+          <ListItem.Subtitle style={styles.listItemSubtitle}>{description}</ListItem.Subtitle>
         )}
       </ListItem.Content>
       {hasBadge && (
@@ -50,8 +48,8 @@ export const SwitchRow: React.FC<SwitchRowProps> = ({
         accessibilityLabel={title}
       />
     </ListItem>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   listItemContainer: {
@@ -84,4 +82,4 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 13,
     color: colors.textSecondary,
   },
-}))
+}));

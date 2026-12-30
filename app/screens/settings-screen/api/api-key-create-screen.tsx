@@ -1,65 +1,65 @@
-import * as React from "react"
-import { View } from "react-native"
+import * as React from 'react';
+import { View } from 'react-native';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { InputField, SwitchRow } from "@app/components/card-screen"
-import { PercentageSelector } from "@app/components/percentage-selector"
-import { Screen } from "@app/components/screen"
-import { ApiKeysDocument, Scope, useApiKeyCreateMutation } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { radius } from '@app/rne-theme/radius';
+import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { InputField, SwitchRow } from '@app/components/card-screen';
+import { PercentageSelector } from '@app/components/percentage-selector';
+import { Screen } from '@app/components/screen';
+import { ApiKeysDocument, Scope, useApiKeyCreateMutation } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { SettingsGroup } from "../group"
-import { ApiKeySecretReveal } from "./api-key-secret-reveal"
-import { groupTitleGap } from "@app/rne-theme/tokens"
+import { SettingsGroup } from '../group';
+import { ApiKeySecretReveal } from './api-key-secret-reveal';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 
-const MAX_KEY_NAME_LENGTH = 64
+const MAX_KEY_NAME_LENGTH = 64;
 
 /** The expiry chips take numbers, so "never" rides as 0 and goes out as null. */
-const NEVER_EXPIRES = 0
-type ExpiryOption = 30 | 90 | typeof NEVER_EXPIRES
-const EXPIRY_OPTIONS: readonly ExpiryOption[] = [30, 90, NEVER_EXPIRES]
-const DEFAULT_EXPIRY: ExpiryOption = 90
+const NEVER_EXPIRES = 0;
+type ExpiryOption = 30 | 90 | typeof NEVER_EXPIRES;
+const EXPIRY_OPTIONS: readonly ExpiryOption[] = [30, 90, NEVER_EXPIRES];
+const DEFAULT_EXPIRY: ExpiryOption = 90;
 
 export const ApiKeyCreateScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const [name, setName] = React.useState("")
-  const [readEnabled, setReadEnabled] = React.useState(true)
-  const [receiveEnabled, setReceiveEnabled] = React.useState(true)
-  const [expireInDays, setExpireInDays] = React.useState<ExpiryOption>(DEFAULT_EXPIRY)
-  const [secret, setSecret] = React.useState<string | null>(null)
-  const [hasError, setHasError] = React.useState(false)
+  const [name, setName] = React.useState('');
+  const [readEnabled, setReadEnabled] = React.useState(true);
+  const [receiveEnabled, setReceiveEnabled] = React.useState(true);
+  const [expireInDays, setExpireInDays] = React.useState<ExpiryOption>(DEFAULT_EXPIRY);
+  const [secret, setSecret] = React.useState<string | null>(null);
+  const [hasError, setHasError] = React.useState(false);
 
   // The key secret must never reach the cache, which is persisted to AsyncStorage.
   const [apiKeyCreate, { loading }] = useApiKeyCreateMutation({
-    fetchPolicy: "no-cache",
+    fetchPolicy: 'no-cache',
     refetchQueries: [{ query: ApiKeysDocument }],
-  })
+  });
 
   const expiryLabels: Record<ExpiryOption, string> = {
     30: LL.ApiScreen.expiry30Days(),
     90: LL.ApiScreen.expiry90Days(),
     [NEVER_EXPIRES]: LL.ApiScreen.expiryNever(),
-  }
+  };
 
-  const hasName = name.trim().length > 0
-  const hasScope = readEnabled || receiveEnabled
-  const canSubmit = hasName && hasScope && !loading
+  const hasName = name.trim().length > 0;
+  const hasScope = readEnabled || receiveEnabled;
+  const canSubmit = hasName && hasScope && !loading;
 
   const createApiKey = async () => {
-    setHasError(false)
+    setHasError(false);
     const scopes: Scope[] = [
       ...(readEnabled ? [Scope.Read] : []),
       ...(receiveEnabled ? [Scope.Receive] : []),
-    ]
+    ];
     try {
       const { data } = await apiKeyCreate({
         variables: {
@@ -69,20 +69,20 @@ export const ApiKeyCreateScreen: React.FC = () => {
             expireInDays: expireInDays === NEVER_EXPIRES ? null : expireInDays,
           },
         },
-      })
-      const apiKeySecret = data?.apiKeyCreate.apiKeySecret
+      });
+      const apiKeySecret = data?.apiKeyCreate.apiKeySecret;
       if (apiKeySecret) {
-        setSecret(apiKeySecret)
+        setSecret(apiKeySecret);
       } else {
-        setHasError(true)
+        setHasError(true);
       }
     } catch {
-      setHasError(true)
+      setHasError(true);
     }
-  }
+  };
 
   if (secret) {
-    return <ApiKeySecretReveal secret={secret} name={name.trim()} />
+    return <ApiKeySecretReveal secret={secret} name={name.trim()} />;
   }
 
   return (
@@ -154,8 +154,8 @@ export const ApiKeyCreateScreen: React.FC = () => {
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   container: {
@@ -176,14 +176,14 @@ const useStyles = makeStyles(() => ({
   },
   // wraps rather than clips when large accessibility text outgrows a narrow screen
   expiryOptions: {
-    justifyContent: "flex-start",
-    flexWrap: "wrap",
+    justifyContent: 'flex-start',
+    flexWrap: 'wrap',
     columnGap: 10,
     rowGap: 10,
   },
   buttonsContainer: {
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginTop: 32,
   },
-}))
+}));

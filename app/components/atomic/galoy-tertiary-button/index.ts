@@ -1,1 +1,1 @@
-export * from "./galoy-tertiary-button"
+export * from './galoy-tertiary-button';

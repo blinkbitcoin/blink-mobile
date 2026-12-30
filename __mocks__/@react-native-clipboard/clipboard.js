@@ -1,6 +1,6 @@
 const mockedClipboard = {
   setString: jest.fn(),
-  getString: jest.fn().mockResolvedValue(""),
-}
+  getString: jest.fn().mockResolvedValue(''),
+};
 
-export default mockedClipboard
+export default mockedClipboard;

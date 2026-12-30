@@ -1,23 +1,23 @@
-import React, { useRef, useState, useCallback } from "react"
-import { ActivityIndicator, Button, View } from "react-native"
-import { LocalizedString } from "typesafe-i18n"
+import React, { useRef, useState, useCallback } from 'react';
+import { ActivityIndicator, Button, View } from 'react-native';
+import { LocalizedString } from 'typesafe-i18n';
 
-import { gql } from "@apollo/client"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { Screen } from "@app/components/screen"
-import { TrialAccountLimitsModal } from "@app/components/upgrade-account-modal"
-import { useAccountLimitsQuery } from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { AccountLevel, useLevel } from "@app/graphql/level-context"
-import { useAppConfig, usePriceConversion } from "@app/hooks"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { DisplayCurrency, toUsdMoneyAmount } from "@app/types/amounts"
-import { useNavigation, useFocusEffect } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import { fonts } from "@app/rne-theme/fonts"
+import { gql } from '@apollo/client';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { Screen } from '@app/components/screen';
+import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
+import { useAccountLimitsQuery } from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { AccountLevel, useLevel } from '@app/graphql/level-context';
+import { useAppConfig, usePriceConversion } from '@app/hooks';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { DisplayCurrency, toUsdMoneyAmount } from '@app/types/amounts';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { fonts } from '@app/rne-theme/fonts';
 
 const useStyles = makeStyles(({ colors }) => ({
   limitWrapper: {
@@ -29,8 +29,8 @@ const useStyles = makeStyles(({ colors }) => ({
     marginHorizontal: 20,
   },
   contentTextBox: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     marginBottom: 5,
   },
   valueFieldType: {
@@ -41,12 +41,12 @@ const useStyles = makeStyles(({ colors }) => ({
   valueRemaining: {
     fontFamily: fonts.bold,
     color: colors.success,
-    maxWidth: "50%",
+    maxWidth: '50%',
   },
   valueTotal: {
     fontFamily: fonts.bold,
     color: colors.textDisabled,
-    maxWidth: "50%",
+    maxWidth: '50%',
   },
   divider: {
     marginVertical: 0,
@@ -54,10 +54,10 @@ const useStyles = makeStyles(({ colors }) => ({
     borderColor: colors.neutral,
   },
   errorWrapper: {
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: "50%",
-    marginBottom: "50%",
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: '50%',
+    marginBottom: '50%',
   },
   errorText: {
     color: colors.error,
@@ -66,17 +66,17 @@ const useStyles = makeStyles(({ colors }) => ({
     marginBottom: 20,
   },
   loadingWrapper: {
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: "50%",
-    marginBottom: "50%",
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: '50%',
+    marginBottom: '50%',
   },
-}))
+}));
 
 const accountLimitsPeriodInHrs = {
-  DAILY: "24",
-  WEEKLY: "168",
-} as const
+  DAILY: '24',
+  WEEKLY: '168',
+} as const;
 
 gql`
   query accountLimits {
@@ -104,40 +104,40 @@ gql`
       }
     }
   }
-`
+`;
 
 export const TransactionLimitsScreen = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
   const { data, loading, error, refetch } = useAccountLimitsQuery({
-    fetchPolicy: "no-cache",
+    fetchPolicy: 'no-cache',
     skip: !useIsAuthed(),
-  })
+  });
 
-  const { appConfig } = useAppConfig()
-  const { name: bankName } = appConfig.galoyInstance
-  const { currentLevel } = useLevel()
+  const { appConfig } = useAppConfig();
+  const { name: bankName } = appConfig.galoyInstance;
+  const { currentLevel } = useLevel();
 
-  const [isUpgradeModalVisible, setIsUpgradeModalVisible] = useState(false)
-  const reopenUpgradeModal = useRef(false)
+  const [isUpgradeModalVisible, setIsUpgradeModalVisible] = useState(false);
+  const reopenUpgradeModal = useRef(false);
 
-  const closeUpgradeModal = () => setIsUpgradeModalVisible(false)
-  const openUpgradeModal = () => setIsUpgradeModalVisible(true)
+  const closeUpgradeModal = () => setIsUpgradeModalVisible(false);
+  const openUpgradeModal = () => setIsUpgradeModalVisible(true);
 
   useFocusEffect(
     useCallback(() => {
       if (reopenUpgradeModal.current) {
-        openUpgradeModal()
-        reopenUpgradeModal.current = false
+        openUpgradeModal();
+        reopenUpgradeModal.current = false;
       }
     }, []),
-  )
+  );
 
   if (error) {
     return (
@@ -154,7 +154,7 @@ export const TransactionLimitsScreen = () => {
           />
         </View>
       </Screen>
-    )
+    );
   }
 
   if (loading) {
@@ -164,7 +164,7 @@ export const TransactionLimitsScreen = () => {
           <ActivityIndicator animating size="large" color={colors.accent} />
         </View>
       </Screen>
-    )
+    );
   }
 
   return (
@@ -218,7 +218,7 @@ export const TransactionLimitsScreen = () => {
         <GaloyPrimaryButton
           title={LL.TransactionLimitsScreen.increaseLimits()}
           onPress={() => {
-            openUpgradeModal()
+            openUpgradeModal();
           }}
           containerStyle={styles.increaseLimitsButtonContainer}
         />
@@ -226,7 +226,7 @@ export const TransactionLimitsScreen = () => {
       {currentLevel === AccountLevel.One && (
         <GaloyPrimaryButton
           title={LL.TransactionLimitsScreen.increaseLimits()}
-          onPress={() => navigation.navigate("fullOnboardingFlow")}
+          onPress={() => navigation.navigate('fullOnboardingFlow')}
           containerStyle={styles.increaseLimitsButtonContainer}
         />
       )}
@@ -235,62 +235,62 @@ export const TransactionLimitsScreen = () => {
         isVisible={isUpgradeModalVisible}
         closeModal={closeUpgradeModal}
         beforeSubmit={() => {
-          reopenUpgradeModal.current = true
+          reopenUpgradeModal.current = true;
         }}
       />
     </Screen>
-  )
-}
+  );
+};
 
 const TransactionLimitsPeriod = ({
   totalLimit,
   remainingLimit,
   interval,
 }: {
-  readonly totalLimit: number
-  readonly remainingLimit?: number | null
-  readonly interval?: number | null
+  readonly totalLimit: number;
+  readonly remainingLimit?: number | null;
+  readonly interval?: number | null;
 }) => {
-  const { formatMoneyAmount } = useDisplayCurrency()
-  const { convertMoneyAmount } = usePriceConversion()
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { formatMoneyAmount } = useDisplayCurrency();
+  const { convertMoneyAmount } = usePriceConversion();
+  const { LL } = useI18nContext();
+  const styles = useStyles();
 
   if (!convertMoneyAmount) {
-    return null
+    return null;
   }
 
   const usdTotalLimitMoneyAmount = convertMoneyAmount(
     toUsdMoneyAmount(totalLimit),
     DisplayCurrency,
-  )
+  );
 
   const usdRemainingLimitMoneyAmount =
-    typeof remainingLimit === "number"
+    typeof remainingLimit === 'number'
       ? convertMoneyAmount(toUsdMoneyAmount(remainingLimit), DisplayCurrency)
-      : null
+      : null;
 
   const remainingLimitText = usdRemainingLimitMoneyAmount
     ? `${formatMoneyAmount({
         moneyAmount: usdRemainingLimitMoneyAmount,
       })} ${LL.TransactionLimitsScreen.remaining().toLocaleLowerCase()}`
-    : ""
+    : '';
 
   const getLimitDuration = (period: number): LocalizedString | null => {
-    const interval = (period / (60 * 60)).toString()
+    const interval = (period / (60 * 60)).toString();
     switch (interval) {
       case accountLimitsPeriodInHrs.DAILY:
-        return LL.TransactionLimitsScreen.perDay()
+        return LL.TransactionLimitsScreen.perDay();
       case accountLimitsPeriodInHrs.WEEKLY:
-        return LL.TransactionLimitsScreen.perWeek()
+        return LL.TransactionLimitsScreen.perWeek();
       default:
-        return null
+        return null;
     }
-  }
+  };
 
   const totalLimitText = `${formatMoneyAmount({
     moneyAmount: usdTotalLimitMoneyAmount,
-  })} ${interval && getLimitDuration(interval)}`
+  })} ${interval && getLimitDuration(interval)}`;
 
   return (
     <View>
@@ -303,5 +303,5 @@ const TransactionLimitsPeriod = ({
         </Text>
       </View>
     </View>
-  )
-}
+  );
+};

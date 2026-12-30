@@ -1,54 +1,54 @@
-import * as React from "react"
+import * as React from 'react';
 
-import HomeIcon from "@app/assets/icons/home.svg"
-import LearnIcon from "@app/assets/icons/learn.svg"
-import MapIcon from "@app/assets/icons/map.svg"
-import ScanIcon from "@app/assets/icons/scan.svg"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { TranslationFunctions } from "@app/i18n/i18n-types"
+import HomeIcon from '@app/assets/icons/home.svg';
+import LearnIcon from '@app/assets/icons/learn.svg';
+import MapIcon from '@app/assets/icons/map.svg';
+import ScanIcon from '@app/assets/icons/scan.svg';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { TranslationFunctions } from '@app/i18n/i18n-types';
 import {
   ConversionConfirmationScreen,
   ConversionDetailsScreen,
   ConversionSuccessScreen,
-} from "@app/screens/conversion-flow"
+} from '@app/screens/conversion-flow';
 import {
   EmailLoginInitiateScreen,
   EmailLoginValidateScreen,
-} from "@app/screens/email-login-screen"
+} from '@app/screens/email-login-screen';
 import {
   EmailRegistrationInitiateScreen,
   EmailRegistrationValidateScreen,
-} from "@app/screens/email-registration-screen"
-import { FullOnboardingFlowScreen } from "@app/screens/full-onboarding-flow"
-import { GaloyAddressScreen } from "@app/screens/galoy-address-screen"
-import { CirclesDashboardScreen } from "@app/screens/people-screen/circles/circles-dashboard-screen"
-import { AllContactsScreen } from "@app/screens/people-screen/contacts/all-contacts"
-import { PeopleTabIcon } from "@app/screens/people-screen/tab-icon"
+} from '@app/screens/email-registration-screen';
+import { FullOnboardingFlowScreen } from '@app/screens/full-onboarding-flow';
+import { GaloyAddressScreen } from '@app/screens/galoy-address-screen';
+import { CirclesDashboardScreen } from '@app/screens/people-screen/circles/circles-dashboard-screen';
+import { AllContactsScreen } from '@app/screens/people-screen/contacts/all-contacts';
+import { PeopleTabIcon } from '@app/screens/people-screen/tab-icon';
 import {
   PhoneLoginInitiateScreen,
   PhoneLoginInitiateType,
   PhoneLoginValidationScreen,
-} from "@app/screens/phone-auth-screen"
-import { TelegramLoginScreen } from "@app/screens/telegram-login-screen/telegram-login-validate"
-import { PhoneRegistrationInitiateScreen } from "@app/screens/phone-auth-screen/phone-registration-input"
-import { PhoneRegistrationValidateScreen } from "@app/screens/phone-auth-screen/phone-registration-validation"
-import ReceiveScreen from "@app/screens/receive-bitcoin-screen/receive-screen"
-import RedeemBitcoinDetailScreen from "@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-detail-screen"
-import RedeemBitcoinResultScreen from "@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-result-screen"
-import SendBitcoinCompletedScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen"
-import SendBitcoinPendingScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-pending-screen"
-import { SendBitcoinConfirmationGated } from "@app/screens/send-bitcoin-screen/send-bitcoin-confirmation-gated"
-import SendBitcoinDestinationScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-destination-screen"
-import SendBitcoinDetailsScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-details-screen"
-import MerchantSelectionScreen from "@app/screens/send-bitcoin-screen/merchant-selection-screen"
-import { SetLightningAddressScreen } from "@app/screens/lightning-address-screen/set-lightning-address-screen"
-import { AccountScreen, SwitchAccount } from "@app/screens/settings-screen/account"
-import { DefaultWalletScreen } from "@app/screens/settings-screen/default-wallet"
-import { DisplayCurrencyScreen } from "@app/screens/settings-screen/display-currency-screen"
-import { NotificationSettingsScreen } from "@app/screens/settings-screen/notifications-screen"
-import { ThemeScreen } from "@app/screens/settings-screen/theme-screen"
-import { FeeRatesScreen } from "@app/screens/settings-screen/fee-rates-screen"
-import { TransactionLimitsScreen } from "@app/screens/settings-screen/transaction-limits-screen"
+} from '@app/screens/phone-auth-screen';
+import { TelegramLoginScreen } from '@app/screens/telegram-login-screen/telegram-login-validate';
+import { PhoneRegistrationInitiateScreen } from '@app/screens/phone-auth-screen/phone-registration-input';
+import { PhoneRegistrationValidateScreen } from '@app/screens/phone-auth-screen/phone-registration-validation';
+import ReceiveScreen from '@app/screens/receive-bitcoin-screen/receive-screen';
+import RedeemBitcoinDetailScreen from '@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-detail-screen';
+import RedeemBitcoinResultScreen from '@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-result-screen';
+import SendBitcoinCompletedScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen';
+import SendBitcoinPendingScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-pending-screen';
+import { SendBitcoinConfirmationGated } from '@app/screens/send-bitcoin-screen/send-bitcoin-confirmation-gated';
+import SendBitcoinDestinationScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-destination-screen';
+import SendBitcoinDetailsScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-details-screen';
+import MerchantSelectionScreen from '@app/screens/send-bitcoin-screen/merchant-selection-screen';
+import { SetLightningAddressScreen } from '@app/screens/lightning-address-screen/set-lightning-address-screen';
+import { AccountScreen, SwitchAccount } from '@app/screens/settings-screen/account';
+import { DefaultWalletScreen } from '@app/screens/settings-screen/default-wallet';
+import { DisplayCurrencyScreen } from '@app/screens/settings-screen/display-currency-screen';
+import { NotificationSettingsScreen } from '@app/screens/settings-screen/notifications-screen';
+import { ThemeScreen } from '@app/screens/settings-screen/theme-screen';
+import { FeeRatesScreen } from '@app/screens/settings-screen/fee-rates-screen';
+import { TransactionLimitsScreen } from '@app/screens/settings-screen/transaction-limits-screen';
 import {
   AuthenticatorAppsScreen,
   AuthenticatorIntroScreen,
@@ -60,63 +60,63 @@ import {
   TotpLoginValidateScreen,
   TotpRegistrationInitiateScreen,
   TotpRegistrationValidateScreen,
-} from "@app/screens/totp-screen"
+} from '@app/screens/totp-screen';
 import {
   TwoFactorNonCustodialScreen,
   TwoFactorSetupScreen,
-} from "@app/screens/two-factor-enforcement"
-import { WebViewScreen } from "@app/screens/webview/webview"
-import { testProps } from "@app/utils/testProps"
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"
-import { HeaderTitle } from "@react-navigation/elements"
+} from '@app/screens/two-factor-enforcement';
+import { WebViewScreen } from '@app/screens/webview/webview';
+import { testProps } from '@app/utils/testProps';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { HeaderTitle } from '@react-navigation/elements';
 import {
   createNativeStackNavigator,
   NativeStackNavigationProp,
-} from "@react-navigation/native-stack"
+} from '@react-navigation/native-stack';
 
-import { makeStyles, useTheme } from "@rn-vui/themed"
+import { makeStyles, useTheme } from '@rn-vui/themed';
 
 import {
   AuthenticationCheckScreen,
   AuthenticationScreen,
   LoginMethodScreen,
-} from "../screens/authentication-screen"
-import { PinScreen } from "../screens/authentication-screen/pin-screen"
-import { unlockScreenOptions } from "../screens/authentication-screen/unlock-screen"
-import { EarnMapScreen } from "../screens/earns-map-screen"
-import { EarnQuiz, EarnSection, earnSectionHeaderOptions } from "../screens/earns-screen"
-import { SectionCompleted } from "../screens/earns-screen/section-completed"
-import { AccountTypeSelectionScreen } from "../screens/account-type-selection"
-import { GetStartedScreen } from "../screens/get-started-screen"
-import { UnsupportedRegionScreen } from "../screens/unsupported-region-screen"
-import { HomeScreen } from "../screens/home-screen"
-import { MapScreen } from "../screens/map-screen/map-screen"
-import { ContactsDetailScreen, PeopleScreen } from "../screens/people-screen"
-import { PriceHistoryScreen } from "../screens/price/price-history-screen"
-import { ScanningQRCodeScreen } from "../screens/send-bitcoin-screen"
-import { SettingsScreen } from "../screens/settings-screen"
-import { LanguageScreen } from "../screens/settings-screen/language-screen"
-import { SelectionScreen } from "../screens/settings-screen/selection-screen"
-import { SecurityScreen } from "../screens/settings-screen/security-screen"
-import { TransactionDetailScreen } from "../screens/transaction-detail-screen"
-import { TemporarilyUnavailableScreen } from "../screens/feature-unavailable/temporarily-unavailable-screen"
-import { StableBalanceSettingsScreen } from "../screens/stable-balance-settings-screen"
-import { TransactionHistoryScreen } from "../screens/transaction-history/transaction-history-screen"
-import { UnclaimedDepositsScreen } from "../screens/unclaimed-deposits/unclaimed-deposits-screen"
+} from '../screens/authentication-screen';
+import { PinScreen } from '../screens/authentication-screen/pin-screen';
+import { unlockScreenOptions } from '../screens/authentication-screen/unlock-screen';
+import { EarnMapScreen } from '../screens/earns-map-screen';
+import { EarnQuiz, EarnSection, earnSectionHeaderOptions } from '../screens/earns-screen';
+import { SectionCompleted } from '../screens/earns-screen/section-completed';
+import { AccountTypeSelectionScreen } from '../screens/account-type-selection';
+import { GetStartedScreen } from '../screens/get-started-screen';
+import { UnsupportedRegionScreen } from '../screens/unsupported-region-screen';
+import { HomeScreen } from '../screens/home-screen';
+import { MapScreen } from '../screens/map-screen/map-screen';
+import { ContactsDetailScreen, PeopleScreen } from '../screens/people-screen';
+import { PriceHistoryScreen } from '../screens/price/price-history-screen';
+import { ScanningQRCodeScreen } from '../screens/send-bitcoin-screen';
+import { SettingsScreen } from '../screens/settings-screen';
+import { LanguageScreen } from '../screens/settings-screen/language-screen';
+import { SelectionScreen } from '../screens/settings-screen/selection-screen';
+import { SecurityScreen } from '../screens/settings-screen/security-screen';
+import { TransactionDetailScreen } from '../screens/transaction-detail-screen';
+import { TemporarilyUnavailableScreen } from '../screens/feature-unavailable/temporarily-unavailable-screen';
+import { StableBalanceSettingsScreen } from '../screens/stable-balance-settings-screen';
+import { TransactionHistoryScreen } from '../screens/transaction-history/transaction-history-screen';
+import { UnclaimedDepositsScreen } from '../screens/unclaimed-deposits/unclaimed-deposits-screen';
 
-import { OfflineGate } from "@app/self-custodial/components"
-import { useSelfCustodialUnavailable } from "@app/self-custodial/hooks/use-unavailable"
-import { CardDashboardScreen } from "@app/screens/card-screen/card-dashboard-screen"
-import { CardFeeScheduleScreen } from "@app/screens/card-screen/card-fee-schedule-screen"
+import { OfflineGate } from '@app/self-custodial/components';
+import { useSelfCustodialUnavailable } from '@app/self-custodial/hooks/use-unavailable';
+import { CardDashboardScreen } from '@app/screens/card-screen/card-dashboard-screen';
+import { CardFeeScheduleScreen } from '@app/screens/card-screen/card-fee-schedule-screen';
 import {
   defaultHeaderBack,
   headerBackControl,
   HeaderBackOverlay,
   suppressedHeaderBack,
-} from "@app/components/header-back-control/header-back-control"
-import { headerCloseControlOptions } from "@app/components/header-close-control"
-import { headerIconTouchArea, headerRightNoGlass } from "@app/components/header-no-glass"
-import { NotificationHistoryScreen } from "@app/screens/notification-history-screen/notification-history-screen"
+} from '@app/components/header-back-control/header-back-control';
+import { headerCloseControlOptions } from '@app/components/header-close-control';
+import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
+import { NotificationHistoryScreen } from '@app/screens/notification-history-screen/notification-history-screen';
 import {
   CardAddToMobileWalletScreen,
   CardChangePinScreen,
@@ -131,7 +131,7 @@ import {
   CardStatementsScreen,
   CardStatusScreen,
   CardTransactionDetailsScreen,
-} from "@app/screens/card-screen"
+} from '@app/screens/card-screen';
 import {
   CardIntroducingScreen,
   CardDetailsScreen as OnboardingCardDetailsScreen,
@@ -151,13 +151,13 @@ import {
   CardDeclinedScreen,
   CardProcessingScreen,
   CardApprovedScreen,
-} from "@app/screens/card-screen/onboarding"
+} from '@app/screens/card-screen/onboarding';
 import {
   WelcomeLevel1Screen,
   EmailBenefitsScreen,
   LightningBenefitsScreen,
   SupportOnboardingScreen,
-} from "@app/screens/onboarding-screen"
+} from '@app/screens/onboarding-screen';
 import {
   BackupMethodScreen,
   CloudBackupScreen,
@@ -170,14 +170,14 @@ import {
   BackupSuccessScreen,
   ChooseExperienceScreen,
   WalletCreationScreen,
-} from "@app/screens/self-custodial/onboarding"
-import { ModeSwitchSuccessScreen } from "@app/screens/self-custodial/mode-switch-success-screen"
+} from '@app/screens/self-custodial/onboarding';
+import { ModeSwitchSuccessScreen } from '@app/screens/self-custodial/mode-switch-success-screen';
 import {
   RestoreMethodScreen,
   RestorePhraseScreen,
   CloudRestoreScreen,
   OperatorUnreachableScreen,
-} from "@app/screens/self-custodial/onboarding/restore"
+} from '@app/screens/self-custodial/onboarding/restore';
 import {
   MigrationBalancesOverviewScreen,
   MigrationContactSupportScreen,
@@ -188,7 +188,7 @@ import {
   MigrationKeepReceivingScreen,
   MigrationMerchantToolsScreen,
   MigrationTransferringFundsScreen,
-} from "@app/screens/account-migration"
+} from '@app/screens/account-migration';
 import {
   canGoBackFromChooseExperience,
   OnboardingStackParamList,
@@ -196,21 +196,21 @@ import {
   PhoneValidationStackParamList,
   PrimaryStackParamList,
   RootStackParamList,
-} from "./stack-param-lists"
-import { useBottomTabBarStyle } from "./bottom-tab-bar-style"
-import { useResumeCompletedMigration } from "@app/screens/account-migration/hooks/use-resume-completed-migration"
+} from './stack-param-lists';
+import { useBottomTabBarStyle } from './bottom-tab-bar-style';
+import { useResumeCompletedMigration } from '@app/screens/account-migration/hooks/use-resume-completed-migration';
 
-import { HomeGate } from "./home-gate"
-import { LAUNCH_ROUTE } from "./unlock-routes"
-import { WindDownReceiveGate } from "@app/screens/account-migration/wind-down-receive-gate"
-import { AcceptTermsAndConditionsScreen } from "@app/screens/accept-t-and-c"
-import { StyleSheet, Text as RNText, TouchableOpacity } from "react-native"
+import { HomeGate } from './home-gate';
+import { LAUNCH_ROUTE } from './unlock-routes';
+import { WindDownReceiveGate } from '@app/screens/account-migration/wind-down-receive-gate';
+import { AcceptTermsAndConditionsScreen } from '@app/screens/accept-t-and-c';
+import { StyleSheet, Text as RNText, TouchableOpacity } from 'react-native';
 
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
-import { RouteProp, useNavigation } from "@react-navigation/native"
-import { ApiScreen } from "@app/screens/settings-screen/api-screen"
-import { ApiKeyCreateScreen } from "@app/screens/settings-screen/api/api-key-create-screen"
-import { fonts } from "@app/rne-theme/fonts"
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { RouteProp, useNavigation } from '@react-navigation/native';
+import { ApiScreen } from '@app/screens/settings-screen/api-screen';
+import { ApiKeyCreateScreen } from '@app/screens/settings-screen/api/api-key-create-screen';
+import { fonts } from '@app/rne-theme/fonts';
 
 // Required lazily (not statically imported) so the developer screen module —
 // its debugScreen query, token copy/share UI and instance override controls —
@@ -218,18 +218,18 @@ import { fonts } from "@app/rne-theme/fonts"
 // require is dead code and the module body never runs.
 const DeveloperScreen: React.ComponentType | null = __DEV__
   ? // eslint-disable-next-line @typescript-eslint/no-var-requires
-    require("../screens/developer-screen").DeveloperScreen
-  : null
+    require('../screens/developer-screen').DeveloperScreen
+  : null;
 
 const tabBarLabelStyles = StyleSheet.create({
   label: {
     paddingBottom: 6,
     fontSize: 12,
     fontFamily: fonts.bold,
-    width: "100%",
-    textAlign: "center",
+    width: '100%',
+    textAlign: 'center',
   },
-})
+});
 
 // Heading 2/Bold, as `styles.title`. A `headerTitle` function gets no `headerTitleStyle`, and
 // the library's `HeaderTitle` otherwise draws the platform font at 17 on iOS.
@@ -238,7 +238,7 @@ const headerTitleStyles = StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: 20,
   },
-})
+});
 
 /**
  * The tab labels are drawn by the navigator's own Text, which the theme's ceiling never
@@ -264,7 +264,7 @@ const renderHeaderTitle = (props: { children: string; tintColor?: string }) => (
     maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
     style={headerTitleStyles.title}
   />
-)
+);
 
 const renderTabBarLabel = ({ color, children }: { color: string; children: string }) => (
   <RNText
@@ -274,7 +274,7 @@ const renderTabBarLabel = ({ color, children }: { color: string; children: strin
   >
     {children}
   </RNText>
-)
+);
 
 /** `headerBackVisible: false` hides only the native button, while the navigators here
  *  also draw their own back through `headerLeft`, so a screen that offers only the close
@@ -283,7 +283,7 @@ const renderTabBarLabel = ({ color, children }: { color: string; children: strin
 const noHeaderBack = {
   headerBackVisible: false,
   headerLeft: () => null,
-}
+};
 
 /**
  * The swipe stays blocked for every entry: leaving by gesture is undirected, so the arrow is
@@ -296,52 +296,52 @@ const noHeaderBack = {
 const chooseExperienceOptions = ({
   route,
 }: {
-  route: RouteProp<RootStackParamList, "selfCustodialChooseExperience">
+  route: RouteProp<RootStackParamList, 'selfCustodialChooseExperience'>;
 }) => {
-  const { params } = route
+  const { params } = route;
   /** The settings entry carries no onward step, and it is the one entry that opened this
    *  screen over a live session, so it keeps its way back. */
-  const onContinue = "onContinue" in params ? params.onContinue : null
-  const canGoBack = canGoBackFromChooseExperience(onContinue)
+  const onContinue = 'onContinue' in params ? params.onContinue : null;
+  const canGoBack = canGoBackFromChooseExperience(onContinue);
 
   return {
-    title: "",
+    title: '',
     gestureEnabled: false,
     headerLeft: canGoBack ? defaultHeaderBack : suppressedHeaderBack,
-  }
-}
+  };
+};
 
-const RootNavigator = createNativeStackNavigator<RootStackParamList>()
+const RootNavigator = createNativeStackNavigator<RootStackParamList>();
 
 const withOfflineGate = <P extends object>(Screen: React.ComponentType<P>) => {
   const Gated: React.FC<P> = (props) => (
     <OfflineGate>
       <Screen {...props} />
     </OfflineGate>
-  )
-  Gated.displayName = `OfflineGated(${Screen.displayName ?? Screen.name ?? "Screen"})`
-  return Gated
-}
+  );
+  Gated.displayName = `OfflineGated(${Screen.displayName ?? Screen.name ?? 'Screen'})`;
+  return Gated;
+};
 
-const ScanningQRCodeGated = withOfflineGate(ScanningQRCodeScreen)
-const SendBitcoinDestinationGated = withOfflineGate(SendBitcoinDestinationScreen)
-const SendBitcoinDetailsOfflineGated = withOfflineGate(SendBitcoinDetailsScreen)
+const ScanningQRCodeGated = withOfflineGate(ScanningQRCodeScreen);
+const SendBitcoinDestinationGated = withOfflineGate(SendBitcoinDestinationScreen);
+const SendBitcoinDetailsOfflineGated = withOfflineGate(SendBitcoinDetailsScreen);
 /** Outside the gate, so the offline notice that stands in for the screen keeps its arrow. */
-const SendBitcoinDetailsGated: React.FC<
-  React.ComponentProps<typeof SendBitcoinDetailsScreen>
-> = (props) => (
+const SendBitcoinDetailsGated: React.FC<React.ComponentProps<typeof SendBitcoinDetailsScreen>> = (
+  props,
+) => (
   <HeaderBackOverlay>
     <SendBitcoinDetailsOfflineGated {...props} />
   </HeaderBackOverlay>
-)
-const MerchantSelectionGated = withOfflineGate(MerchantSelectionScreen)
-const ReceiveOfflineGated = withOfflineGate(ReceiveScreen)
+);
+const MerchantSelectionGated = withOfflineGate(MerchantSelectionScreen);
+const ReceiveOfflineGated = withOfflineGate(ReceiveScreen);
 const ReceiveGated: React.FC = () => (
   <WindDownReceiveGate>
     <ReceiveOfflineGated />
   </WindDownReceiveGate>
-)
-const RedeemBitcoinDetailOfflineGated = withOfflineGate(RedeemBitcoinDetailScreen)
+);
+const RedeemBitcoinDetailOfflineGated = withOfflineGate(RedeemBitcoinDetailScreen);
 /** An incoming-funds path, so it sits behind the receive block like receiveBitcoin: a
  *  voucher scanned while receiving is disabled meets the migrate prompt, not a server error. */
 const RedeemBitcoinDetailGated: React.FC<
@@ -350,10 +350,10 @@ const RedeemBitcoinDetailGated: React.FC<
   <WindDownReceiveGate>
     <RedeemBitcoinDetailOfflineGated {...props} />
   </WindDownReceiveGate>
-)
-const ConversionDetailsGated = withOfflineGate(ConversionDetailsScreen)
-const ConversionConfirmationGated = withOfflineGate(ConversionConfirmationScreen)
-const UnclaimedDepositsGated = withOfflineGate(UnclaimedDepositsScreen)
+);
+const ConversionDetailsGated = withOfflineGate(ConversionDetailsScreen);
+const ConversionConfirmationGated = withOfflineGate(ConversionConfirmationScreen);
+const UnclaimedDepositsGated = withOfflineGate(UnclaimedDepositsScreen);
 
 /** The card investment onboarding leg, kept out of RootStack so that function stays under
  *  the max-lines-per-function limit. A fragment rather than a component: the navigator
@@ -396,7 +396,7 @@ const investmentOnboardingScreens = () => (
       options={{ headerShown: false }}
     />
   </>
-)
+);
 
 /** The two-factor enforcement leg, out of RootStack for the same line limit. Leaving
  *  any of these screens is something the account is held to, so none can be swiped
@@ -414,7 +414,7 @@ const twoFactorEnforcementScreens = () => (
       options={{ headerShown: false, gestureEnabled: false }}
     />
   </>
-)
+);
 
 /** The authenticator registration, from the onboarding to the key's backup, out of
  *  RootStack for the same line limit. Every route shares the totpRegistration prefix,
@@ -426,12 +426,12 @@ const totpRegistrationScreens = (LL: TranslationFunctions) => (
     <RootNavigator.Screen
       name="totpRegistrationIntro"
       component={AuthenticatorIntroScreen}
-      options={{ title: "", gestureEnabled: false }}
+      options={{ title: '', gestureEnabled: false }}
     />
     <RootNavigator.Screen
       name="totpRegistrationApps"
       component={AuthenticatorAppsScreen}
-      options={{ title: "" }}
+      options={{ title: '' }}
     />
     <RootNavigator.Screen
       name="totpRegistrationInitiate"
@@ -450,29 +450,29 @@ const totpRegistrationScreens = (LL: TranslationFunctions) => (
     <RootNavigator.Screen
       name="totpRegistrationBackup"
       component={SetupKeyBackupScreen}
-      options={{ title: "", gestureEnabled: false }}
+      options={{ title: '', gestureEnabled: false }}
     />
     <RootNavigator.Screen
       name="totpRegistrationDone"
       component={AuthenticatorProtectedScreen}
-      options={{ title: "" }}
+      options={{ title: '' }}
     />
   </>
-)
+);
 
 // eslint-disable-next-line max-lines-per-function -- RootStack is one flat route table; splitting it solely to meet the line cap would scatter screen registrations that are read as a single list
 export const RootStack = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const shouldShowUnavailable = useSelfCustodialUnavailable()
+  const shouldShowUnavailable = useSelfCustodialUnavailable();
 
   if (shouldShowUnavailable) {
-    return <TemporarilyUnavailableScreen />
+    return <TemporarilyUnavailableScreen />;
   }
 
   /** Every launch starts at the gate, with an account or without. Starting a device that
@@ -498,17 +498,17 @@ export const RootStack = () => {
       <RootNavigator.Screen
         name="getStarted"
         component={GetStartedScreen}
-        options={{ headerShown: false, title: "" }}
+        options={{ headerShown: false, title: '' }}
       />
       <RootNavigator.Screen
         name="accountTypeSelection"
         component={AccountTypeSelectionScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <RootNavigator.Screen
         name="unsupportedRegion"
         component={UnsupportedRegionScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <RootNavigator.Screen
         name="authenticationCheck"
@@ -532,11 +532,7 @@ export const RootStack = () => {
         })}
       />
 
-      <RootNavigator.Screen
-        name="pin"
-        component={PinScreen}
-        options={unlockScreenOptions}
-      />
+      <RootNavigator.Screen name="pin" component={PinScreen} options={unlockScreenOptions} />
       <RootNavigator.Screen
         name="Primary"
         component={PrimaryNavigator}
@@ -593,7 +589,7 @@ export const RootStack = () => {
           title: LL.SendBitcoinScreen.title(),
           headerShown: false,
           // Sent already played on review, so the receipt replaces it in one cut.
-          animation: route.params.hasShownSuccess ? "none" : "default",
+          animation: route.params.hasShownSuccess ? 'none' : 'default',
         })}
       />
       <RootNavigator.Screen
@@ -661,7 +657,7 @@ export const RootStack = () => {
         component={EarnQuiz}
         options={{
           headerShown: false,
-          animation: "slide_from_bottom",
+          animation: 'slide_from_bottom',
         }}
       />
       <RootNavigator.Screen
@@ -675,7 +671,7 @@ export const RootStack = () => {
         name="addressScreen"
         component={GaloyAddressScreen}
         options={() => ({
-          title: "",
+          title: '',
         })}
       />
       <RootNavigator.Screen
@@ -721,7 +717,7 @@ export const RootStack = () => {
         component={SectionCompleted}
         options={{
           headerShown: false,
-          animation: "slide_from_bottom",
+          animation: 'slide_from_bottom',
         }}
       />
       <RootNavigator.Screen
@@ -760,8 +756,8 @@ export const RootStack = () => {
         component={TransactionHistoryScreen}
         options={{
           title: LL.TransactionScreen.transactionHistoryTitle(),
-          presentation: "modal",
-          animation: "slide_from_bottom",
+          presentation: 'modal',
+          animation: 'slide_from_bottom',
           gestureEnabled: false,
         }}
       />
@@ -883,7 +879,7 @@ export const RootStack = () => {
         name="webView"
         component={WebViewScreen}
         options={{
-          title: "WebView", // should be overridden by the navigate action with an initial title
+          title: 'WebView', // should be overridden by the navigate action with an initial title
         }}
       />
       <RootNavigator.Screen
@@ -1007,7 +1003,7 @@ export const RootStack = () => {
         name="cardOnboardingWelcomeScreen"
         component={WelcomeOnboardScreen}
         options={{
-          title: "",
+          title: '',
           ...noHeaderBack,
           ...headerCloseControlOptions(),
         }}
@@ -1017,7 +1013,7 @@ export const RootStack = () => {
         component={CardSubscriptionScreen}
         options={{
           /** The screen sets its own title: the free offer has none. */
-          title: "",
+          title: '',
           ...headerCloseControlOptions(),
         }}
       />
@@ -1026,7 +1022,7 @@ export const RootStack = () => {
         component={CardVerifyIdentityScreen}
         options={{
           /** The design leaves this step untitled. */
-          title: "",
+          title: '',
           ...headerCloseControlOptions(),
         }}
       />
@@ -1044,7 +1040,7 @@ export const RootStack = () => {
         name="cardOnboardingAcknowledgementScreen"
         component={CardAcknowledgementScreen}
         options={{
-          title: "",
+          title: '',
           ...headerCloseControlOptions(),
         }}
       />
@@ -1060,7 +1056,7 @@ export const RootStack = () => {
         name="cardOnboardingPreapprovedScreen"
         component={CardPreapprovedScreen}
         options={{
-          title: "",
+          title: '',
           ...noHeaderBack,
           ...headerCloseControlOptions({ shouldPopTo: true }),
         }}
@@ -1069,7 +1065,7 @@ export const RootStack = () => {
         name="cardOnboardingDeclinedScreen"
         component={CardDeclinedScreen}
         options={{
-          title: "",
+          title: '',
           ...noHeaderBack,
           ...headerCloseControlOptions({ shouldPopTo: true }),
         }}
@@ -1085,17 +1081,17 @@ export const RootStack = () => {
       <RootNavigator.Screen
         name="selfCustodialBackupMethod"
         component={BackupMethodScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <RootNavigator.Screen
         name="selfCustodialCloudBackup"
         component={CloudBackupScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <RootNavigator.Screen
         name="selfCustodialBackupSecurityChecks"
         component={BackupSecurityChecksScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <RootNavigator.Screen
         name="selfCustodialBackupPhrase"
@@ -1107,7 +1103,7 @@ export const RootStack = () => {
       <RootNavigator.Screen
         name="selfCustodialViewBackupSecurityChecks"
         component={ViewBackupSecurityChecksScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <RootNavigator.Screen
         name="selfCustodialViewBackupPhrase"
@@ -1126,7 +1122,7 @@ export const RootStack = () => {
       <RootNavigator.Screen
         name="selfCustodialBackupBundleExport"
         component={BundleExportScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <RootNavigator.Screen
         name="selfCustodialBackupSuccess"
@@ -1146,7 +1142,7 @@ export const RootStack = () => {
       <RootNavigator.Screen
         name="selfCustodialWalletCreation"
         component={WalletCreationScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <RootNavigator.Screen
         name="stableBalanceSettings"
@@ -1166,22 +1162,22 @@ export const RootStack = () => {
       <RootNavigator.Screen
         name="accountMigrationExplainer"
         component={MigrationExplainerScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <RootNavigator.Screen
         name="accountMigrationKeepReceiving"
         component={MigrationKeepReceivingScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <RootNavigator.Screen
         name="accountMigrationMerchantTools"
         component={MigrationMerchantToolsScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <RootNavigator.Screen
         name="accountMigrationDownloadHistory"
         component={MigrationDownloadHistoryScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <RootNavigator.Screen
         name="accountMigrationBalancesOverview"
@@ -1196,12 +1192,12 @@ export const RootStack = () => {
       <RootNavigator.Screen
         name="accountMigrationContactSupport"
         component={MigrationContactSupportScreen}
-        options={{ title: "", gestureEnabled: false }}
+        options={{ title: '', gestureEnabled: false }}
       />
       <RootNavigator.Screen
         name="selfCustodialRestoreMethod"
         component={RestoreMethodScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <RootNavigator.Screen
         name="selfCustodialRestorePhrase"
@@ -1211,25 +1207,25 @@ export const RootStack = () => {
       <RootNavigator.Screen
         name="selfCustodialCloudRestore"
         component={CloudRestoreScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <RootNavigator.Screen
         name="selfCustodialOperatorUnreachable"
         component={OperatorUnreachableScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
     </RootNavigator.Navigator>
-  )
-}
+  );
+};
 
-const Onboarding = createNativeStackNavigator<OnboardingStackParamList>()
+const Onboarding = createNativeStackNavigator<OnboardingStackParamList>();
 
 export const OnboardingNavigator = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   return (
     <Onboarding.Navigator
@@ -1276,17 +1272,17 @@ export const OnboardingNavigator = () => {
         })}
       />
     </Onboarding.Navigator>
-  )
-}
+  );
+};
 
-const StackContacts = createNativeStackNavigator<PeopleStackParamList>()
+const StackContacts = createNativeStackNavigator<PeopleStackParamList>();
 
 export const ContactNavigator = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   return (
     <StackContacts.Navigator
@@ -1314,7 +1310,7 @@ export const ContactNavigator = () => {
       <StackContacts.Screen
         name="contactDetail"
         component={ContactsDetailScreen}
-        options={{ title: "" }}
+        options={{ title: '' }}
       />
       <StackContacts.Screen
         name="allContacts"
@@ -1331,21 +1327,21 @@ export const ContactNavigator = () => {
         }}
       />
     </StackContacts.Navigator>
-  )
-}
-const StackPhoneValidation = createNativeStackNavigator<PhoneValidationStackParamList>()
+  );
+};
+const StackPhoneValidation = createNativeStackNavigator<PhoneValidationStackParamList>();
 
 export const PhoneLoginNavigator = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   function getTitle(type: PhoneLoginInitiateType) {
     return type === PhoneLoginInitiateType.CreateAccount
       ? LL.PhoneLoginInitiateScreen.title()
-      : LL.common.phoneNumber()
+      : LL.common.phoneNumber();
   }
 
   return (
@@ -1384,22 +1380,22 @@ export const PhoneLoginNavigator = () => {
         })}
       />
     </StackPhoneValidation.Navigator>
-  )
-}
+  );
+};
 
-const Tab = createBottomTabNavigator<PrimaryStackParamList>()
+const Tab = createBottomTabNavigator<PrimaryStackParamList>();
 
 export const PrimaryNavigator = () => {
   const {
     theme: { colors },
-  } = useTheme()
-  const tabBarStyle = useBottomTabBarStyle()
+  } = useTheme();
+  const tabBarStyle = useBottomTabBarStyle();
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
   /** A migration the server finished but this device never swapped away from is completed
    *  here, before any screen renders, since no screen in the flow is mounted to do it. */
-  useResumeCompletedMigration()
+  useResumeCompletedMigration();
 
   return (
     <HomeGate>
@@ -1421,7 +1417,7 @@ export const PrimaryNavigator = () => {
             tabBarAccessibilityLabel: LL.HomeScreen.title(),
             tabBarButtonTestID: LL.HomeScreen.title(),
             tabBarIcon: ({ color }: { color: string }) => (
-              <HomeIcon {...testProps("Home")} fill={color} color={color} />
+              <HomeIcon {...testProps('Home')} fill={color} color={color} />
             ),
             headerShown: false,
           }}
@@ -1459,14 +1455,14 @@ export const PrimaryNavigator = () => {
             tabBarAccessibilityLabel: LL.EarnScreen.title(),
             tabBarButtonTestID: LL.EarnScreen.title(),
             tabBarIcon: ({ color }: { color: string }) => (
-              <LearnIcon {...testProps("Earn")} color={color} />
+              <LearnIcon {...testProps('Earn')} color={color} />
             ),
           }}
         />
       </Tab.Navigator>
     </HomeGate>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   headerStyle: {
@@ -1487,4 +1483,4 @@ const useStyles = makeStyles(({ colors }) => ({
     ...headerIconTouchArea,
     marginRight: 5,
   },
-}))
+}));

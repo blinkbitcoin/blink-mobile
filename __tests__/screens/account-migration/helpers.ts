@@ -1,10 +1,10 @@
-import { TxDirection } from "@app/graphql/generated"
+import { TxDirection } from '@app/graphql/generated';
 
 type WalletOverviewFixture = {
-  btcBalance?: number
-  usdBalance?: number
-  loading?: boolean
-}
+  btcBalance?: number;
+  usdBalance?: number;
+  loading?: boolean;
+};
 
 /**
  * Shared wallet-overview query fixture for the migration specs: one BTC and one USD
@@ -21,37 +21,37 @@ export const walletOverviewQueryResult = ({
       defaultAccount: {
         wallets: [
           {
-            __typename: "BTCWallet",
-            id: "btc-1",
-            walletCurrency: "BTC",
+            __typename: 'BTCWallet',
+            id: 'btc-1',
+            walletCurrency: 'BTC',
             balance: btcBalance,
           },
           {
-            __typename: "USDWallet",
-            id: "usd-1",
-            walletCurrency: "USD",
+            __typename: 'USDWallet',
+            id: 'usd-1',
+            walletCurrency: 'USD',
             balance: usdBalance,
           },
         ],
       },
     },
   },
-})
+});
 
 type PendingTransactionFixture = {
-  direction: TxDirection
-  settlementVia: { __typename: string }
+  direction: TxDirection;
+  settlementVia: { __typename: string };
   /** Seconds, as the Transaction fragment carries it. */
-  createdAt?: number
-}
+  createdAt?: number;
+};
 
 /** A deposit to the custodial on-chain address that has not confirmed yet, broadcast a
  *  few seconds ago. */
 export const pendingOnChainReceive: PendingTransactionFixture = {
   direction: TxDirection.Receive,
-  settlementVia: { __typename: "SettlementViaOnChain" },
+  settlementVia: { __typename: 'SettlementViaOnChain' },
   createdAt: Math.floor(Date.now() / 1000),
-}
+};
 
 /**
  * Shared pending-deposits query fixture for the migration specs, shaped like
@@ -63,15 +63,16 @@ export const pendingDepositsQueryResult = (
 ) => {
   const data = {
     me: {
-      id: "user-1",
+      id: 'user-1',
       defaultAccount: {
-        id: "account-1",
-        pendingIncomingTransactions: pendingIncomingTransactions.map(
-          (transaction, index) => ({ id: `pending-${index}`, ...transaction }),
-        ),
+        id: 'account-1',
+        pendingIncomingTransactions: pendingIncomingTransactions.map((transaction, index) => ({
+          id: `pending-${index}`,
+          ...transaction,
+        })),
       },
     },
-  }
+  };
   /** The refetch answers with the same transactions, as a check run again before they
    *  change would. */
   return {
@@ -79,5 +80,5 @@ export const pendingDepositsQueryResult = (
     error: undefined,
     data,
     refetch: jest.fn().mockResolvedValue({ data }),
-  }
-}
+  };
+};

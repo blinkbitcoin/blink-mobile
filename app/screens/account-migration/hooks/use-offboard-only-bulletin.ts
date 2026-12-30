@@ -1,20 +1,20 @@
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { isBlockedCountry, usePhoneCountryCode } from "@app/hooks/use-device-location"
-import { AccountType } from "@app/types/wallet"
-import { WindDownStatus } from "@app/types/wind-down"
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { isBlockedCountry, usePhoneCountryCode } from '@app/hooks/use-device-location';
+import { AccountType } from '@app/types/wallet';
+import { WindDownStatus } from '@app/types/wind-down';
 
-import { useCustodialWalletBalances } from "./use-custodial-wallet-balances"
-import { useCustodialWindDown } from "./use-custodial-wind-down"
+import { useCustodialWalletBalances } from './use-custodial-wallet-balances';
+import { useCustodialWindDown } from './use-custodial-wind-down';
 
 type OffboardOnlyBulletin = {
-  isVisible: boolean
+  isVisible: boolean;
   /** The phase the card's copy speaks to; only read while visible. */
-  status: WindDownStatus
-  deadlineTimestamp: number
-  receiveDisabledTimestamp: number
-  timezone: string | undefined
-}
+  status: WindDownStatus;
+  deadlineTimestamp: number;
+  receiveDisabledTimestamp: number;
+  timezone: string | undefined;
+};
 
 /**
  * Visibility of the offboard-only home bulletin: shows while a custodial account is
@@ -29,23 +29,23 @@ type OffboardOnlyBulletin = {
  * data, so an unknown balance never reads as drained.
  */
 export const useOffboardOnlyBulletin = (): OffboardOnlyBulletin => {
-  const { activeAccount } = useAccountRegistry()
-  const isCustodial = activeAccount?.type === AccountType.Custodial
-  const windDown = useCustodialWindDown()
-  const hasWindDown = windDown !== null
+  const { activeAccount } = useAccountRegistry();
+  const isCustodial = activeAccount?.type === AccountType.Custodial;
+  const windDown = useCustodialWindDown();
+  const hasWindDown = windDown !== null;
 
-  const phoneCountry = usePhoneCountryCode()
-  const { offboardOnlyCountries } = useRemoteConfig()
-  const inOffboardCountry = isBlockedCountry(phoneCountry, offboardOnlyCountries)
+  const phoneCountry = usePhoneCountryCode();
+  const { offboardOnlyCountries } = useRemoteConfig();
+  const inOffboardCountry = isBlockedCountry(phoneCountry, offboardOnlyCountries);
 
   const balances = useCustodialWalletBalances({
     skip: !isCustodial || !inOffboardCountry || !hasWindDown,
-  })
+  });
   const isDrained =
     !balances.isSkipped &&
     balances.isReady &&
     balances.btcBalanceSats === 0 &&
-    balances.usdBalanceCents === 0
+    balances.usdBalanceCents === 0;
 
   /** The wind-down fields are display data for the card, only read while visible. */
   return {
@@ -54,5 +54,5 @@ export const useOffboardOnlyBulletin = (): OffboardOnlyBulletin => {
     deadlineTimestamp: windDown?.finalDeadline ?? 0,
     receiveDisabledTimestamp: windDown?.receiveDisabledAt ?? 0,
     timezone: windDown?.timezone,
-  }
-}
+  };
+};

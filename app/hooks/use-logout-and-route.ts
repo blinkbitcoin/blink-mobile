@@ -1,24 +1,24 @@
-import { useCallback } from "react"
+import { useCallback } from 'react';
 
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { useAuthenticationContext } from "@app/navigation/navigation-container-wrapper"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { useAuthenticationContext } from '@app/navigation/navigation-container-wrapper';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
 
-import useLogout from "./use-logout"
-import { useReturnToGate } from "./use-return-to-gate"
+import useLogout from './use-logout';
+import { useReturnToGate } from './use-return-to-gate';
 
-type LogoutOptions = Parameters<ReturnType<typeof useLogout>["logout"]>[0]
+type LogoutOptions = Parameters<ReturnType<typeof useLogout>['logout']>[0];
 
 type UseLogoutAndRoute = {
   /** A full logout and the way out it earns, in one call. For every caller that can route
    *  the moment the logout returns. */
-  logoutAndRoute: (options?: LogoutOptions) => Promise<void>
+  logoutAndRoute: (options?: LogoutOptions) => Promise<void>;
   /** The same way out, for the callers that cannot take it yet: one routing from inside a
    *  dialog's callback has to carry the answer there rather than act on it here. */
-  routeAfterLogout: (isAppLockKept: boolean) => void
-}
+  routeAfterLogout: (isAppLockKept: boolean) => void;
+};
 
 /**
  * Where a finished full logout is allowed to land.
@@ -40,16 +40,16 @@ type UseLogoutAndRoute = {
  * move the user at all.
  */
 export const useLogoutAndRoute = (): UseLogoutAndRoute => {
-  const { logout } = useLogout()
-  const returnToGate = useReturnToGate()
-  const { setAppUnlocked } = useAuthenticationContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const { logout } = useLogout();
+  const returnToGate = useReturnToGate();
+  const { setAppUnlocked } = useAuthenticationContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const routeAfterLogout = useCallback(
     (isAppLockKept: boolean): void => {
       if (isAppLockKept) {
-        returnToGate()
-        return
+        returnToGate();
+        return;
       }
 
       /**
@@ -59,19 +59,19 @@ export const useLogoutAndRoute = (): UseLogoutAndRoute => {
        * The flag goes down with the lock. Left up, the app would never relock on resume
        * and every payment link would stay parked behind it.
        */
-      setAppUnlocked()
-      navigation.reset({ index: 0, routes: [{ name: "getStarted" }] })
+      setAppUnlocked();
+      navigation.reset({ index: 0, routes: [{ name: 'getStarted' }] });
     },
     [returnToGate, setAppUnlocked, navigation],
-  )
+  );
 
   const logoutAndRoute = useCallback(
     async (options?: LogoutOptions): Promise<void> => {
-      const { isAppLockKept } = await logout(options)
-      routeAfterLogout(isAppLockKept)
+      const { isAppLockKept } = await logout(options);
+      routeAfterLogout(isAppLockKept);
     },
     [logout, routeAfterLogout],
-  )
+  );
 
-  return { logoutAndRoute, routeAfterLogout }
-}
+  return { logoutAndRoute, routeAfterLogout };
+};

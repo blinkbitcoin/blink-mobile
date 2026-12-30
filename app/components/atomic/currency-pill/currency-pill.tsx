@@ -1,50 +1,50 @@
-import React from "react"
-import { LayoutChangeEvent, StyleProp, View, ViewStyle } from "react-native"
-import { useTheme, Text, makeStyles } from "@rn-vui/themed"
+import React from 'react';
+import { LayoutChangeEvent, StyleProp, View, ViewStyle } from 'react-native';
+import { useTheme, Text, makeStyles } from '@rn-vui/themed';
 
-import { WalletCurrency } from "@app/graphql/generated"
-import { CARD, CardCurrency } from "@app/types/amounts"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { fonts } from "@app/rne-theme/fonts"
+import { WalletCurrency } from '@app/graphql/generated';
+import { CARD, CardCurrency } from '@app/types/amounts';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 
-export const CURRENCY_PILL_PADDING_HORIZONTAL = 8
-export const CURRENCY_PILL_BORDER_WIDTH = 1
+export const CURRENCY_PILL_PADDING_HORIZONTAL = 8;
+export const CURRENCY_PILL_BORDER_WIDTH = 1;
 
 export const CURRENCY_PILL_TEXT_STYLE = {
   fontSize: 14,
   fontFamily: fonts.bold,
-} as const
+} as const;
 
 export const CurrencyPill = ({
   currency,
   label,
   highlighted = true,
-  variant = "filled",
-  containerSize = "small",
+  variant = 'filled',
+  containerSize = 'small',
   containerStyle,
   onLayout,
 }: {
-  currency?: CardCurrency | WalletCurrency | "ALL"
-  label?: string
-  containerSize?: "small" | "medium" | "large"
-  highlighted?: boolean
-  variant?: "filled" | "outlined"
-  containerStyle?: StyleProp<ViewStyle>
-  onLayout?: (event: LayoutChangeEvent) => void
+  currency?: CardCurrency | WalletCurrency | 'ALL';
+  label?: string;
+  containerSize?: 'small' | 'medium' | 'large';
+  highlighted?: boolean;
+  variant?: 'filled' | 'outlined';
+  containerStyle?: StyleProp<ViewStyle>;
+  onLayout?: (event: LayoutChangeEvent) => void;
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const { LL } = useI18nContext();
 
   const getCurrencyProps = () => {
-    if (variant === "outlined") {
+    if (variant === 'outlined') {
       return {
-        defaultText: "",
+        defaultText: '',
         color: colors.textSecondary,
         backgroundColor: colors.transparent,
         borderColor: colors.textSecondary,
-      }
+      };
     }
 
     switch (currency) {
@@ -53,31 +53,31 @@ export const CurrencyPill = ({
           defaultText: LL.common.bitcoin(),
           color: highlighted ? colors.textOnAccent : colors.staticWhite,
           backgroundColor: highlighted ? colors.accent : colors.surfaceInactive,
-        }
+        };
       case WalletCurrency.Usd:
         return {
           defaultText: LL.common.dollar(),
           color: highlighted ? colors.staticWhite : colors.staticWhite,
           backgroundColor: highlighted ? colors.staticSuccess : colors.surfaceInactive,
-        }
+        };
       case CARD:
         return {
           defaultText: LL.common.card(),
           color: colors.staticWhite,
           backgroundColor: colors.staticCardPill,
-        }
+        };
       default:
         return {
-          defaultText: currency === "ALL" ? LL.common.all() : "ALL",
+          defaultText: currency === 'ALL' ? LL.common.all() : 'ALL',
           color: colors.accent,
           backgroundColor: colors.transparent,
           borderColor: colors.accent,
-        }
+        };
     }
-  }
+  };
 
-  const currencyProps = getCurrencyProps()
-  const text = label ?? currencyProps.defaultText
+  const currencyProps = getCurrencyProps();
+  const text = label ?? currencyProps.defaultText;
 
   return (
     <ContainerBubble
@@ -90,30 +90,30 @@ export const CurrencyPill = ({
       containerStyle={containerStyle}
       onLayout={onLayout}
     />
-  )
-}
+  );
+};
 
 const ContainerBubble = ({
   text,
   color,
   backgroundColor,
-  containerSize = "small",
+  containerSize = 'small',
   borderColor,
-  variant = "filled",
+  variant = 'filled',
   containerStyle,
   onLayout,
 }: {
-  text: string
-  color?: string
-  backgroundColor?: string
-  containerSize?: "small" | "medium" | "large"
-  borderColor?: string
-  variant?: "filled" | "outlined"
-  containerStyle?: StyleProp<ViewStyle>
-  onLayout?: (event: LayoutChangeEvent) => void
+  text: string;
+  color?: string;
+  backgroundColor?: string;
+  containerSize?: 'small' | 'medium' | 'large';
+  borderColor?: string;
+  variant?: 'filled' | 'outlined';
+  containerStyle?: StyleProp<ViewStyle>;
+  onLayout?: (event: LayoutChangeEvent) => void;
 }) => {
-  const styles = useStyles({ backgroundColor, containerSize, color, borderColor })
-  const isOutlined = variant === "outlined"
+  const styles = useStyles({ backgroundColor, containerSize, color, borderColor });
+  const isOutlined = variant === 'outlined';
 
   return (
     <View
@@ -124,8 +124,8 @@ const ContainerBubble = ({
         {text}
       </Text>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(
   (
@@ -136,22 +136,22 @@ const useStyles = makeStyles(
       color,
       borderColor,
     }: {
-      backgroundColor?: string
-      containerSize: "small" | "medium" | "large"
-      color?: string
-      borderColor?: string
+      backgroundColor?: string;
+      containerSize: 'small' | 'medium' | 'large';
+      color?: string;
+      borderColor?: string;
     },
   ) => ({
     container: {
       backgroundColor,
       paddingHorizontal: CURRENCY_PILL_PADDING_HORIZONTAL,
       paddingVertical: 7,
-      minWidth: containerSize === "small" ? 40 : containerSize === "medium" ? 60 : 80,
-      minHeight: containerSize === "small" ? 20 : containerSize === "medium" ? 30 : 40,
+      minWidth: containerSize === 'small' ? 40 : containerSize === 'medium' ? 60 : 80,
+      minHeight: containerSize === 'small' ? 20 : containerSize === 'medium' ? 30 : 40,
       borderRadius: 10,
-      alignItems: "center",
-      justifyContent: "center",
-      borderColor: borderColor ?? "transparent",
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderColor: borderColor ?? 'transparent',
       borderWidth: CURRENCY_PILL_BORDER_WIDTH,
       flexShrink: 0,
     },
@@ -170,4 +170,4 @@ const useStyles = makeStyles(
       lineHeight: 22,
     },
   }),
-)
+);

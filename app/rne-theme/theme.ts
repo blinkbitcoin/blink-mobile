@@ -1,15 +1,15 @@
-import { Platform, StyleProp, TextStyle } from "react-native"
+import { Platform, StyleProp, TextStyle } from 'react-native';
 
-import { createTheme } from "@rn-vui/themed"
+import { createTheme } from '@rn-vui/themed';
 
-import { light, dark } from "./colors"
-import { fonts } from "./fonts"
-import { MAX_FONT_SIZE_MULTIPLIER } from "./text-scaling"
+import { light, dark } from './colors';
+import { fonts } from './fonts';
+import { MAX_FONT_SIZE_MULTIPLIER } from './text-scaling';
 
 const theme = createTheme({
   lightColors: light,
   darkColors: dark,
-  mode: "light",
+  mode: 'light',
   /**
    * The components below draw their text with React Native's own `Text` or `TextInput`, not
    * the themed `Text`, so without a face they draw the platform font (the Button title even
@@ -75,8 +75,8 @@ const theme = createTheme({
       const universalStyle = {
         color: props.color || colors.textOnBackground,
         fontFamily: props.bold ? fonts.bold : fonts.regular,
-        ...(props.bold && Platform.OS === "ios" ? { fontWeight: "700" as const } : {}),
-      }
+        ...(props.bold && Platform.OS === 'ios' ? { fontWeight: '700' as const } : {}),
+      };
 
       const sizeStyle = props.type
         ? {
@@ -105,7 +105,7 @@ const theme = createTheme({
               lineHeight: 18,
             },
           }[props.type]
-        : {}
+        : {};
 
       return {
         maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER,
@@ -113,9 +113,9 @@ const theme = createTheme({
           ...universalStyle,
           ...sizeStyle,
         } as StyleProp<TextStyle>,
-      }
+      };
     },
   },
-})
+});
 
-export default theme
+export default theme;

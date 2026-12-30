@@ -1,18 +1,18 @@
-import React from "react"
-import { ActivityIndicator, TouchableOpacity, View } from "react-native"
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { Text, makeStyles } from "@rn-vui/themed"
+import React from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { radius } from '@app/rne-theme/radius';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { Text, makeStyles } from '@rn-vui/themed';
 
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { useI18nContext } from '@app/i18n/i18n-react';
 
 type CardBalanceSectionProps = {
   /** Undefined while the balance is not known, which shows a loader rather than a zero. */
-  balancePrimary: string | undefined
-  balanceSecondary: string | undefined
-  isDisabled: boolean
-  onAddFunds: () => void
-}
+  balancePrimary: string | undefined;
+  balanceSecondary: string | undefined;
+  isDisabled: boolean;
+  onAddFunds: () => void;
+};
 
 export const CardBalanceSection: React.FC<CardBalanceSectionProps> = ({
   balancePrimary,
@@ -20,18 +20,15 @@ export const CardBalanceSection: React.FC<CardBalanceSectionProps> = ({
   isDisabled,
   onAddFunds,
 }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
 
-  const isBalanceUnknown = balancePrimary === undefined
+  const isBalanceUnknown = balancePrimary === undefined;
 
   return (
     <View style={styles.container}>
       {isBalanceUnknown ? (
-        <ActivityIndicator
-          testID="card-balance-loading"
-          color={styles.primaryColor.color}
-        />
+        <ActivityIndicator testID="card-balance-loading" color={styles.primaryColor.color} />
       ) : (
         <View style={styles.balanceColumn}>
           <Text type="p1" bold style={styles.balancePrimary}>
@@ -54,19 +51,19 @@ export const CardBalanceSection: React.FC<CardBalanceSectionProps> = ({
         <GaloyIcon name="plus" size={18} color={styles.primaryColor.color} />
       </TouchableOpacity>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: 20,
     marginTop: 14,
   },
   balanceColumn: {
-    flexDirection: "column",
+    flexDirection: 'column',
   },
   balancePrimary: {
     color: colors.textOnBackground,
@@ -75,8 +72,8 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textSecondary,
   },
   addFundsButton: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
     paddingHorizontal: 14,
@@ -92,4 +89,4 @@ const useStyles = makeStyles(({ colors }) => ({
   primaryColor: {
     color: colors.accent,
   },
-}))
+}));

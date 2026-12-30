@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState } from 'react';
 
 export const useOutgoingBadgeVisibility = ({
   txId,
@@ -7,37 +7,37 @@ export const useOutgoingBadgeVisibility = ({
   ttlMs = 5000,
   onHide,
 }: {
-  txId?: string
-  isOutgoing?: boolean
-  amountText: string | null
-  ttlMs?: number
-  onHide?: () => void
+  txId?: string;
+  isOutgoing?: boolean;
+  amountText: string | null;
+  ttlMs?: number;
+  onHide?: () => void;
 }) => {
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     if (!isOutgoing || !amountText) {
-      setVisible(false)
-      return
+      setVisible(false);
+      return;
     }
 
-    let hideTimeout: ReturnType<typeof setTimeout> | undefined
-    let isAwaitingHide = false
+    let hideTimeout: ReturnType<typeof setTimeout> | undefined;
+    let isAwaitingHide = false;
 
     const showTimeout = setTimeout(() => {
-      setVisible(true)
-      isAwaitingHide = true
+      setVisible(true);
+      isAwaitingHide = true;
       hideTimeout = setTimeout(() => {
-        isAwaitingHide = false
-        setVisible(false)
-        onHide?.()
-      }, ttlMs)
-    }, 50)
+        isAwaitingHide = false;
+        setVisible(false);
+        onHide?.();
+      }, ttlMs);
+    }, 50);
 
     return () => {
-      clearTimeout(showTimeout)
+      clearTimeout(showTimeout);
       if (hideTimeout !== undefined) {
-        clearTimeout(hideTimeout)
+        clearTimeout(hideTimeout);
       }
       /**
        * A badge cut short while it was on screen still announced its transaction, so it
@@ -48,10 +48,10 @@ export const useOutgoingBadgeVisibility = ({
        * again after the timer fires, so a hide already paid for is never paid twice.
        */
       if (isAwaitingHide) {
-        onHide?.()
+        onHide?.();
       }
-    }
-  }, [txId, isOutgoing, amountText, ttlMs, onHide])
+    };
+  }, [txId, isOutgoing, amountText, ttlMs, onHide]);
 
-  return visible
-}
+  return visible;
+};

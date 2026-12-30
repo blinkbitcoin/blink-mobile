@@ -1,18 +1,18 @@
-import { type DepositInfo } from "@breeztech/breez-sdk-spark-react-native"
+import { type DepositInfo } from '@breeztech/breez-sdk-spark-react-native';
 
-import { toTransactionFragment } from "@app/self-custodial/mappers/to-transaction-fragment"
-import { toBtcMoneyAmount } from "@app/types/amounts"
+import { toTransactionFragment } from '@app/self-custodial/mappers/to-transaction-fragment';
+import { toBtcMoneyAmount } from '@app/types/amounts';
 import {
   NormalizedTransaction,
   PaymentType,
   TransactionDirection,
   TransactionStatus,
-} from "@app/types/transaction"
-import { AccountType } from "@app/types/wallet"
+} from '@app/types/transaction';
+import { AccountType } from '@app/types/wallet';
 
-import { SplashCandidate, SplashPaymentType } from "./types"
+import { SplashCandidate, SplashPaymentType } from './types';
 
-type DisplayInfo = Parameters<typeof toTransactionFragment>[1]
+type DisplayInfo = Parameters<typeof toTransactionFragment>[1];
 
 /** A self-custodial payment is checked against the moment the app came to the
  *  foreground. A wallet restore or sync replays every past payment as PaymentSucceeded;
@@ -29,7 +29,7 @@ export const selfCustodialCandidate = (
       : SplashPaymentType.Lightning,
   createdAtIsSettlement: true,
   unpriced: !display,
-})
+});
 
 /** A deposit has no time of its own until it is claimed: it counts from when the SDK
  *  reported it, which is now. Its id matches the unclaimed deposits list (txid:vout). */
@@ -54,4 +54,4 @@ export const selfCustodialDepositCandidate = (
   createdAtIsSettlement: true,
   unclaimedDeposit: true,
   unpriced: !display,
-})
+});

@@ -134,11 +134,7 @@
             "question": "Què és exactament Bitcoin?",
             "text": "Bitcoin és diners digitals. \n\nPot ser transferit a l'instant i de forma segura entre dos persones qualsevols al món  — sense necessitat de un banc o qualsevol altra entitat financera.",
             "title": "Què és exactament Bitcoin?",
-            "answers": [
-              "Diners digitals",
-              "Un videojoc",
-              "Un nou personatge de dibuixos animats"
-            ],
+            "answers": ["Diners digitals", "Un videojoc", "Un nou personatge de dibuixos animats"],
             "feedback": [
               "Correcte. Has guanyat 1 \"sat\"!",
               "Incorrecte, torna-ho a provar.",
@@ -164,11 +160,7 @@
             "question": "On existeixen els bitcoins?",
             "text": "Bitcoin és una nova forma de diners. Pot ser usat per qualsevol, a qualsevol moment -- en qualsevol lloc del món. \n\nNo està vinculat a un govern o regió específics (com ara els dòlars dels Estats Units). Tampoc hi ha bitllets, monedes metàl·liques o targetes de plàstic. \n\nTot és 100% digital. Bitcoin és una xarxa de ordinadors funcionant a internet. \n\nEls teus bitcoins es gestionen fàcilment amb un programa al teu mòbil o al teu ordinador!",
             "title": "On existeixen els bitcoins?",
-            "answers": [
-              "A internet",
-              "A la lluna",
-              "En un compte d'un banc federal"
-            ],
+            "answers": ["A internet", "A la lluna", "En un compte d'un banc federal"],
             "feedback": [
               "Correcte. Has guanyat 5 sats més.",
               "Incorrecte. Bé ... almenys no encara ;)",
@@ -639,11 +631,7 @@
             "question": "Quin dels següents NO és una bona reserva de valor a causa de la seva dificultat per dividir-se fàcilment per al comerç del dia a dia?",
             "text": "La capacitat de dividir un bé és un atribut important perquè sigui una bona reserva de valor.\n\nImagina que tens un bitllet de 100 dòlars i vols comprar un paquet de xiclets que costa 10 cèntims. El èxit de la transacció depèn que el venedor tingui 99,90 dòlars en canvi disponibles en aquest moment.\n\nEn les societats on el comerç és prevalent, la capacitat de dividir un bé en quantitats més petites permet un intercanvi més precís i pot facilitar-ne l'ús en les transaccions del dia a dia.\n\nEl Bitcoin és particularment útil en aquest sentit, ja que es pot dividir fins a la centmil·lèsima part d'una unitat i transmetre en quantitats minúscules i exactes.\n\nLes monedes fiduciàries solen ser divisibles fins a petites quantitats, que tenen poc poder adquisitiu, fet que les fa prou divisibles en la pràctica.\n\nL'or, tot i ser divisible físicament, pot ser difícil d'utilitzar en petites quantitats per al comerç quotidià.\n",
             "title": "Ha de ser fàcil de subdividir",
-            "answers": [
-              "Or",
-              "Bitcoin",
-              "Moneda fiduciaria"
-            ],
+            "answers": ["Or", "Bitcoin", "Moneda fiduciaria"],
             "feedback": [
               "Correcte. L'or és difícil de dividir en petites quantitats per al comerç diari. Saps que l'or s'ha utilitzat com a reserva de valor durant milers d'anys a causa de la seva raresa i durabilitat?",
               "Ho sento, però això no és del tot correcte. Bitcoin és altament divisible en la seva unitat base 'satoshi', i fins i tot es pot dividir en milli-satoshis (1/1000 d'un satoshi) a la xarxa Lightning.",
@@ -654,11 +642,7 @@
             "question": "Quin és l'atribut més important d'una reserva de valor?",
             "text": "Una bona reserva de valor ha de tenir un subministrament limitat o ser escassa.\n\nAixò és perquè l'escassetat pot crear valor, ja que les persones sovint desitgen objectes rars o difícils d'obtenir. Bitcoin, per exemple, està dissenyat per tenir un màxim de 21 milions d'unitats, la qual cosa dóna a cada propietari un percentatge conegut del subministrament total possible.\n\nEn contrast, el subministrament d'or pot augmentar potencialment mitjançant nous mètodes d'explotació minera, i les monedes fiduciàries sovint són propenses a la inflació, la qual cosa porta a una disminució del valor amb el temps.\n",
             "title": "Un bé monetari ha de ser escàs.",
-            "answers": [
-              "Escassetat",
-              "Abundancia",
-              "Fàcilitat de producció"
-            ],
+            "answers": ["Escassetat", "Abundancia", "Fàcilitat de producció"],
             "feedback": [
               "Felicitats! Tens raó. Saps que només hi haurà un màxim de 21 milions de bitcoins en circulació, cosa que el converteix en un actiu escàs i valuós?",
               "Ho sento, però l'abundància no és l'atribut més important per a una reserva de valor. Que tinguis més sort la propera vegada.",
@@ -1239,11 +1223,7 @@
             "question": "Quina tecnologia va implementar Satoshi per resoldre els problemes de centralització i dobles despeses?",
             "text": "Per resoldre els problemes de centralització i possibles dobles despeses esmentats anteriorment, Satoshi va inventar una solució basada en una xarxa descentralitzada de nodes.\n\nEls nodes són ordinadors que estan en contacte constant entre ells. Això per si mateix no és res nou. Internet en si mateix té una infraestructura similar de nodes interconnectats.\n\nNo obstant això, tots els nodes de bitcoin emmagatzemen una còpia del llibre major de totes les transaccions en la història de la xarxa de Bitcoin.\n\nAquesta nova forma descentralitzada de comptabilitat, anomenada cadena de blocs, es va implementar amb èxit per primera vegada en Bitcoin i és extremadament resistenta a la manipulació.\n",
             "title": "Una xarxa d'igual a igual.",
-            "answers": [
-              "La cadena de blocs",
-              "Internet",
-              "Una xarxa descentralitzada de nodes."
-            ],
+            "answers": ["La cadena de blocs", "Internet", "Una xarxa descentralitzada de nodes."],
             "feedback": [
               "Correcte! Satoshi va ser el primer en implementar amb èxit la cadena de blocs - un concepte que va ser descrit per primer cop el 1991 per Stuart Haber i W. Scott Stornetta. És una forma descentralitzada de comptabilitat que és resistenta a la manipulació i permet als usuaris fer i verificar transaccions sense necessitat d'una autoritat central.",
               "No. Internet és una xarxa global d'ordinadors interconnectats, però no va ser inventada per Satoshi i no resol problemes de centralització i despeses dobles. Torna a intentar-ho.",
@@ -1409,11 +1389,7 @@
             "question": "Quant de temps triga un pagament a ser considerat segur a la xarxa Lightning?",
             "text": "A la xarxa de Bitcoin, les transaccions s'agrupen en blocs i s'afegeixen nous blocs a la cadena de blocs aproximadament cada 10 minuts. Quan es realitza un pagament amb Bitcoin, es considera segur després de ser confirmat per sis blocs, o aproximadament una hora.\n\nA la xarxa Lightning, els pagaments no han d'esperar confirmacions de blocs per ser considerats segurs. En canvi, són instantanis i es completen tots alhora en qüestió de segons.\n\nAixò fa possible utilitzar la xarxa Lightning per a transaccions de venda al detall, pagaments entre iguals o qualsevol altra situació en què necessitis fer un pagament immediat.\n",
             "title": "Pagaments instantanis.",
-            "answers": [
-              "Una qüestió de segons.",
-              "10 minuts.",
-              "1 hora."
-            ],
+            "answers": ["Una qüestió de segons.", "10 minuts.", "1 hora."],
             "feedback": [
               "Correcte! Això fa que la xarxa Lightning sigui una gran opció per a situacions en què necessitis fer un pagament immediat, com ara transaccions minoristes o pagaments entre usuaris.",
               "Incorrecte! A la xarxa Bitcoin, les transaccions s'agrupen en blocs que s'afegeixen a la cadena de blocs aproximadament cada 10 minuts. No obstant això, a la Xarxa Lightning, els pagaments no necessiten esperar confirmacions de bloc per considerar-se segurs. Torna a intentar.",
@@ -1599,11 +1575,7 @@
             "question": "És precís afirmar que les propietats del bitcoin han provocat un augment general de l'activitat criminal?",
             "text": "Bitcoin és una eina neutral per intercanviar valor i no té creences, opinions o valors inherents. El seu significat es determina per com s'utilitza. No és precís afirmar que les propietats de bitcoin han portat a un augment general de l'activitat criminal.\n\nEl crim no prové de l'accés a eines, sinó de circumstàncies individuals. Si bitcoin és útil, pot ser utilitzat per qualsevol, inclosos els criminals. Si no és útil, no serà utilitzat per ningú, inclosos els criminals.\n\nCom va dir Parker Lewis, \"No hi ha res inherent a les eines utilitzades per facilitar delictes que les faci delictives en si mateixes. Malgrat l'ús criminal, ningú demana la prohibició de les carreteres, internet, correu, etc.\"\n",
             "title": "Bitcoin és per a criminals.",
-            "answers": [
-              "No",
-              "Si",
-              "Depèn de les circumstàncies individuals."
-            ],
+            "answers": ["No", "Si", "Depèn de les circumstàncies individuals."],
             "feedback": [
               "Bé fet! Has identificat correctament que no és precís afirmar que les propietats del bitcoin han portat a un augment global de l'activitat criminal.",
               "Veig que ets un fan dels titulars sensacionalistes i de treure conclusions. Desafortunadament, això no es basa en la realitat.",
@@ -4278,12 +4250,12 @@
     "title": "Aquest és un compte no custodi",
     "body": "Per saber-ne més, llegeix la nostra entrada del blog",
     "cta": "Llegeix"
-    },
+  },
   "StaleCloudBundleBulletin": {
     "title": "Actualitza la teva còpia al núvol",
     "body": "El teu paquet d'emergència a {provider} no està actualitzat. Torna a fer una còpia de seguretat de la cartera per actualitzar-lo.",
     "cta": "Torna a fer la còpia"
-    },
+  },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Encara no hi ha cap paquet d'emergència. Es crea després de la teva primera transacció.",
     "exportFailed": "No s'ha pogut baixar el paquet d'emergència."

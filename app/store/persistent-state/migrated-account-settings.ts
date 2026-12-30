@@ -1,16 +1,16 @@
-import { DefaultAccountId } from "@app/types/wallet"
+import { DefaultAccountId } from '@app/types/wallet';
 
-import { withSelfCustodialDisplayCurrencyForAccount } from "./self-custodial-display-currency"
-import { withSelfCustodialLanguageForAccount } from "./self-custodial-language"
-import { PersistentState } from "./state-migrations"
-import { withThemePreferenceForAccount } from "./theme-preference"
+import { withSelfCustodialDisplayCurrencyForAccount } from './self-custodial-display-currency';
+import { withSelfCustodialLanguageForAccount } from './self-custodial-language';
+import { PersistentState } from './state-migrations';
+import { withThemePreferenceForAccount } from './theme-preference';
 
 /** null = value unknown at seeding time (cold cache/offline): skip it so the
  *  account keeps today's fallback instead of freezing a wrong guess. */
 export type CustodialSettingsSnapshot = {
-  displayCurrency: string | null
-  language: string | null
-}
+  displayCurrency: string | null;
+  language: string | null;
+};
 
 /** Copies the custodial account's settings onto a freshly provisioned self-custodial
  *  account so migration preserves them. Known server values are seeded even when they
@@ -21,20 +21,16 @@ export const seedMigratedAccountSettings = (
   accountId: string,
   snapshot: CustodialSettingsSnapshot,
 ): PersistentState => {
-  let next = state
+  let next = state;
   if (snapshot.displayCurrency) {
-    next = withSelfCustodialDisplayCurrencyForAccount(
-      next,
-      accountId,
-      snapshot.displayCurrency,
-    )
+    next = withSelfCustodialDisplayCurrencyForAccount(next, accountId, snapshot.displayCurrency);
   }
   if (snapshot.language) {
-    next = withSelfCustodialLanguageForAccount(next, accountId, snapshot.language)
+    next = withSelfCustodialLanguageForAccount(next, accountId, snapshot.language);
   }
-  const custodialTheme = state.themeByAccountId?.[DefaultAccountId.Custodial]
+  const custodialTheme = state.themeByAccountId?.[DefaultAccountId.Custodial];
   if (custodialTheme && accountId && accountId !== DefaultAccountId.Custodial) {
-    next = withThemePreferenceForAccount(next, accountId, custodialTheme)
+    next = withThemePreferenceForAccount(next, accountId, custodialTheme);
   }
-  return next
-}
+  return next;
+};

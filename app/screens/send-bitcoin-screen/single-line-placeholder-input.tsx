@@ -1,7 +1,7 @@
-import React, { forwardRef, Ref, useCallback } from "react"
-import { StyleSheet, Text, TextInput, TextInputProps, View } from "react-native"
+import React, { forwardRef, Ref, useCallback } from 'react';
+import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 
 /**
  * A TextInput whose placeholder stays on one line and ends in "…" when it doesn't fit.
@@ -12,25 +12,25 @@ import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 type Props = TextInputProps & {
   /** The native field, e.g. to move screen reader focus to it. RNE's `Input` keeps `ref`
    *  for itself, so a screen reaches the field through this prop instead. */
-  fieldRef?: Ref<TextInput>
-}
+  fieldRef?: Ref<TextInput>;
+};
 
 const assignRef = <T,>(ref: Ref<T> | undefined, node: T | null) => {
-  if (typeof ref === "function") ref(node)
-  else if (ref) ref.current = node
-}
+  if (typeof ref === 'function') ref(node);
+  else if (ref) ref.current = node;
+};
 
 export const SingleLinePlaceholderInput = forwardRef<TextInput, Props>(
   ({ placeholder, placeholderTextColor, style, value, fieldRef, ...props }, ref) => {
     const { fontFamily, fontSize, fontWeight, letterSpacing, marginLeft } =
-      StyleSheet.flatten(style) ?? {}
+      StyleSheet.flatten(style) ?? {};
     const setRefs = useCallback(
       (node: TextInput | null) => {
-        assignRef(ref, node)
-        assignRef(fieldRef, node)
+        assignRef(ref, node);
+        assignRef(fieldRef, node);
       },
       [ref, fieldRef],
-    )
+    );
 
     return (
       <View style={styles.container}>
@@ -65,26 +65,26 @@ export const SingleLinePlaceholderInput = forwardRef<TextInput, Props>(
           </View>
         ) : null}
       </View>
-    )
+    );
   },
-)
+);
 
-SingleLinePlaceholderInput.displayName = "SingleLinePlaceholderInput"
+SingleLinePlaceholderInput.displayName = 'SingleLinePlaceholderInput';
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignSelf: "stretch",
-    justifyContent: "center",
+    alignSelf: 'stretch',
+    justifyContent: 'center',
   },
   input: {
     paddingHorizontal: 0,
   },
   placeholderContainer: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     right: 0,
     bottom: 0,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
-})
+});

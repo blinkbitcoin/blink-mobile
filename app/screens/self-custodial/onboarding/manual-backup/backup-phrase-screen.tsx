@@ -1,42 +1,38 @@
-import React, { useEffect, useLayoutEffect } from "react"
-import { ScrollView, View } from "react-native"
+import React, { useEffect, useLayoutEffect } from 'react';
+import { ScrollView, View } from 'react-native';
 
-import { makeStyles, Text } from "@rn-vui/themed"
-import { useNavigation, useRoute, RouteProp } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { makeStyles, Text } from '@rn-vui/themed';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloyTertiaryButton } from "@app/components/atomic/galoy-tertiary-button"
+import { radius } from '@app/rne-theme/radius';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
 import {
   HEADER_ICON_TOUCH_SIZE,
   headerRightNoGlass,
   noHeaderRight,
-} from "@app/components/header-no-glass"
-import { WarningCard } from "@app/components/warning-card"
-import { Screen } from "@app/components/screen"
-import { ScreenSecurityGate } from "@app/components/screen-security-gate"
-import { SparkCompatibleInfo } from "@app/components/spark-compatible-info"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { reportError } from "@app/utils/error-logging"
-import { testProps } from "@app/utils/testProps"
-import {
-  isPhraseStep,
-  PhraseStep,
-  RootStackParamList,
-} from "@app/navigation/stack-param-lists"
-import { SettingsGroup } from "@app/screens/settings-screen/group"
+} from '@app/components/header-no-glass';
+import { WarningCard } from '@app/components/warning-card';
+import { Screen } from '@app/components/screen';
+import { ScreenSecurityGate } from '@app/components/screen-security-gate';
+import { SparkCompatibleInfo } from '@app/components/spark-compatible-info';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { reportError } from '@app/utils/error-logging';
+import { testProps } from '@app/utils/testProps';
+import { isPhraseStep, PhraseStep, RootStackParamList } from '@app/navigation/stack-param-lists';
+import { SettingsGroup } from '@app/screens/settings-screen/group';
 
-import { useBackupCountdownDeadline, useBackupPhrase } from "../hooks"
+import { useBackupCountdownDeadline, useBackupPhrase } from '../hooks';
 
-const WORDS_PER_CARD = 3
+const WORDS_PER_CARD = 3;
 
-type PhraseRouteProp = RouteProp<RootStackParamList, "selfCustodialBackupPhrase">
+type PhraseRouteProp = RouteProp<RootStackParamList, 'selfCustodialBackupPhrase'>;
 
 type BackupPhraseContentProps = {
-  step: PhraseStep
-  getCountdownDeadline: () => Date
-}
+  step: PhraseStep;
+  getCountdownDeadline: () => Date;
+};
 
 /** The gate mounts this only once the screenshot guard is actually on — the words
  *  and the header Copy action must not exist while registration is pending. */
@@ -44,9 +40,9 @@ const BackupPhraseContent: React.FC<BackupPhraseContentProps> = ({
   step,
   getCountdownDeadline,
 }) => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const {
     firstCard,
@@ -56,9 +52,9 @@ const BackupPhraseContent: React.FC<BackupPhraseContentProps> = ({
     handleContinue,
     buttonTitle,
     isButtonDisabled,
-  } = useBackupPhrase(step, getCountdownDeadline)
+  } = useBackupPhrase(step, getCountdownDeadline);
 
-  const copyLabel = LL.BackupScreen.ManualBackup.Phrase.copy()
+  const copyLabel = LL.BackupScreen.ManualBackup.Phrase.copy();
 
   useLayoutEffect(() => {
     navigation.setOptions(
@@ -68,24 +64,24 @@ const BackupPhraseContent: React.FC<BackupPhraseContentProps> = ({
           title={copyLabel}
           onPress={handleCopy}
           containerStyle={styles.headerButton}
-          {...testProps("backup-phrase-copy")}
+          {...testProps('backup-phrase-copy')}
           accessibilityLabel={copyLabel}
         />
       )),
-    )
+    );
     /** Header options outlive the component that set them — the route keeps the
      *  last value and unmounting the setter does not revert it. Without this the
      *  gate would hide the phrase while leaving Copy live in the header, one tap
      *  away from the clipboard, exactly while the guard is off. */
-    return () => navigation.setOptions(noHeaderRight)
-  }, [navigation, copyLabel, handleCopy, styles])
+    return () => navigation.setOptions(noHeaderRight);
+  }, [navigation, copyLabel, handleCopy, styles]);
 
   const renderWord = (word: string, index: number) => (
     <View key={index} style={styles.wordRow}>
       <Text style={styles.wordNumber}>{`${offset + index + 1}.  `}</Text>
       <Text style={styles.wordText}>{word}</Text>
     </View>
-  )
+  );
 
   return (
     <Screen preset="fixed">
@@ -99,9 +95,7 @@ const BackupPhraseContent: React.FC<BackupPhraseContentProps> = ({
             dividerStyle={styles.divider}
           />
           <SettingsGroup
-            items={secondCard.map(
-              (word, i) => () => renderWord(word, i + WORDS_PER_CARD),
-            )}
+            items={secondCard.map((word, i) => () => renderWord(word, i + WORDS_PER_CARD))}
             containerStyle={styles.card}
             dividerStyle={styles.divider}
           />
@@ -115,43 +109,42 @@ const BackupPhraseContent: React.FC<BackupPhraseContentProps> = ({
           title={buttonTitle}
           disabled={isButtonDisabled}
           onPress={handleContinue}
-          {...testProps("backup-phrase-continue")}
+          {...testProps('backup-phrase-continue')}
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 export const BackupPhraseScreen: React.FC = () => {
   /** Deep links and navigation-state rehydration can deliver missing or malformed params
    *  despite the route type; a bare destructure threw into the app-wide ErrorBoundary,
    *  replacing the whole navigation tree (#4070). Fall back to the first six words, which
    *  is benign since step 1 is this screen's own entry. */
-  const stepParam = useRoute<PhraseRouteProp>().params?.step
-  const hasValidStep = isPhraseStep(stepParam)
-  const step = hasValidStep ? stepParam : PhraseStep.First
+  const stepParam = useRoute<PhraseRouteProp>().params?.step;
+  const hasValidStep = isPhraseStep(stepParam);
+  const step = hasValidStep ? stepParam : PhraseStep.First;
 
   /** Held above the gate, which mounts the words again each time it re-activates. */
-  const getCountdownDeadline = useBackupCountdownDeadline()
+  const getCountdownDeadline = useBackupCountdownDeadline();
 
   // Report ahead of the gate, not inside the gated content: on a device where
   // registration keeps failing the content never mounts, and the signal that the
   // route delivered no valid step would be lost with it.
   useEffect(() => {
-    if (hasValidStep) return
-    reportError(
-      "Backup phrase route params missing",
-      new Error("Route delivered no valid step"),
-      { dedupKey: "backup-phrase-params-missing", alwaysRecord: true },
-    )
-  }, [hasValidStep])
+    if (hasValidStep) return;
+    reportError('Backup phrase route params missing', new Error('Route delivered no valid step'), {
+      dedupKey: 'backup-phrase-params-missing',
+      alwaysRecord: true,
+    });
+  }, [hasValidStep]);
 
   return (
     <ScreenSecurityGate>
       <BackupPhraseContent step={step} getCountdownDeadline={getCountdownDeadline} />
     </ScreenSecurityGate>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   content: {
@@ -166,8 +159,8 @@ const useStyles = makeStyles(({ colors }) => ({
     marginRight: 16,
     minWidth: HEADER_ICON_TOUCH_SIZE,
     minHeight: HEADER_ICON_TOUCH_SIZE,
-    alignItems: "flex-end",
-    justifyContent: "center",
+    alignItems: 'flex-end',
+    justifyContent: 'center',
   },
   seedWords: {
     gap: 20,
@@ -180,8 +173,8 @@ const useStyles = makeStyles(({ colors }) => ({
     marginHorizontal: 6,
   },
   wordRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     height: 48,
     paddingHorizontal: 14,
   },
@@ -200,4 +193,4 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingBottom: 20,
     paddingTop: 10,
   },
-}))
+}));

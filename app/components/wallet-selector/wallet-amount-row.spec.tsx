@@ -1,15 +1,13 @@
-import React from "react"
-import { StyleSheet, Text as ReactNativeText } from "react-native"
-import { render } from "@testing-library/react-native"
+import React from 'react';
+import { StyleSheet, Text as ReactNativeText } from 'react-native';
+import { render } from '@testing-library/react-native';
 
-import { WalletAmountRow } from "@app/components/wallet-selector/wallet-amount-row"
-import { WalletCurrency } from "@app/graphql/generated"
-import type { InputRef } from "@app/types/themed-input"
+import { WalletAmountRow } from '@app/components/wallet-selector/wallet-amount-row';
+import { WalletCurrency } from '@app/graphql/generated';
+import type { InputRef } from '@app/types/themed-input';
 
-jest.mock("@rn-vui/themed", () => ({
-  Text: (props: React.ComponentProps<typeof ReactNativeText>) => (
-    <ReactNativeText {...props} />
-  ),
+jest.mock('@rn-vui/themed', () => ({
+  Text: (props: React.ComponentProps<typeof ReactNativeText>) => <ReactNativeText {...props} />,
   // eslint-disable-next-line react/display-name
   Input: React.forwardRef(
     (
@@ -18,10 +16,10 @@ jest.mock("@rn-vui/themed", () => ({
         placeholder,
         testID,
       }: {
-        value: string
-        onFocus: () => void
-        placeholder: string
-        testID?: string
+        value: string;
+        onFocus: () => void;
+        placeholder: string;
+        testID?: string;
       },
       _ref: React.Ref<InputRef>,
     ) => <ReactNativeText testID={testID}>{value || placeholder}</ReactNativeText>,
@@ -29,7 +27,7 @@ jest.mock("@rn-vui/themed", () => ({
   useTheme: () => ({
     theme: {
       colors: {
-        textMuted: "textMuted",
+        textMuted: 'textMuted',
       },
     },
   }),
@@ -48,39 +46,37 @@ jest.mock("@rn-vui/themed", () => ({
     hiddenLine: { opacity: 0 },
     convertText: {},
   }),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       common: {
-        bitcoin: () => "Bitcoin",
-        dollar: () => "Dollar",
+        bitcoin: () => 'Bitcoin',
+        dollar: () => 'Dollar',
       },
     },
   }),
-}))
+}));
 
-jest.mock("@app/components/atomic/currency-pill", () => ({
+jest.mock('@app/components/atomic/currency-pill', () => ({
   CurrencyPill: ({ currency, label }: { currency: WalletCurrency; label?: string }) => {
-    const ReactNative = jest.requireActual("react-native")
-    const fallbackLabel = currency === WalletCurrency.Usd ? "Dollar" : "Bitcoin"
-    return (
-      <ReactNative.Text testID="currency-pill">{label ?? fallbackLabel}</ReactNative.Text>
-    )
+    const ReactNative = jest.requireActual('react-native');
+    const fallbackLabel = currency === WalletCurrency.Usd ? 'Dollar' : 'Bitcoin';
+    return <ReactNative.Text testID="currency-pill">{label ?? fallbackLabel}</ReactNative.Text>;
   },
-}))
+}));
 
-describe("WalletAmountRow", () => {
-  const mockInputRef = React.createRef<InputRef>()
-  const mockOnOverlayPress = jest.fn()
-  const mockOnFocus = jest.fn()
+describe('WalletAmountRow', () => {
+  const mockInputRef = React.createRef<InputRef>();
+  const mockOnOverlayPress = jest.fn();
+  const mockOnFocus = jest.fn();
 
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  it("renders with BTC currency and balances", () => {
+  it('renders with BTC currency and balances', () => {
     const { getByText } = render(
       <WalletAmountRow
         inputRef={mockInputRef}
@@ -94,13 +90,13 @@ describe("WalletAmountRow", () => {
         balancePrimary="1,000 sats"
         balanceSecondary="$10.00"
       />,
-    )
+    );
 
-    expect(getByText("Bitcoin")).toBeTruthy()
-    expect(getByText("1,000 sats")).toBeTruthy()
-  })
+    expect(getByText('Bitcoin')).toBeTruthy();
+    expect(getByText('1,000 sats')).toBeTruthy();
+  });
 
-  it("renders with USD currency and balances", () => {
+  it('renders with USD currency and balances', () => {
     const { getByText } = render(
       <WalletAmountRow
         inputRef={mockInputRef}
@@ -114,13 +110,13 @@ describe("WalletAmountRow", () => {
         balancePrimary="$100.00"
         balanceSecondary="10,000 sats"
       />,
-    )
+    );
 
-    expect(getByText("Dollar")).toBeTruthy()
-    expect(getByText("$100.00")).toBeTruthy()
-  })
+    expect(getByText('Dollar')).toBeTruthy();
+    expect(getByText('$100.00')).toBeTruthy();
+  });
 
-  it("renders balanceSecondary with approximate prefix", () => {
+  it('renders balanceSecondary with approximate prefix', () => {
     const { getByText } = render(
       <WalletAmountRow
         inputRef={mockInputRef}
@@ -134,12 +130,12 @@ describe("WalletAmountRow", () => {
         balancePrimary="$50.00"
         balanceSecondary="5,000 sats"
       />,
-    )
+    );
 
-    expect(getByText("~ 5,000 sats")).toBeTruthy()
-  })
+    expect(getByText('~ 5,000 sats')).toBeTruthy();
+  });
 
-  it("does not render balanceSecondary when null", () => {
+  it('does not render balanceSecondary when null', () => {
     const { queryByText } = render(
       <WalletAmountRow
         inputRef={mockInputRef}
@@ -153,12 +149,12 @@ describe("WalletAmountRow", () => {
         balancePrimary="1,000 sats"
         balanceSecondary={null}
       />,
-    )
+    );
 
-    expect(queryByText(/~/)).toBeNull()
-  })
+    expect(queryByText(/~/)).toBeNull();
+  });
 
-  it("keeps an invisible secondary line when there is no secondary balance", () => {
+  it('keeps an invisible secondary line when there is no secondary balance', () => {
     const { getByTestId } = render(
       <WalletAmountRow
         inputRef={mockInputRef}
@@ -172,23 +168,23 @@ describe("WalletAmountRow", () => {
         balancePrimary="$1.00"
         balanceSecondary={null}
       />,
-    )
+    );
 
-    const placeholder = getByTestId("wallet-amount-row-secondary-placeholder", {
+    const placeholder = getByTestId('wallet-amount-row-secondary-placeholder', {
       includeHiddenElements: true,
-    })
+    });
     expect(placeholder.props).toMatchObject({
       accessibilityElementsHidden: true,
-      importantForAccessibility: "no",
-    })
+      importantForAccessibility: 'no',
+    });
     expect(StyleSheet.flatten(placeholder.props.style)).toMatchObject({
       opacity: 0,
       fontSize: 10,
       lineHeight: 14,
-    })
-  })
+    });
+  });
 
-  it("renders placeholder when value is empty", () => {
+  it('renders placeholder when value is empty', () => {
     const { getByText } = render(
       <WalletAmountRow
         inputRef={mockInputRef}
@@ -201,8 +197,8 @@ describe("WalletAmountRow", () => {
         currency={WalletCurrency.Btc}
         balancePrimary="1,000 sats"
       />,
-    )
+    );
 
-    expect(getByText("Enter amount")).toBeTruthy()
-  })
-})
+    expect(getByText('Enter amount')).toBeTruthy();
+  });
+});

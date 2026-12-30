@@ -1,6 +1,6 @@
-import { statusCodeOf } from "./transport-error"
+import { statusCodeOf } from './transport-error';
 
-const CONFLICT_STATUS = 409
+const CONFLICT_STATUS = 409;
 
 /**
  * Matches both the raw galoy body ("the idempotency key already exist") and the
@@ -8,7 +8,7 @@ const CONFLICT_STATUS = 409
  * transit (e.g. re-thrown as a plain Error). Kept tight — no bare "409" — so message
  * text like "409 sats" can never match.
  */
-const CONFLICT_MESSAGE_PATTERN = /409:?\s*conflict|idempotency key already exist/i
+const CONFLICT_MESSAGE_PATTERN = /409:?\s*conflict|idempotency key already exist/i;
 
 /**
  * Whether an error thrown by a payment mutation is the server rejecting a replay of an
@@ -20,10 +20,10 @@ const CONFLICT_MESSAGE_PATTERN = /409:?\s*conflict|idempotency key already exist
  */
 export const isIdempotencyConflict = (err: unknown): boolean => {
   if (!(err instanceof Error)) {
-    return false
+    return false;
   }
   if (statusCodeOf(err) === CONFLICT_STATUS) {
-    return true
+    return true;
   }
-  return CONFLICT_MESSAGE_PATTERN.test(err.message)
-}
+  return CONFLICT_MESSAGE_PATTERN.test(err.message);
+};

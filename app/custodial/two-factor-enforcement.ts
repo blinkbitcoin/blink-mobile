@@ -1,5 +1,5 @@
-import { WalletCurrency } from "@app/graphql/generated"
-import { getBtcWallet, getUsdWallet, WalletBalance } from "@app/graphql/wallets-utils"
+import { WalletCurrency } from '@app/graphql/generated';
+import { getBtcWallet, getUsdWallet, WalletBalance } from '@app/graphql/wallets-utils';
 import {
   TwoFactorConsoleThresholds,
   TwoFactorEnforcementRecord,
@@ -7,17 +7,17 @@ import {
   TwoFactorSessionPrompt,
   TwoFactorThresholds,
   TwoFactorTier,
-} from "@app/types/two-factor-enforcement"
+} from '@app/types/two-factor-enforcement';
 
 type TierThreshold = {
-  sats: number
-  usdCents: number
-}
+  sats: number;
+  usdCents: number;
+};
 
 type TierStep = {
-  tier: TwoFactorTier
-  threshold: TierThreshold
-}
+  tier: TwoFactorTier;
+  threshold: TierThreshold;
+};
 
 /**
  * Highest tier first, so the first threshold a wallet clears is the tier. Each wallet
@@ -43,7 +43,7 @@ const tierStepsOf = (thresholds: TwoFactorThresholds): readonly TierStep[] => [
     tier: TwoFactorTier.Suggested,
     threshold: { sats: thresholds.suggestedSats, usdCents: thresholds.suggestedUsdCents },
   },
-]
+];
 
 /** Whether each wallet's thresholds rise from the nudge to the high balance. */
 const isAscending = ({
@@ -54,24 +54,23 @@ const isAscending = ({
   enforcedSats,
   enforcedUsdCents,
 }: TwoFactorThresholds): boolean => {
-  const isSatsAscending =
-    suggestedSats < recommendedSats && recommendedSats < enforcedSats
+  const isSatsAscending = suggestedSats < recommendedSats && recommendedSats < enforcedSats;
   const isUsdAscending =
-    suggestedUsdCents < recommendedUsdCents && recommendedUsdCents < enforcedUsdCents
-  return isSatsAscending && isUsdAscending
-}
+    suggestedUsdCents < recommendedUsdCents && recommendedUsdCents < enforcedUsdCents;
+  return isSatsAscending && isUsdAscending;
+};
 
 /** How far a threshold may sit from its shipped default, either way. */
-const THRESHOLD_BAND_FACTOR = 10
+const THRESHOLD_BAND_FACTOR = 10;
 
 const TIER_THRESHOLD_KEYS: readonly (keyof TwoFactorThresholds)[] = [
-  "suggestedSats",
-  "suggestedUsdCents",
-  "recommendedSats",
-  "recommendedUsdCents",
-  "enforcedSats",
-  "enforcedUsdCents",
-]
+  'suggestedSats',
+  'suggestedUsdCents',
+  'recommendedSats',
+  'recommendedUsdCents',
+  'enforcedSats',
+  'enforcedUsdCents',
+];
 
 /** Whether every threshold sits within the band around its shipped default: a slip of
  *  a unit, cents for dollars or a zero too many, lands outside it. */
@@ -80,12 +79,12 @@ const isWithinDefaultBand = (
   defaults: TwoFactorThresholds,
 ): boolean =>
   TIER_THRESHOLD_KEYS.every((key) => {
-    const value = thresholds[key]
-    const fallback = defaults[key]
-    const isAboveFloor = value >= fallback / THRESHOLD_BAND_FACTOR
-    const isBelowCeiling = value <= fallback * THRESHOLD_BAND_FACTOR
-    return isAboveFloor && isBelowCeiling
-  })
+    const value = thresholds[key];
+    const fallback = defaults[key];
+    const isAboveFloor = value >= fallback / THRESHOLD_BAND_FACTOR;
+    const isBelowCeiling = value <= fallback * THRESHOLD_BAND_FACTOR;
+    return isAboveFloor && isBelowCeiling;
+  });
 
 /**
  * Whether a set of thresholds can drive the tiers: amounts that rise tier by tier for
@@ -97,25 +96,25 @@ const isWithinDefaultBand = (
 export const isUsableThresholdSet = (
   thresholds: TwoFactorThresholds,
   defaults: TwoFactorThresholds,
-): boolean => isAscending(thresholds) && isWithinDefaultBand(thresholds, defaults)
+): boolean => isAscending(thresholds) && isWithinDefaultBand(thresholds, defaults);
 
-const CENTS_PER_USD = 100
+const CENTS_PER_USD = 100;
 
 const CONSOLE_THRESHOLD_KEYS: readonly (keyof TwoFactorConsoleThresholds)[] = [
-  "suggestedSats",
-  "suggestedUsd",
-  "recommendedSats",
-  "recommendedUsd",
-  "enforcedSats",
-  "enforcedUsd",
-]
+  'suggestedSats',
+  'suggestedUsd',
+  'recommendedSats',
+  'recommendedUsd',
+  'enforcedSats',
+  'enforcedUsd',
+];
 
 /** Whether the console's value holds every threshold, each as a whole amount: sats
  *  have no fractions, and the dollars are whole by contract. */
 const isConsoleThresholdSet = (
   value: Record<string, unknown>,
 ): value is TwoFactorConsoleThresholds =>
-  CONSOLE_THRESHOLD_KEYS.every((key) => Number.isInteger(value[key]))
+  CONSOLE_THRESHOLD_KEYS.every((key) => Number.isInteger(value[key]));
 
 /** The console's thresholds in the wallets' own units: dollars become cents. */
 export const toWalletThresholds = (
@@ -127,61 +126,58 @@ export const toWalletThresholds = (
   recommendedUsdCents: thresholds.recommendedUsd * CENTS_PER_USD,
   enforcedSats: thresholds.enforcedSats,
   enforcedUsdCents: thresholds.enforcedUsd * CENTS_PER_USD,
-})
+});
 
 /** The thresholds the console sets, in the wallets' own units, or null when its value
  *  is not a whole set: a key missing or misspelled leaves the set incomplete, and a set
  *  is only usable whole. */
 export const thresholdsFromConsole = (
   value: Record<string, unknown>,
-): TwoFactorThresholds | null =>
-  isConsoleThresholdSet(value) ? toWalletThresholds(value) : null
+): TwoFactorThresholds | null => (isConsoleThresholdSet(value) ? toWalletThresholds(value) : null);
 
 type WalletBalances = {
-  sats: number
-  usdCents: number
-}
+  sats: number;
+  usdCents: number;
+};
 
 const balancesOf = (wallets: readonly WalletBalance[] | undefined): WalletBalances => ({
   sats: getBtcWallet(wallets)?.balance ?? 0,
   usdCents: getUsdWallet(wallets)?.balance ?? 0,
-})
+});
 
-const reachesThreshold = (
-  { sats, usdCents }: WalletBalances,
-  threshold: TierThreshold,
-): boolean => sats >= threshold.sats || usdCents >= threshold.usdCents
+const reachesThreshold = ({ sats, usdCents }: WalletBalances, threshold: TierThreshold): boolean =>
+  sats >= threshold.sats || usdCents >= threshold.usdCents;
 
 export const resolveBalanceTier = (
   wallets: readonly WalletBalance[] | undefined,
   thresholds: TwoFactorThresholds,
 ): TwoFactorTier => {
-  const balances = balancesOf(wallets)
+  const balances = balancesOf(wallets);
   const reached = tierStepsOf(thresholds).find(({ threshold }) =>
     reachesThreshold(balances, threshold),
-  )
-  return reached?.tier ?? TwoFactorTier.None
-}
+  );
+  return reached?.tier ?? TwoFactorTier.None;
+};
 
 /** The wallet the high-balance screen names and the threshold it crossed, in its own
  *  unit: sats whenever the bitcoin wallet crossed, which is also the rule when both
  *  did. */
 export type EnforcedCrossing = {
-  currency: WalletCurrency
-  threshold: number
-}
+  currency: WalletCurrency;
+  threshold: number;
+};
 
 export const resolveEnforcedCrossing = (
   wallets: readonly WalletBalance[] | undefined,
   thresholds: TwoFactorThresholds,
 ): EnforcedCrossing => {
-  const { sats, usdCents } = balancesOf(wallets)
+  const { sats, usdCents } = balancesOf(wallets);
   const isOnlyDollarWalletOver =
-    usdCents >= thresholds.enforcedUsdCents && sats < thresholds.enforcedSats
+    usdCents >= thresholds.enforcedUsdCents && sats < thresholds.enforcedSats;
   return isOnlyDollarWalletOver
     ? { currency: WalletCurrency.Usd, threshold: thresholds.enforcedUsdCents }
-    : { currency: WalletCurrency.Btc, threshold: thresholds.enforcedSats }
-}
+    : { currency: WalletCurrency.Btc, threshold: thresholds.enforcedSats };
+};
 
 /** Raises the remembered tier, and with it the wallet that crossed into the
  *  enforced tier and the threshold it crossed, so the copy still names them once
@@ -191,14 +187,14 @@ export const withTierReached = (
   tier: TwoFactorTier,
   crossing: EnforcedCrossing,
 ): TwoFactorEnforcementRecord => {
-  const raised = { ...record, highestTier: tier }
-  if (tier !== TwoFactorTier.Enforced) return raised
+  const raised = { ...record, highestTier: tier };
+  if (tier !== TwoFactorTier.Enforced) return raised;
   return {
     ...raised,
     enforcedCurrency: crossing.currency,
     enforcedThreshold: crossing.threshold,
-  }
-}
+  };
+};
 
 /** Whether the wallet that crossed into the enforced tier still holds the threshold
  *  it crossed: the tier stays once reached, but the copy only states a balance the
@@ -207,44 +203,39 @@ export const isHoldingEnforcedThreshold = (
   record: TwoFactorEnforcementRecord,
   wallets: readonly WalletBalance[] | undefined,
 ): boolean => {
-  const { sats, usdCents } = balancesOf(wallets)
-  const isUsdCrossing = record.enforcedCurrency === WalletCurrency.Usd
-  const balance = isUsdCrossing ? usdCents : sats
-  const hasCrossedThreshold = record.enforcedThreshold > 0
-  const isAtThreshold = balance >= record.enforcedThreshold
-  return hasCrossedThreshold && isAtThreshold
-}
+  const { sats, usdCents } = balancesOf(wallets);
+  const isUsdCrossing = record.enforcedCurrency === WalletCurrency.Usd;
+  const balance = isUsdCrossing ? usdCents : sats;
+  const hasCrossedThreshold = record.enforcedThreshold > 0;
+  const isAtThreshold = balance >= record.enforcedThreshold;
+  return hasCrossedThreshold && isAtThreshold;
+};
 
 type UnmetTierInputs = {
-  tier: TwoFactorTier
-  hasAuthenticator: boolean
-}
+  tier: TwoFactorTier;
+  hasAuthenticator: boolean;
+};
 
 /** The tier the account still owes, None once it complies. Two-factor authentication
  *  is an authenticator: an attacker who takes an account over can change its email and
  *  its phone, so those two together protect nothing, and every tier asks for the
  *  authenticator alone. */
-export const resolveUnmetTier = ({
-  tier,
-  hasAuthenticator,
-}: UnmetTierInputs): TwoFactorTier => (hasAuthenticator ? TwoFactorTier.None : tier)
+export const resolveUnmetTier = ({ tier, hasAuthenticator }: UnmetTierInputs): TwoFactorTier =>
+  hasAuthenticator ? TwoFactorTier.None : tier;
 
-const MAX_DISMISSALS_PER_TIER = 3
+const MAX_DISMISSALS_PER_TIER = 3;
 
 const dismissalsOf = (record: TwoFactorEnforcementRecord, tier: TwoFactorTier): number =>
-  tier === TwoFactorTier.Enforced
-    ? record.enforcedDismissals
-    : record.recommendedDismissals
+  tier === TwoFactorTier.Enforced ? record.enforcedDismissals : record.recommendedDismissals;
 
 export const remainingDismissals = (
   record: TwoFactorEnforcementRecord,
   tier: TwoFactorTier,
-): number => Math.max(0, MAX_DISMISSALS_PER_TIER - dismissalsOf(record, tier))
+): number => Math.max(0, MAX_DISMISSALS_PER_TIER - dismissalsOf(record, tier));
 
 /** One more dismissal, never past the tier's allowance: a modal that stays dismissible
  *  once the allowance is spent counts nothing more. */
-const counted = (dismissals: number): number =>
-  Math.min(MAX_DISMISSALS_PER_TIER, dismissals + 1)
+const counted = (dismissals: number): number => Math.min(MAX_DISMISSALS_PER_TIER, dismissals + 1);
 
 /** Each tier counts its own dismissals: the enforced tier starts from zero however
  *  many times the recommended tier's bulletin was waved away. The suggested tier's card
@@ -257,27 +248,25 @@ export const withDismissal = (
   tier: TwoFactorTier,
 ): TwoFactorEnforcementRecord => {
   if (tier === TwoFactorTier.Enforced) {
-    const enforcedDismissals = counted(record.enforcedDismissals)
-    const isCounted = enforcedDismissals !== record.enforcedDismissals
-    return isCounted ? { ...record, enforcedDismissals } : record
+    const enforcedDismissals = counted(record.enforcedDismissals);
+    const isCounted = enforcedDismissals !== record.enforcedDismissals;
+    return isCounted ? { ...record, enforcedDismissals } : record;
   }
   if (tier === TwoFactorTier.Recommended) {
-    const recommendedDismissals = counted(record.recommendedDismissals)
-    const isCounted = recommendedDismissals !== record.recommendedDismissals
-    const isChanged = isCounted || record.isNewHighPending
-    return isChanged
-      ? { ...record, recommendedDismissals, isNewHighPending: false }
-      : record
+    const recommendedDismissals = counted(record.recommendedDismissals);
+    const isCounted = recommendedDismissals !== record.recommendedDismissals;
+    const isChanged = isCounted || record.isNewHighPending;
+    return isChanged ? { ...record, recommendedDismissals, isNewHighPending: false } : record;
   }
-  return record
-}
+  return record;
+};
 
 type SessionPromptInputs = {
-  unmetTier: TwoFactorTier
-  record: TwoFactorEnforcementRecord
+  unmetTier: TwoFactorTier;
+  record: TwoFactorEnforcementRecord;
   /** Whether leaving custody, the blocking screen's other way forward, is on offer. */
-  isCustodyExitOffered: boolean
-}
+  isCustodyExitOffered: boolean;
+};
 
 /** Only the enforced tier asks at the session start: its modal while dismissals
  *  remain, then the blocking screen. The blocking screen asks for an authenticator or
@@ -290,13 +279,13 @@ export const resolveSessionPrompt = ({
   record,
   isCustodyExitOffered,
 }: SessionPromptInputs): TwoFactorSessionPrompt => {
-  if (unmetTier !== TwoFactorTier.Enforced) return TwoFactorSessionPrompt.None
-  const hasDismissalsLeft = remainingDismissals(record, unmetTier) > 0
-  const isModalDue = hasDismissalsLeft || !isCustodyExitOffered
+  if (unmetTier !== TwoFactorTier.Enforced) return TwoFactorSessionPrompt.None;
+  const hasDismissalsLeft = remainingDismissals(record, unmetTier) > 0;
+  const isModalDue = hasDismissalsLeft || !isCustodyExitOffered;
   return isModalDue
     ? TwoFactorSessionPrompt.SessionModal
-    : TwoFactorSessionPrompt.ProtectionRequired
-}
+    : TwoFactorSessionPrompt.ProtectionRequired;
+};
 
 /** Whether a wallet now holds more than its all-time high from new funds. Each wallet
  *  is measured in its own unit, so a move in the bitcoin price never reads as a new
@@ -310,33 +299,33 @@ export const isAboveAllTimeHigh = (
   record: TwoFactorEnforcementRecord,
   wallets: readonly WalletBalance[] | undefined,
 ): boolean => {
-  const { sats, usdCents } = balancesOf(wallets)
-  const isSatsAboveHigh = sats > record.highestSats
-  const isUsdAboveHigh = usdCents > record.highestUsdCents
-  const hasSatsFallen = sats < record.lastSessionSats
-  const hasUsdFallen = usdCents < record.lastSessionUsdCents
-  const isSatsHighNew = isSatsAboveHigh && !hasUsdFallen
-  const isUsdHighNew = isUsdAboveHigh && !hasSatsFallen
-  return isSatsHighNew || isUsdHighNew
-}
+  const { sats, usdCents } = balancesOf(wallets);
+  const isSatsAboveHigh = sats > record.highestSats;
+  const isUsdAboveHigh = usdCents > record.highestUsdCents;
+  const hasSatsFallen = sats < record.lastSessionSats;
+  const hasUsdFallen = usdCents < record.lastSessionUsdCents;
+  const isSatsHighNew = isSatsAboveHigh && !hasUsdFallen;
+  const isUsdHighNew = isUsdAboveHigh && !hasSatsFallen;
+  return isSatsHighNew || isUsdHighNew;
+};
 
 /** Whether either wallet now holds more than its all-time high, whatever moved it. */
 const isAboveRecordedHigh = (
   record: TwoFactorEnforcementRecord,
   wallets: readonly WalletBalance[] | undefined,
 ): boolean => {
-  const { sats, usdCents } = balancesOf(wallets)
-  return sats > record.highestSats || usdCents > record.highestUsdCents
-}
+  const { sats, usdCents } = balancesOf(wallets);
+  return sats > record.highestSats || usdCents > record.highestUsdCents;
+};
 
 /** Whether the balances differ from the ones the last session start kept. */
 const hasMovedSinceLastSession = (
   record: TwoFactorEnforcementRecord,
   wallets: readonly WalletBalance[] | undefined,
 ): boolean => {
-  const { sats, usdCents } = balancesOf(wallets)
-  return sats !== record.lastSessionSats || usdCents !== record.lastSessionUsdCents
-}
+  const { sats, usdCents } = balancesOf(wallets);
+  return sats !== record.lastSessionSats || usdCents !== record.lastSessionUsdCents;
+};
 
 /** Whether a session start's read of the highs changes the record: a high to raise, a
  *  pending new high to settle, or balances that moved since the last session start. */
@@ -345,35 +334,35 @@ export const isSessionStartHighChange = (
   wallets: readonly WalletBalance[] | undefined,
   unmetTier: TwoFactorTier,
 ): boolean => {
-  const isReminderOwed = unmetTier === TwoFactorTier.Recommended
-  const isPendingSettled = record.isNewHighPending && !isReminderOwed
-  const isAboveHigh = isAboveRecordedHigh(record, wallets)
-  const hasMoved = hasMovedSinceLastSession(record, wallets)
-  const isChanged = isAboveHigh || isPendingSettled || hasMoved
-  return isChanged
-}
+  const isReminderOwed = unmetTier === TwoFactorTier.Recommended;
+  const isPendingSettled = record.isNewHighPending && !isReminderOwed;
+  const isAboveHigh = isAboveRecordedHigh(record, wallets);
+  const hasMoved = hasMovedSinceLastSession(record, wallets);
+  const isChanged = isAboveHigh || isPendingSettled || hasMoved;
+  return isChanged;
+};
 
 /** Keeps the balances as the ones the next session start tells a transfer by. */
 export const withLastBalances = (
   record: TwoFactorEnforcementRecord,
   wallets: readonly WalletBalance[] | undefined,
 ): TwoFactorEnforcementRecord => {
-  const { sats, usdCents } = balancesOf(wallets)
-  return { ...record, lastSessionSats: sats, lastSessionUsdCents: usdCents }
-}
+  const { sats, usdCents } = balancesOf(wallets);
+  return { ...record, lastSessionSats: sats, lastSessionUsdCents: usdCents };
+};
 
 /** Raises each wallet's all-time high to its balance where the balance is above it. */
 export const withAllTimeHigh = (
   record: TwoFactorEnforcementRecord,
   wallets: readonly WalletBalance[] | undefined,
 ): TwoFactorEnforcementRecord => {
-  const { sats, usdCents } = balancesOf(wallets)
+  const { sats, usdCents } = balancesOf(wallets);
   return {
     ...record,
     highestSats: Math.max(record.highestSats, sats),
     highestUsdCents: Math.max(record.highestUsdCents, usdCents),
-  }
-}
+  };
+};
 
 /** What a session start's read of the highs leaves: the highs raised to any balance
  *  above them, the balances kept for the next session start to tell a transfer by, and
@@ -386,20 +375,20 @@ export const withSessionStartHigh = (
   wallets: readonly WalletBalance[] | undefined,
   unmetTier: TwoFactorTier,
 ): TwoFactorEnforcementRecord => {
-  const hasHighs = record.highestSats > 0 || record.highestUsdCents > 0
-  const isNewHigh = hasHighs && isAboveAllTimeHigh(record, wallets)
-  const isReminderOwed = unmetTier === TwoFactorTier.Recommended
-  const isPending = record.isNewHighPending || isNewHigh
+  const hasHighs = record.highestSats > 0 || record.highestUsdCents > 0;
+  const isNewHigh = hasHighs && isAboveAllTimeHigh(record, wallets);
+  const isReminderOwed = unmetTier === TwoFactorTier.Recommended;
+  const isPending = record.isNewHighPending || isNewHigh;
   return {
     ...withLastBalances(withAllTimeHigh(record, wallets), wallets),
     isNewHighPending: isReminderOwed && isPending,
-  }
-}
+  };
+};
 
 type ReminderInputs = {
-  unmetTier: TwoFactorTier
-  record: TwoFactorEnforcementRecord
-}
+  unmetTier: TwoFactorTier;
+  record: TwoFactorEnforcementRecord;
+};
 
 /** Why the reminder bulletin is due, or null when it is not. It belongs to the
  *  recommended tier alone and never blocks: it comes back at every session start while
@@ -409,11 +398,11 @@ export const resolveReminderReason = ({
   unmetTier,
   record,
 }: ReminderInputs): TwoFactorReminderReason | null => {
-  if (unmetTier !== TwoFactorTier.Recommended) return null
-  const hasDismissalsLeft = remainingDismissals(record, unmetTier) > 0
-  if (hasDismissalsLeft) return TwoFactorReminderReason.FirstSessions
-  return record.isNewHighPending ? TwoFactorReminderReason.NewAllTimeHigh : null
-}
+  if (unmetTier !== TwoFactorTier.Recommended) return null;
+  const hasDismissalsLeft = remainingDismissals(record, unmetTier) > 0;
+  if (hasDismissalsLeft) return TwoFactorReminderReason.FirstSessions;
+  return record.isNewHighPending ? TwoFactorReminderReason.NewAllTimeHigh : null;
+};
 
 export const DEFAULT_TWO_FACTOR_ENFORCEMENT: TwoFactorEnforcementRecord = {
   highestTier: TwoFactorTier.None,
@@ -427,30 +416,28 @@ export const DEFAULT_TWO_FACTOR_ENFORCEMENT: TwoFactorEnforcementRecord = {
   lastSessionSats: 0,
   lastSessionUsdCents: 0,
   isNewHighPending: false,
-}
+};
 
-const TIERS: readonly TwoFactorTier[] = Object.values(TwoFactorTier)
+const TIERS: readonly TwoFactorTier[] = Object.values(TwoFactorTier);
 
 const isTwoFactorTier = (value: unknown): value is TwoFactorTier =>
-  TIERS.some((tier) => tier === value)
+  TIERS.some((tier) => tier === value);
 
-const WALLET_CURRENCIES: readonly WalletCurrency[] = Object.values(WalletCurrency)
+const WALLET_CURRENCIES: readonly WalletCurrency[] = Object.values(WalletCurrency);
 
 const isWalletCurrency = (value: unknown): value is WalletCurrency =>
-  WALLET_CURRENCIES.some((currency) => currency === value)
+  WALLET_CURRENCIES.some((currency) => currency === value);
 
 /** A dismissal count or a balance: a whole number, never below zero. */
 const isWholeCount = (value: unknown): value is number =>
-  typeof value === "number" && Number.isInteger(value) && value >= 0
+  typeof value === 'number' && Number.isInteger(value) && value >= 0;
 
 /** What the storage hands back: the record's fields, each as whatever was stored. */
-type StoredRecord = { [Field in keyof TwoFactorEnforcementRecord]?: unknown }
+type StoredRecord = { [Field in keyof TwoFactorEnforcementRecord]?: unknown };
 
 /** A stored record is trusted field by field: a value this build cannot read falls back
  *  to the default rather than carrying a tier or a count the rules do not know. */
-export const normalizeStoredRecord = (
-  stored: StoredRecord | null,
-): TwoFactorEnforcementRecord => ({
+export const normalizeStoredRecord = (stored: StoredRecord | null): TwoFactorEnforcementRecord => ({
   highestTier: isTwoFactorTier(stored?.highestTier)
     ? stored.highestTier
     : DEFAULT_TWO_FACTOR_ENFORCEMENT.highestTier,
@@ -480,4 +467,4 @@ export const normalizeStoredRecord = (
     ? stored.lastSessionUsdCents
     : DEFAULT_TWO_FACTOR_ENFORCEMENT.lastSessionUsdCents,
   isNewHighPending: stored?.isNewHighPending === true,
-})
+});

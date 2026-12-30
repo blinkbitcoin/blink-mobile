@@ -1,10 +1,10 @@
-import React from "react"
-import { View } from "react-native"
+import React from 'react';
+import { View } from 'react-native';
 
-type Props = { children?: React.ReactNode }
+type Props = { children?: React.ReactNode };
 
-const ViewShot = ({ children }: Props) => <View>{children}</View>
+const ViewShot = ({ children }: Props) => <View>{children}</View>;
 
-export const captureRef = () => Promise.resolve("mock://viewshot")
+export const captureRef = () => Promise.resolve('mock://viewshot');
 
-export default ViewShot
+export default ViewShot;

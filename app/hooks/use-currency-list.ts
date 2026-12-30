@@ -1,17 +1,17 @@
-import { useMemo } from "react"
+import { useMemo } from 'react';
 
-import { createCustodialCurrencyList } from "@app/custodial/adapters/currency"
-import { useCurrencyListQuery } from "@app/graphql/generated"
-import { createSelfCustodialCurrencyList } from "@app/self-custodial/adapters/currency"
-import { useFiatRates } from "@app/self-custodial/providers/fiat-rates"
+import { createCustodialCurrencyList } from '@app/custodial/adapters/currency';
+import { useCurrencyListQuery } from '@app/graphql/generated';
+import { createSelfCustodialCurrencyList } from '@app/self-custodial/adapters/currency';
+import { useFiatRates } from '@app/self-custodial/providers/fiat-rates';
 import {
   mergeCurrencyLists,
   noCurrencyListSource,
   type DisplayCurrencyEntry,
-} from "@app/types/currency"
-import { AccountType } from "@app/types/wallet"
+} from '@app/types/currency';
+import { AccountType } from '@app/types/wallet';
 
-import { useAccountRegistry } from "./use-account-registry"
+import { useAccountRegistry } from './use-account-registry';
 
 /**
  * The currencies a user may pick between, and the metadata every amount is formatted
@@ -28,22 +28,22 @@ import { useAccountRegistry } from "./use-account-registry"
  * was chosen from.
  */
 export type CurrencyListResult = {
-  currencyList: readonly DisplayCurrencyEntry[]
+  currencyList: readonly DisplayCurrencyEntry[];
   /** True only while the source that will answer has not. A self-custodial account with
    *  a stored list is never loading, whatever a refresh is doing. */
-  loading: boolean
+  loading: boolean;
   /** Nothing to show and nothing coming — the picker should say so rather than spin. */
-  isUnavailable: boolean
+  isUnavailable: boolean;
   /** True while any source that could still add a code has not answered. Unlike
    *  `loading`, a stored SDK list does not end it: the backend carries codes the SDK
    *  lacks, so a code missing from the list may yet arrive. */
-  hasPendingSource: boolean
-}
+  hasPendingSource: boolean;
+};
 
 export const useCurrencyList = (): CurrencyListResult => {
-  const { activeAccount } = useAccountRegistry()
-  const isSelfCustodial = activeAccount?.type === AccountType.SelfCustodial
-  const { currencies: sdkCurrencies, hasSettled: sdkHasSettled } = useFiatRates()
+  const { activeAccount } = useAccountRegistry();
+  const isSelfCustodial = activeAccount?.type === AccountType.SelfCustodial;
+  const { currencies: sdkCurrencies, hasSettled: sdkHasSettled } = useFiatRates();
 
   /**
    * Asked even when the SDK has a list, because the backend's entries are the ones that
@@ -54,8 +54,8 @@ export const useCurrencyList = (): CurrencyListResult => {
    * and every display-currency consumer: under cache-and-network each of those mounts
    * sent its own request, every time a screen opened.
    */
-  const { data, loading } = useCurrencyListQuery({ fetchPolicy: "cache-first" })
-  const backendCurrencies = data?.currencyList
+  const { data, loading } = useCurrencyListQuery({ fetchPolicy: 'cache-first' });
+  const backendCurrencies = data?.currencyList;
 
   /**
    * Memoised on the underlying arrays and flags rather than on the two source objects,
@@ -67,27 +67,27 @@ export const useCurrencyList = (): CurrencyListResult => {
   return useMemo(() => {
     const selfCustodialSource = isSelfCustodial
       ? createSelfCustodialCurrencyList(sdkCurrencies, sdkHasSettled)
-      : noCurrencyListSource
-    const backendSource = createCustodialCurrencyList(backendCurrencies, loading)
+      : noCurrencyListSource;
+    const backendSource = createCustodialCurrencyList(backendCurrencies, loading);
     const currencyList = mergeCurrencyLists(
       backendSource.currencies,
       selfCustodialSource.currencies,
-    )
+    );
 
-    const hasPendingSource = !selfCustodialSource.hasSettled || !backendSource.hasSettled
+    const hasPendingSource = !selfCustodialSource.hasSettled || !backendSource.hasSettled;
 
     if (currencyList.length > 0) {
-      return { currencyList, loading: false, isUnavailable: false, hasPendingSource }
+      return { currencyList, loading: false, isUnavailable: false, hasPendingSource };
     }
     /** Only self-custodial can conclude that nothing is coming: it is the only session
      *  where every source can be known to have finished empty. */
     const isUnavailable =
-      isSelfCustodial && selfCustodialSource.hasSettled && backendSource.hasSettled
+      isSelfCustodial && selfCustodialSource.hasSettled && backendSource.hasSettled;
     return {
       currencyList,
       loading: !backendSource.hasSettled && !isUnavailable,
       isUnavailable,
       hasPendingSource,
-    }
-  }, [isSelfCustodial, sdkCurrencies, sdkHasSettled, backendCurrencies, loading])
-}
+    };
+  }, [isSelfCustodial, sdkCurrencies, sdkHasSettled, backendCurrencies, loading]);
+};

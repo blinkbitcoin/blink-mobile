@@ -1,76 +1,76 @@
 export type ShippingAddress = {
-  firstName: string
-  lastName: string
-  line1: string
-  line2: string
-  city: string
-  region: string
-  postalCode: string
-  countryCode: string
-}
+  firstName: string;
+  lastName: string;
+  line1: string;
+  line2: string;
+  city: string;
+  region: string;
+  postalCode: string;
+  countryCode: string;
+};
 
 export const CardDesign = {
-  BlinkOrange: "Blink Orange",
-} as const
+  BlinkOrange: 'Blink Orange',
+} as const;
 
-export type CardDesignType = (typeof CardDesign)[keyof typeof CardDesign]
+export type CardDesignType = (typeof CardDesign)[keyof typeof CardDesign];
 
 /** Cards ship by courier. Snail mail is shown, greyed, as an option not offered. */
 export const Delivery = {
-  Courier: "courier",
-  SnailMail: "snailMail",
-} as const
+  Courier: 'courier',
+  SnailMail: 'snailMail',
+} as const;
 
-export type DeliveryType = (typeof Delivery)[keyof typeof Delivery]
+export type DeliveryType = (typeof Delivery)[keyof typeof Delivery];
 
 export const EMPTY_ADDRESS: ShippingAddress = {
-  firstName: "",
-  lastName: "",
-  line1: "",
-  line2: "",
-  city: "",
-  region: "",
-  postalCode: "",
-  countryCode: "",
-}
+  firstName: '',
+  lastName: '',
+  line1: '',
+  line2: '',
+  city: '',
+  region: '',
+  postalCode: '',
+  countryCode: '',
+};
 
 export const WalletAddResult = {
-  Added: "added",
-  Cancelled: "cancelled",
-  Busy: "busy",
-} as const
+  Added: 'added',
+  Cancelled: 'cancelled',
+  Busy: 'busy',
+} as const;
 
-export type WalletAddResult = (typeof WalletAddResult)[keyof typeof WalletAddResult]
+export type WalletAddResult = (typeof WalletAddResult)[keyof typeof WalletAddResult];
 
 export type WalletCard = {
-  cardId: string
-  lastFour: string
-}
+  cardId: string;
+  lastFour: string;
+};
 
 /** The cardholder's address and phone on file, which Google Pay asks for so the user
  *  does not have to type them. */
 export type CardholderAddress = {
-  name: string
-  line1: string
-  line2: string
-  city: string
-  region: string
-  postalCode: string
-  countryCode: string
-  phoneNumber: string
-}
+  name: string;
+  line1: string;
+  line2: string;
+  city: string;
+  region: string;
+  postalCode: string;
+  countryCode: string;
+  phoneNumber: string;
+};
 
 /** What a device wallet needs to take a card besides its id: Rain's one-time secret for
  *  it, the name the wallet shows, and, for Google Pay, the cardholder's address. */
 export type CardProvisioningData = {
-  cardSecret: string
-  displayName: string
-  address: CardholderAddress
-}
+  cardSecret: string;
+  displayName: string;
+  address: CardholderAddress;
+};
 
 /** A wallet on the device that can take the card: Apple Pay on iOS, Google Pay on
  *  Android. */
 export type DeviceWallet = {
-  canAdd: (card: WalletCard) => Promise<boolean>
-  add: (card: WalletCard, data: CardProvisioningData) => Promise<WalletAddResult>
-}
+  canAdd: (card: WalletCard) => Promise<boolean>;
+  add: (card: WalletCard, data: CardProvisioningData) => Promise<WalletAddResult>;
+};

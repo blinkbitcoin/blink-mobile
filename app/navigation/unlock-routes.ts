@@ -1,6 +1,6 @@
-import { AuthenticationScreenPurpose, PinScreenPurpose } from "@app/utils/enum"
+import { AuthenticationScreenPurpose, PinScreenPurpose } from '@app/utils/enum';
 
-import { RootStackParamList } from "./stack-param-lists"
+import { RootStackParamList } from './stack-param-lists';
 
 /**
  * The routes the unlock flow runs on, and the single source of truth for them: the unlock
@@ -10,12 +10,12 @@ import { RootStackParamList } from "./stack-param-lists"
  * the others.
  */
 const UNLOCK_ROUTE_NAMES = [
-  "authenticationCheck",
-  "authentication",
-  "pin",
-] as const satisfies readonly (keyof RootStackParamList)[]
+  'authenticationCheck',
+  'authentication',
+  'pin',
+] as const satisfies readonly (keyof RootStackParamList)[];
 
-export type UnlockRouteName = (typeof UNLOCK_ROUTE_NAMES)[number]
+export type UnlockRouteName = (typeof UNLOCK_ROUTE_NAMES)[number];
 
 /**
  * Where every launch starts: the gate, with an account or without. The landing screen can
@@ -23,7 +23,7 @@ export type UnlockRouteName = (typeof UNLOCK_ROUTE_NAMES)[number]
  * launch may open on it ahead of a lock that could still be set. The gate hands a device
  * with nothing to unlock on to it.
  */
-export const LAUNCH_ROUTE = "authenticationCheck" satisfies UnlockRouteName
+export const LAUNCH_ROUTE = 'authenticationCheck' satisfies UnlockRouteName;
 
 /**
  * Which `screenPurpose` means the route is unlocking, rather than one of the Settings jobs
@@ -39,20 +39,20 @@ const UNLOCK_PURPOSE_BY_ROUTE: Record<
   authenticationCheck: null,
   authentication: AuthenticationScreenPurpose.Authenticate,
   pin: PinScreenPurpose.AuthenticatePin,
-}
+};
 
 const isUnlockRouteName = (name: string): name is UnlockRouteName =>
-  UNLOCK_ROUTE_NAMES.some((unlockRoute) => unlockRoute === name)
+  UNLOCK_ROUTE_NAMES.some((unlockRoute) => unlockRoute === name);
 
 /** Whether this route is an unlock the user is working through right now. Judged on the
  *  purpose and not the name alone, which would read someone setting a PIN in Settings as
  *  an unlock in progress. */
 export const isUnlockInProgress = (route: { name: string; params?: object }): boolean => {
-  if (!isUnlockRouteName(route.name)) return false
+  if (!isUnlockRouteName(route.name)) return false;
 
-  const unlockPurpose = UNLOCK_PURPOSE_BY_ROUTE[route.name]
-  if (unlockPurpose === null) return true
+  const unlockPurpose = UNLOCK_PURPOSE_BY_ROUTE[route.name];
+  if (unlockPurpose === null) return true;
 
-  const { screenPurpose } = (route.params ?? {}) as { screenPurpose?: string }
-  return screenPurpose === unlockPurpose
-}
+  const { screenPurpose } = (route.params ?? {}) as { screenPurpose?: string };
+  return screenPurpose === unlockPurpose;
+};

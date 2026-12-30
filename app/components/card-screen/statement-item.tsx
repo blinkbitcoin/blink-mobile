@@ -1,20 +1,20 @@
-import React, { useCallback, useState } from "react"
-import { TouchableOpacity, View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import React, { useCallback, useState } from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { fonts } from "@app/rne-theme/fonts"
+import { radius } from '@app/rne-theme/radius';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { fonts } from '@app/rne-theme/fonts';
 
-const DOWNLOADED_OPACITY = 0.4
+const DOWNLOADED_OPACITY = 0.4;
 
 type StatementItemProps = {
-  title: string
-  subtitle1?: string
-  subtitle2?: string
-  onDownload?: () => void
-  isDownloaded?: boolean
-}
+  title: string;
+  subtitle1?: string;
+  subtitle2?: string;
+  onDownload?: () => void;
+  isDownloaded?: boolean;
+};
 
 export const StatementItem: React.FC<StatementItemProps> = ({
   title,
@@ -23,18 +23,18 @@ export const StatementItem: React.FC<StatementItemProps> = ({
   onDownload,
   isDownloaded: initialDownloaded = false,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const [isDownloaded, setIsDownloaded] = useState(initialDownloaded)
+  const [isDownloaded, setIsDownloaded] = useState(initialDownloaded);
 
   const handleDownload = useCallback(() => {
-    if (!onDownload) return
-    onDownload()
-    setIsDownloaded(true)
-  }, [onDownload])
+    if (!onDownload) return;
+    onDownload();
+    setIsDownloaded(true);
+  }, [onDownload]);
 
   return (
     <View style={styles.container}>
@@ -61,13 +61,13 @@ export const StatementItem: React.FC<StatementItemProps> = ({
         </TouchableOpacity>
       )}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
     paddingHorizontal: 10,
@@ -97,10 +97,10 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 13,
   },
   downloadButton: {
-    alignSelf: "stretch",
-    justifyContent: "center",
+    alignSelf: 'stretch',
+    justifyContent: 'center',
     paddingHorizontal: 10,
     marginVertical: -10,
     marginRight: -10,
   },
-}))
+}));

@@ -1,26 +1,26 @@
-import React from "react"
-import { View } from "react-native"
-import Modal from "react-native-modal"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import React from 'react';
+import { View } from 'react-native';
+import Modal from 'react-native-modal';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { RichText } from "@app/components/rich-text"
-import { useContactSupport } from "@app/hooks/use-contact-support"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { RichText } from '@app/components/rich-text';
+import { useContactSupport } from '@app/hooks/use-contact-support';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { testProps } from '@app/utils/testProps';
 
 type TwoFactorManualResetSheetProps = {
-  isVisible: boolean
+  isVisible: boolean;
   /** Close, a swipe down, the backdrop and the Android back. */
-  onClose: () => void
-}
+  onClose: () => void;
+};
 
 type StyleProps = {
-  bottomInset: number
-}
+  bottomInset: number;
+};
 
 /** Where the authenticator is mandatory it is not turned off in the app: support resets
  *  it, and the sheet says how to reach them. */
@@ -28,13 +28,13 @@ export const TwoFactorManualResetSheet: React.FC<TwoFactorManualResetSheetProps>
   isVisible,
   onClose,
 }) => {
-  const { bottom } = useSafeAreaInsets()
-  const styles = useStyles({ bottomInset: bottom })
+  const { bottom } = useSafeAreaInsets();
+  const styles = useStyles({ bottomInset: bottom });
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const { openSupport } = useContactSupport()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const { openSupport } = useContactSupport();
 
   return (
     <Modal
@@ -43,11 +43,11 @@ export const TwoFactorManualResetSheet: React.FC<TwoFactorManualResetSheetProps>
       backdropOpacity={0.8}
       backdropColor={colors.backgroundDefault}
       backdropTransitionOutTiming={0}
-      swipeDirection={["down"]}
+      swipeDirection={['down']}
       onSwipeComplete={onClose}
       onBackdropPress={onClose}
       onBackButtonPress={onClose}
-      {...testProps("two-factor-manual-reset-sheet")}
+      {...testProps('two-factor-manual-reset-sheet')}
     >
       <View style={styles.sheet}>
         <View style={styles.handle} />
@@ -64,20 +64,20 @@ export const TwoFactorManualResetSheet: React.FC<TwoFactorManualResetSheetProps>
           title={LL.common.close()}
           onPress={onClose}
           containerStyle={styles.closeButton}
-          {...testProps("two-factor-manual-reset-close")}
+          {...testProps('two-factor-manual-reset-close')}
         />
       </View>
     </Modal>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   modal: {
     margin: 0,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
   },
   sheet: {
-    alignItems: "center",
+    alignItems: 'center',
     backgroundColor: colors.surfaceInteractive,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
@@ -94,21 +94,21 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
     marginBottom: 10,
   },
   title: {
-    textAlign: "center",
+    textAlign: 'center',
     color: colors.textOnBackground,
   },
   body: {
-    textAlign: "center",
+    textAlign: 'center',
     fontSize: 16,
     lineHeight: 22,
     color: colors.textOnBackground,
   },
   supportLink: {
-    textDecorationLine: "underline",
+    textDecorationLine: 'underline',
     color: colors.textOnBackground,
   },
   closeButton: {
-    alignSelf: "stretch",
+    alignSelf: 'stretch',
     marginTop: 10,
   },
-}))
+}));

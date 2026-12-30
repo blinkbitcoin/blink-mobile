@@ -1,1 +1,1 @@
-export { DisabledFeature } from "./disabled-feature"
+export { DisabledFeature } from './disabled-feature';

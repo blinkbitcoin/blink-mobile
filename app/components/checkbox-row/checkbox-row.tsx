@@ -1,37 +1,37 @@
-import React from "react"
-import { Pressable, View } from "react-native"
+import React from 'react';
+import { Pressable, View } from 'react-native';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import { fonts } from "@app/rne-theme/fonts"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { fonts } from '@app/rne-theme/fonts';
 
-import { GaloyIcon } from "../atomic/galoy-icon"
+import { GaloyIcon } from '../atomic/galoy-icon';
 
-const DEFAULT_GAP = 10
-const DEFAULT_LABEL_LINE_HEIGHT = 20
+const DEFAULT_GAP = 10;
+const DEFAULT_LABEL_LINE_HEIGHT = 20;
 /** Reaches into the gap beside the box, so a tap between it and the label still lands
  *  on it; the row's own bounds clip the rest. */
-const BOX_HIT_SLOP = 12
+const BOX_HIT_SLOP = 12;
 
 type StyleProps = {
-  gap: number
-  labelLineHeight: number
-}
+  gap: number;
+  labelLineHeight: number;
+};
 
 type CheckboxRowProps = {
-  isChecked: boolean
-  onPress: () => void
-  centered?: boolean
-  disabled?: boolean
-  testID?: string
+  isChecked: boolean;
+  onPress: () => void;
+  centered?: boolean;
+  disabled?: boolean;
+  testID?: string;
   /** For a coloured ground: border, label and checked fill. Defaults to the theme's. */
-  color?: string
+  color?: string;
   /** The tick's colour on a `color` fill. Defaults to the theme's text-on-accent. */
-  checkColor?: string
+  checkColor?: string;
   /** Keeps the label on one line. Translations are written to fit; this is the guard. */
-  singleLine?: boolean
+  singleLine?: boolean;
   /** The space between the box and its label. */
-  gap?: number
-  labelLineHeight?: number
+  gap?: number;
+  labelLineHeight?: number;
 } & (
   | { label: string; children?: never }
   /**
@@ -42,17 +42,17 @@ type CheckboxRowProps = {
    * toggles the box, as on a plain row, while a link keeps its own press.
    */
   | { label?: never; children: React.ReactNode }
-)
+);
 
 /** The words a label shows, so the box is named after exactly what is on screen. */
 const textOf = (node: React.ReactNode): string => {
-  if (typeof node === "string" || typeof node === "number") return String(node)
-  if (Array.isArray(node)) return node.map(textOf).join("")
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join('');
   if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
-    return textOf(node.props.children)
+    return textOf(node.props.children);
   }
-  return ""
-}
+  return '';
+};
 
 export const CheckboxRow: React.FC<CheckboxRowProps> = ({
   label,
@@ -68,23 +68,19 @@ export const CheckboxRow: React.FC<CheckboxRowProps> = ({
   gap = DEFAULT_GAP,
   labelLineHeight = DEFAULT_LABEL_LINE_HEIGHT,
 }) => {
-  const styles = useStyles({ gap, labelLineHeight })
+  const styles = useStyles({ gap, labelLineHeight });
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const hasRichLabel = label === undefined
-  const rowStyle = [
-    styles.container,
-    centered && styles.centered,
-    disabled && styles.disabled,
-  ]
+  const hasRichLabel = label === undefined;
+  const rowStyle = [styles.container, centered && styles.centered, disabled && styles.disabled];
   const labelStyle = [
     styles.label,
     centered && styles.labelCentered,
     singleLine && styles.labelSingleLine,
     color ? { color } : undefined,
-  ]
+  ];
   const box = (
     <View
       style={[
@@ -94,15 +90,13 @@ export const CheckboxRow: React.FC<CheckboxRowProps> = ({
         color && isChecked ? { backgroundColor: color } : undefined,
       ]}
     >
-      {isChecked && (
-        <GaloyIcon name="check" size={14} color={checkColor ?? colors.textOnAccent} />
-      )}
+      {isChecked && <GaloyIcon name="check" size={14} color={checkColor ?? colors.textOnAccent} />}
     </View>
-  )
+  );
 
   if (hasRichLabel) {
     /** A disabled row keeps its links open, so the documents can still be read. */
-    const handleProsePress = disabled ? undefined : onPress
+    const handleProsePress = disabled ? undefined : onPress;
 
     return (
       <View style={rowStyle}>
@@ -121,7 +115,7 @@ export const CheckboxRow: React.FC<CheckboxRowProps> = ({
           {children}
         </Text>
       </View>
-    )
+    );
   }
 
   return (
@@ -142,13 +136,13 @@ export const CheckboxRow: React.FC<CheckboxRowProps> = ({
         {label}
       </Text>
     </Pressable>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }, { gap, labelLineHeight }: StyleProps) => ({
   container: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap,
   },
   checkbox: {
@@ -157,8 +151,8 @@ const useStyles = makeStyles(({ colors }, { gap, labelLineHeight }: StyleProps) 
     borderRadius: 4,
     borderWidth: 2,
     borderColor: colors.textDisabled,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   checkboxChecked: {
     backgroundColor: colors.accent,
@@ -172,7 +166,7 @@ const useStyles = makeStyles(({ colors }, { gap, labelLineHeight }: StyleProps) 
     lineHeight: labelLineHeight,
   },
   centered: {
-    alignSelf: "center",
+    alignSelf: 'center',
   },
   labelCentered: {
     flex: 0,
@@ -183,4 +177,4 @@ const useStyles = makeStyles(({ colors }, { gap, labelLineHeight }: StyleProps) 
   disabled: {
     opacity: 0.5,
   },
-}))
+}));

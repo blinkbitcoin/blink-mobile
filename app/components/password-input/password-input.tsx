@@ -1,24 +1,24 @@
-import React, { useState } from "react"
-import { Pressable, TextInput, View } from "react-native"
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
+import React, { useState } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+import { Text, makeStyles, useTheme } from '@rn-vui/themed';
 
-import { GaloyIcon } from "../atomic/galoy-icon"
-import { groupTitleGap } from "@app/rne-theme/tokens"
+import { GaloyIcon } from '../atomic/galoy-icon';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 
-import { radius } from "@app/rne-theme/radius"
-import { fonts } from "@app/rne-theme/fonts"
+import { radius } from '@app/rne-theme/radius';
+import { fonts } from '@app/rne-theme/fonts';
 
 type PasswordInputProps = {
-  label: string
-  value: string
-  onChangeText: (text: string) => void
-  onBlur?: () => void
-  placeholder?: string
-  error?: string
-  disabled?: boolean
-}
+  label: string;
+  value: string;
+  onChangeText: (text: string) => void;
+  onBlur?: () => void;
+  placeholder?: string;
+  error?: string;
+  disabled?: boolean;
+};
 
 export const PasswordInput: React.FC<PasswordInputProps> = ({
   label,
@@ -29,11 +29,11 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
   error,
   disabled = false,
 }) => {
-  const [secure, setSecure] = useState(true)
-  const styles = useStyles()
+  const [secure, setSecure] = useState(true);
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   return (
     <View style={styles.container}>
@@ -54,11 +54,7 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
           editable={!disabled}
         />
         <Pressable onPress={() => setSecure((prev) => !prev)} style={styles.eyeButton}>
-          <GaloyIcon
-            name={secure ? "eye" : "eye-slash"}
-            size={16}
-            color={colors.accent}
-          />
+          <GaloyIcon name={secure ? 'eye' : 'eye-slash'} size={16} color={colors.accent} />
         </Pressable>
       </View>
       <View style={styles.errorRow}>
@@ -70,8 +66,8 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
         ) : null}
       </View>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {},
@@ -82,8 +78,8 @@ const useStyles = makeStyles(({ colors }) => ({
     marginBottom: groupTitleGap,
   },
   inputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
     minHeight: 50,
@@ -102,8 +98,8 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 8,
   },
   errorRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
     height: 16,
   },
@@ -111,4 +107,4 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 12,
     color: colors.error,
   },
-}))
+}));

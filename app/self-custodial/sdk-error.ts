@@ -1,42 +1,39 @@
-import {
-  SdkError,
-  SdkError_Tags as SdkErrorTags,
-} from "@breeztech/breez-sdk-spark-react-native"
+import { SdkError, SdkError_Tags as SdkErrorTags } from '@breeztech/breez-sdk-spark-react-native';
 
 export const SelfCustodialErrorCode = {
-  InsufficientFunds: "sc_insufficient_funds",
-  BelowMinimum: "sc_below_minimum",
-  NetworkError: "sc_network_error",
-  InvalidInput: "sc_invalid_input",
-  Generic: "sc_generic",
+  InsufficientFunds: 'sc_insufficient_funds',
+  BelowMinimum: 'sc_below_minimum',
+  NetworkError: 'sc_network_error',
+  InvalidInput: 'sc_invalid_input',
+  Generic: 'sc_generic',
   /** Not from the SDK: a send threw after dispatch and nothing can tell whether it paid,
    *  so the app refuses to send it again until the sender has checked their history. */
-  OutcomeUnknown: "sc_outcome_unknown",
+  OutcomeUnknown: 'sc_outcome_unknown',
   /** Not from the SDK: an earlier attempt to the destination turned out to have paid,
    *  for another amount, so nothing was sent this time and the sender is shown it. */
-  EarlierPaymentFound: "sc_earlier_payment_found",
+  EarlierPaymentFound: 'sc_earlier_payment_found',
   /** A send-all quoted again at the slide moved what arrives by the ruled margin since
    *  review, so nothing was sent and review quotes it again (blink-wip#2048 E4). From
    *  0.32 also the SDK's own refusal of a conversion quote the price moved under, raised
    *  before anything goes out. */
-  QuoteMoved: "sc_quote_moved",
+  QuoteMoved: 'sc_quote_moved',
   /** Not from the SDK: a dollar send-all would spend other USDB than review showed, as
    *  the balance moved since, so nothing was sent and review quotes it again
    *  (blink-wip#2426). */
-  BalanceMoved: "sc_balance_moved",
+  BalanceMoved: 'sc_balance_moved',
   /** Not from the SDK: a dollar send converted its dollars and then did not pay, and the
    *  sats stay in the Bitcoin wallet (blink-wip#2426 R6). */
-  ConvertedNotSent: "sc_converted_not_sent",
+  ConvertedNotSent: 'sc_converted_not_sent',
   /** As `ConvertedNotSent`, with stable balance on: the SDK turns the sats back into
    *  dollars, less the conversion's cost. */
-  ConvertedNotSentConvertingBack: "sc_converted_not_sent_converting_back",
-} as const
+  ConvertedNotSentConvertingBack: 'sc_converted_not_sent_converting_back',
+} as const;
 
 /** Thrown before a send-all goes out when its fresh quote moved since review. */
 export class QuoteMovedError extends Error {
   constructor(message = "The send-all's quote moved since review") {
-    super(message)
-    this.name = "QuoteMovedError"
+    super(message);
+    this.name = 'QuoteMovedError';
   }
 }
 
@@ -44,20 +41,20 @@ export class QuoteMovedError extends Error {
  *  other USDB than review showed. */
 export class BalanceMovedError extends QuoteMovedError {
   constructor() {
-    super("The send-all's balance moved since review")
-    this.name = "BalanceMovedError"
+    super("The send-all's balance moved since review");
+    this.name = 'BalanceMovedError';
   }
 }
 
 export type SelfCustodialErrorCode =
-  (typeof SelfCustodialErrorCode)[keyof typeof SelfCustodialErrorCode]
+  (typeof SelfCustodialErrorCode)[keyof typeof SelfCustodialErrorCode];
 
-const ERROR_CODES: ReadonlySet<string> = new Set(Object.values(SelfCustodialErrorCode))
+const ERROR_CODES: ReadonlySet<string> = new Set(Object.values(SelfCustodialErrorCode));
 
 /** Lets shared screens tell a classified self-custodial code apart from a custodial GraphQL message. */
 export const isSelfCustodialErrorCode = (
   value: string | undefined,
-): value is SelfCustodialErrorCode => value !== undefined && ERROR_CODES.has(value)
+): value is SelfCustodialErrorCode => value !== undefined && ERROR_CODES.has(value);
 
 const TAG_TO_CODE: Record<SdkErrorTags, SelfCustodialErrorCode> = {
   [SdkErrorTags.InsufficientFunds]: SelfCustodialErrorCode.InsufficientFunds,
@@ -99,26 +96,26 @@ const TAG_TO_CODE: Record<SdkErrorTags, SelfCustodialErrorCode> = {
    *  a fee reserve the user never chose. */
   [SdkErrorTags.InsufficientCpfpFunds]: SelfCustodialErrorCode.Generic,
   [SdkErrorTags.Generic]: SelfCustodialErrorCode.Generic,
-}
+};
 
 const INNER_REFINEMENT_TAGS: ReadonlySet<SdkErrorTags> = new Set([
   SdkErrorTags.SparkError,
   SdkErrorTags.Generic,
   SdkErrorTags.InvalidInput,
   SdkErrorTags.InsufficientFunds,
-])
+]);
 
 /** "conversion pending": a conversion the SDK stopped waiting for (0.32). Up to 0.31 the
  *  same wait ended in "Timeout waiting for conversion to complete", which "timeout"
  *  read as a network error. Read first, as that text always was, whatever words the
  *  provider's own adds. */
 const INNER_HINTS: Array<[string, SelfCustodialErrorCode]> = [
-  ["conversion pending", SelfCustodialErrorCode.NetworkError],
-  ["minimum", SelfCustodialErrorCode.BelowMinimum],
-  ["insufficient", SelfCustodialErrorCode.InsufficientFunds],
-  ["timeout", SelfCustodialErrorCode.NetworkError],
-  ["network", SelfCustodialErrorCode.NetworkError],
-]
+  ['conversion pending', SelfCustodialErrorCode.NetworkError],
+  ['minimum', SelfCustodialErrorCode.BelowMinimum],
+  ['insufficient', SelfCustodialErrorCode.InsufficientFunds],
+  ['timeout', SelfCustodialErrorCode.NetworkError],
+  ['network', SelfCustodialErrorCode.NetworkError],
+];
 
 /**
  * From 0.32 the SDK quotes a conversion at the send and refuses the quote, before
@@ -127,14 +124,14 @@ const INNER_HINTS: Array<[string, SelfCustodialErrorCode]> = [
  * after its deposit passes on the provider's words after "Conversion failed: ", which
  * may say the same of a deposit that went out.
  */
-const PRICE_MOVED_REFUSAL = "the price moved:"
+const PRICE_MOVED_REFUSAL = 'the price moved:';
 
 const readStringInner = (err: unknown): string | undefined => {
-  if (typeof err !== "object" || err === null || !("inner" in err)) return undefined
-  const inner = (err as { inner: unknown }).inner
-  if (Array.isArray(inner) && typeof inner[0] === "string") return inner[0]
-  return undefined
-}
+  if (typeof err !== 'object' || err === null || !('inner' in err)) return undefined;
+  const inner = (err as { inner: unknown }).inner;
+  if (Array.isArray(inner) && typeof inner[0] === 'string') return inner[0];
+  return undefined;
+};
 
 /**
  * How a Spark wallet error reads when an operator or the service provider could not be
@@ -142,12 +139,12 @@ const readStringInner = (err: unknown): string | undefined => {
  * `is_operator_unavailable` and `is_service_provider_unavailable` cover.
  */
 const UNREACHABLE_SPARK_WALLET_PREFIXES = [
-  "Operator RPC error: ",
-  "Service error: ",
-  "Tree service error: ",
-  "Token output service error: ",
-  "SSP error: ",
-]
+  'Operator RPC error: ',
+  'Service error: ',
+  'Tree service error: ',
+  'Token output service error: ',
+  'SSP error: ',
+];
 
 /**
  * The tag an SDK error carried up to 0.31. From 0.32 an operator or service provider
@@ -156,44 +153,44 @@ const UNREACHABLE_SPARK_WALLET_PREFIXES = [
  * and retry then answers it as before.
  */
 export const sdkErrorTagOf = (err: SdkError): SdkErrorTags => {
-  if (err.tag !== SdkErrorTags.NetworkError) return err.tag
-  const inner = readStringInner(err)
+  if (err.tag !== SdkErrorTags.NetworkError) return err.tag;
+  const inner = readStringInner(err);
   const isUnreachableSparkWallet =
     inner !== undefined &&
-    UNREACHABLE_SPARK_WALLET_PREFIXES.some((prefix) => inner.startsWith(prefix))
-  return isUnreachableSparkWallet ? SdkErrorTags.SparkError : err.tag
-}
+    UNREACHABLE_SPARK_WALLET_PREFIXES.some((prefix) => inner.startsWith(prefix));
+  return isUnreachableSparkWallet ? SdkErrorTags.SparkError : err.tag;
+};
 
 /** Whether an error is the SDK's own refusal of a conversion quote as the price moved
  *  (0.32), as opposed to the app's own `QuoteMovedError`. */
 export const isPriceMovedRefusal = (err: unknown): boolean => {
-  if (!SdkError.instanceOf(err)) return false
-  if (!INNER_REFINEMENT_TAGS.has(sdkErrorTagOf(err))) return false
-  const inner = readStringInner(err)?.toLowerCase()
-  return inner?.startsWith(PRICE_MOVED_REFUSAL) ?? false
-}
+  if (!SdkError.instanceOf(err)) return false;
+  if (!INNER_REFINEMENT_TAGS.has(sdkErrorTagOf(err))) return false;
+  const inner = readStringInner(err)?.toLowerCase();
+  return inner?.startsWith(PRICE_MOVED_REFUSAL) ?? false;
+};
 
 export const classifySdkError = (err: unknown): SelfCustodialErrorCode => {
-  if (err instanceof BalanceMovedError) return SelfCustodialErrorCode.BalanceMoved
-  if (err instanceof QuoteMovedError) return SelfCustodialErrorCode.QuoteMoved
-  if (!SdkError.instanceOf(err)) return SelfCustodialErrorCode.Generic
+  if (err instanceof BalanceMovedError) return SelfCustodialErrorCode.BalanceMoved;
+  if (err instanceof QuoteMovedError) return SelfCustodialErrorCode.QuoteMoved;
+  if (!SdkError.instanceOf(err)) return SelfCustodialErrorCode.Generic;
   const isConversionTooSmall =
-    err.tag === SdkErrorTags.ConversionAmountOutOfRange && err.inner.tooSmall
-  if (isConversionTooSmall) return SelfCustodialErrorCode.BelowMinimum
-  if (isPriceMovedRefusal(err)) return SelfCustodialErrorCode.QuoteMoved
-  const tag = sdkErrorTagOf(err)
+    err.tag === SdkErrorTags.ConversionAmountOutOfRange && err.inner.tooSmall;
+  if (isConversionTooSmall) return SelfCustodialErrorCode.BelowMinimum;
+  if (isPriceMovedRefusal(err)) return SelfCustodialErrorCode.QuoteMoved;
+  const tag = sdkErrorTagOf(err);
   if (INNER_REFINEMENT_TAGS.has(tag)) {
-    const inner = readStringInner(err)?.toLowerCase()
+    const inner = readStringInner(err)?.toLowerCase();
     if (inner) {
       for (const [hint, code] of INNER_HINTS) {
-        if (inner.includes(hint)) return code
+        if (inner.includes(hint)) return code;
       }
     }
   }
-  return TAG_TO_CODE[tag]
-}
+  return TAG_TO_CODE[tag];
+};
 
 export const getSdkErrorReason = (err: unknown): string | undefined => {
-  if (!SdkError.instanceOf(err) || err.tag !== SdkErrorTags.LnurlError) return undefined
-  return readStringInner(err)
-}
+  if (!SdkError.instanceOf(err) || err.tag !== SdkErrorTags.LnurlError) return undefined;
+  return readStringInner(err);
+};

@@ -17,34 +17,34 @@
  * and state writes queue per account and network, so no two of them interleave.
  */
 
-import { Network } from "@breeztech/breez-sdk-spark-react-native"
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
-import { CloudBackupErrorReason } from "@app/types/cloud-backup"
-import { recordAppError, toError } from "@app/utils/error-reporting"
+import { CloudBackupErrorReason } from '@app/types/cloud-backup';
+import { recordAppError, toError } from '@app/utils/error-reporting';
 
-import { networkLabelFor } from "../config"
-import { isCloudSeedBackupCompleted, readBackupStateFor } from "../providers/backup-state"
+import { networkLabelFor } from '../config';
+import { isCloudSeedBackupCompleted, readBackupStateFor } from '../providers/backup-state';
 
 import {
   attemptSilentCloudUpload,
   getRecoveryBundleFilename,
   type SilentCloudResult,
-} from "./cloud"
-import { buildEncryptedBundlePayload, parseBundleBackupMetadata } from "./encryption"
-import { fetchRecoveryBundle } from "./exporter"
+} from './cloud';
+import { buildEncryptedBundlePayload, parseBundleBackupMetadata } from './encryption';
+import { fetchRecoveryBundle } from './exporter';
 import {
   loadEncryptedBundleFile,
   readRecoveryBundleState,
   saveEncryptedBundleFile,
   writeRecoveryBundleState,
   type RecoveryBundleState,
-} from "./storage"
+} from './storage';
 
 export type RefreshBundleParams = {
-  accountId: string
-  network: Network
-  mnemonic: string
-  appVersion: string
+  accountId: string;
+  network: Network;
+  mnemonic: string;
+  appVersion: string;
   /**
    * What wallet state this caller needs the bundle to cover - the payment event
    * key for a payment-triggered refresh.
@@ -53,12 +53,12 @@ export type RefreshBundleParams = {
    * earns a second pass. Omit it to accept whatever run is already going: the
    * staleness sweep only wants a current bundle and has no payment to cover.
    */
-  coverageKey?: string
-}
+  coverageKey?: string;
+};
 
 export type RefreshBundleResult =
   | { success: true; state: RecoveryBundleState }
-  | { success: false; error: unknown }
+  | { success: false; error: unknown };
 
 /**
  * True when a saved bundle covers the latest known wallet change and is
@@ -70,41 +70,40 @@ export const isBundleFresh = (
   now: number,
   maxAgeMs: number,
 ): boolean => {
-  if (state === null) return false
-  const isCoveringLatestChange = (state.uncoveredChangeAt ?? null) === null
-  const isYoungerThanMaxAge = now - state.savedAt < maxAgeMs
-  return isCoveringLatestChange && isYoungerThanMaxAge
-}
+  if (state === null) return false;
+  const isCoveringLatestChange = (state.uncoveredChangeAt ?? null) === null;
+  const isYoungerThanMaxAge = now - state.savedAt < maxAgeMs;
+  return isCoveringLatestChange && isYoungerThanMaxAge;
+};
 
 // Account ids are random UUIDs and never reused. Membership lasts from the
 // deletion mark until the post-deletion re-sweep unmarks it (see
 // unmarkAccountDeletedForRefresh), so the set stays bounded by concurrent
 // deletions rather than growing for the process lifetime.
-const deletedAccounts = new Set<string>()
+const deletedAccounts = new Set<string>();
 
-const accountDeletedError = (): Error => new Error("account deleted during refresh")
+const accountDeletedError = (): Error => new Error('account deleted during refresh');
 
 /** Keyed per (account, network) like the storage: work on one network must not
  *  be handed to, or queued behind, a caller on the other. */
 const workKeyFor = (accountId: string, network: Network): string =>
-  `${accountId}:${networkLabelFor(network)}`
+  `${accountId}:${networkLabelFor(network)}`;
 
-const pendingWork = new Map<string, Set<Promise<unknown>>>()
+const pendingWork = new Map<string, Set<Promise<unknown>>>();
 
 /** Registers work with the account so deletion waits for it before its final sweep. */
 const trackWork = <T>(accountId: string, work: Promise<T>): Promise<T> => {
-  const accountWork = pendingWork.get(accountId) ?? new Set<Promise<unknown>>()
-  pendingWork.set(accountId, accountWork)
-  accountWork.add(work)
+  const accountWork = pendingWork.get(accountId) ?? new Set<Promise<unknown>>();
+  pendingWork.set(accountId, accountWork);
+  accountWork.add(work);
   const release = () => {
-    accountWork.delete(work)
-    const isLastWork =
-      accountWork.size === 0 && pendingWork.get(accountId) === accountWork
-    if (isLastWork) pendingWork.delete(accountId)
-  }
-  work.then(release, release)
-  return work
-}
+    accountWork.delete(work);
+    const isLastWork = accountWork.size === 0 && pendingWork.get(accountId) === accountWork;
+    if (isLastWork) pendingWork.delete(accountId);
+  };
+  work.then(release, release);
+  return work;
+};
 
 /** Runs the task once the one queued before it under the same key settles, so
  *  tasks on a key never overlap; a failed task does not block the next. */
@@ -113,16 +112,16 @@ const enqueue = <T>(
   key: string,
   task: () => Promise<T>,
 ): Promise<T> => {
-  const run = (queues.get(key) ?? Promise.resolve()).then(task)
-  const settled = run.catch(() => undefined)
-  queues.set(key, settled)
+  const run = (queues.get(key) ?? Promise.resolve()).then(task);
+  const settled = run.catch(() => undefined);
+  queues.set(key, settled);
   settled.then(() => {
-    if (queues.get(key) === settled) queues.delete(key)
-  })
-  return run
-}
+    if (queues.get(key) === settled) queues.delete(key);
+  });
+  return run;
+};
 
-const stateUpdates = new Map<string, Promise<unknown>>()
+const stateUpdates = new Map<string, Promise<unknown>>();
 
 /**
  * Read-modify-write of the state, queued per (account, network). A refresh
@@ -139,13 +138,13 @@ const updateState = (
   trackWork(
     accountId,
     enqueue(stateUpdates, workKeyFor(accountId, network), async () => {
-      const next = update(await readRecoveryBundleState(accountId, network))
-      const isWritable = next !== null && !deletedAccounts.has(accountId)
-      if (!isWritable) return null
-      await writeRecoveryBundleState(accountId, network, next)
-      return next
+      const next = update(await readRecoveryBundleState(accountId, network));
+      const isWritable = next !== null && !deletedAccounts.has(accountId);
+      if (!isWritable) return null;
+      await writeRecoveryBundleState(accountId, network, next);
+      return next;
     }),
-  )
+  );
 
 /**
  * Counts the changes marked per (account, network) in this process. A save
@@ -153,9 +152,9 @@ const updateState = (
  * than the mark's time with the fetch's: the wall clock can move backwards, and
  * a mark dated ahead of every later fetch would then never clear.
  */
-const markedChanges = new Map<string, number>()
+const markedChanges = new Map<string, number>();
 
-const markedChangesFor = (key: string): number => markedChanges.get(key) ?? 0
+const markedChangesFor = (key: string): number => markedChanges.get(key) ?? 0;
 
 /**
  * Records that the wallet changed in a way the saved bundle may not cover,
@@ -168,13 +167,13 @@ export const markRecoveryBundleStale = async (
   accountId: string,
   network: Network,
 ): Promise<void> => {
-  const key = workKeyFor(accountId, network)
-  markedChanges.set(key, markedChangesFor(key) + 1)
-  const changedAt = Date.now()
+  const key = workKeyFor(accountId, network);
+  markedChanges.set(key, markedChangesFor(key) + 1);
+  const changedAt = Date.now();
   await updateState(accountId, network, (previous) =>
     previous ? { ...previous, uncoveredChangeAt: changedAt } : null,
-  )
-}
+  );
+};
 
 /**
  * Records the bundle an upload carried. It names that payload's own
@@ -195,11 +194,11 @@ const markCloudSynced = (
           cloudSyncedBundleCreatedAt: uploadedBundleCreatedAt,
         }
       : null,
-  )
+  );
 
 /** The bundle goes to the cloud exactly when the seed is backed up there. */
 const isCloudSyncDueFor = async (accountId: string): Promise<boolean> =>
-  isCloudSeedBackupCompleted(await readBackupStateFor(accountId))
+  isCloudSeedBackupCompleted(await readBackupStateFor(accountId));
 
 // Silent cloud failures that are user/device states, not defects - the same
 // set the interactive Drive hook treats as expected (EXPECTED_DRIVE_REASONS in
@@ -211,7 +210,7 @@ const EXPECTED_SILENT_CLOUD_REASONS: ReadonlySet<CloudBackupErrorReason> = new S
   CloudBackupErrorReason.PermissionDenied,
   CloudBackupErrorReason.Cancelled,
   CloudBackupErrorReason.Transient,
-])
+]);
 
 /**
  * A remaining failure reason (Unknown) is a provider defect that must surface
@@ -225,14 +224,14 @@ const recordSilentCloudFailure = (
   const error =
     failure.error instanceof Error
       ? failure.error
-      : new Error(`[recovery-bundle] silent cloud ${operation} failed: ${failure.reason}`)
+      : new Error(`[recovery-bundle] silent cloud ${operation} failed: ${failure.reason}`);
   recordAppError(error, {
     expected: EXPECTED_SILENT_CLOUD_REASONS.has(failure.reason),
     dedupKey: `recovery-bundle-cloud-${operation}`,
-  })
-}
+  });
+};
 
-const cloudLocks = new Map<string, Promise<unknown>>()
+const cloudLocks = new Map<string, Promise<unknown>>();
 
 /**
  * Runs a cloud operation for the account and network once any already running
@@ -245,48 +244,45 @@ const withCloudBundleLock = <T>(
   network: Network,
   operation: () => Promise<T>,
 ): Promise<T | undefined> => {
-  if (deletedAccounts.has(accountId)) return Promise.resolve(undefined)
+  if (deletedAccounts.has(accountId)) return Promise.resolve(undefined);
   return trackWork(
     accountId,
     enqueue(cloudLocks, workKeyFor(accountId, network), async () =>
       deletedAccounts.has(accountId) ? undefined : operation(),
     ),
-  )
-}
+  );
+};
 
-const uploadSavedBundle = async (
-  accountId: string,
-  network: Network,
-): Promise<boolean> => {
-  if (!(await isCloudSyncDueFor(accountId))) return false
+const uploadSavedBundle = async (accountId: string, network: Network): Promise<boolean> => {
+  if (!(await isCloudSyncDueFor(accountId))) return false;
 
-  const payload = await loadEncryptedBundleFile(accountId, network)
-  if (!payload) return false
-  const metadata = parseBundleBackupMetadata(payload)
+  const payload = await loadEncryptedBundleFile(accountId, network);
+  if (!payload) return false;
+  const metadata = parseBundleBackupMetadata(payload);
   if (!metadata) {
     // A saved file that no longer parses means on-disk corruption, not an
     // expected state - record it, the refresh path will rewrite the file.
-    recordAppError(new Error("[recovery-bundle] saved bundle payload failed to parse"), {
-      dedupKey: "recovery-bundle-corrupt-payload",
-    })
-    return false
+    recordAppError(new Error('[recovery-bundle] saved bundle payload failed to parse'), {
+      dedupKey: 'recovery-bundle-corrupt-payload',
+    });
+    return false;
   }
 
   // Checked after the reads, right before the payload leaves the device: the
   // account may have been deleted while they were pending.
-  if (deletedAccounts.has(accountId)) return false
+  if (deletedAccounts.has(accountId)) return false;
   const upload = await attemptSilentCloudUpload(
     payload,
     getRecoveryBundleFilename(metadata.network, metadata.walletIdentityPublicKey),
-  )
+  );
   if (!upload.success) {
-    recordSilentCloudFailure(upload, "sync")
-    return false
+    recordSilentCloudFailure(upload, 'sync');
+    return false;
   }
 
-  await markCloudSynced(accountId, network, metadata.bundleCreatedAt)
-  return true
-}
+  await markCloudSynced(accountId, network, metadata.bundleCreatedAt);
+  return true;
+};
 
 /**
  * Uploads the already-saved encrypted bundle to the seed backup's cloud
@@ -302,20 +298,20 @@ export const syncExistingBundleToCloud = async (
 ): Promise<boolean> => {
   const isSynced = await withCloudBundleLock(accountId, network, () =>
     uploadSavedBundle(accountId, network),
-  )
-  return isSynced === true
-}
+  );
+  return isSynced === true;
+};
 
 type InFlightRefresh = {
-  run: Promise<RefreshBundleResult>
-  coverageKey: string | undefined
-}
+  run: Promise<RefreshBundleResult>;
+  coverageKey: string | undefined;
+};
 
-const inFlight = new Map<string, InFlightRefresh>()
+const inFlight = new Map<string, InFlightRefresh>();
 
 /** Reruns owed to callers that arrived mid-run needing newer state, coalesced
  *  one per key so a burst never queues more than a single extra pass. */
-const queuedReruns = new Map<string, Promise<RefreshBundleResult>>()
+const queuedReruns = new Map<string, Promise<RefreshBundleResult>>();
 
 /**
  * Marks an account as deleted so its work in flight (typically a refresh
@@ -325,8 +321,8 @@ const queuedReruns = new Map<string, Promise<RefreshBundleResult>>()
  * sweeping the account's files.
  */
 export const markAccountDeletedForRefresh = (accountId: string): void => {
-  deletedAccounts.add(accountId)
-}
+  deletedAccounts.add(accountId);
+};
 
 /**
  * Resolves once every refresh, upload and state write registered
@@ -342,9 +338,9 @@ export const waitForRefreshesToSettle = async (accountId: string): Promise<void>
     accountWork;
     accountWork = pendingWork.get(accountId)
   ) {
-    await Promise.allSettled([...accountWork])
+    await Promise.allSettled([...accountWork]);
   }
-}
+};
 
 /**
  * Drops the deletion mark once the post-deletion re-sweep has run: every
@@ -354,12 +350,12 @@ export const waitForRefreshesToSettle = async (accountId: string): Promise<void>
  * the id would only grow the set for the process lifetime.
  */
 export const unmarkAccountDeletedForRefresh = (accountId: string): void => {
-  deletedAccounts.delete(accountId)
-}
+  deletedAccounts.delete(accountId);
+};
 
 const reportStaleMarkFailure = (err: unknown): void => {
-  recordAppError(toError(err), { dedupKey: "recovery-bundle-stale-mark" })
-}
+  recordAppError(toError(err), { dedupKey: 'recovery-bundle-stale-mark' });
+};
 
 const runRefresh = async ({
   accountId,
@@ -367,25 +363,25 @@ const runRefresh = async ({
   mnemonic,
   appVersion,
 }: RefreshBundleParams): Promise<RefreshBundleResult> => {
-  let state: RecoveryBundleState
+  let state: RecoveryBundleState;
   try {
-    await markRecoveryBundleStale(accountId, network)
-    const changesBeforeFetch = markedChangesFor(workKeyFor(accountId, network))
-    const bundle = await fetchRecoveryBundle({ mnemonic, network, appVersion })
-    const payload = await buildEncryptedBundlePayload(bundle, mnemonic)
+    await markRecoveryBundleStale(accountId, network);
+    const changesBeforeFetch = markedChangesFor(workKeyFor(accountId, network));
+    const bundle = await fetchRecoveryBundle({ mnemonic, network, appVersion });
+    const payload = await buildEncryptedBundlePayload(bundle, mnemonic);
 
     // Checked after the slow network fetch, immediately before persisting:
     // the account may have been deleted while the fetch was in flight.
     if (deletedAccounts.has(accountId)) {
-      return { success: false, error: accountDeletedError() }
+      return { success: false, error: accountDeletedError() };
     }
-    await saveEncryptedBundleFile(accountId, network, payload)
+    await saveEncryptedBundleFile(accountId, network, payload);
 
     const saved = await updateState(accountId, network, (previous) => {
       /** A change marked after the fetch began may not be in this bundle. It
        *  is kept even on a first save, which no earlier mark could reach. */
       const isChangedDuringFetch =
-        markedChangesFor(workKeyFor(accountId, network)) !== changesBeforeFetch
+        markedChangesFor(workKeyFor(accountId, network)) !== changesBeforeFetch;
       return {
         savedAt: Date.now(),
         bundleCreatedAt: bundle.createdAt,
@@ -394,14 +390,14 @@ const runRefresh = async ({
         cloudSyncedAt: previous?.cloudSyncedAt ?? null,
         cloudSyncedBundleCreatedAt: previous?.cloudSyncedBundleCreatedAt ?? null,
         uncoveredChangeAt: isChangedDuringFetch
-          ? previous?.uncoveredChangeAt ?? Date.now()
+          ? (previous?.uncoveredChangeAt ?? Date.now())
           : null,
-      }
-    })
-    if (!saved) return { success: false, error: accountDeletedError() }
-    state = saved
+      };
+    });
+    if (!saved) return { success: false, error: accountDeletedError() };
+    state = saved;
   } catch (error) {
-    return { success: false, error }
+    return { success: false, error };
   }
 
   // Bundle freshness is decided by the save above; a failure in the cloud
@@ -409,36 +405,33 @@ const runRefresh = async ({
   // own upload errors are handled inside it - this catch covers its
   // storage/settings reads throwing.
   try {
-    await syncExistingBundleToCloud(accountId, network)
-    const finalState = (await readRecoveryBundleState(accountId, network)) ?? state
-    return { success: true, state: finalState }
+    await syncExistingBundleToCloud(accountId, network);
+    const finalState = (await readRecoveryBundleState(accountId, network)) ?? state;
+    return { success: true, state: finalState };
   } catch (error) {
-    recordAppError(toError(error), { dedupKey: "recovery-bundle-cloud-sync-step" })
-    return { success: true, state }
+    recordAppError(toError(error), { dedupKey: 'recovery-bundle-cloud-sync-step' });
+    return { success: true, state };
   }
-}
+};
 
-const startRun = (
-  key: string,
-  params: RefreshBundleParams,
-): Promise<RefreshBundleResult> => {
+const startRun = (key: string, params: RefreshBundleParams): Promise<RefreshBundleResult> => {
   const run = runRefresh(params).finally(() => {
-    inFlight.delete(key)
-  })
-  inFlight.set(key, { run, coverageKey: params.coverageKey })
-  return trackWork(params.accountId, run)
-}
+    inFlight.delete(key);
+  });
+  inFlight.set(key, { run, coverageKey: params.coverageKey });
+  return trackWork(params.accountId, run);
+};
 
 export const refreshRecoveryBundle = (
   params: RefreshBundleParams,
 ): Promise<RefreshBundleResult> => {
-  const { accountId, network } = params
+  const { accountId, network } = params;
   if (deletedAccounts.has(accountId)) {
-    return Promise.resolve({ success: false, error: accountDeletedError() })
+    return Promise.resolve({ success: false, error: accountDeletedError() });
   }
-  const key = workKeyFor(accountId, network)
-  const current = inFlight.get(key)
-  if (!current) return startRun(key, params)
+  const key = workKeyFor(accountId, network);
+  const current = inFlight.get(key);
+  if (!current) return startRun(key, params);
 
   // The in-flight fetch read the leaves once, when it started. Handing its
   // result to a caller that needs newer state would drop those leaves from the
@@ -448,26 +441,26 @@ export const refreshRecoveryBundle = (
   // already fetching serves it; only one naming state the in-flight fetch
   // cannot have read earns a second pass.
   const needsNewerState =
-    params.coverageKey !== undefined && params.coverageKey !== current.coverageKey
-  if (!needsNewerState) return current.run
+    params.coverageKey !== undefined && params.coverageKey !== current.coverageKey;
+  if (!needsNewerState) return current.run;
 
   // The rerun covers this caller's change, but it starts only once the current
   // run settles; the mark keeps the bundle from reading as fresh until then,
   // even if the app closes first.
-  markRecoveryBundleStale(accountId, network).catch(reportStaleMarkFailure)
+  markRecoveryBundleStale(accountId, network).catch(reportStaleMarkFailure);
 
   // One rerun serves every caller that arrived during this run, so a burst
   // costs a second pass rather than one per caller.
-  const queued = queuedReruns.get(key)
-  if (queued) return queued
+  const queued = queuedReruns.get(key);
+  if (queued) return queued;
 
   // allSettled, not the promise itself: the rerun is owed whether the run it
   // waits on succeeded or failed, and a rejection must not leave the queue
   // entry behind for the next caller to join.
   const rerun = Promise.allSettled([current.run]).then(() => {
-    queuedReruns.delete(key)
-    return refreshRecoveryBundle(params)
-  })
-  queuedReruns.set(key, rerun)
-  return trackWork(accountId, rerun)
-}
+    queuedReruns.delete(key);
+    return refreshRecoveryBundle(params);
+  });
+  queuedReruns.set(key, rerun);
+  return trackWork(accountId, rerun);
+};

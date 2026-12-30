@@ -1,18 +1,18 @@
-import * as React from "react"
-import { View } from "react-native"
+import * as React from 'react';
+import { View } from 'react-native';
 
-import OnchainIcon from "@app/assets/icons-redesign/bitcoin.svg"
-import DollarIcon from "@app/assets/icons-redesign/dollar.svg"
-import LightningIcon from "@app/assets/icons-redesign/lightning.svg"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useTheme } from "@rn-vui/themed"
+import OnchainIcon from '@app/assets/icons-redesign/bitcoin.svg';
+import DollarIcon from '@app/assets/icons-redesign/dollar.svg';
+import LightningIcon from '@app/assets/icons-redesign/lightning.svg';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useTheme } from '@rn-vui/themed';
 
 type Props = {
-  isReceive: boolean
-  pending?: boolean
-  walletCurrency: WalletCurrency
-  onChain: boolean
-}
+  isReceive: boolean;
+  pending?: boolean;
+  walletCurrency: WalletCurrency;
+  onChain: boolean;
+};
 
 export const IconTransaction: React.FC<Props> = ({
   walletCurrency,
@@ -21,16 +21,16 @@ export const IconTransaction: React.FC<Props> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   switch (walletCurrency) {
     case WalletCurrency.Btc:
-      if (onChain && pending) return <OnchainIcon color={colors.textDisabled} />
-      if (onChain && !pending) return <OnchainIcon color={colors.accent} />
-      return <LightningIcon color={colors.accent} />
+      if (onChain && pending) return <OnchainIcon color={colors.textDisabled} />;
+      if (onChain && !pending) return <OnchainIcon color={colors.accent} />;
+      return <LightningIcon color={colors.accent} />;
     case WalletCurrency.Usd:
-      return <DollarIcon color={colors.accent} />
+      return <DollarIcon color={colors.accent} />;
     default:
-      return <View />
+      return <View />;
   }
-}
+};

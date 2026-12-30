@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react-native"
+import { act, renderHook } from '@testing-library/react-native';
 
 import {
   getSendFaultMode,
@@ -7,51 +7,51 @@ import {
   SendFaultMode,
   setSendFaultMode,
   useSendFaultMode,
-} from "@app/config/send-fault-injection"
+} from '@app/config/send-fault-injection';
 
-const globals = global as unknown as { __DEV__: boolean }
+const globals = global as unknown as { __DEV__: boolean };
 
-describe("send fault injection", () => {
+describe('send fault injection', () => {
   beforeEach(() => {
-    resetSendFaultModeForTests()
-    globals.__DEV__ = true
-  })
+    resetSendFaultModeForTests();
+    globals.__DEV__ = true;
+  });
 
   afterAll(() => {
-    globals.__DEV__ = true
-  })
+    globals.__DEV__ = true;
+  });
 
-  it("starts off", () => {
-    expect(getSendFaultMode()).toBe(SendFaultMode.Off)
-  })
+  it('starts off', () => {
+    expect(getSendFaultMode()).toBe(SendFaultMode.Off);
+  });
 
-  it("offers every way to break a send", () => {
+  it('offers every way to break a send', () => {
     expect(SEND_FAULT_MODES).toEqual([
       SendFaultMode.Off,
       SendFaultMode.DropAnswer,
       SendFaultMode.FailBeforeSend,
       SendFaultMode.SlowThenDrop,
       SendFaultMode.HistoryDown,
-    ])
-  })
+    ]);
+  });
 
-  it("breaks sends as the switch says, and tells the screen", () => {
-    const { result } = renderHook(() => useSendFaultMode())
+  it('breaks sends as the switch says, and tells the screen', () => {
+    const { result } = renderHook(() => useSendFaultMode());
 
-    act(() => setSendFaultMode(SendFaultMode.DropAnswer))
+    act(() => setSendFaultMode(SendFaultMode.DropAnswer));
 
-    expect(getSendFaultMode()).toBe(SendFaultMode.DropAnswer)
-    expect(result.current).toBe(SendFaultMode.DropAnswer)
-  })
+    expect(getSendFaultMode()).toBe(SendFaultMode.DropAnswer);
+    expect(result.current).toBe(SendFaultMode.DropAnswer);
+  });
 
-  it("never breaks a send in a release build, whatever the switch held", () => {
-    setSendFaultMode(SendFaultMode.DropAnswer)
-    globals.__DEV__ = false
+  it('never breaks a send in a release build, whatever the switch held', () => {
+    setSendFaultMode(SendFaultMode.DropAnswer);
+    globals.__DEV__ = false;
 
-    setSendFaultMode(SendFaultMode.FailBeforeSend)
+    setSendFaultMode(SendFaultMode.FailBeforeSend);
 
-    expect(getSendFaultMode()).toBe(SendFaultMode.Off)
-    globals.__DEV__ = true
-    expect(getSendFaultMode()).toBe(SendFaultMode.DropAnswer)
-  })
-})
+    expect(getSendFaultMode()).toBe(SendFaultMode.Off);
+    globals.__DEV__ = true;
+    expect(getSendFaultMode()).toBe(SendFaultMode.DropAnswer);
+  });
+});

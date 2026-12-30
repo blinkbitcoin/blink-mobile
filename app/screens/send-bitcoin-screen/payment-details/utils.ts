@@ -1,4 +1,4 @@
-import { WalletCurrency } from "@app/graphql/generated"
+import { WalletCurrency } from '@app/graphql/generated';
 import {
   BtcMoneyAmount,
   DisplayCurrency,
@@ -9,8 +9,8 @@ import {
   toBtcMoneyAmount,
   toDisplayAmount,
   toUsdMoneyAmount,
-} from "@app/types/amounts"
-import { PaymentType } from "@blinkbitcoin/blink-client"
+} from '@app/types/amounts';
+import { PaymentType } from '@blinkbitcoin/blink-client';
 
 import {
   AmountInvalidReason,
@@ -18,7 +18,7 @@ import {
   ConvertMoneyAmount,
   LimitType,
   PaymentDetail,
-} from "./index.types"
+} from './index.types';
 
 /**
  * Hands a payment detail the converter the screen now has.
@@ -36,30 +36,28 @@ export const withConvertMoneyAmount = <T extends WalletCurrency>(
   convertMoneyAmount: ConvertMoneyAmount,
   displayCurrency: string,
 ): PaymentDetail<T> => {
-  const { unitOfAccountAmount, settlementAmount, isSendingMax, setAmount } = paymentDetail
+  const { unitOfAccountAmount, settlementAmount, isSendingMax, setAmount } = paymentDetail;
   const isAmountInOtherDisplayCurrency =
     moneyAmountIsCurrencyType(unitOfAccountAmount, DisplayCurrency) &&
-    unitOfAccountAmount.currencyCode !== displayCurrency
+    unitOfAccountAmount.currencyCode !== displayCurrency;
   if (!isAmountInOtherDisplayCurrency || !setAmount) {
-    return paymentDetail.setConvertMoneyAmount(convertMoneyAmount)
+    return paymentDetail.setConvertMoneyAmount(convertMoneyAmount);
   }
 
   const isSettlementCarried =
     settlementAmount.amount > 0 &&
-    Number.isFinite(convertMoneyAmount(settlementAmount, WalletCurrency.Btc).amount)
+    Number.isFinite(convertMoneyAmount(settlementAmount, WalletCurrency.Btc).amount);
   if (isSettlementCarried) {
-    return setAmount(settlementAmount, isSendingMax).setConvertMoneyAmount(
-      convertMoneyAmount,
-    )
+    return setAmount(settlementAmount, isSendingMax).setConvertMoneyAmount(convertMoneyAmount);
   }
 
-  const cleared = setAmount(toBtcMoneyAmount(0)).setConvertMoneyAmount(convertMoneyAmount)
+  const cleared = setAmount(toBtcMoneyAmount(0)).setConvertMoneyAmount(convertMoneyAmount);
   const zeroInDisplayCurrency = toDisplayAmount({
     amount: 0,
     currencyCode: displayCurrency,
-  })
-  return cleared.setAmount?.(zeroInDisplayCurrency) ?? cleared
-}
+  });
+  return cleared.setAmount?.(zeroInDisplayCurrency) ?? cleared;
+};
 
 export const isValidAmount = ({
   paymentDetail,
@@ -68,30 +66,30 @@ export const isValidAmount = ({
   withdrawalLimits,
   intraledgerLimits,
 }: {
-  paymentDetail?: PaymentDetail<WalletCurrency>
-  usdWalletAmount: UsdMoneyAmount
-  btcWalletAmount: BtcMoneyAmount
+  paymentDetail?: PaymentDetail<WalletCurrency>;
+  usdWalletAmount: UsdMoneyAmount;
+  btcWalletAmount: BtcMoneyAmount;
   withdrawalLimits?: readonly {
-    readonly __typename: "OneDayAccountLimit"
-    readonly totalLimit: number
-    readonly remainingLimit?: number | null
-    readonly interval?: number | null
-  }[]
+    readonly __typename: 'OneDayAccountLimit';
+    readonly totalLimit: number;
+    readonly remainingLimit?: number | null;
+    readonly interval?: number | null;
+  }[];
   intraledgerLimits?: readonly {
-    readonly __typename: "OneDayAccountLimit"
-    readonly totalLimit: number
-    readonly remainingLimit?: number | null
-    readonly interval?: number | null
-  }[]
+    readonly __typename: 'OneDayAccountLimit';
+    readonly totalLimit: number;
+    readonly remainingLimit?: number | null;
+    readonly interval?: number | null;
+  }[];
 }): AmountStatus => {
   if (!paymentDetail || !isNonZeroMoneyAmount(paymentDetail.settlementAmount)) {
     return {
       validAmount: false,
       invalidReason: AmountInvalidReason.NoAmount,
-    } as const
+    } as const;
   }
 
-  const settlementAmount = paymentDetail.settlementAmount
+  const settlementAmount = paymentDetail.settlementAmount;
   if (
     moneyAmountIsCurrencyType(settlementAmount, WalletCurrency.Btc) &&
     greaterThan({
@@ -103,7 +101,7 @@ export const isValidAmount = ({
       validAmount: false,
       invalidReason: AmountInvalidReason.InsufficientBalance,
       balance: btcWalletAmount,
-    }
+    };
   }
 
   if (
@@ -117,19 +115,19 @@ export const isValidAmount = ({
       validAmount: false,
       invalidReason: AmountInvalidReason.InsufficientBalance,
       balance: usdWalletAmount,
-    }
+    };
   }
 
   const usdAmount = paymentDetail.convertMoneyAmount(
     paymentDetail.unitOfAccountAmount,
     WalletCurrency.Usd,
-  )
+  );
 
   if (paymentDetail.paymentType === PaymentType.Intraledger) {
     for (const intraledgerLimit of intraledgerLimits || []) {
       const remainingIntraledgerLimit = intraledgerLimit.remainingLimit
         ? toUsdMoneyAmount(intraledgerLimit.remainingLimit)
-        : undefined
+        : undefined;
       if (
         remainingIntraledgerLimit &&
         greaterThan({
@@ -142,14 +140,14 @@ export const isValidAmount = ({
           invalidReason: AmountInvalidReason.InsufficientLimit,
           remainingLimit: remainingIntraledgerLimit,
           limitType: LimitType.Intraledger,
-        }
+        };
       }
     }
   } else {
     for (const withdrawalLimit of withdrawalLimits || []) {
       const remainingWithdrawalLimit = withdrawalLimit.remainingLimit
         ? toUsdMoneyAmount(withdrawalLimit.remainingLimit)
-        : undefined
+        : undefined;
       if (
         remainingWithdrawalLimit &&
         greaterThan({
@@ -162,12 +160,12 @@ export const isValidAmount = ({
           invalidReason: AmountInvalidReason.InsufficientLimit,
           remainingLimit: remainingWithdrawalLimit,
           limitType: LimitType.Withdrawal,
-        }
+        };
       }
     }
   }
 
   return {
     validAmount: true,
-  }
-}
+  };
+};

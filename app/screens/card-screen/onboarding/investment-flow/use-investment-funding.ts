@@ -1,15 +1,15 @@
-import * as React from "react"
+import * as React from 'react';
 
-import { WalletCurrency } from "@app/graphql/generated"
-import { usePriceConversion } from "@app/hooks"
-import { useSendWallets } from "@app/screens/send-bitcoin-screen/hooks/use-send-wallets"
-import { toUsdMoneyAmount, toWalletAmount } from "@app/types/amounts"
+import { WalletCurrency } from '@app/graphql/generated';
+import { usePriceConversion } from '@app/hooks';
+import { useSendWallets } from '@app/screens/send-bitcoin-screen/hooks/use-send-wallets';
+import { toUsdMoneyAmount, toWalletAmount } from '@app/types/amounts';
 
-import { type InvestmentFunding, resolveInvestmentFunding } from "./investment-terms"
+import { type InvestmentFunding, resolveInvestmentFunding } from './investment-terms';
 
 /** Wallet balances are integers in their currency's minor unit; the agreement is written
  *  in whole dollars. */
-const CENTS_PER_USD = 100
+const CENTS_PER_USD = 100;
 
 /**
  * What the investor holds against what they signed for.
@@ -30,47 +30,46 @@ export const useInvestmentFunding = (
   totalUsd: number,
 ): InvestmentFunding & {
   /** The wallet the balance is read from, so the shortfall can be named after it. */
-  balanceCurrency: WalletCurrency
+  balanceCurrency: WalletCurrency;
   /** That wallet's id, for the send flow to pay from; none while no wallet is offered. */
-  balanceWalletId: string | undefined
-  isLoading: boolean
+  balanceWalletId: string | undefined;
+  isLoading: boolean;
 } => {
-  const { convertMoneyAmount } = usePriceConversion()
-  const { wallets, btcWallet, loading } = useSendWallets()
+  const { convertMoneyAmount } = usePriceConversion();
+  const { wallets, btcWallet, loading } = useSendWallets();
 
   /** The fullest wallet, which one it is, and the two together. With nothing held the
    *  bitcoin wallet is named, as the one a deposit lands in. */
   const { largestWalletUsd, largestWallet, combinedUsd } = React.useMemo(() => {
     const empty: {
-      largestWalletUsd: number
-      largestWallet: { id: string; walletCurrency: WalletCurrency } | undefined
-      combinedUsd: number
-    } = { largestWalletUsd: 0, largestWallet: btcWallet, combinedUsd: 0 }
-    if (!convertMoneyAmount || !wallets) return empty
+      largestWalletUsd: number;
+      largestWallet: { id: string; walletCurrency: WalletCurrency } | undefined;
+      combinedUsd: number;
+    } = { largestWalletUsd: 0, largestWallet: btcWallet, combinedUsd: 0 };
+    if (!convertMoneyAmount || !wallets) return empty;
 
     return wallets.reduce((funding, wallet) => {
       const balance = toWalletAmount({
         amount: wallet.balance,
         currency: wallet.walletCurrency,
-      })
-      const balanceUsd =
-        convertMoneyAmount(balance, WalletCurrency.Usd).amount / CENTS_PER_USD
-      const isFullest = balanceUsd > funding.largestWalletUsd
+      });
+      const balanceUsd = convertMoneyAmount(balance, WalletCurrency.Usd).amount / CENTS_PER_USD;
+      const isFullest = balanceUsd > funding.largestWalletUsd;
       return {
         largestWalletUsd: isFullest ? balanceUsd : funding.largestWalletUsd,
         largestWallet: isFullest ? wallet : funding.largestWallet,
         combinedUsd: funding.combinedUsd + balanceUsd,
-      }
-    }, empty)
-  }, [wallets, btcWallet, convertMoneyAmount])
+      };
+    }, empty);
+  }, [wallets, btcWallet, convertMoneyAmount]);
 
   return {
     ...resolveInvestmentFunding({ largestWalletUsd, combinedUsd, totalUsd }),
     balanceCurrency: largestWallet?.walletCurrency ?? WalletCurrency.Btc,
     balanceWalletId: largestWallet?.id,
     isLoading: !convertMoneyAmount || loading,
-  }
-}
+  };
+};
 
 /**
  * What the investment comes to in satoshis at today's price, which is what an invoice is
@@ -87,14 +86,12 @@ export const useInvestmentFunding = (
  * computed.
  */
 export const useInvestmentSats = (totalUsd: number): number => {
-  const { convertMoneyAmount } = usePriceConversion()
+  const { convertMoneyAmount } = usePriceConversion();
 
   return React.useMemo(() => {
-    if (!convertMoneyAmount) return 0
+    if (!convertMoneyAmount) return 0;
 
-    return convertMoneyAmount(
-      toUsdMoneyAmount(totalUsd * CENTS_PER_USD),
-      WalletCurrency.Btc,
-    ).amount
-  }, [totalUsd, convertMoneyAmount])
-}
+    return convertMoneyAmount(toUsdMoneyAmount(totalUsd * CENTS_PER_USD), WalletCurrency.Btc)
+      .amount;
+  }, [totalUsd, convertMoneyAmount]);
+};

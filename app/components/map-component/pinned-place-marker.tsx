@@ -1,9 +1,9 @@
-import React from "react"
-import { View } from "react-native"
-import { Marker } from "react-native-maps"
+import React from 'react';
+import { View } from 'react-native';
+import { Marker } from 'react-native-maps';
 
-import { LatLng } from "@app/btcmap"
-import { makeStyles } from "@rn-vui/themed"
+import { LatLng } from '@app/btcmap';
+import { makeStyles } from '@rn-vui/themed';
 
 import {
   OUTLINED_PIN_ANCHOR,
@@ -11,12 +11,12 @@ import {
   OUTLINED_PIN_WIDTH,
   PinShape,
   useNewPlacePinColors,
-} from "./pin-shape"
-import { useMarkerSettle } from "./use-marker-settle"
+} from './pin-shape';
+import { useMarkerSettle } from './use-marker-settle';
 
 type Props = {
-  coordinate: LatLng
-}
+  coordinate: LatLng;
+};
 
 /**
  * The new place's pin once Continue has fixed where it is.
@@ -32,9 +32,9 @@ type Props = {
  * place has no category on the map until BTC Map has reviewed it.
  */
 export const PinnedPlaceMarker: React.FC<Props> = ({ coordinate }) => {
-  const styles = useStyles()
-  const { color, outlineColor } = useNewPlacePinColors()
-  const { markerRef, tracksViewChanges } = useMarkerSettle(color)
+  const styles = useStyles();
+  const { color, outlineColor } = useNewPlacePinColors();
+  const { markerRef, tracksViewChanges } = useMarkerSettle(color);
 
   return (
     <Marker
@@ -50,12 +50,12 @@ export const PinnedPlaceMarker: React.FC<Props> = ({ coordinate }) => {
         <PinShape color={color} outlineColor={outlineColor} />
       </View>
     </Marker>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   pin: {
     width: OUTLINED_PIN_WIDTH,
     height: OUTLINED_PIN_HEIGHT,
   },
-}))
+}));

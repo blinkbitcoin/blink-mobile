@@ -1,22 +1,22 @@
-import React from "react"
-import { Linking } from "react-native"
-import { useTheme } from "@rn-vui/themed"
+import React from 'react';
+import { Linking } from 'react-native';
+import { useTheme } from '@rn-vui/themed';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { getDonationButtonUrl } from "@app/utils/pay-links"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { getDonationButtonUrl } from '@app/utils/pay-links';
 
-import { SettingsRow } from "../row"
-import { usePayLinks } from "./use-pay-links"
+import { SettingsRow } from '../row';
+import { usePayLinks } from './use-pay-links';
 
 export const AccountDonationButton: React.FC = () => {
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const { username, loading } = usePayLinks()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const { username, loading } = usePayLinks();
 
-  if (!username) return null
+  if (!username) return null;
 
   return (
     <SettingsRow
@@ -25,8 +25,8 @@ export const AccountDonationButton: React.FC = () => {
       leftGaloyIcon="donation-button"
       rightIcon={<GaloyIcon name="arrow-square-out" size={20} color={colors.accent} />}
       action={() => {
-        Linking.openURL(getDonationButtonUrl(username))
+        Linking.openURL(getDonationButtonUrl(username));
       }}
     />
-  )
-}
+  );
+};

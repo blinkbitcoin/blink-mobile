@@ -1,1 +1,1 @@
-export * from "./contextual-info"
+export * from './contextual-info';

@@ -1,37 +1,37 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState } from 'react';
 
 type UseCountdownReturn = {
-  remainingSeconds: number | null
-  isExpired: boolean
-}
+  remainingSeconds: number | null;
+  isExpired: boolean;
+};
 
 export const useCountdown = (expiresAt: Date | null): UseCountdownReturn => {
-  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null)
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
 
   useEffect(() => {
     if (!expiresAt) {
-      setRemainingSeconds(null)
-      return
+      setRemainingSeconds(null);
+      return;
     }
 
     const tick = () => {
-      const remaining = Math.floor((expiresAt.getTime() - Date.now()) / 1000)
+      const remaining = Math.floor((expiresAt.getTime() - Date.now()) / 1000);
       if (remaining >= 0) {
-        setRemainingSeconds(remaining)
+        setRemainingSeconds(remaining);
       } else {
-        setRemainingSeconds(0)
-        clearInterval(intervalId)
+        setRemainingSeconds(0);
+        clearInterval(intervalId);
       }
-    }
+    };
 
-    const intervalId = setInterval(tick, 1000)
-    tick()
+    const intervalId = setInterval(tick, 1000);
+    tick();
 
-    return () => clearInterval(intervalId)
-  }, [expiresAt])
+    return () => clearInterval(intervalId);
+  }, [expiresAt]);
 
   return {
     remainingSeconds,
     isExpired: remainingSeconds === 0,
-  }
-}
+  };
+};

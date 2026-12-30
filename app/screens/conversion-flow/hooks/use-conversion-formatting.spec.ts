@@ -1,69 +1,69 @@
-import { renderHook } from "@testing-library/react-hooks"
+import { renderHook } from '@testing-library/react-hooks';
 
-import { useConversionFormatting } from "@app/screens/conversion-flow/hooks/use-conversion-formatting"
-import { ConvertInputType } from "@app/components/transfer-amount-input"
-import { WalletCurrency } from "@app/graphql/generated"
-import { DisplayCurrency } from "@app/types/amounts"
+import { useConversionFormatting } from '@app/screens/conversion-flow/hooks/use-conversion-formatting';
+import { ConvertInputType } from '@app/components/transfer-amount-input';
+import { WalletCurrency } from '@app/graphql/generated';
+import { DisplayCurrency } from '@app/types/amounts';
 
-describe("useConversionFormatting", () => {
-  const mockGetCurrencySymbol = jest.fn()
+describe('useConversionFormatting', () => {
+  const mockGetCurrencySymbol = jest.fn();
 
   const defaultInputValues = {
-    formattedAmount: "",
+    formattedAmount: '',
     fromInput: {
       id: ConvertInputType.FROM,
       currency: WalletCurrency.Btc,
-      formattedAmount: "",
+      formattedAmount: '',
       isFocused: false,
-      amount: { amount: 0, currency: WalletCurrency.Btc, currencyCode: "SAT" },
+      amount: { amount: 0, currency: WalletCurrency.Btc, currencyCode: 'SAT' },
     },
     toInput: {
       id: ConvertInputType.TO,
       currency: WalletCurrency.Usd,
-      formattedAmount: "",
+      formattedAmount: '',
       isFocused: false,
-      amount: { amount: 0, currency: WalletCurrency.Usd, currencyCode: "USD" },
+      amount: { amount: 0, currency: WalletCurrency.Usd, currencyCode: 'USD' },
     },
     currencyInput: {
       id: ConvertInputType.CURRENCY,
       currency: DisplayCurrency,
-      formattedAmount: "",
+      formattedAmount: '',
       isFocused: false,
-      amount: { amount: 0, currency: DisplayCurrency, currencyCode: "USD" },
+      amount: { amount: 0, currency: DisplayCurrency, currencyCode: 'USD' },
     },
-  }
+  };
 
   const defaultInputFormattedValues = {
-    formattedAmount: "100",
+    formattedAmount: '100',
     fromInput: {
       id: ConvertInputType.FROM,
       currency: WalletCurrency.Btc,
-      formattedAmount: "1,000 sats",
+      formattedAmount: '1,000 sats',
       isFocused: false,
-      amount: { amount: 1000, currency: WalletCurrency.Btc, currencyCode: "SAT" },
+      amount: { amount: 1000, currency: WalletCurrency.Btc, currencyCode: 'SAT' },
     },
     toInput: {
       id: ConvertInputType.TO,
       currency: WalletCurrency.Usd,
-      formattedAmount: "$10.00",
+      formattedAmount: '$10.00',
       isFocused: false,
-      amount: { amount: 1000, currency: WalletCurrency.Usd, currencyCode: "USD" },
+      amount: { amount: 1000, currency: WalletCurrency.Usd, currencyCode: 'USD' },
     },
     currencyInput: {
       id: ConvertInputType.CURRENCY,
       currency: DisplayCurrency,
-      formattedAmount: "$10.00",
+      formattedAmount: '$10.00',
       isFocused: false,
-      amount: { amount: 1000, currency: DisplayCurrency, currencyCode: "USD" },
+      amount: { amount: 1000, currency: DisplayCurrency, currencyCode: 'USD' },
     },
-  }
+  };
 
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockGetCurrencySymbol.mockReturnValue("$")
-  })
+    jest.clearAllMocks();
+    mockGetCurrencySymbol.mockReturnValue('$');
+  });
 
-  it("returns formatted value when not typing", () => {
+  it('returns formatted value when not typing', () => {
     const { result } = renderHook(() =>
       useConversionFormatting({
         inputValues: defaultInputValues,
@@ -74,13 +74,13 @@ describe("useConversionFormatting", () => {
         displayCurrency: DisplayCurrency,
         getCurrencySymbol: mockGetCurrencySymbol,
       }),
-    )
+    );
 
-    expect(result.current.renderValue(ConvertInputType.FROM)).toBe("1,000 sats")
-  })
+    expect(result.current.renderValue(ConvertInputType.FROM)).toBe('1,000 sats');
+  });
 
-  it("returns typed value when typing for specific input", () => {
-    mockGetCurrencySymbol.mockReturnValue("$")
+  it('returns typed value when typing for specific input', () => {
+    mockGetCurrencySymbol.mockReturnValue('$');
     const { result } = renderHook(() =>
       useConversionFormatting({
         inputValues: defaultInputValues,
@@ -91,12 +91,12 @@ describe("useConversionFormatting", () => {
         displayCurrency: DisplayCurrency,
         getCurrencySymbol: mockGetCurrencySymbol,
       }),
-    )
+    );
 
-    expect(result.current.renderValue(ConvertInputType.TO)).toBe("$100")
-  })
+    expect(result.current.renderValue(ConvertInputType.TO)).toBe('$100');
+  });
 
-  it("returns BTC value with SAT suffix when typing BTC", () => {
+  it('returns BTC value with SAT suffix when typing BTC', () => {
     const { result } = renderHook(() =>
       useConversionFormatting({
         inputValues: defaultInputValues,
@@ -107,12 +107,12 @@ describe("useConversionFormatting", () => {
         displayCurrency: DisplayCurrency,
         getCurrencySymbol: mockGetCurrencySymbol,
       }),
-    )
+    );
 
-    expect(result.current.renderValue(ConvertInputType.FROM)).toBe("100 SAT")
-  })
+    expect(result.current.renderValue(ConvertInputType.FROM)).toBe('100 SAT');
+  });
 
-  it("returns empty string when no formatted amount", () => {
+  it('returns empty string when no formatted amount', () => {
     const { result } = renderHook(() =>
       useConversionFormatting({
         inputValues: defaultInputValues,
@@ -123,13 +123,13 @@ describe("useConversionFormatting", () => {
         displayCurrency: DisplayCurrency,
         getCurrencySymbol: mockGetCurrencySymbol,
       }),
-    )
+    );
 
-    expect(result.current.renderValue(ConvertInputType.FROM)).toBe("")
-  })
+    expect(result.current.renderValue(ConvertInputType.FROM)).toBe('');
+  });
 
-  it("returns caret selection at end when no BTC suffix", () => {
-    mockGetCurrencySymbol.mockReturnValue("$")
+  it('returns caret selection at end when no BTC suffix', () => {
+    mockGetCurrencySymbol.mockReturnValue('$');
     const { result } = renderHook(() =>
       useConversionFormatting({
         inputValues: defaultInputValues,
@@ -140,14 +140,14 @@ describe("useConversionFormatting", () => {
         displayCurrency: DisplayCurrency,
         getCurrencySymbol: mockGetCurrencySymbol,
       }),
-    )
+    );
 
-    const selection = result.current.caretSelectionFor(ConvertInputType.TO)
-    expect(selection.start).toBe(4)
-    expect(selection.end).toBe(4)
-  })
+    const selection = result.current.caretSelectionFor(ConvertInputType.TO);
+    expect(selection.start).toBe(4);
+    expect(selection.end).toBe(4);
+  });
 
-  it("returns caret selection before BTC suffix", () => {
+  it('returns caret selection before BTC suffix', () => {
     const { result } = renderHook(() =>
       useConversionFormatting({
         inputValues: defaultInputValues,
@@ -158,14 +158,14 @@ describe("useConversionFormatting", () => {
         displayCurrency: DisplayCurrency,
         getCurrencySymbol: mockGetCurrencySymbol,
       }),
-    )
+    );
 
-    const selection = result.current.caretSelectionFor(ConvertInputType.FROM)
-    expect(selection.start).toBe(3)
-    expect(selection.end).toBe(3)
-  })
+    const selection = result.current.caretSelectionFor(ConvertInputType.FROM);
+    expect(selection.start).toBe(3);
+    expect(selection.end).toBe(3);
+  });
 
-  it("returns typed value when lockFormattingInputId matches", () => {
+  it('returns typed value when lockFormattingInputId matches', () => {
     const { result } = renderHook(() =>
       useConversionFormatting({
         inputValues: defaultInputValues,
@@ -176,8 +176,8 @@ describe("useConversionFormatting", () => {
         displayCurrency: DisplayCurrency,
         getCurrencySymbol: mockGetCurrencySymbol,
       }),
-    )
+    );
 
-    expect(result.current.renderValue(ConvertInputType.CURRENCY)).toBe("$100")
-  })
-})
+    expect(result.current.renderValue(ConvertInputType.CURRENCY)).toBe('$100');
+  });
+});

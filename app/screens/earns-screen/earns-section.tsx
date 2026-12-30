@@ -1,62 +1,58 @@
-import * as React from "react"
-import { useState } from "react"
-import { Text, useWindowDimensions, View, Alert } from "react-native"
-import { HeaderTitle } from "@react-navigation/elements"
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
-import { TouchableOpacity } from "react-native-gesture-handler"
-import { useSharedValue } from "react-native-reanimated"
-import Carousel from "react-native-reanimated-carousel"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { PaginationItem } from "@app/components/pagination"
-import { useLevel } from "@app/graphql/level-context"
-import { useIsSelfCustodialAccount } from "@app/hooks/use-is-self-custodial-account"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RouteProp, useIsFocused, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { Button } from "@rn-vui/base"
-import { Colors, makeStyles, useTheme } from "@rn-vui/themed"
-import { fonts } from "@app/rne-theme/fonts"
+import * as React from 'react';
+import { useState } from 'react';
+import { Text, useWindowDimensions, View, Alert } from 'react-native';
+import { HeaderTitle } from '@react-navigation/elements';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import { useSharedValue } from 'react-native-reanimated';
+import Carousel from 'react-native-reanimated-carousel';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { PaginationItem } from '@app/components/pagination';
+import { useLevel } from '@app/graphql/level-context';
+import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RouteProp, useIsFocused, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Button } from '@rn-vui/base';
+import { Colors, makeStyles, useTheme } from '@rn-vui/themed';
+import { fonts } from '@app/rne-theme/fonts';
 
-import { Screen } from "../../components/screen"
-import type { RootStackParamList } from "../../navigation/stack-param-lists"
-import { useQuizServer } from "../earns-map-screen/use-quiz-server"
-import { SVGs } from "./earn-svg-factory"
-import {
-  augmentCardWithGqlData,
-  getCardsFromSection,
-  getQuizQuestionsContent,
-} from "./helpers"
+import { Screen } from '../../components/screen';
+import type { RootStackParamList } from '../../navigation/stack-param-lists';
+import { useQuizServer } from '../earns-map-screen/use-quiz-server';
+import { SVGs } from './earn-svg-factory';
+import { augmentCardWithGqlData, getCardsFromSection, getQuizQuestionsContent } from './helpers';
 
 export type QuizQuestion = {
-  id: string
-  title: string
-  text: string
-  question: string
-  answers: string[]
-  feedback: string[]
-  amount: number
-  completed: boolean
-  notBefore: Date | undefined
-}
+  id: string;
+  title: string;
+  text: string;
+  question: string;
+  answers: string[];
+  feedback: string[];
+  amount: number;
+  completed: boolean;
+  notBefore: Date | undefined;
+};
 
-export type QuizQuestionContent = Omit<QuizQuestion, "amount" | "completed" | "notBefore">
+export type QuizQuestionContent = Omit<QuizQuestion, 'amount' | 'completed' | 'notBefore'>;
 
 export type QuizQuestionForSectionScreen = QuizQuestion & {
-  enabled: boolean
-  nonEnabledMessage: string
-}
+  enabled: boolean;
+  nonEnabledMessage: string;
+};
 
 export type QuizSectionContent = {
   section: {
-    id: string
-    title: string
-  }
-  content: QuizQuestionContent[]
-}
+    id: string;
+    title: string;
+  };
+  content: QuizQuestionContent[];
+};
 
 const useStyles = makeStyles(({ colors }, { screenWidth }: { screenWidth: number }) => ({
   container: {
-    alignItems: "center",
+    alignItems: 'center',
     flex: 1,
   },
   buttonStyleDisabled: {
@@ -88,7 +84,7 @@ const useStyles = makeStyles(({ colors }, { screenWidth }: { screenWidth: number
     fontFamily: fonts.bold,
     height: 72,
     marginHorizontal: 24,
-    textAlign: "center",
+    textAlign: 'center',
   },
 
   svgContainer: { paddingVertical: 12 },
@@ -115,54 +111,54 @@ const useStyles = makeStyles(({ colors }, { screenWidth }: { screenWidth: number
   },
 
   unlock: {
-    alignSelf: "center",
+    alignSelf: 'center',
     color: colors.staticWhite,
     fontSize: 16,
     fontFamily: fonts.bold,
-    textAlign: "center",
+    textAlign: 'center',
   },
 
   unlockQuestion: {
     fontFamily: fonts.regular,
-    alignSelf: "center",
+    alignSelf: 'center',
     color: colors.staticWhite,
     fontSize: 16,
     paddingTop: 18,
   },
   paginationContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     width: 100,
-    alignSelf: "center",
-    position: "absolute",
+    alignSelf: 'center',
+    position: 'absolute',
     bottom: 40,
   },
-}))
+}));
 
 const convertToQuizQuestionForSectionScreen = (
   cards: QuizQuestion[],
 ): QuizQuestionForSectionScreen[] => {
-  let allPreviousFulfilled = true
-  let nonEnabledMessage = ""
+  let allPreviousFulfilled = true;
+  let nonEnabledMessage = '';
 
   return cards.map((card) => {
-    const newCard = { ...card, enabled: allPreviousFulfilled, nonEnabledMessage }
+    const newCard = { ...card, enabled: allPreviousFulfilled, nonEnabledMessage };
 
     if (!newCard.completed && allPreviousFulfilled) {
-      allPreviousFulfilled = false
-      nonEnabledMessage = newCard.title
+      allPreviousFulfilled = false;
+      nonEnabledMessage = newCard.title;
     }
 
-    return newCard
-  })
-}
+    return newCard;
+  });
+};
 
 type Props = {
-  route: RouteProp<RootStackParamList, "earnsSection">
-}
+  route: RouteProp<RootStackParamList, 'earnsSection'>;
+};
 
 // The header sits on the section's fixed blue backdrop, so it never inverts.
-const earnsHeaderTitleStyle = { fontFamily: fonts.bold, fontSize: 18 }
+const earnsHeaderTitleStyle = { fontFamily: fonts.bold, fontSize: 18 };
 
 const renderEarnsHeaderTitle = (props: { children: string; tintColor?: string }) => (
   <HeaderTitle
@@ -170,65 +166,64 @@ const renderEarnsHeaderTitle = (props: { children: string; tintColor?: string })
     maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
     style={earnsHeaderTitleStyle}
   />
-)
+);
 
 export const earnSectionHeaderOptions = (colors: Colors) => ({
   headerStyle: { backgroundColor: colors.staticBlue },
   headerTintColor: colors.staticWhite,
   headerTitle: renderEarnsHeaderTitle,
-})
+});
 
 export const EarnSection = ({ route }: Props) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const { width: screenWidth } = useWindowDimensions()
-  const styles = useStyles({ screenWidth })
+  } = useTheme();
+  const { width: screenWidth } = useWindowDimensions();
+  const styles = useStyles({ screenWidth });
 
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList, "earnsSection">>()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'earnsSection'>>();
 
-  const { isAtLeastLevelOne } = useLevel()
-  const isSelfCustodial = useIsSelfCustodialAccount()
+  const { isAtLeastLevelOne } = useLevel();
+  const isSelfCustodial = useIsSelfCustodialAccount();
 
-  const { LL } = useI18nContext()
-  const quizQuestionsContent = getQuizQuestionsContent({ LL })
+  const { LL } = useI18nContext();
+  const quizQuestionsContent = getQuizQuestionsContent({ LL });
 
-  const { quizServerData } = useQuizServer()
+  const { quizServerData } = useQuizServer();
 
-  const { section, isAvailable } = route.params
+  const { section, isAvailable } = route.params;
 
   const cardsOnSection = getCardsFromSection({
     section,
     quizQuestionsContent,
-  })
+  });
 
   const cards: QuizQuestionForSectionScreen[] = convertToQuizQuestionForSectionScreen(
     cardsOnSection.map((card) => augmentCardWithGqlData({ card, quizServerData })),
-  )
+  );
 
-  const itemIndex = cards.findIndex((item) => !item.completed)
-  const [firstItem] = useState(itemIndex >= 0 ? itemIndex : 0)
-  const progressValue = useSharedValue<number>(0)
+  const itemIndex = cards.findIndex((item) => !item.completed);
+  const [firstItem] = useState(itemIndex >= 0 ? itemIndex : 0);
+  const progressValue = useSharedValue<number>(0);
 
-  const isCompleted = cards.every((item) => item.completed)
-  const [initialIsCompleted] = useState(isCompleted)
+  const isCompleted = cards.every((item) => item.completed);
+  const [initialIsCompleted] = useState(isCompleted);
 
-  const sectionTitle = LL.EarnScreen.earnSections[section].title()
+  const sectionTitle = LL.EarnScreen.earnSections[section].title();
 
-  const isFocused = useIsFocused()
+  const isFocused = useIsFocused();
 
   if (initialIsCompleted === false && isCompleted && isFocused) {
-    navigation.navigate("sectionCompleted", {
+    navigation.navigate('sectionCompleted', {
       amount: cards.reduce((acc, item) => item.amount + acc, 0),
       sectionTitle,
       isAvailable,
-    })
+    });
   }
 
   React.useEffect(() => {
-    navigation.setOptions({ title: sectionTitle })
-  }, [navigation, sectionTitle])
+    navigation.setOptions({ title: sectionTitle });
+  }, [navigation, sectionTitle]);
 
   const open = async (id: string) => {
     /**
@@ -239,20 +234,19 @@ export const EarnSection = ({ route }: Props) => {
       Alert.alert(LL.EarnScreen.registerTitle(), LL.EarnScreen.registerContent(), [
         {
           text: LL.common.cancel(),
-          onPress: () => console.log("Cancel Pressed"),
-          style: "cancel",
+          onPress: () => console.log('Cancel Pressed'),
+          style: 'cancel',
         },
         {
-          text: "OK",
-          onPress: () =>
-            navigation.navigate("acceptTermsAndConditions", { flow: "phone" }),
+          text: 'OK',
+          onPress: () => navigation.navigate('acceptTermsAndConditions', { flow: 'phone' }),
         },
-      ])
-      return
+      ]);
+      return;
     }
 
-    navigation.navigate("earnsQuiz", { id, isAvailable })
-  }
+    navigation.navigate('earnsQuiz', { id, isAvailable });
+  };
 
   const CardItem = ({ item }: { item: QuizQuestionForSectionScreen }) => {
     return (
@@ -263,9 +257,7 @@ export const EarnSection = ({ route }: Props) => {
             activeOpacity={0.9}
             disabled={!item.enabled}
           >
-            <View style={styles.svgContainer}>
-              {SVGs({ name: item.id, width: screenWidth })}
-            </View>
+            <View style={styles.svgContainer}>{SVGs({ name: item.id, width: screenWidth })}</View>
           </TouchableOpacity>
           <View>
             <Text
@@ -281,9 +273,7 @@ export const EarnSection = ({ route }: Props) => {
               disabled={!item.enabled}
               disabledStyle={styles.buttonStyleDisabled}
               disabledTitleStyle={styles.titleStyleDisabled}
-              buttonStyle={
-                item.completed ? styles.buttonStyleFulfilled : styles.textButton
-              }
+              buttonStyle={item.completed ? styles.buttonStyleFulfilled : styles.textButton}
               titleStyle={item.completed ? styles.titleStyleFulfilled : styles.titleStyle}
               title={
                 item.completed
@@ -309,10 +299,7 @@ export const EarnSection = ({ route }: Props) => {
         </View>
         {!item.enabled && (
           <>
-            <Text
-              maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-              style={styles.unlockQuestion}
-            >
+            <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.unlockQuestion}>
               {LL.EarnScreen.unlockQuestion()}
             </Text>
             <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.unlock}>
@@ -321,8 +308,8 @@ export const EarnSection = ({ route }: Props) => {
           </>
         )}
       </>
-    )
-  }
+    );
+  };
 
   return (
     <Screen backgroundColor={colors.staticBlue} statusBar="light-content">
@@ -346,17 +333,17 @@ export const EarnSection = ({ route }: Props) => {
             {cards.map((_, index) => {
               return (
                 <PaginationItem
-                  backgroundColor={"grey"}
+                  backgroundColor={'grey'}
                   animValue={progressValue}
                   index={index}
                   key={index}
                   length={cards.length}
                 />
-              )
+              );
             })}
           </View>
         )}
       </View>
     </Screen>
-  )
-}
+  );
+};

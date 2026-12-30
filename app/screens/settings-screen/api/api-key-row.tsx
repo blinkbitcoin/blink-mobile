@@ -1,29 +1,28 @@
-import * as React from "react"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import * as React from 'react';
+import { useI18nContext } from '@app/i18n/i18n-react';
 
-import { SettingsRow } from "../row"
-import { ApiKeyItem, apiKeyStatus, formatScopes } from "./use-api-keys"
+import { SettingsRow } from '../row';
+import { ApiKeyItem, apiKeyStatus, formatScopes } from './use-api-keys';
 
-const formatDate = (timestamp: number): string =>
-  new Date(timestamp * 1000).toLocaleDateString()
+const formatDate = (timestamp: number): string => new Date(timestamp * 1000).toLocaleDateString();
 
 type Props = {
-  apiKey: ApiKeyItem
-  onRevoke: (apiKey: ApiKeyItem) => void
-}
+  apiKey: ApiKeyItem;
+  onRevoke: (apiKey: ApiKeyItem) => void;
+};
 
 export const ApiKeyRow: React.FC<Props> = ({ apiKey, onRevoke }) => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
-  const status = apiKeyStatus(apiKey)
+  const status = apiKeyStatus(apiKey);
 
-  if (status !== "active") {
+  if (status !== 'active') {
     const statusLabel =
-      status === "revoked"
+      status === 'revoked'
         ? LL.ApiScreen.revoked()
         : apiKey.expiresAt
           ? LL.ApiScreen.expired({ date: formatDate(apiKey.expiresAt) })
-          : LL.ApiScreen.expiredNoDate()
+          : LL.ApiScreen.expiredNoDate();
     return (
       <SettingsRow
         title={apiKey.name}
@@ -32,12 +31,12 @@ export const ApiKeyRow: React.FC<Props> = ({ apiKey, onRevoke }) => {
         action={null}
         rightIcon={null}
       />
-    )
+    );
   }
 
   const expiryLabel = apiKey.expiresAt
     ? LL.ApiScreen.expiresOn({ date: formatDate(apiKey.expiresAt) })
-    : LL.ApiScreen.neverExpires()
+    : LL.ApiScreen.neverExpires();
 
   return (
     <SettingsRow
@@ -48,5 +47,5 @@ export const ApiKeyRow: React.FC<Props> = ({ apiKey, onRevoke }) => {
       rightIcon="close"
       rightIconAction={() => onRevoke(apiKey)}
     />
-  )
-}
+  );
+};

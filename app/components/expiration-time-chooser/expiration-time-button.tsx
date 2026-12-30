@@ -1,21 +1,21 @@
-import React from "react"
-import { Pressable, PressableProps, StyleProp, View, ViewStyle } from "react-native"
+import React from 'react';
+import { Pressable, PressableProps, StyleProp, View, ViewStyle } from 'react-native';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { testProps } from "@app/utils/testProps"
-import { useTheme, Text, makeStyles } from "@rn-vui/themed"
+import { radius } from '@app/rne-theme/radius';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { testProps } from '@app/utils/testProps';
+import { useTheme, Text, makeStyles } from '@rn-vui/themed';
 
 export type ExpirationTimeButtonProps = {
-  placeholder?: string
-  value: string | number | null
-  iconName?: "pencil" | "info"
-  error?: boolean
-  disabled?: boolean
-  primaryTextTestProps?: string
-  big?: boolean
-  style?: StyleProp<ViewStyle>
-} & PressableProps
+  placeholder?: string;
+  value: string | number | null;
+  iconName?: 'pencil' | 'info';
+  error?: boolean;
+  disabled?: boolean;
+  primaryTextTestProps?: string;
+  big?: boolean;
+  style?: StyleProp<ViewStyle>;
+} & PressableProps;
 
 export const ExpirationTimeButton: React.FC<ExpirationTimeButtonProps> = ({
   placeholder,
@@ -30,20 +30,20 @@ export const ExpirationTimeButton: React.FC<ExpirationTimeButtonProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles({ big })
+  } = useTheme();
+  const styles = useStyles({ big });
 
   const pressableStyle = ({ pressed }: { pressed: boolean }): StyleProp<ViewStyle> => {
     if (error) {
-      return [styles.pressableBase, styles.errorBackground]
+      return [styles.pressableBase, styles.errorBackground];
     }
 
     if (disabled || pressed) {
-      return [styles.pressableBase, styles.defaultBackground, styles.interactiveOpacity]
+      return [styles.pressableBase, styles.defaultBackground, styles.interactiveOpacity];
     }
 
-    return [styles.pressableBase, styles.defaultBackground]
-  }
+    return [styles.pressableBase, styles.defaultBackground];
+  };
 
   return (
     <View style={style}>
@@ -56,33 +56,29 @@ export const ExpirationTimeButton: React.FC<ExpirationTimeButtonProps> = ({
             ellipsizeMode="middle"
             {...(primaryTextTestProps ? testProps(primaryTextTestProps) : {})}
           >
-            {`${placeholder}${!disabled && value ? ": " + value : ""}`}
+            {`${placeholder}${!disabled && value ? ': ' + value : ''}`}
           </Text>
           {iconName && (
-            <GaloyIcon
-              name={iconName}
-              size={20}
-              color={error ? colors.error : colors.accent}
-            />
+            <GaloyIcon name={iconName} size={20} color={error ? colors.error : colors.accent} />
           )}
         </View>
       </Pressable>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }, props: { big?: boolean }) => ({
   contentContainerStyle: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   pressableBase: {
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: radius.default,
     minHeight: props.big ? 60 : 50,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   defaultBackground: {
     backgroundColor: colors.surfaceInteractive,
@@ -93,4 +89,4 @@ const useStyles = makeStyles(({ colors }, props: { big?: boolean }) => ({
   interactiveOpacity: {
     opacity: 0.5,
   },
-}))
+}));

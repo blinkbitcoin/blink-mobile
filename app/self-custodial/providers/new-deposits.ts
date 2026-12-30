@@ -1,10 +1,10 @@
-import { type DepositInfo } from "@breeztech/breez-sdk-spark-react-native"
+import { type DepositInfo } from '@breeztech/breez-sdk-spark-react-native';
 
-import { reportError } from "@app/utils/error-logging"
+import { reportError } from '@app/utils/error-logging';
 
-type NewDepositsListener = (deposits: readonly DepositInfo[]) => void
+type NewDepositsListener = (deposits: readonly DepositInfo[]) => void;
 
-const listeners = new Set<NewDepositsListener>()
+const listeners = new Set<NewDepositsListener>();
 
 /**
  * Every on-chain deposit the SDK reports as newly seen, from the mempool on, long before
@@ -13,11 +13,11 @@ const listeners = new Set<NewDepositsListener>()
  * as the incoming transaction splash.
  */
 export const onNewDeposits = (listener: NewDepositsListener): (() => void) => {
-  listeners.add(listener)
+  listeners.add(listener);
   return () => {
-    listeners.delete(listener)
-  }
-}
+    listeners.delete(listener);
+  };
+};
 
 /**
  * The deposits of a `NewDeposits` event that are news to the user. The SDK calls a deposit
@@ -32,16 +32,16 @@ export const depositsToAnnounce = (
   deposits: readonly DepositInfo[],
   { freshStorage }: { freshStorage: boolean },
 ): readonly DepositInfo[] =>
-  freshStorage ? deposits.filter((deposit) => !deposit.isMature) : deposits
+  freshStorage ? deposits.filter((deposit) => !deposit.isMature) : deposits;
 
 /** Called ahead of the wallet refresh the same event triggers: a listener that throws
  *  must not cancel it, so each runs alone. */
 export const emitNewDeposits = (deposits: readonly DepositInfo[]): void => {
   listeners.forEach((listener) => {
     try {
-      listener(deposits)
+      listener(deposits);
     } catch (err) {
-      reportError("New deposits listener", err)
+      reportError('New deposits listener', err);
     }
-  })
-}
+  });
+};

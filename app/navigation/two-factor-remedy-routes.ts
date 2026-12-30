@@ -1,12 +1,12 @@
-import { TotpCodeCheckParams } from "@app/types/two-factor-enforcement"
+import { TotpCodeCheckParams } from '@app/types/two-factor-enforcement';
 
-import { isMigrationRoute, MigrationRouteName } from "./migration-routes"
-import { RootStackParamList } from "./stack-param-lists"
-import { isUnlockInProgress } from "./unlock-routes"
+import { isMigrationRoute, MigrationRouteName } from './migration-routes';
+import { RootStackParamList } from './stack-param-lists';
+import { isUnlockInProgress } from './unlock-routes';
 
 /** Every screen of the authenticator registration, from the onboarding to its done
  *  screen, carries this prefix. */
-const TOTP_REGISTRATION_PREFIX = "totpRegistration"
+const TOTP_REGISTRATION_PREFIX = 'totpRegistration';
 
 /**
  * The routes the two-factor gate opens itself, or that its remedies start on: the setup
@@ -18,27 +18,27 @@ const TOTP_REGISTRATION_PREFIX = "totpRegistration"
  * prefix, as the migration flow is, so a step a flow adds under its own name is covered
  * without being listed.
  */
-const TWO_FACTOR_REMEDY_ROUTE_PREFIXES = ["twoFactor", TOTP_REGISTRATION_PREFIX] as const
+const TWO_FACTOR_REMEDY_ROUTE_PREFIXES = ['twoFactor', TOTP_REGISTRATION_PREFIX] as const;
 
-type RemedyRoutePrefix = (typeof TWO_FACTOR_REMEDY_ROUTE_PREFIXES)[number]
+type RemedyRoutePrefix = (typeof TWO_FACTOR_REMEDY_ROUTE_PREFIXES)[number];
 
 export type TwoFactorRemedyRouteName =
   | Extract<keyof RootStackParamList, `${RemedyRoutePrefix}${string}`>
-  | MigrationRouteName
+  | MigrationRouteName;
 
 export const isTwoFactorRemedyRoute = (name: string): name is TwoFactorRemedyRouteName =>
   TWO_FACTOR_REMEDY_ROUTE_PREFIXES.some((prefix) => name.startsWith(prefix)) ||
-  isMigrationRoute(name)
+  isMigrationRoute(name);
 
-const HOME_ROUTE = "Primary" satisfies keyof RootStackParamList
+const HOME_ROUTE = 'Primary' satisfies keyof RootStackParamList;
 
 export const isTotpRegistrationRoute = (name: string): boolean =>
-  name.startsWith(TOTP_REGISTRATION_PREFIX)
+  name.startsWith(TOTP_REGISTRATION_PREFIX);
 
-type StackRoute = { name: string }
+type StackRoute = { name: string };
 
-const CODE_ROUTE = "totpRegistrationValidate" satisfies keyof RootStackParamList
-const SETUP_KEY_BACKUP_ROUTE = "totpRegistrationBackup" satisfies keyof RootStackParamList
+const CODE_ROUTE = 'totpRegistrationValidate' satisfies keyof RootStackParamList;
+const SETUP_KEY_BACKUP_ROUTE = 'totpRegistrationBackup' satisfies keyof RootStackParamList;
 
 /**
  * Whether the authenticator's setup key is at stake: the registration's own top screen,
@@ -52,12 +52,12 @@ export const isSetupKeyAtStake = (
 ): boolean => {
   const registrationTop = [...routes]
     .reverse()
-    .find((route) => isTotpRegistrationRoute(route.name))
-  if (registrationTop?.name === SETUP_KEY_BACKUP_ROUTE) return true
-  if (registrationTop?.name !== CODE_ROUTE) return false
-  const params: TotpCodeCheckParams | undefined = registrationTop.params
-  return params?.isChecking === true
-}
+    .find((route) => isTotpRegistrationRoute(route.name));
+  if (registrationTop?.name === SETUP_KEY_BACKUP_ROUTE) return true;
+  if (registrationTop?.name !== CODE_ROUTE) return false;
+  const params: TotpCodeCheckParams | undefined = registrationTop.params;
+  return params?.isChecking === true;
+};
 
 /** Where the authenticator registration that runs up to `lastIndex`, the top of the
  *  stack unless told otherwise, begins: the index of its first screen, or the one past
@@ -67,12 +67,12 @@ export const totpRegistrationStart = (
   routes: ReadonlyArray<StackRoute>,
   lastIndex = routes.length - 1,
 ): number => {
-  const routesToLast = routes.slice(0, lastIndex + 1)
+  const routesToLast = routes.slice(0, lastIndex + 1);
   const registrationDepth = [...routesToLast]
     .reverse()
-    .findIndex((route) => !isTotpRegistrationRoute(route.name))
-  return registrationDepth === -1 ? 0 : routesToLast.length - registrationDepth
-}
+    .findIndex((route) => !isTotpRegistrationRoute(route.name));
+  return registrationDepth === -1 ? 0 : routesToLast.length - registrationDepth;
+};
 
 /** Whether a screen of the user's own sits between the home and the gate's remedies: a
  *  payment, a scan, the settings, anything that is not the unlock that covers the app.
@@ -80,15 +80,13 @@ export const totpRegistrationStart = (
  *  it. The gate stands in for the home only while there is no such screen, so it never
  *  tears one down; it waits for the user to come back. */
 export const hasWorkingScreenAboveHome = (routes: ReadonlyArray<StackRoute>): boolean => {
-  const homeIndex = routes.findIndex((route) => route.name === HOME_ROUTE)
-  if (homeIndex === -1) return false
-  const routesAboveHome = routes.slice(homeIndex + 1)
-  const firstRemedyIndex = routesAboveHome.findIndex((route) =>
-    isTwoFactorRemedyRoute(route.name),
-  )
-  const hasRemedy = firstRemedyIndex !== -1
+  const homeIndex = routes.findIndex((route) => route.name === HOME_ROUTE);
+  if (homeIndex === -1) return false;
+  const routesAboveHome = routes.slice(homeIndex + 1);
+  const firstRemedyIndex = routesAboveHome.findIndex((route) => isTwoFactorRemedyRoute(route.name));
+  const hasRemedy = firstRemedyIndex !== -1;
   const routesBelowRemedies = hasRemedy
     ? routesAboveHome.slice(0, firstRemedyIndex)
-    : routesAboveHome
-  return routesBelowRemedies.some((route) => !isUnlockInProgress(route))
-}
+    : routesAboveHome;
+  return routesBelowRemedies.some((route) => !isUnlockInProgress(route));
+};

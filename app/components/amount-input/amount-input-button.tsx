@@ -1,22 +1,22 @@
-import React from "react"
-import { Pressable, PressableProps, StyleProp, View, ViewStyle } from "react-native"
+import React from 'react';
+import { Pressable, PressableProps, StyleProp, View, ViewStyle } from 'react-native';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { testProps } from "@app/utils/testProps"
-import { useTheme, Text, makeStyles } from "@rn-vui/themed"
+import { radius } from '@app/rne-theme/radius';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { testProps } from '@app/utils/testProps';
+import { useTheme, Text, makeStyles } from '@rn-vui/themed';
 
 export type AmountInputButtonProps = {
-  placeholder?: string
-  value?: string
-  iconName?: "pencil" | "info"
-  error?: boolean
-  disabled?: boolean
-  secondaryValue?: string
-  primaryTextTestProps?: string
-  showValuesIfDisabled?: boolean
-  big?: boolean
-} & PressableProps
+  placeholder?: string;
+  value?: string;
+  iconName?: 'pencil' | 'info';
+  error?: boolean;
+  disabled?: boolean;
+  secondaryValue?: string;
+  primaryTextTestProps?: string;
+  showValuesIfDisabled?: boolean;
+  big?: boolean;
+} & PressableProps;
 
 export const AmountInputButton: React.FC<AmountInputButtonProps> = ({
   placeholder,
@@ -32,33 +32,33 @@ export const AmountInputButton: React.FC<AmountInputButtonProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
+  } = useTheme();
+  const styles = useStyles();
 
   const pressableStyle = ({ pressed }: { pressed: boolean }): StyleProp<ViewStyle> => {
-    let colorStyles = {}
+    let colorStyles = {};
     switch (true) {
       case error:
         colorStyles = {
           backgroundColor: colors.errorBackground,
-        }
-        break
+        };
+        break;
       case pressed:
         colorStyles = {
           opacity: 0.5,
           backgroundColor: colors.surfaceInteractive,
-        }
-        break
+        };
+        break;
       case disabled:
         colorStyles = {
           backgroundColor: colors.surfaceInteractive,
           opacity: 0.5,
-        }
-        break
+        };
+        break;
       default:
         colorStyles = {
           backgroundColor: colors.surfaceInteractive,
-        }
+        };
     }
 
     const sizeStyles = {
@@ -66,20 +66,20 @@ export const AmountInputButton: React.FC<AmountInputButtonProps> = ({
       paddingHorizontal: 12,
       borderRadius: radius.default,
       minHeight: big ? 60 : 50,
-      justifyContent: "center",
-    }
+      justifyContent: 'center',
+    };
 
-    return [colorStyles, sizeStyles]
-  }
+    return [colorStyles, sizeStyles];
+  };
 
   /* eslint-disable no-param-reassign */
   // hide values if disabled
   if (!showValuesIfDisabled) {
-    value = ""
-    secondaryValue = ""
+    value = '';
+    secondaryValue = '';
   }
 
-  const primaryText = value || placeholder || ""
+  const primaryText = value || placeholder || '';
 
   return (
     <Pressable {...props} style={pressableStyle} disabled={disabled}>
@@ -94,11 +94,7 @@ export const AmountInputButton: React.FC<AmountInputButtonProps> = ({
           {primaryText}
         </Text>
         {iconName && (
-          <GaloyIcon
-            name={iconName}
-            size={20}
-            color={error ? colors.error : colors.accent}
-          />
+          <GaloyIcon name={iconName} size={20} color={error ? colors.error : colors.accent} />
         )}
       </View>
       {secondaryValue && (
@@ -107,13 +103,13 @@ export const AmountInputButton: React.FC<AmountInputButtonProps> = ({
         </Text>
       )}
     </Pressable>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   contentContainerStyle: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
-}))
+}));

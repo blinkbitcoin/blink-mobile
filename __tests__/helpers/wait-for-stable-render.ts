@@ -1,14 +1,14 @@
-import { act } from "@testing-library/react-native"
+import { act } from '@testing-library/react-native';
 
 type RenderedScreen = {
-  toJSON: () => unknown
-}
+  toJSON: () => unknown;
+};
 
 type RenderedNode = {
-  type: string
-  props?: Record<string, unknown>
-  children?: Array<RenderedNode | string | number> | null
-}
+  type: string;
+  props?: Record<string, unknown>;
+  children?: Array<RenderedNode | string | number> | null;
+};
 
 /**
  * A cheap fingerprint of everything a test can observe: element types, text,
@@ -21,34 +21,32 @@ type RenderedNode = {
  * a change the test can see, and counting it would keep the tree "unstable"
  * forever.
  */
-const describeNode = (
-  node: RenderedNode | RenderedNode[] | string | number | null,
-): string => {
-  if (node === null || node === undefined) return ""
-  if (typeof node === "string" || typeof node === "number") return String(node)
-  if (Array.isArray(node)) return node.map(describeNode).join("")
+const describeNode = (node: RenderedNode | RenderedNode[] | string | number | null): string => {
+  if (node === null || node === undefined) return '';
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(describeNode).join('');
 
   const props = Object.entries(node.props ?? {})
-    .filter(([, value]) => value === null || typeof value !== "object")
-    .filter(([, value]) => typeof value !== "function")
+    .filter(([, value]) => value === null || typeof value !== 'object')
+    .filter(([, value]) => typeof value !== 'function')
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([key, value]) => ` ${key}=${String(value)}`)
-    .join("")
+    .join('');
 
-  const children = (node.children ?? []).map(describeNode).join("")
+  const children = (node.children ?? []).map(describeNode).join('');
 
-  return `<${node.type}${props}>${children}</${node.type}>`
-}
+  return `<${node.type}${props}>${children}</${node.type}>`;
+};
 
 const snapshot = (screen: RenderedScreen): string =>
-  describeNode(screen.toJSON() as RenderedNode | RenderedNode[] | null)
+  describeNode(screen.toJSON() as RenderedNode | RenderedNode[] | null);
 
 type Options = {
   /** Identical consecutive snapshots required before the tree counts as settled. */
-  stableFlushes?: number
+  stableFlushes?: number;
   /** Upper bound on flushes, so a never-settling tree fails fast and loudly. */
-  maxFlushes?: number
-}
+  maxFlushes?: number;
+};
 
 /**
  * One turn of the event loop inside `act()`, draining both the timer phase (a
@@ -58,13 +56,13 @@ type Options = {
 const flush = async (): Promise<void> => {
   await act(async () => {
     await new Promise<void>((resolve) => {
-      setTimeout(resolve, 0)
-    })
+      setTimeout(resolve, 0);
+    });
     await new Promise<void>((resolve) => {
-      setImmediate(resolve)
-    })
-  })
-}
+      setImmediate(resolve);
+    });
+  });
+};
 
 /**
  * Flush effects until the rendered tree stops changing, then let the test assert.
@@ -99,25 +97,25 @@ export const waitForStableRender = async (
   screen: RenderedScreen,
   { stableFlushes = 3, maxFlushes = 25 }: Options = {},
 ): Promise<void> => {
-  let previous = snapshot(screen)
-  let identical = 0
+  let previous = snapshot(screen);
+  let identical = 0;
 
   for (let attempt = 0; attempt < maxFlushes; attempt += 1) {
     // eslint-disable-next-line no-await-in-loop
-    await flush()
-    const current = snapshot(screen)
+    await flush();
+    const current = snapshot(screen);
 
     if (current === previous) {
-      identical += 1
-      if (identical >= stableFlushes) return
+      identical += 1;
+      if (identical >= stableFlushes) return;
     } else {
-      identical = 0
-      previous = current
+      identical = 0;
+      previous = current;
     }
   }
 
   throw new Error(
     `waitForStableRender: the tree still changed after ${maxFlushes} flushes. ` +
       `Last rendered output:\n${previous}`,
-  )
-}
+  );
+};

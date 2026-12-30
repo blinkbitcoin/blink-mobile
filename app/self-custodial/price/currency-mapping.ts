@@ -1,6 +1,6 @@
-import { type FiatCurrency } from "@breeztech/breez-sdk-spark-react-native"
+import { type FiatCurrency } from '@breeztech/breez-sdk-spark-react-native';
 
-import { type DisplayCurrencyEntry } from "@app/types/currency"
+import { type DisplayCurrencyEntry } from '@app/types/currency';
 
 /**
  * Translates the Breez SDK's currency metadata into the app's own shape, so a
@@ -14,8 +14,8 @@ import { type DisplayCurrencyEntry } from "@app/types/currency"
  * Pure: no SDK call, no storage, no React.
  */
 
-const REGIONAL_INDICATOR_A = 0x1f1e6
-const LATIN_A = "A".charCodeAt(0)
+const REGIONAL_INDICATOR_A = 0x1f1e6;
+const LATIN_A = 'A'.charCodeAt(0);
 
 /**
  * ISO 4217 codes are the ISO 3166 country code plus a letter for the unit, so the first
@@ -28,18 +28,18 @@ const LATIN_A = "A".charCodeAt(0)
  * 🇽🇦 next to the Central African franc would be a fabrication.
  */
 export const flagForCurrencyCode = (code: string): string => {
-  const upper = code.toUpperCase()
-  if (upper.length < 2 || upper.startsWith("X")) return ""
-  const [first, second] = [upper.charCodeAt(0), upper.charCodeAt(1)]
-  if (!isLatinLetter(first) || !isLatinLetter(second)) return ""
+  const upper = code.toUpperCase();
+  if (upper.length < 2 || upper.startsWith('X')) return '';
+  const [first, second] = [upper.charCodeAt(0), upper.charCodeAt(1)];
+  if (!isLatinLetter(first) || !isLatinLetter(second)) return '';
   return (
     String.fromCodePoint(REGIONAL_INDICATOR_A + (first - LATIN_A)) +
     String.fromCodePoint(REGIONAL_INDICATOR_A + (second - LATIN_A))
-  )
-}
+  );
+};
 
 const isLatinLetter = (charCode: number): boolean =>
-  charCode >= LATIN_A && charCode <= LATIN_A + 25
+  charCode >= LATIN_A && charCode <= LATIN_A + 25;
 
 /**
  * A currency with no name is unusable in the picker and unsafe to format against, so it
@@ -50,12 +50,12 @@ const isLatinLetter = (charCode: number): boolean =>
 export const toDisplayCurrencyEntry = (
   currency: FiatCurrency,
 ): DisplayCurrencyEntry | undefined => {
-  const id = currency.id?.toUpperCase()
-  const name = currency.info?.name
-  if (!id || !name) return undefined
+  const id = currency.id?.toUpperCase();
+  const name = currency.info?.name;
+  if (!id || !name) return undefined;
 
-  const fractionDigits = currency.info.fractionSize
-  if (!Number.isInteger(fractionDigits) || fractionDigits < 0) return undefined
+  const fractionDigits = currency.info.fractionSize;
+  if (!Number.isInteger(fractionDigits) || fractionDigits < 0) return undefined;
 
   return {
     id,
@@ -63,8 +63,8 @@ export const toDisplayCurrencyEntry = (
     name,
     symbol: currency.info.symbol?.grapheme ?? currency.info.uniqSymbol?.grapheme ?? id,
     fractionDigits,
-  }
-}
+  };
+};
 
 /** Sorted by name, matching the order the picker shows the backend's list in. */
 export const toDisplayCurrencyList = (
@@ -73,4 +73,4 @@ export const toDisplayCurrencyList = (
   currencies
     .map(toDisplayCurrencyEntry)
     .filter((entry): entry is DisplayCurrencyEntry => entry !== undefined)
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .sort((a, b) => a.name.localeCompare(b.name));

@@ -1,19 +1,19 @@
-import React from "react"
-import { Alert } from "react-native"
+import React from 'react';
+import { Alert } from 'react-native';
 
-import useLogout from "@app/hooks/use-logout"
-import { useLogoutAndRoute } from "@app/hooks/use-logout-and-route"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import useLogout from '@app/hooks/use-logout';
+import { useLogoutAndRoute } from '@app/hooks/use-logout-and-route';
+import { useI18nContext } from '@app/i18n/i18n-react';
 
-import { SettingsButton } from "../../button"
-import { useLoginMethods } from "../login-methods-hook"
+import { SettingsButton } from '../../button';
+import { useLoginMethods } from '../login-methods-hook';
 
 export const LogOut = () => {
-  const { phone, bothEmailAndPhoneVerified, email, emailVerified } = useLoginMethods()
-  const { LL } = useI18nContext()
+  const { phone, bothEmailAndPhoneVerified, email, emailVerified } = useLoginMethods();
+  const { LL } = useI18nContext();
 
-  const { logout } = useLogout()
-  const { routeAfterLogout } = useLogoutAndRoute()
+  const { logout } = useLogout();
+  const { routeAfterLogout } = useLogoutAndRoute();
 
   const logoutAlert = () => {
     const logAlertContent = () => {
@@ -21,29 +21,29 @@ export const LogOut = () => {
         return LL.AccountScreen.logoutAlertContentPhoneEmail({
           phoneNumber: phone,
           email,
-        })
+        });
       } else if (email && emailVerified) {
-        return LL.AccountScreen.logoutAlertContentEmail({ email })
+        return LL.AccountScreen.logoutAlertContentEmail({ email });
       }
       // phone verified
-      if (phone) return LL.AccountScreen.logoutAlertContentPhone({ phoneNumber: phone })
-      console.error("Phone and email both not verified - Impossible to reach")
-    }
+      if (phone) return LL.AccountScreen.logoutAlertContentPhone({ phoneNumber: phone });
+      console.error('Phone and email both not verified - Impossible to reach');
+    };
 
     Alert.alert(LL.AccountScreen.logoutAlertTitle(), logAlertContent(), [
       {
         text: LL.common.cancel(),
-        style: "cancel",
+        style: 'cancel',
       },
       {
         text: LL.AccountScreen.IUnderstand(),
         onPress: logoutAction,
       },
-    ])
-  }
+    ]);
+  };
 
   const logoutAction = async () => {
-    const { isAppLockKept } = await logout()
+    const { isAppLockKept } = await logout();
 
     /**
      * The farewell is acknowledged before the route is taken, not after. The route can now
@@ -54,13 +54,13 @@ export const LogOut = () => {
      * still stores a wallet is owed an answer, so it returns through the gate rather than
      * landing on the screen that can open that wallet again.
      */
-    Alert.alert(LL.common.loggedOut(), "", [
+    Alert.alert(LL.common.loggedOut(), '', [
       {
         text: LL.common.ok(),
         onPress: () => routeAfterLogout(isAppLockKept),
       },
-    ])
-  }
+    ]);
+  };
 
   return (
     <SettingsButton
@@ -68,5 +68,5 @@ export const LogOut = () => {
       variant="warning"
       onPress={logoutAlert}
     />
-  )
-}
+  );
+};

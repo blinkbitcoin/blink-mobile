@@ -1,26 +1,23 @@
-import * as React from "react"
-import { Alert, View } from "react-native"
-import validator from "validator"
+import * as React from 'react';
+import { Alert, View } from 'react-native';
+import validator from 'validator';
 
-import { gql } from "@apollo/client"
-import { RouteProp, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { Input, Text, makeStyles } from "@rn-vui/themed"
+import { gql } from '@apollo/client';
+import { RouteProp, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Input, Text, makeStyles } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { testProps } from "@app/utils/testProps"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { Screen } from "@app/components/screen"
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
-import { useUserEmailRegistrationInitiateMutation } from "@app/graphql/generated"
-import { useLoginMethods } from "@app/screens/settings-screen/account/login-methods-hook"
-import {
-  LoginMethodAddition,
-  TotpStepUpErrorCode,
-} from "@app/types/two-factor-enforcement"
+import { radius } from '@app/rne-theme/radius';
+import { testProps } from '@app/utils/testProps';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { Screen } from '@app/components/screen';
+import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { useUserEmailRegistrationInitiateMutation } from '@app/graphql/generated';
+import { useLoginMethods } from '@app/screens/settings-screen/account/login-methods-hook';
+import { LoginMethodAddition, TotpStepUpErrorCode } from '@app/types/two-factor-enforcement';
 
 const useStyles = makeStyles(({ colors }) => ({
   screenStyle: {
@@ -29,7 +26,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   buttonsContainer: {
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 10,
   },
   secondaryButtonContainer: {
@@ -38,8 +35,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   inputContainer: {
     marginBottom: 20,
-    flexDirection: "row",
-    alignItems: "stretch",
+    flexDirection: 'row',
+    alignItems: 'stretch',
     minHeight: 48,
   },
   textContainer: {
@@ -61,7 +58,7 @@ const useStyles = makeStyles(({ colors }) => ({
   errorContainer: {
     marginBottom: 20,
   },
-}))
+}));
 
 gql`
   mutation userEmailRegistrationInitiate($input: UserEmailRegistrationInitiateInput!) {
@@ -80,107 +77,105 @@ gql`
       }
     }
   }
-`
+`;
 
 type EmailRegistrationInitiateScreenProps = {
-  route: RouteProp<RootStackParamList, "emailRegistrationInitiate">
-}
+  route: RouteProp<RootStackParamList, 'emailRegistrationInitiate'>;
+};
 
-export const EmailRegistrationInitiateScreen: React.FC<
-  EmailRegistrationInitiateScreenProps
-> = ({ route }) => {
-  const styles = useStyles()
+export const EmailRegistrationInitiateScreen: React.FC<EmailRegistrationInitiateScreenProps> = ({
+  route,
+}) => {
+  const styles = useStyles();
 
   const navigation =
-    useNavigation<
-      NativeStackNavigationProp<RootStackParamList, "emailRegistrationInitiate">
-    >()
+    useNavigation<NativeStackNavigationProp<RootStackParamList, 'emailRegistrationInitiate'>>();
 
-  const [emailInput, setEmailInput] = React.useState<string>("")
+  const [emailInput, setEmailInput] = React.useState<string>('');
   // The field autofocuses on mount, so start focused: no resting fill flashes first.
-  const [isFieldFocused, setIsFieldFocused] = React.useState(true)
-  const [errorMessage, setErrorMessage] = React.useState<string>("")
-  const [loading, setLoading] = React.useState<boolean>(false)
-  const { onboarding = false, hasUsername = false } = route.params ?? {}
+  const [isFieldFocused, setIsFieldFocused] = React.useState(true);
+  const [errorMessage, setErrorMessage] = React.useState<string>('');
+  const [loading, setLoading] = React.useState<boolean>(false);
+  const { onboarding = false, hasUsername = false } = route.params ?? {};
 
-  const { LL } = useI18nContext()
-  const [setEmailMutation] = useUserEmailRegistrationInitiateMutation()
+  const { LL } = useI18nContext();
+  const [setEmailMutation] = useUserEmailRegistrationInitiateMutation();
   /** With an authenticator, the server asks for its code to add the address. */
-  const { hasAuthenticator } = useLoginMethods()
+  const { hasAuthenticator } = useLoginMethods();
 
   const askForCode = () =>
-    navigation.navigate("loginMethodCode", {
+    navigation.navigate('loginMethodCode', {
       addition: LoginMethodAddition.Email,
       email: emailInput,
       onboarding,
       hasUsername,
-    })
+    });
 
   const submit = async () => {
     if (!validator.isEmail(emailInput)) {
-      setErrorMessage(LL.EmailRegistrationInitiateScreen.invalidEmail())
-      return
+      setErrorMessage(LL.EmailRegistrationInitiateScreen.invalidEmail());
+      return;
     }
     if (hasAuthenticator) {
-      askForCode()
-      return
+      askForCode();
+      return;
     }
 
-    setLoading(true)
+    setLoading(true);
 
     try {
       const { data } = await setEmailMutation({
         variables: { input: { email: emailInput } },
-      })
+      });
 
-      const errors = data?.userEmailRegistrationInitiate.errors
+      const errors = data?.userEmailRegistrationInitiate.errors;
       /** An authenticator added on another device since the account was last read. */
-      const isCodeRequired = errors?.[0]?.code === TotpStepUpErrorCode.CodeRequired
+      const isCodeRequired = errors?.[0]?.code === TotpStepUpErrorCode.CodeRequired;
       if (isCodeRequired) {
-        askForCode()
-        return
+        askForCode();
+        return;
       }
       if (errors && errors.length > 0) {
-        console.log(errors, "errors")
-        setErrorMessage(errors[0].message)
-        return
+        console.log(errors, 'errors');
+        setErrorMessage(errors[0].message);
+        return;
       }
 
-      const emailRegistrationId = data?.userEmailRegistrationInitiate.emailRegistrationId
+      const emailRegistrationId = data?.userEmailRegistrationInitiate.emailRegistrationId;
 
       if (emailRegistrationId) {
-        navigation.navigate("emailRegistrationValidate", {
+        navigation.navigate('emailRegistrationValidate', {
           emailRegistrationId,
           email: emailInput,
           onboarding,
           hasUsername,
-        })
+        });
       } else {
-        setErrorMessage(LL.EmailRegistrationInitiateScreen.missingEmailRegistrationId())
+        setErrorMessage(LL.EmailRegistrationInitiateScreen.missingEmailRegistrationId());
       }
     } catch (err) {
       if (err instanceof Error) {
-        Alert.alert(LL.common.error(), err.message)
+        Alert.alert(LL.common.error(), err.message);
       }
-      console.error(err, "error in setEmailMutation")
+      console.error(err, 'error in setEmailMutation');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const onboardingNavigate = () => {
     if (hasUsername) {
-      navigation.navigate("onboarding", {
-        screen: "supportScreen",
-      })
-      return
+      navigation.navigate('onboarding', {
+        screen: 'supportScreen',
+      });
+      return;
     }
 
-    navigation.navigate("onboarding", {
-      screen: "lightningBenefits",
+    navigation.navigate('onboarding', {
+      screen: 'lightningBenefits',
       params: { onboarding },
-    })
-  }
+    });
+  };
 
   return (
     <Screen
@@ -191,7 +186,7 @@ export const EmailRegistrationInitiateScreen: React.FC<
     >
       <View style={styles.viewWrapper}>
         <View style={styles.textContainer}>
-          <Text type={"h2"}>{LL.EmailRegistrationInitiateScreen.header()}</Text>
+          <Text type={'h2'}>{LL.EmailRegistrationInitiateScreen.header()}</Text>
         </View>
 
         <View style={styles.inputContainer}>
@@ -236,5 +231,5 @@ export const EmailRegistrationInitiateScreen: React.FC<
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};

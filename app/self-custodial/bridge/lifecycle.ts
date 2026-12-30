@@ -8,14 +8,14 @@ import {
   type Network,
   type Payment,
   type SdkEvent,
-} from "@breeztech/breez-sdk-spark-react-native"
-import { generateMnemonic, validateMnemonic } from "bip39"
-import Crypto from "react-native-quick-crypto"
+} from '@breeztech/breez-sdk-spark-react-native';
+import { generateMnemonic, validateMnemonic } from 'bip39';
+import Crypto from 'react-native-quick-crypto';
 
-import { AccountMode } from "@app/types/account"
-import { reportError } from "@app/utils/error-logging"
-import { normalizeMnemonic } from "@app/utils/mnemonic"
-import KeyStoreWrapper from "@app/utils/storage/secureStorage"
+import { AccountMode } from '@app/types/account';
+import { reportError } from '@app/utils/error-logging';
+import { normalizeMnemonic } from '@app/utils/mnemonic';
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 
 import {
   MAX_SLIPPAGE_BPS,
@@ -26,24 +26,17 @@ import {
   sparkTokenIdentifierFor,
   storageDirFor,
   type LnurlServer,
-} from "../config"
-import { startSdkLogger } from "../diagnostics/sdk-log-files"
-import { recoverLnurlServerMode } from "../lnurl-server-mode"
-import { isCompletedOwnConversionDelivery } from "../mappers/transaction"
-import { addSelfCustodialAccountId } from "../storage/account-index"
-import {
-  finishPendingStorageRemovals,
-  markStorageForRemoval,
-} from "../storage/storage-removal"
+} from '../config';
+import { startSdkLogger } from '../diagnostics/sdk-log-files';
+import { recoverLnurlServerMode } from '../lnurl-server-mode';
+import { isCompletedOwnConversionDelivery } from '../mappers/transaction';
+import { addSelfCustodialAccountId } from '../storage/account-index';
+import { finishPendingStorageRemovals, markStorageForRemoval } from '../storage/storage-removal';
 
-const createSdkConfig = (
-  network: Network,
-  leewaySatPerVbyte: number,
-  lnurlDomain: string,
-) => {
-  const config = defaultConfig(network)
-  config.apiKey = requireBreezApiKey()
-  config.lnurlDomain = lnurlDomain
+const createSdkConfig = (network: Network, leewaySatPerVbyte: number, lnurlDomain: string) => {
+  const config = defaultConfig(network);
+  config.apiKey = requireBreezApiKey();
+  config.lnurlDomain = lnurlDomain;
 
   /**
    * The SDK default cap is a fixed 1 sat/vByte (plus 0.1% of the deposit), which
@@ -62,28 +55,28 @@ const createSdkConfig = (
    * before the SDK could express one. Adding one raises it for every claim, early
    * ones included.
    */
-  const safeLeewaySatPerVbyte = Math.max(0, Math.trunc(leewaySatPerVbyte))
+  const safeLeewaySatPerVbyte = Math.max(0, Math.trunc(leewaySatPerVbyte));
   config.maxDepositClaimFee = MaxFee.create({
     onchain: new MaxOnchainFee.NetworkRecommended({
       leewaySatPerVbyte: BigInt(safeLeewaySatPerVbyte),
     }),
-  })
+  });
 
   /** No SOCKS5 proxy. `getSparkStatus` runs without the SDK and passes its own, so
    *  bridge/status.ts must change with this. */
-  config.proxy = undefined
+  config.proxy = undefined;
 
   /** Left out where the network has no token: 0.27 refuses to connect with a token
    *  minted on another network, and the dollar-balance gate keeps its surfaces closed. */
-  setSparkTokenNetwork(network)
-  const tokenIdentifier = sparkTokenIdentifierFor(network)
+  setSparkTokenNetwork(network);
+  const tokenIdentifier = sparkTokenIdentifierFor(network);
   if (tokenIdentifier !== null) {
     config.stableBalanceConfig = {
       tokens: [{ label: SparkToken.Label, tokenIdentifier }],
       defaultActiveLabel: undefined,
       thresholdSats: undefined,
       maxSlippageBps: MAX_SLIPPAGE_BPS,
-    }
+    };
   }
 
   /**
@@ -96,22 +89,22 @@ const createSdkConfig = (
    * sync is as slow as the slowest pass either way, and the lost-send lookup syncs before
    * each of its looks before it will read local history.
    */
-  config.exitChainAutoFetchEnabled = true
+  config.exitChainAutoFetchEnabled = true;
 
-  return config
-}
+  return config;
+};
 
 type InitSdkParams = {
-  mnemonic: string
-  storageDir: string
-  network: Network
+  mnemonic: string;
+  storageDir: string;
+  network: Network;
   /** Leeway (sat/vByte) over the network-recommended fee for auto-claiming deposits. */
-  leewaySatPerVbyte: number
+  leewaySatPerVbyte: number;
   /** The host the SDK registers and resolves Lightning Addresses against. Passed in
    *  rather than derived, so the developer outage switch is visible at the call site
    *  (`useLnurlServer`) instead of reaching into a global from down here. */
-  lnurlDomain: string
-}
+  lnurlDomain: string;
+};
 
 /**
  * SDK instances per wallet storage directory, still connecting or live. Every one of them
@@ -120,12 +113,12 @@ type InitSdkParams = {
  * Deletion waits for that before cutting the log (`waitForSdkIdle`).
  */
 type SdkPresence = {
-  connecting: number
-  live: Set<BreezSdkInterface>
-  idleWaiters: Array<() => void>
-}
-const presenceByStorageDir = new Map<string, SdkPresence>()
-const storageDirBySdk = new WeakMap<BreezSdkInterface, string>()
+  connecting: number;
+  live: Set<BreezSdkInterface>;
+  idleWaiters: Array<() => void>;
+};
+const presenceByStorageDir = new Map<string, SdkPresence>();
+const storageDirBySdk = new WeakMap<BreezSdkInterface, string>();
 
 /**
  * Storage directories of wallets being deleted. Waiting for a wallet's SDK to go idle is
@@ -135,72 +128,68 @@ const storageDirBySdk = new WeakMap<BreezSdkInterface, string>()
  * Account ids are fresh UUIDs on create and restore, so a retired directory is never
  * wanted again in this process; only a deletion that keeps the wallet readmits it.
  */
-const retiredStorageDirs = new Set<string>()
+const retiredStorageDirs = new Set<string>();
 
 export class SdkStorageRetiredError extends Error {
   constructor(storageDir: string) {
-    super(`SDK storage ${storageDir} belongs to a wallet being deleted`)
-    this.name = "SdkStorageRetiredError"
+    super(`SDK storage ${storageDir} belongs to a wallet being deleted`);
+    this.name = 'SdkStorageRetiredError';
   }
 }
 
 export const retireSdkStorage = (storageDir: string): void => {
-  retiredStorageDirs.add(storageDir)
-}
+  retiredStorageDirs.add(storageDir);
+};
 
 /** For a deletion that stopped before removing the wallet: it is usable again. */
 export const readmitSdkStorage = (storageDir: string): void => {
-  retiredStorageDirs.delete(storageDir)
-}
+  retiredStorageDirs.delete(storageDir);
+};
 
 const refuseIfRetired = (storageDir: string): void => {
-  if (retiredStorageDirs.has(storageDir)) throw new SdkStorageRetiredError(storageDir)
-}
+  if (retiredStorageDirs.has(storageDir)) throw new SdkStorageRetiredError(storageDir);
+};
 
 const presenceFor = (storageDir: string): SdkPresence => {
-  let presence = presenceByStorageDir.get(storageDir)
+  let presence = presenceByStorageDir.get(storageDir);
   if (!presence) {
-    presence = { connecting: 0, live: new Set(), idleWaiters: [] }
-    presenceByStorageDir.set(storageDir, presence)
+    presence = { connecting: 0, live: new Set(), idleWaiters: [] };
+    presenceByStorageDir.set(storageDir, presence);
   }
-  return presence
-}
+  return presence;
+};
 
-const isIdle = ({ connecting, live }: SdkPresence): boolean =>
-  connecting === 0 && live.size === 0
+const isIdle = ({ connecting, live }: SdkPresence): boolean => connecting === 0 && live.size === 0;
 
 const notifyIfIdle = (presence: SdkPresence): void => {
-  if (!isIdle(presence)) return
-  const waiters = presence.idleWaiters.splice(0)
-  waiters.forEach((resolve) => resolve())
-}
+  if (!isIdle(presence)) return;
+  const waiters = presence.idleWaiters.splice(0);
+  waiters.forEach((resolve) => resolve());
+};
 
 /**
  * Resolves true once no SDK instance for `storageDir` is connecting or connected, or false
  * after `timeoutMs`, if one is given: a connect can hang on the network, and a deletion
  * must not hang with it. An instance whose disconnect failed never counts as gone.
  */
-export const waitForSdkIdle = (
-  storageDir: string,
-  timeoutMs?: number,
-): Promise<boolean> => {
-  const presence = presenceFor(storageDir)
-  if (isIdle(presence)) return Promise.resolve(true)
+export const waitForSdkIdle = (storageDir: string, timeoutMs?: number): Promise<boolean> => {
+  const presence = presenceFor(storageDir);
+  if (isIdle(presence)) return Promise.resolve(true);
   return new Promise((resolve) => {
-    let timer: ReturnType<typeof setTimeout> | undefined
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const onIdle = () => {
-      if (timer !== undefined) clearTimeout(timer)
-      resolve(true)
-    }
+      if (timer !== undefined) clearTimeout(timer);
+      resolve(true);
+    };
     if (timeoutMs !== undefined) {
       timer = setTimeout(() => {
-        presence.idleWaiters = presence.idleWaiters.filter((waiter) => waiter !== onIdle)
-        resolve(false)
-      }, timeoutMs)
+        presence.idleWaiters = presence.idleWaiters.filter((waiter) => waiter !== onIdle);
+        resolve(false);
+      }, timeoutMs);
     }
-    presence.idleWaiters.push(onIdle)
-  })
-}
+    presence.idleWaiters.push(onIdle);
+  });
+};
 
 export const initSdk = async ({
   mnemonic,
@@ -209,41 +198,41 @@ export const initSdk = async ({
   leewaySatPerVbyte,
   lnurlDomain,
 }: InitSdkParams): Promise<BreezSdkInterface> => {
-  const presence = presenceFor(storageDir)
-  presence.connecting += 1
+  const presence = presenceFor(storageDir);
+  presence.connecting += 1;
   try {
     // a deleted wallet's leftover storage goes before any SDK connects; never rejects
-    await finishPendingStorageRemovals().catch(() => undefined)
-    await startSdkLogger()
-    const seed = new Seed.Mnemonic({ mnemonic, passphrase: undefined })
-    const config = createSdkConfig(network, leewaySatPerVbyte, lnurlDomain)
+    await finishPendingStorageRemovals().catch(() => undefined);
+    await startSdkLogger();
+    const seed = new Seed.Mnemonic({ mnemonic, passphrase: undefined });
+    const config = createSdkConfig(network, leewaySatPerVbyte, lnurlDomain);
     // checked at the point of no return: everything above can wait (the sweep, the log lock)
-    refuseIfRetired(storageDir)
-    const sdk = await connect({ config, seed, storageDir })
-    presence.live.add(sdk)
-    storageDirBySdk.set(sdk, storageDir)
-    return sdk
+    refuseIfRetired(storageDir);
+    const sdk = await connect({ config, seed, storageDir });
+    presence.live.add(sdk);
+    storageDirBySdk.set(sdk, storageDir);
+    return sdk;
   } finally {
-    presence.connecting -= 1
-    notifyIfIdle(presence)
+    presence.connecting -= 1;
+    notifyIfIdle(presence);
   }
-}
+};
 
 export const disconnectSdk = async (sdk: BreezSdkInterface): Promise<void> => {
-  await sdk.disconnect()
-  const storageDir = storageDirBySdk.get(sdk)
-  if (storageDir === undefined) return
-  const presence = presenceFor(storageDir)
-  presence.live.delete(sdk)
-  notifyIfIdle(presence)
-}
+  await sdk.disconnect();
+  const storageDir = storageDirBySdk.get(sdk);
+  if (storageDir === undefined) return;
+  const presence = presenceFor(storageDir);
+  presence.live.delete(sdk);
+  notifyIfIdle(presence);
+};
 
 /** The payment an event carries, when it carries one. */
 const paymentOfEvent = (event: SdkEvent): Payment | undefined => {
-  const inner: unknown = "inner" in event ? event.inner : undefined
-  if (!inner || typeof inner !== "object" || !("payment" in inner)) return undefined
-  return (inner as { payment: Payment }).payment
-}
+  const inner: unknown = 'inner' in event ? event.inner : undefined;
+  if (!inner || typeof inner !== 'object' || !('payment' in inner)) return undefined;
+  return (inner as { payment: Payment }).payment;
+};
 
 /**
  * Up to 0.31 the SDK kept every event about a conversion's legs from the app. From 0.32 it
@@ -251,9 +240,9 @@ const paymentOfEvent = (event: SdkEvent): Payment | undefined => {
  * payment received: kept from it as before.
  */
 const isOwnConversionDeliveryEvent = (event: SdkEvent): boolean => {
-  const payment = paymentOfEvent(event)
-  return payment !== undefined && isCompletedOwnConversionDelivery(payment)
-}
+  const payment = paymentOfEvent(event);
+  return payment !== undefined && isCompletedOwnConversionDelivery(payment);
+};
 
 export const addSdkEventListener = (
   sdk: BreezSdkInterface,
@@ -261,13 +250,13 @@ export const addSdkEventListener = (
 ) =>
   sdk.addEventListener({
     onEvent: async (event) => {
-      if (isOwnConversionDeliveryEvent(event)) return
-      await onEvent(event)
+      if (isOwnConversionDeliveryEvent(event)) return;
+      await onEvent(event);
     },
-  })
+  });
 
 export const removeSdkEventListener = (sdk: BreezSdkInterface, listenerId: string) =>
-  sdk.removeEventListener(listenerId)
+  sdk.removeEventListener(listenerId);
 
 /**
  * Undoes the mnemonic write when the rest of create or restore fails.
@@ -278,26 +267,24 @@ export const removeSdkEventListener = (sdk: BreezSdkInterface, listenerId: strin
  * and that is the error the user should see.
  */
 const rollbackStoredMnemonic = async (accountId: string): Promise<void> => {
-  const removed = await KeyStoreWrapper.deleteMnemonicForAccount(accountId)
-  if (removed) return
+  const removed = await KeyStoreWrapper.deleteMnemonicForAccount(accountId);
+  if (removed) return;
 
   reportError(
-    "Wallet rollback",
-    new Error("Failed to remove the mnemonic of an account that never registered"),
-  )
-}
+    'Wallet rollback',
+    new Error('Failed to remove the mnemonic of an account that never registered'),
+  );
+};
 
 export const selfCustodialCreateWallet = async (
   accountId: string,
   network: Network,
 ): Promise<void> => {
-  const mnemonic = generateMnemonic(128, (size: number) =>
-    Buffer.from(Crypto.randomBytes(size)),
-  )
-  if (!mnemonic) throw new Error("Failed to generate mnemonic")
+  const mnemonic = generateMnemonic(128, (size: number) => Buffer.from(Crypto.randomBytes(size)));
+  if (!mnemonic) throw new Error('Failed to generate mnemonic');
 
-  const stored = await KeyStoreWrapper.setMnemonicForAccount(accountId, mnemonic)
-  if (!stored) throw new Error("Failed to store mnemonic")
+  const stored = await KeyStoreWrapper.setMnemonicForAccount(accountId, mnemonic);
+  if (!stored) throw new Error('Failed to store mnemonic');
 
   /** Mirror the restore path: a failure after the phrase is written would otherwise leave
    *  orphaned key material in the keychain for an account that never finished registering. */
@@ -305,44 +292,44 @@ export const selfCustodialCreateWallet = async (
     const labelled = await KeyStoreWrapper.setMnemonicNetworkForAccount(
       accountId,
       networkLabelFor(network),
-    )
-    if (!labelled) throw new Error("Failed to store mnemonic network")
-    await addSelfCustodialAccountId(accountId)
+    );
+    if (!labelled) throw new Error('Failed to store mnemonic network');
+    await addSelfCustodialAccountId(accountId);
   } catch (err) {
-    await rollbackStoredMnemonic(accountId)
-    throw err
+    await rollbackStoredMnemonic(accountId);
+    throw err;
   }
-}
+};
 
 type RestoreWalletParams = {
-  accountId: string
-  mnemonic: string
-  network: Network
+  accountId: string;
+  mnemonic: string;
+  network: Network;
   /** Leeway (sat/vByte) over the network-recommended fee for auto-claiming deposits. */
-  leewaySatPerVbyte: number
+  leewaySatPerVbyte: number;
   /** Both halves are needed here: the domain to connect with, and the base URL to ask
    *  for the mode this wallet already holds. */
-  lnurlServer: LnurlServer
-}
+  lnurlServer: LnurlServer;
+};
 
 type RestoredWallet = {
   /** The mode the LNURL server holds for this wallet, or null when it holds none. Read
    *  here because this is the one moment the wallet is connected and able to sign. */
-  serverMode: AccountMode | null
+  serverMode: AccountMode | null;
   /** False when the server could not be asked at all, which is not the same as it
    *  answering "none": a stored Anon may be sitting behind an unanswered request, and
    *  assuming Enhanced would push it away. */
-  isServerModeKnown: boolean
-}
+  isServerModeKnown: boolean;
+};
 
 /** How long a restore waits for its SDK to connect. The restore holds the app-wide
  *  restore lock, so a connect that hangs on the network must not hold it for good. */
-export const RESTORE_CONNECT_TIMEOUT_MS = 60_000
+export const RESTORE_CONNECT_TIMEOUT_MS = 60_000;
 
 export class RestoreConnectTimeoutError extends Error {
   constructor() {
-    super(`SDK connect did not answer within ${RESTORE_CONNECT_TIMEOUT_MS}ms`)
-    this.name = "RestoreConnectTimeoutError"
+    super(`SDK connect did not answer within ${RESTORE_CONNECT_TIMEOUT_MS}ms`);
+    this.name = 'RestoreConnectTimeoutError';
   }
 }
 
@@ -355,29 +342,26 @@ export class RestoreConnectTimeoutError extends Error {
  * lock go while the native connect may still finish cannot provision a second account.
  */
 const initRestoreSdk = async (params: InitSdkParams): Promise<BreezSdkInterface> => {
-  const connecting = initSdk(params)
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const connecting = initSdk(params);
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const timedOut = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(new RestoreConnectTimeoutError()),
-      RESTORE_CONNECT_TIMEOUT_MS,
-    )
-  })
+    timer = setTimeout(() => reject(new RestoreConnectTimeoutError()), RESTORE_CONNECT_TIMEOUT_MS);
+  });
   try {
-    return await Promise.race([connecting, timedOut])
+    return await Promise.race([connecting, timedOut]);
   } catch (err) {
     if (err instanceof RestoreConnectTimeoutError) {
-      retireSdkStorage(params.storageDir)
-      connecting.then(disconnectSdk).catch(() => undefined)
+      retireSdkStorage(params.storageDir);
+      connecting.then(disconnectSdk).catch(() => undefined);
       await markStorageForRemoval(params.storageDir).catch((markErr) =>
-        reportError("Wallet restore storage removal", markErr),
-      )
+        reportError('Wallet restore storage removal', markErr),
+      );
     }
-    throw err
+    throw err;
   } finally {
-    clearTimeout(timer)
+    clearTimeout(timer);
   }
-}
+};
 
 export const selfCustodialRestoreWallet = async ({
   accountId,
@@ -386,27 +370,27 @@ export const selfCustodialRestoreWallet = async ({
   leewaySatPerVbyte,
   lnurlServer,
 }: RestoreWalletParams): Promise<RestoredWallet> => {
-  const normalized = normalizeMnemonic(mnemonic)
+  const normalized = normalizeMnemonic(mnemonic);
   if (!validateMnemonic(normalized)) {
-    throw new Error("Invalid BIP39 mnemonic")
+    throw new Error('Invalid BIP39 mnemonic');
   }
 
-  const stored = await KeyStoreWrapper.setMnemonicForAccount(accountId, normalized)
-  if (!stored) throw new Error("Failed to store mnemonic")
+  const stored = await KeyStoreWrapper.setMnemonicForAccount(accountId, normalized);
+  if (!stored) throw new Error('Failed to store mnemonic');
 
   try {
     const labelled = await KeyStoreWrapper.setMnemonicNetworkForAccount(
       accountId,
       networkLabelFor(network),
-    )
-    if (!labelled) throw new Error("Failed to store mnemonic network")
+    );
+    if (!labelled) throw new Error('Failed to store mnemonic network');
     const sdk = await initRestoreSdk({
       mnemonic: normalized,
       storageDir: storageDirFor(accountId, network),
       network,
       leewaySatPerVbyte,
       lnurlDomain: lnurlServer.domain,
-    })
+    });
     /** An unreachable server must not fail the restore: the wallet itself is whole. */
     const recovered = await recoverLnurlServerMode({
       sdk,
@@ -414,15 +398,15 @@ export const selfCustodialRestoreWallet = async ({
     })
       .then((serverMode) => ({ serverMode, isServerModeKnown: true }))
       .catch((err) => {
-        reportError("Wallet restore mode recovery", err)
-        return { serverMode: null, isServerModeKnown: false }
-      })
-    await disconnectSdk(sdk)
-    await addSelfCustodialAccountId(accountId)
-    return recovered
+        reportError('Wallet restore mode recovery', err);
+        return { serverMode: null, isServerModeKnown: false };
+      });
+    await disconnectSdk(sdk);
+    await addSelfCustodialAccountId(accountId);
+    return recovered;
   } catch (err) {
-    await rollbackStoredMnemonic(accountId)
-    reportError("Wallet restore", err)
-    throw err
+    await rollbackStoredMnemonic(accountId);
+    reportError('Wallet restore', err);
+    throw err;
   }
-}
+};

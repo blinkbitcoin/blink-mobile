@@ -1,1 +1,1 @@
-export * from "./amount-input-screen"
+export * from './amount-input-screen';

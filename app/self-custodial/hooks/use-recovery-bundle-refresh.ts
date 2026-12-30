@@ -1,33 +1,33 @@
-import { useCallback, useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef } from 'react';
 
-import DeviceInfo from "react-native-device-info"
+import DeviceInfo from 'react-native-device-info';
 
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { AccountType, ActiveWalletStatus } from "@app/types/wallet"
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { AccountType, ActiveWalletStatus } from '@app/types/wallet';
 import {
   errorKind,
   logBreadcrumb,
   recordAppError,
   type RecordAppErrorOptions,
   toError,
-} from "@app/utils/error-reporting"
-import KeyStoreWrapper from "@app/utils/storage/secureStorage"
+} from '@app/utils/error-reporting';
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 
 import {
   RecoveryBundleExportError,
   RecoveryBundleExportErrorReason,
-} from "../recovery-bundle/exporter"
+} from '../recovery-bundle/exporter';
 import {
   isBundleFresh,
   markRecoveryBundleStale,
   refreshRecoveryBundle,
   syncExistingBundleToCloud,
-} from "../recovery-bundle/refresh"
-import { readRecoveryBundleState } from "../recovery-bundle/storage"
-import { isCloudSeedBackupCompleted, useBackupState } from "../providers/backup-state"
-import { useSelfCustodialWallet } from "../providers/wallet"
+} from '../recovery-bundle/refresh';
+import { readRecoveryBundleState } from '../recovery-bundle/storage';
+import { isCloudSeedBackupCompleted, useBackupState } from '../providers/backup-state';
+import { useSelfCustodialWallet } from '../providers/wallet';
 
-import { useSparkNetwork } from "./use-spark-network"
+import { useSparkNetwork } from './use-spark-network';
 
 /**
  * Payments settle asynchronously (claims, swaps, leaf churn); waiting after the
@@ -38,15 +38,15 @@ import { useSparkNetwork } from "./use-spark-network"
  *  closed. */
 const REFRESH_FAILURE: RecordAppErrorOptions = {
   alwaysRecord: true,
-  jsErrorName: "recovery-bundle-refresh",
-}
+  jsErrorName: 'recovery-bundle-refresh',
+};
 
-const PAYMENT_DEBOUNCE_MS = 15_000
+const PAYMENT_DEBOUNCE_MS = 15_000;
 /** Fallback refresh when no payment happened in a day - covers missed events. */
-const STALE_AFTER_MS = 24 * 60 * 60 * 1000
+const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
 /** Long enough to stay out of the cold-start contention window (SDK connect,
  * initial balance fetch, first render) on low-end devices. */
-const STARTUP_DELAY_MS = 15_000
+const STARTUP_DELAY_MS = 15_000;
 /**
  * A failed refresh leaves the payment it was covering absent from every saved
  * copy. The delay doubles per consecutive failure up to the cap, so a blip is
@@ -55,33 +55,33 @@ const STARTUP_DELAY_MS = 15_000
  * session; the bundle keeps reading as out of date, so the next startup or
  * payment tries again.
  */
-const RETRY_BASE_DELAY_MS = 60_000
-const RETRY_MAX_DELAY_MS = 30 * 60_000
-const MAX_RETRY_ATTEMPTS = 6
+const RETRY_BASE_DELAY_MS = 60_000;
+const RETRY_MAX_DELAY_MS = 30 * 60_000;
+const MAX_RETRY_ATTEMPTS = 6;
 
 const retryDelayFor = (attempt: number): number =>
-  Math.min(RETRY_BASE_DELAY_MS * 2 ** attempt, RETRY_MAX_DELAY_MS)
+  Math.min(RETRY_BASE_DELAY_MS * 2 ** attempt, RETRY_MAX_DELAY_MS);
 
 /** Saved, empty wallet or no mnemonic settle a scheduled refresh; only a
  * failure leaves it owed. */
 const RefreshOutcome = {
-  Settled: "settled",
-  Failed: "failed",
-} as const
+  Settled: 'settled',
+  Failed: 'failed',
+} as const;
 
-type RefreshOutcome = (typeof RefreshOutcome)[keyof typeof RefreshOutcome]
+type RefreshOutcome = (typeof RefreshOutcome)[keyof typeof RefreshOutcome];
 
 /** A refresh that is scheduled (timer set) or running (timer null). Its outcome
  * only counts while it is still the active one: a newer payment replaces it,
  * and an account switch or the wallet leaving Ready cancels it. */
 type ActiveRefresh = {
-  paymentEventKey: string | null
-  timer: ReturnType<typeof setTimeout> | null
-}
+  paymentEventKey: string | null;
+  timer: ReturnType<typeof setTimeout> | null;
+};
 
 const isBenignExportError = (error: unknown): boolean =>
   error instanceof RecoveryBundleExportError &&
-  error.reason === RecoveryBundleExportErrorReason.NoLeaves
+  error.reason === RecoveryBundleExportErrorReason.NoLeaves;
 
 /**
  * Keeps the unilateral-exit recovery bundle fresh: refreshes it after every
@@ -93,32 +93,30 @@ const isBenignExportError = (error: unknown): boolean =>
  * retries below and the next startup or payment try again.
  */
 export const useRecoveryBundleRefresh = (): void => {
-  const { activeAccount } = useAccountRegistry()
-  const accountId =
-    activeAccount?.type === AccountType.SelfCustodial ? activeAccount.id : null
-  const network = useSparkNetwork()
-  const { status, lastPaymentEventKey } = useSelfCustodialWallet()
-  const { backupState } = useBackupState()
+  const { activeAccount } = useAccountRegistry();
+  const accountId = activeAccount?.type === AccountType.SelfCustodial ? activeAccount.id : null;
+  const network = useSparkNetwork();
+  const { status, lastPaymentEventKey } = useSelfCustodialWallet();
+  const { backupState } = useBackupState();
   // The same condition the upload itself checks, so the effect below fires
   // the moment a cloud seed backup completes.
-  const cloudSeedBackupActive = isCloudSeedBackupCompleted(backupState)
+  const cloudSeedBackupActive = isCloudSeedBackupCompleted(backupState);
 
-  const lastHandledEventKeyRef = useRef<string | null>(null)
-  const activeRefreshRef = useRef<ActiveRefresh | null>(null)
+  const lastHandledEventKeyRef = useRef<string | null>(null);
+  const activeRefreshRef = useRef<ActiveRefresh | null>(null);
 
   const cancelPendingRefresh = useCallback(() => {
-    const cancelled = activeRefreshRef.current
-    activeRefreshRef.current = null
-    if (!cancelled?.timer) return
-    clearTimeout(cancelled.timer)
+    const cancelled = activeRefreshRef.current;
+    activeRefreshRef.current = null;
+    if (!cancelled?.timer) return;
+    clearTimeout(cancelled.timer);
     // The event was claimed when its timer was armed, but canceling the timer
     // before it fires means it was never handled. Let a subsequent Ready
     // render retry the same latest event.
-    if (cancelled.paymentEventKey) lastHandledEventKeyRef.current = null
-  }, [])
+    if (cancelled.paymentEventKey) lastHandledEventKeyRef.current = null;
+  }, []);
 
-  const walletReady =
-    status === ActiveWalletStatus.Ready || status === ActiveWalletStatus.Degraded
+  const walletReady = status === ActiveWalletStatus.Ready || status === ActiveWalletStatus.Degraded;
 
   // A pending timer closes over the previous account's id, network, and
   // mnemonic lookup, so it must not survive an account or network switch -
@@ -128,10 +126,10 @@ export const useRecoveryBundleRefresh = (): void => {
   // old network's still-active refresh.
   useEffect(() => {
     return () => {
-      cancelPendingRefresh()
-      lastHandledEventKeyRef.current = null
-    }
-  }, [accountId, network, cancelPendingRefresh])
+      cancelPendingRefresh();
+      lastHandledEventKeyRef.current = null;
+    };
+  }, [accountId, network, cancelPendingRefresh]);
 
   useEffect(() => {
     // No account, or the wallet dropped out of Ready: a pending refresh would
@@ -140,14 +138,14 @@ export const useRecoveryBundleRefresh = (): void => {
     // scheduler the only effect that manages the timer besides the
     // identity-change cleanup above.
     if (!accountId || !walletReady) {
-      cancelPendingRefresh()
-      return undefined
+      cancelPendingRefresh();
+      return undefined;
     }
-    const currentAccountId = accountId
+    const currentAccountId = accountId;
 
     const runRefresh = async (coverageKey?: string): Promise<RefreshOutcome> => {
-      const mnemonic = await KeyStoreWrapper.getMnemonicForAccount(currentAccountId)
-      if (!mnemonic) return RefreshOutcome.Settled
+      const mnemonic = await KeyStoreWrapper.getMnemonicForAccount(currentAccountId);
+      if (!mnemonic) return RefreshOutcome.Settled;
 
       const result = await refreshRecoveryBundle({
         accountId: currentAccountId,
@@ -157,30 +155,26 @@ export const useRecoveryBundleRefresh = (): void => {
         // Names the payment this run has to cover, so a later payment is not
         // handed the in-flight run that fetched before it settled.
         coverageKey,
-      })
+      });
       if (result.success) {
-        logBreadcrumb(`[recovery-bundle] refreshed: ${result.state.leafCount} leaves`)
-        return RefreshOutcome.Settled
+        logBreadcrumb(`[recovery-bundle] refreshed: ${result.state.leafCount} leaves`);
+        return RefreshOutcome.Settled;
       }
       if (isBenignExportError(result.error)) {
-        logBreadcrumb("[recovery-bundle] refresh skipped: empty wallet")
-        return RefreshOutcome.Settled
+        logBreadcrumb('[recovery-bundle] refresh skipped: empty wallet');
+        return RefreshOutcome.Settled;
       }
       const wrapped =
-        result.error instanceof Error ? result.error : new Error(String(result.error))
-      recordAppError(wrapped, REFRESH_FAILURE)
-      return RefreshOutcome.Failed
-    }
+        result.error instanceof Error ? result.error : new Error(String(result.error));
+      recordAppError(wrapped, REFRESH_FAILURE);
+      return RefreshOutcome.Failed;
+    };
 
-    const schedule = (
-      delayMs: number,
-      paymentEventKey: string | null = null,
-      attempt = 0,
-    ) => {
-      cancelPendingRefresh()
-      const refresh: ActiveRefresh = { paymentEventKey, timer: null }
-      activeRefreshRef.current = refresh
-      if (paymentEventKey) lastHandledEventKeyRef.current = paymentEventKey
+    const schedule = (delayMs: number, paymentEventKey: string | null = null, attempt = 0) => {
+      cancelPendingRefresh();
+      const refresh: ActiveRefresh = { paymentEventKey, timer: null };
+      activeRefreshRef.current = refresh;
+      if (paymentEventKey) lastHandledEventKeyRef.current = paymentEventKey;
 
       /**
        * The event stays claimed while its refresh runs, so a reconnect that
@@ -191,23 +185,22 @@ export const useRecoveryBundleRefresh = (): void => {
        * the bundle still out of date.
        */
       const settle = (outcome: RefreshOutcome) => {
-        if (activeRefreshRef.current !== refresh) return
-        activeRefreshRef.current = null
-        const isRetryOwed =
-          outcome === RefreshOutcome.Failed && attempt < MAX_RETRY_ATTEMPTS
-        if (isRetryOwed) schedule(retryDelayFor(attempt), paymentEventKey, attempt + 1)
-      }
+        if (activeRefreshRef.current !== refresh) return;
+        activeRefreshRef.current = null;
+        const isRetryOwed = outcome === RefreshOutcome.Failed && attempt < MAX_RETRY_ATTEMPTS;
+        if (isRetryOwed) schedule(retryDelayFor(attempt), paymentEventKey, attempt + 1);
+      };
 
       refresh.timer = setTimeout(() => {
-        refresh.timer = null
+        refresh.timer = null;
         runRefresh(paymentEventKey ?? undefined)
           .catch((err) => {
-            recordAppError(toError(err), REFRESH_FAILURE)
-            return RefreshOutcome.Failed
+            recordAppError(toError(err), REFRESH_FAILURE);
+            return RefreshOutcome.Failed;
           })
-          .then(settle)
-      }, delayMs)
-    }
+          .then(settle);
+      }, delayMs);
+    };
 
     // Event-driven: a payment completed or was claimed
     if (lastPaymentEventKey && lastPaymentEventKey !== lastHandledEventKeyRef.current) {
@@ -218,10 +211,10 @@ export const useRecoveryBundleRefresh = (): void => {
        * fresh.
        */
       markRecoveryBundleStale(currentAccountId, network).catch((err) => {
-        logBreadcrumb(`[recovery-bundle] stale mark failed (${errorKind(err)})`)
-      })
-      schedule(PAYMENT_DEBOUNCE_MS, lastPaymentEventKey)
-      return undefined
+        logBreadcrumb(`[recovery-bundle] stale mark failed (${errorKind(err)})`);
+      });
+      schedule(PAYMENT_DEBOUNCE_MS, lastPaymentEventKey);
+      return undefined;
     }
 
     // Startup/staleness: no bundle yet, or last save older than the threshold.
@@ -230,48 +223,47 @@ export const useRecoveryBundleRefresh = (): void => {
       // The read can settle after this render is gone (account switched or
       // wallet no longer Ready); without the guard it would arm a timer for
       // the old closure that nothing then cancels.
-      let cancelled = false
+      let cancelled = false;
       readRecoveryBundleState(currentAccountId, network)
         .then((state) => {
-          if (cancelled) return
-          if (isBundleFresh(state, Date.now(), STALE_AFTER_MS)) return
-          schedule(STARTUP_DELAY_MS)
+          if (cancelled) return;
+          if (isBundleFresh(state, Date.now(), STALE_AFTER_MS)) return;
+          schedule(STARTUP_DELAY_MS);
         })
         .catch((err) => {
-          logBreadcrumb(`[recovery-bundle] state read failed (${errorKind(err)})`)
-        })
+          logBreadcrumb(`[recovery-bundle] state read failed (${errorKind(err)})`);
+        });
       return () => {
-        cancelled = true
-      }
+        cancelled = true;
+      };
     }
 
-    return undefined
-  }, [accountId, network, walletReady, lastPaymentEventKey, cancelPendingRefresh])
+    return undefined;
+  }, [accountId, network, walletReady, lastPaymentEventKey, cancelPendingRefresh]);
 
   // When the user completes a cloud seed backup and the bundle on disk is not
   // the one in the cloud, sync it right away instead of waiting for the next
   // payment.
   useEffect(() => {
-    if (!accountId || !cloudSeedBackupActive) return undefined
-    let cancelled = false
-    const currentAccountId = accountId
+    if (!accountId || !cloudSeedBackupActive) return undefined;
+    let cancelled = false;
+    const currentAccountId = accountId;
 
     readRecoveryBundleState(currentAccountId, network)
       .then(async (state) => {
-        if (cancelled || !state) return
+        if (cancelled || !state) return;
         /** A sync time alone says some bundle was uploaded once, not this one:
          *  every later save keeps it while the cloud still holds the older one. */
-        const isCurrentBundleInCloud =
-          state.cloudSyncedBundleCreatedAt === state.bundleCreatedAt
-        if (isCurrentBundleInCloud) return
-        await syncExistingBundleToCloud(currentAccountId, network)
+        const isCurrentBundleInCloud = state.cloudSyncedBundleCreatedAt === state.bundleCreatedAt;
+        if (isCurrentBundleInCloud) return;
+        await syncExistingBundleToCloud(currentAccountId, network);
       })
       .catch((err) => {
-        logBreadcrumb(`[recovery-bundle] cloud sync failed (${errorKind(err)})`)
-      })
+        logBreadcrumb(`[recovery-bundle] cloud sync failed (${errorKind(err)})`);
+      });
 
     return () => {
-      cancelled = true
-    }
-  }, [accountId, network, cloudSeedBackupActive])
-}
+      cancelled = true;
+    };
+  }, [accountId, network, cloudSeedBackupActive]);
+};

@@ -1,43 +1,43 @@
-import * as React from "react"
-import { KeyboardAvoidingView, StatusBar, View } from "react-native"
-import { SafeAreaView, Edge } from "react-native-safe-area-context"
-import { ScrollView } from "react-native-gesture-handler"
+import * as React from 'react';
+import { KeyboardAvoidingView, StatusBar, View } from 'react-native';
+import { SafeAreaView, Edge } from 'react-native-safe-area-context';
+import { ScrollView } from 'react-native-gesture-handler';
 
-import { useTheme } from "@rn-vui/themed"
+import { useTheme } from '@rn-vui/themed';
 
-import { isIos } from "../../utils/helper"
-import { isNonScrolling, offsets, presets } from "./screen.presets"
-import { ScreenProps } from "./screen.props"
+import { isIos } from '../../utils/helper';
+import { isNonScrolling, offsets, presets } from './screen.presets';
+import { ScreenProps } from './screen.props';
 
 function ScreenWithoutScrolling(props: ScreenProps) {
   const {
     theme: { mode, colors },
-  } = useTheme()
+  } = useTheme();
 
-  const statusBarContent = mode === "light" ? "dark-content" : "light-content"
+  const statusBarContent = mode === 'light' ? 'dark-content' : 'light-content';
 
-  const preset = presets.fixed
-  const style = props.style || {}
+  const preset = presets.fixed;
+  const style = props.style || {};
   const backgroundStyle = props.backgroundColor
     ? { backgroundColor: props.backgroundColor }
-    : { backgroundColor: colors.backgroundDefault }
+    : { backgroundColor: colors.backgroundDefault };
 
-  const Wrapper = props.unsafe ? View : SafeAreaView
+  const Wrapper = props.unsafe ? View : SafeAreaView;
 
   const edges: Edge[] | undefined = props.unsafe
     ? undefined
-    : props.edges ??
+    : (props.edges ??
       (props.headerShown === false
-        ? ["top", "left", "right", "bottom"]
-        : ["left", "right", "bottom"])
+        ? ['top', 'left', 'right', 'bottom']
+        : ['left', 'right', 'bottom']));
 
   return (
     <KeyboardAvoidingView
       style={[preset.outer, backgroundStyle]}
-      behavior={isIos || props.avoidKeyboardOnAndroid ? "padding" : undefined}
+      behavior={isIos || props.avoidKeyboardOnAndroid ? 'padding' : undefined}
       enabled={props.avoidKeyboardEnabled ?? true}
       keyboardVerticalOffset={
-        props.keyboardVerticalOffset ?? offsets[props.keyboardOffset || "none"]
+        props.keyboardVerticalOffset ?? offsets[props.keyboardOffset || 'none']
       }
     >
       <StatusBar
@@ -48,37 +48,37 @@ function ScreenWithoutScrolling(props: ScreenProps) {
         {props.children}
       </Wrapper>
     </KeyboardAvoidingView>
-  )
+  );
 }
 
 function ScreenWithScrolling(props: ScreenProps) {
   const {
     theme: { mode, colors },
-  } = useTheme()
+  } = useTheme();
 
-  const statusBarContent = mode === "light" ? "dark-content" : "light-content"
+  const statusBarContent = mode === 'light' ? 'dark-content' : 'light-content';
 
-  const preset = presets.scroll
-  const style = props.style || {}
+  const preset = presets.scroll;
+  const style = props.style || {};
   const backgroundStyle = props.backgroundColor
     ? { backgroundColor: props.backgroundColor }
-    : { backgroundColor: colors.backgroundDefault }
-  const Wrapper = props.unsafe ? View : SafeAreaView
+    : { backgroundColor: colors.backgroundDefault };
+  const Wrapper = props.unsafe ? View : SafeAreaView;
 
   const edges: Edge[] | undefined = props.unsafe
     ? undefined
-    : props.edges ??
+    : (props.edges ??
       (props.headerShown === false
-        ? ["top", "left", "right", "bottom"]
-        : ["left", "right", "bottom"])
+        ? ['top', 'left', 'right', 'bottom']
+        : ['left', 'right', 'bottom']));
 
   return (
     <KeyboardAvoidingView
       style={[preset.outer, backgroundStyle]}
-      behavior={isIos || props.avoidKeyboardOnAndroid ? "padding" : undefined}
+      behavior={isIos || props.avoidKeyboardOnAndroid ? 'padding' : undefined}
       enabled={props.avoidKeyboardEnabled ?? true}
       keyboardVerticalOffset={
-        props.keyboardVerticalOffset ?? offsets[props.keyboardOffset || "none"]
+        props.keyboardVerticalOffset ?? offsets[props.keyboardOffset || 'none']
       }
     >
       <StatusBar
@@ -96,7 +96,7 @@ function ScreenWithScrolling(props: ScreenProps) {
         </ScrollView>
       </Wrapper>
     </KeyboardAvoidingView>
-  )
+  );
 }
 
 /**
@@ -106,7 +106,7 @@ function ScreenWithScrolling(props: ScreenProps) {
  */
 export const Screen: React.FC<ScreenProps> = (props) => {
   if (isNonScrolling(props.preset)) {
-    return <ScreenWithoutScrolling {...props} />
+    return <ScreenWithoutScrolling {...props} />;
   }
-  return <ScreenWithScrolling {...props} />
-}
+  return <ScreenWithScrolling {...props} />;
+};

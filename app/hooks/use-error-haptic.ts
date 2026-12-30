@@ -1,6 +1,6 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef } from 'react';
 
-import { haptics } from "@app/utils/haptics"
+import { haptics } from '@app/utils/haptics';
 
 /**
  * One haptic per error, as it appears. Errors are told apart by identity: a re-render
@@ -13,26 +13,20 @@ import { haptics } from "@app/utils/haptics"
  * Only for errors the sender caused. A load or background failure has nothing to act on,
  * so it stays silent.
  */
-export const useErrorHaptic = (error: unknown, kind: "error" | "reject" = "error") => {
-  const lastError = useRef<unknown>(undefined)
+export const useErrorHaptic = (error: unknown, kind: 'error' | 'reject' = 'error') => {
+  const lastError = useRef<unknown>(undefined);
 
   useEffect(() => {
-    const previous = lastError.current
-    lastError.current = error
-    if (!error || Object.is(error, previous)) return
-    haptics[kind]()
-  }, [error, kind])
-}
+    const previous = lastError.current;
+    lastError.current = error;
+    if (!error || Object.is(error, previous)) return;
+    haptics[kind]();
+  }, [error, kind]);
+};
 
 /** `useErrorHaptic` as an element, for a screen that knows its error only past an early
  *  return. */
-export const ErrorHaptic = ({
-  error,
-  kind,
-}: {
-  error: unknown
-  kind?: "error" | "reject"
-}) => {
-  useErrorHaptic(error, kind)
-  return null
-}
+export const ErrorHaptic = ({ error, kind }: { error: unknown; kind?: 'error' | 'reject' }) => {
+  useErrorHaptic(error, kind);
+  return null;
+};

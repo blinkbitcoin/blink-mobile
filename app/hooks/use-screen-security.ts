@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState } from 'react';
 
-import { useTheme } from "@rn-vui/themed"
+import { useTheme } from '@rn-vui/themed';
 
-import { acquireScreenSecurity } from "@app/utils/screen-security"
-import { reportError } from "@app/utils/error-logging"
+import { acquireScreenSecurity } from '@app/utils/screen-security';
+import { reportError } from '@app/utils/error-logging';
 
-export type ScreenSecurityState = "activating" | "active" | "failed"
+export type ScreenSecurityState = 'activating' | 'active' | 'failed';
 
 /** Owns one screen-security lease for the mount lifetime and exposes where the
  *  guard stands, so the caller can keep sensitive content unmounted until the
@@ -14,8 +14,8 @@ export type ScreenSecurityState = "activating" | "active" | "failed"
 export const useScreenSecurity = (): ScreenSecurityState => {
   const {
     theme: { colors },
-  } = useTheme()
-  const [state, setState] = useState<ScreenSecurityState>("activating")
+  } = useTheme();
+  const [state, setState] = useState<ScreenSecurityState>('activating');
 
   useEffect(() => {
     // A theme flip re-runs this effect: the cleanup releases the lease and the
@@ -23,29 +23,27 @@ export const useScreenSecurity = (): ScreenSecurityState => {
     // guard. Reset to "activating" so the gate re-hides the content until that
     // lands: a re-registration that exhausts its retries brings the guard down,
     // and the content must not be mounted when it does.
-    setState("activating")
-    const lease = acquireScreenSecurity(colors.textOnBackground)
-    let mounted = true
+    setState('activating');
+    const lease = acquireScreenSecurity(colors.textOnBackground);
+    let mounted = true;
 
     lease.ready.then(
       () => {
-        if (mounted) setState("active")
+        if (mounted) setState('active');
       },
       (error: unknown) => {
-        reportError("Enable screen security", error)
-        if (mounted) setState("failed")
+        reportError('Enable screen security', error);
+        if (mounted) setState('failed');
       },
-    )
+    );
 
     return () => {
       // Late settlement must not reach a state update after unmount, and the
       // lease releases exactly once no matter how the effect is torn down.
-      mounted = false
-      lease
-        .release()
-        .catch((error: unknown) => reportError("Disable screen security", error))
-    }
-  }, [colors.textOnBackground])
+      mounted = false;
+      lease.release().catch((error: unknown) => reportError('Disable screen security', error));
+    };
+  }, [colors.textOnBackground]);
 
-  return state
-}
+  return state;
+};

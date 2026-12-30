@@ -1,16 +1,16 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from 'react';
 
-import { WalletCurrency } from "@app/graphql/generated"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { usePreferredAmountCurrency } from "@app/hooks/use-preferred-amount-currency"
-import { ConvertMoneyAmount } from "@app/screens/send-bitcoin-screen/payment-details"
-import { PreferredAmountCurrency } from "@app/store/persistent-state/preferred-amount-currency"
-import { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
+import { WalletCurrency } from '@app/graphql/generated';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { usePreferredAmountCurrency } from '@app/hooks/use-preferred-amount-currency';
+import { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
+import { PreferredAmountCurrency } from '@app/store/persistent-state/preferred-amount-currency';
+import { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
 
 import {
   moneyAmountToNumberPadReducerState,
   numberPadNumberToMoneyAmount,
-} from "./number-pad-amount"
+} from './number-pad-amount';
 import {
   formatNumberPadNumber,
   getDisabledKeys,
@@ -18,16 +18,16 @@ import {
   NumberPadReducerState,
   numberPadReducer,
   NumberPadReducerActionType,
-} from "./number-pad-reducer"
+} from './number-pad-reducer';
 
 type UseNumberPadArgs = {
-  walletCurrency: WalletCurrency
+  walletCurrency: WalletCurrency;
   /** Undefined until prices load; the pad still takes keys, it just can't mirror amounts. */
-  convertMoneyAmount?: ConvertMoneyAmount
+  convertMoneyAmount?: ConvertMoneyAmount;
   /** The caller's amount, re-read whenever what the typed digits mean changes. */
-  amountOfRecord?: MoneyAmount<WalletOrDisplayCurrency>
-  onAmountChange: (amount: MoneyAmount<WalletOrDisplayCurrency>) => void
-}
+  amountOfRecord?: MoneyAmount<WalletOrDisplayCurrency>;
+  onAmountChange: (amount: MoneyAmount<WalletOrDisplayCurrency>) => void;
+};
 
 /**
  * The state behind an in-screen number pad: what the user has typed, which currency they
@@ -44,16 +44,15 @@ export const useNumberPad = ({
   amountOfRecord,
   onAmountChange,
 }: UseNumberPadArgs) => {
-  const { currencyInfo } = useDisplayCurrency()
-  const { preferredAmountCurrency, savePreferredAmountCurrency } =
-    usePreferredAmountCurrency()
+  const { currencyInfo } = useDisplayCurrency();
+  const { preferredAmountCurrency, savePreferredAmountCurrency } = usePreferredAmountCurrency();
 
   const [padState, setPadState] = useState<NumberPadReducerState>(() => {
     /** Typed in the currency the user last chose, wherever they last chose it. */
     const currency: WalletOrDisplayCurrency =
       preferredAmountCurrency === PreferredAmountCurrency.Default
         ? walletCurrency
-        : DisplayCurrency
+        : DisplayCurrency;
     return moneyAmountToNumberPadReducerState({
       moneyAmount: {
         amount: 0,
@@ -61,8 +60,8 @@ export const useNumberPad = ({
         currencyCode: currencyInfo[currency].currencyCode,
       },
       currencyInfo,
-    })
-  })
+    });
+  });
 
   /** What the typed digits mean, as set from outside the pad: the sending wallet, and the
    *  display currency a rate arriving or being lost swaps. When the one the pad types in
@@ -70,29 +69,27 @@ export const useNumberPad = ({
    *  new unit. It waits until the caller's amount and conversion have caught up, which the
    *  converted amount's currency code shows. A wallet currency typed in follows the
    *  sending wallet; display digits stay as typed across a wallet switch. */
-  const display = currencyInfo[DisplayCurrency]
-  const displayMeaning = `${display.currencyCode}:${display.minorUnitToMajorUnitOffset}:${display.showFractionDigits}`
-  const [read, setRead] = useState({ displayMeaning, walletCurrency })
-  const isTypingDisplay = padState.currency === DisplayCurrency
+  const display = currencyInfo[DisplayCurrency];
+  const displayMeaning = `${display.currencyCode}:${display.minorUnitToMajorUnitOffset}:${display.showFractionDigits}`;
+  const [read, setRead] = useState({ displayMeaning, walletCurrency });
+  const isTypingDisplay = padState.currency === DisplayCurrency;
   const hasMeaningMoved = isTypingDisplay
     ? displayMeaning !== read.displayMeaning
-    : walletCurrency !== read.walletCurrency
+    : walletCurrency !== read.walletCurrency;
   if (
     (displayMeaning !== read.displayMeaning || walletCurrency !== read.walletCurrency) &&
     !hasMeaningMoved
   ) {
-    setRead({ displayMeaning, walletCurrency })
+    setRead({ displayMeaning, walletCurrency });
   } else if (hasMeaningMoved && convertMoneyAmount) {
-    const currency = isTypingDisplay ? DisplayCurrency : walletCurrency
-    const { currencyCode } = currencyInfo[currency]
+    const currency = isTypingDisplay ? DisplayCurrency : walletCurrency;
+    const { currencyCode } = currencyInfo[currency];
     const reread = amountOfRecord
       ? convertMoneyAmount(amountOfRecord, currency)
-      : { amount: 0, currency, currencyCode }
+      : { amount: 0, currency, currencyCode };
     if (reread.currencyCode === currencyCode && Number.isFinite(reread.amount)) {
-      setRead({ displayMeaning, walletCurrency })
-      setPadState(
-        moneyAmountToNumberPadReducerState({ moneyAmount: reread, currencyInfo }),
-      )
+      setRead({ displayMeaning, walletCurrency });
+      setPadState(moneyAmountToNumberPadReducerState({ moneyAmount: reread, currencyInfo }));
     }
   }
 
@@ -104,7 +101,7 @@ export const useNumberPad = ({
         currencyInfo,
       }),
     [currencyInfo],
-  )
+  );
 
   /** Returns whether the key was accepted, so the keypad can skip a refused key's haptic. */
   const onKeyPress = useCallback(
@@ -112,14 +109,14 @@ export const useNumberPad = ({
       const next = numberPadReducer(padState, {
         action: NumberPadReducerActionType.HandleKeyPress,
         payload: { key },
-      })
-      if (next === padState) return false
-      setPadState(next)
-      onAmountChange(toMoneyAmount(next))
-      return true
+      });
+      if (next === padState) return false;
+      setPadState(next);
+      onAmountChange(toMoneyAmount(next));
+      return true;
     },
     [padState, onAmountChange, toMoneyAmount],
-  )
+  );
 
   /** Mirrors an amount set from outside the pad (a wallet switch) without
    *  reporting it back, so the caller's exact amount is never replaced by the rounded one.
@@ -127,41 +124,38 @@ export const useNumberPad = ({
    *  leads with the preferred currency and must read the amount the way the pad showed it. */
   const showAmount = useCallback(
     (amount: MoneyAmount<WalletOrDisplayCurrency>, currency = padState.currency) => {
-      if (!convertMoneyAmount) return
+      if (!convertMoneyAmount) return;
       if (currency !== padState.currency) {
         savePreferredAmountCurrency(
           currency === DisplayCurrency
             ? PreferredAmountCurrency.Display
             : PreferredAmountCurrency.Default,
-        )
+        );
       }
       setPadState(
         moneyAmountToNumberPadReducerState({
           moneyAmount: convertMoneyAmount(amount, currency),
           currencyInfo,
         }),
-      )
+      );
     },
     [savePreferredAmountCurrency, padState.currency, convertMoneyAmount, currencyInfo],
-  )
+  );
 
-  const padAmount = toMoneyAmount(padState)
+  const padAmount = toMoneyAmount(padState);
 
   /** Swaps the typed currency between display and wallet. Converts the caller's amount of
    *  record, not the pad's rounded mirror of it, so swapping back and forth never drifts
    *  the shown amount away from the one that will be sent. */
   const toggleCurrency = useCallback(
-    (
-      currency: WalletOrDisplayCurrency,
-      amountOfRecord: MoneyAmount<WalletOrDisplayCurrency>,
-    ) => {
-      if (currency === padState.currency) return
-      showAmount(amountOfRecord, currency)
+    (currency: WalletOrDisplayCurrency, amountOfRecord: MoneyAmount<WalletOrDisplayCurrency>) => {
+      if (currency === padState.currency) return;
+      showAmount(amountOfRecord, currency);
     },
     [padState.currency, showAmount],
-  )
+  );
 
-  const disabledKeys = useMemo(() => getDisabledKeys(padState), [padState])
+  const disabledKeys = useMemo(() => getDisabledKeys(padState), [padState]);
 
   return {
     padCurrency: padState.currency,
@@ -180,5 +174,5 @@ export const useNumberPad = ({
     onKeyPress,
     showAmount,
     toggleCurrency,
-  }
-}
+  };
+};

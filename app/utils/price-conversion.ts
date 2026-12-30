@@ -1,17 +1,13 @@
-import { recordAppError } from "@app/utils/error-reporting"
+import { recordAppError } from '@app/utils/error-reporting';
 
-import { WalletCurrency } from "@app/graphql/generated"
+import { WalletCurrency } from '@app/graphql/generated';
 import {
   DisplayCurrency,
   MoneyAmount,
   moneyAmountIsCurrencyType,
   WalletOrDisplayCurrency,
-} from "@app/types/amounts"
-import {
-  firstPricedSource,
-  SATS_DISPLAY_CURRENCY,
-  type PriceSource,
-} from "@app/types/price"
+} from '@app/types/amounts';
+import { firstPricedSource, SATS_DISPLAY_CURRENCY, type PriceSource } from '@app/types/price';
 
 /**
  * How the app turns the price sources into what screens read: which source prices the
@@ -25,12 +21,9 @@ import {
 type PriceOfCurrencyInCurrency = (
   currency: WalletOrDisplayCurrency,
   inCurrency: WalletOrDisplayCurrency,
-) => number
+) => number;
 
-type PriceMatrix = Record<
-  WalletOrDisplayCurrency,
-  Record<WalletOrDisplayCurrency, number>
->
+type PriceMatrix = Record<WalletOrDisplayCurrency, Record<WalletOrDisplayCurrency, number>>;
 
 /**
  * The conversion matrix for a wallet nothing can price in fiat, where the display
@@ -58,12 +51,12 @@ const SATS_ONLY_PRICES: PriceMatrix = {
     [WalletCurrency.Usd]: Number.NaN,
     [DisplayCurrency]: 1,
   },
-}
+};
 
 export const satsOnlyPriceOfCurrencyInCurrency: PriceOfCurrencyInCurrency = (
   currency,
   inCurrency,
-) => SATS_ONLY_PRICES[currency][inCurrency]
+) => SATS_ONLY_PRICES[currency][inCurrency];
 
 /** The matrix for a priced session, or undefined while either rate is missing. Takes the
  *  two rates rather than a `PriceRates` so a caller can memoize on the numbers: the
@@ -72,7 +65,7 @@ export const priceOfCurrencyInCurrencyFromRates = (
   displayCurrencyPerSat: number,
   displayCurrencyPerCent: number,
 ): PriceOfCurrencyInCurrency | undefined => {
-  if (!displayCurrencyPerSat || !displayCurrencyPerCent) return undefined
+  if (!displayCurrencyPerSat || !displayCurrencyPerCent) return undefined;
 
   const prices: PriceMatrix = {
     [WalletCurrency.Btc]: {
@@ -90,27 +83,27 @@ export const priceOfCurrencyInCurrencyFromRates = (
       [WalletCurrency.Usd]: 1 / displayCurrencyPerCent,
       [DisplayCurrency]: 1,
     },
-  }
-  return (currency, inCurrency) => prices[currency][inCurrency]
-}
+  };
+  return (currency, inCurrency) => prices[currency][inCurrency];
+};
 
 type PriceSelection = {
   /** The source whose answer prices the session: the first that could price the display
    *  currency, or the last when none could, so it still says whether anything is trying. */
-  source: PriceSource
+  source: PriceSource;
   /** True while amounts are stated in sats because no rate could be found. */
-  isSatsOnly: boolean
+  isSatsOnly: boolean;
   /** What amounts are *shown* in: the preference, or sats while no rate can be found. */
-  shownCurrency: string
-}
+  shownCurrency: string;
+};
 
 type PriceSelectionInput = {
-  isSelfCustodial: boolean
+  isSelfCustodial: boolean;
   /** The user's real preference, which the sources were asked to price. */
-  displayCurrency: string
-  selfCustodialSource: PriceSource
-  backendSource: PriceSource
-}
+  displayCurrency: string;
+  selfCustodialSource: PriceSource;
+  backendSource: PriceSource;
+};
 
 export const selectPrice = ({
   isSelfCustodial,
@@ -133,7 +126,7 @@ export const selectPrice = ({
    * A third source, such as a cached third-party feed or a terminal's own rate, is an
    * extra argument here rather than an edit to everything below.
    */
-  const source = firstPricedSource(selfCustodialSource, backendSource)
+  const source = firstPricedSource(selfCustodialSource, backendSource);
 
   /**
    * No source can price this wallet in fiat, and none is still trying. Rather than
@@ -148,26 +141,26 @@ export const selectPrice = ({
     isSelfCustodial &&
     source.rates === undefined &&
     selfCustodialSource.hasSettled &&
-    backendSource.hasSettled
+    backendSource.hasSettled;
 
   return {
     source,
     isSatsOnly,
     shownCurrency: isSatsOnly ? SATS_DISPLAY_CURRENCY : displayCurrency,
-  }
-}
+  };
+};
 
 type PriceConverters = {
   convertMoneyAmount: <T extends WalletOrDisplayCurrency>(
     moneyAmount: MoneyAmount<WalletOrDisplayCurrency>,
     toCurrency: T,
-  ) => MoneyAmount<T>
+  ) => MoneyAmount<T>;
   convertMoneyAmountWithRounding: <T extends WalletOrDisplayCurrency>(
     moneyAmount: MoneyAmount<WalletOrDisplayCurrency>,
     toCurrency: T,
     roundingFn: (value: number) => number,
-  ) => MoneyAmount<T>
-}
+  ) => MoneyAmount<T>;
+};
 
 /**
  * The converters every screen prices amounts with. A display amount tagged with another
@@ -185,37 +178,37 @@ export const createPriceConverters = (
   ): MoneyAmount<T> => {
     // If the money amount is already the correct currency, return it
     if (moneyAmountIsCurrencyType(moneyAmount, toCurrency)) {
-      return moneyAmount
+      return moneyAmount;
     }
 
     let amount = roundingFn(
       moneyAmount.amount * priceOfCurrencyInCurrency(moneyAmount.currency, toCurrency),
-    )
+    );
 
     if (
       moneyAmountIsCurrencyType(moneyAmount, DisplayCurrency) &&
       moneyAmount.currencyCode !== shownCurrency
     ) {
-      amount = NaN
+      amount = NaN;
 
       recordAppError(
         new Error(
           `Price conversion is out of sync with display currency. Money amount: ${moneyAmount.currencyCode}, display currency: ${shownCurrency}`,
         ),
-      )
+      );
     }
 
     return {
       amount,
       currency: toCurrency,
       currencyCode: toCurrency === DisplayCurrency ? shownCurrency : toCurrency,
-    }
-  }
+    };
+  };
 
   const convertMoneyAmount = <T extends WalletOrDisplayCurrency>(
     moneyAmount: MoneyAmount<WalletOrDisplayCurrency>,
     toCurrency: T,
-  ): MoneyAmount<T> => convertWithRounding(moneyAmount, toCurrency, Math.round)
+  ): MoneyAmount<T> => convertWithRounding(moneyAmount, toCurrency, Math.round);
 
-  return { convertMoneyAmount, convertMoneyAmountWithRounding: convertWithRounding }
-}
+  return { convertMoneyAmount, convertMoneyAmountWithRounding: convertWithRounding };
+};

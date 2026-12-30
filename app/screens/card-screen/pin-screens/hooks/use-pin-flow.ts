@@ -1,76 +1,76 @@
-import { useCallback, useEffect, useRef, useState } from "react"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
 
 type UsePinFlowOptions = {
-  totalSteps: number
-}
+  totalSteps: number;
+};
 
-const FIRST_STEP = 1
+const FIRST_STEP = 1;
 
 export const usePinFlow = ({ totalSteps }: UsePinFlowOptions) => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const [step, setStep] = useState(FIRST_STEP)
-  const [storedPin, setStoredPin] = useState("")
-  const [errorMessage, setErrorMessage] = useState("")
-  const [resetTrigger, setResetTrigger] = useState(0)
-  const [showConfirmButton, setShowConfirmButton] = useState(false)
-  const isCompleteRef = useRef(false)
+  const [step, setStep] = useState(FIRST_STEP);
+  const [storedPin, setStoredPin] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [resetTrigger, setResetTrigger] = useState(0);
+  const [showConfirmButton, setShowConfirmButton] = useState(false);
+  const isCompleteRef = useRef(false);
 
   const goToNextStep = useCallback(() => {
-    setResetTrigger((prev) => prev + 1)
-    setStep((prev) => prev + 1)
-  }, [])
+    setResetTrigger((prev) => prev + 1);
+    setStep((prev) => prev + 1);
+  }, []);
 
   const showError = useCallback((message: string) => {
-    setResetTrigger((prev) => prev + 1)
-    setErrorMessage(message)
-  }, [])
+    setResetTrigger((prev) => prev + 1);
+    setErrorMessage(message);
+  }, []);
 
   const confirmPin = useCallback(() => {
-    setShowConfirmButton(true)
-  }, [])
+    setShowConfirmButton(true);
+  }, []);
 
   const completeFlow = useCallback(() => {
-    isCompleteRef.current = true
-  }, [])
+    isCompleteRef.current = true;
+  }, []);
 
   const handlePinChange = useCallback(() => {
-    if (errorMessage) setErrorMessage("")
-    if (showConfirmButton) setShowConfirmButton(false)
-  }, [errorMessage, showConfirmButton])
+    if (errorMessage) setErrorMessage('');
+    if (showConfirmButton) setShowConfirmButton(false);
+  }, [errorMessage, showConfirmButton]);
 
   const goToPreviousStep = useCallback(() => {
-    if (step === FIRST_STEP) return false
+    if (step === FIRST_STEP) return false;
 
-    setErrorMessage("")
-    setResetTrigger((prev) => prev + 1)
-    setShowConfirmButton(false)
+    setErrorMessage('');
+    setResetTrigger((prev) => prev + 1);
+    setShowConfirmButton(false);
 
-    if (step === totalSteps) setStoredPin("")
+    if (step === totalSteps) setStoredPin('');
 
-    setStep((prev) => prev - 1)
-    return true
-  }, [step, totalSteps])
+    setStep((prev) => prev - 1);
+    return true;
+  }, [step, totalSteps]);
 
   useEffect(() => {
     return () => {
-      setStoredPin("")
-    }
-  }, [])
+      setStoredPin('');
+    };
+  }, []);
 
   useEffect(() => {
-    return navigation.addListener("beforeRemove", (e) => {
-      if (isCompleteRef.current) return
+    return navigation.addListener('beforeRemove', (e) => {
+      if (isCompleteRef.current) return;
 
       if (goToPreviousStep()) {
-        e.preventDefault()
+        e.preventDefault();
       }
-    })
-  }, [navigation, goToPreviousStep])
+    });
+  }, [navigation, goToPreviousStep]);
 
   return {
     step,
@@ -84,5 +84,5 @@ export const usePinFlow = ({ totalSteps }: UsePinFlowOptions) => {
     confirmPin,
     completeFlow,
     handlePinChange,
-  }
-}
+  };
+};

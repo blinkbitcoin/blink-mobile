@@ -1,6 +1,6 @@
-import React from "react"
+import React from 'react';
 
-import { NativeStackNavigationOptions } from "@react-navigation/native-stack"
+import { NativeStackNavigationOptions } from '@react-navigation/native-stack';
 
 /**
  * iOS 26 wraps custom navigation-bar button items in a "Liquid Glass" shared
@@ -17,17 +17,15 @@ import { NativeStackNavigationOptions } from "@react-navigation/native-stack"
  * See https://developer.apple.com/documentation/uikit/uibarbuttonitem/hidessharedbackground
  */
 
-type RenderItem = () => React.ReactElement
+type RenderItem = () => React.ReactElement;
 
-export const headerRightNoGlass = (
-  render: RenderItem,
-): Partial<NativeStackNavigationOptions> => ({
+export const headerRightNoGlass = (render: RenderItem): Partial<NativeStackNavigationOptions> => ({
   headerRight: render,
   // eslint-disable-next-line camelcase -- name dictated by @react-navigation/native-stack
   unstable_headerRightItems: () => [
-    { type: "custom", element: render(), hidesSharedBackground: true },
+    { type: 'custom', element: render(), hidesSharedBackground: true },
   ],
-})
+});
 
 /**
  * Removes a header-right item previously installed by `headerRightNoGlass`. Both
@@ -38,14 +36,12 @@ export const noHeaderRight: Partial<NativeStackNavigationOptions> = {
   headerRight: undefined,
   // eslint-disable-next-line camelcase -- name dictated by @react-navigation/native-stack
   unstable_headerRightItems: undefined,
-}
+};
 
-export const headerLeftNoGlass = (
-  render: RenderItem,
-): Partial<NativeStackNavigationOptions> => ({
+export const headerLeftNoGlass = (render: RenderItem): Partial<NativeStackNavigationOptions> => ({
   headerLeft: render,
   // eslint-disable-next-line camelcase -- name dictated by @react-navigation/native-stack
   unstable_headerLeftItems: () => [
-    { type: "custom", element: render(), hidesSharedBackground: true },
+    { type: 'custom', element: render(), hidesSharedBackground: true },
   ],
-})
+});

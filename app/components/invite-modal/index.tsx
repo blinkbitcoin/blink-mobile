@@ -1,1 +1,1 @@
-export * from "./invite-modal"
+export * from './invite-modal';

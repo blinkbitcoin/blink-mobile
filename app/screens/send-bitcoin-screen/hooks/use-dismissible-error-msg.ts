@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useRef, useState } from 'react';
 
 /**
  * An error message sheet's visibility: shown while there is an error, until the user
@@ -9,12 +9,12 @@ import { useCallback, useRef, useState } from "react"
  * content while it slides out. `reopen` shows a dismissed error again.
  */
 export const useDismissibleErrorMsg = <T extends object>(error: T | undefined) => {
-  const [dismissedError, setDismissedError] = useState<T>()
-  const lastError = useRef(error)
-  if (error) lastError.current = error
+  const [dismissedError, setDismissedError] = useState<T>();
+  const lastError = useRef(error);
+  if (error) lastError.current = error;
 
-  const dismiss = useCallback(() => setDismissedError(error), [error])
-  const reopen = useCallback(() => setDismissedError(undefined), [])
+  const dismiss = useCallback(() => setDismissedError(error), [error]);
+  const reopen = useCallback(() => setDismissedError(undefined), []);
 
   return {
     error,
@@ -22,5 +22,5 @@ export const useDismissibleErrorMsg = <T extends object>(error: T | undefined) =
     isVisible: Boolean(error) && error !== dismissedError,
     dismiss,
     reopen,
-  }
-}
+  };
+};

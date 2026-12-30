@@ -1,14 +1,14 @@
-import { resolveAccountKey } from "./account-key"
-import { PersistentState } from "./state-migrations"
+import { resolveAccountKey } from './account-key';
+import { PersistentState } from './state-migrations';
 
 /** The currency an amount keypad opens in: the display currency, or the wallet's own
  *  unit (SAT for Bitcoin, USD for Dollar). */
 export const PreferredAmountCurrency = {
-  Display: "display",
-  Default: "default",
-} as const
+  Display: 'display',
+  Default: 'default',
+} as const;
 export type PreferredAmountCurrency =
-  (typeof PreferredAmountCurrency)[keyof typeof PreferredAmountCurrency]
+  (typeof PreferredAmountCurrency)[keyof typeof PreferredAmountCurrency];
 
 /**
  * The keypad currency the active account last chose, shared by Send and Receive. Kept
@@ -18,14 +18,14 @@ export type PreferredAmountCurrency =
 export const getPreferredAmountCurrency = (
   state: PersistentState,
 ): PreferredAmountCurrency | undefined =>
-  state.preferredAmountCurrencyByAccountId?.[resolveAccountKey(state)]
+  state.preferredAmountCurrencyByAccountId?.[resolveAccountKey(state)];
 
 /** Returns `state` itself when the choice is unchanged, so nothing is written again. */
 export const withPreferredAmountCurrency = (
   state: PersistentState,
   currency: PreferredAmountCurrency,
 ): PersistentState => {
-  if (getPreferredAmountCurrency(state) === currency) return state
+  if (getPreferredAmountCurrency(state) === currency) return state;
 
   return {
     ...state,
@@ -33,5 +33,5 @@ export const withPreferredAmountCurrency = (
       ...state.preferredAmountCurrencyByAccountId,
       [resolveAccountKey(state)]: currency,
     },
-  }
-}
+  };
+};

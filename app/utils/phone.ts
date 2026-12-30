@@ -2,7 +2,7 @@ import parsePhoneNumber, {
   CountryCode,
   isValidPhoneNumber,
   PhoneNumber,
-} from "libphonenumber-js/mobile"
+} from 'libphonenumber-js/mobile';
 
 export const parseValidPhoneNumber = (
   input: string,
@@ -16,29 +16,29 @@ export const parseValidPhoneNumber = (
     const parsed = parsePhoneNumber(input, {
       defaultCountry: countryCode,
       extract: false,
-    })
+    });
     if (parsed && parsed.isValid()) {
-      return parsed
+      return parsed;
     }
   } catch {
-    return null
+    return null;
   }
-  return null
-}
+  return null;
+};
 
 export const sanitizePhoneNumber = (input: string): string => {
-  const trimmed = input.trim()
-  const digits = trimmed.replace(/\D/g, "")
+  const trimmed = input.trim();
+  const digits = trimmed.replace(/\D/g, '');
 
-  return trimmed.startsWith("+") ? `+${digits}` : digits
-}
+  return trimmed.startsWith('+') ? `+${digits}` : digits;
+};
 
 export const isPhoneNumber = (phoneNumber: string): boolean => {
   try {
-    if (isValidPhoneNumber(phoneNumber)) return true
-    const parsed = parsePhoneNumber(phoneNumber, { extract: false })
-    return parsed?.isValid() ?? false
+    if (isValidPhoneNumber(phoneNumber)) return true;
+    const parsed = parsePhoneNumber(phoneNumber, { extract: false });
+    return parsed?.isValid() ?? false;
   } catch {
-    return false
+    return false;
   }
-}
+};

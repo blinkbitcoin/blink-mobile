@@ -1,49 +1,49 @@
-import React, { useCallback, useEffect, useRef, useState } from "react"
-import { BackHandler } from "react-native"
-import { useFocusEffect } from "@react-navigation/native"
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { BackHandler } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 
-import { Screen } from "@app/components/screen"
+import { Screen } from '@app/components/screen';
 
-import { BusyStateAnimation } from "./busy-state-animation"
-import { BusyStateBody } from "./busy-state-body"
-import { BusyStateErrorView, type BusyStateError } from "./busy-state-error"
-import { MIN_VISIBLE_MS, SIGNAL_MS } from "./config"
+import { BusyStateAnimation } from './busy-state-animation';
+import { BusyStateBody } from './busy-state-body';
+import { BusyStateErrorView, type BusyStateError } from './busy-state-error';
+import { MIN_VISIBLE_MS, SIGNAL_MS } from './config';
 
 export type BusyCompletion =
   /**
    * Real asynchronous work. Ends as soon as `done` turns true, but never before
    * the entrance has finished.
    */
-  | { kind: "pending"; done: boolean }
+  | { kind: 'pending'; done: boolean }
   /**
    * A pure signal: a background change, transfer or process that needs no user
    * action and has no observable completion. Holds long enough to be read.
    */
-  | { kind: "timed"; durationMs?: number }
+  | { kind: 'timed'; durationMs?: number };
 
 export type BusyStateScreenProps = {
   /** Left chip glyph. Size it `CHIP_GLYPH_SIZE`. */
-  icon1: React.ReactNode
+  icon1: React.ReactNode;
   /** Right chip glyph. Size it `CHIP_GLYPH_SIZE`. */
-  icon2: React.ReactNode
+  icon2: React.ReactNode;
   /** Always rendered bold; the caller supplies the words, never the weight. */
-  title: string
+  title: string;
   /** Optional line under the title. A trailing "…" is part of the copy. */
-  body?: string
-  completion: BusyCompletion
+  body?: string;
+  completion: BusyCompletion;
   /** Called exactly once, when the floor has elapsed and the work has finished. */
-  onDone: () => void
+  onDone: () => void;
   /**
    * Set when the work failed. Replaces the busy state with the error state and
    * holds `onDone` back. Clear it to retry: the entrance and the floor start over.
    */
-  error?: BusyStateError
-}
+  error?: BusyStateError;
+};
 
 type BusyStateProgressProps = Pick<
   BusyStateScreenProps,
-  "icon1" | "icon2" | "title" | "body" | "completion"
-> & { onFinished: () => void }
+  'icon1' | 'icon2' | 'title' | 'body' | 'completion'
+> & { onFinished: () => void };
 
 /** One attempt: the pictogram plus its floor timer. Remounted on every retry. */
 const BusyStateProgress: React.FC<BusyStateProgressProps> = ({
@@ -54,24 +54,24 @@ const BusyStateProgress: React.FC<BusyStateProgressProps> = ({
   completion,
   onFinished,
 }) => {
-  const [floorElapsed, setFloorElapsed] = useState(false)
+  const [floorElapsed, setFloorElapsed] = useState(false);
 
   const holdMs =
-    completion.kind === "timed"
+    completion.kind === 'timed'
       ? Math.max(completion.durationMs ?? SIGNAL_MS, MIN_VISIBLE_MS)
-      : MIN_VISIBLE_MS
+      : MIN_VISIBLE_MS;
 
   useEffect(() => {
-    const timer = setTimeout(() => setFloorElapsed(true), holdMs)
+    const timer = setTimeout(() => setFloorElapsed(true), holdMs);
 
-    return () => clearTimeout(timer)
-  }, [holdMs])
+    return () => clearTimeout(timer);
+  }, [holdMs]);
 
-  const workFinished = completion.kind === "timed" || completion.done
+  const workFinished = completion.kind === 'timed' || completion.done;
 
   useEffect(() => {
-    if (floorElapsed && workFinished) onFinished()
-  }, [floorElapsed, workFinished, onFinished])
+    if (floorElapsed && workFinished) onFinished();
+  }, [floorElapsed, workFinished, onFinished]);
 
   return (
     <BusyStateBody
@@ -81,13 +81,13 @@ const BusyStateProgress: React.FC<BusyStateProgressProps> = ({
       testIdPrefix="busy-state"
       textAccessibility={{
         accessible: true,
-        accessibilityRole: "progressbar",
+        accessibilityRole: 'progressbar',
         accessibilityLabel: title,
         accessibilityValue: body ? { text: body } : undefined,
       }}
     />
-  )
-}
+  );
+};
 
 /**
  * The universal busy state: two icon chips joined by a marching dashed line, a
@@ -118,33 +118,29 @@ const BusyStateProgress: React.FC<BusyStateProgressProps> = ({
  * This screen never navigates. It reports that it is finished, or shows the
  * error the caller passes; the caller decides where to go.
  */
-export const BusyStateScreen: React.FC<BusyStateScreenProps> = ({
-  error,
-  onDone,
-  ...progress
-}) => {
-  const doneRef = useRef(false)
+export const BusyStateScreen: React.FC<BusyStateScreenProps> = ({ error, onDone, ...progress }) => {
+  const doneRef = useRef(false);
 
   const onFinished = useCallback(() => {
-    if (doneRef.current) return
-    doneRef.current = true
-    onDone()
-  }, [onDone])
+    if (doneRef.current) return;
+    doneRef.current = true;
+    onDone();
+  }, [onDone]);
 
-  const onHardwareBack = error?.onBack ?? error?.onClose
+  const onHardwareBack = error?.onBack ?? error?.onClose;
 
   // Scoped to focus, not mount: a native stack keeps a covered route mounted,
   // and its handler would otherwise take the press from the route on top.
   useFocusEffect(
     useCallback(() => {
-      const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-        onHardwareBack?.()
-        return true
-      })
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        onHardwareBack?.();
+        return true;
+      });
 
-      return () => subscription.remove()
+      return () => subscription.remove();
     }, [onHardwareBack]),
-  )
+  );
 
   return (
     <Screen preset="fixed" headerShown={false}>
@@ -156,5 +152,5 @@ export const BusyStateScreen: React.FC<BusyStateScreenProps> = ({
         <BusyStateProgress {...progress} onFinished={onFinished} />
       )}
     </Screen>
-  )
-}
+  );
+};

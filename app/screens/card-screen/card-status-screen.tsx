@@ -1,25 +1,20 @@
-import React from "react"
-import {
-  CommonActions,
-  RouteProp,
-  useNavigation,
-  useRoute,
-} from "@react-navigation/native"
-import { useTheme } from "@rn-vui/themed"
+import React from 'react';
+import { CommonActions, RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { useTheme } from '@rn-vui/themed';
 
-import { CardStatusLayout } from "@app/components/card-screen"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { CardStatusLayout } from '@app/components/card-screen';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
 
-import { useAddToWallet } from "./hooks/use-add-to-wallet"
+import { useAddToWallet } from './hooks/use-add-to-wallet';
 
-type CardStatusScreenRouteProp = RouteProp<RootStackParamList, "cardStatusScreen">
+type CardStatusScreenRouteProp = RouteProp<RootStackParamList, 'cardStatusScreen'>;
 
 export const CardStatusScreen: React.FC = () => {
   const {
     theme: { colors },
-  } = useTheme()
-  const navigation = useNavigation()
-  const route = useRoute<CardStatusScreenRouteProp>()
+  } = useTheme();
+  const navigation = useNavigation();
+  const route = useRoute<CardStatusScreenRouteProp>();
 
   const {
     title,
@@ -33,22 +28,22 @@ export const CardStatusScreen: React.FC = () => {
     isWalletPrimary = false,
     lastFour,
     cardId,
-  } = route.params
+  } = route.params;
 
-  const { canAddToWallet, isAdding, addToWallet } = useAddToWallet(cardId, lastFour)
-  const isAddToWalletShown = showAddToWallet && canAddToWallet
+  const { canAddToWallet, isAdding, addToWallet } = useAddToWallet(cardId, lastFour);
+  const isAddToWalletShown = showAddToWallet && canAddToWallet;
 
   /** Under the wallet button only while it shows, so the screen never ends on a lone
    *  text link. */
-  const isActionSecondary = isWalletPrimary && isAddToWalletShown
+  const isActionSecondary = isWalletPrimary && isAddToWalletShown;
 
   const handleActionPress = () => {
-    navigation.dispatch(CommonActions.navigate(navigateTo))
-  }
+    navigation.dispatch(CommonActions.navigate(navigateTo));
+  };
 
   const actionButton = isActionSecondary
     ? { secondaryButtonLabel: buttonLabel, onSecondaryButtonPress: handleActionPress }
-    : { buttonLabel, onPrimaryButtonPress: handleActionPress }
+    : { buttonLabel, onPrimaryButtonPress: handleActionPress };
 
   return (
     <CardStatusLayout
@@ -59,12 +54,12 @@ export const CardStatusScreen: React.FC = () => {
       iconColor={iconColor}
       showCard={showCard}
       cardId={cardId}
-      cardNumber={lastFour ?? ""}
+      cardNumber={lastFour ?? ''}
       validThruDate=""
       isFrozen={false}
       showAddToWallet={isAddToWalletShown}
       onAddToWallet={addToWallet}
       isAddingToWallet={isAdding}
     />
-  )
-}
+  );
+};

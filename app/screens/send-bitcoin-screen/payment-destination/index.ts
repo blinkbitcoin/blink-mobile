@@ -2,7 +2,7 @@ import {
   parsePaymentDestination,
   PaymentType,
   Network as NetworkGaloyClient,
-} from "@blinkbitcoin/blink-client"
+} from '@blinkbitcoin/blink-client';
 
 import {
   InvalidDestinationReason,
@@ -10,20 +10,20 @@ import {
   MerchantPaymentType,
   ParseDestinationParams,
   ParseDestinationResult,
-} from "./index.types"
-import { resolveIntraledgerDestination } from "./intraledger"
-import { resolveLightningDestination } from "./lightning"
-import { resolveLnurlDestination } from "./lnurl"
-import { merchantChoiceToLnurlDestination } from "./merchant"
-import { resolveOnchainDestination } from "./onchain"
-import { getLnurlFromUnifiedUri } from "./unified"
+} from './index.types';
+import { resolveIntraledgerDestination } from './intraledger';
+import { resolveLightningDestination } from './lightning';
+import { resolveLnurlDestination } from './lnurl';
+import { merchantChoiceToLnurlDestination } from './merchant';
+import { resolveOnchainDestination } from './onchain';
+import { getLnurlFromUnifiedUri } from './unified';
 
-export * from "./intraledger"
-export * from "./lightning"
-export * from "./lnurl"
-export * from "./onchain"
-export * from "./spark"
-export * from "./unified"
+export * from './intraledger';
+export * from './lightning';
+export * from './lnurl';
+export * from './onchain';
+export * from './spark';
+export * from './unified';
 
 export const parseDestination = async ({
   rawInput,
@@ -36,9 +36,9 @@ export const parseDestination = async ({
   preferLnurlForInternalHandles,
   canPayIntraledger = true,
 }: ParseDestinationParams): Promise<ParseDestinationResult> => {
-  const destination = rawInput.trim()
+  const destination = rawInput.trim();
   /** Empty for a sender that cannot pay over the ledger, so no lnurl collapses to it. */
-  const intraledgerDomains = canPayIntraledger ? lnurlDomains : []
+  const intraledgerDomains = canPayIntraledger ? lnurlDomains : [];
   const parsedDestination = parsePaymentDestination({
     destination,
     network: bitcoinNetwork as NetworkGaloyClient,
@@ -46,11 +46,11 @@ export const parseDestination = async ({
     inputSource,
     displayCurrency,
     preferLnurlForInternalHandles,
-  })
+  });
 
   if (parsedDestination.paymentType === MerchantPaymentType) {
-    const { merchants } = parsedDestination
-    const [merchant] = merchants
+    const { merchants } = parsedDestination;
+    const [merchant] = merchants;
 
     if (merchants.length > 1) {
       return {
@@ -60,7 +60,7 @@ export const parseDestination = async ({
           paymentType: MerchantPaymentType,
           merchants,
         },
-      } as const
+      } as const;
     }
 
     if (merchant) {
@@ -69,7 +69,7 @@ export const parseDestination = async ({
         lnurlDomains: intraledgerDomains,
         accountDefaultWalletQuery,
         myWalletIds,
-      })
+      });
     }
 
     // Defensive only: when paymentType is Merchant, blink-client returns merchant values.
@@ -77,7 +77,7 @@ export const parseDestination = async ({
       valid: false,
       invalidReason: InvalidDestinationReason.UnknownDestination,
       invalidPaymentDestination: parsedDestination,
-    } as const
+    } as const;
   }
 
   switch (parsedDestination.paymentType) {
@@ -87,29 +87,29 @@ export const parseDestination = async ({
         accountDefaultWalletQuery,
         myWalletIds,
         flag: parsedDestination.flag,
-      })
+      });
     case PaymentType.Intraledger:
       return resolveIntraledgerDestination({
         parsedIntraledgerDestination: parsedDestination,
         accountDefaultWalletQuery,
         myWalletIds,
-      })
+      });
     case PaymentType.Lnurl: {
       return resolveLnurlDestination({
         parsedLnurlDestination: parsedDestination,
         lnurlDomains: intraledgerDomains,
         accountDefaultWalletQuery,
         myWalletIds,
-      })
+      });
     }
     case PaymentType.Lightning: {
-      return resolveLightningDestination(parsedDestination)
+      return resolveLightningDestination(parsedDestination);
     }
     case PaymentType.Onchain: {
       // BIP-21 unified URIs carrying a lightning=LNURL param end up here because
       // parsePaymentDestination only resolves bolt11 lightning params. Prefer the
       // lightning option and keep the onchain address as fallback.
-      const lnurl = getLnurlFromUnifiedUri(destination)
+      const lnurl = getLnurlFromUnifiedUri(destination);
       if (lnurl) {
         try {
           const lnurlDestination = await resolveLnurlDestination({
@@ -122,22 +122,22 @@ export const parseDestination = async ({
             lnurlDomains: intraledgerDomains,
             accountDefaultWalletQuery,
             myWalletIds,
-          })
+          });
           if (lnurlDestination.valid) {
-            return lnurlDestination
+            return lnurlDestination;
           }
         } catch {
           // fall back to the onchain destination on any resolution failure
         }
       }
-      return resolveOnchainDestination(parsedDestination)
+      return resolveOnchainDestination(parsedDestination);
     }
     default: {
       return {
         valid: false,
         invalidReason: InvalidDestinationReason.UnknownDestination,
         invalidPaymentDestination: parsedDestination,
-      } as const
+      } as const;
     }
   }
-}
+};

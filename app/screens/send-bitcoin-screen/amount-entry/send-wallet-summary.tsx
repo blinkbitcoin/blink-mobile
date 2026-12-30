@@ -1,48 +1,48 @@
-import React, { useEffect } from "react"
-import { Pressable, View } from "react-native"
+import React, { useEffect } from 'react';
+import { Pressable, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-} from "react-native-reanimated"
-import { makeStyles, Text } from "@rn-vui/themed"
+} from 'react-native-reanimated';
+import { makeStyles, Text } from '@rn-vui/themed';
 
-import { HiddenBalancePlaceholder } from "@app/components/hidden-balance-placeholder/hidden-balance-placeholder"
-import { WalletSwitch } from "@app/components/wallet-switch"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { fonts } from "@app/rne-theme/fonts"
-import { radius } from "@app/rne-theme/radius"
-import { staticSurface } from "@app/rne-theme/surfaces"
-import { testProps } from "@app/utils/testProps"
+import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
+import { WalletSwitch } from '@app/components/wallet-switch';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { testProps } from '@app/utils/testProps';
 
-export const SEND_WALLET_SUMMARY_TEST_ID = "choose-wallet-to-send-from"
-export const SEND_WALLET_SECONDARY_TEST_ID = "send-wallet-balance-secondary"
-export const SEND_WALLET_SIZER_TEST_ID = "send-wallet-balance-sizer"
-export const SEND_WALLET_LINES_TEST_ID = "send-wallet-balance-lines"
+export const SEND_WALLET_SUMMARY_TEST_ID = 'choose-wallet-to-send-from';
+export const SEND_WALLET_SECONDARY_TEST_ID = 'send-wallet-balance-secondary';
+export const SEND_WALLET_SIZER_TEST_ID = 'send-wallet-balance-sizer';
+export const SEND_WALLET_LINES_TEST_ID = 'send-wallet-balance-lines';
 
-const SWITCH_ANIMATION_MS = 180
-const SWITCH_OFFSET = 8
+const SWITCH_ANIMATION_MS = 180;
+const SWITCH_OFFSET = 8;
 
 type SendWalletSummaryProps = {
-  currency: WalletCurrency
-  balancePrimary: string
-  balanceSecondary?: string
+  currency: WalletCurrency;
+  balancePrimary: string;
+  balanceSecondary?: string;
   /** Outlines the card in the error colour when the amount can't be sent from this wallet. */
-  hasError?: boolean
+  hasError?: boolean;
   /** Absent when there is no other wallet to switch to (the region withholds the dollar
    *  wallet), which leaves the summary as a plain read-out on the active surface. */
-  onSwitch?: () => void
+  onSwitch?: () => void;
   /** A settled read-out rather than a control: the static grey7 surface, and no swap icon
    *  at all (rather than the reserved space an unavailable switch keeps). */
-  inactive?: boolean
+  inactive?: boolean;
   /** Draws the placeholder instead of the balances. */
-  isBalanceHidden?: boolean
+  isBalanceHidden?: boolean;
   /** Present while the balance is hidden on a read-only summary: tapping the card shows it. */
-  onReveal?: () => void
-}
+  onReveal?: () => void;
+};
 
 // TODO(#4360): becomes a thin wrapper over WalletSummary once #4360 merges.
 export const SendWalletSummary: React.FC<SendWalletSummaryProps> = ({
@@ -55,22 +55,22 @@ export const SendWalletSummary: React.FC<SendWalletSummaryProps> = ({
   isBalanceHidden = false,
   onReveal,
 }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
-  const isSmallDevice = useIsSmallDevice()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
+  const isSmallDevice = useIsSmallDevice();
 
-  const progress = useSharedValue(1)
-  const previousCurrency = useSharedValue(currency)
+  const progress = useSharedValue(1);
+  const previousCurrency = useSharedValue(currency);
 
   useEffect(() => {
-    if (previousCurrency.value === currency) return
-    previousCurrency.value = currency
-    progress.value = 0
+    if (previousCurrency.value === currency) return;
+    previousCurrency.value = currency;
+    progress.value = 0;
     progress.value = withTiming(1, {
       duration: SWITCH_ANIMATION_MS,
       easing: Easing.out(Easing.quad),
-    })
-  }, [currency, progress, previousCurrency])
+    });
+  }, [currency, progress, previousCurrency]);
 
   const balancesAnimatedStyle = useAnimatedStyle(
     () => ({
@@ -78,19 +78,18 @@ export const SendWalletSummary: React.FC<SendWalletSummaryProps> = ({
       transform: [{ translateY: SWITCH_OFFSET * (1 - progress.value) }],
     }),
     [progress],
-  )
+  );
 
-  const onPress = onSwitch ?? onReveal
+  const onPress = onSwitch ?? onReveal;
 
   const walletNameOf = (value: WalletCurrency) =>
-    value === WalletCurrency.Btc ? LL.common.bitcoin() : LL.common.dollar()
+    value === WalletCurrency.Btc ? LL.common.bitcoin() : LL.common.dollar();
 
   // Read by the wallet, never the balance: a switch says what a tap selects.
-  const otherWallet =
-    currency === WalletCurrency.Btc ? WalletCurrency.Usd : WalletCurrency.Btc
+  const otherWallet = currency === WalletCurrency.Btc ? WalletCurrency.Usd : WalletCurrency.Btc;
   const accessibilityLabel = onSwitch
     ? LL.Accessibility.switchToWallet({ wallet: walletNameOf(otherWallet) })
-    : walletNameOf(currency)
+    : walletNameOf(currency);
 
   return (
     <Pressable
@@ -104,11 +103,9 @@ export const SendWalletSummary: React.FC<SendWalletSummaryProps> = ({
       ]}
       onPress={onPress}
       disabled={!onPress}
-      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={accessibilityLabel}
-      accessibilityHint={
-        onReveal && !onSwitch ? LL.Accessibility.revealBalanceHint() : undefined
-      }
+      accessibilityHint={onReveal && !onSwitch ? LL.Accessibility.revealBalanceHint() : undefined}
     >
       <View style={styles.balances}>
         {/* An invisible two-line copy sets the height, so the card is the same size with or
@@ -130,38 +127,28 @@ export const SendWalletSummary: React.FC<SendWalletSummaryProps> = ({
           {isBalanceHidden ? (
             <HiddenBalancePlaceholder size="small" />
           ) : (
-            <Text
-              style={styles.balancePrimary}
-              {...testProps(`${currency} Wallet Balance`)}
-            >
+            <Text style={styles.balancePrimary} {...testProps(`${currency} Wallet Balance`)}>
               {balancePrimary}
             </Text>
           )}
           {balanceSecondary && !isBalanceHidden ? (
-            <Text
-              style={styles.balanceSecondary}
-              {...testProps(SEND_WALLET_SECONDARY_TEST_ID)}
-            >
+            <Text style={styles.balanceSecondary} {...testProps(SEND_WALLET_SECONDARY_TEST_ID)}>
               {balanceSecondary}
             </Text>
           ) : null}
         </Animated.View>
       </View>
-      <WalletSwitch
-        currency={currency}
-        canToggle={Boolean(onSwitch)}
-        hasSwapIcon={!inactive}
-      />
+      <WalletSwitch currency={currency} canToggle={Boolean(onSwitch)} hasSwapIcon={!inactive} />
     </Pressable>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   /** Matches the receive screen's amount row, so the card is the same height whether or not
    *  the wallet has a second denomination to show. */
   card: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 20,
     minHeight: 67,
     backgroundColor: colors.surfaceInteractive,
@@ -191,12 +178,12 @@ const useStyles = makeStyles(({ colors }) => ({
     opacity: 0,
   },
   balancesVisible: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     bottom: 0,
     left: 0,
     right: 0,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   balancePrimary: {
     fontFamily: fonts.bold,
@@ -209,4 +196,4 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 18,
     color: colors.textOnBackground,
   },
-}))
+}));

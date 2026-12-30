@@ -1,34 +1,34 @@
-import * as React from "react"
-import { View } from "react-native"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text } from "@rn-vui/themed"
+import * as React from 'react';
+import { View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
 
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { DropdownComponent } from "@app/components/card-screen"
-import { StepLayout } from "@app/components/step-layout"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { groupTitleGap } from "@app/rne-theme/tokens"
-import { CardApplicationAnswers } from "@app/types/card-application"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { DropdownComponent } from '@app/components/card-screen';
+import { StepLayout } from '@app/components/step-layout';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { groupTitleGap } from '@app/rne-theme/tokens';
+import { CardApplicationAnswers } from '@app/types/card-application';
 
 import {
   MOCK_ACCOUNT_PURPOSE_OPTIONS,
   MOCK_ANNUAL_SALARY_OPTIONS,
   MOCK_EXPECTED_MONTHLY_VOLUME_OPTIONS,
   MOCK_OCCUPATION_OPTIONS,
-} from "../onboarding-mock-data"
+} from '../onboarding-mock-data';
 
 export const CardPersonalInformationScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
 
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const [selectedOccupation, setSelectedOccupation] = React.useState<string>()
-  const [annualSalaryRange, setAnnualSalaryRange] = React.useState<string>()
-  const [accountPurpose, setAccountPurpose] = React.useState<string>()
-  const [expectedMonthlyVolume, setExpectedMonthlyVolume] = React.useState<string>()
+  const [selectedOccupation, setSelectedOccupation] = React.useState<string>();
+  const [annualSalaryRange, setAnnualSalaryRange] = React.useState<string>();
+  const [accountPurpose, setAccountPurpose] = React.useState<string>();
+  const [expectedMonthlyVolume, setExpectedMonthlyVolume] = React.useState<string>();
 
   const answers: CardApplicationAnswers | undefined =
     selectedOccupation && annualSalaryRange && accountPurpose && expectedMonthlyVolume
@@ -38,17 +38,17 @@ export const CardPersonalInformationScreen: React.FC = () => {
           accountPurpose,
           expectedMonthlyVolume,
         }
-      : undefined
-  const isNextDisabled = !answers
+      : undefined;
+  const isNextDisabled = !answers;
   const nextButtonTitle = answers
     ? LL.common.continue()
-    : LL.CardFlow.Onboarding.PersonalInformation.select()
+    : LL.CardFlow.Onboarding.PersonalInformation.select();
 
   /** Nothing is sent from here: the terms step sends these with the application. */
   const handleNext = () => {
-    if (!answers) return
-    navigation.navigate("cardOnboardingAcknowledgementScreen", answers)
-  }
+    if (!answers) return;
+    navigation.navigate('cardOnboardingAcknowledgementScreen', answers);
+  };
 
   return (
     <StepLayout
@@ -111,8 +111,8 @@ export const CardPersonalInformationScreen: React.FC = () => {
         </View>
       </View>
     </StepLayout>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   content: {
@@ -126,4 +126,4 @@ const useStyles = makeStyles(({ colors }) => ({
   label: {
     color: colors.textSecondary,
   },
-}))
+}));

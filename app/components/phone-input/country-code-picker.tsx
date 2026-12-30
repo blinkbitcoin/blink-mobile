@@ -1,18 +1,18 @@
-import React from "react"
-import { StyleProp, TouchableOpacity, ViewStyle } from "react-native"
+import React from 'react';
+import { StyleProp, TouchableOpacity, ViewStyle } from 'react-native';
 import {
   CountryCode as PhoneNumberCountryCode,
   getCountryCallingCode,
-} from "libphonenumber-js/mobile"
+} from 'libphonenumber-js/mobile';
 import CountryPicker, {
   CountryCode,
   DARK_THEME,
   DEFAULT_THEME,
   Flag,
-} from "react-native-country-picker-modal"
-import { Text, useTheme } from "@rn-vui/themed"
+} from 'react-native-country-picker-modal';
+import { Text, useTheme } from '@rn-vui/themed';
 
-const FLAG_SIZE = 24
+const FLAG_SIZE = 24;
 
 /**
  * Props the library declares through `Component.defaultProps`, which React 19 no longer
@@ -26,20 +26,20 @@ const FLAG_SIZE = 24
 const LIBRARY_FLAG_DEFAULTS = {
   withEmoji: true,
   withFlag: true,
-} as const
+} as const;
 
 const FLAG_BUTTON_DEFAULTS = {
   withEmoji: true,
   withFlagButton: true,
-} as const
+} as const;
 
 export type CountryCodePickerProps = {
-  countryCode?: CountryCode
-  countryCodes: CountryCode[]
-  onSelect: (country: { cca2: string }) => void
-  onClose?: () => void
-  buttonStyle?: StyleProp<ViewStyle>
-}
+  countryCode?: CountryCode;
+  countryCodes: CountryCode[];
+  onSelect: (country: { cca2: string }) => void;
+  onClose?: () => void;
+  buttonStyle?: StyleProp<ViewStyle>;
+};
 
 /**
  * The country code button and its picker, shared by every phone field. Callers supply
@@ -55,9 +55,9 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
 }) => {
   const {
     theme: { mode: themeMode },
-  } = useTheme()
+  } = useTheme();
 
-  const isDarkMode = themeMode === "dark"
+  const isDarkMode = themeMode === 'dark';
 
   /**
    * The library reads the country list once, in an effect keyed on neither the list nor
@@ -65,7 +65,7 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
    * have arrived would therefore leave the modal offering all of them for good, so the
    * list itself decides the identity of the subtree that reads it.
    */
-  const countryListKey = countryCodes.join()
+  const countryListKey = countryCodes.join();
 
   return (
     <CountryPicker
@@ -79,11 +79,7 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
       renderFlagButton={({ countryCode: buttonCountryCode, onOpen }) =>
         buttonCountryCode ? (
           <TouchableOpacity style={buttonStyle} onPress={onOpen}>
-            <Flag
-              {...FLAG_BUTTON_DEFAULTS}
-              countryCode={buttonCountryCode}
-              flagSize={FLAG_SIZE}
-            />
+            <Flag {...FLAG_BUTTON_DEFAULTS} countryCode={buttonCountryCode} flagSize={FLAG_SIZE} />
             <Text type="p1">
               +{getCountryCallingCode(buttonCountryCode as PhoneNumberCountryCode)}
             </Text>
@@ -95,5 +91,5 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
       filterProps={{ autoFocus: true }}
       withCallingCode={true}
     />
-  )
-}
+  );
+};

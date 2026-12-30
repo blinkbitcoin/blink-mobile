@@ -1,21 +1,21 @@
-import { RefObject, useCallback, useEffect, useRef } from "react"
-import { AccessibilityInfo, TextInput, View } from "react-native"
-import { useFocusEffect } from "@react-navigation/native"
+import { RefObject, useCallback, useEffect, useRef } from 'react';
+import { AccessibilityInfo, TextInput, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 
 /** Lets the screen transition settle first: TalkBack and VoiceOver land on the first
  *  element of a new screen themselves and would otherwise take the focus straight back. */
-export const INITIAL_FOCUS_DELAY_MS = 500
+export const INITIAL_FOCUS_DELAY_MS = 500;
 
 const focusForScreenReader = async (
   target: RefObject<View | null> | undefined,
   isStillFocused: () => boolean,
 ) => {
-  const isScreenReaderOn = await AccessibilityInfo.isScreenReaderEnabled()
-  const node = target?.current
+  const isScreenReaderOn = await AccessibilityInfo.isScreenReaderEnabled();
+  const node = target?.current;
   if (isStillFocused() && isScreenReaderOn && node) {
-    AccessibilityInfo.sendAccessibilityEvent(node, "focus")
+    AccessibilityInfo.sendAccessibilityEvent(node, 'focus');
   }
-}
+};
 
 /**
  * Moves screen reader focus, each time the screen gains focus, to the element its next
@@ -30,36 +30,36 @@ const focusForScreenReader = async (
 export const useInitialAccessibilityFocus = (
   target: RefObject<View | TextInput | null> | undefined,
 ) => {
-  const latestTargetRef = useRef(target)
-  latestTargetRef.current = target
-  const focusTargetRef = useRef<RefObject<View | null> | undefined>(undefined)
-  if (!focusTargetRef.current) focusTargetRef.current = target
-  const isAwaitingTargetRef = useRef(false)
-  const isFocusedRef = useRef(false)
+  const latestTargetRef = useRef(target);
+  latestTargetRef.current = target;
+  const focusTargetRef = useRef<RefObject<View | null> | undefined>(undefined);
+  if (!focusTargetRef.current) focusTargetRef.current = target;
+  const isAwaitingTargetRef = useRef(false);
+  const isFocusedRef = useRef(false);
 
   useFocusEffect(
     useCallback(() => {
-      isFocusedRef.current = true
-      focusTargetRef.current = latestTargetRef.current
+      isFocusedRef.current = true;
+      focusTargetRef.current = latestTargetRef.current;
       const timer = setTimeout(() => {
         if (!focusTargetRef.current) {
-          isAwaitingTargetRef.current = true
-          return
+          isAwaitingTargetRef.current = true;
+          return;
         }
-        focusForScreenReader(focusTargetRef.current, () => isFocusedRef.current)
-      }, INITIAL_FOCUS_DELAY_MS)
+        focusForScreenReader(focusTargetRef.current, () => isFocusedRef.current);
+      }, INITIAL_FOCUS_DELAY_MS);
       return () => {
-        isFocusedRef.current = false
-        isAwaitingTargetRef.current = false
-        clearTimeout(timer)
-      }
+        isFocusedRef.current = false;
+        isAwaitingTargetRef.current = false;
+        clearTimeout(timer);
+      };
     }, []),
-  )
+  );
 
-  const hasTarget = Boolean(target)
+  const hasTarget = Boolean(target);
   useEffect(() => {
-    if (!hasTarget || !isAwaitingTargetRef.current) return
-    isAwaitingTargetRef.current = false
-    focusForScreenReader(focusTargetRef.current, () => isFocusedRef.current)
-  }, [hasTarget])
-}
+    if (!hasTarget || !isAwaitingTargetRef.current) return;
+    isAwaitingTargetRef.current = false;
+    focusForScreenReader(focusTargetRef.current, () => isFocusedRef.current);
+  }, [hasTarget]);
+};

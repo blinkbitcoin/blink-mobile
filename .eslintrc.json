@@ -85,24 +85,7 @@
     "import/no-unresolved": "off",
     "import/prefer-default-export": "off",
 
-    "prettier/prettier": [
-      "error",
-      {
-        "semi": false,
-        "trailingComma": "all",
-        "printWidth": 90,
-        "quoteProps": "consistent",
-        "singleQuote": false,
-        "tabWidth": 2,
-        "useTabs": false,
-        "bracketSpacing": true,
-        "arrowParens": "always",
-        "proseWrap": "preserve",
-        "endOfLine": "lf",
-        "importOrder": ["^@(.*)$", "^[./]", "^[../]"],
-        "importOrderSeparation": true
-      }
-    ],
+    "prettier/prettier": "off",
 
     "react/no-unescaped-entities": ["error", { "forbid": [">", "}"] }],
     "react/prop-types": "off",

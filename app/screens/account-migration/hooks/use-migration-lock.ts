@@ -1,50 +1,50 @@
-import { useEffect } from "react"
+import { useEffect } from 'react';
 
-import { MigrationStatus } from "@app/graphql/generated"
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { ServerMigrationFlow } from "@app/types/migration"
-import { AccountType } from "@app/types/wallet"
-import { reportError } from "@app/utils/error-logging"
+import { MigrationStatus } from '@app/graphql/generated';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { ServerMigrationFlow } from '@app/types/migration';
+import { AccountType } from '@app/types/wallet';
+import { reportError } from '@app/utils/error-logging';
 
-import { isKnownMigrationStatus, resolveServerFlow } from "../utils/server-migration-flow"
+import { isKnownMigrationStatus, resolveServerFlow } from '../utils/server-migration-flow';
 
-import { useMigrationStatus } from "./use-migration-status"
+import { useMigrationStatus } from './use-migration-status';
 
 type MigrationLock = {
-  isLocked: boolean
+  isLocked: boolean;
   /** The transfer was committed (transferring, or failed after it): the balance has
    *  already left, so a precondition that guards the drain no longer applies. */
-  isCommitted: boolean
+  isCommitted: boolean;
   /** What a commit-point checkpoint should do given the server's answer. Unlocked is not
    *  one answer but two: a migration that never started (or support cleared) and one that
    *  completed while this device still waits to swap into its wallet. They need opposite
    *  handling, so the routing reads this rather than the lock. */
-  flow: ServerMigrationFlow
+  flow: ServerMigrationFlow;
   /** Travels with the lock so a caller that would otherwise render the wrong screen can
    *  wait: an unknown lock is not an unlocked one, it is an answer still on its way. */
-  loading: boolean
+  loading: boolean;
   /** A failed read is not an unlocked account either: it travels too, so the gate can block
    *  with a retry instead of silently re-pitching the intro to a locked user. */
-  hasError: boolean
+  hasError: boolean;
   /** Re-runs the read behind the gate's retry control, answering with the fresh phase. */
-  refetch: () => Promise<MigrationStatus | null>
-}
+  refetch: () => Promise<MigrationStatus | null>;
+};
 
 type UseMigrationLockOptions = {
   /** For a caller that only reads the answer in some states, so the uncached read is not
    *  paid for (nor waited on) where its answer is never used. A skipped lock answers
    *  nothing and is not loading. */
-  skip?: boolean
-}
+  skip?: boolean;
+};
 
 /** One report per phase this build has never heard of, however many screens read it. */
-const reportedUnknownStatuses = new Set<string>()
+const reportedUnknownStatuses = new Set<string>();
 
 /** Forgets which phases were reported, for test isolation: the set lives as long as the
  *  process, so a test reusing a phase name would otherwise see no report at all. */
 export const resetReportedUnknownMigrationStatuses = (): void => {
-  reportedUnknownStatuses.clear()
-}
+  reportedUnknownStatuses.clear();
+};
 
 /**
  * Whether the ACTIVE account is past the migration's point of no return, as the server
@@ -57,27 +57,25 @@ export const resetReportedUnknownMigrationStatuses = (): void => {
  * the server actually reported locks, because locking every offline launch into a
  * migration is far worse than letting a locked user browse until the next successful read.
  */
-export const useMigrationLock = ({
-  skip = false,
-}: UseMigrationLockOptions = {}): MigrationLock => {
-  const { activeAccount, loading: registryLoading } = useAccountRegistry()
+export const useMigrationLock = ({ skip = false }: UseMigrationLockOptions = {}): MigrationLock => {
+  const { activeAccount, loading: registryLoading } = useAccountRegistry();
 
   /** Only a custodial account can be mid-migration, so the phase is never even asked for
    *  on a self-custodial launch, whose result would be discarded anyway. */
-  const isCustodial = activeAccount?.type === AccountType.Custodial
+  const isCustodial = activeAccount?.type === AccountType.Custodial;
   const { status, loading, error, refetch } = useMigrationStatus({
     skip: !isCustodial || skip,
-  })
+  });
 
-  const unknownStatus = status !== null && !isKnownMigrationStatus(status) ? status : null
+  const unknownStatus = status !== null && !isKnownMigrationStatus(status) ? status : null;
   useEffect(() => {
-    if (unknownStatus === null || reportedUnknownStatuses.has(unknownStatus)) return
-    reportedUnknownStatuses.add(unknownStatus)
+    if (unknownStatus === null || reportedUnknownStatuses.has(unknownStatus)) return;
+    reportedUnknownStatuses.add(unknownStatus);
     reportError(
-      "Migration status unknown to this build",
+      'Migration status unknown to this build',
       new Error(`Unknown migration status: ${unknownStatus}`),
-    )
-  }, [unknownStatus])
+    );
+  }, [unknownStatus]);
 
   /** Never asked, so never answered: a self-custodial session neither resumes nor
    *  restarts a custodial flow on the strength of a read that did not run. An unhydrated
@@ -91,15 +89,15 @@ export const useMigrationLock = ({
       loading: registryLoading,
       hasError: false,
       refetch,
-    }
+    };
   }
 
-  const isInProgress = status === MigrationStatus.InProgress
-  const isTransferring = status === MigrationStatus.Transferring
+  const isInProgress = status === MigrationStatus.InProgress;
+  const isTransferring = status === MigrationStatus.Transferring;
   /** A failed migration stays locked too: the funds may still settle server-side, so the
    *  account is kept in the flow (routed to support) instead of handed back to spend. */
-  const isFailed = status === MigrationStatus.Failed
-  const hasError = Boolean(error)
+  const isFailed = status === MigrationStatus.Failed;
+  const hasError = Boolean(error);
 
   return {
     isLocked: isInProgress || isTransferring || isFailed,
@@ -108,5 +106,5 @@ export const useMigrationLock = ({
     loading,
     hasError,
     refetch,
-  }
-}
+  };
+};

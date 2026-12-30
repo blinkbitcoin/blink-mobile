@@ -1,22 +1,22 @@
-import React from "react"
-import { View, StyleProp, ViewStyle, TextStyle } from "react-native"
+import React from 'react';
+import { View, StyleProp, ViewStyle, TextStyle } from 'react-native';
 
-import { makeStyles, useTheme, Text, Divider } from "@rn-vui/themed"
+import { makeStyles, useTheme, Text, Divider } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { DisabledFeature } from "@app/components/disabled-feature"
-import { testProps } from "@app/utils/testProps"
-import { groupTitleGap } from "@app/rne-theme/tokens"
+import { radius } from '@app/rne-theme/radius';
+import { DisabledFeature } from '@app/components/disabled-feature';
+import { testProps } from '@app/utils/testProps';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 
 type SettingsGroupProps = {
-  name?: string
-  items: React.FC[]
-  containerStyle?: StyleProp<ViewStyle>
-  dividerStyle?: StyleProp<ViewStyle>
-  titleStyle?: StyleProp<TextStyle>
-  disabled?: boolean
-  onDisabledPress?: () => void
-}
+  name?: string;
+  items: React.FC[];
+  containerStyle?: StyleProp<ViewStyle>;
+  dividerStyle?: StyleProp<ViewStyle>;
+  titleStyle?: StyleProp<TextStyle>;
+  disabled?: boolean;
+  onDisabledPress?: () => void;
+};
 
 export const SettingsGroup: React.FC<SettingsGroupProps> = ({
   name,
@@ -27,19 +27,19 @@ export const SettingsGroup: React.FC<SettingsGroupProps> = ({
   disabled = false,
   onDisabledPress,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const filteredItems = items.filter((x) => x({}) !== null)
+  const filteredItems = items.filter((x) => x({}) !== null);
 
-  if (filteredItems.length === 0) return null
+  if (filteredItems.length === 0) return null;
 
   return (
     <View>
       {name && (
-        <Text {...testProps(name + "-group")} style={[styles.title, titleStyle]}>
+        <Text {...testProps(name + '-group')} style={[styles.title, titleStyle]}>
           {name}
         </Text>
       )}
@@ -50,24 +50,21 @@ export const SettingsGroup: React.FC<SettingsGroupProps> = ({
           accessibilityLabel={name}
         >
           {filteredItems.map((Element, index) => {
-            const hasDividerBelow = index < filteredItems.length - 1
+            const hasDividerBelow = index < filteredItems.length - 1;
             return (
               <View key={index}>
                 <Element />
                 {hasDividerBelow && (
-                  <Divider
-                    color={colors.neutral}
-                    style={[styles.divider, dividerStyle]}
-                  />
+                  <Divider color={colors.neutral} style={[styles.divider, dividerStyle]} />
                 )}
               </View>
-            )
+            );
           })}
         </DisabledFeature>
       </View>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   // Figma section title: Paragraph 14/20. Set here because the caller's titleStyle
@@ -81,9 +78,9 @@ const useStyles = makeStyles(({ colors }) => ({
     marginTop: groupTitleGap,
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   divider: {
     marginHorizontal: 14,
   },
-}))
+}));

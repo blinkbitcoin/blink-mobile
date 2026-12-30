@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from "react"
+import React, { useCallback, useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
   NativeScrollEvent,
@@ -7,70 +7,66 @@ import {
   ScrollView,
   TouchableOpacity,
   View,
-} from "react-native"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
-import { useIsFocused, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+} from 'react-native';
+import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { BackendFeatureGate } from "@app/components/backend-feature-gate"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { BlinkCard } from "@app/components/blink-card"
-import { headerIconTouchArea, headerRightNoGlass } from "@app/components/header-no-glass"
+import { BackendFeatureGate } from '@app/components/backend-feature-gate';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkCard } from '@app/components/blink-card';
+import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
 import {
   CardActionButtons,
   CardBalanceSection,
   CardTransactionsSection,
-} from "@app/components/card-screen"
-import { Screen } from "@app/components/screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+} from '@app/components/card-screen';
+import { Screen } from '@app/components/screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
 
-import { toastShow } from "@app/utils/toast"
+import { toastShow } from '@app/utils/toast';
 
-import { useCardData, useCardBalance } from "@app/hooks"
-import { isCardFrozen, isCardUsable } from "../utils/card-display"
+import { useCardData, useCardBalance } from '@app/hooks';
+import { isCardFrozen, isCardUsable } from '../utils/card-display';
 
-import { useCardFreeze, useCardTransactions } from "./hooks"
+import { useCardFreeze, useCardTransactions } from './hooks';
 
 const EmptyScreen = ({ message }: { message: string }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   return (
     <Screen preset="scroll" style={styles.screen}>
       <View style={styles.emptyState}>
         <Text style={styles.emptyStateText}>{message}</Text>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const CardDashboardScreenContent: React.FC = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const isFocused = useIsFocused()
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const isFocused = useIsFocused();
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { card, loading: cardLoading, error: cardError } = useCardData()
-  const {
-    balancePrimary,
-    balanceSecondary,
-    error: balanceError,
-  } = useCardBalance({ skip: !card })
+  const { card, loading: cardLoading, error: cardError } = useCardData();
+  const { balancePrimary, balanceSecondary, error: balanceError } = useCardBalance({ skip: !card });
   const {
     transactions,
     loading: txLoading,
     handleLoadMore,
     fetchingMore,
     refetch,
-  } = useCardTransactions(card?.id)
+  } = useCardTransactions(card?.id);
 
-  const { handleFreeze, loading: freezeLoading } = useCardFreeze()
+  const { handleFreeze, loading: freezeLoading } = useCardFreeze();
 
   const handleSettingsPress = useCallback(() => {
-    navigation.navigate("cardSettingsScreen")
-  }, [navigation])
+    navigation.navigate('cardSettingsScreen');
+  }, [navigation]);
 
   useEffect(() => {
     navigation.setOptions(
@@ -79,48 +75,47 @@ const CardDashboardScreenContent: React.FC = () => {
           <GaloyIcon name="settings" size={24} color={colors.textOnBackground} />
         </TouchableOpacity>
       )),
-    )
-  }, [navigation, styles.headerRight, colors.textOnBackground, handleSettingsPress])
+    );
+  }, [navigation, styles.headerRight, colors.textOnBackground, handleSettingsPress]);
 
   useEffect(() => {
-    if (isFocused) refetch()
-  }, [isFocused, refetch])
+    if (isFocused) refetch();
+  }, [isFocused, refetch]);
 
   const handleScrollEnd = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent
-      const distanceFromBottom =
-        contentSize.height - layoutMeasurement.height - contentOffset.y
-      if (distanceFromBottom < 300) handleLoadMore()
+      const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
+      const distanceFromBottom = contentSize.height - layoutMeasurement.height - contentOffset.y;
+      if (distanceFromBottom < 300) handleLoadMore();
     },
     [handleLoadMore],
-  )
+  );
 
-  const lastErrorRef = useRef<string | null>(null)
+  const lastErrorRef = useRef<string | null>(null);
   useEffect(() => {
-    const error = cardError || balanceError
+    const error = cardError || balanceError;
     if (error && error.message !== lastErrorRef.current) {
-      lastErrorRef.current = error.message
-      toastShow({ message: error.message, LL })
+      lastErrorRef.current = error.message;
+      toastShow({ message: error.message, LL });
     }
-    if (!error) lastErrorRef.current = null
-  }, [cardError, balanceError, LL])
+    if (!error) lastErrorRef.current = null;
+  }, [cardError, balanceError, LL]);
 
   if (cardLoading) {
     return (
       <Screen preset="scroll" style={styles.screen}>
         <ActivityIndicator style={styles.loader} color={colors.accent} />
       </Screen>
-    )
+    );
   }
 
-  if (!card) return <EmptyScreen message={LL.CardFlow.CardDashboard.noCardAvailable()} />
+  if (!card) return <EmptyScreen message={LL.CardFlow.CardDashboard.noCardAvailable()} />;
 
   if (!isCardUsable(card.status))
-    return <EmptyScreen message={LL.CardFlow.CardDashboard.cardNotUsable()} />
+    return <EmptyScreen message={LL.CardFlow.CardDashboard.cardNotUsable()} />;
 
-  const cardNumber = card.lastFour
-  const isFrozen = isCardFrozen(card.status)
+  const cardNumber = card.lastFour;
+  const isFrozen = isCardFrozen(card.status);
 
   return (
     <Screen style={styles.screen}>
@@ -136,46 +131,39 @@ const CardDashboardScreenContent: React.FC = () => {
           />
         }
       >
-        <BlinkCard
-          cardId={card?.id}
-          cardNumber={cardNumber}
-          validThruDate=""
-          isFrozen={isFrozen}
-        />
+        <BlinkCard cardId={card?.id} cardNumber={cardNumber} validThruDate="" isFrozen={isFrozen} />
 
         <CardBalanceSection
           balancePrimary={balancePrimary}
           balanceSecondary={balanceSecondary}
           isDisabled={isFrozen}
-          onAddFunds={() => console.log("Add funds pressed")}
+          onAddFunds={() => console.log('Add funds pressed')}
         />
 
         <CardActionButtons
           isFrozen={isFrozen}
           freezeLoading={freezeLoading}
-          onDetails={() => navigation.navigate("cardDetailsScreen")}
+          onDetails={() => navigation.navigate('cardDetailsScreen')}
           onFreeze={() => handleFreeze(card.id, card.status)}
-          onSetLimits={() => navigation.navigate("cardLimitsScreen")}
-          onStatements={() => navigation.navigate("cardStatementsScreen")}
+          onSetLimits={() => navigation.navigate('cardLimitsScreen')}
+          onStatements={() => navigation.navigate('cardStatementsScreen')}
         />
 
         <CardTransactionsSection
           groups={transactions}
           onTransactionPress={(transactionId) =>
-            navigation.navigate("cardTransactionDetailsScreen", {
+            navigation.navigate('cardTransactionDetailsScreen', {
               transactionId,
               cardId: card.id,
             })
           }
         />
 
-        {fetchingMore && (
-          <ActivityIndicator style={styles.loadMore} color={colors.accent} />
-        )}
+        {fetchingMore && <ActivityIndicator style={styles.loadMore} color={colors.accent} />}
       </ScrollView>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   screen: {
@@ -187,13 +175,13 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   loader: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   emptyState: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingTop: 40,
   },
   emptyStateText: {
@@ -208,10 +196,10 @@ const useStyles = makeStyles(({ colors }) => ({
     ...headerIconTouchArea,
     marginRight: 12,
   },
-}))
+}));
 
 export const CardDashboardScreen: React.FC = () => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
   return (
     <BackendFeatureGate
       featureName={LL.BackendFeatureGate.featureCard()}
@@ -219,5 +207,5 @@ export const CardDashboardScreen: React.FC = () => {
     >
       <CardDashboardScreenContent />
     </BackendFeatureGate>
-  )
-}
+  );
+};

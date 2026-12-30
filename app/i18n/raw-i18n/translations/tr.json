@@ -134,11 +134,7 @@
             "question": "Bitcoin tam olarak nedir?",
             "text": "Bitcoin dijital bir paradır.\n\nBir banka, finansal kuruluş veya herhangi bir aracı gerektirmeden iki kişinin kendi arasında anında ve güvenle transfer gerçekleştirmesine izin verir. ",
             "title": "Bitcoin tam olarak nedir?",
-            "answers": [
-              "Dijital para",
-              "Video oyunu",
-              "Yeni bir çizgi film karakteri"
-            ],
+            "answers": ["Dijital para", "Video oyunu", "Yeni bir çizgi film karakteri"],
             "feedback": [
               "Doğru. 1 “sat” kazandın.",
               "Yanlış, lütfen tekrar deneyin.",
@@ -164,11 +160,7 @@
             "question": "Bitcoinler nerede durur?",
             "text": "Bitcoin yeni bir para formudur. Dünyanın her noktasında, isteyen herkes istediği her zaman Bitcoin'i kullanabilir.\n\nHerhangi bir hükümete veya bölgeye bağlı değildir. Kağıt paralara, metal paralara ya da plastik kartlara ihtiyaç duymaz.\n\nHer şey %100 dijitaldir ve Bitcoin internet üzerinde çalışan bilgisayarlardan oluşan bir ağdır. \n\nBitcoin'inizi telefon ya da bilgisayarınızda çalıştırdığınız bir yazılım ile kolayca yönetebilirsiniz.",
             "title": "Bitcoinler nerede durur?",
-            "answers": [
-              "İnternet üzerinde",
-              "Ayın üzerinde",
-              "Merkez bankası hesabında"
-            ],
+            "answers": ["İnternet üzerinde", "Ayın üzerinde", "Merkez bankası hesabında"],
             "feedback": [
               "Doğru. 5 sats daha kazandınız.",
               "Yanlış, Şey... en azından henüz doğru değil ;)",
@@ -639,11 +631,7 @@
             "question": "Aşağıdakilerden hangisi günlük ticaret için kolayca bölünme zorluğu nedeniyle iyi bir değer saklayıcısı DEĞİLDİR?",
             "text": "Bir malın iyi bir değer saklayıcısı olabilmesi için bölünebilmesi önemli bir özelliktir.\n\nElinizde 100 dolarlık bir banknot olduğunu ve 10 sentlik bir paket sakız almak istediğinizi düşünün. Ticaretin başarısı, satıcının o anda 99,90 dolar bozuk paraya sahip olmasına bağlıdır.\n\nTicaretin yaygın olduğu toplumlarda, bir malı daha küçük miktarlara bölebilme becerisi daha hassas bir değiş tokuşa olanak tanır ve günlük işlemlerde kullanımı kolaylaştırabilir.\n\nBitcoin, bir birimin yüz milyonda birine kadar bölünebildiği ve küçük ve kesin miktarlarda iletilebildiği için bu açıdan özellikle kullanışlıdır.\n\nİtibari para birimleri tipik olarak cep harçlığına kadar bölünebilir, bu da fiat'ı pratikte yeterince bölünebilir hale getirerek çok az satın alma gücüne sahiptir.\n\nAltın, fiziksel olarak bölünebilir olsa da, günlük ticaret için küçük miktarlarda kullanılması zor olabilir.\n\n",
             "title": "Malın parçalara ayrılması kolay olmalıdır",
-            "answers": [
-              "Altın",
-              "Bitcoin",
-              "Fiat para"
-            ],
+            "answers": ["Altın", "Bitcoin", "Fiat para"],
             "feedback": [
               "Haklısınız. Altını günlük ticaret için küçük miktarlara bölmek zordur. Altının nadirliği ve dayanıklılığı nedeniyle binlerce yıldır bir değer saklayıcısı olarak kullanıldığını biliyor muydunuz?",
               "Üzgünüm ama bu tam olarak doğru değil. Bitcoin, temel birimi olan 'satoshi'ye yüksek oranda bölünebilir ve hatta Lightning Network üzerinde mili-satoshilere (bir satoshi'nin 1/1000'i) bölünebilir",
@@ -654,11 +642,7 @@
             "question": "Bir değer saklayıcısının en önemli özelliği nedir?",
             "text": "İyi bir değer saklayıcının arzı sınırlı ya da az olmalıdır.\n\nÇünkü kıtlık değer yaratabilir, zira insanlar genellikle nadir bulunan veya elde edilmesi zor olan ürünleri arzular. Örneğin Bitcoin en fazla 21 milyon adet olacak şekilde tasarlanmıştır, bu da her bir sahibine toplam olası arzın bilinen bir yüzdesini verir.\n\nBunun aksine, altın arzı yeni madencilik yöntemleriyle potansiyel olarak artabilir ve itibari para birimleri genellikle enflasyona eğilimlidir, bu da zaman içinde değerinin düşmesine neden olur.\n",
             "title": "Parasal bir mal kıt olmalıdır",
-            "answers": [
-              "Kıtlık",
-              "Bolluk",
-              "Üretim kolaylığı"
-            ],
+            "answers": ["Kıtlık", "Bolluk", "Üretim kolaylığı"],
             "feedback": [
               "Tebrik ederim! Haklısınız. Dolaşımda sadece en fazla 21 milyon bitcoin olacağını ve bunun da onu kıt ve değerli bir varlık haline getirdiğini biliyor muydunuz?",
               "Üzgünüm ama bolluk, bir değer saklama aracı için en önemli özellik değildir. Bir dahaki sefere iyi şanslar",
@@ -1239,11 +1223,7 @@
             "question": "Satoshi merkezileştirme ve çifte harcama sorunlarını çözmek için hangi teknolojiyi uyguladı?",
             "text": "Daha önce bahsedilen merkezileşme ve olası çifte harcama sorunlarını çözmek için Satoshi, merkezi olmayan bir düğüm ağına dayalı bir çözüm icat etti.\n\nDüğümler birbirleriyle sürekli iletişim halinde olan bilgisayarlardır. Bu kendi başına yeni bir şey değildir. İnternetin kendisi de birbirine bağlı düğümlerden oluşan benzer bir altyapıya sahiptir.\n\nAncak tüm bitcoin düğümleri, Bitcoin ağının geçmişindeki tüm işlemlerin kayıt defterinin bir kopyasını saklar.\n\nBlok zinciri olarak adlandırılan bu yeni, merkezi olmayan defter tutma biçimi ilk olarak Bitcoin'de başarıyla uygulanmıştır ve kurcalanmaya karşı son derece dirençlidir.\n",
             "title": "Eşler Arası Ağ",
-            "answers": [
-              "Blok zinciri",
-              "İnternet",
-              "Merkezi olmayan bir düğüm ağı"
-            ],
+            "answers": ["Blok zinciri", "İnternet", "Merkezi olmayan bir düğüm ağı"],
             "feedback": [
               "Doğru! Satoshi, ilk olarak 1991 yılında Stuart Haber ve W. Scott Stornetta tarafından tanımlanan bir kavram olan blok zincirini başarıyla uygulayan ilk kişidir. Kurcalanmaya karşı dayanıklı olan ve kullanıcıların merkezi bir otoriteye ihtiyaç duymadan işlem yapmasına ve doğrulamasına olanak tanıyan merkezi olmayan bir defter tutma şeklidir",
               "Hayır. İnternet birbirine bağlı bilgisayarlardan oluşan küresel bir ağdır, ancak Satoshi tarafından icat edilmemiştir ve merkezileşme ve çifte harcama sorunlarını çözmez. Tekrar deneyin",
@@ -1409,11 +1389,7 @@
             "question": "Lightning Network'te bir ödemenin güvenli kabul edilmesi ne kadar sürer?",
             "text": "Bitcoin ağında işlemler bloklar halinde gruplandırılır ve blok zincirine yaklaşık her 10 dakikada bir yeni bloklar eklenir. Bitcoin kullanılarak bir ödeme yapıldığında, altı blok veya yaklaşık bir saat boyunca onaylandıktan sonra güvenli kabul edilir.\n\nLightning Network'te ödemelerin güvenli kabul edilmesi için blok onaylarının beklenmesi gerekmez. Bunun yerine, anında ve birkaç saniye içinde tek seferde tamamlanırlar.\n\nBu sayede Lightning Network'ü perakende işlemler, eşler arası ödemeler veya anında ödeme yapmanız gereken diğer durumlar için kullanmanız mümkün hale gelir.\n",
             "title": "Anlık Ödemeler",
-            "answers": [
-              "Saniyeler içerisinde",
-              "10 dakika",
-              "1 saat"
-            ],
+            "answers": ["Saniyeler içerisinde", "10 dakika", "1 saat"],
             "feedback": [
               "Doğru! Bu, Lightning Network'ü perakende işlemleri veya eşler arası ödemeler gibi hemen ödeme yapmanız gereken durumlar için mükemmel bir seçenek haline getirir",
               "Yanlış! Bitcoin ağında işlemler blok zincirine yaklaşık her 10 dakikada bir eklenen bloklar halinde gruplandırılır. Ancak Lightning Network'te ödemelerin güvenli kabul edilmesi için blok onaylarını beklemesi gerekmez. Tekrar deneyin",
@@ -1489,11 +1465,7 @@
             "question": "Bitcoin döviz kuru zaman içinde nasıl bir trend izledi?",
             "text": "Yıllar boyunca, bitcoin çeşitli insanlar tarafından sık sık balon olarak adlandırıldı. Fiyatı bu etiketi hak edebilecek birkaç önemli düşüş yaşamış olsa da, bitcoin için genel eğilim sürekli olarak yukarı doğru olmuştur.\n\nHer piyasa döngüsünden sonra bitcoin'in ölümünü ilan eden eleştirmenlerin yanıldıkları kanıtlandı, çünkü yeni ortaya çıkan dijital para tahminlerine rağmen gelişmeye devam etti. Bu eleştirmenlerin kullanacakları analojiler tükendikçe, suçlamalarının temelsiz olduğu ortaya çıktı.\n",
             "title": "Bitcoin bir balon mu?",
-            "answers": [
-              "Sürekli olarak yükseldi",
-              "Sürekli olarak düştü",
-              "Rastgele inip çıktı"
-            ],
+            "answers": ["Sürekli olarak yükseldi", "Sürekli olarak düştü", "Rastgele inip çıktı"],
             "feedback": [
               "Aferin size! Bitcoin'in döviz kurunun genel eğilimini iyi kavramış görünüyorsunuz. Bazı dalgalanmalara rağmen, sürekli olarak yükselişte. İyi çalışmaya devam edin",
               "Üzgünüm, bu tam olarak doğru değil. Bitcoin'in döviz kuru kesinlikle iniş ve çıkışlar yaşamış olsa da, genel eğilim sürekli olarak aşağı yönlü olmamıştır. Tekrar deneyin",
@@ -1519,11 +1491,7 @@
             "question": "Parker Lewis'e göre parayı destekleyen tek şey nedir?",
             "text": "Destekli para fikri çelişkilidir, çünkü bu durumda desteğin kendisi de para olarak kabul edilecektir. Paranın değerinin bir kısmı nadir olmasından kaynaklanır. Bitcoin'in nadir bulunan başka bir şey tarafından desteklenmesine gerek yoktur çünkü doğası gereği nadirdir.\n\nBağımsız yollarla doğrulanabilir ve denetlenebilir olan bitcoin, karşı taraf riskinden muaftır. Emtiaları veya varlıkları saklamak ve güvence altına almak için güvenilmesi gereken üçüncü bir taraf yoktur. Bir şey varsa, geleceğin bitcoin tarafından desteklenmesi mümkündür.\n\nParker Lewis'in de belirttiği gibi, \"Nihayetinde bitcoin bir şey tarafından destekleniyor ve herhangi bir parayı destekleyen tek şey de bu: parasal özelliklerinin güvenilirliği.\"\n",
             "title": "Para bir şeyle desteklenmeli mi?",
-            "answers": [
-              "Parasal özelliklerinin güvenilirliği",
-              "Nadirlik",
-              "Mor renk"
-            ],
+            "answers": ["Parasal özelliklerinin güvenilirliği", "Nadirlik", "Mor renk"],
             "feedback": [
               "Tam isabet! Parker Lewis'e göre, herhangi bir parayı destekleyen tek şey parasal özelliklerinin güvenilirliğidir",
               "Bu tam olarak doğru değil. Nadirlik paranın değerine kesinlikle katkıda bulunabilirken, onu destekleyen tek şey değildir. Tekrar deneyin",
@@ -1599,11 +1567,7 @@
             "question": "Bitcoin'in özelliklerinin suç faaliyetlerinde genel bir artışa yol açtığını iddia etmek doğru mudur?",
             "text": "Bitcoin değer alışverişi için tarafsız bir araçtır ve kendine özgü inançları, görüşleri veya değerleri yoktur. Anlamı nasıl kullanıldığına göre belirlenir. Bitcoin'in özelliklerinin suç faaliyetlerinde genel bir artışa yol açtığını iddia etmek doğru değildir.\n\nSuç, araçlara erişimden değil, daha ziyade bireysel koşullardan kaynaklanmaktadır. Eğer bitcoin kullanışlı ise, suçlular da dahil olmak üzere herkes tarafından kullanılabilir. Yararlı değilse, suçlular da dahil olmak üzere hiç kimse tarafından kullanılamaz.\n\nParker Lewis'in belirttiği gibi, \"Suçları kolaylaştırmak için kullanılan araçların doğasında, onları kendi başlarına suç haline getiren hiçbir şey yoktur. Suç teşkil eden kullanımlarına rağmen kimse yolların, internetin, postanın vs. yasaklanmasını talep etmiyor.\"\n",
             "title": "Bitcoin Suçlular içindir",
-            "answers": [
-              "Hayır",
-              "Evet",
-              "Bireysel koşullara bağlıdır"
-            ],
+            "answers": ["Hayır", "Evet", "Bireysel koşullara bağlıdır"],
             "feedback": [
               "Aferin size! Bitcoin'in özelliklerinin suç faaliyetlerinde genel bir artışa yol açtığını iddia etmenin doğru olmadığını doğru bir şekilde tespit ettiniz.",
               "Gördüğüm kadarıyla sansasyonel manşetlerin ve hemen sonuca varmanın hayranısınız. Ne yazık ki, bu gerçekliğe dayanmıyor.",
@@ -4278,12 +4242,12 @@
     "title": "Bu, saklamasız bir hesaptır",
     "body": "Daha fazla bilgi için blog yazımızı okuyun",
     "cta": "Oku"
-    },
+  },
   "StaleCloudBundleBulletin": {
     "title": "Bulut yedeğini güncelle",
     "body": "{provider} içindeki acil durum paketin güncel değil. Güncellemek için cüzdanını yeniden yedekle.",
     "cta": "Yeniden yedekle"
-    },
+  },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Henüz acil durum paketi yok. İlk işleminden sonra oluşturulur.",
     "exportFailed": "Acil durum paketi indirilemedi."

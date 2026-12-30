@@ -1,20 +1,20 @@
-import React from "react"
-import { ActivityIndicator, StyleProp, TouchableOpacity, ViewStyle } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import React from 'react';
+import { ActivityIndicator, StyleProp, TouchableOpacity, ViewStyle } from 'react-native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { testProps } from "@app/utils/testProps"
-import { fonts } from "@app/rne-theme/fonts"
+import { testProps } from '@app/utils/testProps';
+import { fonts } from '@app/rne-theme/fonts';
 
 export type ChipProps = {
-  label: string
-  onPress: () => void
-  selected?: boolean
-  disabled?: boolean
-  loading?: boolean
-  testID?: string
-  accessibilityLabel?: string
-  style?: StyleProp<ViewStyle>
-}
+  label: string;
+  onPress: () => void;
+  selected?: boolean;
+  disabled?: boolean;
+  loading?: boolean;
+  testID?: string;
+  accessibilityLabel?: string;
+  style?: StyleProp<ViewStyle>;
+};
 
 export const Chip: React.FC<ChipProps> = ({
   label,
@@ -28,9 +28,9 @@ export const Chip: React.FC<ChipProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
-  const isSelected = !loading && selected
+  } = useTheme();
+  const styles = useStyles();
+  const isSelected = !loading && selected;
 
   return (
     <TouchableOpacity
@@ -59,15 +59,15 @@ export const Chip: React.FC<ChipProps> = ({
       </Text>
       {loading && <ActivityIndicator style={styles.spinner} color={colors.accent} />}
     </TouchableOpacity>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   chip: {
     backgroundColor: colors.surfaceInteractive,
     borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingVertical: 6,
     paddingHorizontal: 14,
   },
@@ -90,10 +90,10 @@ const useStyles = makeStyles(({ colors }) => ({
     opacity: 0,
   },
   spinner: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     bottom: 0,
     left: 0,
     right: 0,
   },
-}))
+}));

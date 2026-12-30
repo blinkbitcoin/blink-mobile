@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { StackActions, useNavigation, useRoute } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { StackActions, useNavigation, useRoute } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import BiometricWrapper from "@app/utils/biometricAuthentication"
-import { PinScreenPurpose } from "@app/utils/enum"
-import KeyStoreWrapper from "@app/utils/storage/secureStorage"
-import { toastShow } from "@app/utils/toast"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import BiometricWrapper from '@app/utils/biometricAuthentication';
+import { PinScreenPurpose } from '@app/utils/enum';
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { toastShow } from '@app/utils/toast';
 
 /**
  * Why the gate could not authenticate:
@@ -20,21 +20,21 @@ import { toastShow } from "@app/utils/toast"
  *   cannot distinguish a cancel from a mismatch.)
  * - `declined`: the user dismissed the pin challenge on purpose.
  */
-export type AuthGateFailureReason = "noFactor" | "unavailable" | "declined"
+export type AuthGateFailureReason = 'noFactor' | 'unavailable' | 'declined';
 
 type UseLocalAuthGateParams = {
   /** Shown in the OS biometric prompt. */
-  description: string
+  description: string;
   /** Reports the gate's final failure — biometrics and pin both out of road. */
-  onFailure: (reason: AuthGateFailureReason) => void
+  onFailure: (reason: AuthGateFailureReason) => void;
   /**
    * Governs exactly one case: what happens when NO factor is configured (no pin,
    * no biometrics). The default fails closed. Opting out is a product decision;
    * do it explicitly and say why at the call site. Every other path is
    * unaffected — a factor the user configured is always enforced.
    */
-  required?: boolean
-}
+  required?: boolean;
+};
 
 /**
  * The failure behavior every gated screen shares: bounce back, and explain the
@@ -52,28 +52,27 @@ type UseLocalAuthGateParams = {
  * place, which is the outcome in both the ordinary case and the raced one.
  */
 export const useAuthGateFailureHandler = () => {
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const route = useRoute()
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const route = useRoute();
 
   return useCallback(
     (reason: AuthGateFailureReason) => {
-      if (reason !== "declined") {
+      if (reason !== 'declined') {
         toastShow({
-          message: (translations) =>
-            translations.AuthenticationScreen.authenticationRequired(),
+          message: (translations) => translations.AuthenticationScreen.authenticationRequired(),
           LL,
-        })
+        });
       }
       navigation.dispatch({
         ...StackActions.pop(1),
         source: route.key,
         target: navigation.getState().key,
-      })
+      });
     },
     [navigation, route.key, LL],
-  )
-}
+  );
+};
 
 /**
  * Gates a screen behind whatever local factors the user has configured:
@@ -90,42 +89,42 @@ export const useLocalAuthGate = ({
   onFailure,
   required = true,
 }: UseLocalAuthGateParams) => {
-  const [authenticated, setAuthenticated] = useState(false)
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const descriptionRef = useRef(description)
-  descriptionRef.current = description
-  const onFailureRef = useRef(onFailure)
-  onFailureRef.current = onFailure
-  const requiredRef = useRef(required)
-  requiredRef.current = required
+  const [authenticated, setAuthenticated] = useState(false);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const descriptionRef = useRef(description);
+  descriptionRef.current = description;
+  const onFailureRef = useRef(onFailure);
+  onFailureRef.current = onFailure;
+  const requiredRef = useRef(required);
+  requiredRef.current = required;
 
   useEffect(() => {
     /** The challenge resolves through closures that can outlive this screen — the
      *  spent budget's logout resets the whole stack — so results landing late are
      *  dropped. */
-    let mounted = true
+    let mounted = true;
 
     /** push, never navigate: navigate onto an already-focused pin route replaces
      *  its params, so a deferred challenge could rewrite the resume app-lock's
      *  screen (dropping isResume and its dismissal guards) instead of stacking
      *  a separate challenge on top of it. */
     const challengePin = () =>
-      navigation.push("pin", {
+      navigation.push('pin', {
         screenPurpose: PinScreenPurpose.ChallengePin,
         onChallengeSuccess: () => mounted && setAuthenticated(true),
-        onChallengeFailure: () => mounted && onFailureRef.current("declined"),
-      })
+        onChallengeFailure: () => mounted && onFailureRef.current('declined'),
+      });
 
     const gate = async () => {
       try {
         const [pin, biometrics] = await Promise.all([
           KeyStoreWrapper.readIsPinEnabled(),
           KeyStoreWrapper.readIsBiometricsEnabled(),
-        ])
+        ]);
         /** The awaits make initiation itself a late result: a caller popped while
          *  the reads were in flight must not be challenged over its successor. */
         if (!mounted) {
-          return
+          return;
         }
 
         /** Only a definite `no` counts as unconfigured. A store that cannot answer
@@ -134,34 +133,32 @@ export const useLocalAuthGate = ({
          *  window before the first device unlock where the read genuinely fails.
          *  Closing there costs a retry, not access: the failure clears once the
          *  device is unlocked. */
-        const pinEnabled = pin.status !== "no"
-        const biometricsEnabled = biometrics.status !== "no"
+        const pinEnabled = pin.status !== 'no';
+        const biometricsEnabled = biometrics.status !== 'no';
 
         if (!pinEnabled && !biometricsEnabled) {
           // The only branch `required` governs: there is nothing to challenge with.
           if (requiredRef.current) {
-            onFailureRef.current("noFactor")
-            return
+            onFailureRef.current('noFactor');
+            return;
           }
-          setAuthenticated(true)
-          return
+          setAuthenticated(true);
+          return;
         }
 
         const fallThroughToPin = () =>
-          pinEnabled ? challengePin() : onFailureRef.current("unavailable")
+          pinEnabled ? challengePin() : onFailureRef.current('unavailable');
 
         if (biometricsEnabled) {
           // A missing or erroring sensor never opens the gate — the user asked for
           // biometrics, so it falls through to the pin or fails, never past.
-          const sensorAvailable = await BiometricWrapper.isSensorAvailable().catch(
-            () => false,
-          )
+          const sensorAvailable = await BiometricWrapper.isSensorAvailable().catch(() => false);
           if (!mounted) {
-            return
+            return;
           }
           if (!sensorAvailable) {
-            fallThroughToPin()
-            return
+            fallThroughToPin();
+            return;
           }
 
           BiometricWrapper.authenticate(
@@ -170,23 +167,23 @@ export const useLocalAuthGate = ({
             // The callback carries no error: cancel, mismatch and the fallback
             // button all land here, and all deserve the pin fallback.
             () => mounted && fallThroughToPin(),
-          )
-          return
+          );
+          return;
         }
 
-        fallThroughToPin()
+        fallThroughToPin();
       } catch {
         if (mounted) {
-          onFailureRef.current("unavailable")
+          onFailureRef.current('unavailable');
         }
       }
-    }
+    };
 
-    gate()
+    gate();
     return () => {
-      mounted = false
-    }
-  }, [navigation])
+      mounted = false;
+    };
+  }, [navigation]);
 
-  return authenticated
-}
+  return authenticated;
+};

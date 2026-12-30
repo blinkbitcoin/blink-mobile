@@ -1,4 +1,4 @@
-import { ApolloClient, gql } from "@apollo/client"
+import { ApolloClient, gql } from '@apollo/client';
 import {
   Network,
   SendAttemptAccountDocument,
@@ -7,9 +7,9 @@ import {
   SendAttemptKnownTransactionsQuery,
   SendAttemptNetworkDocument,
   SendAttemptNetworkQuery,
-} from "@app/graphql/generated"
+} from '@app/graphql/generated';
 
-import type { KnownTransactions } from "./guard"
+import type { KnownTransactions } from './guard';
 
 gql`
   query sendAttemptAccount {
@@ -43,57 +43,50 @@ gql`
       }
     }
   }
-`
+`;
 
 /** The signed-in account, as the app already holds it, asked for only when it does not. */
-export const readAccountId = async (
-  client: ApolloClient<object>,
-): Promise<string | undefined> => {
+export const readAccountId = async (client: ApolloClient<object>): Promise<string | undefined> => {
   try {
     const { data } = await client.query<SendAttemptAccountQuery>({
       query: SendAttemptAccountDocument,
-      fetchPolicy: "cache-first",
-    })
-    return data?.me?.defaultAccount?.id
+      fetchPolicy: 'cache-first',
+    });
+    return data?.me?.defaultAccount?.id;
   } catch {
-    return undefined
+    return undefined;
   }
-}
+};
 
 /** The network the backend runs on, which an invoice's payment hash is read for. */
-export const readNetwork = async (
-  client: ApolloClient<object>,
-): Promise<Network | undefined> => {
+export const readNetwork = async (client: ApolloClient<object>): Promise<Network | undefined> => {
   try {
     const { data } = await client.query<SendAttemptNetworkQuery>({
       query: SendAttemptNetworkDocument,
-      fetchPolicy: "cache-first",
-    })
-    return data?.globals?.network
+      fetchPolicy: 'cache-first',
+    });
+    return data?.globals?.network;
   } catch {
-    return undefined
+    return undefined;
   }
-}
+};
 
-const NONE_KNOWN: KnownTransactions = { ids: [] }
+const NONE_KNOWN: KnownTransactions = { ids: [] };
 
 /** The account's latest transactions as the app holds them now, without asking: none
  *  when it holds none. */
-export const readKnownTransactions = (
-  client: ApolloClient<object>,
-): KnownTransactions => {
+export const readKnownTransactions = (client: ApolloClient<object>): KnownTransactions => {
   try {
     const data = client.readQuery<SendAttemptKnownTransactionsQuery>({
       query: SendAttemptKnownTransactionsDocument,
-    })
-    const nodes =
-      data?.me?.defaultAccount?.transactions?.edges?.map(({ node }) => node) ?? []
-    if (nodes.length === 0) return NONE_KNOWN
+    });
+    const nodes = data?.me?.defaultAccount?.transactions?.edges?.map(({ node }) => node) ?? [];
+    if (nodes.length === 0) return NONE_KNOWN;
     return {
       ids: nodes.map(({ id }) => id),
       newestCreatedAtSec: Math.max(...nodes.map(({ createdAt }) => createdAt)),
-    }
+    };
   } catch {
-    return NONE_KNOWN
+    return NONE_KNOWN;
   }
-}
+};

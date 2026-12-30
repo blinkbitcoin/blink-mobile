@@ -1,26 +1,23 @@
-import React, { useSyncExternalStore } from "react"
-import { Text } from "react-native"
-import { act, render } from "@testing-library/react-native"
-import {
-  createNavigationContainerRef,
-  NavigationContainer,
-} from "@react-navigation/native"
-import { createNativeStackNavigator } from "@react-navigation/native-stack"
-import { createTheme, ThemeProvider } from "@rn-vui/themed"
+import React, { useSyncExternalStore } from 'react';
+import { Text } from 'react-native';
+import { act, render } from '@testing-library/react-native';
+import { createNavigationContainerRef, NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createTheme, ThemeProvider } from '@rn-vui/themed';
 
-import { WalletCurrency } from "@app/graphql/generated"
-import { InsufficientBalanceScreen } from "@app/screens/card-screen/onboarding/investment-flow"
-import TypesafeI18n from "@app/i18n/i18n-react"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import { light, dark } from "@app/rne-theme/colors"
+import { WalletCurrency } from '@app/graphql/generated';
+import { InsufficientBalanceScreen } from '@app/screens/card-screen/onboarding/investment-flow';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { light, dark } from '@app/rne-theme/colors';
 
-jest.mock("@react-native-community/blur", () => ({
-  BlurView: "BlurView",
-}))
+jest.mock('@react-native-community/blur', () => ({
+  BlurView: 'BlurView',
+}));
 
-jest.mock("react-native-linear-gradient", () => ({
-  LinearGradient: "LinearGradient",
-}))
+jest.mock('react-native-linear-gradient', () => ({
+  LinearGradient: 'LinearGradient',
+}));
 
 /**
  * A second spec for the same screen, on a real stack: the sibling spec mocks
@@ -40,43 +37,40 @@ const SHORT_FUNDING = {
   hasEnoughBalance: false,
   isSplitAcrossWallets: false,
   isLoading: false,
-}
-const funding = { current: SHORT_FUNDING }
-const listeners = new Set<() => void>()
+};
+const funding = { current: SHORT_FUNDING };
+const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
 const landDeposit = () => {
   funding.current = {
     ...funding.current,
     balanceUsd: 25000,
     shortfallUsd: 0,
     hasEnoughBalance: true,
-  }
-  listeners.forEach((listener) => listener())
-}
+  };
+  listeners.forEach((listener) => listener());
+};
 
-jest.mock(
-  "@app/screens/card-screen/onboarding/investment-flow/use-investment-funding",
-  () => ({
-    useInvestmentFunding: () => useSyncExternalStore(subscribe, () => funding.current),
-  }),
-)
+jest.mock('@app/screens/card-screen/onboarding/investment-flow/use-investment-funding', () => ({
+  useInvestmentFunding: () => useSyncExternalStore(subscribe, () => funding.current),
+}));
 
 type StackParamList = {
-  transfer: undefined
-  shortfall: { selectedAmountUsd: number }
-  receive: undefined
-}
+  transfer: undefined;
+  shortfall: { selectedAmountUsd: number };
+  receive: undefined;
+};
 
-const Stack = createNativeStackNavigator<StackParamList>()
-const navigationRef = createNavigationContainerRef<StackParamList>()
+const Stack = createNativeStackNavigator<StackParamList>();
+const navigationRef = createNavigationContainerRef<StackParamList>();
 
-const TransferStub = () => <Text>transfer step</Text>
-const ReceiveStub = () => <Text>receive screen</Text>
+const TransferStub = () => <Text>transfer step</Text>;
+const ReceiveStub = () => <Text>receive screen</Text>;
 
-const theme = createTheme({ lightColors: light, darkColors: dark, mode: "light" })
+const theme = createTheme({ lightColors: light, darkColors: dark, mode: 'light' });
 
 const renderStack = async () => {
   const utils = render(
@@ -91,18 +85,18 @@ const renderStack = async () => {
         </NavigationContainer>
       </TypesafeI18n>
     </ThemeProvider>,
-  )
-  await act(async () => {})
-  return utils
-}
+  );
+  await act(async () => {});
+  return utils;
+};
 
-const currentRoute = () => navigationRef.getCurrentRoute()?.name
+const currentRoute = () => navigationRef.getCurrentRoute()?.name;
 
-describe("InsufficientBalanceScreen in a stack", () => {
+describe('InsufficientBalanceScreen in a stack', () => {
   beforeEach(() => {
-    loadLocale("en")
-    funding.current = SHORT_FUNDING
-  })
+    loadLocale('en');
+    funding.current = SHORT_FUNDING;
+  });
 
   /**
    * The deposit lands while the receive screen sits on top of the shortfall screen. A
@@ -110,26 +104,26 @@ describe("InsufficientBalanceScreen in a stack", () => {
    * looking at; the shortfall screen must wait until it is back in front, then close
    * itself onto the transfer step.
    */
-  it("leaves the receive screen in place when the deposit lands, and closes once back in front", async () => {
-    await renderStack()
+  it('leaves the receive screen in place when the deposit lands, and closes once back in front', async () => {
+    await renderStack();
     await act(async () => {
-      navigationRef.navigate("shortfall", { selectedAmountUsd: 25000 })
-    })
+      navigationRef.navigate('shortfall', { selectedAmountUsd: 25000 });
+    });
     await act(async () => {
-      navigationRef.navigate("receive")
-    })
-    expect(currentRoute()).toBe("receive")
+      navigationRef.navigate('receive');
+    });
+    expect(currentRoute()).toBe('receive');
 
     await act(async () => {
-      landDeposit()
-    })
-    expect(currentRoute()).toBe("receive")
+      landDeposit();
+    });
+    expect(currentRoute()).toBe('receive');
 
     await act(async () => {
-      navigationRef.goBack()
-    })
-    await act(async () => {})
+      navigationRef.goBack();
+    });
+    await act(async () => {});
 
-    expect(currentRoute()).toBe("transfer")
-  })
-})
+    expect(currentRoute()).toBe('transfer');
+  });
+});

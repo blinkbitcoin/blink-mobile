@@ -1,40 +1,40 @@
-const DEFAULT_MIN_BANK_FEE = 2500
-const DEFAULT_THRESHOLD = 1_000_000
-const DEFAULT_OVER_FEE = 5000
+const DEFAULT_MIN_BANK_FEE = 2500;
+const DEFAULT_THRESHOLD = 1_000_000;
+const DEFAULT_OVER_FEE = 5000;
 
 export type DepositFeeTier = {
-  maxAmount?: string | null
-  amount: string
-}
+  maxAmount?: string | null;
+  amount: string;
+};
 
 export type DepositFeesInformation = {
-  minBankFee: string
-  minBankFeeThreshold: string
-  tiers: readonly DepositFeeTier[]
-}
+  minBankFee: string;
+  minBankFeeThreshold: string;
+  tiers: readonly DepositFeeTier[];
+};
 
 export type FormattedDepositFeeTier = {
   /** Flat fee charged in this tier, e.g. "2,500". */
-  amount: string
+  amount: string;
   /** Compact lower bound, e.g. "1M". Null on the first tier. */
-  minAmount: string | null
+  minAmount: string | null;
   /** Compact upper bound, e.g. "1M". Null on the unbounded tier. */
-  maxAmount: string | null
-}
+  maxAmount: string | null;
+};
 
 type ParsedTier = {
-  amount: number
-  maxAmount: number | null
-}
+  amount: number;
+  maxAmount: number | null;
+};
 
 const toNumber = (value?: string | null): number | null => {
-  if (value === null || value === undefined || value.trim() === "") return null
-  const parsed = Number(value)
-  return Number.isFinite(parsed) ? parsed : null
-}
+  if (value === null || value === undefined || value.trim() === '') return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+};
 
 const compact = (value: number): string =>
-  new Intl.NumberFormat("en-US", { notation: "compact" }).format(value)
+  new Intl.NumberFormat('en-US', { notation: 'compact' }).format(value);
 
 /**
  * The shape the API exposed before flat per-tier fees: `minBankFee` up to
@@ -47,7 +47,7 @@ const fallbackTiers = (deposit: DepositFeesInformation): ParsedTier[] => [
     maxAmount: toNumber(deposit.minBankFeeThreshold) ?? DEFAULT_THRESHOLD,
   },
   { amount: DEFAULT_OVER_FEE, maxAmount: null },
-]
+];
 
 const parseTiers = (deposit: DepositFeesInformation): ParsedTier[] => {
   const parsed = deposit.tiers
@@ -58,10 +58,10 @@ const parseTiers = (deposit: DepositFeesInformation): ParsedTier[] => {
     .filter((tier): tier is ParsedTier => tier.amount !== null)
     // The API sorts ascending with the unbounded tier last; sorting here keeps
     // the rendered bounds coherent even if that ever stops holding.
-    .sort((a, b) => (a.maxAmount ?? Infinity) - (b.maxAmount ?? Infinity))
+    .sort((a, b) => (a.maxAmount ?? Infinity) - (b.maxAmount ?? Infinity));
 
-  return parsed.length > 0 ? parsed : fallbackTiers(deposit)
-}
+  return parsed.length > 0 ? parsed : fallbackTiers(deposit);
+};
 
 /**
  * Derives the displayed onchain deposit fees from `globals.feesInformation`.
@@ -73,14 +73,14 @@ const parseTiers = (deposit: DepositFeesInformation): ParsedTier[] => {
 export const formatDepositFeeTiers = (
   deposit: DepositFeesInformation,
 ): FormattedDepositFeeTier[] => {
-  const tiers = parseTiers(deposit)
+  const tiers = parseTiers(deposit);
 
   return tiers.map((tier, index) => {
-    const previousMax = index > 0 ? tiers[index - 1].maxAmount : null
+    const previousMax = index > 0 ? tiers[index - 1].maxAmount : null;
     return {
-      amount: tier.amount.toLocaleString("en-US"),
+      amount: tier.amount.toLocaleString('en-US'),
       minAmount: previousMax === null ? null : compact(previousMax),
       maxAmount: tier.maxAmount === null ? null : compact(tier.maxAmount),
-    }
-  })
-}
+    };
+  });
+};

@@ -1,33 +1,33 @@
-import React, { useCallback, useEffect, useLayoutEffect } from "react"
-import { View } from "react-native"
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { Divider, makeStyles, Text, useTheme } from "@rn-vui/themed"
+import React, { useCallback, useEffect, useLayoutEffect } from 'react';
+import { View } from 'react-native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Divider, makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { IconNamesType } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { SettingItemRow } from "@app/components/card-screen"
-import { headerBackControl } from "@app/components/header-back-control/header-back-control"
-import { IconHero } from "@app/components/icon-hero"
-import { StepLayout } from "@app/components/step-layout"
-import { useTwoFactorFlowExit } from "@app/custodial/hooks/use-two-factor-flow-exit"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useHardwareBackGuard } from "@app/screens/account-migration/hooks/use-hardware-back-guard"
-import { TwoFactorMethod } from "@app/types/two-factor-enforcement"
-import { logTwoFactorSetupStarted } from "@app/utils/analytics"
-import { testProps } from "@app/utils/testProps"
-import { staticSurface } from "@app/rne-theme/surfaces"
+import { radius } from '@app/rne-theme/radius';
+import { IconNamesType } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { SettingItemRow } from '@app/components/card-screen';
+import { headerBackControl } from '@app/components/header-back-control/header-back-control';
+import { IconHero } from '@app/components/icon-hero';
+import { StepLayout } from '@app/components/step-layout';
+import { useTwoFactorFlowExit } from '@app/custodial/hooks/use-two-factor-flow-exit';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useHardwareBackGuard } from '@app/screens/account-migration/hooks/use-hardware-back-guard';
+import { TwoFactorMethod } from '@app/types/two-factor-enforcement';
+import { logTwoFactorSetupStarted } from '@app/utils/analytics';
+import { testProps } from '@app/utils/testProps';
+import { staticSurface } from '@app/rne-theme/surfaces';
 
 type Benefit = {
-  icon: IconNamesType
-  title: string
-  description: string
-}
+  icon: IconNamesType;
+  title: string;
+  description: string;
+};
 
-const BENEFIT_ICON_SIZE = 20
-const DIVIDER_WIDTH = 1
+const BENEFIT_ICON_SIZE = 20;
+const DIVIDER_WIDTH = 1;
 
 /**
  * The first screen of the authenticator onboarding, opened by every prompt's Set
@@ -37,50 +37,48 @@ const DIVIDER_WIDTH = 1
  * this route, so no exit skips the count.
  */
 export const AuthenticatorIntroScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
   const navigation =
-    useNavigation<
-      NativeStackNavigationProp<RootStackParamList, "totpRegistrationIntro">
-    >()
-  const { params } = useRoute<RouteProp<RootStackParamList, "totpRegistrationIntro">>()
-  const { promptTier, leave } = useTwoFactorFlowExit(params)
+    useNavigation<NativeStackNavigationProp<RootStackParamList, 'totpRegistrationIntro'>>();
+  const { params } = useRoute<RouteProp<RootStackParamList, 'totpRegistrationIntro'>>();
+  const { promptTier, leave } = useTwoFactorFlowExit(params);
 
-  useHardwareBackGuard(leave)
+  useHardwareBackGuard(leave);
 
   useLayoutEffect(() => {
-    navigation.setOptions({ headerLeft: headerBackControl({ onPress: leave }) })
-  }, [navigation, leave])
+    navigation.setOptions({ headerLeft: headerBackControl({ onPress: leave }) });
+  }, [navigation, leave]);
 
   /** Every Set authenticator lands here, so this is where the setup starts. */
   useEffect(() => {
-    logTwoFactorSetupStarted({ tier: promptTier, method: TwoFactorMethod.Authenticator })
-  }, [promptTier])
+    logTwoFactorSetupStarted({ tier: promptTier, method: TwoFactorMethod.Authenticator });
+  }, [promptTier]);
 
   const handleGetStarted = useCallback(() => {
-    navigation.navigate("totpRegistrationApps")
-  }, [navigation])
+    navigation.navigate('totpRegistrationApps');
+  }, [navigation]);
 
   const benefits: Benefit[] = [
     {
-      icon: "warning",
+      icon: 'warning',
       title: LL.AuthenticatorOnboarding.takeoversTitle(),
       description: LL.AuthenticatorOnboarding.takeoversDescription(),
     },
     {
-      icon: "shield",
+      icon: 'shield',
       title: LL.AuthenticatorOnboarding.stolenNumberTitle(),
       description: LL.AuthenticatorOnboarding.stolenNumberDescription(),
     },
     {
-      icon: "clock",
+      icon: 'clock',
       title: LL.AuthenticatorOnboarding.durationTitle(),
       description: LL.AuthenticatorOnboarding.durationDescription(),
     },
-  ]
+  ];
 
   return (
     <StepLayout
@@ -88,7 +86,7 @@ export const AuthenticatorIntroScreen: React.FC = () => {
         <GaloyPrimaryButton
           title={LL.AuthenticatorOnboarding.getStarted()}
           onPress={handleGetStarted}
-          {...testProps("authenticator-intro-get-started")}
+          {...testProps('authenticator-intro-get-started')}
         />
       }
     >
@@ -102,15 +100,11 @@ export const AuthenticatorIntroScreen: React.FC = () => {
           </Text>
         }
       />
-      <View style={styles.benefitsCard} {...testProps("authenticator-intro-benefits")}>
+      <View style={styles.benefitsCard} {...testProps('authenticator-intro-benefits')}>
         {benefits.map((benefit, index) => (
           <React.Fragment key={benefit.icon}>
             {index > 0 && (
-              <Divider
-                color={colors.neutral}
-                width={DIVIDER_WIDTH}
-                style={styles.divider}
-              />
+              <Divider color={colors.neutral} width={DIVIDER_WIDTH} style={styles.divider} />
             )}
             <SettingItemRow
               leftIcon={benefit.icon}
@@ -124,13 +118,13 @@ export const AuthenticatorIntroScreen: React.FC = () => {
         ))}
       </View>
     </StepLayout>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   description: {
     color: colors.textSecondary,
-    textAlign: "center",
+    textAlign: 'center',
   },
   /** On the static card surface: the benefits are read, never pressed. */
   benefitsCard: {
@@ -138,7 +132,7 @@ const useStyles = makeStyles(({ colors }) => ({
     marginHorizontal: 20,
     ...staticSurface(colors),
     borderRadius: radius.default,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   divider: {
     marginHorizontal: 10,
@@ -147,4 +141,4 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.transparent,
     borderRadius: 0,
   },
-}))
+}));

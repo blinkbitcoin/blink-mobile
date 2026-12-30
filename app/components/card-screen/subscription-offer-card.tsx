@@ -1,24 +1,24 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import React from 'react';
+import { View } from 'react-native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { staticSurface } from "@app/rne-theme/surfaces"
+import { staticSurface } from '@app/rne-theme/surfaces';
 
-export type OfferTone = "default" | "positive" | "accent"
+export type OfferTone = 'default' | 'positive' | 'accent';
 
 type OfferSummaryRow = {
-  label: string
-  value: string
-  tone: OfferTone
-}
+  label: string;
+  value: string;
+  tone: OfferTone;
+};
 
 export type SubscriptionOfferCardProps = {
-  title: string
-  price: string
-  priceTone: OfferTone
-  caption: string
-  rows: OfferSummaryRow[]
-}
+  title: string;
+  price: string;
+  priceTone: OfferTone;
+  caption: string;
+  rows: OfferSummaryRow[];
+};
 
 export const SubscriptionOfferCard: React.FC<SubscriptionOfferCardProps> = ({
   title,
@@ -27,16 +27,16 @@ export const SubscriptionOfferCard: React.FC<SubscriptionOfferCardProps> = ({
   caption,
   rows,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   const toneColor: Record<OfferTone, string> = {
     default: colors.textOnBackground,
     positive: colors.success,
     accent: colors.accent,
-  }
+  };
 
   return (
     <View style={styles.card}>
@@ -63,8 +63,8 @@ export const SubscriptionOfferCard: React.FC<SubscriptionOfferCardProps> = ({
         </View>
       ))}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   card: {
@@ -77,17 +77,17 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 5,
   },
   centered: {
-    textAlign: "center",
+    textAlign: 'center',
   },
   caption: {
-    textAlign: "center",
+    textAlign: 'center',
     lineHeight: 16,
   },
   row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   rowText: {
     lineHeight: 18,
   },
-}))
+}));

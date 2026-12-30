@@ -1,28 +1,28 @@
-import React from "react"
-import { View } from "react-native"
-import { Text, useTheme } from "@rn-vui/themed"
+import React from 'react';
+import { View } from 'react-native';
+import { Text, useTheme } from '@rn-vui/themed';
 
-import { SelectableOptionRow, InfoCard } from "@app/components/card-screen"
-import { SettingsGroup } from "@app/screens/settings-screen/group"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { SelectableOptionRow, InfoCard } from '@app/components/card-screen';
+import { SettingsGroup } from '@app/screens/settings-screen/group';
+import { useI18nContext } from '@app/i18n/i18n-react';
 
-import { Issue, IssueType } from "./types"
-import { useSharedStepStyles } from "./shared-styles"
+import { Issue, IssueType } from './types';
+import { useSharedStepStyles } from './shared-styles';
 
 type ReportIssueStepProps = {
-  selectedIssue: IssueType | null
-  onSelectIssue: (issue: IssueType) => void
-}
+  selectedIssue: IssueType | null;
+  onSelectIssue: (issue: IssueType) => void;
+};
 
 export const ReportIssueStep: React.FC<ReportIssueStepProps> = ({
   selectedIssue,
   onSelectIssue,
 }) => {
-  const styles = useSharedStepStyles()
+  const styles = useSharedStepStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const { LL } = useI18nContext();
 
   return (
     <>
@@ -80,5 +80,5 @@ export const ReportIssueStep: React.FC<ReportIssueStepProps> = ({
         bulletSpacing={1}
       />
     </>
-  )
-}
+  );
+};

@@ -1,47 +1,47 @@
-import React from "react"
-import { render } from "@testing-library/react-native"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
+import React from 'react';
+import { render } from '@testing-library/react-native';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 
-import { InfoCard } from "@app/components/card-screen/info-card"
-import { PrivacyTipCard } from "@app/components/card-screen/privacy-tip-card"
-import theme from "@app/rne-theme/theme"
+import { InfoCard } from '@app/components/card-screen/info-card';
+import { PrivacyTipCard } from '@app/components/card-screen/privacy-tip-card';
+import theme from '@app/rne-theme/theme';
 
-import { ContextForScreen } from "../../../__tests__/screens/helper"
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 /** The order and the replacement invite an address that is not the member's home
  *  (D42, D123), with a friendly note rather than a warning. */
-describe("PrivacyTipCard", () => {
+describe('PrivacyTipCard', () => {
   beforeEach(() => {
-    loadLocale("en")
-  })
+    loadLocale('en');
+  });
 
-  it("says where the card goes and suggests an address other than home", () => {
+  it('says where the card goes and suggests an address other than home', () => {
     const { getByText } = render(
       <ContextForScreen>
         <PrivacyTipCard />
       </ContextForScreen>,
-    )
+    );
 
-    expect(getByText("Privacy tip")).toBeTruthy()
+    expect(getByText('Privacy tip')).toBeTruthy();
     expect(
       getByText(
-        "Card will be sent to this address in a discreet envelope. For increased privacy, you may want to send it to a different address than your home.",
+        'Card will be sent to this address in a discreet envelope. For increased privacy, you may want to send it to a different address than your home.',
       ),
-    ).toBeTruthy()
-  })
+    ).toBeTruthy();
+  });
 
-  it("draws the tip in the success color with the hidden-eye icon", () => {
+  it('draws the tip in the success color with the hidden-eye icon', () => {
     const rendered = render(
       <ContextForScreen>
         <PrivacyTipCard />
       </ContextForScreen>,
-    )
+    );
 
     expect(rendered.UNSAFE_getByType(InfoCard).props).toMatchObject({
-      icon: "eye-slash",
+      icon: 'eye-slash',
       titleColor: theme.lightColors?.success,
       iconColor: theme.lightColors?.success,
-      size: "lg",
-    })
-  })
-})
+      size: 'lg',
+    });
+  });
+});

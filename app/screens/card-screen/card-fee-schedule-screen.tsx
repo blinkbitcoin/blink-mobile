@@ -1,34 +1,34 @@
-import * as React from "react"
-import { Pressable, ScrollView, View } from "react-native"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import * as React from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { Screen } from "@app/components/screen"
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { toUsdMoneyAmount } from "@app/types/amounts"
-import { openExternalUrl } from "@app/utils/external"
-import { staticSurface } from "@app/rne-theme/surfaces"
-import { groupTitleGap } from "@app/rne-theme/tokens"
-import { fonts } from "@app/rne-theme/fonts"
+import { radius } from '@app/rne-theme/radius';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { Screen } from '@app/components/screen';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { toUsdMoneyAmount } from '@app/types/amounts';
+import { openExternalUrl } from '@app/utils/external';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { groupTitleGap } from '@app/rne-theme/tokens';
+import { fonts } from '@app/rne-theme/fonts';
 
-import { formatCalendarDate } from "./utils/card-display"
+import { formatCalendarDate } from './utils/card-display';
 
 type Fee = {
-  title: string
-  subtitle?: string
-  value: string
-}
+  title: string;
+  subtitle?: string;
+  value: string;
+};
 
 const FeeRow: React.FC<Fee> = ({ title, subtitle, value }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <View style={styles.rowContent}>
@@ -37,11 +37,11 @@ const FeeRow: React.FC<Fee> = ({ title, subtitle, value }) => {
       </View>
       <Text style={styles.rowValue}>{value}</Text>
     </View>
-  )
-}
+  );
+};
 
 const FeeSection: React.FC<{ label: string; fees: Fee[] }> = ({ label, fees }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   return (
     <View style={styles.section}>
       <Text style={styles.sectionLabel}>{label}</Text>
@@ -54,45 +54,44 @@ const FeeSection: React.FC<{ label: string; fees: Fee[] }> = ({ label, fees }) =
         ))}
       </View>
     </View>
-  )
-}
+  );
+};
 
 export const CardFeeScheduleScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL, locale } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const { LL, locale } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const feeSchedule = LL.CardFlow.CardFeeSchedule
-  const { fees, sections, btcConversion, feesUpdateNotice, additionalDetails } =
-    feeSchedule
+  const feeSchedule = LL.CardFlow.CardFeeSchedule;
+  const { fees, sections, btcConversion, feesUpdateNotice, additionalDetails } = feeSchedule;
 
-  const { formatCurrency, formatMoneyAmount } = useDisplayCurrency()
+  const { formatCurrency, formatMoneyAmount } = useDisplayCurrency();
   const {
     cardReplacementFeeUsd,
     cardUsdTransactionFeePercent,
     cardForeignTransactionFeePercent,
     cardFeeScheduleEffectiveDate,
     cardCardholderAgreementUrl,
-  } = useRemoteConfig()
+  } = useRemoteConfig();
 
   const formatUsd = (amountInMajorUnits: number) =>
-    formatCurrency({ amountInMajorUnits, currency: WalletCurrency.Usd })
+    formatCurrency({ amountInMajorUnits, currency: WalletCurrency.Usd });
 
   /** The card has no annual fee; the membership, if it ever costs anything, is billed
    *  apart and is not part of this schedule. */
   const annualFeeAmount = formatMoneyAmount({
     moneyAmount: toUsdMoneyAmount(0),
     noFractionDigits: true,
-  })
-  const cardReplacementAmount = formatUsd(cardReplacementFeeUsd)
-  const usdTransactionFeeAmount = `${cardUsdTransactionFeePercent}%`
-  const foreignTransactionFeeAmount = `${cardForeignTransactionFeePercent}%`
-  const effectiveDate = formatCalendarDate(cardFeeScheduleEffectiveDate, locale)
+  });
+  const cardReplacementAmount = formatUsd(cardReplacementFeeUsd);
+  const usdTransactionFeeAmount = `${cardUsdTransactionFeePercent}%`;
+  const foreignTransactionFeeAmount = `${cardForeignTransactionFeePercent}%`;
+  const effectiveDate = formatCalendarDate(cardFeeScheduleEffectiveDate, locale);
 
-  const [isDetailsExpanded, setIsDetailsExpanded] = React.useState(true)
+  const [isDetailsExpanded, setIsDetailsExpanded] = React.useState(true);
 
   const cardFees: Fee[] = [
     {
@@ -104,7 +103,7 @@ export const CardFeeScheduleScreen: React.FC = () => {
       title: fees.cardReplacement.title(),
       value: cardReplacementAmount,
     },
-  ]
+  ];
   const transactionFees: Fee[] = [
     {
       title: fees.usdTransactionFee.title(),
@@ -116,20 +115,18 @@ export const CardFeeScheduleScreen: React.FC = () => {
       subtitle: fees.foreignTransactionFee.subtitle(),
       value: foreignTransactionFeeAmount,
     },
-  ]
+  ];
   const overdraftFees: Fee[] = [
     {
       title: fees.noOverdraft.title(),
       value: fees.noOverdraft.value(),
     },
-  ]
+  ];
 
   return (
     <Screen>
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.effective}>
-          {feeSchedule.effectiveDate({ date: effectiveDate })}
-        </Text>
+        <Text style={styles.effective}>{feeSchedule.effectiveDate({ date: effectiveDate })}</Text>
 
         <FeeSection label={sections.cardFees()} fees={cardFees} />
         <FeeSection label={sections.transactionFees()} fees={transactionFees} />
@@ -145,7 +142,7 @@ export const CardFeeScheduleScreen: React.FC = () => {
 
         <View style={styles.infoBox}>
           <Text style={styles.infoText}>
-            {feesUpdateNotice.text()}{" "}
+            {feesUpdateNotice.text()}{' '}
             <Text
               style={styles.infoLink}
               onPress={() => openExternalUrl(cardCardholderAgreementUrl)}
@@ -165,7 +162,7 @@ export const CardFeeScheduleScreen: React.FC = () => {
           onPress={() => setIsDetailsExpanded(!isDetailsExpanded)}
         >
           <GaloyIcon
-            name={isDetailsExpanded ? "caret-up" : "caret-down"}
+            name={isDetailsExpanded ? 'caret-up' : 'caret-down'}
             size={16}
             color={colors.textOnBackground}
           />
@@ -175,15 +172,11 @@ export const CardFeeScheduleScreen: React.FC = () => {
         {isDetailsExpanded ? (
           <View style={styles.detailsCard}>
             <Text style={styles.detailsParagraph}>
-              <Text style={styles.detailsBold}>
-                {additionalDetails.foreignCurrency.label()}
-              </Text>
+              <Text style={styles.detailsBold}>{additionalDetails.foreignCurrency.label()}</Text>
               {additionalDetails.foreignCurrency.text()}
             </Text>
             <Text style={styles.detailsParagraph}>
-              <Text style={styles.detailsBold}>
-                {additionalDetails.noHiddenFees.label()}
-              </Text>
+              <Text style={styles.detailsBold}>{additionalDetails.noHiddenFees.label()}</Text>
               {additionalDetails.noHiddenFees.text()}
             </Text>
           </View>
@@ -191,14 +184,11 @@ export const CardFeeScheduleScreen: React.FC = () => {
       </ScrollView>
 
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
-          title={feeSchedule.backButton()}
-          onPress={() => navigation.goBack()}
-        />
+        <GaloyPrimaryButton title={feeSchedule.backButton()} onPress={() => navigation.goBack()} />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   scrollView: {
@@ -227,8 +217,8 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.default,
   },
   row: {
-    flexDirection: "row",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     paddingHorizontal: 14,
     paddingVertical: 10,
     gap: 14,
@@ -253,7 +243,7 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 20,
     fontFamily: fonts.bold,
     color: colors.textOnBackground,
-    textAlign: "right",
+    textAlign: 'right',
   },
   separator: {
     height: 1,
@@ -266,8 +256,8 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 14,
   },
   noticeTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
   noticeTitle: {
@@ -302,8 +292,8 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.accent,
   },
   expandTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 5,
   },
   expandTitle: {
@@ -326,10 +316,10 @@ const useStyles = makeStyles(({ colors }) => ({
     fontFamily: fonts.bold,
   },
   buttonsContainer: {
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 14,
     paddingHorizontal: 20,
     paddingBottom: 20,
     paddingTop: 10,
   },
-}))
+}));

@@ -1,11 +1,6 @@
-import {
-  rateFreshness,
-  RateFreshness,
-  type PriceRates,
-  type PriceSource,
-} from "@app/types/price"
+import { rateFreshness, RateFreshness, type PriceRates, type PriceSource } from '@app/types/price';
 
-const MS_PER_SECOND = 1000
+const MS_PER_SECOND = 1000;
 
 /**
  * Translates the backend's `realtimePrice` into the app's own price shape, so both
@@ -16,27 +11,27 @@ const MS_PER_SECOND = 1000
  * is where the second source was being built at the time.
  */
 export const toPriceRatesFromRealtimePrice = (price: {
-  btcSatPrice: { base: number; offset: number }
-  usdCentPrice: { base: number; offset: number }
+  btcSatPrice: { base: number; offset: number };
+  usdCentPrice: { base: number; offset: number };
 }): PriceRates | undefined => {
-  const displayCurrencyPerSat = price.btcSatPrice.base / 10 ** price.btcSatPrice.offset
-  const displayCurrencyPerCent = price.usdCentPrice.base / 10 ** price.usdCentPrice.offset
+  const displayCurrencyPerSat = price.btcSatPrice.base / 10 ** price.btcSatPrice.offset;
+  const displayCurrencyPerCent = price.usdCentPrice.base / 10 ** price.usdCentPrice.offset;
   if (!Number.isFinite(displayCurrencyPerSat) || displayCurrencyPerSat <= 0) {
-    return undefined
+    return undefined;
   }
   if (!Number.isFinite(displayCurrencyPerCent) || displayCurrencyPerCent <= 0) {
-    return undefined
+    return undefined;
   }
-  return { displayCurrencyPerSat, displayCurrencyPerCent }
-}
+  return { displayCurrencyPerSat, displayCurrencyPerCent };
+};
 
 export type RealtimePrice = {
-  denominatorCurrency: string
+  denominatorCurrency: string;
   /** When the backend served it, in Unix seconds like every backend `Timestamp`. */
-  timestamp: number
-  btcSatPrice: { base: number; offset: number }
-  usdCentPrice: { base: number; offset: number }
-}
+  timestamp: number;
+  btcSatPrice: { base: number; offset: number };
+  usdCentPrice: { base: number; offset: number };
+};
 
 /**
  * A {@link PriceSource} over the backend's `realtimePrice`.
@@ -56,14 +51,14 @@ export const createCustodialPriceSource = (
   displayCurrency: string,
   hasSettled: boolean,
 ): PriceSource => {
-  const usable = price?.denominatorCurrency === displayCurrency ? price : undefined
-  const rates = usable ? toPriceRatesFromRealtimePrice(usable) : undefined
+  const usable = price?.denominatorCurrency === displayCurrency ? price : undefined;
+  const rates = usable ? toPriceRatesFromRealtimePrice(usable) : undefined;
   return {
     rates,
     freshness: rates ? RateFreshness.Fresh : RateFreshness.Expired,
     hasSettled,
-  }
-}
+  };
+};
 
 /**
  * The backend's price as a self-custodial session reads it: behind the SDK feed, and
@@ -81,19 +76,19 @@ export const createFallbackPriceSource = ({
   hasSettled,
   now,
 }: {
-  price: RealtimePrice | undefined
-  displayCurrency: string
-  hasSettled: boolean
+  price: RealtimePrice | undefined;
+  displayCurrency: string;
+  hasSettled: boolean;
   /** Unix milliseconds, the clock the timestamp is aged against. */
-  now: number
+  now: number;
 }): PriceSource => {
-  const source = createCustodialPriceSource(price, displayCurrency, hasSettled)
-  if (!price || !source.rates) return source
+  const source = createCustodialPriceSource(price, displayCurrency, hasSettled);
+  if (!price || !source.rates) return source;
 
-  const freshness = rateFreshness(price.timestamp * MS_PER_SECOND, now)
+  const freshness = rateFreshness(price.timestamp * MS_PER_SECOND, now);
   return {
     rates: freshness === RateFreshness.Expired ? undefined : source.rates,
     freshness,
     hasSettled,
-  }
-}
+  };
+};

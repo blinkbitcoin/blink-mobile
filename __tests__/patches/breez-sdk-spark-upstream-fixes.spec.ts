@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync } from "fs"
-import { join } from "path"
+import { readdirSync, readFileSync } from 'fs';
+import { join } from 'path';
 
 /**
  * Pins the installed Breez SDK Spark to the upstream fixes that replaced local
@@ -28,78 +28,70 @@ import { join } from "path"
  * release, the guard below fails rather than letting the fix disappear.
  */
 
-const REPO_ROOT = join(__dirname, "..", "..")
-const PKG = "@breeztech/breez-sdk-spark-react-native"
-const FIRST_VERSION_ROUNDING_INVOICE_MILLISATS_UP = "0.23.0"
-const FIRST_VERSION_WITH_MAX_FEE_RECORD = "0.27.1"
+const REPO_ROOT = join(__dirname, '..', '..');
+const PKG = '@breeztech/breez-sdk-spark-react-native';
+const FIRST_VERSION_ROUNDING_INVOICE_MILLISATS_UP = '0.23.0';
+const FIRST_VERSION_WITH_MAX_FEE_RECORD = '0.27.1';
 
 const installedVersion = (): string =>
-  JSON.parse(readFileSync(join(REPO_ROOT, "node_modules", PKG, "package.json"), "utf8"))
-    .version
+  JSON.parse(readFileSync(join(REPO_ROOT, 'node_modules', PKG, 'package.json'), 'utf8')).version;
 
 const isAtLeast = (version: string, minimum: string): boolean =>
-  version.localeCompare(minimum, undefined, { numeric: true }) >= 0
+  version.localeCompare(minimum, undefined, { numeric: true }) >= 0;
 
 const passkeyModuleSource = (): string =>
   readFileSync(
     join(
       REPO_ROOT,
-      "node_modules",
+      'node_modules',
       PKG,
-      "android/src/main/kotlin/com/breeztech/breezsdkspark/BreezSdkSparkPasskeyModule.kt",
+      'android/src/main/kotlin/com/breeztech/breezsdkspark/BreezSdkSparkPasskeyModule.kt',
     ),
-    "utf8",
-  )
+    'utf8',
+  );
 
 const rustBufferHeader = (): string =>
   readFileSync(
-    join(
-      REPO_ROOT,
-      "node_modules",
-      "uniffi-bindgen-react-native",
-      "cpp/includes/RustBuffer.h",
-    ),
-    "utf8",
-  )
+    join(REPO_ROOT, 'node_modules', 'uniffi-bindgen-react-native', 'cpp/includes/RustBuffer.h'),
+    'utf8',
+  );
 
-describe("Breez SDK Spark upstream fixes", () => {
-  it("installs 0.23.0 or later, the first release carrying the invoice rounding fix", () => {
-    expect(
-      isAtLeast(installedVersion(), FIRST_VERSION_ROUNDING_INVOICE_MILLISATS_UP),
-    ).toBe(true)
-  })
+describe('Breez SDK Spark upstream fixes', () => {
+  it('installs 0.23.0 or later, the first release carrying the invoice rounding fix', () => {
+    expect(isAtLeast(installedVersion(), FIRST_VERSION_ROUNDING_INVOICE_MILLISATS_UP)).toBe(true);
+  });
 
-  it("installs 0.27.1 or later, the first release with claim outcomes and a MaxFee record", () => {
-    expect(isAtLeast(installedVersion(), FIRST_VERSION_WITH_MAX_FEE_RECORD)).toBe(true)
-  })
+  it('installs 0.27.1 or later, the first release with claim outcomes and a MaxFee record', () => {
+    expect(isAtLeast(installedVersion(), FIRST_VERSION_WITH_MAX_FEE_RECORD)).toBe(true);
+  });
 
-  it("lays RustBuffer out with 64-bit lengths, so 32-bit Android reads the FFI right", () => {
-    const header = rustBufferHeader()
+  it('lays RustBuffer out with 64-bit lengths, so 32-bit Android reads the FFI right', () => {
+    const header = rustBufferHeader();
 
-    expect(header).toMatch(/uint64_t capacity;/)
-    expect(header).toMatch(/uint64_t len;/)
-  })
+    expect(header).toMatch(/uint64_t capacity;/);
+    expect(header).toMatch(/uint64_t len;/);
+  });
 
   it("carries no local uniffi patch, since Breez's fork ships the 32-bit fix", () => {
-    const patches = readdirSync(join(REPO_ROOT, "patches")).filter((name) =>
-      name.startsWith("uniffi-bindgen-react-native+"),
-    )
+    const patches = readdirSync(join(REPO_ROOT, 'patches')).filter((name) =>
+      name.startsWith('uniffi-bindgen-react-native+'),
+    );
 
-    expect(patches).toEqual([])
-  })
+    expect(patches).toEqual([]);
+  });
 
-  it("carries no local patch, since the Activity fix now ships upstream", () => {
-    const patches = readdirSync(join(REPO_ROOT, "patches")).filter((name) =>
-      name.startsWith(`${PKG.replace("/", "+")}+`),
-    )
+  it('carries no local patch, since the Activity fix now ships upstream', () => {
+    const patches = readdirSync(join(REPO_ROOT, 'patches')).filter((name) =>
+      name.startsWith(`${PKG.replace('/', '+')}+`),
+    );
 
-    expect(patches).toEqual([])
-  })
+    expect(patches).toEqual([]);
+  });
 
-  it("reads the current Activity through the React context, as RN 0.80+ requires", () => {
-    const source = passkeyModuleSource()
+  it('reads the current Activity through the React context, as RN 0.80+ requires', () => {
+    const source = passkeyModuleSource();
 
-    expect(source).toContain("reactContext.currentActivity")
-    expect(source).not.toMatch(/(?<!reactContext\.)\bcurrentActivity\b/)
-  })
-})
+    expect(source).toContain('reactContext.currentActivity');
+    expect(source).not.toMatch(/(?<!reactContext\.)\bcurrentActivity\b/);
+  });
+});

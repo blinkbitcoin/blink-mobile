@@ -1,24 +1,24 @@
-import React, { useEffect, useRef } from "react"
-import { View } from "react-native"
-import Animated from "react-native-reanimated"
-import { makeStyles, useTheme } from "@rn-vui/themed"
+import React, { useEffect, useRef } from 'react';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { makeStyles, useTheme } from '@rn-vui/themed';
 
-import { useAlternatingSpin } from "@app/components/animations"
-import { CurrencyPill, useEqualPillWidth } from "@app/components/atomic/currency-pill"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { useAlternatingSpin } from '@app/components/animations';
+import { CurrencyPill, useEqualPillWidth } from '@app/components/atomic/currency-pill';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
 
 /** "ALL" is only for lists that span both wallets, such as the transaction history. */
-export type WalletSwitchValue = WalletCurrency | "ALL"
+export type WalletSwitchValue = WalletCurrency | 'ALL';
 
 type WalletSwitchProps = {
-  currency: WalletSwitchValue
+  currency: WalletSwitchValue;
   /** Hides the swap icon (keeping its space) where there is no other wallet to switch to. */
-  canToggle: boolean
+  canToggle: boolean;
   /** Drops the icon and its space entirely, for a read-out that is not a switch at all. */
-  hasSwapIcon?: boolean
-}
+  hasSwapIcon?: boolean;
+};
 
 /**
  * The swap icon and wallet pill of a Bitcoin/Dollar (or All) switch. Every pill takes the width
@@ -29,22 +29,22 @@ export const WalletSwitch: React.FC<WalletSwitchProps> = ({
   canToggle,
   hasSwapIcon = true,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const { LL } = useI18nContext();
   const { widthStyle, onPillLayout } = useEqualPillWidth({
     labels: { BTC: LL.common.bitcoin(), USD: LL.common.dollar() },
-  })
-  const { triggerSpin, spinStyle } = useAlternatingSpin()
+  });
+  const { triggerSpin, spinStyle } = useAlternatingSpin();
 
-  const previousCurrency = useRef(currency)
+  const previousCurrency = useRef(currency);
   useEffect(() => {
-    if (previousCurrency.current === currency) return
-    previousCurrency.current = currency
-    triggerSpin()
-  }, [currency, triggerSpin])
+    if (previousCurrency.current === currency) return;
+    previousCurrency.current = currency;
+    triggerSpin();
+  }, [currency, triggerSpin]);
 
   return (
     <View style={styles.container}>
@@ -59,19 +59,19 @@ export const WalletSwitch: React.FC<WalletSwitchProps> = ({
         containerStyle={widthStyle}
         // "All" is shorter than both wallet names, so it takes their width without being
         // measured itself.
-        onLayout={currency === "ALL" ? undefined : onPillLayout(currency)}
+        onLayout={currency === 'ALL' ? undefined : onPillLayout(currency)}
       />
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   container: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 12,
   },
   iconHidden: {
     opacity: 0,
   },
-}))
+}));

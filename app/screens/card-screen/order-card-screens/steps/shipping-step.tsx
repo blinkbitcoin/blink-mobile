@@ -1,28 +1,24 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import React from 'react';
+import { View } from 'react-native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import {
-  OptionRow,
-  PrivacyTipCard,
-  ShippingAddressForm,
-} from "@app/components/card-screen"
-import { radius } from "@app/rne-theme/radius"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { useCourierDelivery } from "@app/screens/card-screen/hooks"
-import { KycAddressChoice } from "@app/screens/card-screen/kyc-address-choice"
-import { ShippingAddress } from "@app/screens/card-screen/types"
+import { OptionRow, PrivacyTipCard, ShippingAddressForm } from '@app/components/card-screen';
+import { radius } from '@app/rne-theme/radius';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { useCourierDelivery } from '@app/screens/card-screen/hooks';
+import { KycAddressChoice } from '@app/screens/card-screen/kyc-address-choice';
+import { ShippingAddress } from '@app/screens/card-screen/types';
 
-import { useSharedStepStyles } from "./shared-styles"
+import { useSharedStepStyles } from './shared-styles';
 
 type ShippingStepProps = {
-  kycAddress: ShippingAddress | null
-  useKycAddress: boolean
-  onToggleUseKycAddress: () => void
-  customAddress: ShippingAddress
-  onCustomAddressChange: (address: ShippingAddress) => void
-  onFormValidityChange?: (isValid: boolean) => void
-}
+  kycAddress: ShippingAddress | null;
+  useKycAddress: boolean;
+  onToggleUseKycAddress: () => void;
+  customAddress: ShippingAddress;
+  onCustomAddressChange: (address: ShippingAddress) => void;
+  onFormValidityChange?: (isValid: boolean) => void;
+};
 
 export const ShippingStep: React.FC<ShippingStepProps> = ({
   kycAddress,
@@ -32,15 +28,15 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
   onCustomAddressChange,
   onFormValidityChange,
 }) => {
-  const sharedStyles = useSharedStepStyles()
-  const localStyles = useLocalStyles()
+  const sharedStyles = useSharedStepStyles();
+  const localStyles = useLocalStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const courier = useCourierDelivery()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const courier = useCourierDelivery();
 
-  const { Shipping: shippingLL } = LL.CardFlow.OrderPhysicalCard
+  const { Shipping: shippingLL } = LL.CardFlow.OrderPhysicalCard;
 
   return (
     <>
@@ -72,12 +68,12 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
         </View>
       </View>
     </>
-  )
-}
+  );
+};
 
 const useLocalStyles = makeStyles(() => ({
   deliveryCard: {
     borderRadius: radius.default,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
-}))
+}));

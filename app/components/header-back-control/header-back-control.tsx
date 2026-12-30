@@ -1,22 +1,22 @@
-import React, { useState } from "react"
-import { Platform, View } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { HeaderBackButton, HeaderHeightContext } from "@react-navigation/elements"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackHeaderBackProps } from "@react-navigation/native-stack"
-import { makeStyles, useTheme } from "@rn-vui/themed"
+import React, { useState } from 'react';
+import { Platform, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HeaderBackButton, HeaderHeightContext } from '@react-navigation/elements';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackHeaderBackProps } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
 
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { fonts } from "@app/rne-theme/fonts"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 
-import { headerIconTouchArea } from "../header-no-glass"
+import { headerIconTouchArea } from '../header-no-glass';
 
 // native-stack wraps headerLeft in react-native-screens' ScreenStackHeaderLeftView,
 // which applies its own standard leading inset (~16dp on Android). The elements
 // HeaderBackButton was tuned for the old JS stack (no such inset), so it now sits
 // ~10px too far right. Pull it back on Android to restore the previous position.
 // (Migration to native-stack: PR #3840 / commit 4b6bff263.)
-const ANDROID_BACK_BUTTON_INSET_CORRECTION = -10
+const ANDROID_BACK_BUTTON_INSET_CORRECTION = -10;
 
 // The elements HeaderButton presses with a borderless 20dp-radius ripple, drawn in the
 // foreground and so clipped to the button's own box. That box is ~30dp wide, so the
@@ -27,14 +27,14 @@ const ANDROID_BACK_BUTTON_INSET_CORRECTION = -10
 const ANDROID_BACK_BUTTON_CIRCLE = {
   ...headerIconTouchArea,
   marginRight: 0,
-} as const
+} as const;
 
 /** Hidden from both screen readers, each by its own prop: `importantForAccessibility` is
  *  Android only and `accessibilityElementsHidden` iOS only, and `accessible={false}` hides
  *  neither, it only stops the wrapper being one element. Without both, VoiceOver or
  *  TalkBack still focuses an inert "Go back" nobody can see. */
 export const InvisibleBackButton = (): React.ReactNode => {
-  const styles = useStyles()
+  const styles = useStyles();
   return (
     <View
       pointerEvents="none"
@@ -45,30 +45,30 @@ export const InvisibleBackButton = (): React.ReactNode => {
     >
       <HeaderBackButton style={styles.backButton} />
     </View>
-  )
-}
+  );
+};
 
 type HeaderBackControlParams = {
-  canGoBack?: boolean
+  canGoBack?: boolean;
   /** Replaces the plain go back, for a screen whose way out does more than leave. */
-  onPress?: () => void
-}
+  onPress?: () => void;
+};
 
 type HeaderBackButtonWithThemeProps = React.ComponentProps<typeof HeaderBackButton> & {
-  onBack?: () => void
-}
+  onBack?: () => void;
+};
 
 /** Also rendered inside a headerless screen that draws its own header row (send review). */
 export const HeaderBackButtonWithTheme = ({
   onBack,
   ...props
 }: HeaderBackButtonWithThemeProps): React.ReactNode => {
-  const navigation = useNavigation()
-  const styles = useStyles()
+  const navigation = useNavigation();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const handleBack = onBack ?? (() => navigation.goBack())
+  } = useTheme();
+  const handleBack = onBack ?? (() => navigation.goBack());
   return (
     <HeaderBackButton
       {...props}
@@ -83,8 +83,8 @@ export const HeaderBackButtonWithTheme = ({
       style={styles.backButton}
       labelStyle={styles.backLabel}
     />
-  )
-}
+  );
+};
 
 /**
  * The render function handed to `headerLeft` must never call hooks itself, which is why
@@ -97,37 +97,30 @@ export const HeaderBackButtonWithTheme = ({
  * fewer hooks than expected" and drops the whole navigation tree into the app-wide error
  * boundary (#4176).
  */
-export const headerBackControl = ({
-  canGoBack = true,
-  onPress,
-}: HeaderBackControlParams = {}) => {
+export const headerBackControl = ({ canGoBack = true, onPress }: HeaderBackControlParams = {}) => {
   const HeaderBack = (props: NativeStackHeaderBackProps): React.ReactNode =>
-    canGoBack ? (
-      <HeaderBackButtonWithTheme {...props} onBack={onPress} />
-    ) : (
-      <InvisibleBackButton />
-    )
+    canGoBack ? <HeaderBackButtonWithTheme {...props} onBack={onPress} /> : <InvisibleBackButton />;
 
-  return HeaderBack
-}
+  return HeaderBack;
+};
 
 /** Built once so every navigator hands `headerLeft` the same function. Calling the factory
  *  inside a navigator's screenOptions would mint a new identity on each render, which stays
  *  invisible only while native-stack invokes headerLeft instead of rendering it as an
  *  element; the day that changes, the back button would remount on every render. */
-export const defaultHeaderBack = headerBackControl()
+export const defaultHeaderBack = headerBackControl();
 
 /** Same reasoning as `defaultHeaderBack`: built once so the screens that refuse a back
  *  press hand `headerLeft` a stable identity instead of minting one per render. A
  *  `headerLeft` returning null is not a substitute: with no left view, react-native-screens
  *  shows the platform's own back arrow, which pops the screen natively. */
-export const suppressedHeaderBack = headerBackControl({ canGoBack: false })
+export const suppressedHeaderBack = headerBackControl({ canGoBack: false });
 
 /** The native header's height on a phone in portrait, under the status bar, and its
  *  leading inset (the toolbar's 16 on Android, the navigation bar's 8 on iOS). Read per
  *  call for the same reason the styles below read the platform per render. */
-const nativeHeaderRowHeight = (): number => (Platform.OS === "android" ? 56 : 44)
-const nativeHeaderLeadingInset = (): number => (Platform.OS === "android" ? 16 : 8)
+const nativeHeaderRowHeight = (): number => (Platform.OS === 'android' ? 56 : 44);
+const nativeHeaderLeadingInset = (): number => (Platform.OS === 'android' ? 16 : 8);
 
 /**
  * How far in from the safe area's leading edge the back control reaches, for content that
@@ -136,7 +129,7 @@ const nativeHeaderLeadingInset = (): number => (Platform.OS === "android" ? 16 :
  * navigation bar on a phone turned on its side). Measured, since iOS draws the back label
  * beside the arrow and its length follows the language. 0 outside an overlay.
  */
-export const HeaderBackExtentContext = React.createContext(0)
+export const HeaderBackExtentContext = React.createContext(0);
 
 /**
  * Stands in for the default header on a headerless route whose content rises into the
@@ -152,27 +145,20 @@ export const HeaderBackExtentContext = React.createContext(0)
  * it hands its height on through HeaderHeightContext as the native header does, and how
  * far the control reaches through HeaderBackExtentContext.
  */
-export const HeaderBackOverlay = ({
-  children,
-}: {
-  children: React.ReactNode
-}): React.ReactNode => {
-  const styles = useStyles()
+export const HeaderBackOverlay = ({ children }: { children: React.ReactNode }): React.ReactNode => {
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const { top, left, right } = useSafeAreaInsets()
-  const [backExtent, setBackExtent] = useState(0)
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const { top, left, right } = useSafeAreaInsets();
+  const [backExtent, setBackExtent] = useState(0);
   return (
     <HeaderHeightContext.Provider value={top + nativeHeaderRowHeight()}>
       <HeaderBackExtentContext.Provider value={backExtent}>
         <View style={styles.overlayContainer}>
           <View
-            style={[
-              styles.overlay,
-              { paddingTop: top, paddingLeft: left, paddingRight: right },
-            ]}
+            style={[styles.overlay, { paddingTop: top, paddingLeft: left, paddingRight: right }]}
             pointerEvents="box-none"
           >
             <View style={styles.overlayRow} pointerEvents="box-none">
@@ -196,15 +182,15 @@ export const HeaderBackOverlay = ({
         </View>
       </HeaderBackExtentContext.Provider>
     </HeaderHeightContext.Provider>
-  )
-}
+  );
+};
 
 /** The platform check sits inside the factory rather than in a module constant so the
  *  spec can vary `Platform.OS` per case without re-importing the module. makeStyles
  *  memoizes per hook instance, so a fresh render always re-reads it. */
 const useStyles = makeStyles(() => {
-  const isAndroid = Platform.OS === "android"
-  const backButtonInsetCorrection = isAndroid ? ANDROID_BACK_BUTTON_INSET_CORRECTION : 0
+  const isAndroid = Platform.OS === 'android';
+  const backButtonInsetCorrection = isAndroid ? ANDROID_BACK_BUTTON_INSET_CORRECTION : 0;
 
   return {
     container: {
@@ -215,7 +201,7 @@ const useStyles = makeStyles(() => {
     },
     /** Over the route's content, which it is rendered before. */
     overlay: {
-      position: "absolute",
+      position: 'absolute',
       top: 0,
       left: 0,
       right: 0,
@@ -224,8 +210,8 @@ const useStyles = makeStyles(() => {
     /** The native header's row. */
     overlayRow: {
       height: nativeHeaderRowHeight(),
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       paddingStart: nativeHeaderLeadingInset(),
     },
     backButton: {
@@ -238,5 +224,5 @@ const useStyles = makeStyles(() => {
     backLabel: {
       fontFamily: fonts.regular,
     },
-  }
-})
+  };
+});

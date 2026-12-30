@@ -1,17 +1,17 @@
-import type { BreezSdkInterface } from "@breeztech/breez-sdk-spark-react-native"
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
-import type { TranslationFunctions } from "@app/i18n/i18n-types"
-import { reportError } from "@app/utils/error-logging"
-import { toastShow } from "@app/utils/toast"
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { reportError } from '@app/utils/error-logging';
+import { toastShow } from '@app/utils/toast';
 
-import { deactivateStableBalance } from "./bridge"
+import { deactivateStableBalance } from './bridge';
 
 type DeactivateStableBalanceAndRefreshParams = {
-  sdk: BreezSdkInterface
-  refreshWallets: () => Promise<void>
-  refreshStableBalanceActive: () => Promise<void>
-  LL: TranslationFunctions
-}
+  sdk: BreezSdkInterface;
+  refreshWallets: () => Promise<void>;
+  refreshStableBalanceActive: () => Promise<void>;
+  LL: TranslationFunctions;
+};
 
 /**
  * Single "switch Stable Balance off and refresh" routine shared by the settings
@@ -30,17 +30,17 @@ export const deactivateStableBalanceAndRefresh = async ({
   const deactivated = await deactivateStableBalance(sdk).then(
     () => true,
     (err) => {
-      reportError("Stable Balance deactivate", err)
+      reportError('Stable Balance deactivate', err);
       toastShow({
         message: (tr) => tr.StableBalance.toggleFailedToast(),
         LL,
-        type: "error",
-      })
-      return false
+        type: 'error',
+      });
+      return false;
     },
-  )
+  );
   await Promise.all([refreshStableBalanceActive(), refreshWallets()]).catch((err) =>
-    reportError("Stable Balance refresh", err),
-  )
-  return deactivated
-}
+    reportError('Stable Balance refresh', err),
+  );
+  return deactivated;
+};

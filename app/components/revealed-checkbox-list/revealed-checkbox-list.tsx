@@ -1,18 +1,18 @@
-import React, { useEffect, useRef, useState } from "react"
-import { Animated, View, type ViewStyle } from "react-native"
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, View, type ViewStyle } from 'react-native';
 
-import { makeStyles } from "@rn-vui/themed"
+import { makeStyles } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { CheckboxRow } from "@app/components/checkbox-row"
+import { radius } from '@app/rne-theme/radius';
+import { CheckboxRow } from '@app/components/checkbox-row';
 
-const REVEAL_DURATION_MS = 300
+const REVEAL_DURATION_MS = 300;
 
 type Props = {
-  labels: readonly string[]
-  testIdPrefix: string
-  onAllCheckedChange: (areAllChecked: boolean) => void
-}
+  labels: readonly string[];
+  testIdPrefix: string;
+  onAllCheckedChange: (areAllChecked: boolean) => void;
+};
 
 /**
  * Acknowledgement checkboxes revealed one at a time: a box fades in once every
@@ -25,27 +25,27 @@ export const RevealedCheckboxList: React.FC<Props> = ({
   testIdPrefix,
   onAllCheckedChange,
 }) => {
-  const styles = useStyles()
-  const [checks, setChecks] = useState<readonly boolean[]>(() => labels.map(() => false))
-  const [revealedCount, setRevealedCount] = useState(1)
+  const styles = useStyles();
+  const [checks, setChecks] = useState<readonly boolean[]>(() => labels.map(() => false));
+  const [revealedCount, setRevealedCount] = useState(1);
 
-  const areAllChecked = checks.every(Boolean)
+  const areAllChecked = checks.every(Boolean);
 
-  const reportRef = useRef(onAllCheckedChange)
-  reportRef.current = onAllCheckedChange
+  const reportRef = useRef(onAllCheckedChange);
+  reportRef.current = onAllCheckedChange;
   useEffect(() => {
-    reportRef.current(areAllChecked)
-  }, [areAllChecked])
+    reportRef.current(areAllChecked);
+  }, [areAllChecked]);
 
   /** Reveal up to the first unchecked box; monotonic, so unchecking never re-hides. */
   useEffect(() => {
-    const firstUnchecked = checks.findIndex((checked) => !checked)
-    const target = firstUnchecked === -1 ? labels.length : firstUnchecked + 1
-    setRevealedCount((current) => Math.max(current, target))
-  }, [checks, labels.length])
+    const firstUnchecked = checks.findIndex((checked) => !checked);
+    const target = firstUnchecked === -1 ? labels.length : firstUnchecked + 1;
+    setRevealedCount((current) => Math.max(current, target));
+  }, [checks, labels.length]);
 
   const toggle = (index: number) =>
-    setChecks((prev) => prev.map((checked, i) => (i === index ? !checked : checked)))
+    setChecks((prev) => prev.map((checked, i) => (i === index ? !checked : checked)));
 
   return (
     <View style={styles.list}>
@@ -62,24 +62,24 @@ export const RevealedCheckboxList: React.FC<Props> = ({
         ) : null,
       )}
     </View>
-  )
-}
+  );
+};
 
 const RevealingCard: React.FC<{ style: ViewStyle; children: React.ReactNode }> = ({
   style,
   children,
 }) => {
-  const opacity = useRef(new Animated.Value(0)).current
+  const opacity = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.timing(opacity, {
       toValue: 1,
       duration: REVEAL_DURATION_MS,
       useNativeDriver: true,
-    }).start()
-  }, [opacity])
+    }).start();
+  }, [opacity]);
 
-  return <Animated.View style={[style, { opacity }]}>{children}</Animated.View>
-}
+  return <Animated.View style={[style, { opacity }]}>{children}</Animated.View>;
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   list: {
@@ -93,4 +93,4 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingVertical: 10,
     paddingHorizontal: 14,
   },
-}))
+}));

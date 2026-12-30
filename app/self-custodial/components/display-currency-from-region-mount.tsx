@@ -1,6 +1,6 @@
-import React from "react"
+import React from 'react';
 
-import { useDisplayCurrencyFromRegion } from "../hooks/use-display-currency-from-region"
+import { useDisplayCurrencyFromRegion } from '../hooks/use-display-currency-from-region';
 
 /**
  * Root-level host: the account that needs a default is the one that has just been restored
@@ -8,6 +8,6 @@ import { useDisplayCurrencyFromRegion } from "../hooks/use-display-currency-from
  * single screen stays mounted for.
  */
 export const DisplayCurrencyFromRegionMount: React.FC = () => {
-  useDisplayCurrencyFromRegion()
-  return null
-}
+  useDisplayCurrencyFromRegion();
+  return null;
+};

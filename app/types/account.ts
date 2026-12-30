@@ -1,9 +1,9 @@
 export const AccountTypeMode = {
-  Create: "create",
-  Restore: "restore",
-} as const
+  Create: 'create',
+  Restore: 'restore',
+} as const;
 
-export type AccountTypeMode = (typeof AccountTypeMode)[keyof typeof AccountTypeMode]
+export type AccountTypeMode = (typeof AccountTypeMode)[keyof typeof AccountTypeMode];
 
 /**
  * The self-custodial region posture: Enhanced consents to a connection check for
@@ -14,18 +14,18 @@ export type AccountTypeMode = (typeof AccountTypeMode)[keyof typeof AccountTypeM
  * onboarding recorded one.
  */
 export const AccountMode = {
-  Enhanced: "enhanced",
-  Anon: "anon",
-} as const
+  Enhanced: 'enhanced',
+  Anon: 'anon',
+} as const;
 
-export type AccountMode = (typeof AccountMode)[keyof typeof AccountMode]
+export type AccountMode = (typeof AccountMode)[keyof typeof AccountMode];
 
 /** Product mode names, never localized. The stored value stays `anon`: the rename to
  *  Incognito is what the user reads, not what the account records. */
 export const ACCOUNT_MODE_NAMES: Record<AccountMode, string> = {
-  [AccountMode.Enhanced]: "Enhanced",
-  [AccountMode.Anon]: "Incognito",
-}
+  [AccountMode.Enhanced]: 'Enhanced',
+  [AccountMode.Anon]: 'Incognito',
+};
 
 /**
  * Why account creation was refused, which decides what the unsupported-region screen
@@ -33,20 +33,19 @@ export const ACCOUNT_MODE_NAMES: Record<AccountMode, string> = {
  * being refused still leaves self-custodial on the table.
  */
 export const CreationBlockReason = {
-  Region: "region",
-  FirstCustodialSignup: "firstCustodialSignup",
+  Region: 'region',
+  FirstCustodialSignup: 'firstCustodialSignup',
   /** The location never resolved, so compliance could not be checked either way. */
-  UnknownRegion: "unknownRegion",
-} as const
+  UnknownRegion: 'unknownRegion',
+} as const;
 
-export type CreationBlockReason =
-  (typeof CreationBlockReason)[keyof typeof CreationBlockReason]
+export type CreationBlockReason = (typeof CreationBlockReason)[keyof typeof CreationBlockReason];
 
 /** What an account may not do where it is. The field names are the server's. */
 export type Restrictions = {
-  dollarBalance: boolean
-  transfer: boolean
-}
+  dollarBalance: boolean;
+  transfer: boolean;
+};
 
 /**
  * Where the server's restriction verdict stands. A request that never came back is not an
@@ -55,20 +54,20 @@ export type Restrictions = {
  */
 export const RestrictionVerdictStatus = {
   /** No Blink account is behind the session, so there is nobody to ask about. */
-  NoAccount: "noAccount",
-  Pending: "pending",
-  Served: "served",
-  Unknown: "unknown",
-} as const
+  NoAccount: 'noAccount',
+  Pending: 'pending',
+  Served: 'served',
+  Unknown: 'unknown',
+} as const;
 
 export type RestrictionVerdictStatus =
-  (typeof RestrictionVerdictStatus)[keyof typeof RestrictionVerdictStatus]
+  (typeof RestrictionVerdictStatus)[keyof typeof RestrictionVerdictStatus];
 
 export type RestrictionVerdict =
   | { status: typeof RestrictionVerdictStatus.NoAccount }
   | { status: typeof RestrictionVerdictStatus.Pending }
   | { status: typeof RestrictionVerdictStatus.Served; restrictions: Restrictions }
-  | { status: typeof RestrictionVerdictStatus.Unknown }
+  | { status: typeof RestrictionVerdictStatus.Unknown };
 
 /**
  * Why an availability gate is closed, for the surface that has to say so. `UnknownRegion`
@@ -78,10 +77,10 @@ export type RestrictionVerdict =
  */
 export const GateReason = {
   /** The network has no dollar token (Staging, unless the build names one). */
-  Network: "network",
-  Anon: "anon",
-  Region: "region",
-  UnknownRegion: "unknownRegion",
-} as const
+  Network: 'network',
+  Anon: 'anon',
+  Region: 'region',
+  UnknownRegion: 'unknownRegion',
+} as const;
 
-export type GateReason = (typeof GateReason)[keyof typeof GateReason]
+export type GateReason = (typeof GateReason)[keyof typeof GateReason];

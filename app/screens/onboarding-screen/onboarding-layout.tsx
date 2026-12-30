@@ -1,25 +1,25 @@
-import * as React from "react"
-import { View, FlatList } from "react-native"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import * as React from 'react';
+import { View, FlatList } from 'react-native';
+import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Screen } from "@app/components/screen"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
-import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
+import { Screen } from '@app/components/screen';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
 
 export type OnboardingLayoutProps = {
-  title?: string
-  descriptions?: string[]
-  customContent?: React.ReactNode
-  iconName?: IconNamesType
-  primaryLabel: string
-  secondaryLabel?: string
-  onPrimaryAction: () => void
-  onSecondaryAction?: () => void
-  primaryLoading?: boolean
-  secondaryLoading?: boolean
-}
+  title?: string;
+  descriptions?: string[];
+  customContent?: React.ReactNode;
+  iconName?: IconNamesType;
+  primaryLabel: string;
+  secondaryLabel?: string;
+  onPrimaryAction: () => void;
+  onSecondaryAction?: () => void;
+  primaryLoading?: boolean;
+  secondaryLoading?: boolean;
+};
 
 export const OnboardingLayout: React.FC<OnboardingLayoutProps> = ({
   title,
@@ -35,10 +35,10 @@ export const OnboardingLayout: React.FC<OnboardingLayoutProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const insets = useSafeAreaInsets()
-  const styles = useStyles(insets)
-  const hasDescriptions = Boolean(descriptions?.length)
+  } = useTheme();
+  const insets = useSafeAreaInsets();
+  const styles = useStyles(insets);
+  const hasDescriptions = Boolean(descriptions?.length);
 
   return (
     <Screen style={styles.screenStyle}>
@@ -58,11 +58,7 @@ export const OnboardingLayout: React.FC<OnboardingLayoutProps> = ({
                 keyExtractor={(_, i) => String(i)}
                 scrollEnabled={false}
                 renderItem={({ item }) => (
-                  <View
-                    accessible
-                    accessibilityLabel={`• ${item}`}
-                    style={styles.descriptionItem}
-                  >
+                  <View accessible accessibilityLabel={`• ${item}`} style={styles.descriptionItem}>
                     <Text type="h2" style={styles.descriptionBullet}>
                       •
                     </Text>
@@ -103,8 +99,8 @@ export const OnboardingLayout: React.FC<OnboardingLayoutProps> = ({
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   screenStyle: {
@@ -128,8 +124,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   descriptionItem: {
     marginBottom: 10,
-    flexDirection: "row",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'flex-start',
   },
   descriptionBullet: {
     color: colors.textMuted,
@@ -139,7 +135,7 @@ const useStyles = makeStyles(({ colors }) => ({
   descriptionText: {
     color: colors.textMuted,
     flex: 1,
-    flexWrap: "wrap",
+    flexWrap: 'wrap',
     lineHeight: 22,
   },
   customContent: {
@@ -147,16 +143,16 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   bottom: {
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     paddingBottom: 10,
   },
   iconWrapper: {
-    position: "absolute",
-    justifyContent: "center",
-    alignItems: "center",
+    position: 'absolute',
+    justifyContent: 'center',
+    alignItems: 'center',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
   },
-}))
+}));

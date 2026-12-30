@@ -1,70 +1,70 @@
-import React from "react"
-import { Pressable, PressableProps, StyleProp, View, ViewStyle } from "react-native"
+import React from 'react';
+import { Pressable, PressableProps, StyleProp, View, ViewStyle } from 'react-native';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { fonts } from "@app/rne-theme/fonts"
+import { fonts } from '@app/rne-theme/fonts';
 
 export type GaloyTertiaryButtonProps = {
-  outline?: boolean
-  clear?: boolean
-  containerStyle?: StyleProp<ViewStyle>
-  title: string
-  icon?: JSX.Element
-} & PressableProps
+  outline?: boolean;
+  clear?: boolean;
+  containerStyle?: StyleProp<ViewStyle>;
+  title: string;
+  icon?: JSX.Element;
+} & PressableProps;
 
 export const GaloyTertiaryButton = (props: GaloyTertiaryButtonProps) => {
-  const { outline, clear, containerStyle, disabled, icon, ...remainingProps } = props
-  const styles = useStyles(props)
+  const { outline, clear, containerStyle, disabled, icon, ...remainingProps } = props;
+  const styles = useStyles(props);
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   const pressableStyle = ({ pressed }: { pressed: boolean }): StyleProp<ViewStyle> => {
-    let dynamicStyle
+    let dynamicStyle;
     switch (true) {
       case pressed && outline:
         dynamicStyle = {
           borderColor: colors.accent,
           backgroundColor: colors.accent,
           borderWidth: 1.5,
-        }
-        break
+        };
+        break;
       case pressed && !outline && !clear:
         dynamicStyle = {
           backgroundColor: colors.accent,
-        }
-        break
+        };
+        break;
       case pressed && clear:
         dynamicStyle = {
           opacity: 0.7,
-        }
-        break
+        };
+        break;
       case outline:
         dynamicStyle = {
           opacity: disabled ? 0.7 : 1,
           backgroundColor: colors.transparent,
           borderColor: colors.accent,
           borderWidth: 1.5,
-        }
-        break
+        };
+        break;
       case clear:
         dynamicStyle = {
           backgroundColor: colors.transparent,
-        }
-        break
+        };
+        break;
       default:
         dynamicStyle = {
           backgroundColor: colors.accent,
-        }
+        };
     }
 
-    return [dynamicStyle, containerStyle, styles.pressableStyle]
-  }
+    return [dynamicStyle, containerStyle, styles.pressableStyle];
+  };
 
-  let textColor = colors.textOnAccent
-  if (outline) textColor = colors.textOnBackground
-  if (clear) textColor = colors.accent
+  let textColor = colors.textOnAccent;
+  if (outline) textColor = colors.textOnBackground;
+  if (clear) textColor = colors.accent;
 
   return (
     <Pressable {...remainingProps} style={pressableStyle} disabled={disabled}>
@@ -75,19 +75,19 @@ export const GaloyTertiaryButton = (props: GaloyTertiaryButtonProps) => {
         {icon ? icon : null}
       </View>
     </Pressable>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles((_, props: GaloyTertiaryButtonProps) => ({
   container: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   buttonTitleStyle: {
     lineHeight: 20,
-    textAlign: "center",
+    textAlign: 'center',
     fontSize: 14,
     fontFamily: fonts.bold,
     opacity: props.disabled ? 0.7 : 1,
@@ -98,4 +98,4 @@ const useStyles = makeStyles((_, props: GaloyTertiaryButtonProps) => ({
     paddingVertical: props.clear ? 0 : 4,
     borderRadius: 50,
   },
-}))
+}));

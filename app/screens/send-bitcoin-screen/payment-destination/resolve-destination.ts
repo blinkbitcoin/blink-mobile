@@ -1,34 +1,31 @@
-import {
-  type BreezSdkInterface,
-  type Network,
-} from "@breeztech/breez-sdk-spark-react-native"
+import { type BreezSdkInterface, type Network } from '@breeztech/breez-sdk-spark-react-native';
 
-import { PaymentType } from "@blinkbitcoin/blink-client"
+import { PaymentType } from '@blinkbitcoin/blink-client';
 
-import { parseSparkAddress } from "@app/self-custodial/bridge"
-import { wrapDestination } from "@app/self-custodial/payment-details/wrap-destination"
-import { isIssuedOnchainAddressOf } from "@app/self-custodial/storage/onchain-address"
+import { parseSparkAddress } from '@app/self-custodial/bridge';
+import { wrapDestination } from '@app/self-custodial/payment-details/wrap-destination';
+import { isIssuedOnchainAddressOf } from '@app/self-custodial/storage/onchain-address';
 
-import { parseDestination } from "./index"
+import { parseDestination } from './index';
 import {
   InvalidDestinationReason,
   isUnresolvedUsername,
   type ParseDestinationParams,
   type ParseDestinationResult,
-} from "./index.types"
-import { resolveSparkDestination } from "./spark"
-import { resolveUsername } from "./resolve-username"
+} from './index.types';
+import { resolveSparkDestination } from './spark';
+import { resolveUsername } from './resolve-username';
 
 export type SparkSession = {
-  sdk: BreezSdkInterface | null
-  network: Network
+  sdk: BreezSdkInterface | null;
+  network: Network;
   /**
    * The account the SDK is connected as, whose issued on-chain addresses are its own.
    * Required, null before the SDK is connected, so a caller cannot leave the own-address
    * check out by omission.
    */
-  accountId: string | null
-}
+  accountId: string | null;
+};
 
 /**
  * Rejects an on-chain destination that is one of the wallet's own deposit addresses.
@@ -39,18 +36,18 @@ const rejectOwnOnchainAddress = async (
   destination: ParseDestinationResult,
   accountId: string | null,
 ): Promise<ParseDestinationResult> => {
-  if (!accountId) return destination
-  if (!destination.valid) return destination
-  const { validDestination } = destination
-  if (validDestination.paymentType !== PaymentType.Onchain) return destination
-  const isOwnAddress = await isIssuedOnchainAddressOf(accountId, validDestination.address)
-  if (!isOwnAddress) return destination
+  if (!accountId) return destination;
+  if (!destination.valid) return destination;
+  const { validDestination } = destination;
+  if (validDestination.paymentType !== PaymentType.Onchain) return destination;
+  const isOwnAddress = await isIssuedOnchainAddressOf(accountId, validDestination.address);
+  if (!isOwnAddress) return destination;
   return {
     valid: false,
     invalidReason: InvalidDestinationReason.OwnOnchainAddress,
     invalidPaymentDestination: validDestination,
-  }
-}
+  };
+};
 
 /**
  * parseDestination with account-aware resolution: a custodial sender re-tries a Blink
@@ -63,19 +60,19 @@ export const resolveDestination = async (
   session: SparkSession,
   lnAddressHostname: string,
 ): Promise<ParseDestinationResult> => {
-  const params = { ...rawParams, rawInput: rawParams.rawInput.trim() }
-  const { sdk, network, accountId } = session
+  const params = { ...rawParams, rawInput: rawParams.rawInput.trim() };
+  const { sdk, network, accountId } = session;
   if (!sdk) {
-    const parsed = await parseDestination(params)
+    const parsed = await parseDestination(params);
     if (isUnresolvedUsername(parsed)) {
-      return parseDestination({ ...params, preferLnurlForInternalHandles: true })
+      return parseDestination({ ...params, preferLnurlForInternalHandles: true });
     }
-    return parsed
+    return parsed;
   }
 
-  const sparkParsed = await parseSparkAddress(sdk, params.rawInput, network)
+  const sparkParsed = await parseSparkAddress(sdk, params.rawInput, network);
   if (sparkParsed) {
-    return wrapDestination(resolveSparkDestination(sparkParsed), sdk)
+    return wrapDestination(resolveSparkDestination(sparkParsed), sdk);
   }
 
   /**
@@ -89,11 +86,11 @@ export const resolveDestination = async (
     ...params,
     preferLnurlForInternalHandles: true,
     canPayIntraledger: false,
-  }
-  const parsed = await parseDestination(selfCustodialParams)
+  };
+  const parsed = await parseDestination(selfCustodialParams);
   const destination = await resolveUsername(parsed, lnAddressHostname, (rawInput) =>
     parseDestination({ ...selfCustodialParams, rawInput }),
-  )
-  const checked = await rejectOwnOnchainAddress(destination, accountId)
-  return wrapDestination(checked, sdk)
-}
+  );
+  const checked = await rejectOwnOnchainAddress(destination, accountId);
+  return wrapDestination(checked, sdk);
+};

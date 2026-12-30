@@ -1,75 +1,71 @@
-import React from "react"
-import { Text as ReactNativeText } from "react-native"
-import { render } from "@testing-library/react-native"
+import React from 'react';
+import { Text as ReactNativeText } from 'react-native';
+import { render } from '@testing-library/react-native';
 
-import { AmountInputScreenUI } from "@app/components/transfer-amount-input/amount-input-screen-ui"
+import { AmountInputScreenUI } from '@app/components/transfer-amount-input/amount-input-screen-ui';
 
-jest.mock("@rn-vui/themed", () => ({
-  Text: (props: React.ComponentProps<typeof ReactNativeText>) => (
-    <ReactNativeText {...props} />
-  ),
+jest.mock('@rn-vui/themed', () => ({
+  Text: (props: React.ComponentProps<typeof ReactNativeText>) => <ReactNativeText {...props} />,
   makeStyles: () => () => ({
     container: {},
     errorRow: {},
     keyboardContainer: {},
   }),
   useTheme: () => ({
-    theme: { colors: { error: "red" } },
+    theme: { colors: { error: 'red' } },
   }),
-}))
+}));
 
-jest.mock("@app/components/atomic/galoy-icon", () => ({
+jest.mock('@app/components/atomic/galoy-icon', () => ({
   GaloyIcon: () => {
-    const ReactNative = jest.requireActual("react-native")
-    return <ReactNative.View testID="galoy-icon" />
+    const ReactNative = jest.requireActual('react-native');
+    return <ReactNative.View testID="galoy-icon" />;
   },
-}))
+}));
 
-const mockCurrencyKeyboard = jest.fn()
-jest.mock("@app/components/currency-keyboard", () => ({
+const mockCurrencyKeyboard = jest.fn();
+jest.mock('@app/components/currency-keyboard', () => ({
   CurrencyKeyboard: (props: { disabled?: boolean }) => {
-    mockCurrencyKeyboard(props)
-    const ReactNative = jest.requireActual("react-native")
-    return <ReactNative.View testID="currency-keyboard" />
+    mockCurrencyKeyboard(props);
+    const ReactNative = jest.requireActual('react-native');
+    return <ReactNative.View testID="currency-keyboard" />;
   },
-}))
+}));
 
-describe("AmountInputScreenUI", () => {
-  const mockOnKeyPress = jest.fn()
+describe('AmountInputScreenUI', () => {
+  const mockOnKeyPress = jest.fn();
 
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  it("renders without error message", () => {
+  it('renders without error message', () => {
     const { queryByText, getByTestId } = render(
       <AmountInputScreenUI onKeyPress={mockOnKeyPress} />,
-    )
+    );
 
-    expect(queryByText(/invalid/i)).toBeNull()
-    expect(getByTestId("currency-keyboard")).toBeTruthy()
-  })
+    expect(queryByText(/invalid/i)).toBeNull();
+    expect(getByTestId('currency-keyboard')).toBeTruthy();
+  });
 
-  it("renders with error message", () => {
-    const errorMessage = "Invalid amount"
+  it('renders with error message', () => {
+    const errorMessage = 'Invalid amount';
     const { getByText } = render(
       <AmountInputScreenUI errorMessage={errorMessage} onKeyPress={mockOnKeyPress} />,
-    )
+    );
 
-    expect(getByText(errorMessage)).toBeTruthy()
-  })
+    expect(getByText(errorMessage)).toBeTruthy();
+  });
 
-  it("renders CurrencyKeyboard", () => {
-    const { getByTestId } = render(<AmountInputScreenUI onKeyPress={mockOnKeyPress} />)
+  it('renders CurrencyKeyboard', () => {
+    const { getByTestId } = render(<AmountInputScreenUI onKeyPress={mockOnKeyPress} />);
 
-    expect(getByTestId("currency-keyboard")).toBeTruthy()
-  })
+    expect(getByTestId('currency-keyboard')).toBeTruthy();
+  });
 
-  it("passes the disabled flag through to the keyboard", () => {
-    render(<AmountInputScreenUI onKeyPress={mockOnKeyPress} disabled />)
+  it('passes the disabled flag through to the keyboard', () => {
+    render(<AmountInputScreenUI onKeyPress={mockOnKeyPress} disabled />);
 
-    expect(mockCurrencyKeyboard).toHaveBeenCalledWith(
-      expect.objectContaining({ disabled: true }),
-    )
-  })
-})
+    expect(mockCurrencyKeyboard).toHaveBeenCalledWith(expect.objectContaining({ disabled: true }));
+  });
+});

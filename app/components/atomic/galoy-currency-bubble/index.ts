@@ -1,1 +1,1 @@
-export * from "./galoy-currency-bubble"
+export * from './galoy-currency-bubble';

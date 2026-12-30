@@ -1,6 +1,6 @@
-import React from "react"
+import React from 'react';
 
-import { useRecoveryBundleRefresh } from "../hooks/use-recovery-bundle-refresh"
+import { useRecoveryBundleRefresh } from '../hooks/use-recovery-bundle-refresh';
 
 /**
  * Root-level host for the recovery-bundle refresh listener so the
@@ -8,6 +8,6 @@ import { useRecoveryBundleRefresh } from "../hooks/use-recovery-bundle-refresh"
  * the active screen.
  */
 export const RecoveryBundleListenerMount: React.FC = () => {
-  useRecoveryBundleRefresh()
-  return null
-}
+  useRecoveryBundleRefresh();
+  return null;
+};

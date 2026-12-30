@@ -8,40 +8,40 @@
  * so a restricted user could forge an origin param and slip past the restriction outside
  * the flow.
  */
-import { useEffect, useRef } from "react"
+import { useEffect, useRef } from 'react';
 
 /** Who armed the drain decides where the flow returns once the conversion settles. */
 export const DrainConversionReturn = {
-  Migration: "migration",
-  ModeSelection: "modeSelection",
-} as const
+  Migration: 'migration',
+  ModeSelection: 'modeSelection',
+} as const;
 
 export type DrainConversionReturn =
-  (typeof DrainConversionReturn)[keyof typeof DrainConversionReturn]
+  (typeof DrainConversionReturn)[keyof typeof DrainConversionReturn];
 
-let drainConversionArmed: DrainConversionReturn | null = null
+let drainConversionArmed: DrainConversionReturn | null = null;
 
 export const armMigrationConversion = (): void => {
-  drainConversionArmed = DrainConversionReturn.Migration
-}
+  drainConversionArmed = DrainConversionReturn.Migration;
+};
 
 /** Same waiver, armed by the Anon-mode switch: its dollar balance must drain first. */
 export const armModeSelectionConversion = (): void => {
-  drainConversionArmed = DrainConversionReturn.ModeSelection
-}
+  drainConversionArmed = DrainConversionReturn.ModeSelection;
+};
 
 const consumeDrainConversionArmed = (): DrainConversionReturn | null => {
-  const armed = drainConversionArmed
-  drainConversionArmed = null
-  return armed
-}
+  const armed = drainConversionArmed;
+  drainConversionArmed = null;
+  return armed;
+};
 
 /** Clears the flag. Used for test isolation and, on the convert screen's teardown, to drop an
  *  arm that instance never consumed (it was navigated back to rather than freshly mounted), so
  *  a later plain conversion cannot inherit a stale arm. */
 export const resetDrainConversionArmed = (): void => {
-  drainConversionArmed = null
-}
+  drainConversionArmed = null;
+};
 
 /**
  * Reads and clears the armed flag once on first render, returning it on later renders. A ref
@@ -54,12 +54,12 @@ export const resetDrainConversionArmed = (): void => {
  * conversion into a migration one.
  */
 export const useConsumeDrainConversionArmed = (): DrainConversionReturn | null => {
-  const consumedRef = useRef<{ value: DrainConversionReturn | null } | null>(null)
+  const consumedRef = useRef<{ value: DrainConversionReturn | null } | null>(null);
   if (consumedRef.current === null) {
-    consumedRef.current = { value: consumeDrainConversionArmed() }
+    consumedRef.current = { value: consumeDrainConversionArmed() };
   }
 
-  useEffect(() => resetDrainConversionArmed, [])
+  useEffect(() => resetDrainConversionArmed, []);
 
-  return consumedRef.current.value
-}
+  return consumedRef.current.value;
+};

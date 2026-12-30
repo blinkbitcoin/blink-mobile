@@ -1,19 +1,19 @@
-import React from "react"
+import React from 'react';
 
-import { WalletCurrency } from "@app/graphql/generated"
+import { WalletCurrency } from '@app/graphql/generated';
 
-import { HighFeeSheet } from "../high-fee-sheet"
-import { isHighFee } from "../hooks/high-fee-alert"
-import { useDismissibleErrorMsg } from "../hooks/use-dismissible-error-msg"
-import type { PaymentDetail } from "../payment-details/index.types"
-import type useFee from "../use-fee"
+import { HighFeeSheet } from '../high-fee-sheet';
+import { isHighFee } from '../hooks/high-fee-alert';
+import { useDismissibleErrorMsg } from '../hooks/use-dismissible-error-msg';
+import type { PaymentDetail } from '../payment-details/index.types';
+import type useFee from '../use-fee';
 
 type Props = {
-  paymentDetail: PaymentDetail<WalletCurrency>
-  fee: ReturnType<typeof useFee>
+  paymentDetail: PaymentDetail<WalletCurrency>;
+  fee: ReturnType<typeof useFee>;
   /** Something blocks the send, or it is under way: either is told before a warning. */
-  isBlocked: boolean
-}
+  isBlocked: boolean;
+};
 
 /**
  * The high-fee warning on review (blink-wip#1323). Lightning's fee is only known here, so
@@ -27,12 +27,12 @@ export const ReviewHighFeeSheet: React.FC<Props> = ({
   isBlocked,
 }) => {
   const sheet = useDismissibleErrorMsg(
-    paymentType !== "onchain" &&
-      fee.status === "set" &&
+    paymentType !== 'onchain' &&
+      fee.status === 'set' &&
       isHighFee({ fee: fee.amount, amount: settlementAmount, convertMoneyAmount })
       ? fee
       : undefined,
-  )
+  );
 
   return (
     <HighFeeSheet
@@ -40,5 +40,5 @@ export const ReviewHighFeeSheet: React.FC<Props> = ({
       onAccept={sheet.dismiss}
       onClose={sheet.dismiss}
     />
-  )
-}
+  );
+};

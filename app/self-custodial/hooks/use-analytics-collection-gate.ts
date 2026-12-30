@@ -1,20 +1,20 @@
-import { useEffect } from "react"
+import { useEffect } from 'react';
 
-import { usePersistentStateContext } from "@app/store/persistent-state"
-import { resolveActiveSelfCustodialId } from "@app/store/persistent-state/active-self-custodial-account"
-import { AccountMode } from "@app/types/account"
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import { resolveActiveSelfCustodialId } from '@app/store/persistent-state/active-self-custodial-account';
+import { AccountMode } from '@app/types/account';
 
-import { AnalyticsDomain, setAnalyticsDomain } from "../analytics-identity"
+import { AnalyticsDomain, setAnalyticsDomain } from '../analytics-identity';
 
 const domainFor = (
   activeSelfCustodialId: string | null,
   mode: AccountMode | null,
 ): AnalyticsDomain => {
-  if (!activeSelfCustodialId) return AnalyticsDomain.Custodial
-  if (mode === AccountMode.Anon) return AnalyticsDomain.Anon
-  if (mode === AccountMode.Enhanced) return AnalyticsDomain.Enhanced
-  return AnalyticsDomain.Unset
-}
+  if (!activeSelfCustodialId) return AnalyticsDomain.Custodial;
+  if (mode === AccountMode.Anon) return AnalyticsDomain.Anon;
+  if (mode === AccountMode.Enhanced) return AnalyticsDomain.Enhanced;
+  return AnalyticsDomain.Unset;
+};
 
 /**
  * Tells GA4's identity owner (`analytics-identity`) which account is active, which is
@@ -24,17 +24,16 @@ const domainFor = (
  * app instance, never the custodial `me.id`.
  */
 export const useAnalyticsCollectionGate = (): void => {
-  const { persistentState } = usePersistentStateContext()
+  const { persistentState } = usePersistentStateContext();
   const activeSelfCustodialId = persistentState
     ? resolveActiveSelfCustodialId(persistentState)
-    : null
+    : null;
   const mode = activeSelfCustodialId
-    ? persistentState?.selfCustodialAccountModeByAccountId?.[activeSelfCustodialId] ??
-      null
-    : null
-  const domain = domainFor(activeSelfCustodialId, mode)
+    ? (persistentState?.selfCustodialAccountModeByAccountId?.[activeSelfCustodialId] ?? null)
+    : null;
+  const domain = domainFor(activeSelfCustodialId, mode);
 
   useEffect(() => {
-    setAnalyticsDomain(domain)
-  }, [domain])
-}
+    setAnalyticsDomain(domain);
+  }, [domain]);
+};

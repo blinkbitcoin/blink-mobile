@@ -1,24 +1,24 @@
-import React from "react"
+import React from 'react';
 
-import { WalletCurrency } from "@app/graphql/generated"
-import { useTheme } from "@rn-vui/themed"
+import { WalletCurrency } from '@app/graphql/generated';
+import { useTheme } from '@rn-vui/themed';
 
-import { GaloyIcon } from "../galoy-icon"
+import { GaloyIcon } from '../galoy-icon';
 
 export const GaloyCurrencyBubble = ({
   currency,
   iconSize: overrideIconSize,
   highlighted = true,
 }: {
-  currency: WalletCurrency
-  iconSize?: number
-  highlighted?: boolean
+  currency: WalletCurrency;
+  iconSize?: number;
+  highlighted?: boolean;
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const iconSize = overrideIconSize || 24
+  const iconSize = overrideIconSize || 24;
 
   return currency === WalletCurrency.Btc ? (
     <GaloyIcon
@@ -34,5 +34,5 @@ export const GaloyCurrencyBubble = ({
       color={colors.staticWhite}
       backgroundColor={highlighted ? colors.staticSuccess : colors.surfaceInactive}
     />
-  )
-}
+  );
+};

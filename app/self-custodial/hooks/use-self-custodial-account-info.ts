@@ -1,69 +1,69 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState } from 'react';
 
-import { getLightningAddress, getWalletInfo } from "../bridge"
-import { useSelfCustodialWallet } from "../providers/wallet"
+import { getLightningAddress, getWalletInfo } from '../bridge';
+import { useSelfCustodialWallet } from '../providers/wallet';
 
 type AccountInfo = {
-  identityPubkey: string
-  lightningAddress: string | null
-  loading: boolean
-  error: Error | null
-}
+  identityPubkey: string;
+  lightningAddress: string | null;
+  loading: boolean;
+  error: Error | null;
+};
 
 const initialInfo: AccountInfo = {
-  identityPubkey: "",
+  identityPubkey: '',
   lightningAddress: null,
   loading: true,
   error: null,
-}
+};
 
 export const useSelfCustodialAccountInfo = (): AccountInfo => {
-  const { sdk } = useSelfCustodialWallet()
-  const [info, setInfo] = useState<AccountInfo>(initialInfo)
+  const { sdk } = useSelfCustodialWallet();
+  const [info, setInfo] = useState<AccountInfo>(initialInfo);
 
   useEffect(() => {
     if (!sdk) {
       setInfo({
-        identityPubkey: "",
+        identityPubkey: '',
         lightningAddress: null,
         loading: false,
-        error: new Error("Self-custodial wallet unavailable"),
-      })
-      return
+        error: new Error('Self-custodial wallet unavailable'),
+      });
+      return;
     }
 
-    setInfo((prev) => ({ ...prev, loading: true, error: null }))
+    setInfo((prev) => ({ ...prev, loading: true, error: null }));
 
-    let mounted = true
+    let mounted = true;
     const load = async () => {
       try {
         const [walletInfo, lnAddressInfo] = await Promise.all([
           getWalletInfo(sdk),
           getLightningAddress(sdk).catch(() => undefined),
-        ])
-        if (!mounted) return
+        ]);
+        if (!mounted) return;
         setInfo({
           identityPubkey: walletInfo.identityPubkey,
           lightningAddress: lnAddressInfo?.lightningAddress ?? null,
           loading: false,
           error: null,
-        })
+        });
       } catch (err) {
-        if (!mounted) return
+        if (!mounted) return;
         setInfo({
-          identityPubkey: "",
+          identityPubkey: '',
           lightningAddress: null,
           loading: false,
           error: err instanceof Error ? err : new Error(String(err)),
-        })
+        });
       }
-    }
+    };
 
-    load()
+    load();
     return () => {
-      mounted = false
-    }
-  }, [sdk])
+      mounted = false;
+    };
+  }, [sdk]);
 
-  return info
-}
+  return info;
+};

@@ -1,4 +1,4 @@
-import * as React from "react"
+import * as React from 'react';
 
 /**
  * Shared mocks for the transaction-detail-screen specs.
@@ -21,18 +21,18 @@ import * as React from "react"
  */
 
 export const TEST_GALOY_INSTANCE = {
-  name: "Blink",
-  blockExplorer: "https://mempool.space/tx/",
-  sparkExplorer: "https://sparkscan.io/tx/",
-}
+  name: 'Blink',
+  blockExplorer: 'https://mempool.space/tx/',
+  sparkExplorer: 'https://sparkscan.io/tx/',
+};
 
 const colors: Record<string, string> = {
-  surfaceInteractive: "#f5f5f5",
-  surfaceStatic: "#f9f9f9",
-  accent: "#fc5805",
-  textOnBackground: "#000",
-  backgroundDefault: "#fff",
-}
+  surfaceInteractive: '#f5f5f5',
+  surfaceStatic: '#f9f9f9',
+  accent: '#fc5805',
+  textOnBackground: '#000',
+  backgroundDefault: '#fff',
+};
 
 /**
  * `@rn-vui/themed` reduced to the pieces the screen uses. Text renders as a
@@ -50,49 +50,49 @@ export const mockThemedText = () => ({
     (params: Record<string, unknown> = {}) =>
       fn({ colors }, params),
   Text: ({ children, ...props }: { children: React.ReactNode }) =>
-    React.createElement("Text", props, children),
-  useTheme: () => ({ theme: { colors, mode: "light" } }),
-})
+    React.createElement('Text', props, children),
+  useTheme: () => ({ theme: { colors, mode: 'light' } }),
+});
 
 export const mockSafeAreaInsets = () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
-})
+});
 
 export const mockScreen = () => ({
   Screen: ({ children }: { children: React.ReactNode }) =>
-    React.createElement("View", { testID: "screen" }, children),
-})
+    React.createElement('View', { testID: 'screen' }, children),
+});
 
 /**
  * IconAction renders a GaloyIconButton; reduce it to a plain Pressable so the
  * explorer / copy icons can be pressed by testID without the themed internals.
  */
 export const mockGaloyIconButton = () => {
-  const { Pressable } = jest.requireActual("react-native")
+  const { Pressable } = jest.requireActual('react-native');
   return {
     GaloyIconButton: ({ name, onPress }: { name: string; onPress: () => void }) =>
       React.createElement(Pressable, { testID: name, onPress }),
-  }
-}
+  };
+};
 
 export const mockGaloyPrimaryButton = () => {
-  const { Pressable, Text } = jest.requireActual("react-native")
+  const { Pressable, Text } = jest.requireActual('react-native');
   return {
     GaloyPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
       React.createElement(
         Pressable,
-        { testID: "primary-button", onPress },
+        { testID: 'primary-button', onPress },
         React.createElement(Text, null, title),
       ),
-  }
-}
+  };
+};
 
 export const mockGeneratedGraphql = () => ({
   TransactionFragmentDoc: {},
-  WalletCurrency: { Btc: "BTC", Usd: "USD" },
+  WalletCurrency: { Btc: 'BTC', Usd: 'USD' },
   useTransactionListForDefaultAccountLazyQuery: () => [jest.fn()],
   useHomeAuthedQuery: () => ({ data: undefined }),
-})
+});
 
 /**
  * `getCopyToClipboard` is a thunk, not the spy itself: the factory runs while
@@ -102,8 +102,10 @@ export const mockGeneratedGraphql = () => ({
  */
 export const mockAppHooks = ({
   getCopyToClipboard,
-}: { getCopyToClipboard?: () => jest.Mock } = {}) => {
-  const unobservedCopy = jest.fn()
+}: {
+  getCopyToClipboard?: () => jest.Mock;
+} = {}) => {
+  const unobservedCopy = jest.fn();
   return {
     useAppConfig: () => ({ appConfig: { galoyInstance: TEST_GALOY_INSTANCE } }),
     useClipboard: () => ({
@@ -114,19 +116,19 @@ export const mockAppHooks = ({
       latestUsdTxId: undefined,
       markTxSeen: jest.fn(),
     }),
-  }
-}
+  };
+};
 
 export const mockDisplayCurrency = () => ({
   useDisplayCurrency: () => ({
-    formatMoneyAmount: () => "1,000 sats",
-    formatCurrency: () => "$1.00",
+    formatMoneyAmount: () => '1,000 sats',
+    formatCurrency: () => '$1.00',
   }),
-})
+});
 
 export const mockNavigation = () => ({
   useNavigation: () => ({ goBack: jest.fn() }),
-})
+});
 
 /**
  * `useI18nContext` with every `LL` string resolving to "", except the ones
@@ -137,7 +139,7 @@ export const mockNavigation = () => ({
  */
 export const mockI18n = (copy: Record<string, string> = {}) => {
   const namespace = (name: string) =>
-    new Proxy({}, { get: (_, key) => () => copy[`${name}.${String(key)}`] ?? "" })
-  const LL = new Proxy({}, { get: (_, name) => namespace(String(name)) })
-  return { useI18nContext: () => ({ LL, locale: "en" }) }
-}
+    new Proxy({}, { get: (_, key) => () => copy[`${name}.${String(key)}`] ?? '' });
+  const LL = new Proxy({}, { get: (_, name) => namespace(String(name)) });
+  return { useI18nContext: () => ({ LL, locale: 'en' }) };
+};

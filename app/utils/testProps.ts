@@ -6,5 +6,5 @@ export const testProps = (testID: string) => {
     testID,
     accessible: true,
     accessibilityLabel: testID,
-  }
-}
+  };
+};

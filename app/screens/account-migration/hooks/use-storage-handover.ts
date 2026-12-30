@@ -1,20 +1,20 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from 'react';
 
-import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
-import { reportError } from "@app/utils/error-logging"
+import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
+import { reportError } from '@app/utils/error-logging';
 
 /** How many failed retries stand in for "this is not going to clear on its own". Low
  *  enough that a trapped user is not left tapping, high enough that one bad read does not
  *  send a recoverable device to support. */
-export const MAX_RETRIES_BEFORE_STORAGE_HANDOVER = 3
+export const MAX_RETRIES_BEFORE_STORAGE_HANDOVER = 3;
 
 type StorageReadFailureInputs = {
-  isMigrationLocked: boolean
+  isMigrationLocked: boolean;
   /** Either local read (the checkpoint, the pending wallet) failed. */
-  hasResumeDataError: boolean
+  hasResumeDataError: boolean;
   /** Any of the three server-backed reads failed. */
-  hasServerDataError: boolean
-}
+  hasServerDataError: boolean;
+};
 
 /** Whether the failure on screen is this device's store rather than the server's. Only the
  *  locked flow qualifies (unlocked, the user can still walk away) and only when the server
@@ -25,20 +25,20 @@ export const isStorageReadFailure = ({
   hasResumeDataError,
   hasServerDataError,
 }: StorageReadFailureInputs): boolean =>
-  isMigrationLocked && hasResumeDataError && !hasServerDataError
+  isMigrationLocked && hasResumeDataError && !hasServerDataError;
 
 type UseStorageHandoverArgs = StorageReadFailureInputs & {
   /** Refetches every source the gate reads. Rejections are reported here, so the caller
    *  hands over the raw promise rather than a pre-swallowed one. */
-  refetchGateData: () => Promise<unknown>
-}
+  refetchGateData: () => Promise<unknown>;
+};
 
 type UseStorageHandover = {
-  isStorageReadFailure: boolean
-  isRetrying: boolean
-  retry: () => Promise<void>
-  shouldOfferHandover: boolean
-}
+  isStorageReadFailure: boolean;
+  isRetrying: boolean;
+  retry: () => Promise<void>;
+  shouldOfferHandover: boolean;
+};
 
 /** The gate's storage escape as one unit. Offered on repeated failure rather than on a
  *  diagnosis: the store's message cannot say whether a failure will clear, so repeated
@@ -51,52 +51,52 @@ export const useStorageHandover = ({
 }: UseStorageHandoverArgs): UseStorageHandover => {
   /** Retry must not fail silently: catch the rejection, and disable/spin the button while it
    *  is in flight so repeated taps cannot stack requests over an unchanged error screen. */
-  const [isRetrying, setIsRetrying] = useState(false)
-  const [storageRetryAttempts, setStorageRetryAttempts] = useState(0)
+  const [isRetrying, setIsRetrying] = useState(false);
+  const [storageRetryAttempts, setStorageRetryAttempts] = useState(0);
   /** The disabled button only holds once React has committed it; a second tap before then
    *  would start a batch of reads racing the first, which can answer out of order. */
-  const { run: runExclusively } = useInFlightGuard()
+  const { run: runExclusively } = useInFlightGuard();
 
   const isDeviceStorageFailure = isStorageReadFailure({
     isMigrationLocked,
     hasResumeDataError,
     hasServerDataError,
-  })
+  });
 
   const retry = useCallback(async (): Promise<void> => {
     await runExclusively(async () => {
-      setIsRetrying(true)
+      setIsRetrying(true);
       /** Only this device's failures count. A retry made while the network is what failed
        *  says nothing about whether the store will ever answer, and carrying those attempts
        *  over would arm the handover on the first local read that fails. */
-      if (isDeviceStorageFailure) setStorageRetryAttempts((previous) => previous + 1)
+      if (isDeviceStorageFailure) setStorageRetryAttempts((previous) => previous + 1);
       try {
-        await refetchGateData()
+        await refetchGateData();
       } catch (err) {
-        reportError("Migration gate retry", err)
+        reportError('Migration gate retry', err);
       } finally {
-        setIsRetrying(false)
+        setIsRetrying(false);
       }
-    })
-  }, [isDeviceStorageFailure, refetchGateData, runExclusively])
+    });
+  }, [isDeviceStorageFailure, refetchGateData, runExclusively]);
 
   /** Only a local read that LANDS ends the run. Resetting when the branch merely goes quiet
    *  would also fire on a server failure, erasing the evidence every time the signal drops. */
   useEffect(() => {
-    if (hasResumeDataError) return
-    setStorageRetryAttempts(0)
-  }, [hasResumeDataError])
+    if (hasResumeDataError) return;
+    setStorageRetryAttempts(0);
+  }, [hasResumeDataError]);
 
-  const hasExhaustedRetries = storageRetryAttempts >= MAX_RETRIES_BEFORE_STORAGE_HANDOVER
+  const hasExhaustedRetries = storageRetryAttempts >= MAX_RETRIES_BEFORE_STORAGE_HANDOVER;
   /** Held back while a retry is in flight: the count rises when one starts, so the last one
    *  may still be about to succeed, and this button — unlike the primary, which disables
    *  itself — would otherwise be tappable straight onto a handover the user did not need. */
-  const shouldOfferHandover = isDeviceStorageFailure && hasExhaustedRetries && !isRetrying
+  const shouldOfferHandover = isDeviceStorageFailure && hasExhaustedRetries && !isRetrying;
 
   return {
     isStorageReadFailure: isDeviceStorageFailure,
     isRetrying,
     retry,
     shouldOfferHandover,
-  }
-}
+  };
+};

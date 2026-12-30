@@ -1,82 +1,82 @@
 /* eslint-disable camelcase */
 const SdkEvent_Tags = {
-  Synced: "Synced",
-  PaymentSucceeded: "PaymentSucceeded",
-  PaymentPending: "PaymentPending",
-  PaymentFailed: "PaymentFailed",
-  PaymentMetadataUpdated: "PaymentMetadataUpdated",
-  ClaimedDeposits: "ClaimedDeposits",
-  UnclaimedDeposits: "UnclaimedDeposits",
-  AutoOptimization: "AutoOptimization",
-  LightningAddressChanged: "LightningAddressChanged",
-  NewDeposits: "NewDeposits",
-}
+  Synced: 'Synced',
+  PaymentSucceeded: 'PaymentSucceeded',
+  PaymentPending: 'PaymentPending',
+  PaymentFailed: 'PaymentFailed',
+  PaymentMetadataUpdated: 'PaymentMetadataUpdated',
+  ClaimedDeposits: 'ClaimedDeposits',
+  UnclaimedDeposits: 'UnclaimedDeposits',
+  AutoOptimization: 'AutoOptimization',
+  LightningAddressChanged: 'LightningAddressChanged',
+  NewDeposits: 'NewDeposits',
+};
 
 const PaymentDetails_Tags = {
-  Spark: "Spark",
-  Token: "Token",
-  Lightning: "Lightning",
-  Withdraw: "Withdraw",
-  Deposit: "Deposit",
-}
+  Spark: 'Spark',
+  Token: 'Token',
+  Lightning: 'Lightning',
+  Withdraw: 'Withdraw',
+  Deposit: 'Deposit',
+};
 
 const createInstanceOf = (targetTag) => ({
   instanceOf: (obj) => obj?.tag === targetTag,
-})
+});
 
 const PaymentDetails = {
-  Lightning: createInstanceOf("Lightning"),
-  Spark: createInstanceOf("Spark"),
-  Token: createInstanceOf("Token"),
-  Deposit: createInstanceOf("Deposit"),
-  Withdraw: createInstanceOf("Withdraw"),
-}
+  Lightning: createInstanceOf('Lightning'),
+  Spark: createInstanceOf('Spark'),
+  Token: createInstanceOf('Token'),
+  Deposit: createInstanceOf('Deposit'),
+  Withdraw: createInstanceOf('Withdraw'),
+};
 
 const ConversionInfo = {
-  Amm: createInstanceOf("Amm"),
-  Orchestra: createInstanceOf("Orchestra"),
-  Boltz: createInstanceOf("Boltz"),
-}
+  Amm: createInstanceOf('Amm'),
+  Orchestra: createInstanceOf('Orchestra'),
+  Boltz: createInstanceOf('Boltz'),
+};
 
 const ConversionPurpose = {
-  OngoingPayment: createInstanceOf("OngoingPayment"),
-  SelfTransfer: createInstanceOf("SelfTransfer"),
-  AutoConversion: createInstanceOf("AutoConversion"),
-}
+  OngoingPayment: createInstanceOf('OngoingPayment'),
+  SelfTransfer: createInstanceOf('SelfTransfer'),
+  AutoConversion: createInstanceOf('AutoConversion'),
+};
 
 const SdkError_Tags = {
-  SparkError: "SparkError",
-  InsufficientFunds: "InsufficientFunds",
-  InvalidUuid: "InvalidUuid",
-  InvalidInput: "InvalidInput",
-  NetworkError: "NetworkError",
-  StorageError: "StorageError",
-  ChainServiceError: "ChainServiceError",
-  MaxDepositClaimFeeExceeded: "MaxDepositClaimFeeExceeded",
-  MissingUtxo: "MissingUtxo",
-  LnurlError: "LnurlError",
-  Signer: "Signer",
-  OptimizationAlreadyRunning: "OptimizationAlreadyRunning",
-  OptimizationCancelled: "OptimizationCancelled",
-  InsufficientCpfpFunds: "InsufficientCpfpFunds",
-  DepositClaimInProgress: "DepositClaimInProgress",
-  RefundReplacementFeeTooLow: "RefundReplacementFeeTooLow",
-  CrossChainAmountOutOfRange: "CrossChainAmountOutOfRange",
-  CrossChainRouteUnavailable: "CrossChainRouteUnavailable",
-  CrossChainDisabled: "CrossChainDisabled",
-  DepositTooSmall: "DepositTooSmall",
-  TokenAllowance: "TokenAllowance",
-  ConversionAmountOutOfRange: "ConversionAmountOutOfRange",
-  Generic: "Generic",
-}
+  SparkError: 'SparkError',
+  InsufficientFunds: 'InsufficientFunds',
+  InvalidUuid: 'InvalidUuid',
+  InvalidInput: 'InvalidInput',
+  NetworkError: 'NetworkError',
+  StorageError: 'StorageError',
+  ChainServiceError: 'ChainServiceError',
+  MaxDepositClaimFeeExceeded: 'MaxDepositClaimFeeExceeded',
+  MissingUtxo: 'MissingUtxo',
+  LnurlError: 'LnurlError',
+  Signer: 'Signer',
+  OptimizationAlreadyRunning: 'OptimizationAlreadyRunning',
+  OptimizationCancelled: 'OptimizationCancelled',
+  InsufficientCpfpFunds: 'InsufficientCpfpFunds',
+  DepositClaimInProgress: 'DepositClaimInProgress',
+  RefundReplacementFeeTooLow: 'RefundReplacementFeeTooLow',
+  CrossChainAmountOutOfRange: 'CrossChainAmountOutOfRange',
+  CrossChainRouteUnavailable: 'CrossChainRouteUnavailable',
+  CrossChainDisabled: 'CrossChainDisabled',
+  DepositTooSmall: 'DepositTooSmall',
+  TokenAllowance: 'TokenAllowance',
+  ConversionAmountOutOfRange: 'ConversionAmountOutOfRange',
+  Generic: 'Generic',
+};
 
 const SdkError = {
   instanceOf: (obj) =>
     Boolean(obj) &&
-    typeof obj === "object" &&
-    typeof obj.tag === "string" &&
+    typeof obj === 'object' &&
+    typeof obj.tag === 'string' &&
     Object.values(SdkError_Tags).includes(obj.tag),
-}
+};
 
 module.exports = {
   connect: jest.fn(),
@@ -92,43 +92,39 @@ module.exports = {
   }),
   initLogging: jest.fn(),
   BitcoinNetwork: { Bitcoin: 0, Testnet3: 1, Testnet4: 2, Signet: 3, Regtest: 4 },
-  InputType_Tags: { SparkAddress: "SparkAddress", BitcoinAddress: "BitcoinAddress" },
+  InputType_Tags: { SparkAddress: 'SparkAddress', BitcoinAddress: 'BitcoinAddress' },
   Network: { Mainnet: 0, Regtest: 1 },
   OnchainConfirmationSpeed: { Fast: 0, Medium: 1, Slow: 2 },
   FeePolicy: { FeesExcluded: 0, FeesIncluded: 1 },
   SendPaymentMethod_Tags: {
-    BitcoinAddress: "BitcoinAddress",
-    Bolt11Invoice: "Bolt11Invoice",
-    SparkAddress: "SparkAddress",
-    SparkInvoice: "SparkInvoice",
-    CrossChainAddress: "CrossChainAddress",
+    BitcoinAddress: 'BitcoinAddress',
+    Bolt11Invoice: 'Bolt11Invoice',
+    SparkAddress: 'SparkAddress',
+    SparkInvoice: 'SparkInvoice',
+    CrossChainAddress: 'CrossChainAddress',
   },
   SendPaymentOptions: {
     BitcoinAddress: jest.fn().mockImplementation((args) => ({
-      tag: "BitcoinAddress",
+      tag: 'BitcoinAddress',
       ...args,
     })),
-    Bolt11Invoice: jest
-      .fn()
-      .mockImplementation((args) => ({ tag: "Bolt11Invoice", inner: args })),
+    Bolt11Invoice: jest.fn().mockImplementation((args) => ({ tag: 'Bolt11Invoice', inner: args })),
   },
   Seed: { Mnemonic: jest.fn().mockImplementation((args) => args) },
   StableBalanceActiveLabel: {
-    Set: jest.fn().mockImplementation((args) => ({ tag: "Set", inner: args })),
-    Unset: jest.fn().mockImplementation(() => ({ tag: "Unset" })),
+    Set: jest.fn().mockImplementation((args) => ({ tag: 'Set', inner: args })),
+    Unset: jest.fn().mockImplementation(() => ({ tag: 'Unset' })),
   },
   ConversionType: {
-    FromBitcoin: jest.fn().mockImplementation(() => ({ tag: "FromBitcoin" })),
-    ToBitcoin: jest
-      .fn()
-      .mockImplementation((args) => ({ tag: "ToBitcoin", inner: args })),
+    FromBitcoin: jest.fn().mockImplementation(() => ({ tag: 'FromBitcoin' })),
+    ToBitcoin: jest.fn().mockImplementation((args) => ({ tag: 'ToBitcoin', inner: args })),
   },
   AmountAdjustmentReason: {
-    FlooredToMinLimit: "FlooredToMinLimit",
-    IncreasedToAvoidDust: "IncreasedToAvoidDust",
+    FlooredToMinLimit: 'FlooredToMinLimit',
+    IncreasedToAvoidDust: 'IncreasedToAvoidDust',
   },
   PaymentRequest: {
-    Input: jest.fn().mockImplementation((args) => ({ tag: "Input", inner: args })),
+    Input: jest.fn().mockImplementation((args) => ({ tag: 'Input', inner: args })),
   },
   GetSparkStatusRequest: { create: (p) => p },
   ListPaymentsRequest: { create: (p) => p },
@@ -145,19 +141,15 @@ module.exports = {
   },
   ReceivePaymentRequest: { create: (p) => p },
   Bolt11InvoiceDescription: {
-    Memo: jest.fn().mockImplementation((args) => ({ tag: "Memo", inner: args })),
+    Memo: jest.fn().mockImplementation((args) => ({ tag: 'Memo', inner: args })),
   },
   ReceivePaymentMethod: {
-    SparkAddress: jest.fn().mockImplementation(() => ({ tag: "SparkAddress" })),
-    SparkInvoice: jest
-      .fn()
-      .mockImplementation((args) => ({ tag: "SparkInvoice", inner: args })),
-    Bolt11Invoice: jest
-      .fn()
-      .mockImplementation((args) => ({ tag: "Bolt11Invoice", inner: args })),
+    SparkAddress: jest.fn().mockImplementation(() => ({ tag: 'SparkAddress' })),
+    SparkInvoice: jest.fn().mockImplementation((args) => ({ tag: 'SparkInvoice', inner: args })),
+    Bolt11Invoice: jest.fn().mockImplementation((args) => ({ tag: 'Bolt11Invoice', inner: args })),
     BitcoinAddress: jest
       .fn()
-      .mockImplementation((args) => ({ tag: "BitcoinAddress", inner: args })),
+      .mockImplementation((args) => ({ tag: 'BitcoinAddress', inner: args })),
   },
   SdkEvent_Tags,
   PaymentMethod: {
@@ -185,4 +177,4 @@ module.exports = {
     Major: 4,
   },
   getSparkStatus: jest.fn().mockResolvedValue({ status: 0, lastUpdated: BigInt(0) }),
-}
+};

@@ -1,22 +1,22 @@
-import React from "react"
-import { ScrollView, View } from "react-native"
+import React from 'react';
+import { ScrollView, View } from 'react-native';
 
-import { Divider, makeStyles, useTheme } from "@rn-vui/themed"
+import { Divider, makeStyles, useTheme } from '@rn-vui/themed';
 
-import { radius } from "@app/rne-theme/radius"
-import { IconNamesType } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { SettingItemRow } from "@app/components/card-screen"
-import { IconHero } from "@app/components/icon-hero"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { useMigrationNextStep } from "@app/screens/account-migration/hooks"
-import { StepLayout } from "@app/components/step-layout"
-import { testProps } from "@app/utils/testProps"
-import { staticSurface } from "@app/rne-theme/surfaces"
+import { radius } from '@app/rne-theme/radius';
+import { IconNamesType } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { SettingItemRow } from '@app/components/card-screen';
+import { IconHero } from '@app/components/icon-hero';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { useMigrationNextStep } from '@app/screens/account-migration/hooks';
+import { StepLayout } from '@app/components/step-layout';
+import { testProps } from '@app/utils/testProps';
+import { staticSurface } from '@app/rne-theme/surfaces';
 
-const TOOLS_DIVIDER_WIDTH = 1
+const TOOLS_DIVIDER_WIDTH = 1;
 
-const TOOL_ICON_SIZE = 20
+const TOOL_ICON_SIZE = 20;
 
 /**
  * Follows the lightning-address step: that address is what every tool for incoming
@@ -24,40 +24,40 @@ const TOOL_ICON_SIZE = 20
  * accounts with an address get here, because only they walk through that step.
  */
 export const MigrationMerchantToolsScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
   /** Gated on the hook's own loading, as its contract asks: the destination reads
    *  hasResumableCheckpoint, which is false until the checkpoint query settles, so a tap
    *  landing before then routes a resuming user to the re-provision entry instead. */
-  const { goToNextStep, loading: nextStepLoading } = useMigrationNextStep()
+  const { goToNextStep, loading: nextStepLoading } = useMigrationNextStep();
 
-  const merchantToolsLL = LL.AccountMigration.merchantTools
+  const merchantToolsLL = LL.AccountMigration.merchantTools;
 
   const tools: { icon: IconNamesType; title: string; body: string }[] = [
     {
-      icon: "calculator",
+      icon: 'calculator',
       title: merchantToolsLL.terminalTitle(),
       body: merchantToolsLL.terminalBody(),
     },
     {
-      icon: "donation-button",
+      icon: 'donation-button',
       title: merchantToolsLL.donationTitle(),
       body: merchantToolsLL.donationBody(),
     },
     {
-      icon: "btcpay",
+      icon: 'btcpay',
       title: merchantToolsLL.btcpayTitle(),
       body: merchantToolsLL.btcpayBody(),
     },
     {
-      icon: "woocommerce",
+      icon: 'woocommerce',
       title: merchantToolsLL.woocommerceTitle(),
       body: merchantToolsLL.woocommerceBody(),
     },
-  ]
+  ];
 
   return (
     <StepLayout
@@ -66,7 +66,7 @@ export const MigrationMerchantToolsScreen: React.FC = () => {
           title={merchantToolsLL.cta()}
           onPress={goToNextStep}
           loading={nextStepLoading}
-          {...testProps("migration-merchant-tools-cta")}
+          {...testProps('migration-merchant-tools-cta')}
         />
       }
     >
@@ -79,7 +79,7 @@ export const MigrationMerchantToolsScreen: React.FC = () => {
 
       {/** Scrolls under a fixed hero so a long translation never pushes Got it off screen. */}
       <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
-        <View style={styles.toolsCard} {...testProps("migration-merchant-tools-card")}>
+        <View style={styles.toolsCard} {...testProps('migration-merchant-tools-card')}>
           {tools.map((tool, index) => (
             <React.Fragment key={tool.icon}>
               {index > 0 && (
@@ -102,8 +102,8 @@ export const MigrationMerchantToolsScreen: React.FC = () => {
         </View>
       </ScrollView>
     </StepLayout>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   scroll: {
@@ -117,7 +117,7 @@ const useStyles = makeStyles(({ colors }) => ({
   toolsCard: {
     ...staticSurface(colors),
     borderRadius: radius.default,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   toolsDivider: {
     marginHorizontal: 10,
@@ -127,4 +127,4 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: 0,
     paddingVertical: 4,
   },
-}))
+}));

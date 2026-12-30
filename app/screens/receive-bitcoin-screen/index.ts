@@ -1,1 +1,1 @@
-export * from "./receive-screen"
+export * from './receive-screen';

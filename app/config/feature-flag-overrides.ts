@@ -1,5 +1,5 @@
-import { createExternalStore, useExternalStore } from "@app/utils/external-store"
-import { loadJson, saveJson } from "@app/utils/storage"
+import { createExternalStore, useExternalStore } from '@app/utils/external-store';
+import { loadJson, saveJson } from '@app/utils/storage';
 
 /**
  * Developer-only overrides for the two self-custodial rollout flags.
@@ -20,113 +20,110 @@ import { loadJson, saveJson } from "@app/utils/storage"
 
 export const FlagOverride = {
   /** Honour whatever Remote Config resolved to. */
-  Default: "default",
-  On: "on",
-  Off: "off",
-} as const
+  Default: 'default',
+  On: 'on',
+  Off: 'off',
+} as const;
 
-export type FlagOverride = (typeof FlagOverride)[keyof typeof FlagOverride]
+export type FlagOverride = (typeof FlagOverride)[keyof typeof FlagOverride];
 
 export const FLAG_OVERRIDES: readonly FlagOverride[] = [
   FlagOverride.Default,
   FlagOverride.On,
   FlagOverride.Off,
-]
+];
 
 export type FeatureFlagOverrides = {
-  nonCustodialEnabled: FlagOverride
-  stableBalanceEnabled: FlagOverride
-}
+  nonCustodialEnabled: FlagOverride;
+  stableBalanceEnabled: FlagOverride;
+};
 
 const NO_OVERRIDES: FeatureFlagOverrides = Object.freeze({
   nonCustodialEnabled: FlagOverride.Default,
   stableBalanceEnabled: FlagOverride.Default,
-})
+});
 
-const OVERRIDES_KEY = "developerFeatureFlagOverrides"
+const OVERRIDES_KEY = 'developerFeatureFlagOverrides';
 
-const isSimulationAvailable = (): boolean => __DEV__
+const isSimulationAvailable = (): boolean => __DEV__;
 
 const isFlagOverride = (value: unknown): value is FlagOverride =>
-  FLAG_OVERRIDES.includes(value as FlagOverride)
+  FLAG_OVERRIDES.includes(value as FlagOverride);
 
 const isDefaulted = (overrides: FeatureFlagOverrides): boolean =>
   overrides.nonCustodialEnabled === FlagOverride.Default &&
-  overrides.stableBalanceEnabled === FlagOverride.Default
+  overrides.stableBalanceEnabled === FlagOverride.Default;
 
 const parseStored = (raw: unknown): FeatureFlagOverrides => {
-  if (!raw || typeof raw !== "object") return NO_OVERRIDES
+  if (!raw || typeof raw !== 'object') return NO_OVERRIDES;
   const { nonCustodialEnabled, stableBalanceEnabled } = raw as Partial<
     Record<keyof FeatureFlagOverrides, unknown>
-  >
+  >;
   if (!isFlagOverride(nonCustodialEnabled) || !isFlagOverride(stableBalanceEnabled)) {
-    return NO_OVERRIDES
+    return NO_OVERRIDES;
   }
-  const parsed = { nonCustodialEnabled, stableBalanceEnabled }
-  return isDefaulted(parsed) ? NO_OVERRIDES : parsed
-}
+  const parsed = { nonCustodialEnabled, stableBalanceEnabled };
+  return isDefaulted(parsed) ? NO_OVERRIDES : parsed;
+};
 
-const store = createExternalStore<FeatureFlagOverrides>(NO_OVERRIDES)
+const store = createExternalStore<FeatureFlagOverrides>(NO_OVERRIDES);
 
-export const subscribeToFeatureFlagOverrides = store.subscribe
+export const subscribeToFeatureFlagOverrides = store.subscribe;
 
 const getSnapshot = (): FeatureFlagOverrides =>
-  isSimulationAvailable() ? store.get() : NO_OVERRIDES
+  isSimulationAvailable() ? store.get() : NO_OVERRIDES;
 
 /**
  * Reads the stored overrides into memory. Called once at startup, before the flag
  * context first renders, so an override survives the reload that applies it.
  */
 export const hydrateFeatureFlagOverrides = async (): Promise<void> => {
-  if (!isSimulationAvailable()) return
-  store.set(parseStored(await loadJson(OVERRIDES_KEY)))
-}
+  if (!isSimulationAvailable()) return;
+  store.set(parseStored(await loadJson(OVERRIDES_KEY)));
+};
 
 export const setFeatureFlagOverride = (patch: Partial<FeatureFlagOverrides>): void => {
-  if (!isSimulationAvailable()) return
-  const current = store.get()
-  const next: FeatureFlagOverrides = { ...current, ...patch }
+  if (!isSimulationAvailable()) return;
+  const current = store.get();
+  const next: FeatureFlagOverrides = { ...current, ...patch };
   if (
     next.nonCustodialEnabled === current.nonCustodialEnabled &&
     next.stableBalanceEnabled === current.stableBalanceEnabled
   ) {
-    return
+    return;
   }
-  store.set(isDefaulted(next) ? NO_OVERRIDES : next)
+  store.set(isDefaulted(next) ? NO_OVERRIDES : next);
   // Best effort: losing the write costs the next launch its override, nothing more.
-  saveJson(OVERRIDES_KEY, store.get()).catch(() => {})
-}
+  saveJson(OVERRIDES_KEY, store.get()).catch(() => {});
+};
 
-export const getFeatureFlagOverrides = (): FeatureFlagOverrides => getSnapshot()
+export const getFeatureFlagOverrides = (): FeatureFlagOverrides => getSnapshot();
 
 export const useFeatureFlagOverrides = (): FeatureFlagOverrides =>
-  useExternalStore(store, getSnapshot)
+  useExternalStore(store, getSnapshot);
 
 /** Test seam: drops the in-memory overrides without touching storage. */
-export const resetFeatureFlagOverridesForTests = store.reset
+export const resetFeatureFlagOverridesForTests = store.reset;
 
 /** Applies one override to the value Remote Config resolved to. */
-export const applyFlagOverride = (
-  remoteValue: boolean,
-  override: FlagOverride,
-): boolean => {
-  if (override === FlagOverride.On) return true
-  if (override === FlagOverride.Off) return false
-  return remoteValue
-}
+export const applyFlagOverride = (remoteValue: boolean, override: FlagOverride): boolean => {
+  if (override === FlagOverride.On) return true;
+  if (override === FlagOverride.Off) return false;
+  return remoteValue;
+};
 
 export type SelfCustodialFlags = {
-  nonCustodialEnabled: boolean
-  stableBalanceEnabled: boolean
-}
+  nonCustodialEnabled: boolean;
+  stableBalanceEnabled: boolean;
+};
 
 /**
  * What Remote Config resolved to, plus whether the console has vouched for
  * `nonCustodialEnabled`. Omitted, it has.
  */
 export type RemoteSelfCustodialFlags = SelfCustodialFlags & {
-  isNonCustodialFlagSettled?: boolean
-}
+  isNonCustodialFlagSettled?: boolean;
+};
 
 /**
  * The two self-custodial rollout flags as the app should read them: each override
@@ -153,20 +150,20 @@ export const deriveSelfCustodialFlags = (
   const nonCustodialEnabled = applyFlagOverride(
     remote.nonCustodialEnabled,
     overrides.nonCustodialEnabled,
-  )
+  );
   const isNonCustodialVouchedFor =
     overrides.nonCustodialEnabled === FlagOverride.Default
       ? isNonCustodialFlagSettled && nonCustodialEnabled
-      : nonCustodialEnabled
+      : nonCustodialEnabled;
   const stableBalanceEnabled = applyFlagOverride(
     remote.stableBalanceEnabled,
     overrides.stableBalanceEnabled,
-  )
+  );
   return {
     nonCustodialEnabled,
     stableBalanceEnabled: isNonCustodialVouchedFor && stableBalanceEnabled,
-  }
-}
+  };
+};
 
 /** What `deriveSelfCustodialFlags` reads when nothing is overridden. */
-export const NO_FLAG_OVERRIDES: FeatureFlagOverrides = NO_OVERRIDES
+export const NO_FLAG_OVERRIDES: FeatureFlagOverrides = NO_OVERRIDES;

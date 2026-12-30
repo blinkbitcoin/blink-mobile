@@ -1,42 +1,42 @@
 export const ReceiveAssetMode = {
-  Bitcoin: "bitcoin",
-  Dollar: "dollar",
-} as const
+  Bitcoin: 'bitcoin',
+  Dollar: 'dollar',
+} as const;
 
-export type ReceiveAssetMode = (typeof ReceiveAssetMode)[keyof typeof ReceiveAssetMode]
+export type ReceiveAssetMode = (typeof ReceiveAssetMode)[keyof typeof ReceiveAssetMode];
 
 export const ReceiveRail = {
-  Lightning: "lightning",
-  Onchain: "onchain",
-} as const
+  Lightning: 'lightning',
+  Onchain: 'onchain',
+} as const;
 
-export type ReceiveRail = (typeof ReceiveRail)[keyof typeof ReceiveRail]
+export type ReceiveRail = (typeof ReceiveRail)[keyof typeof ReceiveRail];
 
 /**
  * Pending auto-convert, keyed by the full Bolt11 invoice. `attempts`
  * and `lastAttemptAtMs` drive the retry-with-cooldown policy.
  */
 export type PendingAutoConvert = {
-  paymentRequest: string
-  amountSats: number | undefined
-  createdAtMs: number
-  attempts: number
-  lastAttemptAtMs: number | undefined
-}
+  paymentRequest: string;
+  amountSats: number | undefined;
+  createdAtMs: number;
+  attempts: number;
+  lastAttemptAtMs: number | undefined;
+};
 
 export const AutoConvertStatus = {
-  Converted: "converted",
-  AlreadyConverted: "already-converted",
-  SkippedBelowMin: "skipped-below-min",
-  SkippedStableBalanceActive: "skipped-stable-balance-active",
+  Converted: 'converted',
+  AlreadyConverted: 'already-converted',
+  SkippedBelowMin: 'skipped-below-min',
+  SkippedStableBalanceActive: 'skipped-stable-balance-active',
   /** Nothing went out: it waits behind an earlier conversion that may have been lost, or
    *  for a new quote once the SDK refused its own as the price moved, so the wait is no
    *  attempt of its own, and is tried again once the wait is over. */
-  Deferred: "deferred",
-  Failed: "failed",
-} as const
+  Deferred: 'deferred',
+  Failed: 'failed',
+} as const;
 
-export type AutoConvertStatus = (typeof AutoConvertStatus)[keyof typeof AutoConvertStatus]
+export type AutoConvertStatus = (typeof AutoConvertStatus)[keyof typeof AutoConvertStatus];
 
 export type AutoConvertOutcome =
   /** With the conversion's own payment when the bridge names it, for the pairing. */
@@ -47,11 +47,11 @@ export type AutoConvertOutcome =
   | { status: typeof AutoConvertStatus.SkippedStableBalanceActive }
   /** With how long, at most, until it can go out. */
   | { status: typeof AutoConvertStatus.Deferred; retryAfterMs: number }
-  | { status: typeof AutoConvertStatus.Failed }
+  | { status: typeof AutoConvertStatus.Failed };
 
 /** Links a receive paymentId to the conversion paymentId performed for it. */
 export type AutoConvertPairing = {
-  receivePaymentId: string
-  conversionPaymentId: string
-  pairedAtMs: number
-}
+  receivePaymentId: string;
+  conversionPaymentId: string;
+  pairedAtMs: number;
+};

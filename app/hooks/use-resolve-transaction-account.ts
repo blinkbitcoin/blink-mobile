@@ -1,23 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { gql, useApolloClient } from "@apollo/client"
+import { gql, useApolloClient } from '@apollo/client';
 
 import {
   TransactionByIdForWalletQuery,
   TransactionOwnershipProbeQuery,
   useTransactionByIdForWalletLazyQuery,
   useTransactionOwnershipProbeLazyQuery,
-} from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { DefaultAccountId } from "@app/types/wallet"
-import { recordAppError } from "@app/utils/error-reporting"
-import KeyStoreWrapper from "@app/utils/storage/secureStorage"
-import { toastShow } from "@app/utils/toast"
-import { withTimeout } from "@app/utils/with-timeout"
+} from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { DefaultAccountId } from '@app/types/wallet';
+import { recordAppError } from '@app/utils/error-reporting';
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { toastShow } from '@app/utils/toast';
+import { withTimeout } from '@app/utils/with-timeout';
 
-import { useAccountRegistry } from "./use-account-registry"
-import { useAppConfig } from "./use-app-config"
+import { useAccountRegistry } from './use-account-registry';
+import { useAppConfig } from './use-app-config';
 
 gql`
   query transactionOwnershipProbe($first: Int) {
@@ -56,42 +56,42 @@ gql`
       }
     }
   }
-`
+`;
 
-export const OWNERSHIP_PROBE_TX_COUNT = 30
-const PROBE_TIMEOUT_MS = 6000
+export const OWNERSHIP_PROBE_TX_COUNT = 30;
+const PROBE_TIMEOUT_MS = 6000;
 
 /** Transport-level probe failure: "couldn't check", as opposed to "definitively absent". */
 export class ProbeNetworkError extends Error {
   constructor(message: string) {
-    super(message)
-    this.name = "ProbeNetworkError"
+    super(message);
+    this.name = 'ProbeNetworkError';
   }
 }
 
 const bearerContext = (token: string) => ({
   headers: { authorization: `Bearer ${token}` },
-})
+});
 
 type ProbeQueryResult<TData> = {
-  data?: TData
-  error?: { message: string; networkError?: unknown }
-}
+  data?: TData;
+  error?: { message: string; networkError?: unknown };
+};
 
 type ProbeExecutors = {
   probeOwnership: (options: {
-    variables: { first: number }
-    fetchPolicy: "no-cache"
-    errorPolicy: "all"
-    context?: ReturnType<typeof bearerContext>
-  }) => Promise<ProbeQueryResult<TransactionOwnershipProbeQuery>>
+    variables: { first: number };
+    fetchPolicy: 'no-cache';
+    errorPolicy: 'all';
+    context?: ReturnType<typeof bearerContext>;
+  }) => Promise<ProbeQueryResult<TransactionOwnershipProbeQuery>>;
   probeWallet: (options: {
-    variables: { walletId: string; txId: string }
-    fetchPolicy: "no-cache" | "network-only"
-    errorPolicy: "all"
-    context?: ReturnType<typeof bearerContext>
-  }) => Promise<ProbeQueryResult<TransactionByIdForWalletQuery>>
-}
+    variables: { walletId: string; txId: string };
+    fetchPolicy: 'no-cache' | 'network-only';
+    errorPolicy: 'all';
+    context?: ReturnType<typeof bearerContext>;
+  }) => Promise<ProbeQueryResult<TransactionByIdForWalletQuery>>;
+};
 
 /**
  * Checks whether `txid` belongs to the account behind `token` (or the active
@@ -107,38 +107,36 @@ export const probeAccountForTransaction = async ({
   probeWallet,
   timeoutMs = PROBE_TIMEOUT_MS,
 }: {
-  txid: string
-  token?: string
-  timeoutMs?: number
+  txid: string;
+  token?: string;
+  timeoutMs?: number;
 } & ProbeExecutors): Promise<{ found: boolean }> => {
-  const context = token ? bearerContext(token) : undefined
+  const context = token ? bearerContext(token) : undefined;
 
   const ownership = await withTimeout(
     probeOwnership({
       variables: { first: OWNERSHIP_PROBE_TX_COUNT },
-      fetchPolicy: "no-cache",
-      errorPolicy: "all",
+      fetchPolicy: 'no-cache',
+      errorPolicy: 'all',
       ...(context ? { context } : {}),
     }),
     timeoutMs,
-    "transaction ownership probe",
-  )
+    'transaction ownership probe',
+  );
 
-  const account = ownership.data?.me?.defaultAccount
+  const account = ownership.data?.me?.defaultAccount;
   if (!account) {
-    throw new ProbeNetworkError(
-      ownership.error?.message ?? "ownership probe returned no account",
-    )
+    throw new ProbeNetworkError(ownership.error?.message ?? 'ownership probe returned no account');
   }
 
   const recentIds = [
     ...account.pendingIncomingTransactions.map((tx) => tx.id),
     ...(account.transactions?.edges?.map((edge) => edge.node.id) ?? []),
-  ]
-  const foundInList = recentIds.includes(txid)
+  ];
+  const foundInList = recentIds.includes(txid);
 
   // Foreign account: the id-only list scan is enough — no cache to fill.
-  if (foundInList && token) return { found: true }
+  if (foundInList && token) return { found: true };
 
   // Active account (materialize into cache), or older than the list window:
   // ask each wallet directly. A GraphQL error without a transport error means
@@ -147,38 +145,38 @@ export const probeAccountForTransaction = async ({
     const result = await withTimeout(
       probeWallet({
         variables: { walletId: wallet.id, txId: txid },
-        fetchPolicy: token ? "no-cache" : "network-only",
-        errorPolicy: "all",
+        fetchPolicy: token ? 'no-cache' : 'network-only',
+        errorPolicy: 'all',
         ...(context ? { context } : {}),
       }),
       timeoutMs,
-      "transaction wallet probe",
-    )
+      'transaction wallet probe',
+    );
     if (result.data?.me?.defaultAccount?.walletById?.transactionById?.id === txid) {
-      return { found: true }
+      return { found: true };
     }
     if (result.error?.networkError) {
-      throw new ProbeNetworkError(result.error.message)
+      throw new ProbeNetworkError(result.error.message);
     }
   }
 
   // The list said the tx is there but no wallet returned it — report found so
   // the caller doesn't switch away; the screen's retry path covers the gap.
-  return { found: foundInList }
-}
+  return { found: foundInList };
+};
 
 const displayIdentifier = (profile: ProfileProps): string =>
   profile.hasUsername && profile.lnAddressHostname
     ? `${profile.identifier}@${profile.lnAddressHostname}`
-    : profile.identifier
+    : profile.identifier;
 
 export type ResolveTransactionAccountStatus =
-  | "idle"
-  | "resolving"
-  | "switching"
-  | "resolved"
-  | "notFound"
-  | "probeFailed"
+  | 'idle'
+  | 'resolving'
+  | 'switching'
+  | 'resolved'
+  | 'notFound'
+  | 'probeFailed';
 
 /**
  * Resolves which account on this device owns `txid` when the transaction is
@@ -197,58 +195,56 @@ export const useResolveTransactionAccount = ({
   hasTx,
   recipientUserId,
 }: {
-  txid: string
-  hasTx: boolean
-  recipientUserId?: string
+  txid: string;
+  hasTx: boolean;
+  recipientUserId?: string;
 }): { status: ResolveTransactionAccountStatus; retry: () => void } => {
-  const client = useApolloClient()
-  const isAuthed = useIsAuthed()
-  const { LL } = useI18nContext()
+  const client = useApolloClient();
+  const isAuthed = useIsAuthed();
+  const { LL } = useI18nContext();
   const {
     saveToken,
     appConfig: { token: activeToken },
-  } = useAppConfig()
-  const { setActiveAccountId } = useAccountRegistry()
-  const [probeOwnership] = useTransactionOwnershipProbeLazyQuery()
-  const [probeWallet] = useTransactionByIdForWalletLazyQuery()
+  } = useAppConfig();
+  const { setActiveAccountId } = useAccountRegistry();
+  const [probeOwnership] = useTransactionOwnershipProbeLazyQuery();
+  const [probeWallet] = useTransactionByIdForWalletLazyQuery();
 
-  const [status, setStatus] = useState<ResolveTransactionAccountStatus>("idle")
-  const [attempt, setAttempt] = useState(0)
+  const [status, setStatus] = useState<ResolveTransactionAccountStatus>('idle');
+  const [attempt, setAttempt] = useState(0);
   // Only read at toast time — kept out of the effect deps so a re-render (or
   // locale change) can't cancel an in-flight resolution.
-  const llRef = useRef(LL)
-  llRef.current = LL
-  const processedRef = useRef<{ txid: string; client: unknown; attempt: number } | null>(
-    null,
-  )
+  const llRef = useRef(LL);
+  llRef.current = LL;
+  const processedRef = useRef<{ txid: string; client: unknown; attempt: number } | null>(null);
   // Survives the post-switch Apollo client rebuild so the second pass knows a
   // switch already happened and must not trigger another one.
-  const switchedRef = useRef(false)
+  const switchedRef = useRef(false);
 
   const retry = useCallback(() => {
-    processedRef.current = null
-    switchedRef.current = false
-    setAttempt((current) => current + 1)
-  }, [])
+    processedRef.current = null;
+    switchedRef.current = false;
+    setAttempt((current) => current + 1);
+  }, []);
 
   useEffect(() => {
     if (hasTx) {
       // Settle on "resolved" even from "idle": callers treat a lingering
       // "idle" as still-resolving, which would spin forever when the tx is
       // only available outside the fragment cache (self-custodial memory).
-      setStatus("resolved")
-      return
+      setStatus('resolved');
+      return;
     }
 
     const alreadyProcessed =
       processedRef.current &&
       processedRef.current.txid === txid &&
       processedRef.current.client === client &&
-      processedRef.current.attempt === attempt
-    if (alreadyProcessed) return
-    processedRef.current = { txid, client, attempt }
+      processedRef.current.attempt === attempt;
+    if (alreadyProcessed) return;
+    processedRef.current = { txid, client, attempt };
 
-    let cancelled = false
+    let cancelled = false;
 
     /**
      * `alwaysRecord` because a ProbeNetworkError's class name matches the connectivity
@@ -257,15 +253,15 @@ export const useResolveTransactionAccount = ({
      * long-standing behaviour; only the reporting boundary changed.
      */
     const recordProbeError = (err: unknown) => {
-      if (err instanceof Error) recordAppError(err, { alwaysRecord: true })
-    }
+      if (err instanceof Error) recordAppError(err, { alwaysRecord: true });
+    };
 
     const run = async () => {
       // Consume the switch marker up front: this pass either resolves the tx
       // under the newly-active account or fails — it never switches again.
-      const continuingAfterSwitch = switchedRef.current
-      switchedRef.current = false
-      setStatus(continuingAfterSwitch ? "switching" : "resolving")
+      const continuingAfterSwitch = switchedRef.current;
+      switchedRef.current = false;
+      setStatus(continuingAfterSwitch ? 'switching' : 'resolving');
 
       if (isAuthed) {
         try {
@@ -273,53 +269,53 @@ export const useResolveTransactionAccount = ({
             txid,
             probeOwnership,
             probeWallet,
-          })
-          if (cancelled) return
+          });
+          if (cancelled) return;
           if (active.found) {
-            setStatus("resolved")
-            return
+            setStatus('resolved');
+            return;
           }
         } catch (err) {
-          if (cancelled) return
-          recordProbeError(err)
-          setStatus("probeFailed")
-          return
+          if (cancelled) return;
+          recordProbeError(err);
+          setStatus('probeFailed');
+          return;
         }
       }
 
       if (continuingAfterSwitch) {
         // We already switched to the profile that reported this tx and it is
         // gone on the second look — stop rather than probing/switching again.
-        setStatus("probeFailed")
-        return
+        setStatus('probeFailed');
+        return;
       }
 
-      let profiles: ProfileProps[] = []
+      let profiles: ProfileProps[] = [];
       try {
-        profiles = await KeyStoreWrapper.getSessionProfiles()
+        profiles = await KeyStoreWrapper.getSessionProfiles();
       } catch (err) {
-        recordProbeError(err)
+        recordProbeError(err);
       }
-      if (cancelled) return
+      if (cancelled) return;
 
       const foreign = profiles.filter(
         (profile) => Boolean(profile.token) && profile.token !== activeToken,
-      )
+      );
       if (foreign.length === 0) {
-        setStatus("notFound")
-        return
+        setStatus('notFound');
+        return;
       }
 
       // With a payload hint we can resolve with a single probe; fall back to
       // scanning the remaining profiles only if the hint misses.
       const hinted = recipientUserId
         ? foreign.filter((profile) => profile.userId === recipientUserId)
-        : []
+        : [];
       const batches = hinted.length
         ? [hinted, foreign.filter((profile) => !hinted.includes(profile))]
-        : [foreign]
+        : [foreign];
 
-      let sawProbeFailure = false
+      let sawProbeFailure = false;
       for (const batch of batches) {
         const results = await Promise.allSettled(
           batch.map(async (profile) => ({
@@ -333,66 +329,66 @@ export const useResolveTransactionAccount = ({
               })
             ).found,
           })),
-        )
-        if (cancelled) return
+        );
+        if (cancelled) return;
 
         const failures = results.filter(
-          (result): result is PromiseRejectedResult => result.status === "rejected",
-        )
-        failures.forEach((failure) => recordProbeError(failure.reason))
-        sawProbeFailure = sawProbeFailure || failures.length > 0
+          (result): result is PromiseRejectedResult => result.status === 'rejected',
+        );
+        failures.forEach((failure) => recordProbeError(failure.reason));
+        sawProbeFailure = sawProbeFailure || failures.length > 0;
 
         const hits = results.filter(
           (
             result,
           ): result is PromiseFulfilledResult<{
-            profile: ProfileProps
-            found: boolean
-          }> => result.status === "fulfilled" && result.value.found,
-        )
+            profile: ProfileProps;
+            found: boolean;
+          }> => result.status === 'fulfilled' && result.value.found,
+        );
 
         if (hits.length === 1) {
-          const { profile } = hits[0].value
-          switchedRef.current = true
-          setStatus("switching")
+          const { profile } = hits[0].value;
+          switchedRef.current = true;
+          setStatus('switching');
           try {
-            await saveToken(profile.token)
+            await saveToken(profile.token);
           } catch (err) {
-            switchedRef.current = false
-            if (cancelled) return
-            recordProbeError(err)
-            setStatus("probeFailed")
-            return
+            switchedRef.current = false;
+            if (cancelled) return;
+            recordProbeError(err);
+            setStatus('probeFailed');
+            return;
           }
-          setActiveAccountId(DefaultAccountId.Custodial)
+          setActiveAccountId(DefaultAccountId.Custodial);
           // Toast only once the switch has actually persisted.
           toastShow({
-            type: "success",
+            type: 'success',
             message: (translations) =>
               translations.TransactionDetailScreen.switchedForPayment({
                 identifier: displayIdentifier(profile),
               }),
             LL: llRef.current,
-          })
+          });
           // The token change rebuilds the Apollo client; the effect re-runs
           // under the new client and materializes the tx via the active path.
-          return
+          return;
         }
         if (hits.length > 1) {
           // A tx lives in exactly one account — duplicate hits mean the data
           // cannot be trusted, so never switch on it.
-          setStatus("probeFailed")
-          return
+          setStatus('probeFailed');
+          return;
         }
       }
 
-      setStatus(sawProbeFailure ? "probeFailed" : "notFound")
-    }
+      setStatus(sawProbeFailure ? 'probeFailed' : 'notFound');
+    };
 
-    run()
+    run();
     return () => {
-      cancelled = true
-    }
+      cancelled = true;
+    };
   }, [
     txid,
     hasTx,
@@ -405,7 +401,7 @@ export const useResolveTransactionAccount = ({
     probeWallet,
     saveToken,
     setActiveAccountId,
-  ])
+  ]);
 
-  return { status, retry }
-}
+  return { status, retry };
+};

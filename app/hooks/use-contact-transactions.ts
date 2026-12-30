@@ -1,21 +1,21 @@
-import * as React from "react"
+import * as React from 'react';
 
-import { useFocusEffect } from "@react-navigation/native"
+import { useFocusEffect } from '@react-navigation/native';
 
-import { type NormalizedTransaction } from "@app/types/transaction"
+import { type NormalizedTransaction } from '@app/types/transaction';
 
-import { useContacts } from "./use-contacts"
+import { useContacts } from './use-contacts';
 
 type ContactTransactionsResult = {
-  transactions: NormalizedTransaction[]
-  isLoading: boolean
-  hasError: boolean
-  loadMore: () => void
-}
+  transactions: NormalizedTransaction[];
+  isLoading: boolean;
+  hasError: boolean;
+  loadMore: () => void;
+};
 
 const dedupeById = (transactions: NormalizedTransaction[]): NormalizedTransaction[] => [
   ...new Map(transactions.map((tx) => [tx.id, tx])).values(),
-]
+];
 
 /**
  * Pages a contact's transactions through whichever contact adapter is active, so the
@@ -28,32 +28,32 @@ export const useContactTransactions = (
   paymentIdentifier: string,
   isEnabled: boolean,
 ): ContactTransactionsResult => {
-  const { getTransactions } = useContacts()
+  const { getTransactions } = useContacts();
 
-  const [transactions, setTransactions] = React.useState<NormalizedTransaction[]>([])
-  const [cursor, setCursor] = React.useState<string | null>(null)
-  const [hasLoaded, setHasLoaded] = React.useState(false)
-  const [hasError, setHasError] = React.useState(false)
+  const [transactions, setTransactions] = React.useState<NormalizedTransaction[]>([]);
+  const [cursor, setCursor] = React.useState<string | null>(null);
+  const [hasLoaded, setHasLoaded] = React.useState(false);
+  const [hasError, setHasError] = React.useState(false);
 
   /**
    * A ref, not state: `onEndReached` can fire twice before React re-renders, and a state
    * flag would still read stale on the second call and fetch the same page twice.
    */
-  const isLoadingMoreRef = React.useRef(false)
+  const isLoadingMoreRef = React.useRef(false);
 
   /**
    * Bumped every time the first page is re-read. A `loadMore` still in flight from before
    * that read belongs to a cursor that no longer exists, so it compares the generation it
    * captured and drops its answer instead of appending a stale page.
    */
-  const generationRef = React.useRef(0)
+  const generationRef = React.useRef(0);
 
   /**
    * Mirrors how much is on screen so a rejected page can tell whether the reader has
    * something to lose. Read from callbacks that must not re-run when the list grows.
    */
-  const loadedCountRef = React.useRef(0)
-  loadedCountRef.current = transactions.length
+  const loadedCountRef = React.useRef(0);
+  loadedCountRef.current = transactions.length;
 
   /**
    * Whatever is loaded belongs to the contact it was read for. Pointing the hook at a new
@@ -64,15 +64,15 @@ export const useContactTransactions = (
    * later: a page resolving in between would otherwise still pass for current and land on
    * the contact that replaced it.
    */
-  const loadedIdentifierRef = React.useRef(paymentIdentifier)
+  const loadedIdentifierRef = React.useRef(paymentIdentifier);
   if (loadedIdentifierRef.current !== paymentIdentifier) {
-    loadedIdentifierRef.current = paymentIdentifier
-    generationRef.current += 1
-    isLoadingMoreRef.current = false
-    setTransactions([])
-    setCursor(null)
-    setHasLoaded(false)
-    setHasError(false)
+    loadedIdentifierRef.current = paymentIdentifier;
+    generationRef.current += 1;
+    isLoadingMoreRef.current = false;
+    setTransactions([]);
+    setCursor(null);
+    setHasLoaded(false);
+    setHasError(false);
   }
 
   /**
@@ -88,39 +88,39 @@ export const useContactTransactions = (
    */
   useFocusEffect(
     React.useCallback(() => {
-      if (!isEnabled) return undefined
+      if (!isEnabled) return undefined;
 
-      generationRef.current += 1
-      isLoadingMoreRef.current = false
+      generationRef.current += 1;
+      isLoadingMoreRef.current = false;
 
-      let isActive = true
-      setHasError(false)
+      let isActive = true;
+      setHasError(false);
       getTransactions(paymentIdentifier)
         .then((page) => {
-          if (!isActive) return
-          setTransactions(page.transactions)
-          setCursor(page.nextCursor)
+          if (!isActive) return;
+          setTransactions(page.transactions);
+          setCursor(page.nextCursor);
         })
         .catch(() => {
-          if (isActive) setHasError(true)
+          if (isActive) setHasError(true);
         })
         .finally(() => {
-          if (isActive) setHasLoaded(true)
-        })
+          if (isActive) setHasLoaded(true);
+        });
 
       return () => {
-        isActive = false
-      }
+        isActive = false;
+      };
     }, [isEnabled, paymentIdentifier, getTransactions]),
-  )
+  );
 
-  const canLoadMore = isEnabled && cursor !== null
+  const canLoadMore = isEnabled && cursor !== null;
 
   const loadMore = React.useCallback(() => {
-    if (!canLoadMore || isLoadingMoreRef.current) return
+    if (!canLoadMore || isLoadingMoreRef.current) return;
 
-    const generation = generationRef.current
-    isLoadingMoreRef.current = true
+    const generation = generationRef.current;
+    isLoadingMoreRef.current = true;
 
     getTransactions(paymentIdentifier, cursor)
       /**
@@ -129,9 +129,9 @@ export const useContactTransactions = (
        * while adding a flag that a re-run can leave stuck in the wrong position.
        */
       .then((page) => {
-        if (generation !== generationRef.current) return
-        setTransactions((previous) => dedupeById([...previous, ...page.transactions]))
-        setCursor(page.nextCursor)
+        if (generation !== generationRef.current) return;
+        setTransactions((previous) => dedupeById([...previous, ...page.transactions]));
+        setCursor(page.nextCursor);
       })
       /**
        * A page that fails leaves the cursor untouched and the list intact, so the reader
@@ -142,13 +142,13 @@ export const useContactTransactions = (
        * retry either, so that failure is reported instead of swallowed.
        */
       .catch(() => {
-        if (generation !== generationRef.current) return
-        if (loadedCountRef.current === 0) setHasError(true)
+        if (generation !== generationRef.current) return;
+        if (loadedCountRef.current === 0) setHasError(true);
       })
       .finally(() => {
-        if (generation === generationRef.current) isLoadingMoreRef.current = false
-      })
-  }, [canLoadMore, cursor, getTransactions, paymentIdentifier])
+        if (generation === generationRef.current) isLoadingMoreRef.current = false;
+      });
+  }, [canLoadMore, cursor, getTransactions, paymentIdentifier]);
 
   /**
    * A page can come back with nothing for this contact and still leave more history to
@@ -162,23 +162,23 @@ export const useContactTransactions = (
    * up early would claim the contact has no transactions while history is still unread,
    * and an empty list leaves the reader no scroll to resume the search with.
    */
-  const hasNothingToScroll = transactions.length === 0 && cursor !== null
+  const hasNothingToScroll = transactions.length === 0 && cursor !== null;
 
   React.useEffect(() => {
-    if (hasNothingToScroll) loadMore()
-  }, [hasNothingToScroll, loadMore])
+    if (hasNothingToScroll) loadMore();
+  }, [hasNothingToScroll, loadMore]);
 
   /**
    * Still loading while it has nothing to show and more to read, so the reader sees the
    * search continue rather than an empty state that is about to be replaced.
    */
-  const hasSettled = hasLoaded && !hasNothingToScroll
-  const isLoadingFirstPage = isEnabled && !hasSettled
+  const hasSettled = hasLoaded && !hasNothingToScroll;
+  const isLoadingFirstPage = isEnabled && !hasSettled;
 
   return {
     transactions,
     isLoading: isLoadingFirstPage,
     hasError,
     loadMore,
-  }
-}
+  };
+};

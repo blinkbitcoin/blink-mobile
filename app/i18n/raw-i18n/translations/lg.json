@@ -134,11 +134,7 @@
             "question": "Kale Bitcoin kye kyi ddala?",
             "text": "Bitcoin is ssente za digito. \n\nKisobola okukyusibwa amangu ddala era mu ngeri ey’obukuumi wakati w’abantu bonna ababiri mu nsi — nga tekyetaagisa bbanka oba kkampuni endala yonna ey’ebyensimbi wakati.",
             "title": "Kale Bitcoin kye kyi ddala?",
-            "answers": [
-              "Ssente za digito",
-              "Akatambi k'omuzanyo",
-              "Katuni ey'eniyisa empya"
-            ],
+            "answers": ["Ssente za digito", "Akatambi k'omuzanyo", "Katuni ey'eniyisa empya"],
             "feedback": [
               "Kituufu. Wakafuna “sat” 1!",
               "Si kituufu, tukusaba oddemu ogezeeko neera.",
@@ -164,11 +160,7 @@
             "question": "Bitcoins ziri ludda wa?",
             "text": "Bitcoin ngeri mpya ya ssente. Kiyinza okukozesebwa omuntu yenna, essaawa yonna -- wonna mu nsi.\n\nTesibiddwa ku gavumenti oba ekitundu ekigere (nga Doola za Amerika). Era tewali ssente za mpapula, ssente za kyuma oba kaadi z’obuveera.\n\nBuli kimu kya digito 100%. Bitcoin mutimbagano gwa kompyuta ezikola ku yintaneeti.\n\nBitcoin yo eddukanyizibwa mangu ne sofutiweeya ku simu egenda ku yintaneeti oba kompyuta yo!",
             "title": "Bitcoins ziri ludda wa?",
-            "answers": [
-              "Ku mutimbagano",
-              "Ku mwezi",
-              "Ku akawunti ya Bbanka eya wakati"
-            ],
+            "answers": ["Ku mutimbagano", "Ku mwezi", "Ku akawunti ya Bbanka eya wakati"],
             "feedback": [
               "Kituufu. Waakafuna sata endala 5.",
               "Si kituufu. Bulungi... waakiri tekinnatuuka ;)",
@@ -639,11 +631,7 @@
             "question": "Ku bino wammanga kiriwa SSI tterekero ddungi ery’omuwendo olw’obuzibu bwayo obw’okugabanyizibwamu mu ngeri ennyangu olw’obusuubuzi obwa bulijjo",
             "text": "Obusobozi bw’okugabanya ekirungi mpisa nkulu nnyo okusobola okuba etterekero eddungi ery’omuwendo.\n\nTeebereza olina ssente za doola 100 ng’oyagala okugula ekipapula kya ggaamu ekigula ssente 10. Obuwanguzi bw’obusuubuzi businziira ku mutunzi okuba n’enkyukakyuka ya doola 99.90 esangibwa mu kaseera ako.\n\nMu bitundu omuli eby’obusuubuzi ebingi, obusobozi bw’okugabanya ekirungi mu bungi obutono kisobozesa okuwanyisiganya mu ngeri entuufu era kiyinza okwanguyirwa okukozesa mu nkolagana ya buli lunaku.\n\nBitcoin ya mugaso nnyo mu nsonga eno, kubanga esobola okugabanyizibwamu okutuuka ku bukadde kikumi ku yuniti n’etambuzibwa mu bungi obutonotono era obutuufu.\n\nSsente za Fiat zitera okugabanyizibwamu okutuuka ku nkyukakyuka mu waleti, ezirina obusobozi obutono obw’okugula, ekifuula fiat okugabanyizibwamu ekimala mu nkola.\n\nZaabu, wadde nga mu mubiri, ayinza okuba omuzibu okukozesa mu bungi obutono mu busuubuzi obwa bulijjo.\n",
             "title": "Ekintu kirina kuba nga kyangu okugabanyaamu",
-            "answers": [
-              "Zaabu",
-              "Bitcoin",
-              "Ssente za Fiat"
-            ],
+            "answers": ["Zaabu", "Bitcoin", "Ssente za Fiat"],
             "feedback": [
               "Oli mutuufu. Zaabu kizibu okugabanya mu bungi obutono ku busuubuzi obwa bulijjo. Obadde okimanyi nti zaabu abadde akozesebwa ng’etterekero ly’omuwendo okumala enkumi n’enkumi z’emyaka olw’obutalabikalabika n’okuwangaala",
               "Bambi, naye ekyo si kituufu nnyo. Bitcoin egabanyizibwamu nnyo mu butundu bwaayo obuyitibwa ‘satoshi’, era esobola n’okugabanyizibwamu milli-satoshis (1/1000 ya satoshi) ku Lightning Network",
@@ -654,11 +642,7 @@
             "question": "Kiki ekisinga obukulu mu terekero ery'omuwendo",
             "text": "Eterekero eddungi ery’omuwendo lirina okuba n’ensasanya ntono, oba okuba nga ya bbula.\n\nKino kiri bwe kityo kubanga ebbula liyinza okuleeta omugaso, anti abantu batera okwagala ebintu ebitali bimu oba ebizibu okufuna. Okugeza Bitcoin ekoleddwa okuba ne yuniti ezitakka wansi wa bukadde 21, ekiwa buli nnannyini yo ebitundu ebimanyiddwa ku buli kikumi ku muwendo gwonna ogusoboka.\n\nOkwawukanako n’ekyo, okugabibwa kwa zaabu kuyinza okweyongera okuyita mu nkola empya ez’okusima, era ssente za fiat zitera okubeera n’ebbeeyi y’ebintu okulinnya, ekivaako omuwendo okukendeera okumala ekiseera.\n",
             "title": "Ekigulibwa ssente kiteekwa okuba nga tekilabika labika",
-            "answers": [
-              "Ebbula",
-              "Obunji",
-              "Okwanguyirwa okufulumya"
-            ],
+            "answers": ["Ebbula", "Obunji", "Okwanguyirwa okufulumya"],
             "feedback": [
               "Tuyozaayoza nnyo! Oli mutuufu. Obadde okimanyi nti wajja kubaawo bitcoins ezitassukka obukadde 21 zokka ezigenda okusaasaanyizibwa, ekigifuula eky’obugagga eky’ebbula era eky’omuwendo",
               "Bambi, naye obungi si y’engeri esinga obukulu eri etterekero ly’omuwendo. Omukisa omulungi omulundi oguddako",
@@ -1409,11 +1393,7 @@
             "question": "Kitwala bbanga ki okusasula okutwalibwa ng’obukuumi ku Lightning Network",
             "text": "Mu mutimbagano gwa Bitcoin, emirimu gikuŋŋaanyizibwa wamu mu bulooka, era bulooka empya zongerwa ku blockchain nga buli luvannyuma lwa ddakiika 10. Okusasula bwe kukolebwa nga okozesa Bitcoin, kutwalibwa ng’obukuumi oluvannyuma lw’okukakasibwa bulooka mukaaga, oba essaawa nga emu.\n\nKu Lightning Network, okusasula tekulina kulinda kukakasa bulooka okutwalibwa ng’obukuumi. Wabula, zibeera za mangu era zimalirizibwa omulundi gumu mu sikonda ntono.\n\nKino kisobozesa okukozesa Lightning Network okukola emirimu gy’okutunda, okusasula okuva ku muntu omu, oba embeera endala yonna gy’olina okusasula mu bwangu.\n",
             "title": "Ensasula za Kagwirawo",
-            "answers": [
-              "Ensonga ya butikitiki",
-              "Eddakiika 10",
-              "Essaawa 1"
-            ],
+            "answers": ["Ensonga ya butikitiki", "Eddakiika 10", "Essaawa 1"],
             "feedback": [
               "Kituufu! Kino kifuula Lightning Network eky’okulonda ekirungi ennyo mu mbeera nga weetaaga okusasula amangu, gamba ng’okutunda ebintu mu katale oba okusasula okuva ku muntu waffe",
               "Si kituufu! Ku mutimbagano gwa Bitcoin, emirimu gikuŋŋaanyizibwa mu bulooka ezigattibwa ku blockchain nga buli luvannyuma lwa ddakiika 10. Wabula ku mukutu gwa  Lightning Network, okusasula tekyetaagisa kulinda kukakasa bulooka okutwalibwa ng’obukuumi. Gezaako nate",
@@ -1599,11 +1579,7 @@
             "question": "Kituufu okugamba nti ebintu bya bitcoin bivuddeko okutwalira awamu okweyongera kw’ebikolwa by’obumenyi bw’amateeka",
             "text": "Bitcoin kikozesebwa ekitaliimu ludda mu kuwaanyisiganya omuwendo, era tekirina nzikiriza, ndowooza oba mpisa za butonde. Amakulu gaayo gasalibwawo engeri gye gakozesebwamu. Si kituufu okugamba nti ebintu bya bitcoin bivuddeko okutwalira awamu okweyongera kw’ebikolwa by’obumenyi bw’amateeka.\n\nObumenyi bw’amateeka tebusibuka mu kufuna bikozesebwa, wabula buva mu mbeera z’omuntu kinnoomu. Singa bitcoin eba ya mugaso, esobola okukozesebwa omuntu yenna, omuli n’abamenyi b’amateeka. Bwe kiba nga tekirina mugaso, tekiyinza kukozesebwa muntu yenna, nga mw’otwalidde n’abamenyi b’amateeka.\n\nNga Parker Lewis bwe yagamba nti, \"Tewali kintu kyonna kya buzaale ku bikozesebwa ebikozesebwa okwanguyiza emisango ekigifuula emisango ku bwabyo. Wadde nga gikozesebwa mu bumenyi bw'amateeka, tewali muntu yenna asaba kuwera nguudo, yintaneeti, mail, n'ebirala.\"\n",
             "title": "Bitcoin ya bamenyi b'amateeka",
-            "answers": [
-              "Nedda",
-              "Yee",
-              "Kisinziira ku mbeera z’omuntu kinnoomu"
-            ],
+            "answers": ["Nedda", "Yee", "Kisinziira ku mbeera z’omuntu kinnoomu"],
             "feedback": [
               "Gyebaleko! Okizudde bulungi nti si kituufu okugamba nti ebintu bya bitcoin bivuddeko okutwalira awamu okweyongera kw’ebikolwa by’obumenyi bw’amateeka.",
               "Ndaba oli muwagizi wa mitwe gya mawulire egy’amaanyi n’okubuuka okutuuka ku nkomerero. Ebyembi, ekyo tekisinziira mu butuufu",
@@ -4278,12 +4254,12 @@
     "title": "Eno ye akawunti etakuumibwa",
     "body": "Okumanya ebisingawo, soma blog yaffe",
     "cta": "Soma"
-    },
+  },
   "StaleCloudBundleBulletin": {
     "title": "Zza obuggya kkopi yo ey'omu kire",
     "body": "Ekipakiti kyo eky'obwangu mu {provider} kikadde. Koppa akawunti yo nate okukizza obuggya.",
     "cta": "Koppa nate"
-    },
+  },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Tewannabaawo kipakiti kya bwangu. Kikolebwa oluvannyuma lw'okusasula kwo okusooka.",
     "exportFailed": "Tetusobodde kuwanula kipakiti kya bwangu."

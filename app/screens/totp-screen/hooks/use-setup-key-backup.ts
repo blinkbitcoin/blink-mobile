@@ -1,32 +1,32 @@
-import { useCallback } from "react"
-import { Platform, Share } from "react-native"
+import { useCallback } from 'react';
+import { Platform, Share } from 'react-native';
 
-import { authenticatorAccountLabel, compactSetupKey } from "@app/components/totp-export"
-import { useTotpRegistrationScreenQuery } from "@app/graphql/generated"
-import { useAppConfig } from "@app/hooks"
-import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { TranslationFunctions } from "@app/i18n/i18n-types"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { SetupKeyBackupOption } from "@app/types/two-factor-enforcement"
-import { logSetupKeyBackupOptionSelected } from "@app/utils/analytics"
+import { authenticatorAccountLabel, compactSetupKey } from '@app/components/totp-export';
+import { useTotpRegistrationScreenQuery } from '@app/graphql/generated';
+import { useAppConfig } from '@app/hooks';
+import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { TranslationFunctions } from '@app/i18n/i18n-types';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { SetupKeyBackupOption } from '@app/types/two-factor-enforcement';
+import { logSetupKeyBackupOptionSelected } from '@app/utils/analytics';
 import {
   CredentialError,
   CredentialSaveResult,
   savePasswordCredential,
   setupKeyCredentialName,
-} from "@app/utils/credential-manager"
-import { reportError } from "@app/utils/error-logging"
-import { toastShow } from "@app/utils/toast"
+} from '@app/utils/credential-manager';
+import { reportError } from '@app/utils/error-logging';
+import { toastShow } from '@app/utils/toast';
 
 type SetupKeyBackup = {
-  saveToPasswordManager: () => Promise<void>
+  saveToPasswordManager: () => Promise<void>;
   /** Whether the system's save sheet takes the key, as on Android, rather than the share
    *  sheet. */
-  canRaiseSaveSheet: boolean
+  canRaiseSaveSheet: boolean;
   /** Reports a copy of the key for a manual backup. */
-  reportManualCopy: () => void
-}
+  reportManualCopy: () => void;
+};
 
 /** What a save that did not land says, as the self-custodial backup says it: nothing for
  *  a user who declined the sheet. */
@@ -36,24 +36,24 @@ const showSaveErrorToast = (
 ): void => {
   switch (result.error) {
     case CredentialError.UserCancelled:
-      return
+      return;
     case CredentialError.NoProvider:
     case CredentialError.Unsupported:
-      toastShow({ message: LL.AuthenticatorOnboarding.passwordManagerUnavailable(), LL })
-      return
+      toastShow({ message: LL.AuthenticatorOnboarding.passwordManagerUnavailable(), LL });
+      return;
     case CredentialError.Unknown:
-      reportError("Setup key password manager save", result.cause ?? result.error)
+      reportError('Setup key password manager save', result.cause ?? result.error);
       toastShow({
         message: LL.BackupScreen.BackupMethod.passwordManagerBackupFailed(),
         LL,
-      })
-      return
+      });
+      return;
     default: {
-      const _exhaustive: never = result.error
-      throw new Error(`Unknown credential error: ${_exhaustive}`)
+      const _exhaustive: never = result.error;
+      throw new Error(`Unknown credential error: ${_exhaustive}`);
     }
   }
-}
+};
 
 /**
  * The ways to keep a new authenticator's setup key off this phone: a password manager, or
@@ -67,16 +67,16 @@ const showSaveErrorToast = (
 export const useSetupKeyBackup = ({
   secret,
   userId,
-}: RootStackParamList["totpRegistrationBackup"]): SetupKeyBackup => {
-  const { LL } = useI18nContext()
+}: RootStackParamList['totpRegistrationBackup']): SetupKeyBackup => {
+  const { LL } = useI18nContext();
   /** The username, read from the cache the setup key's screen filled, named as the
    *  authenticator's entry names it. */
-  const { data } = useTotpRegistrationScreenQuery()
-  const account = authenticatorAccountLabel({ id: userId, username: data?.me?.username })
+  const { data } = useTotpRegistrationScreenQuery();
+  const account = authenticatorAccountLabel({ id: userId, username: data?.me?.username });
   const {
     appConfig: { galoyInstance },
-  } = useAppConfig()
-  const canRaiseSaveSheet = Platform.OS === "android"
+  } = useAppConfig();
+  const canRaiseSaveSheet = Platform.OS === 'android';
 
   /** The key with the account it is for, so the entry the user saves says which one it
    *  is. */
@@ -87,45 +87,45 @@ export const useSetupKeyBackup = ({
           account,
           key: compactSetupKey(secret),
         }),
-      })
+      });
     } catch (err) {
-      reportError("Setup key share", err)
+      reportError('Setup key share', err);
     }
-  }, [account, secret, LL])
+  }, [account, secret, LL]);
 
   /** Saved as a password whose username names the account, its instance outside
    *  production, and what it is for, apart from the wallet backups the same manager may
    *  hold, and whose password is the key as an authenticator takes it in. */
   const save = useCallback(async () => {
-    logSetupKeyBackupOptionSelected({ option: SetupKeyBackupOption.PasswordManager })
+    logSetupKeyBackupOptionSelected({ option: SetupKeyBackupOption.PasswordManager });
     if (!canRaiseSaveSheet) {
-      await share()
-      return
+      await share();
+      return;
     }
     const result = await savePasswordCredential(
       setupKeyCredentialName(account, galoyInstance),
       compactSetupKey(secret),
-    )
+    );
     if (!result.success) {
-      showSaveErrorToast(result, LL)
-      return
+      showSaveErrorToast(result, LL);
+      return;
     }
     toastShow({
       message: LL.BackupScreen.BackupMethod.passwordManagerBackupSaved(),
-      type: "success",
+      type: 'success',
       LL,
-    })
-  }, [canRaiseSaveSheet, account, galoyInstance, secret, LL, share])
+    });
+  }, [canRaiseSaveSheet, account, galoyInstance, secret, LL, share]);
 
   /** A second tap while the sheet is coming up would raise another. */
-  const { run } = useInFlightGuard()
+  const { run } = useInFlightGuard();
   const saveToPasswordManager = useCallback(async () => {
-    await run(save)
-  }, [run, save])
+    await run(save);
+  }, [run, save]);
 
   const reportManualCopy = useCallback(() => {
-    logSetupKeyBackupOptionSelected({ option: SetupKeyBackupOption.ManualCopy })
-  }, [])
+    logSetupKeyBackupOptionSelected({ option: SetupKeyBackupOption.ManualCopy });
+  }, []);
 
-  return { saveToPasswordManager, canRaiseSaveSheet, reportManualCopy }
-}
+  return { saveToPasswordManager, canRaiseSaveSheet, reportManualCopy };
+};

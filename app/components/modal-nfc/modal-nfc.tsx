@@ -1,142 +1,135 @@
-import * as React from "react"
-import { Alert, Pressable, View } from "react-native"
-import Modal from "react-native-modal"
-import NfcManager, { Ndef, NdefRecord, NfcTech } from "react-native-nfc-manager"
-import { SafeAreaView } from "react-native-safe-area-context"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
+import * as React from 'react';
+import { Alert, Pressable, View } from 'react-native';
+import Modal from 'react-native-modal';
+import NfcManager, { Ndef, NdefRecord, NfcTech } from 'react-native-nfc-manager';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
 
-import { LNURL_DOMAINS } from "@app/config"
+import { LNURL_DOMAINS } from '@app/config';
 import {
   WalletCurrency,
   useAccountDefaultWalletLazyQuery,
   useScanningQrCodeScreenQuery,
-} from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { usePriceConversion } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { parseDestination } from "@app/screens/send-bitcoin-screen/payment-destination"
+} from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { usePriceConversion } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { parseDestination } from '@app/screens/send-bitcoin-screen/payment-destination';
 import {
   DestinationDirection,
   ReceiveDestination,
-} from "@app/screens/send-bitcoin-screen/payment-destination/index.types"
-import { WalletAmount, toUsdMoneyAmount } from "@app/types/amounts"
-import { logParseDestinationResult } from "@app/utils/analytics"
-import { isIOS } from "@rn-vui/base"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+} from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
+import { WalletAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { logParseDestinationResult } from '@app/utils/analytics';
+import { isIOS } from '@rn-vui/base';
+import { Text, makeStyles, useTheme } from '@rn-vui/themed';
 
-import { GaloySecondaryButton } from "../atomic/galoy-secondary-button"
+import { GaloySecondaryButton } from '../atomic/galoy-secondary-button';
 
 export const ModalNfc: React.FC<{
-  isActive: boolean
-  setIsActive: (arg: boolean) => void
-  settlementAmount?: WalletAmount<WalletCurrency>
-  receiveViaNFC: (destination: ReceiveDestination) => Promise<void>
+  isActive: boolean;
+  setIsActive: (arg: boolean) => void;
+  settlementAmount?: WalletAmount<WalletCurrency>;
+  receiveViaNFC: (destination: ReceiveDestination) => Promise<void>;
 }> = ({ isActive, setIsActive, settlementAmount, receiveViaNFC }) => {
-  const { data } = useScanningQrCodeScreenQuery({ skip: !useIsAuthed() })
-  const wallets = data?.me?.defaultAccount.wallets
-  const bitcoinNetwork = data?.globals?.network
+  const { data } = useScanningQrCodeScreenQuery({ skip: !useIsAuthed() });
+  const wallets = data?.me?.defaultAccount.wallets;
+  const bitcoinNetwork = data?.globals?.network;
 
   const [accountDefaultWalletQuery] = useAccountDefaultWalletLazyQuery({
-    fetchPolicy: "no-cache",
-  })
+    fetchPolicy: 'no-cache',
+  });
 
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
   const dismiss = React.useCallback(() => {
-    setIsActive(false)
-    NfcManager.cancelTechnologyRequest()
-  }, [setIsActive])
+    setIsActive(false);
+    NfcManager.cancelTechnologyRequest();
+  }, [setIsActive]);
 
-  const { convertMoneyAmount } = usePriceConversion()
+  const { convertMoneyAmount } = usePriceConversion();
 
   React.useEffect(() => {
     if (isActive && !settlementAmount) {
-      Alert.alert(LL.ReceiveScreen.enterAmountFirst())
-      setIsActive(false)
-      return
+      Alert.alert(LL.ReceiveScreen.enterAmountFirst());
+      setIsActive(false);
+      return;
     }
 
-    if (!convertMoneyAmount) return
+    if (!convertMoneyAmount) return;
 
     if (
       isActive &&
       settlementAmount &&
       convertMoneyAmount &&
-      convertMoneyAmount(toUsdMoneyAmount(settlementAmount?.amount), WalletCurrency.Btc)
-        .amount === 0
+      convertMoneyAmount(toUsdMoneyAmount(settlementAmount?.amount), WalletCurrency.Btc).amount ===
+        0
     ) {
-      Alert.alert(LL.ReceiveScreen.cantReceiveZeroSats())
-      setIsActive(false)
-      return
+      Alert.alert(LL.ReceiveScreen.cantReceiveZeroSats());
+      setIsActive(false);
+      return;
     }
 
-    if (
-      !LL ||
-      !wallets ||
-      !bitcoinNetwork ||
-      !isActive ||
-      !receiveViaNFC ||
-      !settlementAmount
-    ) {
-      return
+    if (!LL || !wallets || !bitcoinNetwork || !isActive || !receiveViaNFC || !settlementAmount) {
+      return;
     }
 
     const init = async () => {
-      let result: NdefRecord | undefined
-      let lnurl: string
+      let result: NdefRecord | undefined;
+      let lnurl: string;
 
       try {
-        const isSupported = await NfcManager.isSupported()
+        const isSupported = await NfcManager.isSupported();
 
         // TODO: menu should only appear if this is a supported feature?
         if (!isSupported) {
-          Alert.alert(LL.SettingsScreen.nfcNotSupported())
-          dismiss()
-          return
+          Alert.alert(LL.SettingsScreen.nfcNotSupported());
+          dismiss();
+          return;
         }
 
-        console.log("starting scanNFCTag")
-        NfcManager.start()
+        console.log('starting scanNFCTag');
+        NfcManager.start();
 
-        await NfcManager.requestTechnology(NfcTech.Ndef)
+        await NfcManager.requestTechnology(NfcTech.Ndef);
 
-        const tag = await NfcManager.getTag()
+        const tag = await NfcManager.getTag();
 
         result = tag?.ndefMessage?.find((record) => {
-          const payload = record.payload
-          const payloadString = Ndef.text.decodePayload(new Uint8Array(payload))
-          console.log("decodedPayloadString: " + payloadString)
+          const payload = record.payload;
+          const payloadString = Ndef.text.decodePayload(new Uint8Array(payload));
+          console.log('decodedPayloadString: ' + payloadString);
 
-          if (payloadString.toLowerCase().includes("lnurl")) {
-            return record
+          if (payloadString.toLowerCase().includes('lnurl')) {
+            return record;
           }
 
-          return false
-        })
+          return false;
+        });
 
         if (!result) {
-          Alert.alert(LL.SettingsScreen.nfcNotCompatible())
-          dismiss()
-          return
+          Alert.alert(LL.SettingsScreen.nfcNotCompatible());
+          dismiss();
+          return;
         }
 
-        lnurl = Ndef.text.decodePayload(new Uint8Array(result.payload))
+        lnurl = Ndef.text.decodePayload(new Uint8Array(result.payload));
       } catch (error) {
         if (!isIOS) {
           // TODO: error that show as an Alert or onscreen message
           // but only when it's not user initiated
           // currently error returned is empty
-          Alert.alert(LL.SettingsScreen.nfcError())
+          Alert.alert(LL.SettingsScreen.nfcError());
         }
 
-        console.error({ error }, `can't fetch the Ndef payload`)
-        dismiss()
-        return
+        console.error({ error }, `can't fetch the Ndef payload`);
+        dismiss();
+        return;
       }
 
       // TODO: add a loading icon because this call do a fetch() to an external server
@@ -148,32 +141,32 @@ export const ModalNfc: React.FC<{
         bitcoinNetwork,
         lnurlDomains: LNURL_DOMAINS,
         accountDefaultWalletQuery,
-      })
-      logParseDestinationResult(destination)
+      });
+      logParseDestinationResult(destination);
 
       if (destination.valid && settlementAmount && convertMoneyAmount) {
         if (destination.destinationDirection === DestinationDirection.Send) {
-          Alert.alert(LL.SettingsScreen.nfcOnlyReceive())
+          Alert.alert(LL.SettingsScreen.nfcOnlyReceive());
         } else {
-          let amount = settlementAmount.amount
+          let amount = settlementAmount.amount;
           if (settlementAmount.currency === WalletCurrency.Usd) {
             amount = convertMoneyAmount(
               toUsdMoneyAmount(settlementAmount.amount),
               WalletCurrency.Btc,
-            ).amount
+            ).amount;
           }
 
-          destination.validDestination.minWithdrawable = amount * 1000 // coz msats
-          destination.validDestination.maxWithdrawable = amount * 1000 // coz msats
+          destination.validDestination.minWithdrawable = amount * 1000; // coz msats
+          destination.validDestination.maxWithdrawable = amount * 1000; // coz msats
 
-          receiveViaNFC(destination)
+          receiveViaNFC(destination);
         }
       }
 
-      dismiss()
-    }
+      dismiss();
+    };
 
-    init()
+    init();
     // Necessary because receiveViaNFC gets rerendered at useReceiveBitcoin
     // And rerendering that shouldn't cause this useEffect to retrigger
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -187,11 +180,11 @@ export const ModalNfc: React.FC<{
     settlementAmount,
     setIsActive,
     convertMoneyAmount,
-  ])
+  ]);
 
   return (
     <Modal
-      swipeDirection={["down"]}
+      swipeDirection={['down']}
       isVisible={isActive && !isIOS}
       onSwipeComplete={dismiss}
       onBackdropPress={dismiss}
@@ -204,12 +197,7 @@ export const ModalNfc: React.FC<{
       <Pressable style={styles.flex} onPress={dismiss}></Pressable>
       <SafeAreaView style={styles.modalForeground}>
         <View style={styles.iconContainer}>
-          <GaloyIcon
-            name="minus"
-            size={72}
-            color={colors.textDisabled}
-            style={styles.icon}
-          />
+          <GaloyIcon name="minus" size={72} color={colors.textDisabled} style={styles.icon} />
         </View>
         <Text type="h1" bold style={styles.message}>
           {LL.SettingsScreen.nfcScanNow()}
@@ -222,12 +210,12 @@ export const ModalNfc: React.FC<{
         </View>
       </SafeAreaView>
     </Modal>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   flex: {
-    maxHeight: "25%",
+    maxHeight: '25%',
     flex: 1,
   },
 
@@ -259,7 +247,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   modalForeground: {
-    alignItems: "center",
+    alignItems: 'center',
     paddingHorizontal: 20,
     paddingTop: 10,
     flex: 1,
@@ -267,6 +255,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   modalContent: {
-    backgroundColor: "white",
+    backgroundColor: 'white',
   },
-}))
+}));

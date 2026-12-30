@@ -1,27 +1,27 @@
-import { useCallback, useState } from "react"
+import { useCallback, useState } from 'react';
 
-import { WalletCurrency } from "@app/graphql/generated"
-import { useDisplayCurrency } from "@app/hooks"
-import { DisplayCurrency, toBtcMoneyAmount, ZeroUsdMoneyAmount } from "@app/types/amounts"
+import { WalletCurrency } from '@app/graphql/generated';
+import { useDisplayCurrency } from '@app/hooks';
+import { DisplayCurrency, toBtcMoneyAmount, ZeroUsdMoneyAmount } from '@app/types/amounts';
 
-import { PaymentDetail, PaymentSettled } from "../payment-details/index.types"
+import { PaymentDetail, PaymentSettled } from '../payment-details/index.types';
 
 /** The hero's amounts, as review quotes them or as the SDK says they went out. */
 type HeroText = {
-  heroPrimaryText: string
-  heroSecondaryText?: string
-}
+  heroPrimaryText: string;
+  heroSecondaryText?: string;
+};
 
 /** What Sent and the receipt write for an amount and its fee. */
 export type SentAmountText = HeroText & {
   /** Laid over the receipt's own amounts, which are review's quote. */
   receipt: {
-    currencyAmount: string
-    satAmount: string
-    currencyFeeAmount: string
-    satFeeAmount: string
-  }
-}
+    currencyAmount: string;
+    satAmount: string;
+    currencyFeeAmount: string;
+    satFeeAmount: string;
+  };
+};
 
 /**
  * The texts Sent and the receipt show for what the SDK says went out, written the way
@@ -40,38 +40,36 @@ export const useSettledAmountText = (
   leadsWithWalletCurrency: boolean,
   quoted: HeroText,
 ) => {
-  const { formatMoneyAmount, getSecondaryAmountIfCurrencyIsDifferent } =
-    useDisplayCurrency()
-  const { convertMoneyAmount, sendingWalletDescriptor } = paymentDetail
-  const [sentText, setSentText] = useState<SentAmountText>()
+  const { formatMoneyAmount, getSecondaryAmountIfCurrencyIsDifferent } = useDisplayCurrency();
+  const { convertMoneyAmount, sendingWalletDescriptor } = paymentDetail;
+  const [sentText, setSentText] = useState<SentAmountText>();
 
   const textFor = useCallback(
     ({ amountSats, feeSats }: PaymentSettled): SentAmountText => {
       const pair = (sats: number) => {
-        const btc = toBtcMoneyAmount(sats)
-        const display = convertMoneyAmount(btc, DisplayCurrency)
+        const btc = toBtcMoneyAmount(sats);
+        const display = convertMoneyAmount(btc, DisplayCurrency);
         const secondary = getSecondaryAmountIfCurrencyIsDifferent({
           primaryAmount: display,
           walletAmount: btc,
           displayAmount: display,
-        })
-        return { btc, display, secondary }
-      }
+        });
+        return { btc, display, secondary };
+      };
 
-      const amount = pair(amountSats)
-      const fee = pair(feeSats)
-      const heroWallet = convertMoneyAmount(amount.btc, sendingWalletDescriptor.currency)
-      const heroPrimary = leadsWithWalletCurrency ? heroWallet : amount.display
+      const amount = pair(amountSats);
+      const fee = pair(feeSats);
+      const heroWallet = convertMoneyAmount(amount.btc, sendingWalletDescriptor.currency);
+      const heroPrimary = leadsWithWalletCurrency ? heroWallet : amount.display;
       const heroSecondary = getSecondaryAmountIfCurrencyIsDifferent({
         primaryAmount: heroPrimary,
         walletAmount: heroWallet,
         displayAmount: amount.display,
-      })
+      });
 
       return {
         heroPrimaryText: formatMoneyAmount({ moneyAmount: heroPrimary }),
-        heroSecondaryText:
-          heroSecondary && formatMoneyAmount({ moneyAmount: heroSecondary }),
+        heroSecondaryText: heroSecondary && formatMoneyAmount({ moneyAmount: heroSecondary }),
         receipt: {
           currencyAmount: formatMoneyAmount({ moneyAmount: amount.display }),
           satAmount: formatMoneyAmount({
@@ -82,7 +80,7 @@ export const useSettledAmountText = (
             moneyAmount: fee.secondary ?? ZeroUsdMoneyAmount,
           }),
         },
-      }
+      };
     },
     [
       convertMoneyAmount,
@@ -91,18 +89,18 @@ export const useSettledAmountText = (
       formatMoneyAmount,
       getSecondaryAmountIfCurrencyIsDifferent,
     ],
-  )
+  );
 
-  const { heroPrimaryText, heroSecondaryText } = quoted
+  const { heroPrimaryText, heroSecondaryText } = quoted;
   const settle = useCallback(
-    (settled?: PaymentSettled): HeroText & Partial<Pick<SentAmountText, "receipt">> => {
-      if (!settled) return { heroPrimaryText, heroSecondaryText }
-      const text = textFor(settled)
-      setSentText(text)
-      return text
+    (settled?: PaymentSettled): HeroText & Partial<Pick<SentAmountText, 'receipt'>> => {
+      if (!settled) return { heroPrimaryText, heroSecondaryText };
+      const text = textFor(settled);
+      setSentText(text);
+      return text;
     },
     [textFor, heroPrimaryText, heroSecondaryText],
-  )
+  );
 
-  return { hero: sentText ?? quoted, settle }
-}
+  return { hero: sentText ?? quoted, settle };
+};

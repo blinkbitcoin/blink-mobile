@@ -1,64 +1,64 @@
-import { useCallback } from "react"
+import { useCallback } from 'react';
 
-import { Network } from "@breeztech/breez-sdk-spark-react-native"
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { canDropAppLock } from "@app/hooks/use-logout"
-import { useHasCustodialAccount } from "@app/hooks/use-has-custodial-account"
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { canDropAppLock } from '@app/hooks/use-logout';
+import { useHasCustodialAccount } from '@app/hooks/use-has-custodial-account';
 import {
   disconnectSdk,
   readmitSdkStorage,
   retireSdkStorage,
   waitForSdkIdle,
-} from "@app/self-custodial/bridge"
-import { storageDirFor } from "@app/self-custodial/config"
-import { resetSdkLogs } from "@app/self-custodial/diagnostics/sdk-log-files"
-import { useSparkNetwork } from "@app/self-custodial/hooks/use-spark-network"
-import { errorKind, logBreadcrumb } from "@app/utils/error-reporting"
-import { removeBackupStateFor } from "@app/self-custodial/providers/backup-state"
-import { forgetLostAttemptsOf } from "@app/self-custodial/payment-details/lost-attempts"
+} from '@app/self-custodial/bridge';
+import { storageDirFor } from '@app/self-custodial/config';
+import { resetSdkLogs } from '@app/self-custodial/diagnostics/sdk-log-files';
+import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
+import { errorKind, logBreadcrumb } from '@app/utils/error-reporting';
+import { removeBackupStateFor } from '@app/self-custodial/providers/backup-state';
+import { forgetLostAttemptsOf } from '@app/self-custodial/payment-details/lost-attempts';
 import {
   lostAttemptsWalletId,
   removeLostAttempts,
-} from "@app/self-custodial/storage/lost-attempts"
+} from '@app/self-custodial/storage/lost-attempts';
 import {
   markAccountDeletedForRefresh,
   unmarkAccountDeletedForRefresh,
   waitForRefreshesToSettle,
-} from "@app/self-custodial/recovery-bundle/refresh"
+} from '@app/self-custodial/recovery-bundle/refresh';
 import {
   deleteRecoveryBundleFile,
   removeRecoveryBundleState,
-} from "@app/self-custodial/recovery-bundle/storage"
-import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
+} from '@app/self-custodial/recovery-bundle/storage';
+import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import {
   readStoredWalletPresence,
   removeSelfCustodialAccountId,
   StoredWalletPresence,
-} from "@app/self-custodial/storage/account-index"
+} from '@app/self-custodial/storage/account-index';
 import {
   markStorageForRemoval,
   removeMarkedStorage,
   unmarkStorageForRemoval,
-} from "@app/self-custodial/storage/storage-removal"
-import { usePersistentStateContext } from "@app/store/persistent-state"
-import { AccountType, DefaultAccountId } from "@app/types/wallet"
-import { reportError } from "@app/utils/error-logging"
-import KeyStoreWrapper from "@app/utils/storage/secureStorage"
+} from '@app/self-custodial/storage/storage-removal';
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import { AccountType, DefaultAccountId } from '@app/types/wallet';
+import { reportError } from '@app/utils/error-logging';
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 
 /** How long a deletion waits for the wallet's SDK to finish connecting and shut down
  *  before cutting the log anyway, and exporting nothing more this session. */
-export const SDK_TEARDOWN_TIMEOUT_MS = 15_000
+export const SDK_TEARDOWN_TIMEOUT_MS = 15_000;
 
 /** Where the active account ended up. `remained` means it was not the one removed. */
 export type DeleteAccountOutcome =
-  | "remained"
-  | "switched-to-self-custodial"
-  | "switched-to-custodial"
-  | "logged-out"
+  | 'remained'
+  | 'switched-to-self-custodial'
+  | 'switched-to-custodial'
+  | 'logged-out'
   /** Nothing is left to sign back in with, but the lock outlived the wipe: it is still owed
    *  an answer, so this one may not land on the screen that opens a new account. */
-  | "logged-out-locked"
+  | 'logged-out-locked';
 
 /** The switch happens before anything that can fail, so a failed removal still reports
  *  it: the caller has to follow the switch either way, or leave the user on a screen that
@@ -66,9 +66,9 @@ export type DeleteAccountOutcome =
  *  part that is only known once the wipe has tried to drop the lock, so a failure of the
  *  last account reports `logged-out-locked`: the lock was not taken. */
 export type DeleteAccountResult = {
-  removed: boolean
-  outcome: DeleteAccountOutcome
-}
+  removed: boolean;
+  outcome: DeleteAccountOutcome;
+};
 
 /**
  * Erases one wallet from the device: its seed, its index entry, its SDK storage on this
@@ -89,37 +89,37 @@ export const eraseWalletFromDevice = async (
   accountId: string,
   network: Network,
 ): Promise<boolean> => {
-  let storageDir: string | undefined
-  let isSeedGone = false
+  let storageDir: string | undefined;
+  let isSeedGone = false;
   try {
     // Before sweeping: an in-flight bundle refresh must refuse to persist
     // its result, or the files would reappear after the sweep for an
     // account no longer in the registry.
-    markAccountDeletedForRefresh(accountId)
-    storageDir = storageDirFor(accountId, network)
+    markAccountDeletedForRefresh(accountId);
+    storageDir = storageDirFor(accountId, network);
 
     /** Refuse every SDK connect for this wallet before waiting: a lifecycle that read the
      *  mnemonic before the deletion could otherwise connect after the wait below. */
-    retireSdkStorage(storageDir)
+    retireSdkStorage(storageDir);
 
     /** The log is reset once every SDK instance of the wallet is gone, a connect still in
      *  flight from before the switch included, so it writes nothing past the cut; and
      *  before the seed goes, so a stop in between still leaves the reset to finish. It
      *  rejects only when it could neither record nor do the reset, and then the wallet is
      *  kept. */
-    const isSdkIdle = await waitForSdkIdle(storageDir, SDK_TEARDOWN_TIMEOUT_MS)
-    await resetSdkLogs({ readNothingThisSession: !isSdkIdle })
+    const isSdkIdle = await waitForSdkIdle(storageDir, SDK_TEARDOWN_TIMEOUT_MS);
+    await resetSdkLogs({ readNothingThisSession: !isSdkIdle });
 
     /** The storage holds the wallet's history too: record its removal before the seed
      *  goes, so it finishes at the next launch whatever happens here. */
-    await markStorageForRemoval(storageDir)
-    isSeedGone = await KeyStoreWrapper.deleteMnemonicForAccount(accountId)
+    await markStorageForRemoval(storageDir);
+    isSeedGone = await KeyStoreWrapper.deleteMnemonicForAccount(accountId);
     if (isSeedGone) {
-      await removeSelfCustodialAccountId(accountId)
-      await forgetLostAttemptsFor(accountId)
-      await removeWalletStorage(storageDir, isSdkIdle)
+      await removeSelfCustodialAccountId(accountId);
+      await forgetLostAttemptsFor(accountId);
+      await removeWalletStorage(storageDir, isSdkIdle);
     } else {
-      await keepWalletStorage(storageDir)
+      await keepWalletStorage(storageDir);
     }
 
     // Best-effort: leftover recovery-bundle files must not block deletion.
@@ -132,16 +132,14 @@ export const eraseWalletFromDevice = async (
           .catch((err) => {
             logBreadcrumb(
               `[self-custodial delete] recovery bundle cleanup failed (${errorKind(err)})`,
-            )
-          })
+            );
+          });
       }
-    }
-    await sweepRecoveryBundleFiles()
+    };
+    await sweepRecoveryBundleFiles();
     await removeBackupStateFor(accountId).catch((err) => {
-      logBreadcrumb(
-        `[self-custodial delete] backup state cleanup failed (${errorKind(err)})`,
-      )
-    })
+      logBreadcrumb(`[self-custodial delete] backup state cleanup failed (${errorKind(err)})`);
+    });
     // A refresh already past its deleted-account check can still write
     // after the sweep above; once every in-flight run settles, sweep
     // again in the background so the deletion stays complete. Not
@@ -152,25 +150,25 @@ export const eraseWalletFromDevice = async (
       .catch((err) => {
         logBreadcrumb(
           `[self-custodial delete] post-refresh bundle re-sweep failed (${errorKind(err)})`,
-        )
+        );
       })
       .finally(() => {
         // Bounds the deleted-accounts set: nothing can start a refresh
         // once the mnemonic and registry entry are gone.
-        unmarkAccountDeletedForRefresh(accountId)
-      })
-    return isSeedGone
+        unmarkAccountDeletedForRefresh(accountId);
+      });
+    return isSeedGone;
   } catch (err) {
     /**
      * The background re-sweep is what drops the deletion mark, and it is the last step, so
      * a failure always lands before it is scheduled. Left behind, the mark would refuse
      * every later refresh of an account that may still be registered until the app restarts.
      */
-    unmarkAccountDeletedForRefresh(accountId)
-    if (storageDir && !isSeedGone) await keepWalletStorage(storageDir)
-    throw err
+    unmarkAccountDeletedForRefresh(accountId);
+    if (storageDir && !isSeedGone) await keepWalletStorage(storageDir);
+    throw err;
   }
-}
+};
 
 /**
  * Best-effort, on both networks like the bundles, right after the seed and its index entry
@@ -180,52 +178,46 @@ export const eraseWalletFromDevice = async (
 const forgetLostAttemptsFor = async (accountId: string): Promise<void> => {
   for (const attemptsNetwork of [Network.Mainnet, Network.Regtest]) {
     try {
-      const walletId = lostAttemptsWalletId(accountId, attemptsNetwork)
-      forgetLostAttemptsOf(walletId)
-      await removeLostAttempts(walletId)
+      const walletId = lostAttemptsWalletId(accountId, attemptsNetwork);
+      forgetLostAttemptsOf(walletId);
+      await removeLostAttempts(walletId);
     } catch (err) {
-      logBreadcrumb(
-        `[self-custodial delete] lost attempts cleanup failed (${errorKind(err)})`,
-      )
+      logBreadcrumb(`[self-custodial delete] lost attempts cleanup failed (${errorKind(err)})`);
     }
   }
-}
+};
 
 /** A wallet whose seed survived is still listed: its SDK may connect again and its storage
  *  stays. */
 const keepWalletStorage = async (storageDir: string): Promise<void> => {
-  readmitSdkStorage(storageDir)
+  readmitSdkStorage(storageDir);
   await unmarkStorageForRemoval(storageDir).catch((err) => {
-    logBreadcrumb(`[self-custodial delete] storage unmark failed (${errorKind(err)})`)
-  })
-}
+    logBreadcrumb(`[self-custodial delete] storage unmark failed (${errorKind(err)})`);
+  });
+};
 
 /** Removes the storage at once when the SDK went idle. An SDK that outlived the wait may
  *  hold or recreate it, so that case, and a removal that failed, try again once it is
  *  idle. The marker still covers the next launch. */
 const removeWalletStorage = async (storageDir: string, isSdkIdle: boolean) => {
-  const removeStorage = () => removeMarkedStorage(storageDir)
+  const removeStorage = () => removeMarkedStorage(storageDir);
   const isStorageRemoved =
     isSdkIdle &&
     (await removeStorage().then(
       () => true,
       (err) => {
-        logBreadcrumb(
-          `[self-custodial delete] storage removal failed (${errorKind(err)})`,
-        )
-        return false
+        logBreadcrumb(`[self-custodial delete] storage removal failed (${errorKind(err)})`);
+        return false;
       },
-    ))
-  if (isStorageRemoved) return
+    ));
+  if (isStorageRemoved) return;
 
   waitForSdkIdle(storageDir)
     .then(removeStorage)
     .catch((err) => {
-      logBreadcrumb(
-        `[self-custodial delete] storage removal retry failed (${errorKind(err)})`,
-      )
-    })
-}
+      logBreadcrumb(`[self-custodial delete] storage removal retry failed (${errorKind(err)})`);
+    });
+};
 
 /** Known before the wipe. The last account starts as `logged-out-locked`: the lock is
  *  still standing until the wipe itself takes it. */
@@ -234,44 +226,43 @@ const outcomeOf = ({
   hasRemainingSelfCustodial,
   hasCustodialAccount,
 }: {
-  isActive: boolean
-  hasRemainingSelfCustodial: boolean
-  hasCustodialAccount: boolean
+  isActive: boolean;
+  hasRemainingSelfCustodial: boolean;
+  hasCustodialAccount: boolean;
 }): DeleteAccountOutcome => {
-  if (!isActive) return "remained"
-  if (hasRemainingSelfCustodial) return "switched-to-self-custodial"
-  if (hasCustodialAccount) return "switched-to-custodial"
-  return "logged-out-locked"
-}
+  if (!isActive) return 'remained';
+  if (hasRemainingSelfCustodial) return 'switched-to-self-custodial';
+  if (hasCustodialAccount) return 'switched-to-custodial';
+  return 'logged-out-locked';
+};
 
 type UseDeleteAccountResult = {
-  deleteWallet: (accountId: string) => Promise<DeleteAccountResult>
-}
+  deleteWallet: (accountId: string) => Promise<DeleteAccountResult>;
+};
 
 export const useDeleteAccount = (): UseDeleteAccountResult => {
-  const { sdk } = useSelfCustodialWallet()
+  const { sdk } = useSelfCustodialWallet();
   const { accounts, activeAccount, setActiveAccountId, reloadSelfCustodialAccounts } =
-    useAccountRegistry()
-  const { updateState, clearToken } = usePersistentStateContext()
-  const hasCustodialAccount = useHasCustodialAccount()
+    useAccountRegistry();
+  const { updateState, clearToken } = usePersistentStateContext();
+  const hasCustodialAccount = useHasCustodialAccount();
 
-  const network = useSparkNetwork()
+  const network = useSparkNetwork();
 
   const deleteWallet = useCallback(
     async (accountId: string): Promise<DeleteAccountResult> => {
       const isActive =
-        activeAccount?.type === AccountType.SelfCustodial &&
-        activeAccount.id === accountId
+        activeAccount?.type === AccountType.SelfCustodial && activeAccount.id === accountId;
 
       const remainingSelfCustodial = accounts.find(
         (a) => a.type === AccountType.SelfCustodial && a.id !== accountId,
-      )
+      );
 
       let outcome = outcomeOf({
         isActive,
         hasRemainingSelfCustodial: Boolean(remainingSelfCustodial),
         hasCustodialAccount,
-      })
+      });
 
       try {
         /**
@@ -282,29 +273,29 @@ export const useDeleteAccount = (): UseDeleteAccountResult => {
          * mid-delete.
          */
         if (isActive && remainingSelfCustodial) {
-          setActiveAccountId(remainingSelfCustodial.id)
+          setActiveAccountId(remainingSelfCustodial.id);
         }
         if (isActive && !remainingSelfCustodial && hasCustodialAccount) {
-          setActiveAccountId(DefaultAccountId.Custodial)
+          setActiveAccountId(DefaultAccountId.Custodial);
         }
         if (isActive && !remainingSelfCustodial && !hasCustodialAccount) {
           updateState((prev) => {
-            if (!prev) return prev
-            return { ...prev, activeAccountId: undefined }
-          })
+            if (!prev) return prev;
+            return { ...prev, activeAccountId: undefined };
+          });
         }
 
         if (isActive && sdk) {
           await disconnectSdk(sdk).catch((err) => {
-            logBreadcrumb(`[self-custodial delete] disconnect failed (${errorKind(err)})`)
-          })
+            logBreadcrumb(`[self-custodial delete] disconnect failed (${errorKind(err)})`);
+          });
         }
 
         /** A seed that survived keeps its wallet listed, so nothing was deleted and the
          *  owner is told so rather than shown a wallet gone that the device still holds. */
-        const isSeedGone = await eraseWalletFromDevice(accountId, network)
-        await reloadSelfCustodialAccounts()
-        if (!isSeedGone) throw new Error("The wallet's seed survived its deletion")
+        const isSeedGone = await eraseWalletFromDevice(accountId, network);
+        await reloadSelfCustodialAccounts();
+        if (!isSeedGone) throw new Error("The wallet's seed survived its deletion");
 
         /**
          * Deleting the last account ends like a full logout, so the lock follows the same
@@ -320,49 +311,49 @@ export const useDeleteAccount = (): UseDeleteAccountResult => {
          *   erasing them would end sessions a logout kept on purpose, so a read that cannot
          *   answer counts as sessions still saved.
          */
-        const isLastAccountGone = !remainingSelfCustodial && !hasCustodialAccount
-        let isAppLockKept = true
+        const isLastAccountGone = !remainingSelfCustodial && !hasCustodialAccount;
+        let isAppLockKept = true;
 
         if (isLastAccountGone) {
           const [presence, hasNoActiveToken, savedSessions] = await Promise.all([
             readStoredWalletPresence(),
             clearToken(),
             KeyStoreWrapper.readSessionProfiles(),
-          ])
+          ]);
 
-          const hasNoStoredWallet = presence === StoredWalletPresence.Absent
+          const hasNoStoredWallet = presence === StoredWalletPresence.Absent;
           const hasNoSavedSession =
-            savedSessions.status === "absent" ||
-            (savedSessions.status === "found" && savedSessions.profiles.length === 0)
+            savedSessions.status === 'absent' ||
+            (savedSessions.status === 'found' && savedSessions.profiles.length === 0);
 
           const hasNothingLeftToGuard = canDropAppLock({
             hasNoStoredWallet,
             hasNoSavedSession,
             hasNoActiveToken,
-          })
+          });
 
           if (hasNothingLeftToGuard) {
             /** A slot that would not erase leaves the lock half gone, which routes every
              *  later unlock to the keypad instead of the prompt its owner chose. It is
              *  reported and the lock goes on counting as set, so the way out below still
              *  passes the gate. */
-            isAppLockKept = !(await KeyStoreWrapper.clearAppLock())
+            isAppLockKept = !(await KeyStoreWrapper.clearAppLock());
             if (isAppLockKept) {
               reportError(
-                "Self-custodial delete app lock clear",
+                'Self-custodial delete app lock clear',
                 new Error("App lock survived the last wallet's deletion"),
-              )
+              );
             }
           }
 
-          if (!isAppLockKept) outcome = "logged-out"
+          if (!isAppLockKept) outcome = 'logged-out';
         }
 
-        return { removed: true, outcome }
+        return { removed: true, outcome };
       } catch (err) {
-        const wrapped = err instanceof Error ? err : new Error(String(err))
-        reportError("Self-custodial wallet delete", wrapped)
-        return { removed: false, outcome }
+        const wrapped = err instanceof Error ? err : new Error(String(err));
+        reportError('Self-custodial wallet delete', wrapped);
+        return { removed: false, outcome };
       }
     },
     [
@@ -376,7 +367,7 @@ export const useDeleteAccount = (): UseDeleteAccountResult => {
       hasCustodialAccount,
       network,
     ],
-  )
+  );
 
-  return { deleteWallet }
-}
+  return { deleteWallet };
+};

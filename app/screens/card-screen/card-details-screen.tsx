@@ -1,68 +1,65 @@
-import React, { useCallback, useEffect, useMemo } from "react"
-import { ActivityIndicator, TouchableOpacity, View } from "react-native"
-import { makeStyles, useTheme } from "@rn-vui/themed"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import React, { useCallback, useEffect, useMemo } from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { ActionField } from "@app/components/action-field"
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { BlinkCard } from "@app/components/blink-card"
-import { headerIconTouchArea, headerRightNoGlass } from "@app/components/header-no-glass"
-import { InfoSection, InfoCard } from "@app/components/card-screen"
-import { Screen } from "@app/components/screen"
-import { ScreenSecurityGate } from "@app/components/screen-security-gate"
-import { CardStatus } from "@app/graphql/generated"
-import { useCardData, useCardHolder, useClipboard } from "@app/hooks"
-import {
-  useAuthGateFailureHandler,
-  useLocalAuthGate,
-} from "@app/hooks/use-local-auth-gate"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { formatCardDisplayNumber } from "@app/utils/helper"
+import { ActionField } from '@app/components/action-field';
+import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkCard } from '@app/components/blink-card';
+import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
+import { InfoSection, InfoCard } from '@app/components/card-screen';
+import { Screen } from '@app/components/screen';
+import { ScreenSecurityGate } from '@app/components/screen-security-gate';
+import { CardStatus } from '@app/graphql/generated';
+import { useCardData, useCardHolder, useClipboard } from '@app/hooks';
+import { useAuthGateFailureHandler, useLocalAuthGate } from '@app/hooks/use-local-auth-gate';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { formatCardDisplayNumber } from '@app/utils/helper';
 
-import { useCardSecrets } from "./hooks/use-card-secrets"
+import { useCardSecrets } from './hooks/use-card-secrets';
 import {
   isCardFrozen,
   formatCardExpiry,
   formatCardType,
   formatIssuedDate,
-} from "./utils/card-display"
+} from './utils/card-display';
 
-const CLIPBOARD_CLEAR_MS = 60_000
+const CLIPBOARD_CLEAR_MS = 60_000;
 
-type DetailsCard = NonNullable<ReturnType<typeof useCardData>["card"]>
+type DetailsCard = NonNullable<ReturnType<typeof useCardData>['card']>;
 
 export const CardDetailsScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const handleDismiss = useCallback(() => navigation.goBack(), [navigation])
+  const handleDismiss = useCallback(() => navigation.goBack(), [navigation]);
 
-  const handleAuthFailure = useAuthGateFailureHandler()
+  const handleAuthFailure = useAuthGateFailureHandler();
 
   const authenticated = useLocalAuthGate({
     description: LL.CardFlow.CardDetails.authDescription(),
     onFailure: handleAuthFailure,
-  })
+  });
 
-  const { card, loading: cardLoading } = useCardData()
+  const { card, loading: cardLoading } = useCardData();
 
   useEffect(() => {
     if (authenticated && !cardLoading && !card) {
-      handleDismiss()
+      handleDismiss();
     }
-  }, [authenticated, cardLoading, card, handleDismiss])
+  }, [authenticated, cardLoading, card, handleDismiss]);
 
   const handleSettingsPress = useCallback(() => {
-    navigation.navigate("cardSettingsScreen")
-  }, [navigation])
+    navigation.navigate('cardSettingsScreen');
+  }, [navigation]);
 
   useEffect(() => {
     navigation.setOptions(
@@ -71,53 +68,53 @@ export const CardDetailsScreen: React.FC = () => {
           <GaloyIcon name="settings" size={24} color={colors.textOnBackground} />
         </TouchableOpacity>
       )),
-    )
-  }, [navigation, styles.headerRight, colors.textOnBackground, handleSettingsPress])
+    );
+  }, [navigation, styles.headerRight, colors.textOnBackground, handleSettingsPress]);
 
   if (!authenticated || cardLoading) {
     return (
       <Screen preset="scroll">
         <ActivityIndicator style={styles.loader} color={colors.accent} />
       </Screen>
-    )
+    );
   }
 
-  if (!card) return null
+  if (!card) return null;
 
   return (
     <ScreenSecurityGate>
       <CardDetailsContent key={card.id} card={card} />
     </ScreenSecurityGate>
-  )
-}
+  );
+};
 
 /** Mounted only once the screen guard is on, so the decrypted card number and CVV are
  *  never fetched or painted where a screenshot, a recording or the app switcher could
  *  catch them. Keyed by the card, so a replaced card starts over instead of showing the
  *  secrets of the one before. */
 const CardDetailsContent: React.FC<{ card: DetailsCard }> = ({ card }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL, locale } = useI18nContext()
-  const { copyToClipboard } = useClipboard(CLIPBOARD_CLEAR_MS)
-  const { fullName } = useCardHolder(card.id)
-  const { secrets, hasFailed: hasSecretsFailed, fetchSecrets } = useCardSecrets()
+  } = useTheme();
+  const { LL, locale } = useI18nContext();
+  const { copyToClipboard } = useClipboard(CLIPBOARD_CLEAR_MS);
+  const { fullName } = useCardHolder(card.id);
+  const { secrets, hasFailed: hasSecretsFailed, fetchSecrets } = useCardSecrets();
 
   useEffect(() => {
-    if (!secrets) fetchSecrets(card.id)
-  }, [card.id, secrets, fetchSecrets])
+    if (!secrets) fetchSecrets(card.id);
+  }, [card.id, secrets, fetchSecrets]);
 
-  const retrySecrets = useCallback(() => fetchSecrets(card.id), [card.id, fetchSecrets])
+  const retrySecrets = useCallback(() => fetchSecrets(card.id), [card.id, fetchSecrets]);
   /** Also before the first fetch starts, so the fields never flash empty without it. */
-  const isSecretsLoading = !secrets && !hasSecretsFailed
+  const isSecretsLoading = !secrets && !hasSecretsFailed;
 
   const handleCopy = (content: string, label: string) =>
     copyToClipboard({
       content,
       message: LL.common.hasBeenCopiedToClipboard({ type: label }),
-    })
+    });
 
   const cardStatusConfig = useMemo(
     () => ({
@@ -147,24 +144,24 @@ const CardDetailsContent: React.FC<{ card: DetailsCard }> = ({ card }) => {
       },
     }),
     [colors, LL],
-  )
+  );
 
-  const isFrozen = isCardFrozen(card.status)
-  const statusConfig = cardStatusConfig[card.status]
+  const isFrozen = isCardFrozen(card.status);
+  const statusConfig = cardStatusConfig[card.status];
   /** The card visual shows the last four while the secrets load, but the field waits for
    *  the full number, so copying it can never put four digits on the clipboard. */
-  const visibleCardNumber = secrets?.pan ?? card.lastFour
-  const cardNumberFormatted = secrets ? formatCardDisplayNumber(secrets.pan, true) : null
+  const visibleCardNumber = secrets?.pan ?? card.lastFour;
+  const cardNumberFormatted = secrets ? formatCardDisplayNumber(secrets.pan, true) : null;
   const copyCardNumber = secrets
     ? () => handleCopy(secrets.pan, LL.CardFlow.CardDetails.cardNumber())
-    : undefined
+    : undefined;
   const copyCvv = secrets
     ? () => handleCopy(secrets.cvc, LL.CardFlow.CardDetails.cvv())
-    : undefined
-  const expiry = formatCardExpiry(secrets?.expiry ?? null)
+    : undefined;
+  const expiry = formatCardExpiry(secrets?.expiry ?? null);
   const copyExpiry = expiry
     ? () => handleCopy(expiry, LL.CardFlow.CardDetails.expiryDate())
-    : undefined
+    : undefined;
 
   return (
     <Screen preset="scroll">
@@ -172,7 +169,7 @@ const CardDetailsContent: React.FC<{ card: DetailsCard }> = ({ card }) => {
         <BlinkCard
           cardId={card.id}
           cardNumber={visibleCardNumber}
-          validThruDate={secrets?.expiry ?? ""}
+          validThruDate={secrets?.expiry ?? ''}
           isFrozen={isFrozen}
           showCardDetails
         />
@@ -223,9 +220,7 @@ const CardDetailsContent: React.FC<{ card: DetailsCard }> = ({ card }) => {
             value={fullName || null}
             icon="copy-paste"
             testID="card-holder-field"
-            onAction={() =>
-              handleCopy(fullName, LL.CardFlow.CardDetails.cardholderName())
-            }
+            onAction={() => handleCopy(fullName, LL.CardFlow.CardDetails.cardholderName())}
           />
 
           <InfoSection
@@ -258,8 +253,8 @@ const CardDetailsContent: React.FC<{ card: DetailsCard }> = ({ card }) => {
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   // 48dp box around the 24dp icon: the margin gives back the 12dp it grew by.
@@ -280,7 +275,7 @@ const useStyles = makeStyles(() => ({
     gap: 10,
   },
   rowFields: {
-    flexDirection: "row",
+    flexDirection: 'row',
     gap: 10,
   },
   halfField: {
@@ -288,8 +283,8 @@ const useStyles = makeStyles(() => ({
   },
   loader: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     marginTop: 40,
   },
-}))
+}));

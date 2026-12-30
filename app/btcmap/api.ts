@@ -1,4 +1,4 @@
-import axios from "axios"
+import axios from 'axios';
 
 import {
   BTCMAP_API_BASE_URL,
@@ -9,99 +9,96 @@ import {
   BTCMAP_PLACES_CDN_URL,
   BTCMAP_REQUEST_TIMEOUT_MS,
   BTCMAP_SNAPSHOT_TIMEOUT_MS,
-} from "./config"
-import { LatLng } from "./geo"
+} from './config';
+import { LatLng } from './geo';
 import {
   BtcMapNamedPlace,
   BtcMapPlace,
   BtcMapPlaceDetails,
   BtcMapPlaceDetailsWire,
   BtcMapPlaceWire,
-} from "./types"
-import { paymentUri } from "./urls"
+} from './types';
+import { paymentUri } from './urls';
 
 // Fields the map itself needs. Everything else is fetched per place, on tap.
 // `deleted_at` is load-bearing twice over: it is how we learn about removals,
 // and asking for it is what makes the API include tombstones at all.
-const LIST_FIELDS = "id,lat,lon,icon,boosted_until,updated_at,deleted_at"
+const LIST_FIELDS = 'id,lat,lon,icon,boosted_until,updated_at,deleted_at';
 
 // BTC Map exposes raw OpenStreetMap tags under an `osm:` prefix. The payment
 // URI and the contact fallbacks have no first-class field, so they only arrive
 // this way — and the response keys keep the prefix.
 const PAYMENT_TAGS = {
-  uri: "osm:payment:uri",
-  pouch: "osm:payment:pouch",
-  coinos: "osm:payment:coinos",
-} as const
+  uri: 'osm:payment:uri',
+  pouch: 'osm:payment:pouch',
+  coinos: 'osm:payment:coinos',
+} as const;
 
 const CONTACT_TAGS = {
-  phone: "osm:contact:phone",
-  website: "osm:contact:website",
-  email: "osm:contact:email",
-  twitter: "osm:contact:twitter",
-  facebook: "osm:contact:facebook",
-  instagram: "osm:contact:instagram",
-} as const
+  phone: 'osm:contact:phone',
+  website: 'osm:contact:website',
+  email: 'osm:contact:email',
+  twitter: 'osm:contact:twitter',
+  facebook: 'osm:contact:facebook',
+  instagram: 'osm:contact:instagram',
+} as const;
 
 const DETAIL_FIELDS = [
-  "id",
-  "name",
-  "address",
-  "phone",
-  "website",
-  "email",
-  "opening_hours",
-  "verified_at",
-  "description",
-  "twitter",
-  "facebook",
-  "instagram",
-  "boosted_until",
-  "required_app_url",
-  "osm_id",
+  'id',
+  'name',
+  'address',
+  'phone',
+  'website',
+  'email',
+  'opening_hours',
+  'verified_at',
+  'description',
+  'twitter',
+  'facebook',
+  'instagram',
+  'boosted_until',
+  'required_app_url',
+  'osm_id',
   ...Object.values(PAYMENT_TAGS),
   ...Object.values(CONTACT_TAGS),
-].join(",")
+].join(',');
 
-type IdentifiedPlaceWire = BtcMapPlaceWire & { id: number }
+type IdentifiedPlaceWire = BtcMapPlaceWire & { id: number };
 type RenderablePlaceWire = IdentifiedPlaceWire & {
-  lat: number
-  lon: number
-  icon: string
-}
+  lat: number;
+  lon: number;
+  icon: string;
+};
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value)
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const isOptionalString = (value: unknown): value is string | undefined =>
-  value === undefined || typeof value === "string"
+  value === undefined || typeof value === 'string';
 
 const isNullableString = (value: unknown): value is string | null | undefined =>
-  value === null || isOptionalString(value)
+  value === null || isOptionalString(value);
 
 const isCoordinate = (value: unknown, minimum: number, maximum: number): boolean =>
-  typeof value === "number" &&
-  Number.isFinite(value) &&
-  value >= minimum &&
-  value <= maximum
+  typeof value === 'number' && Number.isFinite(value) && value >= minimum && value <= maximum;
 
 // The Axios type parameter is compile-time only. Keep every value from the
 // third-party feed unknown until it has passed these runtime checks.
 const isIdentifiedPlace = (value: unknown): value is IdentifiedPlaceWire => {
-  if (!isRecord(value)) return false
+  if (!isRecord(value)) return false;
 
   return (
-    typeof value.id === "number" &&
+    typeof value.id === 'number' &&
     Number.isSafeInteger(value.id) &&
     value.id > 0 &&
     (value.lat === undefined || isCoordinate(value.lat, -90, 90)) &&
     (value.lon === undefined || isCoordinate(value.lon, -180, 180)) &&
-    (value.icon === undefined || typeof value.icon === "string") &&
+    (value.icon === undefined || typeof value.icon === 'string') &&
     isOptionalString(value.boosted_until) &&
     isOptionalString(value.updated_at) &&
     isNullableString(value.deleted_at)
-  )
-}
+  );
+};
 
 // Narrows by intersection rather than replacement, so a wire that carries more
 // than the renderable fields — the search wire, with its names and addresses —
@@ -111,12 +108,12 @@ const isRenderablePlace = <T>(value: T): value is T & RenderablePlaceWire =>
   (value.deleted_at === undefined || value.deleted_at === null) &&
   isCoordinate(value.lat, -90, 90) &&
   isCoordinate(value.lon, -180, 180) &&
-  typeof value.icon === "string"
+  typeof value.icon === 'string';
 
 const placeRows = (value: unknown): unknown[] => {
-  if (!Array.isArray(value)) throw new Error("BTC Map returned a non-array place list")
-  return value
-}
+  if (!Array.isArray(value)) throw new Error('BTC Map returned a non-array place list');
+  return value;
+};
 
 const toPlace = (place: RenderablePlaceWire): BtcMapPlace => ({
   id: place.id,
@@ -124,32 +121,32 @@ const toPlace = (place: RenderablePlaceWire): BtcMapPlace => ({
   longitude: place.lon,
   icon: place.icon,
   boostedUntil: place.boosted_until,
-})
+});
 
 // The single place the wire object is read outside its declared fields, so the
 // cast is contained and a typo in a *named* field still fails to compile.
 const osmTag = (wire: BtcMapPlaceDetailsWire, tag: string): string | undefined => {
-  const value = (wire as Record<string, unknown>)[tag]
-  return typeof value === "string" ? value : undefined
-}
+  const value = (wire as Record<string, unknown>)[tag];
+  return typeof value === 'string' ? value : undefined;
+};
 
 const paymentUrl = (wire: BtcMapPlaceDetailsWire): string | undefined => {
   // btcmap.org refuses to hand a user off to an arbitrary scheme, and neither
   // do we — see the allowlists in `urls.ts`, which every OSM-sourced link on
   // the sheet now goes through.
-  const uri = osmTag(wire, PAYMENT_TAGS.uri)?.trim()
-  if (uri) return paymentUri(uri)
+  const uri = osmTag(wire, PAYMENT_TAGS.uri)?.trim();
+  if (uri) return paymentUri(uri);
 
   // The hosts are fixed, so this is not an open redirect — but an unencoded
   // username containing "/" or "?" would silently change what the URL means.
-  const pouch = osmTag(wire, PAYMENT_TAGS.pouch)
-  if (pouch) return `https://app.pouch.ph/${encodeURIComponent(pouch)}`
+  const pouch = osmTag(wire, PAYMENT_TAGS.pouch);
+  if (pouch) return `https://app.pouch.ph/${encodeURIComponent(pouch)}`;
 
-  const coinos = osmTag(wire, PAYMENT_TAGS.coinos)
-  if (coinos) return `https://coinos.io/${encodeURIComponent(coinos)}`
+  const coinos = osmTag(wire, PAYMENT_TAGS.coinos);
+  if (coinos) return `https://coinos.io/${encodeURIComponent(coinos)}`;
 
-  return undefined
-}
+  return undefined;
+};
 
 export const toPlaceDetails = (wire: BtcMapPlaceDetailsWire): BtcMapPlaceDetails => ({
   id: wire.id,
@@ -170,7 +167,7 @@ export const toPlaceDetails = (wire: BtcMapPlaceDetailsWire): BtcMapPlaceDetails
   requiredAppUrl: wire.required_app_url,
   osmId: wire.osm_id,
   paymentUrl: paymentUrl(wire),
-})
+});
 
 /**
  * The whole place list, straight off BTC Map's CDN. One gzipped ~550 KB response
@@ -184,35 +181,35 @@ export const toPlaceDetails = (wire: BtcMapPlaceDetailsWire): BtcMapPlaceDetails
  * first delta re-fetches a little we already have.
  */
 export const fetchPlacesSnapshot = async (): Promise<{
-  places: BtcMapPlace[]
-  syncedUpTo: string
+  places: BtcMapPlace[];
+  syncedUpTo: string;
 }> => {
   const response = await axios.get<unknown>(BTCMAP_PLACES_CDN_URL, {
     timeout: BTCMAP_SNAPSHOT_TIMEOUT_MS,
-  })
+  });
 
-  const lastModified = response.headers["last-modified"]
-  const generatedAt = lastModified ? new Date(lastModified).getTime() : NaN
+  const lastModified = response.headers['last-modified'];
+  const generatedAt = lastModified ? new Date(lastModified).getTime() : NaN;
 
   return {
     places: placeRows(response.data).filter(isRenderablePlace).map(toPlace),
     syncedUpTo: Number.isNaN(generatedAt)
       ? BTCMAP_EPOCH
       : new Date(generatedAt - BTCMAP_CDN_CURSOR_BACKDATE_MS).toISOString(),
-  }
-}
+  };
+};
 
 export type BtcMapDelta = {
   // Places added or moved since the cursor.
-  upserted: BtcMapPlace[]
+  upserted: BtcMapPlace[];
   // Places that went away, or lost the coordinates that let us draw them.
-  removedIds: number[]
+  removedIds: number[];
   // Cursor to hand back on the next sync.
-  syncedUpTo: string
+  syncedUpTo: string;
   // Set when paging cannot get past a timestamp without losing rows, so the
   // only lossless way forward is to throw the cache away and start over.
-  needsReseed: boolean
-}
+  needsReseed: boolean;
+};
 
 /**
  * Walk `/places?updated_since=…` until the API runs out of changes.
@@ -227,13 +224,12 @@ export type BtcMapDelta = {
 export const fetchPlacesDelta = async (since: string): Promise<BtcMapDelta> => {
   // Last write wins: a place edited twice since the cursor appears twice, and
   // the later copy is the current one.
-  const changed = new Map<number, IdentifiedPlaceWire>()
+  const changed = new Map<number, IdentifiedPlaceWire>();
 
-  const rewind = (timestamp: string) =>
-    new Date(new Date(timestamp).getTime() - 1).toISOString()
+  const rewind = (timestamp: string) => new Date(new Date(timestamp).getTime() - 1).toISOString();
 
-  let cursor = since
-  let newestSeen: string | undefined
+  let cursor = since;
+  let newestSeen: string | undefined;
 
   for (let page = 0; page < BTCMAP_MAX_PAGES; page += 1) {
     const response = await axios.get<unknown>(`${BTCMAP_API_BASE_URL}/places`, {
@@ -244,45 +240,41 @@ export const fetchPlacesDelta = async (since: string): Promise<BtcMapDelta> => {
         fields: LIST_FIELDS,
       },
       timeout: BTCMAP_REQUEST_TIMEOUT_MS,
-    })
-    const data = placeRows(response.data)
+    });
+    const data = placeRows(response.data);
 
-    if (!data.length) break
+    if (!data.length) break;
 
-    const first = data[0]
-    const last = data[data.length - 1]
-    const firstUpdatedAt = isIdentifiedPlace(first) ? first.updated_at : undefined
-    const lastUpdatedAt = isIdentifiedPlace(last) ? last.updated_at : undefined
+    const first = data[0];
+    const last = data[data.length - 1];
+    const firstUpdatedAt = isIdentifiedPlace(first) ? first.updated_at : undefined;
+    const lastUpdatedAt = isIdentifiedPlace(last) ? last.updated_at : undefined;
 
     // A full page that begins and ends on the same timestamp may have more rows
     // at that timestamp behind it, and no cursor can reach them.
-    if (
-      data.length >= BTCMAP_PAGE_SIZE &&
-      firstUpdatedAt &&
-      firstUpdatedAt === lastUpdatedAt
-    ) {
-      return { upserted: [], removedIds: [], syncedUpTo: since, needsReseed: true }
+    if (data.length >= BTCMAP_PAGE_SIZE && firstUpdatedAt && firstUpdatedAt === lastUpdatedAt) {
+      return { upserted: [], removedIds: [], syncedUpTo: since, needsReseed: true };
     }
 
     for (const place of data) {
-      if (isIdentifiedPlace(place)) changed.set(place.id, place)
+      if (isIdentifiedPlace(place)) changed.set(place.id, place);
     }
 
-    if (lastUpdatedAt) newestSeen = lastUpdatedAt
-    const nextCursor = lastUpdatedAt ? rewind(lastUpdatedAt) : cursor
+    if (lastUpdatedAt) newestSeen = lastUpdatedAt;
+    const nextCursor = lastUpdatedAt ? rewind(lastUpdatedAt) : cursor;
 
     // A short page means we caught up.
-    if (data.length < BTCMAP_PAGE_SIZE || nextCursor === cursor) break
-    cursor = nextCursor
+    if (data.length < BTCMAP_PAGE_SIZE || nextCursor === cursor) break;
+    cursor = nextCursor;
   }
 
-  const upserted: BtcMapPlace[] = []
-  const removedIds: number[] = []
+  const upserted: BtcMapPlace[] = [];
+  const removedIds: number[] = [];
   for (const place of changed.values()) {
     if (isRenderablePlace(place)) {
-      upserted.push(toPlace(place))
+      upserted.push(toPlace(place));
     } else {
-      removedIds.push(place.id)
+      removedIds.push(place.id);
     }
   }
 
@@ -290,17 +282,16 @@ export const fetchPlacesDelta = async (since: string): Promise<BtcMapDelta> => {
   // re-serve everything sharing the newest timestamp rather than risk stepping
   // over a sibling that landed a moment later. Never backwards though — a
   // cursor that regresses replays the same page on every launch forever.
-  const rewound = newestSeen ? rewind(newestSeen) : since
-  const syncedUpTo =
-    new Date(rewound).getTime() > new Date(since).getTime() ? rewound : since
+  const rewound = newestSeen ? rewind(newestSeen) : since;
+  const syncedUpTo = new Date(rewound).getTime() > new Date(since).getTime() ? rewound : since;
 
-  return { upserted, removedIds, syncedUpTo, needsReseed: false }
-}
+  return { upserted, removedIds, syncedUpTo, needsReseed: false };
+};
 
 // The search endpoint answers with the detail shape *and* the list shape's
 // geometry, which is what makes it the one endpoint that can place a result on
 // the map and say what it is called.
-type BtcMapSearchWire = BtcMapPlaceWire & BtcMapPlaceDetailsWire
+type BtcMapSearchWire = BtcMapPlaceWire & BtcMapPlaceDetailsWire;
 
 /**
  * Every named place within `radiusKm` of a point, in one request.
@@ -320,40 +311,37 @@ export const fetchPlacesNear = async (
   center: LatLng,
   radiusKm: number,
 ): Promise<BtcMapNamedPlace[]> => {
-  const { data } = await axios.get<BtcMapSearchWire[]>(
-    `${BTCMAP_API_BASE_URL}/places/search`,
-    {
-      params: {
-        lat: center.latitude,
-        lon: center.longitude,
-        // eslint-disable-next-line camelcase
-        radius_km: radiusKm,
-      },
-      timeout: BTCMAP_REQUEST_TIMEOUT_MS,
+  const { data } = await axios.get<BtcMapSearchWire[]>(`${BTCMAP_API_BASE_URL}/places/search`, {
+    params: {
+      lat: center.latitude,
+      lon: center.longitude,
+      // eslint-disable-next-line camelcase
+      radius_km: radiusKm,
     },
-  )
+    timeout: BTCMAP_REQUEST_TIMEOUT_MS,
+  });
 
   return data.filter(isRenderablePlace).flatMap((place) => {
-    const name = place.name?.trim()
-    if (!name) return []
+    const name = place.name?.trim();
+    if (!name) return [];
 
-    const address = place.address?.trim()
-    return [{ ...toPlace(place), name, ...(address ? { address } : {}) }]
-  })
-}
+    const address = place.address?.trim();
+    return [{ ...toPlace(place), name, ...(address ? { address } : {}) }];
+  });
+};
 
 /** Just the names, for the labels drawn under the pins. */
 export const fetchPlaceNamesNear = async (
   center: LatLng,
   radiusKm: number,
 ): Promise<Map<number, string>> =>
-  new Map((await fetchPlacesNear(center, radiusKm)).map(({ id, name }) => [id, name]))
+  new Map((await fetchPlacesNear(center, radiusKm)).map(({ id, name }) => [id, name]));
 
 export const fetchPlaceDetails = async (id: number): Promise<BtcMapPlaceDetails> => {
-  const { data } = await axios.get<BtcMapPlaceDetailsWire>(
-    `${BTCMAP_API_BASE_URL}/places/${id}`,
-    { params: { fields: DETAIL_FIELDS }, timeout: BTCMAP_REQUEST_TIMEOUT_MS },
-  )
+  const { data } = await axios.get<BtcMapPlaceDetailsWire>(`${BTCMAP_API_BASE_URL}/places/${id}`, {
+    params: { fields: DETAIL_FIELDS },
+    timeout: BTCMAP_REQUEST_TIMEOUT_MS,
+  });
 
-  return toPlaceDetails(data)
-}
+  return toPlaceDetails(data);
+};

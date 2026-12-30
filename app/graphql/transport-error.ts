@@ -5,12 +5,12 @@
  * replayed, so a missed match is a payment or a deletion sent twice.
  */
 
-const UNAUTHORIZED_STATUS = 401
+const UNAUTHORIZED_STATUS = 401;
 
 const propertyOf = (candidate: unknown, property: string): unknown =>
-  candidate && typeof candidate === "object" && property in candidate
+  candidate && typeof candidate === 'object' && property in candidate
     ? (candidate as Record<string, unknown>)[property]
-    : undefined
+    : undefined;
 
 /**
  * Whether an Apollo error carries a networkError: the link's signal that the request never
@@ -20,7 +20,7 @@ const propertyOf = (candidate: unknown, property: string): unknown =>
  * and handing over.
  */
 export const isNetworkFailure = (err: unknown): boolean =>
-  Boolean(err instanceof Error && "networkError" in err && err.networkError)
+  Boolean(err instanceof Error && 'networkError' in err && err.networkError);
 
 /** The transport's HTTP status, read off either the error itself (what a link hands the
  *  RetryLink) or its networkError (what Apollo hands a caller). Numeric strings are
@@ -28,17 +28,16 @@ export const isNetworkFailure = (err: unknown): boolean =>
  *  would fail every comparison below in silence. */
 export const statusCodeOf = (err: unknown): number | undefined => {
   const status =
-    propertyOf(err, "statusCode") ??
-    propertyOf(propertyOf(err, "networkError"), "statusCode")
+    propertyOf(err, 'statusCode') ?? propertyOf(propertyOf(err, 'networkError'), 'statusCode');
 
-  if (typeof status === "number") return status
-  if (typeof status !== "string") return undefined
+  if (typeof status === 'number') return status;
+  if (typeof status !== 'string') return undefined;
 
-  const parsed = Number(status)
-  return Number.isInteger(parsed) ? parsed : undefined
-}
+  const parsed = Number(status);
+  return Number.isInteger(parsed) ? parsed : undefined;
+};
 
 /** Whether the transport rejected the token. A 401 that slipped into the network branch
  *  would earn a retry that can only 401 again. */
 export const isUnauthorizedError = (err: unknown): boolean =>
-  statusCodeOf(err) === UNAUTHORIZED_STATUS
+  statusCodeOf(err) === UNAUTHORIZED_STATUS;

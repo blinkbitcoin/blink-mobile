@@ -17,83 +17,83 @@
  * .bench.tsx never runs in CI. Nothing will tell you when it rots — re-run it
  * by name whenever the row or the list changes.
  */
-import React from "react"
-import { StyleSheet } from "react-native"
-import { act, render, waitFor } from "@testing-library/react-native"
-import { MockedProvider } from "@apollo/client/testing"
-import { NavigationContainer, useNavigation } from "@react-navigation/native"
-import { createNativeStackNavigator } from "@react-navigation/native-stack"
-import { ThemeProvider } from "@rn-vui/themed"
+import React from 'react';
+import { StyleSheet } from 'react-native';
+import { act, render, waitFor } from '@testing-library/react-native';
+import { MockedProvider } from '@apollo/client/testing';
+import { NavigationContainer, useNavigation } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { ThemeProvider } from '@rn-vui/themed';
 
-import mocks from "@app/graphql/mocks"
-import theme from "@app/rne-theme/theme"
-import TypesafeI18n from "@app/i18n/i18n-react"
-import { detectDefaultLocale } from "@app/utils/locale-detector"
-import { TransactionFragmentDoc } from "@app/graphql/generated"
-import { MemoizedTransactionItem } from "@app/components/transaction-item"
+import mocks from '@app/graphql/mocks';
+import theme from '@app/rne-theme/theme';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { detectDefaultLocale } from '@app/utils/locale-detector';
+import { TransactionFragmentDoc } from '@app/graphql/generated';
+import { MemoizedTransactionItem } from '@app/components/transaction-item';
 
-import { flushEffects } from "../helpers/flush-effects"
+import { flushEffects } from '../helpers/flush-effects';
 
-import { createCache } from "../../app/graphql/cache"
-import { IsAuthedContextProvider } from "../../app/graphql/is-authed-context"
-import { PersistentStateContext } from "../../app/store/persistent-state"
-import { AccountRegistryProvider } from "../../app/hooks/use-account-registry"
+import { createCache } from '../../app/graphql/cache';
+import { IsAuthedContextProvider } from '../../app/graphql/is-authed-context';
+import { PersistentStateContext } from '../../app/store/persistent-state';
+import { AccountRegistryProvider } from '../../app/hooks/use-account-registry';
 
 // Counts renders per row without touching any measured code path.
-type BenchGlobal = { __rowRendered: () => void; __navigate: () => void }
-const benchGlobal = global as unknown as BenchGlobal
+type BenchGlobal = { __rowRendered: () => void; __navigate: () => void };
+const benchGlobal = global as unknown as BenchGlobal;
 
-let rowRenders = 0
-jest.mock("@app/components/icon-transactions", () => ({
+let rowRenders = 0;
+jest.mock('@app/components/icon-transactions', () => ({
   IconTransaction: () => {
-    ;(global as unknown as { __rowRendered: () => void }).__rowRendered()
-    return null
+    (global as unknown as { __rowRendered: () => void }).__rowRendered();
+    return null;
   },
-}))
+}));
 
 benchGlobal.__rowRendered = () => {
-  rowRenders += 1
-}
+  rowRenders += 1;
+};
 
-const ROW_COUNT = Number(process.env.BENCH_ROWS ?? 200)
-const REPEATS = Number(process.env.BENCH_REPEATS ?? 5)
+const ROW_COUNT = Number(process.env.BENCH_ROWS ?? 200);
+const REPEATS = Number(process.env.BENCH_REPEATS ?? 5);
 
 const makeTx = (index: number) => ({
-  __typename: "Transaction" as const,
+  __typename: 'Transaction' as const,
   id: `tx-${index}`,
-  status: "SUCCESS",
-  direction: index % 2 === 0 ? "SEND" : "RECEIVE",
+  status: 'SUCCESS',
+  direction: index % 2 === 0 ? 'SEND' : 'RECEIVE',
   memo: `payment ${index}`,
   createdAt: 1700000000 + index,
   settlementAmount: 1000 + index,
   settlementFee: 1,
-  settlementDisplayFee: "0.01",
-  settlementCurrency: "BTC",
+  settlementDisplayFee: '0.01',
+  settlementCurrency: 'BTC',
   settlementDisplayAmount: `${index}.75`,
-  settlementDisplayCurrency: "USD",
+  settlementDisplayCurrency: 'USD',
   settlementPrice: {
-    __typename: "PriceOfOneSettlementMinorUnitInDisplayMinorUnit" as const,
+    __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit' as const,
     base: 1,
     offset: 0,
-    currencyUnit: "USDCENT",
-    formattedAmount: "1",
+    currencyUnit: 'USDCENT',
+    formattedAmount: '1',
   },
-  initiationVia: { __typename: "InitiationViaLn" as const, paymentHash: `hash-${index}` },
-  settlementVia: { __typename: "SettlementViaLn" as const, preImage: `pre-${index}` },
-})
+  initiationVia: { __typename: 'InitiationViaLn' as const, paymentHash: `hash-${index}` },
+  settlementVia: { __typename: 'SettlementViaLn' as const, preImage: `pre-${index}` },
+});
 
-const Stack = createNativeStackNavigator()
+const Stack = createNativeStackNavigator();
 
 const ListScreen: React.FC = () => {
-  const navigation = useNavigation()
+  const navigation = useNavigation();
 
   // In an effect, not the render body: assigning during render is the pattern
   // a double-rendering mode punishes, and it would silently skew the counts.
   React.useEffect(() => {
     benchGlobal.__navigate = () =>
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (navigation as any).navigate("Detail")
-  }, [navigation])
+      (navigation as any).navigate('Detail');
+  }, [navigation]);
 
   return (
     <>
@@ -106,25 +106,25 @@ const ListScreen: React.FC = () => {
         />
       ))}
     </>
-  )
-}
+  );
+};
 
-const DetailScreen: React.FC = () => null
+const DetailScreen: React.FC = () => null;
 
 const Harness: React.FC = () => {
   const cache = React.useMemo(() => {
-    const created = createCache()
+    const created = createCache();
     Array.from({ length: ROW_COUNT }, (_, index) => {
       created.writeFragment({
         fragment: TransactionFragmentDoc,
-        fragmentName: "Transaction",
+        fragmentName: 'Transaction',
         id: `Transaction:tx-${index}`,
         data: makeTx(index),
-      })
-      return null
-    })
-    return created
-  }, [])
+      });
+      return null;
+    });
+    return created;
+  }, []);
 
   return (
     <ThemeProvider theme={theme}>
@@ -133,8 +133,8 @@ const Harness: React.FC = () => {
           value={{
             persistentState: {
               schemaVersion: 15,
-              galoyInstance: { id: "Main" },
-              galoyAuthToken: "",
+              galoyInstance: { id: 'Main' },
+              galoyAuthToken: '',
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } as any,
             updateState: () => {},
@@ -157,76 +157,76 @@ const Harness: React.FC = () => {
         </PersistentStateContext.Provider>
       </MockedProvider>
     </ThemeProvider>
-  )
-}
+  );
+};
 
 const median = (values: number[]) => {
-  const sorted = [...values].sort((a, b) => a - b)
-  return sorted[Math.floor(sorted.length / 2)]
-}
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)];
+};
 
 // Mount is asynchronous: the currency list, i18n and the Apollo fragments all
 // settle over several ticks. Without waiting for the row-render count to stop
 // moving, late mount renders get counted against the navigation that follows
 // and the measurement is worthless.
-const readRowRenders = () => rowRenders
+const readRowRenders = () => rowRenders;
 
 // One quiet pass is enough to call it settled; the cap only exists so a tree
 // that never stops rendering fails loudly instead of hanging until the timeout.
-const SETTLE_MAX_PASSES = 100
+const SETTLE_MAX_PASSES = 100;
 
 const settle = async () => {
   for (let pass = 0; pass < SETTLE_MAX_PASSES; pass += 1) {
-    const before = readRowRenders()
+    const before = readRowRenders();
     // eslint-disable-next-line no-await-in-loop
-    await flushEffects()
+    await flushEffects();
     if (readRowRenders() === before) {
-      return
+      return;
     }
   }
   throw new Error(
     `tree never became quiescent after ${SETTLE_MAX_PASSES} passes, so the measurement would be meaningless`,
-  )
-}
+  );
+};
 
 // Long enough for the largest BENCH_ROWS x BENCH_REPEATS combination in use.
-jest.setTimeout(300000)
+jest.setTimeout(300000);
 
 describe(`transaction list — ${ROW_COUNT} rows`, () => {
-  it("measures the cost of opening a transaction", async () => {
-    const mountRowRenders: number[] = []
-    const mountStyleSheets: number[] = []
-    const mountFormatters: number[] = []
-    const openRowRenders: number[] = []
+  it('measures the cost of opening a transaction', async () => {
+    const mountRowRenders: number[] = [];
+    const mountStyleSheets: number[] = [];
+    const mountFormatters: number[] = [];
+    const openRowRenders: number[] = [];
 
     for (let run = 0; run < REPEATS; run += 1) {
-      const styleSheetSpy = jest.spyOn(StyleSheet, "create")
-      const formatterSpy = jest.spyOn(Intl, "NumberFormat")
-      rowRenders = 0
+      const styleSheetSpy = jest.spyOn(StyleSheet, 'create');
+      const formatterSpy = jest.spyOn(Intl, 'NumberFormat');
+      rowRenders = 0;
 
-      const screen = render(<Harness />)
+      const screen = render(<Harness />);
       // eslint-disable-next-line no-loop-func
       await waitFor(() => {
-        expect(readRowRenders()).toBeGreaterThanOrEqual(ROW_COUNT)
-      })
-      await settle()
+        expect(readRowRenders()).toBeGreaterThanOrEqual(ROW_COUNT);
+      });
+      await settle();
 
-      mountRowRenders.push(rowRenders)
-      mountStyleSheets.push(styleSheetSpy.mock.calls.length)
-      mountFormatters.push(formatterSpy.mock.calls.length)
+      mountRowRenders.push(rowRenders);
+      mountStyleSheets.push(styleSheetSpy.mock.calls.length);
+      mountFormatters.push(formatterSpy.mock.calls.length);
 
       // Opening a transaction: push the detail screen, which flips focus on the
       // list behind it. This is the moment the issue is about.
-      rowRenders = 0
+      rowRenders = 0;
       await act(async () => {
-        benchGlobal.__navigate()
-      })
-      await settle()
-      openRowRenders.push(rowRenders)
+        benchGlobal.__navigate();
+      });
+      await settle();
+      openRowRenders.push(rowRenders);
 
-      styleSheetSpy.mockRestore()
-      formatterSpy.mockRestore()
-      screen.unmount()
+      styleSheetSpy.mockRestore();
+      formatterSpy.mockRestore();
+      screen.unmount();
     }
 
     // eslint-disable-next-line no-console
@@ -256,6 +256,6 @@ describe(`transaction list — ${ROW_COUNT} rows`, () => {
         null,
         2,
       ),
-    )
-  })
-})
+    );
+  });
+});

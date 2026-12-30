@@ -1,32 +1,29 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import { RouteProp, useRoute } from "@react-navigation/native"
+import React from 'react';
+import { View } from 'react-native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { RouteProp, useRoute } from '@react-navigation/native';
 
-import { Screen } from "@app/components/screen"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { BlinkCard } from "@app/components/blink-card/blink-card"
-import { AddToWalletButton } from "@app/components/card-screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { fonts } from "@app/rne-theme/fonts"
+import { Screen } from '@app/components/screen';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkCard } from '@app/components/blink-card/blink-card';
+import { AddToWalletButton } from '@app/components/card-screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 
-import { useAddToWallet } from "./hooks/use-add-to-wallet"
+import { useAddToWallet } from './hooks/use-add-to-wallet';
 
-type AddToMobileWalletRouteProp = RouteProp<
-  RootStackParamList,
-  "cardAddToMobileWalletScreen"
->
+type AddToMobileWalletRouteProp = RouteProp<RootStackParamList, 'cardAddToMobileWalletScreen'>;
 
 export const CardAddToMobileWalletScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const route = useRoute<AddToMobileWalletRouteProp>()
-  const { lastFour, cardId } = route.params
-  const { canAddToWallet, isAdding, addToWallet } = useAddToWallet(cardId, lastFour)
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const route = useRoute<AddToMobileWalletRouteProp>();
+  const { lastFour, cardId } = route.params;
+  const { canAddToWallet, isAdding, addToWallet } = useAddToWallet(cardId, lastFour);
 
   return (
     <Screen preset="scroll">
@@ -41,20 +38,13 @@ export const CardAddToMobileWalletScreen: React.FC = () => {
           </Text>
         </View>
 
-        <BlinkCard
-          cardId={cardId}
-          cardNumber={lastFour}
-          validThruDate=""
-          isFrozen={false}
-        />
+        <BlinkCard cardId={cardId} cardNumber={lastFour} validThruDate="" isFrozen={false} />
 
-        {canAddToWallet ? (
-          <AddToWalletButton onPress={addToWallet} disabled={isAdding} />
-        ) : null}
+        {canAddToWallet ? <AddToWalletButton onPress={addToWallet} disabled={isAdding} /> : null}
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   content: {
@@ -64,7 +54,7 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 20,
   },
   heroSection: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 14,
   },
   iconContainer: {
@@ -72,15 +62,15 @@ const useStyles = makeStyles(({ colors }) => ({
     height: 44,
     borderRadius: 22,
     backgroundColor: colors.surfaceInteractive,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
     color: colors.textOnBackground,
     fontSize: 20,
     fontFamily: fonts.bold,
     lineHeight: 24,
-    textAlign: "center",
+    textAlign: 'center',
     maxWidth: 264,
   },
   subtitle: {
@@ -88,7 +78,7 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 12,
     fontFamily: fonts.regular,
     lineHeight: 18,
-    textAlign: "center",
+    textAlign: 'center',
     maxWidth: 264,
   },
-}))
+}));

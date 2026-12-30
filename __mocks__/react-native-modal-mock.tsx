@@ -1,4 +1,4 @@
-import React from "react"
+import React from 'react';
 
 /**
  * react-native-modal renders through a native Modal host that react-test-renderer
@@ -31,15 +31,15 @@ import React from "react"
  * The `@mocks/` alias (jest.config.js moduleNameMapper, tsconfig paths) keeps the
  * wiring identical no matter how deep the spec file sits.
  */
-const RN = jest.requireActual<typeof import("react-native")>("react-native")
+const RN = jest.requireActual<typeof import('react-native')>('react-native');
 
 export type ModalMockProps = {
-  children?: React.ReactNode
-  isVisible?: boolean
-  onBackdropPress?: () => void
-  onBackButtonPress?: () => void
-  onModalHide?: () => void
-}
+  children?: React.ReactNode;
+  isVisible?: boolean;
+  onBackdropPress?: () => void;
+  onBackButtonPress?: () => void;
+  onModalHide?: () => void;
+};
 
 export const ModalMock = ({
   children,
@@ -51,29 +51,29 @@ export const ModalMock = ({
   // Only on the way out. Handlers are usually redefined every render, so firing
   // this whenever the modal happens to be closed would call it on mount and
   // again on every render of a screen that has never opened one.
-  const wasVisible = React.useRef(false)
+  const wasVisible = React.useRef(false);
   React.useEffect(() => {
-    if (wasVisible.current && !isVisible) onModalHide?.()
-    wasVisible.current = Boolean(isVisible)
-  }, [isVisible, onModalHide])
+    if (wasVisible.current && !isVisible) onModalHide?.();
+    wasVisible.current = Boolean(isVisible);
+  }, [isVisible, onModalHide]);
 
   return isVisible
     ? React.createElement(
         RN.View,
-        { testID: "modal" },
+        { testID: 'modal' },
         React.createElement(RN.Pressable, {
-          testID: "backdrop",
+          testID: 'backdrop',
           onPress: onBackdropPress,
         }),
         React.createElement(RN.Pressable, {
-          testID: "back-button",
+          testID: 'back-button',
           onPress: onBackButtonPress,
         }),
         children,
       )
-    : null
-}
+    : null;
+};
 
-ModalMock.displayName = "ModalMock"
+ModalMock.displayName = 'ModalMock';
 
-export default ModalMock
+export default ModalMock;

@@ -4,25 +4,25 @@ import {
   ReceivePaymentMethod,
   ReceivePaymentRequest,
   type BreezSdkInterface,
-} from "@breeztech/breez-sdk-spark-react-native"
+} from '@breeztech/breez-sdk-spark-react-native';
 
 import type {
   PaymentError,
   ReceiveLightningAdapter,
   ReceiveOnchainAdapter,
-} from "@app/types/payment"
+} from '@app/types/payment';
 
-import { measure, ScEvent, ScRail } from "../measurement"
+import { measure, ScEvent, ScRail } from '../measurement';
 
 const receiveError = (message: string) => ({
   errors: [{ message }] as PaymentError[],
-})
+});
 
 type Bolt11ReceiveOptions = {
-  description: string
-  amountSats: bigint | undefined
-  expirySecs: number | undefined
-}
+  description: string;
+  amountSats: bigint | undefined;
+  expirySecs: number | undefined;
+};
 
 /**
  * Every BOLT11 invoice this app mints pays the wallet that minted it, so the
@@ -42,32 +42,30 @@ export const bolt11ReceiveMethod = ({
     paymentHash: undefined,
     receiverIdentityPublicKey: undefined,
     preimage: undefined,
-  })
+  });
 
-export const createReceiveLightning = (
-  sdk: BreezSdkInterface,
-): ReceiveLightningAdapter => {
+export const createReceiveLightning = (sdk: BreezSdkInterface): ReceiveLightningAdapter => {
   return async ({ amount, memo, expirySecs }) => {
     try {
       const response = await sdk.receivePayment(
         ReceivePaymentRequest.create({
           paymentMethod: bolt11ReceiveMethod({
-            description: memo ?? "",
+            description: memo ?? '',
             amountSats: amount ? BigInt(amount.amount) : undefined,
             expirySecs,
           }),
         }),
-      )
+      );
       measure(ScEvent.PaymentRequestCreated, {
         rail: ScRail.Bolt11,
         has_amount: Boolean(amount),
-      })
-      return { invoice: response.paymentRequest }
+      });
+      return { invoice: response.paymentRequest };
     } catch (err) {
-      return receiveError(err instanceof Error ? err.message : `Receive failed: ${err}`)
+      return receiveError(err instanceof Error ? err.message : `Receive failed: ${err}`);
     }
-  }
-}
+  };
+};
 
 /**
  * `signal` cancels the SDK call: aborted, it settles at once as an error-only result
@@ -86,15 +84,13 @@ export const createReceiveOnchain = (
           }),
         }),
         options?.signal ? { signal: options.signal } : undefined,
-      )
+      );
       /** Not counted here: the receive screen asks for the address on every visit and
        *  gets the same one back until it rotates, so the screen counts a request only
        *  when an address is newly handed out. */
-      return { address: response.paymentRequest }
+      return { address: response.paymentRequest };
     } catch (err) {
-      return receiveError(
-        err instanceof Error ? err.message : `Address generation failed: ${err}`,
-      )
+      return receiveError(err instanceof Error ? err.message : `Address generation failed: ${err}`);
     }
-  }
-}
+  };
+};

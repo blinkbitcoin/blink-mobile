@@ -1,52 +1,47 @@
-import * as React from "react"
-import { RouteProp, useFocusEffect, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import * as React from 'react';
+import { RouteProp, useFocusEffect, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { useI18nContext } from "@app/i18n/i18n-react"
-import {
-  OnboardingStackParamList,
-  RootStackParamList,
-} from "@app/navigation/stack-param-lists"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { OnboardingStackParamList, RootStackParamList } from '@app/navigation/stack-param-lists';
 
-import { OnboardingLayout } from "./onboarding-layout"
+import { OnboardingLayout } from './onboarding-layout';
 
 type LightningBenefitsScreenProps = {
-  route: RouteProp<OnboardingStackParamList, "lightningBenefits">
-}
+  route: RouteProp<OnboardingStackParamList, 'lightningBenefits'>;
+};
 
-export const LightningBenefitsScreen: React.FC<LightningBenefitsScreenProps> = ({
-  route,
-}) => {
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+export const LightningBenefitsScreen: React.FC<LightningBenefitsScreenProps> = ({ route }) => {
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const { onboarding, canGoBack = true } = route.params
+  const { onboarding, canGoBack = true } = route.params;
 
   const handlePrimaryAction = () => {
-    navigation.navigate("setLightningAddress", {
+    navigation.navigate('setLightningAddress', {
       onboarding,
-    })
-  }
+    });
+  };
 
   const handleSecondaryAction = () => {
-    navigation.navigate("onboarding", {
-      screen: "supportScreen",
-    })
-  }
+    navigation.navigate('onboarding', {
+      screen: 'supportScreen',
+    });
+  };
 
   // Prevent back navigation
   useFocusEffect(
     React.useCallback(() => {
-      if (canGoBack) return
+      if (canGoBack) return;
 
-      const unsubscribe = navigation.addListener("beforeRemove", (e) => {
-        if (e.data.action.type === "POP" || e.data.action.type === "GO_BACK") {
-          e.preventDefault()
+      const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+        if (e.data.action.type === 'POP' || e.data.action.type === 'GO_BACK') {
+          e.preventDefault();
         }
-      })
-      return unsubscribe
+      });
+      return unsubscribe;
     }, [navigation, canGoBack]),
-  )
+  );
 
   return (
     <OnboardingLayout
@@ -62,5 +57,5 @@ export const LightningBenefitsScreen: React.FC<LightningBenefitsScreenProps> = (
       onSecondaryAction={handleSecondaryAction}
       iconName="lightning-address"
     />
-  )
-}
+  );
+};

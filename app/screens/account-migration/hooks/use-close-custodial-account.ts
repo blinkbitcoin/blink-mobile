@@ -1,24 +1,24 @@
-import { useCallback } from "react"
+import { useCallback } from 'react';
 
-import { useAccountDeleteMutation } from "@app/graphql/generated"
-import { isNetworkFailure, isUnauthorizedError } from "@app/graphql/transport-error"
-import { MigrationRejectionCode } from "@app/types/migration"
-import { reportError } from "@app/utils/error-logging"
-import { RecordAppErrorOptions, toError } from "@app/utils/error-reporting"
+import { useAccountDeleteMutation } from '@app/graphql/generated';
+import { isNetworkFailure, isUnauthorizedError } from '@app/graphql/transport-error';
+import { MigrationRejectionCode } from '@app/types/migration';
+import { reportError } from '@app/utils/error-logging';
+import { RecordAppErrorOptions, toError } from '@app/utils/error-reporting';
 
-const UNKNOWN_ACCOUNT_ID = "unknown"
+const UNKNOWN_ACCOUNT_ID = 'unknown';
 
 /** The one repeatable report here, so it is the one that needs a key: the user can press
  *  the transfer screen's retry as often as they like. */
-const EMPTY_PAYLOAD_DEDUP_KEY = "migration-close-empty-payload"
+const EMPTY_PAYLOAD_DEDUP_KEY = 'migration-close-empty-payload';
 
 /** Names the doubt rather than the 401: the account behind the ticket may already be gone. */
 const CLOSE_UNVERIFIABLE_REPORT =
-  "Migration account close unverifiable, account may already be deleted"
+  'Migration account close unverifiable, account may already be deleted';
 
-type CloseReport = Pick<RecordAppErrorOptions, "dedupKey"> & {
-  custodialAccountId: string | null
-}
+type CloseReport = Pick<RecordAppErrorOptions, 'dedupKey'> & {
+  custodialAccountId: string | null;
+};
 
 /** `reportError` forwards nothing but the Error's message to Crashlytics, so the label and
  *  the account id have to travel inside it. The original stack is kept.
@@ -31,24 +31,23 @@ const reportClose = (
   detail: unknown,
   { custodialAccountId, dedupKey }: CloseReport,
 ): void => {
-  const error = toError(detail)
+  const error = toError(detail);
   const report = new Error(
     `${label}: ${error.message} (accountId: ${custodialAccountId ?? UNKNOWN_ACCOUNT_ID})`,
-  )
-  report.stack = error.stack
-  reportError(label, report, { alwaysRecord: true, dedupKey })
-}
+  );
+  report.stack = error.stack;
+  reportError(label, report, { alwaysRecord: true, dedupKey });
+};
 
 /** retryable = nothing settled server-side, so the token is still alive and a later attempt
  *  can land; refused = the server settled on no, and replaying only repeats the answer. */
 export const AccountCloseOutcome = {
-  Closed: "closed",
-  Retryable: "retryable",
-  Refused: "refused",
-} as const
+  Closed: 'closed',
+  Retryable: 'retryable',
+  Refused: 'refused',
+} as const;
 
-export type AccountCloseOutcome =
-  (typeof AccountCloseOutcome)[keyof typeof AccountCloseOutcome]
+export type AccountCloseOutcome = (typeof AccountCloseOutcome)[keyof typeof AccountCloseOutcome];
 
 /**
  * Closes the custodial account a completed migration emptied, with the same `accountDelete`
@@ -65,36 +64,36 @@ export type AccountCloseOutcome =
  * account the migration left open and support has to remove by hand.
  */
 export const useCloseCustodialAccount = () => {
-  const [deleteAccount] = useAccountDeleteMutation({ fetchPolicy: "no-cache" })
+  const [deleteAccount] = useAccountDeleteMutation({ fetchPolicy: 'no-cache' });
 
   const closeCustodialAccount = useCallback(
     async (custodialAccountId: string | null): Promise<AccountCloseOutcome> => {
       try {
-        const { data } = await deleteAccount()
-        const payload = data?.accountDelete
+        const { data } = await deleteAccount();
+        const payload = data?.accountDelete;
 
-        if (payload?.success) return AccountCloseOutcome.Closed
+        if (payload?.success) return AccountCloseOutcome.Closed;
 
-        const rejections = payload?.errors ?? []
+        const rejections = payload?.errors ?? [];
 
         /** Every code is read, not just the first: a conflict behind another error is still
          *  a conflict, and misreading it as terminal would spend the close's one window. */
         const isTransferInFlight = rejections.some(
           (rejection) => rejection.code === MigrationRejectionCode.StateConflict,
-        )
-        if (isTransferInFlight) return AccountCloseOutcome.Retryable
+        );
+        if (isTransferInFlight) return AccountCloseOutcome.Retryable;
 
-        const [firstRejection] = rejections
+        const [firstRejection] = rejections;
 
         /** A settled response with no payload is not a refusal: the answer never arrived,
          *  so it earns a retry rather than burning the window on the strength of no answer. */
         if (!firstRejection) {
           reportClose(
-            "Migration account close empty payload",
-            new Error("accountDelete returned neither success nor an error"),
+            'Migration account close empty payload',
+            new Error('accountDelete returned neither success nor an error'),
             { custodialAccountId, dedupKey: EMPTY_PAYLOAD_DEDUP_KEY },
-          )
-          return AccountCloseOutcome.Retryable
+          );
+          return AccountCloseOutcome.Retryable;
         }
 
         /** The cap is looked up rather than assumed first in the list, so the label and the
@@ -102,14 +101,14 @@ export const useCloseCustodialAccount = () => {
          *  an unrelated validation error under it is what sends on-call the wrong way. */
         const cappedRejection = rejections.find(
           (candidate) => candidate.code === MigrationRejectionCode.OperationRestricted,
-        )
-        const reportedRejection = cappedRejection ?? firstRejection
+        );
+        const reportedRejection = cappedRejection ?? firstRejection;
         const rejectionLabel = cappedRejection
-          ? "Migration account close capped"
-          : "Migration account close rejected"
-        reportClose(rejectionLabel, reportedRejection.message, { custodialAccountId })
+          ? 'Migration account close capped'
+          : 'Migration account close rejected';
+        reportClose(rejectionLabel, reportedRejection.message, { custodialAccountId });
 
-        return AccountCloseOutcome.Refused
+        return AccountCloseOutcome.Refused;
       } catch (err) {
         /** Two states answer the same way here, and the device cannot tell them apart: the
          *  token was rejected before the mutation ran, or an earlier attempt already closed
@@ -119,25 +118,25 @@ export const useCloseCustodialAccount = () => {
          *  reported as unverifiable, because on-call has to check the account still exists
          *  before acting on the ticket. */
         if (isUnauthorizedError(err)) {
-          reportClose(CLOSE_UNVERIFIABLE_REPORT, err, { custodialAccountId })
-          return AccountCloseOutcome.Refused
+          reportClose(CLOSE_UNVERIFIABLE_REPORT, err, { custodialAccountId });
+          return AccountCloseOutcome.Refused;
         }
 
         /** A mutation the network never delivered can still land, so support never hears
          *  about it and the caller keeps its retry. */
-        if (isNetworkFailure(err)) return AccountCloseOutcome.Retryable
+        if (isNetworkFailure(err)) return AccountCloseOutcome.Retryable;
 
         /** Everything left answered: a GraphQL-level rejection (a dead token surfacing as
          *  "Not Authorized", a resolver refusing) is the server having settled, and the one
          *  thing this hook must never do is hand back a retry for a token that is already
          *  spent. Refused costs a support ticket for an account that is still there; the
          *  other direction costs an account nobody is looking for. */
-        reportClose("Migration account close failed", err, { custodialAccountId })
-        return AccountCloseOutcome.Refused
+        reportClose('Migration account close failed', err, { custodialAccountId });
+        return AccountCloseOutcome.Refused;
       }
     },
     [deleteAccount],
-  )
+  );
 
-  return { closeCustodialAccount }
-}
+  return { closeCustodialAccount };
+};
