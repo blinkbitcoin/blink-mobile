@@ -79,26 +79,26 @@ export const GaloyAddressScreen = () => {
         {username && (
           <>
             <Text type={'h1'} bold>
-              {LL.GaloyAddressScreen.title()}
+              {LL.BlinkAddressScreen.title()}
             </Text>
             <View style={styles.addressInfoContainer}>
               <AddressComponent
                 addressType={'lightning'}
                 address={lightningAddress}
-                title={LL.GaloyAddressScreen.yourLightningAddress()}
+                title={LL.BlinkAddressScreen.yourLightningAddress()}
                 onToggleDescription={toggleExplainerModal}
               />
               <AddressComponent
                 addressType={'pos'}
                 address={posUrl}
-                title={LL.GaloyAddressScreen.yourCashRegister()}
+                title={LL.BlinkAddressScreen.yourCashRegister()}
                 useGlobeIcon={true}
                 onToggleDescription={togglePosExplainerModal}
               />
               <AddressComponent
                 addressType={'paycode'}
                 address={payCodeUrl}
-                title={LL.GaloyAddressScreen.yourPaycode()}
+                title={LL.BlinkAddressScreen.yourPaycode()}
                 useGlobeIcon={true}
                 onToggleDescription={togglePaycodeExplainerModal}
               />

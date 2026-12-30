@@ -37,7 +37,7 @@
     "discardSecretBody": "Aceasta este singura dată când secretul este afișat. Dacă pleci acum, cheia nu poate fi recuperată și va trebui să creezi una nouă.",
     "done": "Gata"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Primiți plată utilizând:",
     "buttonTitle": "Setați adresa dvs.",
     "yourLightningAddress": "Adresa dvs. Lightning",
@@ -134,7 +134,11 @@
             "question": "Deci, ce este mai exact Bitcoin?",
             "text": "Bitcoin sunt bani digitali. \n\n Poate fi transferat instantaneu și sigur între oricare două persoane din lume - fără a fi nevoie de o bancă sau de orice altă companie financiară la mijloc.",
             "title": "Deci, ce este mai exact Bitcoin?",
-            "answers": ["Bani digitali", "Un joc video", "Un nou personaj de desene animate"],
+            "answers": [
+              "Bani digitali",
+              "Un joc video",
+              "Un nou personaj de desene animate"
+            ],
             "feedback": [
               "Corect. Tocmai ai câștigat 1 „sat”!",
               "Incorect, încercați din nou.",
@@ -160,7 +164,11 @@
             "question": "Unde există bitcoinii?",
             "text": "Bitcoin este o nouă formă de bani. Poate fi folosit de oricine, oricând - oriunde în lume.. \n\nNu este legat de un anumit guvern sau regiune (cum ar fi dolarul american). De asemenea, nu există bancnote de hârtie, monede metalice sau carduri de plastic. \n\nTotul este 100% digital. Bitcoin este o rețea de computere care rulează pe internet. \n\nBitcoinul tău este ușor de gestionat cu software-ul de pe smartphone sau computer!",
             "title": "Unde există bitcoinii?",
-            "answers": ["Pe Internet", "Pe Lună", "Într-un cont bancar federal"],
+            "answers": [
+              "Pe Internet",
+              "Pe Lună",
+              "Într-un cont bancar federal"
+            ],
             "feedback": [
               "Corect. Tocmai ai câștigat încă 5 sats.",
               "Incorect. Bine... cel puțin nu încă ;)",
@@ -631,7 +639,11 @@
             "question": "Care dintre următoarele NU este un bun depozit de valoare datorită dificultății sale de a fi ușor împărțit pentru comerțul de zi cu zi",
             "text": "Capacitatea de a împărți un bun este un atribut important pentru ca acesta să fie un bun depozit de valoare.\n\nImaginați-vă că aveți o bancnotă de 100 de dolari și doriți să cumpărați un pachet de gumă de mestecat care costă 10 cenți. Succesul tranzacției depinde de faptul că vânzătorul are 99,90 USD în schimbare disponibilă în acel moment.\n\nÎn societățile în care comerțul este predominant, capacitatea de a împărți un bun în cantități mai mici permite un schimb mai precis și îl poate face mai ușor de utilizat în tranzacțiile de zi cu zi.\n\nBitcoin este deosebit de util în această privință, deoarece poate fi împărțit până la o sută de milionimi dintr-o unitate și transmis în cantități mici și exacte.\n\nMonedele fiat sunt de obicei divizibile până la mărunțișul de buzunar, care are o putere de cumpărare mică, ceea ce face ca fiat să fie suficient de divizibil în practică.\n\nAurul, deși divizibil fizic, poate fi dificil de utilizat în cantități mici pentru comerțul de zi cu zi.\n",
             "title": "Bunul trebuie să fie ușor de subdivizat",
-            "answers": ["Aur", "Bitcoin", "Moneda fiat"],
+            "answers": [
+              "Aur",
+              "Bitcoin",
+              "Moneda fiat"
+            ],
             "feedback": [
               "Aveți dreptate. Aurul este dificil de împărțit în cantități mici pentru comerțul de zi cu zi. Știați că aurul a fost folosit ca un depozit de valoare de mii de ani datorită rarității și durabilității sale?",
               "Ne pare rău, dar nu este corect. Bitcoin este foarte divizibil în unitatea sa de bază \"satoshi\" și poate fi chiar împărțit în mili-satoshis (1/1000 dintr-un satoshi) pe Lightning Network",
@@ -642,7 +654,11 @@
             "question": "Care este cel mai important atribut al unui depozit de valoare",
             "text": "Un bun depozit de valoare ar trebui să aibă o ofertă limitată sau să fie rar.\n\nAcest lucru se datorează faptului că deficitul poate crea valoare, deoarece oamenii doresc adesea obiecte rare sau greu de obținut. Bitcoin, de exemplu, este proiectat să aibă maximum 21 de milioane de unități, ceea ce oferă fiecărui proprietar un procent cunoscut din oferta totală posibilă.\n\nÎn schimb, oferta de aur poate crește prin noi metode miniere, iar monedele fiat sunt adesea predispuse la inflație, ceea ce duce la o scădere a valorii în timp.\n",
             "title": "Un bun monetar trebuie să fie rar",
-            "answers": ["Raritatea", "Abundența", "Ușurința de producție"],
+            "answers": [
+              "Raritatea",
+              "Abundența",
+              "Ușurința de producție"
+            ],
             "feedback": [
               "Felicitări! Aveți dreptate. Știați că vor exista doar maximum 21 de milioane de bitcoini în circulație, făcându-l un activ rar și valoros?",
               "Ne pare rău, dar abundența nu este cel mai important atribut pentru un depozit de valoare. Mai mult noroc data viitoare",
@@ -1223,7 +1239,11 @@
             "question": "Ce tehnologie a implementat Satoshi pentru a rezolva problemele de centralizare și cheltuieli duble",
             "text": "Pentru a rezolva problemele menționate anterior de centralizare și posibile cheltuieli duble, Satoshi a inventat o soluție bazată pe o rețea descentralizată de noduri.\n\nNodurile sunt computere care sunt în contact permanent între ele. Acest lucru în sine nu este nimic nou. Internetul în sine are o infrastructură similară de noduri interconectate.\n\nCu toate acestea, toate nodurile bitcoin stochează o copie a registrului tuturor tranzacțiilor din istoria rețelei Bitcoin.\n\nAceastă nouă formă descentralizată de contabilitate, numită blockchain, a fost implementată pentru prima dată cu succes în Bitcoin și este extrem de rezistentă la manipulare.\n",
             "title": "Rețea peer-to-peer",
-            "answers": ["Blockchain-ul", "Internetul", "O rețea descentralizată de noduri"],
+            "answers": [
+              "Blockchain-ul",
+              "Internetul",
+              "O rețea descentralizată de noduri"
+            ],
             "feedback": [
               "Corect! Satoshi a fost primul care a implementat cu succes blockchain-ul - un concept descris pentru prima dată în 1991 de Stuart Haber și W. Scott Stornetta. Este o formă descentralizată de contabilitate care este rezistentă la manipulare și permite utilizatorilor să efectueze și să verifice tranzacțiile fără a fi nevoie de o autoritate centrală",
               "Nu. Internetul este o rețea globală de computere interconectate, dar nu a fost inventată de Satoshi și nu rezolvă problemele de centralizare și cheltuieli duble. Încearcă din nou",
@@ -1389,7 +1409,11 @@
             "question": "Cât durează ca o plată să fie considerată sigură în rețeaua Lightning",
             "text": "În rețeaua Bitcoin, tranzacțiile sunt grupate împreună în blocuri, iar noi blocuri sunt adăugate la blockchain aproximativ la fiecare 10 minute. Atunci când o plată este efectuată folosind Bitcoin, aceasta este considerată sigură după ce a fost confirmată de șase blocuri sau aproximativ o oră.\n\nÎn rețeaua Lightning, plățile nu trebuie să aștepte ca confirmările blocului să fie considerate sigure. În schimb, acestea sunt instantanee și finalizate dintr-o dată în câteva secunde.\n\nAcest lucru face posibilă utilizarea rețelei Lightning pentru tranzacții cu amănuntul, plăți peer-to-peer sau orice altă situație în care trebuie să efectuați imediat o plată.\n",
             "title": "Plăți instant",
-            "answers": ["O chestiune de secunde", "10 minute", "1 ora"],
+            "answers": [
+              "O chestiune de secunde",
+              "10 minute",
+              "1 ora"
+            ],
             "feedback": [
               "Corect! Acest lucru face ca Lightning Network să fie o opțiune excelentă pentru situațiile în care trebuie să efectuați imediat o plată, cum ar fi tranzacțiile cu amănuntul sau plățile peer-to-peer",
               "Incorect! În rețeaua Bitcoin, tranzacțiile sunt grupate în blocuri care sunt adăugate la blockchain aproximativ la fiecare 10 minute. Cu toate acestea, în rețeaua Lightning, plățile nu trebuie să aștepte ca confirmările blocului să fie considerate sigure. Încearcă din nou",
@@ -1575,7 +1599,11 @@
             "question": "Este corect să pretindem că proprietățile bitcoin au dus la o creștere generală a activității infracționale?",
             "text": "Bitcoin este un instrument neutru pentru schimbul de valoare și nu are credințe, opinii sau valori inerente. Semnificația sa este determinată de modul în care este utilizată. Nu este corect să pretindem că proprietățile bitcoin au dus la o creștere generală a activității criminale.\n\nCriminalitatea nu provine din accesul la instrumente, ci mai degrabă din circumstanțe individuale. Dacă bitcoin este util, poate fi folosit de oricine, inclusiv de infractori. Dacă nu este util, nu poate fi folosit de nimeni, inclusiv de infractori.\n\nDupă cum a declarat Parker Lewis, \"Nu există nimic inerent în legătură cu instrumentele folosite pentru a facilita crimele care le face criminale în sine. În ciuda utilizării criminale, nimeni nu cere interzicerea drumurilor, a internetului, a poștei etc.\n",
             "title": "Bitcoin este pentru infractori",
-            "answers": ["Nu", "Da", "Depinde de circumstanțele individuale"],
+            "answers": [
+              "Nu",
+              "Da",
+              "Depinde de circumstanțele individuale"
+            ],
             "feedback": [
               "Bine lucrat! Ați identificat corect că nu este corect să pretindeți că proprietățile bitcoin au dus la o creștere generală a activității criminale.",
               "Văd că ești un fan al titlurilor senzaționale și al concluziilor pripite. Din păcate, acest lucru nu se bazează pe realitate",
@@ -2060,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Sigla Blink",
     "logInCreateAccount": "Conectați-vă / Creați un cont",
     "createAccount": "Creați un cont nou",
     "exploreWallet": "Explorați portofelul",
@@ -2270,6 +2299,7 @@
     "redeemAmountFrom": "Răscumpărați {amountToRedeem: string} din {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Scanează un cod QR din fotografiile tale",
     "invalidContent": "Am găsit:\n\n{found: string}\n\nAceasta nu este o adresă Bitcoin validă sau o factură Lightning",
     "expiredContent": "Am găsit:\n\n{found: string}\n\nAceastă factură a expirat",
     "unresolvedContent": "Am găsit:\n\n{found: string}\n\nNu am putut procesa acest cod. Este posibil să fi expirat sau serviciul să fie temporar indisponibil. Cere un cod nou sau încearcă din nou mai târziu.",
@@ -2744,7 +2774,9 @@
     "findingAccount": "Se caută contul pentru această plată...",
     "txNotFoundInAccounts": "Această plată nu a fost găsită în niciun cont de pe acest dispozitiv. Poate aparține unui cont deconectat.",
     "txLoadFailed": "Nu s-a putut încărca această plată. Verificați conexiunea și încercați din nou.",
-    "switchedForPayment": "S-a comutat la {identifier: string} pentru a afișa această plată"
+    "switchedForPayment": "S-a comutat la {identifier: string} pentru a afișa această plată",
+    "copy": "Copiază {entry: string}",
+    "openInBrowser": "Deschide {entry: string} în browser"
   },
   "FeeRatesScreen": {
     "title": "Ratele taxelor",
@@ -4250,12 +4282,12 @@
     "title": "Acesta este un cont non-custodial",
     "body": "Pentru a afla mai multe, citește articolul nostru de blog",
     "cta": "Citește"
-  },
+    },
   "StaleCloudBundleBulletin": {
     "title": "Actualizează copia de siguranță din cloud",
     "body": "Pachetul tău de urgență din {provider} nu este actualizat. Fă din nou o copie de siguranță a portofelului pentru a-l actualiza.",
     "cta": "Fă din nou copia"
-  },
+    },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Încă nu există un pachet de urgență. Este creat după prima ta tranzacție.",
     "exportFailed": "Pachetul de urgență nu a putut fi descărcat."

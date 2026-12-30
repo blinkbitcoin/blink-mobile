@@ -43,11 +43,11 @@ const AddressComponent: React.FC<AddressComponentprops> = ({
   const getClipboardMessage = () => {
     switch (addressType) {
       case addressTypes.lightning:
-        return LL.GaloyAddressScreen.copiedLightningAddressToClipboard();
+        return LL.BlinkAddressScreen.copiedLightningAddressToClipboard();
       case addressTypes.pos:
-        return LL.GaloyAddressScreen.copiedCashRegisterLinkToClipboard();
+        return LL.BlinkAddressScreen.copiedCashRegisterLinkToClipboard();
       case addressTypes.paycode:
-        return LL.GaloyAddressScreen.copiedPaycodeToClipboard();
+        return LL.BlinkAddressScreen.copiedPaycodeToClipboard();
     }
   };
 
@@ -65,7 +65,7 @@ const AddressComponent: React.FC<AddressComponentprops> = ({
           {title}
         </Text>
         <Pressable onPress={onToggleDescription} style={styles.descriptionContainer}>
-          <Text style={styles.descriptionText}>{LL.GaloyAddressScreen.howToUseIt()}</Text>
+          <Text style={styles.descriptionText}>{LL.BlinkAddressScreen.howToUseIt()}</Text>
           <GaloyIcon name="question" color={styles.descriptionText.color} size={20} />
         </Pressable>
       </View>

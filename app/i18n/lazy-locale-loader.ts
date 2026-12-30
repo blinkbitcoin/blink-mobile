@@ -8,7 +8,7 @@
  * Performance impact: Reduces startup time by 3-5 seconds on Android
  */
 
-import { Locales } from './i18n-types';
+import type { Locales } from './i18n-types';
 import { loadedLocales } from './i18n-util';
 import { loadLocaleAsync } from './i18n-util.async';
 
@@ -28,6 +28,7 @@ export const ensureLocaleLoaded = async (locale: Locales): Promise<void> => {
     return;
   }
 
+  // biome-ignore lint/suspicious/noConsole: deliberate dev-only diagnostic of an on-demand locale load; the spec pins this log
   if (__DEV__) console.log(`Loading locale on demand: ${locale}`);
   await loadLocaleAsync(locale);
 };

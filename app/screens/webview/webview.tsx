@@ -118,7 +118,7 @@ export const WebViewScreen: React.FC<Props> = ({ route }) => {
       expected: true,
       dedupKey: 'webview-entry-refused',
     });
-    Alert.alert(LL.common.error(), LL.GaloyAddressScreen.somethingWentWrong(), [
+    Alert.alert(LL.common.error(), LL.BlinkAddressScreen.somethingWentWrong(), [
       { text: LL.common.ok(), onPress: () => navigation.goBack() },
     ]);
   }, [entryAllowed, url, entryOrigins, LL, navigation]);
@@ -216,7 +216,7 @@ export const WebViewScreen: React.FC<Props> = ({ route }) => {
         onLoadProgress={(e: WebViewProgressEvent) => {
           if (jsInjected.current || e.nativeEvent.progress <= 0.75) return;
           if (!webview.current) {
-            Alert.alert(LL.common.error(), LL.GaloyAddressScreen.somethingWentWrong());
+            Alert.alert(LL.common.error(), LL.BlinkAddressScreen.somethingWentWrong());
             return;
           }
           // Latch before injecting, and in a ref rather than state: two progress

@@ -1,6 +1,5 @@
-import fs from 'fs';
-import path from 'path';
-
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Locales } from '@app/i18n/i18n-types';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
@@ -36,6 +35,7 @@ const SENT_HEADING: Record<Locales, string> = {
   hr: 'Poslali ste',
   hu: 'Elküldött',
   hy: 'Դուք ուղարկեցիք',
+  id: 'Anda mengirim',
   it: 'Hai inviato',
   ja: '送金完了',
   lg: 'Osindise',
@@ -50,10 +50,11 @@ const SENT_HEADING: Record<Locales, string> = {
   th: 'คุณได้ส่ง',
   tr: 'Gönderdiniz',
   vi: 'Bạn đã gửi',
+  xh: 'Uthumele',
 };
 
 describe('TransactionDetailScreen.sent', () => {
-  (Object.entries(SENT_HEADING) as Array<[Locales, string]>).forEach(([locale, expected]) => {
+  (Object.entries(SENT_HEADING) as [Locales, string][]).forEach(([locale, expected]) => {
     it(`reads "${expected}" in ${locale}`, () => {
       loadLocale(locale);
 
@@ -64,10 +65,8 @@ describe('TransactionDetailScreen.sent', () => {
 
 // Translated in Transifex but not generated into `Locales`, so the app never renders them
 // and `i18nObject` cannot load them. Pinned on the raw file so they are not left behind.
-const UNSHIPPED_SENT_HEADING: Record<string, string> = {
-  id: 'Anda mengirim',
-  xh: 'Uthumele',
-};
+// None today: id and xh ship here, and are pinned above.
+const UNSHIPPED_SENT_HEADING: Record<string, string> = {};
 
 /** Every translation file the pin above does not cover, so a new file without a loader
  *  fails here until its heading is pinned, rather than going unchecked. */

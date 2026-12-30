@@ -57,14 +57,14 @@ export const PosExplainerModal = ({ modalVisible, toggleModal }: SetAddressModal
       <View style={styles.modalView}>
         <View style={styles.titleContainer}>
           <Text type="h1" bold>
-            {LL.GaloyAddressScreen.howToUseYourCashRegister()}
+            {LL.BlinkAddressScreen.howToUseYourCashRegister()}
           </Text>
           <TouchableOpacity onPress={toggleModal}>
             <GaloyIcon name="close" size={32} color={colors.textOnBackground} />
           </TouchableOpacity>
         </View>
         <Text style={styles.bodyText}>
-          {LL.GaloyAddressScreen.howToUseYourCashRegisterExplainer({ bankName })}
+          {LL.BlinkAddressScreen.howToUseYourCashRegisterExplainer({ bankName })}
         </Text>
       </View>
     </Modal>

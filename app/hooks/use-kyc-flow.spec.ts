@@ -61,7 +61,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       FullOnboarding: { error: () => 'Error' },
-      GaloyAddressScreen: { somethingWentWrong: () => 'Something went wrong' },
+      BlinkAddressScreen: { somethingWentWrong: () => 'Something went wrong' },
       common: { ok: () => 'OK' },
       UpgradeAccountModal: { title: () => 'Upgrade Account' },
     },

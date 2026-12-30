@@ -1,7 +1,7 @@
-import { Translation } from '../i18n-types';
-import en from '../en';
-import rawTranslated from '../raw-i18n/translations/af.json';
 import merge from 'lodash.merge';
+import en from '../en';
+import type { Translation } from '../i18n-types';
+import rawTranslated from '../raw-i18n/translations/af.json';
 
 const translated: Translation = merge({}, en as Translation, rawTranslated);
 

@@ -1,11 +1,11 @@
-import {
-  isLocaleLoaded,
-  ensureLocaleLoaded,
-  createLazySetLocale,
-} from '@app/i18n/lazy-locale-loader';
+import type { Locales } from '@app/i18n/i18n-types';
 import { loadedLocales } from '@app/i18n/i18n-util';
 import { loadLocaleAsync } from '@app/i18n/i18n-util.async';
-import type { Locales } from '@app/i18n/i18n-types';
+import {
+  createLazySetLocale,
+  ensureLocaleLoaded,
+  isLocaleLoaded,
+} from '@app/i18n/lazy-locale-loader';
 
 jest.mock('@app/i18n/i18n-util.async', () => ({
   loadLocaleAsync: jest.fn().mockResolvedValue(undefined),
@@ -56,6 +56,24 @@ describe('lazy-locale-loader', () => {
       await ensureLocaleLoaded('de' as Locales);
       expect(mockedLoadLocaleAsync).toHaveBeenCalledWith('de');
       expect(consoleLogSpy).toHaveBeenCalledWith('Loading locale on demand: de');
+    });
+
+    it('loads without logging outside development builds', async () => {
+      const globalWithDev = global as unknown as { __DEV__: boolean };
+      const wasDev = globalWithDev.__DEV__;
+      globalWithDev.__DEV__ = false;
+      try {
+        await ensureLocaleLoaded('it' as Locales);
+      } finally {
+        globalWithDev.__DEV__ = wasDev;
+      }
+      expect(mockedLoadLocaleAsync).toHaveBeenCalledWith('it');
+      expect(consoleLogSpy).not.toHaveBeenCalled();
+    });
+
+    it('propagates a failure to load the locale', async () => {
+      mockedLoadLocaleAsync.mockRejectedValueOnce(new Error('chunk missing'));
+      await expect(ensureLocaleLoaded('pt' as Locales)).rejects.toThrow('chunk missing');
     });
 
     it('skips loadLocaleAsync if locale is already loaded', async () => {

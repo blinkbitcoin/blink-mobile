@@ -130,7 +130,7 @@ const SelfCustodialAccountBanner: React.FC = () => {
     }
     copyToClipboard({
       content: lightningAddress,
-      message: LL.GaloyAddressScreen.copiedLightningAddressToClipboard(),
+      message: LL.BlinkAddressScreen.copiedLightningAddressToClipboard(),
     });
   };
 

@@ -5,11 +5,12 @@
    ```
    en/index.ts
    ```
-2. to update the translations for other languages run:
+2. regenerate the types and the English source file (`raw-i18n/source/en.json`):
 
    ```
-   yarn update-translations
+   pnpm update-translations
    ```
+3. translate the new or changed keys in `raw-i18n/translations/<lang>.json` for each language. Every language needs every key: `__tests__/i18n/locale-parity.spec.ts` fails on a key missing from any of them.
 
 ### why the folder structure?
 
@@ -23,4 +24,4 @@ if the new language code is `af`:
 - rename `ca.json` to `af.json` in `af/index.ts`
 - add import formatjs into `mapping.ts` (`import "@formatjs/intl-relativetimeformat/locale-data/af"`)
 - add mapping into `mapping.ts` with `language-code:native-language-name`
-- run `yarn update-translations`
+- run `pnpm update-translations`

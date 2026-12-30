@@ -100,7 +100,7 @@ describe('SelfCustodialAccountBanner', () => {
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({
       content: 'satoshi@blink.sv',
-      message: LL.GaloyAddressScreen.copiedLightningAddressToClipboard(),
+      message: LL.BlinkAddressScreen.copiedLightningAddressToClipboard(),
     });
   });
 

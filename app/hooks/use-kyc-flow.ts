@@ -136,7 +136,7 @@ export const useKycFlow = ({ firstName, lastName, type, headerTitle }: UseKycFlo
 
         Alert.alert(
           LL.FullOnboarding.error(),
-          `${LL.GaloyAddressScreen.somethingWentWrong()}\n\n${message}`,
+          `${LL.BlinkAddressScreen.somethingWentWrong()}\n\n${message}`,
           [
             {
               text: LL.common.ok(),

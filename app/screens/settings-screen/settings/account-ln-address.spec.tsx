@@ -73,7 +73,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
         createAddress: () => 'Create Lightning address',
         addressDisabled: () => '(disabled)',
       },
-      GaloyAddressScreen: { copiedLightningAddressToClipboard: () => 'Copied' },
+      BlinkAddressScreen: { copiedLightningAddressToClipboard: () => 'Copied' },
     },
   }),
 }));
