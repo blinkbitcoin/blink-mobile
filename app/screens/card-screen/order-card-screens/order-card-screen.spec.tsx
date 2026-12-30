@@ -102,7 +102,6 @@ jest.mock('@app/utils/helper', () => ({
 }));
 
 const mockCreateCard = jest.fn();
-let mockCreateLoading = false;
 let mockStepOverride: number | undefined;
 const mockGoBack = jest.fn();
 
@@ -137,10 +136,7 @@ jest.mock('@app/screens/card-screen/order-card-screens/hooks', () => {
   const actual = jest.requireActual('@app/screens/card-screen/order-card-screens/hooks');
   return {
     ...actual,
-    useCreateCard: () => ({
-      createCard: mockCreateCard,
-      loading: mockCreateLoading,
-    }),
+    useCreateCard: () => ({ createCard: mockCreateCard }),
     useOrderCardFlow: (params: unknown) => {
       const flow = actual.useOrderCardFlow(params);
       return mockStepOverride === undefined ? flow : { ...flow, step: mockStepOverride };
@@ -204,7 +200,6 @@ describe('OrderCardScreen', () => {
     loadLocale('en');
     jest.clearAllMocks();
     mockAddListener.mockReturnValue(jest.fn());
-    mockCreateLoading = false;
     mockStepOverride = undefined;
     mockCreateCard.mockResolvedValue({
       id: 'new-card',
@@ -440,7 +435,7 @@ describe('OrderCardScreen', () => {
         isWaiting: true,
         showOrderPlaced: mockShowOrderPlaced,
       });
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <OrderCardScreen />
         </ContextForScreen>,
@@ -451,7 +446,7 @@ describe('OrderCardScreen', () => {
       await advanceToStep2(getByText);
 
       await act(async () => {
-        fireEvent.press(getByText('Place order'));
+        await fireEvent.press(getByText('Place order'));
       });
 
       expect(mockShowOrderPlaced).toHaveBeenCalledWith({
@@ -481,7 +476,7 @@ describe('OrderCardScreen', () => {
         isWaiting: true,
         showOrderPlaced: mockShowOrderPlaced,
       });
-      const { getByText, getByRole } = render(
+      const { getByText, getByRole } = await render(
         <ContextForScreen>
           <OrderCardScreen />
         </ContextForScreen>,
@@ -492,12 +487,12 @@ describe('OrderCardScreen', () => {
       const placeOrder = getByRole('button', { name: 'Place order' });
 
       await act(async () => {
-        fireEvent.press(placeOrder);
-        fireEvent.press(placeOrder);
+        await fireEvent.press(placeOrder);
+        await fireEvent.press(placeOrder);
       });
       expect(placeOrder).toBeDisabled();
       await act(async () => {
-        fireEvent.press(placeOrder);
+        await fireEvent.press(placeOrder);
       });
 
       expect(mockCreateCard).toHaveBeenCalledTimes(1);
@@ -510,7 +505,7 @@ describe('OrderCardScreen', () => {
 
     /** The confirmation is held while something covers the screen. */
     it('only shows the confirmation again when the order placed is pressed again', async () => {
-      const { getByText, getByRole } = render(
+      const { getByText, getByRole } = await render(
         <ContextForScreen>
           <OrderCardScreen />
         </ContextForScreen>,
@@ -518,16 +513,16 @@ describe('OrderCardScreen', () => {
 
       await flushEffects();
       await act(async () => {
-        fireEvent.press(getByText('type address'));
+        await fireEvent.press(getByText('type address'));
       });
       await advanceToStep2(getByText);
       const placeOrder = getByRole('button', { name: 'Place order' });
 
       await act(async () => {
-        fireEvent.press(placeOrder);
+        await fireEvent.press(placeOrder);
       });
       await act(async () => {
-        fireEvent.press(placeOrder);
+        await fireEvent.press(placeOrder);
       });
 
       expect(mockCreateCard).toHaveBeenCalledTimes(1);
@@ -563,17 +558,17 @@ describe('OrderCardScreen', () => {
   describe('a read of the cards that fails once the order went through', () => {
     it('keeps the member on the order, never sent back', async () => {
       mockShowOrderPlaced.mockReturnValue(new Promise(() => {}));
-      const { getByText, rerender } = render(
+      const { getByText, rerender } = await render(
         <ContextForScreen>
           <OrderCardScreen />
         </ContextForScreen>,
       );
       await flushEffects();
       await act(async () => {
-        fireEvent.press(getByText('Continue'));
+        await fireEvent.press(getByText('Continue'));
       });
       await act(async () => {
-        fireEvent.press(getByText('Place order'));
+        await fireEvent.press(getByText('Place order'));
       });
 
       mockUseCardData.mockReturnValue({
@@ -584,7 +579,7 @@ describe('OrderCardScreen', () => {
         error: new Error('Network request failed'),
         refetch: jest.fn(),
       });
-      rerender(
+      await rerender(
         <ContextForScreen>
           <OrderCardScreen />
         </ContextForScreen>,
@@ -763,7 +758,7 @@ describe('OrderCardScreen', () => {
         applicationId: 'app-123',
         shippingAddress: { ...customAddress, phoneNumber: '+1234567890' },
       });
-      expect(mockReplace).toHaveBeenCalledTimes(1);
+      expect(mockShowOrderPlaced).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -798,7 +793,7 @@ describe('OrderCardScreen', () => {
 
   describe('confirm button state', () => {
     it('is disabled and loading while the card is being created', async () => {
-      mockCreateLoading = true;
+      mockCreateCard.mockReturnValue(new Promise(() => {}));
 
       await render(
         <ContextForScreen>
@@ -808,12 +803,16 @@ describe('OrderCardScreen', () => {
 
       await flushEffects();
 
-      // The button shows a spinner instead of its label while loading
+      await act(async () => {
+        steppedCardLayout().props.onButtonPress();
+      });
+      // The button shows a spinner instead of its label while the order is placed
       await act(async () => {
         steppedCardLayout().props.onButtonPress();
       });
 
       const layout = steppedCardLayout();
+      expect(mockCreateCard).toHaveBeenCalledTimes(1);
       expect(layout.props.currentStep).toBe(2);
       expect(layout.props.isButtonDisabled).toBe(true);
       expect(layout.props.loading).toBe(true);

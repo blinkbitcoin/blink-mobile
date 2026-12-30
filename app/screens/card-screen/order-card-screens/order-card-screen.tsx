@@ -144,6 +144,7 @@ export const OrderCardScreen: React.FC = () => {
 
   /** The form has to be complete unless the KYC address is the one chosen. */
   const isShippingIncomplete = chosenKycAddress === null && !isFormValid;
+  const isPlaceOrderDisabled = !applicationId || isPlacingOrder;
 
   const getStepConfig = (): StepConfig => {
     switch (step) {
@@ -164,7 +165,7 @@ export const OrderCardScreen: React.FC = () => {
           subtitle: LL.CardFlow.OrderPhysicalCard.Confirm.subtitle(),
           buttonLabel: LL.CardFlow.OrderPhysicalCard.Confirm.placeOrder(),
           onButtonPress: handleSubmit,
-          isButtonDisabled: !applicationId,
+          isButtonDisabled: isPlaceOrderDisabled,
         };
       default: {
         const _exhaustive: never = step;
