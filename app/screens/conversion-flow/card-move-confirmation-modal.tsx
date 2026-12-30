@@ -1,21 +1,20 @@
-import React from "react"
-import { Text } from "@rn-vui/themed"
+import CustomModal from '@app/components/custom-modal/custom-modal';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { toBtcMoneyAmount } from '@app/types/amounts';
+import { Text } from '@rn-vui/themed';
+import React from 'react';
 
-import CustomModal from "@app/components/custom-modal/custom-modal"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { toBtcMoneyAmount } from "@app/types/amounts"
-
-import { CardMoveConfirmation } from "./hooks/use-card-move-confirmation"
+import { CardMoveConfirmation } from './hooks/use-card-move-confirmation';
 
 type Props = {
   /** The held move's question, or undefined when nothing is held. */
-  confirmation?: CardMoveConfirmation
-  onConfirm: () => void
+  confirmation?: CardMoveConfirmation;
+  onConfirm: () => void;
   /** Sends again the earlier withdrawal blink-card never answered, in place of this one. */
-  onRetryEarlier?: () => void
-  onDismiss: () => void
-}
+  onRetryEarlier?: () => void;
+  onDismiss: () => void;
+};
 
 /**
  * Asks the member whether to send a card move anyway: the last top-up is with support and
@@ -29,16 +28,16 @@ export const CardMoveConfirmationModal: React.FC<Props> = ({
   onRetryEarlier,
   onDismiss,
 }) => {
-  const { LL } = useI18nContext()
-  const { formatMoneyAmount } = useDisplayCurrency()
+  const { LL } = useI18nContext();
+  const { formatMoneyAmount } = useDisplayCurrency();
   const formatSats = (amountSats: number) =>
-    formatMoneyAmount({ moneyAmount: toBtcMoneyAmount(amountSats) })
+    formatMoneyAmount({ moneyAmount: toBtcMoneyAmount(amountSats) });
 
-  const isVisible = confirmation !== undefined
-  const pendingAmountSats = confirmation?.pendingAmountSats
-  const earlierAmountSats = confirmation?.earlierAmountSats
+  const isVisible = confirmation !== undefined;
+  const pendingAmountSats = confirmation?.pendingAmountSats;
+  const earlierAmountSats = confirmation?.earlierAmountSats;
   const isEarlierWithdrawalQuestion =
-    earlierAmountSats !== undefined && onRetryEarlier !== undefined
+    earlierAmountSats !== undefined && onRetryEarlier !== undefined;
 
   if (isEarlierWithdrawalQuestion) {
     return (
@@ -58,7 +57,7 @@ export const CardMoveConfirmationModal: React.FC<Props> = ({
         secondaryButtonTitle={LL.CardFlow.CardBalanceTransfer.sendThisOneInstead()}
         secondaryButtonOnPress={onConfirm}
       />
-    )
+    );
   }
 
   const message =
@@ -66,7 +65,7 @@ export const CardMoveConfirmationModal: React.FC<Props> = ({
       ? LL.CardFlow.CardBalanceTransfer.earlierTransferUnreadable()
       : LL.CardFlow.CardBalanceTransfer.earlierTopUpWithSupport({
           amount: formatSats(pendingAmountSats),
-        })
+        });
 
   return (
     <CustomModal
@@ -79,5 +78,5 @@ export const CardMoveConfirmationModal: React.FC<Props> = ({
       secondaryButtonTitle={LL.common.cancel()}
       secondaryButtonOnPress={onDismiss}
     />
-  )
-}
+  );
+};

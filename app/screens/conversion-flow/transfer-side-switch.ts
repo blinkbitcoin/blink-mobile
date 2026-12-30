@@ -1,34 +1,34 @@
-import { ConvertInputType } from "@app/components/transfer-amount-input"
+import { ConvertInputType } from '@app/components/transfer-amount-input';
 import {
   CardCurrency,
   MoneyAmount,
   toWalletAmount,
   WalletOrDisplayCurrency,
-} from "@app/types/amounts"
+} from '@app/types/amounts';
 
-import { TransferWallet } from "./hooks/use-transfer-wallets"
-import { TransferBalance, transferPillHandlers } from "./transfer-balances"
-import { InputField, InputValues } from "./use-convert-money-details"
+import { TransferWallet } from './hooks/use-transfer-wallets';
+import { TransferBalance, transferPillHandlers } from './transfer-balances';
+import { InputField, InputValues } from './use-convert-money-details';
 
-type TransferSides = { fromWallet: TransferWallet; toWallet: TransferWallet }
+type TransferSides = { fromWallet: TransferWallet; toWallet: TransferWallet };
 
 type Params = TransferSides & {
-  sides: Record<TransferBalance, TransferWallet | undefined>
-  balances: readonly TransferBalance[]
-  destination: CardCurrency | undefined
-  uiLocked: boolean
-  inputValues: InputValues
-  setWallets: (sides: TransferSides) => void
-  setFocusedInputValues: (input: InputField) => void
-  setLockFormattingInputId: (id: InputField["id"] | null) => void
-  setIsTyping: (isTyping: boolean) => void
-  setSelectedPercent: (percent: number | null) => void
-  setInitialAmount: (amount: MoneyAmount<WalletOrDisplayCurrency>) => void
+  sides: Record<TransferBalance, TransferWallet | undefined>;
+  balances: readonly TransferBalance[];
+  destination: CardCurrency | undefined;
+  uiLocked: boolean;
+  inputValues: InputValues;
+  setWallets: (sides: TransferSides) => void;
+  setFocusedInputValues: (input: InputField) => void;
+  setLockFormattingInputId: (id: InputField['id'] | null) => void;
+  setIsTyping: (isTyping: boolean) => void;
+  setSelectedPercent: (percent: number | null) => void;
+  setInitialAmount: (amount: MoneyAmount<WalletOrDisplayCurrency>) => void;
   /** The amount Review validates and sends. */
-  setMoneyAmount: (amount: MoneyAmount<WalletOrDisplayCurrency>) => void
+  setMoneyAmount: (amount: MoneyAmount<WalletOrDisplayCurrency>) => void;
   /** Keeps a new source for the next visit, as the flip does. */
-  saveSource: (source: TransferWallet) => void
-}
+  saveSource: (source: TransferWallet) => void;
+};
 
 /**
  * The pills that switch a side of the Transfer to another balance. Another balance on
@@ -55,29 +55,29 @@ export const transferSideSwitch = ({
   saveSource,
 }: Params) => {
   const restartWith = (next: TransferSides) => {
-    const currency = next.fromWallet.walletCurrency
-    const zeroFromAmount = toWalletAmount({ amount: 0, currency })
-    const isSourceChanged = next.fromWallet.kind !== fromWallet.kind
+    const currency = next.fromWallet.walletCurrency;
+    const zeroFromAmount = toWalletAmount({ amount: 0, currency });
+    const isSourceChanged = next.fromWallet.kind !== fromWallet.kind;
     /** A top-up of the card picks where its funds come from, not the Transfer's way
      *  round, so it saves nothing. */
-    const isSourceSaved = isSourceChanged && destination === undefined
-    setSelectedPercent(null)
-    setLockFormattingInputId(null)
-    setIsTyping(false)
-    setWallets(next)
-    if (isSourceSaved) saveSource(next.fromWallet)
+    const isSourceSaved = isSourceChanged && destination === undefined;
+    setSelectedPercent(null);
+    setLockFormattingInputId(null);
+    setIsTyping(false);
+    setWallets(next);
+    if (isSourceSaved) saveSource(next.fromWallet);
     setFocusedInputValues({
       ...inputValues.fromInput,
       id: ConvertInputType.FROM,
       isFocused: true,
       currency,
       amount: zeroFromAmount,
-    })
-    setInitialAmount(zeroFromAmount)
+    });
+    setInitialAmount(zeroFromAmount);
     /** Cleared at once, not when the number pad settles: Review right after the switch
      *  has no amount to send. */
-    setMoneyAmount(zeroFromAmount)
-  }
+    setMoneyAmount(zeroFromAmount);
+  };
 
   return transferPillHandlers({
     balances,
@@ -86,5 +86,5 @@ export const transferSideSwitch = ({
     sides,
     isLocked: uiLocked,
     onChange: restartWith,
-  })
-}
+  });
+};

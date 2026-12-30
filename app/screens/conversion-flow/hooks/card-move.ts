@@ -1,13 +1,13 @@
-import { DefaultContext } from "@apollo/client"
+import { DefaultContext } from '@apollo/client';
 
-import { requestSignalContext } from "@app/graphql/request-signal-link"
+import { requestSignalContext } from '@app/graphql/request-signal-link';
 
 /** How a card move ended for the member: done, or taken and still on its way. */
 export const CardMoveOutcome = {
-  Done: "done",
-  OnItsWay: "onItsWay",
-} as const
-export type CardMoveOutcome = (typeof CardMoveOutcome)[keyof typeof CardMoveOutcome]
+  Done: 'done',
+  OnItsWay: 'onItsWay',
+} as const;
+export type CardMoveOutcome = (typeof CardMoveOutcome)[keyof typeof CardMoveOutcome];
 
 /**
  * How long a card move may wait on its requests before they're given up. Past the
@@ -15,16 +15,16 @@ export type CardMoveOutcome = (typeof CardMoveOutcome)[keyof typeof CardMoveOutc
  * 45 seconds for the payment), with room for the reads before it. A request that never
  * settles would otherwise hold the move's turn until the app restarts.
  */
-export const CARD_MOVE_TIMEOUT_MS = 3 * 60 * 1000
+export const CARD_MOVE_TIMEOUT_MS = 3 * 60 * 1000;
 
 export type CardMoveDeadline = {
   /** What each of the move's requests goes out with, so the deadline gives it up. */
-  context: DefaultContext
+  context: DefaultContext;
   /** Whether the deadline passed, which made a request fail without an answer. */
-  hasPassed: () => boolean
+  hasPassed: () => boolean;
   /** Ends the wait once the move is over. */
-  clear: () => void
-}
+  clear: () => void;
+};
 
 /**
  * The deadline of one card move. A request given up reads as one without an answer: the
@@ -32,11 +32,11 @@ export type CardMoveDeadline = {
  * again, which moves nothing twice.
  */
 export const startCardMoveDeadline = (): CardMoveDeadline => {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), CARD_MOVE_TIMEOUT_MS)
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), CARD_MOVE_TIMEOUT_MS);
   return {
     context: requestSignalContext(controller.signal),
     hasPassed: () => controller.signal.aborted,
     clear: () => clearTimeout(timer),
-  }
-}
+  };
+};

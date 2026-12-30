@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { DefaultContext } from "@apollo/client"
-
+import { DefaultContext } from '@apollo/client';
 import {
   CardCollateralDepositMethod,
   HomeAuthedDocument,
@@ -12,23 +10,21 @@ import {
   useHomeUnauthedQuery,
   useLnInvoicePaymentSendMutation,
   useSendAttemptByPaymentHashLazyQuery,
-} from "@app/graphql/generated"
-import { getErrorMessages } from "@app/graphql/utils"
+} from '@app/graphql/generated';
+import { getErrorMessages } from '@app/graphql/utils';
 import {
   CardDepositIntentError,
   useCardDepositIntentCreate,
-} from "@app/hooks/use-card-deposit-intent"
-import { createInFlightGuard, InFlightStatus } from "@app/hooks/use-in-flight-guard"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { TranslationFunctions } from "@app/i18n/i18n-types"
-import { recordAppError, toError } from "@app/utils/error-reporting"
-import { haptics } from "@app/utils/haptics"
-import {
-  getHashFromInvoice,
-  Network as NetworkLibGaloy,
-} from "@blinkbitcoin/blink-client"
+} from '@app/hooks/use-card-deposit-intent';
+import { createInFlightGuard, InFlightStatus } from '@app/hooks/use-in-flight-guard';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { TranslationFunctions } from '@app/i18n/i18n-types';
+import { recordAppError, toError } from '@app/utils/error-reporting';
+import { haptics } from '@app/utils/haptics';
+import { getHashFromInvoice, Network as NetworkLibGaloy } from '@blinkbitcoin/blink-client';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-import { CardMoveDeadline, CardMoveOutcome, startCardMoveDeadline } from "./card-move"
+import { CardMoveDeadline, CardMoveOutcome, startCardMoveDeadline } from './card-move';
 import {
   onDepositCreated,
   onDepositStatus,
@@ -44,7 +40,7 @@ import {
   TopUpRequest,
   TopUpState,
   TopUpTransition,
-} from "./card-top-up-machine"
+} from './card-top-up-machine';
 import {
   CardTopUpAttempt,
   forgetCardTopUpAttempt,
@@ -54,97 +50,95 @@ import {
   saveCardTopUpAttempt,
   saveCardTopUpWithSupport,
   UnreadableCardMoveError,
-} from "./card-transfer-attempt"
+} from './card-transfer-attempt';
 import {
   CardMoveAcknowledgement,
   CardMoveConfirmation,
   useCardMoveConfirmation,
-} from "./use-card-move-confirmation"
-import { useCardMoveOwner } from "./use-card-move-owner"
+} from './use-card-move-confirmation';
+import { useCardMoveOwner } from './use-card-move-owner';
 
-export { CARD_TOP_UP_RULE_OUT_MS } from "./card-top-up-machine"
+export { CARD_TOP_UP_RULE_OUT_MS } from './card-top-up-machine';
 
 export type CardTopUp = {
-  execute: (request: TopUpRequest) => Promise<void>
-  loading: boolean
-  errorMessage?: string
+  execute: (request: TopUpRequest) => Promise<void>;
+  loading: boolean;
+  errorMessage?: string;
   /** A top-up held for the member's go-ahead, with what they're shown. */
-  confirmation?: CardMoveConfirmation
+  confirmation?: CardMoveConfirmation;
   /** Sends the held top-up, as the member confirmed it. */
-  confirm: () => Promise<void>
+  confirm: () => Promise<void>;
   /** Drops the held top-up: nothing is sent, and what's kept stays. */
-  dismiss: () => void
+  dismiss: () => void;
   /** The member saw how the last top-up ended, on its confirmation. */
-  outcomeShown: () => Promise<void>
-}
+  outcomeShown: () => Promise<void>;
+};
 
 /** One top-up at a time on this phone, whichever screen it was swiped on: a confirmation
  *  left and opened again while a deposit is being made could otherwise read nothing kept
  *  and pay a second one. The move's deadline bounds how long it holds the turn. */
-const topUpGuard = createInFlightGuard()
+const topUpGuard = createInFlightGuard();
 
-type WalletTransaction = { status: TxStatus; direction: TxDirection }
+type WalletTransaction = { status: TxStatus; direction: TxDirection };
 
 /** Whether the wallet's record of an invoice shows it paid: settled, still on its way, or
  *  neither (no send, or only failed ones, which gave the sats back). */
-const paymentStatusOf = (
-  transactions: ReadonlyArray<WalletTransaction>,
-): TxStatus | undefined => {
+const paymentStatusOf = (transactions: ReadonlyArray<WalletTransaction>): TxStatus | undefined => {
   const statuses = transactions
     .filter(({ direction }) => direction === TxDirection.Send)
-    .map(({ status }) => status)
-  if (statuses.includes(TxStatus.Success)) return TxStatus.Success
-  if (statuses.includes(TxStatus.Pending)) return TxStatus.Pending
-  return undefined
-}
+    .map(({ status }) => status);
+  if (statuses.includes(TxStatus.Success)) return TxStatus.Success;
+  if (statuses.includes(TxStatus.Pending)) return TxStatus.Pending;
+  return undefined;
+};
 
 /** An invoice's payment hash, or undefined when it doesn't decode for the network. */
 const paymentHashOf = (invoice: string, network: Network): string | undefined => {
   try {
-    return getHashFromInvoice(invoice, network as NetworkLibGaloy)
+    return getHashFromInvoice(invoice, network as NetworkLibGaloy);
   } catch {
-    return undefined
+    return undefined;
   }
-}
+};
 
 const messageOfRefusal = (
   { code, retryAfterSeconds }: CardDepositIntentError,
   LL: TranslationFunctions,
 ): string => {
-  if (code === "RATE_LIMIT_EXCEEDED" && retryAfterSeconds !== undefined) {
-    return LL.CardFlow.CardBalanceTransfer.waitAndRetry({ seconds: retryAfterSeconds })
+  if (code === 'RATE_LIMIT_EXCEEDED' && retryAfterSeconds !== undefined) {
+    return LL.CardFlow.CardBalanceTransfer.waitAndRetry({ seconds: retryAfterSeconds });
   }
-  if (code === "TOO_MANY_PENDING_DEPOSIT_INTENTS") {
-    return LL.CardFlow.CardBalanceTransfer.tooManyPending()
+  if (code === 'TOO_MANY_PENDING_DEPOSIT_INTENTS') {
+    return LL.CardFlow.CardBalanceTransfer.tooManyPending();
   }
-  return LL.common.error()
-}
+  return LL.common.error();
+};
 
 const isSameAttempt = (a: CardTopUpAttempt | null, b: CardTopUpAttempt | null) =>
-  JSON.stringify(a) === JSON.stringify(b)
+  JSON.stringify(a) === JSON.stringify(b);
 
 /** Which kept records couldn't be read. */
-type Unreadable = { current: boolean; withSupport: boolean }
-const NONE_UNREADABLE: Unreadable = { current: false, withSupport: false }
+type Unreadable = { current: boolean; withSupport: boolean };
+const NONE_UNREADABLE: Unreadable = { current: false, withSupport: false };
 
 /** Where each kept record lives. */
 const SLOTS = {
   current: { save: saveCardTopUpAttempt, forget: forgetCardTopUpAttempt },
   withSupport: { save: saveCardTopUpWithSupport, forget: forgetCardTopUpWithSupport },
-} as const
-type Slot = keyof typeof SLOTS
+} as const;
+type Slot = keyof typeof SLOTS;
 
 /** Writes one kept record: saved when it holds a deposit, forgotten when it doesn't. */
 const writeSlot = (slot: Slot, ownerId: string, attempt: CardTopUpAttempt | null) =>
-  attempt ? SLOTS[slot].save(ownerId, attempt) : SLOTS[slot].forget(ownerId)
+  attempt ? SLOTS[slot].save(ownerId, attempt) : SLOTS[slot].forget(ownerId);
 
 type Keeping = {
-  ownerId: string
-  before: TopUpState
-  transition: TopUpTransition
+  ownerId: string;
+  before: TopUpState;
+  transition: TopUpTransition;
   /** Records that couldn't be read, dropped once the member went ahead of them. */
-  unreadable: Unreadable
-}
+  unreadable: Unreadable;
+};
 
 /**
  * Keeps what a transition left: each record that changed, and one that couldn't be read
@@ -153,32 +147,31 @@ type Keeping = {
  * next move then reads what was kept before.
  */
 const keep = async ({ ownerId, before, transition, unreadable }: Keeping) => {
-  const { state, step } = transition
+  const { state, step } = transition;
   /** Saves go before removals, so a deposit moving from one record to the other is never
    *  in neither, if the app stops between the two writes. */
   const changed = (Object.keys(SLOTS) as Slot[])
     .filter((slot) => unreadable[slot] || !isSameAttempt(before[slot], state[slot]))
-    .sort((a, b) => Number(state[a] === null) - Number(state[b] === null))
+    .sort((a, b) => Number(state[a] === null) - Number(state[b] === null));
   const write = async () => {
-    for (const slot of changed) await writeSlot(slot, ownerId, state[slot])
-  }
-  if (step.kind === "pay") {
-    await write()
-    return
+    for (const slot of changed) await writeSlot(slot, ownerId, state[slot]);
+  };
+  if (step.kind === 'pay') {
+    await write();
+    return;
   }
   try {
-    await write()
+    await write();
   } catch (err) {
-    recordAppError(toError(err))
+    recordAppError(toError(err));
   }
-}
+};
 
 /** Whether a transition ends the move telling or asking the member something. */
-const isToTheMember = ({ step }: TopUpTransition) =>
-  step.kind === "tell" || step.kind === "ask"
+const isToTheMember = ({ step }: TopUpTransition) => step.kind === 'tell' || step.kind === 'ask';
 
 /** The move swiped, what it's for, and what its requests go out with. */
-type Move = { ownerId: string; ctx: TopUpContext; deadline: CardMoveDeadline }
+type Move = { ownerId: string; ctx: TopUpContext; deadline: CardMoveDeadline };
 
 /**
  * Moves funds from a wallet into the Card Balance: blink-card names a Lightning invoice
@@ -193,39 +186,40 @@ export const useCardTopUp = ({
   onSuccess,
   isInFront = () => true,
 }: {
-  onSuccess: (outcome: CardMoveOutcome) => void
+  onSuccess: (outcome: CardMoveOutcome) => void;
   /** The confirmation is in view, in front with the app in the foreground. */
-  isInFront?: () => boolean
+  isInFront?: () => boolean;
 }): CardTopUp => {
-  const { LL } = useI18nContext()
-  const readOwner = useCardMoveOwner()
+  const { LL } = useI18nContext();
+  const readOwner = useCardMoveOwner();
   /** A top-up swiped on another screen and still out shows here as one in progress. */
-  const isTurnTaken = useSyncExternalStore(topUpGuard.subscribe, topUpGuard.isRunning)
-  const { create, loading: isCreating } = useCardDepositIntentCreate()
+  const isTurnTaken = useSyncExternalStore(topUpGuard.subscribe, topUpGuard.isRunning);
+  const { create, loading: isCreating } = useCardDepositIntentCreate();
   const [readDeposit, { loading: isReading }] = useCardCollateralDepositIntentLazyQuery({
-    fetchPolicy: "network-only",
-  })
-  const [readPayments, { loading: isReadingPayments }] =
-    useSendAttemptByPaymentHashLazyQuery({ fetchPolicy: "no-cache" })
-  const { data: unauthedData } = useHomeUnauthedQuery({ fetchPolicy: "cache-first" })
-  const network = unauthedData?.globals?.network
-  const [lnInvoicePaymentSend, { loading: isPaying }] = useLnInvoicePaymentSendMutation()
-  const [errorMessage, setErrorMessage] = useState<string | undefined>()
-  const held = useCardMoveConfirmation<TopUpRequest>()
+    fetchPolicy: 'network-only',
+  });
+  const [readPayments, { loading: isReadingPayments }] = useSendAttemptByPaymentHashLazyQuery({
+    fetchPolicy: 'no-cache',
+  });
+  const { data: unauthedData } = useHomeUnauthedQuery({ fetchPolicy: 'cache-first' });
+  const network = unauthedData?.globals?.network;
+  const [lnInvoicePaymentSend, { loading: isPaying }] = useLnInvoicePaymentSendMutation();
+  const [errorMessage, setErrorMessage] = useState<string | undefined>();
+  const held = useCardMoveConfirmation<TopUpRequest>();
   /** The deposit of the move this confirmation ended, whose outcome it shows. */
-  const shownDeposit = useRef<string | undefined>(undefined)
-  const isMounted = useRef(true)
+  const shownDeposit = useRef<string | undefined>(undefined);
+  const isMounted = useRef(true);
   useEffect(() => {
-    isMounted.current = true
+    isMounted.current = true;
     return () => {
-      isMounted.current = false
-    }
-  }, [])
+      isMounted.current = false;
+    };
+  }, []);
 
   const fail = (message: string) => {
-    setErrorMessage(message)
-    haptics.error()
-  }
+    setErrorMessage(message);
+    haptics.error();
+  };
 
   /** One kept record, or null when it can't be read. A read that fails throws. */
   const loadSlot = async (
@@ -233,36 +227,34 @@ export const useCardTopUp = ({
     ownerId: string,
   ): Promise<{ attempt: CardTopUpAttempt | null; isUnreadable: boolean }> => {
     try {
-      return { attempt: await load(ownerId), isUnreadable: false }
+      return { attempt: await load(ownerId), isUnreadable: false };
     } catch (err) {
-      if (!(err instanceof UnreadableCardMoveError)) throw err
-      return { attempt: null, isUnreadable: true }
+      if (!(err instanceof UnreadableCardMoveError)) throw err;
+      return { attempt: null, isUnreadable: true };
     }
-  }
+  };
 
-  const load = async (
-    ownerId: string,
-  ): Promise<{ state: TopUpState; unreadable: Unreadable }> => {
-    const current = await loadSlot(loadCardTopUpAttempt, ownerId)
-    const withSupport = await loadSlot(loadCardTopUpWithSupport, ownerId)
+  const load = async (ownerId: string): Promise<{ state: TopUpState; unreadable: Unreadable }> => {
+    const current = await loadSlot(loadCardTopUpAttempt, ownerId);
+    const withSupport = await loadSlot(loadCardTopUpWithSupport, ownerId);
     return {
       state: { current: current.attempt, withSupport: withSupport.attempt },
       unreadable: {
         current: current.isUnreadable,
         withSupport: withSupport.isUnreadable,
       },
-    }
-  }
+    };
+  };
 
   /** Where blink-card has the deposit, and the payments it credited after it stopped
    *  waiting. A look that fails throws: it is no answer. */
   const depositOf = async (intentId: string, context: DefaultContext) => {
-    const { data, error } = await readDeposit({ variables: { intentId }, context })
-    if (error) throw error
-    const intent = data?.cardCollateralDepositIntent
-    const lateCredits = (intent?.lateCredits ?? []).map(({ status }) => status)
-    return { status: intent?.status, lateCredits }
-  }
+    const { data, error } = await readDeposit({ variables: { intentId }, context });
+    if (error) throw error;
+    const intent = data?.cardCollateralDepositIntent;
+    const lateCredits = (intent?.lateCredits ?? []).map(({ status }) => status);
+    return { status: intent?.status, lateCredits };
+  };
 
   /** Whether the kept invoice's payment left the wallet, by the wallet's own record of
    *  it: settled, still on its way, or never (none, or only failed ones). A look that
@@ -271,18 +263,18 @@ export const useCardTopUp = ({
     { destination, walletId }: CardTopUpAttempt,
     context: DefaultContext,
   ) => {
-    const paymentHash = network ? paymentHashOf(destination, network) : undefined
-    if (!paymentHash) throw new Error("Card deposit invoice without a payment hash")
+    const paymentHash = network ? paymentHashOf(destination, network) : undefined;
+    if (!paymentHash) throw new Error('Card deposit invoice without a payment hash');
 
     const { data, error } = await readPayments({
       variables: { walletId, paymentHash },
       context,
-    })
-    if (error) throw error
-    const transactions = data?.me?.defaultAccount?.walletById?.transactionsByPaymentHash
-    if (!transactions) throw new Error("Card deposit payment without a wallet record")
-    return paymentStatusOf(transactions)
-  }
+    });
+    if (error) throw error;
+    const transactions = data?.me?.defaultAccount?.walletById?.transactionsByPaymentHash;
+    if (!transactions) throw new Error('Card deposit payment without a wallet record');
+    return paymentStatusOf(transactions);
+  };
 
   /** How the wallet answered paying the invoice. A payment that throws is no answer. */
   const pay = async (
@@ -294,61 +286,59 @@ export const useCardTopUp = ({
         variables: { input: { walletId, paymentRequest: destination } },
         refetchQueries: [HomeAuthedDocument],
         context: deadline.context,
-      })
-      const payload = data?.lnInvoicePaymentSend
-      const status = payload?.status
+      });
+      const payload = data?.lnInvoicePaymentSend;
+      const status = payload?.status;
       if (status === PaymentSendResult.Success) {
-        return { kind: "paid", outcome: CardMoveOutcome.Done }
+        return { kind: 'paid', outcome: CardMoveOutcome.Done };
       }
       if (status === PaymentSendResult.Pending) {
-        return { kind: "paid", outcome: CardMoveOutcome.OnItsWay }
+        return { kind: 'paid', outcome: CardMoveOutcome.OnItsWay };
       }
-      if (status === PaymentSendResult.AlreadyPaid) return { kind: "alreadyPaid" }
-      const failure = errors?.length
-        ? getErrorMessages(errors)
-        : payload?.errors[0]?.message
-      const isAnswered = Boolean(payload) || Boolean(errors?.length)
-      if (isAnswered) return { kind: "unpaid", failure }
-      return { kind: "noAnswer", isGivenUp: false, failure }
+      if (status === PaymentSendResult.AlreadyPaid) return { kind: 'alreadyPaid' };
+      const failure = errors?.length ? getErrorMessages(errors) : payload?.errors[0]?.message;
+      const isAnswered = Boolean(payload) || Boolean(errors?.length);
+      if (isAnswered) return { kind: 'unpaid', failure };
+      return { kind: 'noAnswer', isGivenUp: false, failure };
     } catch (err) {
-      const paymentError = toError(err)
-      recordAppError(paymentError)
+      const paymentError = toError(err);
+      recordAppError(paymentError);
       return {
-        kind: "noAnswer",
+        kind: 'noAnswer',
         isGivenUp: deadline.hasPassed(),
         failure: paymentError.message,
-      }
+      };
     }
-  }
+  };
 
   const messageOf = (message: TopUpMessage): string => {
     switch (message.kind) {
-      case "arrived":
-        return LL.CardFlow.CardBalanceTransfer.earlierTransferArrived()
-      case "pending":
-        return LL.CardFlow.CardBalanceTransfer.earlierTransferPending()
-      case "failure":
-        return message.text
-      case "error":
-        return LL.common.error()
+      case 'arrived':
+        return LL.CardFlow.CardBalanceTransfer.earlierTransferArrived();
+      case 'pending':
+        return LL.CardFlow.CardBalanceTransfer.earlierTransferPending();
+      case 'failure':
+        return message.text;
+      case 'error':
+        return LL.common.error();
     }
-  }
+  };
 
   /** A new deposit, or the member told why there's none. */
   const startDeposit = async (
     state: TopUpState,
     { ctx, deadline }: Move,
   ): Promise<TopUpTransition | undefined> => {
-    const { walletId, amountSats } = ctx.request
+    const { walletId, amountSats } = ctx.request;
     const { intent, error } = await create(
       amountSats,
       CardCollateralDepositMethod.Lightning,
       deadline.context,
-    )
+    );
     if (!intent) {
-      if (error) recordAppError(new Error(`Card deposit refused: ${error.message}`))
-      fail(error ? messageOfRefusal(error, LL) : LL.common.error())
-      return undefined
+      if (error) recordAppError(new Error(`Card deposit refused: ${error.message}`));
+      fail(error ? messageOfRefusal(error, LL) : LL.common.error());
+      return undefined;
     }
     return onDepositCreated(state, {
       intentId: intent.intentId,
@@ -357,8 +347,8 @@ export const useCardTopUp = ({
       expiresAt: intent.expiresAt,
       walletId,
       sentAtMs: Date.now(),
-    })
-  }
+    });
+  };
 
   /** The next transition after a step that reads or sends, or undefined when the move
    *  ends on it. */
@@ -366,130 +356,127 @@ export const useCardTopUp = ({
     { state, step }: TopUpTransition,
     move: Move,
   ): Promise<TopUpTransition | undefined> => {
-    const ctx = { ...move.ctx, nowMs: Date.now() }
-    const { context } = move.deadline
+    const ctx = { ...move.ctx, nowMs: Date.now() };
+    const { context } = move.deadline;
     switch (step.kind) {
-      case "create":
-        return startDeposit(state, move)
-      case "pay": {
-        const answer = await pay(step.attempt, move.deadline)
-        return onPaymentAnswer(state, answer, step.isResent)
+      case 'create':
+        return startDeposit(state, move);
+      case 'pay': {
+        const answer = await pay(step.attempt, move.deadline);
+        return onPaymentAnswer(state, answer, step.isResent);
       }
-      case "readDeposit": {
+      case 'readDeposit': {
         try {
-          const deposit = await depositOf(step.attempt.intentId, context)
-          const { isAfterPayment } = step
-          return onDepositStatus(state, { ...deposit, isAfterPayment }, ctx)
+          const deposit = await depositOf(step.attempt.intentId, context);
+          const { isAfterPayment } = step;
+          return onDepositStatus(state, { ...deposit, isAfterPayment }, ctx);
         } catch (err) {
           /** Paid but unread: on its way, and the move stays kept. */
-          if (!step.isAfterPayment) throw err
-          recordAppError(toError(err))
-          return onDepositUnread(state)
+          if (!step.isAfterPayment) throw err;
+          recordAppError(toError(err));
+          return onDepositUnread(state);
         }
       }
-      case "readWallet":
-        return onWalletRecord(state, await paymentOf(step.attempt, context), ctx)
-      case "ask":
+      case 'readWallet':
+        return onWalletRecord(state, await paymentOf(step.attempt, context), ctx);
+      case 'ask':
         held.hold(move.ctx.request, step.acknowledgement, {
           pendingAmountSats: step.pendingAmountSats,
-        })
-        haptics.error()
-        return undefined
-      case "tell":
-        fail(messageOf(step.message))
-        return undefined
-      case "succeed":
-        shownDeposit.current = state.current?.intentId
-        haptics.success()
-        onSuccess(step.outcome)
-        return undefined
+        });
+        haptics.error();
+        return undefined;
+      case 'tell':
+        fail(messageOf(step.message));
+        return undefined;
+      case 'succeed':
+        shownDeposit.current = state.current?.intentId;
+        haptics.success();
+        onSuccess(step.outcome);
+        return undefined;
     }
-  }
+  };
 
   /** Carries out the machine's steps until the move ends, keeping each state it leaves. */
   const topUp = async (move: Move) => {
-    const { state: loaded, unreadable } = await load(move.ownerId)
-    const isAnyUnreadable = unreadable.current || unreadable.withSupport
-    let before = loaded
+    const { state: loaded, unreadable } = await load(move.ownerId);
+    const isAnyUnreadable = unreadable.current || unreadable.withSupport;
+    let before = loaded;
     let transition: TopUpTransition | undefined = isAnyUnreadable
       ? onKeptUnreadable(loaded, move.ctx)
-      : onSwipe(loaded, move.ctx)
+      : onSwipe(loaded, move.ctx);
     /** A record that can't be read is dropped once the member went ahead of it, also when
      *  the move then asks about a deposit with support. */
-    const isUnreadableConfirmed = move.ctx.acknowledgement?.kind === "unreadable"
-    let unreadableLeft = isUnreadableConfirmed ? unreadable : NONE_UNREADABLE
+    const isUnreadableConfirmed = move.ctx.acknowledgement?.kind === 'unreadable';
+    let unreadableLeft = isUnreadableConfirmed ? unreadable : NONE_UNREADABLE;
     while (transition) {
       /** A message or question for a confirmation out of view, left, covered or with the
        *  app in the background, reaches nobody: what it would keep as told stays as it
        *  was, and the next swipe tells it again. */
-      const isInView = isMounted.current && isInFront()
-      const isToNobody = !isInView && isToTheMember(transition)
-      if (isToNobody) return
+      const isInView = isMounted.current && isInFront();
+      const isToNobody = !isInView && isToTheMember(transition);
+      if (isToNobody) return;
       await keep({
         ownerId: move.ownerId,
         before,
         transition,
         unreadable: unreadableLeft,
-      })
-      unreadableLeft = NONE_UNREADABLE
-      before = transition.state
-      transition = await carryOut(transition, move)
+      });
+      unreadableLeft = NONE_UNREADABLE;
+      before = transition.state;
+      transition = await carryOut(transition, move);
     }
-  }
+  };
 
-  const run = async (
-    request: TopUpRequest,
-    acknowledgement?: CardMoveAcknowledgement,
-  ) => {
-    setErrorMessage(undefined)
+  const run = async (request: TopUpRequest, acknowledgement?: CardMoveAcknowledgement) => {
+    setErrorMessage(undefined);
     const result = await topUpGuard.attempt(async () => {
-      const deadline = startCardMoveDeadline()
+      const deadline = startCardMoveDeadline();
       try {
-        const ownerId = await readOwner(deadline.context)
+        const ownerId = await readOwner(deadline.context);
         if (!ownerId) {
-          fail(LL.common.error())
-          return
+          fail(LL.common.error());
+          return;
         }
-        const ctx = { request, acknowledgement, nowMs: Date.now() }
-        await topUp({ ownerId, ctx, deadline })
+        const ctx = { request, acknowledgement, nowMs: Date.now() };
+        await topUp({ ownerId, ctx, deadline });
       } catch (err) {
-        recordAppError(toError(err))
-        fail(LL.common.error())
+        recordAppError(toError(err));
+        fail(LL.common.error());
       } finally {
-        deadline.clear()
+        deadline.clear();
       }
-    })
+    });
     if (result.status === InFlightStatus.AlreadyRunning) {
-      fail(LL.CardFlow.CardBalanceTransfer.earlierTransferPending())
+      fail(LL.CardFlow.CardBalanceTransfer.earlierTransferPending());
     }
-  }
+  };
 
-  const execute = (request: TopUpRequest) => run(request)
+  const execute = (request: TopUpRequest) => run(request);
 
   const confirm = async () => {
-    const heldMove = held.release()
-    if (heldMove) await run(heldMove.request, heldMove.acknowledgement)
-  }
+    const heldMove = held.release();
+    if (heldMove) await run(heldMove.request, heldMove.acknowledgement);
+  };
 
   /** Keeps that the member saw the outcome. A read or write that fails is reported: the
    *  next swipe then shows it again, and nothing moves on it. */
   const outcomeShown = async () => {
     try {
-      const ownerId = await readOwner()
-      if (!ownerId) return
-      const intentId = shownDeposit.current
-      if (!intentId) return
-      const current = await loadCardTopUpAttempt(ownerId)
-      const shown = onOutcomeShown({ current, withSupport: null }, intentId).current
+      const ownerId = await readOwner();
+      if (!ownerId) return;
+      const intentId = shownDeposit.current;
+      if (!intentId) return;
+      const current = await loadCardTopUpAttempt(ownerId);
+      const shown = onOutcomeShown({ current, withSupport: null }, intentId).current;
       if (shown && !isSameAttempt(current, shown)) {
-        await saveCardTopUpAttempt(ownerId, shown)
+        await saveCardTopUpAttempt(ownerId, shown);
       }
     } catch (err) {
-      recordAppError(toError(err))
+      recordAppError(toError(err));
     }
-  }
+  };
 
-  const loading = isCreating || isReading || isReadingPayments || isPaying || isTurnTaken
+  const loading = isCreating || isReading || isReadingPayments || isPaying || isTurnTaken;
   return {
     execute,
     loading,
@@ -498,5 +485,5 @@ export const useCardTopUp = ({
     confirm,
     dismiss: held.drop,
     outcomeShown,
-  }
-}
+  };
+};

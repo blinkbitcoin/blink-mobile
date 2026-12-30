@@ -1,13 +1,12 @@
-import { useCallback, useEffect } from "react"
-import { ApolloError, DefaultContext, gql } from "@apollo/client"
-import { GraphQLFormattedError } from "graphql"
-
+import { ApolloError, DefaultContext, gql } from '@apollo/client';
 import {
   CardCollateralDepositIntentStatus,
   CardCollateralDepositMethod,
   useCardCollateralDepositIntentCreateMutation,
   useCardCollateralDepositIntentQuery,
-} from "@app/graphql/generated"
+} from '@app/graphql/generated';
+import { GraphQLFormattedError } from 'graphql';
+import { useCallback, useEffect } from 'react';
 
 gql`
   mutation cardCollateralDepositIntentCreate(
@@ -31,58 +30,55 @@ gql`
       }
     }
   }
-`
+`;
 
 export type CardDepositIntentError = {
   /** blink-card's code, such as RATE_LIMIT_EXCEEDED; none for a request that failed on
    *  the way. */
-  code?: string
-  message: string
+  code?: string;
+  message: string;
   /** How long blink-card asks to wait before the next create, with RATE_LIMIT_EXCEEDED. */
-  retryAfterSeconds?: number
-}
+  retryAfterSeconds?: number;
+};
 
 export type CardDepositIntent = {
-  intentId: string
-  method: CardCollateralDepositMethod
+  intentId: string;
+  method: CardCollateralDepositMethod;
   /** The invoice to pay for a Lightning deposit, the address for an onchain one. */
-  destination: string
-  expiresAt: string
-}
+  destination: string;
+  expiresAt: string;
+};
 
 export type CardDepositIntentResult =
   | { intent: CardDepositIntent; error?: undefined }
-  | { intent?: undefined; error: CardDepositIntentError }
+  | { intent?: undefined; error: CardDepositIntentError };
 
-const STATUS_POLL_INTERVAL_MS = 5000
+const STATUS_POLL_INTERVAL_MS = 5000;
 
 const FINAL_STATUSES: ReadonlySet<CardCollateralDepositIntentStatus> = new Set([
   CardCollateralDepositIntentStatus.Consumed,
   CardCollateralDepositIntentStatus.Expired,
   CardCollateralDepositIntentStatus.Failed,
-])
+]);
 
-const errorOfGraphql = ({
-  message,
-  extensions,
-}: GraphQLFormattedError): CardDepositIntentError => {
-  const code = typeof extensions?.code === "string" ? extensions.code : undefined
-  const retryAfter = extensions?.retryAfterSeconds
-  const retryAfterSeconds = typeof retryAfter === "number" ? retryAfter : undefined
-  return { code, message, retryAfterSeconds }
-}
+const errorOfGraphql = ({ message, extensions }: GraphQLFormattedError): CardDepositIntentError => {
+  const code = typeof extensions?.code === 'string' ? extensions.code : undefined;
+  const retryAfter = extensions?.retryAfterSeconds;
+  const retryAfterSeconds = typeof retryAfter === 'number' ? retryAfter : undefined;
+  return { code, message, retryAfterSeconds };
+};
 
 const errorOf = (err: unknown): CardDepositIntentError => {
-  const graphqlError = err instanceof ApolloError ? err.graphQLErrors[0] : undefined
-  if (graphqlError) return errorOfGraphql(graphqlError)
-  const message = err instanceof Error ? err.message : String(err)
-  return { message }
-}
+  const graphqlError = err instanceof ApolloError ? err.graphQLErrors[0] : undefined;
+  if (graphqlError) return errorOfGraphql(graphqlError);
+  const message = err instanceof Error ? err.message : String(err);
+  return { message };
+};
 
 /** Asks blink-card where to send a deposit into the Card Balance. It never throws: a
  *  refusal comes back as the error, with blink-card's code for the caller to act on. */
 export const useCardDepositIntentCreate = () => {
-  const [createIntent, { loading }] = useCardCollateralDepositIntentCreateMutation()
+  const [createIntent, { loading }] = useCardCollateralDepositIntentCreateMutation();
 
   const create = useCallback(
     async (
@@ -95,9 +91,9 @@ export const useCardDepositIntentCreate = () => {
         const { data } = await createIntent({
           variables: { input: { amountSats, method } },
           context,
-        })
-        const created = data?.cardCollateralDepositIntentCreate
-        if (!created) return { error: { message: "No deposit intent was created" } }
+        });
+        const created = data?.cardCollateralDepositIntentCreate;
+        if (!created) return { error: { message: 'No deposit intent was created' } };
         return {
           intent: {
             intentId: created.intentId,
@@ -105,37 +101,37 @@ export const useCardDepositIntentCreate = () => {
             destination: created.destination,
             expiresAt: created.expiresAt,
           },
-        }
+        };
       } catch (err) {
-        return { error: errorOf(err) }
+        return { error: errorOf(err) };
       }
     },
     [createIntent],
-  )
+  );
 
-  return { create, loading }
-}
+  return { create, loading };
+};
 
 /** Follows a deposit until it is credited, expires or fails. An intent blink-card
  *  doesn't know yet reads as unknown and is asked again. */
 export const useCardDepositIntentStatus = (intentId: string | undefined) => {
-  const isFollowed = intentId !== undefined
+  const isFollowed = intentId !== undefined;
   const { data, startPolling, stopPolling } = useCardCollateralDepositIntentQuery({
-    variables: { intentId: intentId ?? "" },
+    variables: { intentId: intentId ?? '' },
     skip: !isFollowed,
-    fetchPolicy: "network-only",
-  })
+    fetchPolicy: 'network-only',
+  });
 
-  const intent = data?.cardCollateralDepositIntent
-  const status = intent?.status
-  const isFinal = status !== undefined && FINAL_STATUSES.has(status)
-  const isWaiting = isFollowed && !isFinal
+  const intent = data?.cardCollateralDepositIntent;
+  const status = intent?.status;
+  const isFinal = status !== undefined && FINAL_STATUSES.has(status);
+  const isWaiting = isFollowed && !isFinal;
 
   useEffect(() => {
-    if (!isWaiting) return undefined
-    startPolling(STATUS_POLL_INTERVAL_MS)
-    return () => stopPolling()
-  }, [isWaiting, startPolling, stopPolling])
+    if (!isWaiting) return undefined;
+    startPolling(STATUS_POLL_INTERVAL_MS);
+    return () => stopPolling();
+  }, [isWaiting, startPolling, stopPolling]);
 
-  return { status, creditedSats: intent?.creditedSats, isFinal }
-}
+  return { status, creditedSats: intent?.creditedSats, isFinal };
+};

@@ -1,10 +1,10 @@
-import { useDollarBalanceGate } from "./use-dollar-balance-restricted"
-import { useTransferGate } from "./use-transfer-blocked"
+import { useDollarBalanceGate } from './use-dollar-balance-restricted';
+import { useTransferGate } from './use-transfer-blocked';
 
 type DollarTransferGate = {
-  isGated: boolean
-  isRegionPending: boolean
-}
+  isGated: boolean;
+  isRegionPending: boolean;
+};
 
 /**
  * Whether the Transfer may move the Dollar Balance where the member is: closed where the
@@ -13,11 +13,11 @@ type DollarTransferGate = {
  * out of it. Pending while either region is unknown.
  */
 export const useDollarTransferGate = (): DollarTransferGate => {
-  const dollarBalanceGate = useDollarBalanceGate()
-  const transferGate = useTransferGate()
+  const dollarBalanceGate = useDollarBalanceGate();
+  const transferGate = useTransferGate();
 
   return {
     isGated: dollarBalanceGate.isGated || transferGate.isGated,
     isRegionPending: dollarBalanceGate.isRegionPending || transferGate.isRegionPending,
-  }
-}
+  };
+};

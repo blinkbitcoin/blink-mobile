@@ -1,6 +1,6 @@
-import { DefaultContext } from "@apollo/client"
+import { DefaultContext } from '@apollo/client';
 
-import { useSendAttemptAccountLazyQuery } from "@app/graphql/generated"
+import { useSendAttemptAccountLazyQuery } from '@app/graphql/generated';
 
 /**
  * The Blink account a card move is kept for. The account registry gives every custodial
@@ -11,11 +11,11 @@ import { useSendAttemptAccountLazyQuery } from "@app/graphql/generated"
  * fails throws, and nothing moves.
  */
 export const useCardMoveOwner = () => {
-  const [readAccount] = useSendAttemptAccountLazyQuery({ fetchPolicy: "cache-first" })
+  const [readAccount] = useSendAttemptAccountLazyQuery({ fetchPolicy: 'cache-first' });
 
   return async (context?: DefaultContext): Promise<string | undefined> => {
-    const { data, error } = await readAccount({ context })
-    if (error) throw error
-    return data?.me?.defaultAccount?.id
-  }
-}
+    const { data, error } = await readAccount({ context });
+    if (error) throw error;
+    return data?.me?.defaultAccount?.id;
+  };
+};
