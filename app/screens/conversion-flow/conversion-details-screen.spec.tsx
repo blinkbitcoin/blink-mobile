@@ -2957,7 +2957,7 @@ describe('Last transfer choice', () => {
       card: { id: 'card-1', availableSats: 125000 },
       isPending: false,
     });
-    const screen = await renderScreen(100000, 50000);
+    await renderScreen(100000, 50000);
     const [fromRow] = walletRows();
 
     await act(() => {
@@ -2975,7 +2975,7 @@ describe('Last transfer choice', () => {
     });
     armMigrationConversion();
 
-    const screen = await renderScreen(100000, 50000);
+    await renderScreen(100000, 50000);
     const [fromRow, toRow] = walletRows();
 
     expect(rowCurrencies()).toEqual([WalletCurrency.Usd, WalletCurrency.Btc]);

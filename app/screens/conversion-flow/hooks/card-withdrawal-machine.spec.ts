@@ -1,5 +1,5 @@
 import { CardCollateralWithdrawalStatus } from '@app/graphql/generated';
-import { CardWithdrawalAttempt } from '@app/screens/conversion-flow/hooks/card-transfer-attempt';
+import type { CardWithdrawalAttempt } from '@app/screens/conversion-flow/hooks/card-transfer-attempt';
 import {
   CARD_WITHDRAWAL_RETRY_MS,
   onAnswer,
@@ -8,10 +8,10 @@ import {
   onOutcomeShown,
   onSwipe,
   WITHDRAWAL_REVERSED,
-  WithdrawalAnswer,
-  WithdrawalContext,
+  type WithdrawalAnswer,
+  type WithdrawalContext,
   WithdrawalRefusal,
-  WithdrawalStatus,
+  type WithdrawalStatus,
 } from '@app/screens/conversion-flow/hooks/card-withdrawal-machine';
 import { EarlierMoveChoice } from '@app/screens/conversion-flow/hooks/use-card-move-confirmation';
 

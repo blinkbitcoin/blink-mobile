@@ -1,4 +1,4 @@
-import { DefaultContext } from '@apollo/client';
+import type { DefaultContext } from '@apollo/client';
 
 import { requestSignalContext } from '@app/graphql/request-signal-link';
 

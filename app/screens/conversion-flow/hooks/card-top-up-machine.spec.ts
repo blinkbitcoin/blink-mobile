@@ -13,10 +13,10 @@ import {
   onPaymentAnswer,
   onSwipe,
   onWalletRecord,
-  TopUpContext,
-  TopUpState,
+  type TopUpContext,
+  type TopUpState,
 } from '@app/screens/conversion-flow/hooks/card-top-up-machine';
-import { CardTopUpAttempt } from '@app/screens/conversion-flow/hooks/card-transfer-attempt';
+import type { CardTopUpAttempt } from '@app/screens/conversion-flow/hooks/card-transfer-attempt';
 
 const NOW = Date.parse('2026-12-11T12:00:00Z');
 const PAYABLE_UNTIL = '2026-12-11T13:00:00Z';
@@ -105,14 +105,14 @@ describe('card top-up machine', () => {
       paid({ isOutcomeShown: false }),
       paid({ paidAs: 'onItsWay', isOutcomeShown: false }),
     ];
-    unseenOutcomes.forEach((unseen) =>
+    for (const unseen of unseenOutcomes) {
       it(`asks blink-card about a paid deposit whose ${unseen.paidAs} outcome wasn't seen before telling it`, () => {
         expect(onSwipe(state(unseen), ctx())).toEqual({
           state: state(unseen),
           step: { kind: 'readDeposit', attempt: unseen, isAfterPayment: false },
         });
-      }),
-    );
+      });
+    }
 
     it('asks blink-card about a paid deposit the member saw before anything more moves', () => {
       expect(onSwipe(state(paid()), ctx()).step).toEqual({
@@ -272,14 +272,14 @@ describe('card top-up machine', () => {
     });
 
     const waitingOrUnknown = [Pending, Expired, undefined];
-    waitingOrUnknown.forEach((status) =>
+    for (const status of waitingOrUnknown) {
       it(`asks the wallet about an unpaid deposit that reads ${status ?? 'unknown'}`, () => {
         expect(onDepositStatus(state(attempt()), beforeMove(status), ctx())).toEqual({
           state: state(attempt()),
           step: { kind: 'readWallet', attempt: attempt() },
         });
-      }),
-    );
+      });
+    }
   });
 
   describe('onDepositStatus for a deposit that stopped waiting, by the payments after it', () => {
@@ -350,14 +350,14 @@ describe('card top-up machine', () => {
     });
 
     const notYetCredited = [Processing, Pending, Expired, undefined];
-    notYetCredited.forEach((status) =>
+    for (const status of notYetCredited) {
       it(`ends the move on its way when it reads ${status ?? 'unknown'}`, () => {
         expect(onDepositStatus(state(attempt()), afterPayment(status), ctx())).toEqual({
           state: state(attempt({ paidAs: 'onItsWay', isOutcomeShown: false })),
           step: { kind: 'succeed', outcome: 'onItsWay' },
         });
-      }),
-    );
+      });
+    }
 
     it("asks the member when blink-card couldn't credit it", () => {
       expect(onDepositStatus(state(attempt()), afterPayment(Failed), ctx()).step.kind).toBe('ask');

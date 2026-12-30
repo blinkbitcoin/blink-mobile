@@ -1,4 +1,4 @@
-import { DefaultContext } from '@apollo/client';
+import type { DefaultContext } from '@apollo/client';
 
 import { useSendAttemptAccountLazyQuery } from '@app/graphql/generated';
 

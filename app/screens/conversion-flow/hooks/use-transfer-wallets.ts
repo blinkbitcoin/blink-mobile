@@ -1,8 +1,8 @@
-import { Wallet, WalletCurrency } from '@app/graphql/generated';
+import { type Wallet, WalletCurrency } from '@app/graphql/generated';
 import {
   CARD,
-  CardCurrency,
-  MoneyAmount,
+  type CardCurrency,
+  type MoneyAmount,
   toBtcMoneyAmount,
   toUsdMoneyAmount,
 } from '@app/types/amounts';
@@ -12,9 +12,9 @@ import {
   initialTransferPair,
   settlementCurrencyOf,
   TRANSFER_BALANCE_ORDER,
-  TransferBalance,
+  type TransferBalance,
 } from '../transfer-balances';
-import { TransferCard } from './use-transfer-card';
+import type { TransferCard } from './use-transfer-card';
 
 type WalletFragment = Pick<Wallet, 'id' | 'balance' | 'walletCurrency'>;
 

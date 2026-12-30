@@ -4,7 +4,7 @@ import {
   CardMoveOutcome,
 } from '@app/screens/conversion-flow/hooks/card-move';
 import {
-  CardWithdrawalAttempt,
+  type CardWithdrawalAttempt,
   loadCardWithdrawalAttempt,
 } from '@app/screens/conversion-flow/hooks/card-transfer-attempt';
 import {

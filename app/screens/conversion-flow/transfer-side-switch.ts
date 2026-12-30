@@ -1,14 +1,14 @@
 import { ConvertInputType } from '@app/components/transfer-amount-input';
 import {
-  CardCurrency,
-  MoneyAmount,
+  type CardCurrency,
+  type MoneyAmount,
   toWalletAmount,
-  WalletOrDisplayCurrency,
+  type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 
-import { TransferWallet } from './hooks/use-transfer-wallets';
-import { TransferBalance, transferPillHandlers } from './transfer-balances';
-import { InputField, InputValues } from './use-convert-money-details';
+import type { TransferWallet } from './hooks/use-transfer-wallets';
+import { type TransferBalance, transferPillHandlers } from './transfer-balances';
+import type { InputField, InputValues } from './use-convert-money-details';
 
 type TransferSides = { fromWallet: TransferWallet; toWallet: TransferWallet };
 

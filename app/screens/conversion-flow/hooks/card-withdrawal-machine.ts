@@ -1,8 +1,8 @@
 import { CardCollateralWithdrawalStatus } from '@app/graphql/generated';
 
 import { CardMoveOutcome } from './card-move';
-import { CardWithdrawalAttempt } from './card-transfer-attempt';
-import { CardMoveAcknowledgement, EarlierMoveChoice } from './use-card-move-confirmation';
+import type { CardWithdrawalAttempt } from './card-transfer-attempt';
+import { type CardMoveAcknowledgement, EarlierMoveChoice } from './use-card-move-confirmation';
 
 /**
  * How long after a move last went out the same amount again is a retry of it, which sends

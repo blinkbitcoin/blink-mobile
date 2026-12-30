@@ -1,9 +1,9 @@
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import { CARD } from '@app/types/amounts';
 import { useCallback, useEffect } from 'react';
 
-import { TransferBalance } from '../transfer-balances';
-import { TransferWallet } from './use-transfer-wallets';
+import type { TransferBalance } from '../transfer-balances';
+import type { TransferWallet } from './use-transfer-wallets';
 
 type TransferSides = { fromWallet: TransferWallet; toWallet: TransferWallet };
 

@@ -1,6 +1,6 @@
 import { WalletToggleButton } from '@app/components/wallet-selector';
 import { render } from '@testing-library/react-native';
-import React from 'react';
+import type React from 'react';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 

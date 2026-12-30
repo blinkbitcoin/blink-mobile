@@ -154,7 +154,9 @@ const addListenerMock = jest.fn((_event: string, listener: () => void) => {
   focusListeners.add(listener);
   return () => focusListeners.delete(listener);
 });
-const focusAgain = () => focusListeners.forEach((listener) => listener());
+const focusAgain = () => {
+  for (const listener of focusListeners) listener();
+};
 
 const mockSelfCustodialConversion = jest.fn();
 

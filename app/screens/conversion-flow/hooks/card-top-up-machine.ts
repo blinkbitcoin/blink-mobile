@@ -5,8 +5,8 @@ import {
 } from '@app/graphql/generated';
 
 import { CardMoveOutcome } from './card-move';
-import { CardTopUpAttempt } from './card-transfer-attempt';
-import { CardMoveAcknowledgement } from './use-card-move-confirmation';
+import type { CardTopUpAttempt } from './card-transfer-attempt';
+import type { CardMoveAcknowledgement } from './use-card-move-confirmation';
 
 /**
  * How long after the kept invoice last went out its payment can still be missing from the

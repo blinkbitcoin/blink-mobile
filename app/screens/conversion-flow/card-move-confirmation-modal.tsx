@@ -3,9 +3,9 @@ import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { toBtcMoneyAmount } from '@app/types/amounts';
 import { Text } from '@rn-vui/themed';
-import React from 'react';
+import type React from 'react';
 
-import { CardMoveConfirmation } from './hooks/use-card-move-confirmation';
+import type { CardMoveConfirmation } from './hooks/use-card-move-confirmation';
 
 type Props = {
   /** The held move's question, or undefined when nothing is held. */

@@ -1,7 +1,7 @@
 import { useDollarBalanceRestrictionGuard } from '@app/hooks/use-dollar-balance-restriction-guard';
 import { useDollarTransferGate } from '@app/hooks/use-dollar-transfer-gate';
 import { useTransferBlockedGuard } from '@app/hooks/use-transfer-blocked-guard';
-import { CARD, CardCurrency } from '@app/types/amounts';
+import { CARD, type CardCurrency } from '@app/types/amounts';
 
 import { useTransferCard } from './use-transfer-card';
 

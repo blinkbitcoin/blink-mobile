@@ -1,6 +1,6 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import { useTransferSides } from '@app/screens/conversion-flow/hooks/use-transfer-sides';
-import { TransferWallet } from '@app/screens/conversion-flow/hooks/use-transfer-wallets';
+import type { TransferWallet } from '@app/screens/conversion-flow/hooks/use-transfer-wallets';
 import { CARD } from '@app/types/amounts';
 import { renderHook } from '@testing-library/react-native';
 

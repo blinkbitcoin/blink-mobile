@@ -1,6 +1,6 @@
 import {
-  CardTopUpAttempt,
-  CardWithdrawalAttempt,
+  type CardTopUpAttempt,
+  type CardWithdrawalAttempt,
   forgetCardTopUpAttempt,
   forgetCardTopUpWithSupport,
   forgetCardWithdrawalAttempt,
@@ -233,7 +233,7 @@ describe('card transfer attempts', () => {
       { label: "an outcome it doesn't know", fields: { paidAs: 'lost' } },
       { label: "a seen flag that isn't one", fields: { isOutcomeShown: 'yes' } },
     ];
-    badFields.forEach(({ label, fields }) =>
+    for (const { label, fields } of badFields) {
       it(`throws that a top-up with ${label} can't be read`, async () => {
         mockStorage.set(
           `cardTransferAttempt:topUp:${ACCOUNT_ID}`,
@@ -241,8 +241,8 @@ describe('card transfer attempts', () => {
         );
 
         await expect(loadCardTopUpAttempt(ACCOUNT_ID)).rejects.toThrow(UnreadableCardMoveError);
-      }),
-    );
+      });
+    }
 
     it("throws that a withdrawal with an outcome it doesn't know can't be read", async () => {
       mockStorage.set(

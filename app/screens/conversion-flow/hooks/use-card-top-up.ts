@@ -83,7 +83,7 @@ type WalletTransaction = { status: TxStatus; direction: TxDirection };
 
 /** Whether the wallet's record of an invoice shows it paid: settled, still on its way, or
  *  neither (no send, or only failed ones, which gave the sats back). */
-const paymentStatusOf = (transactions: ReadonlyArray<WalletTransaction>): TxStatus | undefined => {
+const paymentStatusOf = (transactions: readonly WalletTransaction[]): TxStatus | undefined => {
   const statuses = transactions
     .filter(({ direction }) => direction === TxDirection.Send)
     .map(({ status }) => status);

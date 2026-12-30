@@ -9,7 +9,7 @@ import {
 } from '@app/graphql/generated';
 import { CARD_MOVE_TIMEOUT_MS } from '@app/screens/conversion-flow/hooks/card-move';
 import {
-  CardTopUpAttempt,
+  type CardTopUpAttempt,
   loadCardTopUpAttempt,
   loadCardTopUpWithSupport,
 } from '@app/screens/conversion-flow/hooks/card-transfer-attempt';
@@ -256,7 +256,7 @@ describe('useCardTopUp', () => {
     { status: PaymentSendResult.AlreadyPaid, deposit: Processing, outcome: 'onItsWay' },
     { status: PaymentSendResult.Pending, deposit: Consumed, outcome: 'onItsWay' },
   ];
-  paidCases.forEach(({ status, deposit, outcome }) =>
+  for (const { status, deposit, outcome } of paidCases) {
     it(`tells a ${status} payment blink-card reads ${deposit} is ${outcome}`, async () => {
       mockPay.mockResolvedValue(paidWith(status));
       mockReadDeposit.mockResolvedValue(depositAt(deposit));
@@ -266,8 +266,8 @@ describe('useCardTopUp', () => {
 
       expect(onSuccess).toHaveBeenCalledTimes(1);
       expect(onSuccess).toHaveBeenCalledWith(outcome);
-    }),
-  );
+    });
+  }
 
   it('tells a wallet payment is done only once blink-card credited it, not before', async () => {
     const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
@@ -362,7 +362,7 @@ describe('useCardTopUp', () => {
     { code: 'SERVICE_UNAVAILABLE', message: 'Unavailable' },
     { message: 'Network request failed' },
   ];
-  genericRefusals.forEach((error) =>
+  for (const error of genericRefusals) {
     it(`falls back to a generic error for ${error.message}`, async () => {
       mockCreate.mockResolvedValue({ error });
       const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
@@ -370,8 +370,8 @@ describe('useCardTopUp', () => {
       await run(result);
 
       expect(result.current.errorMessage).toBe('Something went wrong');
-    }),
-  );
+    });
+  }
 
   it('shows a generic error when no deposit and no refusal came back', async () => {
     mockCreate.mockResolvedValue({});
@@ -938,7 +938,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
     },
     { status, label: 'only a failed payment', record: walletRecord(TxStatus.Failure) },
   ]);
-  unpaidCases.forEach(({ status, label, record }) =>
+  for (const { status, label, record } of unpaidCases) {
     it(`starts a new deposit once a kept one that reads ${status ?? 'unknown'} has ${label}`, async () => {
       keep(keptAttempt({ expiresAt: EXPIRED_AT }));
       mockReadDeposit.mockResolvedValue(depositAt(status));
@@ -954,8 +954,8 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
       );
       expect(mockPay.mock.calls[0][0].variables.input.paymentRequest).toBe('lnbcrt214200n1invoice');
       expect(onSuccess).toHaveBeenCalledTimes(1);
-    }),
-  );
+    });
+  }
 
   it('starts no other deposit while a payment of the kept invoice sent minutes ago may still be landing', async () => {
     keep(keptAttempt({ expiresAt: EXPIRED_AT, sentAtMs: Date.now() - 60_000 }));
@@ -994,7 +994,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
     },
     { label: 'the wallet has no record to read', record: { data: { me: null } } },
   ];
-  unreadableRecords.forEach(({ label, record }) =>
+  for (const { label, record } of unreadableRecords) {
     it(`moves nothing when ${label} about an expired kept deposit`, async () => {
       keep(keptAttempt({ expiresAt: EXPIRED_AT }));
       mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Expired));
@@ -1006,8 +1006,8 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
       expect(result.current.errorMessage).toBe('Something went wrong');
       expect(mockCreate).not.toHaveBeenCalled();
       expect(await kept()).toMatchObject({ intentId: 'intent-0' });
-    }),
-  );
+    });
+  }
 
   it('reports a wallet answer without a record as such', async () => {
     keep(keptAttempt({ expiresAt: EXPIRED_AT }));
@@ -1037,7 +1037,7 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
       },
     },
   ];
-  unreadableInvoices.forEach(({ label, unreadable }) =>
+  for (const { label, unreadable } of unreadableInvoices) {
     it(`moves nothing when ${label}`, async () => {
       keep(keptAttempt({ expiresAt: EXPIRED_AT }));
       mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Expired));
@@ -1049,8 +1049,8 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
       expect(mockReadPayments).not.toHaveBeenCalled();
       expect(mockCreate).not.toHaveBeenCalled();
       expect(await kept()).toMatchObject({ intentId: 'intent-0' });
-    }),
-  );
+    });
+  }
 
   it('asks where a kept deposit stands before paying it from another wallet', async () => {
     keep(keptAttempt({ sentAtMs: Date.now() - 60_000 }));
@@ -1389,7 +1389,7 @@ describe('useCardTopUp with a paid deposit kept until blink-card credits it', ()
     depositAt(CardCollateralDepositIntentStatus.Consumed),
     depositAt(CardCollateralDepositIntentStatus.Expired, [CardCollateralLateCreditStatus.Credited]),
   ];
-  creditedReads.forEach((read) =>
+  for (const read of creditedReads) {
     it(`lets the next top-up go once the one seen reads credited as ${read.data.cardCollateralDepositIntent?.status}, forgetting it`, async () => {
       const { result } = await paidOnce();
       await seen(result);
@@ -1401,8 +1401,8 @@ describe('useCardTopUp with a paid deposit kept until blink-card credits it', ()
       expect(mockCreate).toHaveBeenCalledTimes(2);
       expect(mockPay).toHaveBeenCalledTimes(2);
       expect(await kept()).toMatchObject({ intentId: 'intent-2' });
-    }),
-  );
+    });
+  }
 
   it('keeps the one seen while its late payment is being credited, and moves nothing', async () => {
     const { result } = await paidOnce();

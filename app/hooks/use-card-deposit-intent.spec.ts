@@ -260,7 +260,7 @@ describe('useCardDepositIntentStatus', () => {
     CardCollateralDepositIntentStatus.Failed,
   ];
 
-  finalStatuses.forEach((status) =>
+  for (const status of finalStatuses) {
     it(`stops asking once the deposit is ${status}`, async () => {
       answerWith(intentAt(CardCollateralDepositIntentStatus.Pending));
       const { rerender, result } = await renderHook(() => useCardDepositIntentStatus('intent-1'));
@@ -272,8 +272,8 @@ describe('useCardDepositIntentStatus', () => {
       expect(mockStopPolling).toHaveBeenCalledTimes(1);
       expect(result.current.isFinal).toBe(true);
       expect(mockStartPolling).toHaveBeenCalledTimes(1);
-    }),
-  );
+    });
+  }
 
   it('tells the sats a credited deposit added', async () => {
     answerWith(intentAt(CardCollateralDepositIntentStatus.Consumed, 21420));

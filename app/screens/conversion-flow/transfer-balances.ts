@@ -1,5 +1,5 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import { CARD, CardCurrency } from '@app/types/amounts';
+import { CARD, type CardCurrency } from '@app/types/amounts';
 
 /** A balance the Transfer moves money between: one of the wallets, or the Card Balance. */
 export type TransferBalance = WalletCurrency | CardCurrency;
