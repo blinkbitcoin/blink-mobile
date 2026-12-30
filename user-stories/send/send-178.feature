@@ -3,7 +3,7 @@
 #
 # send-178: A Blink address that cannot be checked is not called invalid
 @id:send-178 @area:send @group:scanning @no-shot:none
-@any
+@non-custodial
 Feature: As a Blink user, I want an outage told apart from a bad code, so that I try the same address later.
 
   A scanned or pasted **Blink address** whose name Blink knows is taken, while the address server does
@@ -11,6 +11,7 @@ Feature: As a Blink user, I want an outage told apart from a bad code, so that I
 
   Scenario: Address server down, name taken
     Given the address server is down
+    And the clipboard contains "maria@staging.blink.sv"
     And the scanner is open
-    When I wait 1 seconds
+    When I tap "Paste"
     Then I see "Code Not Available"

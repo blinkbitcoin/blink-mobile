@@ -21948,15 +21948,15 @@
       "file": "send/send-178.feature",
       "metadata": {},
       "tags": [
-        "@any"
+        "@non-custodial"
       ],
       "scenarios": [
         {
           "name": "Address server down, name taken",
-          "hash": "sha256:9c50ada1e081d5118320dcd04b23c498f1f26a3c83f08ec43736a5edd7c34d0f"
+          "hash": "sha256:af0c309e01199543c9beaf9fda476f4eda4c9772c59b7702fd3cfe145e240324"
         }
       ],
-      "hash": "sha256:efdbdf49ea61dac1302097602932a09995215b83cd4d6d04aa87bcb2bdaa220f",
+      "hash": "sha256:ffaf1fec4e3a03121313058bafe9e1d5447eaf63fa339d1e7ee4f7839ffcc7c7",
       "shots": [],
       "noShot": {
         "kind": "none",

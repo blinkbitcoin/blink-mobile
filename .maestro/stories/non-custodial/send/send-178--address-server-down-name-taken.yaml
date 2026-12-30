@@ -31,6 +31,13 @@ tags:
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
+    env:
+      FIXTURE: dev-switch
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"send:clipboard:maria@staging.blink.sv"}'
+- runFlow:
+    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
+- runScript:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:
       STORY: non-custodial/send/send-178--address-server-down-name-taken
@@ -107,10 +114,28 @@ tags:
     commands:
       - tapOn:
           text: Scan
-- extendedWaitUntil:
-    visible: __story_contract_sleep__
-    timeout: 1000
-    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Paste
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Paste
+- runFlow:
+    label: 'story-contract: case differs: "Paste"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Paste
 - extendedWaitUntil:
     visible:
       text: Code Not Available
