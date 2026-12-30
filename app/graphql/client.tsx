@@ -83,11 +83,12 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
 
   /** The error with the token its request used, so that a 401 ends only that session. */
   const [networkFailure, setNetworkFailure] = useState<{ error: ErrorLike; token: string }>();
-  const hasNetworkErrorRef = useRef<boolean>(false);
+  /** The session of the error waiting to be handled, or undefined when there is none. */
+  const pendingFailureTokenRef = useRef<string | undefined>(undefined);
 
   const clearNetworkError = useCallback(() => {
     setNetworkFailure(undefined);
-    hasNetworkErrorRef.current = false;
+    pendingFailureTokenRef.current = undefined;
   }, []);
 
   const [apolloClient, setApolloClient] = useState<{
@@ -189,9 +190,15 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
         // biome-ignore lint/suspicious/noConsole: deliberate network error report, asserted by the spec
         console.log(`[Network error]: ${error}`);
         recordBlinkServiceTransportError(error);
-        if (!hasNetworkErrorRef.current) {
-          setNetworkFailure({ error, token: requestTokenOf(operation) });
-          hasNetworkErrorRef.current = true;
+        const requestToken = requestTokenOf(operation);
+        const pendingToken = pendingFailureTokenRef.current;
+        const isNonePending = pendingToken === undefined;
+        // two sessions can fail at the same time, and the active one must not go unnoticed
+        const isActiveBehindAnother =
+          !cancelled && requestToken === token && pendingToken !== requestToken;
+        if (isNonePending || isActiveBehindAnother) {
+          setNetworkFailure({ error, token: requestToken });
+          pendingFailureTokenRef.current = requestToken;
         }
       });
 

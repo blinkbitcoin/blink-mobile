@@ -132,7 +132,11 @@ const send = (token?: string) => {
     .query({
       query: ME_QUERY,
       fetchPolicy: 'no-cache',
-      ...(token ? { context: { headers: { authorization: `Bearer ${token}` } } } : {}),
+      context: {
+        // two sessions send the same query here, and each one has to reach the server
+        queryDeduplication: false,
+        ...(token ? { headers: { authorization: `Bearer ${token}` } } : {}),
+      },
     })
     .catch(() => {});
 };
@@ -224,9 +228,8 @@ describe('an expired session (integration: real client and error handler)', () =
 
     tokens.forEach(send);
     await settle(RETRY_WINDOW_MS);
-    send();
-    await settle(RETRY_WINDOW_MS);
 
+    expect(new Set(sentAuthorizations())).toEqual(new Set([`Bearer ${ACTIVE}`, `Bearer ${OTHER}`]));
     expect(mockLogout).toHaveBeenCalledWith(expect.objectContaining({ token: ACTIVE }));
     expect(mockLogout).not.toHaveBeenCalledWith(expect.objectContaining({ token: OTHER }));
   });
@@ -244,6 +247,39 @@ describe('an expired session (integration: real client and error handler)', () =
     expect(sentAuthorizations()).toEqual([`Bearer ${ACTIVE}`, `Bearer ${ACTIVE}`]);
     expect(mockLogout).not.toHaveBeenCalled();
     expect(mockSaveToken).not.toHaveBeenCalled();
+  });
+
+  it('ends the session just switched to when the previous one is rejected right after it', async () => {
+    const retries: Record<string, PromiseWithResolvers<Response>> = {
+      [`Bearer ${ACTIVE}`]: Promise.withResolvers<Response>(),
+      [`Bearer ${OTHER}`]: Promise.withResolvers<Response>(),
+    };
+    const seen = new Set<string>();
+    fetchMock.mockImplementation(async (_, { headers }) => {
+      if (seen.has(headers.authorization)) return retries[headers.authorization].promise;
+      seen.add(headers.authorization);
+      return new Response('{}', { status: 401 });
+    });
+    const { rerender } = await render(app());
+    await settle();
+    send();
+    await settle();
+    mockToken = OTHER;
+    await rerender(app());
+    await settle();
+    send();
+    await settle(RETRY_WINDOW_MS);
+
+    await act(async () => {
+      retries[`Bearer ${OTHER}`].resolve(new Response('{}', { status: 401 }));
+      await jest.advanceTimersByTimeAsync(0);
+      retries[`Bearer ${ACTIVE}`].resolve(new Response('{}', { status: 401 }));
+      await jest.advanceTimersByTimeAsync(0);
+    });
+    await settle();
+
+    expect(mockLogout).toHaveBeenCalledWith(expect.objectContaining({ token: OTHER }));
+    expect(mockLogout).not.toHaveBeenCalledWith(expect.objectContaining({ token: ACTIVE }));
   });
 
   it('leaves the saved sessions alone when there is no active session', async () => {
