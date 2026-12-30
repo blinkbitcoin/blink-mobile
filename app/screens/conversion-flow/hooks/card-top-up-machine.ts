@@ -46,7 +46,7 @@ export type TopUpMessage =
   | { kind: 'failure'; text: string };
 
 /** What the move does next. */
-export type TopUpStep =
+type TopUpStep =
   | { kind: 'create' }
   | { kind: 'pay'; attempt: CardTopUpAttempt; isResent: boolean }
   | { kind: 'readDeposit'; attempt: CardTopUpAttempt; isAfterPayment: boolean }

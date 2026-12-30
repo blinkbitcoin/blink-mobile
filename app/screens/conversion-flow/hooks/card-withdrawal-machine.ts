@@ -54,7 +54,7 @@ export type WithdrawalAnswer =
 /** Why the kept move is asked for: it's the move swiped, sent again as a retry, an
  *  earlier one asked for before a new move goes out, or an earlier one blink-card never
  *  answered, which the member chose to send again in place of the move swiped. */
-export type WithdrawalPhase = 'new' | 'retry' | 'settle' | 'earlier';
+type WithdrawalPhase = 'new' | 'retry' | 'settle' | 'earlier';
 
 /** blink-card's answer, and why the move was asked for. */
 export type WithdrawalReply = { answer: WithdrawalAnswer; phase: WithdrawalPhase };
@@ -74,7 +74,7 @@ export type WithdrawalMessage =
   | { kind: 'failure'; text: string };
 
 /** What the move does next. `sendNew` goes out under a key minted for it. */
-export type WithdrawalStep =
+type WithdrawalStep =
   | { kind: 'sendNew' }
   | { kind: 'send'; attempt: CardWithdrawalAttempt; phase: WithdrawalPhase }
   | { kind: 'ask'; acknowledgement: CardMoveAcknowledgement; earlierAmountSats?: number }
