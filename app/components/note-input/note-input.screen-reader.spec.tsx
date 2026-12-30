@@ -20,10 +20,10 @@ describe('NoteInput and the screen reader', () => {
   });
 
   /** Named for what it is, not its test ID, and reached directly, not inside a group. */
-  it('reads the input as Add note', () => {
+  it('reads the input as Add message', () => {
     const input = screen.getByTestId('add-note');
 
-    expect(input.props.accessibilityLabel).toBe('Add note');
+    expect(input.props.accessibilityLabel).toBe('Add message');
     expect(screen.queryByLabelText('add-note')).toBeNull();
   });
 

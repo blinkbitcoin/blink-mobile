@@ -4,10 +4,10 @@
 # send-124: My note is sent as a Lightning address comment
 @id:send-124 @area:send @group:details @no-shot:none
 @any
-Feature: As a Blink user, I want my note to reach the payee, so that they know what I paid for.
+Feature: As a Blink user, I want my message to reach the payee, so that they know what I paid for.
 
-  A Lightning address or LNURL fills the field with its own description; for one that accepts
-  comments, a note I typed is sent along as the comment.
+  A Lightning address or LNURL fills the message field with its own description; for one that
+  accepts comments, a message I typed is sent along as the comment.
 
   Scenario: Comment to a Lightning address
     Given my Bitcoin Balance holds 10000 sats
@@ -16,6 +16,6 @@ Feature: As a Blink user, I want my note to reach the payee, so that they know w
     When I type "alice@example.com" into "Invoice or Address"
     And I tap "Next"
     And I tap text "1"
-    And I type "Lunch" into "Add note"
+    And I type "Lunch" into "Add message"
     And I tap "Next"
     Then I see text "Lunch"

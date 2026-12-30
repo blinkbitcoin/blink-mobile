@@ -72,7 +72,7 @@
     "bitcoinTag": "บัญชี Bitcoin สำหรับแม็กซิมัลลิสต์"
   },
   "NoteInput": {
-    "addNote": "Add note",
+    "addNote": "เพิ่มข้อความ",
     "clearNote": "ล้างบันทึก"
   },
   "AuthenticationScreen": {
@@ -2346,6 +2346,8 @@
     "setPin": "ตั้งค่าพิน"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "บันทึกส่วนตัว",
+    "message": "ข้อความ",
     "amountLabel": "จำนวน:",
     "confirmPayment": "ยืนยันการชำระเงิน",
     "confirmPaymentQuestion": "ยืนยันการทำธุรกรรมนี้หรือไม่?",
@@ -2449,6 +2451,7 @@
     "empty": "ไม่มีตัวเลือกการชำระเงิน"
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "เพิ่มบันทึกส่วนตัว",
     "willBeSentToMempoolBy": "ธุรกรรมจะถูกส่งไปยัง Mempool",
     "amount": "จำนวนเงิน",
     "addAmount": "เพิ่มจำนวนเงิน",
@@ -2504,7 +2507,7 @@
     "orBySMS": "หรือหมายเลขโทรศัพท์",
     "orSaved": "หรือที่บันทึกไว้",
     "feeLabel": "ค่าธรรมเนียม",
-    "noteLabel": "หมายเหตุ",
+    "noteLabel": "ข้อความ",
     "sender": "ผู้ส่ง",
     "recipient": "ผู้รับ",
     "time": "เวลา",

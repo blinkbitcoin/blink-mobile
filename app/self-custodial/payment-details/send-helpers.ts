@@ -709,6 +709,11 @@ const onlyAttemptOf = (payment: Payment): SettledAttempts => ({
   },
 });
 
+/** This send's own payment id rides along, for what is kept against it afterwards: the
+ *  sender's note to self. */
+const withPaymentId = (outcome: SendOutcome, payment: Payment | undefined): SendOutcome =>
+  payment ? { ...outcome, extraInfo: { ...outcome.extraInfo, paymentId: payment.id } } : outcome;
+
 /**
  * An earlier attempt's payment to the destination, made for another amount: reported as
  * that payment, for the sender to look at, and not as this send. This send was not paid
@@ -876,11 +881,12 @@ const sendAfterEarlierAttempts = async <
     execute,
     requestedAs,
     sentOutcome,
-    foundOutcome: reportedAsSent,
+    foundOutcome,
     failure,
   }: RunSelfCustodialSendParams<P, R>,
   invocationKey: string | undefined,
 ): Promise<SendOutcome> => {
+  const reportedAsSent = (payment: Payment) => withPaymentId(foundOutcome(payment), payment);
   /** Nothing is sent while the attempts an earlier launch lost have not been read back:
    *  one of them may be this send's, paid already. A read that failed is read again
    *  first, and a write that failed is tried again too. Nothing is known lost either, so
@@ -1094,7 +1100,7 @@ const sendAfterEarlierAttempts = async <
    *  to look for, nor shown as a failure the sender would retry. */
   const reportSent = (result: R): SendOutcome => {
     try {
-      return sentOutcome(result);
+      return withPaymentId(sentOutcome(result), result?.payment);
     } catch (err) {
       reportError('Self-custodial sent outcome', err);
       return { status: PaymentSendResult.Success };

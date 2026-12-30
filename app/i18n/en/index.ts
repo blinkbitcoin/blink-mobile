@@ -40,7 +40,7 @@ const en: BaseTranslation = {
     bitcoinTag: 'Bitcoin Balance for stacking sats',
   },
   NoteInput: {
-    addNote: 'Add note',
+    addNote: 'Add message',
     clearNote: 'Clear note',
   },
   AuthenticationScreen: {
@@ -2331,6 +2331,8 @@ const en: BaseTranslation = {
     },
   },
   SendBitcoinConfirmationScreen: {
+    noteToSelf: 'Note to self',
+    message: 'Message',
     amountLabel: 'Amount:',
     confirmPayment: 'Confirm payment',
     confirmPaymentQuestion: 'Do you want to confirm this payment?',
@@ -2463,6 +2465,7 @@ const en: BaseTranslation = {
     empty: 'No payment options are available.',
   },
   SendBitcoinScreen: {
+    addNoteToSelf: 'Add note to self',
     willBeSentToMempoolBy: 'Transaction should be submitted to mempool',
     amount: 'Amount',
     addAmount: 'Add amount',
@@ -2523,7 +2526,7 @@ const en: BaseTranslation = {
     orBySMS: 'Or Mobile Number',
     orSaved: 'Or Saved',
     feeLabel: 'Fee',
-    noteLabel: 'Note',
+    noteLabel: 'Message',
     sender: 'Sender',
     recipient: 'Recipient',
     time: 'Time',

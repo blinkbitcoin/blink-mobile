@@ -72,7 +72,7 @@
         "bitcoinTag": "Solde Bitcoin pour accumuler des sats"
     },
     "NoteInput": {
-        "addNote": "Ajouter une note",
+        "addNote": "Ajouter un message",
         "clearNote": "Effacer la note"
     },
     "AuthenticationScreen": {
@@ -2346,6 +2346,8 @@
         "setPin": "Définir le NIP"
     },
     "SendBitcoinConfirmationScreen": {
+        "noteToSelf": "Note personnelle",
+        "message": "Message",
         "amountLabel": "Montant :",
         "confirmPayment": "Confirmer le paiement",
         "confirmPaymentQuestion": "Voulez-vous confirmer le paiement ?",
@@ -2449,6 +2451,7 @@
         "empty": "Aucune option de paiement n’est disponible."
     },
     "SendBitcoinScreen": {
+        "addNoteToSelf": "Ajouter une note personnelle",
         "willBeSentToMempoolBy": "La transaction devrait être soumise au mempool",
         "amount": "Montant",
         "addAmount": "Ajouter un montant",
@@ -2504,7 +2507,7 @@
         "orBySMS": "Ou numéro de mobile",
         "orSaved": "Ou enregistrés",
         "feeLabel": "Frais",
-        "noteLabel": "Note",
+        "noteLabel": "Message",
         "sender": "Expéditeur",
         "recipient": "Destinataire",
         "time": "Heure",

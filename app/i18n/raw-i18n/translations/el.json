@@ -72,7 +72,7 @@
     "bitcoinTag": "Λογαριασμός Bitcoin για μαξιμαλιστές"
   },
   "NoteInput": {
-    "addNote": "κρατήστε μια σημείωση",
+    "addNote": "Προσθήκη μηνύματος",
     "clearNote": "Διαγραφή σημείωσης"
   },
   "AuthenticationScreen": {
@@ -2346,6 +2346,8 @@
     "setPin": "Ορίστε τον κωδικό PIN"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Προσωπική σημείωση",
+    "message": "Μήνυμα",
     "amountLabel": "Ποσό:",
     "confirmPayment": "Επιβεβαίωση πληρωμής",
     "confirmPaymentQuestion": "Θέλετε να επιβεβαιώσετε αυτή την πληρωμή;",
@@ -2449,6 +2451,7 @@
     "empty": "Δεν υπάρχουν διαθέσιμες επιλογές πληρωμής."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Προσθήκη προσωπικής σημείωσης",
     "willBeSentToMempoolBy": "Η συναλλαγή πρέπει να υποβληθεί στη mempool",
     "amount": "Ποσό",
     "addAmount": "Προσθήκη ποσού",
@@ -2504,7 +2507,7 @@
     "orBySMS": "Ή Αριθμός Κινητού",
     "orSaved": "Ή Αποθηκευμένα",
     "feeLabel": "Χρέωση",
-    "noteLabel": "Σημείωση",
+    "noteLabel": "Μήνυμα",
     "sender": "Αποστολέας",
     "recipient": "Παραλήπτης",
     "time": "Ώρα",

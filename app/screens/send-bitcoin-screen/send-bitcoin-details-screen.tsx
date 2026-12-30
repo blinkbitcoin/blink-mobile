@@ -2,7 +2,6 @@ import { gql } from '@apollo/client';
 import { useNumberPad } from '@app/components/amount-input-screen/use-number-pad';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { CurrencyKeyboard } from '@app/components/currency-keyboard';
-import { NoteInput } from '@app/components/note-input';
 import { Screen } from '@app/components/screen';
 import { getDevScenario } from '@app/config/dev-scenario';
 import {
@@ -22,7 +21,6 @@ import { useKeyboardVisible } from '@app/hooks/use-keyboard-visible';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { radius } from '@app/rne-theme/radius';
 import {
   DisplayCurrency,
   greaterThan,
@@ -69,10 +67,12 @@ import { HighFeeSheet } from './high-fee-sheet';
 import { shouldWarnAboutHighFee } from './hooks/high-fee-alert';
 import { useOnchainFeeTierOptions } from './hooks/use-onchain-fee-tier-options';
 import { useSendWallets } from './hooks/use-send-wallets';
+import { sendNoteFieldsOf } from './note-to-self-fields';
 import { AmountInvalidReason, isValidAmount, withConvertMoneyAmount } from './payment-details';
 import type { PaymentDetail } from './payment-details/index.types';
 import { SendBitcoinDetailsExtraInfo } from './send-bitcoin-details-extra-info';
 import { SendHero } from './send-hero';
+import { SendNoteFields } from './send-note-fields';
 
 gql`
   query sendBitcoinDetailsScreen {
@@ -236,6 +236,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   const initialWallet = requestedWallet ?? defaultWallet;
 
   const [paymentDetail, setPaymentDetail] = useState<PaymentDetail<WalletCurrency> | null>(null);
+  const [noteToSelf, setNoteToSelf] = useState('');
   /** The payment on screen now, so Next can tell whether the one it quoted still is. */
   const latestPaymentDetailRef = useRef(paymentDetail);
   /** Kept in step after each commit rather than during render (refs are not written in
@@ -424,6 +425,13 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   }
 
   const { sendingWalletDescriptor, convertMoneyAmount } = paymentDetail;
+  const noteFields = sendNoteFieldsOf({
+    paymentType: paymentDetail.paymentType,
+    canSetMemo: paymentDetail.canSetMemo,
+    memo: paymentDetail.memo,
+    isSelfCustodial: Boolean(isSelfCustodial),
+  });
+  const noteToSelfToSend = (noteFields.asksNoteToSelf && noteToSelf.trim()) || undefined;
   const lnurlParams =
     paymentDetail?.paymentType === 'lnurl' ? paymentDetail?.lnurlParams : undefined;
 
@@ -644,6 +652,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
         navigation.navigate('sendBitcoinConfirmation', {
           paymentDetail: paymentDetailForConfirmation,
           usedAmountSlider: hasUsedSlider,
+          noteToSelf: noteToSelfToSend,
         });
       }
     }
@@ -800,6 +809,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
           navigation.navigate('sendBitcoinConfirmation', {
             paymentDetail,
             usedAmountSlider: hasUsedSlider,
+            noteToSelf: noteToSelfToSend,
           });
         }}
         onClose={() => setIsHighFeeSheetVisible(false)}
@@ -852,16 +862,13 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
               disabled={isQuotingFeesForNext}
             />
           )}
-          <NoteInput
-            onChangeText={(text) =>
-              paymentDetail.setMemo && setPaymentDetail(paymentDetail.setMemo(text))
-            }
-            value={paymentDetail.memo || ''}
-            editable={paymentDetail.canSetMemo && !isQuotingFeesForNext}
-            big={false}
-            iconSize={16}
-            fontSize={14}
-            style={styles.noteField}
+          <SendNoteFields
+            paymentDetail={paymentDetail}
+            setPaymentDetail={setPaymentDetail}
+            fields={noteFields}
+            noteToSelf={noteToSelf}
+            setNoteToSelf={setNoteToSelf}
+            disabled={isQuotingFeesForNext}
           />
           <SendWalletSummary
             currency={walletCurrency}
@@ -946,14 +953,6 @@ const useStyles = makeStyles((_theme, { isSmallDevice, headerHeight }: StyleProp
   /** A short phone spaces the fields, keypad and CTA an even 10 apart. */
   fields: {
     rowGap: isSmallDevice ? 10 : 14,
-  },
-  /** Same height as the priority row above it, as drawn. */
-  noteField: {
-    minHeight: 42,
-    borderRadius: radius.default,
-    paddingVertical: 8,
-    paddingLeft: 14,
-    paddingRight: 10,
   },
   bottom: {
     paddingHorizontal: 20,

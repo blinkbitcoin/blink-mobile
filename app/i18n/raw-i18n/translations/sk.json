@@ -72,7 +72,7 @@
     "bitcoinTag": "Bitcoinový zostatok na hromadenie satov"
   },
   "NoteInput": {
-    "addNote": "Pridať poznámku",
+    "addNote": "Pridať správu",
     "clearNote": "Vymazať poznámku"
   },
   "AuthenticationScreen": {
@@ -2346,6 +2346,8 @@
     "setPin": "Nastaviť PIN"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Vlastná poznámka",
+    "message": "Správa",
     "amountLabel": "Suma",
     "confirmPayment": "Potvrdiť platbu",
     "confirmPaymentQuestion": "Chcete túto platbu potvrdiť?",
@@ -2449,6 +2451,7 @@
     "empty": "Nie sú dostupné žiadne možnosti platby."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Pridať vlastnú poznámku",
     "willBeSentToMempoolBy": "Transakciu je potrebné odoslať do mempoolu",
     "amount": "Suma",
     "addAmount": "Pridať sumu",
@@ -2504,7 +2507,7 @@
     "orBySMS": "Alebo mobilné číslo",
     "orSaved": "Alebo uložené",
     "feeLabel": "Poplatok",
-    "noteLabel": "Poznámka",
+    "noteLabel": "Správa",
     "sender": "Odosielateľ",
     "recipient": "Príjemca",
     "time": "Čas",

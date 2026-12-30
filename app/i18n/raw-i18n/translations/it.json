@@ -72,7 +72,7 @@
         "bitcoinTag": "Conto Bitcoin per i massimalisti"
     },
     "NoteInput": {
-        "addNote": "Aggiungi nota",
+        "addNote": "Aggiungi messaggio",
         "clearNote": "Cancella nota"
     },
     "AuthenticationScreen": {
@@ -2346,6 +2346,8 @@
         "setPin": "Imposta PIN"
     },
     "SendBitcoinConfirmationScreen": {
+        "noteToSelf": "Nota personale",
+        "message": "Messaggio",
         "amountLabel": "Importo:",
         "confirmPayment": "Conferma pagamento",
         "confirmPaymentQuestion": "Vuoi confermare questo pagamento?",
@@ -2449,6 +2451,7 @@
         "empty": "Non ci sono opzioni di pagamento disponibili."
     },
     "SendBitcoinScreen": {
+        "addNoteToSelf": "Aggiungi una nota personale",
         "willBeSentToMempoolBy": "La transazione deve essere inviata a mempool",
         "amount": "Importo",
         "addAmount": "Aggiungi importo",
@@ -2504,7 +2507,7 @@
         "orBySMS": "Oppure numero di cellulare",
         "orSaved": "Oppure salvati",
         "feeLabel": "Commissione",
-        "noteLabel": "Nota",
+        "noteLabel": "Messaggio",
         "sender": "Mittente",
         "recipient": "Destinatario",
         "time": "Ora",

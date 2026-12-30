@@ -72,7 +72,7 @@
         "bitcoinTag": "マキシマリスト向けBitcoinアカウント"
     },
     "NoteInput": {
-        "addNote": "メモを追加",
+        "addNote": "メッセージを追加",
         "clearNote": "メモを消去"
     },
     "AuthenticationScreen": {
@@ -2346,6 +2346,8 @@
         "setPin": "PINコードを設定する"
     },
     "SendBitcoinConfirmationScreen": {
+        "noteToSelf": "自分用メモ",
+        "message": "メッセージ",
         "amountLabel": "金額：",
         "confirmPayment": "送金する",
         "confirmPaymentQuestion": "この送金を進めますか？",
@@ -2449,6 +2451,7 @@
         "empty": "利用できる支払いオプションはありません。"
     },
     "SendBitcoinScreen": {
+        "addNoteToSelf": "自分用メモを追加",
         "willBeSentToMempoolBy": "トランザクションはメモリプールに送信されます",
         "amount": "金額",
         "addAmount": "金額を追加",
@@ -2504,7 +2507,7 @@
         "orBySMS": "または携帯電話番号",
         "orSaved": "または保存済み",
         "feeLabel": "手数料",
-        "noteLabel": "メモ",
+        "noteLabel": "メッセージ",
         "sender": "送信者",
         "recipient": "受取人",
         "time": "時間",

@@ -1795,7 +1795,10 @@ describe('a send-all', () => {
     const result = await createSendMutation(sendAll as never, { telemetry })();
 
     expect(result.status).toBe(PaymentSendResult.Success);
-    expect(result.extraInfo).toEqual({ settled: { amountSats: 99_120, feeSats: 880 } });
+    expect(result.extraInfo).toEqual({
+      settled: { amountSats: 99_120, feeSats: 880 },
+      paymentId: 'p1',
+    });
   });
 
   /** A Lightning send comes back before the provider names its fee, at 0 until then. */
@@ -1813,10 +1816,13 @@ describe('a send-all', () => {
 
     const result = await createSendMutation(sendAll as never, { telemetry })();
 
-    expect(result.extraInfo).toEqual({ settled: { amountSats: 99_120, feeSats: 880 } });
+    expect(result.extraInfo).toEqual({
+      settled: { amountSats: 99_120, feeSats: 880 },
+      paymentId: 'p1',
+    });
   });
 
-  it('reports nothing extra for a plain amount, whose figures review already had', async () => {
+  it('reports only its payment for a plain amount, whose figures review already had', async () => {
     mockPrepareSendPayment.mockResolvedValue({
       paymentMethod: {
         tag: 'Bolt11Invoice',
@@ -1832,7 +1838,7 @@ describe('a send-all', () => {
       telemetry,
     })();
 
-    expect(result.extraInfo).toBeUndefined();
+    expect(result.extraInfo).toEqual({ paymentId: 'p1' });
   });
 
   /** SR3: the fee on top of the whole balance would spend more than the wallet holds. */
@@ -2388,7 +2394,10 @@ describe('a dollar send', () => {
   it('reports what arrived, and as its fee all that was spent and did not arrive', async () => {
     const result = await sendAfterReview(1_972, 1_972);
 
-    expect(result.extraInfo).toEqual({ settled: { amountSats: 1_972, feeSats: 8 } });
+    expect(result.extraInfo).toEqual({
+      settled: { amountSats: 1_972, feeSats: 8 },
+      paymentId: 'p1',
+    });
   });
 
   /** What the send asks for decides how it is quoted, never the answer's fields: a

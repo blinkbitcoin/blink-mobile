@@ -72,7 +72,7 @@
     "bitcoinTag": "Akawunti ya Bitcoin ya maximalist"
   },
   "NoteInput": {
-    "addNote": "Yongerako ekiwandiiko",
+    "addNote": "Yongerako obubaka",
     "clearNote": "Sangula ekiwandiiko"
   },
   "AuthenticationScreen": {
@@ -2346,6 +2346,8 @@
     "setPin": "Kola PIN"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Ekiwandiiko kyo ggwe kennyini",
+    "message": "Obubaka",
     "amountLabel": "Omuwendo:",
     "confirmPayment": "Kakasa ensasula",
     "confirmPaymentQuestion": "Oyagala okukakasa ensasula eno?",
@@ -2449,6 +2451,7 @@
     "empty": "Tewali nkola za kusasula ziriwo."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Yongerako ekiwandiiko kyo ggwe kennyini",
     "willBeSentToMempoolBy": "Okuwaanyisa kulina okuweebwayo mu mempool",
     "amount": "Omuwendo",
     "addAmount": "Yongerako omuwendo",
@@ -2504,7 +2507,7 @@
     "orBySMS": "Oba Ennamba y'Essimu",
     "orSaved": "Oba Ebyatekebwa",
     "feeLabel": "Ssiimu",
-    "noteLabel": "Ekiwandiiko",
+    "noteLabel": "Obubaka",
     "sender": "Asindika",
     "recipient": "Afuna",
     "time": "Obudde",

@@ -72,7 +72,7 @@
     "bitcoinTag": "Bitcoin-rekening vir maksimaliste"
   },
   "NoteInput": {
-    "addNote": "Voeg nota by",
+    "addNote": "Voeg boodskap by",
     "clearNote": "Vee nota uit"
   },
   "AuthenticationScreen": {
@@ -2346,6 +2346,8 @@
     "setPin": "Stel PIN in"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Persoonlike nota",
+    "message": "Boodskap",
     "amountLabel": "Bedrag:",
     "confirmPayment": "Bevestig betaling",
     "confirmPaymentQuestion": "Wil jy hierdie betaling bevestig?",
@@ -2449,6 +2451,7 @@
     "empty": "Geen betaalopsies is beskikbaar."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Voeg persoonlike nota by",
     "willBeSentToMempoolBy": "Transaksie behoort aan mempool voorgelê te word",
     "amount": "Bedrag",
     "addAmount": "Voeg bedrag by",
@@ -2504,7 +2507,7 @@
     "orBySMS": "Of Selfoonnommer",
     "orSaved": "Of Gestoorde",
     "feeLabel": "Fooi",
-    "noteLabel": "Nota",
+    "noteLabel": "Boodskap",
     "sender": "Sender",
     "recipient": "Ontvanger",
     "time": "Tyd",

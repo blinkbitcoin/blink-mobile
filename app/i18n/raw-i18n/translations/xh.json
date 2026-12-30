@@ -72,7 +72,7 @@
     "bitcoinTag": "Iakhawunti ye-Bitcoin yabona bangcono"
   },
   "NoteInput": {
-    "addNote": "Yongeza inqaku",
+    "addNote": "Yongeza umyalezo",
     "clearNote": "Cima inqaku"
   },
   "AuthenticationScreen": {
@@ -2346,6 +2346,8 @@
     "setPin": "Faka iPin"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Inqaku lakho",
+    "message": "Umyalezo",
     "amountLabel": "Isixa",
     "confirmPayment": "Qinisekisa intlawulo",
     "confirmPaymentQuestion": "Ngaba uyafuna ukuqinisekisa le ntlawulo?",
@@ -2449,6 +2451,7 @@
     "empty": "Akukho ndlela zokuhlawula zikhoyo."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Yongeza inqaku lakho",
     "willBeSentToMempoolBy": "Intlawulo kufuneka ithunyelwe kwi-mempool",
     "amount": "Isixa",
     "addAmount": "Yongeza isixa",
@@ -2504,7 +2507,7 @@
     "orBySMS": "Okanye Inombolo Yomnxeba",
     "orSaved": "Okanye Ezigciniweyo",
     "feeLabel": "Imirhumo",
-    "noteLabel": "Inowuthi",
+    "noteLabel": "Umyalezo",
     "sender": "Umthumeli",
     "recipient": "Umamkeli",
     "time": "Ixesha",

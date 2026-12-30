@@ -168,7 +168,7 @@ type RootTranslation = {
 	}
 	NoteInput: {
 		/**
-		 * A​d​d​ ​n​o​t​e
+		 * A​d​d​ ​m​e​s​s​a​g​e
 		 */
 		addNote: string
 		/**
@@ -7450,6 +7450,14 @@ type RootTranslation = {
 	}
 	SendBitcoinConfirmationScreen: {
 		/**
+		 * N​o​t​e​ ​t​o​ ​s​e​l​f
+		 */
+		noteToSelf: string
+		/**
+		 * M​e​s​s​a​g​e
+		 */
+		message: string
+		/**
 		 * A​m​o​u​n​t​:
 		 */
 		amountLabel: string
@@ -7863,6 +7871,10 @@ type RootTranslation = {
 	}
 	SendBitcoinScreen: {
 		/**
+		 * A​d​d​ ​n​o​t​e​ ​t​o​ ​s​e​l​f
+		 */
+		addNoteToSelf: string
+		/**
 		 * T​r​a​n​s​a​c​t​i​o​n​ ​s​h​o​u​l​d​ ​b​e​ ​s​u​b​m​i​t​t​e​d​ ​t​o​ ​m​e​m​p​o​o​l
 		 */
 		willBeSentToMempoolBy: string
@@ -8086,7 +8098,7 @@ type RootTranslation = {
 		 */
 		feeLabel: string
 		/**
-		 * N​o​t​e
+		 * M​e​s​s​a​g​e
 		 */
 		noteLabel: string
 		/**
@@ -15060,7 +15072,7 @@ export type TranslationFunctions = {
 	}
 	NoteInput: {
 		/**
-		 * Add note
+		 * Add message
 		 */
 		addNote: () => LocalizedString
 		/**
@@ -22300,6 +22312,14 @@ export type TranslationFunctions = {
 	}
 	SendBitcoinConfirmationScreen: {
 		/**
+		 * Note to self
+		 */
+		noteToSelf: () => LocalizedString
+		/**
+		 * Message
+		 */
+		message: () => LocalizedString
+		/**
 		 * Amount:
 		 */
 		amountLabel: () => LocalizedString
@@ -22688,6 +22708,10 @@ export type TranslationFunctions = {
 	}
 	SendBitcoinScreen: {
 		/**
+		 * Add note to self
+		 */
+		addNoteToSelf: () => LocalizedString
+		/**
 		 * Transaction should be submitted to mempool
 		 */
 		willBeSentToMempoolBy: () => LocalizedString
@@ -22906,7 +22930,7 @@ export type TranslationFunctions = {
 		 */
 		feeLabel: () => LocalizedString
 		/**
-		 * Note
+		 * Message
 		 */
 		noteLabel: () => LocalizedString
 		/**

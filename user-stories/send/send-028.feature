@@ -7,7 +7,7 @@
 Feature: As a Blink user, I want a full summary before I send, so that nothing about the payment surprises me.
 
   **Review** has no title: under the back arrow the destination heads the amount, which leads with
-  the currency I typed in. A details card lists the Fee and the Note when set; "Slide to send" sends.
+  the currency I typed in. A details card lists the Fee and the Message when set; "Slide to send" sends.
 
   Scenario: Summary
     Given I am logged in to a custodial account
@@ -17,8 +17,8 @@ Feature: As a Blink user, I want a full summary before I send, so that nothing a
     When I type "maria" into "Invoice or Address"
     And I tap "Next"
     And I tap text "1"
-    And I type "Lunch" into "Add note"
+    And I type "Lunch" into "Add message"
     And I tap "Next"
     Then I see text "maria@10.0.2.2:3000"
-    And I see "Fee", "Intraledger" and "Note"
+    And I see "Fee", "Intraledger" and "Message"
     And I see text "Lunch"

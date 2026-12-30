@@ -72,7 +72,7 @@
     "bitcoinTag": "Bitcoin-konto for maksimalister"
   },
   "NoteInput": {
-    "addNote": "Tilføj note",
+    "addNote": "Tilføj besked",
     "clearNote": "Ryd note"
   },
   "AuthenticationScreen": {
@@ -2346,6 +2346,8 @@
     "setPin": "Indstil PIN-kode"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Personlig note",
+    "message": "Besked",
     "amountLabel": "Beløb:",
     "confirmPayment": "Bekræft betaling",
     "confirmPaymentQuestion": "Vil du bekræfte denne betaling?",
@@ -2449,6 +2451,7 @@
     "empty": "Der er ingen betalingsmuligheder tilgængelige."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Tilføj personlig note",
     "willBeSentToMempoolBy": "Transaktionen skulle nu blive tilføjet til mempool",
     "amount": "Beløb",
     "addAmount": "Tilføj beløb",
@@ -2504,7 +2507,7 @@
     "orBySMS": "Eller mobilnummer",
     "orSaved": "Eller gemt",
     "feeLabel": "Gebyr",
-    "noteLabel": "Note",
+    "noteLabel": "Besked",
     "sender": "Afsender",
     "recipient": "Modtager",
     "time": "Tidspunkt",

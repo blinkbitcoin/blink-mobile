@@ -30,7 +30,7 @@ export type NoteInputProps = {
   big?: boolean;
   iconSize?: number;
   fontSize?: number;
-  /** Replaces "Add note" as both the placeholder and the field's accessibility label. */
+  /** Replaces "Add message" as both the placeholder and the field's accessibility label. */
   placeholder?: string;
   /** Defaults to textOnBackground. */
   placeholderTextColor?: string;
@@ -40,6 +40,8 @@ export type NoteInputProps = {
   clearable?: boolean;
   /** Draws an error border, with no message, once the text reaches maxLength. */
   limitBorder?: boolean;
+  /** Off for a note that can't be changed, such as an invoice's own memo. */
+  showIcon?: boolean;
 };
 
 export const NoteInput: React.FC<NoteInputProps> = ({
@@ -58,6 +60,7 @@ export const NoteInput: React.FC<NoteInputProps> = ({
   icon = 'pencil',
   clearable = false,
   limitBorder = false,
+  showIcon = true,
 }) => {
   const { LL } = useI18nContext();
   const label = placeholder ?? LL.NoteInput.addNote();
@@ -128,7 +131,7 @@ export const NoteInput: React.FC<NoteInputProps> = ({
           >
             <BlinkIcon name="close" size={iconSize} color={colors.accent} weight="bold" />
           </TouchableOpacity>
-        ) : (
+        ) : showIcon ? (
           /* The same target as the field, so a screen reader skips it. */
           <TouchableOpacity
             style={styles.noteIconContainer}
@@ -138,7 +141,7 @@ export const NoteInput: React.FC<NoteInputProps> = ({
           >
             <BlinkIcon name={icon} size={iconSize} color={colors.accent} />
           </TouchableOpacity>
-        )}
+        ) : null}
       </View>
     </Pressable>
   );

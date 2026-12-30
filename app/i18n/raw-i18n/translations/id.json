@@ -72,7 +72,7 @@
     "bitcoinTag": "Akun Bitcoin untuk maksimalis"
   },
   "NoteInput": {
-    "addNote": "Tambahkan catatan",
+    "addNote": "Tambahkan pesan",
     "clearNote": "Hapus catatan"
   },
   "AuthenticationScreen": {
@@ -2346,6 +2346,8 @@
     "setPin": "Atur PIN"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Catatan pribadi",
+    "message": "Pesan",
     "amountLabel": "Jumlah:",
     "confirmPayment": "Konfirmasi pembayaran",
     "confirmPaymentQuestion": "Apakah Anda ingin mengonfirmasi pembayaran ini?",
@@ -2449,6 +2451,7 @@
     "empty": "Tidak ada opsi pembayaran yang tersedia."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Tambah catatan pribadi",
     "willBeSentToMempoolBy": "Transaksi akan dikirim ke mempool",
     "amount": "Jumlah",
     "addAmount": "Tambahkan jumlah",
@@ -2504,7 +2507,7 @@
     "orBySMS": "Atau Nomor Ponsel",
     "orSaved": "Atau Tersimpan",
     "feeLabel": "Biaya",
-    "noteLabel": "Catatan",
+    "noteLabel": "Pesan",
     "sender": "Pengirim",
     "recipient": "Penerima",
     "time": "Waktu",

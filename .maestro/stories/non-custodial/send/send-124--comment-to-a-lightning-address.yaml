@@ -197,7 +197,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Add note
+        text: (?-i)Add message
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -205,14 +205,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Add note
+          text: (?-i)Add message
 - runFlow:
-    label: 'story-contract: case differs: "Add note"'
+    label: 'story-contract: case differs: "Add message"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Add note
+          text: Add message
 - inputText: Lunch
 - hideKeyboard
 - waitForAnimationToEnd:

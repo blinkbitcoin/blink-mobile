@@ -19,6 +19,7 @@ import { useAmountSliderHint } from '@app/hooks/use-amount-slider-hint';
 import { useInitialAccessibilityFocus } from '@app/hooks/use-initial-accessibility-focus';
 import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
 import { usePreferredAmountCurrency } from '@app/hooks/use-preferred-amount-currency';
+import { useSaveSentNoteToSelf } from '@app/hooks/use-save-sent-note-to-self';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useSendDustWarning } from '@app/self-custodial/hooks';
@@ -66,7 +67,11 @@ import { ETA_MINUTES } from './hooks/use-onchain-fee-tiers';
 import { useReviewErrorSheet } from './hooks/use-review-error-sheet';
 import { useSendFailureCopy } from './hooks/use-send-failure-copy';
 import { useSendBalances } from './hooks/use-send-wallets';
-import type { PaymentDetailType, PaymentSendExtraInfo } from './payment-details/index.types';
+import type {
+  PaymentDetail,
+  PaymentDetailType,
+  PaymentSendExtraInfo,
+} from './payment-details/index.types';
 import { PaymentErrorActions } from './payment-error-actions';
 import { DollarSendSheets, useDollarSendSheets } from './review/dollar-send-sheets';
 import { ReviewHighFeeSheet } from './review/review-high-fee-sheet';
@@ -100,6 +105,18 @@ gql`
 
 type Props = { route: RouteProp<RootStackParamList, 'sendBitcoinConfirmation'> };
 
+/** Custodial sends carry the payout speed, self-custodial ones the SDK tier; each rail
+ *  has its own broadcast windows. */
+const onchainPriority = (
+  paymentDetail: PaymentDetail<WalletCurrency>,
+): { tier: FeeTierOption; etaMinutes: number } | undefined => {
+  if (paymentDetail.paymentType !== 'onchain') return undefined;
+  const tier = paymentDetail.feeTier ?? feeTierFromPayoutSpeed(paymentDetail.payoutSpeed);
+  if (!tier) return undefined;
+  const etaMinutes = (paymentDetail.feeTier ? ETA_MINUTES : CUSTODIAL_PAYOUT_ETA_MINUTES)[tier];
+  return etaMinutes === undefined ? undefined : { tier, etaMinutes };
+};
+
 // eslint-disable-next-line max-lines-per-function -- review, the send and Sent share one component; splitting it solely to meet the line cap is a refactor of its own
 const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   // Catches horizontal drags around the slide-to-confirm button, so the screen's
@@ -114,7 +131,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList, 'sendBitcoinConfirmation'>>();
 
-  const { paymentDetail, usedAmountSlider } = route.params;
+  const { paymentDetail, usedAmountSlider, noteToSelf } = route.params;
+  const saveNoteToSelf = useSaveSentNoteToSelf();
   const { markAmountSliderLearned } = useAmountSliderHint();
 
   const { hideAmount } = useHideAmount();
@@ -386,6 +404,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
 
       const sent = settle(extraInfo?.settled);
       const isSuccess = status === 'SUCCESS';
+      saveNoteToSelf(extraInfo?.paymentId, noteToSelf);
       /** An LNURL send-all's success action lives in its quote, read after the send. */
       const successAction =
         extraInfo?.successAction ??
@@ -456,6 +475,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       markAmountSliderLearned,
       settle,
       saveLnAddressContact,
+      saveNoteToSelf,
+      noteToSelf,
       paymentType,
       destination,
       paymentDetail,
@@ -657,15 +678,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     displayAmount: convertMoneyAmount(sendingWalletBalance, DisplayCurrency),
   });
 
-  /** Custodial sends carry the payout speed, self-custodial ones the SDK tier; each rail
-   *  has its own broadcast windows. */
-  const priorityTier: FeeTierOption | undefined =
-    paymentType === 'onchain'
-      ? (paymentDetail.feeTier ?? feeTierFromPayoutSpeed(paymentDetail.payoutSpeed))
-      : undefined;
-  const priorityEtaMinutes =
-    priorityTier &&
-    (paymentDetail.feeTier ? ETA_MINUTES : CUSTODIAL_PAYOUT_ETA_MINUTES)[priorityTier];
+  const priority = onchainPriority(paymentDetail);
 
   const isFeeLoading = fee.status === 'loading' || fee.status === 'unset';
   const isMaxFee = fee.status === 'error' && Boolean(fee.amount);
@@ -687,11 +700,11 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   const feeValue = isFeeFailed ? '—' : `${feeDisplayText}${isMaxFee ? ' *' : ''}`;
 
   const detailItems = [
-    ...(priorityTier && priorityEtaMinutes !== undefined
+    ...(priority
       ? [
           {
             label: LL.SendBitcoinScreen.feeTier(),
-            value: `${tierLabels[priorityTier]} ~ ${formatEta(priorityEtaMinutes, locale)}`,
+            value: `${tierLabels[priority.tier]} ~ ${formatEta(priority.etaMinutes, locale)}`,
           },
         ]
       : []),
@@ -702,7 +715,21 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       valueTestId: fee.status === 'set' ? 'Successful Fee' : undefined,
     },
     { label: LL.common.type(), value: reviewDestination.typeLabel },
-    ...(note ? [{ label: LL.common.note(), value: note }] : []),
+    ...(note
+      ? [
+          {
+            // An on-chain memo reaches no one but the sender
+            label:
+              paymentType === 'onchain'
+                ? LL.SendBitcoinConfirmationScreen.noteToSelf()
+                : LL.SendBitcoinConfirmationScreen.message(),
+            value: note,
+          },
+        ]
+      : []),
+    ...(noteToSelf
+      ? [{ label: LL.SendBitcoinConfirmationScreen.noteToSelf(), value: noteToSelf }]
+      : []),
   ];
 
   /** What blocks the send, shown red in the slot under the amount. */

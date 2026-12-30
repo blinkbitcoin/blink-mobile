@@ -72,7 +72,7 @@
     "bitcoinTag": "Bitcoin qillqa sutiyuq for maximalists"
   },
   "NoteInput": {
-    "addNote": "Add note",
+    "addNote": "Willakuyta yapay",
     "clearNote": "Notata pichay"
   },
   "AuthenticationScreen": {
@@ -2346,6 +2346,8 @@
     "setPin": "PIN sutichaq"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Qampaq nota",
+    "message": "Willakuy",
     "amountLabel": "Suma:",
     "confirmPayment": "Kawsayniyta qillqata sutichinaqinmi",
     "confirmPaymentQuestion": "Kawsayniyta qillqata sutichinaqinmi kaniy rikuyta munanpi yachanakuyta sutichaqmi?",
@@ -2449,6 +2451,7 @@
     "empty": "Mana qullqi churana ñankuna kanchu."
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Qampaq notata yapay",
     "willBeSentToMempoolBy": "Ruwaynin mempool nisqaman apachisqa kanan kachkan",
     "amount": "Suma",
     "addAmount": "Suma yapay",
@@ -2504,7 +2507,7 @@
     "orBySMS": "Utaq celular yupay",
     "orSaved": "Utaq waqaychasqa",
     "feeLabel": "Comisión",
-    "noteLabel": "Qillqasqa",
+    "noteLabel": "Willakuy",
     "sender": "Apachiq",
     "recipient": "Chaskiq",
     "time": "Pacha",

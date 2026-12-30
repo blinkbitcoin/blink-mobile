@@ -46,12 +46,12 @@ describe('NoteInput', () => {
     const { getByTestId } = await renderNote(<NoteInput />);
 
     const input = getByTestId('add-note');
-    expect(input.props.placeholder).toBe('Add note');
+    expect(input.props.placeholder).toBe('Add message');
     expect(input.props.placeholderTextColor).toBe(light.textOnBackground);
     expect(input.props.maxLength).toBe(500);
     expect(input.props.selectTextOnFocus).toBe(true);
     // Named for what it is, not by the test ID.
-    expect(input.props.accessibilityLabel).toBe('Add note');
+    expect(input.props.accessibilityLabel).toBe('Add message');
     expect(StyleSheet.flatten(input.props.style).fontSize).toBe(16);
 
     const icon = getByTestId('blink-icon-pencil', { includeHiddenElements: true });
@@ -116,7 +116,7 @@ describe('NoteInput', () => {
 
 describe('NoteInput with its own placeholder', () => {
   /** A field that is not a note (the transaction's note to self) must not read as one. */
-  it('shows and reads the placeholder instead of Add note', async () => {
+  it('shows and reads the placeholder instead of Add message', async () => {
     await render(
       <TypesafeI18n locale="en">
         <ThemeProvider theme={theme}>
@@ -131,7 +131,7 @@ describe('NoteInput with its own placeholder', () => {
     expect(input.props.maxLength).toBe(140);
   });
 
-  it('keeps Add note and the 500 cap when the caller sets neither', async () => {
+  it('keeps Add message and the 500 cap when the caller sets neither', async () => {
     await render(
       <TypesafeI18n locale="en">
         <ThemeProvider theme={theme}>
@@ -141,7 +141,7 @@ describe('NoteInput with its own placeholder', () => {
     );
     const input = screen.getByTestId('add-note');
 
-    expect(input.props.placeholder).toBe('Add note');
+    expect(input.props.placeholder).toBe('Add message');
     expect(input.props.maxLength).toBe(500);
   });
 });

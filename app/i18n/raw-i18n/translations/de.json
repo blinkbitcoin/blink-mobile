@@ -72,7 +72,7 @@
         "bitcoinTag": "Bitcoin-Guthaben zum Sats-Stapeln"
     },
     "NoteInput": {
-        "addNote": "Notiz hinzufügen",
+        "addNote": "Nachricht hinzufügen",
         "clearNote": "Notiz löschen"
     },
     "AuthenticationScreen": {
@@ -2346,6 +2346,8 @@
         "setPin": "PIN setzen"
     },
     "SendBitcoinConfirmationScreen": {
+        "noteToSelf": "Private Notiz",
+        "message": "Nachricht",
         "amountLabel": "Betrag:",
         "confirmPayment": "Zahlung bestätigen",
         "confirmPaymentQuestion": "Möchtest Du diese Zahlung bestätigen?",
@@ -2449,6 +2451,7 @@
         "empty": "Es sind keine Zahlungsoptionen verfügbar."
     },
     "SendBitcoinScreen": {
+        "addNoteToSelf": "Private Notiz hinzufügen",
         "willBeSentToMempoolBy": "Transaktion sollte an den Mempool übermittelt werden",
         "amount": "Betrag",
         "addAmount": "Betrag hinzufügen",
@@ -2504,7 +2507,7 @@
         "orBySMS": "Oder Mobilnummer",
         "orSaved": "Oder Gespeicherte",
         "feeLabel": "Gebühr",
-        "noteLabel": "Notiz",
+        "noteLabel": "Nachricht",
         "sender": "Absender",
         "recipient": "Empfänger",
         "time": "Uhrzeit",

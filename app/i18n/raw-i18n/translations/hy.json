@@ -72,7 +72,7 @@
     "bitcoinTag": "Bitcoin հաշիվ՝ մաքսիմալիստների համար"
   },
   "NoteInput": {
-    "addNote": "Ավելացնել նշում",
+    "addNote": "Ավելացնել հաղորդագրություն",
     "clearNote": "Ջնջել նշումը"
   },
   "AuthenticationScreen": {
@@ -2346,6 +2346,8 @@
     "setPin": "Սահմանել PIN"
   },
   "SendBitcoinConfirmationScreen": {
+    "noteToSelf": "Անձնական նշում",
+    "message": "Հաղորդագրություն",
     "amountLabel": "Չափը․",
     "confirmPayment": "Հաստատել վճարումը",
     "confirmPaymentQuestion": "Դուք ցանկանու՞մ եք հաստատել այս վճարումը։ ",
@@ -2449,6 +2451,7 @@
     "empty": "Վճարման տարբերակներ չկան։"
   },
   "SendBitcoinScreen": {
+    "addNoteToSelf": "Ավելացնել անձնական նշում",
     "willBeSentToMempoolBy": "Գործարքը պետք է ուղարկվի mempool",
     "amount": "Չափ",
     "addAmount": "Ավելացնել գումար",
@@ -2504,7 +2507,7 @@
     "orBySMS": "Կամ բջջային հեռախոսահամար",
     "orSaved": "Կամ պահպանված",
     "feeLabel": "Միջնորդավճար",
-    "noteLabel": "Նշում",
+    "noteLabel": "Հաղորդագրություն",
     "sender": "Ուղարկող",
     "recipient": "Ստացող",
     "time": "Ժամանակ",
