@@ -20,7 +20,7 @@ import { Platform } from 'react-native';
 const mockRecordAppError = jest.fn();
 jest.mock('@app/utils/error-reporting', () => ({
   ...jest.requireActual('@app/utils/error-reporting'),
-  recordAppError: (error: Error) => mockRecordAppError(error),
+  recordAppError: (...args: unknown[]) => mockRecordAppError(...args),
 }));
 
 const mockFetchProvisioningData = jest.fn();
@@ -125,6 +125,17 @@ describe('checkWalletEligibility', () => {
     mockGetMeaWalletSdk.mockResolvedValue(sdk);
 
     await expect(checkWalletEligibility(card)).rejects.toThrow('wallet unreachable');
+  });
+
+  it('reports a wallet that cannot be asked, once however often it is asked', async () => {
+    const sdk = fakeSdk();
+    sdk.applePay.canAddPaymentPass.mockRejectedValue(new Error('wallet unreachable'));
+    mockGetMeaWalletSdk.mockResolvedValue(sdk);
+
+    await expect(checkWalletEligibility(card)).rejects.toThrow('wallet unreachable');
+    expect(mockRecordAppError).toHaveBeenCalledWith(new Error('wallet unreachable'), {
+      dedupKey: 'card-wallet-check-failed',
+    });
   });
 });
 
@@ -292,13 +303,16 @@ describe("addCardToWallet once the wallet's sheet closes without the card", () =
       expect(mockConfirm).not.toHaveBeenCalled();
     });
 
-    it('is pending, and records nothing, when the wallet cannot say', async () => {
+    it('is pending, records nothing and reports the wallet, when the wallet cannot say', async () => {
       sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix.mockRejectedValue(
         new Error('wallet unreachable'),
       );
 
       await expect(addCardToWallet(card, askedInFront)).resolves.toBe(WalletAddResult.Pending);
       expect(mockConfirm).not.toHaveBeenCalled();
+      expect(mockRecordAppError).toHaveBeenCalledWith(new Error('wallet unreachable'), {
+        dedupKey: 'card-wallet-check-failed',
+      });
     });
 
     it('records a card that landed anyway', async () => {
@@ -353,14 +367,17 @@ describe("addCardToWallet once the wallet's sheet closes without the card", () =
       expect(mockConfirm).not.toHaveBeenCalled();
     });
 
-    it('is pending, and reports the failure once, when the wallet cannot say', async () => {
+    it('is pending, and reports each failure once, when the wallet cannot say', async () => {
       sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix.mockRejectedValue(
         new Error('wallet unreachable'),
       );
 
       await expect(addCardToWallet(card, askedInFront)).resolves.toBe(WalletAddResult.Pending);
-      expect(mockRecordAppError).toHaveBeenCalledTimes(1);
+      expect(mockRecordAppError).toHaveBeenCalledTimes(2);
       expect(mockRecordAppError).toHaveBeenCalledWith(new Error('the wallet failed'));
+      expect(mockRecordAppError).toHaveBeenCalledWith(new Error('wallet unreachable'), {
+        dedupKey: 'card-wallet-check-failed',
+      });
     });
 
     it('records a card that landed anyway', async () => {

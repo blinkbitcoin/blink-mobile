@@ -44,6 +44,18 @@ type WalletAddCallbacks = {
   isAskerInFront: IsAskerInFront;
 };
 
+/** A wallet that cannot be asked is reported here, for every screen and watch that then
+ *  reads its failure as a check to try again. A watch asks every few seconds, so a
+ *  wallet that keeps failing is reported once. */
+const askWallet = async (wallet: DeviceWallet, card: WalletCard): Promise<WalletEligibility> => {
+  try {
+    return await wallet.eligibility(card);
+  } catch (err) {
+    recordAppError(toError(err), { dedupKey: 'card-wallet-check-failed' });
+    throw err;
+  }
+};
+
 /**
  * Boundary with the device wallet (Apple Pay on iOS, Google Pay on Android), backed by
  * the MeaWallet SDK. A build without the SDK has no wallet to offer.
@@ -51,7 +63,7 @@ type WalletAddCallbacks = {
 export const checkWalletEligibility = async (card: WalletCard): Promise<WalletEligibility> => {
   const sdk = await walletSdk();
   if (!sdk) return WalletEligibility.Unavailable;
-  return deviceWalletFor(sdk).eligibility(card);
+  return askWallet(deviceWalletFor(sdk), card);
 };
 
 type PendingWork = {
@@ -123,7 +135,7 @@ const settleClosedSheet = async (
   wallet: DeviceWallet,
   confirm: ConfirmWalletAdd,
 ): Promise<WalletAddResult | undefined> => {
-  const answer = await wallet.eligibility(card).catch(() => WalletEligibility.Error);
+  const answer = await askWallet(wallet, card).catch(() => WalletEligibility.Error);
   if (answer === WalletEligibility.AlreadyHeld) {
     return recordCardInWallet(card.cardId, confirm);
   }

@@ -156,8 +156,9 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
     [confirmWalletAddMutation],
   );
 
-  /** A check that fails says nothing about the wallet, so it is kept apart from a wallet
-   *  that cannot take the card, and the button stays to try again. */
+  /** A check that fails, reported where the wallet is asked, says nothing about the
+   *  wallet, so it is kept apart from a wallet that cannot take the card, and the button
+   *  stays to try again. */
   const checkEligibility = useCallback(
     (card: WalletCard): Promise<WalletEligibility> =>
       checkWalletEligibility(card).catch(() => WalletEligibility.Error),

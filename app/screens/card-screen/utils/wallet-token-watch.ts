@@ -94,6 +94,7 @@ export const watchPendingToken = (
     tellAll({ kind: 'answered', answer });
   };
   const lookAgain = async () => {
+    /** A look that fails, reported where the wallet is asked, is taken again. */
     const answer = await checkWalletEligibility(card).catch(() => WalletEligibility.Error);
     switch (nextWatchStep(answer, Date.now() >= endsAt)) {
       case WatchStep.LookAgain:
