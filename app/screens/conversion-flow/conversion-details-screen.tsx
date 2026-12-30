@@ -7,6 +7,7 @@ import { PERCENTAGE_OPTIONS, PercentageSelector } from '@app/components/percenta
 import { Screen } from '@app/components/screen';
 import { AmountInputScreen, ConvertInputType } from '@app/components/transfer-amount-input';
 import { WalletAmountRow, WalletToggleButton } from '@app/components/wallet-selector';
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   useConversionScreenQuery,
   useRealtimePriceQuery,
@@ -39,7 +40,7 @@ import {
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 import { convertDirectionFromCurrency } from '@app/types/payment';
-import type { InputRef } from '@app/types/themed-input';
+import type { InputRef } from '@app/types/themed-input.types';
 import { AccountType } from '@app/types/wallet';
 import { haptics } from '@app/utils/haptics';
 import { testProps } from '@app/utils/testProps';
@@ -50,7 +51,7 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, View } from 'react-native';
 import { BTC_SUFFIX, findBtcSuffixIndex } from './btc-format';
 import {
@@ -134,6 +135,10 @@ export const ConversionDetailsScreen = () => {
   });
 
   if (isCardUnknown) return <ConversionDetailsCardUnknown onRetry={retryCardLookup} />;
+
+  /** The `convert:region-pending` dev scenario holds the region verdict as pending. */
+  const isRegionPendingInDev = __DEV__ && getDevScenario() === 'convert:region-pending';
+  if (isRegionPendingInDev) return <ConversionDetailsRegionPending />;
 
   /** A refusal is already navigating the user away, so there is nothing to render. */
   if (isRefused) return null;
@@ -351,6 +356,8 @@ const ConversionDetailsScreenContent = ({
   const toInputRef = useRef<InputRef | null>(null);
   const currencyInputRef = useRef<InputRef | null>(null);
   const toggleInitiated = useRef(false);
+  /** Mirrors toggleInitiated for rendering; both are set and cleared together. */
+  const [isToggleRecalculating, setIsToggleRecalculating] = useState(false);
   const pendingFocusId = useRef<ConvertInputType | null>(null);
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -394,7 +401,7 @@ const ConversionDetailsScreenContent = ({
       })
     : undefined;
 
-  const hadInitialFocus = useInitialTransferFocus({
+  useInitialTransferFocus({
     overlaysReady,
     initialId: initialFocusId,
     inputFormattedValues,
@@ -403,26 +410,32 @@ const ConversionDetailsScreenContent = ({
     setFocusedInputValues,
   });
 
-  const inputAnimations = useRef(
+  /** Whether the screen has focused an input yet, its own initial focus included. Until it
+   *  has, the input it will focus is drawn highlighted. */
+  const [hasFocusedInput, setHasFocusedInput] = useState(false);
+  if (!hasFocusedInput && focusedInputValues) setHasFocusedInput(true);
+
+  /** Created once and kept for the screen's lifetime, so the row animations never restart.
+   *  The input the screen will focus starts highlighted. */
+  const [inputAnimations] = useState(() =>
     Object.fromEntries(
       [ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY].map((type) => [
         type,
         new Animated.Value(type === initialFocusId ? 1 : 0),
       ]),
     ),
-  ).current;
-  const highlightedId =
-    focusedInputValues?.id ?? (hadInitialFocus.current ? undefined : initialFocusId);
+  );
+  const highlightedId = focusedInputValues?.id ?? (hasFocusedInput ? undefined : initialFocusId);
 
   /** The display currency (USD is the fallback) and the wallets can resolve after the first
    *  render, which moves initialFocusId. Until the initial focus lands, the highlight jumps
    *  to it before paint instead of fading over from the input it guessed first. */
   useLayoutEffect(() => {
-    if (hadInitialFocus.current) return;
-    [ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY].forEach((type) =>
-      inputAnimations[type].setValue(type === initialFocusId ? 1 : 0),
-    );
-  }, [initialFocusId, inputAnimations, hadInitialFocus]);
+    if (hasFocusedInput) return;
+    for (const type of [ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY]) {
+      inputAnimations[type].setValue(type === initialFocusId ? 1 : 0);
+    }
+  }, [initialFocusId, inputAnimations, hasFocusedInput]);
 
   useEffect(() => {
     const focusedId = highlightedId;
@@ -444,13 +457,15 @@ const ConversionDetailsScreenContent = ({
     }),
   });
 
-  useEffect(() => {
-    if (!focusedInputValues) return;
-    if (lockFormattingInputId && lockFormattingInputId !== focusedInputValues.id) {
-      setLockFormattingInputId(null);
-      setIsTyping(false);
-    }
-  }, [focusedInputValues, lockFormattingInputId]);
+  /** Moving focus to another input releases the formatting lock held by the typed one. */
+  if (
+    focusedInputValues &&
+    lockFormattingInputId &&
+    lockFormattingInputId !== focusedInputValues.id
+  ) {
+    setLockFormattingInputId(null);
+    setIsTyping(false);
+  }
 
   useEffect(() => {
     if (fromWallet || !initialWallets) return;
@@ -528,7 +543,7 @@ const ConversionDetailsScreenContent = ({
     }
   }, [displayCurrency, renderValue]);
 
-  if ((!isSelfCustodial && !data?.me?.defaultAccount) || !fromWallet) return <></>;
+  if ((!isSelfCustodial && !data?.me?.defaultAccount) || !fromWallet) return null;
 
   /** Swaps the direction and saves it, so the next visit opens the same way round. */
   const flipWallets = () => {
@@ -552,6 +567,7 @@ const ConversionDetailsScreenContent = ({
 
     if (hasValidAmountToRecalc) {
       toggleInitiated.current = true;
+      setIsToggleRecalculating(true);
       setUiLocked(true);
     }
 
@@ -688,7 +704,7 @@ const ConversionDetailsScreenContent = ({
 
   /** A recalculation in flight (a wallet toggle, live typing, or a percentage chip applying
    *  its amount), during which the amount inputs must not be re-driven. */
-  const isRecalculating = toggleInitiated.current || isTyping || Boolean(loadingPercent);
+  const isRecalculating = isToggleRecalculating || isTyping || Boolean(loadingPercent);
   const isPercentageSelectorLocked = uiLocked || isRecalculating;
 
   const isReviewDisabled =
@@ -858,7 +874,12 @@ const ConversionDetailsScreenContent = ({
         </View>
 
         <View style={styles.errorRow}>
-          <BlinkIcon name="warning" size={14} color={hasError ? colors.error : 'transparent'} />
+          <BlinkIcon
+            accessible={false}
+            name="warning"
+            size={14}
+            color={hasError ? colors.error : 'transparent'}
+          />
           <Text
             type="p3"
             color={hasError ? colors.error : 'transparent'}
@@ -906,6 +927,7 @@ const ConversionDetailsScreenContent = ({
               setLoadingPercent(null);
               if (toggleInitiated.current) {
                 toggleInitiated.current = false;
+                setIsToggleRecalculating(false);
                 flipWallets();
                 if (moneyAmount) handleSetMoneyAmount(moneyAmount);
                 const id = pendingFocusId.current;

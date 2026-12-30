@@ -14,7 +14,7 @@ import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { CARD, toBtcMoneyAmount } from '@app/types/amounts';
-import type { WalletDescriptor } from '@app/types/wallets';
+import type { WalletDescriptor } from '@app/types/wallets.types';
 import {
   CommonActions,
   type NavigationProp,
@@ -26,7 +26,7 @@ import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, type AppStateStatus, TouchableOpacity, View } from 'react-native';
-import { PanGestureHandler, ScrollView } from 'react-native-gesture-handler';
+import { GestureDetector, ScrollView, usePanGesture } from 'react-native-gesture-handler';
 import { CardMoveConfirmationModal } from './card-move-confirmation-modal';
 import { ConversionFeeRow } from './conversion-fee-row';
 import { useCardTopUp, useCardWithdrawal, useSelfCustodialConversion } from './hooks';
@@ -48,6 +48,10 @@ const isAppInForeground = () => !OUT_OF_VIEW_APP_STATES.includes(AppState.curren
 const APP_LOCK_DECISION_MS = 1000;
 
 export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
+  // Catches horizontal drags around the slide-to-confirm button, so the screen's
+  // swipe-back cannot fire mid-slide (#3240). It needs no callbacks.
+  const sliderAreaPan = usePanGesture();
+
   const {
     theme: { colors },
   } = useTheme();
@@ -346,7 +350,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
           </View>
           <View style={styles.walletSeparator}>
             <View style={styles.line}></View>
-            <TouchableOpacity style={styles.switchButton} disabled>
+            <TouchableOpacity style={styles.switchButton} disabled accessible={false}>
               <BlinkIcon name="arrow-down" color={colors.textDisabled} size={25} />
             </TouchableOpacity>
           </View>
@@ -383,7 +387,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
           </View>
         )}
       </ScrollView>
-      <PanGestureHandler>
+      <GestureDetector gesture={sliderAreaPan}>
         <View style={styles.sliderContainer}>
           <BlinkSliderButton
             isLoading={isLoading}
@@ -396,7 +400,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
             disabled={isSliderDisabled}
           />
         </View>
-      </PanGestureHandler>
+      </GestureDetector>
       {activeCardMove && (
         <CardMoveConfirmationModal
           confirmation={shownCardMoveQuestion}
