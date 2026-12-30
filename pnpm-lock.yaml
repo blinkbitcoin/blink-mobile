@@ -485,8 +485,8 @@ importers:
         specifier: ^13.0.0
         version: 13.0.2(patch_hash=d85044694f7bafa7728d00c96937c722f3269ffd900d80273ea330b8ad114b37)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-nfc-manager:
-        specifier: ^3.14.14
-        version: 3.17.5(@expo/config-plugins@7.9.1(supports-color@8.1.1))
+        specifier: ^4.3.1
+        version: 4.3.1(@expo/config-plugins@7.9.1(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-nitro-modules:
         specifier: 0.37.2
         version: 0.37.2(patch_hash=ab4b166c05e61c4421694832c9b85fba93bc5c36722f3dd3d244df1673d7fa6f)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
@@ -7218,10 +7218,12 @@ packages:
       react: '*'
       react-native: '>=0.70.0'
 
-  react-native-nfc-manager@3.17.5:
-    resolution: {integrity: sha512-gQNI6scRPxFGWoTgV2zbbh+ORJtfivnctfT3F1+DgrDpHqbPQNC8pp8BGRxPKzJrsjKcKmW+uIYugVNgMb3wJg==}
+  react-native-nfc-manager@4.3.1:
+    resolution: {integrity: sha512-/aOmqEPZ/urMZe8eKvZRUOIYSKJxj4kzwNmNhTIvpV2I+qzxVvPHMmMUpRL5Va1Z3pnbPbVk2wa+GYjGRg7G5Q==}
     peerDependencies:
       '@expo/config-plugins': '*'
+      react: '>=18.2'
+      react-native: '>=0.76'
     peerDependenciesMeta:
       '@expo/config-plugins':
         optional: true
@@ -15872,7 +15874,10 @@ snapshots:
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
       react-native-animatable: 1.4.0
 
-  react-native-nfc-manager@3.17.5(@expo/config-plugins@7.9.1(supports-color@8.1.1)):
+  react-native-nfc-manager@4.3.1(@expo/config-plugins@7.9.1(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+      react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
     optionalDependencies:
       '@expo/config-plugins': 7.9.1(supports-color@8.1.1)
 
