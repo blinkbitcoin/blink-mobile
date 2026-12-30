@@ -22,11 +22,7 @@ const config: Config = {
     // GestureDetector, including the ones inside its ScrollView and FlatList.
     './node_modules/react-native-gesture-handler/jest-setup/disableRootViewCheck.js',
   ],
-  setupFilesAfterEnv: [
-    '@testing-library/jest-native/extend-expect',
-    '<rootDir>/jest.setup.ts',
-    '<rootDir>/jest.setup-after-env.ts',
-  ],
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.ts', '<rootDir>/jest.setup-after-env.ts'],
   // Stopgap against CPU-starved CI runners pushing borderline tests past the
   // 5s default (issue #3815). Genuine hangs are fixed at the source; this only
   // absorbs slow-runner tails without letting real hangs sit for a minute.
