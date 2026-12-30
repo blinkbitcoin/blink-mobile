@@ -154,6 +154,13 @@ const matchCheck = (
   );
 };
 
+/** What makes the lookup in flight outdated: new text, or another lookup. */
+const SUPERSEDING_ACTIONS: ReadonlySet<SendBitcoinActions> = new Set([
+  SendBitcoinActions.SetUnparsedDestination,
+  SendBitcoinActions.SetUnparsedPastedDestination,
+  SendBitcoinActions.SetValidating,
+]);
+
 const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   const styles = usestyles();
   const {
@@ -168,10 +175,17 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   const { sdk, connectedAccountId } = useSelfCustodialWallet();
   const sparkNetwork = useSparkNetwork();
 
-  const [destinationState, dispatchDestinationStateAction] = useReducer(
+  const [destinationState, dispatch] = useReducer(
     sendBitcoinDestinationReducer,
     defaultDestinationState,
   );
+
+  /** Grows each time a lookup in flight is superseded, so that its late answer is dropped. */
+  const lookupIdRef = useRef(0);
+  const dispatchDestinationStateAction = useCallback((action: SendBitcoinDestinationAction) => {
+    if (SUPERSEDING_ACTIONS.has(action.type)) lookupIdRef.current += 1;
+    dispatch(action);
+  }, []);
 
   const activeInputRef = useRef<TInputType>(InputType.Search);
   // mirrors activeInputRef for rendering; the ref stays for reads in handlers and effects
@@ -266,7 +280,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     setGoToNextScreenWhenValid(false);
     setSelectedId('');
     updateMatchingContacts('');
-  }, [updateMatchingContacts]);
+  }, [dispatchDestinationStateAction, updateMatchingContacts]);
 
   const willInitiateValidation = useCallback(() => {
     if (!bitcoinNetwork || !wallets || !contacts) {
@@ -278,7 +292,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
       payload: {},
     });
     return true;
-  }, [bitcoinNetwork, wallets, contacts]);
+  }, [dispatchDestinationStateAction, bitcoinNetwork, wallets, contacts]);
 
   const parseValidPhone = useCallback(
     (input: string) => {
@@ -289,7 +303,10 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   );
 
   const validateDestination = useCallback(
-    async (rawInput: string) => {
+    async (rawInput: string, lookupId: number) => {
+      const isSuperseded = () => lookupId !== lookupIdRef.current;
+      if (isSuperseded()) return;
+
       // extra check for typescript even though these were checked in willInitiateValidation
       if (!bitcoinNetwork || !wallets || !contacts) {
         return;
@@ -330,6 +347,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
         lnAddressHostname,
         usernameAvailableQuery,
       );
+      if (isSuperseded()) return;
       logParseDestinationResult(wrappedDestination);
 
       if (isMerchantChoiceDestination(wrappedDestination)) {
@@ -501,7 +519,8 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   // setTimeout here allows for the main JS thread to update the UI before the long validateDestination call
   const waitAndValidateDestination = useCallback(
     (input: string) => {
-      setTimeout(() => validateDestination(input), 0);
+      const lookupId = lookupIdRef.current;
+      setTimeout(() => validateDestination(input, lookupId), 0);
     },
     [validateDestination],
   );
@@ -582,7 +601,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
       payload: { unparsedDestination: '' },
     });
     navigation.navigate('scanningQRCode');
-  }, [navigation]);
+  }, [dispatchDestinationStateAction, navigation]);
 
   useEffect(() => {
     if (route.params?.scanPressed) {
@@ -648,6 +667,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     }
   }, [
     destinationState.destinationState,
+    dispatchDestinationStateAction,
     onFocusedInput,
     updateMatchingContacts,
     willInitiateValidation,
@@ -698,6 +718,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     },
     [
       destinationState.destinationState,
+      dispatchDestinationStateAction,
       lnAddressHostname,
       parseValidPhone,
       onFocusedInput,
@@ -1075,6 +1096,10 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
           }
           onChangeText={(text) => {
             onFocusedInput(InputType.Phone);
+            // the number being checked is no longer the one on screen, so its answer is dropped
+            if (destinationState.destinationState === DestinationState.Validating) {
+              handleChangeText('');
+            }
             setRawPhoneNumber(sanitizePhoneNumber(text));
           }}
           onChangeInfo={(e) => {

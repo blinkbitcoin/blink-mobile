@@ -136,7 +136,11 @@ const unresolvedUsernameReason = async (
   if (!canBeHandle(username)) return InvalidDestinationReason.UsernameDoesNotExist;
   try {
     const { data } = await withTimeout(
-      usernameAvailableQuery({ variables: { username } }),
+      usernameAvailableQuery({
+        variables: { username },
+        // a retry must not join a request that is still hanging
+        context: { queryDeduplication: false },
+      }),
       USERNAME_LOOKUP_TIMEOUT_MS,
       'Username lookup',
     );

@@ -1,6 +1,10 @@
-import { ApolloClient, ApolloLink, InMemoryCache } from '@apollo/client';
+import { ApolloClient, ApolloLink, type DefaultContext, InMemoryCache } from '@apollo/client';
 import { RetryLink } from '@apollo/client/link/retry';
-import { Network, UsernameAvailableDocument } from '@app/graphql/generated';
+import {
+  Network,
+  UsernameAvailableDocument,
+  type UsernameAvailableQueryVariables,
+} from '@app/graphql/generated';
 import { parseDestination } from '@app/screens/send-bitcoin-screen/payment-destination';
 import { InvalidDestinationReason } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
 import {
@@ -406,10 +410,15 @@ describe('resolveDestination (integration: a username that does not resolve)', (
     throw new Error('Network request failed');
   };
 
+  type QueryOptions = {
+    variables: UsernameAvailableQueryVariables;
+    context?: DefaultContext;
+  };
+
   const resolveAs = async (
     session: typeof custodial | typeof selfCustodial,
     rawInput: string,
-    usernameAvailable: () => Promise<unknown>,
+    usernameAvailable: (options: QueryOptions) => Promise<unknown>,
   ) => {
     const usernameAvailableQuery = jest.fn(usernameAvailable);
     const result = await resolveDestination(
@@ -476,6 +485,7 @@ describe('resolveDestination (integration: a username that does not resolve)', (
       expect(result).toEqual(invalid(InvalidDestinationReason.UsernameDoesNotExist, 'nobody_here'));
       expect(usernameAvailableQuery).toHaveBeenCalledWith({
         variables: { username: 'nobody_here' },
+        context: { queryDeduplication: false },
       });
     });
 
@@ -549,6 +559,36 @@ describe('resolveDestination (integration: a username that does not resolve)', (
       );
       expect(usernameAvailableQuery).not.toHaveBeenCalled();
     });
+  });
+
+  it('sends a new request when the name is tried again while the first one hangs', async () => {
+    mockRequestPayServiceParams.mockRejectedValue(serverUnavailable);
+    let requests = 0;
+    const firstHangs = new ApolloLink(() => {
+      requests += 1;
+      return requests === 1
+        ? new Observable(() => {})
+        : new Observable((observer) => {
+            observer.next({ data: { usernameAvailable: true } });
+            observer.complete();
+          });
+    });
+    const client = new ApolloClient({ cache: new InMemoryCache(), link: firstHangs });
+    const askBackend = (options: QueryOptions) =>
+      client.query({ query: UsernameAvailableDocument, fetchPolicy: 'no-cache', ...options });
+    jest.useFakeTimers();
+    try {
+      const first = resolveAs(selfCustodial, 'alice@blink.sv', askBackend);
+      await jest.advanceTimersByTimeAsync(USERNAME_LOOKUP_TIMEOUT_MS);
+      await first;
+
+      const { result } = await resolveAs(selfCustodial, 'alice@blink.sv', askBackend);
+
+      expect(requests).toBe(2);
+      expect(result).toEqual(invalid(InvalidDestinationReason.UsernameDoesNotExist, 'alice'));
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('counts every retry of the backend request within one time limit', async () => {
