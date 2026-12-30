@@ -98,11 +98,14 @@ export const StableBalanceSettingsScreen: React.FC = () => {
         <Text type="p1" style={styles.description}>
           {LL.StableBalance.settingsDescription()}
         </Text>
+        {/* The row only widens the touch area. Left accessible, it would group what it holds
+            into one element and hide the switch's role and state. */}
         <Pressable
           style={styles.row}
           onPress={() => {
             if (!isToggleDisabled) handleToggle(!displayValue);
           }}
+          accessible={false}
         >
           <View style={styles.rowLabel}>
             <Text type="p1" style={styles.rowTitle}>

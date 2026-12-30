@@ -79,7 +79,7 @@ pnpm ios             # iOS (terminal 2)
 | GraphQL Mutations   | 50 hooks                       |
 | Supported Languages | 29                             |
 | Unit Test Suites    | 1,330                          |
-| User Stories        | 1,152 (1,560 Maestro variants) |
+| User Stories        | 1,158 (1,570 Maestro variants) |
 | Icon Assets         | 44 SVG files                   |
 
 ## Key Entry Points

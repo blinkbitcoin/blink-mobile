@@ -1,4 +1,7 @@
-import { useSendBitcoinDestinationQuery } from '@app/graphql/generated';
+import {
+  useSendBitcoinDestinationQuery,
+  useUsernameAvailableLazyQuery,
+} from '@app/graphql/generated';
 import { INITIAL_FOCUS_DELAY_MS } from '@app/hooks/use-initial-accessibility-focus';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
@@ -96,6 +99,7 @@ jest.mock('@app/graphql/generated', () => ({
   })),
   useRealtimePriceQuery: jest.fn(() => ({})),
   useAccountDefaultWalletLazyQuery: jest.fn(() => [jest.fn()]),
+  useUsernameAvailableLazyQuery: jest.fn(() => [jest.fn()]),
 }));
 
 jest.mock('@app/screens/send-bitcoin-screen/payment-destination', () => ({
@@ -157,6 +161,17 @@ jest.mock('@app/components/phone-input', () => {
     return ReactActual.createElement(actual.PhoneInput, { ...props, onChangeInfo });
   };
   return { ...actual, PhoneInput };
+});
+
+const mockCountryPicker = jest.fn();
+jest.mock('@app/components/phone-input/country-code-picker', () => {
+  const actual = jest.requireActual('@app/components/phone-input/country-code-picker');
+  const ReactActual = jest.requireActual('react');
+  const CountryCodePicker = (props: Record<string, unknown>) => {
+    mockCountryPicker(props);
+    return ReactActual.createElement(actual.CountryCodePicker, props);
+  };
+  return { ...actual, CountryCodePicker };
 });
 
 jest.mock('@app/utils/error-logging', () => ({
@@ -1753,6 +1768,8 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
   const searchInput = () => screen.getByLabelText(LL.SendBitcoinScreen.placeholder());
   const phoneInput = () => screen.getByLabelText(LL.common.phoneNumber());
   const pressNext = async () => fireEvent.press(screen.getByLabelText(LL.common.next()));
+  const pickCountry = async (cca2: string) =>
+    act(async () => mockCountryPicker.mock.lastCall?.[0].onSelect({ cca2 }));
   const pressSearchPaste = async () =>
     fireEvent.press(
       within(getResponderByLabel(LL.SendBitcoinScreen.placeholder())).getByText(LL.common.paste()),
@@ -2450,6 +2467,210 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       await flushEffects();
 
       expect(searchInput().props.value).toBe('');
+    });
+  });
+
+  describe('clearing the input while a username is still being checked', () => {
+    const unresolved = (invalidReason: InvalidDestinationReason, input: string) =>
+      ({
+        valid: false,
+        invalidReason,
+        invalidPaymentDestination: {
+          valid: true,
+          paymentType: PaymentType.Intraledger,
+          handle: input,
+        },
+      }) as ParseDestinationResult;
+
+    afterEach(() => {
+      jest
+        .mocked(useUsernameAvailableLazyQuery)
+        .mockImplementation(
+          () => [jest.fn()] as never as ReturnType<typeof useUsernameAvailableLazyQuery>,
+        );
+    });
+
+    it.each<[string, (check: PromiseWithResolvers<unknown>) => void]>([
+      ['answers', (check) => check.resolve({ data: { usernameAvailable: false } })],
+      ['fails', (check) => check.reject(new Error('Username lookup timed out'))],
+    ])('leaves the empty field usable when the check %s late', async (_, settleCheck) => {
+      const check = Promise.withResolvers<unknown>();
+      const usernameAvailable = jest.fn(() => check.promise);
+      jest
+        .mocked(useUsernameAvailableLazyQuery)
+        .mockReturnValue([usernameAvailable] as never as ReturnType<
+          typeof useUsernameAvailableLazyQuery
+        >);
+      // the backend knows no custodial account, and then the address server does not answer
+      parseDestinationMock.mockImplementation(async ({ rawInput, preferLnurlForInternalHandles }) =>
+        unresolved(
+          preferLnurlForInternalHandles
+            ? InvalidDestinationReason.LnurlServiceError
+            : InvalidDestinationReason.UsernameDoesNotExist,
+          rawInput,
+        ),
+      );
+      await renderScreen();
+      await flushEffects();
+      await fireEvent.changeText(searchInput(), 'maria');
+      await pressNext();
+      await flushAsync();
+      expect(usernameAvailable).toHaveBeenCalledTimes(1);
+
+      await fireEvent.press(screen.getByLabelText(LL.Accessibility.clear()));
+      settleCheck(check);
+      await flushAsync();
+
+      expect(searchInput().props.value).toBe('');
+      await fireEvent.changeText(searchInput(), 'jose');
+      expect(searchInput().props.value).toBe('jose');
+    });
+
+    it('stays on the screen when the answer that the name is my own comes late', async () => {
+      const lookup = Promise.withResolvers<ParseDestinationResult>();
+      parseDestinationMock.mockReturnValue(lookup.promise);
+      await renderScreen();
+      await flushEffects();
+      await fireEvent.changeText(searchInput(), 'me');
+      await pressNext();
+      await flushAsync();
+
+      await fireEvent.press(screen.getByLabelText(LL.Accessibility.clear()));
+      lookup.resolve(unresolved(InvalidDestinationReason.SelfPayment, 'me'));
+      await flushAsync();
+
+      expect(searchInput().props.value).toBe('');
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    it('does not go on with the old phone number when it is edited during the check', async () => {
+      const lookup = Promise.withResolvers<ParseDestinationResult>();
+      parseDestinationMock.mockReturnValue(lookup.promise);
+      await renderScreen();
+      await flushAsync();
+      await fireEvent.changeText(phoneInput(), '70000000');
+      await flushAsync();
+      await pressNext();
+      await flushAsync();
+
+      await fireEvent.changeText(phoneInput(), '71111111');
+      await flushAsync();
+      lookup.resolve(unresolved(InvalidDestinationReason.SelfPayment, '+50370000000'));
+      await flushAsync();
+      expect(mockNavigate).not.toHaveBeenCalled();
+
+      await pressNext();
+      await flushAsync();
+      expect(parseDestinationMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ rawInput: '+50371111111' }),
+      );
+    });
+
+    it('checks the new number when only the country is changed during the check', async () => {
+      const lookup = Promise.withResolvers<ParseDestinationResult>();
+      parseDestinationMock.mockReturnValue(lookup.promise);
+      await renderScreen();
+      await flushAsync();
+      await fireEvent.changeText(phoneInput(), '70000000');
+      await flushAsync();
+      await pressNext();
+      await flushAsync();
+      expect(parseDestinationMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ rawInput: '+50370000000' }),
+      );
+
+      await pickCountry('CR');
+      await flushAsync();
+      lookup.resolve(unresolved(InvalidDestinationReason.SelfPayment, '+50370000000'));
+      await flushAsync();
+      expect(mockNavigate).not.toHaveBeenCalled();
+      expect(phoneInput().props.value).toBe('70000000');
+
+      await pressNext();
+      await flushAsync();
+      expect(parseDestinationMock).toHaveBeenCalledTimes(2);
+      expect(parseDestinationMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ rawInput: '+50670000000' }),
+      );
+    });
+
+    it.each<[string, () => Promise<unknown>]>([
+      ['the same country is picked', () => pickCountry('US')],
+      ['the country picked has the same calling code', () => pickCountry('CA')],
+      [
+        'the edit leaves the same digits',
+        async () => fireEvent.changeText(phoneInput(), '415-5552671'),
+      ],
+    ])('keeps the check when %s', async (_, change) => {
+      mockDeviceCountryCode = 'US';
+      const lookup = Promise.withResolvers<ParseDestinationResult>();
+      parseDestinationMock.mockReturnValue(lookup.promise);
+      await renderScreen();
+      await flushAsync();
+      await fireEvent.changeText(phoneInput(), '4155552671');
+      await flushAsync();
+      await pressNext();
+      await flushAsync();
+
+      await change();
+      await flushAsync();
+      lookup.resolve(unresolved(InvalidDestinationReason.SelfPayment, '+14155552671'));
+      await flushAsync();
+
+      expect(mockNavigate).toHaveBeenCalledWith('conversionDetails');
+    });
+
+    it('checks the number typed after a paste that could not be checked yet', async () => {
+      const scanContext = useScanContextMock();
+      useScanContextMock.mockReturnValue({
+        ...scanContext,
+        bitcoinNetwork: undefined as unknown as string,
+      });
+      jest.mocked(Clipboard.getString).mockResolvedValueOnce('+50370000000');
+      await renderScreen();
+      await flushAsync();
+      await pressPhonePaste();
+      await waitMs(150);
+      expect(parseDestinationMock).not.toHaveBeenCalled();
+
+      useScanContextMock.mockReturnValue(scanContext);
+      parseDestinationMock.mockReturnValue(new Promise(() => {}));
+      await fireEvent.changeText(phoneInput(), '71111111');
+      await flushAsync();
+      await pressNext();
+      await flushAsync();
+
+      expect(parseDestinationMock).toHaveBeenCalledTimes(1);
+      expect(parseDestinationMock).toHaveBeenCalledWith(
+        expect.objectContaining({ rawInput: '+50371111111' }),
+      );
+    });
+
+    it('takes the answer of the last check when the same name is entered again', async () => {
+      const lookups = [
+        Promise.withResolvers<ParseDestinationResult>(),
+        Promise.withResolvers<ParseDestinationResult>(),
+      ];
+      parseDestinationMock
+        .mockReturnValueOnce(lookups[0].promise)
+        .mockReturnValueOnce(lookups[1].promise);
+      await renderScreen();
+      await flushEffects();
+      await fireEvent.changeText(searchInput(), 'me');
+      await pressNext();
+      await flushAsync();
+      await fireEvent.press(screen.getByLabelText(LL.Accessibility.clear()));
+      await fireEvent.changeText(searchInput(), 'me');
+      await pressNext();
+      await flushAsync();
+
+      lookups[0].resolve(unresolved(InvalidDestinationReason.DestinationUnverifiable, 'me'));
+      await flushAsync();
+      expect(screen.queryByText(/We couldn't check/)).toBeNull();
+      lookups[1].resolve(unresolved(InvalidDestinationReason.SelfPayment, 'me'));
+      await flushAsync();
+
+      expect(mockNavigate).toHaveBeenCalledWith('conversionDetails');
     });
   });
 

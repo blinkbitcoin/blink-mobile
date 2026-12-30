@@ -29,7 +29,7 @@ export type StorageFailure = (typeof StorageFailure)[keyof typeof StorageFailure
 
 /** Exported so the spec asserts against this value rather than restating it: two copies of
  *  the same fact drift, and the drift is exactly what the pin exists to catch. */
-export const PINNED_ASYNC_STORAGE_VERSION = '3.1.1';
+export const PINNED_ASYNC_STORAGE_VERSION = '3.2.1';
 
 /** What a storage write answers with. The boolean alone loses the one thing the user can
  *  act on, a full disk, so the kind travels with it. Null unless the write failed. */
@@ -39,12 +39,12 @@ export type StorageWriteResult = {
 };
 
 /**
- * Lowercased fragments that appear when the device is out of room. Only Android reaches
- * them today: in async-storage 3 the default store is Room over SQLite, and its exception
- * handler passes the SQLite message through ("database or disk is full (code 13
- * SQLITE_FULL)"). iOS reports a fixed string that says nothing ("Failed to write value."),
- * so it classifies as Unknown and gets the generic copy. The iOS wordings are kept for the
- * day that changes.
+ * Lowercased fragments that appear when the device is out of room. On Android the default
+ * store is Room over SQLite, and its exception handler passes the SQLite message through
+ * ("database or disk is full (code 13 SQLITE_FULL)"). On iOS the message carries the
+ * system's own error since async-storage 3.2, in the user's language ("because the volume
+ * is out of space") with the POSIX one, always in English, under it ("No space left on
+ * device").
  */
 const OUT_OF_SPACE_MARKERS = [
   'sqlite_full',

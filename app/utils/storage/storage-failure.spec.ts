@@ -9,8 +9,8 @@ import { version as asyncStorageVersion } from '@react-native-async-storage/asyn
 describe('storage failure classification', () => {
   it('is pinned to the async-storage version its markers were read from', () => {
     /** If this fails, the library moved: re-read its native error surface (iOS
-     *  legacy_storage/RNCAsyncStorage.mm, Android legacy_storage/LegacyStorageModule.kt),
-     *  update the markers, then update this pin. */
+     *  AsyncStorage.mm and legacy_storage/RNCAsyncStorage.mm, Android
+     *  legacy_storage/LegacyStorageModule.kt), update the markers, then update this pin. */
     expect(asyncStorageVersion).toBe(PINNED_ASYNC_STORAGE_VERSION);
   });
 
@@ -35,25 +35,28 @@ describe('storage failure classification', () => {
   });
 
   /**
-   * Kept apart from the block above on purpose: these are the right markers for an iOS
-   * NSError, and none of them can reach JavaScript on the path this app takes. Without an
-   * RNCAsyncStorageDelegate — and there is none in ios/ — a failed read arrives as the fixed
-   * "Failed to read storage file." asserted under unknown below, so grouping these with the
-   * reachable Android cases would claim iOS coverage the app does not have. They earn their
-   * place as the contract a future delegate, or a free-space probe, would have to meet.
+   * What async-storage 3.2 rejects with on iOS: the operation, the store's own message and
+   * the description of the NSError under it. The system errors were read off a write to a
+   * full volume.
    */
-  describe('out of space, on the wordings no iOS build reaches today', () => {
+  describe('out of space, as iOS reports it', () => {
     const expectOutOfSpace = (message: string): void => {
       expect(classifyStorageFailure(new Error(message))).toBe(StorageFailure.OutOfSpace);
     };
 
-    it('would recognize the POSIX 28 wording', () => {
-      expectOutOfSpace("The operation couldn't be completed. No space left on device");
+    it('recognizes a value that did not fit', () => {
+      expectOutOfSpace(
+        'Failed to set key-value pairs: Failed to write value.Error Domain=NSCocoaErrorDomain ' +
+          'Code=640 "You can\u2019t save the file \u201cvalue\u201d because the volume ' +
+          '\u201cData\u201d is out of space."',
+      );
     });
 
-    it('would recognize the NSCocoa 640 wording', () => {
+    it('recognizes it in another language by the POSIX error under it', () => {
       expectOutOfSpace(
-        'You can\u2019t save the file "manifest.json" because the volume is out of space.',
+        'Failed to set key-value pairs: Failed to write manifest file.Error ' +
+          'Domain=NSCocoaErrorDomain Code=640 "(null)" UserInfo={NSUnderlyingError=0x10da01140 ' +
+          '{Error Domain=NSPOSIXErrorDomain Code=28 "No space left on device"}}',
       );
     });
   });
@@ -70,15 +73,19 @@ describe('storage failure classification', () => {
     };
 
     it('does not claim an iOS read failure is about space', () => {
-      expectUnknown('Failed to read storage file.');
+      expectUnknown(
+        'Failed to get values for keys: Failed to read storage file.Error ' +
+          'Domain=NSCocoaErrorDomain Code=257 "The file couldn\u2019t be opened because you ' +
+          'don\u2019t have permission to view it."',
+      );
     });
 
     it('does not claim an iOS manifest write failure is about space', () => {
-      expectUnknown('Failed to write manifest file.');
+      expectUnknown('Failed to set key-value pairs: Failed to write manifest file.');
     });
 
     it('does not claim an iOS encoding failure is about space', () => {
-      expectUnknown('Incorrect encoding of storage file: 4');
+      expectUnknown('Failed to get values for keys: Incorrect encoding of storage file: 4');
     });
 
     it('does not claim Android corruption is about space', () => {

@@ -1,4 +1,5 @@
 import { getDevScenario } from '@app/config/dev-scenario';
+import { getSimulatedOutage, OutageMode } from '@app/config/simulated-outage';
 import axios from 'axios';
 import type { FetcGetArgs } from 'lnurl-pay';
 
@@ -29,6 +30,10 @@ const LOCAL_LNURLP_RE =
 const LOCAL_LNURLP_CB_RE =
   /^https?:\/\/(?:10\.0\.2\.2|localhost):3000\/lnurlp\/callback\/([^/?#]+)$/i;
 const LOCAL_GRAPHQL_URL = 'http://10.0.2.2:8082/graphql';
+
+/** The developer outage switch only covers Blink's own address server, not other services. */
+const isSimulatedAddressServerOutage = (url: string): boolean =>
+  LOCAL_LNURLP_RE.test(url) && getSimulatedOutage().lnurlServer !== OutageMode.Off;
 
 const resolveLocalLnurlp = async (
   url: string,
@@ -117,7 +122,11 @@ export const fetchLnurlPayJson = async ({
         commentAllowed: scenario === 'send:lnurl:no-comment' ? 0 : 255,
       };
     }
-    if (scenario === 'send:username-outage' || url.includes('unreachable.invalid')) {
+    const isUnreachable =
+      scenario === 'send:username-outage' ||
+      url.includes('unreachable.invalid') ||
+      isSimulatedAddressServerOutage(url);
+    if (isUnreachable) {
       throw Object.assign(new Error('Network Error'), { isAxiosError: true, request: {} });
     }
     const localResult = await resolveLocalLnurlp(

@@ -28,6 +28,10 @@ const config: Config = {
   // absorbs slow-runner tails without letting real hangs sit for a minute.
   testTimeout: 20000,
   transform: {
+    // The price chart and its library run on Reanimated worklets, whose Babel plugin swc does
+    // not have, so the real chart can only run under test when Babel compiles them.
+    '/(node_modules/victory-native/src|components/price-history)/.*(?<!\\.spec)\\.tsx?$':
+      'babel-jest',
     // swc strips the types and compiles to CommonJS without loading TypeScript, so the
     // tests do not depend on TypeScript's JavaScript API (which TypeScript 7 no longer
     // ships). Type errors are `pnpm check:types`'s job.
@@ -153,6 +157,10 @@ const config: Config = {
       // that, Jest needs them transformed.
       '|supercluster' +
       '|kdbush' +
+      // victory-native resolves to its TypeScript source, and its d3 dependencies are ESM only
+      '|victory-native' +
+      '|d3-[a-z-]+' +
+      '|internmap' +
       ')/)',
   ],
 };

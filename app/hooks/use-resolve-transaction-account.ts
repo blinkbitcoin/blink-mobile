@@ -1,12 +1,15 @@
-import { gql } from '@apollo/client';
+import { type ApolloClient, gql } from '@apollo/client';
 import { useApolloClient } from '@apollo/client/react';
 import {
+  TransactionByIdForWalletDocument,
   type TransactionByIdForWalletQuery,
+  type TransactionByIdForWalletQueryVariables,
+  TransactionOwnershipProbeDocument,
   type TransactionOwnershipProbeQuery,
-  useTransactionByIdForWalletLazyQuery,
-  useTransactionOwnershipProbeLazyQuery,
+  type TransactionOwnershipProbeQueryVariables,
 } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { isNetworkFailure } from '@app/graphql/transport-error';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { DefaultAccountId } from '@app/types/wallet';
 import { recordAppError } from '@app/utils/error-reporting';
@@ -58,7 +61,9 @@ gql`
 `;
 
 export const OWNERSHIP_PROBE_TX_COUNT = 30;
-const PROBE_TIMEOUT_MS = 6000;
+/** Per request. It also counts the time the app itself is too busy to send the request or read
+ *  the answer, which on a slow phone is several seconds right after a cold start. */
+const PROBE_TIMEOUT_MS = 15_000;
 
 /** Transport-level probe failure: "couldn't check", as opposed to "definitively absent". */
 export class ProbeNetworkError extends Error {
@@ -68,29 +73,12 @@ export class ProbeNetworkError extends Error {
   }
 }
 
-const bearerContext = (token: string) => ({
-  headers: { authorization: `Bearer ${token}` },
+const probeContext = (token?: string) => ({
+  ...(token ? { headers: { authorization: `Bearer ${token}` } } : {}),
+  // Apollo matches in-flight requests by query and variables, not by token, so one account
+  // would be answered with another's data, and Try Again would wait on the request that hung.
+  queryDeduplication: false,
 });
-
-type ProbeQueryResult<TData> = {
-  data?: TData;
-  error?: { message: string; networkError?: unknown };
-};
-
-type ProbeExecutors = {
-  probeOwnership: (options: {
-    variables: { first: number };
-    fetchPolicy: 'no-cache';
-    errorPolicy: 'all';
-    context?: ReturnType<typeof bearerContext>;
-  }) => Promise<ProbeQueryResult<TransactionOwnershipProbeQuery>>;
-  probeWallet: (options: {
-    variables: { walletId: string; txId: string };
-    fetchPolicy: 'no-cache' | 'network-only';
-    errorPolicy: 'all';
-    context?: ReturnType<typeof bearerContext>;
-  }) => Promise<ProbeQueryResult<TransactionByIdForWalletQuery>>;
-};
 
 /**
  * Checks whether `txid` belongs to the account behind `token` (or the active
@@ -100,24 +88,25 @@ type ProbeExecutors = {
  * ownership could not be determined.
  */
 export const probeAccountForTransaction = async ({
+  client,
   txid,
   token,
-  probeOwnership,
-  probeWallet,
   timeoutMs = PROBE_TIMEOUT_MS,
 }: {
+  client: ApolloClient;
   txid: string;
   token?: string;
   timeoutMs?: number;
-} & ProbeExecutors): Promise<{ found: boolean }> => {
-  const context = token ? bearerContext(token) : undefined;
+}): Promise<{ found: boolean }> => {
+  const context = probeContext(token);
 
   const ownership = await withTimeout(
-    probeOwnership({
+    client.query<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>({
+      query: TransactionOwnershipProbeDocument,
       variables: { first: OWNERSHIP_PROBE_TX_COUNT },
       fetchPolicy: 'no-cache',
       errorPolicy: 'all',
-      ...(context ? { context } : {}),
+      context,
     }),
     timeoutMs,
     'transaction ownership probe',
@@ -142,11 +131,12 @@ export const probeAccountForTransaction = async ({
   // "not in this wallet".
   for (const wallet of account.wallets) {
     const result = await withTimeout(
-      probeWallet({
+      client.query<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>({
+        query: TransactionByIdForWalletDocument,
         variables: { walletId: wallet.id, txId: txid },
         fetchPolicy: token ? 'no-cache' : 'network-only',
         errorPolicy: 'all',
-        ...(context ? { context } : {}),
+        context,
       }),
       timeoutMs,
       'transaction wallet probe',
@@ -154,7 +144,7 @@ export const probeAccountForTransaction = async ({
     if (result.data?.me?.defaultAccount?.walletById?.transactionById?.id === txid) {
       return { found: true };
     }
-    if (result.error?.networkError) {
+    if (result.error && isNetworkFailure(result.error)) {
       throw new ProbeNetworkError(result.error.message);
     }
   }
@@ -206,8 +196,6 @@ export const useResolveTransactionAccount = ({
     appConfig: { token: activeToken },
   } = useAppConfig();
   const { setActiveAccountId } = useAccountRegistry();
-  const [probeOwnership] = useTransactionOwnershipProbeLazyQuery();
-  const [probeWallet] = useTransactionByIdForWalletLazyQuery();
 
   const [status, setStatus] = useState<ResolveTransactionAccountStatus>('idle');
   const [attempt, setAttempt] = useState(0);
@@ -268,11 +256,7 @@ export const useResolveTransactionAccount = ({
 
       if (isAuthed) {
         try {
-          const active = await probeAccountForTransaction({
-            txid,
-            probeOwnership,
-            probeWallet,
-          });
+          const active = await probeAccountForTransaction({ client, txid });
           if (cancelled) return;
           if (active.found) {
             setStatus('resolved');
@@ -325,10 +309,9 @@ export const useResolveTransactionAccount = ({
             profile,
             found: (
               await probeAccountForTransaction({
+                client,
                 txid,
                 token: profile.token,
-                probeOwnership,
-                probeWallet,
               })
             ).found,
           })),
@@ -402,8 +385,6 @@ export const useResolveTransactionAccount = ({
     isAuthed,
     activeToken,
     recipientUserId,
-    probeOwnership,
-    probeWallet,
     saveToken,
     setActiveAccountId,
   ]);
