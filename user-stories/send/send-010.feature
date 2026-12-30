@@ -8,10 +8,18 @@ Feature: As a Blink user, I want to be told when a username is unknown, so that 
 
   A **username** with no Blink account behind it is refused with "{name}@blink.sv doesn't seem to be a
   Blink address that exists." and a tooltip advising to check the spelling or ask for an invoice or
-  BTC address.
+  BTC address. Blink itself says whether the name is free, so the answer is the same while the server
+  that serves Lightning addresses is down.
 
   Scenario: Unknown username
     Given I am on "Send"
     When I type "mariaa" into "Invoice or Address"
+    And I tap "Next"
+    Then I see text containing "doesn't seem to be a"
+
+  Scenario: Unknown username while the address server is down
+    Given the address server is down
+    And I am on "Send"
+    When I type "nobodyhere" into "Invoice or Address"
     And I tap "Next"
     Then I see text containing "doesn't seem to be a"

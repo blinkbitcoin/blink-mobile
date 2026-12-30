@@ -9337,6 +9337,33 @@
       "design": null
     },
     {
+      "id": "home-108",
+      "area": "home",
+      "group": {
+        "name": "Header and balance",
+        "slug": "header-and-balance"
+      },
+      "title": "Holding the price chart shows the price at that point",
+      "file": "home/home-108.feature",
+      "metadata": {},
+      "tags": [
+        "@any"
+      ],
+      "scenarios": [
+        {
+          "name": "Hold, drag and release",
+          "hash": "sha256:d52db60116d8d4f35940b4fe8f43fa9564aec09a1b38cbfe6efa586ff915c49c"
+        }
+      ],
+      "hash": "sha256:b112419638ed2b7caa74f9b9f5fc2b600f690b8c913b271f5a683b9927f75a5f",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "same screen as home-002, whose frame shows it; not photographed on its own"
+      },
+      "design": null
+    },
+    {
       "id": "home-042",
       "area": "home",
       "group": {
@@ -18270,6 +18297,33 @@
       "design": null
     },
     {
+      "id": "receive-083",
+      "area": "receive",
+      "group": {
+        "name": "The request",
+        "slug": "the-request"
+      },
+      "title": "A touch while the QR settles keeps the title and the QR together",
+      "file": "receive/receive-083.feature",
+      "metadata": {},
+      "tags": [
+        "@any"
+      ],
+      "scenarios": [
+        {
+          "name": "A vertical drag right after the swipe",
+          "hash": "sha256:45d8e2a92149594e252d5427e59701af388a936fcfe1f95953fca0d3cc56d19f"
+        }
+      ],
+      "hash": "sha256:bc82683d74f80332a26651e8ff07395944d22287718a9744b8955b708bcc7695",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "same screen as receive-009, whose frame shows it; not photographed on its own"
+      },
+      "design": null
+    },
+    {
       "id": "receive-045",
       "area": "receive",
       "group": {
@@ -21884,6 +21938,33 @@
       "design": null
     },
     {
+      "id": "send-178",
+      "area": "send",
+      "group": {
+        "name": "Scanning",
+        "slug": "scanning"
+      },
+      "title": "A Blink address that cannot be checked is not called invalid",
+      "file": "send/send-178.feature",
+      "metadata": {},
+      "tags": [
+        "@any"
+      ],
+      "scenarios": [
+        {
+          "name": "Address server down, name taken",
+          "hash": "sha256:9c50ada1e081d5118320dcd04b23c498f1f26a3c83f08ec43736a5edd7c34d0f"
+        }
+      ],
+      "hash": "sha256:efdbdf49ea61dac1302097602932a09995215b83cd4d6d04aa87bcb2bdaa220f",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "same screen as send-001, whose frame shows it; not photographed on its own"
+      },
+      "design": null
+    },
+    {
       "id": "send-058",
       "area": "send",
       "group": {
@@ -22521,9 +22602,13 @@
         {
           "name": "Unknown username",
           "hash": "sha256:73780a087b245ed3030976d7bd4c1ba414cd0b3dfeba183902e6238d13f281d4"
+        },
+        {
+          "name": "Unknown username while the address server is down",
+          "hash": "sha256:247027f7117e09ea9a964d8170393d66eff674fefdc3cf2fc236905c4a350113"
         }
       ],
-      "hash": "sha256:68d0310945a9df4f3c4b4600b887df8719b9b0b06787ee5b9512c194e62eaa2e",
+      "hash": "sha256:6ad5c2d925f82ef0b7137d0e707dd21e1a70086af25f01784a5e6f734378168f",
       "shots": [
         "shots/send-010-1.webp",
         "shots/send-010-2.webp"
@@ -23170,12 +23255,39 @@
           "hash": "sha256:fac4fd884544cebbff7e8cbaa036626c2f2c49eb7a801634dfe0fa3a7c6c8320"
         }
       ],
-      "hash": "sha256:c26d86ca83b7b10271bf775c2b2b7dc9f678b6f3f45544e16559b3aafc83ac0b",
+      "hash": "sha256:6962c4b1fc2e9297195d2973769743824d0311561142b3e6923ce0f000300a21",
       "shots": [
         "shots/send-041-1.webp",
         "shots/send-041-2.webp"
       ],
       "noShot": null,
+      "design": null
+    },
+    {
+      "id": "send-177",
+      "area": "send",
+      "group": {
+        "name": "Destination",
+        "slug": "destination"
+      },
+      "title": "A taken username is not reported as missing while the address server is down",
+      "file": "send/send-177.feature",
+      "metadata": {},
+      "tags": [
+        "@non-custodial"
+      ],
+      "scenarios": [
+        {
+          "name": "Address server down, name taken",
+          "hash": "sha256:6258a05c22f4a0369d739b527dfbf545859187fece7f7e796f756162297cb7fd"
+        }
+      ],
+      "hash": "sha256:1bea680b00d41f87633d646f91396c7434791d7b0fcdc6b199ca5cf2e9fecc2d",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "same screen as send-041, whose frame shows it; not photographed on its own"
+      },
       "design": null
     },
     {
@@ -28297,6 +28409,33 @@
       "design": null
     },
     {
+      "id": "settings-119",
+      "area": "settings",
+      "group": {
+        "name": "Preferences",
+        "slug": "preferences"
+      },
+      "title": "A screen reader finds the Stable Balance switch",
+      "file": "settings/settings-119.feature",
+      "metadata": {},
+      "tags": [
+        "@non-custodial"
+      ],
+      "scenarios": [
+        {
+          "name": "The switch is off",
+          "hash": "sha256:c84ef882f95622da127a258895eb3b9dc1d395d506d3a7037b7e26db9f34486e"
+        }
+      ],
+      "hash": "sha256:9c830a5dcbcc2966924fd117c5a0ccbeb6a6bed08fcd8c307bf418308198f876",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "a screen reader is heard, not seen: the row looks the same with and without one"
+      },
+      "design": null
+    },
+    {
       "id": "settings-087",
       "area": "settings",
       "group": {
@@ -30631,6 +30770,33 @@
         }
       ],
       "hash": "sha256:34ae4d7b15b1dffae61c5277c572d7c693ca4ccea8fc25baef496dc8fe72904a",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "same screen as transactions-016, whose frame shows it; not photographed on its own"
+      },
+      "design": null
+    },
+    {
+      "id": "transactions-062",
+      "area": "transactions",
+      "group": {
+        "name": "Detail",
+        "slug": "detail"
+      },
+      "title": "Another account's expired session does not sign me out",
+      "file": "transactions/transactions-062.feature",
+      "metadata": {},
+      "tags": [
+        "@custodial"
+      ],
+      "scenarios": [
+        {
+          "name": "The other account's session expired",
+          "hash": "sha256:a15ac0d2962a4168318588a21b8cf32111e32a0c9c8c2fd752ab11fdd8406d28"
+        }
+      ],
+      "hash": "sha256:d679ee206cad8fcf9804a0cdf88eaf362d8f76c4ff19c7b9509ba1315a9d92f2",
       "shots": [],
       "noShot": {
         "kind": "none",
