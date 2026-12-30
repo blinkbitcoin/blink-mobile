@@ -13,7 +13,7 @@ concurrency:
 jobs:
   checks:
     name: Checks
-    uses: blinkbitcoin/shared-workflows/.github/workflows/check.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0
+    uses: blinkbitcoin/shared-workflows/.github/workflows/check.yml@a40cc6e2e0dfb2c4eac73c635b57d858ecc41aa5 # v0.36.1
     with:
       # ios/ and android/ are committed: React Native without Expo.
       native-stack: bare
@@ -26,7 +26,7 @@ jobs:
     needs: checks
     # `!= 'false'`: an output that never arrived still runs the suite.
     if: ${{ needs.checks.outputs.unit-changed != 'false' }}
-    uses: blinkbitcoin/shared-workflows/.github/workflows/test-unit.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0
+    uses: blinkbitcoin/shared-workflows/.github/workflows/test-unit.yml@a40cc6e2e0dfb2c4eac73c635b57d858ecc41aa5 # v0.36.1
   e2e:
     name: E2E
     # After unit, so a failed unit run never costs an emulator run. A test-only or
@@ -37,7 +37,7 @@ jobs:
       needs.checks.result == 'success' &&
       contains(fromJSON('["success", "skipped"]'), needs.unit.result) &&
       needs.checks.outputs.e2e-changed != 'false'
-    uses: blinkbitcoin/shared-workflows/.github/workflows/test-e2e.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0
+    uses: blinkbitcoin/shared-workflows/.github/workflows/test-e2e.yml@a40cc6e2e0dfb2c4eac73c635b57d858ecc41aa5 # v0.36.1
     with:
       native-stack: bare
       # No dev-client launcher in a bare app: it is launched plainly and loads
