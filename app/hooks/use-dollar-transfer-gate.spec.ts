@@ -17,7 +17,7 @@ const open: Gate = { isGated: false, isRegionPending: false };
 const closed: Gate = { isGated: true, isRegionPending: false };
 const pending: Gate = { isGated: false, isRegionPending: true };
 
-const gate = () => renderHook(() => useDollarTransferGate()).result.current;
+const gate = async () => (await renderHook(() => useDollarTransferGate())).result.current;
 
 describe('useDollarTransferGate', () => {
   beforeEach(() => {
@@ -25,31 +25,31 @@ describe('useDollarTransferGate', () => {
     mockTransferGate.mockReturnValue(open);
   });
 
-  it('is open where neither the Dollar Balance nor transfers are restricted', () => {
-    expect(gate()).toEqual(open);
+  it('is open where neither the Dollar Balance nor transfers are restricted', async () => {
+    expect(await gate()).toEqual(open);
   });
 
-  it('closes where the Dollar Balance is restricted', () => {
+  it('closes where the Dollar Balance is restricted', async () => {
     mockDollarBalanceGate.mockReturnValue(closed);
 
-    expect(gate().isGated).toBe(true);
+    expect((await gate()).isGated).toBe(true);
   });
 
-  it('closes where transfers are restricted', () => {
+  it('closes where transfers are restricted', async () => {
     mockTransferGate.mockReturnValue(closed);
 
-    expect(gate().isGated).toBe(true);
+    expect((await gate()).isGated).toBe(true);
   });
 
-  it("waits while the Dollar Balance's region resolves", () => {
+  it("waits while the Dollar Balance's region resolves", async () => {
     mockDollarBalanceGate.mockReturnValue(pending);
 
-    expect(gate().isRegionPending).toBe(true);
+    expect((await gate()).isRegionPending).toBe(true);
   });
 
-  it('waits while the transfer region resolves', () => {
+  it('waits while the transfer region resolves', async () => {
     mockTransferGate.mockReturnValue(pending);
 
-    expect(gate().isRegionPending).toBe(true);
+    expect((await gate()).isRegionPending).toBe(true);
   });
 });

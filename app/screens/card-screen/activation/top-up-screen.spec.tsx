@@ -3,9 +3,8 @@ import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { CardTopUpScreen } from '@app/screens/card-screen/activation/top-up-screen';
 import { CARD } from '@app/types/amounts';
 import { act, fireEvent, render } from '@testing-library/react-native';
-import React from 'react';
 
-import { ContextForScreen } from '../../helper';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
 const mockComplete = jest.fn();
 const mockUseCardActivation = jest.fn();
@@ -44,7 +43,7 @@ const walletsWith = ({ btc, usd }: Balances) => ({
 });
 
 const renderScreen = async () => {
-  const screen = render(
+  const screen = await render(
     <ContextForScreen>
       <CardTopUpScreen />
     </ContextForScreen>,
@@ -128,16 +127,16 @@ describe('CardTopUpScreen', () => {
 
   it('keeps Top-up now off while no way can be chosen', async () => {
     mockUseActiveWallet.mockReturnValue(walletsWith({ btc: 0, usd: 0 }));
-    const { getByText } = await renderScreen();
+    const { getByRole, getByText } = await renderScreen();
 
-    expect(getByText('Top-up now')).toBeDisabled();
+    expect(getByRole('button', { name: 'Top-up now' })).toBeDisabled();
   });
 
   it('completes the activation and opens the Transfer into the Card Balance', async () => {
     const { getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Top-up now'));
+      await fireEvent.press(getByText('Top-up now'));
     });
 
     expect(mockComplete).toHaveBeenCalledWith({
@@ -149,10 +148,10 @@ describe('CardTopUpScreen', () => {
     const { getByRole, getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByRole('radio', { name: balanceWay }));
+      await fireEvent.press(getByRole('radio', { name: balanceWay }));
     });
     await act(async () => {
-      fireEvent.press(getByText('Top-up now'));
+      await fireEvent.press(getByText('Top-up now'));
     });
 
     expect(getByRole('radio', { name: balanceWay })).toBeSelected();
@@ -165,7 +164,7 @@ describe('CardTopUpScreen', () => {
     const { getByRole } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByRole('radio', { name: depositWay }));
+      await fireEvent.press(getByRole('radio', { name: depositWay }));
     });
 
     expect(getByRole('radio', { name: balanceWay })).toBeSelected();
@@ -175,7 +174,7 @@ describe('CardTopUpScreen', () => {
     const { getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Skip top-up'));
+      await fireEvent.press(getByText('Skip top-up'));
     });
 
     expect(mockComplete).toHaveBeenCalledWith();
@@ -187,15 +186,15 @@ describe('CardTopUpScreen', () => {
       isCompleting: false,
       isWaiting: true,
     });
-    const { getByText } = await renderScreen();
+    const { getByRole, getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Top-up now'));
-      fireEvent.press(getByText('Skip top-up'));
+      await fireEvent.press(getByText('Top-up now'));
+      await fireEvent.press(getByText('Skip top-up'));
     });
 
-    expect(getByText('Top-up now')).toBeDisabled();
-    expect(getByText('Skip top-up')).toBeDisabled();
+    expect(getByRole('button', { name: 'Top-up now' })).toBeDisabled();
+    expect(getByRole('button', { name: 'Skip top-up' })).toBeDisabled();
     expect(mockComplete).not.toHaveBeenCalled();
   });
 
@@ -209,18 +208,18 @@ describe('CardTopUpScreen', () => {
       isReadStalled: true,
       retryRead: mockRetryRead,
     });
-    const { getByText } = await renderScreen();
+    const { getByRole, getByText } = await renderScreen();
 
-    expect(getByText('Skip top-up')).not.toBeDisabled();
+    expect(getByRole('button', { name: 'Skip top-up' })).not.toBeDisabled();
     await act(async () => {
-      fireEvent.press(getByText('Skip top-up'));
+      await fireEvent.press(getByText('Skip top-up'));
     });
 
     expect(mockRetryRead).toHaveBeenCalledTimes(1);
     expect(mockComplete).not.toHaveBeenCalled();
 
     await act(async () => {
-      fireEvent.press(getByText('Top-up now'));
+      await fireEvent.press(getByText('Top-up now'));
     });
 
     expect(mockRetryRead).toHaveBeenCalledTimes(2);
@@ -229,26 +228,26 @@ describe('CardTopUpScreen', () => {
 
   it('shows a skip running on the skip, with Top-up now off', async () => {
     mockUseCardActivation.mockReturnValue({ complete: mockComplete, isCompleting: true });
-    const { getByText, queryByText } = await renderScreen();
+    const { getByRole, getByText, queryByText } = await renderScreen();
 
     expect(queryByText('Skip top-up')).toBeNull();
-    expect(getByText('Top-up now')).toBeDisabled();
+    expect(getByRole('button', { name: 'Top-up now' })).toBeDisabled();
   });
 
   it('shows a top-up running on Top-up now, with the skip off', async () => {
-    const { getByText, queryByText, rerender } = await renderScreen();
+    const { getByRole, getByText, queryByText, rerender } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Top-up now'));
+      await fireEvent.press(getByText('Top-up now'));
     });
     mockUseCardActivation.mockReturnValue({ complete: mockComplete, isCompleting: true });
-    rerender(
+    await rerender(
       <ContextForScreen>
         <CardTopUpScreen />
       </ContextForScreen>,
     );
 
     expect(queryByText('Top-up now')).toBeNull();
-    expect(getByText('Skip top-up')).toBeDisabled();
+    expect(getByRole('button', { name: 'Skip top-up' })).toBeDisabled();
   });
 });

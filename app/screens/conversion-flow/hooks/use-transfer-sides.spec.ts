@@ -28,20 +28,22 @@ type Input = Parameters<typeof useTransferSides>[0];
 const setWallets = jest.fn();
 const saveChoice = jest.fn();
 
-const sidesFor = (overrides: Partial<Input> = {}) =>
-  renderHook(() =>
-    useTransferSides({
-      transferWallets: {
-        [WalletCurrency.Btc]: btcSide,
-        [WalletCurrency.Usd]: usdSide,
-        [CARD]: cardSide(125000),
-      },
-      fromWallet: cardSide(125000),
-      toWallet: btcSide,
-      setWallets,
-      saveChoice,
-      ...overrides,
-    }),
+const sidesFor = async (overrides: Partial<Input> = {}) =>
+  (
+    await renderHook(() =>
+      useTransferSides({
+        transferWallets: {
+          [WalletCurrency.Btc]: btcSide,
+          [WalletCurrency.Usd]: usdSide,
+          [CARD]: cardSide(125000),
+        },
+        fromWallet: cardSide(125000),
+        toWallet: btcSide,
+        setWallets,
+        saveChoice,
+        ...overrides,
+      }),
+    )
   ).result.current;
 
 describe('useTransferSides', () => {
@@ -49,8 +51,8 @@ describe('useTransferSides', () => {
     jest.clearAllMocks();
   });
 
-  it('brings a balance that moved after it was chosen into its side', () => {
-    sidesFor({ fromWallet: cardSide(0) });
+  it('brings a balance that moved after it was chosen into its side', async () => {
+    await sidesFor({ fromWallet: cardSide(0) });
 
     expect(setWallets).toHaveBeenCalledWith({
       fromWallet: cardSide(125000),
@@ -58,14 +60,14 @@ describe('useTransferSides', () => {
     });
   });
 
-  it('leaves sides that hold what their balances hold now', () => {
-    sidesFor();
+  it('leaves sides that hold what their balances hold now', async () => {
+    await sidesFor();
 
     expect(setWallets).not.toHaveBeenCalled();
   });
 
-  it('leaves the sides alone while a balance is not offered', () => {
-    sidesFor({
+  it('leaves the sides alone while a balance is not offered', async () => {
+    await sidesFor({
       fromWallet: cardSide(0),
       transferWallets: {
         [WalletCurrency.Btc]: btcSide,
@@ -77,20 +79,20 @@ describe('useTransferSides', () => {
     expect(setWallets).not.toHaveBeenCalled();
   });
 
-  it('does nothing before both sides are chosen', () => {
-    sidesFor({ fromWallet: undefined, toWallet: undefined });
+  it('does nothing before both sides are chosen', async () => {
+    await sidesFor({ fromWallet: undefined, toWallet: undefined });
 
     expect(setWallets).not.toHaveBeenCalled();
   });
 
-  it('saves a wallet chosen as the source', () => {
-    sidesFor().saveSource(usdSide);
+  it('saves a wallet chosen as the source', async () => {
+    (await sidesFor()).saveSource(usdSide);
 
     expect(saveChoice).toHaveBeenCalledWith({ fromCurrency: WalletCurrency.Usd });
   });
 
-  it('never saves the card as the source', () => {
-    sidesFor().saveSource(cardSide(125000));
+  it('never saves the card as the source', async () => {
+    (await sidesFor()).saveSource(cardSide(125000));
 
     expect(saveChoice).not.toHaveBeenCalled();
   });

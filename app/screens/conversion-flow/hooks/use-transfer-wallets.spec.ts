@@ -9,23 +9,25 @@ const card = { id: 'card-1', availableSats: 125000 };
 
 type Input = Parameters<typeof useTransferWallets>[0];
 
-const walletsFor = (overrides: Partial<Input> = {}) =>
-  renderHook(() =>
-    useTransferWallets({
-      btcWallet,
-      usdWallet,
-      card: undefined,
-      destination: undefined,
-      isDollarBalanceOffered: true,
-      isDrainConversion: false,
-      lastFromCurrency: undefined,
-      ...overrides,
-    }),
+const walletsFor = async (overrides: Partial<Input> = {}) =>
+  (
+    await renderHook(() =>
+      useTransferWallets({
+        btcWallet,
+        usdWallet,
+        card: undefined,
+        destination: undefined,
+        isDollarBalanceOffered: true,
+        isDrainConversion: false,
+        lastFromCurrency: undefined,
+        ...overrides,
+      }),
+    )
   ).result.current;
 
 describe('useTransferWallets', () => {
-  it('offers the two wallets without a card', () => {
-    const { balances, transferWallets } = walletsFor();
+  it('offers the two wallets without a card', async () => {
+    const { balances, transferWallets } = await walletsFor();
 
     expect(balances).toEqual([WalletCurrency.Btc, WalletCurrency.Usd]);
     expect(transferWallets[CARD]).toBeUndefined();
@@ -35,8 +37,8 @@ describe('useTransferWallets', () => {
     });
   });
 
-  it('adds the Card Balance as a side moving in sats', () => {
-    const { balances, transferWallets } = walletsFor({ card });
+  it('adds the Card Balance as a side moving in sats', async () => {
+    const { balances, transferWallets } = await walletsFor({ card });
 
     expect(balances).toEqual([WalletCurrency.Btc, WalletCurrency.Usd, CARD]);
     expect(transferWallets[CARD]).toEqual({
@@ -47,22 +49,22 @@ describe('useTransferWallets', () => {
     });
   });
 
-  it('leaves the Dollar Balance out when it is not offered', () => {
-    expect(walletsFor({ card, isDollarBalanceOffered: false }).balances).toEqual([
+  it('leaves the Dollar Balance out when it is not offered', async () => {
+    expect((await walletsFor({ card, isDollarBalanceOffered: false })).balances).toEqual([
       WalletCurrency.Btc,
       CARD,
     ]);
   });
 
-  it('leaves the card out of a drain, which only moves the Dollar into the Bitcoin Balance', () => {
-    expect(walletsFor({ card, isDrainConversion: true }).balances).toEqual([
+  it('leaves the card out of a drain, which only moves the Dollar into the Bitcoin Balance', async () => {
+    expect((await walletsFor({ card, isDrainConversion: true })).balances).toEqual([
       WalletCurrency.Btc,
       WalletCurrency.Usd,
     ]);
   });
 
-  it('reads a card balance not known yet as nothing to move, and as unknown to show', () => {
-    const { transferWallets, balanceAmounts } = walletsFor({
+  it('reads a card balance not known yet as nothing to move, and as unknown to show', async () => {
+    const { transferWallets, balanceAmounts } = await walletsFor({
       card: { id: 'card-1', availableSats: undefined },
     });
 
@@ -70,8 +72,8 @@ describe('useTransferWallets', () => {
     expect(balanceAmounts[CARD].amount).toBeNaN();
   });
 
-  it('tells what each balance holds', () => {
-    const { balanceAmounts } = walletsFor({ card });
+  it('tells what each balance holds', async () => {
+    const { balanceAmounts } = await walletsFor({ card });
 
     expect(balanceAmounts[WalletCurrency.Btc]).toEqual(
       expect.objectContaining({ amount: 22, currency: WalletCurrency.Btc }),
@@ -84,43 +86,43 @@ describe('useTransferWallets', () => {
     );
   });
 
-  it('opens from the Bitcoin to the Dollar Balance, free to flip', () => {
-    const { initialWallets, isDirectionFixed } = walletsFor({ card });
+  it('opens from the Bitcoin to the Dollar Balance, free to flip', async () => {
+    const { initialWallets, isDirectionFixed } = await walletsFor({ card });
 
     expect(initialWallets?.initialFromWallet.kind).toBe(WalletCurrency.Btc);
     expect(initialWallets?.initialToWallet.kind).toBe(WalletCurrency.Usd);
     expect(isDirectionFixed).toBe(false);
   });
 
-  it('opens from the wallet the member last moved money out of', () => {
-    const { initialWallets } = walletsFor({ card, lastFromCurrency: WalletCurrency.Usd });
+  it('opens from the wallet the member last moved money out of', async () => {
+    const { initialWallets } = await walletsFor({ card, lastFromCurrency: WalletCurrency.Usd });
 
     expect(initialWallets?.initialFromWallet.kind).toBe(WalletCurrency.Usd);
     expect(initialWallets?.initialToWallet.kind).toBe(WalletCurrency.Btc);
   });
 
-  it('opens into the fixed Card Balance, keeping the direction', () => {
-    const { initialWallets, isDirectionFixed } = walletsFor({ card, destination: CARD });
+  it('opens into the fixed Card Balance, keeping the direction', async () => {
+    const { initialWallets, isDirectionFixed } = await walletsFor({ card, destination: CARD });
 
     expect(initialWallets?.initialFromWallet.kind).toBe(WalletCurrency.Btc);
     expect(initialWallets?.initialToWallet.kind).toBe(CARD);
     expect(isDirectionFixed).toBe(true);
   });
 
-  it('opens a drain from the Dollar to the Bitcoin Balance', () => {
-    const { initialWallets } = walletsFor({ isDrainConversion: true });
+  it('opens a drain from the Dollar to the Bitcoin Balance', async () => {
+    const { initialWallets } = await walletsFor({ isDrainConversion: true });
 
     expect(initialWallets?.initialFromWallet.kind).toBe(WalletCurrency.Usd);
     expect(initialWallets?.initialToWallet.kind).toBe(WalletCurrency.Btc);
   });
 
-  it('opens nothing until both sides are known', () => {
-    expect(walletsFor({ btcWallet: undefined }).initialWallets).toBeUndefined();
-    expect(walletsFor({ usdWallet: undefined }).initialWallets).toBeUndefined();
+  it('opens nothing until both sides are known', async () => {
+    expect((await walletsFor({ btcWallet: undefined })).initialWallets).toBeUndefined();
+    expect((await walletsFor({ usdWallet: undefined })).initialWallets).toBeUndefined();
   });
 
-  it('counts unknown wallets as empty when choosing where a top-up comes from', () => {
-    const { initialWallets } = walletsFor({
+  it('counts unknown wallets as empty when choosing where a top-up comes from', async () => {
+    const { initialWallets } = await walletsFor({
       card,
       destination: CARD,
       usdWallet: undefined,

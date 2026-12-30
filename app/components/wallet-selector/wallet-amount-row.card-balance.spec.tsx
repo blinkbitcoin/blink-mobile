@@ -7,7 +7,7 @@ import React from 'react';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-const rowWith = (props: Partial<React.ComponentProps<typeof WalletAmountRow>> = {}) =>
+const rowWith = async (props: Partial<React.ComponentProps<typeof WalletAmountRow>> = {}) =>
   render(
     <ContextForScreen>
       <WalletAmountRow
@@ -30,23 +30,23 @@ describe('WalletAmountRow', () => {
     loadLocale('en');
   });
 
-  it("shows the Card Balance's pill", () => {
-    const { getByText } = rowWith({ currency: CARD });
+  it("shows the Card Balance's pill", async () => {
+    const { getByText } = await rowWith({ currency: CARD });
 
     expect(getByText('Card')).toBeTruthy();
   });
 
-  it('switches the balance when its pill is tapped', () => {
+  it('switches the balance when its pill is tapped', async () => {
     const onPillPress = jest.fn();
-    const { getByTestId } = rowWith({ onPillPress });
+    const { getByTestId } = await rowWith({ onPillPress });
 
-    fireEvent.press(getByTestId(`wallet-switch-${WalletCurrency.Btc}`));
+    await fireEvent.press(getByTestId(`wallet-switch-${WalletCurrency.Btc}`));
 
     expect(onPillPress).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the pill still when the row has no other balance', () => {
-    const { getByTestId } = rowWith();
+  it('keeps the pill still when the row has no other balance', async () => {
+    const { getByTestId } = await rowWith();
 
     expect(getByTestId(`wallet-switch-${WalletCurrency.Btc}`)).toBeDisabled();
   });

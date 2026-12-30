@@ -63,8 +63,8 @@ describe('useTransferCard', () => {
     answerWith(usable(CardStatus.Active));
   });
 
-  it('offers an active card with the sats it can spend', () => {
-    const { result } = renderHook(() => useTransferCard());
+  it('offers an active card with the sats it can spend', async () => {
+    const { result } = await renderHook(() => useTransferCard());
 
     expect(mockUseCardData).toHaveBeenCalledWith({ skip: false });
     expect(mockUseCardBalance).toHaveBeenCalledWith({ skip: false });
@@ -75,40 +75,40 @@ describe('useTransferCard', () => {
     });
   });
 
-  it('offers a frozen card, which still holds its balance', () => {
+  it('offers a frozen card, which still holds its balance', async () => {
     answerWith(usable(CardStatus.Locked));
 
-    const { result } = renderHook(() => useTransferCard());
+    const { result } = await renderHook(() => useTransferCard());
 
     expect(result.current.card?.id).toBe('card-1');
   });
 
-  it('offers the card in use under a physical card still waiting for its PIN', () => {
+  it('offers the card in use under a physical card still waiting for its PIN', async () => {
     answerWith({
       card: cardWith(CardStatus.NotActivated, 'card-2'),
       usableCard: cardWith(CardStatus.Active),
     });
 
-    const { result } = renderHook(() => useTransferCard());
+    const { result } = await renderHook(() => useTransferCard());
 
     expect(result.current.card?.id).toBe('card-1');
     expect(mockUseCardBalance).toHaveBeenCalledWith({ skip: false });
   });
 
-  it('leaves out a card that can no longer be used', () => {
+  it('leaves out a card that can no longer be used', async () => {
     answerWith({ card: cardWith(CardStatus.Canceled) });
 
-    const { result } = renderHook(() => useTransferCard());
+    const { result } = await renderHook(() => useTransferCard());
 
     expect(result.current.card).toBeUndefined();
     expect(mockUseCardBalance).toHaveBeenCalledWith({ skip: true });
   });
 
-  it('asks nothing where the card service is not available', () => {
+  it('asks nothing where the card service is not available', async () => {
     mockIsCardBackendAvailable.mockReturnValue(false);
     answerWith({ hasLoaded: false });
 
-    const { result } = renderHook(() => useTransferCard());
+    const { result } = await renderHook(() => useTransferCard());
 
     expect(mockUseCardData).toHaveBeenCalledWith({ skip: true });
     expect(result.current).toMatchObject({
@@ -118,28 +118,28 @@ describe('useTransferCard', () => {
     });
   });
 
-  it('asks nothing for a self-custodial account, whose card belongs to another', () => {
+  it('asks nothing for a self-custodial account, whose card belongs to another', async () => {
     mockUseActiveWallet.mockReturnValue({ isSelfCustodial: true });
     answerWith({ hasLoaded: false });
 
-    const { result } = renderHook(() => useTransferCard());
+    const { result } = await renderHook(() => useTransferCard());
 
     expect(mockUseCardData).toHaveBeenCalledWith({ skip: true });
     expect(result.current.isPending).toBe(false);
   });
 
-  it('waits while the card lookup has not answered', () => {
+  it('waits while the card lookup has not answered', async () => {
     answerWith({ hasLoaded: false });
 
-    const { result } = renderHook(() => useTransferCard());
+    const { result } = await renderHook(() => useTransferCard());
 
     expect(result.current).toMatchObject({ card: undefined, isPending: true });
   });
 
-  it('stops waiting when the card lookup fails, and says it failed', () => {
+  it('stops waiting when the card lookup fails, and says it failed', async () => {
     answerWith({ hasLoaded: false, error: new Error('Network request failed') });
 
-    const { result } = renderHook(() => useTransferCard());
+    const { result } = await renderHook(() => useTransferCard());
 
     expect(result.current).toMatchObject({
       card: undefined,
@@ -148,11 +148,11 @@ describe('useTransferCard', () => {
     });
   });
 
-  it("doesn't take an error of a lookup it never asked for as a failed one", () => {
+  it("doesn't take an error of a lookup it never asked for as a failed one", async () => {
     mockIsCardBackendAvailable.mockReturnValue(false);
     answerWith({ hasLoaded: false, error: new Error('stale') });
 
-    const { result } = renderHook(() => useTransferCard());
+    const { result } = await renderHook(() => useTransferCard());
 
     expect(result.current.hasLookupFailed).toBe(false);
   });
@@ -160,7 +160,7 @@ describe('useTransferCard', () => {
   it("asks for the card again, and a retry that fails shows as the lookup's error", async () => {
     mockRefetch.mockRejectedValueOnce(new Error('Network request failed'));
     answerWith({ hasLoaded: false, error: new Error('Network request failed') });
-    const { result } = renderHook(() => useTransferCard());
+    const { result } = await renderHook(() => useTransferCard());
 
     await act(async () => {
       await result.current.retryLookup();
@@ -169,13 +169,13 @@ describe('useTransferCard', () => {
     expect(mockRefetch).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the card a lookup had answered with when a later one fails', () => {
+  it('keeps the card a lookup had answered with when a later one fails', async () => {
     answerWith({
       ...usable(CardStatus.Active),
       error: new Error('Network request failed'),
     });
 
-    const { result } = renderHook(() => useTransferCard());
+    const { result } = await renderHook(() => useTransferCard());
 
     expect(result.current).toMatchObject({
       card: { id: 'card-1', availableSats: 125000 },

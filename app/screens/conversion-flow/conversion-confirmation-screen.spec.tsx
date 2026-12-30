@@ -497,7 +497,11 @@ describe('conversion-confirmation-screen — prices not loaded', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    (useNavigation as jest.Mock).mockReturnValue({ dispatch: jest.fn() });
+    (useNavigation as jest.Mock).mockReturnValue({
+      dispatch: jest.fn(),
+      isFocused: isFocusedMock,
+      addListener: addListenerMock,
+    });
     mockUseActiveWallet.mockReturnValue({ isSelfCustodial: false, wallets: [] });
     mockSelfCustodialConversion.mockReturnValue({
       isQuoting: false,
@@ -521,7 +525,8 @@ describe('conversion-confirmation-screen — prices not loaded', () => {
       key: 'conversionConfirmation',
       name: 'conversionConfirmation',
       params: {
-        fromWalletCurrency: WalletCurrency.Btc,
+        fromBalance: WalletCurrency.Btc,
+        toBalance: WalletCurrency.Usd,
         moneyAmount: {
           amount: 10000,
           currency: WalletCurrency.Btc,
@@ -1053,7 +1058,7 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       </ContextForScreen>,
     );
 
-  it('moves sats into the Card Balance as they are, with no estimate', () => {
+  it('moves sats into the Card Balance as they are, with no estimate', async () => {
     const marksEstimates = ({
       moneyAmount,
       isApproximate,
@@ -1066,7 +1071,7 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       formatMoneyAmount: marksEstimates,
       moneyAmountToDisplayCurrencyString: marksEstimates,
     }));
-    renderWith(routeFor('BTC', 'CARD'));
+    await renderWith(routeFor('BTC', 'CARD'));
 
     expect(screen.getByText(LL.common.card())).toBeTruthy();
     expect(screen.getAllByText('$21420')).toHaveLength(2);
@@ -1084,9 +1089,9 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
   });
 
   it('tops the card up from the Bitcoin wallet on swipe', async () => {
-    renderWith(routeFor('BTC', 'CARD'));
+    await renderWith(routeFor('BTC', 'CARD'));
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.bitcoin(),
@@ -1117,9 +1122,9 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       loading: false,
       execute: jest.fn(),
     });
-    renderWith(routeFor('BTC', 'CARD'));
+    await renderWith(routeFor('BTC', 'CARD'));
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.bitcoin(),
@@ -1145,8 +1150,8 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
     return reset.payload.routes[1];
   };
 
-  it('shows a card move blink-card still has to finish on its way', () => {
-    renderWith(routeFor('BTC', 'CARD'));
+  it('shows a card move blink-card still has to finish on its way', async () => {
+    await renderWith(routeFor('BTC', 'CARD'));
 
     expect(successRouteAfter('onItsWay')).toEqual({
       name: 'conversionSuccess',
@@ -1154,18 +1159,18 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
     });
   });
 
-  it("shows a card move that's done as the usual success", () => {
-    renderWith(routeFor('BTC', 'CARD'));
+  it("shows a card move that's done as the usual success", async () => {
+    await renderWith(routeFor('BTC', 'CARD'));
 
     expect(successRouteAfter('done')).toEqual({ name: 'conversionSuccess' });
   });
 
   it('tops the card up from the Dollar wallet with the sats the amount buys', async () => {
-    renderWith(routeFor('USD', 'CARD'));
+    await renderWith(routeFor('USD', 'CARD'));
 
     expect(screen.getByText(LL.ConversionConfirmationScreen.infoDollar())).toBeTruthy();
     expect(screen.queryByText(LL.ConversionConfirmationScreen.infoBitcoin())).toBeNull();
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.dollar(),
@@ -1182,7 +1187,7 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
     });
   });
 
-  it('marks the dollars a top-up takes as the estimate, and its sats as exact', () => {
+  it('marks the dollars a top-up takes as the estimate, and its sats as exact', async () => {
     const marksEstimates = ({
       moneyAmount,
       isApproximate,
@@ -1195,7 +1200,7 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       formatMoneyAmount: marksEstimates,
       moneyAmountToDisplayCurrencyString: marksEstimates,
     }));
-    renderWith(routeFor('USD', 'CARD'));
+    await renderWith(routeFor('USD', 'CARD'));
 
     expect(screen.getByText('~ USD 21420')).toBeTruthy();
     expect(screen.getByText('BTC 21420')).toBeTruthy();
@@ -1251,19 +1256,19 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
 
     it('retries a top-up with the sats priced when it opened', async () => {
       const route = dollarRoute('CARD', 'USD');
-      renderWith(route);
-      swipe(LL.common.dollar(), LL.common.card());
+      await renderWith(route);
+      await swipe(LL.common.dollar(), LL.common.card());
       await waitFor(() => {
         expect(mockCardTopUpExecute).toHaveBeenCalledTimes(1);
       });
 
       satsPerCent = 12;
-      screen.rerender(
+      await screen.rerender(
         <ContextForScreen>
           <ConversionConfirmationScreen route={route} />
         </ContextForScreen>,
       );
-      swipe(LL.common.dollar(), LL.common.card());
+      await swipe(LL.common.dollar(), LL.common.card());
 
       await waitFor(() => {
         expect(mockCardTopUpExecute).toHaveBeenCalledTimes(2);
@@ -1281,17 +1286,17 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
     it('waits for a price that converts the amount before the move can go out', async () => {
       satsPerCent = NaN;
       const route = dollarRoute('CARD', 'USD');
-      renderWith(route);
-      swipe(LL.common.dollar(), LL.common.card());
+      await renderWith(route);
+      await swipe(LL.common.dollar(), LL.common.card());
       expect(mockCardTopUpExecute).not.toHaveBeenCalled();
 
       satsPerCent = 10;
-      screen.rerender(
+      await screen.rerender(
         <ContextForScreen>
           <ConversionConfirmationScreen route={route} />
         </ContextForScreen>,
       );
-      swipe(LL.common.dollar(), LL.common.card());
+      await swipe(LL.common.dollar(), LL.common.card());
 
       await waitFor(() => {
         expect(mockCardTopUpExecute).toHaveBeenCalledWith({
@@ -1303,19 +1308,19 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
 
     it('retries a move off the card with the sats priced when it opened', async () => {
       const route = dollarRoute('BTC', 'CARD');
-      renderWith(route);
-      swipe(LL.common.card(), LL.common.bitcoin());
+      await renderWith(route);
+      await swipe(LL.common.card(), LL.common.bitcoin());
       await waitFor(() => {
         expect(mockCardWithdrawalExecute).toHaveBeenCalledTimes(1);
       });
 
       satsPerCent = 12;
-      screen.rerender(
+      await screen.rerender(
         <ContextForScreen>
           <ConversionConfirmationScreen route={route} />
         </ContextForScreen>,
       );
-      swipe(LL.common.card(), LL.common.bitcoin());
+      await swipe(LL.common.card(), LL.common.bitcoin());
 
       await waitFor(() => {
         expect(mockCardWithdrawalExecute).toHaveBeenCalledTimes(2);
@@ -1326,9 +1331,9 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
   });
 
   it('moves sats off the Card Balance on swipe', async () => {
-    renderWith(routeFor('CARD', 'BTC'));
+    await renderWith(routeFor('CARD', 'BTC'));
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.card(),
@@ -1344,30 +1349,30 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
     expect(intraLedgerMutationMock).not.toHaveBeenCalled();
   });
 
-  it('shows why a top-up failed', () => {
+  it('shows why a top-up failed', async () => {
     mockCardTopUp.mockReturnValue({
       execute: mockCardTopUpExecute,
       loading: false,
       errorMessage: 'Please wait 22 seconds and try again.',
     });
-    renderWith(routeFor('BTC', 'CARD'));
+    await renderWith(routeFor('BTC', 'CARD'));
 
     expect(screen.getByText('Please wait 22 seconds and try again.')).toBeTruthy();
   });
 
-  it('shows why a move off the card failed', () => {
+  it('shows why a move off the card failed', async () => {
     mockCardWithdrawal.mockReturnValue({
       execute: mockCardWithdrawalExecute,
       loading: false,
       errorMessage: "Your Card Balance doesn't cover this amount.",
     });
-    renderWith(routeFor('CARD', 'BTC'));
+    await renderWith(routeFor('CARD', 'BTC'));
 
     expect(screen.getByText("Your Card Balance doesn't cover this amount.")).toBeTruthy();
   });
 
-  it('goes to the success screen once the move is done', () => {
-    renderWith(routeFor('BTC', 'CARD'));
+  it('goes to the success screen once the move is done', async () => {
+    await renderWith(routeFor('BTC', 'CARD'));
 
     const { onSuccess } = mockCardTopUp.mock.calls[0][0] as { onSuccess: () => void };
     onSuccess();
@@ -1379,8 +1384,8 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
     ]);
   });
 
-  it("shows a success that lands while another screen covers the confirmation once it's back", () => {
-    renderWith(routeFor('BTC', 'CARD'));
+  it("shows a success that lands while another screen covers the confirmation once it's back", async () => {
+    await renderWith(routeFor('BTC', 'CARD'));
     isFocusedMock.mockReturnValue(false);
 
     const { onSuccess } = mockCardTopUp.mock.calls[0][0] as { onSuccess: () => void };
@@ -1397,10 +1402,10 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
     ]);
   });
 
-  it('leaves the member where they are when a move ends after they left the confirmation', () => {
-    const { unmount } = renderWith(routeFor('BTC', 'CARD'));
+  it('leaves the member where they are when a move ends after they left the confirmation', async () => {
+    const { unmount } = await renderWith(routeFor('BTC', 'CARD'));
     isFocusedMock.mockReturnValue(false);
-    unmount();
+    await unmount();
 
     const { onSuccess } = mockCardTopUp.mock.calls[0][0] as { onSuccess: () => void };
     onSuccess();
@@ -1422,9 +1427,9 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       onSuccess();
     };
 
-    it('is kept once the success screen shows it', () => {
+    it('is kept once the success screen shows it', async () => {
       withSeen();
-      renderWith(routeFor('BTC', 'CARD'));
+      await renderWith(routeFor('BTC', 'CARD'));
 
       succeed();
 
@@ -1432,9 +1437,9 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       expect(dispatchMock).toHaveBeenCalledTimes(1);
     });
 
-    it("waits while another screen covers the confirmation, and is kept once it's back", () => {
+    it("waits while another screen covers the confirmation, and is kept once it's back", async () => {
       withSeen();
-      renderWith(routeFor('BTC', 'CARD'));
+      await renderWith(routeFor('BTC', 'CARD'));
       isFocusedMock.mockReturnValue(false);
 
       succeed();
@@ -1471,18 +1476,18 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
         }
       });
 
-      it('waits, and is kept once the app is back in the foreground', () => {
+      it('waits, and is kept once the app is back in the foreground', async () => {
         withSeen();
-        renderWith(routeFor('BTC', 'CARD'));
+        await renderWith(routeFor('BTC', 'CARD'));
 
         succeed();
         expect(outcomeShown).not.toHaveBeenCalled();
         expect(dispatchMock).not.toHaveBeenCalled();
 
         appState = 'active';
-        act(() => onAppStateChange('active'));
+        await act(() => onAppStateChange('active'));
         expect(outcomeShown).not.toHaveBeenCalled();
-        act(() => {
+        await act(() => {
           jest.advanceTimersByTime(1000);
         });
 
@@ -1491,30 +1496,30 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       });
 
       /** Past the grace period, the app lock covers the confirmation on its return. */
-      it('waits for the app lock, and is kept once the confirmation is back after the unlock', () => {
+      it('waits for the app lock, and is kept once the confirmation is back after the unlock', async () => {
         withSeen();
-        renderWith(routeFor('BTC', 'CARD'));
+        await renderWith(routeFor('BTC', 'CARD'));
         succeed();
 
         appState = 'active';
-        act(() => onAppStateChange('active'));
+        await act(() => onAppStateChange('active'));
         isFocusedMock.mockReturnValue(false);
-        act(() => {
+        await act(() => {
           jest.advanceTimersByTime(1000);
         });
         expect(outcomeShown).not.toHaveBeenCalled();
         expect(dispatchMock).not.toHaveBeenCalled();
 
         isFocusedMock.mockReturnValue(true);
-        act(() => focusAgain());
+        await act(() => focusAgain());
 
         expect(outcomeShown).toHaveBeenCalledTimes(1);
         expect(dispatchMock).toHaveBeenCalledTimes(1);
       });
 
-      it("tells the card move it's out of view, so a message keeps nothing as told", () => {
+      it("tells the card move it's out of view, so a message keeps nothing as told", async () => {
         withSeen();
-        renderWith(routeFor('BTC', 'CARD'));
+        await renderWith(routeFor('BTC', 'CARD'));
         const { isInFront } = mockCardTopUp.mock.calls[0][0] as {
           isInFront: () => boolean;
         };
@@ -1525,11 +1530,11 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       });
     });
 
-    it("isn't kept when the member left the confirmation first", () => {
+    it("isn't kept when the member left the confirmation first", async () => {
       withSeen();
-      const { unmount } = renderWith(routeFor('BTC', 'CARD'));
+      const { unmount } = await renderWith(routeFor('BTC', 'CARD'));
       isFocusedMock.mockReturnValue(false);
-      unmount();
+      await unmount();
 
       succeed();
       focusAgain();
@@ -1538,8 +1543,8 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
     });
   });
 
-  it('shows no question while no card move is held', () => {
-    renderWith(routeFor('BTC', 'CARD'));
+  it('shows no question while no card move is held', async () => {
+    await renderWith(routeFor('BTC', 'CARD'));
 
     expect(screen.queryByText(LL.CardFlow.CardBalanceTransfer.sendAnywayTitle())).toBeNull();
   });
@@ -1557,9 +1562,9 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
         dismiss,
       });
 
-    it('asks about a top-up while the last one is with support, with its amount', () => {
+    it('asks about a top-up while the last one is with support, with its amount', async () => {
       holdTopUp();
-      renderWith(routeFor('BTC', 'CARD'));
+      await renderWith(routeFor('BTC', 'CARD'));
 
       expect(screen.getByText(LL.CardFlow.CardBalanceTransfer.sendAnywayTitle())).toBeTruthy();
       expect(
@@ -1569,36 +1574,36 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       ).toBeTruthy();
     });
 
-    it('sends the held move on Send anyway', () => {
+    it('sends the held move on Send anyway', async () => {
       holdTopUp();
-      renderWith(routeFor('BTC', 'CARD'));
+      await renderWith(routeFor('BTC', 'CARD'));
 
-      fireEvent.press(screen.getByText(LL.CardFlow.CardBalanceTransfer.sendAnyway()));
+      await fireEvent.press(screen.getByText(LL.CardFlow.CardBalanceTransfer.sendAnyway()));
 
       expect(confirm).toHaveBeenCalledTimes(1);
       expect(dismiss).not.toHaveBeenCalled();
     });
 
-    it('drops the held move on Cancel, sending nothing', () => {
+    it('drops the held move on Cancel, sending nothing', async () => {
       holdTopUp();
-      renderWith(routeFor('BTC', 'CARD'));
+      await renderWith(routeFor('BTC', 'CARD'));
 
-      fireEvent.press(screen.getByText(LL.common.cancel()));
+      await fireEvent.press(screen.getByText(LL.common.cancel()));
 
       expect(dismiss).toHaveBeenCalledTimes(1);
       expect(confirm).not.toHaveBeenCalled();
       expect(mockCardTopUpExecute).not.toHaveBeenCalled();
     });
 
-    it("doesn't ask over another screen, such as the lock screen", () => {
+    it("doesn't ask over another screen, such as the lock screen", async () => {
       holdTopUp();
       mockIsScreenFocused.mockReturnValue(false);
-      renderWith(routeFor('BTC', 'CARD'));
+      await renderWith(routeFor('BTC', 'CARD'));
 
       expect(screen.queryByText(LL.CardFlow.CardBalanceTransfer.sendAnywayTitle())).toBeNull();
     });
 
-    it("asks about a move off the card when the last one can't be checked", () => {
+    it("asks about a move off the card when the last one can't be checked", async () => {
       mockCardWithdrawal.mockReturnValue({
         execute: mockCardWithdrawalExecute,
         loading: false,
@@ -1606,7 +1611,7 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
         confirm,
         dismiss,
       });
-      renderWith(routeFor('CARD', 'BTC'));
+      await renderWith(routeFor('CARD', 'BTC'));
 
       expect(
         screen.getByText(LL.CardFlow.CardBalanceTransfer.earlierTransferUnreadable()),
@@ -1625,9 +1630,9 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
           dismiss,
         });
 
-      it('names the last one by its amount and says both may go through', () => {
+      it('names the last one by its amount and says both may go through', async () => {
         holdWithdrawal();
-        renderWith(routeFor('CARD', 'BTC'));
+        await renderWith(routeFor('CARD', 'BTC'));
 
         expect(
           screen.getByText(LL.CardFlow.CardBalanceTransfer.earlierTransferUnansweredTitle()),
@@ -1641,21 +1646,25 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
         ).toBeTruthy();
       });
 
-      it('sends the last one again, and not this one, on Try the last one again', () => {
+      it('sends the last one again, and not this one, on Try the last one again', async () => {
         holdWithdrawal();
-        renderWith(routeFor('CARD', 'BTC'));
+        await renderWith(routeFor('CARD', 'BTC'));
 
-        fireEvent.press(screen.getByText(LL.CardFlow.CardBalanceTransfer.retryEarlierTransfer()));
+        await fireEvent.press(
+          screen.getByText(LL.CardFlow.CardBalanceTransfer.retryEarlierTransfer()),
+        );
 
         expect(retryEarlier).toHaveBeenCalledTimes(1);
         expect(confirm).not.toHaveBeenCalled();
       });
 
-      it('sends this one in its place on Send this one instead', () => {
+      it('sends this one in its place on Send this one instead', async () => {
         holdWithdrawal();
-        renderWith(routeFor('CARD', 'BTC'));
+        await renderWith(routeFor('CARD', 'BTC'));
 
-        fireEvent.press(screen.getByText(LL.CardFlow.CardBalanceTransfer.sendThisOneInstead()));
+        await fireEvent.press(
+          screen.getByText(LL.CardFlow.CardBalanceTransfer.sendThisOneInstead()),
+        );
 
         expect(confirm).toHaveBeenCalledTimes(1);
         expect(retryEarlier).not.toHaveBeenCalled();

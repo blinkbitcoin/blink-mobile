@@ -712,7 +712,7 @@ describe("useCardActivation's steps", () => {
 
     it('opens the way the member chose over the dashboard', async () => {
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.complete({
@@ -728,7 +728,7 @@ describe("useCardActivation's steps", () => {
 
     it('opens the chosen way over the dashboard with the activation unknown', async () => {
       answerWith(undefined);
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.complete({
@@ -745,7 +745,7 @@ describe("useCardActivation's steps", () => {
     it('opens nothing more when the completion fails', async () => {
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
       mockComplete.mockRejectedValue(new Error('Card service unavailable'));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.complete({
@@ -1358,12 +1358,12 @@ describe('useCardActivation completing with a way chosen', () => {
         answer = resolve;
       }),
     );
-    const { result, rerender } = renderHook(() =>
+    const { result, rerender } = await renderHook(() =>
       useCardActivation({ step: CardActivationStep.TopUp }),
     );
     let completing: Promise<void> = Promise.resolve();
 
-    act(() => {
+    await act(() => {
       completing = result.current.complete({
         then: { name: 'conversionDetails', params: { destination: CARD } },
       });
@@ -1375,7 +1375,7 @@ describe('useCardActivation completing with a way chosen', () => {
         setupCompletedAt: '2026-11-20T10:00:00Z',
       }),
     );
-    rerender({});
+    await rerender({});
     await act(async () => {
       answer({ data: {} });
       await completing;
@@ -1399,18 +1399,18 @@ describe('useCardActivation completing with a way chosen', () => {
         answer = resolve;
       }),
     );
-    const { result, rerender } = renderHook(() =>
+    const { result, rerender } = await renderHook(() =>
       useCardActivation({ step: CardActivationStep.TopUp }),
     );
     let completing: Promise<void> = Promise.resolve();
 
-    act(() => {
+    await act(() => {
       completing = result.current.complete({
         then: { name: 'conversionDetails', params: { destination: CARD } },
       });
     });
     mockIsFocused = false;
-    rerender({});
+    await rerender({});
     await act(async () => {
       answer({ data: {} });
       await completing;
@@ -1422,11 +1422,11 @@ describe('useCardActivation completing with a way chosen', () => {
         setupCompletedAt: '2026-11-20T10:00:00Z',
       }),
     );
-    rerender({});
+    await rerender({});
     expect(mockDispatch).not.toHaveBeenCalled();
 
     mockIsFocused = true;
-    rerender({});
+    await rerender({});
 
     expect(mockComplete).toHaveBeenCalledTimes(1);
     expect(mockDispatch).toHaveBeenCalledTimes(1);

@@ -2934,21 +2934,21 @@ describe('Last transfer choice', () => {
       isPending: false,
     });
     const screen = await renderScreen(100000, 50000);
-    const [, toRow] = screen.UNSAFE_getAllByType(WalletAmountRow);
+    const [, toRow] = walletRows();
 
-    act(() => {
-      toRow.props.onPillPress();
+    await act(() => {
+      (toRow.props.onPillPress as () => void)();
     });
-    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Btc, CARD]);
+    expect(rowCurrencies()).toEqual([WalletCurrency.Btc, CARD]);
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('wallet-toggle-button'));
+      await fireEvent.press(screen.getByTestId('wallet-toggle-button'));
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(200);
     });
 
-    expect(rowCurrencies(screen)).toEqual([CARD, WalletCurrency.Btc]);
+    expect(rowCurrencies()).toEqual([CARD, WalletCurrency.Btc]);
     expect(savedChoice().fromCurrency).toBeUndefined();
   });
 
@@ -2958,13 +2958,13 @@ describe('Last transfer choice', () => {
       isPending: false,
     });
     const screen = await renderScreen(100000, 50000);
-    const [fromRow] = screen.UNSAFE_getAllByType(WalletAmountRow);
+    const [fromRow] = walletRows();
 
-    act(() => {
-      fromRow.props.onPillPress();
+    await act(() => {
+      (fromRow.props.onPillPress as () => void)();
     });
 
-    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Usd, WalletCurrency.Btc]);
+    expect(rowCurrencies()).toEqual([WalletCurrency.Usd, WalletCurrency.Btc]);
     expect(savedChoice().fromCurrency).toBe(WalletCurrency.Usd);
   });
 
@@ -2976,9 +2976,9 @@ describe('Last transfer choice', () => {
     armMigrationConversion();
 
     const screen = await renderScreen(100000, 50000);
-    const [fromRow, toRow] = screen.UNSAFE_getAllByType(WalletAmountRow);
+    const [fromRow, toRow] = walletRows();
 
-    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Usd, WalletCurrency.Btc]);
+    expect(rowCurrencies()).toEqual([WalletCurrency.Usd, WalletCurrency.Btc]);
     expect(fromRow.props.onPillPress).toBeUndefined();
     expect(toRow.props.onPillPress).toBeUndefined();
   });
@@ -2997,30 +2997,30 @@ describe('Last transfer choice', () => {
         <ConversionDetailsScreen />
       </Wrapper>
     );
-    const screen = render(tree());
+    const screen = await render(tree());
     await waitFor(() => {
       expect(screen.getByTestId('wallet-toggle-button')).toBeTruthy();
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(100);
     });
     const pressSourcePill = () =>
       act(() => {
-        screen.UNSAFE_getAllByType(WalletAmountRow)[0].props.onPillPress();
+        (walletRows()[0].props.onPillPress as () => void)();
       });
-    pressSourcePill();
-    pressSourcePill();
-    expect(rowCurrencies(screen)).toEqual([CARD, WalletCurrency.Btc]);
+    await pressSourcePill();
+    await pressSourcePill();
+    expect(rowCurrencies()).toEqual([CARD, WalletCurrency.Btc]);
 
     mockUseTransferCard.mockReturnValue({
       card: { id: 'card-1', availableSats: 125000 },
       isPending: false,
     });
-    screen.rerender(tree());
+    await screen.rerender(tree());
     await act(async () => {
-      fireEvent.press(screen.getByTestId('convert-100%'));
+      await fireEvent.press(screen.getByTestId('convert-100%'));
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
 
@@ -3040,16 +3040,16 @@ describe('Last transfer choice', () => {
     const screen = await renderScreen(100000, 50000);
     const pressSourcePill = () =>
       act(() => {
-        screen.UNSAFE_getAllByType(WalletAmountRow)[0].props.onPillPress();
+        (walletRows()[0].props.onPillPress as () => void)();
       });
-    pressSourcePill();
-    pressSourcePill();
-    expect(rowCurrencies(screen)).toEqual([CARD, WalletCurrency.Btc]);
+    await pressSourcePill();
+    await pressSourcePill();
+    expect(rowCurrencies()).toEqual([CARD, WalletCurrency.Btc]);
 
     await act(async () => {
-      pressKeys(screen.getByTestId, ['1', '0', '0', '0']);
+      await pressKeys(screen.getByTestId, ['1', '0', '0', '0']);
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
 
@@ -3079,7 +3079,7 @@ describe('Last transfer choice', () => {
         <ConversionDetailsScreen />
       </Wrapper>
     );
-    const screen = render(tree());
+    const screen = await render(tree());
 
     await waitFor(() => {
       expect(screen.getByTestId('conversion-details-card-retry')).toBeTruthy();
@@ -3090,10 +3090,10 @@ describe('Last transfer choice', () => {
     expect(screen.queryByTestId('wallet-toggle-button')).toBeNull();
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('conversion-details-card-retry'));
+      await fireEvent.press(screen.getByTestId('conversion-details-card-retry'));
     });
     await act(async () => {
-      fireEvent.press(screen.getByTestId('conversion-details-card-retry'));
+      await fireEvent.press(screen.getByTestId('conversion-details-card-retry'));
     });
     expect(retryLookup).toHaveBeenCalledTimes(1);
 
@@ -3106,12 +3106,12 @@ describe('Last transfer choice', () => {
     await act(async () => {
       answer();
     });
-    screen.rerender(tree());
+    await screen.rerender(tree());
 
     await waitFor(() => {
       expect(screen.getByTestId('wallet-toggle-button')).toBeTruthy();
     });
-    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Btc, CARD]);
+    expect(rowCurrencies()).toEqual([WalletCurrency.Btc, CARD]);
   });
 
   it('opens the usual Transfer from Home when the card lookup failed', async () => {
@@ -3124,7 +3124,7 @@ describe('Last transfer choice', () => {
 
     const screen = await renderScreen(100000, 50000);
 
-    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Btc, WalletCurrency.Usd]);
+    expect(rowCurrencies()).toEqual([WalletCurrency.Btc, WalletCurrency.Usd]);
     expect(screen.queryByTestId('conversion-details-card-retry')).toBeNull();
   });
 
@@ -3260,7 +3260,7 @@ describe('Switching the source with the pills while the display amount is typed'
         displayCurrency: 'EUR',
       }),
     );
-    const screen = render(
+    const screen = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -3268,20 +3268,20 @@ describe('Switching the source with the pills while the display amount is typed'
     await waitFor(() => {
       expect(screen.getByPlaceholderText('€0')).toBeTruthy();
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(100);
     });
-    act(() => {
-      fireEvent(screen.getByPlaceholderText('€0'), 'focus');
+    await act(async () => {
+      await fireEvent(screen.getByPlaceholderText('€0'), 'focus');
     });
 
-    act(() => {
-      screen.UNSAFE_getAllByType(WalletAmountRow)[0].props.onPillPress();
+    await act(() => {
+      (walletRows()[0].props.onPillPress as () => void)();
     });
     await act(async () => {
-      pressKeys(screen.getByTestId, ['1', '0']);
+      await pressKeys(screen.getByTestId, ['1', '0']);
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
     await waitFor(
@@ -3291,13 +3291,13 @@ describe('Switching the source with the pills while the display amount is typed'
       { timeout: 3000 },
     );
     await act(async () => {
-      fireEvent.press(screen.getByTestId('next-button'));
+      await fireEvent.press(screen.getByTestId('next-button'));
     });
 
     const fromHalf = StyleSheet.flatten(
       screen.getByTestId('wallet-row-from').props.style as StyleProp<ViewStyle>,
     );
-    expect(fromHalf.backgroundColor).toBe(SHADED);
+    expect(fromHalf?.backgroundColor).toBe(SHADED);
     expect(screen.getByPlaceholderText('$0').props.value).toBe(formatUsdCents(1000));
     expect(mockNavigate).toHaveBeenCalledWith(
       'conversionConfirmation',
@@ -3316,7 +3316,7 @@ describe('Switching the source with the pills while the display amount is typed'
     const Wrapper = createTestWrapper(
       createGraphQLMocks({ btcBalance: 100000, usdBalance: 50000 }),
     );
-    const screen = render(
+    const screen = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -3325,7 +3325,7 @@ describe('Switching the source with the pills while the display amount is typed'
       expect(screen.getByTestId('convert-100%')).toBeTruthy();
     });
     const reviewSettles = async () => {
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(1500);
       });
       await waitFor(
@@ -3336,24 +3336,24 @@ describe('Switching the source with the pills while the display amount is typed'
       );
     };
     await act(async () => {
-      fireEvent.press(screen.getByTestId('convert-100%'));
+      await fireEvent.press(screen.getByTestId('convert-100%'));
     });
     await reviewSettles();
 
-    act(() => {
-      screen.UNSAFE_getAllByType(WalletAmountRow)[1].props.onPillPress();
+    await act(() => {
+      (walletRows()[1].props.onPillPress as () => void)();
     });
     await act(async () => {
-      fireEvent.press(screen.getByTestId('next-button'));
+      await fireEvent.press(screen.getByTestId('next-button'));
     });
     expect(mockNavigate).not.toHaveBeenCalledWith('conversionConfirmation', expect.anything());
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('convert-50%'));
+      await fireEvent.press(screen.getByTestId('convert-50%'));
     });
     await reviewSettles();
     await act(async () => {
-      fireEvent.press(screen.getByTestId('next-button'));
+      await fireEvent.press(screen.getByTestId('next-button'));
     });
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
