@@ -240,7 +240,9 @@ const useRailStatus = ({ rail, state, dispatch, endsAt }: RailStatusParams) => {
 
   /** The latest read, so a new one doesn't start the expiry's reads over. */
   const readRef = useRef(read);
-  readRef.current = read;
+  useEffect(() => {
+    readRef.current = read;
+  });
   const railState = state.rails[rail];
   const isAwaitingExpiryRead = railState.kind === 'expired' && !railState.isConfirmed;
   const awaitedExpiresAt = isAwaitingExpiryRead ? railState.intent.expiresAt : undefined;

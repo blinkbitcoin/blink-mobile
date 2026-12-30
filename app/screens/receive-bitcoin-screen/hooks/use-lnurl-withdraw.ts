@@ -1,7 +1,7 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { isHttpsUrl } from '@app/utils/lnurl';
 import fetch from 'cross-fetch';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Alert } from 'react-native';
 
 import type { ReceiveDestination } from '../../send-bitcoin-screen/payment-destination/index.types';
@@ -30,7 +30,9 @@ export const useLnurlWithdraw = (pr: LnurlWithdrawablePr | null | undefined) => 
    *  the screen still offers it: one replaced meanwhile, by an amount change, or no
    *  longer offered, as a card deposit once a payment reached it, sends nothing. */
   const prRef = useRef(pr);
-  prRef.current = pr;
+  useEffect(() => {
+    prRef.current = pr;
+  });
   const scannedInvoice = lightningInvoiceOf(pr);
 
   const receiveViaNFC = useCallback(
