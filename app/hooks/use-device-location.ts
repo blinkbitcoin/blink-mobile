@@ -58,8 +58,7 @@ type SyncedInputs = {
 };
 
 type PhoneParse =
-  | { country: CountryCode; error?: undefined }
-  | { country: undefined; error: unknown };
+  { country: CountryCode; error?: undefined } | { country: undefined; error: unknown };
 
 /** Pure: the logging and cache write for the result happen in an effect. */
 const parseUserPhone = (userPhone: string): PhoneParse => {

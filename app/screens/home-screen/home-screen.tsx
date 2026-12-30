@@ -805,10 +805,7 @@ export const HomeScreen: React.FC = () => {
   );
 
   type Target =
-    | 'scanningQRCode'
-    | 'sendBitcoinDestination'
-    | 'receiveBitcoin'
-    | 'conversionDetails';
+    'scanningQRCode' | 'sendBitcoinDestination' | 'receiveBitcoin' | 'conversionDetails';
   type IconNamesType = keyof typeof icons;
 
   type HomeButton = {

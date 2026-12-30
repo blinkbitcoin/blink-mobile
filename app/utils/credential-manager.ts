@@ -11,8 +11,7 @@ export const CredentialError = {
 export type CredentialError = (typeof CredentialError)[keyof typeof CredentialError];
 
 export type CredentialSaveResult =
-  | { success: true }
-  | { success: false; error: CredentialError; cause?: unknown };
+  { success: true } | { success: false; error: CredentialError; cause?: unknown };
 
 /** The codes the patched native module rejects a save with, after the exception's class
  *  (patches/react-native-credentials-manager@0.9.1.patch): its message is the provider's,

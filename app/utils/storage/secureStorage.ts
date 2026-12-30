@@ -25,9 +25,7 @@ import { AUTH_TOKEN_KEYCHAIN_SLOT } from './stored-names';
  * "the read failed" — see readActiveToken.
  */
 export type ActiveTokenRead =
-  | { status: 'found'; token: string }
-  | { status: 'absent' }
-  | { status: 'failed'; err: unknown };
+  { status: 'found'; token: string } | { status: 'absent' } | { status: 'failed'; err: unknown };
 
 /**
  * The outcome of a session-profiles read, with "nothing stored" kept distinct

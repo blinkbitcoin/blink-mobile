@@ -1,10 +1,5 @@
 export type SecuritySignalKey =
-  | 'cloudBackup'
-  | 'manualBackup'
-  | 'appLock'
-  | 'hideBalance'
-  | 'twoFactor'
-  | 'emailVerified';
+  'cloudBackup' | 'manualBackup' | 'appLock' | 'hideBalance' | 'twoFactor' | 'emailVerified';
 
 export type SecuritySignalDescriptor = {
   key: SecuritySignalKey;

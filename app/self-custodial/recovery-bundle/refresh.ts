@@ -56,8 +56,7 @@ export type RefreshBundleParams = {
 };
 
 export type RefreshBundleResult =
-  | { success: true; state: RecoveryBundleState }
-  | { success: false; error: unknown };
+  { success: true; state: RecoveryBundleState } | { success: false; error: unknown };
 
 /**
  * True when a saved bundle covers the latest known wallet change and is
