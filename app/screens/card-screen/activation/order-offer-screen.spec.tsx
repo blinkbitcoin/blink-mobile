@@ -4,7 +4,7 @@ import { CardOrderOfferScreen } from '@app/screens/card-screen/activation/order-
 import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
-import { ContextForScreen } from '../../helper';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
 jest.mock('@react-native-community/blur', () => ({
   BlurView: 'BlurView',
