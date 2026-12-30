@@ -491,7 +491,9 @@ describe('ReceiveScreen — content', () => {
 
     await renderScreen();
 
-    expect(mockUsePaidDismiss).toHaveBeenLastCalledWith(PaymentRequestState.Converting);
+    expect(mockUsePaidDismiss).toHaveBeenLastCalledWith(PaymentRequestState.Converting, {
+      isConversion: true,
+    });
     const { page0, page1 } = qrPages();
     expect(page0.converting).toBe(true);
     expect(page1.converting).toBe(true);
@@ -564,7 +566,9 @@ describe('ReceiveScreen — content', () => {
 
     await renderScreen();
 
-    expect(mockUsePaidDismiss).toHaveBeenLastCalledWith(PaymentRequestState.Paid);
+    expect(mockUsePaidDismiss).toHaveBeenLastCalledWith(PaymentRequestState.Paid, {
+      isConversion: true,
+    });
     const { page0, page1 } = qrPages();
     expect(page0.completed).toBe(true);
     expect(page1.completed).toBe(true);
