@@ -225,7 +225,7 @@ describe('CardDashboardScreen', () => {
     it('shows the card once the activation read stalled, as before the flow', async () => {
       setupMocks({ activation: { isWaiting: true, isReadStalled: true } });
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
@@ -240,7 +240,7 @@ describe('CardDashboardScreen', () => {
     it('waits for the activation before showing the card', async () => {
       setupMocks({ activation: { isWaiting: true } });
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
@@ -255,7 +255,7 @@ describe('CardDashboardScreen', () => {
     it('sends a member still in the activation on to their step', async () => {
       setupMocks({ activation: { isPending: true } });
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
@@ -268,7 +268,7 @@ describe('CardDashboardScreen', () => {
     });
 
     it('opens for a member whose activation is done', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,

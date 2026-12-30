@@ -1,4 +1,5 @@
-import { MockedProvider, type MockedResponse } from '@apollo/client/testing';
+import type { MockedResponse } from '@apollo/client/testing';
+import { MockedProvider } from '@apollo/client/testing/react';
 import { createCache } from '@app/graphql/cache';
 import {
   CardActivationCompleteDocument,
@@ -126,9 +127,12 @@ const waitPast = (ms: number) =>
 
 describe('useCardActivation on the Apollo cache', () => {
   it('stays complete when an older step update answers after the completion', async () => {
-    const { result } = renderHook(() => useCardActivation({ step: CardActivationStep.TopUp }), {
-      wrapper: Wrapper,
-    });
+    const { result } = await renderHook(
+      () => useCardActivation({ step: CardActivationStep.TopUp }),
+      {
+        wrapper: Wrapper,
+      },
+    );
     await waitFor(() => expect(result.current.isPending).toBe(true));
 
     await act(async () => {
@@ -144,7 +148,7 @@ describe('useCardActivation on the Apollo cache', () => {
   });
 
   it('stays complete when an older read of the activation answers after the completion', async () => {
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ isOtherScreenOpen }: { isOtherScreenOpen: boolean }) => ({
         topUp: useCardActivation(),
         other: useCardActivation({ skip: !isOtherScreenOpen }),
@@ -156,7 +160,7 @@ describe('useCardActivation on the Apollo cache', () => {
     );
     await waitFor(() => expect(result.current.topUp.isPending).toBe(true));
 
-    rerender({ isOtherScreenOpen: true });
+    await rerender({ isOtherScreenOpen: true });
     await act(async () => {
       await result.current.topUp.complete();
     });

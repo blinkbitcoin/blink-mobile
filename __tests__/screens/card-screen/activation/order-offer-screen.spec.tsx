@@ -41,7 +41,7 @@ jest.mock('@app/hooks/use-card-activation', () => ({
 }));
 
 const renderScreen = async () => {
-  const screen = render(
+  const screen = await render(
     <ContextForScreen>
       <CardOrderOfferScreen />
     </ContextForScreen>,
@@ -79,7 +79,7 @@ describe('CardOrderOfferScreen', () => {
     const [, orderButton] = getAllByText('Order physical card');
 
     await act(async () => {
-      fireEvent.press(orderButton);
+      await fireEvent.press(orderButton);
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('orderCardScreen');
@@ -89,7 +89,7 @@ describe('CardOrderOfferScreen', () => {
     const { getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Skip for now'));
+      await fireEvent.press(getByText('Skip for now'));
     });
 
     expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.OfferOtherWay);

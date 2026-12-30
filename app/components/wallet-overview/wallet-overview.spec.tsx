@@ -262,7 +262,7 @@ describe('WalletOverview', () => {
     });
 
     it('reads no activation for accounts without a card', async () => {
-      renderOverview({ accounts: walletsFixture });
+      await renderOverview({ accounts: walletsFixture });
       await flushEffects();
 
       expect(mockUseCardActivation).toHaveBeenLastCalledWith({ skip: true });

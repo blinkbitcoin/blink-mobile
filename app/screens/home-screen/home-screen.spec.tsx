@@ -2543,13 +2543,13 @@ describe('HomeScreen card account', () => {
     ];
     mockHomeCardBalanceSats = 50_000;
 
-    const { getByTestId } = renderHome();
+    const { getByTestId } = await renderHome();
     await flushEffects();
 
     const cardBalance = getByTestId('card-balance', { includeHiddenElements: true });
     expect(cardBalance.props.children).toBe('50,000 SAT');
     await act(async () => {
-      fireEvent.press(cardBalance);
+      await fireEvent.press(cardBalance);
     });
     expect(mockResumeCardActivation).toHaveBeenCalledTimes(1);
   });

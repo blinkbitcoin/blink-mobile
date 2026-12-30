@@ -1,4 +1,3 @@
-import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { CardActivationStep } from '@app/graphql/generated';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { CardCreatePinScreen } from '@app/screens/card-screen/pin-screens/card-create-pin-screen';
@@ -9,6 +8,26 @@ import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
 const mockNavigate = jest.fn();
 const mockAddListener = jest.fn();
+
+/** The button is composite, so it is wrapped in a host element that carries the props the
+ *  screen hands it; the real button still renders inside. */
+jest.mock('@app/components/atomic/blink-primary-button', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual('@app/components/atomic/blink-primary-button');
+  return {
+    ...actual,
+    BlinkPrimaryButton: (props: Record<string, unknown>) =>
+      ReactActual.createElement(
+        'View',
+        { testID: 'mock-blink-primary-button', componentProps: props },
+        ReactActual.createElement(actual.BlinkPrimaryButton, props),
+      ),
+  };
+});
+
+/** Props the screen handed its primary button, read off its host stand-in. */
+const primaryButtonProps = () =>
+  screen.getByTestId('mock-blink-primary-button').props.componentProps;
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
@@ -37,11 +56,11 @@ import { toastShow } from '@app/utils/toast';
 
 const enterMatchingPins = async () => {
   for (let entry = 0; entry < 2; entry += 1) {
-    fireEvent.press(screen.getByTestId('NumericKey-5'));
-    fireEvent.press(screen.getByTestId('NumericKey-8'));
-    fireEvent.press(screen.getByTestId('NumericKey-2'));
+    await fireEvent.press(screen.getByTestId('NumericKey-5'));
+    await fireEvent.press(screen.getByTestId('NumericKey-8'));
+    await fireEvent.press(screen.getByTestId('NumericKey-2'));
     await act(async () => {
-      fireEvent.press(screen.getByTestId('NumericKey-9'));
+      await fireEvent.press(screen.getByTestId('NumericKey-9'));
     });
   }
 };
@@ -299,7 +318,7 @@ describe('CardCreatePinScreen', () => {
 
   describe('completion flow', () => {
     it('stands for the PIN step of the card activation', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <CardCreatePinScreen />
         </ContextForScreen>,
@@ -434,7 +453,7 @@ describe('CardCreatePinScreen', () => {
             finishMoveOn = resolve;
           }),
       );
-      render(
+      await render(
         <ContextForScreen>
           <CardCreatePinScreen />
         </ContextForScreen>,
@@ -443,14 +462,14 @@ describe('CardCreatePinScreen', () => {
       await enterMatchingPins();
 
       await act(async () => {
-        screen.UNSAFE_getByType(BlinkPrimaryButton).props.onPress();
+        primaryButtonProps().onPress();
       });
 
       expect(mockMoveOn).toHaveBeenCalledTimes(1);
-      expect(screen.UNSAFE_getByType(BlinkPrimaryButton).props.loading).toBe(true);
+      expect(primaryButtonProps().loading).toBe(true);
 
       await act(async () => {
-        screen.UNSAFE_getByType(BlinkPrimaryButton).props.onPress();
+        primaryButtonProps().onPress();
       });
 
       expect(mockUpdatePin).toHaveBeenCalledTimes(1);
@@ -463,7 +482,7 @@ describe('CardCreatePinScreen', () => {
 
     /** Moving on is held while something covers the screen. */
     it('only moves on when the member confirms again after the PIN was set', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <CardCreatePinScreen />
         </ContextForScreen>,
@@ -472,10 +491,10 @@ describe('CardCreatePinScreen', () => {
       await enterMatchingPins();
 
       await act(async () => {
-        screen.UNSAFE_getByType(BlinkPrimaryButton).props.onPress();
+        primaryButtonProps().onPress();
       });
       await act(async () => {
-        screen.UNSAFE_getByType(BlinkPrimaryButton).props.onPress();
+        primaryButtonProps().onPress();
       });
 
       expect(mockUpdatePin).toHaveBeenCalledTimes(1);
@@ -485,7 +504,7 @@ describe('CardCreatePinScreen', () => {
 
     it('lets the member confirm again after the PIN failed to set', async () => {
       mockUpdatePin.mockResolvedValueOnce(false);
-      render(
+      await render(
         <ContextForScreen>
           <CardCreatePinScreen />
         </ContextForScreen>,
@@ -494,14 +513,14 @@ describe('CardCreatePinScreen', () => {
       await enterMatchingPins();
 
       await act(async () => {
-        screen.UNSAFE_getByType(BlinkPrimaryButton).props.onPress();
+        primaryButtonProps().onPress();
       });
 
       expect(mockMoveOn).not.toHaveBeenCalled();
-      expect(screen.UNSAFE_getByType(BlinkPrimaryButton).props.loading).toBe(false);
+      expect(primaryButtonProps().loading).toBe(false);
 
       await act(async () => {
-        screen.UNSAFE_getByType(BlinkPrimaryButton).props.onPress();
+        primaryButtonProps().onPress();
       });
 
       expect(mockUpdatePin).toHaveBeenCalledTimes(2);

@@ -187,48 +187,48 @@ describe('useCardActivation', () => {
   beforeEach(resetMocks);
 
   describe('reading the activation', () => {
-    it("leaves an open activation at a step this build doesn't know unknown", () => {
+    it("leaves an open activation at a step this build doesn't know unknown", async () => {
       answerWith(dataWith({ step: 'WALLET' as CardActivationStep }));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       expect(result.current.isPending).toBe(false);
       expect(result.current.isComplete).toBe(false);
       expect(result.current.place).toBeUndefined();
     });
 
-    it('keeps a completed activation complete whatever step it ended on', () => {
+    it('keeps a completed activation complete whatever step it ended on', async () => {
       answerWith(
         dataWith({
           step: 'WALLET' as CardActivationStep,
           setupCompletedAt: '2026-11-20T10:00:00Z',
         }),
       );
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       expect(result.current.isComplete).toBe(true);
       expect(result.current.place).toBe('DONE');
     });
 
-    it('reads nothing without a session, or when asked to skip', () => {
+    it('reads nothing without a session, or when asked to skip', async () => {
       answerWith(undefined);
       mockUseIsAuthed.mockReturnValue(false);
-      renderHook(() => useCardActivation());
+      await renderHook(() => useCardActivation());
 
       expect(mockUseCardActivationQuery).toHaveBeenLastCalledWith(
         expect.objectContaining({ skip: true }),
       );
 
       mockUseIsAuthed.mockReturnValue(true);
-      renderHook(() => useCardActivation({ skip: true }));
+      await renderHook(() => useCardActivation({ skip: true }));
 
       expect(mockUseCardActivationQuery).toHaveBeenLastCalledWith(
         expect.objectContaining({ skip: true }),
       );
     });
 
-    it('asks the network on every mount', () => {
+    it('asks the network on every mount', async () => {
       answerWith(undefined);
-      renderHook(() => useCardActivation());
+      await renderHook(() => useCardActivation());
 
       expect(mockUseCardActivationQuery).toHaveBeenCalledWith({
         skip: false,
@@ -238,17 +238,17 @@ describe('useCardActivation', () => {
       });
     });
 
-    it('waits while the first read is out', () => {
+    it('waits while the first read is out', async () => {
       answerWith(undefined, true);
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       expect(result.current.isWaiting).toBe(true);
       expect(result.current.isPending).toBe(false);
     });
 
-    it('leaves the activation unknown when the member has none', () => {
+    it('leaves the activation unknown when the member has none', async () => {
       answerWith(dataWith({ hasActivation: false }));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       expect(result.current.isWaiting).toBe(false);
       expect(result.current.isPending).toBe(false);
@@ -256,17 +256,17 @@ describe('useCardActivation', () => {
       expect(result.current.place).toBeUndefined();
     });
 
-    it('places a member mid-activation past the steps they took', () => {
+    it('places a member mid-activation past the steps they took', async () => {
       answerWith(dataWith({ cards: [physicalCard, virtualCard] }));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       expect(result.current.isPending).toBe(true);
       expect(result.current.place).toBe(CardActivationStep.Pin);
     });
 
-    it('reads the PIN from the newest card, the one the app shows', () => {
+    it('reads the PIN from the newest card, the one the app shows', async () => {
       answerWith(dataWith({ step: CardActivationStep.Pin, cards: [virtualCardWithPin] }));
-      const withPin = renderHook(() => useCardActivation());
+      const withPin = await renderHook(() => useCardActivation());
 
       expect(withPin.result.current.place).toBe(CardActivationStep.OfferOtherWay);
 
@@ -276,7 +276,7 @@ describe('useCardActivation', () => {
           cards: [physicalCard, virtualCardWithPin],
         }),
       );
-      const orderedSince = renderHook(() => useCardActivation());
+      const orderedSince = await renderHook(() => useCardActivation());
 
       expect(orderedSince.result.current.place).toBe(CardActivationStep.Pin);
     });
@@ -284,7 +284,7 @@ describe('useCardActivation', () => {
     /** blink-card keeps the dead row newest first and refuses it a PIN, so reading it
      *  would hold the member on a PIN step no card can take. */
     for (const status of [CardStatus.Failed, CardStatus.Canceled]) {
-      it(`resumes past a ${status} newest physical card, on the valid virtual card`, () => {
+      it(`resumes past a ${status} newest physical card, on the valid virtual card`, async () => {
         const deadPhysical = { ...physicalCard, id: 'card-dead', status };
         answerWith(
           dataWith({
@@ -292,7 +292,7 @@ describe('useCardActivation', () => {
             cards: [deadPhysical, virtualCardWithPin],
           }),
         );
-        const { result } = renderHook(() => useCardActivation());
+        const { result } = await renderHook(() => useCardActivation());
 
         expect(result.current.place).toBe(CardActivationStep.OfferOtherWay);
 
@@ -302,20 +302,20 @@ describe('useCardActivation', () => {
         );
       });
 
-      it(`still asks for the PIN of a virtual card under a ${status} physical one`, () => {
+      it(`still asks for the PIN of a virtual card under a ${status} physical one`, async () => {
         const deadPhysical = { ...physicalCard, id: 'card-dead', status };
         answerWith(dataWith({ step: CardActivationStep.Pin, cards: [deadPhysical, virtualCard] }));
-        const { result } = renderHook(() => useCardActivation());
+        const { result } = await renderHook(() => useCardActivation());
 
         expect(result.current.place).toBe(CardActivationStep.Pin);
       });
     }
 
     for (const status of [CardStatus.Failed, CardStatus.Canceled]) {
-      it(`leaves an open activation unknown when its only card is ${status}`, () => {
+      it(`leaves an open activation unknown when its only card is ${status}`, async () => {
         const deadPhysical = { ...physicalCard, id: 'card-dead', status };
         answerWith(dataWith({ step: CardActivationStep.Pin, cards: [deadPhysical] }));
-        const { result } = renderHook(() => useCardActivation());
+        const { result } = await renderHook(() => useCardActivation());
 
         expect(result.current.isPending).toBe(false);
         expect(result.current.place).toBeUndefined();
@@ -325,25 +325,25 @@ describe('useCardActivation', () => {
       });
     }
 
-    it('leaves an open activation unknown before the member has any card', () => {
+    it('leaves an open activation unknown before the member has any card', async () => {
       answerWith(dataWith({ step: CardActivationStep.Pin, cards: [] }));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       expect(result.current.isPending).toBe(false);
       expect(result.current.place).toBeUndefined();
     });
 
-    it('keeps a completed activation complete with no card left', () => {
+    it('keeps a completed activation complete with no card left', async () => {
       answerWith(dataWith({ setupCompletedAt: '2026-11-20T00:00:00Z', cards: [] }));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       expect(result.current.isComplete).toBe(true);
       expect(result.current.place).toBe('DONE');
     });
 
-    it('is complete once the setup has a date', () => {
+    it('is complete once the setup has a date', async () => {
       answerWith(dataWith({ setupCompletedAt: '2026-11-20T00:00:00Z' }));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       expect(result.current.isComplete).toBe(true);
       expect(result.current.isPending).toBe(false);
@@ -352,41 +352,41 @@ describe('useCardActivation', () => {
   });
 
   describe('resume', () => {
-    it("opens the screen of the member's place", () => {
+    it("opens the screen of the member's place", async () => {
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
-      act(() => result.current.resume());
+      await act(() => result.current.resume());
 
       expect(mockNavigate).toHaveBeenCalledWith('cardActivationTopUpScreen');
     });
 
-    it('opens the dashboard with the activation unknown', () => {
+    it('opens the dashboard with the activation unknown', async () => {
       answerWith(undefined);
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
-      act(() => result.current.resume());
+      await act(() => result.current.resume());
 
       expect(mockNavigate).toHaveBeenCalledWith('cardDashboardScreen');
     });
   });
 
   describe('redirect', () => {
-    it("replaces only the asking screen with the member's place", () => {
+    it("replaces only the asking screen with the member's place", async () => {
       answerWith(dataWith({ step: CardActivationStep.OfferOtherWay, cards: [virtualCardWithPin] }));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
-      act(() => result.current.redirect());
+      await act(() => result.current.redirect());
 
       expect(mockReplace).toHaveBeenCalledWith('cardActivationOrderOfferScreen');
       expect(mockDispatch).not.toHaveBeenCalled();
     });
 
-    it('sends the member once, however often it is asked', () => {
+    it('sends the member once, however often it is asked', async () => {
       answerWith(dataWith());
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
-      act(() => {
+      await act(() => {
         result.current.redirect();
         result.current.redirect();
       });
@@ -394,11 +394,11 @@ describe('useCardActivation', () => {
       expect(mockReplace).toHaveBeenCalledTimes(1);
     });
 
-    it('falls back to the dashboard with the activation unknown', () => {
+    it('falls back to the dashboard with the activation unknown', async () => {
       answerWith(undefined);
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
-      act(() => result.current.redirect());
+      await act(() => result.current.redirect());
 
       expect(mockReplace).toHaveBeenCalledWith('cardDashboardScreen');
       expect(mockDispatch).not.toHaveBeenCalled();
@@ -412,7 +412,7 @@ describe("useCardActivation's steps", () => {
   describe('moveOn', () => {
     it('keeps a skipped step under the next one', async () => {
       answerWith(dataWith());
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.moveOn(CardActivationStep.Activated);
@@ -428,7 +428,7 @@ describe("useCardActivation's steps", () => {
 
     it('counts what the member just did before the cards are read again', async () => {
       answerWith(dataWith({ step: CardActivationStep.Pin }));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.moveOn(CardActivationStep.Pin, { isPinSet: true });
@@ -444,7 +444,7 @@ describe("useCardActivation's steps", () => {
 
     it('falls back to the dashboard with the activation unknown', async () => {
       answerWith(undefined);
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.moveOn(CardActivationStep.Activated);
@@ -455,17 +455,17 @@ describe("useCardActivation's steps", () => {
 
     it('waits for the first read before moving on from a step skipped meanwhile', async () => {
       answerWith(undefined, true);
-      const { result, rerender } = renderHook(() => useCardActivation());
+      const { result, rerender } = await renderHook(() => useCardActivation());
       let moving: Promise<void> = Promise.resolve();
 
-      act(() => {
+      await act(() => {
         moving = result.current.moveOn(CardActivationStep.Activated);
       });
       expect(mockDispatch).not.toHaveBeenCalled();
       expect(mockReplace).not.toHaveBeenCalled();
 
       answerWith(dataWith());
-      rerender({});
+      await rerender({});
       await act(async () => {
         await moving;
       });
@@ -481,10 +481,10 @@ describe("useCardActivation's steps", () => {
 
     it('goes on through the activation after a PIN set while the first read is out', async () => {
       answerWith(undefined, true);
-      const { result, rerender } = renderHook(() => useCardActivation());
+      const { result, rerender } = await renderHook(() => useCardActivation());
       let moving: Promise<void> = Promise.resolve();
 
-      act(() => {
+      await act(() => {
         moving = result.current.moveOn(
           CardActivationStep.Pin,
           { isPinSet: true },
@@ -494,7 +494,7 @@ describe("useCardActivation's steps", () => {
       expect(mockNavigate).not.toHaveBeenCalled();
 
       answerWith(dataWith({ step: CardActivationStep.Pin }));
-      rerender({});
+      await rerender({});
       await act(async () => {
         await moving;
       });
@@ -513,7 +513,7 @@ describe("useCardActivation's steps", () => {
       ['complete', dataWith({ setupCompletedAt: '2026-11-20T10:00:00Z' })],
     ])('goes back to the card settings with the activation %s', async (_, data) => {
       answerWith(data);
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.moveOn(
@@ -529,15 +529,15 @@ describe("useCardActivation's steps", () => {
 
     it('stays wherever the member went when they left before the read answered', async () => {
       answerWith(undefined, true);
-      const { result, rerender } = renderHook(() => useCardActivation());
+      const { result, rerender } = await renderHook(() => useCardActivation());
       let moving: Promise<void> = Promise.resolve();
 
-      act(() => {
+      await act(() => {
         moving = result.current.moveOn(CardActivationStep.Activated);
       });
       mockIsFocused = false;
       answerWith(dataWith());
-      rerender({});
+      await rerender({});
       await act(async () => {
         await moving;
       });
@@ -560,7 +560,7 @@ describe("useCardActivation's steps", () => {
 
     it('shows the confirmation with the steps the order settled gone', async () => {
       answerWith(dataWith());
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.showOrderPlaced(orderPlaced);
@@ -573,7 +573,7 @@ describe("useCardActivation's steps", () => {
 
     it('replaces the order with the confirmation with the activation unknown', async () => {
       answerWith(undefined);
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.showOrderPlaced(orderPlaced);
@@ -584,7 +584,7 @@ describe("useCardActivation's steps", () => {
 
     it('replaces the order with the confirmation once the activation is complete', async () => {
       answerWith(dataWith({ setupCompletedAt: '2026-11-20T10:00:00Z' }));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.showOrderPlaced(orderPlaced);
@@ -596,16 +596,16 @@ describe("useCardActivation's steps", () => {
 
     it('waits for the first read before showing the confirmation', async () => {
       answerWith(undefined, true);
-      const { result, rerender } = renderHook(() => useCardActivation());
+      const { result, rerender } = await renderHook(() => useCardActivation());
       let showing: Promise<void> = Promise.resolve();
 
-      act(() => {
+      await act(() => {
         showing = result.current.showOrderPlaced(orderPlaced);
       });
       expect(mockReplace).not.toHaveBeenCalled();
 
       answerWith(dataWith());
-      rerender({});
+      await rerender({});
       await act(async () => {
         await showing;
       });
@@ -618,7 +618,7 @@ describe("useCardActivation's steps", () => {
     it('shows nothing once the member left the order', async () => {
       answerWith(dataWith());
       mockIsFocused = false;
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.showOrderPlaced(orderPlaced);
@@ -632,7 +632,7 @@ describe("useCardActivation's steps", () => {
   describe('complete', () => {
     it('completes the activation and opens the dashboard alone', async () => {
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.complete();
@@ -650,7 +650,7 @@ describe("useCardActivation's steps", () => {
     it('stays on the step and says why when the completion fails', async () => {
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
       mockComplete.mockRejectedValue(new Error('Card service unavailable'));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.complete();
@@ -666,7 +666,7 @@ describe("useCardActivation's steps", () => {
     it('falls back to a generic message for a failure without one', async () => {
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
       mockComplete.mockRejectedValue('offline');
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.complete();
@@ -685,7 +685,7 @@ describe("useCardActivation's steps", () => {
       'leaves no flow screen behind the dashboard with the activation %s',
       async (_, isReading) => {
         answerWith(undefined, isReading);
-        const { result } = renderHook(() => useCardActivation());
+        const { result } = await renderHook(() => useCardActivation());
 
         await act(async () => {
           await result.current.complete();
@@ -710,7 +710,7 @@ describe("useCardActivation's steps", () => {
           answer = resolve;
         }),
       );
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         const first = result.current.complete();
@@ -724,7 +724,7 @@ describe("useCardActivation's steps", () => {
     });
 
     it.each([
-      ['closed the flow', (leave: { unmount: () => void }) => leave.unmount()],
+      ['closed the flow', (leave: { unmount: () => Promise<void> }) => leave.unmount()],
       [
         'opened another screen over the step',
         () => {
@@ -741,14 +741,14 @@ describe("useCardActivation's steps", () => {
             answer = resolve;
           }),
         );
-        const hook = renderHook(() => useCardActivation());
+        const hook = await renderHook(() => useCardActivation());
         let completing: Promise<void> = Promise.resolve();
 
-        act(() => {
+        await act(() => {
           completing = hook.result.current.complete();
         });
         mockIsFocused = false;
-        leaveStep(hook);
+        await leaveStep(hook);
         await act(async () => {
           answer({ data: {} });
           await completing;
@@ -768,7 +768,9 @@ describe("useCardActivation's steps", () => {
         }),
       );
       mockIsFocused = false;
-      const { result } = renderHook(() => useCardActivation({ step: CardActivationStep.TopUp }));
+      const { result } = await renderHook(() =>
+        useCardActivation({ step: CardActivationStep.TopUp }),
+      );
       mockIsFocused = true;
 
       await act(async () => {
@@ -785,7 +787,7 @@ describe("useCardActivation's steps", () => {
 
     it("leaves once when the completion's answer comes back as a read", async () => {
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
-      const { result, rerender } = renderHook(() =>
+      const { result, rerender } = await renderHook(() =>
         useCardActivation({ step: CardActivationStep.TopUp }),
       );
 
@@ -799,16 +801,16 @@ describe("useCardActivation's steps", () => {
           setupCompletedAt: '2026-11-20T10:00:00Z',
         }),
       );
-      rerender({});
+      await rerender({});
 
       expect(mockComplete).toHaveBeenCalledTimes(1);
       expect(mockDispatch).toHaveBeenCalledTimes(1);
     });
 
-    it('tells while the completion is out', () => {
+    it('tells while the completion is out', async () => {
       mockIsCompleting = true;
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       expect(result.current.isCompleting).toBe(true);
     });
@@ -821,9 +823,9 @@ describe("useCardActivation's steps", () => {
       setupCompletedAt: null,
     };
 
-    it("writes the answer of a step update onto the member's account", () => {
+    it("writes the answer of a step update onto the member's account", async () => {
       answerWith(dataWith());
-      renderHook(() => useCardActivation());
+      await renderHook(() => useCardActivation());
       const cache = fakeCache();
 
       mockStepUpdateOptions?.update(cache, {
@@ -841,9 +843,9 @@ describe("useCardActivation's steps", () => {
       });
     });
 
-    it("writes the answer of the completion onto the member's account", () => {
+    it("writes the answer of the completion onto the member's account", async () => {
       answerWith(dataWith());
-      renderHook(() => useCardActivation());
+      await renderHook(() => useCardActivation());
       const cache = fakeCache();
       const completed = { ...activation, setupCompletedAt: '2026-11-24T00:00:00Z' };
 
@@ -856,9 +858,9 @@ describe("useCardActivation's steps", () => {
       );
     });
 
-    it('writes nothing without an answer or an account', () => {
+    it('writes nothing without an answer or an account', async () => {
       answerWith(undefined);
-      renderHook(() => useCardActivation());
+      await renderHook(() => useCardActivation());
       const cache = fakeCache();
 
       mockStepUpdateOptions?.update(cache, { data: null });
@@ -872,38 +874,38 @@ describe("useCardActivation's steps", () => {
   });
 
   describe('a step screen in front', () => {
-    it("brings the member's step to the screen they are on", () => {
+    it("brings the member's step to the screen they are on", async () => {
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
-      renderHook(() => useCardActivation({ step: CardActivationStep.OfferOtherWay }));
+      await renderHook(() => useCardActivation({ step: CardActivationStep.OfferOtherWay }));
 
       expect(mockUpdateStep).toHaveBeenCalledWith({
         variables: { input: { step: CardActivationStep.OfferOtherWay } },
       });
     });
 
-    it("leaves the step alone when it already is the screen's", () => {
+    it("leaves the step alone when it already is the screen's", async () => {
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
-      renderHook(() => useCardActivation({ step: CardActivationStep.TopUp }));
+      await renderHook(() => useCardActivation({ step: CardActivationStep.TopUp }));
 
       expect(mockUpdateStep).not.toHaveBeenCalled();
       expect(mockDispatch).not.toHaveBeenCalled();
     });
 
-    it('sends the member on from a step already behind them', () => {
+    it('sends the member on from a step already behind them', async () => {
       answerWith(dataWith({ cards: [physicalCard, virtualCard] }));
-      renderHook(() => useCardActivation({ step: CardActivationStep.Activated }));
+      await renderHook(() => useCardActivation({ step: CardActivationStep.Activated }));
 
       expect(mockUpdateStep).not.toHaveBeenCalled();
       expect(mockReplace).toHaveBeenCalledWith('cardCreatePinScreen');
     });
 
-    it('does nothing while the screen is not in front', () => {
+    it('does nothing while the screen is not in front', async () => {
       mockIsFocused = false;
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
-      renderHook(() => useCardActivation({ step: CardActivationStep.OfferOtherWay }));
+      await renderHook(() => useCardActivation({ step: CardActivationStep.OfferOtherWay }));
 
       answerWith(dataWith({ cards: [physicalCard, virtualCard] }));
-      renderHook(() => useCardActivation({ step: CardActivationStep.Activated }));
+      await renderHook(() => useCardActivation({ step: CardActivationStep.Activated }));
 
       expect(mockUpdateStep).not.toHaveBeenCalled();
       expect(mockReplace).not.toHaveBeenCalled();
@@ -917,16 +919,16 @@ describe("useCardActivation's steps", () => {
           answer = resolve;
         }),
       );
-      const { result, rerender } = renderHook(() =>
+      const { result, rerender } = await renderHook(() =>
         useCardActivation({ step: CardActivationStep.TopUp }),
       );
       let completing: Promise<void> = Promise.resolve();
 
-      act(() => {
+      await act(() => {
         completing = result.current.complete();
       });
       mockIsFocused = false;
-      rerender({});
+      await rerender({});
       await act(async () => {
         answer({ data: {} });
         await completing;
@@ -938,11 +940,11 @@ describe("useCardActivation's steps", () => {
           setupCompletedAt: '2026-11-20T10:00:00Z',
         }),
       );
-      rerender({});
+      await rerender({});
       expect(mockDispatch).not.toHaveBeenCalled();
 
       mockIsFocused = true;
-      rerender({});
+      await rerender({});
       await act(async () => {
         await result.current.complete();
       });
@@ -955,17 +957,17 @@ describe("useCardActivation's steps", () => {
       ]);
     });
 
-    it('does nothing out of the flow', () => {
+    it('does nothing out of the flow', async () => {
       answerWith(dataWith({ setupCompletedAt: '2026-11-20T00:00:00Z' }));
-      renderHook(() => useCardActivation({ step: CardActivationStep.Pin }));
+      await renderHook(() => useCardActivation({ step: CardActivationStep.Pin }));
 
       expect(mockUpdateStep).not.toHaveBeenCalled();
       expect(mockDispatch).not.toHaveBeenCalled();
     });
 
-    it('does nothing for a screen that is no step', () => {
+    it('does nothing for a screen that is no step', async () => {
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
-      renderHook(() => useCardActivation());
+      await renderHook(() => useCardActivation());
 
       expect(mockUpdateStep).not.toHaveBeenCalled();
       expect(mockDispatch).not.toHaveBeenCalled();
@@ -976,7 +978,7 @@ describe("useCardActivation's steps", () => {
       mockUpdateStep.mockRejectedValue(failure);
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
 
-      const { rerender } = renderHook(() =>
+      const { rerender } = await renderHook(() =>
         useCardActivation({ step: CardActivationStep.OfferOtherWay }),
       );
       await act(async () => {});
@@ -984,9 +986,9 @@ describe("useCardActivation's steps", () => {
       expect(mockRecordAppError).toHaveBeenCalledWith(failure);
 
       mockIsFocused = false;
-      rerender({});
+      await rerender({});
       mockIsFocused = true;
-      rerender({});
+      await rerender({});
       await act(async () => {});
 
       expect(mockUpdateStep).toHaveBeenCalledTimes(2);
@@ -1000,14 +1002,14 @@ describe("useCardActivation's steps", () => {
         }),
       );
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
-      const { rerender } = renderHook(() =>
+      const { rerender } = await renderHook(() =>
         useCardActivation({ step: CardActivationStep.OfferOtherWay }),
       );
 
       mockIsFocused = false;
-      rerender({});
+      await rerender({});
       mockIsFocused = true;
-      rerender({});
+      await rerender({});
       await act(async () => {
         answer({ data: {} });
       });
@@ -1045,10 +1047,10 @@ describe('useCardActivation with a first read that gives no answer', () => {
 
   it('stops waiting in time, asks the read again and tells the member', async () => {
     answerWith(undefined, true);
-    const { result } = renderHook(() => useCardActivation());
+    const { result } = await renderHook(() => useCardActivation());
     let moving: Promise<void> = Promise.resolve();
 
-    act(() => {
+    await act(() => {
       moving = result.current.moveOn(CardActivationStep.Pin, { isPinSet: true });
     });
     await act(async () => {
@@ -1073,10 +1075,10 @@ describe('useCardActivation with a first read that gives no answer', () => {
 
   it('moves on once, when the member tries again after the late answer', async () => {
     answerWith(undefined, true);
-    const { result, rerender } = renderHook(() => useCardActivation());
+    const { result, rerender } = await renderHook(() => useCardActivation());
     let moving: Promise<void> = Promise.resolve();
 
-    act(() => {
+    await act(() => {
       moving = result.current.moveOn(CardActivationStep.Pin, { isPinSet: true });
     });
     await act(async () => {
@@ -1084,7 +1086,7 @@ describe('useCardActivation with a first read that gives no answer', () => {
       await moving;
     });
     answerWith(dataWith({ step: CardActivationStep.Pin }));
-    rerender({});
+    await rerender({});
     expect(mockDispatch).not.toHaveBeenCalled();
 
     await act(async () => {
@@ -1100,10 +1102,10 @@ describe('useCardActivation with a first read that gives no answer', () => {
 
   it('tells nothing once the member left before the wait ran out', async () => {
     answerWith(undefined, true);
-    const { result } = renderHook(() => useCardActivation());
+    const { result } = await renderHook(() => useCardActivation());
     let moving: Promise<void> = Promise.resolve();
 
-    act(() => {
+    await act(() => {
       moving = result.current.moveOn(CardActivationStep.Activated);
     });
     mockIsFocused = false;
@@ -1121,10 +1123,10 @@ describe('useCardActivation with a first read that gives no answer', () => {
     const failure = new Error('Network request failed');
     mockRefetch.mockRejectedValue(failure);
     answerWith(undefined, true);
-    const { result } = renderHook(() => useCardActivation());
+    const { result } = await renderHook(() => useCardActivation());
     let moving: Promise<void> = Promise.resolve();
 
-    act(() => {
+    await act(() => {
       moving = result.current.moveOn(CardActivationStep.Activated);
     });
     await act(async () => {
@@ -1137,10 +1139,10 @@ describe('useCardActivation with a first read that gives no answer', () => {
 
   it('keeps the order placed and shows its confirmation once the member tries again', async () => {
     answerWith(undefined, true);
-    const { result, rerender } = renderHook(() => useCardActivation());
+    const { result, rerender } = await renderHook(() => useCardActivation());
     let showing: Promise<void> = Promise.resolve();
 
-    act(() => {
+    await act(() => {
       showing = result.current.showOrderPlaced(orderPlaced);
     });
     await act(async () => {
@@ -1153,7 +1155,7 @@ describe('useCardActivation with a first read that gives no answer', () => {
     expect(mockDispatch).not.toHaveBeenCalled();
 
     answerWith(dataWith());
-    rerender({});
+    await rerender({});
     await act(async () => {
       await result.current.showOrderPlaced(orderPlaced);
     });
@@ -1167,7 +1169,7 @@ describe('useCardActivation with a first read that gives no answer', () => {
    *  no step: the read itself says when it stalled. */
   it('says the first read stalled once it gives no answer in time, and asks it again', async () => {
     answerWith(undefined, true);
-    const { result, rerender } = renderHook(() => useCardActivation());
+    const { result, rerender } = await renderHook(() => useCardActivation());
     expect(result.current.isReadStalled).toBe(false);
 
     await act(async () => {
@@ -1183,15 +1185,15 @@ describe('useCardActivation with a first read that gives no answer', () => {
     expect(mockRefetch).toHaveBeenCalledTimes(1);
 
     answerWith(dataWith());
-    rerender({});
+    await rerender({});
     expect(result.current.isReadStalled).toBe(false);
   });
 
   it("reads again on a step's retry, telling the member", async () => {
     answerWith(undefined, true);
-    const { result } = renderHook(() => useCardActivation());
+    const { result } = await renderHook(() => useCardActivation());
 
-    act(() => result.current.retryRead());
+    await act(() => result.current.retryRead());
 
     expect(mockRefetch).toHaveBeenCalledTimes(1);
     expect(mockToastShow).toHaveBeenCalledWith({
@@ -1213,16 +1215,16 @@ describe('useCardActivation completing with no account read', () => {
         answer = resolve;
       }),
     );
-    const { result, rerender } = renderHook(() =>
+    const { result, rerender } = await renderHook(() =>
       useCardActivation({ step: CardActivationStep.TopUp }),
     );
     let completing: Promise<void> = Promise.resolve();
 
-    act(() => {
+    await act(() => {
       completing = result.current.complete();
     });
     mockIsFocused = false;
-    rerender({});
+    await rerender({});
     await act(async () => {
       answer({ data: {} });
       await completing;
@@ -1230,7 +1232,7 @@ describe('useCardActivation completing with no account read', () => {
     expect(mockDispatch).not.toHaveBeenCalled();
 
     mockIsFocused = true;
-    rerender({});
+    await rerender({});
     expect(mockDispatch).toHaveBeenCalledTimes(1);
 
     await act(async () => {

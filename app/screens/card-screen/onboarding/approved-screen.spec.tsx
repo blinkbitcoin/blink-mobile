@@ -200,7 +200,7 @@ describe('CardApprovedScreen', () => {
   });
 
   it('stands for the first step of the card activation', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <CardApprovedScreen />
       </ContextForScreen>,
@@ -259,7 +259,7 @@ describe('CardApprovedScreen', () => {
     });
 
     it('stays while no way has been taken yet', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <CardApprovedScreen />
         </ContextForScreen>,
@@ -275,7 +275,7 @@ describe('CardApprovedScreen', () => {
     it('sends a member with a physical card on, rather than offering a second order', async () => {
       mockHasPhysicalCard = true;
 
-      render(
+      await render(
         <ContextForScreen>
           <CardApprovedScreen />
         </ContextForScreen>,
@@ -289,7 +289,7 @@ describe('CardApprovedScreen', () => {
     it('sends a member whose activation is done on', async () => {
       mockIsActivationComplete = true;
 
-      render(
+      await render(
         <ContextForScreen>
           <CardApprovedScreen />
         </ContextForScreen>,

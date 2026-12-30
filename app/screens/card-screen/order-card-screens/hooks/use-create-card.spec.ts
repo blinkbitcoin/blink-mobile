@@ -91,8 +91,8 @@ describe('useCreateCard', () => {
     });
   });
 
-  it('reads the cards and the activation again once the order lands', () => {
-    renderHook(() => useCreateCard());
+  it('reads the cards and the activation again once the order lands', async () => {
+    await renderHook(() => useCreateCard());
 
     expect(mockUseCardCreateMutation).toHaveBeenCalledWith({
       refetchQueries: ['card', 'cardActivation'],
