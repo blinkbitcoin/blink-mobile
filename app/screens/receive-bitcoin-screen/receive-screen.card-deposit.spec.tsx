@@ -391,7 +391,7 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
     expect(share).toHaveBeenCalledWith({ message: `bitcoin:${ADDRESS}?amount=0.000001` });
   });
 
-  const retryCases: Array<[CardCollateralDepositMethod, string, boolean]> = [
+  const retryCases: [CardCollateralDepositMethod, string, boolean][] = [
     [CardCollateralDepositMethod.Onchain, Invoice.OnChain, true],
     [CardCollateralDepositMethod.Lightning, Invoice.Lightning, false],
   ];

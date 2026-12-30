@@ -270,7 +270,7 @@ describe('QRView', () => {
     expect(getByTestId('tertiary-button')).toBeTruthy();
   });
 
-  const expiredCases: Array<[InvoiceType, string, string]> = [
+  const expiredCases: [InvoiceType, string, string][] = [
     [Invoice.Lightning, 'Invoice expired', 'Regenerate'],
     [Invoice.OnChain, 'Address expired', 'Regenerate address'],
   ];
