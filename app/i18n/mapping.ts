@@ -1,5 +1,5 @@
-import '@formatjs/intl-getcanonicallocales/polyfill';
-import '@formatjs/intl-locale/polyfill';
+import '@formatjs/intl-getcanonicallocales/polyfill.js';
+import '@formatjs/intl-locale/polyfill.js';
 import '@formatjs/intl-numberformat/polyfill-force.js';
 import '@formatjs/intl-relativetimeformat/polyfill';
 
