@@ -1,0 +1,48 @@
+# Vetted osv-scanner suppressions for transitive advisories that cannot be
+# lifted within their major or are build/test-only tools never shipped in the
+# app. Mirrors pnpm-workspace.yaml's auditConfig.ignoreGhsas plus dev-only
+# transitive dependencies in Jest / React Native CLI / xcode.
+
+[[IgnoredVulns]]
+id = "GHSA-qr28-fpjm-wq7f"
+reason = "decode-uri-component <=0.5.0 via js-lnurl > query-string 6 (CJS require); fixed 0.5.1 is ESM-only and breaks LNURL parsing. Accepted in pnpm-workspace.yaml auditConfig.ignoreGhsas."
+
+[[IgnoredVulns]]
+id = "GHSA-f88m-g3jw-g9cj"
+reason = "sharp 0.32 bundled libvips/libheif/librsvg; dev-only splash generator (react-native-bootsplash), never shipped in the app. Fixed 0.35 pulls LGPL-3.0. Accepted in pnpm-workspace.yaml."
+
+[[IgnoredVulns]]
+id = "GHSA-rgj7-g3m4-5g8c"
+reason = "sharp 0.32 bundled libvips/libheif/librsvg; dev-only splash generator (react-native-bootsplash), never shipped in the app. Fixed 0.35 pulls LGPL-3.0. Accepted in pnpm-workspace.yaml."
+
+[[IgnoredVulns]]
+id = "GHSA-wq5f-xc86-pv6w"
+reason = "sharp 0.32 bundled libvips/libheif/librsvg; dev-only splash generator (react-native-bootsplash), never shipped in the app. Fixed 0.35 pulls LGPL-3.0. Accepted in pnpm-workspace.yaml."
+
+[[IgnoredVulns]]
+id = "GHSA-4528-x5fx-h6hg"
+reason = "joi 17.12.3 via @react-native-community/cli-config 21.1.2 (dev CLI config validation only, never shipped in the app); no patched 17.x release compatible without major bump."
+
+[[IgnoredVulns]]
+id = "GHSA-6h2x-m376-mqjq"
+reason = "joi 17.12.3 via @react-native-community/cli-config 21.1.2 (dev CLI config validation only, never shipped in the app); no patched 17.x release compatible without major bump."
+
+[[IgnoredVulns]]
+id = "GHSA-2883-xcg3-v3hh"
+reason = "js-yaml 3.14.1 via @istanbuljs/load-nyc-config (Jest coverage runner, dev-only, never shipped in the app); js-yaml 4.x is a breaking major."
+
+[[IgnoredVulns]]
+id = "GHSA-52cp-r559-cp3m"
+reason = "js-yaml 3.14.1 via @istanbuljs/load-nyc-config (Jest coverage runner, dev-only, never shipped in the app); js-yaml 4.x is a breaking major."
+
+[[IgnoredVulns]]
+id = "GHSA-5p4m-2wfm-xmqj"
+reason = "js-yaml 3.14.1 via @istanbuljs/load-nyc-config (Jest coverage runner, dev-only, never shipped in the app); js-yaml 4.x is a breaking major."
+
+[[IgnoredVulns]]
+id = "GHSA-w5hq-g745-h8pq"
+reason = "uuid 7.0.3 via xcode 3.0.1 (react-native-asset / config-plugins build-time pbxproj helper, never shipped in the app)."
+
+[[IgnoredVulns]]
+id = "GHSA-rwwr-mcmf-whxp"
+reason = "plist 3.1.0 via react-native-asset / xcode 3.0.1 (build-time iOS plist/pbxproj helper, never shipped in the app); patched 5.0.1 is two majors ahead."

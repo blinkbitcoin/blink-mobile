@@ -1,1 +1,1 @@
-export { AccountTypeSelectionScreen } from "./account-type-selection"
+export { AccountTypeSelectionScreen } from './account-type-selection';

@@ -1,0 +1,44 @@
+diff --git a/android/build.gradle b/android/build.gradle
+index c496f8b..cdbd3a6 100644
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -16,7 +16,7 @@ def _minSdkVersion      = safeExtGet('minSdkVersion', 21)
+ buildscript {
+     repositories {
+         google()
+-        jcenter()
++        mavenCentral()
+     }
+     dependencies {
+         classpath("com.android.tools.build:gradle:7.3.1")
+@@ -43,7 +43,7 @@ android {
+ repositories {
+     mavenLocal()
+     google()
+-    jcenter()
++    mavenCentral()
+     maven {
+         // All of React Native (JS, Obj-C sources, Android binaries) is installed from npm
+         url "$rootDir/../node_modules/react-native/android"
+diff --git a/android/src/main/java/com/github/amarcruz/rntextsize/RNTextSizeModule.java b/android/src/main/java/com/github/amarcruz/rntextsize/RNTextSizeModule.java
+index 088c294..5745b1c 100644
+--- a/android/src/main/java/com/github/amarcruz/rntextsize/RNTextSizeModule.java
++++ b/android/src/main/java/com/github/amarcruz/rntextsize/RNTextSizeModule.java
+@@ -21,7 +21,6 @@ import com.facebook.react.bridge.ReadableMap;
+ import com.facebook.react.bridge.ReadableType;
+ import com.facebook.react.bridge.WritableArray;
+ import com.facebook.react.bridge.WritableMap;
+-import com.facebook.react.uimanager.DisplayMetricsHolder;
+ 
+ import java.io.IOException;
+ import java.util.ArrayList;
+@@ -433,7 +432,8 @@ class RNTextSizeModule extends ReactContextBaseJavaModule {
+      */
+     @SuppressWarnings("deprecation")
+     private float getCurrentDensity() {
+-        return DisplayMetricsHolder.getWindowDisplayMetrics().density;
++        // React Native 0.88 removed the window metrics holder; read the same density from Android.
++        return mReactContext.getResources().getDisplayMetrics().density;
+     }
+ 
+     private static final String[] FILE_EXTENSIONS = {".ttf", ".otf"};

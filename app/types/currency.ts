@@ -6,30 +6,30 @@
  * screen both account types reach does not depend on either adapter.
  */
 export type DisplayCurrencyEntry = {
-  id: string
-  flag: string
-  name: string
-  symbol: string
-  fractionDigits: number
-}
+  id: string;
+  flag: string;
+  name: string;
+  symbol: string;
+  fractionDigits: number;
+};
 
 /**
  * A place the currency list can come from — the port both account types implement.
  * The Breez feed for a self-custodial account, the backend's `currencyList` otherwise.
  */
 export type CurrencyListSource = {
-  currencies: readonly DisplayCurrencyEntry[]
+  currencies: readonly DisplayCurrencyEntry[];
   /** Whether this source has finished trying. An empty list that has settled means the
    *  picker should say so rather than spin. */
-  hasSettled: boolean
-}
+  hasSettled: boolean;
+};
 
-const NO_CURRENCIES: readonly DisplayCurrencyEntry[] = Object.freeze([])
+const NO_CURRENCIES: readonly DisplayCurrencyEntry[] = Object.freeze([]);
 
 export const noCurrencyListSource: CurrencyListSource = Object.freeze({
   currencies: NO_CURRENCIES,
   hasSettled: true,
-})
+});
 
 /**
  * Every currency any of the lists carries, in preference order: where two lists name the
@@ -56,19 +56,19 @@ export const noCurrencyListSource: CurrencyListSource = Object.freeze({
 export const mergeCurrencyLists = (
   ...lists: (readonly DisplayCurrencyEntry[])[]
 ): readonly DisplayCurrencyEntry[] => {
-  const populated = lists.filter((list) => list.length > 0)
-  const [first, ...rest] = populated
-  if (!first) return NO_CURRENCIES
+  const populated = lists.filter((list) => list.length > 0);
+  const [first, ...rest] = populated;
+  if (!first) return NO_CURRENCIES;
 
-  const seen = new Set(first.map((entry) => entry.id.toUpperCase()))
+  const seen = new Set(first.map((entry) => entry.id.toUpperCase()));
   const additions = rest.flatMap((list) =>
     list.filter((entry) => {
-      const code = entry.id.toUpperCase()
-      if (seen.has(code)) return false
-      seen.add(code)
-      return true
+      const code = entry.id.toUpperCase();
+      if (seen.has(code)) return false;
+      seen.add(code);
+      return true;
     }),
-  )
+  );
 
-  return additions.length > 0 ? [...first, ...additions] : first
-}
+  return additions.length > 0 ? [...first, ...additions] : first;
+};

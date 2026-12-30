@@ -1,31 +1,28 @@
-import React from "react"
-import { Pressable, View } from "react-native"
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text } from '@rn-vui/themed';
+import { Pressable, View } from 'react-native';
 
-import { makeStyles, Text } from "@rn-vui/themed"
+import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 
-import { radius } from "@app/rne-theme/radius"
-import { testProps } from "@app/utils/testProps"
-import { fonts } from "@app/rne-theme/fonts"
-
-import { GaloyIcon, IconNamesType } from "../atomic/galoy-icon"
-
-const DEFAULT_ICON_SIZE = 20
+const DEFAULT_ICON_SIZE = 20;
 
 export type OptionCard<Key extends string = string> = {
-  key: Key
-  icon: IconNamesType
+  key: Key;
+  icon: IconNamesType;
   /** Per-card icon render size in px; falls back to the 20px default. */
-  iconSize?: number
-  title: string
-  description: string
-  testID?: string
-}
+  iconSize?: number;
+  title: string;
+  description: string;
+  testID?: string;
+};
 
 type OptionCardGroupProps<Key extends string> = {
-  options: OptionCard<Key>[]
-  selectedKey: Key | null
-  onSelect: (key: Key) => void
-}
+  options: OptionCard<Key>[];
+  selectedKey: Key | null;
+  onSelect: (key: Key) => void;
+};
 
 /** A row of mutually exclusive cards (icon, title, description); tapping one selects it.
  *  Generic over the key union so callers get their own type back from onSelect. */
@@ -34,13 +31,13 @@ export const OptionCardGroup = <Key extends string>({
   selectedKey,
   onSelect,
 }: OptionCardGroupProps<Key>) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
   return (
     <View style={styles.grid}>
       {options.map((option) => {
-        const isSelected = selectedKey === option.key
-        const cardTestProps = option.testID ? testProps(option.testID) : {}
+        const isSelected = selectedKey === option.key;
+        const cardTestProps = option.testID ? testProps(option.testID) : {};
 
         return (
           <Pressable
@@ -50,32 +47,32 @@ export const OptionCardGroup = <Key extends string>({
             {...cardTestProps}
           >
             <View style={styles.iconContainer}>
-              <GaloyIcon name={option.icon} size={option.iconSize ?? DEFAULT_ICON_SIZE} />
+              <BlinkIcon name={option.icon} size={option.iconSize ?? DEFAULT_ICON_SIZE} />
             </View>
             <Text style={styles.cardTitle}>{option.title}</Text>
             <Text style={styles.cardDescription}>{option.description}</Text>
           </Pressable>
-        )
+        );
       })}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   grid: {
-    flexDirection: "row",
+    flexDirection: 'row',
     gap: 10,
   },
   card: {
     flex: 1,
-    maxWidth: "50%",
+    maxWidth: '50%',
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
     borderWidth: 1,
-    borderColor: "transparent",
+    borderColor: 'transparent',
     paddingHorizontal: 14,
     paddingVertical: 30,
-    alignItems: "center",
+    alignItems: 'center',
     gap: 10,
   },
   cardSelected: {
@@ -85,20 +82,20 @@ const useStyles = makeStyles(({ colors }) => ({
   iconContainer: {
     width: 32,
     height: 32,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   cardTitle: {
     fontSize: 14,
     fontFamily: fonts.bold,
     lineHeight: 20,
     color: colors.textOnBackground,
-    textAlign: "center",
+    textAlign: 'center',
   },
   cardDescription: {
     fontSize: 12,
     lineHeight: 18,
     color: colors.textMuted,
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));

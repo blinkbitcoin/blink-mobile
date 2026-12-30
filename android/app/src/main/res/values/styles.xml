@@ -6,7 +6,7 @@
         <item name="android:windowBackground">@color/windowBackgroundColor</item>
     </style>
 
-    <!-- BootTheme should inherit from Theme.BootSplash or Theme.BootSplash.EdgeToEdge -->
+    <!-- BootTheme inherits from Theme.BootSplash, which is edge-to-edge since react-native-bootsplash 7 -->
     <style name="BootTheme" parent="Theme.BootSplash">
         <item name="bootSplashBackground">@color/bootsplash_background</item>
         <item name="bootSplashLogo">@drawable/bootsplash_logo</item>

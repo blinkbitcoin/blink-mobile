@@ -1,4 +1,4 @@
-import { PixelRatio } from "react-native"
+import { PixelRatio } from 'react-native';
 
 /**
  * How far text may follow the OS text-size setting. Blink has no text-size control of its
@@ -14,7 +14,7 @@ import { PixelRatio } from "react-native"
  * It sits apart from the theme it feeds so that reading the ceiling never means building
  * the theme: components that only need the number would otherwise pull the whole thing in.
  */
-export const MAX_FONT_SIZE_MULTIPLIER = 1.4
+export const MAX_FONT_SIZE_MULTIPLIER = 1.4;
 
 /**
  * How far a box that holds text has to grow to keep holding it: the OS scale, capped the
@@ -24,4 +24,4 @@ export const MAX_FONT_SIZE_MULTIPLIER = 1.4
  * was drawn with, at every OS setting.
  */
 export const cappedFontScale = (): number =>
-  Math.min(PixelRatio.getFontScale(), MAX_FONT_SIZE_MULTIPLIER)
+  Math.min(PixelRatio.getFontScale(), MAX_FONT_SIZE_MULTIPLIER);

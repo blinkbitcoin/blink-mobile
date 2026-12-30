@@ -11,14 +11,13 @@ export const buildMigrationProofChallenge = ({
   sparkPubkey,
   timestamp,
 }: {
-  custodialAccountId: string
-  sparkPubkey: string
+  custodialAccountId: string;
+  sparkPubkey: string;
   /** Unix SECONDS. The server rejects anything more than ten minutes either side. */
-  timestamp: number
-}): string => `migrate:${custodialAccountId}-${sparkPubkey}-${timestamp}`
+  timestamp: number;
+}): string => `migrate:${custodialAccountId}-${sparkPubkey}-${timestamp}`;
 
 /** Milliseconds per second, for the Unix-seconds timestamp the proof is stamped with. */
-const MILLISECONDS_PER_SECOND = 1000
+const MILLISECONDS_PER_SECOND = 1000;
 
-export const currentProofTimestamp = (): number =>
-  Math.floor(Date.now() / MILLISECONDS_PER_SECOND)
+export const currentProofTimestamp = (): number => Math.floor(Date.now() / MILLISECONDS_PER_SECOND);

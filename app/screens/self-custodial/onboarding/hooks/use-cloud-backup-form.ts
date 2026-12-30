@@ -1,53 +1,54 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useI18nContext } from '@app/i18n/i18n-react';
 
-import { useFocusEffect } from "@react-navigation/native"
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useMemo, useState } from 'react';
 
-import { useI18nContext } from "@app/i18n/i18n-react"
-
-import { validateCloudBackupForm } from "../cloud-backup-validation"
+import { validateCloudBackupForm } from '../cloud-backup-validation';
 
 export const useCloudBackupForm = () => {
-  const { LL } = useI18nContext()
-  const [isEncrypted, setIsEncrypted] = useState(false)
-  const [password, setPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
-  const [passwordTouched, setPasswordTouched] = useState(false)
-  const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false)
+  const { LL } = useI18nContext();
+  const [isEncrypted, setIsEncrypted] = useState(false);
+  const [password, setPasswordValue] = useState('');
+  const [confirmPassword, setConfirmPasswordValue] = useState('');
+  const [passwordTouched, setPasswordTouched] = useState(false);
+  const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       return () => {
-        setPassword("")
-        setConfirmPassword("")
-        setPasswordTouched(false)
-        setConfirmPasswordTouched(false)
-      }
+        setPasswordValue('');
+        setConfirmPasswordValue('');
+        setPasswordTouched(false);
+        setConfirmPasswordTouched(false);
+      };
     }, []),
-  )
+  );
 
   const toggleEncryption = useCallback(() => {
-    setIsEncrypted((prev) => !prev)
-    setPassword("")
-    setConfirmPassword("")
-    setPasswordTouched(false)
-    setConfirmPasswordTouched(false)
-  }, [])
+    setIsEncrypted((prev) => !prev);
+    setPasswordValue('');
+    setConfirmPasswordValue('');
+    setPasswordTouched(false);
+    setConfirmPasswordTouched(false);
+  }, []);
 
   const markPasswordTouched = useCallback(() => {
-    setPasswordTouched(true)
-  }, [])
+    setPasswordTouched(true);
+  }, []);
 
   const markConfirmPasswordTouched = useCallback(() => {
-    setConfirmPasswordTouched(true)
-  }, [])
+    setConfirmPasswordTouched(true);
+  }, []);
 
-  useEffect(() => {
-    if (!password) setPasswordTouched(false)
-  }, [password])
+  const setPassword = useCallback((value: string) => {
+    setPasswordValue(value);
+    if (!value) setPasswordTouched(false);
+  }, []);
 
-  useEffect(() => {
-    if (!confirmPassword) setConfirmPasswordTouched(false)
-  }, [confirmPassword])
+  const setConfirmPassword = useCallback((value: string) => {
+    setConfirmPasswordValue(value);
+    if (!value) setConfirmPasswordTouched(false);
+  }, []);
 
   const { shouldShowPasswordError, shouldShowConfirmPasswordError, isValid } = useMemo(
     () =>
@@ -59,14 +60,14 @@ export const useCloudBackupForm = () => {
         confirmPasswordTouched,
       }),
     [isEncrypted, password, confirmPassword, passwordTouched, confirmPasswordTouched],
-  )
+  );
 
   const passwordError = shouldShowPasswordError
     ? LL.BackupScreen.CloudBackup.passwordTooShort()
-    : undefined
+    : undefined;
   const confirmPasswordError = shouldShowConfirmPasswordError
     ? LL.BackupScreen.CloudBackup.passwordMismatch()
-    : undefined
+    : undefined;
 
   return {
     isEncrypted,
@@ -80,5 +81,5 @@ export const useCloudBackupForm = () => {
     passwordError,
     confirmPasswordError,
     isValid,
-  }
-}
+  };
+};

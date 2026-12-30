@@ -1,60 +1,63 @@
-import * as React from "react"
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { ScrollView } from "react-native-gesture-handler"
-import { type ViewShotRef } from "react-native-view-shot"
-import { useFragment } from "@apollo/client"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloyInfo } from "@app/components/atomic/galoy-info"
-import { HiddenBalancePlaceholder } from "@app/components/hidden-balance-placeholder/hidden-balance-placeholder"
-import { NoteInput } from "@app/components/note-input"
-import { TransactionDate } from "@app/components/transaction-date"
-import { DeepPartialObject } from "@app/components/transaction-item/index.types"
-import { useActiveWallet } from "@app/hooks/use-active-wallet"
-import { useResolveTransactionAccount } from "@app/hooks/use-resolve-transaction-account"
+import * as React from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScrollView } from 'react-native-gesture-handler';
+import type { ViewShotRef } from 'react-native-view-shot';
+import { useFragment } from '@apollo/client/react';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
+import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
+import { NoteInput } from '@app/components/note-input';
+import { TransactionDate } from '@app/components/transaction-date';
+import type { DeepPartialObject } from '@app/components/transaction-item/index.types';
+import { useDevScenario } from '@app/config/dev-scenario';
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
+import { useResolveTransactionAccount } from '@app/hooks/use-resolve-transaction-account';
 import {
-  SettlementVia,
-  TransactionFragment,
+  type SettlementVia,
+  type TransactionFragment,
   TransactionFragmentDoc,
+  TxDirection,
+  TxStatus,
   useTransactionListForDefaultAccountLazyQuery,
   useHomeAuthedQuery,
   WalletCurrency,
-} from "@app/graphql/generated"
-import { useHideAmount } from "@app/graphql/hide-amount-context"
-import { useAppConfig, useClipboard, useTransactionSeenState } from "@app/hooks"
-import { useScreenshot } from "@app/hooks/use-screenshot"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { TranslationFunctions } from "@app/i18n/i18n-types"
-import { useSelfCustodialTransactionFragments } from "@app/self-custodial/hooks/use-self-custodial-transaction-fragments"
-import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
-import { toWalletAmount } from "@app/types/amounts"
-import { NO_TRANSACTIONS, PaymentType } from "@app/types/transaction"
-import { RouteProp, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+} from '@app/graphql/generated';
+import { useHideAmount } from '@app/graphql/hide-amount-context';
+import { useAppConfig, useClipboard, useTransactionSeenState } from '@app/hooks';
+import { useScreenshot } from '@app/hooks/use-screenshot';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
+import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
+import { toWalletAmount } from '@app/types/amounts';
+import { NO_TRANSACTIONS, PaymentType } from '@app/types/transaction';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { Screen } from "@app/components/screen"
-import type { RootStackParamList } from "../../navigation/stack-param-lists"
-import { testProps } from "@app/utils/testProps"
-import { toastShow } from "@app/utils/toast"
+import { Screen } from '@app/components/screen';
+import type { RootStackParamList } from '../../navigation/stack-param-lists';
+import { testProps } from '@app/utils/testProps';
+import { toastShow } from '@app/utils/toast';
 import {
   AdvancedDetails,
-  AdvancedDetailsValues,
+  type AdvancedDetailsValues,
   hasAdvancedDetails,
-} from "./advanced-details"
-import { DetailHeader } from "./detail-header"
-import { DetailCard, DetailRow } from "./detail-row"
-import { formatTimeToMempool, timeToMempool } from "./format-time"
-import { TransactionReceipt } from "./transaction-receipt"
+} from './advanced-details';
+import { DetailHeader } from './detail-header';
+import { DetailCard, DetailRow } from './detail-row';
+import { formatTimeToMempool, timeToMempool } from './format-time';
+import { TransactionReceipt } from './transaction-receipt';
 import {
   canShareReceipt,
   messageOf,
   receiptContentOf,
   shareUnavailableMessage,
   showsMessage,
-} from "./transaction-receipt-content"
+} from './transaction-receipt-content';
 
 /** The Type row: the rail the payment settled on, in the user's language. */
 export const typeDisplay = (
@@ -62,114 +65,158 @@ export const typeDisplay = (
   LL: TranslationFunctions,
   selfCustodialPaymentType?: PaymentType,
 ): string => {
-  if (selfCustodialPaymentType === PaymentType.Spark) return LL.common.spark()
+  if (selfCustodialPaymentType === PaymentType.Spark) return LL.common.spark();
 
   switch (instance?.__typename) {
-    case "SettlementViaOnChain":
-      return LL.common.onchain()
-    case "SettlementViaLn":
-      return LL.common.lightning()
-    case "SettlementViaIntraLedger":
-      return LL.common.intraledger()
+    case 'SettlementViaOnChain':
+      return LL.common.onchain();
+    case 'SettlementViaLn':
+      return LL.common.lightning();
+    case 'SettlementViaIntraLedger':
+      return LL.common.intraledger();
     default:
-      return LL.common.unknown()
+      return LL.common.unknown();
   }
-}
+};
 
 type Props = {
-  route: RouteProp<RootStackParamList, "transactionDetail">
-}
+  route: RouteProp<RootStackParamList, 'transactionDetail'>;
+};
 
-const NOTE_TO_SELF_MAX_LENGTH = 140
-const EMPTY_VALUE = "-"
+const NOTE_TO_SELF_MAX_LENGTH = 140;
+const EMPTY_VALUE = '-';
 
 export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const insets = useSafeAreaInsets()
+  } = useTheme();
+  const insets = useSafeAreaInsets();
 
-  const viewRef = React.useRef<ViewShotRef>(null)
-  const { isTakingScreenshot, captureAndShare } = useScreenshot(viewRef)
+  const viewRef = React.useRef<ViewShotRef>(null);
+  const { isTakingScreenshot, captureAndShare } = useScreenshot(viewRef);
   // Not saved yet: the note to self lives only while the screen is open
-  const [noteToSelf, setNoteToSelf] = React.useState("")
+  const [noteToSelf, setNoteToSelf] = React.useState('');
 
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { hideAmount, toggleHideAmount } = useHideAmount()
-  const { formatMoneyAmount, formatCurrency } = useDisplayCurrency()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { hideAmount, toggleHideAmount } = useHideAmount();
+  const { formatMoneyAmount, formatCurrency } = useDisplayCurrency();
   const {
-    appConfig: { galoyInstance },
-  } = useAppConfig()
-  const { txid } = route.params
+    appConfig: { blinkInstance },
+  } = useAppConfig();
+  const { txid } = route.params;
 
-  const { data: homeData } = useHomeAuthedQuery({ fetchPolicy: "cache-only" })
+  const { data: homeData } = useHomeAuthedQuery({ fetchPolicy: 'cache-only' });
 
   // Back steps back one screen; Close leaves the whole stack for Home
-  const closeToHome = () => navigation.popToTop()
+  const closeToHome = () => navigation.popToTop();
 
-  const { data: tx } = useFragment<TransactionFragment>({
+  const { data: rawTx } = useFragment<TransactionFragment>({
     fragment: TransactionFragmentDoc,
-    fragmentName: "Transaction",
+    fragmentName: 'Transaction',
     from: {
-      __typename: "Transaction",
+      __typename: 'Transaction',
       id: txid,
     },
-  })
+  });
+
+  const tx = React.useMemo<TransactionFragment>(() => {
+    if (rawTx?.direction) return rawTx as TransactionFragment;
+    if (__DEV__ && txid.startsWith('dev-splash')) {
+      return {
+        __typename: 'Transaction',
+        id: txid,
+        direction: TxDirection.Receive,
+        status: TxStatus.Success,
+        createdAt: 1_765_000_000,
+        memo: null,
+        settlementAmount: 1000,
+        settlementCurrency: WalletCurrency.Btc,
+        settlementDisplayAmount: '1.00',
+        settlementDisplayCurrency: 'USD',
+        settlementDisplayFee: '0.00',
+        settlementFee: 0,
+        settlementPrice: {
+          __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit',
+          base: 100000,
+          offset: 6,
+          currencyUnit: 'USDCENT',
+          formattedAmount: '0.10',
+        },
+        initiationVia: {
+          __typename: 'InitiationViaLn',
+          paymentHash: 'dev-splash-hash',
+          paymentRequest: '',
+        },
+        settlementVia: {
+          __typename: 'SettlementViaLn',
+          preImage: null,
+        },
+      } as TransactionFragment;
+    }
+    return rawTx as TransactionFragment;
+  }, [rawTx, txid]);
 
   const [refetch] = useTransactionListForDefaultAccountLazyQuery({
-    fetchPolicy: "network-only",
-  })
-  const [timer, setTimer] = React.useState<number>(0)
+    fetchPolicy: 'network-only',
+  });
+  const [timer, setTimer] = React.useState<number>(0);
 
-  const { LL, locale } = useI18nContext()
-  const { isSelfCustodial } = useActiveWallet()
-  const { allTransactions: selfCustodialAllTransactions } = useSelfCustodialWallet()
-  const { copyToClipboard } = useClipboard()
+  const { LL, locale } = useI18nContext();
+  const { isSelfCustodial } = useActiveWallet();
+  const { allTransactions: selfCustodialAllTransactions } = useSelfCustodialWallet();
+  const { copyToClipboard } = useClipboard();
 
   /** The same list home reads, so both screens resolve the same newest transaction and
    *  therefore agree on the seen-state id they write and compare. */
   const selfCustodialTransactions = React.useMemo(
     () => (isSelfCustodial ? selfCustodialAllTransactions : NO_TRANSACTIONS),
     [isSelfCustodial, selfCustodialAllTransactions],
-  )
+  );
 
   const selfCustodialTransaction = React.useMemo(
     () => selfCustodialTransactions.find((transaction) => transaction.id === txid),
     [selfCustodialTransactions, txid],
-  )
-  const selfCustodialPaymentType = selfCustodialTransaction?.paymentType
+  );
+  const selfCustodialPaymentType = selfCustodialTransaction?.paymentType;
 
-  const selfCustodialFragments = useSelfCustodialTransactionFragments(
-    selfCustodialTransactions,
-  )
+  const selfCustodialFragments = useSelfCustodialTransactionFragments(selfCustodialTransactions);
 
-  const hasTxData = Boolean(tx) && Object.keys(tx).length > 0
-  const { status: resolveStatus, retry: retryResolve } = useResolveTransactionAccount({
+  const hasTxData = Boolean(tx) && Object.keys(tx).length > 0;
+  const devScenario = useDevScenario();
+  const { status: rawResolveStatus, retry: retryResolve } = useResolveTransactionAccount({
     txid,
     hasTx: hasTxData || Boolean(selfCustodialPaymentType),
     recipientUserId: route.params.recipientUserId,
-  })
+  });
+  const resolveStatus =
+    __DEV__ && devScenario === 'tx:resolve:finding'
+      ? 'resolving'
+      : __DEV__ && devScenario === 'tx:resolve:not-found'
+        ? 'notFound'
+        : __DEV__ && devScenario === 'tx:resolve:error'
+          ? 'error'
+          : rawResolveStatus;
 
   // A null transaction hash marks an on-chain send that is still queued
   const onChainSettlement =
-    tx.settlementVia?.__typename === "SettlementViaOnChain" ? tx.settlementVia : undefined
+    tx.settlementVia?.__typename === 'SettlementViaOnChain' ? tx.settlementVia : undefined;
   const onChainTxBroadcasted =
-    Boolean(onChainSettlement) && onChainSettlement?.transactionHash !== null
-  const onChainTxNotBroadcasted = onChainSettlement?.transactionHash === null
+    Boolean(onChainSettlement) && onChainSettlement?.transactionHash !== null;
+  const onChainTxNotBroadcasted = onChainSettlement?.transactionHash === null;
 
   const arrivalInMempoolEstimatedAt =
-    onChainTxNotBroadcasted && onChainSettlement?.arrivalInMempoolEstimatedAt
+    onChainTxNotBroadcasted && onChainSettlement?.arrivalInMempoolEstimatedAt;
 
   const timeDiff =
-    typeof arrivalInMempoolEstimatedAt === "number"
+    typeof arrivalInMempoolEstimatedAt === 'number'
       ? timeToMempool(arrivalInMempoolEstimatedAt)
-      : NaN
+      : NaN;
 
   const countdown =
-    typeof arrivalInMempoolEstimatedAt === "number"
+    typeof arrivalInMempoolEstimatedAt === 'number'
       ? formatTimeToMempool(timeDiff, LL, locale)
-      : ""
+      : '';
 
   /**
    * Empty for custodial, which leaves the seen state reading the cached home query;
@@ -177,50 +224,47 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
    * screen could never tell that the one being read is the newest and mark it seen.
    */
   const { latestBtcTxId, latestUsdTxId, markTxSeen } = useTransactionSeenState({
-    accountId: homeData?.me?.defaultAccount?.id || "",
+    accountId: homeData?.me?.defaultAccount?.id || '',
     isSelfCustodial,
     transactions: selfCustodialFragments,
-  })
+  });
 
   React.useEffect(() => {
-    let intervalId: NodeJS.Timeout
+    let intervalId: NodeJS.Timeout;
 
     if (onChainTxNotBroadcasted) {
       intervalId = setInterval(() => {
         if (timer % 30 === 0) {
-          refetch()
+          refetch();
         } else if (timeDiff <= 0 || Number.isNaN(timeDiff)) {
-          refetch()
+          refetch();
         }
 
-        setTimer((timer) => timer + 1)
-      }, 1000)
+        setTimer((timer) => timer + 1);
+      }, 1000);
     }
 
     return () => {
       if (intervalId) {
-        clearInterval(intervalId)
+        clearInterval(intervalId);
       }
-    }
-  }, [onChainTxNotBroadcasted, refetch, timer, timeDiff])
+    };
+  }, [onChainTxNotBroadcasted, refetch, timer, timeDiff]);
 
   React.useEffect(() => {
-    if (!txid || !tx.settlementCurrency) return
-    const latestId =
-      tx.settlementCurrency === WalletCurrency.Btc ? latestBtcTxId : latestUsdTxId
+    if (!txid || !tx.settlementCurrency) return;
+    const latestId = tx.settlementCurrency === WalletCurrency.Btc ? latestBtcTxId : latestUsdTxId;
 
     if (latestId && latestId === txid) {
-      markTxSeen(tx.settlementCurrency)
+      markTxSeen(tx.settlementCurrency);
     }
-  }, [txid, tx.settlementCurrency, latestBtcTxId, latestUsdTxId, markTxSeen])
+  }, [txid, tx.settlementCurrency, latestBtcTxId, latestUsdTxId, markTxSeen]);
 
   if (!hasTxData) {
     // Missing from the active account's cache — the resolver may be probing the
     // other saved profiles for it (multi-account payment notifications, #3826).
     const resolving =
-      resolveStatus === "idle" ||
-      resolveStatus === "resolving" ||
-      resolveStatus === "switching"
+      resolveStatus === 'idle' || resolveStatus === 'resolving' || resolveStatus === 'switching';
     return (
       <Screen unsafe preset="fixed">
         <View style={[styles.outerContainer, { paddingBottom: insets.bottom }]}>
@@ -232,7 +276,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                   {LL.TransactionDetailScreen.findingAccount()}
                 </Text>
               </>
-            ) : resolveStatus === "notFound" ? (
+            ) : resolveStatus === 'notFound' ? (
               <Text type="p1" style={styles.resolveText}>
                 {LL.TransactionDetailScreen.txNotFoundInAccounts()}
               </Text>
@@ -241,14 +285,14 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                 <Text type="p1" style={styles.resolveText}>
                   {LL.TransactionDetailScreen.txLoadFailed()}
                 </Text>
-                <GaloyPrimaryButton title={LL.common.tryAgain()} onPress={retryResolve} />
+                <BlinkPrimaryButton title={LL.common.tryAgain()} onPress={retryResolve} />
               </>
             )}
           </View>
           <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
         </View>
       </Screen>
-    )
+    );
   }
 
   const {
@@ -264,7 +308,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     initiationVia,
     createdAt,
     status,
-  } = tx
+  } = tx;
 
   if (
     !settlementCurrency ||
@@ -277,16 +321,16 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     !createdAt ||
     !status
   ) {
-    return <Text>missing values to render the screen</Text>
+    return <Text>missing values to render the screen</Text>;
   }
 
-  const isReceive = tx.direction === "RECEIVE"
+  const isReceive = tx.direction === 'RECEIVE';
 
   const displayAmount = formatCurrency({
     amountInMajorUnits: Math.abs(Number(settlementDisplayAmount)),
     currency: settlementDisplayCurrency,
     withSign: false,
-  })
+  });
 
   // What moved in the wallet's own currency
   const walletAmount = formatMoneyAmount({
@@ -294,106 +338,98 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
       amount: Math.abs(settlementAmount),
       currency: settlementCurrency,
     }),
-  })
+  });
   // The hero's second line, only when the wallet currency isn't the display currency
   const secondaryAmount =
-    settlementDisplayCurrency === settlementCurrency ? undefined : walletAmount
+    settlementDisplayCurrency === settlementCurrency ? undefined : walletAmount;
 
   // The hero signs what left the wallet on both lines; the shared receipt stays unsigned
-  const sign = isReceive ? "" : "-"
-  const heroAmount = sign + displayAmount
-  const heroSecondaryAmount = secondaryAmount ? sign + secondaryAmount : undefined
+  const sign = isReceive ? '' : '-';
+  const heroAmount = sign + displayAmount;
+  const heroSecondaryAmount = secondaryAmount ? sign + secondaryAmount : undefined;
 
   const formattedPrimaryFeeAmount = formatCurrency({
     amountInMajorUnits: settlementDisplayFee,
     currency: settlementDisplayCurrency,
-  })
+  });
 
   const formattedSettlementFee = formatMoneyAmount({
     moneyAmount: toWalletAmount({
       amount: settlementFee,
       currency: settlementCurrency,
     }),
-  })
+  });
 
   // only show a secondary amount if it is in a different currency than the primary amount
   const formattedSecondaryFeeAmount =
-    tx.settlementDisplayCurrency === tx.settlementCurrency
-      ? undefined
-      : formattedSettlementFee
+    tx.settlementDisplayCurrency === tx.settlementCurrency ? undefined : formattedSettlementFee;
 
   const formattedFeeText =
     formattedPrimaryFeeAmount +
-    (formattedSecondaryFeeAmount ? ` (${formattedSecondaryFeeAmount})` : ``)
+    (formattedSecondaryFeeAmount ? ` (${formattedSecondaryFeeAmount})` : ``);
 
   // Sends always show their fee; a receive only when it was charged one (on-chain deposits).
   // The Network fee / Blink fee split under Send fee needs the backend to return both.
   const feeLabel = isReceive
     ? LL.TransactionDetailScreen.depositFee()
-    : LL.TransactionDetailScreen.sendFee()
-  const showFee = !isReceive || settlementFee !== 0
-  const showMessage = showsMessage(settlementVia)
+    : LL.TransactionDetailScreen.sendFee();
+  const showFee = !isReceive || settlementFee !== 0;
+  const showMessage = showsMessage(settlementVia);
 
-  const handleCopyToClipboard = ({
-    content,
-    type,
-  }: {
-    content: string
-    type: string
-  }) => {
+  const handleCopyToClipboard = ({ content, type }: { content: string; type: string }) => {
     copyToClipboard({
       content,
       message: LL.common.hasBeenCopiedToClipboard({ type }),
-    })
-  }
+    });
+  };
 
-  const copy = (type: string, content: string) => handleCopyToClipboard({ content, type })
-  const copyRow = (type: string, content: string) => () => copy(type, content)
+  const copy = (type: string, content: string) => handleCopyToClipboard({ content, type });
+  const copyRow = (type: string, content: string) => () => copy(type, content);
 
-  let spendOrReceiveText = ""
+  let spendOrReceiveText = '';
   if (isReceive) {
-    spendOrReceiveText = LL.TransactionDetailScreen.received()
+    spendOrReceiveText = LL.TransactionDetailScreen.received();
   } else if (onChainTxNotBroadcasted) {
-    spendOrReceiveText = LL.TransactionDetailScreen.sending()
+    spendOrReceiveText = LL.TransactionDetailScreen.sending();
   } else {
-    spendOrReceiveText = LL.TransactionDetailScreen.sent()
+    spendOrReceiveText = LL.TransactionDetailScreen.sent();
   }
 
   const onChainHash =
-    onChainTxBroadcasted && "transactionHash" in settlementVia
-      ? settlementVia.transactionHash ?? ""
-      : ""
+    onChainTxBroadcasted && 'transactionHash' in settlementVia
+      ? (settlementVia.transactionHash ?? '')
+      : '';
   const lnPaymentHash =
-    initiationVia?.__typename === "InitiationViaLn" ? initiationVia.paymentHash : ""
-  const isSpark = selfCustodialPaymentType === PaymentType.Spark
+    initiationVia?.__typename === 'InitiationViaLn' ? initiationVia.paymentHash : '';
+  const isSpark = selfCustodialPaymentType === PaymentType.Spark;
   // Self-custodial payments carry the Spark transfer UUID where custodial ones carry
   // the hash: a Spark payment's payment hash, and an on-chain payment's transaction
   // hash until the mapper keeps the Bitcoin txid.
-  const sparkTransferId = isSpark ? lnPaymentHash : isSelfCustodial ? onChainHash : ""
-  const transactionHash = isSelfCustodial ? "" : onChainHash
-  const paymentHash = isSpark ? "" : lnPaymentHash
+  const sparkTransferId = isSpark ? lnPaymentHash : isSelfCustodial ? onChainHash : '';
+  const transactionHash = isSelfCustodial ? '' : onChainHash;
+  const paymentHash = isSpark ? '' : lnPaymentHash;
   const paymentRequest =
-    initiationVia?.__typename === "InitiationViaLn" ? initiationVia.paymentRequest : ""
+    initiationVia?.__typename === 'InitiationViaLn' ? initiationVia.paymentRequest : '';
   const preImage =
-    (settlementVia?.__typename === "SettlementViaLn" ||
-      settlementVia?.__typename === "SettlementViaIntraLedger") &&
+    (settlementVia?.__typename === 'SettlementViaLn' ||
+      settlementVia?.__typename === 'SettlementViaIntraLedger') &&
     settlementVia.preImage
       ? settlementVia.preImage
-      : ""
+      : '';
   const counterParty =
-    settlementVia?.__typename === "SettlementViaIntraLedger"
-      ? settlementVia.counterPartyUsername || galoyInstance.name
-      : ""
-  const internalId = id && !isSelfCustodial ? id : ""
+    settlementVia?.__typename === 'SettlementViaIntraLedger'
+      ? settlementVia.counterPartyUsername || blinkInstance.name
+      : '';
+  const internalId = id && !isSelfCustodial ? id : '';
   // Self-custodial payments carry no address on the fragment yet (blink-wip#2105)
   const onChainAddress =
-    initiationVia?.__typename === "InitiationViaOnChain" ? initiationVia.address : ""
-  const typeText = typeDisplay(settlementVia, LL, selfCustodialPaymentType)
+    initiationVia?.__typename === 'InitiationViaOnChain' ? initiationVia.address : '';
+  const typeText = typeDisplay(settlementVia, LL, selfCustodialPaymentType);
 
   // A self-custodial fragment's memo holds the list's description ("Lightning Payment"
   // without a memo), so the message comes from the payment itself
-  const memo = isSelfCustodial ? selfCustodialTransaction?.memo : tx.memo
-  const message = messageOf(memo)
+  const memo = isSelfCustodial ? selfCustodialTransaction?.memo : tx.memo;
+  const message = messageOf(memo);
 
   // The shared receipt is the send receipt, filled from this transaction
   const receipt = receiptContentOf({
@@ -408,12 +444,11 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     secondaryFeeAmount: formattedSecondaryFeeAmount,
     createdAt,
     memo,
-  })
+  });
   // A pending or failed payment keeps Share greyed out; a tap says why
-  const canShare = canShareReceipt(status)
-  const shareUnavailable = shareUnavailableMessage(status)
-  const showShareUnavailable = () =>
-    toastShow({ message: shareUnavailable, LL, type: "warning" })
+  const canShare = canShareReceipt(status);
+  const shareUnavailable = shareUnavailableMessage(status);
+  const showShareUnavailable = () => toastShow({ message: shareUnavailable, LL, type: 'warning' });
 
   const advanced: AdvancedDetailsValues = {
     onChainAddress,
@@ -425,11 +460,11 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     internalId,
     // The Bitcoin transaction first; a Spark transfer only when there is none
     explorerUrl: transactionHash
-      ? galoyInstance.blockExplorer + transactionHash
+      ? blinkInstance.blockExplorer + transactionHash
       : sparkTransferId
-        ? galoyInstance.sparkExplorer + sparkTransferId
-        : "",
-  }
+        ? blinkInstance.sparkExplorer + sparkTransferId
+        : '',
+  };
 
   return (
     <Screen unsafe preset="fixed">
@@ -438,8 +473,9 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
           <View style={styles.section}>
             <View style={styles.hero}>
               <View style={styles.heroIcon}>
-                <GaloyIcon
-                  name={isReceive ? "receive" : "send"}
+                <BlinkIcon
+                  accessible={false}
+                  name={isReceive ? 'receive' : 'send'}
                   size={32}
                   color={colors.accent}
                 />
@@ -472,18 +508,14 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                   accessibilityLabel={
                     hideAmount
                       ? LL.Accessibility.balanceHidden()
-                      : [heroAmount, heroSecondaryAmount].filter(Boolean).join(", ")
+                      : [heroAmount, heroSecondaryAmount].filter(Boolean).join(', ')
                   }
-                  accessibilityHint={
-                    hideAmount ? LL.Accessibility.revealBalanceHint() : undefined
-                  }
+                  accessibilityHint={hideAmount ? LL.Accessibility.revealBalanceHint() : undefined}
                 >
                   <View
                     testID="transaction-detail-amounts"
                     style={[styles.amounts, hideAmount && styles.invisible]}
-                    importantForAccessibility={
-                      hideAmount ? "no-hide-descendants" : "auto"
-                    }
+                    importantForAccessibility={hideAmount ? 'no-hide-descendants' : 'auto'}
                     accessibilityElementsHidden={hideAmount}
                   >
                     <Text type="h1" bold style={styles.centered}>
@@ -505,14 +537,12 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
             </View>
 
             {onChainTxNotBroadcasted && (
-              <GaloyInfo>
-                {LL.TransactionDetailScreen.txNotBroadcast({ countdown })}
-              </GaloyInfo>
+              <BlinkInfo>{LL.TransactionDetailScreen.txNotBroadcast({ countdown })}</BlinkInfo>
             )}
 
             <DetailCard>
               <DetailRow
-                testID={isReceive ? "received-to" : "sent-from"}
+                testID={isReceive ? 'received-to' : 'sent-from'}
                 label={
                   isReceive
                     ? LL.TransactionDetailScreen.receivedTo()
@@ -528,20 +558,12 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               <DetailRow
                 testID="time"
                 label={LL.TransactionDetailScreen.time()}
-                value={
-                  <TransactionDate
-                    createdAt={createdAt}
-                    status={status}
-                    includeTime={true}
-                  />
-                }
+                value={<TransactionDate createdAt={createdAt} status={status} includeTime={true} />}
               />
-              {showFee && (
-                <DetailRow testID="fee" label={feeLabel} value={formattedFeeText} />
-              )}
+              {showFee && <DetailRow testID="fee" label={feeLabel} value={formattedFeeText} />}
               {counterParty ? (
                 <DetailRow
-                  testID={isReceive ? "sender" : "recipient"}
+                  testID={isReceive ? 'sender' : 'recipient'}
                   label={
                     isReceive
                       ? LL.TransactionDetailScreen.sender()
@@ -564,9 +586,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                   label={LL.TransactionDetailScreen.message()}
                   value={message || EMPTY_VALUE}
                   onCopy={
-                    message
-                      ? copyRow(LL.TransactionDetailScreen.message(), message)
-                      : undefined
+                    message ? copyRow(LL.TransactionDetailScreen.message(), message) : undefined
                   }
                 />
               ) : null}
@@ -593,9 +613,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
             ) : null}
           </View>
 
-          {hasAdvancedDetails(advanced) && (
-            <AdvancedDetails {...advanced} onCopy={copy} />
-          )}
+          {hasAdvancedDetails(advanced) && <AdvancedDetails {...advanced} onCopy={copy} />}
         </ScrollView>
 
         <View style={[styles.buttonGroup, { paddingBottom: 20 + insets.bottom }]}>
@@ -603,7 +621,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               the one element screen readers find while Share is off. No `disabled`
               here: it would override the state screen readers announce. */}
           <Pressable
-            {...testProps("transaction-detail-share")}
+            {...testProps('transaction-detail-share')}
             onPress={canShare ? undefined : showShareUnavailable}
             accessible={!canShare}
             accessibilityRole="button"
@@ -611,7 +629,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
             accessibilityState={{ disabled: !canShare }}
             accessibilityHint={canShare ? undefined : shareUnavailable(LL)}
           >
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={LL.common.share()}
               onPress={captureAndShare}
               loading={isTakingScreenshot}
@@ -627,8 +645,8 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   outerContainer: {
@@ -648,7 +666,7 @@ const useStyles = makeStyles(({ colors }) => ({
 
   /** Figma `icon-hero`: its own 10 top padding sits under the body's 14. */
   hero: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 10,
     paddingTop: 10,
     paddingHorizontal: 20,
@@ -657,13 +675,13 @@ const useStyles = makeStyles(({ colors }) => ({
   heroIcon: {
     width: 44,
     height: 44,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   heroText: {
-    alignSelf: "stretch",
-    alignItems: "center",
+    alignSelf: 'stretch',
+    alignItems: 'center',
     gap: 5,
   },
 
@@ -671,13 +689,13 @@ const useStyles = makeStyles(({ colors }) => ({
    *  could size the box a hair narrower than the drawn text and break "You sent"
    *  after "You", which the one-line cap then hides. */
   centered: {
-    alignSelf: "stretch",
-    textAlign: "center",
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
 
   amounts: {
-    alignSelf: "stretch",
-    alignItems: "center",
+    alignSelf: 'stretch',
+    alignItems: 'center',
     gap: 5,
   },
 
@@ -687,8 +705,8 @@ const useStyles = makeStyles(({ colors }) => ({
 
   hiddenOverlay: {
     ...StyleSheet.absoluteFill,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   noteToSelfField: {
@@ -705,13 +723,13 @@ const useStyles = makeStyles(({ colors }) => ({
 
   resolveContainer: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 24,
     gap: 16,
   },
 
   resolveText: {
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));

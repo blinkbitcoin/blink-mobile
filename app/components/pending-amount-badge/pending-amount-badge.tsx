@@ -1,13 +1,12 @@
-import * as React from "react"
-
-import { AmountBadge } from "@app/components/amount-badge"
+import { AmountBadge } from '@app/components/amount-badge';
+import type * as React from 'react';
 
 type Props = {
-  amountText: string
-  visible?: boolean
-  onPress?: () => void
-  accessibilityLabel?: string
-}
+  amountText: string;
+  visible?: boolean;
+  onPress?: () => void;
+  accessibilityLabel?: string;
+};
 
 /**
  * The unconfirmed-deposit amount under the home balance. Unlike the unseen-tx
@@ -30,4 +29,4 @@ export const PendingAmountBadge: React.FC<Props> = ({
     accessibilityLabel={accessibilityLabel}
     testID="pending-receive-badge"
   />
-)
+);

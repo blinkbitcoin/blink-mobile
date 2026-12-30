@@ -1,6 +1,6 @@
-import type { CardProvisioningData } from "../types"
+import type { CardProvisioningData } from '../types';
 
-type FetchCardProvisioningData = (cardId: string) => Promise<CardProvisioningData>
+type FetchCardProvisioningData = (cardId: string) => Promise<CardProvisioningData>;
 
 /**
  * How the app gets what a device wallet needs for a card, or null while it cannot: Rain
@@ -8,4 +8,4 @@ type FetchCardProvisioningData = (cardId: string) => Promise<CardProvisioningDat
  * app yet. While it is null the wallet is never offered, so wiring the request here is the
  * one change that turns the feature on.
  */
-export const fetchCardProvisioningData: FetchCardProvisioningData | null = null
+export const fetchCardProvisioningData: FetchCardProvisioningData | null = null;

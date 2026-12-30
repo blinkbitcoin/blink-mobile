@@ -1,41 +1,41 @@
-import * as React from "react"
-import { Linking, Pressable } from "react-native"
+import * as React from 'react';
+import { Linking, Pressable } from 'react-native';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { IconTextButton } from "@app/components/icon-text-button"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { radius } from "@app/rne-theme/radius"
-import { testProps } from "@app/utils/testProps"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { IconTextButton } from '@app/components/icon-text-button';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 
-import { DetailCard, DetailRow } from "./detail-row"
+import { DetailCard, DetailRow } from './detail-row';
 
-const LIGHTNING_DECODER_URL = "https://dev.blink.sv/decode?invoice="
+const LIGHTNING_DECODER_URL = 'https://dev.blink.sv/decode?invoice=';
 
 /** A value the payment doesn't have is empty, and its row is left out. */
 export type AdvancedDetailsValues = {
-  onChainAddress?: string | null
-  transactionHash?: string | null
-  sparkTransferId?: string | null
-  paymentHash?: string | null
-  preImage?: string | null
-  paymentRequest?: string | null
-  internalId?: string | null
+  onChainAddress?: string | null;
+  transactionHash?: string | null;
+  sparkTransferId?: string | null;
+  paymentHash?: string | null;
+  preImage?: string | null;
+  paymentRequest?: string | null;
+  internalId?: string | null;
   /** The Bitcoin transaction or Spark transfer on its explorer, or "" */
-  explorerUrl: string
-}
+  explorerUrl: string;
+};
 
-type AdvancedRow = { testID: string; label: string; value?: string | null }
+type AdvancedRow = { testID: string; label: string; value?: string | null };
 
 type AdvancedDetailsProps = AdvancedDetailsValues & {
   /** Copies `content`, naming it `type` in the toast */
-  onCopy: (type: string, content: string) => void
-}
+  onCopy: (type: string, content: string) => void;
+};
 
 export const hasAdvancedDetails = ({
   explorerUrl: _explorerUrl,
   ...values
-}: AdvancedDetailsValues): boolean => Object.values(values).some(Boolean)
+}: AdvancedDetailsValues): boolean => Object.values(values).some(Boolean);
 
 /**
  * The technical rows, folded under Advanced. Every row copies when tapped; one button
@@ -52,45 +52,43 @@ export const AdvancedDetails = ({
   explorerUrl,
   onCopy,
 }: AdvancedDetailsProps) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const [open, setOpen] = React.useState(false)
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const [open, setOpen] = React.useState(false);
 
   const allRows: AdvancedRow[] = [
     {
-      testID: "address",
+      testID: 'address',
       label: LL.TransactionDetailScreen.address(),
       value: onChainAddress,
     },
     {
-      testID: "transaction-id",
+      testID: 'transaction-id',
       label: LL.TransactionDetailScreen.transactionId(),
       value: transactionHash,
     },
     {
-      testID: "spark-transfer-id",
+      testID: 'spark-transfer-id',
       label: LL.TransactionDetailScreen.sparkTransferId(),
       value: sparkTransferId,
     },
-    { testID: "hash", label: LL.TransactionDetailScreen.hash(), value: paymentHash },
-    { testID: "preimage", label: LL.common.preimageProofOfPayment(), value: preImage },
+    { testID: 'hash', label: LL.TransactionDetailScreen.hash(), value: paymentHash },
+    { testID: 'preimage', label: LL.common.preimageProofOfPayment(), value: preImage },
     {
-      testID: "payment-request",
+      testID: 'payment-request',
       label: LL.common.paymentRequest(),
       value: paymentRequest,
     },
     {
-      testID: "internal-id",
+      testID: 'internal-id',
       label: LL.TransactionDetailScreen.blinkInternalId(),
       value: internalId,
     },
-  ]
-  const rows = allRows.filter((row): row is AdvancedRow & { value: string } =>
-    Boolean(row.value),
-  )
+  ];
+  const rows = allRows.filter((row): row is AdvancedRow & { value: string } => Boolean(row.value));
 
   return (
     <>
@@ -99,11 +97,11 @@ export const AdvancedDetails = ({
         onPress={() => setOpen((isOpen) => !isOpen)}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        {...testProps("advanced")}
+        {...testProps('advanced')}
         accessibilityLabel={LL.common.advanced()}
       >
-        <GaloyIcon
-          name={open ? "caret-down" : "caret-right"}
+        <BlinkIcon
+          name={open ? 'caret-down' : 'caret-right'}
           size={16}
           color={colors.textOnBackground}
         />
@@ -142,14 +140,14 @@ export const AdvancedDetails = ({
         </>
       )}
     </>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   toggle: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
     gap: 5,
   },
 
@@ -157,4 +155,4 @@ const useStyles = makeStyles(() => ({
     borderRadius: radius.default,
     paddingHorizontal: 20,
   },
-}))
+}));

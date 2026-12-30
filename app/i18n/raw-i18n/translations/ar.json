@@ -37,7 +37,7 @@
     "discardSecretBody": "هذه هي المرة الوحيدة التي يُعرض فيها السر. إذا غادرت الآن، فلن تتمكن من استرداد المفتاح وستحتاج إلى إنشاء مفتاح جديد.",
     "done": "تم"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Receive payment by using:",
     "buttonTitle": "Set your address",
     "yourLightningAddress": "عنوان Lightning الخاص بك",
@@ -2089,6 +2089,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "شعار Blink",
     "logInCreateAccount": "Log in / create account",
     "createAccount": "Create new account",
     "exploreWallet": "Explore wallet",
@@ -2299,6 +2300,7 @@
     "redeemAmountFrom": "تحرير {amountToRedeem: string} من {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "امسح رمز QR من صورك",
     "invalidContent": "وجدنا:\n\n{found: string}\nليس هذا عنوان بيتكوين صالحًا ولا فاتورة برق.",
     "expiredContent": "وجدنا:\n\n{found: string}\n\nهذه الفاتورة منتهية الصلاحية",
     "unresolvedContent": "وجدنا:\n\n{found: string}\n\nلم نتمكن من معالجة هذا الرمز. ربما انتهت صلاحيته، أو أن الخدمة غير متاحة مؤقتًا. اطلب رمزًا جديدًا أو حاول مرة أخرى لاحقًا.",
@@ -2490,7 +2492,8 @@
       "acceptFee": "قبول الرسوم"
     },
     "copiedDestination": "تم نسخ الوجهة إلى الحافظة",
-    "pendingPayment": "تم إرسال الدفعة، لكنها لم تُؤكَّد بعد.\n\nمن الممكن ألا تتم الموافقة على الدفعة، وفي هذه الحالة ستُعاد الأموال إلى حسابك.",
+    "pendingTitle": "المعاملة قيد الانتظار",
+    "pendingBody": "امنحها لحظة، من المفترض أن تكتمل قريبًا.",
     "copySuccessMessage": "نسخ رسالة النجاح إلى الحافظة",
     "openSuccessUrl": "فتح رابط النجاح في المتصفح",
     "copySecretMessage": "نسخ الرسالة السرية إلى الحافظة",
@@ -2787,7 +2790,9 @@
     "message": "الرسالة",
     "address": "العنوان",
     "stillPending": "المعاملة لا تزال قيد الانتظار",
-    "failedToSettle": "تعذّر إتمام هذه المعاملة"
+    "failedToSettle": "تعذّر إتمام هذه المعاملة",
+    "copy": "نسخ {entry: string}",
+    "openInBrowser": "فتح {entry: string} في المتصفح"
   },
   "FeeRatesScreen": {
     "title": "معدلات الرسوم",
@@ -3213,6 +3218,18 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "amountIn": "المبلغ بعملة {currency: string}",
+    "clear": "مسح",
+    "copyInviteLink": "نسخ رابط الدعوة",
+    "hideBalance": "إخفاء الرصيد",
+    "hidePassword": "إخفاء كلمة المرور",
+    "loading": "جارٍ التحميل",
+    "mapPlace": "مكان يقبل البيتكوين",
+    "moreInfo": "مزيد من المعلومات",
+    "openInBrowser": "فتح في المتصفح",
+    "showBalance": "إظهار الرصيد",
+    "showPassword": "إظهار كلمة المرور",
+    "swapAccounts": "تبديل الحسابين",
     "deleteKey": "حذف",
     "swapCurrencyHint": "يبدّل العملة التي تكتب بها المبلغ",
     "switchToWallet": "التبديل إلى {wallet: string}",

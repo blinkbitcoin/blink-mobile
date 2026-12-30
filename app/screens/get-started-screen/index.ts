@@ -1,1 +1,1 @@
-export * from "./get-started-screen"
+export * from './get-started-screen';

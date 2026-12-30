@@ -1,33 +1,33 @@
-import React from "react"
-import { ScrollView, useWindowDimensions, View } from "react-native"
-import ViewShot, { type ViewShotRef } from "react-native-view-shot"
+import React from 'react';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
+import ViewShot, { type ViewShotRef } from 'react-native-view-shot';
 
-import LogoDarkMode from "@app/assets/logo/app-logo-dark.svg"
-import LogoLightMode from "@app/assets/logo/blink-logo-light.svg"
-import { useSettingsScreenQuery } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { PaymentDetailType } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
+import LogoDarkMode from '@app/assets/logo/app-logo-dark.svg';
+import LogoLightMode from '@app/assets/logo/blink-logo-light.svg';
+import { useSettingsScreenQuery } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { PaymentDetailType } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import {
   NoteSection,
   PaymentDetailsSection,
-} from "@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen"
-import { makeStyles, useTheme } from "@rn-vui/themed"
+} from '@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen';
+import { makeStyles, useTheme } from '@rn-vui/themed';
 
 type TransactionReceiptProps = {
-  isReceive: boolean
-  currencyAmount: string
-  satAmount?: string
-  currencyFeeAmount?: string
-  satFeeAmount?: string
+  isReceive: boolean;
+  currencyAmount: string;
+  satAmount?: string;
+  currencyFeeAmount?: string;
+  satFeeAmount?: string;
   /**
    * The other side of the payment: a username, an address or an invoice. On a receive
    * it's the address or invoice the payer paid to, so it matches the payer's receipt.
    */
-  counterParty?: string
-  createdAt: number
-  paymentType: PaymentDetailType
-  note?: string
-}
+  counterParty?: string;
+  createdAt: number;
+  paymentType: PaymentDetailType;
+  note?: string;
+};
 
 /**
  * What Share captures: the send receipt, filled from a transaction. It is drawn off
@@ -49,24 +49,21 @@ export const TransactionReceipt = React.forwardRef<ViewShotRef, TransactionRecei
     },
     ref,
   ) => {
-    const styles = useStyles()
-    const window = useWindowDimensions()
+    const styles = useStyles();
+    const window = useWindowDimensions();
     const {
       theme: { mode },
-    } = useTheme()
-    const { LL } = useI18nContext()
-    const { data } = useSettingsScreenQuery({ fetchPolicy: "cache-first" })
+    } = useTheme();
+    const { LL } = useI18nContext();
+    const { data } = useSettingsScreenQuery({ fetchPolicy: 'cache-first' });
 
-    const ownUsername = data?.me?.username || LL.common.blinkUser()
-    const Logo = mode === "dark" ? LogoDarkMode : LogoLightMode
+    const ownUsername = data?.me?.username || LL.common.blinkUser();
+    const Logo = mode === 'dark' ? LogoDarkMode : LogoLightMode;
 
     return (
       <ViewShot
         ref={ref}
-        style={[
-          styles.receipt,
-          { left: window.width, width: window.width, height: window.height },
-        ]}
+        style={[styles.receipt, { left: window.width, width: window.width, height: window.height }]}
       >
         <View style={styles.screenContainer}>
           <Logo height={110} />
@@ -77,27 +74,27 @@ export const TransactionReceipt = React.forwardRef<ViewShotRef, TransactionRecei
                 satAmount={satAmount}
                 currencyFeeAmount={currencyFeeAmount}
                 satFeeAmount={satFeeAmount}
-                usernameTitle={isReceive ? counterParty ?? "" : ownUsername}
+                usernameTitle={isReceive ? (counterParty ?? '') : ownUsername}
                 destination={isReceive ? ownUsername : counterParty}
                 createdAt={createdAt}
                 paymentType={paymentType}
                 LL={LL}
               />
-              <NoteSection noteMessage={note ?? ""} LL={LL} />
+              <NoteSection noteMessage={note ?? ''} LL={LL} />
             </ScrollView>
           </View>
         </View>
       </ViewShot>
-    )
+    );
   },
-)
+);
 
-TransactionReceipt.displayName = "TransactionReceipt"
+TransactionReceipt.displayName = 'TransactionReceipt';
 
 // The send receipt screen's layout: logo on top, cards centred below it
 const useStyles = makeStyles(({ colors }) => ({
   receipt: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     backgroundColor: colors.backgroundDefault,
   },
@@ -107,8 +104,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   container: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     marginTop: 20,
   },
-}))
+}));

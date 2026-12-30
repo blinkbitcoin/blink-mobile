@@ -1,7 +1,7 @@
-import { gql } from "@apollo/client"
+import { gql } from '@apollo/client';
 
-import { useMigrationApiKeysQuery } from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
+import { useMigrationApiKeysQuery } from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
 
 gql`
   query migrationApiKeys {
@@ -14,15 +14,15 @@ gql`
       }
     }
   }
-`
+`;
 
 type UseActiveApiKeys = {
-  hasActiveApiKeys: boolean
-  loading: boolean
-  isReady: boolean
-  hasError: boolean
-  refetch: () => Promise<unknown>
-}
+  hasActiveApiKeys: boolean;
+  loading: boolean;
+  isReady: boolean;
+  hasError: boolean;
+  refetch: () => Promise<unknown>;
+};
 
 /**
  * Detects whether the account still has usable API keys, so the migration flow
@@ -30,13 +30,11 @@ type UseActiveApiKeys = {
  * the query settles WITH data, so a failed request is never read as "no API keys".
  */
 export const useActiveApiKeys = (): UseActiveApiKeys => {
-  const isAuthed = useIsAuthed()
-  const { data, loading, error, refetch } = useMigrationApiKeysQuery({ skip: !isAuthed })
+  const isAuthed = useIsAuthed();
+  const { data, loading, error, refetch } = useMigrationApiKeysQuery({ skip: !isAuthed });
 
-  const apiKeys = data?.me?.apiKeys
-  const hasActiveApiKeys = (apiKeys ?? []).some(
-    (apiKey) => !apiKey.revoked && !apiKey.expired,
-  )
+  const apiKeys = data?.me?.apiKeys;
+  const hasActiveApiKeys = (apiKeys ?? []).some((apiKey) => !apiKey.revoked && !apiKey.expired);
 
   return {
     hasActiveApiKeys,
@@ -44,5 +42,5 @@ export const useActiveApiKeys = (): UseActiveApiKeys => {
     isReady: !loading && !error && apiKeys !== undefined,
     hasError: Boolean(error),
     refetch,
-  }
-}
+  };
+};
