@@ -147,7 +147,9 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
    *  them where they are. */
   const pendingSuccess = useRef<CardMoveOutcome | undefined>(undefined);
   const showSuccessLatest = useRef(showSuccess);
-  showSuccessLatest.current = showSuccess;
+  useEffect(() => {
+    showSuccessLatest.current = showSuccess;
+  });
   const navigateToSuccess = (outcome: CardMoveOutcome = CardMoveOutcome.Done) => {
     if (isInFront()) {
       showSuccess(outcome);
@@ -197,13 +199,15 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
    *  same withdrawal instead of reading as a new move when the price has moved. */
   const [cardMoveSats, setCardMoveSats] = useState<number>();
   const isCardMovePriced = cardMoveSats !== undefined;
-  /** A price that can't convert the amount yet gives no sats, and the next one is tried. */
-  useEffect(() => {
-    if (!isCardMove || isCardMovePriced || !convertMoneyAmount) return;
-    const sats = convertMoneyAmount(moneyAmount, WalletCurrency.Btc).amount;
-    const isPriceable = Number.isFinite(sats);
-    if (isPriceable) setCardMoveSats(sats);
-  }, [isCardMove, isCardMovePriced, convertMoneyAmount, moneyAmount]);
+  /** A price that can't convert the amount yet gives no sats, and the next one is tried.
+   *  Priced during the render, once: the guard keeps it from running again. */
+  const isCardMoveToPrice = isCardMove && !isCardMovePriced;
+  const openingSats =
+    isCardMoveToPrice && convertMoneyAmount
+      ? convertMoneyAmount(moneyAmount, WalletCurrency.Btc).amount
+      : undefined;
+  const isOpeningPriceable = openingSats !== undefined && Number.isFinite(openingSats);
+  if (isOpeningPriceable) setCardMoveSats(openingSats);
   const isCardMovePricing = isCardMove && !isCardMovePriced;
 
   const activeConversion = (() => {
@@ -221,7 +225,10 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
   })();
   const shownCardMoveQuestion = isScreenFocused ? activeCardMove?.confirmation : undefined;
   const retryEarlierCardMove = isCardWithdrawal ? cardWithdrawal.retryEarlier : undefined;
-  markCardMoveShown.current = activeCardMove?.outcomeShown;
+  const outcomeShown = activeCardMove?.outcomeShown;
+  useEffect(() => {
+    markCardMoveShown.current = outcomeShown;
+  }, [outcomeShown]);
 
   if ((!isSelfCustodial && !data?.me) || !usdWallet || !btcWallet || !convertMoneyAmount) {
     // TODO: handle errors and or provide some loading state
