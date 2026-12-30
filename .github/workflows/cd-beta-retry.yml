@@ -17,7 +17,7 @@ jobs:
   retry-beta:
     name: Retry Beta
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    uses: blinkbitcoin/shared-workflows/.github/workflows/publish-retry.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0
+    uses: blinkbitcoin/shared-workflows/.github/workflows/publish-retry.yml@a40cc6e2e0dfb2c4eac73c635b57d858ecc41aa5 # v0.36.1
     permissions:
       contents: read
       actions: write
