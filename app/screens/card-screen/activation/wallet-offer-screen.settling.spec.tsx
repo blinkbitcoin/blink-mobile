@@ -101,20 +101,20 @@ describe('CardWalletOfferScreen with the wallet hook behind it', () => {
   /** A slow first read of the cards, a press on Skip meanwhile, then a card Google is
    *  still provisioning: the member stays, and the card is watched. */
   it('holds Skip through a slow first card read, then watches a card Google is still provisioning', async () => {
-    const screen = render(renderScreen());
+    const screen = await render(renderScreen());
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(screen.getByText('Skip for now'));
+      await fireEvent.press(screen.getByText('Skip for now'));
     });
     expect(mockMoveOn).not.toHaveBeenCalled();
     expect(mockCheckWalletEligibility).not.toHaveBeenCalled();
 
     mockCards = [physicalCard];
-    screen.rerender(renderScreen());
+    await screen.rerender(renderScreen());
     await act(async () => {});
     await act(async () => {
-      fireEvent.press(screen.getByText('Skip for now'));
+      await fireEvent.press(screen.getByText('Skip for now'));
     });
     expect(mockMoveOn).not.toHaveBeenCalled();
     expect(mockCheckWalletEligibility).toHaveBeenCalledTimes(1);
@@ -133,7 +133,7 @@ describe('CardWalletOfferScreen with the wallet hook behind it', () => {
       jest.advanceTimersByTime(RECHECK_MS);
     });
     await act(async () => {
-      fireEvent.press(screen.getByText('Skip for now'));
+      await fireEvent.press(screen.getByText('Skip for now'));
     });
 
     expect(mockMoveOn).toHaveBeenCalledTimes(1);
@@ -142,14 +142,14 @@ describe('CardWalletOfferScreen with the wallet hook behind it', () => {
   it('gives Skip back to a member whose card Google keeps provisioning, and records it once it lands', async () => {
     mockCards = [physicalCard];
     mockConfirmCardInWallet.mockResolvedValue(WalletAddResult.Added);
-    const screen = render(renderScreen());
+    const screen = await render(renderScreen());
     await act(async () => {});
 
     await act(async () => {
       jest.advanceTimersByTime(PENDING_HOLD_MS - RECHECK_MS);
     });
     await act(async () => {
-      fireEvent.press(screen.getByText('Skip for now'));
+      await fireEvent.press(screen.getByText('Skip for now'));
     });
     expect(mockMoveOn).not.toHaveBeenCalled();
 
@@ -157,7 +157,7 @@ describe('CardWalletOfferScreen with the wallet hook behind it', () => {
       jest.advanceTimersByTime(RECHECK_MS);
     });
     await act(async () => {
-      fireEvent.press(screen.getByText('Skip for now'));
+      await fireEvent.press(screen.getByText('Skip for now'));
     });
     expect(mockMoveOn).toHaveBeenCalledTimes(1);
     expect(screen.queryByLabelText('Add to Apple Wallet')).toBeNull();
@@ -181,13 +181,13 @@ describe('CardWalletOfferScreen with the wallet hook behind it', () => {
     async (_, cardId, leaveOffer) => {
       mockCards = [{ ...physicalCard, id: cardId }];
       mockConfirmCardInWallet.mockResolvedValue(WalletAddResult.Added);
-      const screen = render(renderScreen());
+      const screen = await render(renderScreen());
       await act(async () => {});
       await act(async () => {
         jest.advanceTimersByTime(PENDING_HOLD_MS);
       });
       await act(async () => {
-        fireEvent.press(screen.getByText('Skip for now'));
+        await fireEvent.press(screen.getByText('Skip for now'));
       });
       expect(mockMoveOn).toHaveBeenCalledTimes(1);
       leaveOffer(screen);

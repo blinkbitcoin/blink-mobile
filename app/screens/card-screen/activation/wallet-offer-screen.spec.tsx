@@ -82,7 +82,7 @@ jest.mock('@app/screens/card-screen/hooks/use-add-to-wallet', () => ({
 }));
 
 const renderScreen = async () => {
-  const screen = render(
+  const screen = await render(
     <ContextForScreen>
       <CardWalletOfferScreen />
     </ContextForScreen>,
@@ -134,7 +134,7 @@ describe('CardWalletOfferScreen', () => {
       const { getByLabelText } = await renderScreen();
 
       await act(async () => {
-        fireEvent.press(getByLabelText('Add to Apple Wallet'));
+        await fireEvent.press(getByLabelText('Add to Apple Wallet'));
       });
 
       expect(mockUseAddToWallet).toHaveBeenCalledWith('card-physical', '4242');
@@ -150,7 +150,7 @@ describe('CardWalletOfferScreen', () => {
     const { getByLabelText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByLabelText('Add to Apple Wallet'));
+      await fireEvent.press(getByLabelText('Add to Apple Wallet'));
     });
 
     expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.OfferOtherWay, {
@@ -170,7 +170,7 @@ describe('CardWalletOfferScreen', () => {
     const { getByLabelText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByLabelText('Add to Apple Wallet'));
+      await fireEvent.press(getByLabelText('Add to Apple Wallet'));
     });
 
     expect(mockMoveOn).not.toHaveBeenCalled();
@@ -180,7 +180,7 @@ describe('CardWalletOfferScreen', () => {
     const { getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Skip for now'));
+      await fireEvent.press(getByText('Skip for now'));
     });
 
     expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.OfferOtherWay);
@@ -201,7 +201,7 @@ describe('CardWalletOfferScreen', () => {
     it('passes over once, however often the screen draws', async () => {
       const screen = await renderScreen();
 
-      screen.rerender(
+      await screen.rerender(
         <ContextForScreen>
           <CardWalletOfferScreen />
         </ContextForScreen>,
@@ -244,7 +244,7 @@ describe('CardWalletOfferScreen', () => {
       const { getByText, queryByLabelText } = await renderScreen();
 
       await act(async () => {
-        fireEvent.press(getByText('Skip for now'));
+        await fireEvent.press(getByText('Skip for now'));
       });
 
       expect(queryByLabelText('Add to Apple Wallet')).toBeNull();
@@ -255,13 +255,13 @@ describe('CardWalletOfferScreen', () => {
       const screen = await renderScreen();
 
       mockWallet = { ...walletReady, canAddToWallet: false };
-      screen.rerender(
+      await screen.rerender(
         <ContextForScreen>
           <CardWalletOfferScreen />
         </ContextForScreen>,
       );
       await act(async () => {
-        fireEvent.press(screen.getByText('Skip for now'));
+        await fireEvent.press(screen.getByText('Skip for now'));
       });
 
       expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.OfferOtherWay);
@@ -288,7 +288,7 @@ describe('CardWalletOfferScreen', () => {
     const pressSkip = async () => {
       const screen = await renderScreen();
       await act(async () => {
-        fireEvent.press(screen.getByText('Skip for now'));
+        await fireEvent.press(screen.getByText('Skip for now'));
       });
       return screen;
     };
@@ -303,13 +303,13 @@ describe('CardWalletOfferScreen', () => {
       const screen = await pressSkip();
 
       mockCards = [physicalCard];
-      screen.rerender(
+      await screen.rerender(
         <ContextForScreen>
           <CardWalletOfferScreen />
         </ContextForScreen>,
       );
       await act(async () => {
-        fireEvent.press(screen.getByText('Skip for now'));
+        await fireEvent.press(screen.getByText('Skip for now'));
       });
 
       expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.OfferOtherWay);

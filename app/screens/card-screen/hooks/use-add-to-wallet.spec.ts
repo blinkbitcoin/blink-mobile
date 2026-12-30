@@ -5,8 +5,8 @@ import { it } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
 
 const mockClient = { name: 'apollo-client' };
-jest.mock('@apollo/client', () => ({
-  ...jest.requireActual('@apollo/client'),
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
   useApolloClient: () => mockClient,
 }));
 
@@ -293,7 +293,7 @@ describe('useAddToWallet', () => {
       const nextCardCheck = deferred<WalletEligibility>();
       mockCheckWalletEligibility.mockReturnValueOnce(nextCardCheck.promise);
 
-      rerender({ id: 'card-next', digits: '5555' });
+      await rerender({ id: 'card-next', digits: '5555' });
       await act(async () => {});
 
       expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1);
@@ -462,7 +462,7 @@ describe('useAddToWallet', () => {
         expect(isAskerInFront()).toBe(false);
         mockIsFocused = true;
         expect(isAskerInFront()).toBe(true);
-        hook.unmount();
+        await hook.unmount();
         expect(isAskerInFront()).toBe(false);
       });
 
@@ -470,7 +470,7 @@ describe('useAddToWallet', () => {
         const hook = await renderWithCard('card-1');
         const isAskerInFront = await pressAdd(hook);
 
-        hook.rerender({ id: 'card-2', digits: '4242' });
+        await hook.rerender({ id: 'card-2', digits: '4242' });
         await act(async () => {});
 
         expect(isAskerInFront()).toBe(false);
@@ -478,7 +478,7 @@ describe('useAddToWallet', () => {
     });
 
     it('does nothing without a card', async () => {
-      const { result } = renderHook(() => useAddToWallet(undefined, undefined));
+      const { result } = await renderHook(() => useAddToWallet(undefined, undefined));
       await act(async () => {});
 
       await act(async () => {
@@ -612,7 +612,7 @@ describe('useAddToWallet', () => {
       await act(async () => {
         press = result.current.addToWallet();
       });
-      rerender({ id: 'card-2', digits: '4242' });
+      await rerender({ id: 'card-2', digits: '4242' });
       await act(async () => {});
       await act(async () => {
         secondCheck.resolve(WalletEligibility.Unavailable);
@@ -646,7 +646,7 @@ describe('useAddToWallet', () => {
 
       it('opens no wallet sheet for a card switched in meanwhile', async () => {
         const { rerender, answerEligible } = await pressWithLateEligible();
-        rerender({ id: 'card-2', digits: '4242' });
+        await rerender({ id: 'card-2', digits: '4242' });
         await act(async () => {});
 
         await answerEligible();
@@ -666,7 +666,7 @@ describe('useAddToWallet', () => {
 
       it('opens no wallet sheet once the screen is gone', async () => {
         const { unmount, answerEligible } = await pressWithLateEligible();
-        unmount();
+        await unmount();
 
         await answerEligible();
 
@@ -703,7 +703,7 @@ describe('useAddToWallet', () => {
       await act(async () => {
         answer = result.current.addToWallet();
       });
-      unmount();
+      await unmount();
       await act(async () => {
         pendingAdd.resolve(WalletAddResult.Added);
       });
@@ -759,7 +759,7 @@ describe('useAddToWallet', () => {
       await act(async () => {
         result.current.addToWallet();
       });
-      rerender({ id: 'card-2', digits: '4242' });
+      await rerender({ id: 'card-2', digits: '4242' });
       await act(async () => {
         pendingAdd.resolve(WalletAddResult.Added);
       });
@@ -861,7 +861,7 @@ describe('useAddToWallet for a card Google is still provisioning', () => {
     const first = await renderWithCard(newHeldCardId());
     for (let recheck = 0; recheck < 10; recheck += 1) await waitForRecheck();
     expect(first.result.current.isWalletSettling).toBe(false);
-    first.unmount();
+    await first.unmount();
 
     const second = await renderWithCard(newHeldCardId());
     expect(second.result.current.isWalletSettling).toBe(true);
@@ -926,7 +926,7 @@ describe('useAddToWallet for a card Google is still provisioning', () => {
   it('keeps looking once the screen is gone, and records the card once it lands, never pushing it', async () => {
     const cardId = newHeldCardId();
     const { unmount } = await renderWithCard(cardId);
-    unmount();
+    await unmount();
     mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld);
 
     await waitForRecheck();
@@ -945,7 +945,7 @@ describe('useAddToWallet for a card Google is still provisioning', () => {
   it('records a card that lands once the screen is gone, again after a record turned away as busy', async () => {
     const cardId = newHeldCardId();
     const { unmount } = await renderWithCard(cardId);
-    unmount();
+    await unmount();
     mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld);
     mockConfirmCardInWallet
       .mockResolvedValueOnce(WalletAddResult.Busy)
@@ -971,8 +971,8 @@ describe('useAddToWallet for a card Google is still provisioning', () => {
       .mockResolvedValue(WalletEligibility.Eligible);
     const cardId = newHeldCardId();
     const { rerender, unmount } = await renderWithCard(cardId);
-    if (leave === 'switch') rerender({ id: newHeldCardId(), digits: '1111' });
-    else unmount();
+    if (leave === 'switch') await rerender({ id: newHeldCardId(), digits: '1111' });
+    else await unmount();
     await act(async () => {
       firstCheck.resolve(WalletEligibility.Pending);
     });
@@ -1001,8 +1001,8 @@ describe('useAddToWallet for a card Google is still provisioning', () => {
       .mockResolvedValue(WalletEligibility.Eligible);
     const cardId = newHeldCardId();
     const { rerender, unmount } = await renderWithCard(cardId);
-    if (leave === 'switch') rerender({ id: newHeldCardId(), digits: '1111' });
-    else unmount();
+    if (leave === 'switch') await rerender({ id: newHeldCardId(), digits: '1111' });
+    else await unmount();
 
     await act(async () => {
       firstCheck.resolve(WalletEligibility.AlreadyHeld);
@@ -1027,7 +1027,7 @@ describe('useAddToWallet for a card Google is still provisioning', () => {
     await act(async () => {
       press = result.current.addToWallet();
     });
-    unmount();
+    await unmount();
     await act(async () => {
       add.resolve(WalletAddResult.Pending);
       await press;
@@ -1105,7 +1105,7 @@ describe('useAddToWallet for a card Google is still provisioning', () => {
       .mockResolvedValue(WalletEligibility.Eligible);
     const { result, rerender } = await renderWithCard(newHeldCardId());
     await waitForRecheck();
-    rerender({ id: newHeldCardId(), digits: '4242' });
+    await rerender({ id: newHeldCardId(), digits: '4242' });
     await act(async () => {
       lateCheck.resolve(WalletEligibility.Pending);
     });
@@ -1126,7 +1126,7 @@ describe('useAddToWallet for a card Google is still provisioning', () => {
     const { result, rerender } = await renderWithCard(switchedOutId);
     await waitForRecheck();
 
-    rerender({ id: newHeldCardId(), digits: '4242' });
+    await rerender({ id: newHeldCardId(), digits: '4242' });
     await act(async () => {});
     expect(result.current.canAddToWallet).toBe(true);
     await act(async () => {
@@ -1169,7 +1169,7 @@ describe('useAddToWallet while where the card stands is settling', () => {
   });
 
   it('is not settling without a card to ask about', async () => {
-    const { result } = renderHook(() => useAddToWallet(undefined, undefined));
+    const { result } = await renderHook(() => useAddToWallet(undefined, undefined));
     await act(async () => {});
 
     expect(result.current.isWalletSettling).toBe(false);
@@ -1323,7 +1323,7 @@ describe("useAddToWallet once the wallet's sheet closes without the card", () =>
       press = result.current.addToWallet();
     });
 
-    rerender({ id: 'card-2', digits: '1111' });
+    await rerender({ id: 'card-2', digits: '1111' });
     await act(async () => {
       add.resolve(WalletAddResult.Pending);
       await press;

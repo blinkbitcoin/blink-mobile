@@ -14,8 +14,8 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => jest.requireActual('react').useContext(mockNavigationContext),
 }));
 
-jest.mock('@apollo/client', () => ({
-  ...jest.requireActual('@apollo/client'),
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
   useApolloClient: () => ({}),
 }));
 
@@ -107,7 +107,7 @@ const deferred = <T,>() => {
 };
 
 const mountScreen = async (cardId: string, isFocused = true) => {
-  const hook = renderHook(() => useAddToWallet(cardId, '4242'), {
+  const hook = await renderHook(() => useAddToWallet(cardId, '4242'), {
     wrapper: screenWith(isFocused),
   });
   await act(async () => {});
@@ -135,7 +135,7 @@ describe('useAddToWallet with the wallet and blink-card behind it', () => {
       answer = await before.result.current.addToWallet();
     });
     expect(answer).toBe(WalletAddResult.Unconfirmed);
-    before.unmount();
+    await before.unmount();
 
     const after = await mountScreen('card-recovered');
 
@@ -188,7 +188,7 @@ describe('useAddToWallet with the wallet and blink-card behind it', () => {
     const pressAddAndHold = async () => {
       const release = hold();
       const focus = { isFocused: true };
-      const hook = renderHook(({ id }: { id: string }) => useAddToWallet(id, '4242'), {
+      const hook = await renderHook(({ id }: { id: string }) => useAddToWallet(id, '4242'), {
         initialProps: { id: 'card-moved-on' },
         wrapper: movableScreen(focus),
       });
@@ -225,7 +225,7 @@ describe('useAddToWallet with the wallet and blink-card behind it', () => {
 
     it('opens no wallet sheet once the screen is gone', async () => {
       const { unmount, finishStep } = await pressAddAndHold();
-      unmount();
+      await unmount();
 
       await finishStep();
 
@@ -234,7 +234,7 @@ describe('useAddToWallet with the wallet and blink-card behind it', () => {
 
     it('opens no wallet sheet once another card is switched in', async () => {
       const { rerender, result, finishStep } = await pressAddAndHold();
-      rerender({ id: 'card-switched-in' });
+      await rerender({ id: 'card-switched-in' });
       await act(async () => {});
 
       await finishStep();

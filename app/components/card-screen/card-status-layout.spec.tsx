@@ -208,8 +208,8 @@ describe('CardStatusLayout', () => {
 
     /** Until the wallet's sheet shows, leaving for another step would let a late answer
      *  move the member on from wherever they went. */
-    it("holds the screen's other actions while the card is being added", () => {
-      const { getByTestId, rerender } = render(
+    it("holds the screen's other actions while the card is being added", async () => {
+      const { getByTestId, rerender } = await render(
         <CardStatusLayout
           {...defaultProps}
           secondaryButtonLabel="Skip for now"
@@ -225,7 +225,7 @@ describe('CardStatusLayout', () => {
         disabled: true,
       });
 
-      rerender(
+      await rerender(
         <CardStatusLayout
           {...defaultProps}
           secondaryButtonLabel="Skip for now"

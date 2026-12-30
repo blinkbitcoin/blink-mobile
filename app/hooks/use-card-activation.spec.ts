@@ -289,9 +289,9 @@ describe('useCardActivation', () => {
       expect(orderedSince.result.current.place).toBe(CardActivationStep.Pin);
     });
 
-    it('counts a card in the wallet as the first way taken', () => {
+    it('counts a card in the wallet as the first way taken', async () => {
       answerWith(dataWith({ cards: [virtualCardInWallet] }));
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       expect(result.current.place).toBe(CardActivationStep.Pin);
     });
@@ -374,16 +374,16 @@ describe('useCardActivation', () => {
       expect(mockNavigate).toHaveBeenCalledWith('cardActivationTopUpScreen');
     });
 
-    it('opens the wallet offer for a member who ordered the physical card first', () => {
+    it('opens the wallet offer for a member who ordered the physical card first', async () => {
       answerWith(
         dataWith({
           step: CardActivationStep.OfferOtherWay,
           cards: [{ ...physicalCard, pinSetAt: '2026-11-02T00:00:00Z' }, virtualCard],
         }),
       );
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
-      act(() => result.current.resume());
+      await act(() => result.current.resume());
 
       expect(mockNavigate).toHaveBeenCalledWith('cardActivationWalletOfferScreen');
     });
@@ -471,7 +471,7 @@ describe("useCardActivation's steps", () => {
 
     it('goes on to the PIN once the wallet took the card', async () => {
       answerWith(dataWith());
-      const { result } = renderHook(() => useCardActivation());
+      const { result } = await renderHook(() => useCardActivation());
 
       await act(async () => {
         await result.current.moveOn(CardActivationStep.Activated, { isWalletAdded: true });
