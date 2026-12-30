@@ -1939,6 +1939,21 @@
       "requires": []
     },
     {
+      "route": "cardActivationWalletOfferScreen",
+      "navigator": "RootNavigator",
+      "titles": [
+        "Blink Card"
+      ],
+      "reach": null,
+      "landmarks": [
+        {
+          "kind": "text",
+          "value": "Blink Card"
+        }
+      ],
+      "requires": []
+    },
+    {
       "route": "cardActivationTopUpScreen",
       "navigator": "RootNavigator",
       "titles": [],
