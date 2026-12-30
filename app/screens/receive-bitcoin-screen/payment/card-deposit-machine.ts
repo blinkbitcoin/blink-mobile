@@ -15,15 +15,15 @@ export const DepositRail = {
 } as const;
 export type DepositRail = (typeof DepositRail)[keyof typeof DepositRail];
 
-export const RAILS: readonly DepositRail[] = [DepositRail.Invoice, DepositRail.Address];
+const RAILS: readonly DepositRail[] = [DepositRail.Invoice, DepositRail.Address];
 
 /** blink-card's codes the machine acts on. */
-export const RATE_LIMIT_EXCEEDED = 'RATE_LIMIT_EXCEEDED';
+const RATE_LIMIT_EXCEEDED = 'RATE_LIMIT_EXCEEDED';
 export const TOO_MANY_PENDING_DEPOSIT_INTENTS = 'TOO_MANY_PENDING_DEPOSIT_INTENTS';
 /** blink-card's wait between two deposits of one account, when it names none. */
-export const FALLBACK_RETRY_SECONDS = 30;
+const FALLBACK_RETRY_SECONDS = 30;
 /** A wait blink-card names rounds down, so a wait of nothing is waited a second. */
-export const MIN_RETRY_SECONDS = 1;
+const MIN_RETRY_SECONDS = 1;
 
 /** Where one rail's deposit stands. */
 export type RailState =
@@ -47,7 +47,7 @@ export type RailState =
 
 /** The amount the member set, with its sats counted then: a price that moves
  *  afterwards doesn't mint the deposits again under a payer using them. */
-export type RequestedAmount = {
+type RequestedAmount = {
   unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>;
   settlementAmount: MoneyAmount<WalletCurrency>;
 };
